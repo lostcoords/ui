@@ -9,8 +9,12 @@ permissions:
   contents: read
 
 jobs:
+  # Skipped for a commit bin/ci signed off, so a tag publishes in about a minute.
   checks:
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      statuses: read
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')

@@ -7,7 +7,30 @@ on:
   workflow_call:
 
 jobs:
+  # bin/ci runs these checks locally and signs the commit off; a signed-off commit skips them here.
+  signoff:
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: read
+    outputs:
+      state: ${{ steps.read.outputs.state }}
+    steps:
+      - id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS_URL: repos/${{ github.repository }}/commits/${{ github.sha }}/status
+        run: |
+          state=$(gh api "$STATUS_URL" --jq '[.statuses[] | select(.context == "signoff")][0].state // "none"') || state=unreadable
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          if [ "$state" = success ]; then
+            echo "Signed off by bin/ci: checks skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No signoff for $GITHUB_SHA ($state): running the checks."
+          fi
+
   ci:
+    needs: signoff
+    if: needs.signoff.outputs.state != 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +46,8 @@ jobs:
       - run: bin/test
 
   browser:
+    needs: signoff
+    if: needs.signoff.outputs.state != 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +64,8 @@ jobs:
       - run: bin/browser-test
 
   docs:
+    needs: signoff
+    if: needs.signoff.outputs.state != 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

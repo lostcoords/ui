@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+# bin/ci's gate: the checks run on exactly the commit it signs off, main with nothing on top.
+require "open3"
+
+def capture!(*command)
+  stdout, stderr, status = Open3.capture3(*command)
+  abort(stderr.empty? ? "#{command.join(" ")} failed" : stderr) unless status.success?
+  stdout.strip
+end
+
+case ARGV.fetch(0, nil)
+when "working-copy"
+  changes = capture!("jj", "diff", "-r", "@", "--name-only")
+  abort("The working copy has changes; describe them into main first:\n#{changes}") unless changes.empty?
+
+  main = capture!("jj", "log", "-r", "main", "--no-graph", "-T", "commit_id")
+  parent = capture!("jj", "log", "-r", "@-", "--no-graph", "-T", "commit_id")
+  head = capture!("git", "rev-parse", "HEAD")
+  abort("Not on main: main=#{main}, @-=#{parent}, Git HEAD=#{head}. Run jj new main.") unless main == parent && parent == head
+
+  puts "Clean working copy at main #{head[0, 12]}"
+else
+  abort("Usage: bin/release-gate working-copy")
+end

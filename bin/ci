@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# Runs every check the CI workflow runs, on a clean working copy at main. When they all pass it
+# pushes main and signs the commit off on GitHub, so CI and the Release workflow skip their own
+# checks for it. A release is then: bump the version, describe the change, bin/rails kiln:build,
+# bin/ci, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`.
+require "bundler/setup"
+require "active_support"
+require "active_support/continuous_integration"
+
+Dir.chdir(File.expand_path("..", __dir__))
+
+ActiveSupport::ContinuousIntegration.run do
+  step "Release: Clean working copy at main", "bin/release-gate working-copy"
+
+  step "Style: Lint", "bin/lint"
+  step "Tests: Ruby", "bin/test"
+  step "Assets: Build styles", "bin/rails tailwindcss:build"
+  step "Tests: Browser", "bin/browser-test"
+  step "Docs: Export", "bin/rails kiln:build"
+  step "Docs: Export committed", 'test -z "$(jj diff -r @ --name-only -- docs)"'
+
+  if success?
+    step "Release: Tree still matches main", "bin/release-gate working-copy"
+    step "Push: main to origin", "jj push --remote origin --bookmark main" if success?
+    step "Signoff: CI and Release skip their checks for this commit", "gh signoff create -f" if success?
+  end
+
+  failure "Signoff: a check failed, so nothing was pushed or signed off.", "Fix it and run bin/ci again." unless success?
+end
