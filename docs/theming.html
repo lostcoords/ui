@@ -15,7 +15,7 @@
       const theme = localStorage.getItem("lostcoords-ui:theme")
       if (theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "dark"
     </script>
-    <link rel="stylesheet" href="/assets/tailwind-32afd188.css" data-turbo-track="reload" />
+    <link rel="stylesheet" href="/assets/tailwind-aee628fd.css" data-turbo-track="reload" />
     
     <meta name="view-transition" content="same-origin">
     <meta name="turbo-prefetch" content="true">
@@ -370,26 +370,6 @@ html[data-theme=<span class="text-(--syntax-string)" data-syntax="string">&quot;
             </td>
             <td class="text-muted-foreground">Text on cards</td>
           </tr>
-          <tr data-showcase-target="token" data-token="--card-input">
-            <th scope="row" class="text-start"><code class="break-all">--card-input</code></th>
-            <td class="max-w-72 break-words">
-                <span class="flex min-w-0 items-center gap-2">
-                  <span class="size-5 shrink-0 rounded-md bg-(--swatch) shadow-(--lc-shadow)" data-token-swatch hidden></span>
-                  <code class="font-mono text-xs break-all" data-token-value></code>
-                </span>
-            </td>
-            <td class="text-muted-foreground">Fields on cards; defaults to --input</td>
-          </tr>
-          <tr data-showcase-target="token" data-token="--card-secondary">
-            <th scope="row" class="text-start"><code class="break-all">--card-secondary</code></th>
-            <td class="max-w-72 break-words">
-                <span class="flex min-w-0 items-center gap-2">
-                  <span class="size-5 shrink-0 rounded-md bg-(--swatch) shadow-(--lc-shadow)" data-token-swatch hidden></span>
-                  <code class="font-mono text-xs break-all" data-token-value></code>
-                </span>
-            </td>
-            <td class="text-muted-foreground">Secondary buttons on cards; defaults to --secondary</td>
-          </tr>
           <tr data-showcase-target="token" data-token="--popover">
             <th scope="row" class="text-start"><code class="break-all">--popover</code></th>
             <td class="max-w-72 break-words">
@@ -438,7 +418,7 @@ html[data-theme=<span class="text-(--syntax-string)" data-syntax="string">&quot;
                   <code class="font-mono text-xs break-all" data-token-value></code>
                 </span>
             </td>
-            <td class="text-muted-foreground">Secondary buttons</td>
+            <td class="text-muted-foreground">Secondary buttons and pills; a card turns them to --accent</td>
           </tr>
           <tr data-showcase-target="token" data-token="--secondary-foreground">
             <th scope="row" class="text-start"><code class="break-all">--secondary-foreground</code></th>
@@ -458,7 +438,7 @@ html[data-theme=<span class="text-(--syntax-string)" data-syntax="string">&quot;
                   <code class="font-mono text-xs break-all" data-token-value></code>
                 </span>
             </td>
-            <td class="text-muted-foreground">Subtle backgrounds: badges, code, skeletons, table headers</td>
+            <td class="text-muted-foreground">Subtle backgrounds: badges, code and skeletons</td>
           </tr>
           <tr data-showcase-target="token" data-token="--muted-foreground">
             <th scope="row" class="text-start"><code class="break-all">--muted-foreground</code></th>
@@ -528,7 +508,7 @@ html[data-theme=<span class="text-(--syntax-string)" data-syntax="string">&quot;
                   <code class="font-mono text-xs break-all" data-token-value></code>
                 </span>
             </td>
-            <td class="text-muted-foreground">Dividers and outlines</td>
+            <td class="text-muted-foreground">Dividers and outlines, drawn one device pixel thick</td>
           </tr>
           <tr data-showcase-target="token" data-token="--input">
             <th scope="row" class="text-start"><code class="break-all">--input</code></th>
@@ -538,7 +518,7 @@ html[data-theme=<span class="text-(--syntax-string)" data-syntax="string">&quot;
                   <code class="font-mono text-xs break-all" data-token-value></code>
                 </span>
             </td>
-            <td class="text-muted-foreground">Input and toggle fills</td>
+            <td class="text-muted-foreground">Field borders: text fields, selects and text areas</td>
           </tr>
           <tr data-showcase-target="token" data-token="--ring">
             <th scope="row" class="text-start"><code class="break-all">--ring</code></th>
@@ -556,6 +536,9 @@ html[data-theme=<span class="text-(--syntax-string)" data-syntax="string">&quot;
 </div></section>  <section class="flex min-w-0 flex-col gap-heading lc-anchor-target" id="dark-mode"><header class="flex min-w-0 flex-wrap items-center gap-related min-h-control-md justify-between"><h2 class="lc-heading m-0 text-foreground text-heading"><a href="#dark-mode" class="lc-anchor" data-slot="heading-anchor">Switch themes</a></h2></header><div class="flex min-w-0 flex-col gap-content">
     <p class="lc-text m-0 text-small text-muted-foreground">
       Set <code>data-theme="dark"</code> on <code>&lt;html&gt;</code> for dark mode and Tailwind's <code>dark:</code> variant, or <code>data-theme="system"</code> to follow the OS with no pre-paint script. Remove it for light mode. Your app controls the switch and saved preference.
+</p></div></section>  <section class="flex min-w-0 flex-col gap-heading lc-anchor-target" id="surfaces"><header class="flex min-w-0 flex-wrap items-center gap-related min-h-control-md justify-between"><h2 class="lc-heading m-0 text-foreground text-heading"><a href="#surfaces" class="lc-anchor" data-slot="heading-anchor">Stack surfaces for a site or an app</a></h2></header><div class="flex min-w-0 flex-col gap-content">
+    <p class="lc-text m-0 text-small text-muted-foreground">
+      Both themes take their grays from one 12-step scale, <code>--lc-gray-1</code> to <code>--lc-gray-12</code> (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover and secondary buttons 3, borders 6, field borders 7, text 11 and 12. Reach for a step, such as 8 for a stronger border, rather than mixing a new gray. In light mode a site made of pages keeps the default: a white page with light gray cards. An app made of panels, such as a dashboard or settings screens, sets <code>data-surface="canvas"</code> on <code>&lt;html&gt;</code>: the page turns light gray (step 2), and cards and popovers turn white, each card edged by a hairline. Dark mode looks the same with or without it, the page darkest and each raised surface a step lighter.
 </p></div></section>  <div class="flex min-w-0 flex-col gap-content">
     <section class="flex min-w-0 flex-col gap-heading lc-anchor-target" id="advanced"><header class="flex min-w-0 flex-wrap items-center gap-related min-h-control-md justify-between"><h2 class="lc-heading m-0 text-foreground text-heading"><a href="#advanced" class="lc-anchor" data-slot="heading-anchor">Fonts, corners and shadows</a></h2></header><div class="flex min-w-0 flex-col gap-content">
       <div class="flex min-w-0 flex-col gap-content">
@@ -597,7 +580,7 @@ html[data-theme=<span class="text-(--syntax-string)" data-syntax="string">&quot;
           For one component, use <code>class:</code>. See <a href="/components/foundations" class="rounded-sm underline underline-offset-4 decoration-1 transition-colors duration-(--lc-motion-quick) text-inherit decoration-current/40 hover:decoration-current">Foundations</a> for typography, Japanese text and spacing.
 </p></div></div></section>    <p class="lc-text m-0 text-small text-muted-foreground">
       Browse the <a href="/components/foundations#tokens" class="rounded-sm underline underline-offset-4 decoration-1 transition-colors duration-(--lc-motion-quick) text-inherit decoration-current/40 hover:decoration-current">color roles, typography, spacing and appearance settings</a> for defaults, current theme values and page-scoped override names.
-</p></div></div></div></main><aside class="sticky top-(--lc-sticky-offset,0rem) hidden h-[calc(100dvh-var(--lc-sticky-offset,0rem))] shrink-0 overflow-y-auto w-44 py-12 ps-4 xl:block" data-slot="docs-shell-contents"><nav class="relative" aria-label="On this page" data-slot="toc" data-controller="lc-toc"><span class="pointer-events-none absolute -start-px top-0 h-0 w-0.5 rounded-pill bg-primary opacity-0 transition-[translate,height,opacity] duration-300 ease-(--lc-ease-out-expo) motion-reduce:transition-none" aria-hidden="true" data-slot="toc-indicator" data-lc-toc-target="indicator"></span><ul class="m-0 flex list-none flex-col border-s border-border p-0">  <li data-slot="toc-item"><a class="relative block py-tight ps-content pe-tight text-small text-muted-foreground no-underline transition-colors duration-(--lc-motion-quick) hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground" data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#colors">Change your colors</a></li>
+</p></div></div></div></main><aside class="sticky top-(--lc-sticky-offset,0rem) hidden h-[calc(100dvh-var(--lc-sticky-offset,0rem))] shrink-0 overflow-y-auto w-44 py-12 ps-4 xl:block" data-slot="docs-shell-contents"><nav class="relative" aria-label="On this page" data-slot="toc" data-controller="lc-toc"><span class="pointer-events-none absolute -start-px top-0 h-0 w-0.5 rounded-pill bg-primary opacity-0 transition-[translate,height,opacity] duration-300 ease-(--lc-ease-out-expo) motion-reduce:transition-none" aria-hidden="true" data-slot="toc-indicator" data-lc-toc-target="indicator"></span><ul class="m-0 flex list-none flex-col lc-hairline-s p-0">  <li data-slot="toc-item"><a class="relative block py-tight ps-content pe-tight text-small text-muted-foreground no-underline transition-colors duration-(--lc-motion-quick) hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground" data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#colors">Change your colors</a></li>
   <li data-slot="toc-item"><a class="relative block py-tight ps-content pe-tight text-small text-muted-foreground no-underline transition-colors duration-(--lc-motion-quick) hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground" data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#color-roles">Choose colors by purpose</a></li>
   <li data-slot="toc-item"><a class="relative block py-tight ps-content pe-tight text-small text-muted-foreground no-underline transition-colors duration-(--lc-motion-quick) hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground" data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#dark-mode">Switch themes</a></li>
   <li data-slot="toc-item"><a class="relative block py-tight ps-content pe-tight text-small text-muted-foreground no-underline transition-colors duration-(--lc-motion-quick) hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground" data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#advanced">Fonts, corners and shadows</a></li>
