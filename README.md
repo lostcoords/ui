@@ -174,6 +174,12 @@ Omit `only` to register every library controller. Unknown identifiers raise befo
 registered, and repeated calls on the same application keep later overrides, so register defaults
 before application overrides.
 
+## Changes in 0.15.1
+
+- **The emoji picker's trigger and quick choices are outlined like a field**, a `--input` border on
+  whatever surface they sit on that darkens on hover, instead of a page-colored tile. The trigger
+  usually sits beside a text field, which 0.15.0 outlined.
+
 ## Changes in 0.15.0
 
 A new neutral theme, outlined fields and hairline borders. Apps that set their own colors need the

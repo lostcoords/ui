@@ -9,6 +9,8 @@
   }
 
   /* ---- Trigger + quick choices -------------------------------------- */
+
+  /* Outlined like a field, which the trigger often sits beside, so they show the surface they're on. */
   .lc-emoji-picker__choice,
   .lc-emoji-picker__trigger {
     display: inline-grid;
@@ -16,8 +18,8 @@
     inline-size: 44px;
     block-size: 44px;
     border-radius: var(--radius-2xl, 1rem);
-    border: 1px solid var(--border);
-    background: var(--background);
+    border: thin solid var(--input);
+    background: transparent;
     color: var(--foreground);
     cursor: pointer;
     font-size: var(--text-xl, 1.25rem);
@@ -28,11 +30,11 @@
       transform 0.15s var(--lc-ease-out),
       box-shadow 0.15s;
 
-    &:hover { border-color: var(--muted-foreground); }
+    &:hover { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
 
     &[aria-current="true"] {
       border-color: var(--primary);
-      background: color-mix(in oklab, var(--primary) 12%, var(--background));
+      background: color-mix(in oklab, var(--primary) 12%, transparent);
     }
   }
 

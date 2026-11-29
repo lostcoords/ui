@@ -60,6 +60,26 @@ async function _verifyComponentSimplification(page) {
         `${theme}: card color overrides also update avatar cutouts`,
       )
     }
+    await page.goto(`${origin}/components/emoji.html`)
+    const emojiTrigger = await page
+      .locator('.lc-emoji-picker__choice[aria-current="false"]')
+      .first()
+      .evaluate((trigger) => {
+        const probe = document.createElement("span")
+        probe.style.borderColor = "var(--input)"
+        document.body.append(probe)
+        const result = {
+          fill: getComputedStyle(trigger).backgroundColor,
+          edge: getComputedStyle(trigger).borderTopColor,
+          input: getComputedStyle(probe).borderTopColor,
+        }
+        probe.remove()
+        return result
+      })
+    verify(
+      emojiTrigger.fill === "rgba(0, 0, 0, 0)" && emojiTrigger.edge === emojiTrigger.input,
+      `The emoji picker's trigger is outlined like the field beside it`,
+    )
     await page.goto(`${origin}/components/avatar.html`)
     const avatarSizes = await page
       .locator("#example-0 .lc-avatar")
