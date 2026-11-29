@@ -54,10 +54,10 @@ module Lostcoords::Ui
 
     SELECT_TRIGGER_BASE =
       "inline-flex items-center justify-start gap-related min-w-0 max-w-full ps-4 pe-3 " \
-      "rounded-pill border border-transparent bg-(--lc-field-bg,var(--input)) " \
+      "rounded-pill border border-input bg-transparent " \
       "font-sans text-base text-start text-foreground whitespace-nowrap no-underline cursor-pointer " \
       "transition-[background-color,color] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
-      "not-disabled:hover:bg-(--lc-input-hover) aria-expanded:bg-(--lc-input-hover) " \
+      "not-disabled:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] aria-expanded:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] " \
       "lc-disabled:cursor-not-allowed lc-pending:cursor-progress lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
       "[&_svg]:block [&_svg]:shrink-0 " \
       "[&>[data-icon=inline-end]]:ms-auto [&>[data-icon=inline-end]]:size-5 [&>[data-icon=inline-end]]:text-muted-foreground " \

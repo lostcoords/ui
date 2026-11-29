@@ -3,33 +3,38 @@
      same rhythm to everything inside it. */
 
   /* Fills that are muted on the page (choice tiles, alerts, neutral badges,
-     skeletons) switch to the page background, and toggle group tracks to the
-     accent fill, so they stay visible on the muted card. Fields and secondary
-     buttons take --card-input and --card-secondary. List rows are card
-     surfaces too. */
+     skeletons) switch to the page background, toggle group tracks, secondary
+     buttons and pills to the accent fill, so they stay visible on the card.
+     Fields are outlined and need nothing. List rows are card surfaces too. */
   .lc-card, .lc-list-row {
     --lc-tile-bg: var(--background);
     --lc-track-bg: var(--accent);
-    --lc-field-bg: var(--card-input);
-    --secondary: var(--card-secondary);
+    --secondary: var(--accent);
     --lc-avatar-cutout: var(--lc-card-bg, var(--card));
   }
 
   .lc-card {
     background: var(--lc-card-bg, var(--card));
     color: var(--card-foreground);
+
+    /* Transparent, so forced-colors mode, which drops shadows, still outlines the card. */
     border: var(--lc-card-border, thin solid transparent);
     border-radius: var(--lc-card-radius, var(--radius-3xl));
-    box-shadow: var(--lc-card-shadow, none);
+
+    /* The edge is a hairline outside the card, --lc-card-edge-width thick (none by default,
+       one hairline on a canvas page), so it takes no room and a flush image can't cover it. */
+    box-shadow:
+      0 0 0 var(--lc-card-edge-width, 0) var(--lc-card-edge, var(--border)),
+      var(--lc-card-shadow, 0 0 transparent);
     transition:
       background-color var(--lc-motion-control) var(--lc-ease-out),
-      border-color var(--lc-motion-control) var(--lc-ease-out),
       box-shadow var(--lc-motion-control) var(--lc-ease-out);
 
     /* A closed menu or popover inside the card (a row's "Remove" option) is
        not the card's own control, so it doesn't tint the edge. */
     &:has(:is([data-tone="destructive"], [aria-invalid="true"]):not([data-slot="menu"] *, [data-slot="popover"] *)) {
-      border-color: color-mix(in oklab, var(--destructive) 30%, var(--border));
+      --lc-card-edge: color-mix(in oklab, var(--destructive) 30%, var(--border));
+      --lc-card-edge-width: max(var(--lc-hairline), calc(var(--spacing) * 0.25));
     }
   }
 }

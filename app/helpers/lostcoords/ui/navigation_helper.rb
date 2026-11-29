@@ -92,7 +92,7 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_tab_bar needs a block" unless block
 
       data = { slot: "tab-bar", fill: (true if fill) }.compact
-      tag.nav(**lc_attributes({ class: "min-w-0 border-b border-border", aria: { label: label }, data: data }, attributes)) do
+      tag.nav(**lc_attributes({ class: "min-w-0 lc-hairline-b", aria: { label: label }, data: data }, attributes)) do
         tag.ul(capture(Parts::TabBar.new(self, fill), &block), class: "m-0 flex min-w-0 list-none overflow-x-auto p-0 [scrollbar-width:none] lc-scroll-fade-x [&::-webkit-scrollbar]:hidden")
       end
     end
@@ -121,7 +121,7 @@ module Lostcoords::Ui
       tag.nav(**lc_attributes({ class: "relative", aria: { label: label }, data: { slot: "toc", controller: "lc-toc" } }, attributes)) do
         safe_join([
           tag.span(class: TOC_INDICATOR, aria: { hidden: true }, data: { slot: "toc-indicator", lc_toc_target: "indicator" }),
-          tag.ul(links, class: "m-0 flex list-none flex-col border-s border-border p-0")
+          tag.ul(links, class: "m-0 flex list-none flex-col lc-hairline-s p-0")
         ])
       end
     end

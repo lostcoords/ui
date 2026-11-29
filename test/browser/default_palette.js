@@ -50,7 +50,6 @@ async function _verifyNeutralDefaults(page) {
           "--foreground",
           "--muted-foreground",
           "--input",
-          "--lc-input-hover",
           "--secondary",
           "--border",
           "--primary",

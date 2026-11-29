@@ -39,9 +39,9 @@ module Lostcoords::Ui
         assert status.success?, error
         css = File.read("#{dir}/out.css")
 
-        token = /html\[data-theme="?dark"?\]\s*\{\s*--background/
+        token = /html\[data-theme="?dark"?\]\s*\{\s*--lc-gray-1/
         assert_match token, css
-        assert_match(/@media \(prefers-color-scheme: dark\)\s*\{\s*html\[data-theme="?system"?\]\s*\{\s*--background/, css)
+        assert_match(/@media \(prefers-color-scheme: dark\)\s*\{\s*html\[data-theme="?system"?\]\s*\{\s*--lc-gray-1/, css)
         assert_match(/\.dark\\:hidden\s*\{\s*&?:?where\(html\[data-theme="?dark"?\]|\.dark\\:hidden:where\(html\[data-theme="?dark"?\]/, css)
         assert_match(/\.dark\\:hidden:where\(html\[data-theme="?system"?\]|&:where\(html\[data-theme="?system"?\]/, css)
         assert_includes css.gsub(/\s+/, " "), "color-scheme: light dark"

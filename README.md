@@ -82,18 +82,22 @@ html[data-theme="dark"] {
 }
 ```
 
+The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12` ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps. Each role points at a step: page 1 (white in light mode), cards 2, hover and secondary buttons 3, borders 6, field borders 7, secondary text 11, text 12. Reach for a step yourself, such as `var(--lc-gray-8)` for a stronger border, rather than mixing a new gray.
+
+A site keeps the default: a white page with gray cards and tiles. An app, such as a dashboard or settings screens, sets `data-surface="canvas"` on `<html>` for a gray page (step 2) with white cards and popovers, each card edged by a hairline. Dark mode looks the same either way.
+
 | Setting | Default | Drives |
 | --- | --- | --- |
-| `--background` `--foreground` | white, near black | page and body text |
-| `--card` `--card-foreground` | light gray | cards |
-| `--card-input` `--card-secondary` | `--input`, `--secondary` | fields and secondary buttons inside cards and list rows; set them when `--card` matches either fill |
+| `--background` `--foreground` | white, gray 12 | page and body text |
+| `--card` `--card-foreground` | gray 2 | cards |
 | `--popover` `--popover-foreground` | page background | menus, popovers, dialogs |
 | `--primary` `--primary-foreground` | near black, white | primary actions, links, selection, focus |
-| `--secondary` `--secondary-foreground` | gray | secondary buttons |
+| `--secondary` `--secondary-foreground` | gray 3 | secondary buttons and pills; inside a card they take `--accent` |
 | `--muted` `--muted-foreground` | light gray, mid gray | subtle fills; secondary text, hints, placeholders |
 | `--accent` `--accent-foreground` | gray | hovered rows and menu items, inline code |
 | `--destructive` `--success` `--warning` | | status; soft fills such as `bg-success-soft` are generated |
-| `--border` `--input` `--ring` | | dividers, input fills, focus ring |
+| `--border` `--input` `--ring` | gray 6, gray 7 | dividers (drawn one device pixel thick, see `--lc-hairline`), field borders, focus ring |
+| `--lc-hairline` | `1px`, `0.5px` on 2x screens | the width of borders, tables, tab bars and the `lc-hairline` utilities (`lc-hairline-t`, `-b`, `-s`, `-e`) |
 | `--radius` | `0.5rem` | `rounded-sm` to `rounded-3xl` and `rounded-pill`; the default keeps Tailwind's own sizes |
 | `--lc-density` | `1` | the semantic spacing and control heights below |
 | `--lc-inset` | `1.25rem` | padding of cards, dialogs and popovers |
@@ -169,6 +173,40 @@ registerControllers(application, { only: ["lc-copy", "lc-collapsible"] })
 Omit `only` to register every library controller. Unknown identifiers raise before anything is
 registered, and repeated calls on the same application keep later overrides, so register defaults
 before application overrides.
+
+## Changes in 0.15.0
+
+A new neutral theme, outlined fields and hairline borders. Apps that set their own colors need the
+edits listed under "Upgrading"; the rest is visual.
+
+- **One gray scale, `--lc-gray-1` to `--lc-gray-12`**, Radix gray in OKLCH for both themes. Every neutral role
+  points at a step: page 1 (white in light mode), cards 2, hover and secondary buttons 3, borders 6, field
+  borders 7, secondary text 11, text 12. Dark mode is Radix's dark gray step for step, and dark popovers sit a
+  step above the page.
+- **Fields are outlined.** Text fields, selects, text areas and the select trigger are transparent with a
+  `--input` border, darker on hover, as in shadcn. `lc_input(plain: true)` rows stay borderless.
+- **Pills and toggles fill with `--secondary`**, and inside a card or list row secondary buttons and pills take
+  `--accent`.
+- **`data-surface="canvas"` on `<html>`** gives an app a step 2 page with white cards and popovers, each card
+  edged by a hairline. Dark mode is unchanged by it.
+- **Borders are hairlines**: one device pixel on 2x and 3x screens, set by `--lc-hairline`. The `lc-hairline`,
+  `lc-hairline-t`, `-b`, `-s` and `-e` utilities draw them as inset shadows that combine on one element and
+  follow the writing direction; in forced-colors mode and print they are thin borders. Tables, description
+  lists, tab bars and the table of contents use them.
+- **Tables** lose the header fill: the header is medium weight over a hairline, with rules between rows, between
+  bodies and above the footer.
+- **A card holding an error tints its edge** (`--lc-card-edge`), and `--lc-card-edge-width` draws an edge on
+  any card.
+
+### Upgrading
+
+- **`--input` is now the field border**, not a fill. An app that set it to a fill color sets it to a border
+  color, such as its `--border` or one step darker.
+- **`--card-input`, `--card-secondary`, `--lc-input-hover` and `--lc-field-bg` are gone.** Delete them. Fields
+  need no in-card fill; secondary buttons and pills in a card take `--accent`, so point `--accent` at the fill
+  you used for `--card-secondary`. A field hover is the `--input` border mixed with 22% `--foreground`.
+- **Light mode defaults moved to the scale**: cards and muted fills are step 2 (#f9f9f9), borders step 6
+  (#d9d9d9), secondary text step 11 (#646464). An app that sets these roles itself is unaffected.
 
 ## Changes in 0.14.14
 
@@ -647,7 +685,7 @@ Menu and popover triggers accept `trigger_variant` using the same button variant
 Button hover and press fills mix 94% of the base background with 6% of its foreground in OKLab.
 Ghost and icon buttons stay transparent at rest and use the secondary base for that calculation.
 Apps can override `--secondary` for the neutral base, or `--lc-button-bg` and `--lc-button-ink` on individual buttons.
-Inputs use `--input` and `--lc-input-hover`.
+Fields are outlined: transparent, so they show the surface they sit on, with a `--input` border that darkens on hover.
 `lc_button_to` preserves Rails' form, HTTP method and CSRF behavior. Its form is `display: contents`, so the button sits directly in the caller's row or grid; `form: { class: }` merges over that. `lc_icon_button_link_to` and `lc_icon_button_to` are the link and form versions of `lc_icon_button`; a block replaces its icon with custom content. Icon buttons take `lc_button`'s `variant:` and `tone:` too; the default `:ghost` is the quiet toolbar look. Their icon is 18, 20 or 24px for `sm`, `md` or `lg`; `icon_size:` picks another of those tiers, as in `size: :sm, icon_size: :md`. `block: true` makes any button full width. Block helpers capture ERB content.
 Use `icon: "plus"` for a leading Heroicon or `icon_position: :end` for a trailing one. Custom icons and
 spinners use `data-icon="inline-start"` or `data-icon="inline-end"`; buttons adjust that edge's padding.
@@ -702,9 +740,9 @@ Use `lc_table_class` when an existing table renderer owns the markup.
 
 Cards share one API: `lc_card(padding: :md)`, with `:sm` and `:none` for tighter or custom spacing. Padding sizes set `--lc-inset`, so content inside follows the card.
 An unpadded card drops its border and clips its children to its corners, so full-bleed rows meet its edge and a hovered row's fill rounds with it, with no negative margins or corner classes. Menus and dialogs inside it render in the top layer and are not clipped.
-Fields and secondary buttons inside cards take `--card-input` and `--card-secondary`, which default to the page fills; set them in the theme when `--card` equals `--input` or `--secondary`, or set `--lc-field-bg` to change fields in one context. Cards provide avatar cutouts and a validation border when they contain errors. Fills that are muted on the page switch so they stay visible on the card: choice tiles, alerts, neutral badges and skeletons take the page background (`--lc-tile-bg`), and toggle group and tab tracks take the accent fill (`--lc-track-bg`). Set either variable to apply the same context to your own muted surface.
+Fields are outlined, so they need nothing on a card; secondary buttons and pills inside a card take `--accent`. Cards provide avatar cutouts and a validation border when they contain errors. Fills that are muted on the page switch so they stay visible on the card: choice tiles, alerts, neutral badges and skeletons take the page background (`--lc-tile-bg`), and toggle group and tab tracks take the accent fill (`--lc-track-bg`). Set either variable to apply the same context to your own muted surface.
 Add `class: "@container"` when a card owns its width and its children use container queries.
-Use `--lc-card-bg`, `--lc-card-border`, `--lc-card-radius` and `--lc-card-shadow` for local appearance overrides.
+Use `--lc-card-bg`, `--lc-card-border`, `--lc-card-radius` and `--lc-card-shadow` for local appearance overrides. `--lc-card-edge-width` draws a hairline around the card (a canvas page sets it), in `--lc-card-edge` or `--border`; a card holding an error tints it.
 
 `lc_badge` handles labels, counts and status. Pass `shape: :pill` for a fully rounded label such as "You" or an error count.
 `lc_icon_badge` handles decorative icon containers: pass `icon:` for a library icon, or content or a block for an emoji. It takes `shape: :square`, `:circle` or `:plain` (no tile and a larger glyph, as at the start of a list row) and `sm` (26px), `md` (40px), `lg` (48px) or `xl` (56px) sizes.
@@ -814,8 +852,8 @@ makes the summary look like that `lc_button` without the native marker, and `ind
 
 `lc_list_group` draws grouped settings rows: each row is its own card-coloured panel, 2px apart, and
 only the group's ends round. The group rounds its first and last shown child, so a collapsible or any other
-element at an end rounds too, and a `hidden` row hands its corners to the next one shown. Rows are card surfaces, so fields and buttons in them follow
-`--card-input` and `--card-secondary`. `lc_list_row` with a title lays out `icon:` (a name, or your own
+element at an end rounds too, and a `hidden` row hands its corners to the next one shown. Rows are card surfaces, so secondary buttons and pills in them
+take `--accent`. `lc_list_row` with a title lays out `icon:` (a name, or your own
 markup such as a logo), the title, `subtitle:` and the block as trailing content; `as:` makes it a
 `label`, `li`, `details` or `a` (`href:`). `href:` with `as: :li` or `:div` links the title instead
 and stretches it over the row, so the block can hold buttons and links of its own; a click anywhere
@@ -842,8 +880,8 @@ narrow row the label folds to its `icon:`, and the text stays the accessible nam
 a `<label>` for that control; `as: :fieldset` names a group of controls, such as chips, with a legend.
 `as: :span, surface: false` draws the row inside another element, such as a collapsible's summary.
 `lc_input(plain: true)` drops the field's fill, border, padding and height so the text sits in the row,
-which tints and shows the focus ring while that input has focus. Toggles take `--lc-field-bg` like fields, so on a card or list
-row they use `--card-input`.
+which tints and shows the focus ring while that input has focus. Toggles fill with `--secondary`, so on a card or list
+row they take `--accent`.
 
 ```erb
 <%= lc_list_group do %>

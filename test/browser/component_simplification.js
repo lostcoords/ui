@@ -30,9 +30,11 @@ async function _verifyComponentSimplification(page) {
         const result = {
           fill: root.backgroundColor,
           input: getComputedStyle(input).backgroundColor,
+          inputEdge: getComputedStyle(input).borderTopColor,
+          border: getComputedStyle(probe).getPropertyValue("--input"),
           page: getComputedStyle(probe).backgroundColor,
-          invalidBorder: getComputedStyle(invalidCard).borderColor,
-          defaultBorder: root.borderColor,
+          invalidEdge: getComputedStyle(invalidCard).boxShadow,
+          defaultEdge: root.boxShadow,
         }
         formCard.style.setProperty("--lc-card-bg", "#123456")
         for (const animation of formCard.getAnimations()) animation.finish()
@@ -43,11 +45,14 @@ async function _verifyComponentSimplification(page) {
         return result
       }, theme)
       verify(
-        card.input !== card.page && card.input !== card.fill,
-        `${theme}: inputs keep a fill distinct from the card and the page`,
+        card.input === "rgba(0, 0, 0, 0)" &&
+          card.inputEdge !== card.fill &&
+          card.inputEdge !== card.page,
+        `${theme}: inputs are outlined, showing the card through a visible border`,
       )
       verify(
-        card.invalidBorder !== card.defaultBorder && card.invalidBorder !== "rgba(0, 0, 0, 0)",
+        card.invalidEdge !== card.defaultEdge &&
+          /0px 0px 0px (?!0px)[\d.]+px/.test(card.invalidEdge),
         `${theme}: validation feedback marks the containing card`,
       )
       verify(

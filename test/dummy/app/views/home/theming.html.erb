@@ -32,6 +32,11 @@
       Set <code>data-theme="dark"</code> on <code>&lt;html&gt;</code> for dark mode and Tailwind's <code>dark:</code> variant, or <code>data-theme="system"</code> to follow the OS with no pre-paint script. Remove it for light mode. Your app controls the switch and saved preference.
     <% end %>
   <% end %>
+  <%= lc_section title: "Stack surfaces for a site or an app", id: "surfaces", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Both themes take their grays from one 12-step scale, <code>--lc-gray-1</code> to <code>--lc-gray-12</code> (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover and secondary buttons 3, borders 6, field borders 7, text 11 and 12. Reach for a step, such as 8 for a stronger border, rather than mixing a new gray. In light mode a site made of pages keeps the default: a white page with light gray cards. An app made of panels, such as a dashboard or settings screens, sets <code>data-surface="canvas"</code> on <code>&lt;html&gt;</code>: the page turns light gray (step 2), and cards and popovers turn white, each card edged by a hairline. Dark mode looks the same with or without it, the page darkest and each raised surface a step lighter.
+    <% end %>
+  <% end %>
   <%= lc_stack do %>
     <%= lc_section title: "Fonts, corners and shadows", id: "advanced", anchor: true do %>
       <%= lc_stack do %>

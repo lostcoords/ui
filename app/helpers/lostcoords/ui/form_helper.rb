@@ -46,11 +46,12 @@ module Lostcoords::Ui
     INPUT_BASE =
       "w-full max-w-full min-w-0 " \
       "px-3 " \
-      "font-sans text-base bg-(--lc-field-bg,var(--input)) text-foreground placeholder:text-muted-foreground " \
-      "border border-transparent rounded-xl lc-squircle " \
+      "font-sans text-base bg-transparent text-foreground placeholder:text-muted-foreground " \
+      "border border-input enabled:not-aria-invalid:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] rounded-xl lc-squircle " \
       "transition-[border-color,box-shadow] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
       "aria-invalid:border-destructive aria-invalid:shadow-[0_0_0_3px_color-mix(in_oklab,var(--destructive)_16%,transparent)] " \
-      "lc-disabled:cursor-not-allowed lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)]"
+      "lc-disabled:cursor-not-allowed lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
+      "lc-disabled:bg-[color-mix(in_oklab,var(--foreground)_4%,transparent)]"
 
     # Text and nothing else: for a control inside a row that draws the focus ring itself, such as lc_list_field.
     INPUT_PLAIN =
@@ -97,7 +98,7 @@ module Lostcoords::Ui
 
 
     def lc_select_class(size: :md, extra: nil)
-      lc_tw(lc_input_class(size: size), "lc-select rounded-pill ps-4 pe-10 cursor-pointer enabled:hover:bg-(--lc-input-hover)", extra)
+      lc_tw(lc_input_class(size: size), "lc-select rounded-pill ps-4 pe-10 cursor-pointer", extra)
     end
 
     def lc_textarea_class(extra: nil)

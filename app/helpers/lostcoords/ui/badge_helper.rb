@@ -98,7 +98,7 @@ module Lostcoords::Ui
     # fill alone carries the state and selecting never shifts the pill's edge.
     TOGGLE_BASE =
       "inline-flex items-center justify-center gap-related rounded-pill " \
-      "border border-transparent bg-(--lc-field-bg,var(--input)) " \
+      "border border-transparent bg-secondary " \
       "font-sans text-muted-foreground whitespace-nowrap cursor-pointer no-underline " \
       "transition-[background-color,border-color,color,transform] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
       "lc-press hover:text-foreground " \

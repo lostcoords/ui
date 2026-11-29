@@ -16,6 +16,7 @@ async function _verifyControlSurfaces(page) {
       const previous = {
         theme: root.getAttribute("data-theme"),
         palette: root.getAttribute("data-palette"),
+        surface: root.getAttribute("data-surface"),
       }
       const stages = [...document.querySelectorAll("[data-example-preview]")]
       const styles = stages.map((e) => e.getAttribute("style"))
@@ -51,8 +52,12 @@ async function _verifyControlSurfaces(page) {
       let minimumPlaceholder = Number.POSITIVE_INFINITY
       try {
         root.removeAttribute("data-palette")
-        for (const theme of ["light", "dark"]) {
-          root.dataset.theme = theme
+        // Each theme on both ways of stacking surfaces: the default and data-surface="canvas".
+        for (const theme of ["light", "dark", "light canvas", "dark canvas"]) {
+          const [scheme, stacking] = theme.split(" ")
+          root.dataset.theme = scheme
+          if (stacking) root.dataset.surface = stacking
+          else root.removeAttribute("data-surface")
           for (const surface of ["--background", "--muted", "--accent"]) {
             for (const stage of stages) {
               stage.style.backgroundColor = `var(${surface})`
@@ -66,7 +71,22 @@ async function _verifyControlSurfaces(page) {
                 const difference = Math.max(
                   ...fill.slice(0, 3).map((n, i) => Math.abs(n - background[i])),
                 )
-                if (control === ghost) {
+                // An edge counts when it is drawn: fields always, secondary buttons on a canvas page.
+                const edge =
+                  parseFloat(css.borderTopWidth) > 0
+                    ? Math.max(
+                        ...color(css.borderTopColor, backdrop)
+                          .slice(0, 3)
+                          .map((n, i) => Math.abs(n - background[i])),
+                      )
+                    : 0
+                if (control.tagName === "INPUT") {
+                  // Fields are outlined: they show their surface and carry a visible border.
+                  if (color(css.backgroundColor)[3] !== 0)
+                    failures.push(`${theme} ${surface}: field is filled`)
+                  if (edge < 24)
+                    failures.push(`${theme} ${surface}: field border blends into its surface`)
+                } else if (control === ghost) {
                   if (color(css.backgroundColor)[3] !== 0)
                     failures.push(`${theme} ${surface}: ghost is filled`)
                 } else if (control.disabled) {
@@ -76,10 +96,9 @@ async function _verifyControlSurfaces(page) {
                 } else if (color(css.backgroundColor)[3] !== 255) {
                   failures.push(`${theme} ${surface}: filled control is transparent`)
                 } else if (
-                  difference < (control.disabled ? 1 : 8) &&
-                  (control.tagName === "INPUT" ||
-                    surface === "--background" ||
-                    surface === "--muted")
+                  difference < 8 &&
+                  edge < 24 &&
+                  (surface === "--background" || surface === "--muted")
                 ) {
                   failures.push(
                     `${theme} ${surface}: ${control.getAttribute("aria-label") || control.tagName} blends into its surface`,
@@ -110,7 +129,7 @@ async function _verifyControlSurfaces(page) {
     })
     verify(
       copySurfaces.failures.length === 0,
-      `Copy controls have opaque fills and remain distinct on pages and cards: ${copySurfaces.failures.join("; ")}`,
+      `Copy controls stay distinct on pages and cards, by fill or by edge: ${copySurfaces.failures.join("; ")}`,
     )
     verify(copySurfaces.minimumText >= 4.5, "Copy controls retain readable text in both themes")
     verify(copySurfaces.minimumPlaceholder >= 4.5, "Input placeholders retain readable contrast")
@@ -249,15 +268,19 @@ async function _verifyControlSurfaces(page) {
       const previous = await stage.evaluate((stage) => ({
         theme: document.documentElement.getAttribute("data-theme"),
         palette: document.documentElement.getAttribute("data-palette"),
+        surface: document.documentElement.getAttribute("data-surface"),
         style: stage.getAttribute("style"),
       }))
       try {
-        for (const theme of ["light", "dark"]) {
+        for (const theme of ["light", "dark", "light canvas", "dark canvas"]) {
           for (const surface of ["--background", "--muted", "--accent"]) {
             await page.mouse.move(0, 0)
             await stage.evaluate(
               (stage, { theme, surface }) => {
-                document.documentElement.dataset.theme = theme
+                const [scheme, stacking] = theme.split(" ")
+                document.documentElement.dataset.theme = scheme
+                if (stacking) document.documentElement.dataset.surface = stacking
+                else document.documentElement.removeAttribute("data-surface")
                 document.documentElement.removeAttribute("data-palette")
                 stage.style.backgroundColor = `var(${surface})`
                 for (const a of stage.getAnimations()) a.finish()
@@ -384,7 +407,7 @@ async function _verifyControlSurfaces(page) {
       } finally {
         await page.mouse.move(0, 0)
         await stage.evaluate((stage, previous) => {
-          for (const name of ["theme", "palette"]) {
+          for (const name of ["theme", "palette", "surface"]) {
             if (previous[name] === null) document.documentElement.removeAttribute(`data-${name}`)
             else document.documentElement.setAttribute(`data-${name}`, previous[name])
           }
@@ -394,7 +417,7 @@ async function _verifyControlSurfaces(page) {
       }
     }
 
-    // A host whose cards share the field fill (--input = --muted) is the case that hid the track.
+    // The track is a tint, so it shows on every surface of both stackings.
     await page.goto(`${origin}/components/switch.html`)
     await page.locator("[data-example-preview] input[role=switch]").first().waitFor()
     const switchTracks = await page.evaluate(() => {
@@ -402,6 +425,7 @@ async function _verifyControlSurfaces(page) {
       const previous = {
         theme: root.getAttribute("data-theme"),
         palette: root.getAttribute("data-palette"),
+        surface: root.getAttribute("data-surface"),
       }
       const stage = document.querySelector("[data-example-preview]")
       const style = stage.getAttribute("style")
@@ -424,24 +448,20 @@ async function _verifyControlSurfaces(page) {
       try {
         root.removeAttribute("data-palette")
         input.checked = false
-        for (const theme of ["light", "dark"]) {
-          root.dataset.theme = theme
-          for (const [surface, matching] of [
-            ["--background", null],
-            ["--muted", null],
-            ["--accent", null],
-            ["--muted", "var(--muted)"],
-          ]) {
+        for (const theme of ["light", "dark", "light canvas", "dark canvas"]) {
+          const [scheme, stacking] = theme.split(" ")
+          root.dataset.theme = scheme
+          if (stacking) root.dataset.surface = stacking
+          else root.removeAttribute("data-surface")
+          for (const surface of ["--background", "--muted", "--accent", "--card"]) {
             stage.setAttribute("style", `background-color: var(${surface})`)
-            if (matching) stage.style.setProperty("--input", matching)
             for (const a of stage.getAnimations()) a.finish()
             for (const a of input.getAnimations()) a.finish()
             const backdrop = getComputedStyle(stage).backgroundColor
             const track = color(getComputedStyle(input).backgroundColor, backdrop)
             const behind = color(backdrop)
             const difference = Math.max(...track.slice(0, 3).map((n, i) => Math.abs(n - behind[i])))
-            if (difference < 24)
-              failures.push(`${theme} ${surface}${matching ? " with --input matching" : ""}`)
+            if (difference < 24) failures.push(`${theme} ${surface}`)
           }
         }
       } finally {

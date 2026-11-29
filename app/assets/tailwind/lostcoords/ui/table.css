@@ -1,6 +1,10 @@
 @layer components {
   .lc-table {
-    --table-rule: color-mix(in oklab, var(--foreground) 8%, transparent);
+    /* Rules are hairlines (--lc-hairline) in --border, drawn as shadows, so they take no room
+       and every row keeps a whole-pixel height: under the header, between rows, and above each
+       further body and the footer. Forced-colors mode and print drop shadows, so there they
+       are thin borders. */
+    --table-rule: var(--border);
     border-collapse: collapse;
 
     & :where(th, td) {
@@ -13,25 +17,29 @@
     }
 
     & :where(thead th) {
-      background-color: var(--muted);
       color: var(--muted-foreground);
       font-size: var(--text-caption);
       line-height: var(--text-caption--line-height);
-      border-block-end: thin solid color-mix(in oklab, var(--foreground) 14%, transparent);
+      font-weight: 500;
+      box-shadow: inset 0 calc(var(--lc-hairline) * -1) 0 0 var(--table-rule);
     }
 
-    & :where(tbody tr > *) {
-      border-block-end: thin solid var(--table-rule);
+    & :where(tbody tr + tr > *, tbody + tbody tr:first-child > *, tfoot tr:first-child > *) {
+      box-shadow: inset 0 var(--lc-hairline) 0 0 var(--table-rule);
     }
 
-    & :where(tbody:last-of-type tr:last-child > *) {
-      border-block-end: 0;
+    @media (forced-colors: active), print {
+      & :where(thead th) { border-block-end: thin solid var(--table-rule); }
+      & :where(tbody tr + tr > *, tbody + tbody tr:first-child > *, tfoot tr:first-child > *) {
+        border-block-start: thin solid var(--table-rule);
+      }
     }
 
     & :where(tbody tr) {
       transition: background-color 150ms ease-out;
     }
 
+    /* A tint rather than --accent, so the hovered row shows on any surface the table sits on. */
     & :where(tbody tr:hover) {
       background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
     }

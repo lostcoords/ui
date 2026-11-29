@@ -183,37 +183,35 @@ async function _verifyLayoutPieces(page) {
 
   const surfaces = await page.evaluate(() => {
     const root = document.documentElement
-    root.style.setProperty("--card-secondary", "rgb(1, 2, 3)")
-    root.style.setProperty("--card-input", "rgb(4, 5, 6)")
+    root.style.setProperty("--accent", "rgb(1, 2, 3)")
     const button = document.querySelector("[data-slot=list-row] [data-slot=button]")
     button.style.transition = "none"
     const result = { button: getComputedStyle(button).backgroundColor }
-    root.style.removeProperty("--card-secondary")
-    root.style.removeProperty("--card-input")
-    result.reset = getComputedStyle(button).backgroundColor
+    root.style.removeProperty("--accent")
     return result
   })
-  verify(surfaces.button === "rgb(1, 2, 3)", "secondary buttons in rows follow --card-secondary")
-  verify(surfaces.reset !== "rgb(1, 2, 3)", "without an override they keep --secondary")
+  verify(surfaces.button === "rgb(1, 2, 3)", "secondary buttons in rows fill with --accent")
 
   await visit("card")
   const field = await page.evaluate(() => {
     const root = document.documentElement
-    root.style.setProperty("--card-input", "rgb(4, 5, 6)")
+    root.style.setProperty("--input", "rgb(4, 5, 6)")
     const inCard = document.querySelector(".lc-card input")
     inCard.style.transition = "none"
-    const result = getComputedStyle(inCard).backgroundColor
-    root.style.removeProperty("--card-input")
+    const style = getComputedStyle(inCard)
+    const result = { fill: style.backgroundColor, edge: style.borderTopColor }
+    root.style.removeProperty("--input")
     return result
   })
-  verify(field === "rgb(4, 5, 6)", "fields in cards follow --card-input")
+  verify(field.fill === "rgba(0, 0, 0, 0)", "fields in cards show the card through")
+  verify(field.edge === "rgb(4, 5, 6)", "a field's border is --input")
 
   const edges = await page.evaluate(() => {
     const card = document.createElement("div")
     card.className = "lc-card"
     card.style.transition = "none"
     document.body.append(card)
-    const edge = () => getComputedStyle(card).borderTopColor
+    const edge = () => getComputedStyle(card).boxShadow
     const plain = edge()
     card.innerHTML = '<div data-slot="menu"><button data-tone="destructive">Remove</button></div>'
     const menu = edge()
