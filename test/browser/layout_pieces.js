@@ -226,5 +226,38 @@ async function _verifyLayoutPieces(page) {
   )
   verify(edges.own !== edges.plain, "a destructive control in the card tints its edge")
 
+  // A card in an open dialog stands apart from the dialog, in every theme and surface.
+  const nested = await page.evaluate(() => {
+    const root = document.documentElement
+    const dialog = document.createElement("dialog")
+    dialog.style.background = "var(--popover)"
+    dialog.innerHTML = '<div class="lc-card" style="transition: none">Card</div>'
+    document.body.append(dialog)
+    dialog.showModal()
+    const card = dialog.querySelector(".lc-card")
+    const results = []
+    for (const theme of ["light", "dark"])
+      for (const surface of [null, "canvas"]) {
+        root.dataset.theme = theme
+        if (surface) root.dataset.surface = surface
+        else delete root.dataset.surface
+        const fill = getComputedStyle(card).backgroundColor
+        const edge = getComputedStyle(card).boxShadow
+        results.push({
+          theme,
+          surface,
+          apart:
+            fill !== getComputedStyle(dialog).backgroundColor ||
+            /0px 0px 0px (?!0px)[\d.]+px/.test(edge),
+        })
+      }
+    delete root.dataset.surface
+    root.dataset.theme = "light"
+    dialog.remove()
+    return results
+  })
+  for (const { theme, surface, apart } of nested)
+    verify(apart, `${theme}${surface ? " canvas" : ""}: a card in a dialog stands apart from it`)
+
   return checks
 }

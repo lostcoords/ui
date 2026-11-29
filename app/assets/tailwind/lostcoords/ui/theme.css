@@ -347,6 +347,16 @@
         --card: var(--lc-gray-2);
         --popover: var(--lc-gray-2);
       }
+
+      /* A dialog, sheet or popover is step 2, as a card is, so what sits inside one steps up
+         again: a card or list group in a dialog still shows, and so do hover and pills on it.
+         Each role is set here, since a role that points at another is resolved where it's set. */
+      & :where(dialog, [popover]) {
+        --muted: var(--lc-gray-3);
+        --card: var(--lc-gray-3);
+        --accent: var(--lc-gray-4);
+        --secondary: var(--lc-gray-4);
+      }
     }
   }
 

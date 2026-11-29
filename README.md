@@ -174,6 +174,13 @@ Omit `only` to register every library controller. Unknown identifiers raise befo
 registered, and repeated calls on the same application keep later overrides, so register defaults
 before application overrides.
 
+## Changes in 0.15.2
+
+- **In dark, what sits inside a dialog, sheet or popover steps up one gray.** Overlays are step 2,
+  as cards are, so a card or list group inside a dialog used to vanish into it. Inside an overlay,
+  `--muted` and `--card` are step 3 and `--accent` and `--secondary` step 4. Light is unchanged:
+  its dialogs are white, and a canvas card keeps its hairline.
+
 ## Changes in 0.15.1
 
 - **The emoji picker's trigger and quick choices are outlined like a field**, a `--input` border on
