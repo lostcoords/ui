@@ -1,5 +1,5 @@
 module Lostcoords
   module Ui
-    VERSION = "0.14.15"
+    VERSION = "0.15.0"
   end
 end

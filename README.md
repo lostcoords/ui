@@ -21,7 +21,7 @@ lockfile pins its gem version, so publishing a library update does not upgrade c
 ## Install
 
 ```ruby
-gem "lostcoords-ui", "~> 0.14.0"
+gem "lostcoords-ui", "~> 0.15.0"
 ```
 
 The engine adds its rendering helpers to host views, its views and translations to the host's lookup
