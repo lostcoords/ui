@@ -1558,6 +1558,12 @@ Select trigger: https://ui.lostcoords.com/components/button
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
 <% end %>
+<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
+<% end %>
 ```
 
 Turbo confirm: https://ui.lostcoords.com/components/dialog
@@ -1651,6 +1657,12 @@ Select trigger: https://ui.lostcoords.com/components/button
   <%= lc_menu_option "All members", checked: true %>
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
+<% end %>
+<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
 <% end %>
 ```
 
@@ -2589,7 +2601,7 @@ Turbo confirm: https://ui.lostcoords.com/components/dialog
 https://ui.lostcoords.com/components/button#lc_select_trigger
 
 ```ruby
-lc_select_trigger(label = nil, size: :md, block: false, **attributes, &content)
+lc_select_trigger(label = nil, variant: :outline, size: :md, block: false, **attributes, &content)
 ```
 
 Select trigger: https://ui.lostcoords.com/components/button
@@ -2600,6 +2612,12 @@ Select trigger: https://ui.lostcoords.com/components/button
   <%= lc_menu_option "All members", checked: true %>
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
+<% end %>
+<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
 <% end %>
 ```
 
@@ -5312,7 +5330,7 @@ Glass surfaces use lc_glass_class; lc_tw merges utility classes. Read https://gi
 - `lc_badge_class(tone: :neutral, shape: :rounded, extra: nil)`
 - `lc_toggle_class(active: false, ghost: false, size: :md, extra: nil)`
 - `lc_button_class(variant: :primary, tone: :default, size: :md, block: false, extra: nil)`
-- `lc_select_trigger_class(size: :md, block: false, extra: nil)`
+- `lc_select_trigger_class(variant: :outline, size: :md, block: false, extra: nil)`
 - `lc_icon_button_class(shape: :circle, size: :md, icon_size: size, variant: :ghost, tone: :default, extra: nil)`
 - `lc_card_class(interactive: false, padding: :md, extra: nil)`
 - `lc_choice_label_class(card: false, extra: nil)`

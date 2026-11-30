@@ -640,7 +640,7 @@
         {
           "title": "Select trigger",
           "url": "https://ui.lostcoords.com/components/button",
-          "erb": "<%= lc_menu id: \"my-component-menu\", label: \"Member\", align: :start do |menu| %>\n  <% menu.trigger(class: \"min-w-44\") { |attrs| lc_select_trigger \"All members\", **attrs } %>\n  <%= lc_menu_option \"All members\", checked: true %>\n  <%= lc_menu_option \"Alex\", checked: false %>\n  <%= lc_menu_option \"Sam\", checked: false %>\n<% end %>"
+          "erb": "<%= lc_menu id: \"my-component-menu\", label: \"Member\", align: :start do |menu| %>\n  <% menu.trigger(class: \"min-w-44\") { |attrs| lc_select_trigger \"All members\", **attrs } %>\n  <%= lc_menu_option \"All members\", checked: true %>\n  <%= lc_menu_option \"Alex\", checked: false %>\n  <%= lc_menu_option \"Sam\", checked: false %>\n<% end %>\n<%= lc_menu id: \"my-component-currency\", label: \"Show amounts in\", align: :end do |menu| %>\n  <% menu.trigger { |attrs| lc_select_trigger \"EUR\", variant: :filled, size: :sm, **attrs } %>\n  <%= lc_menu_option \"EUR\", checked: true %>\n  <%= lc_menu_option \"JPY\", checked: false %>\n  <%= lc_menu_option \"USD\", checked: false %>\n<% end %>"
         },
         {
           "title": "Turbo confirm",
@@ -684,7 +684,7 @@
         {
           "title": "Select trigger",
           "url": "https://ui.lostcoords.com/components/button",
-          "erb": "<%= lc_menu id: \"my-component-menu\", label: \"Member\", align: :start do |menu| %>\n  <% menu.trigger(class: \"min-w-44\") { |attrs| lc_select_trigger \"All members\", **attrs } %>\n  <%= lc_menu_option \"All members\", checked: true %>\n  <%= lc_menu_option \"Alex\", checked: false %>\n  <%= lc_menu_option \"Sam\", checked: false %>\n<% end %>"
+          "erb": "<%= lc_menu id: \"my-component-menu\", label: \"Member\", align: :start do |menu| %>\n  <% menu.trigger(class: \"min-w-44\") { |attrs| lc_select_trigger \"All members\", **attrs } %>\n  <%= lc_menu_option \"All members\", checked: true %>\n  <%= lc_menu_option \"Alex\", checked: false %>\n  <%= lc_menu_option \"Sam\", checked: false %>\n<% end %>\n<%= lc_menu id: \"my-component-currency\", label: \"Show amounts in\", align: :end do |menu| %>\n  <% menu.trigger { |attrs| lc_select_trigger \"EUR\", variant: :filled, size: :sm, **attrs } %>\n  <%= lc_menu_option \"EUR\", checked: true %>\n  <%= lc_menu_option \"JPY\", checked: false %>\n  <%= lc_menu_option \"USD\", checked: false %>\n<% end %>"
         },
         {
           "title": "Split button",
@@ -1082,13 +1082,13 @@
     },
     {
       "name": "lc_select_trigger",
-      "signature": "lc_select_trigger(label = nil, size: :md, block: false, **attributes, &content)",
+      "signature": "lc_select_trigger(label = nil, variant: :outline, size: :md, block: false, **attributes, &content)",
       "url": "https://ui.lostcoords.com/components/button#lc_select_trigger",
       "examples": [
         {
           "title": "Select trigger",
           "url": "https://ui.lostcoords.com/components/button",
-          "erb": "<%= lc_menu id: \"my-component-menu\", label: \"Member\", align: :start do |menu| %>\n  <% menu.trigger(class: \"min-w-44\") { |attrs| lc_select_trigger \"All members\", **attrs } %>\n  <%= lc_menu_option \"All members\", checked: true %>\n  <%= lc_menu_option \"Alex\", checked: false %>\n  <%= lc_menu_option \"Sam\", checked: false %>\n<% end %>"
+          "erb": "<%= lc_menu id: \"my-component-menu\", label: \"Member\", align: :start do |menu| %>\n  <% menu.trigger(class: \"min-w-44\") { |attrs| lc_select_trigger \"All members\", **attrs } %>\n  <%= lc_menu_option \"All members\", checked: true %>\n  <%= lc_menu_option \"Alex\", checked: false %>\n  <%= lc_menu_option \"Sam\", checked: false %>\n<% end %>\n<%= lc_menu id: \"my-component-currency\", label: \"Show amounts in\", align: :end do |menu| %>\n  <% menu.trigger { |attrs| lc_select_trigger \"EUR\", variant: :filled, size: :sm, **attrs } %>\n  <%= lc_menu_option \"EUR\", checked: true %>\n  <%= lc_menu_option \"JPY\", checked: false %>\n  <%= lc_menu_option \"USD\", checked: false %>\n<% end %>"
         },
         {
           "title": "Icon trigger, hints, choices and groups",
@@ -2292,7 +2292,7 @@
     "lc_badge_class(tone: :neutral, shape: :rounded, extra: nil)",
     "lc_toggle_class(active: false, ghost: false, size: :md, extra: nil)",
     "lc_button_class(variant: :primary, tone: :default, size: :md, block: false, extra: nil)",
-    "lc_select_trigger_class(size: :md, block: false, extra: nil)",
+    "lc_select_trigger_class(variant: :outline, size: :md, block: false, extra: nil)",
     "lc_icon_button_class(shape: :circle, size: :md, icon_size: size, variant: :ghost, tone: :default, extra: nil)",
     "lc_card_class(interactive: false, padding: :md, extra: nil)",
     "lc_choice_label_class(card: false, extra: nil)",
