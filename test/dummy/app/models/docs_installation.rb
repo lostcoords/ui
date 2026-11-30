@@ -13,7 +13,6 @@ module DocsInstallation
       @import "tailwindcss/preflight.css" layer(base);
       @import "tailwindcss/utilities.css" layer(utilities);
 
-      @plugin "@tailwindcss/typography";
 
       @import "../builds/tailwind/lostcoords_ui.css";
     CSS

@@ -47,6 +47,30 @@ test.describe("prose on the foundations page", () => {
   }
 })
 
+// The prose rules have no specificity and sit in the component layer.
+test("a utility on a paragraph or a heading in prose wins over the prose margin", async ({
+  page,
+}) => {
+  await visit(page, "components/foundations")
+  const margins = await page.locator("#example-5 .lc-prose").evaluate((prose) => {
+    const [heading, paragraph] = [
+      prose.querySelector("h3"),
+      prose.querySelectorAll(":scope > p")[1],
+    ]
+    const utilities = document.createElement("style")
+    utilities.textContent =
+      "@layer utilities { .probe-none { margin-block-start: 0 } .probe-wide { margin-block-start: 2rem } }"
+    document.head.append(utilities)
+    heading.classList.add("probe-none")
+    paragraph.classList.add("probe-wide")
+    return [
+      getComputedStyle(heading).marginBlockStart,
+      getComputedStyle(paragraph).marginBlockStart,
+    ]
+  })
+  expect(margins).toEqual(["0px", "32px"])
+})
+
 test.describe("inline code in prose", () => {
   // A <code> appended to the first prose paragraph on the foundations page.
   const measure = async (page) => {

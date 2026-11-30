@@ -1,44 +1,17 @@
-@layer utilities {
+/* lc_prose: long-form text. It styles the elements rendered Markdown produces, so it needs no
+   typography plugin. Every rule stops at .not-prose, for an app control embedded in an
+   article, and has no specificity in the component layer: a class or a utility on a paragraph or
+   a heading wins. --lc-reading-size, --lc-reading-leading, --lc-reading-measure,
+   --lc-reading-flow (the space between blocks) and --lc-reading-heading-leading tune it. */
+@layer components.lc {
   .lc-prose {
-    --tw-prose-body: var(--muted-foreground);
-    --tw-prose-headings: var(--foreground);
-    --tw-prose-lead: var(--muted-foreground);
-    --tw-prose-links: var(--primary);
-    --tw-prose-bold: var(--foreground);
-    --tw-prose-counters: var(--muted-foreground);
-    --tw-prose-bullets: var(--muted-foreground);
-    --tw-prose-hr: var(--border);
-    --tw-prose-quotes: var(--foreground);
-    --tw-prose-quote-borders: var(--border);
-    --tw-prose-captions: var(--muted-foreground);
-    --tw-prose-code: var(--foreground);
-    --tw-prose-pre-code: var(--foreground);
-    --tw-prose-pre-bg: var(--muted);
-    --tw-prose-th-borders: var(--border);
-    --tw-prose-td-borders: var(--border);
+    --lc-prose-flow: var(--lc-reading-flow, 1.25em);
 
-    & :where(p, ul, ol, dl, blockquote, pre, table, figure, hr):not(:where(.not-prose, .not-prose *)) {
-      margin-block: var(--lc-reading-flow, 1.25em) 0;
-    }
-
-    & :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
-      margin-block: calc(var(--lc-reading-flow, 1.25em) * 1.6) 0;
-      font-family: var(--font-display, inherit);
-      line-height: var(--lc-reading-heading-leading, 1.25);
-      text-wrap: balance;
-    }
-
-    & :where(h1, h2, h3, h4) + :where(p, ul, ol):not(:where(.not-prose, .not-prose *)) {
-      margin-block-start: calc(var(--lc-reading-flow, 1.25em) * 0.5);
-    }
-
-    & :where(li > p, li > ul, li > ol):not(:where(.not-prose, .not-prose *)) {
-      margin-block-start: calc(var(--lc-reading-flow, 1.25em) * 0.5);
-    }
-
-    & > :where(:first-child):not(:where(.not-prose, .not-prose *)) {
-      margin-block-start: 0;
-    }
+    min-inline-size: 0;
+    max-inline-size: var(--lc-reading-measure, 65ch);
+    color: var(--muted-foreground);
+    font-size: var(--lc-reading-size, 1rem);
+    line-height: var(--lc-reading-leading, 1.75);
 
     &:lang(ja) {
       letter-spacing: 0.02em;
@@ -46,31 +19,158 @@
       word-break: normal;
       overflow-wrap: anywhere;
     }
+  }
 
-    &:lang(ja) :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
-      line-height: var(--lc-reading-heading-leading, 1.4);
-      letter-spacing: normal;
+  /* At no specificity, so a class on an element in prose wins whatever the order. */
+  :where(.lc-prose) {
+    & :where(p, ul, ol, dl, blockquote, pre, table, figure, hr, img, picture, video):not(:where(.not-prose, .not-prose *)) { margin-block: var(--lc-prose-flow) 0; }
+
+    & :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
+      margin-block: calc(var(--lc-prose-flow) * 1.6) 0;
+      color: var(--foreground);
+      font-family: var(--font-display, inherit);
+      font-weight: 600;
+      line-height: var(--lc-reading-heading-leading, 1.25);
+      text-wrap: balance;
+
+      &:lang(ja) {
+        line-height: var(--lc-reading-heading-leading, 1.4);
+        letter-spacing: normal;
+        word-break: auto-phrase;
+      }
+
+      & + :is(p, ul, ol) { margin-block-start: calc(var(--lc-prose-flow) * 0.5); }
     }
-  }
 
-  @supports (word-break: auto-phrase) {
-    .lc-prose:lang(ja) :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
-      word-break: auto-phrase;
+    & :where(h1):not(:where(.not-prose, .not-prose *)) {
+      font-size: 2.25em;
+      font-weight: 800;
     }
-  }
-}
 
-@layer utilities {
-  .lc-prose :where(code):not(:where(pre code)) {
-    @apply lc-inline-code;
-  }
-}
+    & :where(h2):not(:where(.not-prose, .not-prose *)) {
+      font-size: 1.5em;
+      font-weight: 700;
+    }
 
-@layer utilities {
-  /* A heading's link to itself keeps the heading's look, not a link's. */
-  .lc-prose .lc-anchor {
-    color: inherit;
-    font-weight: inherit;
-    text-decoration: none;
+    & :where(h3):not(:where(.not-prose, .not-prose *)) { font-size: 1.25em; }
+
+    & > :where(:first-child):not(:where(.not-prose, .not-prose *)) { margin-block-start: 0; }
+
+    & :where(a):not(:where(.not-prose, .not-prose *)) {
+      color: var(--primary);
+      font-weight: 500;
+      text-decoration: underline;
+    }
+
+    /* A heading's link to itself keeps the heading's look, not a link's. */
+    & :where(a.lc-anchor):not(:where(.not-prose, .not-prose *)) {
+      color: inherit;
+      font-weight: inherit;
+      text-decoration: none;
+    }
+
+    & :where(strong, dt, th):not(:where(.not-prose, .not-prose *)) {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+
+    & :where(ul):not(:where(.not-prose, .not-prose *)) {
+      padding-inline-start: 1.625em;
+      list-style: disc;
+    }
+
+    & :where(ol):not(:where(.not-prose, .not-prose *)) {
+      padding-inline-start: 1.625em;
+      list-style: decimal;
+    }
+
+    & :where(li):not(:where(.not-prose, .not-prose *)) {
+      margin-block: 0.5em;
+      padding-inline-start: 0.375em;
+
+      &::marker { color: var(--muted-foreground); }
+      & > :is(p, ul, ol) { margin-block-start: calc(var(--lc-prose-flow) * 0.5); }
+    }
+
+    & :where(dd):not(:where(.not-prose, .not-prose *)) {
+      margin-block-start: 0.5em;
+      padding-inline-start: 1.625em;
+    }
+
+    & :where(hr):not(:where(.not-prose, .not-prose *)) {
+      margin-block: calc(var(--lc-prose-flow) * 2.4);
+      border: 0;
+      border-block-start: thin solid var(--border);
+    }
+
+    & :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+      padding-inline-start: 1em;
+      border-inline-start: var(--spacing) solid var(--border);
+      color: var(--foreground);
+      font-style: italic;
+      font-weight: 500;
+      quotes: "\201C" "\201D" "\2018" "\2019";
+
+      & > p:first-of-type::before { content: open-quote; }
+      & > p:last-of-type::after { content: close-quote; }
+      & > :first-child { margin-block-start: 0; }
+    }
+
+    & :where(figure > *):not(:where(.not-prose, .not-prose *)) { margin-block: 0; }
+
+    & :where(figcaption):not(:where(.not-prose, .not-prose *)) {
+      margin-block-start: 0.857em;
+      color: var(--muted-foreground);
+      font-size: 0.875em;
+      line-height: 1.43;
+    }
+
+    & :where(code:not(pre code)):not(:where(.not-prose, .not-prose *)) { @apply lc-inline-code; }
+
+    & :where(kbd):not(:where(.not-prose, .not-prose *)) {
+      padding: 0.1875em 0.375em;
+      border-radius: --theme(--radius-sm inline);
+      box-shadow: 0 0 0 thin var(--border), 0 calc(var(--spacing) * 0.5) 0 var(--border);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.875em;
+      font-weight: 500;
+    }
+
+    & :where(pre):not(:where(.not-prose, .not-prose *)) {
+      padding: 0.857em 1.143em;
+      overflow-x: auto;
+      border-radius: --theme(--radius-md inline);
+      background: var(--muted);
+      color: var(--foreground);
+      font-size: 0.875em;
+      line-height: 1.714;
+    }
+
+    & :where(table):not(:where(.not-prose, .not-prose *)) {
+      inline-size: 100%;
+      font-size: 0.875em;
+      line-height: 1.714;
+      text-align: start;
+    }
+
+    & :where(thead):not(:where(.not-prose, .not-prose *)) { border-block-end: thin solid var(--border); }
+    & :where(tbody tr:not(:last-child)):not(:where(.not-prose, .not-prose *)) { border-block-end: thin solid var(--border); }
+    & :where(tfoot):not(:where(.not-prose, .not-prose *)) { border-block-start: thin solid var(--border); }
+
+    & :where(th):not(:where(.not-prose, .not-prose *)) {
+      padding: 0 0.571em 0.571em;
+      text-align: start;
+      vertical-align: bottom;
+    }
+
+    & :where(td):not(:where(.not-prose, .not-prose *)) {
+      padding: 0.571em;
+      text-align: start;
+      vertical-align: baseline;
+    }
+
+    & :where(:is(th, td):first-child):not(:where(.not-prose, .not-prose *)) { padding-inline-start: 0; }
+    & :where(:is(th, td):last-child):not(:where(.not-prose, .not-prose *)) { padding-inline-end: 0; }
   }
 }

@@ -20,15 +20,12 @@ module Lostcoords::Ui
 
       assert_equal "ja", prose["lang"]
       assert_equal "title", prose["aria-labelledby"]
-      assert_includes prose["class"].split, "prose"
-      assert_includes prose["class"].split, "lc-prose"
-      assert_includes prose["class"].split, "mx-auto"
-      assert_includes prose["class"].split, "w-full"
+      assert_equal %w[lc-prose mx-auto w-full], prose["class"].split, "no typography plugin class"
       assert_equal "<script> & text", prose.at_css("p").text
       assert_nil prose.at_css("script")
     end
 
-    test "reading wrappers retain the plugin escape hatch for interactive content" do
+    test "a .not-prose element inside opts interactive content out" do
       html = view.lc_prose do
         view.tag.div(class: "not-prose") { view.lc_button("Continue") }
       end
@@ -39,10 +36,7 @@ module Lostcoords::Ui
     test "reading size measure and leading allow ordinary utility overrides" do
       prose = fragment(view.lc_prose(class: "max-w-none text-lg leading-relaxed") { "Text" }).at_css("div")
 
-      assert_includes prose["class"].split, "max-w-none"
-      assert_includes prose["class"].split, "text-lg"
-      assert_includes prose["class"].split, "leading-relaxed"
-      assert_not_includes prose["class"], "--lc-reading-measure"
+      assert_equal %w[lc-prose max-w-none text-lg leading-relaxed], prose["class"].split
       assert_not_includes prose["class"], "--lc-reading-size"
       assert_not_includes prose["class"], "--lc-reading-leading"
     end
