@@ -121,6 +121,16 @@ class HomeTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "--color-primary"
   end
 
+  test "an option's values in the inputs table come from the kit's own lists" do
+    get component_path(component: :toast, format: :html)
+
+    assert_response :success
+    assert_select "[aria-label='lc_toast_region inputs'] tr", text: /placement.*:bottom_end · :bottom_center · :top_end · :top_center/m
+    get component_path(component: :dialog, format: :html)
+
+    assert_select "[aria-label='lc_dialog inputs'] tr", text: /trigger_variant.*:primary · :secondary · :outline · :ghost · :glass · :inset/m
+  end
+
   test "a component that does not exist returns not found" do
     get component_path(component: "missing", format: :html)
 

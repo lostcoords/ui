@@ -54,39 +54,16 @@ module ShowcaseHelper
     end
   end
 
+  # The Values column of a helper's inputs table. A set of values comes from the kit (DocsOptions);
+  # the rest describe what the input takes.
   def showcase_choices(name, signature, parameter)
-    ui = Lostcoords::Ui
-    choices = {
-      lc_button: { variant: ui::Button::VARIANTS, size: ui::Button::SIZES },
-      lc_button_link_to: { variant: ui::Button::VARIANTS, size: ui::Button::SIZES },
-      lc_copy_button: { variant: ui::Button::VARIANTS, size: ui::Button::SIZES },
-      lc_button_to: { variant: ui::Button::VARIANTS, size: ui::Button::SIZES },
-      lc_icon_button: { shape: ui::IconButton::SHAPES, size: ui::Button::SIZES, icon_size: ui::Button::SIZES, variant: ui::Button::VARIANTS },
-      lc_badge: { tone: ui::Badge::TONES, shape: ui::Badge::SHAPES },
-      lc_avatar: { size: ui::Avatar::SIZES },
-      lc_icon_badge: { size: ui::IconBadge::SIZES, shape: ui::IconBadge::SHAPES, tone: ui::Badge::TONES },
-      lc_toggle: { size: ui::Button::SIZES },
-      lc_select_trigger: { variant: ui::SelectTrigger::VARIANTS, size: ui::Button::SIZES, popup: ui::SelectTrigger::POPUPS },
-      lc_checkbox: { shape: ui::Choice::CHECKBOX_SHAPES },
-      lc_input: { size: ui::Button::SIZES, type: ui::Input::TYPES, variant: ui::Input::VARIANTS },
-      lc_select: { size: ui::Button::SIZES },
-      lc_card: { padding: ui::Card::PADDINGS, tone: ui::Card::TONES },
-      lc_dialog: { kind: ui::Dialog::KINDS, size: ui::Dialog::SIZES, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES }, lc_sheet: { size: ui::Dialog::SIZES },
-      lc_alert: { tone: ui::Alert::TONES },
-      lc_toast: { tone: ui::Alert::TONES },
-      lc_spinner: { size: ui::Spinner::SIZES },
-      lc_menu: { align: ui::Panel::ALIGNS, side: ui::Panel::SIDES, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
-      lc_popover: { align: ui::Panel::ALIGNS, side: ui::Panel::SIDES, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
-      lc_menu_option: { tone: ui::Menu::TONES }, lc_menu_radio: { tone: ui::Menu::TONES }, lc_menu_checkbox: { tone: ui::Menu::TONES },
-      lc_split: { aside: ui::Layout::SPLIT_ASIDES },
-      lc_columns: { count: ui::Layout::COLUMN_COUNTS }
-    }.dig(name, parameter)
-    return choices.map { |key| ":#{key}" }.join(" · ") if choices
-    return ":start · :end" if parameter == :icon_position
+    if name.to_s.start_with?("lc_")
+      values = DocsOptions.for(name.to_sym, signature, -> { controller.view_context })[parameter]
+      return values.join(" · ") if values
+    end
     return "Heroicon name; spacing is handled automatically" if parameter == :icon
     return "Native HTML attributes; class:, data: and aria: merge with defaults" if %i[attrs attributes].include?(parameter)
     return "Captured Rails ERB content" if showcase_parameters(signature).to_h[parameter] == "Captured block"
-    return "fit · medium large · large" if parameter == :detents
     return "Your own copy of the catalog; the engine serves one by default" if parameter == :catalog_url
     return "Accessible name, visible where applicable" if parameter == :label
     return "true · false" if %w[true false].include?(showcase_parameters(signature).to_h[parameter])

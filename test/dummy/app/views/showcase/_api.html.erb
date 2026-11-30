@@ -21,7 +21,7 @@
   <%= lc_card do %>
     <%= lc_heading "Styling and extension", level: 3, size: :subheading %>
     <div class="flex flex-col gap-content text-small text-muted-foreground">
-    <p>Use <code>class:</code> to merge utilities, native attributes for application behavior, and the <a href="<%= theming_path %>" class="lc-link">theming guide</a> for the shared palette. For custom markup, the <a href="https://github.com/lostcoords/ui#advanced-style-composition" class="lc-link">advanced class helpers</a> expose the same styles, including glass surfaces and class merging.</p>
+    <p>Use <code>class:</code> to merge utilities, native attributes for application behavior, and the <a href="<%= theming_path %>" class="lc-link">theming guide</a> for the shared palette and each component's <code>--lc-*</code> settings. For your own markup, the <code>lc-*</code> classes give the same look: a root class alone is the helper's defaults, as in <code>class="lc-button lc-button--secondary"</code>.</p>
     <p><a href="/api.json" class="lc-link">API JSON</a> · <a href="/llms.txt" class="lc-link">LLM reference</a></p>
     </div>
   <% end %>
