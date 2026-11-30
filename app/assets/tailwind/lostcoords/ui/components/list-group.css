@@ -1,0 +1,227 @@
+/* lc_list_group and its rows, as in iOS settings: each row is its own card-coloured panel, a
+   hairline apart, and the group rounds and clips its corners, so a row's hover fill rounds with
+   it. A row is a card surface: muted fills inside it switch to the page background. */
+@layer components.lc {
+  .lc-list-section {
+    display: grid;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+
+    & > :is([data-slot="list-heading"], [data-slot="list-footnote"]) {
+      margin: 0;
+      padding-inline: --theme(--spacing-content inline);
+      color: var(--muted-foreground);
+
+      @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+    }
+
+    & > [data-slot="list-heading"] {
+      @apply text-label;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+    }
+
+    & > [data-slot="list-footnote"] {
+      @apply text-small;
+
+      & a {
+        color: var(--foreground);
+        text-decoration: underline;
+        text-underline-offset: var(--spacing);
+      }
+    }
+  }
+
+  .lc-list-group {
+    display: grid;
+    gap: calc(var(--spacing) * 0.5);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    overflow: clip;
+    border-radius: --theme(--radius-3xl inline);
+    list-style: none;
+
+    /* A row a stream removed, or a hidden one, leaves no gap. */
+    & > li:empty { display: none; }
+    & > li { min-inline-size: 0; }
+
+    /* Forced-colors mode drops the rows' fills, so the group and its rows draw edges. */
+    @media (forced-colors: active) {
+      gap: 0;
+      border: thin solid CanvasText;
+
+      & > li + li { border-block-start: thin solid CanvasText; }
+    }
+  }
+
+  .lc-list-row {
+    --lc-surface: var(--card);
+    --lc-tile-bg: var(--background);
+
+    display: block;
+    min-inline-size: 0;
+    padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
+    background: var(--lc-surface);
+    color: var(--card-foreground);
+    text-decoration: none;
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+  }
+
+  .lc-list-row--padding-none { padding: 0; }
+
+  /* A row that is a link, or that holds a stretched link, hovers like a menu item. */
+  a.lc-list-row:hover, .lc-list-choice:hover, .lc-list-row:has(.lc-link--stretch):hover { --lc-surface: var(--accent); }
+  a.lc-list-row:focus-visible, .lc-list-row:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring-inset; }
+
+  /* The row layout: an icon, the title over its subtitle, then whatever trails. */
+  .lc-list-item {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    min-inline-size: 0;
+    min-block-size: --spacing(16);
+    padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
+    text-align: start;
+
+    @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+  }
+
+  [data-slot="list-icon"] {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: --spacing(10);
+    block-size: --spacing(10);
+    border-radius: --theme(--radius-pill inline);
+    background: var(--lc-tile-bg, var(--muted));
+
+    & > svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+  }
+
+  [data-slot="list-text"] {
+    display: grid;
+    flex: 1;
+    gap: calc(var(--spacing) * 0.5);
+    min-inline-size: 0;
+  }
+
+  [data-slot="list-title"] { font-weight: 600; }
+
+  [data-slot="list-subtitle"] {
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+
+    @apply text-small;
+  }
+
+  /* A label around a hidden radio or checkbox: the chosen row fills, bolds and shows a trailing
+     check, as a menuitemradio does. The row shows the focus ring while its input has focus. */
+  .lc-list-choice {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    cursor: pointer;
+
+    & > [data-slot="list-check"] {
+      flex-shrink: 0;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+      margin-inline-start: auto;
+      color: var(--primary);
+      visibility: hidden;
+    }
+
+    &:has(:checked) {
+      font-weight: 600;
+
+      @apply bg-primary-soft;
+
+      & > [data-slot="list-check"] { visibility: visible; }
+
+      /* Forced-colors mode drops the fill; the check stays, and the row takes an edge. */
+      @media (forced-colors: active) { outline: thin solid Highlight; outline-offset: calc(var(--spacing) * -0.5); }
+    }
+
+    &:has(:focus-visible) { @apply lc-focus-ring-inset; }
+
+    &:has(:disabled) {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  /* A form row: the label column, then the control. In a narrow row the label is its icon alone. */
+  .lc-list-field {
+    container-type: inline-size;
+    display: block;
+    min-inline-size: 0;
+    margin: 0;
+    padding: --spacing(2.5) --theme(--spacing-content inline);
+    border: 0;
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+
+    /* Text fields always show focus, so the row answers :focus: WebKit's date field holds focus on
+       an inner segment and never matches :focus-visible. */
+    &:has(.lc-input--plain:focus) {
+      background: var(--accent);
+
+      @apply lc-focus-ring-inset;
+    }
+
+    & > [data-slot="list-field-grid"] {
+      display: grid;
+      grid-template-columns: --spacing(5) minmax(0, 1fr);
+      align-items: center;
+      gap: --theme(--spacing-related inline) --theme(--spacing-heading inline);
+      min-block-size: --spacing(9);
+
+      @container (width >= 28rem) { grid-template-columns: 8rem minmax(0, 1fr); }
+    }
+
+    & [data-slot="list-field-label"] {
+      display: flex;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      color: var(--muted-foreground);
+
+      @apply text-label;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+
+      & svg {
+        flex-shrink: 0;
+        inline-size: --spacing(5);
+        block-size: --spacing(5);
+      }
+
+      @container (width >= 28rem) {
+        & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+      }
+
+      /* The label's text stays its accessible name while only the icon shows. */
+      @container (width < 28rem) {
+        & > [data-slot="list-field-text"] {
+          position: absolute;
+          inline-size: calc(var(--spacing) * 0.25);
+          block-size: calc(var(--spacing) * 0.25);
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
+  /* A group of controls: the label sits at the top of the row, a control's height tall. */
+  fieldset.lc-list-field [data-slot="list-field-label"] {
+    align-self: start;
+    min-block-size: var(--spacing-control-sm);
+  }
+}

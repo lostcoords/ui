@@ -22,7 +22,7 @@
         .lc-icon-button--square, .lc-select-trigger--field, .lc-card, .lc-alert, .lc-badge:not(.lc-badge--pill),
         .lc-icon-badge:not(.lc-icon-badge--circle, .lc-icon-badge--plain),
         .lc-input:not(.lc-input--filled, .lc-input--plain), .lc-input-group:not(.lc-input-group--filled), .lc-textarea, .lc-select select,
-        .lc-choice--card,
+        .lc-choice--card, .lc-list-group, .lc-row-link,
         .lc-toggle-group--segmented, .lc-toggle-group--segmented :is([data-slot="toggle-group-item"], [role="tab"])
       ) {
       --lc-squircle: 1.333;

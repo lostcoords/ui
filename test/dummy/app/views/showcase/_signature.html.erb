@@ -4,15 +4,13 @@
   <%= render "showcase/source_code", source: signature, id: "#{id}-signature", language: :ruby, label: "#{title} signature" %>
   <% parameters = showcase_parameters(definition) %>
   <% if parameters.any? %>
-    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="<%= title %> inputs">
-      <%= lc_table class: "min-w-80" do %>
+    <%= lc_table label: "#{title} inputs", class: "min-w-80" do %>
         <thead><tr><th scope="col">Input</th><th scope="col">Default</th><th scope="col">Values</th></tr></thead>
         <tbody>
           <% parameters.each do |parameter, default| %>
             <tr><td class="align-top font-mono text-xs"><%= parameter %></td><td class="align-top font-mono text-xs"><%= default %></td><td class="align-top text-xs text-muted-foreground"><%= showcase_choices(name, definition, parameter) %></td></tr>
           <% end %>
         </tbody>
-      <% end %>
-    </div>
+    <% end %>
   <% end %>
 </div>

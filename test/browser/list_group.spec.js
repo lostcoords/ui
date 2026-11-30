@@ -1,26 +1,31 @@
 import { expect, test, visit } from "./support.js"
 
 test.describe("list group rows", () => {
+  // The group's own corners, which clip its rows, and the gaps between its list items.
   const rows = (page) =>
     page.evaluate(() => {
       const group = document.querySelector("[data-slot=list-group]")
-      const list = [...group.querySelectorAll(":scope > [data-slot=list-row]")]
-      const radius = (row, corner) => parseFloat(getComputedStyle(row)[corner])
+      const items = [...group.querySelectorAll(":scope > li")]
+      const style = getComputedStyle(group)
       return {
-        gaps: list
+        gaps: items
           .slice(1)
           .map(
-            (row, index) =>
-              row.getBoundingClientRect().top - list[index].getBoundingClientRect().bottom,
+            (item, index) =>
+              item.getBoundingClientRect().top - items[index].getBoundingClientRect().bottom,
           ),
-        firstTop: radius(list[0], "borderTopLeftRadius"),
-        firstBottom: radius(list[0], "borderBottomLeftRadius"),
-        middle: radius(list[1], "borderTopLeftRadius") + radius(list[1], "borderBottomLeftRadius"),
-        lastBottom: radius(list.at(-1), "borderBottomLeftRadius"),
+        children: [...group.children].map((child) => child.localName),
+        corners: [style.borderTopLeftRadius, style.borderBottomRightRadius].map(Number.parseFloat),
+        clips: style.overflow,
+        rowCorners: items
+          .flatMap((item) => [...item.children])
+          .map((row) => Number.parseFloat(getComputedStyle(row).borderTopLeftRadius)),
       }
     })
   const linked = (page) =>
-    page.locator("[data-slot=list-row]").filter({ has: page.locator("[data-slot=list-link]") })
+    page
+      .locator("[data-slot=list-row]")
+      .filter({ has: page.locator("[data-slot=list-link][href$='#laptop']") })
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/list_group")
@@ -32,18 +37,16 @@ test.describe("list group rows", () => {
     for (const gap of gaps) expect(Math.abs(gap - 2), JSON.stringify(gaps)).toBeLessThan(0.5)
   })
 
-  test("only the first row's top corners round", async ({ page }) => {
-    const { firstTop, firstBottom } = await rows(page)
-    expect(firstTop).toBeGreaterThan(0)
-    expect(firstBottom).toBe(0)
+  test("the group is a list of list items", async ({ page }) => {
+    const { children } = await rows(page)
+    expect(new Set(children)).toEqual(new Set(["li"]))
   })
 
-  test("middle rows are square", async ({ page }) => {
-    expect((await rows(page)).middle).toBe(0)
-  })
-
-  test("the last row's bottom corners round", async ({ page }) => {
-    expect((await rows(page)).lastBottom).toBeGreaterThan(0)
+  test("the group rounds and clips its corners, and its rows are square", async ({ page }) => {
+    const { corners, clips, rowCorners } = await rows(page)
+    expect(Math.min(...corners)).toBeGreaterThan(0)
+    expect(clips).toBe("clip")
+    expect(Math.max(...rowCorners)).toBe(0)
   })
 
   test("a click anywhere in a linked row follows its title", async ({ page }) => {

@@ -1,7 +1,6 @@
 <%# locals: (tokens:, id:) %>
 <% caption = id == "theme-color-table" ? "Theme colors" : "Style settings" %>
-<div class="overflow-x-auto" tabindex="0" role="region" aria-label="<%= caption %>">
-  <%= lc_table id: id, class: "min-w-[42rem]" do %>
+<%= lc_table label: caption, id: id, class: "min-w-[42rem]" do %>
     <caption class="sr-only"><%= caption %></caption>
     <thead>
       <tr>
@@ -32,4 +31,3 @@
       </tbody>
     <% end %>
   <% end %>
-</div>

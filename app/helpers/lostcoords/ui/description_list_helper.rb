@@ -1,10 +1,10 @@
 module Lostcoords::Ui
   module DescriptionListHelper
-    # Yields a builder; `list.item "Owner", "Ada"` or `list.item("Owner") { … }` adds a row.
-    # Rows stack on phones and sit in two columns from the sm breakpoint.
+    # Terms and their details. It yields a builder: `list.item "Owner", "Ada"` or
+    # `list.item("Owner") { … }` adds a row. A row stacks while the list is narrow and sits in two
+    # columns once the list itself is wide enough, wherever it is on the page.
     def lc_description_list(**attributes, &block)
-      defaults = { class: "m-0 min-w-0 [&>div+div]:lc-hairline-t [&>div:first-child]:pt-0 [&>div:last-child]:pb-0", data: { slot: "description-list" } }
-      tag.dl(**lc_legacy_attributes(defaults, attributes)) do
+      tag.dl(**lc_attributes({ class: "lc-description-list", data: { slot: "description-list" } }, attributes)) do
         capture(Parts::DescriptionList.new(self), &block) if block
       end
     end

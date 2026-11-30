@@ -235,7 +235,7 @@ module Showcase
         Example.new(:row_link, "Row links in a card", :bare),
         Example.new(:list_field, "Form rows", :panel),
         Example.new(:list_choice, "Choice rows", :bare)
-      ], %i[lc_list_section lc_list_group lc_list_row lc_list_item lc_list_field lc_row_link]),
+      ], %i[lc_list_section lc_list_group lc_list_row lc_list_choice lc_list_item lc_list_field lc_row_link]),
       Section.new(:emoji, "Emoji picker", "Search, categories and skin tones.", [
         Example.new(:html, "Emoji picker", :panel)
       ], %i[lc_emoji_picker])

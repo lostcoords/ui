@@ -322,10 +322,10 @@ module Lostcoords::Ui
 
     class DescriptionList < Base
       def item(term, detail = nil, **attributes, &block)
-        part(:div, "description-item", "grid min-w-0 gap-tight py-heading sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-content", attributes) do
+        view.tag.div(**attrs({ data: { slot: "description-item" } }, attributes)) do
           view.safe_join([
-            view.tag.dt(term, class: "text-label text-muted-foreground", data: { slot: "description-term" }),
-            view.tag.dd(block ? view.capture(&block) : detail, class: "m-0 min-w-0 text-body text-foreground [overflow-wrap:anywhere]", data: { slot: "description-detail" })
+            view.tag.dt(term, data: { slot: "description-term" }),
+            view.tag.dd(block ? view.capture(&block) : detail, data: { slot: "description-detail" })
           ])
         end
       end

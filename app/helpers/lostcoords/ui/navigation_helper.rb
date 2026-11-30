@@ -1,7 +1,5 @@
 module Lostcoords::Ui
   module NavigationHelper
-    BREADCRUMB_LINK = "rounded-sm text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline"
-
     NAV_LINK = "flex min-w-0 items-center gap-related rounded-xl lc-squircle no-underline transition-colors duration-(--lc-motion-quick) " \
       "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 " \
       "group-data-[indicator]/nav:relative group-data-[indicator]/nav:aria-[current=page]:bg-transparent group-data-[indicator]/nav:aria-[current=page]:shadow-none"
@@ -112,34 +110,6 @@ module Lostcoords::Ui
           tag.span(class: TOC_INDICATOR, aria: { hidden: true }, data: { slot: "toc-indicator", lc_toc_target: "indicator" }),
           tag.ul(links, class: "m-0 flex list-none flex-col lc-hairline-s p-0")
         ])
-      end
-    end
-
-    # The first focusable element on a page; it stays hidden until it receives keyboard focus.
-    def lc_skip_link(target = "#main", label: lc_t("lostcoords.ui.skip_link.label"), **attributes)
-      defaults = { class: "sr-only focus:not-sr-only focus:fixed focus:top-content focus:start-content focus:z-(--lc-z-toast) " \
-        "focus:rounded-xl focus:bg-popover focus:px-content focus:py-related focus:text-label focus:text-popover-foreground focus:shadow-(--lc-shadow-lg)",
-        data: { slot: "skip-link" } }
-      link_to(label, target, **lc_legacy_attributes(defaults, attributes))
-    end
-
-    # items: [[label, url], …, label]. The last item is the current page.
-    def lc_breadcrumb(items, label: lc_t("lostcoords.ui.breadcrumb.label"), **attributes)
-      items = Array(items).map { |item| Array(item) }
-      raise ArgumentError, "lc_breadcrumb needs at least one item" if items.empty?
-
-      tag.nav(**lc_legacy_attributes({ aria: { label: label }, data: { slot: "breadcrumb" } }, attributes)) do
-        tag.ol(class: "m-0 flex min-w-0 list-none flex-wrap items-center gap-tight p-0 text-small") do
-          safe_join(items.each_with_index.map do |(text, url), index|
-            current = index == items.size - 1
-            tag.li(class: "inline-flex min-w-0 items-center gap-tight", data: { slot: "breadcrumb-item" }) do
-              safe_join([
-                (current || url.nil? ? tag.span(text, class: "truncate font-medium text-foreground", aria: { current: ("page" if current) }) : link_to(text, url, class: BREADCRUMB_LINK)),
-                (lc_icon("chevron-right", variant: :mini, **{ class: "size-4 shrink-0 text-muted-foreground rtl:rotate-180", "aria-hidden": true }) unless current)
-              ].compact)
-            end
-          end)
-        end
       end
     end
 

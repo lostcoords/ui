@@ -1,0 +1,33 @@
+/* lc_row_link: a row or tile to press, inside a card or a list. It hovers --accent like list rows
+   and menu items, and the chosen row (aria-current or aria-pressed, or a label around a checked
+   control) fills with primary-soft. */
+@layer components.lc {
+  .lc-row-link {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    min-inline-size: 0;
+    padding: --theme(--spacing-related inline);
+    border-radius: --theme(--radius-2xl inline);
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    &:is(:hover, :active) {
+      --lc-surface: var(--accent);
+
+      background: var(--accent);
+    }
+
+    &:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"]) {
+      @apply bg-primary-soft;
+
+      /* Forced-colors mode drops the fill, so the chosen row takes a highlight edge. */
+      @media (forced-colors: active) { outline: calc(var(--spacing) * 0.5) solid Highlight; outline-offset: calc(var(--spacing) * -0.5); }
+    }
+
+    &:focus-visible, &:has(:focus-visible) { @apply lc-focus-ring-inset; }
+  }
+}
