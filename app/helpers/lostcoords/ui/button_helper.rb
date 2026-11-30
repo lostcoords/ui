@@ -53,16 +53,24 @@ module Lostcoords::Ui
     }.freeze
 
     SELECT_TRIGGER_BASE =
-      "inline-flex items-center justify-start gap-related min-w-0 max-w-full ps-4 pe-3 " \
-      "rounded-pill border border-input bg-transparent " \
+      "inline-flex items-center justify-start gap-related min-w-0 max-w-full ps-4 pe-3 rounded-pill border " \
       "font-sans text-base text-start text-foreground whitespace-nowrap no-underline cursor-pointer " \
-      "transition-[background-color,color] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
-      "not-disabled:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] aria-expanded:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] " \
+      "transition-[background-color,border-color,color] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
       "lc-disabled:cursor-not-allowed lc-pending:cursor-progress lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
       "[&_svg]:block [&_svg]:shrink-0 " \
       "[&>[data-icon=inline-end]]:ms-auto [&>[data-icon=inline-end]]:size-5 [&>[data-icon=inline-end]]:text-muted-foreground " \
       "motion-safe:[&>[data-icon=inline-end]]:transition-transform motion-safe:[&>[data-icon=inline-end]]:duration-(--lc-motion-quick) " \
       "aria-expanded:[&>[data-icon=inline-end]]:rotate-180"
+
+    # :outline reads as a field, like lc_select. :filled is a secondary pill with no edge, for a
+    # compact choice in a header or toolbar that sits beside filled buttons and toggles.
+    SELECT_TRIGGER_VARIANTS = {
+      outline: "border-input bg-transparent " \
+        "not-disabled:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] aria-expanded:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)]",
+      filled: "border-transparent [--lc-button-bg:var(--secondary)] bg-(--lc-button-bg) text-secondary-foreground " \
+        "not-disabled:hover:bg-[color-mix(in_oklab,var(--lc-button-bg)_94%,var(--foreground))] aria-expanded:bg-[color-mix(in_oklab,var(--lc-button-bg)_94%,var(--foreground))] " \
+        "lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_10%,transparent)]"
+    }.freeze
 
     SPLIT_BUTTON_BASE = "relative inline-flex max-w-full min-w-0 items-stretch"
 
@@ -133,9 +141,10 @@ module Lostcoords::Ui
 
     # A button that reads as a select: start-aligned content and a trailing chevron that turns while
     # aria-expanded is true. Use it for buttons that open a menu or picker.
-    def lc_select_trigger_class(size: :md, block: false, extra: nil)
+    def lc_select_trigger_class(variant: :outline, size: :md, block: false, extra: nil)
+      variant = lc_option!(:variant, variant, SELECT_TRIGGER_VARIANTS.keys)
       size = lc_option!(:size, size, TailwindHelper::CONTROL_SIZES.keys)
-      lc_tw(SELECT_TRIGGER_BASE, TailwindHelper::CONTROL_SIZES.fetch(size), ("w-full" if block), extra)
+      lc_tw(SELECT_TRIGGER_BASE, SELECT_TRIGGER_VARIANTS.fetch(variant), TailwindHelper::CONTROL_SIZES.fetch(size), ("w-full" if block), extra)
     end
 
     # The base is already a ghost button, so variant: :ghost adds nothing; tone: recolours any variant.

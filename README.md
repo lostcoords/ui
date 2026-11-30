@@ -82,7 +82,7 @@ html[data-theme="dark"] {
 }
 ```
 
-The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12` ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps. Each role points at a step: page 1 (white in light mode), cards 2, hover and secondary buttons 3, borders 6, field borders 7, secondary text 11, text 12. Reach for a step yourself, such as `var(--lc-gray-8)` for a stronger border, rather than mixing a new gray.
+The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12` ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps. Each role points at a step: page 1 (white in light mode), cards 2, hover and secondary buttons 3, borders 6, field borders 7, secondary text 11, text 12. In dark mode each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow: page #151515, card #1d1d1d, border #414141, text #e5e5e5. Reach for a step yourself, such as `var(--lc-gray-8)` for a stronger border, rather than mixing a new gray.
 
 A site keeps the default: a white page with gray cards and tiles. An app, such as a dashboard or settings screens, sets `data-surface="canvas"` on `<html>` for a gray page (step 2) with white cards and popovers, each card edged by a hairline. Dark mode looks the same either way.
 
@@ -96,7 +96,7 @@ A site keeps the default: a white page with gray cards and tiles. An app, such a
 | `--muted` `--muted-foreground` | light gray, mid gray | subtle fills; secondary text, hints, placeholders |
 | `--accent` `--accent-foreground` | gray | hovered rows and menu items, inline code |
 | `--destructive` `--success` `--warning` | | status; soft fills such as `bg-success-soft` are generated |
-| `--border` `--input` `--ring` | gray 6, gray 7 | dividers (drawn one device pixel thick, see `--lc-hairline`), field borders, focus ring |
+| `--border` `--input` `--ring` | gray 6, gray 7 (dark: halfway to the next step) | dividers (drawn one device pixel thick, see `--lc-hairline`), field borders, focus ring |
 | `--lc-hairline` | `1px`, `0.5px` on 2x screens | the width of borders, tables, tab bars and the `lc-hairline` utilities (`lc-hairline-t`, `-b`, `-s`, `-e`) |
 | `--radius` | `0.5rem` | `rounded-sm` to `rounded-3xl` and `rounded-pill`; the default keeps Tailwind's own sizes |
 | `--lc-density` | `1` | the semantic spacing and control heights below |
@@ -179,6 +179,20 @@ registerControllers(application, { only: ["lc-copy", "lc-collapsible"] })
 Omit `only` to register every library controller. Unknown identifiers raise before anything is
 registered, and repeated calls on the same application keep later overrides, so register defaults
 before application overrides.
+
+## Changes in 0.16.1
+
+- **Dark mode is a little lighter and its text softer.** Each dark surface is a 50% OKLab mix of its
+  gray step and the next one up: the page is between 1 and 2 (#151515), cards, popovers and sheets
+  between 2 and 3 (#1d1d1d), accents and cards in a sheet between 3 and 4, accents in a sheet between
+  4 and 5, borders between 6 and 7 (#414141) and field edges between 7 and 8. Text is step 12 mixed 15%
+  toward 11 (#e5e5e5) and secondary text step 11 mixed 15% toward 12 (#bcbdbd). The near-black page
+  with #eeeeee text glowed. Text stays at APCA Lc 88 or more on the page, a card and a card in a
+  sheet, and secondary text at Lc 60 or more on every surface. The 12 `--lc-gray-*` steps are
+  unchanged, so a host that reads a step directly gets the same color as before. Light is unchanged.
+- **`lc_select_trigger(variant: :filled)`** is a select trigger with the secondary fill and no outline,
+  for a compact choice in a header beside filled buttons and toggles. The default, `:outline`, still
+  reads as a field.
 
 ## Changes in 0.16.0
 
@@ -733,6 +747,9 @@ outline button takes destructive ink, a secondary button a soft destructive fill
 and a primary button becomes the filled `variant: :destructive` surface.
 `lc_select_trigger` is a button that looks like `lc_select`, for buttons that open a menu or picker. Its label
 starts at the inline start and its chevron sits at the inline end and turns while `aria-expanded` is true.
+It is outlined like a field. `variant: :filled` drops the outline for the secondary fill, for a compact choice in
+a section header or toolbar beside filled buttons and toggles, such as the currency a list is shown in. It
+darkens on hover and while open, takes `--accent` inside a card as secondary buttons do, and shows the focus ring.
 `lc_split_button` is one pill with two targets: a primary action, a link with `href:`, and a square toggle
 named by `menu_label:` that opens a menu of the block's `lc_menu_option` items. The toggle draws a divider
 from its ink and keeps its pressed fill while open. It takes the button's `variant:`, `tone:`, `size:` and
@@ -742,6 +759,7 @@ from its ink and keeps its pressed fill while open. It takes the button's `varia
 <%= lc_button_to "Archive", project_path(@project), method: :delete, variant: :destructive %>
 <%= lc_button_to "Revoke", api_key_path(@key), method: :delete, variant: :ghost, tone: :destructive %>
 <%= lc_select_trigger "All members", aria: { haspopup: "menu", expanded: false } %>
+<%= lc_select_trigger "EUR", variant: :filled, size: :sm, aria: { haspopup: "menu", expanded: false } %>
 <%= lc_split_button "Add expense", id: "add-menu", href: new_expense_path, icon: "plus", menu_label: "More ways to add" do %>
   <%= lc_menu_option "Import a CSV", icon: "arrow-down-tray" %>
 <% end %>
@@ -1568,7 +1586,7 @@ Generated by `bin/rails lostcoords:ui:builders`; `bin/lint` checks this list aga
 - `lc_badge_class(tone: :neutral, shape: :rounded, extra: nil)` (BadgeHelper)
 - `lc_toggle_class(active: false, ghost: false, size: :md, extra: nil)` (BadgeHelper)
 - `lc_button_class(variant: :primary, tone: :default, size: :md, block: false, extra: nil)` (ButtonHelper)
-- `lc_select_trigger_class(size: :md, block: false, extra: nil)` (ButtonHelper)
+- `lc_select_trigger_class(variant: :outline, size: :md, block: false, extra: nil)` (ButtonHelper)
 - `lc_icon_button_class(shape: :circle, size: :md, icon_size: size, variant: :ghost, tone: :default, extra: nil)` (ButtonHelper)
 - `lc_card_class(interactive: false, padding: :md, extra: nil)` (CardHelper)
 - `lc_choice_label_class(card: false, extra: nil)` (ChoiceHelper)

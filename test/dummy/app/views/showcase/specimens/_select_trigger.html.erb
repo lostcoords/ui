@@ -4,3 +4,9 @@
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
 <% end %>
+<%= lc_menu id: "EXAMPLE_ID-currency", label: "Show amounts in", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
+<% end %>

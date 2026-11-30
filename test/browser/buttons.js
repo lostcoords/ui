@@ -107,13 +107,54 @@ async function _verifyButtons(page) {
   )
   verify(select.fontSize === "16px", "the select trigger keeps field text at 16px")
 
-  const selectTrigger = preview("All members").locator("[data-slot=select-trigger]")
+  const selectTrigger = preview("All members").locator("[data-slot=select-trigger]").first()
   await selectTrigger.click()
   verify(
     (await selectTrigger.getAttribute("aria-expanded")) === "true",
     "the select trigger opens its menu",
   )
   await page.keyboard.press("Escape")
+
+  // The filled trigger: the secondary fill, no outline, darker on hover and while open.
+  const filled = preview("All members").locator("[data-slot=select-trigger][data-variant=filled]")
+  const filledLook = async () =>
+    filled.evaluate((trigger) => {
+      for (const animation of trigger.getAnimations()) animation.finish()
+      const style = getComputedStyle(trigger)
+      const probe = document.createElement("i")
+      probe.style.color = "var(--secondary)"
+      trigger.parentElement.append(probe)
+      const secondary = getComputedStyle(probe).color
+      probe.remove()
+      return { fill: style.backgroundColor, edge: style.borderTopColor, secondary }
+    })
+  const startTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"))
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme
+    }, theme)
+    await page.mouse.move(0, 0)
+    const rest = await filledLook()
+    verify(
+      rest.fill === rest.secondary && rest.edge === "rgba(0, 0, 0, 0)",
+      `${theme}: a filled select trigger has the secondary fill and no outline`,
+    )
+    await filled.hover()
+    const hovered = await filledLook()
+    verify(hovered.fill !== rest.fill, `${theme}: a filled select trigger darkens on hover`)
+    await page.mouse.move(0, 0)
+    await filled.click()
+    const open = await filledLook()
+    verify(
+      (await filled.getAttribute("aria-expanded")) === "true" && open.fill !== rest.fill,
+      `${theme}: a filled select trigger opens its menu and keeps the pressed fill`,
+    )
+    await page.keyboard.press("Escape")
+  }
+  await page.evaluate((theme) => {
+    if (theme === null) document.documentElement.removeAttribute("data-theme")
+    else document.documentElement.dataset.theme = theme
+  }, startTheme)
 
   const split = preview("Add expense")
   const geometry = await split.evaluate((stage) => {

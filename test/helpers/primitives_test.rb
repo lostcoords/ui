@@ -166,6 +166,22 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", size: :xl) }
     end
 
+    test "a filled select trigger is a secondary pill with no outline" do
+      outline = fragment(@view.lc_select_trigger("EUR")).at_css("button")
+      assert_nil outline["data-variant"]
+      assert_includes outline["class"].split, "border-input"
+
+      filled = fragment(@view.lc_select_trigger("EUR", variant: :filled, size: :sm)).at_css("button")
+      assert_equal "filled", filled["data-variant"]
+      classes = filled["class"].split
+      assert_includes classes, "border-transparent"
+      assert_includes classes, "[--lc-button-bg:var(--secondary)]"
+      assert_includes classes, "bg-(--lc-button-bg)"
+      assert_not_includes classes, "border-input"
+      assert_not_includes classes, "bg-transparent"
+      assert_raises(ArgumentError) { @view.lc_select_trigger("EUR", variant: :ghost) }
+    end
+
     test "split buttons join an action and a menu toggle into one pill for every variant and size" do
       ButtonHelper::BUTTON_VARIANTS.each_key do |variant|
         ButtonHelper::BUTTON_SIZES.each_key do |size|

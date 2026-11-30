@@ -42,11 +42,13 @@ module Lostcoords::Ui
 
     # A button styled as a select for opening a menu or picker. A string label truncates; a block
     # renders its own content, such as an avatar and a label. The chevron is appended either way.
-    def lc_select_trigger(label = nil, size: :md, block: false, **attributes, &content)
+    # variant: :filled drops the field outline for a secondary pill's fill.
+    def lc_select_trigger(label = nil, variant: :outline, size: :md, block: false, **attributes, &content)
+      variant = lc_option!(:variant, variant, ButtonHelper::SELECT_TRIGGER_VARIANTS.keys)
       size = lc_option!(:size, size, TailwindHelper::CONTROL_SIZES.keys)
       body = content ? capture(&content) : tag.span(label, class: "min-w-0 truncate")
       chevron = lc_icon("chevron-down", variant: :mini, options: { "aria-hidden": true, "data-icon": "inline-end" })
-      defaults = { type: "button", class: lc_select_trigger_class(size: size, block: block), data: { slot: "select-trigger", size: size } }
+      defaults = { type: "button", class: lc_select_trigger_class(variant: variant, size: size, block: block), data: { slot: "select-trigger", size: size, variant: (variant unless variant == :outline) } }
       tag.button(safe_join([ body, chevron ]), **lc_attributes(defaults, attributes))
     end
 
