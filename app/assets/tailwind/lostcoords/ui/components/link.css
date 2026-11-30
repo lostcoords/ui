@@ -1,0 +1,64 @@
+/* lc_link: an inline text link, underlined, in the colour of its text unless a tone says otherwise. */
+@layer components.lc {
+  .lc-link {
+    border-radius: --theme(--radius-sm inline);
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: calc(var(--spacing) * 0.25);
+    text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
+    text-underline-offset: var(--spacing);
+    transition-property: color, text-decoration-color;
+    transition-duration: var(--lc-motion-quick);
+
+    &:hover { text-decoration-color: currentcolor; }
+  }
+
+  .lc-link--muted {
+    color: var(--muted-foreground);
+
+    &:hover { color: var(--foreground); }
+  }
+
+  .lc-link--primary { color: var(--primary); }
+
+  /* The link covers the surface it sits in, which is its target. */
+  .lc-link--stretch {
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible { outline: none; }
+  }
+}
+
+/* A card or list row with a stretched link is that link's target: it shows the focus ring and the
+   hover, and its other links and controls stay above the link. */
+@layer components.lc-context {
+  :is(.lc-card, .lc-list-row):has(.lc-link--stretch) {
+    position: relative;
+
+    &:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring; }
+
+    & :is(a, button, input, select, textarea, label, summary):not(.lc-link--stretch) {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  .lc-card:has(.lc-link--stretch) {
+    transition-property: background-color, box-shadow, translate;
+    transition-duration: var(--lc-motion-control);
+    transition-timing-function: var(--lc-ease-out);
+
+    &:hover {
+      background: var(--accent);
+      box-shadow: var(--lc-shadow);
+
+      @media (prefers-reduced-motion: no-preference) { translate: 0 calc(var(--spacing) * -0.5); }
+    }
+  }
+}

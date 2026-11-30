@@ -103,7 +103,7 @@ test.describe("reduced motion", () => {
         return value
       }, property)
   const reduce = (page) => page.emulateMedia({ reducedMotion: "reduce" })
-  const card = (page) => page.locator("main a[data-slot=card]").first()
+  const card = (page) => page.locator("main [data-slot=card]:has(.lc-link--stretch)").first()
   const translate = (locator) => locator.evaluate((node) => getComputedStyle(node).translate)
 
   test("A closed menu waits in its exit pose", async ({ page }) => {

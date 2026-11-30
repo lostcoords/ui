@@ -3,7 +3,7 @@
     <%= lc_list_row "A friend", choice: :radio, name: "heard_about", value: "friend", checked: true %>
     <%= lc_list_row "Search", choice: :radio, name: "heard_about", value: "search" %>
     <%= lc_list_row choice: :radio, name: "heard_about", value: "social" do %>
-      <%= lc_avatar "SN", size: :sm %>
+      <%= lc_avatar initials: "SN", size: :sm %>
       <span>Social media</span>
     <% end %>
   <% end %>

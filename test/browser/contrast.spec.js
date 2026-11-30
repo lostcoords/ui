@@ -65,7 +65,7 @@ test.describe("contrast floors", () => {
       ]
     }
     if (kind === "badge") {
-      const badge = stage.querySelector("[data-slot=badge][data-tone=primary]")
+      const badge = stage.querySelector(".lc-badge--primary")
       const css = getComputedStyle(badge)
       const fill = paint(behind, css.backgroundColor)
       return [{ control: "primary badge", ratio: contrast(paint(fill, css.color), fill) }]

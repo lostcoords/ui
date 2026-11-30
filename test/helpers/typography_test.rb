@@ -2,95 +2,62 @@ require "test_helper"
 
 module Lostcoords::Ui
   class TypographyTest < HelperTest
-    test "a heading can render as a span" do
-      span = fragment(view.lc_heading("¥4,500", as: :span, size: :title)).at_css("span")
-      assert_includes span["class"].split, "text-title"
-      assert_raises(ArgumentError) { view.lc_heading("x", as: :p) }
-    end
-
     test "heading level controls semantics independently of visual size" do
-      heading = fragment(view.lc_heading("Expenses", level: 3, size: :title)).at_css("h3")
-
-      assert_equal "Expenses", heading.text
-      assert_includes heading["class"].split, "text-title"
-      assert_nil fragment(view.lc_heading("Expenses", level: 3)).at_css("h2")
-      assert fragment(view.lc_heading("Expenses")).at_css("h2.text-heading")
+      heading = fragment(view.lc_heading("Balances", level: 1, size: :subheading)).at_css("h1")
+      assert_equal %w[lc-heading lc-heading--subheading], heading["class"].split
+      assert_equal "lc-heading", fragment(view.lc_heading("Balances")).at_css("h2")["class"]
+      assert_equal %w[lc-heading lc-heading--display], fragment(view.lc_heading("Balances", size: "display", level: 3)).at_css("h3")["class"].split
     end
 
-    test "heading content is escaped and native attributes are preserved" do
-      heading = fragment(view.lc_heading("<Expenses>", level: 1, id: "title", lang: "ja", data: { controller: "title" }, aria: { describedby: "subtitle" }, class: [ "text-primary", { "min-w-0" => true } ])).at_css("h1")
-
-      assert_equal "<Expenses>", heading.text
-      assert_nil heading.at_css("expenses")
-      assert_equal "title", heading["id"]
-      assert_equal "ja", heading["lang"]
-      assert_equal "title", heading["data-controller"]
-      assert_equal "subtitle", heading["aria-describedby"]
-      assert_includes heading["class"].split, "text-primary"
-      assert_not_includes heading["class"].split, "text-foreground"
-      assert_includes heading["class"].split, "min-w-0"
+    test "heading content is escaped, blocks are captured and attributes are preserved" do
+      heading = fragment(view.lc_heading("<Projects>", id: "projects", class: "truncate", data: { test: "heading" })).at_css("h2#projects")
+      assert_equal "<Projects>", heading.text
+      assert_equal %w[lc-heading truncate], heading["class"].split
+      assert_equal "heading", heading["data-test"]
+      assert_equal "Team", render("<%= lc_heading(level: 3) do %><span>Team</span><% end %>").at_css("h3 > span").text
     end
 
-    test "text uses paragraphs with named sizes and tones" do
-      paragraph = fragment(view.lc_text("<Details>", size: "small", tone: "muted")).at_css("p")
-
-      assert_equal "<Details>", paragraph.text
-      assert_nil paragraph.at_css("details")
-      assert_includes paragraph["class"].split, "text-small"
-      assert_includes paragraph["class"].split, "text-muted-foreground"
-      assert fragment(view.lc_text("Details")).at_css("p.text-body")
-      assert fragment(view.lc_text("Updated today", size: :caption, tone: :muted)).at_css("p.text-caption.text-muted-foreground")
+    test "a heading can render as another element" do
+      amount = fragment(view.lc_heading("¥1,200", as: :span, size: :title)).at_css("span")
+      assert_equal %w[lc-heading lc-heading--title], amount["class"].split
+      assert fragment(view.lc_heading("Total", as: :dt)).at_css("dt.lc-heading")
     end
 
-    test "eyebrows are a text role that merges with caller classes" do
-      eyebrow = fragment(view.lc_text("Product", size: :eyebrow, tone: :muted, class: "text-primary")).at_css("p")
-      classes = eyebrow["class"].split
+    test "text is a paragraph with a size and a tone" do
+      text = fragment(view.lc_text("Saved <b>")).at_css("p")
+      assert_equal "lc-text", text["class"]
+      assert_equal "Saved <b>", text.text
 
-      assert_includes classes, "text-eyebrow"
-      assert_includes classes, "lc-eyebrow"
-      assert_includes classes, "text-primary"
-      assert_not_includes classes, "text-muted-foreground"
+      note = fragment(view.lc_text("Overdue", size: :small, tone: :destructive, class: "text-pretty")).at_css("p")
+      assert_equal %w[lc-text lc-text--small lc-text--destructive text-pretty], note["class"].split
+      Typography::TEXT_TONES.each { |tone| assert view.lc_text("x", tone: tone).present? }
+      assert_equal %w[lc-text lc-text--eyebrow lc-text--muted], fragment(view.lc_text("New", size: :eyebrow, tone: :muted)).at_css("p")["class"].split
     end
 
-    test "text can render as another element for headings and inline runs" do
-      heading = fragment(view.lc_text("Receipts", size: :eyebrow, tone: :muted, as: :h3, id: "receipts")).at_css("h3#receipts")
-      inline = fragment(view.lc_text("Shared", size: :caption, as: "span")).at_css("span.text-caption")
-
-      assert_includes heading["class"].split, "text-eyebrow"
-      assert_equal "Shared", inline.text
-      assert_raises(ArgumentError) { view.lc_text("Details", as: :script) }
+    test "text can render as another element and capture markup" do
+      assert fragment(view.lc_text("Owner", as: :span, size: :label)).at_css("span.lc-text--label")
+      assert fragment(view.lc_text("Members", as: :h3)).at_css("h3.lc-text")
+      assert_equal "now", render("<%= lc_text(as: :dd, id: \"when\") do %><time>now</time><% end %>").at_css("dd#when > time").text
     end
 
-    test "typography blocks capture markup and preserve attributes" do
-      heading = view.lc_heading(level: 4, size: :subheading) { view.tag.em("Shared expenses") }
-      paragraph = view.lc_text(id: "description", lang: "ja", data: { state: "ready" }) { view.tag.strong("Details") }
-
-      assert_equal "Shared expenses", fragment(heading).at_css("h4.text-subheading em").text
-      assert_equal "Details", fragment(paragraph).at_css("p#description strong").text
-      assert_equal "ja", fragment(paragraph).at_css("p")["lang"]
-      assert_equal "ready", fragment(paragraph).at_css("p")["data-state"]
-    end
-
-    test "typography rejects invalid roles and unsafe heading levels" do
-      [ 0, 7, "2", 2.0, nil, :h2, "script" ].each do |level|
-        assert_raises(ArgumentError) { view.lc_heading("Title", level: level) }
-      end
-      assert_raises(ArgumentError) { view.lc_heading("Title", size: :huge) }
-      assert_raises(ArgumentError) { view.lc_text("Details", size: nil) }
-      assert_raises(ArgumentError) { view.lc_text("Details", tone: :destructive) }
-      assert_raises(ArgumentError) { view.lc_heading_class(size: :huge) }
-      assert_raises(ArgumentError) { view.lc_text_class(tone: :destructive) }
+    test "typography rejects unknown roles and unsafe heading levels" do
+      assert_raises(ArgumentError) { view.lc_heading("x", size: :body) }
+      assert_raises(ArgumentError) { view.lc_heading("x", level: 0) }
+      assert_raises(ArgumentError) { view.lc_heading("x", level: "2") }
+      assert_raises(ArgumentError) { view.lc_text("x", size: :heading) }
+      assert_raises(ArgumentError) { view.lc_text("x", tone: :neutral) }
+      assert_match(/trim: was removed/, assert_raises(ArgumentError) { view.lc_text("x", trim: true) }.message)
     end
 
     test "anchored headings link to their target" do
       heading = fragment(view.lc_heading("Usage <b>", id: "usage", anchor: true)).at_css("h2#usage")
-      assert_includes heading["class"].split, "lc-anchor-target"
+      assert_equal %w[lc-heading lc-anchor-target], heading["class"].split
       assert_equal "#usage", heading.at_css("a.lc-anchor")["href"]
       assert_equal "Usage <b>", heading.at_css("a").text
 
       linked = fragment(view.lc_heading("Sizes", level: 3, anchor: "example-1")).at_css("h3")
       assert_nil linked["id"]
-      assert_not_includes linked["class"].split, "lc-anchor-target"
+      assert_equal "lc-heading", linked["class"]
       assert_equal "#example-1", linked.at_css("a")["href"]
       assert_raises(ArgumentError) { view.lc_heading("Usage", anchor: true) }
     end

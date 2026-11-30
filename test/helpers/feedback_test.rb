@@ -2,77 +2,67 @@ require "test_helper"
 
 module Lostcoords::Ui
   class FeedbackTest < HelperTest
-    test "an empty state lays out an icon, a title and text before its block" do
-      state = fragment(view.lc_empty_state(title: "No drafts", text: "Start one.", icon: "inbox", level: 3) { view.lc_button("New draft") }).at_css("[data-slot=empty-state]")
-      assert_equal %w[span div button], state.element_children.map(&:name)
-      assert state.at_css("[data-slot=empty-state-icon] svg")
-      assert_equal "No drafts", state.at_css("h3[data-slot=empty-state-title]").text
-      assert_equal "Start one.", state.at_css("p[data-slot=empty-state-description]").text
+    test "an alert shows its tone's icon, and a destructive one interrupts" do
+      alert = fragment(view.lc_alert("<b>Card declined</b>", data: { test: "alert" })).at_css("[data-slot=alert]")
 
-      title_only = fragment(view.lc_empty_state(title: "Nothing here")).at_css("[data-slot=empty-state]")
-      assert_equal "Nothing here", title_only.at_css("h2").text
-      assert_nil title_only.at_css("[data-slot=empty-state-icon]")
-
-      card = fragment(view.lc_empty_state(title: "Empty", card: true, id: "empty")).at_css("[data-slot=card]")
-      assert card.at_css("> #empty[data-slot=empty-state]")
-    end
-
-    test "loading feedback is announced once or explicitly decorative" do
-      spinner = fragment(view.lc_spinner(label: "Saving")).at_css("span")
-      assert_equal "status", spinner["role"]
-      assert_equal "Saving", spinner.at_css(".sr-only").text
-      assert_nil spinner["aria-hidden"]
-
-      decorative = fragment(view.lc_spinner(label: nil)).at_css("span")
-      assert_nil decorative["role"]
-      assert_equal "true", decorative["aria-hidden"]
-      assert_equal "", decorative.text
-
-      skeleton = fragment(view.lc_skeleton(class: "h-8 w-40")).at_css("span")
-      assert_equal "true", skeleton["aria-hidden"]
-      assert_includes skeleton["class"].split, "h-8"
-      assert_not_includes skeleton["class"].split, "h-4"
-    end
-
-    test "form alerts escape messages and preserve tone and caller data" do
-      alert = fragment(view.lc_alert("<Error>", data: { controller: "dismiss" }, aria: { describedby: "hint" })).at_css("div")
+      assert_equal %w[lc-alert lc-alert--destructive], alert["class"].split
       assert_equal "alert", alert["role"]
-      assert_equal "destructive", alert["data-tone"]
-      assert_equal "dismiss", alert["data-controller"]
-      assert_equal "hint", alert["aria-describedby"]
-      assert_equal "<Error>", alert.at_css("p").text
-      assert_nil alert.at_css("error")
-      assert_equal "true", alert.at_css("svg")["aria-hidden"]
-      assert_equal "status", fragment(view.lc_alert("Saved", tone: :success)).at_css("div")["role"]
+      assert_equal "alert", alert["data-test"]
+      assert_equal "<b>Card declined</b>", alert.at_css("[data-slot=alert-description]").text
+      assert_equal "true", alert.at_css("svg[data-slot=alert-icon]")["aria-hidden"]
+      Alert::TONES.each do |tone|
+        other = fragment(view.lc_alert("Saved", tone: tone)).at_css("[data-slot=alert]")
+        assert_includes other["class"].split, "lc-alert--#{tone}"
+        assert_equal (tone == :destructive ? "alert" : "status"), other["role"]
+      end
+      assert_raises(ArgumentError) { view.lc_alert("Saved", tone: :neutral) }
+      assert_raises(ArgumentError) { view.lc_alert }
     end
 
     test "alerts take a title and an actions part" do
-      html = render('<%= lc_alert "Declined.", title: "Payment failed", tone: :warning do |alert| %><%= alert.actions do %>Retry<% end %><% end %>')
-      alert = html.at_css("[data-slot=alert]")
-      assert_equal "status", alert["role"]
-      assert_equal "Payment failed", alert.at_css("[data-slot=alert-title]").text
-      assert_equal "Declined.", alert.at_css("[data-slot=alert-description]").text
-      assert_equal "Retry", alert.at_css("[data-slot=alert-actions]").text
-      assert_raises(ArgumentError) { view.lc_alert(nil) }
+      alert = render('<%= lc_alert("Update the payment method.", title: "Payment failed") do |alert| %><%= alert.actions(class: "mt-1") do %><%= lc_button "Update" %><% end %><% end %>').at_css("[data-slot=alert]")
+      body = alert.at_css("> [data-slot=alert-body]")
+
+      assert_equal %w[alert-title alert-description alert-actions], body.element_children.map { |child| child["data-slot"] }
+      assert_equal "Payment failed", body.at_css("[data-slot=alert-title]").text
+      assert_equal "mt-1", body.at_css("[data-slot=alert-actions]")["class"]
+      assert_equal "Update", body.at_css("[data-slot=alert-actions] button").text
     end
 
-    test "an empty state captures content with merged attributes" do
-      html = view.lc_empty_state(id: "content", class: "p-8", data: { controller: "example" }) { view.tag.h2("Title") }
-      surface = fragment(html).at_css("div#content")
-      assert_equal "Title", surface.at_css("h2").text
-      assert_includes surface["class"].split, "p-8"
-      assert_equal "example", surface["data-controller"]
+    test "a spinner is announced once, or hidden" do
+      spinner = fragment(view.lc_spinner).at_css("[data-slot=spinner]")
+      assert_equal %w[lc-spinner status], [ spinner["class"], spinner["role"] ]
+      assert_equal "Loading…", spinner.at_css(".lc-sr-only").text
+
+      quiet = fragment(view.lc_spinner(size: :sm, label: nil)).at_css("[data-slot=spinner]")
+      assert_equal %w[lc-spinner lc-spinner--sm], quiet["class"].split
+      assert_equal "true", quiet["aria-hidden"]
+      assert_nil quiet["role"]
+      assert_empty quiet.children
+      assert_equal "読み込み中…", I18n.with_locale(:ja) { fragment(view.lc_spinner).text }
+      assert_raises(ArgumentError) { view.lc_spinner(size: :xl) }
     end
 
-    test "spinners reject an unknown size and alerts an unknown tone" do
-      assert_raises(ArgumentError) { view.lc_spinner(size: :missing) }
-      assert_raises(ArgumentError) { view.lc_alert("Oops", tone: :missing) }
+    test "a skeleton is a hidden placeholder the caller sizes" do
+      skeleton = fragment(view.lc_skeleton(class: "h-5 w-48")).at_css("span[data-slot=skeleton]")
+
+      assert_equal %w[lc-skeleton h-5 w-48], skeleton["class"].split
+      assert_equal "true", skeleton["aria-hidden"]
     end
 
-    test "alerts take every feedback tone" do
-      BadgeHelper::BADGE_TONES.each_key do |tone|
-        assert view.lc_alert("Feedback", tone: tone).present?
-      end
+    test "an empty state lays out an icon, a title and text before its block" do
+      state = render('<%= lc_empty_state(title: "No drafts", text: "Drafts appear here.", icon: "pencil-square", level: 3, id: "empty") do %><%= lc_button "New draft" %><% end %>').at_css("#empty")
+
+      assert_equal "lc-empty-state", state["class"]
+      assert_equal %w[empty-state-icon empty-state-heading button], state.element_children.map { |child| child["data-slot"] }
+      assert_equal "No drafts", state.at_css("h3[data-slot=empty-state-title]").text
+      assert_equal "Drafts appear here.", state.at_css("p[data-slot=empty-state-description]").text
+    end
+
+    test "an empty state without a title is its block, and card: puts it on a card" do
+      html = render("<%= lc_empty_state(card: true) do %><p>Nothing here</p><% end %>")
+
+      assert_equal "Nothing here", html.at_css("[data-slot=card] > [data-slot=empty-state] > p").text
     end
   end
 end

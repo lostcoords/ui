@@ -4,7 +4,7 @@ test.describe("foundations page", () => {
   const open = async (page, width, theme) => {
     await page.setViewportSize({ width, height: 1000 })
     await visit(page, "components/foundations")
-    await page.locator("#example-0 .text-title").waitFor()
+    await page.locator("#example-0 .lc-heading--title").waitFor()
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value
     }, theme)
@@ -124,7 +124,7 @@ test.describe("foundations page", () => {
     const overrides = await page.evaluate(() => {
       const stack = document.querySelector("#example-3 [data-example-preview]").firstElementChild
       stack.style.setProperty("--spacing", "0.3125rem")
-      const heading = document.querySelector("#example-0 .text-title")
+      const heading = document.querySelector("#example-0 .lc-heading--title")
       heading.style.setProperty("--text-title", "32px")
       return [getComputedStyle(stack).rowGap, getComputedStyle(heading).fontSize]
     })

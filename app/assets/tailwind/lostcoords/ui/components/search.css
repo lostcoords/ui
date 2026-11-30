@@ -4,11 +4,11 @@
   .lc-search-trigger {
     display: flex;
     align-items: center;
-    gap: var(--spacing-related);
+    gap: --theme(--spacing-related inline);
     min-block-size: var(--spacing-control-sm);
-    padding-inline: var(--spacing-heading);
+    padding-inline: --theme(--spacing-heading inline);
     border: 0;
-    border-radius: var(--radius-pill);
+    border-radius: --theme(--radius-pill inline);
     background: var(--muted);
     color: var(--muted-foreground);
     font-size: var(--text-label);
@@ -68,13 +68,13 @@
   .lc-search-stack {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-heading);
+    gap: --theme(--spacing-heading inline);
     inline-size: min(calc(var(--spacing) * 160), calc(100% - var(--spacing) * 6));
     block-size: 100%;
     margin-inline: auto;
     padding-block:
-      max(var(--spacing-heading), env(safe-area-inset-top))
-      max(var(--spacing-heading), env(safe-area-inset-bottom));
+      max(--theme(--spacing-heading inline), env(safe-area-inset-top))
+      max(--theme(--spacing-heading inline), env(safe-area-inset-bottom));
 
     @media (width >= 40rem) { padding-block-start: 14vh; }
   }

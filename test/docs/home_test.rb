@@ -31,9 +31,9 @@ class HomeTest < ActionDispatch::IntegrationTest
   end
 
   test "compound helpers document the parts they yield" do
-    get component_path(component: :card, format: :html)
+    get component_path(component: :alert, format: :html)
 
-    %w[header title description content footer].each { |part| assert_select "#card-#{part}", text: "card.#{part}" }
+    assert_select "#alert-actions", text: "alert.actions"
   end
 
   test "the components index lists every component alphabetically and shares navigation order" do

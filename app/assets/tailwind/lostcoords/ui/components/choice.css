@@ -7,7 +7,7 @@
     appearance: none;
     inline-size: calc(var(--spacing) * 9);
     block-size: calc(var(--spacing) * 5.5);
-    border-radius: var(--radius-pill);
+    border-radius: --theme(--radius-pill inline);
     background-color: var(--lc-switch-track);
     background-image: radial-gradient(circle closest-side, var(--lc-switch-thumb) calc(100% - var(--spacing) * 0.375), transparent 100%);
     background-size: calc(var(--spacing) * 5.5) calc(var(--spacing) * 5.5);

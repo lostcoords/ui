@@ -1,11 +1,152 @@
-/* A linked avatar's ring draws inside its own footprint, so it takes exactly the space of an
-   unlinked one: the outline sits on the edge, over any cutout border, and the inset shadow
-   paints the gap in the surface colour. Contexts that already cut the avatar out with a
-   border set --lc-avatar-ring-inset (or --lc-avatar-ring-gap) so the gap doesn't double up. */
-@utility lc-avatar-ring {
-  --lc-avatar-ring: clamp(1.5px, calc(var(--lc-avatar-size, var(--lc-avatar-size-default, --spacing(8))) * 0.06), 3px);
+/* lc_avatar, lc_avatar_stack and lc_avatar_badge.
+   --lc-avatar-size is the one size: the helper's size: sets it on the avatar, a stack sets it for
+   every avatar inside. Initials are a fixed share of it, or --lc-avatar-font-size. The fill is
+   --lc-avatar-bg and the ink --lc-avatar-color. --lc-avatar-border is the width of the cutout that
+   separates overlapping avatars; it takes the fill of the surface the avatar sits on. */
+@layer components.lc {
+  .lc-avatar {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--lc-avatar-size, --spacing(8));
+    block-size: var(--lc-avatar-size, --spacing(8));
+    padding: 0;
+    overflow: hidden;
+    border: var(--lc-avatar-border, 0) solid var(--lc-surface, var(--background));
+    border-radius: --theme(--radius-pill inline);
 
-  outline: var(--lc-avatar-ring) solid color-mix(in oklab, var(--primary) 74%, var(--background));
-  outline-offset: calc(var(--lc-avatar-ring) * -1);
-  box-shadow: inset 0 0 0 var(--lc-avatar-ring-inset, calc(var(--lc-avatar-ring) * var(--lc-avatar-ring-gap, 2))) var(--lc-avatar-cutout, var(--background));
+    /* The default fill and its ink are primary-soft and primary-soft-foreground (theme.css), mixed
+       here so they follow a scoped --primary. */
+    background: var(--lc-avatar-bg, color-mix(in oklab, var(--primary) 12%, var(--background)));
+    color: var(--lc-avatar-color, color-mix(in oklab, var(--primary) 72%, var(--foreground)));
+    font-family: var(--font-sans);
+    font-size: var(--lc-avatar-font-size, calc(var(--lc-avatar-size, --spacing(8)) * 0.375));
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: var(--lc-avatar-tracking, 0.05em);
+    user-select: none;
+
+    /* The photo covers the initials, which stay underneath for a photo that fails. */
+    & > [data-slot="avatar-image"] {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    /* Forced-colors mode drops the fill, so the avatar draws its own edge. */
+    @media (forced-colors: active) { border: thin solid CanvasText; }
+  }
+
+  button.lc-avatar { cursor: pointer; }
+
+  /* A caller's colour is any colour, so its ink is the one for solid fills unless
+     --lc-avatar-color says otherwise. */
+  .lc-avatar--color { color: var(--lc-avatar-color, var(--primary-foreground)); }
+
+  .lc-avatar--xs { --lc-avatar-size: --spacing(5); }
+  .lc-avatar--sm { --lc-avatar-size: --spacing(6.5); }
+  .lc-avatar--lg { --lc-avatar-size: --spacing(12); }
+  .lc-avatar--xl { --lc-avatar-size: --spacing(24); }
+  .lc-avatar--2xl { --lc-avatar-size: --spacing(28); }
+
+  /* The ring draws inside the avatar's own footprint, so a ringed avatar takes exactly the room of
+     a plain one: the outline sits on the edge and a gap in the surface's colour separates it from
+     the photo. --lc-avatar-ring-gap is that gap in ring widths. */
+  .lc-avatar--ring {
+    --_lc-avatar-ring: clamp(calc(var(--spacing) * 0.375), calc(var(--lc-avatar-size, --spacing(8)) * 0.06), calc(var(--spacing) * 0.75));
+
+    outline: var(--_lc-avatar-ring) solid color-mix(in oklab, var(--primary) 74%, var(--background));
+    outline-offset: calc(var(--_lc-avatar-ring) * -1);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 calc(var(--_lc-avatar-ring) * var(--lc-avatar-ring-gap, 2)) var(--lc-surface, var(--background));
+      pointer-events: none;
+    }
+  }
+
+  /* Overlapping avatars. The stack pins the size of every avatar in it, whatever size each was
+     rendered at, and cuts each out of the one beneath. lc-avatar-stack (a host's controller) marks
+     the leading visible avatar with data-first as it narrows the stack. */
+  .lc-avatar-stack {
+    --lc-avatar-size: --spacing(8);
+    --lc-avatar-border: calc(var(--spacing) * 0.5);
+    --lc-avatar-ring-gap: 1;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+
+    & .lc-avatar { --lc-avatar-size: inherit; }
+    & .lc-avatar:not(:focus-visible) { outline: none; }
+
+    & > [data-slot="avatar-stack-row"] {
+      display: flex;
+      flex-shrink: 0;
+      padding: var(--lc-avatar-stack-padding, var(--spacing));
+
+      & > .lc-avatar { margin-inline-start: calc(var(--lc-avatar-stack-overlap, --spacing(1.5)) * -1); }
+      & > .lc-avatar:is(:first-child, [data-first]) { margin-inline-start: 0; }
+    }
+  }
+
+  .lc-avatar-stack--xs { --lc-avatar-size: --spacing(5); --lc-avatar-border: calc(var(--spacing) * 0.375); }
+  .lc-avatar-stack--sm { --lc-avatar-size: --spacing(6.5); --lc-avatar-border: calc(var(--spacing) * 0.375); }
+  .lc-avatar-stack--lg { --lc-avatar-size: --spacing(12); }
+
+  .lc-avatar-stack--overlap-sm {
+    --lc-avatar-stack-overlap: calc(var(--spacing) * 0.5);
+    --lc-avatar-stack-padding: 0;
+  }
+
+  /* A round badge on an avatar's bottom corner, inside a `relative` wrapper. */
+  .lc-avatar-badge {
+    position: absolute;
+    inset-block-end: calc(var(--spacing) * -1);
+    inset-inline-end: calc(var(--spacing) * -1);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: --theme(--radius-pill inline);
+    background: var(--background);
+  }
+
+  /* A status mark, such as a lock. */
+  .lc-avatar-badge--sm {
+    inline-size: --spacing(7);
+    block-size: --spacing(7);
+    color: var(--muted-foreground);
+    box-shadow: 0 0 0 calc(var(--spacing) * 0.25) var(--border), var(--lc-shadow-sm);
+
+    & svg { inline-size: --spacing(4); block-size: --spacing(4); }
+  }
+
+  /* The 44px control. */
+  .lc-avatar-badge--md {
+    inline-size: --spacing(11);
+    block-size: --spacing(11);
+    color: var(--foreground);
+    box-shadow: var(--lc-shadow);
+
+    & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+  }
+
+  .lc-avatar-badge--control {
+    cursor: pointer;
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    &:hover { background: var(--muted); }
+  }
+
+  @media (forced-colors: active) {
+    .lc-avatar-badge { border: thin solid CanvasText; }
+  }
 }

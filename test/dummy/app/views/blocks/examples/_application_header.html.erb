@@ -13,7 +13,7 @@
       <span class="hidden sm:inline-flex"><%= lc_badge "Personal workspace" %></span>
       <div class="relative" data-controller="lc-menu">
         <button class="lc-icon-button lc-icon-button--sm" type="button" aria-label="AL, account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-menu" data-lc-menu-target="trigger" data-action="lc-menu#toggle">
-          <%= lc_avatar "AL", size: :sm, class: "bg-primary-soft text-primary" %>
+          <%= lc_avatar initials: "AL", size: :sm %>
         </button>
         <div id="header-account-menu" class="<%= lc_menu_popover_class %>" role="menu" aria-label="Account" data-lc-menu-target="popover">
           <%= lc_menu_option "Alex Lee · Personal workspace", href: "#people" %>
@@ -50,7 +50,7 @@
 
     <section id="projects" class="lc-anchor-target flex flex-col gap-4">
       <div class="flex min-h-11 items-center justify-between gap-3"><h2 class="text-xl font-semibold">In the studio</h2><%= lc_badge "3 featured" %></div>
-      <% [ [ "Brand refresh", "A fresh look for a familiar idea.", "swatch", :primary, "In progress" ], [ "Summer collection", "Objects made for everyday moments.", "sun", :neutral, "Taking shape" ], [ "Field notes", "Small observations, collected together.", "book-open", :primary, "Ready to share" ] ].each do |title, description, icon, tone, status| %>
+      <% [ [ "Brand refresh", "A fresh look for a familiar idea.", "swatch", :primary, "In progress" ], [ "Summer collection", "Objects made for everyday moments.", "sun", :default, "Taking shape" ], [ "Field notes", "Small observations, collected together.", "book-open", :primary, "Ready to share" ] ].each do |title, description, icon, tone, status| %>
         <%= lc_card class: "flex items-center gap-4" do %>
           <%= lc_icon_badge shape: :circle, icon: icon, tone: tone, size: :sm%>
           <div class="flex min-w-0 flex-1 flex-col gap-1"><h3 class="font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p></div>
@@ -63,7 +63,7 @@
       <h2 class="text-xl font-semibold">Good company</h2>
       <%= lc_card class: "flex flex-col gap-5" do %>
         <% [ [ "AL", "Alex Lee", "Designer" ], [ "SK", "Sam Kim", "Writer" ], [ "JR", "Jamie Reed", "Maker" ] ].each do |initials, name, role| %>
-          <div class="flex items-center gap-3"><%= lc_avatar initials, class: "bg-background text-muted-foreground" %><div class="flex-1"><p class="text-sm font-semibold"><%= name %></p><p class="text-sm text-muted-foreground"><%= role %></p></div><%= lc_badge "Available", tone: :primary, class: "rounded-full text-sm" %></div>
+          <div class="flex items-center gap-3"><%= lc_avatar initials: initials, class: "bg-background text-muted-foreground" %><div class="flex-1"><p class="text-sm font-semibold"><%= name %></p><p class="text-sm text-muted-foreground"><%= role %></p></div><%= lc_badge "Available", tone: :primary, class: "rounded-full text-sm" %></div>
         <% end %>
       <% end %>
     </section>

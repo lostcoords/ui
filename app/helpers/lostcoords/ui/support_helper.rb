@@ -128,6 +128,14 @@ module Lostcoords::Ui
         raise ArgumentError, "Invalid #{name}: #{value.inspect}. Expected one of: #{allowed.map(&:inspect).join(', ')}"
       end
 
+      # A size that is one of a component's names or any step of the spacing scale. Returns the class
+      # modifier and the style that sets the component's size variable; one of the two is nil.
+      def lc_size(variable, size, names)
+        return [ nil, "#{variable}: calc(var(--spacing) * #{size})" ] if size.is_a?(Numeric) && size.positive?
+
+        [ lc_option!(:size, size, names), nil ]
+      end
+
       # The kit's own text. In a locale the kit does not ship it reads in English, never as a missing key.
       def lc_t(key, **options)
         I18n.translate(key, **options, locale: (I18n.exists?(key) ? I18n.locale : :en))

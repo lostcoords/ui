@@ -1,38 +1,59 @@
+/* lc_card: a surface. It pads with --spacing-inset and stacks its children with the same gap, so a
+   card that sets --spacing-inset passes one rhythm to everything inside it. --lc-surface is its
+   fill: cutouts and sticky headers inside read it. Hosts may set --lc-surface, --lc-card-edge,
+   --lc-card-edge-width and --lc-card-shadow. */
 @layer components.lc {
-  /* Padding comes from --spacing-inset, so a card that sets --spacing-inset passes the
-     same rhythm to everything inside it. */
-
-  /* Fills that are muted on the page (choice tiles, alerts, neutral badges,
-     skeletons) switch to the page background, so they stay visible on the card.
-     Fields are outlined, toggle tracks are a tint and secondary fills sit a step
-     above the hover fill, so those need nothing. List rows are card surfaces too. */
-  .lc-card, .lc-list-row {
-    --lc-tile-bg: var(--background);
-    --lc-avatar-cutout: var(--lc-card-bg, var(--card));
-  }
-
   .lc-card {
-    background: var(--lc-card-bg, var(--card));
+    --lc-surface: var(--card);
+
+    /* Fills that are muted on the page (choice tiles, alerts, default badges, skeletons) switch to
+       the page background, so they stay visible on the card. */
+    --lc-tile-bg: var(--background);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-inset);
+    padding: var(--spacing-inset);
+
+    /* Transparent, so forced-colors mode, which drops fills and shadows, still outlines the card. */
+    border: thin solid transparent;
+
+    /* The token as :root computes it: a card keeps its radius where the kit's squircles grow theirs. */
+    border-radius: var(--radius-3xl);
+    background: var(--lc-surface);
     color: var(--card-foreground);
 
-    /* Transparent, so forced-colors mode, which drops shadows, still outlines the card. */
-    border: var(--lc-card-border, thin solid transparent);
-    border-radius: var(--lc-card-radius, var(--radius-3xl));
-
-    /* The edge is a hairline outside the card, --lc-card-edge-width thick (none by default,
-       a host may set one hairline), so it takes no room and a flush image can't cover it. */
+    /* The edge is a hairline outside the card, --lc-card-edge-width thick (none by default), so it
+       takes no room and a flush image can't cover it. */
     box-shadow:
       0 0 0 var(--lc-card-edge-width, 0) var(--lc-card-edge, var(--border)),
       var(--lc-card-shadow, 0 0 transparent);
     transition:
       background-color var(--lc-motion-control) var(--lc-ease-out),
       box-shadow var(--lc-motion-control) var(--lc-ease-out);
+  }
 
-    /* A closed menu or popover inside the card (a row's "Remove" option) is
-       not the card's own control, so it doesn't tint the edge. */
-    &:has(:is(.lc-button--destructive, .lc-icon-button--destructive, [aria-invalid="true"]):not([data-slot="menu"] *, [data-slot="popover"] *)) {
-      --lc-card-edge: color-mix(in oklab, var(--destructive) 30%, var(--border));
-      --lc-card-edge-width: max(var(--lc-hairline), calc(var(--spacing) * 0.25));
-    }
+  .lc-card--padding-sm { --spacing-inset: --theme(--spacing-content inline); }
+
+  .lc-card--padding-none {
+    gap: 0;
+    padding: 0;
+    overflow: clip;
+    border: 0;
+  }
+
+  /* An invalid control or a destructive alert tints the card's edge, and so does a danger card.
+     A closed menu or popover inside the card is not the card's own content. */
+  .lc-card--destructive,
+  .lc-card:has(:is([aria-invalid="true"], .lc-alert--destructive):not([data-slot="menu"] *, [data-slot="popover"] *)) {
+    --lc-card-edge: color-mix(in oklab, var(--destructive) 30%, var(--border));
+    --lc-card-edge-width: max(var(--lc-hairline), calc(var(--spacing) * 0.25));
+  }
+
+  /* A list row is a card surface too. */
+  .lc-list-row {
+    --lc-surface: var(--card);
+    --lc-tile-bg: var(--background);
   }
 }

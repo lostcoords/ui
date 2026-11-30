@@ -39,7 +39,7 @@ module Lostcoords::Ui
       "flex min-w-0 items-center gap-heading rounded-2xl lc-squircle p-related text-start text-inherit no-underline cursor-pointer " \
       "transition-colors duration-(--lc-motion-quick) ease-(--lc-ease-out) hover:bg-accent active:bg-accent " \
       "aria-[current]:not-aria-[current=false]:bg-primary-soft aria-selected:bg-primary-soft aria-pressed:bg-primary-soft " \
-      "hover:[--lc-avatar-cutout:var(--accent)] focus-visible:lc-focus-ring-inset"
+      "hover:[--lc-surface:var(--accent)] focus-visible:lc-focus-ring-inset"
     ROW_LINK_ELEMENTS = %i[a button label].freeze
 
     def lc_row_link_class(extra: nil)

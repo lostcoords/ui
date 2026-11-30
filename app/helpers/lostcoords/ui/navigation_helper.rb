@@ -2,12 +2,6 @@ module Lostcoords::Ui
   module NavigationHelper
     BREADCRUMB_LINK = "rounded-sm text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline"
 
-    LINK_TONES = {
-      inherit: "text-inherit decoration-current/40 hover:decoration-current",
-      muted: "text-muted-foreground decoration-current/40 hover:text-foreground hover:decoration-current",
-      primary: "text-primary decoration-current/40 hover:decoration-current"
-    }.freeze
-
     NAV_LINK = "flex min-w-0 items-center gap-related rounded-xl lc-squircle no-underline transition-colors duration-(--lc-motion-quick) " \
       "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 " \
       "group-data-[indicator]/nav:relative group-data-[indicator]/nav:aria-[current=page]:bg-transparent group-data-[indicator]/nav:aria-[current=page]:shadow-none"
@@ -51,22 +45,6 @@ module Lostcoords::Ui
     NAV_INDICATOR = "pointer-events-none absolute start-0 top-0 bg-(--lc-nav-indicator,var(--accent)) opacity-0 " \
       "transition-[translate,width,height,opacity] duration-400 ease-(--lc-ease-out-expo) motion-reduce:transition-none " \
       "group-data-[indicator]/nav:opacity-100"
-
-    # An inline text link. Prose inside lc_prose styles its links already.
-    def lc_link_class(tone: :inherit, extra: nil)
-      tone = lc_option!(:tone, tone, LINK_TONES.keys)
-      lc_tw("rounded-sm underline underline-offset-4 decoration-1 transition-colors duration-(--lc-motion-quick)", LINK_TONES.fetch(tone), extra)
-    end
-
-    def lc_link(content = nil, url = nil, tone: :inherit, **attributes, &block)
-      if block
-        url = content
-        content = capture(&block)
-      end
-      raise ArgumentError, "lc_link needs a URL" if url.blank?
-
-      link_to(content, url, **lc_legacy_attributes({ class: lc_link_class(tone: tone), data: { slot: "link" } }, attributes))
-    end
 
     # compact: true is the quieter style for an "On this page" list, in the column layout only.
     def lc_nav_link_class(compact: false, layout: :column, extra: nil)

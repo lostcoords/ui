@@ -13,7 +13,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: var(--spacing-related);
+    gap: --theme(--spacing-related inline);
     inline-size: fit-content;
     max-inline-size: calc(100vw - var(--lc-toast-offset) * 2);
     margin: 0;
@@ -50,4 +50,32 @@
 
     &:empty { display: none; }
   }
+
+  /* lc_toast: a glass HUD with its tone's icon. */
+  .lc-toast {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
+    transition: opacity var(--lc-motion-control) var(--lc-ease-out);
+
+    @apply text-label;
+
+    /* After the role, whose own weight is lighter. */
+    font-weight: 600;
+
+    &[data-leaving] { opacity: 0; }
+
+    & > [data-slot="alert-icon"] {
+      flex-shrink: 0;
+      inline-size: --spacing(5);
+      block-size: --spacing(5);
+      color: var(--muted-foreground);
+    }
+  }
+
+  .lc-toast--primary > [data-slot="alert-icon"] { color: var(--primary); }
+  .lc-toast--success > [data-slot="alert-icon"] { color: var(--success); }
+  .lc-toast--warning > [data-slot="alert-icon"] { color: var(--warning); }
+  .lc-toast--destructive > [data-slot="alert-icon"] { color: var(--destructive); }
 }

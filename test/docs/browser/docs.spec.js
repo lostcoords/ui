@@ -135,7 +135,7 @@ test.describe("docs page layout", () => {
       const stack = main.querySelector("header").parentElement
       const heading = getComputedStyle(main.querySelector("h1"))
       const sections = [...main.querySelectorAll("section")].filter((section) =>
-        section.querySelector(":scope > header > .text-heading"),
+        section.querySelector(":scope > header > .lc-heading"),
       )
       const left = main.previousElementSibling
       const right = main.nextElementSibling
@@ -208,7 +208,7 @@ test.describe("docs page layout", () => {
         document.documentElement.style.setProperty("--spacing", "0.3125rem")
         const stack = document.querySelector("#main header").parentElement
         const section = [...document.querySelectorAll("#main section")].find((element) =>
-          element.querySelector(":scope > header > .text-heading"),
+          element.querySelector(":scope > header > .lc-heading"),
         )
         const gaps = [getComputedStyle(stack).rowGap]
         if (section)

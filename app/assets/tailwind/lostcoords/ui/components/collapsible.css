@@ -2,6 +2,9 @@
    panel open under [data-closing] for the exit, then closes it. Transitioning
    content-visibility makes WebKit keep the panel hidden for part of the opening. */
 @layer components.lc {
+  /* A collapsible on a card surface is a block, not the card's stack. */
+  .lc-card.lc-collapsible { display: block; }
+
   .lc-collapsible {
     interpolate-size: allow-keywords; /* browser-compat: enhancement */
 

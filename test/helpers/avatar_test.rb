@@ -2,89 +2,126 @@ require "test_helper"
 
 module Lostcoords::Ui
   class AvatarTest < HelperTest
-    test "avatars render text or native images with meaningful alt text" do
-      assert_equal "<AB>", fragment(view.lc_avatar("<AB>")).at_css("span").text
-      html = view.lc_avatar { view.tag.abbr("AB", title: "Ada Baker") }
-      assert_equal "Ada Baker", fragment(html).at_css("span abbr")["title"]
-      image = fragment(view.lc_avatar(src: "/avatar.jpg", alt: "Ada", size: :lg, loading: "lazy")).at_css("img")
-      assert_equal "/avatar.jpg", image["src"]
-      assert_equal "Ada", image["alt"]
-      assert_equal "lazy", image["loading"]
-      assert_equal "", fragment(view.lc_avatar(src: "/avatar.jpg")).at_css("img")["alt"]
+    test "an avatar takes its initials and its name from name" do
+      avatar = fragment(view.lc_avatar("Alex Lee")).at_css("[data-slot=avatar]")
 
-      html = view.lc_avatar_stack(compact: true, id: "team") { view.lc_avatar("AB") }
-      assert_equal "AB", fragment(html).at_css("#team .lc-avatar-stack__row > .lc-avatar").text
-
-      button = fragment(view.lc_avatar("AB", as: :button, aria: { label: "Change colour" })).at_css("button[type=button]")
-      assert_includes button["class"].split, "lc-avatar"
-      assert_equal "Change colour", button["aria-label"]
-      assert_raises(ArgumentError) { view.lc_avatar("AB", as: :a) }
-
-      row = fragment(view.lc_avatar_stack(row: { aria: { hidden: true }, data: { stack_target: "row" } }) { view.lc_avatar("AB") }).at_css(".lc-avatar-stack__row")
-      assert_equal "true", row["aria-hidden"]
-      assert_equal "row", row["data-stack-target"]
+      assert_equal "span", avatar.name
+      assert_equal "lc-avatar", avatar["class"]
+      assert_equal "img", avatar["role"]
+      assert_equal "Alex Lee", avatar["aria-label"]
+      assert_equal "AL", avatar.at_css("[data-slot=avatar-initials]").text
+      assert_equal "true", avatar.at_css("[data-slot=avatar-initials]")["aria-hidden"]
     end
 
-    test "large avatars have a distinct size" do
-      refute_equal view.lc_avatar_class(size: :md), view.lc_avatar_class(size: :lg)
+    test "initials are the first letters of two words, or one character of a CJK name" do
+      initials = ->(name) { fragment(view.lc_avatar(name)).at_css("[data-slot=avatar-initials]").text }
+
+      assert_equal "A", initials.("alex")
+      assert_equal "AL", initials.("alex lee van der berg")
+      assert_equal "山", initials.("山田 太郎")
+      assert_equal "김", initials.("김민준")
+      assert_equal "🦊", fragment(view.lc_avatar("Alex Lee", initials: "🦊")).at_css("[data-slot=avatar-initials]").text
+      assert_equal "<b>AL</b>", render('<%= lc_avatar("Alex Lee") do %><b>AL</b><% end %>').at_css("[data-slot=avatar-initials]").inner_html
     end
 
-    test "an avatar badge is a decorative mark, a named button or a label for a hidden input" do
-      mark = fragment(view.lc_avatar_badge("lock-closed")).at_css("[data-slot=avatar-badge]")
-      assert_equal "span", mark.name
-      assert_equal "true", mark["aria-hidden"]
-      assert_includes mark["class"].split, "size-7"
+    test "an avatar without a name is just its initials, with no role" do
+      avatar = fragment(view.lc_avatar(initials: "AL")).at_css("[data-slot=avatar]")
 
-      button = fragment(view.lc_avatar_badge("camera", label: "Photo", as: :button, aria: { haspopup: "menu" })).at_css("button")
+      assert_nil avatar["role"]
+      assert_nil avatar["aria-label"]
+      assert_nil avatar.at_css("[data-slot=avatar-initials]")["aria-hidden"]
+      labelled = fragment(view.lc_avatar(initials: "AL", aria: { label: "Alex Lee" })).at_css("[data-slot=avatar]")
+      assert_equal %w[img true], [ labelled["role"], labelled.at_css("[data-slot=avatar-initials]")["aria-hidden"] ]
+    end
+
+    test "a photo lies over the initials, which stay for a photo that fails" do
+      avatar = fragment(view.lc_avatar("Alex Lee", src: "/alex.jpg")).at_css("[data-slot=avatar]")
+      image = avatar.at_css("img[data-slot=avatar-image]")
+
+      assert_equal "/alex.jpg", image["src"]
+      assert_equal "", image["alt"]
+      assert_equal "Alex Lee", avatar["aria-label"]
+      assert_equal "AL", avatar.at_css("[data-slot=avatar-initials]").text
+      assert_equal avatar.children.last, image
+
+      decorative = fragment(view.lc_avatar(src: "/alex.jpg")).at_css("[data-slot=avatar]")
+      assert_nil decorative["role"]
+      assert_nil decorative.at_css("[data-slot=avatar-initials]")
+    end
+
+    test "size is a name or any spacing step, and sets one variable" do
+      classes = ->(**options) { fragment(view.lc_avatar("Alex Lee", **options)).at_css("[data-slot=avatar]") }
+
+      assert_equal %w[lc-avatar lc-avatar--xs], classes.(size: :xs)["class"].split
+      assert_equal %w[lc-avatar lc-avatar--2xl], classes.(size: "2xl")["class"].split
+      assert_equal "--lc-avatar-size: calc(var(--spacing) * 7)", classes.(size: 7)["style"]
+      assert_equal "--lc-avatar-size: calc(var(--spacing) * 5.5); width: 2rem", classes.(size: 5.5, style: "width: 2rem")["style"]
+      assert_raises(ArgumentError) { classes.(size: nil) }
+      assert_raises(ArgumentError) { classes.(size: :huge) }
+      assert_raises(ArgumentError) { classes.(size: 0) }
+      assert_equal 'size: :xxl was removed in 0.18.0; use size: :"2xl"', assert_raises(ArgumentError) { classes.(size: :xxl) }.message
+    end
+
+    test "color: fills the avatar and ring: rings it" do
+      avatar = fragment(view.lc_avatar("Alex Lee", color: "#0a7", ring: true)).at_css("[data-slot=avatar]")
+
+      assert_equal %w[lc-avatar lc-avatar--color lc-avatar--ring], avatar["class"].split
+      assert_equal "--lc-avatar-bg: #0a7", avatar["style"]
+    end
+
+    test "an avatar button needs a name" do
+      button = fragment(view.lc_avatar("Alex Lee", as: :button, aria: { haspopup: "menu" })).at_css("button[data-slot=avatar]")
+
       assert_equal "button", button["type"]
-      assert_equal "Photo", button["aria-label"]
-      assert_equal "menu", button["aria-haspopup"]
-      assert_includes button["class"].split, "size-11"
+      assert_equal "Alex Lee", button["aria-label"]
+      assert_nil button["role"]
+      assert fragment(view.lc_avatar(initials: "AL", as: :button, aria: { label: "Account" })).at_css("button[aria-label=Account]")
+      assert_raises(ArgumentError) { view.lc_avatar(initials: "AL", as: :button) }
+      assert_raises(ArgumentError) { view.lc_avatar("Alex Lee", as: :a) }
+    end
 
-      label = fragment(view.lc_avatar_badge("camera", label: "Upload", as: :label, for: "user_avatar")).at_css("label")
-      assert_equal "user_avatar", label["for"]
-      assert_equal "Upload", label.at_css(".sr-only").text
+    test "the options 0.18.0 removed say what replaced them" do
+      assert_match(/alt: was removed/, assert_raises(ArgumentError) { view.lc_avatar("AL", alt: "Alex Lee") }.message)
+      assert_match(/ink: was removed/, assert_raises(ArgumentError) { view.lc_avatar("AL", ink: true) }.message)
+      assert_match(/linked: was removed in 0\.18\.0; use ring: true/, assert_raises(ArgumentError) { view.lc_avatar("AL", linked: true) }.message)
+      assert_match(/compact: was removed/, assert_raises(ArgumentError) { view.lc_avatar_stack(compact: true) }.message)
+      assert_match(/row: takes no hash; a part's attributes are row_attributes:/, assert_raises(ArgumentError) { view.lc_avatar_stack(row: { id: "x" }) }.message)
+    end
 
+    test "a stack pins its avatars to one size, tightens its overlap and is a group when labelled" do
+      html = render('<%= lc_avatar_stack(label: "Alex and Sam", size: :sm, overlap: :sm, row_attributes: { data: { stack_target: "row" } }) do %><%= lc_avatar "Alex Lee" %><%= lc_avatar "Sam Kim", size: :lg %><% end %>')
+      stack = html.at_css("[data-slot=avatar-stack]")
+
+      assert_equal %w[lc-avatar-stack lc-avatar-stack--sm lc-avatar-stack--overlap-sm], stack["class"].split
+      assert_equal %w[group Alex\ and\ Sam], [ stack["role"], stack["aria-label"] ]
+      assert_equal "row", stack.at_css("> [data-slot=avatar-stack-row]")["data-stack-target"]
+      assert_equal 2, stack.css("[data-slot=avatar-stack-row] > .lc-avatar").size
+
+      plain = fragment(view.lc_avatar_stack(size: 5.5) { "" }).at_css("[data-slot=avatar-stack]")
+      assert_nil plain["role"]
+      assert_equal "--lc-avatar-size: calc(var(--spacing) * 5.5)", plain["style"]
+      assert_raises(ArgumentError) { view.lc_avatar_stack(size: :xl) }
+      assert_raises(ArgumentError) { view.lc_avatar_stack(overlap: :lg) }
+    end
+
+    test "an avatar badge is a mark, a named button or a label for a hidden input" do
+      mark = fragment(view.lc_avatar_badge("lock-closed")).at_css("span[data-slot=avatar-badge]")
+      assert_equal %w[lc-avatar-badge lc-avatar-badge--sm], mark["class"].split
+      assert_equal "true", mark["aria-hidden"]
+
+      named = fragment(view.lc_avatar_badge("lock-closed", label: "Private")).at_css("span")
+      assert_equal %w[img Private], [ named["role"], named["aria-label"] ]
+
+      button = fragment(view.lc_avatar_badge("camera", label: "Change photo", as: :button)).at_css("button")
+      assert_equal %w[lc-avatar-badge lc-avatar-badge--md lc-avatar-badge--control], button["class"].split
+      assert_equal %w[button Change\ photo], [ button["type"], button["aria-label"] ]
+
+      label = fragment(view.lc_avatar_badge("camera", label: "Change photo", as: :label, for: "photo")).at_css("label")
+      assert_equal "photo", label["for"]
+      assert_equal "Change photo", label.at_css(".lc-sr-only").text
       assert_raises(ArgumentError) { view.lc_avatar_badge("camera", as: :button) }
-      assert_raises(ArgumentError) { view.lc_avatar_badge("camera", label: "Upload", as: :label) }
-      assert_raises(ArgumentError) { view.lc_avatar_badge("camera", label: "Photo", as: :button, size: :sm) }
+      assert_raises(ArgumentError) { view.lc_avatar_badge("camera", label: "Change photo", as: :label) }
+      assert_raises(ArgumentError) { view.lc_avatar_badge("camera", label: "Change photo", as: :button, size: :sm) }
     end
-
-    test "an avatar stack pins its avatars to one size and can tighten its overlap" do
-      stack = fragment(view.lc_avatar_stack(size: 5.5, overlap: :sm) { view.lc_avatar("AB", size: :sm) }).at_css("[data-slot=avatar-stack]")
-      classes = stack["class"].split
-      assert_includes classes, "[--lc-avatar-size:--spacing(5.5)]"
-      assert_includes classes, "[--lc-avatar-stack-overlap:--spacing(0.5)]"
-      assert_not_includes classes, "[--lc-avatar-size:--spacing(8)]"
-      assert_equal view.lc_avatar_stack_class, view.lc_avatar_stack_class(size: :md, overlap: :md)
-      assert_raises(ArgumentError) { view.lc_avatar_stack(size: 9) { "" } }
-      assert_raises(ArgumentError) { view.lc_avatar_stack(compact: true, size: :sm) { "" } }
-    end
-
-    test "avatar sizes grow in order and keep the 0.7 sizes" do
-      sizes = %i[xs sm md lg xl xxl].map { |size| avatar_size(view.lc_avatar_class(size: size)) }
-
-      assert_equal [ 5, 6.5, 8, 12, 24, 28 ], sizes
-      assert_raises(ArgumentError) { view.lc_avatar("AB", size: :"2xl") }
-    end
-
-    test "avatars reject a nil size" do
-      assert_raises(ArgumentError) { view.lc_avatar("AB", size: nil) }
-    end
-
-    test "spacing steps size avatars between the named sizes" do
-      assert_equal [ 7, 11 ], [ 7, 11 ].map { |size| avatar_size(view.lc_avatar_class(size: size)) }
-      assert_raises(ArgumentError) { view.lc_avatar("AB", size: 9) }
-    end
-
-    test "initials scale from the effective size unless a font size is pinned" do
-      avatar = view.lc_avatar_class(size: :lg)
-
-      assert_includes avatar, "text-[length:var(--lc-avatar-font-size,calc(var(--lc-avatar-size,var(--lc-avatar-size-default,"
-      assert_includes avatar, "[--lc-avatar-font-scale-default:0.333]"
-    end
-
-    private
-      def avatar_size(classes) = classes[/--lc-avatar-size-default:--spacing\(([\d.]+)\)\]/, 1]&.to_f || 8
   end
 end

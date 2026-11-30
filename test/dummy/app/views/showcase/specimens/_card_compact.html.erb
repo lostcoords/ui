@@ -1,4 +1,7 @@
-<%= lc_card padding: :sm, class: "w-full" do |card| %>
-  <%= card.header title: "Compact card", description: "Padding and gaps tighten together." %>
+<%= lc_card padding: :sm, class: "w-full" do %>
+  <%= lc_stack gap: :tight do %>
+    <%= lc_heading "Compact card", level: 3, size: :subheading %>
+    <%= lc_text "Padding and gaps tighten together.", size: :small, tone: :muted %>
+  <% end %>
   <%= lc_text "A compact summary.", size: :small %>
 <% end %>

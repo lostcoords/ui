@@ -72,7 +72,7 @@ module Lostcoords::Ui
 
     def lc_field_label_class(size: :md, extra: nil)
       role = FIELD_LABEL_ROLES.fetch(lc_option!(:size, size, FIELD_LABEL_ROLES.keys))
-      lc_tw(FIELD_LABEL_BASE, TypographyHelper::TEXT_SIZES.fetch(role), extra)
+      lc_tw(FIELD_LABEL_BASE, { body: "text-body", small: "text-small", label: "text-label font-semibold", caption: "text-caption" }.fetch(role), extra)
     end
   end
 end

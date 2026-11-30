@@ -1,0 +1,40 @@
+/* lc_badge: a short status label. It shrinks with its row and its text truncates, so a long label
+   never pushes the row wider. The transparent border is its edge in forced-colors mode. */
+@layer components.lc {
+  .lc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: --theme(--spacing-tight inline);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.75);
+    border: thin solid transparent;
+    border-radius: --theme(--radius-lg inline);
+    background: var(--lc-tile-bg, var(--muted));
+    color: var(--muted-foreground);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    white-space: nowrap;
+
+    @apply text-caption;
+
+    & > [data-slot="badge-label"] {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & svg { flex-shrink: 0; }
+  }
+
+  .lc-badge--pill {
+    padding-inline: calc(var(--spacing) * 2.25);
+    border-radius: --theme(--radius-pill inline);
+  }
+
+  /* The soft fills are mixed from the tone and the page (theme.css), so they follow a scoped tone. */
+  .lc-badge--primary { @apply bg-primary-soft text-primary-soft-foreground; }
+  .lc-badge--success { @apply bg-success-soft text-success; }
+  .lc-badge--warning { @apply bg-warning-soft text-warning; }
+  .lc-badge--destructive { @apply bg-destructive-soft text-destructive; }
+}

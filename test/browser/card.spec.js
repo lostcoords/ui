@@ -2,7 +2,7 @@ import { expect, test, visit } from "./support.js"
 
 test.describe("cards holding forms", () => {
   // The form card and the invalid card as they render in a theme, then the form card with its own
-  // --lc-card-bg.
+  // --lc-surface.
   const card = (page, theme) =>
     page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme
@@ -22,10 +22,10 @@ test.describe("cards holding forms", () => {
         invalidEdge: getComputedStyle(invalidCard).boxShadow,
         defaultEdge: root.boxShadow,
       }
-      formCard.style.setProperty("--lc-card-bg", "#123456")
+      formCard.style.setProperty("--lc-surface", "#123456")
       for (const animation of formCard.getAnimations()) animation.finish()
       result.custom = getComputedStyle(formCard).backgroundColor
-      result.cutout = getComputedStyle(formCard).getPropertyValue("--lc-avatar-cutout").trim()
+      result.cutout = getComputedStyle(formCard).getPropertyValue("--lc-surface").trim()
       return result
     }, theme)
 
@@ -50,7 +50,9 @@ test.describe("cards holding forms", () => {
       expect(result.invalidEdge).toMatch(/0px 0px 0px (?!0px)[\d.]+px/)
     })
 
-    test(`${theme}: card color overrides also update avatar cutouts`, async ({ page }) => {
+    test(`${theme}: a card's own --lc-surface fills it and the cutouts inside it`, async ({
+      page,
+    }) => {
       const result = await card(page, theme)
       expect([result.custom, result.cutout]).toEqual(["rgb(18, 52, 86)", "#123456"])
     })
@@ -70,9 +72,16 @@ test.describe("a card's edge", () => {
         '<div data-slot="menu"><button class="lc-button lc-button--destructive">Remove</button></div>'
       const menu = edge()
       card.innerHTML = '<button class="lc-button lc-button--destructive">Delete</button>'
-      const own = edge()
+      const button = edge()
+      card.innerHTML = '<input aria-invalid="true">'
+      const invalid = edge()
+      card.innerHTML = '<div class="lc-alert lc-alert--destructive">Declined</div>'
+      const alert = edge()
+      card.className = "lc-card lc-card--destructive"
+      card.innerHTML = ""
+      const danger = edge()
       card.remove()
-      return { plain, menu, own }
+      return { plain, menu, button, invalid, alert, danger }
     })
 
   test.beforeEach(async ({ page }) => {
@@ -84,9 +93,17 @@ test.describe("a card's edge", () => {
     expect(menu).toBe(plain)
   })
 
-  test("a destructive control in the card tints its edge", async ({ page }) => {
-    const { plain, own } = await edges(page)
-    expect(own).not.toBe(plain)
+  test("a destructive button in the card leaves the edge alone", async ({ page }) => {
+    const { plain, button } = await edges(page)
+    expect(button).toBe(plain)
+  })
+
+  test("an invalid control, a destructive alert and a danger card tint the edge", async ({
+    page,
+  }) => {
+    const { plain, invalid, alert, danger } = await edges(page)
+    expect([invalid === plain, alert === plain, danger === plain]).toEqual([false, false, false])
+    expect(new Set([invalid, alert, danger]).size).toBe(1)
   })
 
   // A card in an open dialog stands apart from the dialog, in every theme and surface.

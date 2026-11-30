@@ -29,7 +29,7 @@
           true,
           {
             "ignoreProperties": {
-              "/.+/": "/--spacing\\(/"
+              "/.+/": "/--(spacing|theme)\\(/"
             }
           }
         ],

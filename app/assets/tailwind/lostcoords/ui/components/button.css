@@ -54,10 +54,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--spacing-related);
+    gap: --theme(--spacing-related inline);
     block-size: var(--spacing-control-md);
     padding-inline: --spacing(4);
-    border-radius: var(--radius-pill);
+    border-radius: --theme(--radius-pill inline);
     white-space: nowrap;
     transition-property: background-color, border-color, color, box-shadow, translate;
     transition-duration: var(--lc-motion-control);

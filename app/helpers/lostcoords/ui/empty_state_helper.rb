@@ -1,0 +1,21 @@
+module Lostcoords::Ui
+  module EmptyStateHelper
+    # title:, text: and icon: lay out the usual empty state: a round icon badge, a heading and a line
+    # of muted text, then the block, such as an action. Without them the block is the whole content.
+    # level: sets the heading level, and card: true puts the empty state on an lc_card.
+    def lc_empty_state(title: nil, text: nil, icon: nil, level: 2, card: false, **attributes, &block)
+      extra = capture(&block) if block
+      heading = [
+        (lc_heading(title, level: level, size: :subheading, data: { slot: "empty-state-title" }) if title.present?),
+        (lc_text(text, size: :small, tone: :muted, data: { slot: "empty-state-description" }) if text.present?)
+      ].compact
+      content = safe_join([
+        (lc_icon_badge(icon: icon, shape: :circle, size: :lg, data: { slot: "empty-state-icon" }) if icon),
+        (tag.div(safe_join(heading), data: { slot: "empty-state-heading" }) if heading.any?),
+        extra
+      ].compact)
+      state = tag.div(content, **lc_attributes({ class: "lc-empty-state", data: { slot: "empty-state" } }, attributes))
+      card ? lc_card { state } : state
+    end
+  end
+end

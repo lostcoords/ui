@@ -108,7 +108,7 @@ end %>
         <div class="flex flex-1 flex-col justify-between gap-3">
           <% { "Alex Lee" => ["AL", "Owner", "bg-success-soft"], "Sam Kim" => ["SK", "Editor", "bg-warning-soft"], "Jamie Reed" => ["JR", "Editor", "bg-destructive-soft"] }.each do |name, (initials, role, tone)| %>
             <div class="flex items-center gap-3">
-              <%= lc_avatar initials, ink: true, class: tone, aria: { label: name } %>
+              <%= lc_avatar name, initials: initials, class: "#{tone} text-foreground" %>
               <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium"><%= name %></p><p class="text-xs text-muted-foreground"><%= role %></p></div>
               <%= lc_badge "Available", tone: :primary, class: "rounded-full text-sm" %>
             </div>

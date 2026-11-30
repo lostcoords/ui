@@ -26,6 +26,34 @@ module Lostcoords::Ui
       lc_tw(lc_icon_button_classes(size: size, icon_size: icon_size, shape: shape, variant: variant, tone: tone), extra)
     end
 
+    def lc_card_class(padding: :md, extra: nil)
+      lc_tw(lc_class("lc-card", (:"padding-#{padding}" unless padding.to_sym == :md)), extra)
+    end
+
+    def lc_stack_class(gap: :content, extra: nil)
+      lc_tw(lc_class("lc-stack", (gap unless gap.to_sym == :content)), extra)
+    end
+
+    def lc_inline_class(gap: :related, extra: nil)
+      lc_tw(lc_class("lc-inline", (gap unless gap.to_sym == :related)), extra)
+    end
+
+    def lc_section_header_class(extra: nil)
+      lc_tw("lc-section-header", extra)
+    end
+
+    def lc_heading_class(size: :heading, extra: nil)
+      lc_tw(lc_class("lc-heading", (size unless size.to_sym == :heading)), extra)
+    end
+
+    def lc_text_class(size: :body, tone: :default, extra: nil)
+      lc_tw(lc_class("lc-text", (size unless size.to_sym == :body), (tone unless tone.to_sym == :default)), extra)
+    end
+
+    def lc_link_class(tone: :inherit, extra: nil)
+      lc_tw(lc_class("lc-link", (tone unless tone.to_sym == :inherit)), extra)
+    end
+
     def lc_toggle_group_class(extra: nil)
       lc_tw("lc-toggle-group lc-toggle-group--segmented", extra)
     end

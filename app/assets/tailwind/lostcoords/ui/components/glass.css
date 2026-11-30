@@ -33,10 +33,10 @@
 
   .lc-glass--bar {
     border-color: var(--lc-glass-bar-edge);
-    border-radius: var(--radius-pill);
+    border-radius: --theme(--radius-pill inline);
   }
 
-  .lc-glass--disc { border-radius: var(--radius-pill); }
+  .lc-glass--disc { border-radius: --theme(--radius-pill inline); }
   .lc-glass--panel, .lc-glass--menu { border-radius: var(--radius-3xl); }
 
   /* Menus lift further, and on phones go solid: they cover rows that look like their own options,

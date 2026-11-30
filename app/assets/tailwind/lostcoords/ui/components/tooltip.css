@@ -8,13 +8,13 @@
 
   .lc-tooltip > [data-slot="tooltip-content"] {
     position: absolute;
-    inset-block-end: calc(100% + var(--spacing-related));
+    inset-block-end: calc(100% + --theme(--spacing-related inline));
     inset-inline-start: 50%;
     z-index: var(--lc-z-popover);
     inline-size: max-content;
     max-inline-size: min(16rem, calc(100vw - 2rem));
     overflow: visible;
-    padding: var(--spacing-tight) var(--spacing-related);
+    padding: --theme(--spacing-tight inline) --theme(--spacing-related inline);
     border: 0;
     border-radius: var(--radius-md);
     background: var(--foreground);
@@ -39,7 +39,7 @@
   }
 
   .lc-tooltip--bottom > [data-slot="tooltip-content"] {
-    inset-block: calc(100% + var(--spacing-related)) auto;
+    inset-block: calc(100% + --theme(--spacing-related inline)) auto;
   }
 
   .lc-tooltip:is([data-open], :hover, :has(:focus-visible)) > [data-slot="tooltip-content"] {

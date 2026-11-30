@@ -265,7 +265,7 @@ test.describe("scoped role overrides", () => {
         for (const role of ["success", "warning", "destructive"]) {
           const badge = document.createElement("span")
           badge.id = `theme-probe-${role}`
-          badge.className = `bg-${role}-soft text-${role}`
+          badge.className = `lc-badge lc-badge--${role}`
           badge.textContent = role
           fixture.append(badge)
         }

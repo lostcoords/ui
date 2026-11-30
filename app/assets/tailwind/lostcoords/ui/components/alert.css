@@ -1,0 +1,52 @@
+/* lc_alert: a message in place, with its tone's icon. */
+@layer components.lc {
+  .lc-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: --theme(--spacing-related inline);
+    padding: calc(--theme(--spacing-heading inline) - var(--spacing) * 0.25) calc(--theme(--spacing-content inline) - var(--spacing) * 0.25);
+    border: thin solid transparent;
+    border-radius: --theme(--radius-2xl inline);
+    background: var(--lc-tile-bg, var(--muted));
+    color: var(--foreground);
+
+    @apply text-label;
+
+    & > [data-slot="alert-icon"] {
+      flex-shrink: 0;
+      inline-size: --spacing(5);
+      block-size: --spacing(5);
+      color: var(--muted-foreground);
+    }
+
+    & > [data-slot="alert-body"] {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+      min-inline-size: 0;
+    }
+
+    & :is([data-slot="alert-title"], [data-slot="alert-description"]) {
+      min-inline-size: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+
+    & [data-slot="alert-title"] { font-weight: 600; }
+    & [data-slot="alert-title"] + [data-slot="alert-description"] { font-weight: 400; }
+
+    & [data-slot="alert-actions"] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      padding-block-start: --theme(--spacing-tight inline);
+    }
+  }
+
+  .lc-alert--primary > [data-slot="alert-icon"] { color: var(--primary); }
+  .lc-alert--success > [data-slot="alert-icon"] { color: var(--success); }
+  .lc-alert--warning > [data-slot="alert-icon"] { color: var(--warning); }
+  .lc-alert--destructive > [data-slot="alert-icon"] { color: var(--destructive); }
+}

@@ -2,11 +2,25 @@ require "test_helper"
 
 module Lostcoords::Ui
   class LinkTest < HelperTest
-    test "links take a tone and need a URL" do
-      link = fragment(view.lc_link("Guide", "/guide", tone: :muted)).at_css("a")
-      assert_includes link["class"].split, "text-muted-foreground"
+    test "a link takes a tone and needs a URL" do
+      link = fragment(view.lc_link("Guide", "/guide", tone: :muted, target: "_blank")).at_css("a[data-slot=link]")
+      assert_equal %w[lc-link lc-link--muted], link["class"].split
+      assert_equal %w[/guide _blank], [ link["href"], link["target"] ]
+      assert_equal "lc-link", fragment(view.lc_link("Guide", "/guide")).at_css("a")["class"]
       assert_raises(ArgumentError) { view.lc_link("Guide", nil) }
       assert_raises(ArgumentError) { view.lc_link("Guide", "/", tone: :loud) }
+    end
+
+    test "a block is the link's content" do
+      link = render('<%= lc_link("/guide", tone: :primary) do %><b>Guide</b><% end %>').at_css("a")
+      assert_equal "/guide", link["href"]
+      assert_equal "Guide", link.at_css("b").text
+    end
+
+    test "stretch: makes the link cover the surface it sits in" do
+      link = fragment(view.lc_link("Design system", "/projects/1", stretch: true)).at_css("a")
+      assert_equal %w[lc-link lc-link--stretch], link["class"].split
+      assert_equal "Design system", link.text
     end
   end
 end

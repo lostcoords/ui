@@ -62,24 +62,24 @@ module ShowcaseHelper
       lc_copy_button: { variant: ui::Button::VARIANTS, size: ui::Button::SIZES },
       lc_button_to: { variant: ui::Button::VARIANTS, size: ui::Button::SIZES },
       lc_icon_button: { shape: ui::IconButton::SHAPES, size: ui::Button::SIZES, icon_size: ui::Button::SIZES, variant: ui::Button::VARIANTS },
-      lc_badge: { tone: ui::BadgeHelper::BADGE_TONES.keys, shape: ui::BadgeHelper::BADGE_SHAPES.keys },
-      lc_avatar: { size: ui::BadgeHelper::AVATAR_SIZES.keys },
-      lc_icon_badge: { size: ui::BadgeHelper::ICON_BADGE_SIZES.keys, shape: ui::BadgeHelper::ICON_BADGE_SHAPES.keys, tone: ui::BadgeHelper::BADGE_TONES.keys },
+      lc_badge: { tone: ui::Badge::TONES, shape: ui::Badge::SHAPES },
+      lc_avatar: { size: ui::Avatar::SIZES },
+      lc_icon_badge: { size: ui::IconBadge::SIZES, shape: ui::IconBadge::SHAPES, tone: ui::Badge::TONES },
       lc_toggle: { size: ui::Button::SIZES },
       lc_select_trigger: { variant: ui::SelectTrigger::VARIANTS, size: ui::Button::SIZES, popup: ui::SelectTrigger::POPUPS },
       lc_checkbox: { shape: ui::ChoiceHelper::CHECKBOX_SHAPES.keys },
       lc_input: { size: ui::Button::SIZES, type: ui::StructuresHelper::INPUT_TYPES, variant: ui::FormHelper::INPUT_VARIANTS.keys },
       lc_select: { size: ui::Button::SIZES },
-      lc_card: { padding: ui::CardHelper::CARD_PADDING.keys },
+      lc_card: { padding: ui::Card::PADDINGS, tone: ui::Card::TONES },
       lc_dialog: { kind: ui::DialogHelper::DIALOGS.keys, size: ui::DialogHelper::DIALOG_SIZES.keys },
-      lc_alert: { tone: ui::FeedbackHelper::ALERT_ICONS.keys },
-      lc_toast: { tone: ui::FeedbackHelper::ALERT_ICONS.keys },
-      lc_spinner: { size: ui::FeedbackHelper::SPINNER_SIZES.keys },
+      lc_alert: { tone: ui::Alert::TONES },
+      lc_toast: { tone: ui::Alert::TONES },
+      lc_spinner: { size: ui::Spinner::SIZES },
       lc_menu: { align: ui::MenuHelper::MENU_POPOVER_ALIGN.keys, side: ui::MenuHelper::MENU_POPOVER_SIDES.keys, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
       lc_popover: { align: ui::MenuHelper::MENU_POPOVER_ALIGN.keys, side: ui::MenuHelper::MENU_POPOVER_SIDES.keys, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
       lc_menu_option: { tone: ui::MenuHelper::MENU_OPTION_TONES.keys },
-      lc_split: { aside: ui::LayoutHelper::SPLIT_ASIDES.keys },
-      lc_columns: { count: ui::LayoutHelper::COLUMN_COUNTS.keys }
+      lc_split: { aside: ui::Layout::SPLIT_ASIDES },
+      lc_columns: { count: ui::Layout::COLUMN_COUNTS }
     }.dig(name, parameter)
     return choices.map { |key| ":#{key}" }.join(" · ") if choices
     return ":start · :end" if parameter == :icon_position

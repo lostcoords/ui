@@ -39,7 +39,7 @@ module Lostcoords::Ui
     end
 
     test "toasts take every feedback tone" do
-      BadgeHelper::BADGE_TONES.each_key do |tone|
+      Alert::TONES.each do |tone|
         assert view.lc_toast("Feedback", tone: tone).present?
       end
     end

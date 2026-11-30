@@ -1,3 +1,6 @@
-<%= lc_card href: "/components/card.html", class: "w-full" do |card| %>
-  <%= card.header title: "Design system", description: "Open the project." %>
+<%= lc_card class: "w-full" do %>
+  <%= lc_stack gap: :tight do %>
+    <%= lc_heading level: 3, size: :subheading do %><%= lc_link "Design system", "/components/card.html", stretch: true %><% end %>
+    <%= lc_text "Open the project.", size: :small, tone: :muted %>
+  <% end %>
 <% end %>

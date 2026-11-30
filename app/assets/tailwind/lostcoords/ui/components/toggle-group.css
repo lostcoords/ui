@@ -6,7 +6,7 @@
 @layer components.lc {
   .lc-toggle-group--segmented {
     /* Concentric with the track: its radius less its padding. */
-    --lc-toggle-item-radius: calc(var(--radius-2xl) * var(--lc-squircle, 1) - var(--spacing));
+    --lc-toggle-item-radius: calc(--theme(--radius-2xl inline) - var(--spacing));
 
     position: relative;
     isolation: isolate;
@@ -14,7 +14,7 @@
     align-items: center;
     gap: var(--spacing);
     padding: var(--spacing);
-    border-radius: calc(var(--radius-2xl) * var(--lc-squircle, 1));
+    border-radius: --theme(--radius-2xl inline);
     background: var(--lc-toggle-track);
 
     & > * { flex-grow: 1; }
@@ -170,7 +170,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-related);
+    gap: --theme(--spacing-related inline);
     min-inline-size: 0;
   }
 

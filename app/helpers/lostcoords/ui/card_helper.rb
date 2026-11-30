@@ -1,19 +1,24 @@
 module Lostcoords::Ui
-  module CardHelper
-    # Padding sizes set --spacing-inset, so nested content that pads or gaps with inset follows the card.
-    # An unpadded card drops its border and clips to its corners, so rows inside meet its edge and
-    # their hover fills round with it. Menus and dialogs inside render in the top layer, unclipped.
-    CARD_PADDING = {
-      none: "p-0 border-0 overflow-clip",
-      md: "p-inset",
-      sm: "[--spacing-inset:var(--spacing-content)] p-inset"
-    }.freeze
-    HOVER_LIFT = "transition-[background-color,border-color,box-shadow,translate] duration-(--lc-motion-control) ease-(--lc-ease-out) motion-safe:hover:-translate-y-0.5 hover:shadow-(--lc-shadow)"
+  module Card
+    # :sm tightens --spacing-inset, so the padding and everything inside that pads or gaps with the
+    # inset follow. :none drops the padding, the gap and the border and clips to the corners, so rows
+    # inside meet the edge and their hover fills round with it.
+    PADDINGS = %i[md sm none].freeze
+    # :destructive tints the edge, for a danger zone.
+    TONES = %i[default destructive].freeze
+  end
 
-    def lc_card_class(interactive: false, padding: :md, extra: nil)
-      padding = lc_option!(:padding, padding, CARD_PADDING.keys)
-      lc_tw("lc-card lc-squircle", CARD_PADDING.fetch(padding),
-        ("#{HOVER_LIFT} hover:bg-accent" if interactive), extra)
+  module CardHelper
+    # A surface. It stacks its children with the same inset it pads with. For a heading row use
+    # lc_section_header; for a card that is one link, put lc_link(title, url, stretch: true) on its
+    # title: the link covers the card, which shows the focus ring, and other controls stay above it.
+    def lc_card(padding: :md, tone: :default, as: :div, **attributes, &block)
+      raise ArgumentError, "href: was removed in 0.18.0; use lc_link(title, url, stretch: true) inside the card" if attributes.key?(:href)
+
+      padding = lc_option!(:padding, padding, Card::PADDINGS)
+      tone = lc_option!(:tone, tone, Card::TONES)
+      classes = lc_class("lc-card", (:"padding-#{padding}" unless padding == :md), (tone unless tone == :default))
+      content_tag(as, **lc_attributes({ class: classes, data: { slot: "card" } }, attributes), &block)
     end
   end
 end

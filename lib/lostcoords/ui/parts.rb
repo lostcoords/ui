@@ -1,10 +1,8 @@
 module Lostcoords::Ui
   # Builders yielded by compound components, so their parts are scoped and discoverable:
   #
-  #   <%= lc_card do |card| %>
-  #     <%= card.header title: "Members", description: "People in this workspace" %>
-  #     <%= card.content do %>…<% end %>
-  #     <%= card.footer do %>…<% end %>
+  #   <%= lc_alert "Your card was declined." do |alert| %>
+  #     <%= alert.actions do %>…<% end %>
   #   <% end %>
   #
   # Every part carries data-slot, so a context can style it without matching classes.
@@ -17,6 +15,11 @@ module Lostcoords::Ui
       private
         attr_reader :view
 
+        # A ported part's attributes: the caller's add to the part's own.
+        def attrs(defaults, attributes)
+          view.send(:lc_attributes, defaults, attributes)
+        end
+
         def merge(defaults, attributes)
           view.send(:lc_legacy_attributes, defaults, attributes)
         end
@@ -28,35 +31,6 @@ module Lostcoords::Ui
         def part(tag_name, name, classes, attributes, &block)
           view.content_tag(tag_name, slot(name, attributes, class: classes), &block)
         end
-    end
-
-    class Card < Base
-      def header(title: nil, description: nil, level: 3, **attributes, &actions)
-        heading = [ (self.title(title, level: level) if title), (self.description(description) if description) ].compact
-        action = view.capture(&actions) if actions
-        part(:header, "card-header", "flex min-w-0 items-start justify-between gap-content", attributes) do
-          view.safe_join([
-            (view.tag.div(view.safe_join(heading), class: "flex min-w-0 flex-col gap-tight", data: { slot: "card-heading" }) if heading.any?),
-            (view.tag.div(action, class: "flex shrink-0 items-center gap-related", data: { slot: "card-action" }) if action.present?)
-          ].compact)
-        end
-      end
-
-      def title(content = nil, level: 3, **attributes, &block)
-        view.lc_heading(content, level: level, size: :subheading, **slot("card-title", attributes), &block)
-      end
-
-      def description(content = nil, **attributes, &block)
-        view.lc_text(content, size: :small, tone: :muted, **slot("card-description", attributes), &block)
-      end
-
-      def content(**attributes, &block)
-        part(:div, "card-content", "flex min-w-0 flex-col gap-content", attributes, &block)
-      end
-
-      def footer(**attributes, &block)
-        part(:div, "card-footer", "flex min-w-0 flex-wrap items-center justify-end gap-related", attributes, &block)
-      end
     end
 
     # Splats into a control as `**field`, so the control gets the field's id and validation attributes.
@@ -139,7 +113,7 @@ module Lostcoords::Ui
 
     class Alert < Base
       def actions(**attributes, &block)
-        part(:div, "alert-actions", "flex flex-wrap items-center gap-related pt-tight", attributes, &block)
+        view.tag.div(**attrs({ data: { slot: "alert-actions" } }, attributes), &block)
       end
     end
 

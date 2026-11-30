@@ -9,13 +9,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--spacing-related);
+    gap: --theme(--spacing-related inline);
     min-inline-size: 0;
     max-inline-size: 100%;
     block-size: var(--spacing-control-md);
     padding-inline: --spacing(4) --spacing(3);
     border: thin solid transparent;
-    border-radius: var(--radius-pill);
+    border-radius: --theme(--radius-pill inline);
     background: var(--lc-button-bg);
     color: var(--foreground);
     font-family: var(--font-sans);
@@ -123,7 +123,7 @@
     --lc-button-bg: transparent;
 
     border-color: var(--input);
-    border-radius: calc(var(--radius-xl) * var(--lc-squircle, 1));
+    border-radius: --theme(--radius-xl inline);
     font-size: 1rem;
     line-height: 1.5;
     font-weight: inherit;

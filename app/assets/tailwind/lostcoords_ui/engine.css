@@ -27,6 +27,11 @@
 @import "../lostcoords/ui/components/icon-button.css";
 @import "../lostcoords/ui/components/select-trigger.css";
 @import "../lostcoords/ui/components/toggle.css";
+@import "../lostcoords/ui/components/alert.css";
+@import "../lostcoords/ui/components/badge.css";
+@import "../lostcoords/ui/components/feedback.css";
+@import "../lostcoords/ui/components/icon-badge.css";
+@import "../lostcoords/ui/components/link.css";
 @import "../lostcoords/ui/context.css";
 
 @source "../../../helpers/lostcoords/ui";

@@ -1,11 +1,9 @@
-<%= lc_card class: "@container w-full" do |card| %>
-  <%= card.header title: "Project settings" %>
-  <%= card.content do %>
-    <%= lc_field label: "Project name", id: "EXAMPLE_ID-name" do |field| %>
-      <%= lc_input name: "project[name]", value: "Design system", **field %>
-    <% end %>
+<%= lc_card class: "@container w-full" do %>
+  <%= lc_heading "Project settings", level: 3, size: :subheading %>
+  <%= lc_field label: "Project name", id: "EXAMPLE_ID-name" do |field| %>
+    <%= lc_input name: "project[name]", value: "Design system", **field %>
   <% end %>
-  <%= card.footer do %>
+  <%= lc_inline class: "justify-end" do %>
     <%= lc_button "Save changes" %>
   <% end %>
 <% end %>

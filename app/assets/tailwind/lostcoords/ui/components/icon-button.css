@@ -8,7 +8,7 @@
     inline-size: var(--spacing-control-md);
     block-size: var(--spacing-control-md);
     padding: 0;
-    border-radius: var(--radius-pill);
+    border-radius: --theme(--radius-pill inline);
     transition-property: background-color, color, transform;
     transition-duration: var(--lc-motion-quick);
     transition-timing-function: var(--lc-ease-out);
@@ -37,14 +37,14 @@
   .lc-icon-button--icon-md svg { inline-size: --spacing(5); block-size: --spacing(5); }
   .lc-icon-button--icon-lg svg { inline-size: --spacing(6); block-size: --spacing(6); }
 
-  .lc-icon-button--square { border-radius: calc(var(--radius-xl) * var(--lc-squircle, 1)); }
+  .lc-icon-button--square { border-radius: --theme(--radius-xl inline); }
 
   /* A glass icon button is the floating action button: it lifts off the page with the large shadow.
      The app positions it. */
   .lc-icon-button--glass {
     --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
 
-    border-radius: var(--radius-pill);
+    border-radius: --theme(--radius-pill inline);
   }
 
   /* A row action that stays out of the way until it is hovered, focused or open: its icon grows then. */

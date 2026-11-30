@@ -1,5 +1,103 @@
+/* The layout helpers. Space between things belongs to them: components never set an outer margin. */
 @layer components.lc {
-  .lc-container-page {
-    padding-inline: var(--spacing-gutter);
+  .lc-stack {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-content inline);
+    min-inline-size: 0;
+  }
+
+  .lc-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+  }
+
+  .lc-stack--tight, .lc-inline--tight { gap: --theme(--spacing-tight inline); }
+  .lc-stack--related { gap: --theme(--spacing-related inline); }
+  .lc-stack--heading, .lc-inline--heading { gap: --theme(--spacing-heading inline); }
+  .lc-inline--content { gap: --theme(--spacing-content inline); }
+  .lc-stack--inset, .lc-inline--inset { gap: var(--spacing-inset); }
+  .lc-stack--section, .lc-inline--section { gap: --theme(--spacing-section inline); }
+
+  /* The page's measure, centred. Its sides pad with the gutter, or with the safe-area inset where
+     that is wider, so content clears a notch in landscape. */
+  .lc-container {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: var(--container-page);
+    margin-inline: auto;
+    padding-left: max(var(--spacing-gutter), env(safe-area-inset-left));
+    padding-right: max(var(--spacing-gutter), env(safe-area-inset-right));
+  }
+
+  .lc-container--reading, .lc-container--form { padding-inline: 0; }
+  .lc-container--reading { max-inline-size: var(--container-reading); }
+  .lc-container--form { max-inline-size: var(--container-form); }
+
+  /* One column, and from lg a flexible main beside an aside of fixed width. */
+  .lc-split {
+    display: grid;
+    align-items: start;
+    gap: --theme(--spacing-section inline);
+    min-inline-size: 0;
+
+    @media (width >= 64rem) { grid-template-columns: minmax(0, 1fr) var(--_lc-split-aside, 20rem); }
+  }
+
+  .lc-split--aside-sm { --_lc-split-aside: 16rem; }
+  .lc-split--aside-lg { --_lc-split-aside: 24rem; }
+
+  /* Groups flow into balanced columns and none breaks across two. */
+  .lc-columns {
+    min-inline-size: 0;
+    column-gap: --theme(--spacing-section inline);
+
+    & > * { break-inside: avoid; }
+    & > :not(:last-child) { margin-block-end: --theme(--spacing-section inline); }
+
+    @media (width >= 64rem) { columns: 2; }
+  }
+
+  .lc-columns--3 {
+    @media (width >= 48rem) { columns: 2; }
+    @media (width >= 80rem) { columns: 3; }
+  }
+
+  .lc-section {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-heading inline);
+    min-inline-size: 0;
+  }
+
+  /* The row keeps a control's height, so a heading with actions and one without line up. */
+  .lc-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+    min-block-size: var(--spacing-control-md);
+  }
+
+  /* On a phone the heading stays for screen readers only, out of the section's gap, and the
+     actions go. */
+  .lc-section--header-from-sm > .lc-section-header {
+    @variant lc-phone {
+      position: absolute;
+      inline-size: calc(var(--spacing) * 0.25);
+      block-size: calc(var(--spacing) * 0.25);
+      min-block-size: 0;
+      margin: calc(var(--spacing) * -0.25);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+
+      & > :not(.lc-heading) { display: none; }
+    }
   }
 }

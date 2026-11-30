@@ -1,0 +1,50 @@
+/* lc_spinner, lc_skeleton and lc_empty_state. */
+@layer components.lc {
+  .lc-spinner {
+    display: inline-block;
+    inline-size: --spacing(6);
+    block-size: --spacing(6);
+    border: calc(var(--spacing) * 0.5) solid currentcolor;
+    border-block-start-color: transparent;
+    border-radius: --theme(--radius-pill inline);
+
+    @apply animate-spin;
+  }
+
+  .lc-spinner--sm { inline-size: --spacing(4); block-size: --spacing(4); }
+
+  .lc-spinner--lg {
+    inline-size: --spacing(8);
+    block-size: --spacing(8);
+    border-width: calc(var(--spacing) * 0.75);
+  }
+
+  /* One line of text, full width; a caller sizes it with utilities. */
+  .lc-skeleton {
+    display: block;
+    inline-size: 100%;
+    block-size: --spacing(4);
+    border-radius: --theme(--radius-xl inline);
+    background: var(--lc-tile-bg, var(--muted));
+
+    @apply animate-pulse;
+
+    @media (forced-colors: active) { border: thin solid GrayText; }
+  }
+
+  .lc-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: --theme(--spacing-content inline);
+    padding: --theme(--spacing-section inline) --theme(--spacing-content inline);
+    text-align: center;
+
+    & > [data-slot="empty-state-heading"] {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+      max-inline-size: var(--container-md);
+    }
+  }
+}

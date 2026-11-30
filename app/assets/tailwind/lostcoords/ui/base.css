@@ -32,14 +32,14 @@
   /* data-lc-focus-quiet: focus handed back by a closed dialog or panel while the person is not
      on the keyboard (helpers/focus). */
   :is(a, button, input, textarea, select, summary, [tabindex]:not(dialog)):focus-visible:not([data-lc-focus-quiet]),
-  label:has(input.sr-only:focus-visible, + input.sr-only:focus-visible) {
+  label:has(input:is(.sr-only, .lc-sr-only):focus-visible, + input:is(.sr-only, .lc-sr-only):focus-visible) {
     @apply lc-focus-ring;
   }
 
   /* Forced-colors mode repaints the ring in the system highlight, so it stays visible there. */
   @media (forced-colors: active) {
     :is(a, button, input, textarea, select, summary, [tabindex]:not(dialog)):focus-visible:not([data-lc-focus-quiet]),
-    label:has(input.sr-only:focus-visible, + input.sr-only:focus-visible) {
+    label:has(input:is(.sr-only, .lc-sr-only):focus-visible, + input:is(.sr-only, .lc-sr-only):focus-visible) {
       outline-color: Highlight;
     }
   }
