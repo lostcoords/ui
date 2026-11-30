@@ -23,23 +23,31 @@ module Lostcoords::Ui
       assert_equal "EuroEUR", option.text
     end
 
-    test "checked options are menu radio items with a check mark" do
-      html = fragment(view.lc_menu_option("Euro", checked: true) + view.lc_menu_option("Yen", checked: false))
+    test "radios are menu radio items with a check mark; a button radio is chosen in place" do
+      html = fragment(view.lc_menu_radio("Euro", checked: true, value: "EUR") + view.lc_menu_radio("Yen", checked: false, href: "/currency/jpy"))
       checked, unchecked = html.css("[role=menuitemradio]")
-      assert_equal "true", checked["aria-checked"]
-      assert_equal "false", unchecked["aria-checked"]
-      assert checked.at_css("svg[aria-hidden=true]")
-      assert_nil fragment(view.lc_menu_option("Plain")).at_css("[aria-checked]")
-      assert_raises(ArgumentError) { view.lc_menu_option("Bad", checked: "yes") }
+      assert_equal %w[button true EUR click->lc-menu#choose -1], [ checked.name, checked["aria-checked"], checked["value"], checked["data-action"], checked["tabindex"] ]
+      assert_equal %w[a false /currency/jpy click->lc-menu#close], [ unchecked.name, unchecked["aria-checked"], unchecked["href"], unchecked["data-action"] ]
+      assert checked.at_css("svg[data-slot=menu-item-check][aria-hidden=true]")
+      assert_nil fragment(view.lc_menu_option("Plain")).at_css("[aria-checked], [data-slot=menu-item-check]")
+      assert_raises(ArgumentError) { view.lc_menu_radio("Bad", checked: "yes") }
+      assert_raises(ArgumentError) { view.lc_menu_radio("Bad") }
+      assert_match(/checked: belongs to lc_menu_radio or lc_menu_checkbox/, assert_raises(ArgumentError) { view.lc_menu_option("Euro", checked: true) }.message)
     end
 
-    test "checkbox options are menu checkbox items that flip without closing the menu" do
-      option = fragment(view.lc_menu_option("Pinned", checkbox: true)).at_css("button[role=menuitemcheckbox]")
-      assert_equal "false", option["aria-checked"]
-      assert_equal "click->lc-menu#check", option["data-action"]
-      assert option.at_css("svg[aria-hidden=true]")
-      assert_equal "true", fragment(view.lc_menu_option("Pinned", checkbox: true, checked: true)).at_css("[role=menuitemcheckbox]")["aria-checked"]
-      assert_raises(ArgumentError) { view.lc_menu_option("Pinned", checkbox: true, href: "/pins") }
+    test "checkboxes are menu checkbox items that flip without closing the menu" do
+      option = fragment(view.lc_menu_checkbox("Pinned", checked: false, icon: "star")).at_css("button[role=menuitemcheckbox]")
+      assert_equal %w[false click->lc-menu#check], [ option["aria-checked"], option["data-action"] ]
+      assert option.at_css("svg[data-slot=menu-item-check]")
+      assert_equal "true", fragment(view.lc_menu_checkbox("Pinned", checked: true)).at_css("[role=menuitemcheckbox]")["aria-checked"]
+      assert_match(/checkbox: was removed in 0\.18\.0; use lc_menu_checkbox/, assert_raises(ArgumentError) { view.lc_menu_option("Pinned", checkbox: true) }.message)
+    end
+
+    test "a disabled option stays reachable and says it is disabled" do
+      option = fragment(view.lc_menu_option("Archive", disabled: true)).at_css("button[role=menuitem]")
+      assert_equal "true", option["aria-disabled"]
+      refute option.key?("disabled")
+      assert_equal "-1", option["tabindex"]
     end
 
     test "trigger: false renders only the panel for a controller hosted elsewhere" do
@@ -63,11 +71,11 @@ module Lostcoords::Ui
       form = html.at_css("form")
       assert_equal "/memberships/1", form["action"]
       assert_equal "Sure?", form["data-turbo-confirm"]
-      assert_includes form["class"].split, "contents"
+      assert_equal "lc-button-form", form["class"]
       assert_equal "delete", form.at_css("input[name=_method]")["value"]
       assert_equal "moved", form.at_css("input[name=reason]")["value"]
       button = form.at_css("button[role=menuitem]")
-      assert_equal "destructive", button["data-tone"]
+      assert_equal %w[lc-menu-item lc-menu-item--destructive], button["class"].split
       assert_equal "click->lc-menu#close", button["data-action"]
       assert_raises(ArgumentError) { view.lc_menu_option("Leave", method: :delete) }
     end
@@ -80,12 +88,12 @@ module Lostcoords::Ui
       assert_equal "click->lc-menu#close", button["data-action"]
     end
 
-    test "side: :top opens the menu upward" do
-      classes = ->(**options) { fragment(view.lc_menu(id: "more", label: "More", **options) { "" }).at_css("[role=menu]")["class"].split }
-      assert_includes classes.(), "top-[calc(100%+--spacing(1))]"
-      upward = classes.(side: :top)
-      assert_includes upward, "bottom-[calc(100%+--spacing(1))]"
-      assert_includes upward, "top-auto"
+    test "the panel is a manual popover that says where it opens" do
+      panel = ->(**options) { fragment(view.lc_menu(id: "more", label: "More", **options) { "" }).at_css("[role=menu]") }
+      assert_equal %w[manual bottom end], [ panel.()["popover"], panel.()["data-side"], panel.()["data-align"] ]
+      assert_equal %w[top start], [ panel.(side: :top, align: :start)["data-side"], panel.(side: :top, align: :start)["data-align"] ]
+      assert_equal %w[lc-panel lc-menu lc-glass lc-glass--menu], panel.()["class"].split
+      assert_equal "lc-panel-host", fragment(view.lc_menu(id: "more", label: "More") { "" }).at_css("[data-controller=lc-menu]")["class"]
       assert_raises(ArgumentError) { view.lc_menu(id: "more", side: :left) { "" } }
     end
 
@@ -121,13 +129,12 @@ module Lostcoords::Ui
 
     test "menu groups label their options and keep them on the menu's columns" do
       html = fragment(view.lc_menu(id: "currency", label: "Currency") do
-        view.lc_menu_group("Suggested", id: "suggested", class: "pt-1", data: { kind: "geo" }) { view.lc_menu_option("Euro", checked: true) }
+        view.lc_menu_group("Suggested", id: "suggested", class: "pt-1", data: { kind: "geo" }) { view.lc_menu_radio("Euro", checked: true) }
       end)
       group = html.at_css("#currency > [role=group]")
       assert_equal [ "suggested", "suggested-label", "menu-group", "geo" ], [ group["id"], group["aria-labelledby"], group["data-slot"], group["data-kind"] ]
-      assert_includes group["class"].split, "grid-cols-subgrid"
-      assert_includes group["class"].split, "pt-1"
-      assert_equal "Suggested", group.at_css("#suggested-label").text
+      assert_equal "pt-1", group["class"]
+      assert_equal %w[Suggested presentation], group.at_css("#suggested-label[data-slot=menu-group-label]").then { |label| [ label.text, label["role"] ] }
       assert_equal "Euro", group.at_css("[role=menuitemradio]").text.strip
       assert_raises(ArgumentError) { view.lc_menu_group("", id: "x") { "" } }
     end
@@ -143,7 +150,7 @@ module Lostcoords::Ui
     end
 
     test "menus reject unknown tones and alignments and disabled links" do
-      assert_raises(ArgumentError) { view.lc_menu_option_class(tone: :loud) }
+      assert_raises(ArgumentError) { view.lc_menu_option("Loud", tone: :loud) }
       assert_raises(ArgumentError) { view.lc_menu(id: "menu", align: :middle) { "Body" } }
       assert_raises(ArgumentError) { view.lc_menu_option("Disabled link", href: "/", **{ "disabled" => true }) }
     end
@@ -153,7 +160,7 @@ module Lostcoords::Ui
       button = build.(trigger_variant: :ghost, trigger_size: :sm).at_css("#panel-trigger")
       assert_equal %w[lc-button lc-button--ghost lc-button--sm], button["class"].split
       assert_includes build.(trigger: :icon, trigger_size: :lg).at_css("#panel-trigger")["class"].split, "lc-icon-button--lg"
-      assert_includes build.(side: :top).at_css("#panel")["class"].split, "top-auto"
+      assert_equal "top", build.(side: :top).at_css("#panel")["data-side"]
       assert_raises(ArgumentError) { build.(trigger_variant: :nope) }
       assert_raises(ArgumentError) { build.(trigger_size: :xl) }
       assert_raises(ArgumentError) { build.(side: :left) }

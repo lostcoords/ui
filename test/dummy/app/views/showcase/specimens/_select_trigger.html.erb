@@ -1,24 +1,24 @@
 <%= lc_menu id: "EXAMPLE_ID-currency", label: "Show amounts in", align: :start do |menu| %>
   <% menu.trigger { |attrs| lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm, **attrs } %>
-  <%= lc_menu_option "EUR", checked: true %>
-  <%= lc_menu_option "JPY", checked: false %>
-  <%= lc_menu_option "USD", checked: false %>
+  <%= lc_menu_radio "EUR", checked: true %>
+  <%= lc_menu_radio "JPY", checked: false %>
+  <%= lc_menu_radio "USD", checked: false %>
 <% end %>
 <%= lc_menu id: "EXAMPLE_ID-period", label: "Period", align: :start do |menu| %>
   <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true, **attrs } %>
-  <%= lc_menu_option "All time", checked: false %>
-  <%= lc_menu_option "This month", checked: true %>
+  <%= lc_menu_radio "All time", checked: false %>
+  <%= lc_menu_radio "This month", checked: true %>
 <% end %>
 <%= lc_menu id: "EXAMPLE_ID-member", label: "Member", align: :start do |menu| %>
   <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", label: "Member", popup: :menu, variant: :field, **attrs } %>
-  <%= lc_menu_option "All members", checked: true %>
-  <%= lc_menu_option "Alex", checked: false %>
-  <%= lc_menu_option "Sam", checked: false %>
+  <%= lc_menu_radio "All members", checked: true %>
+  <%= lc_menu_radio "Alex", checked: false %>
+  <%= lc_menu_radio "Sam", checked: false %>
 <% end %>
 <%= lc_menu id: "EXAMPLE_ID-language", label: "Language", align: :end do |menu| %>
   <% menu.trigger { |attrs| lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language", **attrs } %>
-  <%= lc_menu_option "English", checked: true %>
-  <%= lc_menu_option "日本語", checked: false %>
+  <%= lc_menu_radio "English", checked: true %>
+  <%= lc_menu_radio "日本語", checked: false %>
 <% end %>
 <%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "EXAMPLE_ID-picker" } do %>
   <span aria-hidden="true">🇯🇵</span><span>JPY</span>
@@ -27,7 +27,7 @@
 <%= lc_field label: "Category", id: "EXAMPLE_ID-category-trigger", class: "w-56" do |field| %>
   <%= lc_menu id: "EXAMPLE_ID-category", label: "Category", align: :start do |menu| %>
     <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, block: true, **attrs } %>
-    <%= lc_menu_option "Food", checked: true %>
-    <%= lc_menu_option "Travel", checked: false %>
+    <%= lc_menu_radio "Food", checked: true %>
+    <%= lc_menu_radio "Travel", checked: false %>
   <% end %>
 <% end %>

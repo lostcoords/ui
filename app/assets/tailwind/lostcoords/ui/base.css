@@ -57,4 +57,9 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* The page doesn't scroll behind a modal dialog: it stays where it is, so window.scrollY stays
+     true. The gutter keeps the page's width when the scrollbar goes. */
+  html { scrollbar-gutter: stable; }
+  html:has(dialog:modal), html[data-lc-scroll-lock] { overflow: hidden; }
 }

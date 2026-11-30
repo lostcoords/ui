@@ -1,29 +1,47 @@
 module Lostcoords::Ui
-  module ToastHelper
-    # Render toasts inside lc_toast_region, the live region that announces them. A destructive toast
-    # is also an alert, so it interrupts.
-    def lc_toast(message = nil, tone: :success, timeout: 4000, **attributes, &block)
-      tone = lc_option!(:tone, tone, Alert::TONES)
-      raise ArgumentError, "timeout must be a nonnegative integer" unless timeout.is_a?(Integer) && timeout >= 0
+  module Toast
+    PLACEMENTS = %i[bottom_end bottom_center top_end top_center].freeze
+    # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
+    READING_TIME = { base: 2000, per_character: 70, min: 5000, max: 10_000 }.freeze
+  end
 
-      defaults = { class: [ lc_class("lc-toast", tone), lc_glass_classes(:hud) ], role: ("alert" if tone == :destructive), data: { slot: "toast", tone: tone, controller: "lc-toast", action: "click->lc-toast#dismiss", lc_toast_timeout_value: timeout } }
-      tag.div(**lc_attributes(defaults, attributes)) do
-        safe_join([ lc_alert_icon(tone), tag.span(block ? capture(&block) : message) ])
+  module ToastHelper
+    # A short message that floats over the page and leaves by itself. Render it inside
+    # lc_toast_region, from flash or a Turbo Stream; the region announces it. timeout: is how long
+    # it stays, in milliseconds: left out, a toast stays 5 to 10 seconds by its length and a
+    # destructive one stays until it is closed (timeout: 0). dismissible: adds a close button, which
+    # a toast that stays always has; a click on any toast closes it. A block yields a builder:
+    # `toast.action { … }` puts a button or link after the message, and whatever else the block
+    # renders is the message.
+    def lc_toast(message = nil, tone: :success, timeout: nil, dismissible: nil, **attributes, &block)
+      tone = lc_option!(:tone, tone, Alert::TONES)
+      raise ArgumentError, "timeout must be a nonnegative integer" unless timeout.nil? || (timeout.is_a?(Integer) && timeout >= 0)
+
+      parts = Parts::Toast.new(self)
+      message = capture(parts, &block).presence || message if block
+      lc_label!(message, :message)
+      time = Toast::READING_TIME
+      timeout ||= tone == :destructive ? 0 : (time[:base] + time[:per_character] * strip_tags(message.to_s).length).clamp(time[:min], time[:max])
+      dismissible = timeout.zero? if dismissible.nil?
+      raise ArgumentError, "a toast that stays needs its close button; drop dismissible: false" if timeout.zero? && !dismissible
+
+      data = { slot: "toast", controller: "lc-toast", action: "click->lc-toast#dismiss", lc_toast_timeout_value: timeout, turbo_temporary: true }
+      close = lc_icon_button(lc_t("lostcoords.ui.toast.dismiss"), icon: "x-mark", size: :sm, data: { slot: "toast-close" }) if dismissible
+      tag.div(**lc_attributes({ class: [ lc_class("lc-toast", tone), lc_glass_classes(:hud) ], data: data }, attributes)) do
+        safe_join([ lc_alert_icon(tone), tag.span(message, data: { slot: "toast-message" }), parts.rendered_action, close ].compact)
       end
     end
 
-    TOAST_PLACEMENTS = %i[bottom_end bottom_center top_end top_center].freeze
-
-    # Fixed edge that holds toasts. Render it once in the layout and append toasts to it, from flash
-    # or a Turbo Stream; it shows in the top layer, above dialogs and sticky chrome. mobile_placement:
-    # applies below the sm breakpoint. --lc-toast-offset sets the distance from the edges, and
-    # --lc-toast-offset-top or --lc-toast-offset-bottom one edge, such as below a sticky header.
+    # The fixed edge that holds toasts. Render it once in the layout and append toasts to it; it
+    # shows in the top layer, above dialogs and sticky chrome, and announces each toast to screen
+    # readers. mobile_placement: applies below the sm breakpoint. --lc-toast-offset sets the distance
+    # from the edges, and --lc-toast-offset-top or --lc-toast-offset-bottom one edge, such as below a
+    # sticky header.
     def lc_toast_region(placement: :bottom_end, mobile_placement: nil, **attributes, &block)
-      placement = lc_option!(:placement, placement, TOAST_PLACEMENTS)
-      mobile_placement = lc_option!(:mobile_placement, mobile_placement, TOAST_PLACEMENTS) if mobile_placement
-      data = { slot: "toast-region", controller: "lc-toast-region", placement: placement.to_s.dasherize, mobile_placement: mobile_placement&.to_s&.dasherize }.compact
-      defaults = { class: "lc-toast-region", role: "status", aria: { live: "polite" }, data: data }
-      tag.div(**lc_attributes(defaults, attributes)) { capture(&block) if block }
+      placement = lc_option!(:placement, placement, Toast::PLACEMENTS)
+      mobile_placement = lc_option!(:mobile_placement, mobile_placement, Toast::PLACEMENTS) if mobile_placement
+      data = { slot: "toast-region", controller: "lc-toast-region", placement: placement.to_s.dasherize, mobile_placement: mobile_placement&.to_s&.dasherize }
+      tag.div(**lc_attributes({ class: "lc-toast-region", data: data }, attributes, { popover: "manual" })) { capture(&block) if block }
     end
   end
 end

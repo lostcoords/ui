@@ -75,9 +75,9 @@ module ShowcaseHelper
       lc_alert: { tone: ui::Alert::TONES },
       lc_toast: { tone: ui::Alert::TONES },
       lc_spinner: { size: ui::Spinner::SIZES },
-      lc_menu: { align: ui::MenuHelper::MENU_POPOVER_ALIGN.keys, side: ui::MenuHelper::MENU_POPOVER_SIDES.keys, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
-      lc_popover: { align: ui::MenuHelper::MENU_POPOVER_ALIGN.keys, side: ui::MenuHelper::MENU_POPOVER_SIDES.keys, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
-      lc_menu_option: { tone: ui::MenuHelper::MENU_OPTION_TONES.keys },
+      lc_menu: { align: ui::Panel::ALIGNS, side: ui::Panel::SIDES, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
+      lc_popover: { align: ui::Panel::ALIGNS, side: ui::Panel::SIDES, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES },
+      lc_menu_option: { tone: ui::Menu::TONES }, lc_menu_radio: { tone: ui::Menu::TONES }, lc_menu_checkbox: { tone: ui::Menu::TONES },
       lc_split: { aside: ui::Layout::SPLIT_ASIDES },
       lc_columns: { count: ui::Layout::COLUMN_COUNTS }
     }.dig(name, parameter)

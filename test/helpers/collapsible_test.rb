@@ -4,43 +4,39 @@ module Lostcoords::Ui
   class CollapsibleTest < HelperTest
     test "collapsibles keep the titled card by default" do
       details = render('<%= lc_collapsible title: "Details" do %>Body<% end %>').at_css("details")
-      assert_includes details["class"].split, "lc-card"
-      assert_equal "Details", details.at_css("summary").text
+      assert_equal %w[lc-card lc-collapsible], details["class"].split
+      assert_equal "Details", details.at_css("summary > [data-slot=collapsible-title]").text
       assert_nil details.at_css("[data-slot=collapsible-indicator]")
     end
 
     test "collapsibles take a custom summary without a card" do
       html = render(<<~ERB)
-        <%= lc_collapsible card: false, indicator: :chevron, summary_class: "px-3 hover:bg-muted", data: { form_target: "split" } do |collapsible| %>
+        <%= lc_collapsible card: false, indicator: :chevron, summary_attributes: { class: "px-3 hover:bg-muted" }, data: { form_target: "split" } do |collapsible| %>
           <% collapsible.summary data: { form_target: "summary" } do %><span>Language</span><span>English</span><% end %>
           <p>Options</p>
         <% end %>
       ERB
       details = html.at_css("details")
       summary = details.at_css("> summary")
-      assert_not_includes details["class"].split, "lc-card"
-      assert_includes details["class"].split, "lc-collapsible"
+      assert_equal %w[lc-collapsible lc-collapsible--chevron], details["class"].split
       assert_equal "lc-collapsible", details["data-controller"]
       assert_equal "split", details["data-form-target"]
       assert_equal "summary", summary["data-form-target"]
       assert_equal %w[Language English], summary.css("span").map(&:text)
       assert summary.at_css("svg[data-slot=collapsible-indicator][aria-hidden=true]")
-      assert_includes summary["class"].split, "px-3"
-      assert_includes summary["class"].split, "list-none"
+      assert_equal "px-3 hover:bg-muted", summary["class"]
       assert_equal "Options", details.at_css("[data-slot=collapsible-content] p").text
     end
 
     test "collapsibles need a title or a summary and a known indicator" do
       assert_raises(ArgumentError) { view.lc_collapsible { "Body" } }
       assert_raises(ArgumentError) { view.lc_collapsible(title: "Details", indicator: :arrow) }
-      summary = fragment(view.lc_collapsible(title: "Invite", indicator: :none, summary_class: view.lc_button_class(variant: :secondary, size: :sm))).at_css("summary")
-      assert_includes summary["class"].split, "lc-button--secondary"
+      assert_equal %w[lc-card lc-collapsible lc-collapsible--none], fragment(view.lc_collapsible(title: "Invite", indicator: :none)).at_css("details")["class"].split
     end
 
-    test "a collapsible with button: styles its summary as that button" do
-      summary = fragment(view.lc_collapsible(title: "Invite", card: false, button: { variant: :secondary, size: :sm }, summary_class: "w-fit") { "Form" }).at_css("summary")
-      assert_equal view.lc_tw(view.lc_button_class(variant: :secondary, size: :sm), "list-none [&::-webkit-details-marker]:hidden w-fit"), summary["class"]
-      assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", button: { block: true }) }
+    test "the removed options say what replaced them" do
+      assert_match(/summary_class: was removed in 0\.18\.0; use summary_attributes: \{ class: \}/, assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", summary_class: "w-fit") }.message)
+      assert_match(/button: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", button: { variant: :secondary }) }.message)
     end
 
     test "disclosures own accessible native structure" do

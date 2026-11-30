@@ -13,10 +13,9 @@ export default class extends Controller {
     this.release()
   }
 
-  // An open modal pins the body, so scrollY reads 0 until it closes; the header keeps the
-  // state it had rather than fading the glass out behind the dialog.
+  // The page doesn't scroll behind a modal, so the header keeps the state it had.
   scroll() {
-    if (document.body.dataset.modalScrollLock === "true") return
+    if (document.documentElement.hasAttribute("data-lc-scroll-lock")) return
     this.element.toggleAttribute("data-scrolled", window.scrollY > 8)
   }
 }

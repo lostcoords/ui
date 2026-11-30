@@ -1,7 +1,10 @@
 import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, returnFocus, settleFocus } from "lostcoords/ui/helpers/focus"
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
 
 const registrations = new WeakMap()
+const EDGE = 16
 
 // Turbo snapshots a page for Back with its open dialogs, and restoring one brings back the open
 // attribute but not the top layer: the dialog shows inline, with no backdrop, focus trap or
@@ -10,20 +13,28 @@ const MARK = "lcDialog"
 document.addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
   for (const dialog of newBody.querySelectorAll("dialog[data-lc-dialog]")) {
     dialog.removeAttribute("open")
+    dialog.removeAttribute("data-closing")
     delete dialog.dataset[MARK]
   }
 })
-// A same-URL refresh morphs the page against server HTML, which never carries the mark.
-document.addEventListener("turbo:before-morph-attribute", (event) => {
-  if (event.detail.attributeName === "data-lc-dialog" && registrations.has(event.target))
-    event.preventDefault()
-})
+
+// The way to open a dialog: it notes what opened it, shows it and joins it to the dismiss stack.
+// anchor: opens a context dialog beside that element from the sm breakpoint up (on phones it is a
+// sheet). close and restoreFocus are registerDialog's. Returns the function that unregisters it.
+export function openDialog(dialog, { anchor = null, ...options } = {}) {
+  const opener = currentOpener(dialog)
+  anchorDialog(dialog, null)
+  showDialog(dialog)
+  if (anchor) anchorDialog(dialog, anchor)
+  return registerDialog(dialog, { opener, ...options })
+}
 
 // Shows a modal <dialog> with focus on the dialog itself rather than its first control: a close
 // button would draw the focus ring after a tap that focused nothing, and a first field would raise
 // a phone's keyboard. A control marked autofocus still takes focus, and Tab reaches every control.
 export function showDialog(dialog) {
   if (dialog.open) return
+  dialog.removeAttribute("data-closing")
   dialog.showModal()
   if (dialog.querySelector("[autofocus]")) return
   if (!dialog.hasAttribute("tabindex")) dialog.tabIndex = -1
@@ -41,41 +52,43 @@ export function closeDialog(dialog, returnValue) {
   return Promise.allSettled([dialog.open ? closed : null, ...exits]).then(() => {})
 }
 
-// Joins a <dialog> to the dismiss stack: Escape, the backdrop and a swipe call close, which may
-// return false to keep it open, such as while it asks whether to discard changes. priority ranks
-// it against panels open in it (a dialog is 10, a panel 20); restoreFocus runs after a close;
-// lockScroll: false leaves the page scrollable behind it. Calling it again for an open dialog
-// returns its registration; it ends when the dialog closes.
+// Puts an open dialog beside anchor from the sm breakpoint up: its bottom end corner at the
+// anchor's. anchor is an element, or { top, right } in viewport pixels; null puts the dialog back
+// in the centre. Returns whether the dialog is anchored.
+export function anchorDialog(dialog, anchor) {
+  delete dialog.dataset.anchored
+  for (const name of ["--lc-dialog-top", "--lc-dialog-right", "--lc-dialog-origin"])
+    dialog.style.removeProperty(name)
+  if (anchor instanceof Element) {
+    const box = anchor.getBoundingClientRect()
+    if (!box.height) return false
+    anchor = { top: Math.max(EDGE, box.bottom - dialog.offsetHeight), right: box.right }
+    dialog.style.setProperty("--lc-dialog-origin", "bottom right")
+  }
+  if (!anchor || isSheetViewport()) return false
+
+  dialog.dataset.anchored = ""
+  dialog.style.setProperty("--lc-dialog-top", `${anchor.top}px`)
+  dialog.style.setProperty(
+    "--lc-dialog-right",
+    `${Math.max(EDGE, window.innerWidth - anchor.right)}px`,
+  )
+  return true
+}
+
+// The low-level half of openDialog, for a dialog something else shows, such as a Turbo frame's
+// response: it joins an open <dialog> to the dismiss stack. Escape, Back, the backdrop and a swipe
+// call close, which may return false to keep it open, such as while it asks whether to discard
+// changes; restoreFocus runs after such a close. The dialog dispatches lc-dialog:open now and
+// lc-dialog:close once it has closed. Calling it again for an open dialog returns its
+// registration; it ends when the dialog closes or leaves the page.
 export function registerDialog(
   dialog,
-  { close = () => dialog.close(), lockScroll, priority, restoreFocus } = {},
+  { close = () => dialog.close(), restoreFocus, opener = currentOpener(dialog) } = {},
 ) {
   const existing = registrations.get(dialog)
   if (existing) return existing
 
-  const opener = currentOpener(dialog)
-
-  const unregisterDismissable = registerDismissable({
-    element: dialog,
-    type: "lc-dialog",
-    lockScroll,
-    priority,
-    restoreFocus,
-    close,
-    isOpen: () => dialog.open,
-  })
-  // A click on the dialog element itself lands on its backdrop, or on its own padding, which
-  // is inside its box and must not close it.
-  const closeOnBackdrop = (event) => {
-    if (event.target !== dialog) return
-    const box = dialog.getBoundingClientRect()
-    const inside =
-      event.clientX >= box.left &&
-      event.clientX <= box.right &&
-      event.clientY >= box.top &&
-      event.clientY <= box.bottom
-    if (!inside) close(event)
-  }
   // A dialog closed and shown again in the same task fires close while it is already open again.
   const unregisterOnClose = () => {
     if (!dialog.open) unregister()
@@ -88,17 +101,33 @@ export function registerDialog(
     registrations.delete(dialog)
     delete dialog.dataset[MARK]
     dialog.removeEventListener("close", unregisterOnClose)
-    dialog.removeEventListener("click", closeOnBackdrop)
     unregisterDismissable()
-    if (dialog.open) return
+    releaseMorph()
+    if (dialog.open && dialog.isConnected) return
 
+    dialog.dispatchEvent(new CustomEvent("lc-dialog:close", { bubbles: true }))
     returnFocus(opener, dialog)
     settleFocus()
   }
+  const unregisterDismissable = registerDismissable({
+    element: dialog,
+    modal: true,
+    close,
+    restoreFocus,
+    removed: () => unregister(),
+  })
+  // A refresh morphs against server HTML, which renders the dialog closed and unmarked.
+  const releaseMorph = keepThroughMorph(dialog, [
+    "open",
+    "data-lc-dialog",
+    "data-closing",
+    "data-anchored",
+    "style",
+  ])
 
   registrations.set(dialog, unregister)
   dialog.dataset[MARK] = ""
   dialog.addEventListener("close", unregisterOnClose)
-  dialog.addEventListener("click", closeOnBackdrop)
+  dialog.dispatchEvent(new CustomEvent("lc-dialog:open", { bubbles: true }))
   return unregister
 }

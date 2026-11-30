@@ -13,24 +13,16 @@
     <% end %>
     <%= header.actions do %>
       <span class="hidden sm:inline-flex"><%= lc_badge "Personal workspace" %></span>
-      <div class="relative" data-controller="lc-menu">
-        <button class="lc-icon-button lc-icon-button--sm" type="button" aria-label="AL, account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-menu" data-lc-menu-target="trigger" data-action="lc-menu#toggle">
-          <%= lc_avatar initials: "AL", size: :sm %>
-        </button>
-        <div id="header-account-menu" class="<%= lc_menu_popover_class %>" role="menu" aria-label="Account" data-lc-menu-target="popover">
-          <%= lc_menu_option "Alex Lee · Personal workspace", href: "#people" %>
-          <%= lc_menu_option "Workspace overview", href: "#overview" %>
-          <%= lc_menu_option "See projects", href: "#projects" %>
-        </div>
-      </div>
-      <div class="relative sm:hidden" data-controller="lc-menu">
-        <%= lc_icon_button "Workspace menu", icon: "bars-3", size: :sm, aria: { haspopup: "menu", expanded: false, controls: "header-workspace-menu" }, data: { lc_menu_target: "trigger", action: "lc-menu#toggle" } %>
-        <div id="header-workspace-menu" class="<%= lc_menu_popover_class %>" role="menu" aria-label="Workspace" data-lc-menu-target="popover">
-          <%= lc_menu_option "Overview", href: "#overview" %>
-          <%= lc_menu_option "Projects", href: "#projects" %>
-          <%= lc_menu_option "People", href: "#people" %>
-        </div>
-      </div>
+      <%= lc_menu id: "header-account-menu", label: "AL, account menu", trigger: lc_avatar(initials: "AL", size: :sm), trigger_size: :sm do %>
+        <%= lc_menu_option "Alex Lee · Personal workspace", href: "#people" %>
+        <%= lc_menu_option "Workspace overview", href: "#overview" %>
+        <%= lc_menu_option "See projects", href: "#projects" %>
+      <% end %>
+      <%= lc_menu id: "header-workspace-menu", label: "Workspace menu", trigger: :icon, icon: "bars-3", trigger_size: :sm, wrapper_attributes: { class: "sm:hidden" } do %>
+        <%= lc_menu_option "Overview", href: "#overview" %>
+        <%= lc_menu_option "Projects", href: "#projects" %>
+        <%= lc_menu_option "People", href: "#people" %>
+      <% end %>
     <% end %>
   <% end %>
   <main class="isolate mx-auto flex max-w-4xl flex-col gap-12 px-5 pt-8 pb-16 sm:px-8 sm:pt-12">

@@ -38,7 +38,22 @@
       &[data-closing]::details-content { block-size: 0; }
     }
 
+    & > summary {
+      cursor: pointer;
+
+      @apply text-label;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+    }
+
+    & > [data-slot="collapsible-content"] { padding-block-start: --theme(--spacing-heading inline); }
+
     & > summary > [data-slot="collapsible-indicator"] {
+      flex-shrink: 0;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+      color: var(--muted-foreground);
       transition: rotate 320ms var(--lc-ease-out-expo);
     }
 
@@ -48,5 +63,21 @@
     @media (prefers-reduced-motion: reduce) {
       &::details-content { transition-duration: 0.01ms; }
     }
+  }
+
+  /* No disclosure triangle: a chevron turns instead, or the summary shows its own state. */
+  :is(.lc-collapsible--chevron, .lc-collapsible--none) > summary {
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+  }
+
+  .lc-collapsible--chevron > summary {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    min-block-size: var(--spacing-control-md);
+
+    & > [data-slot="collapsible-title"] { margin-inline-end: auto; }
   }
 }

@@ -104,9 +104,9 @@ test.describe("registerDialog", () => {
         click(corner, offset) {
           const box = dialog.getBoundingClientRect()
           const [x, y] = corner === "start" ? [box.left, box.top] : [box.right, box.bottom]
-          dialog.dispatchEvent(
-            new MouseEvent("click", { bubbles: true, clientX: x + offset, clientY: y + offset }),
-          )
+          const at = { bubbles: true, clientX: x + offset, clientY: y + offset }
+          dialog.dispatchEvent(new PointerEvent("pointerdown", at))
+          dialog.dispatchEvent(new MouseEvent("click", at))
         },
         closed: () =>
           new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true })),
@@ -163,14 +163,48 @@ test.describe("registerDialog", () => {
     })
   })
 
-  test("lockScroll: false leaves the page unlocked behind the dialog", async ({ page }) => {
-    await register(page, { lockScroll: false })
-    expect(await page.evaluate(() => document.body.dataset.modalScrollLock ?? null)).toBeNull()
+  test("A registered dialog locks the page's scroll, and unlocks it when it closes", async ({
+    page,
+  }) => {
+    await register(page)
+    const locked = () =>
+      page.evaluate(() => document.documentElement.hasAttribute("data-lc-scroll-lock"))
+    expect(await locked()).toBe(true)
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe(
+      "hidden",
+    )
+    await page.evaluate(() => window.stage.dialog.close())
+    await expect.poll(locked).toBe(false)
   })
 
-  test("A dialog registered without lockScroll: false locks the page", async ({ page }) => {
+  // OVERLAYS-2: a stream or a morph can remove an open dialog with no close event.
+  test("A dialog removed while open leaves the stack and unlocks the page", async ({ page }) => {
     await register(page)
-    expect(await page.evaluate(() => document.body.dataset.modalScrollLock)).toBe("true")
+    await page.evaluate(() => window.stage.dialog.remove())
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-lc-scroll-lock")))
+      .toBe(false)
+  })
+
+  // OVERLAYS-3: text selected by dragging out of the dialog ends with a click on the backdrop.
+  test("A press inside the dialog released on the backdrop does not close it", async ({ page }) => {
+    await register(page)
+    const closes = await page.evaluate(() => {
+      const { stage } = window
+      stage.dialog
+        .querySelector("p")
+        .dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
+      const box = stage.dialog.getBoundingClientRect()
+      stage.dialog.dispatchEvent(
+        new MouseEvent("click", {
+          bubbles: true,
+          clientX: box.right + 10,
+          clientY: box.bottom + 10,
+        }),
+      )
+      return stage.closes
+    })
+    expect(closes).toBe(0)
   })
 
   test("A click on the dialog's own padding does not ask it to close", async ({ page }) => {
@@ -256,10 +290,7 @@ test.describe("registerDialog", () => {
         stage.registerDialog(stage.dialog)
         const marked = "lcDialog" in stage.dialog.dataset
         const snapshot = document.body.cloneNode(true)
-        const taken = {
-          open: snapshot.querySelector("dialog[data-lc-dialog]").open,
-          locked: snapshot.dataset.modalScrollLock === "true",
-        }
+        const taken = { open: snapshot.querySelector("dialog[data-lc-dialog]").open }
         document.dispatchEvent(
           new CustomEvent("turbo:before-render", { detail: { newBody: snapshot } }),
         )
@@ -272,12 +303,11 @@ test.describe("registerDialog", () => {
           snapshot: {
             open: restored.open,
             marked: "lcDialog" in restored.dataset,
-            locked: snapshot.dataset.modalScrollLock ?? null,
             position: snapshot.style.position,
           },
           live: {
             open: stage.dialog.open,
-            locked: document.body.dataset.modalScrollLock ?? null,
+            locked: document.documentElement.hasAttribute("data-lc-scroll-lock"),
           },
         }
       })
@@ -286,7 +316,7 @@ test.describe("registerDialog", () => {
       page,
     }) => {
       const result = await restoredSnapshot(page)
-      expect([result.marked, result.taken]).toEqual([true, { open: true, locked: true }])
+      expect([result.marked, result.taken]).toEqual([true, { open: true }])
     })
 
     test("A restored snapshot brings its dialog back closed", async ({ page }) => {
@@ -299,13 +329,13 @@ test.describe("registerDialog", () => {
 
     test("A restored snapshot is not left pinned by the scroll lock", async ({ page }) => {
       const { snapshot } = await restoredSnapshot(page)
-      expect([snapshot.locked, snapshot.position]).toEqual([null, ""])
+      expect(snapshot.position).toBe("")
     })
 
     test("Cleaning a snapshot leaves the live dialog open and the live page locked", async ({
       page,
     }) => {
-      expect((await restoredSnapshot(page)).live).toEqual({ open: true, locked: "true" })
+      expect((await restoredSnapshot(page)).live).toEqual({ open: true, locked: true })
     })
   })
 
@@ -421,7 +451,10 @@ test.describe("dialogs", () => {
         .evaluateAll((buttons) =>
           buttons
             .filter((button) => !button.hidden)
-            .map((button) => `${button.dataset.variant}:${button.textContent.trim()}`),
+            .map(
+              (button) =>
+                `${button.matches(".lc-button--destructive") ? "destructive" : "primary"}:${button.textContent.trim()}`,
+            ),
         )
     const description = (page) => sheet(page).locator("[data-slot=confirm-sheet-description]")
     // What the demo form recorded once its confirm was answered.
@@ -534,19 +567,19 @@ test.describe("the scroll lock", () => {
   // held and after it is released.
   const lockAndRelease = (page, scrollTo = 0) =>
     page.evaluate(async (scrollTo) => {
-      const { holdDocumentScroll } = await import("lostcoords/ui/helpers/dismiss_stack")
+      const { holdScroll } = await import("lostcoords/ui/helpers/dismiss_stack")
       window.scrollTo({ top: scrollTo, behavior: "instant" })
       const measure = () => {
         const rect = document.body.getBoundingClientRect()
         return { width: rect.width, top: rect.top, scrollY: window.scrollY }
       }
       const before = measure()
-      const release = holdDocumentScroll()
+      const release = holdScroll()
       let locked
       let held
       try {
         locked = measure()
-        held = document.body.dataset.modalScrollLock === "true"
+        held = document.documentElement.hasAttribute("data-lc-scroll-lock")
       } finally {
         release()
       }

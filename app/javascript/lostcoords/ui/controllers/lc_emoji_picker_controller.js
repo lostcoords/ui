@@ -1,8 +1,7 @@
 import { CatalogPicker } from "lostcoords/ui/helpers/catalog_picker"
 import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { settleFocus } from "lostcoords/ui/helpers/focus"
-import { menuItems, navigateMenu } from "lostcoords/ui/helpers/menu_keys"
-import { navigate } from "lostcoords/ui/helpers/roving_focus"
+import { menuItems, navigate, navigateMenu } from "lostcoords/ui/helpers/roving_focus"
 
 const TONE_MODIFIERS = ["", "\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"]
 const TONE_STORAGE_KEY = "lostcoords_ui:lc-emoji-picker:tone"

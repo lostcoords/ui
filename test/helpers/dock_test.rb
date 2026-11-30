@@ -2,28 +2,45 @@ require "test_helper"
 
 module Lostcoords::Ui
   class DockTest < HelperTest
-    test "the dock holds the destinations, an action menu and its own space" do
+    test "the dock holds the destinations and an action menu, and reserves its own space" do
       html = render(<<~ERB)
-        <%= lc_dock do |dock| %>
+        <%= lc_dock id: "dock" do |dock| %>
           <%= dock.nav label: "Sections" do |nav| %><%= nav.link "Home", "/", icon: "home", current: true %><% end %>
           <%= dock.menu label: "Create" do |menu| %>
-            <%= menu.action "New note", icon: "pencil-square", data: { action: "notes#add" } %>
-            <%= menu.action "New project", icon: "rectangle-stack" %>
+            <%= menu.action "New note", icon: "pencil-square", primary: true, data: { action: "notes#add" } %>
+            <%= menu.action "New project", icon: "rectangle-stack", href: "/projects/new" %>
           <% end %>
         <% end %>
       ERB
-      dock = html.at_css("[data-slot=dock][data-controller=lc-dock]")
-      assert dock.at_css("nav.lc-dock__nav.lc-nav-list--dock[aria-label=Sections]")
-      menu = dock.at_css("[data-slot=dock-menu][data-controller=lc-menu]")
-      trigger = menu.at_css("button[data-slot=dock-menu-trigger]")
-      assert_equal "create-menu", trigger["aria-controls"]
-      assert_equal "Create", trigger["aria-label"]
-      actions = menu.css("#create-menu[role=menu] [role=menuitem]")
-      assert_equal [ "New note", "New project" ], actions.map(&:text)
-      assert_equal "lc-menu#close notes#add", actions.first["data-action"]
-      assert_equal [ "--lc-dock-action-index: 1", "--lc-dock-action-index: 2" ], actions.map { |action| action["style"] }
-      assert_equal "Close Create", menu.at_css(".lc-dock__scrim")["aria-label"]
-      assert dock.at_css(".lc-dock__space[aria-hidden=true]")
+      dock = html.at_css("#dock[data-slot=dock][data-controller=lc-dock]")
+      menu = dock.at_css("> [data-slot=dock-menu][data-controller=lc-menu]")
+      trigger = menu.at_css("> button[data-slot=dock-button]")
+      panel = menu.at_css("> #create-menu[role=menu]")
+      note, project = panel.css("> [role=menuitem]")
+
+      assert_equal %w[lc-dock lc-dock--until-sm], dock["class"].split
+      assert dock.key?("data-lc-top-layer-floor"), "panels open above the dock"
+      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock lc-glass lc-glass--panel lc-glass--thick], dock.at_css("> nav[aria-label=Sections]")["class"].split
+      assert_equal %w[Create menu false create-menu lc-menu#toggle], [ trigger["aria-label"], trigger["aria-haspopup"], trigger["aria-expanded"], trigger["aria-controls"], trigger["data-action"] ]
+      assert_equal %w[manual Create top end popover], [ panel["popover"], panel["aria-label"], panel["data-side"], panel["data-align"], panel["data-lc-menu-target"] ]
+      assert_equal %w[true click->lc-menu#close], menu.at_css("> div[data-slot=dock-scrim]").then { |scrim| [ scrim["aria-hidden"], scrim["data-action"] ] }
+      assert_nil panel.at_css("[data-slot=dock-scrim]"), "a menu owns only its items"
+      assert_equal [ "button", "New note", "-1", "true", "click->lc-menu#close notes#add", "--lc-dock-action-index: 1" ],
+        [ note.name, note.at_css("[data-slot=dock-action-label]").text, note["tabindex"], note["data-primary"], note["data-action"], note["style"] ]
+      assert_equal [ "a", "/projects/new", nil, "--lc-dock-action-index: 2" ], [ project.name, project["href"], project["data-primary"], project["style"] ]
+      assert_equal "true", html.at_css("#dock + div[data-slot=dock-space]")["aria-hidden"]
+    end
+
+    test "any one part is a dock, and until: says from where it hides" do
+      alone = render('<%= lc_dock(until: :md) do |dock| %><%= dock.action "New group", icon: "plus", href: "/groups/new" %><% end %>').at_css("[data-slot=dock]")
+      button = alone.at_css("> a[data-slot=dock-button]")
+
+      assert_equal %w[lc-dock lc-dock--until-md], alone["class"].split
+      assert_equal [ "/groups/new", "New group", "lc-glass lc-glass--disc lc-glass--thick" ], [ button["href"], button["aria-label"], button["class"] ]
+      assert_equal "button", render('<%= lc_dock do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock-button]").name
+      assert_equal "lc-dock", render('<%= lc_dock(until: false) do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock]")["class"]
+      assert_raises(ArgumentError) { view.lc_dock(until: :xl) { "" } }
+      assert_raises(ArgumentError) { view.lc_dock }
     end
   end
 end

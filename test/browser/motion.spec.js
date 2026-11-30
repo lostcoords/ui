@@ -108,21 +108,21 @@ test.describe("reduced motion", () => {
 
   test("A closed menu waits in its exit pose", async ({ page }) => {
     await visit(page, "components/menu")
-    expect(await pose(page, "main [data-slot=menu]:not([data-open])")).not.toBe("none")
+    expect(await pose(page, "main [data-slot=menu]:not(:popover-open)")).not.toBe("none")
   })
 
   test("Reduced motion leaves a closed menu in place", async ({ page }) => {
     await reduce(page)
     await visit(page, "components/menu")
-    expect(await pose(page, "main [data-slot=menu]:not([data-open])")).toBe("none")
+    expect(await pose(page, "main [data-slot=menu]:not(:popover-open)")).toBe("none")
   })
 
   test("The menu still opens", async ({ page }) => {
     await reduce(page)
     await visit(page, "components/menu")
     await page.locator('main [data-lc-menu-target~="trigger"]').first().click()
-    await expect(page.locator("main [data-slot=menu][data-open]")).toBeVisible()
-    expect(await pose(page, "main [data-slot=menu][data-open]", "opacity")).toBe("1")
+    await expect(page.locator("main [data-slot=menu]:popover-open")).toBeVisible()
+    await expect(page.locator("main [data-slot=menu]:popover-open")).toHaveCSS("opacity", "1")
   })
 
   test("Reduced motion leaves a closed dialog in place", async ({ page }) => {

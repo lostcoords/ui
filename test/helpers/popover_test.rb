@@ -23,7 +23,8 @@ module Lostcoords::Ui
     end
 
     test "popovers reject an unknown alignment" do
-      assert_raises(ArgumentError) { view.lc_popover_class(align: :left) }
+      assert_raises(ArgumentError) { view.lc_popover(id: "panel", label: "Open", align: :left) { "" } }
+      assert_raises(ArgumentError) { view.lc_popover(id: "panel") { "" } }
     end
 
     test "popovers take the shared trigger and placement options" do
@@ -31,7 +32,8 @@ module Lostcoords::Ui
       button = build.(trigger_variant: :ghost, trigger_size: :sm).at_css("#panel-trigger")
       assert_equal %w[lc-button lc-button--ghost lc-button--sm], button["class"].split
       assert_includes build.(trigger: :icon, trigger_size: :lg).at_css("#panel-trigger")["class"].split, "lc-icon-button--lg"
-      assert_includes build.(side: :top).at_css("#panel")["class"].split, "top-auto"
+      assert_equal %w[top manual], build.(side: :top).at_css("#panel").then { |panel| [ panel["data-side"], panel["popover"] ] }
+      assert_equal %w[lc-panel lc-popover lc-glass lc-glass--menu], build.().at_css("#panel")["class"].split
       assert_raises(ArgumentError) { build.(trigger_variant: :nope) }
       assert_raises(ArgumentError) { build.(trigger_size: :xl) }
       assert_raises(ArgumentError) { build.(side: :left) }

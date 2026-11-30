@@ -189,7 +189,7 @@ test.describe("exits", () => {
     test("a menu fades out when it closes", async ({ page }) => {
       await visit(page, "components/menu")
       await page.locator('[data-controller~="lc-menu"] button').first().click()
-      const open = '[data-controller~="lc-menu"] [data-open]'
+      const open = '[data-controller~="lc-menu"] :popover-open'
       await expect(page.locator(open).first()).toBeVisible()
       await settled(page)
       expect(await exitsInPlace(page, open, "lc-menu")).toEqual({ shown: true, exiting: true })

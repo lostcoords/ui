@@ -54,7 +54,7 @@ module Lostcoords::Ui
       def trigger(**attributes, &block)
         raise ArgumentError, "trigger needs a block that renders the trigger element" unless block
 
-        @rendered_trigger = view.capture(view.send(:lc_legacy_attributes, attributes, {}, @wiring), &block)
+        @rendered_trigger = view.capture(view.send(:lc_attributes, attributes, {}, @wiring), &block)
         nil
       end
     end
@@ -114,6 +114,16 @@ module Lostcoords::Ui
     class Alert < Base
       def actions(**attributes, &block)
         view.tag.div(**attrs({ data: { slot: "alert-actions" } }, attributes), &block)
+      end
+    end
+
+    class Toast < Base
+      attr_reader :rendered_action
+
+      # A button or link after the message, such as Undo. Renders nothing where it is called.
+      def action(&block)
+        @rendered_action = view.tag.span(view.capture(&block), data: { slot: "toast-action" })
+        nil
       end
     end
 
@@ -220,12 +230,12 @@ module Lostcoords::Ui
     end
 
     class Dock < Base
-      # The primary destinations, icon above label; yields the lc_nav_list builder.
+      # The primary destinations, each icon above its label; yields the lc_nav_list builder.
       def nav(label:, **attributes, &block)
-        view.lc_nav_list(label: label, layout: :row, dock: true, **attrs({ class: "lc-glass lc-glass--panel lc-glass--thick lc-dock__nav" }, attributes), &block)
+        view.lc_nav_list(label: label, layout: :row, dock: true, **attrs({ class: view.send(:lc_glass_classes, :panel, :thick) }, attributes), &block)
       end
 
-      # A round button at the end of the dock whose actions fan out above it. Yields a builder:
+      # A round button at the end of the dock whose actions fan out above it. It yields a builder:
       # `menu.action "New note", icon: "pencil-square"`.
       def menu(label:, icon: "plus", id: nil, **attributes, &block)
         view.send(:lc_label!, label, :label)
@@ -233,19 +243,24 @@ module Lostcoords::Ui
 
         id ||= "#{label.parameterize.presence || 'dock'}-menu"
         actions = view.capture(DockMenu.new(view), &block)
-        view.tag.div(**merge({ class: "lc-dock__menu", data: { slot: "dock-menu", controller: "lc-menu", lc_menu_lift_value: false } }, attributes)) do
+        trigger = { type: "button", class: view.send(:lc_glass_classes, :disc, :thick), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
+          data: { slot: "dock-button", lc_menu_target: "trigger", action: "lc-menu#toggle" } }
+        view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", controller: "lc-menu" } }, attributes)) do
           view.safe_join([
-            view.tag.button(view.lc_icon(icon, **{ class: "size-7", "aria-hidden": true }), type: "button",
-              class: view.lc_glass_class(shape: :disc, thick: true, extra: "lc-dock__trigger"), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
-              data: { slot: "dock-menu-trigger", lc_menu_target: "trigger", action: "lc-menu#toggle" }),
-            view.tag.div(id: id, class: "lc-dock__actions", role: "menu", aria: { label: label }, data: { lc_menu_target: "popover" }) do
-              view.safe_join([
-                view.tag.button(type: "button", class: "lc-dock__scrim", tabindex: -1, aria: { label: view.send(:lc_t, "lostcoords.ui.dock.close", label: label) }, data: { action: "lc-menu#close" }),
-                actions
-              ])
-            end
+            # A press on the scrim closes the menu. It is no part of the menu: Escape and the button close it too.
+            view.tag.div(aria: { hidden: true }, data: { slot: "dock-scrim", action: "click->lc-menu#close" }),
+            view.tag.button(view.lc_icon(icon), **trigger),
+            view.tag.div(actions, id: id, popover: "manual", role: "menu", aria: { label: label }, data: { slot: "dock-actions", side: "top", align: "end", lc_menu_target: "popover" })
           ])
         end
+      end
+
+      # A round button at the end of the dock that does one thing: a link with href:, or a button.
+      def action(label, icon:, href: nil, **attributes)
+        view.send(:lc_label!, label, :label)
+        defaults = { class: view.send(:lc_glass_classes, :disc, :thick), aria: { label: label }, data: { slot: "dock-button" } }
+        content = view.lc_icon(icon)
+        href ? view.link_to(content, href, **attrs(defaults, attributes)) : view.tag.button(content, **attrs(defaults.merge(type: "button"), attributes))
       end
     end
 
@@ -255,15 +270,18 @@ module Lostcoords::Ui
         @count = 0
       end
 
-      # An action that fans out above the dock button. Pass data: { action: "…" } for your controller;
-      # the menu closes after it runs.
-      def action(label, icon:, **attributes)
+      # An action that fans out above the dock's button: a link with href:, or a button; pass
+      # data: { action: "…" } for your controller. primary: true fills the main one. The menu closes
+      # after it runs.
+      def action(label, icon:, href: nil, primary: false, **attributes)
         view.send(:lc_label!, label, :label)
         @count += 1
-        defaults = { class: view.lc_glass_class(shape: :disc, thick: true, extra: "lc-dock__action"), data: { slot: "dock-action", action: "lc-menu#close" } }
-        view.tag.button(**merge(defaults, attributes), type: "button", role: "menuitem", style: "--lc-dock-action-index: #{@count}") do
-          view.safe_join([ view.tag.span(label, class: "lc-dock__action-label"), view.lc_icon(icon, **{ class: "size-6", "aria-hidden": true }) ])
-        end
+        defaults = { role: "menuitem", tabindex: -1, style: "--lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary), action: "click->lc-menu#close" } }
+        content = view.safe_join([
+          view.tag.span(label, data: { slot: "dock-action-label" }),
+          view.tag.span(view.lc_icon(icon), class: view.send(:lc_glass_classes, :disc, :thick), data: { slot: "dock-action-icon" })
+        ])
+        href ? view.link_to(content, href, **attrs(defaults, attributes)) : view.tag.button(content, **attrs(defaults.merge(type: "button"), attributes))
       end
     end
 

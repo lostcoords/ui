@@ -121,6 +121,60 @@ test.describe("toast layer", () => {
     expect(corner.fromBottom, JSON.stringify(corner)).toBeLessThan(120)
   })
 
+  // OVERLAYS-14: the visible region is no live region; two hidden nodes that are always on the
+  // page announce.
+  test("a toast is announced through the polite live node", async ({ page }) => {
+    await page.getByRole("button", { name: "Save project" }).click()
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Project saved.")
+    expect(
+      await page.evaluate(() => {
+        const node = document.getElementById("lc-toast-live-polite")
+        return [
+          node.getAttribute("aria-live"),
+          node.getAttribute("aria-atomic"),
+          node.parentElement.localName,
+        ]
+      }),
+    ).toEqual(["polite", "true", "body"])
+  })
+
+  // OVERLAYS-16: a modal opened after the toast would cover it.
+  test("a dialog that opens while a toast shows gets the region inside it", async ({ page }) => {
+    await page.evaluate(() => {
+      document.getElementById(
+        "example-1-toast",
+      ).content.firstElementChild.dataset.lcToastTimeoutValue = "0"
+    })
+    await page.getByRole("button", { name: "Save project" }).click()
+    await expect.poll(async () => (await regionState(page)).toasts).toBe(1)
+    await page.evaluate(async () => {
+      const { openDialog } = await import("lostcoords/ui/helpers/dialog")
+      const dialog = document.createElement("dialog")
+      dialog.id = "layers-late"
+      document.body.append(dialog)
+      openDialog(dialog)
+    })
+    await expect
+      .poll(regionState.bind(null, page))
+      .toEqual({ open: true, insideModal: true, toasts: 1 })
+  })
+
+  // OVERLAYS-12: a page restored from Turbo's cache can bring the region back inside a dialog that
+  // is closed, where nothing shows.
+  test("a region that comes back inside a closed dialog moves out to the page", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const dialog = document.createElement("dialog")
+      dialog.id = "layers-closed"
+      document.body.append(dialog)
+      dialog.append(document.getElementById("example-1-toasts"))
+    })
+    await expect.poll(async () => (await regionState(page)).insideModal).toBe(false)
+    await page.getByRole("button", { name: "Save project" }).click()
+    await expect.poll(async () => (await regionState(page)).open).toBe(true)
+  })
+
   test("the region closes when its last toast leaves", async ({ page }) => {
     await toastOverModal(page)
     await dropModal(page)

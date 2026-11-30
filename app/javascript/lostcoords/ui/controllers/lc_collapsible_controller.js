@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // Animates a <details> both ways and keeps what it reveals on screen. Only
@@ -12,10 +13,16 @@ export default class extends Controller {
   disconnect() {
     this.stopFollowing()
     this.stopClosing()
+    this.releaseMorph?.()
+    this.releaseMorph = null
   }
 
   toggle(event) {
     if (event.target.closest("summary")?.parentElement !== this.element) return
+
+    // The server renders the state it knows. Once the reader has chosen, a refresh's morph leaves
+    // their choice alone.
+    this.releaseMorph ??= keepThroughMorph(this.element, ["open", "data-closing"])
 
     if (this.element.hasAttribute("data-closing")) {
       event.preventDefault()

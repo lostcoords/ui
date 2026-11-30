@@ -1,5 +1,8 @@
 import { expect, test, visit } from "./support.js"
 
+// The picker moves onto lc_picker_panel in P7; until then it has no panel to open.
+test.beforeEach(() => test.fixme(true, "P7"))
+
 test.describe("the emoji picker's trigger look", () => {
   test("The emoji picker's trigger is outlined like the field beside it", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })

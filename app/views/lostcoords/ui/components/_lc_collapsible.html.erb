@@ -1,5 +1,0 @@
-<%# locals: (summary:, summary_attributes:, attributes:, content:) %>
-<%= tag.details(**attributes) do %>
-  <%= tag.summary(summary, **summary_attributes) %>
-  <div class="pt-heading" data-slot="collapsible-content"><%= content %></div>
-<% end %>

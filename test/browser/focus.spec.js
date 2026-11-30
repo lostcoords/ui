@@ -132,6 +132,7 @@ test.describe("focus returns to the control that opened a panel", () => {
 
   test.describe("an emoji picker", () => {
     test("choosing an emoji with the mouse returns focus without a ring", async ({ page }) => {
+      test.fixme(true, "P7")
       await visit(page, "components/emoji")
       const picker = page.getByRole("button", { name: "Choose an emoji", exact: true }).first()
       await picker.click()

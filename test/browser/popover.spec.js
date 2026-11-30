@@ -43,21 +43,21 @@ test.describe("a panel-only popover", () => {
     await row(page).click()
     await expect(panel(page)).toBeVisible()
     await row(page).click({ force: true })
-    await expect(panel(page)).not.toHaveAttribute("data-open")
+    await expect(panel(page)).toBeHidden()
   })
 })
 
-// A native popover menu gets the popover shell's enter pose from :popover-open.
-test.describe("a native popover in the popover shell", () => {
+// A panel enters from its closed pose, which --lc-panel-from sets.
+test.describe("a panel's enter pose", () => {
   // Shows the popover and reads its scale in the same task, then once it has settled.
   const show = async (page) => {
     await visit(page, "components/dialog")
     const entering = await page.evaluate(() => {
       const menu = document.createElement("div")
       menu.id = "shell-menu"
-      menu.popover = "auto"
-      menu.className = "lc-popover-shell"
-      menu.style.setProperty("--lc-popover-from", "scale(0.5)")
+      menu.popover = "manual"
+      menu.className = "lc-panel"
+      menu.style.setProperty("--lc-panel-from", "scale(0.5)")
       menu.textContent = "Menu"
       document.body.prepend(menu)
       menu.showPopover()
@@ -75,11 +75,11 @@ test.describe("a native popover in the popover shell", () => {
     return { entering, open }
   }
 
-  test("a native popover menu enters from --lc-popover-from", async ({ page }) => {
+  test("a panel enters from --lc-panel-from", async ({ page }) => {
     expect((await show(page)).entering).toBeLessThan(0.99)
   })
 
-  test("a native popover menu settles open on :popover-open", async ({ page }) => {
+  test("a panel settles open on :popover-open", async ({ page }) => {
     const { open } = await show(page)
     expect(open.opacity, JSON.stringify(open)).toBe("1")
     expect(open.identity, JSON.stringify(open)).toBe(true)

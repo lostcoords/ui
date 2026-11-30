@@ -101,11 +101,12 @@ test.describe("sheets", () => {
 
       test("closing the sheet releases the scroll lock", async ({ page }) => {
         const sheet = await openSheet(page)
-        const lock = () => page.evaluate(() => document.body.dataset.modalScrollLock ?? null)
-        expect(await lock(), "the open sheet locks the page").toBe("true")
+        const lock = () =>
+          page.evaluate(() => document.documentElement.hasAttribute("data-lc-scroll-lock"))
+        expect(await lock(), "the open sheet locks the page").toBe(true)
         await page.keyboard.press("Escape")
         await expect.poll(() => sheet.evaluate((dialog) => dialog.open)).toBe(false)
-        await expect.poll(lock).toBeNull()
+        await expect.poll(lock).toBe(false)
       })
     })
 

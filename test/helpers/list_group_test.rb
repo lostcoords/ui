@@ -48,6 +48,7 @@ module Lostcoords::Ui
       assert_nil rows[2].at_css("[data-slot=list-text]"), "without a title the block is the whole row"
       assert_equal "/docs", rows[3]["href"]
       assert_match(/as: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_list_group(as: :ul) { "" } }.message)
+      assert_match(/put role: on an element around it/, assert_raises(ArgumentError) { view.lc_list_group(role: "radiogroup") { "" } }.message)
     end
 
     test "a row outside a group is not a list item, and neither is a row inside a row" do

@@ -24,6 +24,8 @@ en:
         name: "%{label}: "
       popover:
         trigger: "Open popover"
+      toast:
+        dismiss: "Dismiss"
       toc:
         label: "On this page"
       app_header:

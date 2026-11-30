@@ -40,11 +40,12 @@ export function navigate(
     typeahead = false,
     label = defaultLabel,
     focus = true,
+    filter = navigableItems,
   } = {},
 ) {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey) return null
 
-  const list = navigableItems(items)
+  const list = filter(items)
   if (list.length === 0) return null
 
   const index = list.findIndex((item) => item === event.target || item.contains(event.target))
@@ -172,4 +173,31 @@ export function isEditable(element) {
     "file",
     "image",
   ].includes(element.type)
+}
+
+const MENU_ITEMS = '[role^="menuitem"]'
+
+// A menu's items in order. Disabled ones (aria-disabled) are included: they take focus so they
+// can be found, and do nothing.
+export function menuItems(menu) {
+  return [...menu.querySelectorAll(MENU_ITEMS)].filter(
+    (item) => !item.disabled && !item.closest("[inert]") && item.getClientRects().length > 0,
+  )
+}
+
+// The ARIA menu pattern: arrows move between items and wrap, Home and End jump, typing a letter
+// jumps to the next item that starts with it, and Space activates a link item as Enter does.
+export function navigateMenu(event, menu, { orientation = "vertical" } = {}) {
+  if (event.key === " " && event.target.matches(`a${MENU_ITEMS}`)) {
+    event.preventDefault()
+    event.target.click()
+    return
+  }
+
+  navigate(event, menu.querySelectorAll(MENU_ITEMS), {
+    orientation,
+    wrap: true,
+    typeahead: true,
+    filter: () => menuItems(menu),
+  })
 }

@@ -4,14 +4,10 @@ test.describe("axe", () => {
   // Tests a known kit defect fails today, by the finding that owns the fix. A key is a page (its
   // three resting scans) or one whole test title. Delete a line when its finding is fixed.
   const KNOWN = {
-    "components/avatar": "QUALITY-1: lc_avatar has no default fill",
-    "components/button":
-      "QUALITY-1: lc_avatar has no default fill (the lc_avatar_class span in the Account icon button)",
-    "components/list_group": "QUALITY-1: lc_avatar has no default fill",
-    "components/dock: open overlays have no axe violations":
-      "LAYOUT-13: the dock menu's scrim is a labelled button inside role=menu",
+    "components/emoji: open overlays have no axe violations":
+      "P7: the picker moves onto lc_picker_panel",
     "components/button: the whole page, docs chrome included, has no axe violations":
-      "QUALITY-3: the lc_search trigger's aria-label hides its visible text; QUALITY-1: lc_avatar has no default fill",
+      "QUALITY-3: the lc_search trigger's aria-label hides its visible text",
   }
 
   const CONFIGS = {

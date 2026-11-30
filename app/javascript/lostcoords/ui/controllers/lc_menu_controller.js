@@ -1,40 +1,41 @@
 import { FloatingPanel } from "lostcoords/ui/helpers/floating_panel"
-import {
-  focusFirstMenuItem,
-  focusLastMenuItem,
-  navigateMenu,
-} from "lostcoords/ui/helpers/menu_keys"
+import { menuItems, navigateMenu } from "lostcoords/ui/helpers/roving_focus"
 
-// The phone dock's action stack lays itself out over the fixed nav, so it
-// passes lift: false and stays in place instead of lifting into the top layer.
+// The ARIA menu button. The menu is one Tab stop: arrows move between its items, and Tab closes
+// it and moves on from the trigger.
 export default class extends FloatingPanel {
-  initialize() {
-    super.initialize()
-    this.focusOutHandler = this.handleFocusOut.bind(this)
-    this.pointerDownHandler = this.handlePointerDown.bind(this)
-    this.keydownHandler = this.handleKeydown.bind(this)
-    this.focusOutSuppressed = false
-    this.focusOutSuppressionTimer = null
-  }
-
   // Keys are heard on the host, so a trigger or panel that a morph replaces needs no listener of its own.
   connect() {
-    this.element.addEventListener("keydown", this.keydownHandler)
+    this.keydown = (event) => this.handleKeydown(event)
+    this.click = (event) => this.ignoreDisabled(event)
+    this.element.addEventListener("keydown", this.keydown)
+    this.element.addEventListener("click", this.click, true)
   }
 
   disconnect() {
-    this.element.removeEventListener("keydown", this.keydownHandler)
-    this.clearFocusOutSuppression()
+    this.element.removeEventListener("keydown", this.keydown)
+    this.element.removeEventListener("click", this.click, true)
     super.disconnect()
   }
 
   handleKeydown(event) {
     if (!this.hasPopoverTarget) return
     if (this.popoverTarget.contains(event.target)) {
-      if (this.isOpen) navigateMenu(event, this.popoverTarget)
+      if (!this.isOpen) return
+      // Closing hands focus back to the trigger, and the browser's Tab goes on from there.
+      if (event.key === "Tab") this.close()
+      else navigateMenu(event, this.popoverTarget)
     } else if (this.triggerTargets.some((trigger) => trigger.contains(event.target))) {
       this.openFromTrigger(event)
     }
+  }
+
+  // A disabled item (aria-disabled) takes focus so it can be found, and does nothing.
+  ignoreDisabled(event) {
+    if (!event.target.closest?.('[role^="menuitem"][aria-disabled="true"]')) return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
   }
 
   // Arrow Down opens the menu on its first item, Arrow Up on its last.
@@ -44,19 +45,18 @@ export default class extends FloatingPanel {
 
     event.preventDefault()
     this.open()
-    if (event.key === "ArrowDown") focusFirstMenuItem(this.popoverTarget)
-    else focusLastMenuItem(this.popoverTarget)
+    menuItems(this.popoverTarget)
+      .at(event.key === "ArrowDown" ? 0 : -1)
+      ?.focus()
   }
 
   toggle(event) {
-    event.preventDefault()
-    event.stopPropagation()
-    if (this.isOpen) return this.close()
-
-    this.open()
-    if (event.detail === 0) focusFirstMenuItem(this.popoverTarget)
+    super.toggle(event)
+    // Opened by keyboard, the menu takes focus on its first item.
+    if (this.isOpen && event.detail === 0) menuItems(this.popoverTarget)[0]?.focus()
   }
 
+  // A checkbox item flips and leaves the menu open.
   check(event) {
     const item = event.currentTarget
     const checked = item.getAttribute("aria-checked") !== "true"
@@ -64,46 +64,16 @@ export default class extends FloatingPanel {
     this.dispatch("check", { target: item, detail: { checked } })
   }
 
-  open() {
-    if (this.isOpen) return
-
-    super.open()
-    this.element.addEventListener("focusout", this.focusOutHandler)
-    this.element.addEventListener("pointerdown", this.pointerDownHandler)
-  }
-
-  release(options) {
-    super.release(options)
-    this.element.removeEventListener("focusout", this.focusOutHandler)
-    this.element.removeEventListener("pointerdown", this.pointerDownHandler)
-  }
-
-  handleFocusOut(event) {
-    if (this.element.contains(event.relatedTarget)) return
-
-    queueMicrotask(() => {
-      if (this.focusOutSuppressed) return
-      if (!this.element.contains(document.activeElement)) this.close()
+  // A radio item that is a button takes the check from the others of its group, or of the menu.
+  choose(event) {
+    const item = event.currentTarget
+    const set = item.closest('[role="group"]') ?? this.popoverTarget
+    for (const radio of set.querySelectorAll('[role="menuitemradio"]'))
+      radio.setAttribute("aria-checked", String(radio === item))
+    this.dispatch("choose", {
+      target: item,
+      detail: { value: item.value || item.dataset.value || null },
     })
-  }
-
-  handlePointerDown(event) {
-    if (!this.element.contains(event.target)) return
-
-    this.clearFocusOutSuppression()
-    this.focusOutSuppressed = true
-    this.focusOutSuppressionTimer = setTimeout(() => {
-      this.focusOutSuppressed = false
-      this.focusOutSuppressionTimer = null
-    }, 0)
-  }
-
-  clearFocusOutSuppression() {
-    if (this.focusOutSuppressionTimer) {
-      clearTimeout(this.focusOutSuppressionTimer)
-      this.focusOutSuppressionTimer = null
-    }
-
-    this.focusOutSuppressed = false
+    this.close()
   }
 }

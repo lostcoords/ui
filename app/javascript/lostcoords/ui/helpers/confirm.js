@@ -1,10 +1,9 @@
-import { showContextDialog } from "lostcoords/ui/helpers/context_dialog"
-import { registerDialog } from "lostcoords/ui/helpers/dialog"
+import { openDialog } from "lostcoords/ui/helpers/dialog"
 
 const SHEET_ID = "lc-confirm-sheet"
 const SHORT_LABEL = 24
 const DESTRUCTIVE =
-  "[data-turbo-confirm-tone=destructive], .lc-button--destructive, .lc-icon-button--destructive, [data-tone=destructive]"
+  "[data-turbo-confirm-tone=destructive], .lc-button--destructive, .lc-icon-button--destructive, .lc-menu-item--destructive"
 const MENU = "[data-lc-menu-target~=popover]"
 
 // Turbo.config.forms.confirm = confirm. The submitter, then the form, can set
@@ -36,7 +35,7 @@ export function ask(
   details.textContent = description || ""
   details.hidden = !description
   for (const button of dialog.querySelectorAll("[data-slot=confirm-sheet-accept]")) {
-    const shown = (button.dataset.variant === "destructive") === destructive
+    const shown = button.matches(".lc-button--destructive") === destructive
     button.hidden = !shown
     button.dataset.defaultLabel ??= button.textContent.trim()
     button.textContent = (shown && accept) || button.dataset.defaultLabel
@@ -52,8 +51,6 @@ export function ask(
     }
     dialog.addEventListener("close", answer)
     dialog.addEventListener("lc-sheet:exit", answer)
-    dialog.style.removeProperty("--lc-dialog-origin")
-    showContextDialog(dialog, anchor)
-    registerDialog(dialog, { lockScroll: false })
+    openDialog(dialog, { anchor })
   })
 }

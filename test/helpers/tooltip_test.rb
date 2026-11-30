@@ -24,7 +24,8 @@ module Lostcoords::Ui
       assert_nil content["aria-hidden"]
       assert_match(/\Alc-tooltip-[A-Za-z0-9]{8}\z/, content["id"])
       assert_equal content["id"], html.at_css("button")["aria-describedby"]
-      assert_equal %w[lc-tooltip lc-tooltip--bottom], html.at_css("[data-slot=tooltip]")["class"].split
+      assert_equal "lc-tooltip", html.at_css("[data-slot=tooltip]")["class"]
+      assert_equal %w[manual bottom center], [ content["popover"], content["data-side"], content["data-align"] ]
 
       named = render('<%= lc_tooltip("Hint", describes: true, id: "share-tip") do |tip| %><%= tag.button "Share", **tip %><% end %>')
       assert_equal "share-tip", named.at_css("button")["aria-describedby"]

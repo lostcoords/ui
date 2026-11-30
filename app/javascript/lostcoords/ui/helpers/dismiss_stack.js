@@ -1,71 +1,122 @@
 import { settleFocus } from "lostcoords/ui/helpers/focus"
 
+// Everything open that a person can dismiss, in the order it opened: dialogs, menus, popovers,
+// tooltips. The last one opened closes first, which is the order the top layer stacks them in.
+// The stack owns Escape, a press outside, Android's Back, an overlay removed from the page while
+// open, and leaving the page.
 const stack = []
-let nextOrder = 0
-let lockedScrollY = 0
-let scrollHolds = 0
+const PAGE_LEAVES = ["turbo:before-cache", "turbo:before-visit", "turbo:before-render"]
+let pressedBackdrop = false
+let removals = null
 
-export function registerDismissable(options) {
-  if (stack.length === 0) document.addEventListener("keydown", dismissOnEscape, true)
-  const entry = {
-    type: "panel",
-    isOpen: defaultIsOpen,
-    ...options,
-  }
-  entry.priority ??= priorityFor(entry.type)
-  entry.order = nextOrder++
-
+// element is what counts as inside. close(event) closes it and may return false to stay open, such
+// as while a dialog asks whether to discard changes. modal: true is a <dialog> shown modally: the
+// page behind it is out of reach, and its backdrop closes it. restoreFocus runs after a close by
+// Escape or Back. leave closes it at once, with no exit, as the page is left (a panel; a dialog
+// stays for its page). removed runs if element left the page while still open.
+export function registerDismissable({
+  element,
+  close,
+  modal = false,
+  restoreFocus,
+  leave,
+  removed,
+}) {
+  const entry = { element, close, modal, restoreFocus, leave, removed }
+  if (stack.length === 0) listen(true)
   stack.push(entry)
-  syncModalScrollLock()
 
-  if (entry.type === "lc-dialog" && entry.element instanceof HTMLDialogElement) {
-    entry.cancel = (event) => cancelDialog(event, entry)
-    entry.element.addEventListener("cancel", entry.cancel)
+  if (modal) {
+    entry.cancel = (event) => {
+      event.preventDefault()
+      closeEntry(stack.at(-1))
+    }
+    element.addEventListener("cancel", entry.cancel)
+    entry.releaseScroll = holdScroll()
+    document.dispatchEvent(new CustomEvent("lc:modalchange"))
+  } else if ("CloseWatcher" in window) {
+    // A manual popover gets no close watcher of its own, so Back would leave the page.
+    try {
+      entry.watcher = new CloseWatcher()
+      entry.watcher.onclose = () => closeEntry(entry)
+    } catch {
+      entry.watcher = null
+    }
   }
 
-  return () => unregisterDismissable(entry)
+  return () => unregister(entry)
 }
 
-export function holdDocumentScroll() {
-  scrollHolds++
-  syncModalScrollLock()
+function unregister(entry) {
+  const index = stack.indexOf(entry)
+  if (index < 0) return
 
-  let held = true
-  return () => {
-    if (!held) return
-    held = false
-    scrollHolds--
-    syncModalScrollLock()
-  }
+  stack.splice(index, 1)
+  if (stack.length === 0) listen(false)
+  entry.watcher?.destroy()
+  if (!entry.modal) return
+
+  entry.element.removeEventListener("cancel", entry.cancel)
+  entry.releaseScroll()
+  document.dispatchEvent(new CustomEvent("lc:modalchange"))
+}
+
+// The top modal <dialog>, if any: the page is limited to it. Shortcuts and toasts stay inside it.
+export function topModalElement() {
+  return (
+    stack.findLast((entry) => entry.modal)?.element ??
+    [...document.querySelectorAll("dialog:modal")].at(-1) ??
+    null
+  )
 }
 
 export function closeTopDismissable(event) {
-  const entry = topDismissable()
-  if (!entry) return false
+  if (stack.length === 0) return false
 
-  closeEntry(entry, event)
+  closeEntry(stack.at(-1), event)
   return true
 }
 
+function closeEntry(entry, event, { restore = true } = {}) {
+  if (entry.close(event) === false || !restore) return
+
+  entry.restoreFocus?.()
+  settleFocus()
+}
+
+function listen(on) {
+  const method = on ? "addEventListener" : "removeEventListener"
+  document[method]("keydown", dismissOnEscape, true)
+  document[method]("pointerdown", dismissOnPress, true)
+  document[method]("click", dismissOnBackdrop, true)
+  for (const type of PAGE_LEAVES) document[method](type, leavePage)
+  window[method]("pagehide", leavePage)
+  if (on) {
+    removals = new MutationObserver(dropRemoved)
+    removals.observe(document, { childList: true, subtree: true })
+  } else {
+    removals.disconnect()
+  }
+}
+
 function dismissOnEscape(event) {
-  if (event.key !== "Escape" && event.key !== "Esc") return
+  if (event.key !== "Escape") return
   // Escape that cancels an IME conversion belongs to the input method, as it does for a native dialog.
   if (event.isComposing || event.keyCode === 229) return
   if (clearSearchField(event)) return
-  if (!closeTopDismissable(event)) return
 
+  closeTopDismissable(event)
   event.preventDefault()
-  event.stopPropagation()
   event.stopImmediatePropagation()
 }
 
-// Escape in a search field that has text clears it, as a native search field
-// does, and only the next Escape closes the panel around it.
+// Escape in a search field that has text clears it, as a native search field does, and only the
+// next Escape closes the overlay around it.
 function clearSearchField(event) {
   const field = event.target
   if (!(field instanceof HTMLInputElement) || field.type !== "search" || field.value === "")
     return false
-  if (!topDismissable()?.element.contains(field)) return false
+  if (!stack.at(-1).element.contains(field)) return false
 
   event.preventDefault()
   event.stopImmediatePropagation()
@@ -74,120 +125,96 @@ function clearSearchField(event) {
   return true
 }
 
-function cancelDialog(event, dialogEntry) {
-  const entry = topDismissable(dialogEntry.element)
-  if (!entry) return
-
-  event.preventDefault()
-  closeEntry(entry, event)
+const outsideBox = (element, { clientX, clientY }) => {
+  const box = element.getBoundingClientRect()
+  return clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom
 }
 
-function closeEntry(entry, event) {
-  const closed = entry.close?.(event)
-  if (closed === false) return
-
-  entry.restoreFocus?.()
-  settleFocus()
-}
-
-function topDismissable(scope = topModal()?.element) {
-  const entries = openEntries()
-  const scopedEntries = scope
-    ? entries.filter((entry) => entry.element === scope || scope.contains(entry.element))
-    : entries
-
-  return scopedEntries.sort((a, b) => a.priority - b.priority || a.order - b.order).at(-1)
-}
-
-function topModal() {
-  return openEntries()
-    .filter((entry) => entry.type === "lc-dialog")
-    .at(-1)
-}
-
-// The modal the page is limited to, if any: the top open lc-dialog, or a native
-// modal <dialog> opened without one. Shortcuts and toasts stay inside it.
-export function topModalElement() {
-  return topModal()?.element ?? [...document.querySelectorAll("dialog:modal")].at(-1) ?? null
-}
-
-function openEntries() {
-  return stack.filter((entry) => entry.element?.isConnected && entry.isOpen.call(entry))
-}
-
-function unregisterDismissable(entry) {
-  const index = stack.indexOf(entry)
-  if (index >= 0) stack.splice(index, 1)
-  if (stack.length === 0) document.removeEventListener("keydown", dismissOnEscape, true)
-
-  if (entry.cancel) {
-    entry.element.removeEventListener("cancel", entry.cancel)
-    entry.cancel = null
+// A press outside closes every panel it is outside of, from the top down, as far as the first one
+// it is inside or the modal dialog they are in. The press goes on to whatever it landed on.
+function dismissOnPress(event) {
+  const top = stack.at(-1)
+  // The dialog element itself is its backdrop, or its own padding, which is inside its box.
+  pressedBackdrop = top.modal && event.target === top.element && outsideBox(top.element, event)
+  for (const entry of stack.toReversed()) {
+    if (entry.modal || entry.element.contains(event.target)) break
+    closeEntry(entry, event, { restore: false })
   }
-
-  syncModalScrollLock()
 }
 
-function defaultIsOpen() {
-  if (this.element instanceof HTMLDialogElement) return this.element.open
-  if (this.element.hidden) return false
-  return true
-}
-
-function priorityFor(type) {
-  if (type === "tooltip" || type === "hovercard") return 40
-  if (type === "popover") return 30
-  if (type === "panel") return 20
-  return 10
-}
-
-function syncModalScrollLock() {
+// A modal closes on a click on its backdrop, not on the press: a touch that closed it on the press
+// would land its click on the page underneath. The press must have started there too, so text
+// selected by dragging out of the dialog doesn't close it.
+function dismissOnBackdrop(event) {
+  const top = stack.at(-1)
   if (
-    scrollHolds > 0 ||
-    openEntries().some((entry) => entry.type === "lc-dialog" && entry.lockScroll !== false)
-  ) {
-    lockDocumentScroll()
-    return
+    pressedBackdrop &&
+    top.modal &&
+    event.target === top.element &&
+    outsideBox(top.element, event)
+  )
+    closeEntry(top, event)
+  pressedBackdrop = false
+}
+
+// A cached page never keeps an open panel.
+function leavePage() {
+  for (const entry of stack.toReversed()) entry.leave?.()
+}
+
+// A stream or a morph can remove an open overlay with no close event.
+function dropRemoved() {
+  for (const entry of stack.filter((entry) => !entry.element.isConnected)) {
+    unregister(entry)
+    entry.removed?.()
   }
-
-  unlockDocumentScroll()
 }
 
-function lockDocumentScroll() {
-  const body = document.body
-  if (!body || body.dataset.modalScrollLock === "true") return
+// The page doesn't scroll behind a modal dialog. The stylesheet locks it
+// (html[data-lc-scroll-lock] { overflow: hidden }), so the page stays where it is and
+// window.scrollY stays true. PIN_BODY is the 0.17 lock, which pins the body instead: turn it on
+// if a browser scrolls the page behind a dialog anyway.
+const PIN_BODY = false
+let holds = 0
+let pinnedAt = 0
 
-  lockedScrollY = window.scrollY
-  body.style.inlineSize = getComputedStyle(body).inlineSize
-  body.dataset.modalScrollLock = "true"
-  body.style.position = "fixed"
-  body.style.inset = "0"
-  body.style.top = `-${lockedScrollY}px`
-  // Pinning the body drags the sticky nav off with the scrolled-away page;
-  // the nav offsets itself by this to stay where it was.
-  body.style.setProperty("--lc-scroll-lock-y", `${lockedScrollY}px`)
+// Locks the page's scroll until the returned function is called. Holds add up.
+export function holdScroll() {
+  holds++
+  syncScrollLock()
+
+  let held = true
+  return () => {
+    if (!held) return
+    held = false
+    holds--
+    syncScrollLock()
+  }
 }
 
-function unlockDocumentScroll() {
-  const body = document.body
-  if (body?.dataset.modalScrollLock !== "true") return
+function syncScrollLock() {
+  const locked = holds > 0
+  if (locked === document.documentElement.hasAttribute("data-lc-scroll-lock")) return
 
-  releaseScrollLock(body)
-  window.scrollTo({ top: lockedScrollY, behavior: "instant" })
-  lockedScrollY = 0
+  document.documentElement.toggleAttribute("data-lc-scroll-lock", locked)
+  if (!PIN_BODY) return
+
+  const { style } = document.body
+  if (locked) {
+    pinnedAt = window.scrollY
+    Object.assign(style, {
+      inlineSize: getComputedStyle(document.body).inlineSize,
+      position: "fixed",
+      inset: "0",
+      top: `-${pinnedAt}px`,
+    })
+  } else {
+    Object.assign(style, { inlineSize: "", position: "", inset: "", top: "" })
+    window.scrollTo({ top: pinnedAt, behavior: "instant" })
+  }
 }
 
-function releaseScrollLock(body) {
-  body.style.position = ""
-  body.style.inset = ""
-  body.style.top = ""
-  body.style.removeProperty("--lc-scroll-lock-y")
-  body.style.inlineSize = ""
-  delete body.dataset.modalScrollLock
-}
-
-// A page snapshotted for Back while a dialog held the lock comes back pinned; the dialog
-// that held it comes back closed (helpers/dialog), so the restored page is free to scroll.
+// A page snapshotted for Back while its body was pinned comes back pinned.
 document.addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
-  if (newBody.dataset.modalScrollLock === "true") releaseScrollLock(newBody)
+  if (PIN_BODY) Object.assign(newBody.style, { inlineSize: "", position: "", inset: "", top: "" })
 })

@@ -1,0 +1,173 @@
+/* A panel beside its trigger, in the top layer: lc_menu, lc_popover and the menu of
+   lc_split_button. It is a popover="manual" element, open while :popover-open; closed is the exit
+   pose, so closing animates too, and allow-discrete holds it in the top layer until the exit ends.
+   Where the browser can't hold it, FloatingPanel keeps it open in that pose ([data-closing]).
+   place() sets where it sits and says which side it ended on (data-placed). */
+@layer components.lc {
+  .lc-panel-host {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .lc-panel {
+    --lc-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
+
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    max-inline-size: calc(100vw - --spacing(8));
+    opacity: 0;
+    transform: var(--lc-panel-from);
+    transform-origin: top;
+    transition:
+      opacity var(--lc-motion-feedback) var(--lc-ease-out-expo),
+      transform var(--lc-motion-feedback) var(--lc-ease-out-expo),
+      display var(--lc-motion-feedback) allow-discrete,
+      overlay var(--lc-motion-feedback) allow-discrete;
+
+    &[data-placed="top"] {
+      --lc-panel-from: translateY(var(--spacing)) scale(0.98);
+
+      transform-origin: bottom;
+    }
+
+    &:popover-open:not([data-closing]) {
+      opacity: 1;
+      transform: none;
+
+      @starting-style {
+        opacity: 0;
+        transform: var(--lc-panel-from);
+      }
+    }
+
+    /* The panel still fades; it no longer moves or grows. */
+    @media (prefers-reduced-motion: reduce) { --lc-panel-from: none; }
+
+    & form { margin: 0; }
+  }
+
+  .lc-popover {
+    flex-direction: column;
+    gap: --theme(--spacing-content inline);
+    min-inline-size: --spacing(64);
+    padding: var(--spacing-inset);
+
+    &:popover-open { display: flex; }
+  }
+
+  /* A menu is one grid, so every item's icon, label and check line up. */
+  .lc-menu {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: start;
+    row-gap: calc(var(--spacing) * 0.25);
+    min-inline-size: --spacing(56);
+    max-block-size: min(24rem, 70vh);
+    padding: --theme(--spacing-related inline);
+
+    &:popover-open { display: grid; }
+    & > * { grid-column: 1 / -1; }
+
+    & [data-slot="menu-group"] {
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: calc(var(--spacing) * 0.25);
+    }
+
+    & [data-slot="menu-group-label"] {
+      grid-column: 1 / -1;
+      padding: --spacing(2) --spacing(3) var(--spacing);
+      color: var(--muted-foreground);
+
+      @apply text-eyebrow;
+    }
+  }
+
+  .lc-menu-item {
+    --lc-avatar-size: --spacing(7);
+
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--spacing-control-md);
+    padding: --spacing(1.5) --spacing(3);
+    border: 0;
+    border-radius: --theme(--radius-2xl inline);
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    @apply text-label lc-press;
+
+    --lc-press-scale: 0.98;
+
+    &:is(:hover, :focus-visible) { background: var(--accent); }
+    &:focus-visible { @apply lc-focus-ring-inset; }
+
+    &[aria-disabled="true"] {
+      color: var(--muted-foreground);
+      cursor: not-allowed;
+
+      &:hover { background: transparent; }
+    }
+
+    & > [data-slot="menu-item-leading"] {
+      display: grid;
+      grid-column: 1;
+      place-items: center;
+      min-inline-size: --spacing(5);
+      margin-inline-end: --spacing(3);
+      font-size: calc(var(--spacing) * 4.5);
+      line-height: 1;
+
+      & > svg {
+        inline-size: --spacing(5);
+        block-size: --spacing(5);
+        color: var(--muted-foreground);
+      }
+    }
+
+    & > [data-slot="menu-item-label"] {
+      display: grid;
+      grid-column: 2;
+      min-inline-size: 0;
+    }
+
+    & [data-slot="menu-item-hint"] {
+      color: var(--muted-foreground);
+      font-weight: 400;
+
+      @apply text-caption;
+    }
+
+    & > [data-slot="menu-item-check"] {
+      grid-column: 3;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+      margin-inline-start: --spacing(3);
+      color: var(--primary);
+      visibility: hidden;
+    }
+
+    &[aria-checked="true"] {
+      & > [data-slot="menu-item-label"] { font-weight: 600; }
+      & > [data-slot="menu-item-check"] { visibility: visible; }
+      & > [data-slot="menu-item-leading"] > svg { color: var(--primary); }
+    }
+  }
+
+  .lc-menu-item--destructive {
+    color: var(--destructive);
+
+    &:is(:hover, :focus-visible) { @apply bg-destructive-soft; }
+    & > [data-slot="menu-item-leading"] > svg { color: currentcolor; }
+  }
+}

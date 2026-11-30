@@ -29,9 +29,11 @@ module Lostcoords::Ui
     # Rows as in iOS settings: each row is its own card-coloured panel, a hairline apart, and the
     # group rounds its corners. It is a list: lc_list_row, lc_list_choice and lc_list_field wrap
     # themselves in an <li> inside it, and anything else in the block needs its own <li>. A Turbo
-    # Stream that appends a row from outside the group appends the <li> too.
+    # Stream that appends a row from outside the group appends the <li> too. A set of lc_list_choice
+    # rows that needs a name sits in an element with role="radiogroup" around the group.
     def lc_list_group(**attributes, &block)
       raise ArgumentError, "as: was removed in 0.18.0; a list group is always a list" if attributes.key?(:as)
+      raise ArgumentError, "a list group is a list; put role: on an element around it, such as a radiogroup" if attributes.key?(:role)
 
       rows = lc_list_within(true) { capture(&block) if block }
       tag.ul(rows, **lc_attributes({ class: "lc-list-group", role: "list", data: { slot: "list-group" } }, attributes))

@@ -1,0 +1,189 @@
+/* lc_dock: a bar floating at the bottom of a phone's screen. While one shows, the page's scroll
+   padding keeps a focused control above it. Its distances are on the root, so the page can read
+   them: --lc-dock-edge from the sides (clear of the screen's corners in either direction),
+   --lc-dock-bottom from the bottom (clear of the home indicator), --lc-dock-size its height. */
+@layer theme {
+  :root:has(.lc-dock) {
+    --lc-dock-edge: max(--spacing(4), env(safe-area-inset-left), env(safe-area-inset-right));
+    --lc-dock-bottom: max(--spacing(3), env(safe-area-inset-bottom));
+    --lc-dock-size: --spacing(16);
+    --lc-dock-room: calc(var(--lc-dock-bottom) + var(--lc-dock-size) + --spacing(4));
+  }
+
+  :root:has(.lc-dock:not([class*="lc-dock--until"])) { scroll-padding-block-end: var(--lc-dock-room); }
+  @media (width < 40rem) { :root:has(.lc-dock--until-sm) { scroll-padding-block-end: var(--lc-dock-room); } }
+  @media (width < 48rem) { :root:has(.lc-dock--until-md) { scroll-padding-block-end: var(--lc-dock-room); } }
+  @media (width < 64rem) { :root:has(.lc-dock--until-lg) { scroll-padding-block-end: var(--lc-dock-room); } }
+
+  /* The on-screen keyboard is open (lc-dock marks the root): nothing floats over the field. */
+  :root[data-lc-keyboard-open] { scroll-padding-block-end: 0; }
+}
+
+@layer components.lc {
+  /* One row along the bottom: the destinations take the room, a button sits at the end. Only its
+     parts take the pointer. */
+  .lc-dock {
+    position: fixed;
+    inset-inline: var(--lc-dock-edge);
+    inset-block-end: var(--lc-dock-bottom);
+    z-index: var(--z-index-sticky);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: --spacing(3);
+    pointer-events: none;
+
+    & > * { pointer-events: auto; }
+
+    & > .lc-nav-list {
+      flex: 1;
+      border-radius: --theme(--radius-pill inline);
+    }
+
+    & [data-slot="dock-button"] {
+      position: relative;
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
+      inline-size: var(--lc-dock-size);
+      block-size: var(--lc-dock-size);
+      padding: 0;
+      color: var(--primary);
+      cursor: pointer;
+
+      & > svg {
+        inline-size: --spacing(7);
+        block-size: --spacing(7);
+        transition: rotate 300ms var(--lc-ease-sheet);
+      }
+
+      /* Open, the plus turns into a cross. */
+      &[aria-expanded="true"] > svg { rotate: 135deg; }
+    }
+
+    /* The page dims and blurs behind an open menu. */
+    & [data-slot="dock-scrim"] {
+      position: fixed;
+      inset: 0;
+      background: color-mix(in oklab, var(--foreground) 18%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      -webkit-backdrop-filter: blur(calc(var(--spacing) * 2));
+      backdrop-filter: blur(calc(var(--spacing) * 2));
+      transition: opacity 220ms var(--lc-ease-out);
+    }
+
+    & [data-slot="dock-menu"]:has(:popover-open:not([data-closing])) > [data-slot="dock-scrim"] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  /* The dock leaves the layout from its breakpoint up, and while the keyboard is open. */
+  @media (width >= 40rem) { .lc-dock--until-sm, .lc-dock--until-sm + [data-slot="dock-space"] { display: none; } }
+  @media (width >= 48rem) { .lc-dock--until-md, .lc-dock--until-md + [data-slot="dock-space"] { display: none; } }
+  @media (width >= 64rem) { .lc-dock--until-lg, .lc-dock--until-lg + [data-slot="dock-space"] { display: none; } }
+  :root[data-lc-keyboard-open] .lc-dock { display: none; }
+
+  /* Holds the dock's height at the end of the page, so the last content scrolls clear of it. */
+  .lc-dock + [data-slot="dock-space"] { block-size: var(--lc-dock-room); }
+
+  /* The menu's actions, in the top layer above its button (place() puts them there): a column that
+     fans out from the button, the nearest action first. */
+  [data-slot="dock-actions"] {
+    position: fixed;
+    inset: auto;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: --spacing(2);
+    margin: 0;
+    padding: 0 0 --spacing(2);
+    overflow: visible;
+    border: 0;
+    background: none;
+    transition: display 300ms allow-discrete, overlay 300ms allow-discrete;
+
+    &:popover-open { display: flex; }
+  }
+
+  [data-slot="dock-action"] {
+    display: flex;
+    align-items: center;
+    gap: --spacing(3);
+    padding: 0;
+    border: 0;
+    border-radius: --theme(--radius-pill inline);
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 0;
+    translate: 0 calc(var(--lc-dock-action-index, 1) * 100%);
+    scale: 0.4;
+    transform-origin: right center;
+    transition: translate 300ms var(--lc-ease-out), scale 300ms var(--lc-ease-out), opacity 150ms var(--lc-ease-out);
+
+    &:dir(rtl) { transform-origin: left center; }
+
+    :popover-open:not([data-closing]) > & {
+      opacity: 1;
+      translate: none;
+      scale: 1;
+      transition: translate 420ms cubic-bezier(0.34, 1.45, 0.64, 1), scale 420ms cubic-bezier(0.34, 1.45, 0.64, 1), opacity 160ms var(--lc-ease-out);
+      transition-delay: calc((var(--lc-dock-action-index, 1) - 1) * 40ms);
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 calc(var(--lc-dock-action-index, 1) * 100%);
+        scale: 0.4;
+      }
+    }
+
+    & > [data-slot="dock-action-label"] {
+      max-inline-size: calc(100vw - --spacing(28));
+      padding: --spacing(2) --spacing(3.5);
+      border-radius: --theme(--radius-pill inline);
+      background: var(--background);
+      box-shadow: var(--lc-shadow);
+
+      @apply text-label;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+    }
+
+    & > [data-slot="dock-action-icon"] {
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
+      inline-size: calc(var(--lc-dock-size, --spacing(16)) - --spacing(2));
+      block-size: calc(var(--lc-dock-size, --spacing(16)) - --spacing(2));
+      margin-inline-end: var(--spacing);
+
+      & > svg {
+        inline-size: --spacing(6);
+        block-size: --spacing(6);
+      }
+    }
+
+    &[data-primary] > [data-slot="dock-action-icon"] {
+      --lc-glass-fill: var(--primary);
+
+      color: var(--primary-foreground);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      & > [data-slot="dock-action-icon"] { @apply lc-focus-ring; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="dock-action"] {
+      translate: none;
+      scale: 1;
+    }
+  }
+}

@@ -111,7 +111,7 @@ test.describe("menus", () => {
     return panel.locator("[role=menuitem]").evaluateAll((items) =>
       items.map((item) => ({
         start: Math.round(
-          item.querySelector(":scope > span:not([data-slot])").getBoundingClientRect().left,
+          item.querySelector(":scope > [data-slot=menu-item-label]").getBoundingClientRect().left,
         ),
         itemStart: Math.round(item.getBoundingClientRect().left),
         width: Math.round(item.getBoundingClientRect().width),
@@ -207,7 +207,7 @@ test.describe("menus", () => {
 
   test("A menu without leading visuals keeps the label at the item padding", async ({ page }) => {
     await page.getByRole("button", { name: "Project actions", exact: true }).first().click()
-    const menu = page.locator("[data-slot=menu][data-open]")
+    const menu = page.locator("[data-slot=menu]:popover-open")
     await expect(menu).toBeVisible()
     await settled(page)
     const inset = await menu.evaluate((menu) => {

@@ -24,6 +24,8 @@ es:
         name: "%{label}: "
       popover:
         trigger: "Abrir panel"
+      toast:
+        dismiss: "Cerrar"
       toc:
         label: "En esta página"
       app_header:

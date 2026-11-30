@@ -1,0 +1,42 @@
+/* lc_split_button: an action and a menu toggle that read, and press, as one pill. */
+@layer components.lc {
+  .lc-split-button {
+    align-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    /* Neither half lifts on its own. */
+    & > .lc-button:is(:hover, :active) { translate: none; }
+
+    & > [data-slot="split-button-action"] {
+      flex: 1;
+      min-inline-size: 0;
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+      border-inline-end-width: 0;
+    }
+
+    /* The toggle is a square the height of the action. Filled and transparent halves draw the
+       seam between them from their ink; outline halves already share an edge. */
+    & > [data-slot="split-button-toggle"] {
+      flex-shrink: 0;
+      aspect-ratio: 1;
+      padding-inline: 0;
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+      border-inline-start: thin solid color-mix(in oklab, currentcolor 24%, transparent);
+
+      & svg {
+        inline-size: --spacing(4);
+        block-size: --spacing(4);
+      }
+    }
+  }
+
+  .lc-split-button--outline > [data-slot="split-button-toggle"] { border-inline-start-color: var(--border); }
+
+  .lc-split-button--block {
+    display: flex;
+    inline-size: 100%;
+  }
+}

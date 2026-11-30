@@ -58,7 +58,7 @@ test.describe("Turbo morphs", () => {
       await expect
         .poll(() =>
           rowMenu(page).evaluate(
-            (menu) => menu.hasAttribute("data-open") && menu.contains(document.activeElement),
+            (menu) => menu.matches(":popover-open") && menu.contains(document.activeElement),
           ),
         )
         .toBe(true)
@@ -108,7 +108,7 @@ test.describe("Turbo morphs", () => {
       const errors = await reordered(page)
       await openMoved(page)
       await page.keyboard.press("Escape")
-      await expect(rowMenu(page)).not.toHaveAttribute("data-open")
+      await expect(rowMenu(page)).toBeHidden()
       expect(await seen(page, errors)).toEqual([])
     })
 
@@ -122,7 +122,7 @@ test.describe("Turbo morphs", () => {
       const errors = await reordered(page)
       await openMoved(page)
       await page.keyboard.press("Escape")
-      await expect(rowMenu(page)).not.toHaveAttribute("data-open")
+      await expect(rowMenu(page)).toBeHidden()
       await leave(page)
       expect(await seen(page, errors)).toEqual([])
     })

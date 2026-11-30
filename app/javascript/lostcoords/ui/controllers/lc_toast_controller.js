@@ -1,69 +1,70 @@
 import { Controller } from "@hotwired/stimulus"
-import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
+// A toast leaves by itself after its timeout (0 stays until closed). The clock stops while the
+// pointer or focus is on the toast and while the tab is hidden. What is left of it is kept on the
+// element, so a toast moved with its region (into a modal dialog and back) carries on from there.
 export default class extends Controller {
-  static values = { timeout: { type: Number, default: 4000 } }
+  static values = { timeout: Number }
 
   connect() {
+    // One toast at a time: a new one replaces the last.
     for (const sibling of this.element.parentElement?.children || []) {
-      if (sibling === this.element) continue
-      this.application.getControllerForElementAndIdentifier(sibling, "lc-toast")?.dismiss()
+      if (sibling !== this.element)
+        this.application.getControllerForElementAndIdentifier(sibling, "lc-toast")?.dismiss()
     }
 
-    this.startedAt = performance.now()
-    this.remaining = this.timeoutValue
-    this.schedule(this.remaining)
-
-    this.pause = () => this.pauseTimer()
-    this.resume = () => this.resumeTimer()
-
+    this.pause = () => this.stop()
+    this.resume = () => this.start()
+    this.visibility = () => (document.hidden ? this.stop() : this.start())
     this.element.addEventListener("mouseenter", this.pause)
     this.element.addEventListener("mouseleave", this.resume)
     this.element.addEventListener("focusin", this.pause)
     this.element.addEventListener("focusout", this.resume)
+    document.addEventListener("visibilitychange", this.visibility)
+    if (!document.hidden) this.start()
   }
 
   disconnect() {
-    clearTimeout(this.timer)
-    clearTimeout(this.removeTimer)
+    this.stop()
     this.element.removeEventListener("mouseenter", this.pause)
     this.element.removeEventListener("mouseleave", this.resume)
     this.element.removeEventListener("focusin", this.pause)
     this.element.removeEventListener("focusout", this.resume)
+    document.removeEventListener("visibilitychange", this.visibility)
   }
 
-  schedule(ms) {
-    if (this.timeoutValue === 0) return
-    if (this.timer) clearTimeout(this.timer)
+  get remaining() {
+    return Number(this.element.dataset.lcToastRemaining ?? this.timeoutValue)
+  }
+
+  start() {
+    if (this.timer || this.timeoutValue === 0 || this.element.hasAttribute("data-leaving")) return
+    if (this.element.matches(":hover, :focus-within")) return
+
     this.startedAt = performance.now()
-    this.timer = setTimeout(() => this.dismiss(), ms)
+    this.timer = setTimeout(() => this.dismiss(), this.remaining)
   }
 
-  pauseTimer() {
+  stop() {
     if (!this.timer) return
+
     clearTimeout(this.timer)
     this.timer = null
-    const elapsed = performance.now() - this.startedAt
-    this.remaining = Math.max(0, this.remaining - elapsed)
+    this.element.dataset.lcToastRemaining = Math.max(
+      0,
+      this.remaining - (performance.now() - this.startedAt),
+    )
   }
 
-  resumeTimer() {
-    if (this.timer) return
-    this.schedule(this.remaining)
-  }
-
+  // Removes the toast once it has faded out.
   dismiss() {
-    if (this.element.hasAttribute("data-leaving")) return
-    if (this.timer) clearTimeout(this.timer)
-    this.element.dataset.leaving = ""
+    const toast = this.element
+    if (toast.hasAttribute("data-leaving")) return
 
-    const reduced = prefersReducedMotion()
-    if (reduced) {
-      this.element.remove()
-      return
-    }
-
-    this.element.addEventListener("transitionend", () => this.element.remove(), { once: true })
-    this.removeTimer = setTimeout(() => this.element.isConnected && this.element.remove(), 400)
+    this.stop()
+    toast.setAttribute("data-leaving", "")
+    Promise.allSettled(toast.getAnimations().map((animation) => animation.finished)).then(() =>
+      toast.remove(),
+    )
   }
 }

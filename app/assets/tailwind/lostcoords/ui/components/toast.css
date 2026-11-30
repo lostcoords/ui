@@ -1,7 +1,7 @@
 @layer components.lc {
-  /* lc-toast-region opens it as a popover; these rules also override the
-     popover defaults, which would centre it and hide it while closed. A
-     mobile placement sets every edge, so it fully replaces the desktop one. */
+  /* The region is a popover="manual" element that lc-toast-region shows while it holds toasts;
+     these rules also undo the popover defaults, which would centre it. A mobile placement sets
+     every edge, so it fully replaces the desktop one. Only its toasts take the pointer. */
   .lc-toast-region {
     --_lc-toast-top: calc(var(--lc-toast-offset-top, var(--lc-toast-offset)) + env(safe-area-inset-top));
     --_lc-toast-bottom: calc(var(--lc-toast-offset-bottom, var(--lc-toast-offset)) + env(safe-area-inset-bottom));
@@ -9,8 +9,6 @@
     position: fixed;
     inset-block: auto var(--_lc-toast-bottom);
     inset-inline: auto var(--lc-toast-offset);
-    z-index: var(--lc-z-toast);
-    display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: --theme(--spacing-related inline);
@@ -22,6 +20,9 @@
     border: 0;
     background: none;
     color: inherit;
+    pointer-events: none;
+
+    &:popover-open { display: flex; }
 
     &[data-placement^="top"] { inset-block: var(--_lc-toast-top) auto; }
 
@@ -47,22 +48,28 @@
         align-items: flex-end;
       }
     }
-
-    &:empty { display: none; }
   }
 
-  /* lc_toast: a glass HUD with its tone's icon. */
+  /* lc_toast: a glass HUD with its tone's icon, the message, then an action and a close button. */
   .lc-toast {
     display: flex;
     align-items: center;
     gap: --theme(--spacing-related inline);
+    max-inline-size: 100%;
     padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
-    transition: opacity var(--lc-motion-control) var(--lc-ease-out);
+    pointer-events: auto;
+    transition: opacity var(--lc-motion-control) var(--lc-ease-out), translate var(--lc-motion-control) var(--lc-ease-out);
 
     @apply text-label;
 
     /* After the role, whose own weight is lighter. */
     font-weight: 600;
+
+    /* It rises from the region's edge as it arrives. */
+    @starting-style {
+      opacity: 0;
+      translate: 0 --spacing(2);
+    }
 
     &[data-leaving] { opacity: 0; }
 
@@ -72,7 +79,24 @@
       block-size: --spacing(5);
       color: var(--muted-foreground);
     }
+
+    & > [data-slot="toast-message"] {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+
+    & > [data-slot="toast-action"] { flex-shrink: 0; }
+
+    & > [data-slot="toast-close"] {
+      flex-shrink: 0;
+      margin-block: --spacing(-1);
+      margin-inline-end: --spacing(-2);
+      color: inherit;
+    }
   }
+
+  .lc-toast-region[data-placement^="top"] > .lc-toast { @starting-style { translate: 0 --spacing(-2); } }
 
   .lc-toast--primary > [data-slot="alert-icon"] { color: var(--primary); }
   .lc-toast--success > [data-slot="alert-icon"] { color: var(--success); }

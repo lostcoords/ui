@@ -17,7 +17,7 @@
 @import "../lostcoords/ui/components/prose.css";
 @import "../lostcoords/ui/components/search.css";
 @import "../lostcoords/ui/components/sheet.css";
-@import "../lostcoords/ui/components/shell.css";
+@import "../lostcoords/ui/components/dock.css";
 @import "../lostcoords/ui/components/table.css";
 @import "../lostcoords/ui/components/toast.css";
 @import "../lostcoords/ui/components/toggle-group.css";
@@ -42,6 +42,8 @@
 @import "../lostcoords/ui/components/nav-list.css";
 @import "../lostcoords/ui/components/tabs.css";
 @import "../lostcoords/ui/components/toc.css";
+@import "../lostcoords/ui/components/panel.css";
+@import "../lostcoords/ui/components/split-button.css";
 @import "../lostcoords/ui/context.css";
 
 @source "../../../helpers/lostcoords/ui";

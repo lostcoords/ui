@@ -1,4 +1,4 @@
-import { holdDocumentScroll } from "lostcoords/ui/helpers/dismiss_stack"
+import { holdScroll } from "lostcoords/ui/helpers/dismiss_stack"
 import { FloatingPanel } from "lostcoords/ui/helpers/floating_panel"
 import { inertOutside } from "lostcoords/ui/helpers/focus"
 import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_focus"
@@ -54,7 +54,7 @@ export class CatalogPicker extends FloatingPanel {
 
     if (this.isSheet) {
       this.showSheet()
-      this.releaseScroll ??= holdDocumentScroll()
+      this.releaseScroll ??= holdScroll()
       this.addSheetGuard()
       this.holdPage()
     } else {

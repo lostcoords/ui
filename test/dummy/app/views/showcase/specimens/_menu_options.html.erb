@@ -3,17 +3,17 @@
     <%= lc_menu_option "Rename", icon: "pencil" %>
     <%= lc_menu_option "Move up", icon: "arrow-up", hint: "Second in the list" %>
     <%= lc_menu_option "Copy link" %>
-    <%= lc_menu_option "Pinned", icon: "star", checkbox: true %>
+    <%= lc_menu_checkbox "Pinned", icon: "star", checked: false %>
     <%= lc_menu_option "Remove", icon: "trash", href: "/components/menu.html", method: :delete, tone: :destructive %>
   <% end %>
   <%= lc_menu id: "EXAMPLE_ID-currency-menu", label: "Currency", align: :start do |menu| %>
     <% menu.trigger { |attrs| lc_select_trigger "Euro", label: "Currency", popup: :menu, **attrs } %>
     <%= lc_menu_group "Suggested", id: "EXAMPLE_ID-suggested" do %>
-      <%= lc_menu_option "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
-      <%= lc_menu_option "Japanese yen", hint: "JPY", leading: tag.span("¥"), checked: false %>
+      <%= lc_menu_radio "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
+      <%= lc_menu_radio "Japanese yen", hint: "JPY", leading: tag.span("¥"), checked: false %>
     <% end %>
     <%= lc_menu_group "Other", id: "EXAMPLE_ID-other" do %>
-      <%= lc_menu_option "US dollar", hint: "USD", leading: tag.span("$"), checked: false %>
+      <%= lc_menu_radio "US dollar", hint: "USD", leading: tag.span("$"), checked: false %>
     <% end %>
   <% end %>
 </div>

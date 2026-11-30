@@ -24,6 +24,8 @@ ja:
         name: "%{label}："
       popover:
         trigger: "パネルを開く"
+      toast:
+        dismiss: "閉じる"
       toc:
         label: "このページの内容"
       app_header:
