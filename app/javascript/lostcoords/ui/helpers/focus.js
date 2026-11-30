@@ -1,4 +1,4 @@
-import { isEditable } from "lostcoords/ui/helpers/roving_focus"
+import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 
 // Browsers show the focus ring on anything focused after a key press, and Escape, Enter in a
 // field and typing are key presses: a dialog opened with the mouse and closed with Escape hands
@@ -13,7 +13,7 @@ document.addEventListener(
   "keydown",
   (event) => {
     pressed = null
-    if (event.key === "Tab" || (MOVES.has(event.key) && !isEditable(event.target)))
+    if (event.key === "Tab" || (MOVES.has(event.key) && !isTextEntry(event.target)))
       byKeyboard = true
   },
   true,
@@ -62,7 +62,7 @@ export function returnFocus(opener, overlay) {
 // A text field always shows its ring, as it does on a click.
 export function settleFocus() {
   const element = document.activeElement
-  if (byKeyboard || !element || element === document.body || isEditable(element)) return
+  if (byKeyboard || !element || element === document.body || isTextEntry(element)) return
 
   element.setAttribute(QUIET, "")
   element.addEventListener("blur", () => element.removeAttribute(QUIET), { once: true })

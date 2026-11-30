@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { TEXT_ENTRY } from "lostcoords/ui/helpers/viewport"
+import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 
 // The keyboard takes at least this much of the screen.
 const KEYBOARD = 150
@@ -22,7 +22,7 @@ export default class extends Controller {
   connect() {
     this.check = () => this.reconcile()
     this.focused = (event) => {
-      if (event.target.matches?.(TEXT_ENTRY)) this.reconcile()
+      if (isTextEntry(event.target)) this.reconcile()
     }
     // The keyboard is still on its way out when focus leaves.
     this.blurred = () => setTimeout(this.check, 100)
@@ -40,9 +40,9 @@ export default class extends Controller {
   }
 
   reconcile() {
-    const typing = document.activeElement?.matches(TEXT_ENTRY)
+    const typing = isTextEntry(document.activeElement)
     const inset = window.innerHeight - (window.visualViewport?.height ?? window.innerHeight)
-    this.mark(Boolean(typing) && inset > KEYBOARD)
+    this.mark(typing && inset > KEYBOARD)
   }
 
   mark(open) {

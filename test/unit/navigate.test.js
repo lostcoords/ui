@@ -7,6 +7,7 @@
 import assert from "node:assert/strict"
 import { afterEach, beforeEach, describe, mock, test } from "node:test"
 import {
+  isTextEntry,
   navigableItems,
   navigate,
   rove,
@@ -595,5 +596,42 @@ describe("rove", () => {
       items.map((item) => item.tabIndex),
       [-1, 0, -1],
     )
+  })
+})
+
+describe("isTextEntry", () => {
+  beforeEach(() => {
+    globalThis.Element = FakeElement
+  })
+
+  afterEach(() => {
+    delete globalThis.Element
+  })
+
+  test("text fields, text areas, selects and editable content take typing", () => {
+    const editable = new FakeElement({ tagName: "DIV" })
+    editable.isContentEditable = true
+    for (const element of [
+      new FakeElement({ tagName: "INPUT", type: "text" }),
+      new FakeElement({ tagName: "INPUT", type: "search" }),
+      new FakeElement({ tagName: "INPUT", type: "date" }),
+      new FakeElement({ tagName: "TEXTAREA" }),
+      new FakeElement({ tagName: "SELECT" }),
+      editable,
+    ])
+      assert.equal(isTextEntry(element), true, `${element.tagName} ${element.type}`)
+  })
+
+  test("buttons, choices, sliders and non-elements do not", () => {
+    for (const element of [
+      new FakeElement({ tagName: "BUTTON" }),
+      new FakeElement({ tagName: "INPUT", type: "checkbox" }),
+      new FakeElement({ tagName: "INPUT", type: "radio" }),
+      new FakeElement({ tagName: "INPUT", type: "range" }),
+      new FakeElement({ tagName: "INPUT", type: "submit" }),
+      new FakeElement({ tagName: "INPUT", type: "file" }),
+      null,
+    ])
+      assert.equal(isTextEntry(element), false, `${element?.tagName} ${element?.type}`)
   })
 })

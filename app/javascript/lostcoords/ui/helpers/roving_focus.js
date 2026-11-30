@@ -49,7 +49,7 @@ export function navigate(
   if (list.length === 0) return null
 
   const index = list.findIndex((item) => item === event.target || item.contains(event.target))
-  const editing = isEditable(event.target)
+  const editing = isTextEntry(event.target)
   let target = null
 
   if (event.key === "Home" || event.key === "End") {
@@ -157,22 +157,28 @@ function isRtl(element) {
   return getComputedStyle(element).direction === "rtl"
 }
 
-export function isEditable(element) {
+// Input types that take no typing: a key presses them, picks with them or skips them.
+const NOT_TEXT = [
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]
+
+// Whether an element takes typing: a text field, a text area, a select or editable content.
+// Arrows, Home and End move inside it, so navigation leaves them alone, and on a phone focusing
+// one brings up the keyboard (a select, its picker). The one test of it in the library.
+export function isTextEntry(element) {
   if (!(element instanceof Element)) return false
   if (element.isContentEditable || element.tagName === "TEXTAREA" || element.tagName === "SELECT")
     return true
-  if (element.tagName !== "INPUT") return false
-  return ![
-    "button",
-    "checkbox",
-    "radio",
-    "range",
-    "reset",
-    "submit",
-    "color",
-    "file",
-    "image",
-  ].includes(element.type)
+  return element.tagName === "INPUT" && !NOT_TEXT.includes(element.type)
 }
 
 const MENU_ITEMS = '[role^="menuitem"]'
