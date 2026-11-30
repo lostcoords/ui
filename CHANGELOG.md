@@ -137,6 +137,13 @@ attributes are `<part>_attributes:`. The resting tone is `:default`.
   found, shows a spinner while its catalog loads and offers a retry when it fails.
 - Every filled surface keeps an edge in forced-colours mode; a `lang="ja"` passage takes the
   Japanese font stack; every example control is a 44px touch target.
+- A toast that arrives in the task a dialog closes in no longer freezes the page, and in Safari
+  focus returns to the pressed control when a focusable ancestor, such as `<main tabindex="-1">`,
+  took focus on the click.
+- `class: nil`, `data: nil`, `aria: nil` and `style: nil`, as in `class: ("on" if on)`, add nothing
+  and no longer take the component's own away. `lc_glass`, `lc_card` and the layout containers
+  render an empty element when they have no block.
+- The avatar ring's gap sits inside the ring, which it used to paint over.
 
 ## 0.17.1
 

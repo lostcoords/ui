@@ -77,7 +77,7 @@ test.describe("blocks", () => {
     const frame = await openMobile(page, "application_header", "Application header")
     const menu = frame.getByRole("button", { name: "Workspace menu", exact: true })
     await menu.click()
-    await expect(frame.getByRole("menu", { name: "Workspace", exact: true })).toBeVisible()
+    await expect(frame.getByRole("menu", { name: "Workspace menu", exact: true })).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(menu).toHaveAttribute("aria-expanded", "false")
   })

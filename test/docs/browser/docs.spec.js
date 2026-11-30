@@ -1,9 +1,9 @@
 import { expect, test, visit } from "../../browser/support.js"
 
 test.describe("the catalog after simplification", () => {
-  test("The sidebar groups the catalog into 41 component and foundation pages", async ({ page }) => {
+  test("The sidebar groups the catalog into 40 component and foundation pages", async ({ page }) => {
     await visit(page, "components/card")
-    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(41)
+    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(40)
   })
 
   test("The homepage collapsible fits its card without spilling into adjacent content", async ({ page }) => {
@@ -235,7 +235,7 @@ test.describe("what the docs search finds", () => {
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "installation")
-    await page.getByRole("button", { name: "Search documentation" }).click()
+    await page.getByRole("button", { name: "Search docs…" }).click()
     await expect(page.locator("dialog[open] [data-slot=search-result]").first()).toBeVisible()
   })
 
