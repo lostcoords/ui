@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
     "changelog_uri" => "https://github.com/lostcoords/ui/releases",
     "allowed_push_host" => "https://rubygems.org"
   }
-  spec.required_ruby_version = ">= 3.2"
+  spec.required_ruby_version = ">= 4.0"
   spec.license = "MIT"
   spec.files = Dir.chdir(__dir__) do
     Dir[
@@ -27,8 +27,8 @@ Gem::Specification.new do |spec|
   end
   spec.require_paths = [ "lib" ]
 
-  spec.add_dependency "actionview", ">= 8.0"
-  spec.add_dependency "railties", ">= 8.0"
+  spec.add_dependency "actionview", ">= 8.1"
+  spec.add_dependency "railties", ">= 8.1"
   spec.add_dependency "nokogiri", ">= 1.16"
   spec.add_dependency "tailwind_merge", "~> 1.5"
   spec.add_dependency "unicode-emoji", "~> 4.2"

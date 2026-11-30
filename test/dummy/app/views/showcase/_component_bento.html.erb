@@ -52,7 +52,7 @@ end %>
   </div>
   <div class="flex min-w-0 flex-col gap-4">
     <article class="min-w-0">
-      <%= lc_card as: :section, class: lc_stack_class, aria: { labelledby: "bento-invite-title" } do %>
+      <%= lc_card as: :section, class: "lc-stack", aria: { labelledby: "bento-invite-title" } do %>
         <%= lc_icon_badge shape: :circle, icon: "user-plus", tone: :primary, size: :lg%>
         <%= render "showcase/bento_header", id: "invite", title: "Invite a teammate", component: :field %>
         <p class="text-sm text-muted-foreground">Invite someone to your workspace.</p>

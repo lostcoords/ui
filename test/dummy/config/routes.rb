@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   root "home#index"
   get "api", to: "home#api"
+  get "contract", to: "home#contract"
   get "llms", to: "home#llms"
   get "components", to: "home#components"
   get "components/:component", to: "home#component", as: :component

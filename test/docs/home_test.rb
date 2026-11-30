@@ -5,7 +5,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_includes response.body, ERB::Util.html_escape(ApplicationController.helpers.lc_button_class(variant: :primary))
+    assert_select "a.lc-button, button.lc-button"
   end
 
   test "every component helper is documented on exactly one page" do

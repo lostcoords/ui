@@ -7,11 +7,8 @@ module KitBuilders
   Builder = Data.define(:helper, :name, :parameters, :path, :line) do
     def signature = parameters ? "#{name}(#{parameters})" : name.to_s
 
-    def component?
-      !name.to_s.end_with?("_class") &&
-        !%i[lc_tw lc_alert_icon].include?(name) &&
-        (helper != "EmojiPickerHelper" || name == :lc_emoji_picker)
-    end
+    # Every public helper renders a component, except the class merger for a host's own elements.
+    def component? = name != :lc_tw
   end
 
   def self.all

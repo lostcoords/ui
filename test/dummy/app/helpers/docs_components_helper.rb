@@ -23,7 +23,7 @@ module DocsComponentsHelper
     render "docs/code_block", id: id, language: language, title: title, label: label,
       copy_label: lc_t("lostcoords.ui.code_block.copy", label: label || lc_t("lostcoords.ui.code_block.label")),
       content: content, truncated: truncated, max_lines: max_lines,
-      attributes: lc_legacy_attributes(defaults, attributes)
+      attributes: docs_attributes(defaults, attributes)
   end
 
   # A sidebar, the page and an optional "On this page" column. navigation: is the sidebar, usually
@@ -41,11 +41,11 @@ module DocsComponentsHelper
         tag.div(navigation, class: "max-h-[60dvh] overflow-y-auto p-3 pt-0")
       ])
     end
-    page = tag.main(**lc_legacy_attributes({ id: "main", tabindex: -1, class: "isolate min-w-0 flex-1 py-5 outline-none lg:py-10", data: { slot: "docs-shell-main" } }, main)) do
+    page = tag.main(**docs_attributes({ id: "main", tabindex: -1, class: "isolate min-w-0 flex-1 py-5 outline-none lg:py-10", data: { slot: "docs-shell-main" } }, main)) do
       safe_join([ menu, tag.div(capture(&block), class: "pt-6 lg:pt-0") ])
     end
 
-    tag.div(**lc_legacy_attributes({ class: DOCS_SHELL, data: { slot: "docs-shell" } }, attributes)) do
+    tag.div(**docs_attributes({ class: DOCS_SHELL, data: { slot: "docs-shell" } }, attributes)) do
       safe_join([
         tag.aside(navigation, tabindex: 0, aria: { label: sidebar_label }, class: lc_tw(DOCS_SHELL_ASIDE, "lc-docs-shell__sidebar w-52 py-8 pe-4 lg:block"),
           data: { slot: "docs-shell-sidebar", controller: "lc-scroll-keeper", lc_scroll_keeper_key_value: "lc-docs-shell" }),
@@ -61,7 +61,7 @@ module DocsComponentsHelper
     pages = { previous: previous, next: binding.local_variable_get(:next) }
     raise ArgumentError, "lc_pager needs a previous or next page" if pages.values.none?
 
-    tag.nav(**lc_legacy_attributes({ aria: { label: label }, class: lc_tw("flex items-stretch gap-related", ("justify-between" unless compact)), data: { slot: "pager" } }, attributes)) do
+    tag.nav(**docs_attributes({ aria: { label: label }, class: lc_tw("flex items-stretch gap-related", ("justify-between" unless compact)), data: { slot: "pager" } }, attributes)) do
       safe_join(pages.map do |direction, page|
         next tag.span(class: "flex-1", aria: { hidden: true }) if page.nil? && !compact
         next if page.nil?
@@ -84,4 +84,16 @@ module DocsComponentsHelper
       end.compact)
     end
   end
+
+  private
+    # The docs' own elements: the caller's attributes over the element's, classes merged and
+    # controllers joined.
+    def docs_attributes(defaults, attributes)
+      defaults.merge(attributes.to_h.symbolize_keys) do |key, own, given|
+        next lc_tw(own, given) if key == :class
+        next given unless own.is_a?(Hash)
+
+        own.merge(given) { |name, ours, theirs| %i[controller action].include?(name) ? "#{ours} #{theirs}" : theirs }
+      end
+    end
 end

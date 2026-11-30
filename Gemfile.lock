@@ -2,9 +2,9 @@ PATH
   remote: .
   specs:
     lostcoords-ui (0.17.1)
-      actionview (>= 8.0)
+      actionview (>= 8.1)
       nokogiri (>= 1.16)
-      railties (>= 8.0)
+      railties (>= 8.1)
       tailwind_merge (~> 1.5)
       unicode-emoji (~> 4.2)
 

@@ -16,13 +16,13 @@
   <% end %>
   <% related = showcase_related(section) %>
   <% if related.any? %>
-    <p class="text-sm text-muted-foreground">The examples also use <%= to_sentence(related.map { |name, url| link_to(tag.code(name), url, class: lc_link_class) }).html_safe %>. Each is documented on its own page.</p>
+    <p class="text-sm text-muted-foreground">The examples also use <%= to_sentence(related.map { |name, url| link_to(tag.code(name), url, class: "lc-link") }).html_safe %>. Each is documented on its own page.</p>
   <% end %>
   <%= lc_card do %>
     <%= lc_heading "Styling and extension", level: 3, size: :subheading %>
     <div class="flex flex-col gap-content text-small text-muted-foreground">
-    <p>Use <code>class:</code> to merge utilities, native attributes for application behavior, and the <a href="<%= theming_path %>" class="<%= lc_link_class %>">theming guide</a> for the shared palette. For custom markup, the <a href="https://github.com/lostcoords/ui#advanced-style-composition" class="<%= lc_link_class %>">advanced class helpers</a> expose the same styles, including glass surfaces and class merging.</p>
-    <p><a href="/api.json" class="<%= lc_link_class %>">API JSON</a> · <a href="/llms.txt" class="<%= lc_link_class %>">LLM reference</a></p>
+    <p>Use <code>class:</code> to merge utilities, native attributes for application behavior, and the <a href="<%= theming_path %>" class="lc-link">theming guide</a> for the shared palette. For custom markup, the <a href="https://github.com/lostcoords/ui#advanced-style-composition" class="lc-link">advanced class helpers</a> expose the same styles, including glass surfaces and class merging.</p>
+    <p><a href="/api.json" class="lc-link">API JSON</a> · <a href="/llms.txt" class="lc-link">LLM reference</a></p>
     </div>
   <% end %>
 <% end %>

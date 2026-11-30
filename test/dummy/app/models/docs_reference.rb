@@ -48,7 +48,7 @@ module DocsReference
         lines += [ file[:path], "", "```#{file[:language]}", file[:source], "```", "" ]
       end
     end
-    lines += [ "## Advanced styles", "", "Class helpers style custom markup; the application owns its behavior.", "Glass surfaces use lc_glass_class; lc_tw merges utility classes. Read https://github.com/lostcoords/ui#advanced-style-composition.", "" ]
+    lines += [ "## Your own elements", "", "Components carry lc-* classes, and a utility class on one wins by cascade layer. lc_tw merges utility classes for markup of your own.", "" ]
     lines.concat(KitBuilders.all.map { |builder| "- `#{builder.signature}`" })
     lines.join("\n") + "\n"
   end

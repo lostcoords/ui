@@ -1,5 +1,5 @@
 <%# locals: (id:, name:, title:, signature:, definition:, level: 3) %>
-<div class="<%= lc_stack_class %>">
+<div class="lc-stack">
   <%= lc_heading title, level:, size: :subheading, id:, anchor: true, class: "font-mono text-sm font-medium" %>
   <%= render "showcase/source_code", source: signature, id: "#{id}-signature", language: :ruby, label: "#{title} signature" %>
   <% parameters = showcase_parameters(definition) %>

@@ -144,14 +144,12 @@ def browser_floor_violations(files)
   end
 end
 
-# Stylesheets not yet converted, with the literals they still use. Shrink as they move to tokens.
+# The literals a stylesheet may keep, each for a reason a token can't serve.
 CSS_LITERAL_ALLOWED = {
   "app/assets/tailwind/lostcoords/ui/components/avatar.css" => %w[1.5px 3px],
-  "app/assets/tailwind/lostcoords/ui/components/dialog.css" => %w[2px],
-  "app/assets/tailwind/lostcoords/ui/components/emoji-picker.css" => %w[1px 2px 4px 6px 8px 14px 18px 32px 36px 40px 44px 96px 999px #000],
   "app/assets/tailwind/lostcoords/ui/components/glass.css" => %w[1px 12px 24px],
-  "app/assets/tailwind/lostcoords/ui/components/search.css" => %w[20px],
-  "app/assets/tailwind/lostcoords/ui/components/sheet.css" => %w[#000 0px 1px 2px 40px 9999px rgb(]
+  # Safari drops custom properties inside -webkit-backdrop-filter.
+  "app/assets/tailwind/lostcoords/ui/components/search.css" => %w[20px]
 }.freeze
 
 # Colours and pixel sizes are tokens: a literal elsewhere skips dark mode and drifts from the scale.
@@ -182,6 +180,42 @@ def showcase_coverage_violations
       Violation.new(path, builder.line, "`#{builder.name}` has no runnable documentation; add an example to Showcase.sections")
     elsif owned.count(builder.name) != 1
       Violation.new(path, builder.line, "`#{builder.name}` must be documented by exactly one Showcase section; list it in that section's components")
+    end
+  end
+end
+
+# One API vocabulary. A look is variant:, a colour role tone:, a scale size:, a state is named after
+# its ARIA attribute, a part's attributes are <part>_attributes:, and the resting tone is :default.
+BANNED_KEYWORDS = %w[ghost plain thick compact interactive surface active picked].freeze
+def vocabulary_violations
+  Dir["#{HELPERS}/*_helper.rb", "lib/lostcoords/ui/{parts,form_builder}.rb"].flat_map do |path|
+    File.readlines(path, chomp: true).each_with_index.flat_map do |line, index|
+      found = []
+      if (signature = line[/^\s*def (lc_\w+|\w+)\(.*$/])
+        keywords = signature.scan(/(\w+):/).flatten
+        (keywords & BANNED_KEYWORDS).each do |keyword|
+          next if keyword == "active" && signature.include?("lc_select_trigger")
+
+          found << "`#{keyword}:` is not in the vocabulary; a look is variant:, a state takes its ARIA name"
+        end
+        keywords.grep(/_class\z/).each { |keyword| found << "`#{keyword}:` styles a part; take #{keyword.delete_suffix('_class')}_attributes:" }
+      end
+      found << "`:neutral` is `:default`" if line.match?(/(?<![\w:]):neutral\b/)
+      found.map { |message| Violation.new(path, index + 1, message) }
+    end
+  end
+end
+
+# Ruby emits lc-* classes only: a utility in a helper would need Tailwind to scan the gem, and a host
+# could not restyle it from its own stylesheet.
+def emitted_class_violations
+  Dir["#{HELPERS}/*_helper.rb", "lib/lostcoords/ui/*.rb", "app/views/**/*.erb"].flat_map do |path|
+    File.readlines(path, chomp: true).each_with_index.flat_map do |line, index|
+      next [] if line.match?(/^\s*(#|raise\b)/) || line.include?("REMOVED_OPTIONS") || line.match?(/^\s+\w+: "/)
+
+      line.scan(/class(?::|=)\s*"([^"]*)"/).flatten.flat_map { |list| list.gsub(/#\{[^}]*\}/, " ").split }.reject { |name| name.start_with?("lc-") }.map do |name|
+        Violation.new(path, index + 1, "`#{name}` is not an lc-* class; style the element from its component stylesheet")
+      end
     end
   end
 end
@@ -217,7 +251,7 @@ def z_index_violations(files)
         next if !gem && value.match?(/\A(?:\d+|\[[^\]]+\])\z/)
         next if (variable = value[/\A\((--[\w-]+)\)\z/, 1]) && variables.include?(variable) && (!gem || variable.start_with?("--lc-z-"))
 
-        Violation.new(path, index + 1, "`z-#{value}` is outside the layer scale; use z-raised, z-sticky or z-(--lc-z-*)")
+        Violation.new(path, index + 1, "`z-#{value}` is outside the layer scale; use z-raised or z-sticky")
       end
     end
   end
@@ -256,7 +290,7 @@ end
 files = tracked_files
 violations = stylesheet_import_violations(files) + authored_state_class_violations(files) +
   js_state_class_violations(files) + css_literal_violations(files) +
-  showcase_coverage_violations + helper_namespace_violations + z_index_violations(files) +
+  showcase_coverage_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +
   unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
 
 if violations.any?

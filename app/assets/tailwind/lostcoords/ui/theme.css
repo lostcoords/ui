@@ -147,13 +147,6 @@
     --lc-shadow-sheet: 0 -8px 40px -12px rgb(0 0 0 / 0.28);
     --lc-sheet-offscreen: calc(100% + 2rem);
 
-    /* Dialogs, sheets, menus, popovers, tooltips and toasts open in the
-       browser's top layer, above every z-index. These order them only where
-       the Popover API is missing. */
-    --lc-z-popover: 30;
-    --lc-z-overlay: 60;
-    --lc-z-toast: 70;
-
     /* Distance from the screen edge to the toast region, on top of the safe area.
        --lc-toast-offset-top and --lc-toast-offset-bottom override one edge. */
     --lc-toast-offset: var(--spacing-gutter);

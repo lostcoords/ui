@@ -35,6 +35,11 @@ class HomeController < ApplicationController
     render plain: DocsReference.json, content_type: "application/json"
   end
 
+  # What an app may hook into, for assert_lc_contract and for a reader.
+  def contract
+    render plain: Lostcoords::Ui::Contract.to_json, content_type: "application/json"
+  end
+
   def llms
     render plain: DocsReference.text, content_type: "text/plain"
   end

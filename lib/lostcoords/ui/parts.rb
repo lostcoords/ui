@@ -15,21 +15,9 @@ module Lostcoords::Ui
       private
         attr_reader :view
 
-        # A ported part's attributes: the caller's add to the part's own.
+        # A part's attributes: the caller's add to the part's own.
         def attrs(defaults, attributes)
           view.send(:lc_attributes, defaults, attributes)
-        end
-
-        def merge(defaults, attributes)
-          view.send(:lc_legacy_attributes, defaults, attributes)
-        end
-
-        def slot(name, attributes, defaults = {})
-          merge(defaults.merge(data: { slot: name }), attributes)
-        end
-
-        def part(tag_name, name, classes, attributes, &block)
-          view.content_tag(tag_name, slot(name, attributes, class: classes), &block)
         end
     end
 
