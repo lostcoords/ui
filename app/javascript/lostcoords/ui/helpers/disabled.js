@@ -3,7 +3,7 @@ const DISABLED = ':disabled, [aria-disabled="true"]'
 // Whether a control is off: natively, or with aria-disabled, which keeps it focusable so a person
 // can find it and hear why.
 export function isDisabled(element) {
-  return Boolean(element?.closest(DISABLED))
+  return Boolean(element?.closest?.(DISABLED))
 }
 
 // aria-disabled is only a statement; the browser still follows the link, submits the form and

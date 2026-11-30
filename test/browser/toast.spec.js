@@ -106,6 +106,25 @@ test.describe("toast layer", () => {
     expect(await region(page).evaluate((region) => region.childElementCount)).toBe(1)
   })
 
+  // The dialog's close event comes a task later, so for a moment it is closed and still on the
+  // dismiss stack. The region must not move into it: it would come out and go in again without end.
+  test("a toast shown in the task a dialog closes in stays on the page", async ({ page }) => {
+    await page.evaluate(async () => {
+      const { openDialog } = await import("lostcoords/ui/helpers/dialog")
+      const template = document.getElementById("example-1-toast")
+      template.content.firstElementChild.dataset.lcToastTimeoutValue = "0"
+      const dialog = document.createElement("dialog")
+      document.body.append(dialog)
+      openDialog(dialog)
+      dialog.close()
+      const button = document.querySelector('[data-controller="toast-demo"]')
+      window.Stimulus.getControllerForElementAndIdentifier(button, "toast-demo").show()
+    })
+    await expect
+      .poll(() => regionState(page))
+      .toEqual({ open: true, insideModal: false, toasts: 1 })
+  })
+
   test("the toast region sits in the bottom corner", async ({ page }) => {
     await toastOverModal(page)
     const corner = await region(page)

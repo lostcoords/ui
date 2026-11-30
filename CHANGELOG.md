@@ -63,7 +63,7 @@ attributes are `<part>_attributes:`. The resting tone is `:default`.
 | `lc_avatar_stack(compact: true, row: {})` | `size: :sm`, `row_attributes: {}` |
 | `lc_card(href:)`, `interactive:` | `lc_card { … lc_link(title, url, stretch: true) … }` |
 | A destructive badge or button tinted its card's edge | only an invalid control or a destructive alert does; `lc_card(tone: :destructive)` for a danger card |
-| `lc_list_group(as:)`, rows as direct children | always `<ul role="list">` with an `<li>` around each row; a stream that appends a row appends the `<li>`. `role:` raises: wrap the group in the element that carries the role |
+| `lc_list_group(as:)`, rows as direct children | always `<ul role="list">` with an `<li>` around each row; a stream that appends a row appends the `<li>`. `role:` raises: wrap the group in the element that carries the role. Everything directly in a group is a row: put a collapsible, a fieldset or other markup of your own inside `lc_list_row(padding: :none) { … }` (or `as: :fieldset`), which makes it one list item and keeps the rows inside it from becoming items too |
 | `lc_list_row(choice:, name:, value:, checked:, input:, as:, padded: false)` | `lc_list_choice(title, name:, value:, checked:, input_attributes:)`; `padding: :none` |
 | `lc_table { … }` rendered a bare table | it wraps itself in a scroll region and needs `label:`; `scroll: false` for the bare table |
 | `lc_tabs(list: {}, orientation:, activation:)` | `list_attributes: {}`; horizontal, activated on focus |
@@ -106,13 +106,14 @@ attributes are `<part>_attributes:`. The resting tone is `:default`.
 | `lc_menu_option "Pinned", checkbox: true` | `lc_menu_checkbox "Pinned", checked: false` |
 | `lc_sheet(as: :div or :dialog, anchored:, surface:, popover:)` | `lc_sheet(detents:, size:)`, always a modal dialog, and it needs an accessible name; a picker uses `lc_picker_panel` |
 | `lc-sheet:dismiss` | the dialog's own `close` event; `lc-sheet:exit` once it has left |
+| `lc-popover:closed` | `lc-popover:close`, with `lc-popover:open`; `lc-menu` dispatches the same pair |
 | `lc_confirm_sheet`, `#lc-confirm-sheet`, `[data-slot=confirm-sheet-accept]` | `lc_confirm_dialog`, `#lc-confirm`, `[data-slot=confirm-dialog-accept]`; it is an `alertdialog` |
 | `lc_tooltip "Copy a link", id: "copy-tip"` | `describes: true` (the id is optional) |
 | `lc_toast "Saved"` left after 4000ms, errors too | `timeout: nil`: 5 to 10 seconds by length; a destructive toast stays, with a close button; an integer overrides; `toast.action` adds a button |
 | A panel was open while `[data-open]` | while `:popover-open`; a dialog while `[open]` |
 | `.lc-menu__popover`, `[data-lc-menu-target="popover"]` as a style hook | `.lc-panel`, `.lc-menu`, `[data-slot="menu"]`; items are `.lc-menu-item` |
 | `data-lc-menu-lift-value="false"`, `static togglesHidden`, `static closesOnOutsideClick` | removed: every panel is a top-layer popover; a host panel that its stylesheet places sets `static places = false` |
-| `registerDismissable({ type:, priority: })`, `registerDialog(dialog, { priority:, lockScroll: })` | `{ element, close, modal }`; last opened closes first |
+| `registerDismissable({ type:, priority:, isOpen: })`, `registerDialog(dialog, { priority:, lockScroll: })` | `{ element, close, modal }`; last opened closes first. A press outside closes a non-modal entry; `outside: false` is for a mode of the page, such as selecting rows, that only Escape ends. Register while open and unregister on close |
 | `showDialog(dialog); registerDialog(dialog, options)` | `openDialog(dialog, options)`; the pair still works |
 | `holdDocumentScroll()` | `holdScroll()`, which sets `html[data-lc-scroll-lock]` |
 | `data-modal-scroll-lock`, `--lc-scroll-lock-y` | removed; the page no longer moves under a lock |

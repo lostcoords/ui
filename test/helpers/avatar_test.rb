@@ -123,5 +123,10 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_avatar_badge("camera", label: "Change photo", as: :label) }
       assert_raises(ArgumentError) { view.lc_avatar_badge("camera", label: "Change photo", as: :button, size: :sm) }
     end
+
+    test "image_attributes: reach the photo" do
+      image = fragment(view.lc_avatar("Ada", src: "/ada.png", image_attributes: { loading: "lazy", referrerpolicy: "no-referrer", src: "/other.png" })).at_css("img[data-slot=avatar-image]")
+      assert_equal [ "/ada.png", "lazy", "no-referrer", "" ], [ image["src"], image["loading"], image["referrerpolicy"], image["alt"] ]
+    end
   end
 end

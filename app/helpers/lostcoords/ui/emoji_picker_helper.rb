@@ -8,15 +8,18 @@ module Lostcoords::Ui
     # remembers them in the browser under that name. auto_submit: true submits the form on a
     # choice. size: :lg widens the panel. In a form, `form.emoji_picker :icon, label: "Icon"` takes
     # the name and value from the model. The engine serves the catalog; catalog_url: points at your
-    # own copy. It dispatches lc-emoji-picker:change with { value }.
-    def lc_emoji_picker(name:, label:, value: nil, quick: [], recent: [], recent_scope: nil, auto_submit: false, size: :md, id: nil, catalog_url: nil, trigger_attributes: {}, panel_attributes: {}, **attributes)
+    # own copy. id: is the picker's; its panel is "<id>-panel". It dispatches
+    # lc-emoji-picker:change with { value }, and its controller's value can be read and set.
+    def lc_emoji_picker(name:, label:, value: nil, quick: [], recent: [], recent_scope: nil, auto_submit: false, size: :md, catalog_url: nil, trigger_attributes: {}, panel_attributes: {}, **attributes)
       lc_label!(name, :name)
       lc_label!(label, :label)
       catalog = EmojiCatalog
       quick = Array(quick).uniq
       selected = value.presence || quick.first || ""
       custom = quick.exclude?(selected)
-      id ||= "#{name.to_s.parameterize(separator: '-').presence || 'emoji'}-picker"
+      attributes = lc_normalize_attributes(attributes)
+      attributes[:id] ||= "#{name.to_s.parameterize(separator: '-').presence || 'emoji'}-picker"
+      id = "#{attributes[:id]}-panel"
       catalog_url ||= catalog.path
       selected_name = selected.present? ? catalog.search_name_for(selected, locale: I18n.locale) : nil
 

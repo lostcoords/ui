@@ -23,7 +23,7 @@ module Lostcoords::Ui
 
     test "the trigger is named by the label and the picked emoji, and opens the panel" do
       plain = picker(quick: %w[✨ 🍣]).at_css("button[data-slot=emoji-picker-trigger]")
-      assert_equal [ "＋", "Icon", "false", "dialog", "project-emoji-picker", "lc-emoji-picker#toggle" ],
+      assert_equal [ "＋", "Icon", "false", "dialog", "project-emoji-picker-panel", "lc-emoji-picker#toggle" ],
         [ plain.text, plain["aria-label"], plain["aria-pressed"], plain["aria-haspopup"], plain["aria-controls"], plain["data-action"] ]
 
       html = picker(quick: %w[✨ 🍣], value: "🐱", trigger_attributes: { class: "size-12" })
@@ -36,7 +36,7 @@ module Lostcoords::Ui
 
     test "the panel is a picker panel with a search, a tone menu, category tabs and a listbox" do
       html = picker(quick: %w[✨], recent: %w[🐱 🐱 🍣], size: :lg, panel_attributes: { class: "host" })
-      panel = html.at_css("dialog#project-emoji-picker[data-slot=picker-panel]")
+      panel = html.at_css("#project-emoji-picker > dialog#project-emoji-picker-panel[data-slot=picker-panel]")
 
       assert_equal %w[lc-sheet lc-picker-panel lc-picker-panel--lg lc-glass lc-glass--picker host], panel["class"].split
       assert_equal [ "Icon", "panel", "lc-sheet" ], [ panel["aria-label"], panel["data-lc-emoji-picker-target"], panel["data-controller"] ]
@@ -62,7 +62,7 @@ module Lostcoords::Ui
       model = Struct.new(:icon).new("🍣")
       html = fragment(view.render(inline: "<%= lc_form_with model: model, scope: :project, url: '/' do |form| %><%= form.emoji_picker :icon, label: 'Icon', quick: %w[✨ 🍣] %><% end %>", locals: { model: model }))
       assert_equal "🍣", html.at_css("input[type=radio][name='project[icon]'][checked]")["value"]
-      assert html.at_css("dialog#project_icon-picker")
+      assert html.at_css("#project_icon_picker dialog#project_icon_picker-panel")
 
       blank = render("<%= lc_form_with url: '/' do |form| %><%= form.emoji_picker :icon, label: 'Icon' %><% end %>")
       assert_equal "", blank.at_css("input[type=radio][name=icon][checked]")["value"]

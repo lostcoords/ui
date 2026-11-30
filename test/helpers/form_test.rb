@@ -21,5 +21,13 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_form_with(url: "/codes", gap: :huge) { "" } }
       assert_raises(ArgumentError) { view.lc_form_with(url: "/codes", card: true, padding: :xl) { "" } }
     end
+
+    test "lc_form_with takes form_with's own options, html: among them" do
+      form = fragment(view.lc_form_with(url: "/projects", scope: :project, method: :patch, html: { class: "m-0", hidden: true, data: { turbo_frame: "_top" } }, class: "grid", data: { controller: "x" }) { "" }).at_css("form")
+
+      assert_equal %w[lc-form m-0 grid], form["class"].split
+      assert_equal [ "_top", "x", true ], [ form["data-turbo-frame"], form["data-controller"], form.key?("hidden") ]
+      assert_equal "patch", form.at_css("input[name=_method]")["value"]
+    end
   end
 end

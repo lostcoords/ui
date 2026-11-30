@@ -69,9 +69,10 @@ export class CatalogPicker extends Controller {
     this.syncOptions()
     this.resetPreview()
     this.loadCatalog()
-    // A phone keeps focus on the sheet, so the keyboard stays down until the field is tapped.
-    if (!isSheetViewport() && this.hasSearchInputTarget)
-      this.searchInputTarget.focus({ preventScroll: true })
+    // A phone or a touch screen keeps focus on the panel, so the keyboard stays down until the
+    // field is tapped.
+    const typing = !isSheetViewport() && !window.matchMedia("(pointer: coarse)").matches
+    if (typing && this.hasSearchInputTarget) this.searchInputTarget.focus({ preventScroll: true })
   }
 
   // Settles once the panel has left.

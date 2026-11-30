@@ -32,9 +32,11 @@ export default class extends CatalogPicker {
   static optionKey = "emoji"
   static previewTargets = ["previewEmoji", "previewName"]
 
+  // A field, not set in connect: an outlet's owner may set the value before this connects.
+  names = new Map()
+
   connect() {
     super.connect()
-    this.names = new Map()
     for (const button of this.element.querySelectorAll("button[data-emoji][data-search-name]"))
       this.names.set(button.dataset.emoji, button.dataset.searchName)
     this.initialRecent = this.recentButtons.map((button) => button.dataset.emoji)
@@ -77,10 +79,8 @@ export default class extends CatalogPicker {
     event.preventDefault()
     const value = this.tonedValue(button)
     this.names.set(value, button.dataset.searchName || value)
-    const radio = this.quickRadios.find((quick) => quick.value === value) ?? this.customTarget
-    radio.value = value
-    radio.checked = true
-    radio.dispatchEvent(new Event("change", { bubbles: true }))
+    this.value = value
+    this.checkedRadio.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   // A radio changed: a quick choice was picked, or select() set one.
@@ -218,7 +218,19 @@ export default class extends CatalogPicker {
   }
 
   get value() {
-    return this.radios.find((radio) => radio.checked)?.value ?? ""
+    return this.checkedRadio?.value ?? ""
+  }
+
+  // Sets the value without announcing a change: a quick choice when it is one, else the picked emoji.
+  set value(value) {
+    const radio = this.quickRadios.find((quick) => quick.value === value) ?? this.customTarget
+    radio.value = value
+    radio.checked = true
+    this.syncOptions()
+  }
+
+  get checkedRadio() {
+    return this.radios.find((radio) => radio.checked)
   }
 
   get radios() {

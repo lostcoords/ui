@@ -13,16 +13,19 @@ let removals = null
 // as while a dialog asks whether to discard changes. modal: true is a <dialog> shown modally: the
 // page behind it is out of reach, and its backdrop closes it. restoreFocus runs after a close by
 // Escape or Back. leave closes it at once, with no exit, as the page is left (a panel; a dialog
-// stays for its page). removed runs if element left the page while still open.
+// stays for its page). removed runs if element left the page while still open. outside: false is
+// for a mode of the page rather than a panel over it, such as selecting rows: a press elsewhere
+// leaves it on, and Escape still ends it.
 export function registerDismissable({
   element,
   close,
   modal = false,
+  outside = true,
   restoreFocus,
   leave,
   removed,
 }) {
-  const entry = { element, close, modal, restoreFocus, leave, removed }
+  const entry = { element, close, modal, outside, restoreFocus, leave, removed }
   if (stack.length === 0) listen(true)
   stack.push(entry)
 
@@ -62,9 +65,13 @@ function unregister(entry) {
 }
 
 // The top modal <dialog>, if any: the page is limited to it. Shortcuts and toasts stay inside it.
+// A dialog that has closed or left the page stays on the stack until its close event or its
+// removal is noticed, and is not it: a toast region moved into it would come straight back out and
+// move in again, forever.
 export function topModalElement() {
   return (
-    stack.findLast((entry) => entry.modal)?.element ??
+    stack.findLast((entry) => entry.modal && entry.element.open && entry.element.isConnected)
+      ?.element ??
     [...document.querySelectorAll("dialog:modal")].at(-1) ??
     null
   )
@@ -138,7 +145,7 @@ function dismissOnPress(event) {
   pressedBackdrop = top.modal && event.target === top.element && outsideBox(top.element, event)
   for (const entry of stack.toReversed()) {
     if (entry.modal || entry.element.contains(event.target)) break
-    closeEntry(entry, event, { restore: false })
+    if (entry.outside) closeEntry(entry, event, { restore: false })
   }
 }
 

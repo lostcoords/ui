@@ -19,8 +19,9 @@ module Lostcoords::Ui
     # without it the fill is --lc-avatar-bg (--primary-soft by default) with its own ink.
     # size: is a name or any step of the spacing scale (size: 7); it sets --lc-avatar-size.
     # ring: true draws a ring inside the avatar's own footprint, for the current person.
+    # image_attributes: go to the photo, such as loading: "lazy" or referrerpolicy:.
     # as: :button makes the avatar the control, such as a picker's trigger; it needs a name.
-    def lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: false, as: :span, **attributes, &block)
+    def lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: false, as: :span, image_attributes: {}, **attributes, &block)
       raise ArgumentError, "alt: was removed in 0.18.0; the name is the first argument" if attributes.key?(:alt) || attributes.key?("alt")
       raise ArgumentError, 'size: :xxl was removed in 0.18.0; use size: :"2xl"' if size.to_s == "xxl"
 
@@ -32,7 +33,7 @@ module Lostcoords::Ui
       mark = block ? capture(&block) : (initials || lc_avatar_initials(name))
       content = safe_join([
         (tag.span(mark, aria: { hidden: (true if named) }, data: { slot: "avatar-initials" }) if mark.present?),
-        (tag.img(src: src, alt: "", decoding: "async", data: { slot: "avatar-image" }) if src)
+        (tag.img(**lc_attributes({ alt: "", decoding: "async", data: { slot: "avatar-image" } }, image_attributes, { src: src })) if src)
       ].compact)
       if as == :button
         raise ArgumentError, "an avatar button needs a name" unless named

@@ -151,7 +151,7 @@ module Lostcoords::Ui
     # lc_emoji_picker for the attribute: its name and value come from the model.
     def emoji_picker(method, label:, **options)
       value = object.respond_to?(method) ? object.public_send(method) : nil
-      @template.lc_emoji_picker(name: field_name(method), label: label, id: "#{field_id(method)}-picker", **{ value: value }.merge(options))
+      @template.lc_emoji_picker(name: field_name(method), label: label, **{ id: "#{field_id(method)}_picker", value: value }.merge(options))
     end
 
     # Label, control, hint and the attribute's errors in one field. The label is the attribute's
