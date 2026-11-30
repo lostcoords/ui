@@ -13,34 +13,34 @@ module Lostcoords::Ui
     # carries meaning.
     def lc_stack(gap: :content, as: :div, **attributes, &block)
       gap = lc_option!(:gap, gap, Layout::GAPS)
-      content_tag(as, **lc_attributes({ class: lc_class("lc-stack", (gap unless gap == :content)) }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: lc_class("lc-stack", (gap unless gap == :content)) }, attributes))
     end
 
     # A row of children that wraps, centred on the cross axis.
     def lc_inline(gap: :related, as: :div, **attributes, &block)
       gap = lc_option!(:gap, gap, Layout::GAPS)
-      content_tag(as, **lc_attributes({ class: lc_class("lc-inline", (gap unless gap == :related)) }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: lc_class("lc-inline", (gap unless gap == :related)) }, attributes))
     end
 
     # A main column and an aside: one column on small screens, and from lg a flexible main beside an
     # aside of fixed width. Children align to the top.
     def lc_split(aside: :md, as: :div, **attributes, &block)
       aside = lc_option!(:aside, aside, Layout::SPLIT_ASIDES)
-      content_tag(as, **lc_attributes({ class: lc_class("lc-split", (:"aside-#{aside}" unless aside == :md)) }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: lc_class("lc-split", (:"aside-#{aside}" unless aside == :md)) }, attributes))
     end
 
     # Groups that flow into balanced columns, as newspaper columns do, without breaking a group across
     # two: count: 2 from lg, or 3 from xl (2 from md). Children keep a section's spacing.
     def lc_columns(count: 2, as: :div, **attributes, &block)
       count = lc_option!(:count, count, Layout::COLUMN_COUNTS)
-      content_tag(as, **lc_attributes({ class: lc_class("lc-columns", (count unless count == 2)) }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: lc_class("lc-columns", (count unless count == 2)) }, attributes))
     end
 
     # The page's width, centred. :page pads its sides with the gutter, or the safe-area inset where
     # that is wider; :reading and :form are narrower measures.
     def lc_container(size: :page, as: :div, **attributes, &block)
       size = lc_option!(:size, size, Layout::CONTAINER_SIZES)
-      content_tag(as, **lc_attributes({ class: lc_class("lc-container", (size unless size == :page)) }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: lc_class("lc-container", (size unless size == :page)) }, attributes))
     end
 
     # A titled section: the heading row, then the block in a stack. actions: is content or a callable
@@ -64,7 +64,7 @@ module Lostcoords::Ui
     # actions and one without line up. Use it for a section or card whose heading needs more than a
     # title, such as a lede under it or a button beside it.
     def lc_section_header(as: :header, **attributes, &block)
-      content_tag(as, **lc_attributes({ class: "lc-section-header" }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: "lc-section-header" }, attributes))
     end
   end
 end

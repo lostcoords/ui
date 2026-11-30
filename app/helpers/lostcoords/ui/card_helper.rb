@@ -18,7 +18,7 @@ module Lostcoords::Ui
       padding = lc_option!(:padding, padding, Card::PADDINGS)
       tone = lc_option!(:tone, tone, Card::TONES)
       classes = lc_class("lc-card", (:"padding-#{padding}" unless padding == :md), (tone unless tone == :default))
-      content_tag(as, **lc_attributes({ class: classes, data: { slot: "card" } }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: classes, data: { slot: "card" } }, attributes))
     end
   end
 end

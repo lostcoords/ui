@@ -13,6 +13,14 @@ module Lostcoords::Ui
       assert fragment(view.lc_glass(as: :output) { "42" }).at_css("output.lc-glass")
     end
 
+    test "glass, a card and the layout containers with no block are empty elements" do
+      glass = fragment(view.lc_glass(as: :span, aria: { hidden: true })).at_css("span.lc-glass")
+      assert_equal "", glass.text
+      assert_equal "true", glass["aria-hidden"]
+      assert_equal "", fragment(view.lc_card(id: "empty")).at_css("#empty.lc-card").text
+      assert_equal "", fragment(view.lc_stack(id: "empty")).at_css("#empty.lc-stack").text
+    end
+
     test "unknown shapes and the removed thick: raise" do
       assert_raises(ArgumentError) { view.lc_glass(shape: :blob) }
       assert_raises(ArgumentError) { view.lc_glass(variant: :thin) }

@@ -9,7 +9,7 @@ module Lostcoords::Ui
     # The floating control layer: chrome that sits over content, never a card or a section.
     # variant: :thick is nearly opaque on phones, for a bar that text scrolls under.
     def lc_glass(shape: :bar, variant: :regular, as: :div, **attributes, &block)
-      content_tag(as, lc_attributes({ class: lc_glass_classes(shape, variant), data: { slot: "glass" } }, attributes), &block)
+      content_tag(as, (capture(&block) if block), **lc_attributes({ class: lc_glass_classes(shape, variant), data: { slot: "glass" } }, attributes))
     end
 
     private

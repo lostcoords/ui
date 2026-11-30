@@ -27,6 +27,15 @@ module Lostcoords::Ui
       assert_equal "analytics lc-sheet", custom.dig("data", "controller")
     end
 
+    test "nil for a class, data, aria, style or rel adds nothing and removes nothing" do
+      defaults = { class: "lc-menu-item", style: "--x: 1", rel: "noopener", href: "/a", data: { slot: "menu-item" }, aria: { hidden: true } }
+      merged = view.send(:lc_attributes, defaults, { class: nil, style: nil, rel: nil, data: nil, aria: nil, href: nil })
+
+      assert_equal defaults.except(:href), merged.except(:href)
+      assert_nil merged[:href]
+      assert_includes view.lc_menu_option("Account", href: "/account", class: (nil if true)), 'class="lc-menu-item"'
+    end
+
     test "a caller cannot remove what the component requires" do
       merged = view.send(:lc_attributes, { type: "button" }, { type: "submit", data: { controller: nil } }, { data: { controller: "lc-menu" }, aria: { haspopup: "menu" } })
 

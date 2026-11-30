@@ -5,6 +5,9 @@ module Lostcoords::Ui
     # Attributes whose values are lists of tokens: a caller's tokens join the component's own.
     TOKEN_LISTS = [ %i[data controller], %i[data action], %i[aria describedby], %i[aria labelledby], %i[aria controls] ].freeze
 
+    # Attributes a caller adds to and never replaces, so nil for one of them means nothing to add.
+    ADDITIVE = %i[class data aria style rel].freeze
+
     # Options 0.18.0 renamed or removed, with what to write instead. A stale one would otherwise render
     # as an HTML attribute and change nothing, so it raises. The table goes in 0.19.
     REMOVED_OPTIONS = {
@@ -82,7 +85,8 @@ module Lostcoords::Ui
         return lc_attributes(lc_attributes(defaults, attributes), required, token_lists: token_lists.select { |group, _| group == :data }) if required
 
         defaults = lc_normalize_attributes(defaults)
-        attributes = lc_normalize_attributes(attributes)
+        # class: nil, as in class: ("on" if on), adds nothing; it never takes the component's own away.
+        attributes = lc_normalize_attributes(attributes).reject { |key, value| value.nil? && Support::ADDITIVE.include?(key) }
         merged = defaults.merge(attributes)
         %i[data aria].each do |key|
           merged[key] = defaults[key].merge(attributes[key]) if defaults[key].is_a?(Hash) && attributes[key].is_a?(Hash)

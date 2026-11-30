@@ -54,19 +54,21 @@
 
   /* The ring draws inside the avatar's own footprint, so a ringed avatar takes exactly the room of
      a plain one: the outline sits on the edge and a gap in the surface's colour separates it from
-     the photo. --lc-avatar-ring-gap is that gap in ring widths. */
+     the photo. --lc-avatar-ring-gap is how far the photo starts from the edge, in ring widths. */
   .lc-avatar--ring {
     --_lc-avatar-ring: clamp(calc(var(--spacing) * 0.375), calc(var(--lc-avatar-size, --spacing(8)) * 0.06), calc(var(--spacing) * 0.75));
 
     outline: var(--_lc-avatar-ring) solid color-mix(in oklab, var(--primary) 74%, var(--background));
     outline-offset: calc(var(--_lc-avatar-ring) * -1);
 
+    /* The gap starts where the ring ends: this paints over the avatar's own outline, so it stays
+       clear of it. */
     &::after {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: var(--_lc-avatar-ring);
       border-radius: inherit;
-      box-shadow: inset 0 0 0 calc(var(--_lc-avatar-ring) * var(--lc-avatar-ring-gap, 2)) var(--lc-surface, var(--background));
+      box-shadow: inset 0 0 0 calc(var(--_lc-avatar-ring) * (var(--lc-avatar-ring-gap, 2) - 1)) var(--lc-surface, var(--background));
       pointer-events: none;
     }
   }
