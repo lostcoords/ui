@@ -16,7 +16,12 @@ module Lostcoords::Ui
     # fill (--lc-toggle-edge, 3:1 against the bar, as on the selected segment), so it never rests on a
     # faint fill alone. Classes are written out whole so Tailwind finds them in this source.
 
-    # Each layout styles the list and its links; the indicator fill follows the links' corners.
+    # Each layout styles the list and its links; the indicator fill follows the links' corners. A dock
+    # shares its width equally (minmax(0,1fr)), so it always fits its pill: a label too long for its
+    # cell wraps between words, hyphenates an English word that can't fit (Over-view), keeps Japanese
+    # words whole (keep-all) and breaks inside a word only as a last resort. It never truncates.
+    # (overflow-wrap: anywhere would stop WebKit hyphenating, so the last resort is break-word.) The links are the grid's items,
+    # so a wrapped label grows every cell together.
     NAV_LAYOUTS = {
       column: {
         list: "m-0 flex list-none flex-col gap-px p-0",
@@ -29,14 +34,16 @@ module Lostcoords::Ui
         indicator: "rounded-xl lc-squircle"
       },
       dock: {
-        list: "m-0 grid list-none grid-flow-col auto-cols-[minmax(min-content,1fr)] gap-0.5 rounded-pill p-tight",
-        link: "min-h-14 flex-col justify-center gap-0.5 rounded-pill px-0 text-caption font-semibold hover:bg-transparent [&_svg]:size-6 aria-[current=page]:shadow-[0_0_0_1px_var(--lc-toggle-edge)]",
+        list: "m-0 grid list-none grid-flow-col auto-cols-[minmax(0,1fr)] gap-0.5 rounded-pill p-tight",
+        link: "min-h-14 flex-col justify-center gap-0.5 rounded-pill px-0 text-caption font-semibold text-center text-balance hyphens-auto wrap-break-word [&>span]:max-w-full " \
+          "[&:lang(ja)]:break-keep hover:bg-transparent [&_svg]:size-6 aria-[current=page]:shadow-[0_0_0_1px_var(--lc-toggle-edge)]",
         indicator: "rounded-pill bg-(--lc-nav-dock-indicator,var(--lc-nav-indicator,var(--accent))) shadow-[0_0_0_1px_var(--lc-toggle-edge)]"
       },
       responsive: {
-        list: "m-0 list-none p-0 max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-[minmax(min-content,1fr)] max-sm:gap-0.5 max-sm:rounded-pill max-sm:p-tight " \
+        list: "m-0 list-none p-0 max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-[minmax(0,1fr)] max-sm:gap-0.5 max-sm:rounded-pill max-sm:p-tight " \
           "sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:gap-tight",
         link: "justify-center max-sm:min-h-14 max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-pill max-sm:px-0 max-sm:text-caption " \
+          "max-sm:text-center max-sm:text-balance max-sm:hyphens-auto max-sm:wrap-break-word max-sm:[&>span]:max-w-full max-sm:[&:lang(ja)]:break-keep " \
           "max-sm:font-semibold max-sm:hover:bg-transparent max-sm:[&_svg]:size-6 max-sm:aria-[current=page]:shadow-[0_0_0_1px_var(--lc-toggle-edge)] sm:shrink-0 sm:[&_svg]:size-4.5",
         indicator: "max-sm:rounded-pill max-sm:bg-(--lc-nav-dock-indicator,var(--lc-nav-indicator,var(--accent))) max-sm:shadow-[0_0_0_1px_var(--lc-toggle-edge)] sm:rounded-xl lc-squircle"
       }
@@ -209,9 +216,10 @@ module Lostcoords::Ui
       selected = (selected || tabs.panels.first.value).to_s
       raise ArgumentError, "selected tab #{selected.inspect} has no panel" unless tabs.panels.any? { |panel| panel.value == selected }
 
-      key = ->(panel) { "#{id}-#{panel.value.gsub(/[^\w-]+/, '-')}" }
-      ids = tabs.panels.map(&key)
-      raise ArgumentError, "tab values #{tabs.panels.map(&:value).inspect} produce duplicate ids" unless ids.uniq.size == ids.size
+      # Ids come from each panel's place, so any label works (Japanese, emoji, punctuation); the value
+      # stays in data-value.
+      keys = tabs.panels.each_with_index.to_h { |panel, index| [ panel, "#{id}-#{index}" ] }
+      key = keys.method(:fetch)
       list_attributes = lc_attributes({ class: lc_toggle_group_class(extra: layout[:list]), data: { slot: "tabs-list" } }, list,
         { role: "tablist", aria: { label: label, orientation: (orientation if orientation == :vertical) } })
       tablist = tag.div(**list_attributes) do

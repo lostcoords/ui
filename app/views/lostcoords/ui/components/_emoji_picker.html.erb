@@ -16,7 +16,7 @@
     <button
       type="button"
       class="lc-emoji-picker__choice"
-      aria-current="<%= emoji == selected %>"
+      aria-pressed="<%= emoji == selected %>"
       data-emoji="<%= emoji %>"
       data-action="click->lc-emoji-picker#select"
     >
@@ -28,14 +28,13 @@
     <button
       type="button"
       class="lc-emoji-picker__trigger <%= trigger_class %>"
-      aria-current="<%= !selected_is_quick %>"
+      <%= "data-active" unless selected_is_quick %>
       data-lc-emoji-picker-target="trigger"
       data-action="click->lc-emoji-picker#toggle"
       data-default-label="＋"
       data-value="<%= selected %>"
       aria-label="<%= label %>"
       aria-haspopup="dialog"
-      aria-expanded="false"
     >
       <%= trigger_label %>
     </button>
@@ -122,44 +121,48 @@
       </nav>
 
       <div class="lc-emoji-picker__body" data-lc-emoji-picker-target="body" data-action="keydown->lc-emoji-picker#navigateGrid focusin->lc-emoji-picker#trackGridFocus">
-        <% if recent.any? %>
-          <section
-            class="lc-emoji-picker__recent"
-            data-section="recent"
-            aria-label="<%= lc_t('lostcoords.ui.emoji_picker.recently_used') %>"
-            data-lc-emoji-picker-target="recent"
-          >
-            <header class="lc-emoji-picker__category-head">
-              <h3><%= lc_t("lostcoords.ui.emoji_picker.recently_used") %></h3>
-              <span class="count"><%= recent.size %></span>
+        <div class="lc-emoji-picker__options" role="listbox" aria-label="<%= label %>">
+          <% if recent.any? %>
+            <section
+              class="lc-emoji-picker__recent"
+              role="group"
+              data-section="recent"
+              aria-label="<%= lc_t('lostcoords.ui.emoji_picker.recently_used') %>"
+              data-lc-emoji-picker-target="recent"
+            >
+              <header class="lc-emoji-picker__category-head" aria-hidden="true">
+                <h3><%= lc_t("lostcoords.ui.emoji_picker.recently_used") %></h3>
+                <span class="count"><%= recent.size %></span>
+              </header>
+
+              <div class="lc-emoji-picker__grid">
+                <% recent.each do |emoji| %>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected="<%= emoji == selected %>"
+                    data-emoji="<%= emoji %>"
+                    data-search="<%= emoji %>"
+                    data-search-name="<%= lc_emoji_picker_search_name(emoji) %>"
+                    title="<%= lc_emoji_picker_search_name(emoji) %>"
+                    aria-label="<%= lc_emoji_picker_search_name(emoji) %>"
+                  >
+                    <%= emoji %>
+                  </button>
+                <% end %>
+              </div>
+            </section>
+          <% end %>
+
+          <section class="lc-emoji-picker__results" role="group" data-lc-emoji-picker-target="results" aria-label="<%= lc_t('lostcoords.ui.emoji_picker.search_results') %>" hidden>
+            <header class="lc-emoji-picker__category-head" aria-hidden="true">
+              <h3><%= lc_t("lostcoords.ui.emoji_picker.search_results") %></h3>
+              <span class="count" data-lc-emoji-picker-target="resultsCount">0</span>
             </header>
 
-            <div class="lc-emoji-picker__grid">
-              <% recent.each do |emoji| %>
-                <button
-                  type="button"
-                  aria-current="<%= emoji == selected %>"
-                  data-emoji="<%= emoji %>"
-                  data-search="<%= emoji %>"
-                  data-search-name="<%= lc_emoji_picker_search_name(emoji) %>"
-                  title="<%= lc_emoji_picker_search_name(emoji) %>"
-                  aria-label="<%= lc_emoji_picker_search_name(emoji) %>"
-                >
-                  <%= emoji %>
-                </button>
-              <% end %>
-            </div>
+            <div class="lc-emoji-picker__grid" data-lc-emoji-picker-target="resultsGrid"></div>
           </section>
-        <% end %>
-
-        <section class="lc-emoji-picker__results" data-lc-emoji-picker-target="results" aria-label="<%= lc_t('lostcoords.ui.emoji_picker.search_results') %>" hidden>
-          <header class="lc-emoji-picker__category-head">
-            <h3><%= lc_t("lostcoords.ui.emoji_picker.search_results") %></h3>
-            <span class="count" data-lc-emoji-picker-target="resultsCount">0</span>
-          </header>
-
-          <div class="lc-emoji-picker__grid" data-lc-emoji-picker-target="resultsGrid"></div>
-        </section>
+        </div>
 
         <p class="lc-emoji-picker__empty" data-lc-emoji-picker-target="empty" hidden>
           <%= lc_t("lostcoords.ui.emoji_picker.no_results") %>

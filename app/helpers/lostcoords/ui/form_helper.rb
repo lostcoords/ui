@@ -49,15 +49,20 @@ module Lostcoords::Ui
         "@max-md:-mx-1 @max-md:px-1"
     }.freeze
 
+    # The edge of a form field, shared by lc_input, lc_select and lc_select_trigger(variant: :field): the
+    # 3:1 outline, its hover, the invalid edge and halo, and the disabled fill.
+    FIELD_EDGE =
+      "border border-input enabled:not-aria-invalid:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] rounded-xl lc-squircle " \
+      "aria-invalid:border-destructive aria-invalid:shadow-[0_0_0_3px_color-mix(in_oklab,var(--destructive)_16%,transparent)] " \
+      "lc-disabled:cursor-not-allowed lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
+      "lc-disabled:bg-[color-mix(in_oklab,var(--foreground)_4%,transparent)]"
+
     INPUT_BASE =
       "w-full max-w-full min-w-0 " \
       "px-3 " \
       "font-sans text-base bg-transparent text-foreground placeholder:text-muted-foreground " \
-      "border border-input enabled:not-aria-invalid:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] rounded-xl lc-squircle " \
-      "transition-[border-color,box-shadow] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
-      "aria-invalid:border-destructive aria-invalid:shadow-[0_0_0_3px_color-mix(in_oklab,var(--destructive)_16%,transparent)] " \
-      "lc-disabled:cursor-not-allowed lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
-      "lc-disabled:bg-[color-mix(in_oklab,var(--foreground)_4%,transparent)]"
+      "#{FIELD_EDGE} " \
+      "transition-[border-color,box-shadow] duration-(--lc-motion-quick) ease-(--lc-ease-out)"
 
     # variant: :filled is a filled pill with no edge, the lc_search look, for search inside a picker or
     # sheet; its magnifier icon and fill identify it. It takes bg-tile, so it shows on a card too.

@@ -199,6 +199,36 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { @view.lc_list_section("") }
     end
 
+    test "a row link without href is a button" do
+      button = fragment(@view.lc_row_link { "Ana" }).at_css("[data-slot=row-link]")
+      assert_equal "button", button.name
+      assert_equal "button", button["type"]
+      assert_nil button["aria-pressed"], "an unpicked row link carries no pressed state"
+      link = fragment(@view.lc_row_link("/ana") { "Ana" }).at_css("a")
+      assert_equal "/ana", link["href"]
+      assert_equal "label", fragment(@view.lc_row_link(as: :label) { "Ana" }).at_css("[data-slot=row-link]").name
+      %i[div li span].each { |tag| assert_raises(ArgumentError, "#{tag} is not something to press") { @view.lc_row_link(as: tag) { "Ana" } } }
+      assert_raises(ArgumentError) { @view.lc_row_link(as: :a) { "Ana" } }
+      assert_raises(ArgumentError) { @view.lc_row_link("/ana", as: :button) { "Ana" } }
+    end
+
+    test "a picked row link exposes its state" do
+      button = fragment(@view.lc_row_link(picked: true) { "Ana" }).at_css("button")
+      assert_equal "true", button["aria-pressed"]
+      assert_equal "false", fragment(@view.lc_row_link(picked: false) { "Bob" }).at_css("button")["aria-pressed"], "the other rows of a set say they can be pressed"
+      assert_nil fragment(@view.lc_row_link("/bob", picked: false) { "Bob" }).at_css("a")["aria-current"]
+      link = fragment(@view.lc_row_link("/ana", picked: true) { "Ana" }).at_css("a")
+      assert_equal "true", link["aria-current"]
+      assert_nil link["data-picked"]
+      page = fragment(@view.lc_row_link("/ana", aria: { current: "page" }) { "Ana" }).at_css("a")
+      assert_equal "page", page["aria-current"]
+      classes = @view.lc_row_link_class.split
+      assert_includes classes, "aria-pressed:bg-primary-soft"
+      assert_includes classes, "aria-[current]:not-aria-[current=false]:bg-primary-soft"
+      assert classes.none? { it.start_with?("data-picked") }, "the fill keys off the exposed state"
+      assert_raises(ArgumentError) { @view.lc_row_link(as: :label, picked: true) { "Ana" } }
+    end
+
     test "list fields label one control, or name a group of controls with a legend" do
       field = render('<%= lc_list_field "Note", icon: "pencil", id: "note" do %><%= lc_input plain: true, id: "note", name: "note" %><% end %>').at_css("[data-slot=list-field]")
       assert_includes field["class"].split, "lc-list-row"

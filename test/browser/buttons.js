@@ -131,9 +131,11 @@ async function _verifyButtons(page) {
   verify(
     semantics.every(
       (t) =>
-        ["menu", "listbox", "dialog"].includes(t.popup) && t.expanded === "false" && !t.pressed,
+        ((t.popup === "menu" && t.expanded === "false") ||
+          (t.popup === "dialog" && t.expanded === null)) &&
+        !t.pressed,
     ),
-    `every select trigger declares its popup, starts collapsed and never takes aria-pressed: ${JSON.stringify(semantics)}`,
+    `every select trigger declares a menu (starting collapsed) or a dialog (no aria-expanded) and never takes aria-pressed: ${JSON.stringify(semantics)}`,
   )
   verify(
     semantics.some((t) => t.popup === "dialog"),

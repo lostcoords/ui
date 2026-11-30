@@ -62,7 +62,7 @@ async function _verifyComponentSimplification(page) {
     }
     await page.goto(`${origin}/components/emoji.html`)
     const emojiTrigger = await page
-      .locator('.lc-emoji-picker__choice[aria-current="false"]')
+      .locator('.lc-emoji-picker__choice[aria-pressed="false"]')
       .first()
       .evaluate((trigger) => {
         const probe = document.createElement("span")

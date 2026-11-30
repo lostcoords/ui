@@ -160,7 +160,8 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { @view.lc_sheet(detents: "huge") }
       assert_raises(ArgumentError) { @view.lc_sheet(as: :section) }
       assert_raises(ArgumentError) { @view.lc_sheet(as: :dialog, anchored: true) }
-      assert_raises(ArgumentError) { @view.lc_tabs(id: "t", label: "T") { |tabs| tabs.panel("a b") { "1" }; tabs.panel("a-b") { "2" } } }
+      assert_raises(ArgumentError) { @view.lc_tabs(id: "t", label: "T") { |tabs| tabs.panel("a b") { "1" }; tabs.panel("a b") { "2" } } }
+      assert_nothing_raised { @view.lc_tabs(id: "t", label: "T") { |tabs| tabs.panel("a b") { "1" }; tabs.panel("a-b") { "2" } } }
       assert_raises(ArgumentError) { @view.lc_dialog(id: "", title: "Dialog") { "Body" } }
       assert_raises(ArgumentError) { @view.lc_dialog(id: "lc-sheet", title: "Sheet", detents: "short") { "Body" } }
       assert_raises(ArgumentError) { @view.lc_menu(id: "menu", align: :middle) { "Body" } }

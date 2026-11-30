@@ -53,7 +53,7 @@ export class FloatingPanel extends Controller {
     document.dispatchEvent(new CustomEvent(BEFORE_OPEN, { detail: { source: this } }))
     this.show()
     if (this.lifts) this.releaseLift = liftToTopLayer(this.popoverTarget, this.opener)
-    this.triggerTarget.setAttribute("aria-expanded", "true")
+    this.setExpanded(true)
 
     document.addEventListener(BEFORE_OPEN, this.closeForOther)
     this.stopPageLeave = onPageLeave(() => this.closeNow({ immediate: true }))
@@ -86,8 +86,16 @@ export class FloatingPanel extends Controller {
       settleFocus()
     }
 
-    if (this.hasTriggerTarget) this.triggerTarget.setAttribute("aria-expanded", "false")
+    this.setExpanded(false)
     this.afterClose()
+  }
+
+  // A menu or popover trigger says whether its panel is open. A dialog's opener says nothing: the
+  // dialog announces itself, and while it is modal the opener behind it can't be read.
+  setExpanded(open) {
+    if (!this.hasTriggerTarget || this.triggerTarget.getAttribute("aria-haspopup") === "dialog")
+      return
+    this.triggerTarget.setAttribute("aria-expanded", String(open))
   }
 
   afterClose() {}

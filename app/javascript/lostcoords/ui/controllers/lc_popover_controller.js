@@ -1,6 +1,12 @@
 import { FloatingPanel } from "lostcoords/ui/helpers/floating_panel"
 
+// Dispatches lc-popover:closed once the popover has closed, however it closed, so a host can act on
+// a choice made inside, such as saving a radio group's value.
 export default class extends FloatingPanel {
+  afterClose() {
+    this.dispatch("closed")
+  }
+
   toggle(event) {
     super.toggle(event)
     if (this.isOpen && event.detail === 0) {

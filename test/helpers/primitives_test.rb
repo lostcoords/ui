@@ -169,12 +169,15 @@ module Lostcoords::Ui
 
       dialog = fragment(@view.lc_select_trigger(label: "Currency", popup: :dialog) { @view.tag.strong("JPY") }).at_css("button")
       assert_equal "dialog", dialog["aria-haspopup"]
-      assert_equal %w[span strong svg], dialog.element_children.map(&:name)
+      assert_nil dialog["aria-expanded"], "a dialog's opener keeps aria-expanded, if it has one"
+      assert_equal %w[span span svg], dialog.element_children.map(&:name)
+      assert_equal "JPY", dialog.at_css("span.contents > strong").text
 
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :menu, size: :xl) }
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", popup: :menu) }
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member") }
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :tooltip) }
+      assert_raises(ArgumentError, "the kit renders no listbox yet") { @view.lc_select_trigger("All", label: "Member", popup: :listbox) }
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "", popup: :menu) }
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :menu, aria: { pressed: false }) }
       assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :menu, aria: { label: "All members" }) }
@@ -190,11 +193,16 @@ module Lostcoords::Ui
       assert_not_includes classes, "border-input"
       assert classes.none? { |name| name.include?("primary)") && !name.start_with?("data-active:") }, "an open trigger never turns primary"
 
-      field = fragment(@view.lc_select_trigger("All", label: "Member", popup: :listbox, variant: :field)).at_css("button")
+      field = fragment(@view.lc_select_trigger("All", label: "Member", popup: :menu, variant: :field)).at_css("button")
       assert_equal "field", field["data-variant"]
-      assert_includes field["class"].split, "border-input"
-      assert_includes field["class"].split, "rounded-xl"
-      assert_includes field["class"].split, "text-base"
+      field_classes = field["class"].split
+      assert_includes field_classes, "border-input"
+      assert_includes field_classes, "rounded-xl"
+      assert_includes field_classes, "text-base"
+      FormHelper::FIELD_EDGE.split.each { |name| assert_includes field_classes, name, "a :field trigger has lc_input's edge, invalid and disabled states" }
+      assert_includes field_classes, "aria-invalid:border-destructive"
+      assert_includes field_classes, "lc-disabled:bg-[color-mix(in_oklab,var(--foreground)_4%,transparent)]"
+      FormHelper::FIELD_EDGE.split.each { |name| assert_includes @view.lc_input_class.split, name }
 
       ghost = fragment(@view.lc_select_trigger("English", label: "Language", popup: :menu, variant: :ghost, icon: "language")).at_css("button")
       assert_includes ghost["class"].split, "aria-expanded:bg-accent"
@@ -203,7 +211,45 @@ module Lostcoords::Ui
 
       picked = fragment(@view.lc_select_trigger("May", label: "Period", popup: :menu, active: true)).at_css("button")
       assert_equal "true", picked["data-active"]
+      assert_includes picked["class"].split, "forced-colors:data-active:border-[Highlight]"
+      assert_includes ghost["class"].split, "forced-colors:data-active:border-[Highlight]"
+      assert_raises(ArgumentError, "a :field trigger holds a form value, not a filter") { @view.lc_select_trigger("May", label: "Period", popup: :menu, variant: :field, active: true) }
       assert_raises(ArgumentError) { @view.lc_select_trigger("EUR", label: "Currency", popup: :menu, variant: :outline) }
+    end
+
+    test "inside lc_field a select trigger is named by the field's label and its value" do
+      html = @view.lc_field(label: "Currency", id: "currency", error: "Pick one") do |field|
+        @view.lc_select_trigger("EUR", popup: :menu, variant: :field, **field)
+      end
+      label = fragment(html).at_css("label")
+      trigger = fragment(html).at_css("button")
+      assert_equal "currency-label", label["id"]
+      assert_equal "currency", label["for"]
+      assert_equal "currency-label currency-value", trigger["aria-labelledby"]
+      assert_equal "EUR", trigger.at_css("#currency-value").text
+      assert_nil trigger.at_css("span.sr-only"), "the field's label replaces the hidden prefix"
+      assert_equal "true", trigger["aria-invalid"]
+      assert_equal "currency-error", trigger["aria-describedby"]
+
+      flag = @view.lc_field(label: "Currency", id: "cur") { |field| @view.lc_select_trigger(popup: :dialog, **field) { @view.tag.span("JPY") } }
+      assert_equal "JPY", fragment(flag).at_css("#cur-value").text
+
+      assert_raises(ArgumentError) { @view.lc_field(label: "Currency", id: "c") { |field| @view.lc_select_trigger("EUR", label: "Currency", popup: :menu, **field) } }
+      other = @view.lc_field(label: "Currency", id: "c2") { |field| @view.lc_select_trigger("EUR", label: "Rate", popup: :menu, id: "rate") }
+      assert_nil fragment(other).at_css("button")["aria-labelledby"], "a trigger with another id keeps its own name"
+      assert_nil fragment(@view.lc_select_trigger("EUR", label: "Currency", popup: :menu, id: "c2")).at_css("button")["aria-labelledby"]
+
+      menu = @view.lc_field(label: "Category", id: "category-trigger", error: "Pick one") do |field|
+        @view.lc_menu(id: "category", label: "Category") do |parts|
+          parts.trigger(**field) { |attrs| @view.lc_select_trigger("Food", popup: :menu, variant: :field, **attrs) }
+          @view.lc_menu_option("Food", checked: true)
+        end
+      end
+      trigger = fragment(menu).at_css("button[data-slot=select-trigger]")
+      assert_equal "category-trigger-label category-trigger-value", trigger["aria-labelledby"]
+      assert_equal "category", trigger["aria-controls"]
+      assert_equal "true", trigger["aria-invalid"]
+      assert_equal "false", trigger["aria-expanded"]
     end
 
     test "split buttons join an action and a menu toggle into one pill for every variant and size" do

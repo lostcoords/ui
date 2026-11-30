@@ -21,7 +21,7 @@ lockfile pins its gem version, so publishing a library update does not upgrade c
 ## Install
 
 ```ruby
-gem "lostcoords-ui", "~> 0.16.0"
+gem "lostcoords-ui", "~> 0.17.1"
 ```
 
 The engine adds its rendering helpers to host views, its views and translations to the host's lookup
@@ -180,6 +180,69 @@ registerControllers(application, { only: ["lc-copy", "lc-collapsible"] })
 Omit `only` to register every library controller. Unknown identifiers raise before anything is
 registered, and repeated calls on the same application keep later overrides, so register defaults
 before application overrides.
+
+## Changes in 0.17.1
+
+Fixes to the 0.17.0 control set. Breaking changes are marked, each with its migration under "Upgrading".
+
+- **A select trigger inside `lc_field` is named by the field's label** (breaking for one that passed
+  `label:` there). Give the trigger the field's id (`**field`, or `menu.trigger(**field)` with the field's
+  id set to the menu's `"<id>-trigger"`) and drop `label:`: the trigger reads
+  `aria-labelledby="<id>-label <id>-value"`, so the accessible name is the visible label and the value,
+  with no hidden prefix. `lc_field` gives its label the id `"<id>-label"`.
+- **`lc_select_trigger(variant: :field)` has `lc_input`'s edge, invalid and disabled states**: the 3:1
+  outline and its hover, the destructive edge and halo under `aria-invalid`, and the disabled fill. They
+  share one constant, `FormHelper::FIELD_EDGE`. `active:` raises on a `:field` trigger, which holds a form
+  value rather than a filter.
+- **A dialog's opener has no `aria-expanded`.** `lc_select_trigger(popup: :dialog)` no longer renders
+  `aria-expanded="false"`, and floating panels leave it alone on a trigger whose `aria-haspopup` is
+  `"dialog"`: the dialog announces itself, and while it is modal the opener behind it can't be read. A
+  `:menu` trigger keeps `aria-expanded`, which the menu keeps current.
+- **`popup: :listbox` is gone** (breaking). The kit renders no listbox popup yet; a short list is
+  `:menu`, a long or searchable one `:dialog`.
+- **In forced-colors mode a picked filter trigger (`data-active`) takes a `Highlight` edge**, as the
+  selected segment does; fills are dropped there. A new browser suite, `forced_colors`, checks select
+  trigger edges, the picked trigger, the focus ring, the round checkbox and the selected segment.
+- **`lc_toggle` raises on `aria-haspopup` or `aria-expanded`** (breaking). A toggle never opens anything:
+  a value that opens a chooser is `lc_select_trigger`, an action that opens one is `lc_button`. The
+  toggle's `aria-expanded` styles are gone, and `ButtonHelper::FILL_HOVER` is the button hover without the
+  open state.
+- **Catalog pickers (the emoji picker, and a host's own on `CatalogPicker`) are modal on phones.** The
+  sheet takes `aria-modal="true"`, the rest of the page goes `inert`, and focus moves to the sheet;
+  Escape or a pick restores the page and returns focus to the trigger. On desktop, focus leaving the
+  panel closes it. The options are one `role="listbox"` of `role="option"` buttons marked
+  `aria-selected`, in sections that are labelled `role="group"`s; choosing one picks it, arrows move
+  without choosing. A tab that is a link points at a real section id. In the emoji picker the quick
+  choices are `aria-pressed`, the trigger is marked `data-active` while it shows another emoji, and the
+  tones drop `aria-current` for `aria-checked` (breaking for host CSS on `[aria-current]`). The new
+  `inertOutside(element)` in `lostcoords/ui/helpers/focus` is the page hold.
+- **`lc_tabs` builds ids from each panel's place** (`<id>-0-tab`, `<id>-0-panel`), so Japanese, emoji or
+  punctuation labels no longer collide; the value stays in `data-value`. Duplicate values still raise.
+- **Dock columns share the width equally** (`minmax(0,1fr)`), so a dock always fits its pill. A label
+  too long for its cell wraps between words, hyphenates an English word that can't fit (`hyphens: auto`,
+  where the browser has a dictionary), keeps Japanese words whole (`keep-all`) and breaks inside a word
+  only as a last resort; it never truncates, and every cell grows to the tallest.
+- **`lc_row_link` is always something to press** (breaking). Without `href:` it is a button; `as:` takes
+  `:a`, `:button` or `:label` (`:div` and `:li` are gone; a list item wraps the row). `picked: true` sets
+  `aria-pressed="true"` on a button and `aria-current="true"` on a link, and the fill keys off those
+  instead of `data-picked`. Pass `picked: false` to the other rows of a set of buttons.
+- **`lc-popover` dispatches `lc-popover:closed`** once a popover has closed, however it closed.
+- **The README's install line names the current version**, and a test keeps it so.
+
+### Upgrading
+
+- **A select trigger in `lc_field`**: pass the field's attributes and drop `label:`, as in
+  `lc_field(label: "Category", id: "category") { |field| lc_select_trigger "Food", popup: :menu, variant: :field, **field }`.
+- **`popup: :listbox`**: use `:menu`.
+- **`lc_toggle` with `aria-haspopup` or `aria-expanded`**: use `lc_select_trigger` for a value or
+  `lc_button` for an action.
+- **`lc_row_link` without `href:`** is a button now: a row that only lays out controls is a plain
+  element; a row that is not interactive for some viewers renders without `lc_row_link` for them.
+  `as: :div` or `as: :li`: wrap a button or link row in the `li` instead. `[data-picked]` in host CSS:
+  use `[aria-pressed=true]` or `[aria-current]`.
+- **Catalog picker option CSS on `[aria-current]`**: use `[aria-selected=true]`, and give the options'
+  container `role="listbox"` and an `aria-label`.
+- **Host code that set `aria-expanded` on a dialog's opener**: drop it.
 
 ## Changes in 0.17.0
 
@@ -818,12 +881,15 @@ a file drop zone's label; give it `aria: { hidden: true }` when the target alrea
 outline button takes destructive ink, a secondary button a soft destructive fill (the ghost button's hover),
 and a primary button becomes the filled `variant: :destructive` surface.
 `lc_select_trigger(value, label:, popup:)` is the value trigger: a button that shows the current value and opens
-a chooser. `label:` says what the value is, and the accessible name reads "Currency: EUR". `popup:` declares what
-opens: `:menu` or `:listbox` for a short list in a popover, `:dialog` for a long or searchable list in a sheet. It
-never takes `aria-pressed`. Its label starts at the inline start and its chevron sits at the inline end and turns
-while `aria-expanded` is true. `variant: :filled` (the default) is a secondary-fill pill at 14px / 500 that
-darkens on hover and stays darkened while open; `:field` is outlined like `lc_select`, for a form; `:ghost` has no
-fill and hovers `--accent`, for a title or header menu. `active: true` marks a picked filter (`data-active`,
+a chooser. `label:` says what the value is, and the accessible name reads "Currency: EUR". Inside `lc_field`,
+given the field's id (`**field`), it takes no `label:`: the field's label and the value name it through
+`aria-labelledby`. `popup:` declares what opens: `:menu` for a short list in a popover (the trigger carries
+`aria-expanded`, which the menu keeps current), `:dialog` for a long or searchable list in a sheet (no
+`aria-expanded`). It never takes `aria-pressed`. Its label starts at the inline start and its chevron sits at
+the inline end and turns while `aria-expanded` is true. `variant: :filled` (the default) is a secondary-fill
+pill at 14px / 500 that darkens on hover and stays darkened while open; `:field` has `lc_input`'s edge,
+invalid and disabled states, for a form; `:ghost` has no fill and hovers `--accent`, for a title or header
+menu. `active: true` marks a picked filter (`data-active`,
 a primary-soft fill), and `icon:` adds a leading icon. A block replaces the value, such as a flag and a code.
 An action menu that shows no value, such as "Choose a method", keeps `lc_menu`'s default trigger.
 `lc_split_button` is one pill with two targets: a primary action, a link with `href:`, and a square toggle
@@ -836,7 +902,12 @@ from its ink and keeps its pressed fill while open. It takes the button's `varia
 <%= lc_button_to "Revoke", api_key_path(@key), method: :delete, variant: :ghost, tone: :destructive %>
 <%= lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm %>
 <%= lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true %>
-<%= lc_select_trigger "All members", label: "Member", popup: :listbox, variant: :field %>
+<%= lc_field label: "Category", id: "category-trigger" do |field| %>
+  <%= lc_menu id: "category", label: "Category" do |menu| %>
+    <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, **attrs } %>
+    <%= lc_menu_option "Food", checked: true %>
+  <% end %>
+<% end %>
 <%= lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language" %>
 <%= lc_icon_button "Send feedback", icon: "chat-bubble-left-ellipsis", variant: :glass, size: :lg %>
 <%= lc_split_button "Add expense", id: "add-menu", href: new_expense_path, icon: "plus", menu_label: "More ways to add" do %>
@@ -873,7 +944,7 @@ Use `lc_table_class` when an existing table renderer owns the markup.
 Cards share one API: `lc_card(padding: :md)`, with `:sm` and `:none` for tighter or custom spacing. Padding sizes set `--lc-inset`, so content inside follows the card.
 An unpadded card drops its border and clips its children to its corners, so full-bleed rows meet its edge and a hovered row's fill rounds with it, with no negative margins or corner classes. Menus and dialogs inside it render in the top layer and are not clipped.
 Fields are outlined, secondary fills sit a step above the hover fill and toggle tracks are a tint (`--lc-toggle-track`), so none of them need anything on a card. Cards provide avatar cutouts and a validation border when they contain errors. Fills that are muted on the page switch so they stay visible on the card: choice tiles, alerts, neutral badges and skeletons take the page background (`--lc-tile-bg`). Set it to apply the same context to your own muted surface.
-`lc_row_link(href, picked: false)` is a linked row inside a card, such as a settlement or a stats bar: it hovers `--accent`, fills with primary-soft when picked (or under `aria-current` or `aria-selected`), and shows the focus ring inside. `as:` renders a `button`, `div`, `label` or `li` instead of a link, and `lc_row_link_class` returns its classes.
+`lc_row_link(href, picked: nil)` is a row to press inside a card, such as a settlement or a stats bar: a link with `href:`, a button without, or `as: :label` around a control the row picks. It hovers `--accent`, shows the focus ring inside and fills with primary-soft when picked: `picked: true` sets `aria-pressed` on a button and `aria-current="true"` on a link (as do `aria-current` and `aria-selected` you pass). Pass `picked: false` to the other rows of a set of buttons. A list item wraps the row, and `lc_row_link_class` returns its classes.
 Add `class: "@container"` when a card owns its width and its children use container queries.
 Use `--lc-card-bg`, `--lc-card-border`, `--lc-card-radius` and `--lc-card-shadow` for local appearance overrides. `--lc-card-edge-width` draws a hairline around the card (a canvas page sets it), in `--lc-card-edge` or `--border`; a card holding an error tints it.
 
@@ -896,8 +967,9 @@ set `--lc-avatar-font-scale` or `--lc-icon-badge-font-scale` to change the share
 Badge, icon badge, Alert and Toast share `neutral`, `primary`, `success`, `warning` and `destructive` tones.
 
 `lc_toggle` renders a button that flips its own `aria-pressed`; set `aria-pressed` yourself and it leaves the
-state to your controller. A selected toggle is primary with a semibold label. A toggle that opens something is
-not selected while open: a control that shows a value and opens a picker is `lc_select_trigger`. `href:` renders a link marked `aria-current` when active, and `name:`
+state to your controller. A selected toggle is primary with a semibold label. A toggle never opens anything and
+raises on `aria-haspopup` or `aria-expanded`: a control that shows a value and opens a picker is
+`lc_select_trigger`, an action that opens one is `lc_button`. `href:` renders a link marked `aria-current` when active, and `name:`
 with `value:` a label around a visually hidden native radio, styled by `:checked`.
 `icon:` adds a leading icon, and `icon_only: true` makes a square toggle of just that icon whose label stays as its
 accessible name; `tooltip: true` shows the label on hover and focus, as on `lc_icon_button`.
@@ -928,7 +1000,8 @@ narrower than 24rem. `scroll: true` lets a track wider than its container scroll
 <% end %>
 ```
 
-`lc_emoji_picker(popover_size: :lg)` widens the desktop popover from 22rem to 28rem for a roomier grid.
+`lc_emoji_picker(popover_size: :lg)` widens the desktop popover from 22rem to 28rem for a roomier grid. Its
+options are a listbox; on a phone it opens as a modal sheet that takes focus and leaves the page inert.
 
 `lc_empty_state(title:, text:, icon:)` lays out the usual empty state: a round icon badge, a heading
 (`level:`, 2 by default), a line of muted text, then the block, such as an action. `card: true` puts it on a card.
@@ -1158,7 +1231,8 @@ the label, and `fill: true` stretches the tabs to share the row. A row too long 
 sideways and fades at the edge it continues past.
 
 Tabs follow the ARIA tabs pattern with arrow key, Home and End navigation, and dispatch
-`lc-tabs:change`. `orientation: :vertical` stacks the tabs beside their panels and moves with Arrow Up
+`lc-tabs:change`. Tab and panel ids come from each panel's place (`<id>-0-tab`), so any label works; the
+value is the tab's `data-value`. `orientation: :vertical` stacks the tabs beside their panels and moves with Arrow Up
 and Down; `activation: :manual` moves focus with the arrows and selects with Enter or Space; `list:` adds attributes to the tab list. Icon buttons take `tooltip: true` to show their label, or `tooltip: "text"` to describe themselves
 with other text. A tooltip without an `id:` repeats its trigger's label and stays hidden from
 assistive technology. Tooltips show on hover and keyboard focus, Escape hides them, and they describe
@@ -1190,7 +1264,8 @@ Read the <%= lc_link "guide", guide_path %>.
 `lc_nav_list` marks the current link with `aria-current="page"`. Its default `layout: :column` is a
 sidebar, where `compact: true` is the quieter style for an "On this page" list and `indent: true`
 nests a link. `layout: :row` lays links in a line, `:dock` stacks each icon above its label in equal
-cells for a phone's bottom bar, and `:responsive` is a dock below `sm` and a row from `sm`; position a
+cells for a phone's bottom bar (a long label wraps between words, hyphenates a word that can't fit, keeps
+Japanese words whole and never truncates, and the cells keep one height), and `:responsive` is a dock below `sm` and a row from `sm`; position a
 dock yourself, such as `fixed bottom-0`. `indicator: true` slides one fill to the current link, and
 after a Turbo visit the new list starts the fill where the last one left it. Set `--lc-nav-indicator`
 (or `--lc-nav-dock-indicator` for a dock, such as one on glass) to change the fill, and pass `layout:` to `lc_nav_link_class` for links you render yourself. `lc_pager` takes `[title, url]`
@@ -1286,6 +1361,8 @@ options stay on the menu's columns.
 `title:`), when an ancestor hosts the `lc-menu` or `lc-popover` controller and wires its own
 `trigger` targets. With `click->lc-popover#toggleFromRow` on that host, a click anywhere on it that
 misses a control opens the panel; mark other regions `data-lc-menu-ignore`.
+A popover dispatches `lc-popover:closed` on its host once it has closed, however it closed, so the host
+can act on a choice made inside, such as saving a radio group's value.
 `lc_menu` and `lc_popover` take `trigger: :icon` with `icon:` for a quiet icon button named by `label:`,
 or rendered content such as an avatar for a custom trigger. `trigger_size: :sm` makes any trigger a small control, and
 `trigger_variant:` picks the button variant of a text trigger.

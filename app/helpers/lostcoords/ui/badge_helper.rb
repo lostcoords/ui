@@ -98,16 +98,16 @@ module Lostcoords::Ui
     # label. The border stays transparent, so selecting never shifts the pill's edge.
     TOGGLE_SELECTED = "[--lc-button-bg:var(--primary)] [--lc-button-ink:var(--primary-foreground)] border-transparent text-primary-foreground font-semibold shadow-none"
 
-    # A choice chip: the secondary fill and muted ink, the button hover. aria-expanded is not a
-    # selected state, so a chip that opens something only takes the hover fill while open; a control
-    # that shows a value and opens a picker is lc_select_trigger. An avatar at the start tucks in.
+    # A choice chip: the secondary fill and muted ink, the button hover. A chip never opens anything
+    # (lc_toggle raises on aria-haspopup): a control that shows a value and opens a picker is
+    # lc_select_trigger, an action that opens one is lc_button. An avatar at the start tucks in.
     # The selected classes are written out whole, so Tailwind finds every one in this source.
     TOGGLE_BASE =
       "inline-flex items-center justify-center gap-related rounded-pill " \
       "border border-transparent [--lc-button-bg:var(--secondary)] bg-(--lc-button-bg) " \
       "font-sans text-muted-foreground whitespace-nowrap cursor-pointer no-underline " \
       "transition-[background-color,border-color,color,transform] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
-      "lc-press lc-enabled:hover:text-foreground aria-expanded:text-foreground #{ButtonHelper::BUTTON_HOVER} " \
+      "lc-press lc-enabled:hover:text-foreground #{ButtonHelper::FILL_HOVER} " \
       "lc-disabled:cursor-not-allowed lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
       "lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_6%,transparent)] " \
       "has-lc-disabled:cursor-not-allowed has-lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
@@ -119,9 +119,9 @@ module Lostcoords::Ui
 
     TOGGLE_ACTIVE = "#{TOGGLE_SELECTED} hover:text-primary-foreground"
 
-    # A dashed chip with no fill, for an action among chips such as "+ More". It hovers --accent.
+    # A dashed chip with no fill, for an optional choice among chips. It hovers --accent.
     TOGGLE_GHOST = "border-dashed border-muted-foreground/40 bg-transparent shadow-none text-muted-foreground " \
-      "lc-enabled:hover:bg-accent lc-enabled:active:bg-accent aria-expanded:bg-accent"
+      "lc-enabled:hover:bg-accent lc-enabled:active:bg-accent"
 
     def lc_icon_badge_class(size: :md, shape: :square, tone: :neutral, extra: nil)
       size = lc_option!(:size, size, ICON_BADGE_SIZES.keys)

@@ -24,10 +24,13 @@ module Lostcoords::Ui
     # One hover model. A filled control darkens its own fill by 6% of its ink on hover and press, and
     # keeps that fill while what it opens is open (aria-expanded). A ghost control has no fill to darken,
     # so it takes --accent, the hover fill of rows and menu items.
-    # Written out whole, so Tailwind finds every class in this source.
-    BUTTON_HOVER =
+    # Written out whole, so Tailwind finds every class in this source. FILL_HOVER is the part without
+    # the open state, for a toggle, which never opens anything.
+    FILL_HOVER =
       "lc-enabled:hover:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] " \
-      "lc-enabled:active:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] " \
+      "lc-enabled:active:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))]"
+    BUTTON_HOVER =
+      "#{FILL_HOVER} " \
       "aria-expanded:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))]"
     GHOST_HOVER =
       "lc-enabled:hover:bg-(--lc-button-bg,var(--accent)) lc-enabled:active:bg-(--lc-button-bg,var(--accent)) " \
@@ -61,13 +64,13 @@ module Lostcoords::Ui
       }
     }.freeze
 
-    # A button that shows a value and opens a menu, listbox or dialog to change it: its content is the
+    # A button that shows a value and opens a menu or a dialog to change it: its content is the
     # current value, then a chevron that turns while the popup is open (aria-expanded). It never takes
     # aria-pressed and never turns primary while open.
     SELECT_TRIGGER_BASE =
       "inline-flex items-center justify-start gap-related min-w-0 max-w-full rounded-pill border " \
       "font-sans text-start whitespace-nowrap no-underline cursor-pointer " \
-      "transition-[background-color,border-color,color] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
+      "transition-[background-color,border-color,color,box-shadow] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
       "lc-disabled:cursor-not-allowed lc-pending:cursor-progress lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
       "[&_svg]:block [&_svg]:shrink-0 [&>[data-icon=inline-start]]:size-[1.1em] [&>[data-icon=inline-start]]:text-muted-foreground " \
       "[&>[data-icon=inline-end]]:ms-auto [&>[data-icon=inline-end]]:text-muted-foreground " \
@@ -77,17 +80,19 @@ module Lostcoords::Ui
     # :filled is the picker pill, for a compact value in a toolbar, header or sheet: the secondary fill,
     # 14px labels, the button hover. :field reads as a form field, outlined like lc_input, for a value
     # among text fields. :ghost has no fill until hovered or open (--accent), for a menu whose trigger is
-    # a title or a nav label. A picked filter (data-active) fills with primary-soft.
+    # a title or a nav label. A picked filter (data-active) fills with primary-soft, and in forced
+    # colors, where fills are dropped, takes a Highlight edge.
     SELECT_TRIGGER_VARIANTS = {
       filled: "border-transparent [--lc-button-bg:var(--secondary)] bg-(--lc-button-bg) text-foreground text-label #{BUTTON_HOVER} " \
         "lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_10%,transparent)] [&>[data-icon=inline-end]]:size-4 " \
         "data-active:[--lc-button-bg:color-mix(in_oklab,var(--primary)_12%,var(--background))] data-active:text-primary-soft-foreground " \
-        "data-active:[&>[data-icon]]:text-current",
-      field: "rounded-xl lc-squircle border-input bg-transparent text-foreground text-base [&>[data-icon=inline-end]]:size-5 " \
-        "lc-enabled:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] aria-expanded:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)]",
+        "data-active:[&>[data-icon]]:text-current forced-colors:data-active:border-[Highlight]",
+      field: "#{FormHelper::FIELD_EDGE} bg-transparent text-foreground text-base [&>[data-icon=inline-end]]:size-5 " \
+        "not-aria-invalid:aria-expanded:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)]",
       ghost: "border-transparent bg-transparent text-foreground text-label [&>[data-icon=inline-end]]:size-4 " \
         "lc-enabled:hover:bg-accent lc-enabled:active:bg-accent aria-expanded:bg-accent " \
-        "data-active:bg-primary-soft data-active:text-primary-soft-foreground data-active:[&>[data-icon]]:text-current"
+        "data-active:bg-primary-soft data-active:text-primary-soft-foreground data-active:[&>[data-icon]]:text-current " \
+        "forced-colors:data-active:border-[Highlight]"
     }.freeze
 
     # The chevron side is a step tighter than the label side, as on a button with a trailing icon.
@@ -97,7 +102,7 @@ module Lostcoords::Ui
       lg: "ps-5 pe-4 has-[>[data-icon=inline-start]]:ps-4"
     }.freeze
 
-    SELECT_TRIGGER_POPUPS = %i[menu listbox dialog].freeze
+    SELECT_TRIGGER_POPUPS = %i[menu dialog].freeze
 
     SPLIT_BUTTON_BASE = "relative inline-flex max-w-full min-w-0 items-stretch"
 

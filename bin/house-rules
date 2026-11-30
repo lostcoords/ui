@@ -147,12 +147,12 @@ def css_literal_violations(files)
   end
 end
 
-# Tailwind and button load before the rest because later constants interpolate theirs;
-# the emoji picker needs gems and has no builders.
+# Helpers load in the library's order, because later constants interpolate earlier ones; the emoji
+# picker needs gems and has no builders.
 def ui_builders
-  paths = (Dir["#{HELPERS}/*_helper.rb"] - [ "#{HELPERS}/emoji_picker_helper.rb" ])
-    .sort_by { |path| [ %w[tailwind_helper.rb button_helper.rb].index(File.basename(path)) || 2, path ] }
   require_relative "../lib/lostcoords/ui/version"
+  require_relative "../lib/lostcoords/ui/helper_order"
+  paths = Lostcoords::Ui.helper_load_order(Dir["#{HELPERS}/*_helper.rb"] - [ "#{HELPERS}/emoji_picker_helper.rb" ])
   paths.each { |path| load File.expand_path(path) }
 
   Lostcoords::Ui.constants.map { |name| Lostcoords::Ui.const_get(name) }.grep(Module).flat_map do |mod|

@@ -29,18 +29,22 @@ module Lostcoords::Ui
       refute fragment(@view.lc_toggle("Search", name: :source)).at_css("input").key?("checked")
     end
 
-    test "a toggle whose caller sets aria-pressed or aria-expanded leaves the state to the caller" do
+    test "a toggle whose caller sets aria-pressed leaves the state to the caller" do
       button = fragment(@view.lc_toggle("Food", aria: { pressed: "true" }, data: { value: "food" })).at_css("button")
       assert_equal "true", button["aria-pressed"]
       assert_nil button["data-controller"]
       assert_nil button["data-action"]
       assert_equal "button", button["type"]
-
-      disclosure = fragment(@view.lc_toggle("JPY", "aria-expanded": "false", data: { action: "picker#open" })).at_css("button")
-      assert_nil disclosure["aria-pressed"]
-      assert_equal "false", disclosure["aria-expanded"]
-      assert_equal "picker#open", disclosure["data-action"]
       assert_raises(ArgumentError) { @view.lc_toggle("Food", active: true, aria: { pressed: true }) }
+    end
+
+    test "a toggle never opens anything" do
+      [ { aria: { haspopup: "dialog" } }, { "aria-haspopup": "menu" }, { "aria-expanded": "false" } ].each do |attributes|
+        error = assert_raises(ArgumentError) { @view.lc_toggle("JPY", **attributes) }
+        assert_match "lc_select_trigger", error.message
+        assert_raises(ArgumentError) { @view.lc_toggle("JPY", href: "/jpy", **attributes) }
+        assert_raises(ArgumentError) { @view.lc_toggle("JPY", name: :currency, **attributes) }
+      end
     end
 
     test "a nav toggle group renders links and marks the current one" do

@@ -23,3 +23,11 @@
 <%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "EXAMPLE_ID-picker" } do %>
   <span aria-hidden="true">🇯🇵</span><span>JPY</span>
 <% end %>
+<%# Inside lc_field the field's label names the trigger; give the field the menu trigger's id. %>
+<%= lc_field label: "Category", id: "EXAMPLE_ID-category-trigger", class: "w-56" do |field| %>
+  <%= lc_menu id: "EXAMPLE_ID-category", label: "Category", align: :start do |menu| %>
+    <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, block: true, **attrs } %>
+    <%= lc_menu_option "Food", checked: true %>
+    <%= lc_menu_option "Travel", checked: false %>
+  <% end %>
+<% end %>

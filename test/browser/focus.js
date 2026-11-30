@@ -119,12 +119,71 @@ async function _verifyFocus(page) {
   const emoji = page.locator(".lc-emoji-picker__body button[data-emoji]").first()
   await emoji.waitFor()
   await emoji.click()
-  await page.waitForFunction(
-    (button) => button.getAttribute("aria-expanded") === "false",
-    await picker.elementHandle(),
-  )
+  await page.waitForFunction(() => !document.querySelector(".lc-emoji-picker__popover[data-open]"))
   state = await focus(picker)
   verify(state.here && !state.ring, "choosing an emoji with the mouse returns focus without a ring")
+
+  // The options are one listbox of options marked aria-selected, in labelled groups.
+  await picker.click()
+  await emoji.waitFor()
+  const options = await page.evaluate(() => {
+    const listbox = document.querySelector(".lc-emoji-picker__popover[data-open] [role=listbox]")
+    const buttons = [...listbox.querySelectorAll("button[data-emoji]")]
+    return {
+      named: !!listbox.getAttribute("aria-label"),
+      allOptions: buttons.every(
+        (b) => b.getAttribute("role") === "option" && b.hasAttribute("aria-selected"),
+      ),
+      noCurrent: buttons.every((b) => !b.hasAttribute("aria-current")),
+      groups: [...listbox.querySelectorAll("section")].every(
+        (s) => s.getAttribute("role") === "group" && s.getAttribute("aria-label"),
+      ),
+    }
+  })
+  verify(
+    options.named && options.allOptions && options.noCurrent && options.groups,
+    `a catalog picker's options are one named listbox of options in labelled groups: ${JSON.stringify(options)}`,
+  )
+  // Tab out of the desktop panel closes it.
+  await page.locator(".lc-emoji-picker__popover[data-open] input[type=search]").focus()
+  await page.evaluate(() => {
+    const picker = document.querySelector(".lc-emoji-picker:has([data-open])")
+    ;[...document.querySelectorAll("main button, main a[href]")]
+      .find((control) => !picker.contains(control) && control.checkVisibility())
+      .focus()
+  })
+  await page.waitForFunction(() => !document.querySelector(".lc-emoji-picker__popover[data-open]"))
+  checks.push("focus leaving the desktop picker closes it")
+
+  // On a phone the picker is a modal sheet: focus moves into it, the page behind is inert, and
+  // Escape closes it and hands focus back to the trigger.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await picker.click()
+  await page.waitForFunction(() => document.querySelector(".lc-emoji-picker__popover[data-open]"))
+  const sheet = await page.evaluate(() => {
+    const sheet = document.querySelector(".lc-emoji-picker__popover[data-open]")
+    return {
+      modal: sheet.getAttribute("aria-modal") === "true",
+      focused: sheet.contains(document.activeElement),
+      triggerInert: !!document.querySelector(".lc-emoji-picker__trigger").closest("[inert]"),
+      sheetLive: !sheet.closest("[inert]"),
+    }
+  })
+  verify(
+    sheet.modal && sheet.focused && sheet.triggerInert && sheet.sheetLive,
+    `the phone picker sheet is modal, holds focus and leaves the page inert: ${JSON.stringify(sheet)}`,
+  )
+  await page.keyboard.press("Escape")
+  await page.waitForFunction(() => !document.querySelector(".lc-emoji-picker__popover[data-open]"))
+  await page.waitForFunction(
+    () => !document.querySelector(".lc-emoji-picker__trigger").closest("[inert]"),
+  )
+  state = await focus(picker)
+  verify(
+    state.here,
+    "Escape closes the phone picker sheet, restores the page and returns focus to its trigger",
+  )
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   return checks
 }

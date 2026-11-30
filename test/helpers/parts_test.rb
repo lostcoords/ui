@@ -161,6 +161,17 @@ module Lostcoords::Ui
       assert_raises(ActionView::Template::Error) { render('<%= lc_tabs id: "t", label: "P", selected: :x do |tabs| %><% tabs.panel "A" do %>1<% end %><% end %>') }
     end
 
+    test "tabs with japanese labels get distinct ids" do
+      html = render('<%= lc_tabs id: "t", label: "期間" do |tabs| %><% tabs.panel "今月" do %>A<% end %><% tabs.panel "先月" do %>B<% end %><% tabs.panel "Team members", value: "team members!" do %>C<% end %><% end %>')
+      tabs = html.css("[role=tab]")
+      panels = html.css("[role=tabpanel]")
+      assert_equal %w[t-0-tab t-1-tab t-2-tab], tabs.map { it["id"] }
+      assert_equal %w[t-0-panel t-1-panel t-2-panel], panels.map { it["id"] }
+      assert_equal tabs.map { it["id"] }, panels.map { it["aria-labelledby"] }
+      assert_equal [ "今月", "先月", "team members!" ], tabs.map { it["data-value"] }
+      assert_raises(ActionView::Template::Error) { render('<%= lc_tabs id: "t", label: "P" do |tabs| %><% tabs.panel "今月" do %>1<% end %><% tabs.panel "今月" do %>2<% end %><% end %>') }
+    end
+
     test "vertical tabs declare their orientation and manual tabs their activation" do
       html = render('<%= lc_tabs id: "t", label: "P", orientation: :vertical, activation: :manual do |tabs| %><% tabs.panel "A" do %>1<% end %><% tabs.panel "B" do %>2<% end %><% end %>')
       assert_equal "vertical", html.at_css("[role=tablist]")["aria-orientation"]

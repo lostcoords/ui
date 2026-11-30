@@ -79,8 +79,8 @@ module Lostcoords::Ui
       control = { id: id, aria: { describedby: descriptions.presence&.join(" "), invalid: (true if errors.any?) } }
       tag.div(**lc_attributes({ class: lc_field_class(size: size), data: { slot: "field", invalid: (true if errors.any?) } }, attributes)) do
         safe_join([
-          tag.label(label, for: id, class: lc_field_label_class(size: size), data: { slot: "field-label" }),
-          (capture(Parts::Field.new(self, id, control), &block) if block),
+          tag.label(label, id: "#{id}-label", for: id, class: lc_field_label_class(size: size), data: { slot: "field-label" }),
+          (lc_within_field(id: id.to_s, label_id: "#{id}-label") { capture(Parts::Field.new(self, id, control), &block) } if block),
           *lc_field_messages(id, hint, errors)
         ].compact)
       end
@@ -170,8 +170,9 @@ module Lostcoords::Ui
     TOGGLE_ICON_ONLY = "aspect-square px-0"
 
     # A button that flips its own aria-pressed. href: renders a link marked current when active, and
-    # name: a label around a radio checked when active. A caller that sets aria-pressed or
-    # aria-expanded owns the state, so the toggle drops its own controller.
+    # name: a label around a radio checked when active. A caller that sets aria-pressed owns the
+    # state, so the toggle drops its own controller. A toggle never opens anything: a control that
+    # shows a value and opens a chooser is lc_select_trigger, an action that opens one is lc_button.
     # icon: adds a leading icon; with icon_only: true the toggle is a square of just the icon and
     # the label stays as its accessible name. tooltip: true shows the label on hover and focus, and
     # tooltip: "text" describes the toggle with other text, as on lc_icon_button.
@@ -180,6 +181,10 @@ module Lostcoords::Ui
       defaults = { class: lc_toggle_class(ghost: ghost, size: size, extra: (TOGGLE_ICON_ONLY if icon_only)), data: { slot: "toggle", icon_only: (true if icon_only) }.compact }
       lc_icon_button_tooltip(label, tooltip, attributes) do |tip|
         attributes = lc_attributes(attributes, tip)
+        aria = lc_normalize_attributes(attributes).fetch(:aria, {})
+        if aria.key?(:haspopup) || aria.key?(:expanded)
+          raise ArgumentError, "a toggle never opens anything; use lc_select_trigger for a value or lc_button for an action"
+        end
         next lc_toggle_link(content, href, active, defaults, attributes) if href
 
         if name
@@ -188,7 +193,7 @@ module Lostcoords::Ui
           next lc_toggle_radio(content, name, value, active, input, defaults, attributes)
         end
 
-        if lc_normalize_attributes(attributes).fetch(:aria, {}).slice(:pressed, :expanded).any?
+        if aria.key?(:pressed)
           raise ArgumentError, "pass active: or aria: { pressed: }, not both" if active
         else
           defaults[:aria] = { pressed: active }
@@ -207,6 +212,15 @@ module Lostcoords::Ui
 
         glyph = lc_icon(icon, options: { "aria-hidden": true, "data-icon": ("inline-start" unless icon_only) }.compact)
         safe_join([ glyph, (icon_only ? tag.span(label, class: "sr-only") : content) ])
+      end
+
+      # A control inside lc_field with the field's id reads it here: lc_select_trigger names itself from
+      # the field's label and its own value. A nested field restores the outer one.
+      def lc_within_field(field)
+        previous, @_lc_field = @_lc_field, field
+        yield
+      ensure
+        @_lc_field = previous
       end
 
       # Items read the enclosing group's mode, so a nested group restores the outer one.

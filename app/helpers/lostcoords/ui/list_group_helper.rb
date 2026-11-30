@@ -34,26 +34,34 @@ module Lostcoords::Ui
 
     # A row or tile that opens something, inside a card or a list: a stat bar, a settlement, a person.
     # It hovers --accent like list rows and menu items, and a picked row (aria-current, aria-selected or
-    # data-picked) fills with primary-soft. A checkbox inside, such as an include tick, does not pick it.
+    # aria-pressed) fills with primary-soft. A checkbox inside, such as an include tick, does not pick it.
     ROW_LINK =
       "flex min-w-0 items-center gap-heading rounded-2xl lc-squircle p-related text-start text-inherit no-underline cursor-pointer " \
       "transition-colors duration-(--lc-motion-quick) ease-(--lc-ease-out) hover:bg-accent active:bg-accent " \
-      "aria-[current]:not-aria-[current=false]:bg-primary-soft aria-selected:bg-primary-soft data-picked:bg-primary-soft " \
+      "aria-[current]:not-aria-[current=false]:bg-primary-soft aria-selected:bg-primary-soft aria-pressed:bg-primary-soft " \
       "hover:[--lc-avatar-cutout:var(--accent)] focus-visible:lc-focus-ring-inset"
-    ROW_LINK_ELEMENTS = %i[a button div label li].freeze
+    ROW_LINK_ELEMENTS = %i[a button label].freeze
 
     def lc_row_link_class(extra: nil)
       lc_tw(ROW_LINK, extra)
     end
 
-    # href: renders a link, as: :button a button; the block is the row's content. picked: true marks the
-    # row picked with data-picked; a link that is the current page passes aria: { current: "page" } instead.
-    def lc_row_link(href = nil, as: nil, picked: false, **attributes, &block)
-      as = lc_option!(:as, as || (href ? :a : :div), ROW_LINK_ELEMENTS)
+    # A row link is always something to press: href: renders a link, and without one it is a button.
+    # as: :label wraps a control, such as a radio, that the row picks. The block is the row's content;
+    # a list item wraps the row rather than being it. picked: true marks the picked row for assistive
+    # tech as well as by its fill: aria-pressed on a button, aria-current="true" on a link (a link to
+    # the current page passes aria: { current: "page" } instead). Pass picked: false to the other rows
+    # of a set of buttons, so each says it can be pressed; leave it out on a row that only opens
+    # something. A label row is picked by its control.
+    def lc_row_link(href = nil, as: nil, picked: nil, **attributes, &block)
+      as = lc_option!(:as, as || (href ? :a : :button), ROW_LINK_ELEMENTS)
       raise ArgumentError, "href: needs as: :a" if href && as != :a
+      raise ArgumentError, "as: :a needs an href" if as == :a && href.blank?
+      raise ArgumentError, "a label row is picked by its control; drop picked:" if !picked.nil? && as == :label
       raise ArgumentError, "a row link needs a block" unless block
 
-      defaults = { href: href, type: ("button" if as == :button), class: lc_row_link_class, data: { slot: "row-link", picked: (true if picked) } }
+      state = { pressed: (picked if as == :button && !picked.nil?), current: ("true" if picked && as == :a) }
+      defaults = { href: href, type: ("button" if as == :button), class: lc_row_link_class, aria: state, data: { slot: "row-link" } }
       content_tag(as, capture(&block), **lc_attributes(defaults, attributes))
     end
 

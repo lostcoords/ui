@@ -32,7 +32,7 @@
 
     &:hover { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
 
-    &[aria-current="true"] {
+    &:is([aria-pressed="true"], [data-active]) {
       border-color: var(--primary);
       background: color-mix(in oklab, var(--primary) 12%, transparent);
     }
@@ -157,7 +157,7 @@
 
     &:hover { background: var(--muted); }
 
-    &[aria-current="true"] { background: color-mix(in oklab, var(--primary) 12%, var(--background)); }
+    &[aria-checked="true"] { background: color-mix(in oklab, var(--primary) 12%, var(--background)); }
   }
 
   /* ---- Category tab navigation ------------------------------------- */
@@ -273,7 +273,7 @@
         transform: scale(1.12);
       }
 
-      &[aria-current="true"] { background: color-mix(in oklab, var(--primary) 12%, var(--background)); }
+      &[aria-selected="true"] { background: color-mix(in oklab, var(--primary) 12%, var(--background)); }
     }
   }
 
