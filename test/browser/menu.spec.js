@@ -25,6 +25,43 @@ test.describe("a menu opened with Enter", () => {
     await expect(trigger(page)).toHaveAttribute("aria-expanded", "false")
   })
 
+  // Safari and Firefox hold a closing panel open in its closed pose, marked data-closing. A refresh
+  // that morphed the mark away mid-exit would leave the panel open for good.
+  test("a morph during the exit keeps the closing mark, and the menu still leaves", async ({
+    page,
+  }) => {
+    await openWithEnter(page)
+    const kept = await page.evaluate(() => {
+      const panel = document.querySelector('[role="menu"]:popover-open')
+      window.__panel = panel
+      document.querySelector('[aria-expanded="true"]').click()
+      if (!panel.hasAttribute("data-closing")) return true
+      const morph = new CustomEvent("turbo:before-morph-attribute", {
+        bubbles: true,
+        cancelable: true,
+        detail: { attributeName: "data-closing" },
+      })
+      panel.dispatchEvent(morph)
+      return morph.defaultPrevented
+    })
+    expect(kept).toBe(true)
+    await expect
+      .poll(() => page.evaluate(() => window.__panel.matches(":popover-open")))
+      .toBe(false)
+  })
+
+  test("the open menu is as wide as its content wherever it is placed", async ({ page }) => {
+    await openWithEnter(page)
+    await settled(page)
+    const widths = await page.evaluate(() => {
+      const panel = document.querySelector('[role="menu"]:popover-open')
+      const placed = panel.offsetWidth
+      panel.style.left = "0px"
+      return [placed, panel.offsetWidth]
+    })
+    expect(widths[0]).toBe(widths[1])
+  })
+
   test("Escape restores menu trigger focus", async ({ page }) => {
     await openWithEnter(page)
     await page.keyboard.press("Escape")

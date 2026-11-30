@@ -93,6 +93,10 @@
   [data-slot="dock-actions"] {
     position: fixed;
     inset: auto;
+
+    /* Its own width wherever it is, so placing it never changes its size (see .lc-panel). */
+    inline-size: max-content;
+    max-inline-size: calc(100vw - --spacing(8));
     flex-direction: column-reverse;
     align-items: flex-end;
     gap: --spacing(2);

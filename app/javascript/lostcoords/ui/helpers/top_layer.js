@@ -2,6 +2,8 @@
 // <dialog> shown modally, or an element with popover="manual". Open is dialog[open] or
 // :popover-open; the stylesheet draws the closed pose and transitions between the two.
 
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+
 // Safari and Firefox can't transition `overlay`: an overlay leaves the top layer, and the screen,
 // the moment it closes. There it stays open in its closed pose ([data-closing]) until that ends.
 const EXITS_NATIVELY = CSS.supports("overlay", "auto")
@@ -19,7 +21,10 @@ export function afterExit(element, leave) {
   }
 
   element.setAttribute("data-closing", "")
+  // A refresh that morphs the page mid-exit would take the mark away, and the overlay would stay.
+  const release = keepThroughMorph(element, ["data-closing"])
   return finished(element).then(() => {
+    release()
     if (!element.hasAttribute("data-closing")) return
     element.removeAttribute("data-closing")
     leave()

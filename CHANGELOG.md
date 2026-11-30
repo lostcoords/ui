@@ -2,6 +2,17 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.1
+
+Two fixes found running wariwari's tests in Safari on 0.18.0. Nothing to migrate.
+
+- A menu, popover or tooltip that was closing when a Turbo refresh morphed the page stayed open,
+  empty, in Safari and Firefox: the morph took away the mark its exit waits on. The mark now stays
+  through a morph.
+- A panel and the dock's menu are as wide as their content wherever they are placed. They used to
+  shrink to the room beside them, so placing one changed its size, which moved it again, and Safari
+  reported a `ResizeObserver` loop.
+
 ## 0.18.0
 
 The kit rebuilt on three ideas. Its elements carry `lc-*` classes that one stylesheet styles, so a

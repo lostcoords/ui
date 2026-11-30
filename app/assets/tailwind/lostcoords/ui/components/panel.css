@@ -17,6 +17,10 @@
     margin: 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
+
+    /* As wide as its content, wherever it is: a fixed box with no width shrinks to the room between
+       its left edge and the screen's, so placing it would change its size, and its size its place. */
+    inline-size: max-content;
     max-inline-size: calc(100vw - --spacing(8));
     opacity: 0;
     transform: var(--lc-panel-from);
