@@ -1,14 +1,11 @@
 import { expect, test, visit } from "./support.js"
 
-// The picker moves onto lc_picker_panel in P7; until then it has no panel to open.
-test.beforeEach(() => test.fixme(true, "P7"))
-
 test.describe("the emoji picker's trigger look", () => {
   test("The emoji picker's trigger is outlined like the field beside it", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await visit(page, "components/emoji")
     const trigger = await page
-      .locator('.lc-emoji-picker__choice[aria-pressed="false"]')
+      .locator("label.lc-emoji-picker-choice:not(:has(:checked))")
       .first()
       .evaluate((trigger) => {
         const probe = document.createElement("span")
@@ -38,9 +35,8 @@ test.describe("the emoji picker's trigger semantics", () => {
 })
 
 test.describe("emoji picker focus", () => {
-  const trigger = (page) =>
-    page.getByRole("button", { name: "Choose an emoji", exact: true }).first()
-  const openPanel = (page) => page.locator(".lc-emoji-picker__popover[data-open]")
+  const trigger = (page) => page.locator("[data-slot=emoji-picker-trigger]").first()
+  const openPanel = (page) => page.locator("dialog.lc-picker-panel[open]:not([data-closing])")
   const openByMouse = async (page) => {
     await trigger(page).click()
     await expect(openPanel(page)).toBeVisible()
@@ -55,7 +51,7 @@ test.describe("emoji picker focus", () => {
     page,
   }) => {
     await openByMouse(page)
-    await expect(page.locator(".lc-emoji-picker__body button[data-emoji]").first()).toBeVisible()
+    await expect(page.locator("[data-slot=picker-body] button[data-emoji]").first()).toBeVisible()
     const options = await openPanel(page)
       .locator("[role=listbox]")
       .evaluate((listbox) => {
@@ -77,16 +73,87 @@ test.describe("emoji picker focus", () => {
     expect(options).toEqual({ named: true, allOptions: true, noCurrent: true, groups: true })
   })
 
-  test("focus leaving the desktop picker closes it", async ({ page }) => {
+  // From sm up the panel is still a modal dialog, so Tab can't leave it; it sits beside its
+  // trigger, and a press on the page closes it.
+  test("the desktop picker opens beside its trigger and a press outside closes it", async ({
+    page,
+  }) => {
     await openByMouse(page)
-    await openPanel(page).locator("input[type=search]").focus()
-    await page.evaluate(() => {
-      const picker = document.querySelector(".lc-emoji-picker:has([data-open])")
-      ;[...document.querySelectorAll("main button, main a[href]")]
-        .find((control) => !picker.contains(control) && control.checkVisibility())
-        .focus()
-    })
+    await expect(openPanel(page)).toHaveAttribute("data-placed", /bottom|top/)
+    const [button, panel] = [await trigger(page).boundingBox(), await openPanel(page).boundingBox()]
+    expect(Math.abs(panel.x - button.x)).toBeLessThan(2)
+    expect(await openPanel(page).evaluate((dialog) => dialog.matches(":modal"))).toBe(true)
+    await page.mouse.click(panel.x + panel.width + 40, panel.y + 10)
     await expect(openPanel(page)).toHaveCount(0)
+    await expect(trigger(page)).toBeFocused()
+  })
+
+  test("choosing an emoji checks the field's hidden radio, names the trigger and says so", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const form = document.createElement("form")
+      form.id = "emoji-probe"
+      const picker = document.querySelector(".lc-emoji-picker")
+      picker.before(form)
+      form.append(picker)
+    })
+    await page.evaluate(() => {
+      document.addEventListener("lc-emoji-picker:change", (event) => {
+        window.picked = event.detail.value
+      })
+    })
+    await openByMouse(page)
+    const option = openPanel(page).locator("[data-picker-catalog] button[data-emoji]").nth(3)
+    const [emoji, name] = await option.evaluate((button) => [
+      button.dataset.emoji,
+      button.dataset.searchName,
+    ])
+    await option.click()
+    await expect(openPanel(page)).toHaveCount(0)
+    await expect(trigger(page)).toHaveText(emoji)
+    await expect(trigger(page)).toHaveAttribute("aria-label", `Choose an emoji: ${name}`)
+    await expect(trigger(page)).toHaveAttribute("aria-pressed", "true")
+    expect(await page.evaluate(() => window.picked)).toBe(emoji)
+    const value = () =>
+      page.evaluate(() =>
+        new FormData(document.querySelector("#emoji-probe")).get("project[emoji]"),
+      )
+    expect(await value()).toBe(emoji)
+
+    // A quick choice is a radio of the same name; a reset goes back to the server's value.
+    await page.locator("label.lc-emoji-picker-choice").first().click()
+    await expect(trigger(page)).toHaveText("＋")
+    await expect(trigger(page)).toHaveAttribute("aria-pressed", "false")
+    expect(await value()).toBe("🥝")
+    await page.evaluate(() => document.querySelector("#emoji-probe").reset())
+    await expect(trigger(page)).toHaveText("✨")
+    expect(await value()).toBe("✨")
+  })
+
+  test("a search says how many emoji it found, and that it found none", async ({ page }) => {
+    await openByMouse(page)
+    await expect(openPanel(page).locator("[data-picker-catalog] button").first()).toBeVisible()
+    const status = openPanel(page).locator("[role=status][data-lc-emoji-picker-target=status]")
+    await openPanel(page).locator("input[type=search]").fill("sushi")
+    await expect(status).toHaveText(/^\d+ emoji found$/)
+    await expect(openPanel(page).locator("nav")).toBeHidden()
+    await openPanel(page).locator("input[type=search]").fill("zzzzzz")
+    await expect(status).toHaveText("No emoji found.")
+    await expect(openPanel(page).locator("[data-slot=emoji-picker-empty]")).toBeVisible()
+  })
+
+  test("a catalog that fails to load says so and loads on Try again", async ({ page }) => {
+    let fail = true
+    await page.route("**/emoji-catalog*", (route) => (fail ? route.abort() : route.continue()))
+    await visit(page, "components/emoji")
+    await openByMouse(page)
+    const error = openPanel(page).locator("[data-slot=emoji-picker-error]")
+    await expect(error).toBeVisible()
+    fail = false
+    await error.getByRole("button", { name: "Try again" }).click()
+    await expect(openPanel(page).locator("[data-picker-catalog] button").first()).toBeVisible()
+    await expect(error).toBeHidden()
   })
 
   // On a phone the picker is a modal sheet: focus moves into it, the page behind is inert, and
@@ -94,15 +161,8 @@ test.describe("emoji picker focus", () => {
   test.describe("on a phone", () => {
     const sheetState = (page) =>
       page.evaluate(() => {
-        const sheet = document.querySelector(".lc-emoji-picker__popover[data-open]")
-        return {
-          modal: sheet.getAttribute("aria-modal") === "true",
-          focused: sheet.contains(document.activeElement),
-          triggerInert: Boolean(
-            document.querySelector(".lc-emoji-picker__trigger").closest("[inert]"),
-          ),
-          sheetLive: !sheet.closest("[inert]"),
-        }
+        const sheet = document.querySelector("dialog.lc-picker-panel[open]")
+        return { modal: sheet.matches(":modal"), focused: document.activeElement === sheet }
       })
 
     test.beforeEach(async ({ page }) => {
@@ -110,27 +170,16 @@ test.describe("emoji picker focus", () => {
       await openByMouse(page)
     })
 
-    test("the phone picker sheet is modal, holds focus and leaves the page inert", async ({
-      page,
-    }) => {
-      await expect
-        .poll(() => sheetState(page))
-        .toEqual({ modal: true, focused: true, triggerInert: true, sheetLive: true })
+    test("the phone picker sheet is a modal dialog that takes focus itself", async ({ page }) => {
+      await expect.poll(() => sheetState(page)).toEqual({ modal: true, focused: true })
     })
 
-    test("Escape closes the phone picker sheet, restores the page and returns focus to its trigger", async ({
+    test("Escape closes the phone picker sheet and returns focus to its trigger", async ({
       page,
     }) => {
       await expect.poll(async () => (await sheetState(page)).focused).toBe(true)
       await page.keyboard.press("Escape")
       await expect(openPanel(page)).toHaveCount(0)
-      await expect
-        .poll(() =>
-          page.evaluate(() =>
-            Boolean(document.querySelector(".lc-emoji-picker__trigger").closest("[inert]")),
-          ),
-        )
-        .toBe(false)
       await expect(trigger(page)).toBeFocused()
     })
   })
@@ -165,13 +214,13 @@ test.describe("emoji picker keyboard", () => {
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/emoji")
-    await page.getByRole("button", { name: "Choose an emoji", exact: true }).focus()
+    await page.locator("[data-slot=emoji-picker-trigger]").first().focus()
     await page.keyboard.press("Enter")
     await expect(search(page)).toBeVisible()
     // The checks compare positions, so the panel has to be done growing and animating in.
     await page.waitForFunction(() => {
       const catalog = document.querySelector("[data-picker-catalog]")
-      return catalog && catalog.closest("[popover]").getAnimations().length === 0
+      return catalog && catalog.closest("dialog").getAnimations().length === 0
     })
   })
 
@@ -204,7 +253,7 @@ test.describe("emoji picker keyboard", () => {
     await move(page, "ArrowRight")
     await move(page, "ArrowDown")
     const stops = await page
-      .locator(".lc-emoji-picker__body button[data-emoji]")
+      .locator("[data-slot=picker-body] button[data-emoji]")
       .evaluateAll((buttons) => buttons.filter((button) => button.tabIndex === 0).length)
     expect(stops).toBe(1)
   })
@@ -230,7 +279,7 @@ test.describe("emoji picker keyboard", () => {
     await page.keyboard.type("pizza")
     await expect(search(page)).toHaveValue("pizza")
     await page.keyboard.press("Enter")
-    await expect(page.locator('input[name="project[emoji]"]')).toHaveValue("🍕")
+    await expect(page.locator('input[name="project[emoji]"]:checked')).toHaveValue("🍕")
   })
 
   test.describe("the tone menu", () => {

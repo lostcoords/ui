@@ -39,12 +39,3 @@ export function hidePopover(element) {
 
 export const isPopoverOpen = (element) =>
   element.matches(":popover-open") && !element.hasAttribute("data-closing")
-
-// Until the sheet and the pickers move onto the picker panel.
-export const supportsTopLayer = () => true
-export const hideTopLayer = hidePopover
-export function showTopLayer(element) {
-  if (!element.hasAttribute("popover")) element.setAttribute("popover", "manual")
-  showPopover(element)
-  return true
-}

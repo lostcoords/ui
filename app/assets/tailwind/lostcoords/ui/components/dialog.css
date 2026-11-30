@@ -75,16 +75,10 @@
     }
   }
 
-  /* Before the sizes, so a context dialog given one takes it. */
-  .lc-dialog--context { --lc-dialog-width: 22rem; }
-  .lc-dialog--sm { --lc-dialog-width: 24rem; }
-  .lc-dialog--md { --lc-dialog-width: 32rem; }
-  .lc-dialog--lg { --lc-dialog-width: 40rem; }
-  .lc-dialog--xl { --lc-dialog-width: 64rem; }
-
   /* A compact dialog that grows from where it was asked for: beside the control that opened it
      once lc-dialog has anchored it there ([data-anchored]), over a lighter scrim. */
   .lc-dialog--context {
+    --lc-dialog-width: 22rem;
     --lc-dialog-from: scale(0.96);
 
     @media (width >= 40rem) {
@@ -102,6 +96,12 @@
       backdrop-filter: none;
     }
   }
+
+  /* After the context dialog, so one given a size takes it. */
+  .lc-dialog--sm { --lc-dialog-width: 24rem; }
+  .lc-dialog--md { --lc-dialog-width: 32rem; }
+  .lc-dialog--lg { --lc-dialog-width: 40rem; }
+  .lc-dialog--xl { --lc-dialog-width: 64rem; }
 
   /* The host of a dialog and its trigger takes no box, so the trigger sits in the caller's row. */
   .lc-dialog-host { display: contents; }

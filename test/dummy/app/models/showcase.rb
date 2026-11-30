@@ -233,8 +233,9 @@ module Showcase
         Example.new(:list_choice, "Choice rows", :bare)
       ], %i[lc_list_section lc_list_group lc_list_row lc_list_choice lc_list_item lc_list_field lc_row_link]),
       Section.new(:emoji, "Emoji picker", "Search, categories and skin tones.", [
-        Example.new(:html, "Emoji picker", :panel)
-      ], %i[lc_emoji_picker])
+        Example.new(:html, "Emoji picker", :panel),
+        Example.new(:picker_panel, "Picker panel", :panel)
+      ], %i[lc_emoji_picker lc_picker_panel])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end
 

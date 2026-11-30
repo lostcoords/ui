@@ -40,6 +40,10 @@ en:
         retry: "Retry"
         error: "Could not copy. Select the text and copy it manually."
       emoji_picker:
+        results: "%{count} emoji found"
+        loading: "Loading emoji"
+        load_error: "Couldn't load the emoji."
+        retry: "Try again"
         recently_used: "Recently used"
         search_label: "Search emoji"
         search_placeholder: "Search emoji"

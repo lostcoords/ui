@@ -40,6 +40,10 @@ ja:
         retry: "再試行"
         error: "コピーできませんでした。テキストを選択して手動でコピーしてください。"
       emoji_picker:
+        results: "%{count}件の絵文字"
+        loading: "絵文字を読み込み中"
+        load_error: "絵文字を読み込めませんでした。"
+        retry: "再試行"
         recently_used: "最近使った絵文字"
         search_label: "絵文字を検索"
         search_placeholder: "絵文字を検索"

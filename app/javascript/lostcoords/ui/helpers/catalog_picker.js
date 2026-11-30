@@ -1,26 +1,33 @@
-import { holdScroll } from "lostcoords/ui/helpers/dismiss_stack"
-import { FloatingPanel } from "lostcoords/ui/helpers/floating_panel"
-import { inertOutside } from "lostcoords/ui/helpers/focus"
+import { Controller } from "@hotwired/stimulus"
+import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
+import { place } from "lostcoords/ui/helpers/place"
 import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_focus"
-import { SHEET_TIMING, sheetDuration } from "lostcoords/ui/helpers/sheet_motion"
-import { hideTopLayer, showTopLayer, supportsTopLayer } from "lostcoords/ui/helpers/top_layer"
 import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
 
 const catalogs = new Map()
 const MAX_RESULTS = 250
 let pickers = 0
 
-export class CatalogPicker extends FloatingPanel {
+// A picker over a catalog too long to render with the page: a trigger opens lc_picker_panel, a
+// modal dialog (a sheet on phones, beside the trigger from sm up), and the catalog arrives as
+// HTML from catalogUrl, once per URL for every picker on the page. It searches the catalog,
+// follows its sections with the tabs and moves through the options as one listbox. A subclass
+// says what an option is (optionKey), builds a result (resultButton) and marks the chosen one
+// (syncOptions).
+export class CatalogPicker extends Controller {
   static targets = [
+    "trigger",
+    "panel",
     "body",
     "searchInput",
-    "empty",
-    "tabs",
     "tab",
     "results",
     "resultsGrid",
     "resultsCount",
-    "preview",
+    "empty",
+    "loading",
+    "error",
+    "status",
   ]
   static values = { catalogUrl: String }
 
@@ -28,170 +35,64 @@ export class CatalogPicker extends FloatingPanel {
   static previewTargets = []
 
   connect() {
-    super.connect()
     this.entries = []
     this.onBodyScroll = this.onBodyScroll.bind(this)
-    // Tab out of the desktop panel closes it; moving to its own trigger doesn't.
-    this.closeOnFocusOut = (event) => {
-      if (event.relatedTarget && !this.element.contains(event.relatedTarget)) this.close()
-    }
+    this.onClose = () => this.closed()
     this.defaultPreview = this.previewFields.map((field) => field?.textContent.trim() ?? "")
   }
 
   disconnect() {
-    this.releaseScroll?.()
-    this.removeSheetGuard()
-    this.disconnectObserver()
-    super.disconnect()
+    this.closed()
   }
 
-  show() {
-    this.popoverTarget.hidden = false
-    super.show()
+  toggle(event) {
+    event?.preventDefault()
+    this.isOpen ? this.close() : this.open(event?.currentTarget)
+  }
+
+  // opener: what the panel opens beside, the trigger unless another control asks.
+  open(opener) {
+    if (this.isOpen) return
+
+    const panel = this.panelTarget
+    this.panel = panel
+    const anchor = opener instanceof Element ? opener : this.triggerTarget
+    openDialog(panel, { close: () => this.close() })
+    panel.addEventListener("close", this.onClose)
+    // Across the breakpoint the panel is another thing in another place, so it closes.
+    this.breakpoint = window.matchMedia("(width < 40rem)")
+    this.breakpoint.addEventListener("change", this.onClose)
+    if (!isSheetViewport()) this.stopPlacing = place(panel, anchor)
+
     this.syncOptions()
     this.resetPreview()
-    this.loadPopover()
-
-    if (this.isSheet) {
-      this.showSheet()
-      this.releaseScroll ??= holdScroll()
-      this.addSheetGuard()
-      this.holdPage()
-    } else {
-      this.resetPopoverPosition()
-      this.positionPopover()
-      this.popoverTarget.addEventListener("focusout", this.closeOnFocusOut)
-      this.focusSearch()
-    }
+    this.loadCatalog()
+    // A phone keeps focus on the sheet, so the keyboard stays down until the field is tapped.
+    if (!isSheetViewport() && this.hasSearchInputTarget)
+      this.searchInputTarget.focus({ preventScroll: true })
   }
 
-  // The phone sheet blocks the page, so it is a modal dialog: the rest of the page is inert and
-  // focus moves to the sheet itself, which keeps the on-screen keyboard down until a field is
-  // tapped. Closing hands focus back to the opener (FloatingPanel#closeNow).
-  holdPage() {
-    const sheet = this.popoverTarget
-    sheet.setAttribute("aria-modal", "true")
-    if (!sheet.hasAttribute("tabindex")) sheet.setAttribute("tabindex", "-1")
-    this.releasePage = inertOutside(sheet)
-    sheet.focus({ preventScroll: true })
-  }
-
-  releaseHeldPage() {
-    this.releasePage?.()
-    this.releasePage = null
-    this.popoverTarget.removeAttribute("aria-modal")
-  }
-
+  // Settles once the panel has left.
   close() {
-    if (!this.isOpen || this.sheetClosing) return
-    this.sheetClosing = true
-    this.slideSheetOut(() => {
-      this.sheetClosing = false
-      this.closeNow()
-    })
+    return this.panel ? closeDialog(this.panel) : Promise.resolve()
   }
 
-  hide() {
-    this.releaseHeldPage()
-    this.popoverTarget.removeEventListener("focusout", this.closeOnFocusOut)
-    this.popoverTarget.style.transition = ""
-    this.popoverTarget.style.transform = ""
-    super.hide()
-  }
+  closed() {
+    const panel = this.panel
+    if (!panel) return
 
-  afterClose() {
-    this.hideSheet()
-    this.removeSheetGuard()
-    this.releaseScroll?.()
-    this.releaseScroll = null
-    this.resetPopoverPosition()
+    this.panel = null
+    panel.removeEventListener("close", this.onClose)
+    this.breakpoint.removeEventListener("change", this.onClose)
+    if (panel.open) panel.close()
+    this.stopPlacing?.()
+    this.stopPlacing = null
+    panel.style.left = ""
+    panel.style.top = ""
+    delete panel.dataset.placed
+    this.unobserveSections()
     this.resetSearch()
     this.resetPreview()
-    this.disconnectObserver()
-  }
-
-  // Slid out from JS so the close animates on every path (backdrop tap, Escape,
-  // selection) and in browsers that don't honor the CSS `allow-discrete` close.
-  slideSheetOut(done) {
-    const pop = this.popoverTarget
-    const { duration, transition, offscreen } = this.sheetMotion
-
-    if (
-      !this.isSheet ||
-      !duration ||
-      !this.supportsPopover ||
-      !pop.matches(":popover-open") ||
-      this.alreadySlidOff(pop)
-    ) {
-      done()
-      return
-    }
-
-    let settled = false
-    const finish = () => {
-      if (settled) return
-      settled = true
-      pop.removeEventListener("transitionend", onEnd)
-      done()
-    }
-    const onEnd = (event) => {
-      if (event.target === pop && event.propertyName === "transform") finish()
-    }
-
-    pop.addEventListener("transitionend", onEnd)
-    pop.style.transition = transition
-    window.requestAnimationFrame(() => {
-      pop.style.transform = offscreen
-    })
-    window.setTimeout(finish, duration + 100)
-  }
-
-  runAfterSheetClose(fn) {
-    const delay = this.isSheet && this.supportsPopover ? this.sheetMotion.settle : 0
-    delay ? window.setTimeout(fn, delay) : fn()
-  }
-
-  alreadySlidOff(pop) {
-    const transform = window.getComputedStyle(pop).transform
-    if (transform === "none") return false
-    try {
-      return new DOMMatrixReadOnly(transform).m42 > 8
-    } catch {
-      return false
-    }
-  }
-
-  showSheet() {
-    if (this.popoverTarget.getAttribute("popover") !== "manual")
-      this.popoverTarget.setAttribute("popover", "manual")
-    showTopLayer(this.popoverTarget)
-  }
-
-  hideSheet() {
-    if (this.supportsPopover) hideTopLayer(this.popoverTarget)
-    else this.popoverTarget.hidden = true
-  }
-
-  // A non-modal popover's ::backdrop doesn't block input, so a tap in the dimmed
-  // area would activate whatever sits behind the sheet. Swallow it and close.
-  addSheetGuard() {
-    this.sheetGuard = (event) => {
-      if (this.popoverTarget.contains(event.target)) return
-      event.stopPropagation()
-      if (event.type === "click") {
-        event.preventDefault()
-        this.close()
-      }
-    }
-    document.addEventListener("pointerdown", this.sheetGuard, true)
-    document.addEventListener("click", this.sheetGuard, true)
-  }
-
-  removeSheetGuard() {
-    if (!this.sheetGuard) return
-    document.removeEventListener("pointerdown", this.sheetGuard, true)
-    document.removeEventListener("click", this.sheetGuard, true)
-    this.sheetGuard = null
   }
 
   filter() {
@@ -270,11 +171,12 @@ export class CatalogPicker extends FloatingPanel {
 
   applyFilter(query) {
     const normalizedQuery = query.toString().trim().toLocaleLowerCase()
-    this.popoverTarget.toggleAttribute("data-searching", !!normalizedQuery)
+    this.panelTarget.toggleAttribute("data-searching", !!normalizedQuery)
 
     if (!normalizedQuery) {
       if (this.hasResultsTarget) this.resultsTarget.hidden = true
       if (this.hasEmptyTarget) this.emptyTarget.hidden = true
+      this.announce("")
       this.syncGridStop()
       return
     }
@@ -296,8 +198,16 @@ export class CatalogPicker extends FloatingPanel {
     this.resultsCountTarget.textContent = matches.length
     this.resultsTarget.hidden = matches.length === 0
     if (this.hasEmptyTarget) this.emptyTarget.hidden = matches.length > 0
+    const found = this.hasStatusTarget ? this.statusTarget.dataset.template : ""
+    const none = this.hasEmptyTarget ? this.emptyTarget.textContent.trim() : ""
+    this.announce(matches.length ? found.replace("%{count}", matches.length) : none)
     this.bodyTarget.scrollTop = 0
     this.syncGridStop()
+  }
+
+  // Says how many options a search found, for someone who can't see the grid change.
+  announce(text) {
+    if (this.hasStatusTarget) this.statusTarget.textContent = text
   }
 
   score(entry, query) {
@@ -312,50 +222,48 @@ export class CatalogPicker extends FloatingPanel {
     return score
   }
 
-  focusSearch() {
-    if (!this.hasSearchInputTarget) return
-
-    window.requestAnimationFrame(() => {
-      if (this.isOpen) this.searchInputTarget.focus({ preventScroll: true })
-    })
-  }
-
   resetSearch() {
     if (this.hasSearchInputTarget) this.searchInputTarget.value = ""
-    this.popoverTarget.removeAttribute("data-searching")
+    this.panelTarget.removeAttribute("data-searching")
     if (this.hasResultsTarget) this.resultsTarget.hidden = true
     if (this.hasEmptyTarget) this.emptyTarget.hidden = true
+    this.announce("")
   }
 
-  async loadPopover() {
+  // The catalog is fetched once and cloned into each picker that opens. While it loads the body
+  // shows a spinner; a failed load says so and offers to try again.
+  async loadCatalog() {
     const existing = this.catalogElement
-    if (existing) {
-      this.activateCatalog(existing)
-      return
-    }
+    if (existing) return this.activateCatalog(existing)
     if (this.loadingCatalog || !this.hasCatalogUrlValue) return
 
     this.loadingCatalog = true
+    this.showLoad("loading")
     try {
-      await this.fetchCatalog()
-      const template = catalogs.get(this.catalogUrlValue)?.template
-      if (!template || !this.isOpen) return
+      const template = await this.fetchCatalog()
+      if (!this.isOpen) return
+      if (!template) return this.showLoad("error")
 
       const catalog = document.createElement("div")
-      catalog.className = this.constructor.catalogClass
+      catalog.className = this.constructor.catalogClass ?? ""
       catalog.dataset.pickerCatalog = ""
       catalog.appendChild(template.content.cloneNode(true))
-
-      if (this.catalogAnchor) {
-        this.catalogAnchor.insertAdjacentElement("afterend", catalog)
-      } else {
-        this.listbox.prepend(catalog)
-      }
-
+      if (this.catalogAnchor) this.catalogAnchor.after(catalog)
+      else this.listbox.prepend(catalog)
+      this.showLoad(null)
       this.activateCatalog(catalog)
     } finally {
       this.loadingCatalog = false
     }
+  }
+
+  retry() {
+    this.loadCatalog()
+  }
+
+  showLoad(state) {
+    if (this.hasLoadingTarget) this.loadingTarget.hidden = state !== "loading"
+    if (this.hasErrorTarget) this.errorTarget.hidden = state !== "error"
   }
 
   activateCatalog(catalog) {
@@ -368,8 +276,7 @@ export class CatalogPicker extends FloatingPanel {
 
   indexCatalog(catalog) {
     const buttons = catalog.querySelectorAll(this.optionSelector)
-    const index = catalogs.get(this.catalogUrlValue)?.index || []
-    this.entries = index.map((row, i) => ({ ...row, button: buttons[i] }))
+    this.entries = this.catalogIndex.map((row, i) => ({ ...row, button: buttons[i] }))
   }
 
   indexOption(button) {
@@ -385,43 +292,27 @@ export class CatalogPicker extends FloatingPanel {
     }
   }
 
-  preloadCatalog() {
-    if (!this.hasCatalogUrlValue || catalogs.has(this.catalogUrlValue)) return
-
-    catalogs.set(this.catalogUrlValue, {})
-    const preload = () => this.fetchCatalog()
-
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(preload, { timeout: 2500 })
-    } else {
-      window.setTimeout(preload, 1200)
-    }
-  }
-
+  // Resolves to the catalog's template, or null when it couldn't be loaded; a failed load is
+  // forgotten, so the next open asks again.
   fetchCatalog() {
     const url = this.catalogUrlValue
-    const catalog = catalogs.get(url) || {}
+    const catalog = catalogs.get(url) ?? {}
     catalogs.set(url, catalog)
 
-    catalog.request ||= fetch(url, {
-      headers: { Accept: "text/html" },
-      credentials: "same-origin",
-    })
-      .then((response) => (response.ok ? response.text() : null))
+    catalog.request ||= fetch(url, { headers: { Accept: "text/html" }, credentials: "same-origin" })
+      .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
       .then((html) => {
-        if (!html) return
         const template = document.createElement("template")
         template.innerHTML = html
         catalog.index = Array.from(
           template.content.querySelectorAll(this.optionSelector),
           (button) => this.indexOption(button),
         )
-        catalog.template = template
+        return template
       })
-      .catch(() => {})
-      // A failed load is forgotten, so the next open asks again.
-      .finally(() => {
-        if (!catalog.template) catalog.request = null
+      .catch(() => {
+        catalog.request = null
+        return null
       })
     return catalog.request
   }
@@ -450,12 +341,12 @@ export class CatalogPicker extends FloatingPanel {
   }
 
   observeSections() {
-    this.disconnectObserver()
+    this.unobserveSections()
     this.bodyTarget.addEventListener("scroll", this.onBodyScroll, { passive: true })
     this.updateActiveSectionFromScroll()
   }
 
-  disconnectObserver() {
+  unobserveSections() {
     if (this.hasBodyTarget) this.bodyTarget.removeEventListener("scroll", this.onBodyScroll)
     if (this.scrollFrame) window.cancelAnimationFrame(this.scrollFrame)
     this.scrollFrame = null
@@ -471,7 +362,7 @@ export class CatalogPicker extends FloatingPanel {
   }
 
   updateActiveSectionFromScroll() {
-    if (!this.hasBodyTarget || this.popoverTarget.hasAttribute("data-searching")) return
+    if (!this.hasBodyTarget || this.panelTarget.hasAttribute("data-searching")) return
 
     const scrollTop = this.bodyTarget.scrollTop
     const sections = Array.from(this.bodyTarget.querySelectorAll("[data-section]")).filter(
@@ -488,15 +379,14 @@ export class CatalogPicker extends FloatingPanel {
     if (!this.hasTabTarget) return
     this.tabTargets.forEach((tab) => {
       const active = tab.dataset.targetSection === key
-      if (active) tab.setAttribute("aria-current", "true")
+      if (active) tab.setAttribute("aria-current", "location")
       else tab.removeAttribute("aria-current")
-      if (active) tab.scrollIntoView({ block: "nearest", inline: "nearest" })
     })
   }
 
   preview(event) {
     const button = event.target.closest(this.optionSelector)
-    if (!button || !this.popoverTarget.contains(button)) return
+    if (!button || !this.panelTarget.contains(button)) return
 
     this.setPreview(this.previewFor(button))
   }
@@ -513,8 +403,16 @@ export class CatalogPicker extends FloatingPanel {
 
   syncOptions() {}
 
+  get isOpen() {
+    return Boolean(this.panel?.open)
+  }
+
   get catalogAnchor() {
     return null
+  }
+
+  get catalogIndex() {
+    return catalogs.get(this.catalogUrlValue)?.index ?? []
   }
 
   // The options are one listbox (role="listbox" in the body); its sections are groups.
@@ -532,28 +430,6 @@ export class CatalogPicker extends FloatingPanel {
 
   get previewFields() {
     return this.constructor.previewTargets.map((name) => this.targets.find(name))
-  }
-
-  get sheetMotion() {
-    const duration = sheetDuration()
-    return {
-      duration,
-      settle: duration,
-      transition: `transform ${SHEET_TIMING}`,
-      offscreen: "translateY(var(--lc-sheet-offscreen))",
-    }
-  }
-
-  get isSheet() {
-    return isSheetViewport()
-  }
-
-  get lifts() {
-    return this.liftValue && !this.isSheet
-  }
-
-  get supportsPopover() {
-    return supportsTopLayer()
   }
 
   get searchQuery() {

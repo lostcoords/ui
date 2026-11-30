@@ -1,4 +1,4 @@
-import { expect, ready, settled, test, visit } from "./support.js"
+import { expect, settled, test, visit } from "./support.js"
 
 test.describe("sheets", () => {
   // Presses the mouse at the sheet's top edge, moves to toY in 40px steps and lets go there.

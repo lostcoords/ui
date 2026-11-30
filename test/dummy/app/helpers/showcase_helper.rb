@@ -87,7 +87,7 @@ module ShowcaseHelper
     return "Native HTML attributes; class:, data: and aria: merge with defaults" if %i[attrs attributes].include?(parameter)
     return "Captured Rails ERB content" if showcase_parameters(signature).to_h[parameter] == "Captured block"
     return "fit · medium large · large" if parameter == :detents
-    return "GET URL for lazy-loaded emoji catalog HTML" if parameter == :catalog_url
+    return "Your own copy of the catalog; the engine serves one by default" if parameter == :catalog_url
     return "Accessible name, visible where applicable" if parameter == :label
     return "true · false" if %w[true false].include?(showcase_parameters(signature).to_h[parameter])
 

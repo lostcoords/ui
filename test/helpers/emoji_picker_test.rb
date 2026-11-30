@@ -2,36 +2,98 @@ require "test_helper"
 
 module Lostcoords::Ui
   class EmojiPickerTest < HelperTest
-    test "emoji pickers preserve Rails form names and extend runtime attributes" do
-      form = ActionView::Helpers::FormBuilder.new(:project, nil, view, {})
-      html = fragment(view.lc_emoji_picker(form: form, field: :emoji, label: "Choose a symbol", catalog_url: "/emoji-catalog", quick: [ "✨" ], id: "symbol", data: { controller: "autosave", action: "change->autosave#save" }))
-      assert_equal "lc-emoji-picker autosave", html.at_css("#symbol")["data-controller"]
-      assert_equal "project[emoji]", html.at_css("input[type=hidden]")["name"]
-      assert_equal "/emoji-catalog", html.at_css("#symbol")["data-lc-emoji-picker-catalog-url-value"]
-      assert_equal "change->autosave#save", html.at_css("#symbol")["data-action"]
+    def picker(**options)
+      fragment(view.lc_emoji_picker(name: "project[emoji]", label: "Icon", **options))
     end
 
-    test "emoji pickers take the host's picker, trigger and popover classes" do
-      form = ActionView::Helpers::FormBuilder.new(:project, nil, view, {})
-      html = fragment(view.lc_emoji_picker(form: form, field: :emoji, label: "Choose a symbol", catalog_url: "/emoji-catalog", id: "symbol",
-        picker_class: "inline-flex", trigger_class: "size-11", popover_class: "host-surface"))
-      assert_includes html.at_css("#symbol")["class"].split, "inline-flex"
-      assert_includes html.at_css(".lc-emoji-picker__trigger")["class"].split, "size-11"
-      assert_includes html.at_css(".lc-emoji-picker__popover")["class"].split, "host-surface"
+    test "the picker is a labelled group whose quick choices are radios of the field's name" do
+      html = picker(quick: %w[✨ 🍣], data: { controller: "autosave", action: "lc-emoji-picker:change->autosave#save" })
+      root = html.at_css("div.lc-emoji-picker[role=group]")
+      radios = root.css("> label.lc-emoji-picker-choice > input[type=radio]")
+
+      assert_equal [ "Icon", "lc-emoji-picker autosave", "lc-emoji-picker:change->autosave#save" ], [ root["aria-label"], root["data-controller"], root["data-action"] ]
+      assert_equal [ %w[project[emoji] ✨ sparkles], %w[project[emoji] 🍣 sushi] ], radios.map { |radio| [ radio["name"], radio["value"], radio["aria-label"] ] }
+      assert_equal [ true, false ], radios.map { |radio| radio.key?("checked") }
+      assert_nil radios.first["id"]
+      custom = root.at_css("> input[type=radio][hidden][data-lc-emoji-picker-target=custom]")
+      assert_equal [ "project[emoji]", "", false ], [ custom["name"], custom["value"], custom.key?("checked") ]
+      assert_match %r{\A/lostcoords/ui/emoji/en/}, root["data-lc-emoji-picker-catalog-url-value"]
+      assert_equal "/own", picker(catalog_url: "/own").at_css(".lc-emoji-picker")["data-lc-emoji-picker-catalog-url-value"]
     end
 
-    test "a large emoji picker widens its desktop popover" do
-      form = ActionView::Helpers::FormBuilder.new(:project, nil, view, {})
-      wide = fragment(view.lc_emoji_picker(form: form, field: :emoji, label: "Choose a symbol", catalog_url: "/emoji-catalog", id: "symbol", popover_size: :lg))
-      assert_includes wide.at_css("#symbol")["class"].split, "[--lc-emoji-picker-popover-width:28rem]"
-      assert_raises(ArgumentError) { view.lc_emoji_picker(form: form, field: :emoji, label: "Symbol", catalog_url: "/c", popover_size: :xl) }
+    test "the trigger is named by the label and the picked emoji, and opens the panel" do
+      plain = picker(quick: %w[✨ 🍣]).at_css("button[data-slot=emoji-picker-trigger]")
+      assert_equal [ "＋", "Icon", "false", "dialog", "project-emoji-picker", "lc-emoji-picker#toggle" ],
+        [ plain.text, plain["aria-label"], plain["aria-pressed"], plain["aria-haspopup"], plain["aria-controls"], plain["data-action"] ]
+
+      html = picker(quick: %w[✨ 🍣], value: "🐱", trigger_attributes: { class: "size-12" })
+      picked = html.at_css("button[data-slot=emoji-picker-trigger]")
+      assert_equal [ "🐱", "Icon: cat face", "true" ], [ picked.text, picked["aria-label"], picked["aria-pressed"] ]
+      assert_equal %w[lc-emoji-picker-choice size-12], picked["class"].split
+      assert_equal [ "🐱", true ], html.at_css("[data-lc-emoji-picker-target=custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
+      assert_equal [ "", true ], picker.at_css("[data-lc-emoji-picker-target=custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
     end
 
-    test "an independently included helper translates its categories" do
-      helper = Class.new { include EmojiPickerHelper }.new
-      I18n.with_locale(:ja) do
-        assert_equal "表情と感情", helper.lc_emoji_picker_groups.first.fetch(:name)
-      end
+    test "the panel is a picker panel with a search, a tone menu, category tabs and a listbox" do
+      html = picker(quick: %w[✨], recent: %w[🐱 🐱 🍣], size: :lg, panel_attributes: { class: "host" })
+      panel = html.at_css("dialog#project-emoji-picker[data-slot=picker-panel]")
+
+      assert_equal %w[lc-sheet lc-picker-panel lc-picker-panel--lg lc-glass lc-glass--picker host], panel["class"].split
+      assert_equal [ "Icon", "panel", "lc-sheet" ], [ panel["aria-label"], panel["data-lc-emoji-picker-target"], panel["data-controller"] ]
+      assert_equal %w[picker-search picker-tabs picker-body picker-footer], panel.css("> [data-slot^=picker-]").map { |part| part["data-slot"] }
+      assert_equal "Search emoji", panel.at_css("[data-slot=picker-search] input[type=search]")["aria-label"]
+      assert_equal %w[Default Light Medium-light Medium Medium-dark Dark], panel.css("[role=menuitemradio]").map { |tone| tone.text.strip.delete_prefix("✋").sub(/\A\p{Emoji_Modifier}/, "").strip }
+      tabs = panel.css("nav[aria-label='Emoji categories'] a")
+      assert_equal 10, tabs.size
+      assert_equal [ "Recently used", "recent" ], [ tabs.first["aria-label"], tabs.first["data-target-section"] ]
+      recent = panel.at_css("[role=listbox][aria-label=Icon] > section[data-section=recent]")
+      assert_equal [ [ "🐱", "cat face" ], [ "🍣", "sushi" ] ], recent.css("button[role=option]").map { |option| [ option["data-emoji"], option["aria-label"] ] }
+      assert panel.at_css("section[data-lc-emoji-picker-target=results][hidden] [data-lc-emoji-picker-target=resultsGrid]")
+      assert_equal "%{count} emoji found", panel.at_css("p[role=status]")["data-template"]
+      assert panel.at_css("[data-slot=emoji-picker-loading][hidden] [role=status]")
+      assert_equal "Try again", panel.at_css("[data-slot=emoji-picker-error][hidden] button").text.strip
+
+      empty = picker
+      assert empty.at_css("section[data-section=recent]").key?("hidden"), "an empty recent section still renders, for recents the browser remembers"
+      assert empty.at_css("a[data-target-section=recent]").key?("hidden")
+    end
+
+    test "form.emoji_picker takes the name and the value from the model" do
+      model = Struct.new(:icon).new("🍣")
+      html = fragment(view.render(inline: "<%= lc_form_with model: model, scope: :project, url: '/' do |form| %><%= form.emoji_picker :icon, label: 'Icon', quick: %w[✨ 🍣] %><% end %>", locals: { model: model }))
+      assert_equal "🍣", html.at_css("input[type=radio][name='project[icon]'][checked]")["value"]
+      assert html.at_css("dialog#project_icon-picker")
+
+      blank = render("<%= lc_form_with url: '/' do |form| %><%= form.emoji_picker :icon, label: 'Icon' %><% end %>")
+      assert_equal "", blank.at_css("input[type=radio][name=icon][checked]")["value"]
+    end
+
+    test "the 0.17 arguments say what replaced them, and unknown sizes raise" do
+      assert_raises(ArgumentError) { view.lc_emoji_picker(label: "Icon") }
+      assert_raises(ArgumentError) { picker(size: :xl) }
+      assert_raises(ArgumentError) { picker(trigger_attributes: nil, panel_attributes: { surface: :glass }) }
+    end
+  end
+
+  class EmojiCatalogTest < ActiveSupport::TestCase
+    test "the catalog names its categories in the reader's language and finds kana by romaji" do
+      assert_equal "表情と感情", I18n.with_locale(:ja) { EmojiCatalog.localized_groups.first.fetch(:name) }
+      assert_equal "neko", EmojiCatalog.kana_to_romaji("ねこ")
+      assert_includes EmojiCatalog.search_text_for("🐱"), "neko"
+      assert EmojiCatalog.toneable?("👍")
+      refute_equal EmojiCatalog.version(:en), EmojiCatalog.version(:ja)
+    end
+  end
+
+  class EmojiCatalogRouteTest < ActionDispatch::IntegrationTest
+    test "the engine serves the catalog for a locale at its version, cached for good" do
+      get "/lostcoords/ui/emoji/ja/#{EmojiCatalog.version(:ja)}"
+
+      assert_response :success
+      assert_match(/immutable/, response.headers["Cache-Control"])
+      assert_select "section[role=group][aria-label='表情と感情'] button[role=option][data-emoji][data-search-name]"
+      get "/lostcoords/ui/emoji/ja/old"
+      assert_response :not_found
     end
   end
 end

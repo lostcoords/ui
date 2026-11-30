@@ -15,6 +15,13 @@ module Lostcoords::Ui
       app.config.importmap.cache_sweepers << root.join("app/javascript")
     end
 
+    # The emoji picker's catalog. The route is prepended, so a host's catch-all can't shadow it.
+    initializer "lostcoords.ui.routes" do |app|
+      app.routes.prepend do
+        get "/lostcoords/ui/emoji/:locale/:version", to: "lostcoords/ui/emoji_catalog#show", as: :lostcoords_ui_emoji_catalog, format: false, constraints: { version: %r{[^/]+} }
+      end
+    end
+
     initializer "lostcoords.ui.helpers" do
       ActiveSupport.on_load(:action_view) { include Lostcoords::Ui::Helpers }
     end

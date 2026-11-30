@@ -1,3 +1,2 @@
-<%= fields_for :project do |form| %>
-  <%= lc_emoji_picker form: form, field: :emoji, value: "✨", quick: %w[🥝 🍣 🍜 ☕], label: "Choose an emoji", catalog_url: "/emoji-catalog.html" %>
-<% end %>
+<%# The docs are a static export, so they point the picker at an exported copy of the catalog. An app leaves catalog_url: out: the engine serves it. %>
+<%= lc_emoji_picker name: "project[emoji]", id: "EXAMPLE_ID-picker", value: "✨", quick: %w[🥝 🍣 🍜 ☕], label: "Choose an emoji", catalog_url: "/emoji-catalog.html" %>

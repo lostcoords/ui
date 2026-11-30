@@ -9,11 +9,11 @@
 @import "../lostcoords/ui/components/collapsible.css";
 @import "../lostcoords/ui/components/copy-button.css";
 @import "../lostcoords/ui/components/dialog.css";
+@import "../lostcoords/ui/components/picker-panel.css";
 @import "../lostcoords/ui/components/emoji-picker.css";
 @import "../lostcoords/ui/components/field.css";
 @import "../lostcoords/ui/components/glass.css";
 @import "../lostcoords/ui/components/layout.css";
-@import "../lostcoords/ui/components/popover.css";
 @import "../lostcoords/ui/components/prose.css";
 @import "../lostcoords/ui/components/search.css";
 @import "../lostcoords/ui/components/sheet.css";

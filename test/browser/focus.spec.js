@@ -132,12 +132,11 @@ test.describe("focus returns to the control that opened a panel", () => {
 
   test.describe("an emoji picker", () => {
     test("choosing an emoji with the mouse returns focus without a ring", async ({ page }) => {
-      test.fixme(true, "P7")
       await visit(page, "components/emoji")
-      const picker = page.getByRole("button", { name: "Choose an emoji", exact: true }).first()
+      const picker = page.locator("[data-slot=emoji-picker-trigger]").first()
       await picker.click()
-      await page.locator(".lc-emoji-picker__body button[data-emoji]").first().click()
-      await expect(page.locator(".lc-emoji-picker__popover[data-open]")).toHaveCount(0)
+      await page.locator("[data-slot=picker-body] button[data-emoji]").first().click()
+      await expect(page.locator("dialog.lc-picker-panel[open]")).toHaveCount(0)
       await expect.poll(() => focusState(picker)).toEqual({ here: true, ring: false })
     })
   })

@@ -4,8 +4,6 @@ test.describe("axe", () => {
   // Tests a known kit defect fails today, by the finding that owns the fix. A key is a page (its
   // three resting scans) or one whole test title. Delete a line when its finding is fixed.
   const KNOWN = {
-    "components/emoji: open overlays have no axe violations":
-      "P7: the picker moves onto lc_picker_panel",
     "components/button: the whole page, docs chrome included, has no axe violations":
       "QUALITY-3: the lc_search trigger's aria-label hides its visible text",
   }
@@ -41,7 +39,7 @@ test.describe("axe", () => {
   const TRIGGERS = `${EXAMPLES} :is([aria-haspopup][data-action], [popovertarget])`
   // The emoji grid is 1,923 buttons of one kind in nine sections, and axe compares each with its
   // neighbours: the whole grid takes minutes. The first section stands for the other eight.
-  const REPEATS = "[data-lc-emoji-picker-target=popover] [data-section] ~ [data-section]"
+  const REPEATS = "[data-lc-emoji-picker-target=panel] [data-section] ~ [data-section]"
 
   const open = async (page, path, theme) => {
     await page.addInitScript((theme) => localStorage.setItem("lostcoords-ui:theme", theme), theme)

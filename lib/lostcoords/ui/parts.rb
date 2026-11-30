@@ -106,6 +106,15 @@ module Lostcoords::Ui
       end
     end
 
+    # The parts of a picker panel, top to bottom. Only the body scrolls.
+    class PickerPanel < Base
+      %w[search tabs body footer].each do |name|
+        define_method(name) do |**attributes, &block|
+          view.content_tag((name == "footer" ? :footer : :div), view.capture(&block), **attrs({ data: { slot: "picker-#{name}" } }, attributes))
+        end
+      end
+    end
+
     class Toast < Base
       attr_reader :rendered_action
 

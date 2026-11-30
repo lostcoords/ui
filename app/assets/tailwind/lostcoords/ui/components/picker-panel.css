@@ -1,0 +1,107 @@
+/* lc_picker_panel: a search field over tabs over a scrolling body of options. A modal <dialog>:
+   a sheet on phones (sheet.css), and from sm up a panel beside its trigger, where place() puts
+   it, over a backdrop that shows the page as it is. Its height is set, not fitted: the options
+   arrive after it opens, and a panel that grew would jump. */
+@layer components.lc {
+  .lc-picker-panel {
+    --lc-picker-panel-width: 22rem;
+
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    color: var(--popover-foreground);
+
+    &[open] { display: flex; }
+
+    @media (width >= 40rem) {
+      --lc-picker-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
+
+      inline-size: min(var(--lc-picker-panel-width), calc(100vw - --spacing(8)));
+      block-size: min(28rem, calc(100dvh - --spacing(24)));
+      margin: auto;
+      border-radius: --theme(--radius-3xl inline);
+      opacity: 0;
+      transform: var(--lc-picker-panel-from);
+      transform-origin: top;
+      transition:
+        opacity var(--lc-motion-feedback) var(--lc-ease-out-expo),
+        transform var(--lc-motion-feedback) var(--lc-ease-out-expo),
+        display var(--lc-motion-feedback) allow-discrete,
+        overlay var(--lc-motion-feedback) allow-discrete;
+
+      /* Beside its trigger once place() has put it there; in the middle of the screen until then. */
+      &[data-placed] {
+        inset: auto;
+        margin: 0;
+      }
+
+      &[data-placed="top"] {
+        --lc-picker-panel-from: translateY(var(--spacing)) scale(0.98);
+
+        transform-origin: bottom;
+      }
+
+      &[open]:not([data-closing]) {
+        opacity: 1;
+        transform: none;
+
+        @starting-style {
+          opacity: 0;
+          transform: var(--lc-picker-panel-from);
+        }
+      }
+
+      &::backdrop { background: transparent; }
+
+      /* The panel still fades; it no longer moves or grows. */
+      @media (prefers-reduced-motion: reduce) { --lc-picker-panel-from: none; }
+    }
+
+    & > [data-slot="picker-search"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      padding: --spacing(3) --spacing(3) --spacing(2);
+    }
+
+    & > [data-slot="picker-tabs"] {
+      flex-shrink: 0;
+      padding: 0 --spacing(3) --spacing(2);
+    }
+
+    & > [data-slot="picker-body"] {
+      position: relative;
+      flex: 1;
+      min-block-size: 0;
+      padding: 0 --spacing(3) --spacing(3);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    & > [data-slot="picker-footer"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      min-block-size: --spacing(11);
+      padding: --spacing(1.5) --spacing(4);
+
+      @apply lc-hairline-t;
+    }
+
+    /* A search hides the tabs: its results are one list. */
+    &[data-searching] > [data-slot="picker-tabs"] { display: none; }
+  }
+
+  .lc-picker-panel--lg { --lc-picker-panel-width: 28rem; }
+}
+
+@layer components.lc-context {
+  @media (width < 40rem) {
+    .lc-picker-panel.lc-sheet {
+      block-size: min(calc(var(--lc-sheet-floor, 100svh) * 0.72), 34rem);
+      overflow: hidden;
+    }
+  }
+}

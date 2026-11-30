@@ -12,4 +12,5 @@ Kiln.pages do
   params :component, -> { Showcase.sections.map { { component: it.id } } }
   params :block, blocks
   params :block_preview, blocks
+  skip :lostcoords_ui_emoji_catalog, reason: "the docs export their own copy at /emoji-catalog.html"
 end

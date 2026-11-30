@@ -44,6 +44,6 @@ class HomeController < ApplicationController
   end
 
   def emoji_catalog
-    render partial: "lostcoords/ui/components/emoji_picker_grid"
+    render template: "lostcoords/ui/emoji_catalog/show", layout: false
   end
 end

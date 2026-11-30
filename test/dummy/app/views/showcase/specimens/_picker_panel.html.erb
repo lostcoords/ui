@@ -1,0 +1,19 @@
+<%# The panel alone, opened by lc-dialog. A picker of your own opens it from a controller that extends CatalogPicker, which also places it beside its trigger. %>
+<div data-controller="lc-dialog">
+  <%= lc_button "Choose a colour", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-colours" }, data: { action: "lc-dialog#open" } %>
+  <%= lc_picker_panel id: "EXAMPLE_ID-colours", label: "Colours", data: { lc_dialog_target: "dialog" } do |panel| %>
+    <%= panel.search do %>
+      <%= lc_input type: :search, variant: :filled, icon: "magnifying-glass", placeholder: "Search colours", aria: { label: "Search colours" }, wrapper_attributes: { class: "flex-1" } %>
+    <% end %>
+    <%= panel.body do %>
+      <%= lc_list_group do %>
+        <% %w[Amber Indigo Jade Rose Slate].each do |colour| %>
+          <%= lc_list_choice colour, name: "EXAMPLE_ID-colour", value: colour.downcase, checked: colour == "Jade" %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= panel.footer do %>
+      <%= lc_text "Five colours", size: :small, tone: :muted %>
+    <% end %>
+  <% end %>
+</div>
