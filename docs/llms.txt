@@ -61,7 +61,7 @@ Corner badge: https://ui.lostcoords.com/components/avatar
 https://ui.lostcoords.com/components/checkbox#lc_checkbox
 
 ```ruby
-lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, card: false, **attributes, &block)
+lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, card: false, shape: :square, **attributes, &block)
 ```
 
 Checkboxes: https://ui.lostcoords.com/components/checkbox
@@ -71,6 +71,8 @@ Checkboxes: https://ui.lostcoords.com/components/checkbox
   <%= lc_checkbox "Email me about comments", name: "notify[comments]", checked: true %>
   <%= lc_checkbox "Weekly digest", name: "notify[digest]", hint: "A summary every Monday." %>
   <%= lc_checkbox "Product news", name: "notify[news]", disabled: true %>
+  <%= lc_checkbox "Ada splits this bill", name: "split[ada]", shape: :round, checked: true %>
+  <%= lc_checkbox "Grace splits this bill", name: "split[grace]", shape: :round %>
 <% end %>
 ```
 
@@ -779,6 +781,8 @@ Checkboxes: https://ui.lostcoords.com/components/checkbox
   <%= lc_checkbox "Email me about comments", name: "notify[comments]", checked: true %>
   <%= lc_checkbox "Weekly digest", name: "notify[digest]", hint: "A summary every Monday." %>
   <%= lc_checkbox "Product news", name: "notify[news]", disabled: true %>
+  <%= lc_checkbox "Ada splits this bill", name: "split[ada]", shape: :round, checked: true %>
+  <%= lc_checkbox "Grace splits this bill", name: "split[grace]", shape: :round %>
 <% end %>
 ```
 
@@ -825,6 +829,15 @@ Grouped controls: https://ui.lostcoords.com/components/field
       <li>Add expenses</li>
     </ul>
   <% end %>
+<% end %>
+```
+
+Leading icon: https://ui.lostcoords.com/components/input
+
+```erb
+<%= lc_stack gap: :related, class: "w-full max-w-sm" do %>
+  <%= lc_input type: :search, icon: "magnifying-glass", name: "q", placeholder: "Search projects", aria: { label: "Search projects" } %>
+  <%= lc_input type: :search, variant: :filled, icon: "magnifying-glass", name: "currency_q", placeholder: "Search currencies", aria: { label: "Search currencies" } %>
 <% end %>
 ```
 
@@ -1310,6 +1323,27 @@ Page rhythm: https://ui.lostcoords.com/components/foundations
 <% end %>
 ```
 
+## lc_row_link
+
+https://ui.lostcoords.com/components/list_group#lc_row_link
+
+```ruby
+lc_row_link(href = nil, as: nil, picked: false, **attributes, &block)
+```
+
+Row links in a card: https://ui.lostcoords.com/components/list_group
+
+```erb
+<%= lc_card class: "w-full max-w-md", padding: :sm do %>
+  <%= lc_row_link "/components/list_group.html" do %>
+    <%= lc_avatar "AL" %><span class="min-w-0 flex-1 truncate">Alex pays Sam</span><span class="tabular-nums">€24.00</span>
+  <% end %>
+  <%= lc_row_link "/components/list_group.html", picked: true do %>
+    <%= lc_avatar "SA" %><span class="min-w-0 flex-1 truncate">Sam pays Ada</span><span class="tabular-nums">€12.50</span>
+  <% end %>
+<% end %>
+```
+
 ## lc_list_section
 
 https://ui.lostcoords.com/components/list_group#lc_list_section
@@ -1552,17 +1586,30 @@ lc_menu(id:, label: lc_t("lostcoords.ui.menu.label"), align: :end, side: :bottom
 Select trigger: https://ui.lostcoords.com/components/button
 
 ```erb
-<%= lc_menu id: "my-component-menu", label: "Member", align: :start do |menu| %>
-  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", **attrs } %>
+<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
+<% end %>
+<%= lc_menu id: "my-component-period", label: "Period", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true, **attrs } %>
+  <%= lc_menu_option "All time", checked: false %>
+  <%= lc_menu_option "This month", checked: true %>
+<% end %>
+<%= lc_menu id: "my-component-member", label: "Member", align: :start do |menu| %>
+  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", label: "Member", popup: :menu, variant: :field, **attrs } %>
   <%= lc_menu_option "All members", checked: true %>
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
 <% end %>
-<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :end do |menu| %>
-  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
-  <%= lc_menu_option "EUR", checked: true %>
-  <%= lc_menu_option "JPY", checked: false %>
-  <%= lc_menu_option "USD", checked: false %>
+<%= lc_menu id: "my-component-language", label: "Language", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language", **attrs } %>
+  <%= lc_menu_option "English", checked: true %>
+  <%= lc_menu_option "日本語", checked: false %>
+<% end %>
+<%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "my-component-picker" } do %>
+  <span aria-hidden="true">🇯🇵</span><span>JPY</span>
 <% end %>
 ```
 
@@ -1601,7 +1648,7 @@ Icon trigger, hints, choices and groups: https://ui.lostcoords.com/components/me
     <%= lc_menu_option "Remove", icon: "trash", href: "/components/menu.html", method: :delete, tone: :destructive %>
   <% end %>
   <%= lc_menu id: "my-component-currency-menu", label: "Currency", align: :start do |menu| %>
-    <% menu.trigger { |attrs| lc_select_trigger "Euro", **attrs } %>
+    <% menu.trigger { |attrs| lc_select_trigger "Euro", label: "Currency", popup: :menu, **attrs } %>
     <%= lc_menu_group "Suggested", id: "my-component-suggested" do %>
       <%= lc_menu_option "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
       <%= lc_menu_option "Japanese yen", hint: "JPY", leading: tag.span("¥"), checked: false %>
@@ -1652,17 +1699,30 @@ lc_menu_option(label = nil, href: nil, tone: :default, icon: nil, leading: nil, 
 Select trigger: https://ui.lostcoords.com/components/button
 
 ```erb
-<%= lc_menu id: "my-component-menu", label: "Member", align: :start do |menu| %>
-  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", **attrs } %>
+<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
+<% end %>
+<%= lc_menu id: "my-component-period", label: "Period", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true, **attrs } %>
+  <%= lc_menu_option "All time", checked: false %>
+  <%= lc_menu_option "This month", checked: true %>
+<% end %>
+<%= lc_menu id: "my-component-member", label: "Member", align: :start do |menu| %>
+  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", label: "Member", popup: :menu, variant: :field, **attrs } %>
   <%= lc_menu_option "All members", checked: true %>
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
 <% end %>
-<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :end do |menu| %>
-  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
-  <%= lc_menu_option "EUR", checked: true %>
-  <%= lc_menu_option "JPY", checked: false %>
-  <%= lc_menu_option "USD", checked: false %>
+<%= lc_menu id: "my-component-language", label: "Language", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language", **attrs } %>
+  <%= lc_menu_option "English", checked: true %>
+  <%= lc_menu_option "日本語", checked: false %>
+<% end %>
+<%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "my-component-picker" } do %>
+  <span aria-hidden="true">🇯🇵</span><span>JPY</span>
 <% end %>
 ```
 
@@ -1721,7 +1781,7 @@ Icon trigger, hints, choices and groups: https://ui.lostcoords.com/components/me
     <%= lc_menu_option "Remove", icon: "trash", href: "/components/menu.html", method: :delete, tone: :destructive %>
   <% end %>
   <%= lc_menu id: "my-component-currency-menu", label: "Currency", align: :start do |menu| %>
-    <% menu.trigger { |attrs| lc_select_trigger "Euro", **attrs } %>
+    <% menu.trigger { |attrs| lc_select_trigger "Euro", label: "Currency", popup: :menu, **attrs } %>
     <%= lc_menu_group "Suggested", id: "my-component-suggested" do %>
       <%= lc_menu_option "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
       <%= lc_menu_option "Japanese yen", hint: "JPY", leading: tag.span("¥"), checked: false %>
@@ -1806,7 +1866,7 @@ Icon trigger, hints, choices and groups: https://ui.lostcoords.com/components/me
     <%= lc_menu_option "Remove", icon: "trash", href: "/components/menu.html", method: :delete, tone: :destructive %>
   <% end %>
   <%= lc_menu id: "my-component-currency-menu", label: "Currency", align: :start do |menu| %>
-    <% menu.trigger { |attrs| lc_select_trigger "Euro", **attrs } %>
+    <% menu.trigger { |attrs| lc_select_trigger "Euro", label: "Currency", popup: :menu, **attrs } %>
     <%= lc_menu_group "Suggested", id: "my-component-suggested" do %>
       <%= lc_menu_option "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
       <%= lc_menu_option "Japanese yen", hint: "JPY", leading: tag.span("¥"), checked: false %>
@@ -2601,23 +2661,36 @@ Turbo confirm: https://ui.lostcoords.com/components/dialog
 https://ui.lostcoords.com/components/button#lc_select_trigger
 
 ```ruby
-lc_select_trigger(label = nil, variant: :outline, size: :md, block: false, **attributes, &content)
+lc_select_trigger(value = nil, label:, popup:, variant: :filled, size: :md, block: false, icon: nil, active: false, **attributes, &content)
 ```
 
 Select trigger: https://ui.lostcoords.com/components/button
 
 ```erb
-<%= lc_menu id: "my-component-menu", label: "Member", align: :start do |menu| %>
-  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", **attrs } %>
+<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
+<% end %>
+<%= lc_menu id: "my-component-period", label: "Period", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true, **attrs } %>
+  <%= lc_menu_option "All time", checked: false %>
+  <%= lc_menu_option "This month", checked: true %>
+<% end %>
+<%= lc_menu id: "my-component-member", label: "Member", align: :start do |menu| %>
+  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", label: "Member", popup: :menu, variant: :field, **attrs } %>
   <%= lc_menu_option "All members", checked: true %>
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
 <% end %>
-<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :end do |menu| %>
-  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
-  <%= lc_menu_option "EUR", checked: true %>
-  <%= lc_menu_option "JPY", checked: false %>
-  <%= lc_menu_option "USD", checked: false %>
+<%= lc_menu id: "my-component-language", label: "Language", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language", **attrs } %>
+  <%= lc_menu_option "English", checked: true %>
+  <%= lc_menu_option "日本語", checked: false %>
+<% end %>
+<%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "my-component-picker" } do %>
+  <span aria-hidden="true">🇯🇵</span><span>JPY</span>
 <% end %>
 ```
 
@@ -2633,7 +2706,7 @@ Icon trigger, hints, choices and groups: https://ui.lostcoords.com/components/me
     <%= lc_menu_option "Remove", icon: "trash", href: "/components/menu.html", method: :delete, tone: :destructive %>
   <% end %>
   <%= lc_menu id: "my-component-currency-menu", label: "Currency", align: :start do |menu| %>
-    <% menu.trigger { |attrs| lc_select_trigger "Euro", **attrs } %>
+    <% menu.trigger { |attrs| lc_select_trigger "Euro", label: "Currency", popup: :menu, **attrs } %>
     <%= lc_menu_group "Suggested", id: "my-component-suggested" do %>
       <%= lc_menu_option "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
       <%= lc_menu_option "Japanese yen", hint: "JPY", leading: tag.span("¥"), checked: false %>
@@ -2721,6 +2794,7 @@ Icon buttons: https://ui.lostcoords.com/components/button
 <%= lc_icon_button_to "Reload buttons", "/components/button.html", icon: "arrow-path", method: :get %>
 <%= lc_icon_button "Edit", icon: "pencil", variant: :secondary %>
 <%= lc_icon_button "Delete file", icon: "trash", variant: :outline, tone: :destructive %>
+<%= lc_icon_button "Send feedback", icon: "chat-bubble-left-ellipsis", size: :lg, variant: :glass %>
 ```
 
 Settings: https://ui.lostcoords.com/components/list_group
@@ -2784,6 +2858,7 @@ Icon buttons: https://ui.lostcoords.com/components/button
 <%= lc_icon_button_to "Reload buttons", "/components/button.html", icon: "arrow-path", method: :get %>
 <%= lc_icon_button "Edit", icon: "pencil", variant: :secondary %>
 <%= lc_icon_button "Delete file", icon: "trash", variant: :outline, tone: :destructive %>
+<%= lc_icon_button "Send feedback", icon: "chat-bubble-left-ellipsis", size: :lg, variant: :glass %>
 ```
 
 ## lc_icon_button_to
@@ -2806,6 +2881,7 @@ Icon buttons: https://ui.lostcoords.com/components/button
 <%= lc_icon_button_to "Reload buttons", "/components/button.html", icon: "arrow-path", method: :get %>
 <%= lc_icon_button "Edit", icon: "pencil", variant: :secondary %>
 <%= lc_icon_button "Delete file", icon: "trash", variant: :outline, tone: :destructive %>
+<%= lc_icon_button "Send feedback", icon: "chat-bubble-left-ellipsis", size: :lg, variant: :glass %>
 ```
 
 ## lc_badge
@@ -3026,6 +3102,19 @@ Profile preview: https://ui.lostcoords.com/components/hovercard
   <% end %>
   on the engine's first program.
 </p>
+```
+
+Row links in a card: https://ui.lostcoords.com/components/list_group
+
+```erb
+<%= lc_card class: "w-full max-w-md", padding: :sm do %>
+  <%= lc_row_link "/components/list_group.html" do %>
+    <%= lc_avatar "AL" %><span class="min-w-0 flex-1 truncate">Alex pays Sam</span><span class="tabular-nums">€24.00</span>
+  <% end %>
+  <%= lc_row_link "/components/list_group.html", picked: true do %>
+    <%= lc_avatar "SA" %><span class="min-w-0 flex-1 truncate">Sam pays Ada</span><span class="tabular-nums">€12.50</span>
+  <% end %>
+<% end %>
 ```
 
 Choice rows: https://ui.lostcoords.com/components/list_group
@@ -3310,6 +3399,19 @@ Details: https://ui.lostcoords.com/components/description_list
       <%= lc_badge "Team", tone: :primary %>
     <% end %>
     <%= list.item "Created", "March 4, 2026" %>
+  <% end %>
+<% end %>
+```
+
+Row links in a card: https://ui.lostcoords.com/components/list_group
+
+```erb
+<%= lc_card class: "w-full max-w-md", padding: :sm do %>
+  <%= lc_row_link "/components/list_group.html" do %>
+    <%= lc_avatar "AL" %><span class="min-w-0 flex-1 truncate">Alex pays Sam</span><span class="tabular-nums">€24.00</span>
+  <% end %>
+  <%= lc_row_link "/components/list_group.html", picked: true do %>
+    <%= lc_avatar "SA" %><span class="min-w-0 flex-1 truncate">Sam pays Ada</span><span class="tabular-nums">€12.50</span>
   <% end %>
 <% end %>
 ```
@@ -3772,7 +3874,7 @@ Dock with actions: https://ui.lostcoords.com/components/dock
 https://ui.lostcoords.com/components/input#lc_input
 
 ```ruby
-lc_input(name: nil, value: nil, type: :text, size: :md, plain: false, icon: nil, **attributes)
+lc_input(name: nil, value: nil, type: :text, size: :md, plain: false, icon: nil, variant: :outline, **attributes)
 ```
 
 With form controls: https://ui.lostcoords.com/components/card
@@ -3891,7 +3993,10 @@ Disabled and read-only: https://ui.lostcoords.com/components/input
 Leading icon: https://ui.lostcoords.com/components/input
 
 ```erb
-<%= lc_input type: :search, icon: "magnifying-glass", name: "q", placeholder: "Search currencies", class: "max-w-sm rounded-full", aria: { label: "Search currencies" } %>
+<%= lc_stack gap: :related, class: "w-full max-w-sm" do %>
+  <%= lc_input type: :search, icon: "magnifying-glass", name: "q", placeholder: "Search projects", aria: { label: "Search projects" } %>
+  <%= lc_input type: :search, variant: :filled, icon: "magnifying-glass", name: "currency_q", placeholder: "Search currencies", aria: { label: "Search currencies" } %>
+<% end %>
 ```
 
 Focus a field: https://ui.lostcoords.com/components/kbd
@@ -5330,11 +5435,11 @@ Glass surfaces use lc_glass_class; lc_tw merges utility classes. Read https://gi
 - `lc_badge_class(tone: :neutral, shape: :rounded, extra: nil)`
 - `lc_toggle_class(active: false, ghost: false, size: :md, extra: nil)`
 - `lc_button_class(variant: :primary, tone: :default, size: :md, block: false, extra: nil)`
-- `lc_select_trigger_class(variant: :outline, size: :md, block: false, extra: nil)`
+- `lc_select_trigger_class(variant: :filled, size: :md, block: false, extra: nil)`
 - `lc_icon_button_class(shape: :circle, size: :md, icon_size: size, variant: :ghost, tone: :default, extra: nil)`
 - `lc_card_class(interactive: false, padding: :md, extra: nil)`
 - `lc_choice_label_class(card: false, extra: nil)`
-- `lc_checkbox_class(extra: nil)`
+- `lc_checkbox_class(shape: :square, extra: nil)`
 - `lc_radio_class(extra: nil)`
 - `lc_switch_class(extra: nil)`
 - `lc_dialog_class(kind: :modal, size: nil, extra: nil)`
@@ -5353,7 +5458,7 @@ Glass surfaces use lc_glass_class; lc_tw merges utility classes. Read https://gi
 - `lc_file_drop_class(extra: nil)`
 - `lc_toggle_group_class(layout: :inline, scroll: false, extra: nil)`
 - `lc_toggle_group_item_class(active: false, layout: :inline, extra: nil)`
-- `lc_input_class(size: :md, plain: false, extra: nil)`
+- `lc_input_class(size: :md, plain: false, variant: :outline, extra: nil)`
 - `lc_select_class(size: :md, extra: nil)`
 - `lc_textarea_class(extra: nil)`
 - `lc_field_class(size: :md, extra: nil)`
@@ -5365,6 +5470,7 @@ Glass surfaces use lc_glass_class; lc_tw merges utility classes. Read https://gi
 - `lc_split_class(aside: :md, extra: nil)`
 - `lc_columns_class(count: 2, extra: nil)`
 - `lc_section_header_class(extra: nil)`
+- `lc_row_link_class(extra: nil)`
 - `lc_popover_class(align: :end, side: :bottom, extra: nil)`
 - `lc_menu_popover_class(align: :end, side: :bottom, extra: nil)`
 - `lc_menu_option_class(tone: :default, extra: nil)`
