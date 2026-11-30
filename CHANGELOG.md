@@ -2,6 +2,24 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.3
+
+Fixes found running the browser specs on Linux, where scrollbars take room and WebKit paints in
+software, and the rest of ARCH-37. Nothing to migrate.
+
+- **A modal's backdrop covers the scrollbar gutter.** The page keeps a gutter for its scrollbar so
+  it doesn't shift when a dialog locks the scroll. Where scrollbars take room (Windows, Linux),
+  that gutter stayed an undimmed strip beside the backdrop, and a phone sheet in a narrow window
+  stopped short of it. Both now reach the window's edge.
+- **Reduced motion starts no transitions.** It set every element's transition to 0.01ms, and
+  since an element transitions `all` properties by default, every style change started a
+  transition on every element. Transitions now take no time at all; animations still jump to
+  their end.
+- **The nav indicator sits exactly under its link.** It measured links in whole pixels, so under a
+  dock's cells, which share the row's width, it could sit half a pixel off.
+- **A `lang="ja"` passage takes Japanese type**, as a Japanese page does: its headings take the
+  Japanese stack and its text the 0.02em tracking.
+
 ## 0.18.2
 
 The last of 0.18: every public setting is documented, every helper's options table lists its
