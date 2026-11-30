@@ -11,13 +11,16 @@ module Lostcoords::Ui
 
       assert_equal "lc-search", root["data-controller"]
       assert_equal "button", trigger["type"]
-      assert_equal "Search <projects>", trigger["aria-label"]
+      assert_nil trigger["aria-label"], "the trigger is named by its text"
+      assert_equal "Search…", trigger.at_css("span").text
+      assert_equal "div", dialog.at_css("[data-lc-search-target=bar]").name
       assert_includes trigger["class"].split, "w-96"
       assert_equal "false", trigger["data-turbo"]
       assert_equal "dialog", trigger["aria-haspopup"]
       assert_equal dialog["id"], trigger["aria-controls"]
       assert_equal "mod+k", root["data-lc-search-shortcut-value"]
       assert_equal "Ctrl K", trigger.at_css("kbd[data-lc-search-target=hint]").text
+      assert_equal "Search is unavailable. Try again.", root["data-lc-search-error-value"]
       assert_includes trigger["data-action"], "lc-search#open"
       assert_equal "Search <projects>", dialog["aria-label"]
       assert_equal "q", input["name"]
@@ -74,14 +77,14 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_search_result("Title", "") }
     end
 
-    test "search carries its empty note and prompt" do
-      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", src: "/search", empty: "No results for %{query}", prompt: "Search your groups"))
+    test "search carries its empty note, and the 0.17 options say what replaced them" do
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", src: "/search", empty: "No results for %{query}", trigger_label: "Find"))
       assert_equal "No results for %{query}", fragment.at_css("[data-slot=search]")["data-lc-search-empty-value"]
-      prompt = fragment.at_css("[data-slot=search-prompt][data-lc-search-target=prompt]")
-      assert_equal "Search your groups", prompt.text
-      assert prompt.key?("hidden")
-      assert_nil Nokogiri::HTML.fragment(view.lc_search(label: "Search")).at_css("[data-slot=search-prompt]")
+      assert_equal "Find", fragment.at_css("[data-slot=search-trigger] span").text
+      assert fragment.at_css("[data-slot=search-empty]").key?("hidden")
       assert_raises(ArgumentError) { view.lc_search(label: "Search", empty: "") }
+      assert_match(/trigger_label:/, assert_raises(ArgumentError) { view.lc_search(label: "Search", trigger: "Find") }.message)
+      assert_match(/prompt: was removed/, assert_raises(ArgumentError) { view.lc_search(label: "Search", prompt: "Type") }.message)
     end
   end
 end

@@ -23,6 +23,33 @@ test.describe("toggle group selection", () => {
     await visit(page, "components/toggle_group")
   })
 
+  // A group built with nothing selected stays that way; its first option is the Tab stop. The value
+  // set from outside moves the selection without a change event.
+  test("a group with no value selects nothing, and follows a value set from outside", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const group = document.querySelector("[data-controller~=lc-selection]").cloneNode(true)
+      group.id = "unselected"
+      group.removeAttribute("data-lc-selection-value-value")
+      for (const option of group.querySelectorAll("[role=radio]"))
+        option.setAttribute("aria-checked", "false")
+      window.selectionChanges = 0
+      group.addEventListener("lc-selection:change", () => window.selectionChanges++)
+      document.querySelector("main").append(group)
+    })
+    const options = page.locator("#unselected [role=radio]")
+    await expect(options.first()).toHaveAttribute("tabindex", "0")
+    await expect(page.locator("#unselected [aria-checked=true]")).toHaveCount(0)
+    await page.evaluate(() => {
+      const group = document.querySelector("#unselected")
+      group.dataset.lcSelectionValueValue = group.querySelectorAll("[role=radio]")[1].dataset.value
+    })
+    await expect(options.nth(1)).toHaveAttribute("aria-checked", "true")
+    await expect(options.nth(1)).toHaveAttribute("tabindex", "0")
+    expect(await page.evaluate(() => window.selectionChanges)).toBe(0)
+  })
+
   test("Keyboard selection moves the selected option", async ({ page }) => {
     await selected(page).focus()
     await page.keyboard.press("ArrowRight")

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { isDisabled } from "lostcoords/ui/helpers/disabled"
 import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { settleFocus } from "lostcoords/ui/helpers/focus"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
@@ -41,6 +42,7 @@ export class FloatingPanel extends Controller {
   }
 
   toggle(event) {
+    if (isDisabled(event?.currentTarget)) return
     event?.preventDefault()
     this.isOpen ? this.close() : this.open()
   }

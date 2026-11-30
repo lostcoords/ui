@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
+import { isDisabled } from "lostcoords/ui/helpers/disabled"
 import { place } from "lostcoords/ui/helpers/place"
 import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
@@ -46,6 +47,7 @@ export class CatalogPicker extends Controller {
   }
 
   toggle(event) {
+    if (isDisabled(event?.currentTarget)) return
     event?.preventDefault()
     this.isOpen ? this.close() : this.open(event?.currentTarget)
   }

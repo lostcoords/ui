@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { openDialog } from "lostcoords/ui/helpers/dialog"
+import { isDisabled } from "lostcoords/ui/helpers/disabled"
 
 // Opens a dialog. One whose body is a Turbo frame fetches it on open and reloads it on every
 // open, so what it shows is never staler than the page that opened it. A context dialog
@@ -12,6 +13,7 @@ export default class extends Controller {
   }
 
   open(event) {
+    if (isDisabled(event?.currentTarget)) return
     event?.preventDefault()
     if (this.hasFrameTarget) {
       if (this.frameTarget.src) this.frameTarget.reload()

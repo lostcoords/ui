@@ -73,6 +73,7 @@ es:
         clear: "Borrar búsqueda"
         cancel: "Cancelar"
         empty: "Sin resultados"
+        error: "La búsqueda no está disponible. Inténtalo de nuevo."
         results:
           one: "%{count} resultado"
           other: "%{count} resultados"

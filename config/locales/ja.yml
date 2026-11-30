@@ -73,6 +73,7 @@ ja:
         clear: "検索をクリア"
         cancel: "キャンセル"
         empty: "見つかりませんでした"
+        error: "検索を利用できません。もう一度お試しください。"
         results:
           one: "%{count}件"
           other: "%{count}件"

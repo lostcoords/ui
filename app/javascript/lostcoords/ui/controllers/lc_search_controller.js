@@ -41,7 +41,6 @@ export default class extends Controller {
     "results",
     "result",
     "empty",
-    "prompt",
     "status",
     "hint",
   ]
@@ -49,6 +48,7 @@ export default class extends Controller {
     src: String,
     param: { type: String, default: "q" },
     empty: String,
+    error: String,
     one: String,
     other: String,
     shortcut: String,
@@ -145,11 +145,18 @@ export default class extends Controller {
     settleFocus()
   }
 
-  // A click on the backdrop closes search, and so does choosing a result, which matters for
-  // links within the page and Turbo visits that keep it.
+  // A click anywhere on the backdrop closes search: on the dialog itself or on the bare column
+  // the stack fills. So does choosing a result, which matters for links within the page and Turbo
+  // visits that keep it.
   dismiss(event) {
-    if (event.target.hasAttribute("data-lc-search-dismiss")) this.close()
-    else if (event.target.closest?.("[data-slot=search-result]")) this.close()
+    const { target } = event
+    if (target === this.dialogTarget || target.hasAttribute("data-lc-search-dismiss")) this.close()
+    else if (target.closest("[data-slot=search-result]")) this.close()
+  }
+
+  // The bar around the field is the field's to click.
+  focusInput(event) {
+    if (!event.target.closest("button")) this.inputTarget.focus()
   }
 
   clear() {
@@ -206,6 +213,7 @@ export default class extends Controller {
     this.request = request
     const url = new URL(this.srcValue, location.href)
     url.searchParams.set(this.paramValue, query)
+    this.failed = false
     this.busy(true)
     this.loading = fetch(url, { headers: { Accept: "text/html" }, signal: request.signal })
       .then((response) => {
@@ -218,10 +226,14 @@ export default class extends Controller {
         this.busy(false)
         this.resultsTarget.innerHTML = html
       })
+      // A failed search shows no stale results under the new query: the panel says so.
       .catch((error) => {
-        if (error.name === "AbortError") return
+        if (error.name === "AbortError" || this.request !== request) return
         console.error(error)
-        if (this.request === request) this.busy(false)
+        this.failed = true
+        this.loaded = query
+        this.resultsTarget.replaceChildren()
+        this.busy(false)
       })
     return this.loading
   }
@@ -262,8 +274,8 @@ export default class extends Controller {
     return this.resultTargets.filter((result) => result.checkVisibility())
   }
 
-  // Groups without a visible result hide, the empty note shows for a query with no results, the
-  // prompt for no query and nothing to show, and the status announces the count.
+  // Groups without a visible result hide, the note shows for a query with no results or a search
+  // that failed, and the status announces the count or the note.
   refresh() {
     for (const group of this.resultsTarget.querySelectorAll("[data-slot=search-group]")) {
       group.hidden = ![...group.querySelectorAll("[data-slot=search-result]")].some(
@@ -274,16 +286,15 @@ export default class extends Controller {
       (result) => !result.hidden && !result.closest("[hidden]"),
     ).length
     const query = this.query
-    const settled = !this.pending && count === 0
-    this.emptyTarget.hidden = !(settled && query)
-    if (!this.emptyTarget.hidden)
-      this.emptyTarget.textContent = this.emptyValue.replace("%{query}", query)
-    if (this.hasPromptTarget) this.promptTarget.hidden = !(settled && !query)
-    const note = !this.emptyTarget.hidden || (this.hasPromptTarget && !this.promptTarget.hidden)
+    const note = !this.pending && count === 0 && (this.failed || Boolean(query))
+    this.emptyTarget.hidden = !note
+    if (note)
+      this.emptyTarget.textContent = this.failed
+        ? this.errorValue
+        : this.emptyValue.replace("%{query}", query)
     this.panelTarget.hidden = count === 0 && !note
-    this.statusTarget.textContent = query
-      ? (count === 1 ? this.oneValue : this.otherValue).replace("%{count}", count)
-      : ""
+    const found = (count === 1 ? this.oneValue : this.otherValue).replace("%{count}", count)
+    this.statusTarget.textContent = this.failed ? this.errorValue : query ? found : ""
   }
 
   // The bar grows out of the trigger and the glyph slides from the trigger's icon to its

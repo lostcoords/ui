@@ -3,10 +3,7 @@ import { axe, COMPONENT_PAGES, expect, test, visit } from "./support.js"
 test.describe("axe", () => {
   // Tests a known kit defect fails today, by the finding that owns the fix. A key is a page (its
   // three resting scans) or one whole test title. Delete a line when its finding is fixed.
-  const KNOWN = {
-    "components/button: the whole page, docs chrome included, has no axe violations":
-      "QUALITY-3: the lc_search trigger's aria-label hides its visible text",
-  }
+  const KNOWN = {}
 
   const CONFIGS = {
     "light 1280": { viewport: { width: 1280, height: 900 }, colorScheme: "light" },

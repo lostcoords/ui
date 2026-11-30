@@ -7,7 +7,7 @@ test.describe("search", () => {
     const results = (page) => page.locator("dialog[open] [data-slot=search-result]:visible")
     // Opens search from its trigger and waits for the rows an empty query lists.
     const open = async (page) => {
-      await page.getByRole("button", { name: "Search documentation" }).click()
+      await page.getByRole("button", { name: "Search docs…" }).click()
       await expect(results(page).first()).toBeVisible()
     }
     const isOpen = (page) => dialog(page).evaluate((element) => element.open)
@@ -23,6 +23,18 @@ test.describe("search", () => {
 
     test.beforeEach(async ({ page }) => {
       await visit(page, "installation")
+    })
+
+    test("A click anywhere on the backdrop closes search, and the trigger is named by its text", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1400, height: 900 })
+      await open(page)
+      await page.mouse.click(40, 450)
+      await expect.poll(() => isOpen(page)).toBe(false)
+      await expect(page.locator("[data-slot=search-trigger]").first()).not.toHaveAttribute(
+        "aria-label",
+      )
     })
 
     test("Opening search focuses the field", async ({ page }) => {
@@ -80,7 +92,9 @@ test.describe("search", () => {
   // lc_search filtering the rows rendered in its block, on its own docs page.
   test.describe("rows in the block", () => {
     const trigger = (page) =>
-      page.getByRole("button", { name: "Search the workspace", exact: true })
+      page.locator(
+        "[data-slot=search]:has(dialog[aria-label='Search the workspace']) [data-slot=search-trigger]",
+      )
     const dialog = (page) => page.getByRole("dialog", { name: "Search the workspace", exact: true })
     const field = (page) => dialog(page).getByRole("searchbox")
     const open = async (page) => {
@@ -150,6 +164,7 @@ test.describe("search", () => {
               held.set(query, resolve)
               asked.get(query)?.()
             })
+            if (query === "broken") return route.fulfill({ status: 500, body: "" })
             await route.fulfill({
               contentType: "text/html",
               body:
@@ -184,6 +199,23 @@ test.describe("search", () => {
         await remote.arrived("nothing-here")
         await expect(busy(page)).toHaveCount(1)
         await expect(note(page)).toBeHidden()
+      })
+
+      test("A failed answer clears the old results and says search is unavailable", async ({
+        page,
+      }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("field")
+        await remote.answer("field")
+        await expect(dialog(page).locator("[data-slot=search-result]:visible")).toHaveCount(1)
+        await field(page).fill("broken")
+        await remote.answer("broken")
+        await expect(note(page)).toHaveText("Search is unavailable. Try again.")
+        await expect(dialog(page).locator("[data-slot=search-result]")).toHaveCount(0)
+        await expect(dialog(page).locator("[role=status]")).toHaveText(
+          "Search is unavailable. Try again.",
+        )
       })
 
       test("An empty answer shows the empty note", async ({ page }) => {

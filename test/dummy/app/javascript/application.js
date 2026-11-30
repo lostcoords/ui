@@ -1,5 +1,6 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import "controllers"
+import "lostcoords/ui"
 
 // Pages come from a static site, so the bar can show sooner than the 500ms default.
 Turbo.config.drive.progressBarDelay = 100

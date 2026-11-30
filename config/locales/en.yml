@@ -73,6 +73,7 @@ en:
         clear: "Clear search"
         cancel: "Cancel"
         empty: "No results"
+        error: "Search is unavailable. Try again."
         results:
           one: "%{count} result"
           other: "%{count} results"

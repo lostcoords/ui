@@ -1,6 +1,8 @@
 /* lc_search: a trigger, a pill from sm up, that opens a full-screen search over a
    blurred page. The controller animates it open and closed. */
 @layer components.lc {
+  .lc-search-host { display: contents; }
+
   .lc-search-trigger {
     display: flex;
     align-items: center;
@@ -17,6 +19,30 @@
 
     &:hover { background: var(--accent); color: var(--foreground); }
 
+    & > svg {
+      flex-shrink: 0;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+    }
+
+    & > span {
+      flex: 1;
+      overflow: hidden;
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & > kbd {
+      display: none;
+      font-family: var(--font-sans);
+      white-space: nowrap;
+
+      @apply text-caption;
+
+      @media (any-pointer: fine) and (width >= 40rem) { display: inline; }
+    }
+
     /* The bar grows out of the trigger, so the trigger steps aside while search is open. */
     [data-slot="search"][data-open] & { opacity: 0; }
 
@@ -26,6 +52,14 @@
       inline-size: var(--spacing-control-sm);
       padding-inline: 0;
       background: transparent;
+
+      & > svg {
+        inline-size: --spacing(4.5);
+        block-size: --spacing(4.5);
+      }
+
+      /* Its text still names it. */
+      & > span { @apply sr-only; }
     }
 
     @media (width >= 40rem) { inline-size: calc(var(--spacing) * 64); }
@@ -61,8 +95,52 @@
       }
     }
 
-    /* Rows and groups carry display utilities, which outrank this layer unless it is important. */
-    [hidden] { display: none !important; }
+    & [hidden] { display: none; }
+  }
+
+  [data-slot="search-form"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    margin: 0;
+
+    @media (width >= 40rem) {
+      & > [data-slot="search-cancel"] { display: none; }
+    }
+  }
+
+  .lc-search-bar {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    min-inline-size: 0;
+    min-block-size: --spacing(14);
+    padding-inline: --spacing(5) --spacing(2);
+    cursor: text;
+
+    @media (width >= 40rem) { min-block-size: --spacing(16); }
+
+    & > svg {
+      flex-shrink: 0;
+      inline-size: --spacing(6);
+      block-size: --spacing(6);
+      color: var(--muted-foreground);
+    }
+  }
+
+  .lc-search-input {
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: var(--text-base);
+    outline: none;
+
+    &::placeholder { color: var(--muted-foreground); }
   }
 
   .lc-search-stack {
@@ -87,11 +165,92 @@
   .lc-search-panel {
     --lc-glass-fill: color-mix(in oklab, var(--background) 82%, transparent);
 
+    min-block-size: 0;
+    padding: --theme(--spacing-related inline);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
     @media (width >= 40rem) { max-block-size: min(60dvh, calc(var(--spacing) * 136)); }
   }
 
+  [data-slot="search-empty"] {
+    padding: --spacing(10) --theme(--spacing-content inline);
+    color: var(--muted-foreground);
+    text-align: center;
+
+    @apply text-label;
+  }
+
+  [data-slot="search-group"] {
+    display: flex;
+    flex-direction: column;
+    padding-block: --theme(--spacing-related inline);
+
+    & > [data-slot="search-group-title"] {
+      padding: 0 --theme(--spacing-heading inline) --theme(--spacing-related inline);
+      color: var(--muted-foreground);
+
+      @apply text-eyebrow;
+    }
+  }
+
   .lc-search-result {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    inline-size: 100%;
+    min-block-size: var(--spacing-control-lg);
+    padding: --theme(--spacing-related inline) --theme(--spacing-heading inline);
+    border-radius: --theme(--radius-2xl inline);
     color: var(--foreground);
+    text-align: start;
+    text-decoration: none;
+
+    & > [data-slot="search-result-text"] {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+      min-inline-size: 0;
+    }
+
+    & [data-slot="search-result-title"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      @apply text-label;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+    }
+
+    & [data-slot="search-result-detail"] {
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--muted-foreground);
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+
+      @apply text-caption;
+
+      & mark {
+        background: transparent;
+        color: var(--foreground);
+        font-weight: 600;
+      }
+    }
+
+    & > [data-slot="search-result-enter"] {
+      flex-shrink: 0;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+      color: var(--muted-foreground);
+      opacity: 0;
+    }
+
+    &:is(:hover, :focus-visible) > [data-slot="search-result-enter"] { opacity: 1; }
 
     &:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
   }

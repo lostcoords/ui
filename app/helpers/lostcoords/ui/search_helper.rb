@@ -1,43 +1,43 @@
 module Lostcoords::Ui
-  module SearchHelper
-    SEARCH_MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
-    RESULT_DETAIL = "line-clamp-2 text-xs text-muted-foreground [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-foreground"
+  module Search
+    # The names a shortcut's modifiers take in the hint a server renders.
+    MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
+  end
 
+  module SearchHelper
     # A search trigger that opens a full-screen search over the page. Attributes go to the trigger,
-    # which is what sits in your layout. Results come from one of three places:
+    # which is what sits in your layout; its text, trigger_label:, names it. label: names the
+    # dialog and the field. Results come from one of three places:
     #
     # - src: the server renders them. As the user types, the field requests src with the query in
-    #   param and shows the HTML it answers, built from lc_search_group and lc_search_result. Without
-    #   JavaScript the field submits to src as a normal GET.
+    #   param and shows the HTML it answers, built from lc_search_group and lc_search_result.
     # - The block: rows rendered there are filtered in the browser by their text and keywords.
     # - Your own code: handle lc-search:query, call preventDefault and fill event.detail.results.
     #
     # The block also renders what shows before anything is typed. empty: is the note for a query with
-    # no results, where %{query} stands for the query, and prompt: the note shown before anything is
-    # typed when there is nothing else to show. Pass id: when a page has two searches. shortcut: is the
-    # page-wide key that opens search, a key with a modifier such as "mod+k" (mod is ⌘ on Apple platforms
-    # and Ctrl elsewhere); nil drops it.
-    def lc_search(label:, src: nil, param: "q", placeholder: label, trigger: lc_t("lostcoords.ui.search.trigger"), empty: lc_t("lostcoords.ui.search.empty"), prompt: nil,
+    # no results, where %{query} stands for the query. Pass id: when a page has two searches.
+    # shortcut: is the page-wide key that opens search, a key with a modifier such as "mod+k" (mod
+    # is ⌘ on Apple platforms and Ctrl elsewhere); nil drops it.
+    def lc_search(label:, src: nil, param: "q", placeholder: label, trigger_label: lc_t("lostcoords.ui.search.trigger"), empty: lc_t("lostcoords.ui.search.empty"),
       shortcut: "mod+k", id: "lc-search", **attributes, &block)
-      lc_label!(label, :label)
-      lc_label!(trigger, :trigger)
-      lc_label!(param, :param)
-      lc_label!(id, :id)
-      lc_label!(empty, :empty)
+      { label: label, trigger_label: trigger_label, param: param, id: id, empty: empty }.each { |name, value| lc_label!(value, name) }
+      raise ArgumentError, "trigger: was renamed in 0.18.0; use trigger_label:" if attributes.key?(:trigger)
       lc_search_shortcut!(shortcut) if shortcut
-      defaults = { class: "lc-search-trigger", aria: { label: label } }
-      data = { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" }
-      required = { type: "button", aria: { haspopup: "dialog", controls: id }, data: data }
-      render "lostcoords/ui/components/lc_search", id:, label:, src:, param:, placeholder:, trigger:, empty:, prompt: prompt.presence, shortcut:,
-        attributes: lc_legacy_attributes(defaults, attributes, required), content: (capture(&block) if block)
+
+      hint = tag.kbd(lc_search_shortcut_hint(shortcut), aria: { hidden: true }, data: { slot: "search-shortcut", lc_search_target: "hint" }) if shortcut
+      required = { type: "button", aria: { haspopup: "dialog", controls: id }, data: { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" } }
+      trigger = tag.button(safe_join([ lc_icon("magnifying-glass"), tag.span(trigger_label), hint ]), **lc_attributes({ class: "lc-search-trigger" }, attributes, required))
+      root = { slot: "search", controller: "lc-search", action: "turbo:before-cache@document->lc-search#reset", lc_search_src_value: src, lc_search_param_value: param, lc_search_shortcut_value: shortcut,
+        lc_search_empty_value: empty, lc_search_error_value: lc_t("lostcoords.ui.search.error"),
+        lc_search_one_value: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other_value: lc_t("lostcoords.ui.search.results.other", count: "%{count}") }
+      tag.div(trigger + lc_search_dialog(id, label, src, param, placeholder, (capture(&block) if block)), class: "lc-search-host", data: root)
     end
 
     # A titled group of results.
     def lc_search_group(title, **attributes, &block)
       lc_label!(title, :title)
-      defaults = { class: "flex flex-col py-related", aria: { label: title }, data: { slot: "search-group" } }
-      tag.section(**lc_legacy_attributes(defaults, attributes)) do
-        safe_join([ tag.h2(title, class: lc_text_class(size: :eyebrow, tone: :muted, extra: "px-heading pb-related"), data: { slot: "search-group-title" }), (capture(&block) if block) ])
+      tag.section(**lc_attributes({ aria: { label: title }, data: { slot: "search-group" } }, attributes)) do
+        safe_join([ tag.h2(title, data: { slot: "search-group-title" }), (capture(&block) if block) ])
       end
     end
 
@@ -46,27 +46,45 @@ module Lostcoords::Ui
     def lc_search_result(title, url, detail: nil, icon: nil, keywords: nil, **attributes, &block)
       lc_label!(url, :url)
       lc_label!(title, :title) unless block
-      defaults = { class: "lc-search-result group/result flex min-h-control-lg w-full items-center gap-heading rounded-2xl px-heading py-related text-start no-underline", data: { slot: "search-result", lc_search_target: "result", lc_search_keywords: keywords.presence } }
-      tag.a(**lc_legacy_attributes(defaults, attributes, { href: url })) do
-        body = block ? capture(&block) : tag.span(class: "flex min-w-0 flex-1 flex-col gap-tight") do
-          safe_join([ tag.span(title, class: "truncate text-label font-semibold", data: { slot: "search-result-title" }), tag.span(detail, class: RESULT_DETAIL, data: { slot: "search-result-detail" }) ])
+      defaults = { class: "lc-search-result", data: { slot: "search-result", lc_search_target: "result", lc_search_keywords: keywords.presence } }
+      tag.a(**lc_attributes(defaults, attributes, { href: url })) do
+        body = block ? capture(&block) : tag.span(data: { slot: "search-result-text" }) do
+          safe_join([ tag.span(title, data: { slot: "search-result-title" }), tag.span(detail, data: { slot: "search-result-detail" }) ])
         end
-        safe_join([ (lc_icon_badge(icon: icon) if icon), body, lc_icon("arrow-turn-down-left", **{ class: "size-4 shrink-0 text-muted-foreground opacity-0 group-hover/result:opacity-100 group-focus-visible/result:opacity-100", "aria-hidden": true }) ].compact)
+        safe_join([ (lc_icon_badge(icon: icon) if icon), body, lc_icon("arrow-turn-down-left", data: { slot: "search-result-enter" }) ].compact)
       end
     end
 
     private
-    # "mod+k" as a server can spell it, "Ctrl K"; lc-search rewrites it for the reader's platform.
-    def lc_search_shortcut_hint(shortcut)
-      *modifiers, key = shortcut.downcase.split("+")
-      [ *modifiers.map { |modifier| SearchHelper::SEARCH_MODIFIERS.fetch(modifier) }, key.upcase ].join(" ")
-    end
+      # The bar is a div, not a label: a label may hold only its own control, and this holds the
+      # field and its clear button. A click on it focuses the field.
+      def lc_search_dialog(id, label, src, param, placeholder, content)
+        field = tag.input(type: "search", name: param, class: "lc-search-input", placeholder: placeholder, autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "search",
+          aria: { label: label }, data: { lc_search_target: "input", action: "input->lc-search#input compositionend->lc-search#input" })
+        clear = lc_icon_button(lc_t("lostcoords.ui.search.clear"), icon: "x-circle", size: :sm, shape: :circle, hidden: true, data: { lc_search_target: "clear", action: "lc-search#clear" })
+        bar = tag.div(safe_join([ lc_icon("magnifying-glass", data: { lc_search_target: "glyph" }), field, clear ]), class: "lc-search-bar #{lc_glass_classes}",
+          data: { lc_search_target: "bar", action: "click->lc-search#focusInput" })
+        cancel = lc_button(lc_t("lostcoords.ui.search.cancel"), variant: :ghost, size: :sm, data: { slot: "search-cancel", lc_search_target: "cancel", action: "lc-search#close" })
+        panel = tag.div(class: "lc-search-panel #{lc_glass_classes(:panel)}", data: { lc_search_target: "panel", slot: "search-panel" }) do
+          tag.div(content, data: { lc_search_target: "results", slot: "search-results" }) + tag.p(hidden: true, data: { lc_search_target: "empty", slot: "search-empty" })
+        end
+        status = tag.p(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_search_target: "status" })
+        form = tag.form(bar + cancel, action: src, method: :get, role: "search", data: { slot: "search-form", action: "submit->lc-search#submit" })
+        tag.dialog(tag.div(form + panel + status, class: "lc-search-stack", data: { lc_search_target: "stack", lc_search_dismiss: "" }), id: id, class: "lc-search", aria: { label: label },
+          data: { lc_search_target: "dialog", action: "close->lc-search#closed keydown->lc-search#navigate click->lc-search#dismiss" })
+      end
 
-    def lc_search_shortcut!(shortcut)
-      *modifiers, key = shortcut.to_s.downcase.split("+")
-      return if key.to_s.match?(/\A[a-z0-9]\z/) && modifiers.any? && modifiers.all? { |modifier| SearchHelper::SEARCH_MODIFIERS.key?(modifier) } && modifiers != %w[shift]
+      # "mod+k" as a server can spell it, "Ctrl K"; lc-search rewrites it for the reader's platform.
+      def lc_search_shortcut_hint(shortcut)
+        *modifiers, key = shortcut.downcase.split("+")
+        [ *modifiers.map { |modifier| Search::MODIFIERS.fetch(modifier) }, key.upcase ].join(" ")
+      end
 
-      raise ArgumentError, "Invalid shortcut: #{shortcut.inspect}. Expected a letter or digit with a modifier, such as \"mod+k\""
-    end
+      def lc_search_shortcut!(shortcut)
+        *modifiers, key = shortcut.to_s.downcase.split("+")
+        return if key.to_s.match?(/\A[a-z0-9]\z/) && modifiers.any? && modifiers.all? { |modifier| Search::MODIFIERS.key?(modifier) } && modifiers != %w[shift]
+
+        raise ArgumentError, "Invalid shortcut: #{shortcut.inspect}. Expected a letter or digit with a modifier, such as \"mod+k\""
+      end
   end
 end
