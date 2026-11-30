@@ -1,7 +1,28 @@
 import { Controller } from "@hotwired/stimulus"
 import { registerDialog } from "lostcoords/ui/helpers/dialog"
+import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { settleFocus } from "lostcoords/ui/helpers/focus"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
+
+const APPLE = /mac|iphone|ipad|ipod/i.test(
+  navigator.userAgentData?.platform || navigator.platform || navigator.userAgent,
+)
+
+// The shortcut's modifiers: the key event's flag, the hint a person reads and the
+// aria-keyshortcuts name. "mod" is ⌘ on Apple platforms and Ctrl elsewhere.
+const MODIFIERS = {
+  ctrl: { flag: "ctrlKey", hint: APPLE ? "⌃" : "Ctrl", aria: "Control" },
+  alt: { flag: "altKey", hint: APPLE ? "⌥" : "Alt", aria: "Alt" },
+  shift: { flag: "shiftKey", hint: APPLE ? "⇧" : "Shift", aria: "Shift" },
+  meta: { flag: "metaKey", hint: APPLE ? "⌘" : "Meta", aria: "Meta" },
+}
+
+function parseShortcut(text) {
+  const parts = text.toLowerCase().split("+")
+  const key = parts.pop()
+  const modifiers = parts.map((part) => (part === "mod" ? (APPLE ? "meta" : "ctrl") : part))
+  return { key, modifiers: Object.keys(MODIFIERS).filter((name) => modifiers.includes(name)) }
+}
 
 // Full-screen search. Each query dispatches lc-search:query with { query, results }; a listener
 // that calls preventDefault fills results itself. Otherwise the controller asks the server
@@ -22,6 +43,7 @@ export default class extends Controller {
     "empty",
     "prompt",
     "status",
+    "hint",
   ]
   static values = {
     src: String,
@@ -29,24 +51,58 @@ export default class extends Controller {
     empty: String,
     one: String,
     other: String,
+    shortcut: String,
   }
 
   connect() {
     this.animations = []
     this.observer = new MutationObserver(() => this.refresh())
     this.observer.observe(this.resultsTarget, { childList: true, subtree: true })
+    this.bindShortcut()
   }
 
   disconnect() {
     this.observer.disconnect()
+    document.removeEventListener("keydown", this.shortcutPressed)
     clearTimeout(this.timeout)
     this.request?.abort()
     this.returnFocus = null
     this.reset()
   }
 
-  // ⌘K / Ctrl+K comes from lc-shortcut: it presses the trigger while search is closed
-  // and refocuses the field while it is open.
+  // The page-wide key that opens search, or refocuses its field while it is open. The trigger
+  // announces it through aria-keyshortcuts and shows it in the reader's own notation.
+  bindShortcut() {
+    if (!this.shortcutValue) return
+    const { key, modifiers } = parseShortcut(this.shortcutValue)
+    const name = key.toUpperCase()
+    this.triggerTarget.setAttribute(
+      "aria-keyshortcuts",
+      [...modifiers.map((modifier) => MODIFIERS[modifier].aria), name].join("+"),
+    )
+    if (this.hasHintTarget) {
+      this.hintTarget.textContent = [
+        ...modifiers.map((modifier) => MODIFIERS[modifier].hint),
+        name,
+      ].join(" ")
+    }
+    this.shortcutPressed = (event) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return
+      if (event.key.toLowerCase() !== key) return
+      const held = (modifier) => event[MODIFIERS[modifier].flag]
+      if (
+        !Object.keys(MODIFIERS).every((modifier) => held(modifier) === modifiers.includes(modifier))
+      )
+        return
+      const modal = topModalElement()
+      if (modal && modal !== this.dialogTarget) return
+      if (this.triggerTarget.closest("[inert]")) return
+      event.preventDefault()
+      this.open()
+    }
+    document.addEventListener("keydown", this.shortcutPressed)
+  }
+
   open() {
     if (this.closing) return
     if (this.dialogTarget.open) return this.inputTarget.focus()

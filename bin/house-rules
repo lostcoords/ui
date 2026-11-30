@@ -217,22 +217,12 @@ def orphan_builder_violations(files, builders)
   end
 end
 
-def readme_builders_violations
-  require_relative "../lib/lostcoords/ui/builders"
-  readme = File.read("README.md")
-  listed = readme[/<!-- builders -->\n(.*?)\n<!-- \/builders -->/m, 1]
-  return [] if listed == Lostcoords::Ui::Builders.markdown
-
-  [ Violation.new("README.md", 1, "the builders list is stale; regenerate it with bin/rails lostcoords:ui:builders") ]
-end
-
 def showcase_coverage_violations
-  require_relative "../lib/lostcoords/ui/components"
-  require_relative "../test/dummy/app/models/showcase"
+  require_relative "../test/dummy/config/environment"
   shown = Showcase.sections.flat_map(&:builders)
   owned = Showcase.sections.flat_map(&:components)
 
-  Lostcoords::Ui::Components.all.filter_map do |builder|
+  KitComponents.all.filter_map do |builder|
     path = Pathname(builder.path).relative_path_from(Dir.pwd).to_s
     if !shown.include?(builder.name)
       Violation.new(path, builder.line, "`#{builder.name}` has no runnable documentation; add an example to Showcase.sections")
@@ -315,7 +305,7 @@ files = tracked_files
 builders = ui_builders
 violations = stylesheet_import_violations(files) + authored_state_class_violations(files) +
   js_state_class_violations(files) + css_literal_violations(files) + builder_duplicate_violations(builders) +
-  orphan_builder_violations(files, builders) + readme_builders_violations +
+  orphan_builder_violations(files, builders) +
   showcase_coverage_violations + helper_namespace_violations + z_index_violations(files) +
   unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
 

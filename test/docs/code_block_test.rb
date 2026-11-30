@@ -51,16 +51,6 @@ module Lostcoords::Ui
       refute_includes full.at_css("pre")["class"], "max-h-"
     end
 
-    test "labels and collapse controls follow the view locale" do
-      { ja: [ "ソースコードをコピー", "コードをすべて表示" ], es: [ "Copiar Código fuente", "Mostrar todo el código" ] }.each do |locale, (copy, expand)|
-        I18n.with_locale(locale) do
-          html = fragment(view.lc_code_block("one\ntwo", id: "localized", max_lines: 1))
-          assert_equal copy, html.at_css("button")["aria-label"]
-          assert_equal expand, html.at_css("[data-lc-code-block-target=toggle]").text
-        end
-      end
-    end
-
     test "invalid labels and collapse limits fail at the component boundary" do
       [ 0, -1, 1.5, "10", false ].each do |max_lines|
         assert_raises(ArgumentError) { view.lc_code_block("code", id: "example", max_lines: max_lines) }

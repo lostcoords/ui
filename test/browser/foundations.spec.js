@@ -123,7 +123,7 @@ test.describe("foundations page", () => {
     await visit(page, "components/foundations")
     const overrides = await page.evaluate(() => {
       const stack = document.querySelector("#example-3 [data-example-preview]").firstElementChild
-      stack.style.setProperty("--lc-density", "1.25")
+      stack.style.setProperty("--spacing", "0.3125rem")
       const heading = document.querySelector("#example-0 .text-title")
       heading.style.setProperty("--text-title", "32px")
       return [getComputedStyle(stack).rowGap, getComputedStyle(heading).fontSize]

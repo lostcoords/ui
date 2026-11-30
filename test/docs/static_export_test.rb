@@ -1,6 +1,5 @@
 require "test_helper"
 require "kiln/test_helper"
-require "lostcoords/ui/components"
 
 # Kiln fails the build on broken links, missing anchors, missing importmap modules and render errors,
 # and strips CSRF tokens. This test keeps the checks specific to the docs.
@@ -10,7 +9,7 @@ class StaticExportTest < ActiveSupport::TestCase
   test "the docs export is complete and repeatable" do
     kiln_build(repeatable: true) do |directory|
       reference = JSON.parse(directory.join("api.json").read)
-      assert_equal Lostcoords::Ui::Components.all.size, reference.fetch("components").size
+      assert_equal KitComponents.all.size, reference.fetch("components").size
       assert_equal DocsBlocks.all.size, reference.fetch("blocks").size
       assert_includes directory.join("llms.txt").read, "lc_button_to"
       assert_includes Nokogiri::HTML(directory.join("installation.html").read).text, "app/assets/tailwind/application.css"

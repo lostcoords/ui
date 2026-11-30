@@ -73,12 +73,6 @@
   }
 }
 
-/* Trims the space above the cap height and below the baseline, so padding and
-   gaps measure the visible text. Browsers without text-box keep the leading. */
-@utility lc-trim {
-  text-box: trim-both cap alphabetic; /* browser-compat: enhancement */
-}
-
 /* Inline code inside running text. base.css applies it to every <code>; prose.css
    applies it inside .lc-prose. */
 @utility lc-inline-code {

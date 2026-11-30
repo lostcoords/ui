@@ -1,5 +1,3 @@
-require "lostcoords/ui/components"
-require "lostcoords/ui/tokens"
 
 # The documents behind the docs search dialog, served as /search.json. MiniSearch indexes
 # them in the browser, so search works the same on the dev server and the static export.
@@ -74,7 +72,7 @@ module DocsSearch
   end
 
   def self.named_documents(all)
-    components = Lostcoords::Ui::Components.all
+    components = KitComponents.all
     owners = all.flat_map { |section| section.components.map { |name| [ name, section ] } }.to_h
     # Example#builders rebuilds the component list on every call; one list serves every example here.
     names = components.map(&:name)
@@ -99,7 +97,7 @@ module DocsSearch
       *DocsBlocks.all.map do |block|
         Document.new(group: "Blocks", title: block.title, detail: block.description, url: block.url, keywords: block.components.join(" "), text: block.notes.join(" "))
       end,
-      *Lostcoords::Ui::Tokens::COLORS.map do |name, description|
+      *KitTokens::COLORS.map do |name, description|
         Document.new(group: "Color roles", title: name.to_s, detail: description, url: theming_path(anchor: "color-roles"), keywords: "color token")
       end
     ]

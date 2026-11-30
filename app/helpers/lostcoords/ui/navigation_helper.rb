@@ -137,36 +137,6 @@ module Lostcoords::Ui
       end
     end
 
-    # Previous and next links between pages in a sequence. Each side takes [title, url] or nil.
-    # compact: true shows icon buttons, for a page header.
-    def lc_pager(previous: nil, next: nil, label: lc_t("lostcoords.ui.pager.label"), compact: false, **attributes)
-      pages = { previous: previous, next: binding.local_variable_get(:next) }
-      raise ArgumentError, "lc_pager needs a previous or next page" if pages.values.none?
-
-      tag.nav(**lc_attributes({ aria: { label: label }, class: lc_tw("flex items-stretch gap-related", ("justify-between" unless compact)), data: { slot: "pager" } }, attributes)) do
-        safe_join(pages.map do |direction, page|
-          next tag.span(class: "flex-1", aria: { hidden: true }) if page.nil? && !compact
-          next if page.nil?
-
-          title, url = page
-          word = lc_t("lostcoords.ui.pager.#{direction}")
-          icon = direction == :previous ? "arrow-left" : "arrow-right"
-          glyph = lc_icon(icon, variant: :mini, options: { class: "size-4 shrink-0 rtl:rotate-180", "aria-hidden": true })
-          if compact
-            link_to(glyph, url, class: lc_icon_button_class(size: :sm), aria: { label: "#{word}: #{title}" }, rel: (direction == :previous ? "prev" : "next"), data: { slot: "pager-#{direction}" })
-          else
-            link_to(url, rel: (direction == :previous ? "prev" : "next"), data: { slot: "pager-#{direction}" },
-              class: lc_tw("flex min-w-0 flex-1 basis-0 flex-col gap-tight rounded-2xl lc-squircle bg-card p-content no-underline text-inherit transition-colors hover:bg-accent sm:max-w-80", ("ms-auto items-end text-end" if direction == :next))) do
-              safe_join([
-                tag.span(safe_join(direction == :previous ? [ glyph, word ] : [ word, glyph ]), class: "inline-flex items-center gap-tight text-caption text-muted-foreground"),
-                tag.span(title, class: "max-w-full truncate text-label")
-              ], " ")
-            end
-          end
-        end.compact)
-      end
-    end
-
     # The first focusable element on a page; it stays hidden until it receives keyboard focus.
     def lc_skip_link(target = "#main", label: lc_t("lostcoords.ui.skip_link.label"), **attributes)
       defaults = { class: "sr-only focus:not-sr-only focus:fixed focus:top-content focus:start-content focus:z-(--lc-z-toast) " \

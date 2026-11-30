@@ -27,7 +27,7 @@ test.describe("the switch track on surfaces", () => {
         const failures = []
         root.removeAttribute("data-palette")
         input.checked = false
-        for (const theme of ["light", "dark", "light canvas", "dark canvas"]) {
+        for (const theme of ["light", "dark"]) {
           const [scheme, stacking] = theme.split(" ")
           root.dataset.theme = scheme
           if (stacking) root.dataset.surface = stacking

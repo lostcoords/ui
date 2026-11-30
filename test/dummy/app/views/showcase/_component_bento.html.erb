@@ -43,9 +43,8 @@ end %>
 
     <article class="flex min-w-0">
       <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-code-title" } do %>
-        <%= render "showcase/bento_header", id: "code", title: "Share and explain", component: :code_block %>
+        <%= render "showcase/bento_header", id: "code", title: "Share and explain", component: :copy_button %>
         <div class="flex flex-col gap-3">
-          <%= render_example.call(:code_block, :code_block, "bento-code-example") %>
           <div class="flex flex-wrap items-center justify-between gap-3"><%= render_example.call(:copy_button, :copy_button, "bento-code-copy") %><%= render_example.call(:collapsible, :collapsible, "bento-code-disclosure") %></div>
         </div>
       <% end %>

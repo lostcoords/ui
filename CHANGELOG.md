@@ -1,0 +1,673 @@
+# Changelog
+
+Every release, newest first. A breaking change is listed with its migration.
+
+## 0.17.1
+
+Fixes to the 0.17.0 control set. Breaking changes are marked, each with its migration under "Upgrading".
+
+- **A select trigger inside `lc_field` is named by the field's label** (breaking for one that passed
+  `label:` there). Give the trigger the field's id (`**field`, or `menu.trigger(**field)` with the field's
+  id set to the menu's `"<id>-trigger"`) and drop `label:`: the trigger reads
+  `aria-labelledby="<id>-label <id>-value"`, so the accessible name is the visible label and the value,
+  with no hidden prefix. `lc_field` gives its label the id `"<id>-label"`.
+- **`lc_select_trigger(variant: :field)` has `lc_input`'s edge, invalid and disabled states**: the 3:1
+  outline and its hover, the destructive edge and halo under `aria-invalid`, and the disabled fill. They
+  share one constant, `FormHelper::FIELD_EDGE`. `active:` raises on a `:field` trigger, which holds a form
+  value rather than a filter.
+- **A dialog's opener has no `aria-expanded`.** `lc_select_trigger(popup: :dialog)` no longer renders
+  `aria-expanded="false"`, and floating panels leave it alone on a trigger whose `aria-haspopup` is
+  `"dialog"`: the dialog announces itself, and while it is modal the opener behind it can't be read. A
+  `:menu` trigger keeps `aria-expanded`, which the menu keeps current.
+- **`popup: :listbox` is gone** (breaking). The kit renders no listbox popup yet; a short list is
+  `:menu`, a long or searchable one `:dialog`.
+- **In forced-colors mode a picked filter trigger (`data-active`) takes a `Highlight` edge**, as the
+  selected segment does; fills are dropped there. A new browser suite, `forced_colors`, checks select
+  trigger edges, the picked trigger, the focus ring, the round checkbox and the selected segment.
+- **`lc_toggle` raises on `aria-haspopup` or `aria-expanded`** (breaking). A toggle never opens anything:
+  a value that opens a chooser is `lc_select_trigger`, an action that opens one is `lc_button`. The
+  toggle's `aria-expanded` styles are gone, and `ButtonHelper::FILL_HOVER` is the button hover without the
+  open state.
+- **Catalog pickers (the emoji picker, and a host's own on `CatalogPicker`) are modal on phones.** The
+  sheet takes `aria-modal="true"`, the rest of the page goes `inert`, and focus moves to the sheet;
+  Escape or a pick restores the page and returns focus to the trigger. On desktop, focus leaving the
+  panel closes it. The options are one `role="listbox"` of `role="option"` buttons marked
+  `aria-selected`, in sections that are labelled `role="group"`s; choosing one picks it, arrows move
+  without choosing. A tab that is a link points at a real section id. In the emoji picker the quick
+  choices are `aria-pressed`, the trigger is marked `data-active` while it shows another emoji, and the
+  tones drop `aria-current` for `aria-checked` (breaking for host CSS on `[aria-current]`). The new
+  `inertOutside(element)` in `lostcoords/ui/helpers/focus` is the page hold.
+- **`lc_tabs` builds ids from each panel's place** (`<id>-0-tab`, `<id>-0-panel`), so Japanese, emoji or
+  punctuation labels no longer collide; the value stays in `data-value`. Duplicate values still raise.
+- **Dock columns share the width equally** (`minmax(0,1fr)`), so a dock always fits its pill. A label
+  too long for its cell wraps between words, hyphenates an English word that can't fit (`hyphens: auto`,
+  where the browser has a dictionary), keeps Japanese words whole (`keep-all`) and breaks inside a word
+  only as a last resort; it never truncates, and every cell grows to the tallest.
+- **`lc_row_link` is always something to press** (breaking). Without `href:` it is a button; `as:` takes
+  `:a`, `:button` or `:label` (`:div` and `:li` are gone; a list item wraps the row). `picked: true` sets
+  `aria-pressed="true"` on a button and `aria-current="true"` on a link, and the fill keys off those
+  instead of `data-picked`. Pass `picked: false` to the other rows of a set of buttons.
+- **`lc-popover` dispatches `lc-popover:closed`** once a popover has closed, however it closed.
+- **The README's install line names the current version**, and a test keeps it so.
+
+### Upgrading
+
+- **A select trigger in `lc_field`**: pass the field's attributes and drop `label:`, as in
+  `lc_field(label: "Category", id: "category") { |field| lc_select_trigger "Food", popup: :menu, variant: :field, **field }`.
+- **`popup: :listbox`**: use `:menu`.
+- **`lc_toggle` with `aria-haspopup` or `aria-expanded`**: use `lc_select_trigger` for a value or
+  `lc_button` for an action.
+- **`lc_row_link` without `href:`** is a button now: a row that only lays out controls is a plain
+  element; a row that is not interactive for some viewers renders without `lc_row_link` for them.
+  `as: :div` or `as: :li`: wrap a button or link row in the `li` instead. `[data-picked]` in host CSS:
+  use `[aria-pressed=true]` or `[aria-current]`.
+- **Catalog picker option CSS on `[aria-current]`**: use `[aria-selected=true]`, and give the options'
+  container `role="listbox"` and an `aria-label`.
+- **Host code that set `aria-expanded` on a dialog's opener**: drop it.
+
+## 0.17.0
+
+One control set: every control that shows a value and opens a chooser is `lc_select_trigger`, chips,
+select triggers and buttons share one hover, and focus, field edges, the selected segment and primary
+badges meet WCAG contrast. Breaking changes are marked, each with its migration under "Upgrading".
+
+- **`lc_select_trigger` is the value trigger** (breaking). It shows the current value and opens a
+  chooser. `label:` names what the value is: the trigger's accessible name is "Currency: EUR", from a
+  visually hidden prefix. `popup:` (`:menu`, `:listbox` or `:dialog`) sets `aria-haspopup`, and the
+  trigger starts with `aria-expanded="false"`: `:menu` or `:listbox` for a short list in a popover,
+  `:dialog` for a long or searchable list in a sheet. It raises if passed `aria-pressed` or `aria-label`. Variants:
+  `:filled` (the default, a secondary-fill pill), `:field` (outlined, `rounded-xl`, 16px, for forms) and
+  `:ghost` (no fill, hovers `--accent`, for a title or header menu). Filled and ghost labels are 14px /
+  500. Open, a trigger keeps its hover fill, never `--primary`. `active: true` sets `data-active` for a
+  picked filter, which fills with primary-soft. `icon:` adds a leading icon.
+- **`lc_toggle` no longer looks pressed while `aria-expanded` is true** (breaking for a toggle that
+  opened a picker; use `lc_select_trigger`). A selected chip's label is semibold, an avatar at its start
+  tucks in, and it hovers with the button fill mix.
+- **One hover model.** Buttons, chips and select triggers darken their own fill (the `--lc-button-bg`
+  mix). Ghost buttons, ghost icon buttons, ghost select triggers and dashed chips hover `--accent`, the
+  fill of a hovered row or menu item.
+- **`--secondary` is gray 4 in light** (dark: halfway between 4 and 5; in a dark overlay between 5 and
+  6), one step above `--accent`, so a resting chip never matches a hovered row. Cards no longer set
+  `--secondary` to `--accent` (breaking for a host that relied on it).
+- **The focus ring is full `--primary`, 2px, set 2px off the control** (was half-strength `--primary`
+  with no offset, about 2:1). It now keeps 3:1 against the page, a card and a hovered row in both
+  themes. `lc-focus-ring-inset` draws it inside, for list rows and menu items, which now show it. In
+  forced-colors mode it is `Highlight`.
+- **Field edges are 3:1 against the page and a card.** `--input` is gray 9 in light (#8d8d8d, was gray 7)
+  and halfway between 9 and 10 in dark (#747474). That is a visibly darker outline: the edge is what
+  identifies an empty field (WCAG 1.4.11). `lc_select` is `rounded-xl` like `lc_select_trigger(variant:
+  :field)` (breaking: it was a pill).
+- **The segmented control's track is `--lc-toggle-track`**, a tint of the text color, so it is one step
+  darker than the page, a card or a sheet with no override. The selected segment takes the page fill
+  and an edge in `--lc-toggle-edge`, 3:1 against the track. `--lc-track-bg` is gone (breaking).
+- **Primary badges and primary-soft text use `text-primary-soft-foreground`**, the primary pulled a
+  quarter toward the text color, 4.5:1 on its soft fill for a mid-tone brand primary.
+- **The current nav link is marked by more than color**: a nav list's current icon turns solid, and the
+  dock's current link takes an edge. Dock columns are as wide as their longest word.
+- **`lc-disabled:` matches `[aria-disabled="true"]`** as well as `:disabled`, and `lc-enabled:` styles a
+  control that is neither. Every kit control greys out under `aria-disabled="true"`, so a focusable
+  disabled Save needs no opacity class.
+- **`lc_input(variant: :filled)`**: a filled pill field, for search inside a picker.
+- **`lc_checkbox(shape: :round)`**: a native round checkbox for include and select rows; forced-colors
+  mode shows the system checkbox.
+- **`lc_icon_button(variant: :glass, size: :lg)` is the floating action button**, with the floating shadow.
+  `variant: :secondary` gives a filled icon button.
+- **`lc_row_link`** (and `lc_row_link_class`) is a linked row inside a card: `--accent` hover, a
+  primary-soft fill when picked (`picked: true`, `aria-current` or `aria-selected`) and an inset focus
+  ring.
+- **`lc_menu`'s default text trigger has a chevron**, for an action menu ("Choose a method ⌄").
+- **The emoji picker's trigger declares `aria-haspopup="dialog"`.**
+- **A catalog picker's section tabs may be links** (`lc_toggle_group as: :nav` with `href="#section"`): a
+  tab scrolls the picker's body to its section and the page stays put.
+
+### Upgrading
+
+- **`lc_select_trigger`**: add `label:` and `popup:`, as in
+  `lc_select_trigger "EUR", label: "Currency", popup: :menu`. Inside `menu.trigger`, its attributes
+  already carry `aria-haspopup="menu"`, so pass `popup: :menu`. `variant: :outline` is now
+  `variant: :field`; a trigger that relied on the old default and should still look like a field passes
+  `variant: :field`. Drop `aria-pressed` and `aria-label`: the name comes from `label:` and the value.
+- **A toggle used as a picker trigger** (`lc_toggle` with `aria-haspopup`): use `lc_select_trigger`.
+- **`--lc-track-bg`**: delete it, and any `bg-accent` on a toggle group track. Set `--lc-toggle-track` to
+  restyle the track.
+- **`--secondary` in cards**: a host that set `--accent` to restyle secondary fills in cards sets
+  `--secondary` instead.
+- **`not-disabled:` in host classes** that copied kit strings: use `lc-enabled:`. Drop
+  `aria-disabled:opacity-*` and `disabled:opacity-*` on kit controls.
+- **Forms look heavier.** A host that wants lighter edges can set `--input`, and owns the contrast.
+
+## 0.16.1
+
+- **Dark mode is a little lighter and its text softer.** Each dark surface is a 50% OKLab mix of its
+  gray step and the next one up: the page is between 1 and 2 (#151515), cards, popovers and sheets
+  between 2 and 3 (#1d1d1d), accents and cards in a sheet between 3 and 4, accents in a sheet between
+  4 and 5, borders between 6 and 7 (#414141) and field edges between 7 and 8. Text is step 12 mixed 15%
+  toward 11 (#e5e5e5) and secondary text step 11 mixed 15% toward 12 (#bcbdbd). The near-black page
+  with #eeeeee text glowed. Text stays at APCA Lc 88 or more on the page, a card and a card in a
+  sheet, and secondary text at Lc 60 or more on every surface. The 12 `--lc-gray-*` steps are
+  unchanged, so a host that reads a step directly gets the same color as before. Light is unchanged.
+- **`lc_select_trigger(variant: :filled)`** is a select trigger with the secondary fill and no outline,
+  for a compact choice in a header beside filled buttons and toggles. The default, `:outline`, still
+  reads as a field.
+
+## 0.16.0
+
+Bigger touch targets and Japanese type set the Japanese way. Nothing needs an edit; phones and
+Japanese pages look different:
+
+- **On touch screens controls are 44, 48 and 56px** (`sm`, `md`, `lg`), up from 40, 44 and 48. Apple's
+  minimum target is 44pt and Android's 48dp; the small size drove the 40px icon buttons in phone top
+  bars. Section headers, list fields, nav tabs and collapsible triggers follow. With a mouse they stay
+  32, 40 and 48px.
+- **Japanese headings run at 1.4 with no negative tracking.** The heading roles (`text-display` to
+  `text-subheading`) take it wherever `lang="ja"` is set, as does a plain `h1` to `h5` with `base.css`.
+  Latin tracking squeezed kana and kanji, and 1.1 to 1.33 left a two-line heading cramped.
+- **Japanese text tracks 0.02em and runs at 1.7**, as the Digital Agency's design system sets it:
+  `lc_text` at the body and small sizes, `lc_prose`, and, with `base.css`, every paragraph. Labels,
+  captions and other one-line UI keep their leading. English and other languages are unchanged.
+
+## 0.15.2
+
+- **In dark, what sits inside a dialog, sheet or popover steps up one gray.** Overlays are step 2,
+  as cards are, so a card or list group inside a dialog used to vanish into it. Inside an overlay,
+  `--muted` and `--card` are step 3 and `--accent` and `--secondary` step 4. Light is unchanged:
+  its dialogs are white, and a canvas card keeps its hairline.
+
+## 0.15.1
+
+- **The emoji picker's trigger and quick choices are outlined like a field**, a `--input` border on
+  whatever surface they sit on that darkens on hover, instead of a page-colored tile. The trigger
+  usually sits beside a text field, which 0.15.0 outlined.
+
+## 0.15.0
+
+A new neutral theme, outlined fields and hairline borders. Apps that set their own colors need the
+edits listed under "Upgrading"; the rest is visual.
+
+- **One gray scale, `--lc-gray-1` to `--lc-gray-12`**, Radix gray in OKLCH for both themes. Every neutral role
+  points at a step: page 1 (white in light mode), cards 2, hover and secondary buttons 3, borders 6, field
+  borders 7, secondary text 11, text 12. Dark mode is Radix's dark gray step for step, and dark popovers sit a
+  step above the page.
+- **Fields are outlined.** Text fields, selects, text areas and the select trigger are transparent with a
+  `--input` border, darker on hover, as in shadcn. `lc_input(plain: true)` rows stay borderless.
+- **Pills and toggles fill with `--secondary`**, and inside a card or list row secondary buttons and pills take
+  `--accent`.
+- **`data-surface="canvas"` on `<html>`** gives an app a step 2 page with white cards and popovers, each card
+  edged by a hairline. Dark mode is unchanged by it.
+- **Borders are hairlines**: one device pixel on 2x and 3x screens, set by `--lc-hairline`. The `lc-hairline`,
+  `lc-hairline-t`, `-b`, `-s` and `-e` utilities draw them as inset shadows that combine on one element and
+  follow the writing direction; in forced-colors mode and print they are thin borders. Tables, description
+  lists, tab bars and the table of contents use them.
+- **Tables** lose the header fill: the header is medium weight over a hairline, with rules between rows, between
+  bodies and above the footer.
+- **A card holding an error tints its edge** (`--lc-card-edge`), and `--lc-card-edge-width` draws an edge on
+  any card.
+
+### Upgrading
+
+- **`--input` is now the field border**, not a fill. An app that set it to a fill color sets it to a border
+  color, such as its `--border` or one step darker.
+- **`--card-input`, `--card-secondary`, `--lc-input-hover` and `--lc-field-bg` are gone.** Delete them. Fields
+  need no in-card fill; secondary buttons and pills in a card take `--accent`, so point `--accent` at the fill
+  you used for `--card-secondary`. A field hover is the `--input` border mixed with 22% `--foreground`.
+- **Light mode defaults moved to the scale**: cards and muted fills are step 2 (#f9f9f9), borders step 6
+  (#d9d9d9), secondary text step 11 (#646464). An app that sets these roles itself is unaffected.
+
+## 0.14.14
+
+Nothing needs an edit; a host that waits on a dialog's animations after `close()` before clearing up can
+use `closeDialog` instead. Added:
+
+- **`closeDialog(dialog)`** in `lostcoords/ui/helpers/dialog` closes a dialog and settles once it has left.
+  In Safari `close()` now returns while the dialog is still open for its exit, so code that checked
+  `dialog.open` after its animations could find it open.
+- **The `lc-light-dismiss` controller** comes with every `popover: true` or `popover: "auto"` an lc builder
+  renders. It closes the popover itself on a tap outside, Escape or a `popovertarget` hide, with its exit:
+  Safari dropped a native popover in the frame the browser closed it.
+- **`data-lc-popover-close`** on a link or button inside such a popover closes it, with its exit, so an
+  in-page link in a menu needs no controller of its own.
+- **`hidePopoverAfterExit(popover)`** in `lostcoords/ui/helpers/top_layer` hides a popover from your code
+  with its exit.
+
+## 0.14.13
+
+Nothing needs an edit. Fixed:
+
+- **Overlays animate out in Safari.** WebKit can't transition `overlay` or `display`, so a closing dialog,
+  phone sheet, menu, popover or tooltip left the screen in the frame it closed; a sheet released halfway
+  down vanished mid-slide. `lc-sheet` now holds a closing dialog in its exit pose (`[data-closing]`) until
+  the slide or fade ends, whether `close()`, Escape, the backdrop, a swipe or a `method="dialog"` form
+  closed it, and a lifted panel stays in the top layer, shown as it was, until its exit ends. Chrome keeps
+  its native exit. Where the exit is held, `close` fires when it ends; `lc-sheet:exit` fires as it starts,
+  and the confirm sheet answers then.
+- **A sheet held still before lifting settles back.** It kept the finger's speed from before the pause,
+  so a slow drag, a pause and a lift could dismiss it.
+- **A released sheet carries on at the finger's speed**, shortening its slide (to 240ms at least) instead
+  of always taking the full 500ms.
+
+## 0.14.12
+
+Needs an edit only if you import component entries one by one: `emoji-picker` now also needs `dialog`,
+which holds the phone sheet. Changed:
+
+- **The emoji picker's phone sheet is the shared `lc-sheet`.** It had its own copy with tighter corners,
+  a darker backdrop and a faster slide; it now has the radius, scrim and timing of every other sheet.
+- **`lc_list_field` rows are inset like the rows around them** from `sm` up (`px-inset`); they sat 4px
+  further out than `lc_list_row` and the section heading.
+- **`lc_icon_button_class` defaults to `shape: :circle`**, as `lc_icon_button` does, so the compact
+  pager's arrows are round. Pass `shape: :square` to keep the old look.
+- **The responsive nav's links and indicator are squircles from `sm` up**, like `layout: :row`. Being
+  pills on phones had switched the squircle off at every width.
+- **Popovers, hovercards and the emoji popover take their timing from `--lc-motion-feedback`**; they
+  wrote the same 160ms as a literal.
+
+Fixed:
+
+- **An avatar in an `lc_avatar_stack` shows the focus ring.** The stack removed every avatar's outline,
+  including the ring of one rendered as a button.
+
+## 0.14.11
+
+Nothing needs an edit. Changed:
+
+- **A disabled `lc_input`, `lc_select`, `lc_textarea` or toggle pill looks disabled**: muted text and a
+  not-allowed cursor, as buttons and segmented items already had. A disabled select no longer fills on hover.
+- **Emoji grid buttons show the focus ring.** They marked keyboard focus with the hover fill alone.
+- **The emoji picker has a set height**, on desktop and as a phone sheet. It grew when its catalog arrived
+  after opening, and on desktop could jump to the other side of its trigger.
+- **`lc_search` group titles use the eyebrow role**, so under `lang="ja"` they drop the mono face and
+  uppercase like every other eyebrow.
+
+Fixed:
+
+- **Input methods.** Escape that cancels a conversion no longer closes the dialog, menu or popover around
+  the field. `lc_search` shows results for text committed from an input method in Chrome, which sends no
+  input event after the composition ends. In Safari, the Enter that commits a conversion no longer picks
+  the first match in the emoji picker or any other catalog picker.
+- **A catalog that failed to load is asked for again** on the next open; the failure was kept until a
+  full page load.
+- **An `lc_dialog` replaced while open releases the page.** A stream that swapped the open dialog sent no
+  close event, so the page stayed scroll-locked.
+- **A linked or interactive card eases its lift and fill on hover.** The transition named `transform`,
+  which the lift does not use, and replaced the card's own.
+- **A button-mode `lc_toggle_group` renders its `value:` selected.** The choice appeared only once the
+  controller connected.
+- **An `lc_fieldset` with an error turns its legend red**, as a field does its label.
+- **Skin-tone options carry `aria-checked`**, so a screen reader announces the chosen one.
+- **`lc_char_counter` follows a form reset**, and a tooltip dismissed with Escape shows again after
+  coming back to a cached page.
+- **A collapsible closes in a browser without `::details-content`**, where reading its duration threw.
+
+## 0.14.10
+
+Nothing needs an edit. Added:
+
+- **Pills can scroll in one row.** `lc_toggle_group(variant: :pills, scroll: true)` keeps its pills in a
+  single row that scrolls sideways, its edges fading while there is more to see; `scroll: :narrow` does
+  so only while the nearest `@container` is under `@md`, and wraps above it. A pill's focus ring stays
+  visible at the scroller's edge.
+
+## 0.14.8
+
+Nothing needs an edit. Changed:
+
+- **An `lc_list_field` row rings while its plain input has focus.** It showed the accent fill alone, so
+  these rows were the one place a focused field had no ring. The fill stays.
+
+Fixed:
+
+- **A lifted panel moves in the frame it grows in.** A panel that outgrew the viewport as its content
+  loaded, such as the emoji picker when its catalog arrives, was painted once at the old spot before
+  flipping to the other side of its trigger.
+
+## 0.14.7
+
+Nothing needs an edit. Fixed:
+
+- **Focus also returns when the host removes the dialog as it closes.** Such a caller unregisters before
+  the `close` event arrives, which is where 0.14.6 returned focus, so Safari still left it on the page.
+  Focus now settles when a closed dialog is unregistered.
+
+## 0.14.6
+
+Nothing needs an edit. Fixed:
+
+- **Focus returns to the pressed control in Safari.** Safari on a Mac doesn't focus a button or link on
+  click, so the browser had nothing to hand focus back to when a dialog closed and it fell to the page.
+  `registerDialog` now remembers what was pressed and returns focus there when closing leaves it nowhere.
+- **`showContextDialog` opens through `showDialog`**, so a dialog anchored to a menu takes focus itself, as
+  every other dialog does, instead of ringing its first control. The confirm sheet no longer repeats the
+  step.
+
+## 0.14.5
+
+One edit, only for a host that skips `base.css`:
+
+- **The focus ring is drawn in one place, `lc-focus-ring`.** Fields and the emoji picker's search drew their
+  own copy as a box shadow, and a linked list row drew a third with a different offset. They now take the
+  shared ring: `base.css` applies it to whatever holds keyboard focus, and the list row applies the same
+  utility while its link has focus. A host with its own base styles gets its own focus style on fields; to
+  keep the library's, add `:is(input, textarea, select):focus-visible { @apply lc-focus-ring; }`.
+
+Faster:
+
+- **The emoji catalog loads when someone reaches for the picker** (pointer, touch or focus), not with every
+  page that has one. It is every emoji there is, about 900KB of markup; opening the picker waits for the
+  same request.
+
+## 0.14.4
+
+Nothing needs an edit. Focus behaves more like the platform:
+
+- **Returned focus shows its ring only for keyboard users.** Browsers ring whatever is focused after a key
+  press, and Escape, Enter in a field and typing are key presses, so a dialog opened with the mouse and
+  closed with Escape left a ring on its button. Focus that comes back from a closed dialog, sheet, menu,
+  popover or search now shows the ring only after Tab or an arrow key moved focus. A controller that moves
+  focus back itself calls the new **`settleFocus()`** from `lostcoords/ui/helpers/focus`.
+- **A panel closed from inside returns focus to what opened it.** Choosing a menu item or an emoji left
+  focus on a hidden element, so it fell to the page.
+- **The emoji picker's search halo reads `--ring`** like every other field, not a `--focus-halo` variable
+  the library never defined.
+
+## 0.14.3
+
+Nothing needs an edit, and one look changes:
+
+- **An unchecked switch has a visible track on any surface.** It drew its track with `--input`, so on a host
+  whose cards share the field fill it showed only its thumb. The track is now `--lc-switch-track`, a
+  translucent foreground tint that shows on the page, a card or any other fill, in both themes. Set it to
+  restyle the track; checked switches still fill with `--primary`.
+
+## 0.14.2
+
+Nothing needs an edit unless you override the disabled look, and one look changes:
+
+- **A disabled control marked `aria-busy="true"` keeps its enabled look.** It still can't be pressed and gives
+  no hover or press feedback; only its cursor, `progress`, tells. Render a control that waits for its script
+  this way and it no longer flashes grey for the moment before the script turns it on. Buttons, icon buttons,
+  select and menu triggers, menu options, toggle group items, switches and choice rows all follow it. A
+  native checkbox or radio still greys, as the browser draws it. The loading button
+  (`lc_button disabled: true, aria: { busy: true }`) now keeps its colours beside its spinner.
+- **`lc-disabled:` and `lc-pending:` style your own controls the same way.** `lc-disabled:` matches a disabled
+  control that is not busy, `lc-pending:` one that is, and both compose, as in `has-lc-disabled:opacity-60`. The
+  helpers use `lc-disabled:` where they used `disabled:`, so a `class:` override of the disabled look is now
+  written `lc-disabled:`.
+
+## 0.14.1
+
+Two phone fixes, with nothing to edit:
+
+- **The `lc_search` trigger is a plain icon button on phones**, with no fill until it is hovered, so it
+  matches the icon buttons beside it in a bar. From `sm` up it is the same filled pill.
+- **`lc_confirm_sheet` has the ✕ on phones**, at the top start like every other sheet, with the message
+  centred in the title bar. It cancels, as Cancel does. Its label is `lostcoords.ui.confirm.close`.
+
+## 0.14.0
+
+Phone sheets have one look. One option to drop, and the rest needs no edit:
+
+- **Every phone sheet spans the screen's width and sits on its bottom edge**, with round top corners and no
+  grabber. Before, a sheet shorter than the large detent floated inset as a card with a grabber on top.
+  `detents: "fit"` (the default) is now a half sheet at its content's height, up to the large detent;
+  `"large"` fills the screen; `"medium large"` drags between the two. A swipe down still dismisses.
+- **`lc_dialog` on phones has the sheet's title bar**: the ✕ at the start, 44px on a muted circle, the title
+  centred and the description centred under it. The bar stays pinned while the body scrolls. From `sm` up the
+  dialog is unchanged.
+- **`sheet.close(label, **attributes)` is that ✕ for a sheet with a header of its own.** Put it in
+  `sheet.header`; from `sm` up it is a plain icon button that the caller places.
+- **`lc_sheet` no longer takes `handle:`**, and the `handle` target is gone from `lc-sheet`. Remove
+  `handle: true` and any `data-lc-sheet-target="handle"` element. A mouse still drags a sheet by its top 28px.
+- **The page no longer shrinks back behind a large sheet.** It stays in place under the sheet's backdrop.
+  `html[data-lc-sheet-page]` and the `--lc-sheet-page-*` variables are gone, and so are `--lc-sheet-p` and
+  `--lc-sheet-inset`.
+- **`lc_confirm_sheet` and the emoji picker lose their grabber room** on phones.
+
+## 0.13.0
+
+Two renames to make, and the rest needs no edit:
+
+- **`tag:` is `as:` on `lc_list_group`, `lc_list_row`, `lc_list_field`, `lc_list_item` and `lc_sheet`**, as on
+  every other builder that picks its element. Before: `lc_sheet tag: :dialog`, `lc_list_row "Alerts", tag: :label`.
+  After: `lc_sheet as: :dialog`, `lc_list_row "Alerts", as: :label`. A leftover `tag:` no longer picks the element:
+  it renders as a `tag` attribute, so search your views for it.
+- **`lc_dialog_class` takes `kind:` as a keyword**, like every other class helper. Before:
+  `lc_dialog_class(:context)`. After: `lc_dialog_class(kind: :context)`.
+
+Changed:
+
+- **A split button's toggle runs your actions before the menu's.** `toggle: { data: { action: … } }` now comes
+  first in `data-action`, as `trigger_attributes:` does on `lc_menu`. `lc_split_button` renders through the same
+  code as `lc_menu`, so the two cannot drift.
+
+Fixed:
+
+- **A menu in a row that a Turbo morph reordered no longer breaks the next visit.** The morph moves a menu's
+  trigger and panel, which carry ids, into the row that takes its place and removes the emptied host. That
+  host's `lc-menu` failed to disconnect and left listeners behind, and the next visit threw
+  `Missing target element "popover" for "lc-menu" controller` once per orphaned menu. `FloatingPanel` now
+  listens to the document only while its panel is open, and no teardown reads a target; a subclass's
+  `disconnect` should not read one either.
+- **A trigger that a morph replaces keeps its arrow keys.** `lc-menu` hears keys on its host, not on the
+  trigger and panel it found when it connected.
+- **Menus, popovers, dialogs, phone sheets and linked cards stay put under reduced motion.** They still fade, but
+  no longer slide, grow or lift. Before, only the document reset in `base.css` shortened these, so a host that
+  skips `base.css` kept the movement.
+
+New options:
+
+- **`lc_menu` and `lc_popover` take the same options.** `lc_menu` gains `trigger_variant:`, `lc_popover` gains
+  `side:` and `trigger_size:`, and `trigger_size:` now also sizes a text trigger.
+
+Faster:
+
+- **`lc_tw` keeps one class merger for the process** instead of one per view, so a class list merged in one
+  request is a cache hit in the next.
+
+## 0.12.2
+
+Nothing needs an edit. Fixed:
+
+- **Back no longer brings a dialog back half open.** Turbo snapshots a page with its open dialogs, and
+  restoring one kept the `open` attribute without the top layer: no backdrop, focus trap or Escape, and the
+  page stayed pinned by the scroll lock. A dialog joined through `registerDialog` now comes back closed and
+  the page unpinned; a controller that reopens its dialog on connect shows it as a real modal again.
+
+## 0.12.1
+
+Nothing needs an edit. Changed:
+
+- **A dialog opens with focus on itself.** `lc-dialog` and the new **`showDialog(dialog)`** helper in
+  `lostcoords/ui/helpers/dialog` focus the dialog rather than its first control, so the close button no longer
+  shows the focus ring after a tap and a first field no longer raises the keyboard. A control marked
+  `autofocus` still takes focus.
+- **The focus halo skips dialogs**, including ones with a `tabindex`.
+
+New option:
+
+- **`lc_section(header: :from_sm)` hides the heading row on phones**, for a section whose content explains
+  itself on a small screen, such as a balance card. Screen readers still get the heading; its actions are hidden.
+
+## 0.12.0
+
+One edit, and some components look different:
+
+- **`lc_menu_option` takes `form_attributes:` for the form `method:` builds.** Before: `form:` set that
+  form's attributes. After: `form:` is the option button's own HTML `form` attribute, so an option can submit a
+  form elsewhere on the page (`type: "submit", form: "profile-form"`). Rename `form:` to `form_attributes:`
+  wherever an option passes it alongside `method:`.
+- **A small icon button draws an 18px icon**, up from 16px; `icon_size:` picks another.
+- **`lc_button_to` and `lc_icon_button_to` wrap their button in a `contents` form**, so the button sits in a
+  flex or grid row as if the form weren't there. A caller's `form: { class: }` still merges over it. A
+  margin or alignment class that was on the form belongs on the button now.
+- **`lc_list_group` rounds its first and last visible child**, whatever it is, instead of each row rounding
+  itself. Non-row children and hidden rows need no corner classes.
+- **`lc_card(padding: :none)` drops the border and clips its children** to its corners, so rows reach the
+  edge without negative margins.
+- **A dialog's body no longer shrinks its children**, so a long body scrolls instead of squashing buttons.
+- **The choice card uses the global focus halo** instead of its own outline.
+
+New components and options, moved from apps that built them by hand:
+
+- **`lc_avatar_badge`** puts an icon badge on an avatar's corner: a decorative mark, a button or a file label.
+- **`lc_file_drop`** (and `form.file_drop`) is a dashed drop zone around a file input.
+- **`lc_list_row(choice: :radio, name:, value:, checked:)`** is a selectable row with a trailing check.
+- **`lc_toggle_group(layout: :inline | :stacked | :adaptive, scroll:)`** and
+  **`lc_toggle_group_item(icon:, icon_only:)`**: icons in segmented controls, stacked over their labels on
+  narrow groups, and a scrolling track with faded edges.
+- **`lc_menu(side: :top, trigger_size:)`** opens upward and sizes its trigger; `lc_popover_class` and
+  `lc_menu_popover_class` take `side:` too.
+- **`lc_icon_button(icon_size:)`** and the **`:inset` variant**, a page-coloured fill for buttons inside a card.
+- **`lc_avatar_stack(size:, overlap:)`**, **`lc_emoji_picker(popover_size:)`**, **`lc_input(icon:)`**,
+  **`lc_sheet(surface: :glass)`** with pinned `sheet.header` and `sheet.footer` parts, and
+  **`lc_heading(as:)`**.
+- **`registerDialog` takes `priority:` and `restoreFocus:`**, so a host dialog no longer registers with the
+  dismiss stack directly. A click on the dialog's own padding no longer closes it.
+
+## 0.11.0
+
+Nothing needs an edit. New:
+
+- **`lc_hovercard` previews what a link points to**, such as a profile card over a name, with the
+  `lc-hovercard` controller, in the `components` entry. It opens on hover or keyboard focus, takes its card
+  as `content:` or loads it lazily from `src:`, and keeps the card out of the accessibility tree as a
+  preview of the linked page.
+
+## 0.10.0
+
+Nothing needs an edit, but toggles look different:
+
+- **A selected toggle pill fills solid.** Before: a pressed, checked or current `lc_toggle` (and a
+  `variant: :pills` toggle group item) had a soft primary fill, a primary edge and primary ink. After: it
+  fills with `--primary` and `--primary-foreground` ink over a transparent border, so selecting never shifts
+  its edge. A host that restyled the soft state for contrast can drop that override.
+- **A segmented toggle group slides one indicator.** Items stretch to share the track, and their corners are
+  concentric with it. Where the browser supports anchor positioning, the current item's surface is one
+  indicator that slides from item to item, whichever state marks it (`aria-current`, `aria-selected`,
+  `aria-checked`, `aria-pressed`, a checked radio or `active:`); elsewhere each current item paints its own,
+  as before. Items carry `lc-toggle-group-item`, and the track `lc-toggle-group`.
+
+New components and options, moved from apps that built them by hand:
+
+- **`lc_tab_bar` is a row of links styled as underlined tabs.** The current tab is bold with a rounded
+  underline in `--lc-tab-bar-indicator`; `count:` adds a muted number and `fill: true` shares the row. Unlike
+  `lc_tabs`, each tab is a link to its own URL.
+- **`lc_sidebar` is a sticky app sidebar that folds to an icon rail**, with the `lc-sidebar` controller, in the
+  `shell` entry. It keeps the reader's choice in a cookie the helper reads back, starts as a rail below
+  `rail_below:` unless expanded, and yields `sidebar.header` (with the toggle), `sidebar.body`, `sidebar.footer`
+  and `sidebar.account`, a row that opens an `lc_menu`. The `lc-rail:` variant styles your own content on the
+  rail, and `--lc-sidebar-indicator` paints the current link's bar. If you built a sidebar with a rail variant
+  and a cookie of your own, you can replace it and delete its stylesheet rules and controller.
+- **`lc_stats` and `lc_stat` show headline numbers** in a description list, in a line or as tiles.
+- **`lc_char_counter` is the character ring X shows under a post**, with the `lc-char-counter` controller. It
+  counts a field, or takes a count you supply for weighted characters.
+- **`lc_time` renders the short relative time X shows**, "12m", "4h", "4 Nov", with the full date as its title.
+- **`lc_split` and `lc_columns` lay out a main column beside an aside and balanced columns of groups**, with
+  `lc_split_class` and `lc_columns_class` for markup you render yourself.
+- **`lc_empty_state` takes `title:`, `text:`, `icon:`, `level:` and `card:`** to lay out the usual empty state;
+  the block form still works.
+- **`lc_toggle` takes `icon:`, `icon_only:` and `tooltip:`.** `icon_only: true` makes a square toggle of just the
+  icon whose label stays as its accessible name.
+
+## 0.9.1
+
+Nothing needs an edit:
+
+- **Opening a dialog, sheet or menu no longer shifts the page.** The scroll lock pins the body at the width
+  it had before locking, so the page keeps its width when the scrollbar disappears.
+
+## 0.9.0
+
+The gem is Rails-only. It loads through its Rails engine, and the standalone ActionView mode is gone:
+
+- **`require "lostcoords/ui/action_view"` and `require "lostcoords/ui/rails"` are removed.** Use
+  `require "lostcoords/ui"`, or let Bundler require the gem. Both load the engine.
+- **`Lostcoords::Ui.view_paths`, `Lostcoords::Ui.load_translations!` and `Lostcoords::Ui.root` are removed.**
+  The engine adds the gem's views and translations to the host's lookup paths. Use
+  `Lostcoords::Ui::Engine.root` to locate the gem's files.
+- **Components no longer call a private `lc_locale`.** They translate with `I18n.locale`. Set the locale
+  through Rails, for example with `I18n.with_locale` in a controller `around_action`.
+- **The gem depends on `railties` instead of `activesupport`.** An app outside Rails moves to a Rails
+  application and the engine's asset setup above.
+
+Rails apps that load the gem through Bundler need no edits.
+
+New components and options:
+
+- **`lc_toc` is an "On this page" list that follows the reader.** It marks the section scrolled to with
+  `aria-current="location"` and slides an indicator to it. Pass links with `toc.link "Usage", "#usage"`, or
+  rendered HTML with `lc_toc(headings: html)` to list its `h2` and `h3` that carry an id.
+- **Headings and sections can link to themselves.** `lc_heading "Usage", id: "usage", anchor: true` and
+  `lc_section title: "Usage", id: "usage", anchor: true` wrap the title in a link with a `#` mark on hover.
+  `anchor: "section-id"` links a heading to an element around it. `lc_prose(anchors: true)` does the same for
+  rendered Markdown, whose headings Kiln gives ids.
+- **Anchored targets clear sticky chrome.** `.lc-anchor-target` sets a scroll margin of `--lc-sticky-offset`,
+  which `lc_app_header` sets to `5rem` while it renders. Override the property if your header is taller.
+- **`lc_app_header`, `lc_docs_shell` and `lc_dock` move from the Blocks examples into the gem**, in the new
+  `shell` stylesheet entry, with the `lc-app-header` and `lc-dock` controllers. `lc_app_header` yields
+  `header.brand`, `header.nav` and `header.actions`. `lc_docs_shell(navigation:, contents:)` lays out a sidebar,
+  the page and an `lc_toc`. `lc_dock` yields `dock.nav` and `dock.menu`, reserves its height at the end of the
+  page and hides while the on-screen keyboard is open. If you copied the Application header, Documentation
+  layout or Mobile navigation block, you can replace the copy with the helper and delete its stylesheet and
+  controller.
+
+## 0.8.2
+
+Nothing needs an edit. New options, and one change you may see:
+
+- **`lc_emoji_picker` takes `picker_class:`, `trigger_class:` and `popover_class:`.** The gem leaves the desktop
+  popover unpainted so the host can match its own floating surfaces; until now that meant rendering the
+  `lostcoords/ui/components/emoji_picker` partial directly. Pass the classes to the helper instead.
+- **A dialog slides to a new width.** `.lc-dialog` transitions `inline-size`, so a dialog that widens, such as
+  one opening a side panel, animates instead of jumping. A host that restated the dialog's `transition` only to
+  add `inline-size` can delete that rule.
+- **`lc-scroll-keeper` keeps a scroll container's position.** Put `data-controller="lc-scroll-keeper"` on a
+  sidebar that every page renders again; it restores its scroll across Turbo visits and reloads.
+- **`lc_nav_list` keeps the server's current link after a back visit.** Before: a page restored from Turbo's
+  cache showed the link clicked before leaving as current. After: it shows the one the server marked.
+
+## 0.8.1
+
+Nothing needs an edit, but these look different:
+
+- **A secondary destructive button has a soft destructive fill.** Before: `variant: :secondary, tone: :destructive`
+  kept the neutral secondary fill with destructive ink. After: it fills with the same soft destructive mix a
+  destructive ghost button shows on hover, so the tones read solid, soft, then ink only.
+- **Toggles style `aria-checked`.** An `lc_toggle_class` element with `aria-checked="true"` now looks pressed, so
+  toggle pills can be the radios of a `variant: :pills` toggle group.
+- **A toggle's fill follows `--lc-field-bg`.** Before: `lc_toggle` always filled with `--input`. After: it reads
+  `--lc-field-bg` like fields and the select trigger, so on a card or list row it takes `--card-input`.
+- **The emoji picker's skin-tone menu opens downward.** Before: it opened above its toggle, which sits in the
+  picker's top row, so it escaped the picker. After: it opens below the toggle, inside the picker.
+- **A card's destructive edge ignores its closed menus.** Before: a destructive option in a menu or popover
+  inside a card (a row's "Remove") tinted the card's edge. After: only the card's own controls and invalid
+  fields do.
+
+## Upgrading from 0.7
+
+Everything else in 0.8 is additive. These changes need edits in an app built on 0.7:
+
+- **A named `lc_toggle_group` renders native radios.** Before: `lc_toggle_group(name:)` rendered radio
+  buttons, a hidden input and the `lc-selection` controller. After: each item is a `label` around an
+  `input type=radio` with that name, so listen for the inputs' `change` instead of `lc-selection:change`, and
+  mark the selected item with `checked:` or the group's `value:` instead of `selected:`. A group without
+  `name:` keeps the radio buttons and `lc-selection:change`; it no longer has an `input` target.
+- **`lc_sheet_data` is gone.** Before: `tag.dialog data: lc_sheet_data({ controller: "picker" }, detents: "large")`.
+  After: `lc_sheet as: :dialog, detents: "large", data: { controller: "picker" }`. `lc_sheet` also renders
+  non-dialog sheets, so drop any hand-written `data-controller="lc-sheet"` and handle element too.
+- **The `lc-confirm-dialog` controller is gone.** Before: a pre-rendered confirm `<dialog>` wired to
+  `lc-confirm-dialog`. After: render `lc_confirm_sheet` once in the layout and put `data-turbo-confirm` on
+  the form, with `data-turbo-confirm-description`, `data-turbo-confirm-accept` and
+  `data-turbo-confirm-tone` for its description, label and tone.
+- **A modal `lc_dialog` is 32rem wide on desktop.** Before: `min(92vw, 31rem)`. After: `size: :md`,
+  `min(32rem, 100vw - 2rem)`. Pass `size: :sm` (24rem) for a narrower dialog, or set `--lc-dialog-width`.
+- **`lc_dialog` puts your content in a body slot.** Before: the block rendered straight after the header
+  inside `[data-slot=dialog-content]`. After: it renders inside `[data-slot=dialog-body]`, which scrolls on
+  desktop, and the close button sits in `[data-slot=dialog-actions]`. Update CSS that selects children of
+  `dialog-content`.
+- **A swiped-away popover sheet hides itself.** Before: `lc-sheet:dismiss` only notified listeners on a
+  non-dialog sheet. After: an open `[popover]` sheet hides unless a listener calls `preventDefault()`.
+- **An unpadded `lc_card` no longer gaps its children.** Before: `lc_card(padding: :none)` stacked its
+  children `--lc-inset` apart. After: they meet edge to edge, as rows and empty states in an unpadded card
+  expect. Pass `class: "gap-inset"` to keep the old spacing.
+- **`lc_text(size: :label)` is semibold.** Before: weight 500. After: 600, the same as a field label, so
+  one label role serves both. Add `class: "font-medium"` where the lighter weight was intended.

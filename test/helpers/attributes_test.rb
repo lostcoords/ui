@@ -1,5 +1,4 @@
 require "test_helper"
-require "lostcoords/ui/components"
 
 module Lostcoords::Ui
   class AttributesTest < HelperTest
@@ -50,28 +49,16 @@ module Lostcoords::Ui
       refute_includes html, "&amp;amp;"
     end
 
-    test "popover: true renders an auto popover on every component, its closes owned by lc-light-dismiss" do
-      auto = view.send(:lc_attributes, {}, { popover: true })
-      assert_equal "auto", auto[:popover]
-      assert_equal "lc-light-dismiss", auto.dig(:data, :controller)
-      manual = view.send(:lc_attributes, {}, { popover: "manual" })
-      assert_equal "manual", manual[:popover]
-      assert_nil manual.dig(:data, :controller)
-      node = fragment(view.lc_glass(id: "menu", popover: true, data: { controller: "nav" }) { "Menu" }).at_css("#menu")
-      assert_equal "auto", node["popover"]
-      assert_equal "nav lc-light-dismiss", node["data-controller"]
-    end
-
     test "component reflection excludes private plumbing and style builders" do
-      names = Components.all.map(&:name)
+      names = KitComponents.all.map(&:name)
 
       assert_includes names, :lc_button
       refute_includes names, :lc_attributes
       refute_includes names, :lc_option!
       refute_includes names, :lc_button_class
-      assert_empty Builders.all.map(&:name) & names
+      assert_empty KitBuilders.all.map(&:name) & names
       assert_equal names.uniq, names
-      assert Components.all.all? { |component| File.file?(component.path) && component.signature.start_with?(component.name.to_s) }
+      assert KitComponents.all.all? { |component| File.file?(component.path) && component.signature.start_with?(component.name.to_s) }
     end
   end
 end

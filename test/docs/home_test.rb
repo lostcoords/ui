@@ -1,6 +1,4 @@
 require "test_helper"
-require "lostcoords/ui/builders"
-require "lostcoords/ui/components"
 
 class HomeTest < ActionDispatch::IntegrationTest
   test "the home renders components through the host's helpers" do
@@ -13,7 +11,7 @@ class HomeTest < ActionDispatch::IntegrationTest
   test "every component helper is documented on exactly one page" do
     owned = Showcase.sections.flat_map(&:components)
 
-    assert_equal Lostcoords::Ui::Components.all.map(&:name).sort, owned.sort
+    assert_equal KitComponents.all.map(&:name).sort, owned.sort
   end
 
   test "each component page documents only its own helpers and links the rest" do
@@ -64,7 +62,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_response :success
     reference = JSON.parse(response.body)
     assert_equal "Rails", reference.fetch("adapter")
-    assert_equal Lostcoords::Ui::Components.all.map { |component| component.name.to_s }, reference.fetch("components").map { |component| component.fetch("name") }
+    assert_equal KitComponents.all.map { |component| component.name.to_s }, reference.fetch("components").map { |component| component.fetch("name") }
     reference.fetch("components").each do |component|
       assert component.fetch("examples").any?, "#{component.fetch('name')} has no example"
       component.fetch("examples").each do |example|
@@ -72,13 +70,13 @@ class HomeTest < ActionDispatch::IntegrationTest
         refute_includes example.fetch("erb"), "EXAMPLE_ID"
       end
     end
-    assert_equal Lostcoords::Ui::TOKENS.map(&:to_s), reference.fetch("tokens").map(&:to_s)
+    assert_equal KitTokens.names.map(&:to_s), reference.fetch("tokens").map(&:to_s)
 
     get "/llms.txt"
 
     assert_response :success
     assert_equal "text/plain", response.media_type
-    Lostcoords::Ui::Components.all.each { |component| assert_includes response.body, component.signature }
+    KitComponents.all.each { |component| assert_includes response.body, component.signature }
   end
 
   test "installation provides a complete starter stylesheet and explains Rails loading" do

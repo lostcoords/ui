@@ -3,7 +3,7 @@
    and popovers), never on cards or sections. Menus lift further, on
    --lc-shadow-lg. Written once here because Safari
    drops custom properties inside -webkit-backdrop-filter, so the blur needs
-   literal values, and because the solid fallbacks need @supports and
+   literal values, and because the solid fallback needs
    prefers-reduced-transparency. glass_class is the only writer of the name. */
 @layer components.lc {
   /* The emoji and currency pickers are glass only as desktop popovers; on
@@ -25,10 +25,6 @@
     }
 
     /* --lc-glass-solid lets inverted (HUD) glass fall back to its own colour. */
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      --_lc-glass-fill: var(--lc-glass-solid, var(--background));
-    }
-
     @media (prefers-reduced-transparency: reduce) {
       --_lc-glass-fill: var(--lc-glass-solid, var(--background));
       -webkit-backdrop-filter: none;

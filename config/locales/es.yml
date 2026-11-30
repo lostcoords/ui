@@ -1,10 +1,6 @@
 es:
   lostcoords:
     ui:
-      pager:
-        label: "Páginas"
-        previous: "Anterior"
-        next: "Siguiente"
       skip_link:
         label: "Saltar al contenido"
       spinner:
@@ -25,34 +21,12 @@ es:
         trigger: "Abrir panel"
       toc:
         label: "En esta página"
-      docs_shell:
-        menu: "Menú"
-        sidebar: "Barra lateral de la documentación"
       app_header:
         navigation: "Principal"
       dock:
         close: "Cerrar %{label}"
-      sidebar:
-        label: "Barra lateral"
-        collapse: "Contraer la barra lateral"
-        expand: "Expandir la barra lateral"
-      char_counter:
-        label: "%{count} de %{max} caracteres"
-      time:
-        now: "ahora"
-        minutes: "%{count} min"
-        hours: "%{count} h"
-        formats:
-          date: "%-d %b"
-          date_with_year: "%-d %b %Y"
-          full: "%-d de %B de %Y, %H:%M"
       breadcrumb:
         label: "Ruta de navegación"
-      code_block:
-        label: "Código fuente"
-        copy: "Copiar %{label}"
-        expand: "Mostrar todo el código"
-        collapse: "Mostrar menos código"
       copy_button:
         label: "Copiar"
         copied: "Copiado"

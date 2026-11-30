@@ -162,9 +162,8 @@ test.describe("right to left", () => {
     })
 
     // An icon is mirrored when its own x axis points left on screen.
-    await visit(page, "components/pager")
     facts.pager = await page.evaluate(() => {
-      const pager = document.querySelector("[data-example-preview] [data-slot=pager]")
+      const pager = document.querySelector("[data-slot=pager]")
       return {
         links: ["[rel=prev]", "[rel=next]"].map((link) =>
           Math.round(pager.querySelector(link).getBoundingClientRect().left),

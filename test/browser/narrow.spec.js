@@ -8,8 +8,6 @@ test.describe("narrow", () => {
   const KNOWN = {
     "components/glass@firefox":
       "NEW: in Firefox the docs glass search bar keeps its input's default width, 272px in a 232px frame, and is cut off",
-    "components/hovercard":
-      "NEW: the closed hovercard card (absolute, visibility hidden) widens the page to 417px; SIMPLIFY-1 deletes lc_hovercard",
     "components/toggle_group":
       "NEW: the sr-only radios of a scrolling pills group escape the scroller and widen the page to 576px",
   }

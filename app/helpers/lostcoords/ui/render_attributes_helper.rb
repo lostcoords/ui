@@ -20,16 +20,7 @@ module Lostcoords::Ui
           merged[:data] ||= {}
           merged[:data][key] = [ defaults[:data][key], attributes.dig(:data, key) ].join(" ").split.uniq.join(" ")
         end
-        lc_light_dismiss(merged)
-      end
-
-      # An auto popover's closes are lc-light-dismiss's, so its exit plays in Safari too.
-      def lc_light_dismiss(attributes)
-        return attributes unless attributes[:popover] == "auto"
-
-        data = attributes[:data].is_a?(Hash) ? attributes[:data] : {}
-        controller = [ data[:controller], "lc-light-dismiss" ].compact.join(" ").split.uniq.join(" ")
-        attributes.merge(data: data.merge(controller: controller))
+        merged
       end
 
       def lc_normalize_attributes(attributes)
@@ -45,8 +36,6 @@ module Lostcoords::Ui
           end
           normalized[prefix] = values if values
         end
-        # Rails renders popover: true as popover="true", which browsers read as manual: no light dismiss.
-        normalized[:popover] = "auto" if normalized[:popover] == true
         normalized
       end
 

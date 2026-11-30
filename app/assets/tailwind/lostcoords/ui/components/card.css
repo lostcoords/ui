@@ -20,7 +20,7 @@
     border-radius: var(--lc-card-radius, var(--radius-3xl));
 
     /* The edge is a hairline outside the card, --lc-card-edge-width thick (none by default,
-       one hairline on a canvas page), so it takes no room and a flush image can't cover it. */
+       a host may set one hairline), so it takes no room and a flush image can't cover it. */
     box-shadow:
       0 0 0 var(--lc-card-edge-width, 0) var(--lc-card-edge, var(--border)),
       var(--lc-card-shadow, 0 0 transparent);

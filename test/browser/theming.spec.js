@@ -84,7 +84,7 @@ test.describe("dark theme roles", () => {
     "card in a sheet": at["sheet-card"].card,
   })
 
-  for (const surface of ["default", "canvas"]) {
+  for (const surface of ["default"]) {
     const label = surface === "canvas" ? "dark canvas" : "dark"
 
     for (const [where, role, hex] of [

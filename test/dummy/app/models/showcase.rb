@@ -1,4 +1,3 @@
-require_relative "../../../../lib/lostcoords/ui/components"
 
 module Showcase
   # stage: :panel shows the example centred in a muted panel that sets the same context as a card.
@@ -21,7 +20,7 @@ module Showcase
     end
 
     def builders
-      names = Lostcoords::Ui::Components.all.map(&:name)
+      names = KitComponents.all.map(&:name)
       source.scan(/\blc_\w+/).map(&:to_sym).uniq & names
     end
   end
@@ -51,11 +50,6 @@ module Showcase
         Example.new(:layout_split, "Main column and aside", :bare),
         Example.new(:layout_columns, "Balanced columns", :bare)
       ], %i[lc_stack lc_inline lc_container lc_split lc_columns lc_section lc_section_header lc_heading lc_text lc_prose]),
-      Section.new(:code_block, "Code block", "Source snippets with copying, optional highlighting and collapsible long content.", [
-        Example.new(:code_block, "Plain source", :bare),
-        Example.new(:code_block_title, "With a filename", :bare),
-        Example.new(:code_block_long, "Collapsible source", :bare)
-      ]),
       Section.new(:button, "Button", "Actions, links and native Rails forms.", [
         Example.new(:button, "Default", :panel),
         Example.new(:button_options, "Variants", :panel),
@@ -118,13 +112,6 @@ module Showcase
         Example.new(:empty_state, "Empty state", :panel),
         Example.new(:empty_state_composed, "Title, text and icon on a card", :bare)
       ]),
-      Section.new(:stats, "Stats", "Headline numbers, in a line or as tiles.", [
-        Example.new(:stats, "In a line", :panel),
-        Example.new(:stats_grid, "Tiles", :panel)
-      ], %i[lc_stats lc_stat]),
-      Section.new(:time, "Time", "A short relative time, as X shows it, with the full date on hover.", [
-        Example.new(:time, "Relative and dated", :panel)
-      ]),
       Section.new(:field, "Field", "Labels, controls and validation that stay connected.", [
         Example.new(:field, "Label and hint", :panel),
         Example.new(:invalid_field, "Validation", :panel),
@@ -155,9 +142,6 @@ module Showcase
       Section.new(:textarea, "Textarea", "Room for more than one line.", [
         Example.new(:textarea, "Textarea", :panel)
       ]),
-      Section.new(:char_counter, "Character counter", "A ring that fills as a field nears its character limit.", [
-        Example.new(:char_counter, "Counting a field", :panel)
-      ]),
       Section.new(:alert, "Alert", "Inline feedback, warnings and errors.", [
         Example.new(:alert, "Error", :panel),
         Example.new(:alert_success, "Success", :panel),
@@ -180,10 +164,6 @@ module Showcase
         Example.new(:tab_bar, "Tabs that share the row", :bare),
         Example.new(:tab_bar_scroll, "Scrolling when it overflows", :bare)
       ]),
-      Section.new(:sidebar, "Sidebar", "A sticky app sidebar that folds to an icon rail and remembers the choice.", [
-        Example.new(:sidebar, "Navigation and an account menu", :bare),
-        Example.new(:sidebar_rail, "Folded to a rail", :bare)
-      ]),
       Section.new(:toc, "Table of contents", "An \"On this page\" list that marks the section the reader has scrolled to.", [
         Example.new(:toc, "Links you list", :panel),
         Example.new(:toc_headings, "From rendered headings", :bare)
@@ -191,15 +171,8 @@ module Showcase
       Section.new(:app_header, "App header", "A sticky glass header with your brand, navigation and actions.", [
         Example.new(:app_header, "Header", :bare)
       ]),
-      Section.new(:docs_shell, "Docs shell", "A documentation layout: sidebar, page and an \"On this page\" column, with a menu on phones.", [
-        Example.new(:docs_shell, "Documentation page", :bare)
-      ]),
       Section.new(:dock, "Dock", "A floating bar of primary destinations and quick actions at the bottom of a phone screen.", [
         Example.new(:dock, "Dock with actions", :panel)
-      ]),
-      Section.new(:pager, "Pager", "Previous and next links between pages in a sequence.", [
-        Example.new(:pager, "Pager", :bare),
-        Example.new(:pager_compact, "Compact", :panel)
       ]),
       Section.new(:link, "Link", "Inline text links with a visible underline.", [
         Example.new(:link, "Tones", :panel)
@@ -218,9 +191,6 @@ module Showcase
         Example.new(:toggle_group_icons, "Icons, stacked and adaptive layouts", :panel),
         Example.new(:toggle_group_scroll, "A scrolling track", :panel)
       ], %i[lc_toggle_group lc_toggle_group_item]),
-      Section.new(:kbd, "Keyboard shortcut", "Page-wide keys that focus or press an element, and the hints that show them.", [
-        Example.new(:kbd, "Focus a field", :panel)
-      ]),
       Section.new(:spinner, "Spinner", "An action in progress.", [
         Example.new(:spinner, "Sizes and labels", :panel)
       ]),
@@ -237,9 +207,6 @@ module Showcase
       ]),
       Section.new(:tooltip, "Tooltip", "A short hint on hover and keyboard focus.", [
         Example.new(:tooltip, "Tooltips", :panel)
-      ]),
-      Section.new(:hovercard, "Hover card", "A preview of what a link points to, on hover and keyboard focus.", [
-        Example.new(:hovercard, "Profile preview", :panel)
       ]),
       Section.new(:dialog, "Dialog", "A focused task, with a sheet layout on phones.", [
         Example.new(:modal_dialog, "Modal", :panel),

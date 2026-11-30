@@ -16,7 +16,8 @@ module Lostcoords::Ui
       assert_equal "false", trigger["data-turbo"]
       assert_equal "dialog", trigger["aria-haspopup"]
       assert_equal dialog["id"], trigger["aria-controls"]
-      assert_equal "mod+k", trigger["data-lc-shortcut-keys-value"]
+      assert_equal "mod+k", root["data-lc-search-shortcut-value"]
+      assert_equal "Ctrl K", trigger.at_css("kbd[data-lc-search-target=hint]").text
       assert_includes trigger["data-action"], "lc-search#open"
       assert_equal "Search <projects>", dialog["aria-label"]
       assert_equal "q", input["name"]
@@ -36,8 +37,9 @@ module Lostcoords::Ui
       assert_equal "query", form.at_css("input")["name"]
       assert_equal "/search", fragment.at_css("[data-slot=search]")["data-lc-search-src-value"]
       assert_equal "site-search", fragment.at_css("dialog")["id"]
-      assert_nil fragment.at_css("[data-slot=search-trigger]")["data-lc-shortcut-keys-value"]
-      assert_nil fragment.at_css("kbd, input[data-controller]")
+      assert_nil fragment.at_css("[data-slot=search]")["data-lc-search-shortcut-value"]
+      assert_nil fragment.at_css("kbd")
+      [ "k", "shift+k", "mod+enter", "hyper+k" ].each { |keys| assert_raises(ArgumentError) { view.lc_search(label: "Search", shortcut: keys) } }
     end
 
     test "groups and results render labelled sections of links" do

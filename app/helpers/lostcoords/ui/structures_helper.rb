@@ -25,43 +25,6 @@ module Lostcoords::Ui
       tag.textarea(block ? capture(&block) : content, **lc_attributes({ name: name, class: lc_textarea_class, data: { slot: "textarea" } }, attributes))
     end
 
-    CHAR_COUNTER = "inline-flex items-center gap-related text-small tabular-nums text-primary data-[state=near]:text-warning data-[state=over]:text-destructive"
-    CHAR_COUNTER_RADIUS = 9
-
-    # A ring that fills as a field nears max: characters, as on X. It hides while the field is empty,
-    # turns to the warning tone and shows the characters left once warn: or fewer remain, and to the
-    # destructive tone with a negative number past the limit. for: is the field's id; without it the
-    # nearest field around the counter is counted. To count another way, such as weighted characters,
-    # set data-lc-char-counter-count-value or send an event with detail.count to lc-char-counter#update.
-    # count: renders that count before JavaScript runs.
-    def lc_char_counter(max:, for: nil, warn: 20, count: nil, **attributes)
-      field = binding.local_variable_get(:for)
-      raise ArgumentError, "max: must be a positive integer" unless max.is_a?(Integer) && max.positive?
-      raise ArgumentError, "warn: must be a non-negative integer" unless warn.is_a?(Integer) && !warn.negative?
-      raise ArgumentError, "count: must be an integer" unless count.nil? || count.is_a?(Integer)
-
-      shown = count || 0
-      left = max - shown
-      circumference = 2 * Math::PI * CHAR_COUNTER_RADIUS
-      data = { slot: "char-counter", state: (left.negative? ? "over" : (left <= warn ? "near" : "ok")), controller: "lc-char-counter",
-        lc_char_counter_max_value: max, lc_char_counter_warn_value: warn, lc_char_counter_for_value: field.presence,
-        lc_char_counter_label_value: lc_t("lostcoords.ui.char_counter.label"), lc_char_counter_count_value: count }.compact
-      defaults = { class: CHAR_COUNTER, role: "img", hidden: shown.zero?, aria: { label: lc_t("lostcoords.ui.char_counter.label", count: shown, max: max) }, data: data }
-      circle = { cx: 10, cy: 10, r: CHAR_COUNTER_RADIUS, fill: "none", stroke: "currentColor", "stroke-width": 2 }
-      tag.span(**lc_attributes(defaults, attributes)) do
-        safe_join([
-          tag.span((left if left <= warn), data: { slot: "char-counter-remaining", lc_char_counter_target: "remaining" }),
-          tag.svg(viewBox: "0 0 20 20", class: "size-6 shrink-0 -rotate-90", aria: { hidden: true }) do
-            safe_join([
-              tag.circle(**circle, class: "opacity-20"),
-              tag.circle(**circle, "stroke-linecap": "round", "stroke-dasharray": "#{([ shown.fdiv(max), 1 ].min * circumference).round(2)} #{circumference.round(2)}",
-                data: { lc_char_counter_target: "progress" })
-            ])
-          end
-        ])
-      end
-    end
-
     def lc_select(options = nil, name: nil, selected: nil, size: :md, **attributes, &block)
       size = lc_option!(:size, size, TailwindHelper::CONTROL_SIZES.keys)
       content = block ? capture(&block) : options_for_select(options || [], selected)

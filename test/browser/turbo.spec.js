@@ -215,13 +215,11 @@ test.describe("Turbo morphs", () => {
       "button",
       "card",
       "checkbox",
-      "code_block",
       "collapsible",
       "copy_button",
       "description_list",
       "dialog",
       "dock",
-      "docs_shell",
       "emoji",
       "empty_state",
       "field",
@@ -233,7 +231,6 @@ test.describe("Turbo morphs", () => {
       "menu",
       "select",
       "nav_list",
-      "pager",
       "popover",
       "radio",
       "search",
@@ -386,9 +383,18 @@ test.describe("Turbo navigation in the docs shell", () => {
     await expect.poll(async () => Math.abs((await scrollTop(page)) - before)).toBeLessThanOrEqual(1)
   })
 
-  test("The sidebar keeps its scroll position when going back", async ({ page }) => {
-    const before = await reloadThenBack(page)
-    await expect.poll(async () => Math.abs((await scrollTop(page)) - before)).toBeLessThanOrEqual(1)
+  // LAYOUT-7: the saved position shows the Button link, so the restored page reveals its own.
+  test("Going back reveals the current link when the saved position leaves it out", async ({
+    page,
+  }) => {
+    await reloadThenBack(page)
+    const inside = () =>
+      page.locator(sidebar).evaluate((aside) => {
+        const frame = aside.getBoundingClientRect()
+        const link = aside.querySelector('[aria-current="page"]').getBoundingClientRect()
+        return link.top >= frame.top && link.bottom <= frame.bottom
+      })
+    await expect.poll(inside).toBe(true)
   })
 
   test("Going back marks the earlier page's link as current", async ({ page }) => {

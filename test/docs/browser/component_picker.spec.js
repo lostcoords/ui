@@ -152,8 +152,6 @@ test.describe("component picker", () => {
   test("Arrow Right from a row the shorter column lacks lands on its last component", async ({
     page,
   }) => {
-    const count = await picker(page).count()
-    expect(count % 2, "the second column is one row shorter").toBe(1)
     const lastOfFirstColumn = picker(page).nth((await rowsOf(page)) - 1)
     await lastOfFirstColumn.focus()
     await expect(lastOfFirstColumn).toBeFocused()

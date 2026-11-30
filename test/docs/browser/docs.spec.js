@@ -1,9 +1,9 @@
 import { expect, test, visit } from "../../browser/support.js"
 
 test.describe("the catalog after simplification", () => {
-  test("The sidebar groups the catalog into 50 component and foundation pages", async ({ page }) => {
+  test("The sidebar groups the catalog into 41 component and foundation pages", async ({ page }) => {
     await visit(page, "components/card")
-    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(50)
+    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(41)
   })
 
   test("The homepage collapsible fits its card without spilling into adjacent content", async ({ page }) => {
@@ -205,7 +205,7 @@ test.describe("docs page layout", () => {
     test(`${path}: spacing overrides reach the actual docs`, async ({ page }) => {
       await open(page, path, 320)
       const adjusted = await page.evaluate(() => {
-        document.documentElement.style.setProperty("--lc-density", "1.25")
+        document.documentElement.style.setProperty("--spacing", "0.3125rem")
         const stack = document.querySelector("#main header").parentElement
         const section = [...document.querySelectorAll("#main section")].find((element) =>
           element.querySelector(":scope > header > .text-heading"),

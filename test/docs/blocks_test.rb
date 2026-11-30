@@ -37,7 +37,7 @@ class BlocksTest < ActionDispatch::IntegrationTest
       assert_equal DocsBlocks.find(block.fetch("id")).sources.map { it.language.to_s }, block.fetch("files").map { |file| file.fetch("language") }
       assert_equal "erb", block.fetch("files").first.fetch("language")
     end
-    assert_equal Lostcoords::Ui::Components.all.size, reference.fetch("components").size
+    assert_equal KitComponents.all.size, reference.fetch("components").size
 
     get "/llms.txt"
     assert_response :success

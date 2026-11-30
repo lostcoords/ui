@@ -1,10 +1,6 @@
 en:
   lostcoords:
     ui:
-      pager:
-        label: "Pages"
-        previous: "Previous"
-        next: "Next"
       skip_link:
         label: "Skip to content"
       spinner:
@@ -25,34 +21,12 @@ en:
         trigger: "Open popover"
       toc:
         label: "On this page"
-      docs_shell:
-        menu: "Menu"
-        sidebar: "Documentation sidebar"
       app_header:
         navigation: "Main"
       dock:
         close: "Close %{label}"
-      sidebar:
-        label: "Sidebar"
-        collapse: "Collapse sidebar"
-        expand: "Expand sidebar"
-      char_counter:
-        label: "%{count} of %{max} characters"
-      time:
-        now: "now"
-        minutes: "%{count}m"
-        hours: "%{count}h"
-        formats:
-          date: "%-d %b"
-          date_with_year: "%-d %b %Y"
-          full: "%-d %B %Y, %H:%M"
       breadcrumb:
         label: "Breadcrumb"
-      code_block:
-        label: "Source code"
-        copy: "Copy %{label}"
-        expand: "Show all code"
-        collapse: "Show less code"
       copy_button:
         label: "Copy"
         copied: "Copied"

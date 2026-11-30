@@ -1,6 +1,3 @@
-require "lostcoords/ui/builders"
-require "lostcoords/ui/components"
-require "lostcoords/ui/tokens"
 
 class HomeController < ApplicationController
   def index

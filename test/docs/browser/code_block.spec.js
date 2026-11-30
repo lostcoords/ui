@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, test, visit } from "../../browser/support.js"
 
 test.describe("a long example's code", () => {
   const toggle = (page) => page.locator('[data-lc-code-block-target="toggle"]').first()

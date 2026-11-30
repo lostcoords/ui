@@ -3,7 +3,7 @@ module DocsReference
 
   def self.components
     usages = Showcase.sections.flat_map { |section| section.examples.map { [ section, it, it.builders ] } }
-    Lostcoords::Ui::Components.all.map do |component|
+    KitComponents.all.map do |component|
       examples = usages.filter_map do |section, example, builders|
         next unless builders.include?(component.name)
 
@@ -16,7 +16,7 @@ module DocsReference
   end
 
   def self.json
-    JSON.pretty_generate({ library: "lostcoords-ui", adapter: "Rails", components: components, blocks: blocks, tokens: Lostcoords::Ui::TOKENS, color_roles: Lostcoords::Ui::Tokens::COLORS, styles: Lostcoords::Ui::Builders.all.map(&:signature) }) + "\n"
+    JSON.pretty_generate({ library: "lostcoords-ui", adapter: "Rails", components: components, blocks: blocks, tokens: KitTokens.names, color_roles: KitTokens::COLORS, styles: KitBuilders.all.map(&:signature) }) + "\n"
   end
 
   def self.blocks
@@ -32,7 +32,7 @@ module DocsReference
   def self.text
     lines = [ "# lostcoords-ui", "", "Rails rendering helpers with semantic HTML, native attributes and browser interactions.", "", "Install and styling: #{Kiln.config.url}#{installation_path}", "Theming: #{Kiln.config.url}#{theming_path}", "API JSON: #{Kiln.config.url}/api.json", "", "Tailwind CSS v4 is required. Install the gem once; the Rails engine exposes all lc_* helpers without per-component imports.", "The engine includes a default light and dark theme. Override CSS variables only as needed. Use class: to merge Tailwind utilities, data: and aria: for native attributes. Block helpers capture Rails ERB.", "lc_button_to keeps Rails form, method and CSRF semantics. Each host application's lockfile pins its version.", "" ]
     lines += [ "## Theme colors", "", "Override only the roles you need. Soft status backgrounds are generated automatically. Primary controls actions, links, selection and focus.", "" ]
-    Lostcoords::Ui::Tokens::COLORS.each { |name, description| lines << "- `#{name}`: #{description}" }
+    KitTokens::COLORS.each { |name, description| lines << "- `#{name}`: #{description}" }
     lines << ""
     components.each do |component|
       lines += [ "## #{component[:name]}", "", *([ component[:url], "" ] if component[:url]), "```ruby", component[:signature], *component[:parts], "```", "" ]
@@ -49,7 +49,7 @@ module DocsReference
       end
     end
     lines += [ "## Advanced styles", "", "Class helpers style custom markup; the application owns its behavior.", "Glass surfaces use lc_glass_class; lc_tw merges utility classes. Read https://github.com/lostcoords/ui#advanced-style-composition.", "" ]
-    lines.concat(Lostcoords::Ui::Builders.all.map { |builder| "- `#{builder.signature}`" })
+    lines.concat(KitBuilders.all.map { |builder| "- `#{builder.signature}`" })
     lines.join("\n") + "\n"
   end
 end

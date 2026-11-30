@@ -399,7 +399,7 @@ test.describe("button icons", () => {
 })
 
 test.describe("button surfaces", () => {
-  const themes = ["light", "dark", "light canvas", "dark canvas"]
+  const themes = ["light", "dark"]
   const surfaces = ["--background", "--muted", "--accent"]
   const stageOf = (page, component) =>
     page.locator(`#example-${component === "button" ? 1 : 11} [data-example-preview]`).first()
@@ -689,7 +689,7 @@ test.describe("button surfaces", () => {
         let minimumText = Number.POSITIVE_INFINITY
         root.removeAttribute("data-palette")
         // Each theme on both ways of stacking surfaces: the default and data-surface="canvas".
-        for (const theme of ["light", "dark", "light canvas", "dark canvas"]) {
+        for (const theme of ["light", "dark"]) {
           const [scheme, stacking] = theme.split(" ")
           root.dataset.theme = scheme
           if (stacking) root.dataset.surface = stacking

@@ -90,7 +90,7 @@ test.describe("a card's edge", () => {
 
   // A card in an open dialog stands apart from the dialog, in every theme and surface.
   for (const theme of ["light", "dark"])
-    for (const surface of [null, "canvas"])
+    for (const surface of [null])
       test(`${theme}${surface ? " canvas" : ""}: a card in a dialog stands apart from it`, async ({
         page,
       }) => {

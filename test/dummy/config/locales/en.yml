@@ -1,0 +1,15 @@
+en:
+  lostcoords:
+    ui:
+      pager:
+        label: "Pages"
+        previous: "Previous"
+        next: "Next"
+      docs_shell:
+        menu: "Menu"
+        sidebar: "Documentation sidebar"
+      code_block:
+        label: "Source code"
+        copy: "Copy %{label}"
+        expand: "Show all code"
+        collapse: "Show less code"

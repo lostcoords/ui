@@ -1,5 +1,6 @@
 module Lostcoords::Ui
   module SearchHelper
+    SEARCH_MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
     RESULT_DETAIL = "line-clamp-2 text-xs text-muted-foreground [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-foreground"
 
     # A search trigger that opens a full-screen search over the page. Attributes go to the trigger,
@@ -13,8 +14,9 @@ module Lostcoords::Ui
     #
     # The block also renders what shows before anything is typed. empty: is the note for a query with
     # no results, where %{query} stands for the query, and prompt: the note shown before anything is
-    # typed when there is nothing else to show. Pass id: when a page has two searches, and shortcut: nil
-    # to drop the page shortcut.
+    # typed when there is nothing else to show. Pass id: when a page has two searches. shortcut: is the
+    # page-wide key that opens search, a key with a modifier such as "mod+k" (mod is ⌘ on Apple platforms
+    # and Ctrl elsewhere); nil drops it.
     def lc_search(label:, src: nil, param: "q", placeholder: label, trigger: lc_t("lostcoords.ui.search.trigger"), empty: lc_t("lostcoords.ui.search.empty"), prompt: nil,
       shortcut: "mod+k", id: "lc-search", **attributes, &block)
       lc_label!(label, :label)
@@ -22,9 +24,10 @@ module Lostcoords::Ui
       lc_label!(param, :param)
       lc_label!(id, :id)
       lc_label!(empty, :empty)
+      lc_search_shortcut!(shortcut) if shortcut
       defaults = { class: "lc-search-trigger", aria: { label: label } }
       data = { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" }
-      required = { type: "button", aria: { haspopup: "dialog", controls: id }, data: shortcut ? lc_shortcut_data(shortcut, data) : data }
+      required = { type: "button", aria: { haspopup: "dialog", controls: id }, data: data }
       render "lostcoords/ui/components/lc_search", id:, label:, src:, param:, placeholder:, trigger:, empty:, prompt: prompt.presence, shortcut:,
         attributes: lc_attributes(defaults, attributes, required), content: (capture(&block) if block)
     end
@@ -50,6 +53,20 @@ module Lostcoords::Ui
         end
         safe_join([ (lc_icon_badge(icon: icon) if icon), body, lc_icon("arrow-turn-down-left", options: { class: "size-4 shrink-0 text-muted-foreground opacity-0 group-hover/result:opacity-100 group-focus-visible/result:opacity-100", "aria-hidden": true }) ].compact)
       end
+    end
+
+    private
+    # "mod+k" as a server can spell it, "Ctrl K"; lc-search rewrites it for the reader's platform.
+    def lc_search_shortcut_hint(shortcut)
+      *modifiers, key = shortcut.downcase.split("+")
+      [ *modifiers.map { |modifier| SearchHelper::SEARCH_MODIFIERS.fetch(modifier) }, key.upcase ].join(" ")
+    end
+
+    def lc_search_shortcut!(shortcut)
+      *modifiers, key = shortcut.to_s.downcase.split("+")
+      return if key.to_s.match?(/\A[a-z0-9]\z/) && modifiers.any? && modifiers.all? { |modifier| SearchHelper::SEARCH_MODIFIERS.key?(modifier) } && modifiers != %w[shift]
+
+      raise ArgumentError, "Invalid shortcut: #{shortcut.inspect}. Expected a letter or digit with a modifier, such as \"mod+k\""
     end
   end
 end

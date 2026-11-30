@@ -59,12 +59,12 @@
 
   /* Semantic spacing: gap-related, p-inset, gap-section and so on. Components
      never set outer margin; these gaps belong to the layout around them. */
-  --spacing-tight: calc(var(--spacing) * 1 * var(--lc-density));
-  --spacing-related: calc(var(--spacing) * 2 * var(--lc-density));
-  --spacing-heading: calc(var(--spacing) * 3 * var(--lc-density));
-  --spacing-content: calc(var(--spacing) * 4 * var(--lc-density));
+  --spacing-tight: var(--spacing);
+  --spacing-related: calc(var(--spacing) * 2);
+  --spacing-heading: calc(var(--spacing) * 3);
+  --spacing-content: calc(var(--spacing) * 4);
   --spacing-inset: var(--lc-inset);
-  --spacing-section: calc(var(--spacing) * 8 * var(--lc-density));
+  --spacing-section: calc(var(--spacing) * 8);
   --spacing-gutter: var(--lc-gutter);
 
   /* Buttons, inputs, selects and icon buttons share these heights. */
@@ -119,41 +119,16 @@
   --container-form: 32rem;
 }
 
-/* data-theme="system" follows the OS, for a host that leaves the choice unresolved in cached HTML. */
-@custom-variant dark {
-  &:where(html[data-theme="dark"], html[data-theme="dark"] *) {
-    @slot;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    &:where(html[data-theme="system"], html[data-theme="system"] *) {
-      @slot;
-    }
-  }
-}
-
-/* The dark token block's own selector. A host may redefine `dark` to scope it; this one stays put. */
-@custom-variant lc-dark-tokens {
-  &[data-theme="dark"] {
-    @slot;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    &[data-theme="system"] {
-      @slot;
-    }
-  }
-}
+@custom-variant dark (&:where(html[data-theme="dark"], html[data-theme="dark"] *));
 
 @layer theme {
   :root {
     --radius: 0.5rem;
-    --lc-density: 1;
-    --lc-inset: calc(var(--spacing) * 5 * var(--lc-density));
+    --lc-inset: calc(var(--spacing) * 5);
     --lc-gutter: clamp(1rem, 3vw, 1.5rem);
-    --lc-control-sm: calc(var(--spacing) * 8 * var(--lc-density));
-    --lc-control-md: calc(var(--spacing) * 10 * var(--lc-density));
-    --lc-control-lg: calc(var(--spacing) * 12 * var(--lc-density));
+    --lc-control-sm: calc(var(--spacing) * 8);
+    --lc-control-md: calc(var(--spacing) * 10);
+    --lc-control-lg: calc(var(--spacing) * 12);
 
     --lc-motion-quick: 140ms;
     --lc-motion-control: 180ms;
@@ -183,8 +158,8 @@
        its published hex). The dark token block swaps in the dark scale; the roles below map
        onto it once, the same way in both themes.
        Each step has one job: 1 the page, 2 cards and subtle fills, 3 hover and secondary
-       buttons, 4–5 stronger fills, 6 borders and dividers, 7 field borders, 8 a border on
-       hover, 9–10 solid fills, 11 secondary text, 12 text. */
+       buttons, 4–5 stronger fills, 6 borders and dividers, 7 field borders, 9–10 solid fills,
+       11 secondary text, 12 text. Step 8 has no job here, so it is left out. */
     --lc-gray-1: oklch(99.11% 0 0deg);
     --lc-gray-2: oklch(98.21% 0 0deg);
     --lc-gray-3: oklch(95.51% 0 0deg);
@@ -192,7 +167,6 @@
     --lc-gray-5: oklch(90.67% 0 0deg);
     --lc-gray-6: oklch(88.53% 0 0deg);
     --lc-gray-7: oklch(85.14% 0 0deg);
-    --lc-gray-8: oklch(79.21% 0 0deg);
     --lc-gray-9: oklch(64.34% 0 0deg);
     --lc-gray-10: oklch(61.00% 0 0deg);
     --lc-gray-11: oklch(50.32% 0 0deg);
@@ -295,106 +269,82 @@
 
     /* Touch targets are at least 44, 48 and 56px: Apple's 44pt minimum, Android's 48dp. */
     @media (pointer: coarse) {
-      --lc-control-sm: max(2.75rem, calc(var(--spacing) * 8 * var(--lc-density)));
-      --lc-control-md: max(3rem, calc(var(--spacing) * 10 * var(--lc-density)));
-      --lc-control-lg: max(3.5rem, calc(var(--spacing) * 12 * var(--lc-density)));
+      --lc-control-sm: max(2.75rem, calc(var(--spacing) * 8));
+      --lc-control-md: max(3rem, calc(var(--spacing) * 10));
+      --lc-control-lg: max(3.5rem, calc(var(--spacing) * 12));
     }
   }
 
-  /* Two ways to stack surfaces, one scale. By default the page is white and cards are a light
-     gray, for sites made of pages (Apple's product pages). data-surface="canvas" on <html> turns
-     that over for apps made of panels (iOS Settings, a cloud dashboard): the page is step 2 and
-     cards and popovers are white, each card edged by a hairline. Dark is the same either way,
-     the page darkest and each raised surface a step lighter, so only the card's edge carries
-     over. */
-  html[data-surface="canvas"] {
-    --background: var(--lc-gray-2);
-    --card: oklch(100% 0 0deg);
-    --popover: var(--card);
-    --lc-card-edge-width: var(--lc-hairline);
-  }
+  html[data-theme="dark"] {
+    /* The dark scale. Every role follows it; the surfaces, text, status colors and what
+       isn't a plain color (scrims, shadows, glass) need their own dark value. */
+    --lc-gray-1: oklch(17.76% 0 0deg);
+    --lc-gray-2: oklch(21.34% 0 0deg);
+    --lc-gray-3: oklch(25.20% 0 0deg);
+    --lc-gray-4: oklch(28.50% 0 0deg);
+    --lc-gray-5: oklch(31.32% 0 0deg);
+    --lc-gray-6: oklch(34.85% 0 0deg);
+    --lc-gray-7: oklch(40.17% 0 0deg);
+    --lc-gray-9: oklch(53.82% 0 0deg);
+    --lc-gray-10: oklch(58.29% 0 0deg);
+    --lc-gray-11: oklch(76.99% 0 0deg);
+    --lc-gray-12: oklch(94.91% 0 0deg);
 
-  html {
-    @variant lc-dark-tokens {
-      /* The dark scale. Every role follows it; the surfaces, text, status colors and what
-         isn't a plain color (scrims, shadows, glass) need their own dark value. */
-      --lc-gray-1: oklch(17.76% 0 0deg);
-      --lc-gray-2: oklch(21.34% 0 0deg);
-      --lc-gray-3: oklch(25.20% 0 0deg);
-      --lc-gray-4: oklch(28.50% 0 0deg);
-      --lc-gray-5: oklch(31.32% 0 0deg);
-      --lc-gray-6: oklch(34.85% 0 0deg);
-      --lc-gray-7: oklch(40.17% 0 0deg);
-      --lc-gray-8: oklch(48.91% 0 0deg);
-      --lc-gray-9: oklch(53.82% 0 0deg);
-      --lc-gray-10: oklch(58.29% 0 0deg);
-      --lc-gray-11: oklch(76.99% 0 0deg);
-      --lc-gray-12: oklch(94.91% 0 0deg);
+    /* Dark surfaces sit halfway (in OKLab) between their step and the next one up, and text
+       eases off step 12, so the page is a softer near-black and its text doesn't glow: page
+       #151515, card #1d1d1d, border #414141, text #e5e5e5, secondary text #bcbdbd. Text keeps
+       APCA Lc 88 or more on the page, a card and a card in a sheet; secondary text Lc 60 or more. */
+    --background: color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2));
+    --muted: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
+    --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
+    --accent: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+    --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+    --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
+    --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
+    --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+    --lc-toggle-edge: color-mix(in oklab, var(--foreground) 50%, transparent);
+    --lc-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+    --lc-check-mixed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+    --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
+    --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
+    --destructive: oklch(78% 0.120 41.4deg);
+    --success: oklch(78% 0.089 144.3deg);
+    --warning: oklch(80% 0.110 86deg);
 
-      /* Dark surfaces sit halfway (in OKLab) between their step and the next one up, and text
-         eases off step 12, so the page is a softer near-black and its text doesn't glow: page
-         #151515, card #1d1d1d, border #414141, text #e5e5e5, secondary text #bcbdbd. Text keeps
-         APCA Lc 88 or more on the page, a card and a card in a sheet; secondary text Lc 60 or more. */
-      --background: color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2));
-      --muted: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-      --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-      --accent: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-      --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
-      --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
-      --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
-      --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
-      --lc-toggle-edge: color-mix(in oklab, var(--foreground) 50%, transparent);
-      --lc-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
-      --lc-check-mixed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
-      --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
-      --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
-      --destructive: oklch(78% 0.120 41.4deg);
-      --success: oklch(78% 0.089 144.3deg);
-      --warning: oklch(80% 0.110 86deg);
+    --lc-scrim: rgb(0 0 0 / 0.6);
+    --lc-scrim-soft: rgb(0 0 0 / 0.32);
+    --lc-scrim-veil: rgb(0 0 0 / 0.4);
 
-      --lc-scrim: rgb(0 0 0 / 0.6);
-      --lc-scrim-soft: rgb(0 0 0 / 0.32);
-      --lc-scrim-veil: rgb(0 0 0 / 0.4);
+    --lc-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
+    --lc-shadow:
+      0 1px 2px rgb(0 0 0 / 0.16),
+      0 8px 24px -8px rgb(0 0 0 / 0.32);
+    --lc-shadow-lg:
+      0 1px 3px rgb(0 0 0 / 0.2),
+      0 24px 48px -12px rgb(0 0 0 / 0.55);
 
-      --lc-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
-      --lc-shadow:
-        0 1px 2px rgb(0 0 0 / 0.16),
-        0 8px 24px -8px rgb(0 0 0 / 0.32);
-      --lc-shadow-lg:
-        0 1px 3px rgb(0 0 0 / 0.2),
-        0 24px 48px -12px rgb(0 0 0 / 0.55);
+    --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
+    --lc-glass-edge: transparent;
+    --lc-glass-rim: 0 0 #0000;
+    --lc-glass-bar-edge: rgb(255 255 255 / 0.06);
+    --lc-glass-shadow: 0 1px 3px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.03);
+    --lc-glass-hud-fill:
+      linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 60%),
+      color-mix(in oklab, var(--accent) 90%, transparent);
+    --lc-glass-hud-solid: var(--accent);
+    --lc-glass-hud-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 8px 20px -8px rgb(0 0 0 / 0.6);
 
-      --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
-      --lc-glass-edge: transparent;
-      --lc-glass-rim: 0 0 #0000;
-      --lc-glass-bar-edge: rgb(255 255 255 / 0.06);
-      --lc-glass-shadow: 0 1px 3px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.03);
-      --lc-glass-hud-fill:
-        linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 60%),
-        color-mix(in oklab, var(--accent) 90%, transparent);
-      --lc-glass-hud-solid: var(--accent);
-      --lc-glass-hud-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.1),
-        inset 0 0 0 1px rgb(255 255 255 / 0.1),
-        0 8px 20px -8px rgb(0 0 0 / 0.6);
-
-      /* Canvas changes nothing in dark but the card's edge: these restore the dark roles the
-         light canvas block replaced. */
-      &[data-surface="canvas"] {
-        --background: color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2));
-        --card: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-        --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-      }
-
-      /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
-         card or list group in a dialog still shows, and so do hover and pills on it. Each role is
-         set here, since a role that points at another is resolved where it's set. */
-      & :where(dialog, [popover]) {
-        --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-        --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-        --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
-        --secondary: color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6));
-      }
+    /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
+       card or list group in a dialog still shows, and so do hover and pills on it. Each role is
+       set here, since a role that points at another is resolved where it's set. */
+    & :where(dialog, [popover]) {
+      --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+      --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+      --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+      --secondary: color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6));
     }
   }
 

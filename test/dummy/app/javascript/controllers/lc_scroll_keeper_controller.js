@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Keeps a scroll container's position across Turbo visits and reloads, such as
 // a sidebar that every page renders again. Positions live in sessionStorage
 // under the key value, so containers that share a key share a position.
-// Without a saved position, the current link scrolls into view instead.
+// The current link scrolls into view whenever the restored position leaves it out of the frame.
 export default class extends Controller {
   static values = { key: String }
 
@@ -14,7 +14,7 @@ export default class extends Controller {
 
     const saved = Number.parseFloat(this.read())
     if (Number.isFinite(saved)) this.element.scrollTop = saved
-    else this.reveal(this.element.querySelector('[aria-current="page"]'))
+    this.reveal(this.element.querySelector('[aria-current="page"]'))
   }
 
   disconnect() {

@@ -36,7 +36,7 @@ test.describe("field placeholders on surfaces", () => {
       }
       const found = { ratio: Number.POSITIVE_INFINITY, where: "no field measured" }
       root.removeAttribute("data-palette")
-      for (const theme of ["light", "dark", "light canvas", "dark canvas"]) {
+      for (const theme of ["light", "dark"]) {
         const [scheme, stacking] = theme.split(" ")
         root.dataset.theme = scheme
         if (stacking) root.dataset.surface = stacking

@@ -1,14 +1,12 @@
-require "lostcoords/ui/tokens"
 
 module DocsFoundations
   Token = Data.define(:group, :name, :default, :controls)
-  COLORS = Lostcoords::Ui::Tokens::COLORS.map do |name, description|
+  COLORS = KitTokens::COLORS.map do |name, description|
     Token.new("Colors", name, nil, description)
   end.freeze
 
   APPEARANCE = [
     Token.new("Shape and density", "--radius", "0.5rem", "Every corner radius; rounded-sm to rounded-3xl and rounded-pill scale from it"),
-    Token.new("Shape and density", "--lc-density", "1", "Multiplies semantic spacing and control heights"),
     Token.new("Shape and density", "--lc-inset", "1.25rem", "Card, dialog and popover padding"),
     Token.new("Controls", "--lc-control-sm", "2rem", "Small control height (h-control-sm); at least 2.75rem on touch screens"),
     Token.new("Controls", "--lc-control-md", "2.5rem", "Default control height (h-control-md); at least 3rem on touch screens"),
@@ -62,7 +60,6 @@ module DocsFoundations
     .report-page {
     	--primary: oklch(46% 0.14 155);
     	--lc-inset: 1.5rem;
-    	--lc-density: 1.125;
     	--text-title: 2rem;
     }
   CSS
