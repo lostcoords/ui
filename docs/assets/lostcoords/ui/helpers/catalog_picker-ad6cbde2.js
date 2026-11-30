@@ -1,5 +1,6 @@
 import { holdDocumentScroll } from "lostcoords/ui/helpers/dismiss_stack"
 import { FloatingPanel } from "lostcoords/ui/helpers/floating_panel"
+import { inertOutside } from "lostcoords/ui/helpers/focus"
 import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 import { SHEET_TIMING, sheetDuration } from "lostcoords/ui/helpers/sheet_motion"
 import { hideTopLayer, showTopLayer, supportsTopLayer } from "lostcoords/ui/helpers/top_layer"
@@ -7,6 +8,7 @@ import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
 
 const catalogs = new Map()
 const MAX_RESULTS = 250
+let pickers = 0
 
 export class CatalogPicker extends FloatingPanel {
   static targets = [
@@ -29,6 +31,10 @@ export class CatalogPicker extends FloatingPanel {
     super.connect()
     this.entries = []
     this.onBodyScroll = this.onBodyScroll.bind(this)
+    // Tab out of the desktop panel closes it; moving to its own trigger doesn't.
+    this.closeOnFocusOut = (event) => {
+      if (event.relatedTarget && !this.element.contains(event.relatedTarget)) this.close()
+    }
     this.defaultPreview = this.previewFields.map((field) => field?.textContent.trim() ?? "")
   }
 
@@ -50,11 +56,30 @@ export class CatalogPicker extends FloatingPanel {
       this.showSheet()
       this.releaseScroll ??= holdDocumentScroll()
       this.addSheetGuard()
+      this.holdPage()
     } else {
       this.resetPopoverPosition()
       this.positionPopover()
+      this.popoverTarget.addEventListener("focusout", this.closeOnFocusOut)
       this.focusSearch()
     }
+  }
+
+  // The phone sheet blocks the page, so it is a modal dialog: the rest of the page is inert and
+  // focus moves to the sheet itself, which keeps the on-screen keyboard down until a field is
+  // tapped. Closing hands focus back to the opener (FloatingPanel#closeNow).
+  holdPage() {
+    const sheet = this.popoverTarget
+    sheet.setAttribute("aria-modal", "true")
+    if (!sheet.hasAttribute("tabindex")) sheet.setAttribute("tabindex", "-1")
+    this.releasePage = inertOutside(sheet)
+    sheet.focus({ preventScroll: true })
+  }
+
+  releaseHeldPage() {
+    this.releasePage?.()
+    this.releasePage = null
+    this.popoverTarget.removeAttribute("aria-modal")
   }
 
   close() {
@@ -67,6 +92,8 @@ export class CatalogPicker extends FloatingPanel {
   }
 
   hide() {
+    this.releaseHeldPage()
+    this.popoverTarget.removeEventListener("focusout", this.closeOnFocusOut)
     this.popoverTarget.style.transition = ""
     this.popoverTarget.style.transform = ""
     super.hide()
@@ -191,9 +218,10 @@ export class CatalogPicker extends FloatingPanel {
     }
   }
 
-  // The options are one Tab stop. Arrows move through them as a grid that
-  // flows in rows, across section breaks; Arrow Up from the top row returns
-  // to the search field.
+  // The options are one listbox and one Tab stop, each an option marked aria-selected when it is the
+  // value. Choosing one (click, Enter, Space) picks it, so arrows move without choosing: through a
+  // grid that flows in rows, across section breaks. Arrow Up from the top row returns to the search
+  // field.
   navigateGrid(event) {
     if (!event.target.matches(this.optionSelector)) return
 
@@ -224,7 +252,9 @@ export class CatalogPicker extends FloatingPanel {
     const visible = (option) => option.getClientRects().length > 0
     return (
       options.find((option) => option.getAttribute("tabindex") === "0" && visible(option)) ||
-      options.find((option) => option.getAttribute("aria-current") === "true" && visible(option)) ||
+      options.find(
+        (option) => option.getAttribute("aria-selected") === "true" && visible(option),
+      ) ||
       options.find(visible) ||
       null
     )
@@ -319,7 +349,7 @@ export class CatalogPicker extends FloatingPanel {
       if (this.catalogAnchor) {
         this.catalogAnchor.insertAdjacentElement("afterend", catalog)
       } else {
-        this.bodyTarget.prepend(catalog)
+        this.listbox.prepend(catalog)
       }
 
       this.activateCatalog(catalog)
@@ -330,6 +360,7 @@ export class CatalogPicker extends FloatingPanel {
 
   activateCatalog(catalog) {
     if (this.entries.length === 0) this.indexCatalog(catalog)
+    this.linkSections()
     this.syncOptions()
     this.observeSections()
     this.applyFilter(this.searchQuery)
@@ -393,6 +424,18 @@ export class CatalogPicker extends FloatingPanel {
         if (!catalog.template) catalog.request = null
       })
     return catalog.request
+  }
+
+  // A tab that is a link points at its section. The catalog is one template for every picker on the
+  // page, so each picker gives its sections ids of its own once they are in place.
+  linkSections() {
+    this.sectionPrefix ??= `lc-catalog-picker-${++pickers}`
+    for (const section of this.bodyTarget.querySelectorAll("[data-section]"))
+      section.id ||= `${this.sectionPrefix}-${section.dataset.section}`
+    for (const tab of this.hasTabTarget ? this.tabTargets : []) {
+      const section = this.bodyTarget.querySelector(`[data-section="${tab.dataset.targetSection}"]`)
+      if (section && tab.hasAttribute("href")) tab.setAttribute("href", `#${section.id}`)
+    }
   }
 
   // A tab may be a link to its section (a nav toggle group): the body scrolls, the page does not.
@@ -472,6 +515,11 @@ export class CatalogPicker extends FloatingPanel {
 
   get catalogAnchor() {
     return null
+  }
+
+  // The options are one listbox (role="listbox" in the body); its sections are groups.
+  get listbox() {
+    return this.bodyTarget.querySelector("[role=listbox]") ?? this.bodyTarget
   }
 
   get catalogElement() {

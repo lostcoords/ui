@@ -1328,7 +1328,7 @@ Page rhythm: https://ui.lostcoords.com/components/foundations
 https://ui.lostcoords.com/components/list_group#lc_row_link
 
 ```ruby
-lc_row_link(href = nil, as: nil, picked: false, **attributes, &block)
+lc_row_link(href = nil, as: nil, picked: nil, **attributes, &block)
 ```
 
 Row links in a card: https://ui.lostcoords.com/components/list_group
@@ -1611,6 +1611,14 @@ Select trigger: https://ui.lostcoords.com/components/button
 <%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "my-component-picker" } do %>
   <span aria-hidden="true">🇯🇵</span><span>JPY</span>
 <% end %>
+<%# Inside lc_field the field's label names the trigger; give the field the menu trigger's id. %>
+<%= lc_field label: "Category", id: "my-component-category-trigger", class: "w-56" do |field| %>
+  <%= lc_menu id: "my-component-category", label: "Category", align: :start do |menu| %>
+    <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, block: true, **attrs } %>
+    <%= lc_menu_option "Food", checked: true %>
+    <%= lc_menu_option "Travel", checked: false %>
+  <% end %>
+<% end %>
 ```
 
 Turbo confirm: https://ui.lostcoords.com/components/dialog
@@ -1723,6 +1731,14 @@ Select trigger: https://ui.lostcoords.com/components/button
 <% end %>
 <%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "my-component-picker" } do %>
   <span aria-hidden="true">🇯🇵</span><span>JPY</span>
+<% end %>
+<%# Inside lc_field the field's label names the trigger; give the field the menu trigger's id. %>
+<%= lc_field label: "Category", id: "my-component-category-trigger", class: "w-56" do |field| %>
+  <%= lc_menu id: "my-component-category", label: "Category", align: :start do |menu| %>
+    <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, block: true, **attrs } %>
+    <%= lc_menu_option "Food", checked: true %>
+    <%= lc_menu_option "Travel", checked: false %>
+  <% end %>
 <% end %>
 ```
 
@@ -2661,7 +2677,7 @@ Turbo confirm: https://ui.lostcoords.com/components/dialog
 https://ui.lostcoords.com/components/button#lc_select_trigger
 
 ```ruby
-lc_select_trigger(value = nil, label:, popup:, variant: :filled, size: :md, block: false, icon: nil, active: false, **attributes, &content)
+lc_select_trigger(value = nil, label: nil, popup:, variant: :filled, size: :md, block: false, icon: nil, active: false, **attributes, &content)
 ```
 
 Select trigger: https://ui.lostcoords.com/components/button
@@ -2691,6 +2707,14 @@ Select trigger: https://ui.lostcoords.com/components/button
 <% end %>
 <%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "my-component-picker" } do %>
   <span aria-hidden="true">🇯🇵</span><span>JPY</span>
+<% end %>
+<%# Inside lc_field the field's label names the trigger; give the field the menu trigger's id. %>
+<%= lc_field label: "Category", id: "my-component-category-trigger", class: "w-56" do |field| %>
+  <%= lc_menu id: "my-component-category", label: "Category", align: :start do |menu| %>
+    <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, block: true, **attrs } %>
+    <%= lc_menu_option "Food", checked: true %>
+    <%= lc_menu_option "Travel", checked: false %>
+  <% end %>
 <% end %>
 ```
 
@@ -4099,6 +4123,44 @@ https://ui.lostcoords.com/components/field#lc_field
 
 ```ruby
 lc_field(label:, id:, hint: nil, error: nil, size: :md, **attributes, &block)
+```
+
+Select trigger: https://ui.lostcoords.com/components/button
+
+```erb
+<%= lc_menu id: "my-component-currency", label: "Show amounts in", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
+<% end %>
+<%= lc_menu id: "my-component-period", label: "Period", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true, **attrs } %>
+  <%= lc_menu_option "All time", checked: false %>
+  <%= lc_menu_option "This month", checked: true %>
+<% end %>
+<%= lc_menu id: "my-component-member", label: "Member", align: :start do |menu| %>
+  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", label: "Member", popup: :menu, variant: :field, **attrs } %>
+  <%= lc_menu_option "All members", checked: true %>
+  <%= lc_menu_option "Alex", checked: false %>
+  <%= lc_menu_option "Sam", checked: false %>
+<% end %>
+<%= lc_menu id: "my-component-language", label: "Language", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language", **attrs } %>
+  <%= lc_menu_option "English", checked: true %>
+  <%= lc_menu_option "日本語", checked: false %>
+<% end %>
+<%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "my-component-picker" } do %>
+  <span aria-hidden="true">🇯🇵</span><span>JPY</span>
+<% end %>
+<%# Inside lc_field the field's label names the trigger; give the field the menu trigger's id. %>
+<%= lc_field label: "Category", id: "my-component-category-trigger", class: "w-56" do |field| %>
+  <%= lc_menu id: "my-component-category", label: "Category", align: :start do |menu| %>
+    <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, block: true, **attrs } %>
+    <%= lc_menu_option "Food", checked: true %>
+    <%= lc_menu_option "Travel", checked: false %>
+  <% end %>
+<% end %>
 ```
 
 With form controls: https://ui.lostcoords.com/components/card

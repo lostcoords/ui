@@ -58,3 +58,25 @@ export function settleFocus() {
   element.setAttribute(QUIET, "")
   element.addEventListener("blur", () => element.removeAttribute(QUIET), { once: true })
 }
+
+// Makes everything but element inert, for a panel that blocks the page without being a modal
+// <dialog>: a sheet shown in the top layer from inside the page. Each level from element up to the
+// body inerts its siblings, so element and its ancestors stay reachable. Returns a function that
+// gives back exactly what it took.
+export function inertOutside(element) {
+  const taken = []
+  for (
+    let node = element;
+    node && node !== document.body && node.parentElement;
+    node = node.parentElement
+  ) {
+    for (const sibling of node.parentElement.children) {
+      if (sibling === node || sibling.inert || sibling.matches("script, style, template")) continue
+      sibling.inert = true
+      taken.push(sibling)
+    }
+  }
+  return () => {
+    for (const sibling of taken) sibling.inert = false
+  }
+}

@@ -8,8 +8,11 @@ const TONE_MODIFIERS = ["", "\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", 
 const TONE_STORAGE_KEY = "lostcoords_ui:lc-emoji-picker:tone"
 const REACH = ["pointerenter", "touchstart", "focusin"]
 
-function markCurrent(element, current) {
-  element.setAttribute("aria-current", String(current))
+// A quick choice is a pressed button, an emoji in the popover a selected option, and the trigger is
+// marked picked (data-active) while it shows an emoji that isn't a quick choice.
+function markSelected(option, selected) {
+  option.setAttribute("role", "option")
+  option.setAttribute("aria-selected", String(selected))
 }
 
 export default class extends CatalogPicker {
@@ -82,16 +85,19 @@ export default class extends CatalogPicker {
 
   syncOptions() {
     this.inputTarget.value = this.value
-    this.element.querySelectorAll("button[data-emoji]").forEach((button) => {
-      markCurrent(button, this.tonedValue(button) === this.value)
+    this.bodyTarget.querySelectorAll("button[data-emoji]").forEach((button) => {
+      markSelected(button, this.tonedValue(button) === this.value)
     })
+    this.quickButtons.forEach((button) =>
+      button.setAttribute("aria-pressed", String(button.dataset.emoji === this.value)),
+    )
 
     const quickButton = this.quickButtons.find((button) => button.dataset.emoji === this.value)
     this.triggerTarget.textContent = quickButton
       ? this.triggerTarget.dataset.defaultLabel
       : this.value
     this.triggerTarget.dataset.value = this.value
-    markCurrent(this.triggerTarget, !quickButton)
+    this.triggerTarget.toggleAttribute("data-active", !quickButton)
   }
 
   resultButton(entry) {
@@ -103,7 +109,7 @@ export default class extends CatalogPicker {
     button.textContent = entry.tone ? this.applyTone(entry.key, this.tone) : entry.key
     button.title = button.dataset.searchName
     button.setAttribute("aria-label", button.dataset.searchName)
-    markCurrent(button, this.tonedValue(button) === this.value)
+    markSelected(button, this.tonedValue(button) === this.value)
     return button
   }
 
@@ -157,7 +163,8 @@ export default class extends CatalogPicker {
   setActiveTab(key) {
     if (!this.hasTabTarget) return
     this.tabTargets.forEach((tab) => {
-      markCurrent(tab, tab.dataset.targetSection === key)
+      if (tab.dataset.targetSection === key) tab.setAttribute("aria-current", "true")
+      else tab.removeAttribute("aria-current")
     })
   }
 
@@ -182,7 +189,7 @@ export default class extends CatalogPicker {
     })
     if (event.detail === 0) {
       const items = menuItems(this.toneMenuTarget)
-      ;(items.find((item) => item.getAttribute("aria-current") === "true") || items[0])?.focus()
+      ;(items.find((item) => item.getAttribute("aria-checked") === "true") || items[0])?.focus()
     }
   }
 
@@ -222,7 +229,6 @@ export default class extends CatalogPicker {
     if (this.hasToneMenuTarget) {
       this.toneMenuTarget.querySelectorAll("[data-tone-index]").forEach((button) => {
         const chosen = Number(button.dataset.toneIndex) === this.tone
-        markCurrent(button, chosen)
         button.setAttribute("aria-checked", String(chosen))
       })
     }
@@ -311,7 +317,7 @@ export default class extends CatalogPicker {
     button.title = emoji
     button.setAttribute("aria-label", emoji)
     button.textContent = emoji
-    markCurrent(button, emoji === this.value)
+    markSelected(button, emoji === this.value)
     return button
   }
 
