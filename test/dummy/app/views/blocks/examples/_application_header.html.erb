@@ -1,9 +1,11 @@
 <div class="min-h-screen">
-  <%= lc_app_header bar: { class: "max-w-5xl" } do |header| %>
-    <%= header.brand "#overview", label: "Studio home" do %>
+  <%= lc_app_header bar_attributes: { class: "max-w-5xl" } do |header| %>
+    <%= header.start do %>
+    <a href="#overview" aria-label="Studio home">
       <span class="grid size-8 place-items-center rounded-xl bg-foreground text-background"><%= lc_icon "square-3-stack-3d", **{ class: "size-4.5", "aria-hidden": true } %></span>
       Studio
-    <% end %>
+    </a>
+  <% end %>
     <%= header.nav label: "Workspace", class: "max-sm:hidden" do |nav| %>
       <%= nav.link "Overview", "#overview", current: true %>
       <%= nav.link "Projects", "#projects" %>

@@ -13,7 +13,7 @@ module Lostcoords::Ui
         <% end %>
       ERB
       dock = html.at_css("[data-slot=dock][data-controller=lc-dock]")
-      assert dock.at_css("nav.lc-dock__nav[data-layout=dock][aria-label=Sections]")
+      assert dock.at_css("nav.lc-dock__nav.lc-nav-list--dock[aria-label=Sections]")
       menu = dock.at_css("[data-slot=dock-menu][data-controller=lc-menu]")
       trigger = menu.at_css("button[data-slot=dock-menu-trigger]")
       assert_equal "create-menu", trigger["aria-controls"]

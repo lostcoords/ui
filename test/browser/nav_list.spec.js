@@ -15,7 +15,7 @@ test.describe("a dock with long labels", () => {
     await visit(page, "components/nav_list")
     return page.evaluate(
       ({ lang, words }) => {
-        const nav = document.querySelector('main nav[data-slot=nav-list][data-layout="dock"]')
+        const nav = document.querySelector("main nav.lc-nav-list--dock")
         const list = nav.querySelector("ul")
         while (list.children.length < words.length) {
           const copy = list.lastElementChild.cloneNode(true)
@@ -80,8 +80,9 @@ test.describe("a dock with long labels", () => {
 })
 
 test.describe("nav list layouts", () => {
-  const row = 'main nav[data-slot=nav-list][data-layout="row"]'
-  const dock = 'main nav[data-slot=nav-list][data-layout="dock"]'
+  const row = "main nav.lc-nav-list--row.lc-nav-list--fill:not(.lc-nav-list--dock)"
+  const tabs = "main nav.lc-nav-list--underline"
+  const dock = "main nav.lc-nav-list--dock"
   // The indicator is placed and its box is the current link's box.
   const indicatorOnCurrent = (page, selector) =>
     expect
@@ -167,5 +168,61 @@ test.describe("nav list layouts", () => {
   test("dock links are at least 44px tall", async ({ page }) => {
     const { height } = await dockLayout(page)
     expect(height).toBeGreaterThanOrEqual(44)
+  })
+
+  // LAYOUT-18: the page stays, so its current link does too.
+  test("a link that opens in a new tab is not marked current", async ({ page }) => {
+    const activity = page.locator(`${row} a[href="#activity"]`)
+    await activity.evaluate((link) => {
+      link.target = "_blank"
+      link.addEventListener("click", (event) => event.preventDefault())
+    })
+    await activity.click()
+    await expect(activity).not.toHaveAttribute("aria-current", "page")
+    await expect(page.locator(`${row} a[href="#overview"]`)).toHaveAttribute("aria-current", "page")
+  })
+
+  // LAYOUT-4: a scroller clips an outset ring.
+  test("a row's links draw their focus ring inside", async ({ page }) => {
+    const link = page.locator(`${tabs} a`).first()
+    await link.focus()
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Shift+Tab")
+    const offset = await link.evaluate((link) =>
+      Number.parseFloat(getComputedStyle(link).outlineOffset),
+    )
+    expect(offset).toBeLessThan(0)
+  })
+})
+
+// LAYOUT-5: a row too long for its place scrolls to its current link and marks the edges that
+// have more to show.
+test.describe("a row that overflows", () => {
+  test.use({ viewport: { width: 320, height: 700 } })
+
+  test("the current link is in view and the edges are marked", async ({ page }) => {
+    await visit(page, "components/nav_list")
+    const nav = page.locator("main nav.lc-nav-list--underline").last()
+    await nav.evaluate((nav) => {
+      const links = [...nav.querySelectorAll("a")]
+      for (const link of links) link.removeAttribute("aria-current")
+      links.at(-1).setAttribute("aria-current", "page")
+      const copy = nav.cloneNode(true)
+      copy.querySelector("[data-lc-nav-initial]")?.removeAttribute("data-lc-nav-initial")
+      nav.replaceWith(copy)
+    })
+    const copy = page.locator("main nav.lc-nav-list--underline").last()
+    await expect
+      .poll(() =>
+        copy.evaluate((nav) => {
+          const [link, frame] = [nav.querySelector("[aria-current=page]"), nav].map((element) =>
+            element.getBoundingClientRect(),
+          )
+          return nav.scrollLeft > 0 && link.right <= frame.right + 1
+        }),
+      )
+      .toBe(true)
+    await expect(copy).toHaveAttribute("data-overflow-start", "")
+    await expect(copy).not.toHaveAttribute("data-overflow-end", "")
   })
 })

@@ -15,6 +15,44 @@ test.describe("the app header behind a phone sheet", () => {
     await expect.poll(() => sheet.evaluate((dialog) => dialog.open)).toBe(true)
     await expect.poll(() => page.evaluate(() => document.body.dataset.modalScrollLock)).toBe("true")
     await settled(page)
-    await expect(page.locator("body > header .lc-app-header__glass")).toHaveCSS("opacity", "1")
+    await expect(page.locator("body > header [data-slot=app-header-glass]")).toHaveCSS(
+      "opacity",
+      "1",
+    )
+  })
+})
+
+// LAYOUT-10: the glass shows only once the page has scrolled, and a refresh keeps it.
+test.describe("the app header's glass", () => {
+  test("is clear at the top of the page and shows after a scroll, through a morph", async ({
+    page,
+  }) => {
+    await visit(page, "components/button")
+    const glass = page.locator("body > header [data-slot=app-header-glass]")
+    await expect(glass).toHaveCSS("opacity", "0")
+    await page.evaluate(() => window.scrollTo(0, 400))
+    await expect(page.locator("body > header")).toHaveAttribute("data-scrolled", "")
+    await expect(glass).toHaveCSS("opacity", "1")
+    const kept = await page.locator("body > header").evaluate((header) => {
+      const event = new CustomEvent("turbo:before-morph-attribute", {
+        bubbles: true,
+        cancelable: true,
+        detail: { attributeName: "data-scrolled", mutationType: "removed" },
+      })
+      header.dispatchEvent(event)
+      return event.defaultPrevented
+    })
+    expect(kept).toBe(true)
+  })
+
+  // LAYOUT-2: an anchor lands below the header.
+  test("the page's scroll padding clears the header", async ({ page }) => {
+    await visit(page, "components/button")
+    const [padding, bar] = await page.evaluate(() => [
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+      document.querySelector("body > header [data-slot=app-header-bar]").getBoundingClientRect()
+        .bottom,
+    ])
+    expect(padding).toBeGreaterThanOrEqual(bar)
   })
 })

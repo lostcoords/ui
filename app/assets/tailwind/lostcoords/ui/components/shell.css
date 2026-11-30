@@ -1,11 +1,3 @@
-/* A sticky lc_app_header covers the top of the page; anchors and sticky
-   columns start below it. Override --lc-sticky-offset if your header is taller. */
-@layer theme {
-  :root:has(.lc-app-header) {
-    --lc-sticky-offset: 5rem;
-  }
-}
-
 @layer components.lc {
   .lc-dock {
     --lc-dock-edge: max(1rem, env(safe-area-inset-left));
@@ -115,7 +107,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lc-app-header__glass,
     .lc-dock__trigger svg,
     .lc-dock__scrim,
     .lc-dock__action,

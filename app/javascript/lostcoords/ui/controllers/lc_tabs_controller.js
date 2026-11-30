@@ -1,28 +1,31 @@
 import { Controller } from "@hotwired/stimulus"
-import { navigate, rove } from "lostcoords/ui/helpers/roving_focus"
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { navigate } from "lostcoords/ui/helpers/roving_focus"
 
-// The ARIA tabs pattern. Arrow keys follow the tab list's aria-orientation, and
-// Home and End jump to the ends. With automatic activation, moving focus selects
-// the tab; with manual activation, Enter or Space does.
+// The ARIA tabs pattern. Arrow keys move along the tab list and select as they go; Home and End
+// jump to the ends. The server renders its own selected tab, so a refresh's morph leaves the
+// reader's choice alone.
 export default class extends Controller {
   static targets = ["tab", "panel"]
-  static values = { activation: { type: String, default: "automatic" } }
+
+  connect() {
+    this.releases = [
+      ...this.tabTargets.map((tab) => keepThroughMorph(tab, ["aria-selected", "tabindex"])),
+      ...this.panelTargets.map((panel) => keepThroughMorph(panel, ["hidden"])),
+    ]
+  }
+
+  disconnect() {
+    for (const release of this.releases) release()
+  }
 
   select(event) {
     this.show(event.currentTarget)
   }
 
   navigate(event) {
-    const list = event.currentTarget.closest('[role="tablist"]')
-    const tab = navigate(event, this.tabTargets, {
-      orientation:
-        list?.getAttribute("aria-orientation") === "vertical" ? "vertical" : "horizontal",
-      wrap: true,
-    })
-    if (!tab) return
-
-    if (this.activationValue === "manual") rove(this.tabTargets, tab)
-    else this.show(tab)
+    const tab = navigate(event, this.tabTargets, { orientation: "horizontal", wrap: true })
+    if (tab) this.show(tab)
   }
 
   show(tab) {

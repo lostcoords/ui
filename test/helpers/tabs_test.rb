@@ -30,26 +30,19 @@ module Lostcoords::Ui
       assert_raises(ActionView::Template::Error) { render('<%= lc_tabs id: "t", label: "P" do |tabs| %><% tabs.panel "今月" do %>1<% end %><% tabs.panel "今月" do %>2<% end %><% end %>') }
     end
 
-    test "vertical tabs declare their orientation and manual tabs their activation" do
-      html = render('<%= lc_tabs id: "t", label: "P", orientation: :vertical, activation: :manual do |tabs| %><% tabs.panel "A" do %>1<% end %><% tabs.panel "B" do %>2<% end %><% end %>')
-      assert_equal "vertical", html.at_css("[role=tablist]")["aria-orientation"]
-      assert_includes html.at_css("[role=tablist]")["class"].split, "flex-col"
-      assert_equal "manual", html.at_css("[data-slot=tabs]")["data-lc-tabs-activation-value"]
-
-      default = render('<%= lc_tabs id: "t", label: "P" do |tabs| %><% tabs.panel "A" do %>1<% end %><% end %>')
-      assert_nil default.at_css("[role=tablist]")["aria-orientation"]
-      assert_nil default.at_css("[data-slot=tabs]")["data-lc-tabs-activation-value"]
-      assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", orientation: :diagonal) { } }
-      assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", activation: :eager) { } }
+    test "tabs are horizontal and activate on focus; the removed options say so" do
+      assert_match(/orientation: was removed in 0\.18\.0; use tabs are horizontal/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", orientation: :vertical) { |tabs| tabs.panel("A") { "1" } } }.message)
+      assert_match(/activation: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", activation: :manual) { |tabs| tabs.panel("A") { "1" } } }.message)
     end
 
-    test "tabs pass list attributes to the tab list" do
-      html = fragment(view.lc_tabs(id: "t", label: "Graph", list: { class: "justify-self-start", data: { turbo_permanent: true } }) { |tabs| tabs.panel("A") { "1" } })
+    test "tabs pass list_attributes: to the tab list and the rest to the root" do
+      html = fragment(view.lc_tabs(id: "t", label: "Graph", class: "w-full", list_attributes: { class: "justify-self-start", role: "list", data: { turbo_permanent: true } }) { |tabs| tabs.panel("A", class: "p-4") { "1" } })
       list = html.at_css("[role=tablist]")
-      assert_includes list["class"].split, "justify-self-start"
-      assert_equal "tabs-list", list["data-slot"]
-      assert_equal "true", list["data-turbo-permanent"]
-      assert_equal "Graph", list["aria-label"]
+      assert_equal %w[lc-toggle-group lc-toggle-group--segmented justify-self-start], list["class"].split
+      assert_equal %w[tabs-list true Graph], [ list["data-slot"], list["data-turbo-permanent"], list["aria-label"] ]
+      assert_equal %w[lc-tabs w-full], html.at_css("#t[data-slot=tabs]")["class"].split
+      assert_equal "p-4", html.at_css("[role=tabpanel]")["class"]
+      assert_match(/list: takes no hash/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", list: { class: "x" }) { |tabs| tabs.panel("A") { "1" } } }.message)
     end
 
     test "tabs reject panels whose labels collide" do

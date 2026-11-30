@@ -60,8 +60,10 @@ test.describe("table of contents", () => {
     await expect
       .poll(() =>
         page.locator("#api").evaluate((section) => {
-          const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
           const root = document.documentElement
+          const margin =
+            (Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0) +
+            (Number.parseFloat(getComputedStyle(root).scrollPaddingTop) || 0)
           return (
             section.getBoundingClientRect().top <= margin + 4 ||
             root.scrollTop + innerHeight >= root.scrollHeight - 2

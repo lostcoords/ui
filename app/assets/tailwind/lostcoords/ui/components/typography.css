@@ -55,10 +55,10 @@
   .lc-text--warning { color: var(--warning); }
   .lc-text--destructive { color: var(--destructive); }
 
-  /* Headings and sections a link can point to. --lc-sticky-offset is the height
-     of sticky chrome, such as lc_app_header, so the target lands below it. */
+  /* Headings and sections a link can point to. The page's scroll padding already clears sticky
+     chrome (--lc-sticky-offset), so the target only keeps a gap below it. */
   .lc-anchor-target {
-    scroll-margin-block-start: calc(var(--lc-sticky-offset, 0rem) + var(--lc-anchor-gap, 1.5rem));
+    scroll-margin-block-start: var(--lc-anchor-gap, 1.5rem);
   }
 
   /* A heading that links to itself. The mark shows on hover and keyboard focus. */

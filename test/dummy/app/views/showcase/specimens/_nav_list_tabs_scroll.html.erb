@@ -1,0 +1,8 @@
+<%= lc_nav_list label: "Timeline filter", layout: :row, indicator: :underline, class: "w-full max-w-sm" do |nav| %>
+  <%= nav.link "Everything", "#everything", count: 86 %>
+  <%= nav.link "Replies", "#replies", current: true, count: 31 %>
+  <%= nav.link "Messages", "#messages", count: 18 %>
+  <%= nav.link "Likes", "#likes", count: 25 %>
+  <%= nav.link "Bookmarks", "#bookmarks", count: 7 %>
+  <%= nav.link "Mentions", "#mentions", count: 5 %>
+<% end %>

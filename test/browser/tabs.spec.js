@@ -1,9 +1,8 @@
 import { expect, test, visit } from "./support.js"
 
-// Automatic activation along a horizontal list, manual along a vertical one.
+// Arrow keys move along the list and select as they go.
 test.describe("tabs keyboard", () => {
   const horizontal = (page) => page.locator("#example-0 [role=tab]")
-  const vertical = (page) => page.locator("#example-1 [role=tab]")
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/tabs")
@@ -23,31 +22,28 @@ test.describe("tabs keyboard", () => {
     await expect(horizontal(page).first()).toHaveAttribute("aria-selected", "true")
   })
 
-  test("Vertical tabs ignore Left and Right", async ({ page }) => {
-    await vertical(page).first().focus()
-    await page.keyboard.press("ArrowRight")
-    await expect(vertical(page).first()).toBeFocused()
-    // Had Arrow Right moved focus late, Arrow Down would now land on the third tab.
-    await page.keyboard.press("ArrowDown")
-    await expect(vertical(page).nth(1)).toBeFocused()
-  })
-
-  test("Manual tabs move focus with Arrow Down without selecting", async ({ page }) => {
-    await vertical(page).first().focus()
-    await page.keyboard.press("ArrowDown")
-    await expect(vertical(page).nth(1)).toBeFocused()
-    await expect(vertical(page).nth(1)).toHaveAttribute("tabindex", "0")
-    await expect(vertical(page).first()).toHaveAttribute("aria-selected", "true")
-  })
-
-  test("Enter selects the focused manual tab and shows its panel", async ({ page }) => {
-    await vertical(page).first().focus()
-    await page.keyboard.press("ArrowDown")
-    await expect(vertical(page).nth(1)).toBeFocused()
-    await page.keyboard.press("Enter")
-    await expect(vertical(page).nth(1)).toHaveAttribute("aria-selected", "true")
-    await expect(page.locator("#example-1 [role=tabpanel]:visible")).toContainText(
-      "Email me about mentions",
-    )
+  // LAYOUT-8: the server renders its own selected tab; a refresh keeps the reader's.
+  test("a morph leaves the selected tab alone", async ({ page }) => {
+    await horizontal(page).nth(1).click()
+    const kept = await page.evaluate(() => {
+      const prevented = (element, attributeName) => {
+        const event = new CustomEvent("turbo:before-morph-attribute", {
+          bubbles: true,
+          cancelable: true,
+          detail: { attributeName },
+        })
+        element.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+      const tab = document.querySelector("#example-0 [role=tab]")
+      const panel = document.querySelector("#example-0 [role=tabpanel]")
+      return [
+        prevented(tab, "aria-selected"),
+        prevented(tab, "tabindex"),
+        prevented(panel, "hidden"),
+        prevented(panel, "class"),
+      ]
+    })
+    expect(kept).toEqual([true, true, true, false])
   })
 })

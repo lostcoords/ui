@@ -38,6 +38,10 @@
 @import "../lostcoords/ui/components/description-list.css";
 @import "../lostcoords/ui/components/list-group.css";
 @import "../lostcoords/ui/components/row-link.css";
+@import "../lostcoords/ui/components/app-header.css";
+@import "../lostcoords/ui/components/nav-list.css";
+@import "../lostcoords/ui/components/tabs.css";
+@import "../lostcoords/ui/components/toc.css";
 @import "../lostcoords/ui/context.css";
 
 @source "../../../helpers/lostcoords/ui";

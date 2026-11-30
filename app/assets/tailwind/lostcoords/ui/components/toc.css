@@ -1,0 +1,58 @@
+/* lc_toc: an "On this page" list along a rule. A bar on the rule slides to the section the reader
+   has scrolled to. */
+@layer components.lc {
+  .lc-toc {
+    position: relative;
+
+    & > ul {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @apply lc-hairline-s;
+    }
+
+    & [data-slot="toc-link"] {
+      position: relative;
+      display: block;
+      padding: --theme(--spacing-tight inline);
+      padding-inline-start: --theme(--spacing-content inline);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: color var(--lc-motion-quick) var(--lc-ease-out);
+
+      @apply text-small;
+
+      &[data-indent] { padding-inline-start: calc(--theme(--spacing-content inline) * 2); }
+      &:hover { color: var(--foreground); }
+
+      &[aria-current="location"] {
+        color: var(--foreground);
+        font-weight: 500;
+      }
+    }
+
+    & > [data-slot="toc-indicator"] {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: calc(var(--spacing) * -0.25);
+      inline-size: calc(var(--spacing) * 0.5);
+      block-size: 0;
+      border-radius: --theme(--radius-pill inline);
+      background: var(--primary);
+      opacity: 0;
+      pointer-events: none;
+      transition: translate 300ms var(--lc-ease-out-expo), block-size 300ms var(--lc-ease-out-expo), opacity 300ms var(--lc-ease-out-expo);
+
+      /* Forced-colors mode drops backgrounds, so the bar is drawn in the highlight colour. */
+      @media (forced-colors: active) {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+  }
+}

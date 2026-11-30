@@ -14,7 +14,8 @@ module Lostcoords::Ui
       links = headings.css("a")
       assert_equal %w[#a #b], links.map { |link| link["href"] }
       assert_equal %w[A B], links.map(&:text)
-      assert_includes links.last["class"], "ps-[calc(var(--spacing-content)*2)]"
+      assert_equal [ nil, "true" ], links.map { |link| link["data-indent"] }
+      assert_equal "lc-toc", headings.at_css("nav")["class"]
 
       assert_raises(ArgumentError) { view.lc_toc }
       assert_raises(ArgumentError) { view.lc_toc(headings: "<h2 id=a>A</h2>") { "" } }

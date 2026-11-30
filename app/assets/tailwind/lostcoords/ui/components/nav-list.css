@@ -1,0 +1,274 @@
+/* lc_nav_list: links to the pages of a section. The current link is marked by a fill (or, with
+   --underline, a bar under it); once lc-nav has measured the links, one indicator carries that
+   mark and slides between them. --lc-nav-indicator colours the mark. */
+
+/* The look of a phone's dock: equal cells in a pill, each icon over its label. Cells share the
+   width (minmax(0, 1fr)), so the dock always fits: a label too long for its cell wraps between
+   words, hyphenates a word that can't fit, keeps Japanese words whole and never truncates. Written
+   once here and applied below each breakpoint. */
+@utility lc-nav-dock {
+  /* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
+  overflow: visible;
+  mask-image: none;
+
+  & > ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: calc(var(--spacing) * 0.5);
+    inline-size: auto;
+    padding: --theme(--spacing-tight inline);
+  }
+
+  /* The links are the grid's items, so a wrapped label grows every cell, and a hidden link leaves
+     no cell. */
+  & [data-slot="nav-item"] { display: contents; }
+
+  & [data-slot="nav-link"] {
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(var(--spacing) * 0.5);
+    min-block-size: --spacing(14);
+    padding: 0;
+    border-radius: --theme(--radius-pill inline);
+    corner-shape: round;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+    hyphens: auto;
+    overflow-wrap: break-word;
+
+    @apply text-caption;
+
+    /* After the role, whose own weight is lighter. */
+    font-weight: 600;
+
+    &:lang(ja) { word-break: keep-all; }
+    &:hover { background: transparent; }
+    &:focus-visible { @apply lc-focus-ring; }
+    & > span { max-inline-size: 100%; }
+
+    & svg {
+      inline-size: --spacing(6);
+      block-size: --spacing(6);
+    }
+
+    /* Every label is already semibold, so the current link takes an edge as well as its fill. */
+    &[aria-current="page"] { box-shadow: 0 0 0 calc(var(--spacing) * 0.25) var(--lc-toggle-edge); }
+  }
+
+  & > [data-slot="nav-indicator"] {
+    border-radius: --theme(--radius-pill inline);
+    corner-shape: round;
+    background: var(--lc-nav-dock-indicator, var(--lc-nav-indicator, var(--accent)));
+    box-shadow: 0 0 0 calc(var(--spacing) * 0.25) var(--lc-toggle-edge);
+  }
+  /* stylelint-enable no-invalid-position-declaration */
+}
+
+@layer components.lc {
+  .lc-nav-list {
+    position: relative;
+    min-inline-size: 0;
+
+    & ul {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 0.25);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-slot="nav-link"] {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      min-inline-size: 0;
+      min-block-size: var(--spacing-control-md);
+      padding: --spacing(1.5) --spacing(3);
+      border-radius: --theme(--radius-xl inline);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: color var(--lc-motion-quick) var(--lc-ease-out), background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+      @apply text-label;
+
+      & svg {
+        flex-shrink: 0;
+        inline-size: --spacing(4.5);
+        block-size: --spacing(4.5);
+      }
+
+      &:hover {
+        background: var(--accent);
+        color: var(--foreground);
+      }
+
+      &[aria-current="page"] {
+        background: var(--lc-nav-indicator, var(--accent));
+        color: var(--foreground);
+        font-weight: 600;
+
+        /* Forced-colors mode drops the fill, so the current link is underlined. */
+        @media (forced-colors: active) { text-decoration: underline; }
+      }
+    }
+
+    & [data-slot="nav-count"] {
+      color: var(--muted-foreground);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* One mark for the whole list. It sits under the links and takes over from the current link's
+       own fill once it has been placed. */
+    & > [data-slot="nav-indicator"] {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      border-radius: --theme(--radius-xl inline);
+      background: var(--lc-nav-indicator, var(--accent));
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        translate 400ms var(--lc-ease-out-expo), inline-size 400ms var(--lc-ease-out-expo),
+        block-size 400ms var(--lc-ease-out-expo), opacity 400ms var(--lc-ease-out-expo);
+    }
+
+    &[data-indicator] {
+      & > [data-slot="nav-indicator"] { opacity: 1; }
+
+      & [data-slot="nav-link"][aria-current="page"] {
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+
+    /* Squircles, except in a dock, whose links are pills. */
+    @supports (corner-shape: squircle) {
+      & :is([data-slot="nav-link"], [data-slot="nav-indicator"]) {
+        --lc-squircle: 1.333;
+
+        corner-shape: squircle;
+      }
+    }
+
+    & [data-slot="nav-group"] {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+
+      &:not(:first-child) { padding-block-start: --theme(--spacing-section inline); }
+    }
+
+    & [data-slot="nav-group-title"] {
+      padding: 0 --spacing(3) --theme(--spacing-tight inline);
+      color: var(--foreground);
+
+      @apply text-caption;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+    }
+  }
+
+  /* One line of links. A row too long for its place scrolls sideways and fades at whichever edge
+     has more to show (lc-nav marks the edges); a scroller clips, so the focus ring is drawn inside. */
+  .lc-nav-list--row {
+    --lc-nav-fade-start: 0rem;
+    --lc-nav-fade-end: 0rem;
+
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, black var(--lc-nav-fade-start), black calc(100% - var(--lc-nav-fade-end)), transparent);
+
+    &[data-overflow-start] { --lc-nav-fade-start: 2rem; }
+    &[data-overflow-end] { --lc-nav-fade-end: 2rem; }
+
+    &:dir(rtl) {
+      mask-image: linear-gradient(to left, transparent, black var(--lc-nav-fade-start), black calc(100% - var(--lc-nav-fade-end)), transparent);
+    }
+
+    & > ul {
+      flex-direction: row;
+      align-items: center;
+      gap: --theme(--spacing-tight inline);
+      inline-size: max-content;
+      min-inline-size: 100%;
+    }
+
+    & [data-slot="nav-link"] {
+      flex-shrink: 0;
+      justify-content: center;
+      white-space: nowrap;
+
+      &:focus-visible { @apply lc-focus-ring-inset; }
+    }
+  }
+
+  /* A row of tabs over a rule, each a link to its own page. */
+  .lc-nav-list--underline {
+    @apply lc-hairline-b;
+
+    & > ul { gap: 0; }
+
+    & [data-slot="nav-link"] {
+      gap: --theme(--spacing-tight inline);
+      padding: --theme(--spacing-content inline);
+      border-radius: 0;
+
+      @apply text-small;
+
+      &[aria-current="page"] { background: transparent; }
+
+      &[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        inset-inline: --theme(--spacing-content inline);
+        inset-block-end: 0;
+        block-size: var(--spacing);
+        border-radius: --theme(--radius-pill inline);
+        background: var(--lc-nav-indicator, var(--primary));
+      }
+    }
+
+    & > [data-slot="nav-indicator"] {
+      border-radius: 0;
+      background: transparent;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: --theme(--spacing-content inline);
+        inset-block-end: 0;
+        block-size: var(--spacing);
+        border-radius: --theme(--radius-pill inline);
+        background: var(--lc-nav-indicator, var(--primary));
+      }
+    }
+
+    &[data-indicator] [data-slot="nav-link"][aria-current="page"]::after { content: none; }
+
+    /* Forced-colors mode drops backgrounds, so the bar is drawn in the highlight colour. */
+    @media (forced-colors: active) {
+      & [data-slot="nav-link"][aria-current="page"] { text-decoration: none; }
+
+      & [data-slot="nav-link"][aria-current="page"]::after, & > [data-slot="nav-indicator"]::after {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+    }
+  }
+
+  .lc-nav-list--dock { @apply lc-nav-dock; }
+  .lc-nav-list--dock-sm { @apply max-sm:lc-nav-dock; }
+  .lc-nav-list--dock-md { @apply max-md:lc-nav-dock; }
+  .lc-nav-list--dock-lg { @apply max-lg:lc-nav-dock; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lc-nav-list > [data-slot="nav-indicator"] { transition: none; }
+  }
+}

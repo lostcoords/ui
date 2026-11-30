@@ -148,21 +148,17 @@ module Showcase
         Example.new(:alert_details, "Title and actions", :panel)
       ]),
       Section.new(:tabs, "Tabs", "Panels of related content behind one tab list, with arrow key navigation.", [
-        Example.new(:tabs, "Tabs", :bare),
-        Example.new(:tabs_vertical, "Vertical, with manual activation", :bare)
+        Example.new(:tabs, "Tabs", :bare)
       ]),
       Section.new(:breadcrumb, "Breadcrumb", "The path to the current page.", [
         Example.new(:breadcrumb, "Breadcrumb", :panel)
       ]),
       Section.new(:nav_list, "Nav list", "Navigation that marks the current page: sidebars, page contents, tab rows and a phone dock.", [
         Example.new(:nav_list, "Sidebar", :panel),
-        Example.new(:nav_list_compact, "On this page", :panel),
-        Example.new(:nav_list_row, "Row with a sliding indicator", :bare),
+        Example.new(:nav_list_row, "Row", :bare),
+        Example.new(:nav_list_tabs, "Underlined tabs that share the row", :bare),
+        Example.new(:nav_list_tabs_scroll, "A row that scrolls when it overflows", :bare),
         Example.new(:nav_list_dock, "Dock", :panel)
-      ]),
-      Section.new(:tab_bar, "Tab bar", "Links to the views of a page as a row of underlined tabs, with counts.", [
-        Example.new(:tab_bar, "Tabs that share the row", :bare),
-        Example.new(:tab_bar_scroll, "Scrolling when it overflows", :bare)
       ]),
       Section.new(:toc, "Table of contents", "An \"On this page\" list that marks the section the reader has scrolled to.", [
         Example.new(:toc, "Links you list", :panel),

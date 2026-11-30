@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
 // Marks the link to the section the reader has scrolled to with aria-current="location" and slides
 // the indicator to it. A section is current once its top passes its own scroll margin, which is
@@ -7,6 +8,10 @@ export default class extends Controller {
   static targets = ["link", "indicator"]
 
   connect() {
+    // The server renders no current link, so a refresh's morph leaves the mark and the bar alone.
+    this.releases = this.linkTargets.map((link) => keepThroughMorph(link, ["aria-current"]))
+    if (this.hasIndicatorTarget)
+      this.releases.push(keepThroughMorph(this.indicatorTarget, ["style"]))
     this.schedule = () => {
       this.frame ||= requestAnimationFrame(() => {
         this.frame = null
@@ -23,6 +28,7 @@ export default class extends Controller {
     removeEventListener("resize", this.schedule)
     cancelAnimationFrame(this.frame)
     this.frame = null
+    for (const release of this.releases) release()
   }
 
   // The last sections can't scroll up to the top, so at the end of the page the clicked one stays current.
@@ -35,10 +41,14 @@ export default class extends Controller {
       const target = document.getElementById(decodeURIComponent(link.hash.slice(1)))
       return target ? [{ link, target, top: target.getBoundingClientRect().top }] : []
     })
+    // A section is current from where a click on its link puts it: under the page's scroll padding
+    // (the sticky header) and its own scroll margin.
+    const padding =
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
     let current = null
     for (const section of sections) {
       const margin = Number.parseFloat(getComputedStyle(section.target).scrollMarginTop) || 0
-      if (section.top <= margin + 4) current = section.link
+      if (section.top <= padding + margin + 4) current = section.link
     }
 
     const root = document.scrollingElement ?? document.documentElement

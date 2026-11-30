@@ -186,10 +186,11 @@ test.describe("forced colors", () => {
 
   test("hairlines become borders", async ({ page }) => {
     knownTo("hairlines become borders")
-    await forced(page, "components/list_group")
+    await forced(page, "components/nav_list")
     // The hairline utilities draw with a box shadow, which forced colors drops. Each one becomes
-    // a border on the side it names.
+    // a border on the side it names, on a host's element and where a component applies one.
     const sides = {
+      "lc-nav-list--underline": ["bottom"],
       "lc-hairline": ["top", "right", "bottom", "left"],
       "lc-hairline-t": ["top"],
       "lc-hairline-b": ["bottom"],

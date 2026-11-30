@@ -2,60 +2,67 @@ require "test_helper"
 
 module Lostcoords::Ui
   class NavListTest < HelperTest
-    test "nav lists in a row carry one indicator and mark the current link" do
+    test "a nav list is a labelled nav of links with one indicator" do
       html = render(<<~ERB)
-        <%= lc_nav_list label: "Project", layout: :responsive, indicator: true, data: { turbo_permanent: true } do |nav| %>
-          <%= nav.link "Overview", "/overview", icon: "document-text", current: true, data: { turbo_action: "advance" } %>
-          <%= nav.link "/activity", class: "sm:hidden" do %>Activity<% end %>
+        <%= lc_nav_list(label: "Settings", id: "settings", class: "w-60") do |nav| %>
+          <%= nav.link "General", "/general", current: true, icon: "cog-6-tooth" %>
+          <%= nav.link "Members", "/members", count: 12, class: "max-sm:hidden", data: { turbo_action: "advance" } %>
+          <%= nav.link("/billing", current: false) { tag.b("Billing") } %>
         <% end %>
       ERB
-      nav = html.at_css("nav[data-slot=nav-list]")
-      assert_equal "Project", nav["aria-label"]
-      assert_equal "lc-nav", nav["data-controller"]
-      assert_equal "responsive", nav["data-layout"]
-      assert_equal "true", nav["data-turbo-permanent"]
-      assert_equal 1, nav.css("> [data-lc-nav-target=indicator][aria-hidden=true]").size
-      assert nav.css("li").all? { it["class"].split.include?("contents") }, "items take no box, so hiding a link removes its cell"
-      links = nav.css("a[data-slot=nav-link]")
-      assert_equal %w[/overview /activity], links.map { it["href"] }
-      assert_equal [ "page", nil ], links.map { it["aria-current"] }
-      assert_equal %w[link link], links.map { it["data-lc-nav-target"] }
-      assert_equal "lc-nav#select", links.first["data-action"]
-      assert_equal "advance", links.first["data-turbo-action"]
-      assert links.first.at_css("svg[aria-hidden=true]")
-      assert_equal "Overview", links.first.at_css("span").text
-      assert_equal "Activity", links.last.text
-      assert_includes links.last["class"].split, "sm:hidden"
+      nav = html.at_css("nav#settings[data-slot=nav-list]")
+      general, members, billing = nav.css("> ul[role=list] > li[data-slot=nav-item] > a[data-slot=nav-link]")
+
+      assert_equal %w[lc-nav-list lc-nav-list--column lc-nav-list--fill w-60], nav["class"].split
+      assert_equal %w[Settings lc-nav], [ nav["aria-label"], nav["data-controller"] ]
+      assert_equal %w[true indicator], nav.at_css("> span[data-slot=nav-indicator]").then { |mark| [ mark["aria-hidden"], mark["data-lc-nav-target"] ] }
+      assert_equal %w[/general page link lc-nav#select], [ general["href"], general["aria-current"], general["data-lc-nav-target"], general["data-action"] ]
+      assert_equal "General", general.at_css("svg[aria-hidden=true] + span[data-slot=nav-label]").text
+      assert_nil members["aria-current"]
+      assert_equal %w[max-sm:hidden advance 12], [ members["class"], members["data-turbo-action"], members.at_css("[data-slot=nav-count]").text ]
+      assert_equal "Billing", billing.at_css("b").text
     end
 
-    test "a column nav list without an indicator keeps its 0.7 structure" do
-      nav = render('<%= lc_nav_list label: "Docs" do |nav| %><%= nav.link "Install", "/install" %><% end %>').at_css("nav")
-      assert_nil nav["data-controller"]
-      assert_nil nav["data-layout"]
-      assert_nil nav.at_css("[data-slot=nav-indicator]")
-      assert_nil nav.at_css("li")["class"]
-      assert_nil nav.at_css("a")["data-action"]
-      assert_equal "Install", nav.at_css("a").text
+    test "a link is current when its URL is the page's, unless current: says otherwise" do
+      controller = ApplicationController.new
+      controller.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/members")
+      links = fragment(controller.view_context.render(inline: '<%= lc_nav_list(label: "Team") do |nav| %><%= nav.link "Members", "/members" %><%= nav.link "Plans", "/plans" %><%= nav.link "Here", "/members", current: false %><% end %>')).css("a")
+
+      assert_nil render('<%= lc_nav_list(label: "Team") do |nav| %><%= nav.link "Members", "/members" %><% end %>').at_css("a")["aria-current"], "with no request, no link is current"
+
+      assert_equal [ "page", nil, nil ], links.map { |link| link["aria-current"] }
     end
 
-    test "nav lists reject unknown layouts, compact rows and links without a URL" do
-      assert_raises(ArgumentError) { view.lc_nav_list(label: "Project", layout: :sidebar) }
-      assert_raises(ArgumentError) { view.lc_nav_list(label: "Project", layout: :row, compact: true) }
-      assert_raises(ArgumentError) { view.lc_nav_link_class(compact: true, layout: :dock) }
-      assert_raises(ArgumentError) { Parts::NavList.new(view, false, :row, true).link("Overview", nil) }
+    test "groups title a list of links in a column" do
+      group = render('<%= lc_nav_list(label: "Docs") do |nav| %><%= nav.group "Account", class: "mt-2" do %><%= nav.link "Profile", "/profile", current: false %><% end %><% end %>').at_css("li[data-slot=nav-group]")
+
+      assert_equal "mt-2", group["class"]
+      assert_equal %w[Account true], group.at_css("> span[data-slot=nav-group-title]").then { |title| [ title.text, title["aria-hidden"] ] }
+      assert_equal "Account", group.at_css("> ul[role=list]")["aria-label"]
+      assert_equal "/profile", group.at_css("ul a")["href"]
     end
 
-    test "nav lists group links and mark the current page" do
-      html = render('<%= lc_nav_list label: "Docs" do |nav| %><%= nav.group "Guides" do %><%= nav.link "Install", "/install", current: true %><%= nav.link "Theme", "/theme" %><% end %><% end %>')
-      assert_equal "Docs", html.at_css("nav")["aria-label"]
-      assert_equal "Guides", html.at_css("[data-slot=nav-group] ul")["aria-label"]
-      assert_equal "page", html.at_css("a[href='/install']")["aria-current"]
-      assert_nil html.at_css("a[href='/theme']")["aria-current"]
-      assert_empty html.css("[id]"), "groups render no ids, so the navigation can appear twice"
+    test "a row can be underlined tabs, and a dock below a breakpoint" do
+      classes = ->(**options) { fragment(view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: true) }).at_css("nav")["class"].split }
 
-      compact = render('<%= lc_nav_list label: "On this page", compact: true do |nav| %><%= nav.link "Usage", "#usage", indent: true %><% end %>')
-      assert_equal "true", compact.at_css("nav")["data-compact"]
-      assert_includes compact.at_css("li")["class"], "ps-content"
+      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--underline], classes.(layout: :row, indicator: :underline)
+      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock-sm], classes.(layout: :row, dock: :sm)
+      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock], classes.(layout: :row, dock: true)
+    end
+
+    test "nav lists reject unknown options, links without a URL and the 0.17 options" do
+      link = ->(**options) { view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: true) } }
+
+      assert_raises(ArgumentError) { link.(layout: :grid) }
+      assert_raises(ArgumentError) { link.(indicator: true) }
+      assert_raises(ArgumentError) { link.(dock: :xl, layout: :row) }
+      assert_raises(ArgumentError) { link.(dock: :sm) }
+      assert_raises(ArgumentError) { view.lc_nav_list(label: "", layout: :row) { "" } }
+      assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") }
+      assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("All", nil) } }
+      assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("", "/all") } }
+      assert_match(/compact: was removed in 0\.18\.0/, assert_raises(ArgumentError) { link.(compact: true) }.message)
+      assert_match(/indent: was removed in 0\.18\.0; use lc_toc/, assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("All", "/all", indent: true) } }.message)
     end
   end
 end

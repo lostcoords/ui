@@ -13,10 +13,10 @@ test.describe("the sticky layer", () => {
     })
     await page.waitForFunction((target) => Math.abs(window.scrollY - target) <= 1, target)
     // The header fades its glass in once the page scrolls. The page's spinners never stop.
-    await expect(page.locator("header.sticky").first()).toHaveAttribute("data-scrolled")
-    await settled(page, "header.sticky")
+    await expect(page.locator("header.lc-app-header").first()).toHaveAttribute("data-scrolled")
+    await settled(page, "header.lc-app-header")
     return page.evaluate(() => {
-      const header = document.querySelector("header.sticky")
+      const header = document.querySelector("header.lc-app-header")
       const box = header.getBoundingClientRect()
       const codeBox = document.querySelector("pre").getBoundingClientRect()
       const x = codeBox.left + 40

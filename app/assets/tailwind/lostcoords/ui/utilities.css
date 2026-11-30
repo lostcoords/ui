@@ -36,7 +36,7 @@
    --lc-hairline-color says otherwise. They are inset shadows, which take no room; each side is
    its own property that children don't inherit, so lc-hairline-t and lc-hairline-b combine.
    They replace any other box-shadow on the element. -s and -e follow the writing direction.
-   Forced-colors mode and print draw them as borders (below). */
+   Forced-colors mode and print drop shadows, so there each is a thin border. */
 @property --lc-hairline-all { syntax: "*"; inherits: false; }
 @property --lc-hairline-top { syntax: "*"; inherits: false; }
 @property --lc-hairline-bottom { syntax: "*"; inherits: false; }
@@ -48,39 +48,35 @@
     var(--lc-hairline-all, 0 0 transparent), var(--lc-hairline-top, 0 0 transparent), var(--lc-hairline-bottom, 0 0 transparent),
     var(--lc-hairline-start, 0 0 transparent), var(--lc-hairline-end, 0 0 transparent);
 }
+/* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
 @utility lc-hairline {
   @apply lc-hairline-sides;
   --lc-hairline-all: inset 0 0 0 var(--lc-hairline) var(--lc-hairline-color, var(--border));
+  @media (forced-colors: active), print { border: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-t {
   @apply lc-hairline-sides;
   --lc-hairline-top: inset 0 var(--lc-hairline) 0 0 var(--lc-hairline-color, var(--border));
+  @media (forced-colors: active), print { border-block-start: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-b {
   @apply lc-hairline-sides;
   --lc-hairline-bottom: inset 0 calc(var(--lc-hairline) * -1) 0 0 var(--lc-hairline-color, var(--border));
+  @media (forced-colors: active), print { border-block-end: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-s {
   @apply lc-hairline-sides;
   --lc-hairline-start: inset var(--lc-hairline) 0 0 0 var(--lc-hairline-color, var(--border));
   &:dir(rtl) { --lc-hairline-start: inset calc(var(--lc-hairline) * -1) 0 0 0 var(--lc-hairline-color, var(--border)); }
+  @media (forced-colors: active), print { border-inline-start: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-e {
   @apply lc-hairline-sides;
   --lc-hairline-end: inset calc(var(--lc-hairline) * -1) 0 0 0 var(--lc-hairline-color, var(--border));
   &:dir(rtl) { --lc-hairline-end: inset var(--lc-hairline) 0 0 0 var(--lc-hairline-color, var(--border)); }
+  @media (forced-colors: active), print { border-inline-end: thin solid var(--lc-hairline-color, var(--border)); }
 }
-
-/* Forced-colors mode and print drop shadows, so there each hairline is a thin border. */
-@layer utilities {
-  @media (forced-colors: active), print {
-    .lc-hairline { border: thin solid var(--lc-hairline-color, var(--border)); }
-    .lc-hairline-t { border-block-start: thin solid var(--lc-hairline-color, var(--border)); }
-    .lc-hairline-b { border-block-end: thin solid var(--lc-hairline-color, var(--border)); }
-    .lc-hairline-s { border-inline-start: thin solid var(--lc-hairline-color, var(--border)); }
-    .lc-hairline-e { border-inline-end: thin solid var(--lc-hairline-color, var(--border)); }
-  }
-}
+/* stylelint-enable no-invalid-position-declaration */
 
 /* A control gives a little as it is pressed, unless it is disabled. */
 @utility lc-press {

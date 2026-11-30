@@ -179,7 +179,7 @@ test.describe("Turbo morphs", () => {
     page,
   }) => {
     await visit(page, "components/nav_list")
-    const nav = page.locator('main [data-controller~="lc-nav"]').first()
+    const nav = page.locator('main [data-example-preview] [data-controller~="lc-nav"]').first()
     await expect(nav).toHaveAttribute("data-indicator")
     const placed = () =>
       nav.evaluate((element) => ({

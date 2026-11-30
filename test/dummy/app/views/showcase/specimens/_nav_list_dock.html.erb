@@ -1,5 +1,5 @@
-<%# On phones, fix it to the bottom with your own classes. layout: :responsive is a dock below sm and a row from sm. %>
-<%= lc_nav_list label: "Group", layout: :dock, indicator: true, class: "lc-glass lc-glass--bar lc-glass--thick w-full max-w-sm" do |nav| %>
+<%# dock: true is a dock at every width; dock: :sm is a dock below sm and a row from sm. On phones, fix it to the bottom with your own classes, or use lc_dock. %>
+<%= lc_nav_list label: "Group", layout: :row, dock: true, class: "lc-glass lc-glass--panel lc-glass--thick w-full max-w-sm rounded-pill" do |nav| %>
   <%= nav.link "Overview", "#overview", icon: "document-text", current: true %>
   <%= nav.link "Members", "#members", icon: "users" %>
   <%= nav.link "Activity", "#activity", icon: "clock" %>

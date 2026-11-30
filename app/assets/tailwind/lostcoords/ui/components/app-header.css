@@ -1,0 +1,84 @@
+/* lc_app_header: the page's sticky header. While one is on the page, --lc-sticky-offset is the
+   room it takes (sticky columns start below it) and the page's scroll padding clears it, so an
+   anchor or a focused control never lands under the bar. A taller header sets --lc-sticky-offset
+   itself. */
+@layer theme {
+  :root { scroll-padding-block-start: var(--lc-sticky-offset, 0); }
+  :root:has(.lc-app-header) { --lc-sticky-offset: calc(max(--spacing(3), env(safe-area-inset-top)) + --spacing(17)); }
+}
+
+@layer components.lc {
+  /* The header keeps clear of the notch and of the screen's rounded corners in landscape. */
+  .lc-app-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-index-sticky);
+    padding-block: max(--spacing(3), env(safe-area-inset-top)) --spacing(4);
+    padding-inline: max(--spacing(3), env(safe-area-inset-left)) max(--spacing(3), env(safe-area-inset-right));
+
+    @media (width >= 40rem) {
+      padding-inline: max(--spacing(6), env(safe-area-inset-left)) max(--spacing(6), env(safe-area-inset-right));
+    }
+
+    & > [data-slot="app-header-bar"] {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      inline-size: 100%;
+      max-inline-size: var(--container-page);
+      min-block-size: --spacing(16);
+      margin-inline: auto;
+      padding: --spacing(2) --spacing(3);
+
+      @media (width >= 40rem) {
+        gap: --theme(--spacing-content inline);
+        padding-inline: --spacing(5);
+      }
+    }
+
+    /* The glass is a layer beside the bar's content, not the bar itself: a backdrop filter on the
+       bar would make a menu inside it blur only the bar. It shows once the page has scrolled. */
+    & [data-slot="app-header-glass"] {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 300ms var(--lc-ease-out);
+
+      @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+
+    &[data-scrolled] [data-slot="app-header-glass"] { opacity: 1; }
+
+    & [data-slot="app-header-start"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      min-block-size: --spacing(11);
+      padding-inline-end: --spacing(2);
+      font-weight: 600;
+      letter-spacing: var(--tracking-tight);
+
+      & > a {
+        display: inline-flex;
+        align-items: center;
+        gap: --theme(--spacing-related inline);
+        min-block-size: --spacing(11);
+        color: inherit;
+        text-decoration: none;
+      }
+    }
+
+    & [data-slot="app-header-actions"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      margin-inline-start: auto;
+    }
+  }
+}

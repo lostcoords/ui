@@ -155,118 +155,74 @@ module Lostcoords::Ui
     end
 
     class NavList < Base
-      def initialize(view, compact, layout, indicator)
-        super(view)
-        @compact = compact
-        @layout = layout
-        @indicator = indicator
-      end
-
-      # current: marks the page the reader is on with aria-current="page", and its icon turns solid, so
-      # the current page reads by shape as well as by fill and weight. icon: names an icon before
-      # the label; a block replaces both, as in `nav.link(url) { … }`. Outside the column layout the
-      # item takes no box, so a class that hides the link removes its cell too.
-      def link(label = nil, url = nil, icon: nil, current: false, indent: false, **attributes, &block)
-        if block
-          url = label
-          content = view.capture(&block)
-        else
-          view.send(:lc_label!, label, :label)
-          glyph = view.lc_icon(icon, variant: (current ? :solid : :outline), **{ aria: { hidden: true } }) if icon
-          content = icon ? view.safe_join([ glyph, view.tag.span(label) ]) : label
-        end
+      # current: marks the page the reader is on with aria-current="page"; left out, the link is
+      # current when its URL is the page's. A current link's icon turns solid, so the page reads by
+      # shape as well as by fill and weight. icon: names an icon before the label and count: shows a
+      # muted number after it; a block replaces them, as in `nav.link(url) { … }`.
+      def link(label = nil, url = nil, icon: nil, current: :auto, count: nil, **attributes, &block)
+        url = label if block
         raise ArgumentError, "nav link needs a URL" if url.blank?
 
-        data = { slot: "nav-link", lc_nav_target: ("link" if @indicator), action: ("lc-nav#select" if @indicator) }.compact
-        view.tag.li(class: view.lc_tw(("contents" unless @layout == :column), ("ps-content" if indent)).presence, data: { slot: "nav-item" }) do
-          view.link_to(content, url, **merge({ class: view.lc_nav_link_class(compact: @compact, layout: @layout), aria: { current: ("page" if current) }, data: data }, attributes))
+        current = view.request.present? && view.current_page?(url) if current == :auto
+        content = if block
+          view.capture(&block)
+        else
+          view.send(:lc_label!, label, :label)
+          view.safe_join([
+            (view.lc_icon(icon, variant: (current ? :solid : :outline)) if icon),
+            view.tag.span(label, data: { slot: "nav-label" }),
+            (view.tag.span(count, data: { slot: "nav-count" }) unless count.nil?)
+          ].compact)
         end
+        defaults = { aria: { current: ("page" if current) }, data: { slot: "nav-link", lc_nav_target: "link", action: "lc-nav#select" } }
+        view.tag.li(view.link_to(content, url, **attrs(defaults, attributes)), data: { slot: "nav-item" })
       end
 
-      # The list is named with aria-label rather than an id, so the same navigation can render twice,
-      # as in a sidebar and a phone menu.
+      # A titled group of links in a column. The list is named with aria-label, not an id, so the
+      # same navigation can render twice, as in a sidebar and a phone menu.
       def group(title, **attributes, &block)
-        part(:li, "nav-group", "flex flex-col gap-tight not-first:pt-section", attributes) do
+        view.tag.li(**attrs({ data: { slot: "nav-group" } }, attributes)) do
           view.safe_join([
-            view.tag.span(title, class: "px-3 pb-tight text-caption font-semibold text-foreground", aria: { hidden: true }, data: { slot: "nav-group-title" }),
-            view.tag.ul(view.capture(&block), class: "m-0 flex list-none flex-col gap-px p-0", aria: { label: title })
+            view.tag.span(title, aria: { hidden: true }, data: { slot: "nav-group-title" }),
+            view.tag.ul(view.capture(&block), role: "list", aria: { label: title })
           ])
         end
       end
     end
 
-    class TabBar < Base
-      LINK = "flex justify-center px-content text-small text-muted-foreground no-underline transition-colors duration-(--lc-motion-quick) " \
-        "hover:bg-accent hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
-
-      def initialize(view, fill)
-        super(view)
-        @fill = fill
-      end
-
-      # current: marks the tab of the page the reader is on with aria-current="page". count: shows a
-      # muted number after the label; nil shows none.
-      def link(label, url, current: false, count: nil, **attributes)
-        view.send(:lc_label!, label, :label)
-        raise ArgumentError, "tab bar link needs a URL" if url.blank?
-
-        view.tag.li(class: (@fill ? "min-w-fit flex-1" : "shrink-0"), data: { slot: "tab-bar-item" }) do
-          view.link_to(url, **merge({ class: LINK, aria: { current: ("page" if current) }, data: { slot: "tab-bar-link" } }, attributes)) do
-            view.tag.span(class: "relative flex items-center gap-tight py-content whitespace-nowrap") do
-              view.safe_join([
-                label,
-                (view.tag.span(count, class: "font-normal tabular-nums text-muted-foreground", data: { slot: "tab-bar-count" }) unless count.nil?),
-                (view.tag.span(class: "absolute inset-x-0 bottom-0 h-1 rounded-pill bg-(--lc-tab-bar-indicator,var(--primary))", aria: { hidden: true }, data: { slot: "tab-bar-indicator" }) if current)
-              ].compact)
-            end
-          end
-        end
-      end
-    end
-
     class Toc < Base
-      LINK = "relative block py-tight ps-content pe-tight text-small text-muted-foreground no-underline transition-colors " \
-        "duration-(--lc-motion-quick) hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground"
-
       # url: an in-page anchor such as "#usage". indent: true nests the entry under the one above it.
       def link(label, url, indent: false, **attributes)
         view.send(:lc_label!, label, :label)
         raise ArgumentError, "toc link needs an anchor URL, such as \"#usage\"" unless url.to_s.match?(/#./)
 
-        view.tag.li(data: { slot: "toc-item" }) do
-          view.link_to(label, url, **merge({ class: view.lc_tw(LINK, ("ps-[calc(var(--spacing-content)*2)]" if indent)),
-            data: { slot: "toc-link", lc_toc_target: "link", action: "lc-toc#select" } }, attributes))
-        end
+        defaults = { data: { slot: "toc-link", indent: (true if indent), lc_toc_target: "link", action: "lc-toc#select" } }
+        view.tag.li(view.link_to(label, url, **attrs(defaults, attributes)), data: { slot: "toc-item" })
       end
     end
 
     class AppHeader < Base
-      # The home link. label: names it for screen readers, since the block is usually a logo.
-      def brand(url = "/", label:, **attributes, &block)
-        view.send(:lc_label!, label, :label)
-        raise ArgumentError, "header brand needs a block" unless block
-
-        view.link_to(url, **merge({ class: "flex min-h-11 shrink-0 items-center gap-related pe-2 font-semibold tracking-tight text-inherit no-underline",
-          aria: { label: label }, data: { slot: "app-header-brand" } }, attributes), &block)
+      # The start of the bar: the logo, usually a link home, or a back button.
+      def start(**attributes, &block)
+        view.tag.div(**attrs({ data: { slot: "app-header-start" } }, attributes), &block)
       end
 
       # A row of links with a sliding indicator; yields the lc_nav_list builder. Hide it on phones
       # with class: "max-sm:hidden" when a dock or menu carries the same links.
       def nav(label: view.send(:lc_t, "lostcoords.ui.app_header.navigation"), **attributes, &block)
-        view.lc_nav_list(label: label, layout: :row, indicator: true, **attributes, &block)
+        view.lc_nav_list(label: label, layout: :row, **attributes, &block)
       end
 
       # Controls at the end of the bar, such as search, a theme switch or an account menu.
       def actions(**attributes, &block)
-        part(:div, "app-header-actions", "ms-auto flex shrink-0 items-center gap-related", attributes, &block)
+        view.tag.div(**attrs({ data: { slot: "app-header-actions" } }, attributes), &block)
       end
     end
 
     class Dock < Base
       # The primary destinations, icon above label; yields the lc_nav_list builder.
       def nav(label:, **attributes, &block)
-        view.lc_nav_list(label: label, layout: :dock, indicator: true,
-          **merge({ class: view.lc_glass_class(shape: :panel, thick: true, extra: "lc-dock__nav rounded-pill") }, attributes), &block)
+        view.lc_nav_list(label: label, layout: :row, dock: true, **attrs({ class: "lc-glass lc-glass--panel lc-glass--thick lc-dock__nav" }, attributes), &block)
       end
 
       # A round button at the end of the dock whose actions fan out above it. Yields a builder:

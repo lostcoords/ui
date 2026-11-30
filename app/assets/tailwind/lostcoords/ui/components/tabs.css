@@ -1,0 +1,23 @@
+/* lc_tabs: the tab list is a segmented group (toggle-group.css draws the tabs), then the panels. */
+@layer components.lc {
+  .lc-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-content inline);
+    min-inline-size: 0;
+
+    /* A tab list too long for its place scrolls sideways. */
+    & > [role="tablist"] {
+      max-inline-size: 100%;
+      overflow-x: auto;
+
+      @apply lc-scroll-fade-x;
+    }
+
+    & > [role="tabpanel"] {
+      min-inline-size: 0;
+      border-radius: --theme(--radius-lg inline);
+      outline-offset: var(--spacing);
+    }
+  }
+}
