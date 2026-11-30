@@ -32,6 +32,8 @@
 @import "../lostcoords/ui/components/feedback.css";
 @import "../lostcoords/ui/components/icon-badge.css";
 @import "../lostcoords/ui/components/link.css";
+@import "../lostcoords/ui/components/input.css";
+@import "../lostcoords/ui/components/file-drop.css";
 @import "../lostcoords/ui/context.css";
 
 @source "../../../helpers/lostcoords/ui";

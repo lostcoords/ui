@@ -1,0 +1,85 @@
+module Lostcoords::Ui
+  module Field
+    # :sm is the compact field for dense forms, with a caption label closer to its control.
+    SIZES = %i[sm md].freeze
+  end
+
+  module FieldHelper
+    # A label, a control, a hint and the control's errors. It yields the control's attributes; splat
+    # them into the control with `**field`. error: takes a message or a list of messages, such as
+    # `record.errors.full_messages_for(:name)`. required: true marks the control required;
+    # optional: true says "(optional)" after the label, for a form whose fields are mostly required.
+    def lc_field(label:, id:, hint: nil, error: nil, required: false, optional: false, size: :md, **attributes, &block)
+      lc_label!(label, :label)
+      lc_label!(id, :id)
+      raise ArgumentError, "a field is required or optional, not both" if required && optional
+
+      size = lc_option!(:size, size, Field::SIZES)
+      errors = Array(error).compact_blank
+      descriptions = [ ("#{id}-hint" if hint.present?), ("#{id}-error" if errors.any?) ].compact
+      control = { id: id, required: (true if required), aria: { describedby: descriptions.presence&.join(" "), invalid: (true if errors.any?), required: (true if required) } }
+      note = tag.span(lc_t("lostcoords.ui.field.optional"), data: { slot: "field-optional" }) if optional
+      tag.div(**lc_attributes({ class: lc_class("lc-field", (size unless size == :md)), data: { slot: "field", invalid: (true if errors.any?) } }, attributes)) do
+        safe_join([
+          tag.label(safe_join([ label, note ].compact, " "), id: "#{id}-label", for: id, class: lc_class("lc-label", (size unless size == :md)), data: { slot: "field-label" }),
+          (lc_within_field(id: id.to_s, label_id: "#{id}-label") { capture(Parts::Field.new(self, id, control), &block) } if block),
+          *lc_field_messages(id, hint, errors)
+        ].compact)
+      end
+    end
+
+    # Names a group of controls that no single label can: toggles, a picker, several inputs. With an id,
+    # the fieldset's aria-describedby points at the hint and error, as lc_field does for its control.
+    # size: :sm matches lc_field's compact size. The legend's slot follows the fieldset's.
+    def lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, **attributes, &block)
+      lc_label!(legend, :legend)
+      size = lc_option!(:size, size, Field::SIZES)
+      errors = Array(error).compact_blank
+      described = [ ("#{id}-hint" if id && hint.present?), ("#{id}-error" if id && errors.any?) ].compact.presence&.join(" ")
+      defaults = { id: id, class: lc_class("lc-fieldset", (size unless size == :md)), aria: { describedby: described }, data: { slot: "fieldset", invalid: (true if errors.any?) } }
+      fieldset = lc_attributes(defaults, attributes)
+      tag.fieldset(**fieldset) do
+        safe_join([
+          tag.legend(legend, class: lc_class("lc-label", (size unless size == :md)), data: { slot: "#{fieldset.dig(:data, :slot)}-legend" }),
+          (capture(&block) if block),
+          *lc_field_messages(id, hint, errors)
+        ].compact)
+      end
+    end
+
+    # One box that says what went wrong, for the top of a form that failed. errors is a list of
+    # [message, control_id]: each message links to its control, and a message with no id is plain
+    # text. It is one alert, focused when the page or the Turbo response renders, so a screen reader
+    # reads it once and the keyboard starts at it. With no errors it renders nothing.
+    def lc_error_summary(errors, title: nil, **attributes)
+      errors = errors.map { |message, id| [ message, id ] }.reject { |message, _| message.blank? }
+      return if errors.empty?
+
+      title ||= lc_t("lostcoords.ui.error_summary.title")
+      lc_alert(title: title, tone: :destructive, **lc_attributes({ tabindex: -1, autofocus: true, data: { slot: "error-summary" } }, attributes)) do
+        tag.ul(data: { slot: "error-summary-list" }) do
+          safe_join(errors.map { |message, id| tag.li(id.present? ? link_to(message, "##{id}", class: "lc-link") : message) })
+        end
+      end
+    end
+
+    private
+      # A control inside lc_field with the field's id reads it here: lc_select_trigger names itself from
+      # the field's label and its own value. A nested field restores the outer one.
+      def lc_within_field(field)
+        previous, @_lc_field = @_lc_field, field
+        yield
+      ensure
+        @_lc_field = previous
+      end
+
+      # The hint and the errors under a control. An error starts with a hidden "Error: ", so it differs
+      # from the hint by more than colour; lc_error_summary is what announces a failed form.
+      def lc_field_messages(id, hint, errors, as: :p)
+        [
+          (content_tag(as, hint, id: ("#{id}-hint" if id), data: { slot: "field-description" }) if hint.present?),
+          (content_tag(as, safe_join([ tag.span(lc_t("lostcoords.ui.field.error_prefix"), class: "lc-sr-only"), safe_join(errors, tag.br) ]), id: ("#{id}-error" if id), data: { slot: "field-error" }) if errors.any?)
+        ].compact
+      end
+  end
+end

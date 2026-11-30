@@ -15,6 +15,11 @@ ja:
         accept: "OK"
       menu:
         label: "操作"
+      field:
+        optional: "（任意）"
+        error_prefix: "エラー："
+      error_summary:
+        title: "入力内容に問題があります"
       select_trigger:
         name: "%{label}："
       popover:

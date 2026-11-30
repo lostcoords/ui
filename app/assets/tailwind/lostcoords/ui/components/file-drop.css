@@ -1,0 +1,45 @@
+/* lc_file_drop: a dashed zone that is a label around a hidden file input. A file dragged over it
+   (data-dragging, set by lc-file-drop) looks like hover. */
+@layer components.lc {
+  .lc-file-drop {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: --theme(--spacing-related inline);
+    min-block-size: --spacing(45);
+    padding: --theme(--spacing-content inline);
+    border: calc(var(--spacing) * 0.5) dashed var(--border);
+    border-radius: --theme(--radius-2xl inline);
+    background: var(--muted);
+    text-align: center;
+    cursor: pointer;
+    transition-property: background-color, border-color, box-shadow;
+    transition-duration: var(--lc-motion-quick);
+    transition-timing-function: var(--lc-ease-out);
+
+    @media (width >= 40rem) { padding: --spacing(6); }
+
+    & > [data-slot="icon-badge"] { margin-block-end: --theme(--spacing-related inline); }
+
+    & > [data-slot="file-drop-button"] {
+      margin-block-start: --theme(--spacing-related inline);
+      pointer-events: none;
+    }
+
+    & > [data-slot="file-drop-files"]:empty { display: none; }
+
+    &:is(:hover, [data-dragging]):not(:has(:disabled)) {
+      border-color: var(--primary);
+      background: var(--accent);
+      box-shadow: var(--lc-shadow-sm);
+    }
+
+    &:has(:focus-visible) { @apply lc-focus-ring; }
+    &[data-invalid] { border-color: var(--destructive); }
+
+    &:has(:disabled) {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}

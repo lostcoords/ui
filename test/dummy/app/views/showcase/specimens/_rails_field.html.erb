@@ -1,5 +1,5 @@
 <%= form_with scope: :project, url: "#", class: "w-full max-w-sm" do |form| %>
   <%= lc_field label: "Project name", id: form.field_id(:name), hint: "Works with Rails form builders." do |field| %>
-    <%= form.text_field :name, **field, class: lc_input_class %>
+    <%= form.text_field :name, **field, class: "lc-input" %>
   <% end %>
 <% end %>

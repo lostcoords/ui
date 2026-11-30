@@ -2,25 +2,48 @@ require "test_helper"
 
 module Lostcoords::Ui
   class FileDropTest < HelperTest
-    test "a file drop is a label around a hidden file input with its title hint and button" do
+    test "a file drop is a label around a hidden file input, wired for drops" do
       drop = fragment(view.lc_file_drop(name: "files", title: "Add files", hint: "Up to 10 MB", button: "Browse", accept: ".csv", multiple: true,
-        input: { data: { action: "change->upload#update" } })).at_css("label[data-slot=file-drop]")
+        input_attributes: { data: { action: "change->upload#update" } }, class: "max-w-md")).at_css("label[data-slot=file-drop]")
       input = drop.at_css("input[type=file]")
-      assert_equal ".csv", input["accept"]
+
+      assert_equal %w[lc-file-drop max-w-md], drop["class"].split
+      assert_equal "lc-file-drop", drop["data-controller"]
+      assert_includes drop["data-action"], "drop->lc-file-drop#drop"
+      assert_equal %w[files .csv lc-sr-only], [ input["name"], input["accept"], input["class"] ]
       assert input.key?("multiple")
-      assert_includes input["class"].split, "sr-only"
       assert_equal "change->upload#update", input["data-action"]
       assert_equal "Add files", drop.at_css("[data-slot=file-drop-title]").text
       assert_equal "Up to 10 MB", drop.at_css("[data-slot=file-drop-hint]").text
       assert_equal "true", drop.at_css("[data-slot=file-drop-button]")["aria-hidden"]
-      assert_raises(ArgumentError) { view.lc_file_drop(title: "Add files") }
+      assert_equal "files", drop.at_css("[data-slot=file-drop-files]")["data-lc-file-drop-target"]
     end
 
-    test "a form builder file drop wraps the attribute's file field" do
-      html = view.render(inline: '<%= lc_form_with url: "/x", scope: :import do |f| %><%= f.file_drop :file, title: "CSV", accept: ".csv" %><% end %>')
-      input = fragment(html).at_css("label[data-slot=file-drop] input[type=file]")
-      assert_equal "import[file]", input["name"]
-      assert_includes input["class"].split, "sr-only"
+    test "error: marks the input and shows under the zone; disabled: disables it" do
+      html = fragment(view.lc_file_drop(name: "receipt", title: "Add a receipt", error: "is too large", disabled: true))
+      input = html.at_css("label input[type=file]")
+
+      assert_equal "true", html.at_css("label")["data-invalid"]
+      assert_equal %w[true receipt-error], [ input["aria-invalid"], input["aria-describedby"] ]
+      assert input.key?("disabled")
+      assert_equal "Error: is too large", html.at_css("label + p#receipt-error[data-slot=field-error]").text
+    end
+
+    test "it needs a title and exactly one source for the input" do
+      assert_raises(ArgumentError) { view.lc_file_drop(title: "Add files") }
+      assert_raises(ArgumentError) { view.lc_file_drop(name: "files", title: " ") }
+      assert_raises(ArgumentError) { view.lc_file_drop(name: "files", title: "Add files") { "" } }
+      assert_match(/input: takes no hash/, assert_raises(ArgumentError) { view.lc_file_drop(name: "files", title: "Add files", input: { id: "x" }) }.message)
+    end
+
+    test "a form builder file drop wraps the attribute's file field and shows its errors" do
+      html = fragment(view.lc_form_with(model: DocsProject.invalid_example, url: "/x") { |f| f.file_drop(:name, title: "CSV", accept: ".csv") })
+      input = html.at_css("label[data-slot=file-drop] input[type=file]")
+
+      assert_equal %w[docs_project[name] .csv lc-sr-only], [ input["name"], input["accept"], input["class"] ]
+      assert_equal %w[true docs_project_name-error file-field], [ input["aria-invalid"], input["aria-describedby"], input["data-slot"] ]
+      assert_equal "true", html.at_css("label[data-slot=file-drop]")["data-invalid"]
+      assert_equal "Error: Name can't be blank", html.at_css("#docs_project_name-error").text
     end
   end
 end

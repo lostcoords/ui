@@ -96,14 +96,5 @@ module Lostcoords::Ui
         end
         normalized
       end
-
-      # The hint and error paragraphs under a field or choice group. With an id, controls can point
-      # aria-describedby at them.
-      def lc_field_messages(id, hint, errors)
-        [
-          (tag.p(hint, id: ("#{id}-hint" if id), class: "m-0 text-small text-muted-foreground", data: { slot: "field-description" }) if hint.present?),
-          (tag.p(safe_join(errors, tag.br), id: ("#{id}-error" if id), class: "m-0 text-small text-destructive", role: "alert", data: { slot: "field-error" }) if errors.any?)
-        ].compact
-      end
   end
 end

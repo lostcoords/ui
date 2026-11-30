@@ -206,9 +206,6 @@
     --lc-toggle-track: color-mix(in oklab, var(--foreground) 6%, transparent);
     --lc-toggle-edge: color-mix(in oklab, var(--foreground) 56%, transparent);
 
-    /* The round checkbox's marks, in --primary-foreground's color for each theme. */
-    --lc-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
-    --lc-check-mixed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
 
     /* Lines, drawn as hairlines (--lc-hairline). */
     --border: var(--lc-gray-6);
@@ -309,8 +306,6 @@
     --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
     --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
     --lc-toggle-edge: color-mix(in oklab, var(--foreground) 50%, transparent);
-    --lc-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
-    --lc-check-mixed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
     --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
     --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
     --destructive: oklch(78% 0.120 41.4deg);

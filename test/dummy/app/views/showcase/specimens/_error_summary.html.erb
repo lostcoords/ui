@@ -1,0 +1,12 @@
+<%= lc_stack class: "w-full max-w-sm" do %>
+  <%= lc_error_summary [ [ "Name can't be blank", "EXAMPLE_ID-name" ], [ "Email is not a valid address", "EXAMPLE_ID-email" ] ], autofocus: false %>
+  <%= lc_field label: "Name", id: "EXAMPLE_ID-name", error: "Name can't be blank", required: true do |field| %>
+    <%= lc_input name: "name", **field %>
+  <% end %>
+  <%= lc_field label: "Email", id: "EXAMPLE_ID-email", error: "Email is not a valid address" do |field| %>
+    <%= lc_input name: "email", type: :email, value: "ada@", **field %>
+  <% end %>
+  <%= lc_field label: "Company", id: "EXAMPLE_ID-company", optional: true do |field| %>
+    <%= lc_input name: "company", **field %>
+  <% end %>
+<% end %>

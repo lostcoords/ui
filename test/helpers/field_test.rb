@@ -2,67 +2,83 @@ require "test_helper"
 
 module Lostcoords::Ui
   class FieldTest < HelperTest
-    test "fields yield an object that splats into controls and accept several errors" do
-      html = render('<%= lc_field label: "Name", id: "n", error: ["Too short", "Taken"] do |field| %><%= lc_input **field %><% end %>')
-      input = html.at_css("input")
-      assert_equal "n", input["id"]
+    test "a field labels its control and connects the hint and the errors" do
+      html = render('<%= lc_field(label: "Name", id: "name", hint: "Shown to members", error: [ "is too short", "", "is taken" ], class: "max-w-sm") do |field| %><%= lc_input name: "name", **field %><% end %>')
+      field = html.at_css("div[data-slot=field]")
+      input = field.at_css("input#name")
+
+      assert_equal %w[lc-field max-w-sm], field["class"].split
+      assert_equal "true", field["data-invalid"]
+      assert_equal %w[name-label name lc-label], field.at_css("label").then { |label| [ label["id"], label["for"], label["class"] ] }
+      assert_equal "name-hint name-error", input["aria-describedby"]
       assert_equal "true", input["aria-invalid"]
-      assert_equal "n-error", input["aria-describedby"]
-      assert_equal %w[Too\ short Taken], html.at_css("[data-slot=field-error]").children.select(&:text?).map(&:text)
-      assert_equal "true", html.at_css("[data-slot=field]")["data-invalid"]
+      assert_equal "Shown to members", field.at_css("p#name-hint[data-slot=field-description]").text
     end
 
-    test "fields label native controls and connect hints and errors" do
-      html = view.lc_field(label: "Email", id: "email", hint: "Work email", error: "Enter an email") do |control|
-        view.lc_input(name: "email", **control)
-      end
-      field = fragment(html)
-      assert_equal "email", field.at_css("label")["for"]
-      assert_equal "email-hint email-error", field.at_css("input")["aria-describedby"]
-      assert_equal "true", field.at_css("input")["aria-invalid"]
-      assert_equal "Enter an email", field.at_css("[role=alert]").text
+    test "an error is not an alert of its own and starts with a hidden prefix" do
+      error = render('<%= lc_field(label: "Name", id: "name", error: [ "is too short", "is taken" ]) do |field| %><%= lc_input **field %><% end %>').at_css("p#name-error")
+
+      assert_nil error["role"]
+      assert_equal "Error: ", error.at_css(".lc-sr-only").text
+      assert_equal "Error: is too shortis taken", error.text
+      assert_equal 1, error.css("br").size
+      assert_equal "エラー：", I18n.with_locale(:ja) { fragment(view.lc_field(label: "名前", id: "n", error: "必須です") { "" }).at_css(".lc-sr-only").text }
     end
 
-    test "compact fieldsets match compact fields" do
-      fieldset = fragment(view.lc_fieldset(legend: "Icon", size: :sm) { "" }).at_css("fieldset")
-      assert_equal "fieldset-legend", fieldset.at_css("legend")["data-slot"]
-      assert_includes fieldset["class"].split, "gap-tight"
-      assert_includes fieldset.at_css("legend")["class"].split, "text-caption"
-      assert_includes fieldset.at_css("legend")["class"].split, "mb-tight"
-      assert_raises(ArgumentError) { view.lc_fieldset(legend: "Icon", size: :lg) { "" } }
+    test "a valid field marks nothing" do
+      html = render('<%= lc_field(label: "Name", id: "name") do |field| %><%= lc_input **field %><% end %>')
+
+      assert_nil html.at_css("[data-slot=field]")["data-invalid"]
+      assert_nil html.at_css("input")["aria-invalid"]
+      assert_nil html.at_css("input")["aria-describedby"]
+      assert_nil html.at_css("[data-slot=field-error]")
     end
 
-    test "field spacing belongs inside fields and caller layout controls sibling spacing" do
-      html = view.tag.div(class: "grid gap-5") do
-        view.safe_join([ "first", "second" ].map do |id|
-          view.lc_field(label: id.capitalize, id: id, hint: "Help") do |control|
-            view.lc_input(**control)
-          end
-        end)
-      end
-      fields = fragment(html).at_css("div").element_children
+    test "required: marks the control and optional: says so after the label" do
+      required = render('<%= lc_field(label: "Name", id: "name", required: true) do |field| %><%= lc_input **field %><% end %>').at_css("input")
+      assert required.key?("required")
+      assert_equal "true", required["aria-required"]
 
-      assert_equal 2, fields.length
-      fields.each do |field|
-        assert_equal [ "label", "input", "p" ], field.element_children.map(&:name)
-        assert_includes field["class"].split, "grid"
-        assert_includes field["class"].split, "gap-related"
-        assert_empty field["class"].split.grep(/(?:^|:)m[bt]-/)
-        assert_empty field.at_css("label")["class"].split.grep(/(?:^|:)m[bt]-/)
-      end
+      optional = render('<%= lc_field(label: "Company", id: "company", optional: true, size: :sm) do |field| %><%= lc_input **field %><% end %>')
+      assert_equal "Company (optional)", optional.at_css("label").text
+      assert_equal "(optional)", optional.at_css("label > [data-slot=field-optional]").text
+      assert_equal %w[lc-label lc-label--sm], optional.at_css("label")["class"].split
+      assert_equal %w[lc-field lc-field--sm], optional.at_css("[data-slot=field]")["class"].split
+      refute optional.at_css("input").key?("required")
+      assert_raises(ArgumentError) { view.lc_field(label: "Name", id: "name", required: true, optional: true) { "" } }
     end
 
-    test "fieldsets name a group of controls and connect hints and errors" do
-      html = view.lc_fieldset(legend: "Split", id: "split", hint: "Who pays", error: "Pick one", class: "gap-2") { view.lc_toggle("Equal") }
-      fieldset = fragment(html).at_css("fieldset#split")
-      assert_equal "Split", fieldset.at_css("> legend").text
-      assert fieldset.at_css("> button[aria-pressed]")
+    test "a field needs a label and an id" do
+      assert_raises(ArgumentError) { view.lc_field(label: "", id: "name") { "" } }
+      assert_raises(ArgumentError) { view.lc_field(label: "Name", id: nil) { "" } }
+      assert_raises(ArgumentError) { view.lc_field(label: "Name", id: "name", size: :lg) { "" } }
+    end
+
+    test "a fieldset names a group, describes itself and is styled from data-invalid" do
+      html = render('<%= lc_fieldset(legend: "Split", id: "split", hint: "Pick one", error: "Choose how to split", size: :sm) do %><input name="split"><% end %>')
+      fieldset = html.at_css("fieldset#split")
+
+      assert_equal %w[lc-fieldset lc-fieldset--sm], fieldset["class"].split
       assert_equal "split-hint split-error", fieldset["aria-describedby"]
-      assert_equal "true", fieldset["aria-invalid"]
-      assert_includes fieldset["class"].split, "gap-2"
-      refute_includes fieldset["class"].split, "gap-related"
-      assert_nil fragment(view.lc_fieldset(legend: "Split", hint: "Who pays") { "" }).at_css("fieldset")["aria-describedby"]
+      assert_equal "true", fieldset["data-invalid"]
+      assert_nil fieldset["aria-invalid"], "the group role does not support aria-invalid"
+      assert_equal %w[Split fieldset-legend], fieldset.at_css("legend.lc-label--sm").then { |legend| [ legend.text, legend["data-slot"] ] }
+      assert_equal "Pick one", fieldset.at_css("#split-hint").text
       assert_raises(ArgumentError) { view.lc_fieldset(legend: " ") { "" } }
+    end
+
+    test "an error summary is one focused alert that links each message to its control" do
+      summary = fragment(view.lc_error_summary([ [ "Name can't be blank", "project_name" ], [ "The form expired", nil ], [ "", "x" ] ])).at_css("[data-slot=error-summary]")
+
+      assert_equal %w[alert -1], [ summary["role"], summary["tabindex"] ]
+      assert summary.key?("autofocus")
+      assert_includes summary["class"].split, "lc-alert--destructive"
+      assert_equal "There is a problem", summary.at_css("[data-slot=alert-title]").text
+      assert_equal [ "Name can't be blank", "The form expired" ], summary.css("[data-slot=error-summary-list] li").map(&:text)
+      assert_equal "#project_name", summary.at_css("li a.lc-link")["href"]
+      assert_nil summary.css("li").last.at_css("a")
+      assert_equal "3 problems", fragment(view.lc_error_summary([ [ "x", nil ] ], title: "3 problems")).at_css("[data-slot=alert-title]").text
+      assert_nil view.lc_error_summary([])
     end
   end
 end

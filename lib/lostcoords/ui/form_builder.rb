@@ -1,107 +1,143 @@
 module Lostcoords::Ui
-  # Rails wraps a field with errors in <div class="field_with_errors">. Controls this builder renders show
-  # errors themselves, so the wrapper is skipped while it renders; other forms keep Rails' behaviour.
-  module SkipsFieldErrorWrapper
-    def error_wrapping(html_tag)
-      @template_object.instance_variable_get(:@lc_skip_field_error_wrapper) ? html_tag : super
-    end
-  end
-  ActionView::Helpers::Tags::Base.prepend(SkipsFieldErrorWrapper)
-
-  # Rails form builder that renders the library's controls and connects model errors to them.
+  # Rails form builder that renders the kit's controls and connects model errors to them.
   #
   #   <%= lc_form_with model: @project do |form| %>
-  #     <%= form.field :name, hint: "Shown to members" %>
+  #     <%= form.error_summary %>
+  #     <%= form.field :name, hint: "Shown to members", required: true %>
   #     <%= form.field :email, as: :email_field %>
   #     <%= form.switch :public %>
   #     <%= form.submit %>
   #   <% end %>
   #
-  # Every standard helper keeps its Rails signature. A symbol `size:` (:sm, :md, :lg) picks the control
-  # size; an integer still sets the HTML size attribute.
+  # Every standard helper keeps its Rails signature and also takes the kit's options, which reach the
+  # kit's renderer and never the HTML: on inputs variant:, numeric:, icon:, leading:, trailing: and
+  # wrapper_attributes:, and a symbol size: (:sm, :md, :lg; an integer still sets the HTML size
+  # attribute). A control whose attribute has errors gets aria-invalid.
+  # Rails wraps an invalid control in <div class="field_with_errors">. The kit's controls show their
+  # own errors, so inside an lc_form_with form the kit's CSS takes that div's box away.
   class FormBuilder < ActionView::Helpers::FormBuilder
-    INPUTS = %i[
-      text_field email_field password_field telephone_field phone_field url_field search_field number_field
-      date_field time_field datetime_field datetime_local_field month_field week_field
-    ].freeze
+    # Each input helper and the lc_input type whose keyboard and autofill defaults it takes.
+    INPUTS = {
+      text_field: :text, email_field: :email, password_field: :password, telephone_field: :tel, phone_field: :tel, url_field: :url,
+      search_field: :search, number_field: :number, date_field: :date, time_field: :time, datetime_field: :"datetime-local",
+      datetime_local_field: :"datetime-local", month_field: :month, week_field: :week
+    }.freeze
+    INPUT_OPTIONS = %i[variant numeric icon leading trailing wrapper_attributes].freeze
+    # Rails' own options for a select, as form.field passes them on.
+    SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
+    BUTTON_OPTIONS = { variant: :primary, tone: :default, size: :md, block: false }.freeze
 
-    # Every helper that renders a control, wrapped so Rails' error wrapper stays out of its markup.
-    WRAPPED = [ *field_helpers, :select, :collection_select, :grouped_collection_select, :time_zone_select,
-      :collection_check_boxes, :collection_radio_buttons, :switch, :choice ].uniq - %i[label fields_for fields hidden_field]
-
-    module WithoutFieldErrorWrapper
-      WRAPPED.each do |helper|
-        module_eval <<~RUBY, __FILE__, __LINE__ + 1
-          def #{helper}(...)
-            without_field_error_wrapper { super(...) }
-          end
-        RUBY
-      end
-    end
-    prepend WithoutFieldErrorWrapper
-
-    INPUTS.each do |selector|
-      define_method(selector) do |method, options = {}|
-        size = control_size!(options)
-        super(method, control_options(method, options, "input", @template.lc_input_class(size: size)))
+    INPUTS.each do |helper, type|
+      define_method(helper) do |method, options = {}|
+        kit = options.slice(*INPUT_OPTIONS).merge(size: control_size!(options))
+        @template.send(:lc_input_control, type, invalid(method, options.except(*INPUT_OPTIONS)), **kit) { |input| super(method, input) }
       end
     end
 
     def text_area(method, options = {})
-      super(method, control_options(method, options, "textarea", @template.lc_textarea_class))
+      classes = @template.send(:lc_class, "lc-textarea", (:autogrow if options[:autogrow]))
+      super(method, control(method, options.except(:autogrow), "textarea", classes))
     end
     alias textarea text_area
 
     def select(method, choices = nil, options = {}, html_options = {}, &block)
-      size = control_size!(html_options)
-      super(method, choices, options, control_options(method, html_options, "select", @template.lc_select_class(size: size)), &block)
+      select_wrapper(method, html_options) { |html| super(method, choices, options, html, &block) }
     end
 
-    SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
+    def collection_select(method, collection, value_method, text_method, options = {}, html_options = {})
+      select_wrapper(method, html_options) { |html| super(method, collection, value_method, text_method, options, html) }
+    end
+
+    def grouped_collection_select(method, collection, group_method, group_label_method, option_key_method, option_value_method, options = {}, html_options = {})
+      select_wrapper(method, html_options) { |html| super(method, collection, group_method, group_label_method, option_key_method, option_value_method, options, html) }
+    end
+
+    def time_zone_select(method, priority_zones = nil, options = {}, html_options = {})
+      select_wrapper(method, html_options) { |html| super(method, priority_zones, options, html) }
+    end
+
+    def weekday_select(method, options = {}, html_options = {})
+      select_wrapper(method, html_options) { |html| super(method, options, html) }
+    end
+
+    # The date and time selects are several selects in a row; each keeps the browser's own arrow.
+    %i[date_select time_select datetime_select].each do |helper|
+      define_method(helper) do |method, options = {}, html_options = {}|
+        @template.tag.span(super(method, options, invalid(method, html_options)), class: "lc-select-group", data: { slot: "select-group" })
+      end
+    end
+
+    %i[file_field range_field color_field].each do |helper|
+      define_method(helper) do |method, options = {}|
+        super(method, control(method, options, helper.to_s.dasherize, nil))
+      end
+    end
 
     alias_method :rails_check_box, :check_box
     private :rails_check_box
 
-    # role: "switch" draws the checkbox as a switch, for a switch inside a custom label row.
+    # The bare control, for a checkbox inside a custom label row. role: "switch" draws it as a switch.
     def check_box(method, options = {}, checked_value = "1", unchecked_value = "0")
       switch = options[:role].to_s == "switch"
-      classes = switch ? @template.lc_switch_class : @template.lc_checkbox_class
-      super(method, control_options(method, options, switch ? "switch-input" : "checkbox-input", classes), checked_value, unchecked_value)
+      super(method, control(method, options, (switch ? "switch-input" : "checkbox-input"), (switch ? "lc-switch" : "lc-checkbox")), checked_value, unchecked_value)
     end
     alias checkbox check_box
 
     def radio_button(method, tag_value, options = {})
-      super(method, tag_value, control_options(method, options, "radio-input", @template.lc_radio_class))
-    end
-
-    # A checkbox drawn as a switch, with its label beside it.
-    def switch(method, label: nil, hint: nil, checked_value: "1", unchecked_value: "0", **options)
-      input = rails_check_box(method, control_options(method, { role: "switch" }.merge(options), "switch-input", @template.lc_switch_class, described: true), checked_value, unchecked_value)
-      choice_label(method, label, hint, "switch", input)
-    end
-
-    # lc_file_drop around this attribute's file_field; options other than the drop zone's go to the input.
-    def file_drop(method, title:, hint: nil, button: nil, icon: "arrow-up-tray", **options)
-      @template.lc_file_drop(title: title, hint: hint, button: button, icon: icon) do
-        file_field(method, options.merge(class: @template.lc_tw("sr-only", options[:class])))
-      end
+      super(method, tag_value, control(method, options, "radio-input", "lc-radio"))
     end
 
     # A checkbox with its label beside it.
     def choice(method, label: nil, hint: nil, checked_value: "1", unchecked_value: "0", **options)
-      input = rails_check_box(method, control_options(method, options, "checkbox-input", @template.lc_checkbox_class, described: true), checked_value, unchecked_value)
-      choice_label(method, label, hint, "checkbox", input)
+      choice_label("checkbox", method, label, hint) do |wired|
+        rails_check_box(method, control(method, wired, "checkbox-input", "lc-checkbox", options), checked_value, unchecked_value)
+      end
+    end
+
+    # A checkbox drawn as a switch, with its label beside it.
+    def switch(method, label: nil, hint: nil, checked_value: "1", unchecked_value: "0", **options)
+      choice_label("switch", method, label, hint) do |wired|
+        rails_check_box(method, control(method, wired, "switch-input", "lc-switch", { role: "switch" }.merge(options)), checked_value, unchecked_value)
+      end
+    end
+
+    # One kit checkbox per item. A block renders each item itself, as in Rails.
+    def collection_check_boxes(method, collection, value_method, text_method, options = {}, html_options = {}, &block)
+      return super if block
+
+      super(method, collection, value_method, text_method, options, html_options) do |item|
+        base = field_id(method, item.value)
+        @template.send(:lc_choice_label, "checkbox", item.text, { id: base, class: "lc-checkbox", data: { slot: "checkbox-input" } }, base) { |wired| item.check_box(invalid(method, wired)) }
+      end
+    end
+
+    # One kit radio per item. A block renders each item itself, as in Rails.
+    def collection_radio_buttons(method, collection, value_method, text_method, options = {}, html_options = {}, &block)
+      return super if block
+
+      super(method, collection, value_method, text_method, options, html_options) do |item|
+        base = field_id(method, item.value)
+        @template.send(:lc_choice_label, "radio", item.text, { id: base, class: "lc-radio", data: { slot: "radio-input" } }, base) { |wired| item.radio_button(invalid(method, wired)) }
+      end
+    end
+
+    # lc_file_drop around this attribute's file_field, with the attribute's errors. Options other
+    # than the drop zone's go to the input.
+    def file_drop(method, title:, hint: nil, button: nil, icon: "arrow-up-tray", **options)
+      errors = errors_for(method)
+      zone = @template.lc_file_drop(title: title, hint: hint, button: button, icon: icon, data: { invalid: (true if errors.any?) }) do
+        described = "#{field_id(method)}-error" if errors.any?
+        file_field(method, @template.send(:lc_attributes, { class: "lc-sr-only", aria: { describedby: described } }, options))
+      end
+      @template.safe_join([ zone, *@template.send(:lc_field_messages, field_id(method), nil, errors) ])
     end
 
     def label(method, text = nil, options = {}, &block)
-      if text.is_a?(Hash)
-        options = text
-        text = nil
-      end
-      super(method, text, options.merge(class: @template.lc_field_label_class(extra: options[:class])), &block)
+      text, options = nil, text if text.is_a?(Hash)
+      super(method, text, @template.send(:lc_attributes, { class: "lc-label", data: { slot: "field-label" } }, options), &block)
     end
 
-    # submit and button take lc_button's variant:, tone:, size: and block: options.
+    # submit and button take lc_button's variant:, tone:, size: and block:.
     def submit(value = nil, options = {})
       value, options = nil, value if value.is_a?(Hash)
       super(value, button_options(options))
@@ -112,16 +148,18 @@ module Lostcoords::Ui
       super(value, button_options(options), &block)
     end
 
-    # Label, control, hint and the attribute's errors in one field. `as:` names the control helper;
-    # `as: :select` takes `choices:` and Rails' select options such as `include_blank:`. `size: :sm`
-    # compacts the label and the control. A block renders a custom control and receives its attributes to
-    # splat with `**control`.
-    def field(method, label: nil, hint: nil, as: :text_field, choices: nil, **options, &block)
-      size = options[:size] == :sm ? :sm : :md
-      @template.lc_field(label: label || human_name(method), id: field_id(method), hint: hint, error: errors_for(method), size: size) do |control|
+    # Label, control, hint and the attribute's errors in one field. The label is the attribute's
+    # helpers.label translation or its human name. as: names the control helper; as: :select takes
+    # choices: and Rails' select options such as include_blank:. id: is the control's id, which the
+    # label, hint and error follow. required: and optional: work as on lc_field, and size: :sm
+    # compacts the label and the control. A block renders a custom control and receives its
+    # attributes to splat with `**control`.
+    def field(method, label: nil, hint: nil, as: :text_field, id: nil, required: false, optional: false, choices: nil, **options, &block)
+      size = options[:size].to_s == "sm" ? :sm : :md
+      @template.lc_field(label: label || label_text(method), id: id || field_id(method), hint: hint, error: errors_for(method), required: required, optional: optional, size: size) do |control|
         next @template.capture(control, &block) if block
 
-        attributes = @template.send(:lc_legacy_attributes, options.except(*SELECT_OPTIONS), control.to_hash.except(:id))
+        attributes = @template.send(:lc_attributes, options.except(*SELECT_OPTIONS), control.to_hash)
         if as.to_sym == :select
           select(method, choices, options.slice(*SELECT_OPTIONS), attributes)
         else
@@ -130,51 +168,57 @@ module Lostcoords::Ui
       end
     end
 
+    # lc_error_summary for the model's errors, each linked to its control. Render it first in the form.
+    def error_summary(title: nil, **attributes)
+      return unless object.respond_to?(:errors)
+
+      errors = object.errors.map { |error| [ error.full_message, (field_id(error.attribute) unless error.attribute == :base) ] }
+      @template.lc_error_summary(errors, title: title, **attributes)
+    end
+
     private
       def button_options(options)
-        options = options.dup
-        variant = options.delete(:variant) || :primary
-        tone = options.delete(:tone) || :default
-        size = options.delete(:size) || :md
-        block = options.delete(:block) || false
-        data = { slot: "button", variant: variant, size: size }.merge(options.delete(:data) || {})
-        options.merge(class: @template.lc_button_class(variant: variant, tone: tone, size: size, block: block, extra: options[:class]), data: data)
+        look = BUTTON_OPTIONS.to_h { |name, default| [ name, options.fetch(name, default) ] }
+        @template.send(:lc_attributes, @template.send(:lc_button_root, *look.values), options.except(*BUTTON_OPTIONS.keys))
       end
 
-      def without_field_error_wrapper
-        previous = @template.instance_variable_get(:@lc_skip_field_error_wrapper)
-        @template.instance_variable_set(:@lc_skip_field_error_wrapper, true)
-        yield
-      ensure
-        @template.instance_variable_set(:@lc_skip_field_error_wrapper, previous)
-      end
-
+      # A symbol or word size: is the kit's; an integer is the HTML attribute and stays.
       def control_size!(options)
-        options[:size].is_a?(Symbol) || options[:size].is_a?(String) && options[:size].match?(/\A[a-z]+\z/) ? options.delete(:size).to_sym : :md
+        options[:size].is_a?(Symbol) || options[:size].to_s.match?(/\A[a-z]+\z/) ? options.delete(:size).to_sym : :md
       end
 
-      # described: points aria-describedby at the error a choice label renders, as lc_field does for its control.
-      def control_options(method, options, slot, classes, described: false)
-        options = options.dup
-        aria = (options.delete(:aria) || {}).dup
-        aria[:invalid] = true if errors_for(method).any? && !aria.key?(:invalid)
-        aria[:describedby] = [ aria[:describedby], "#{field_id(method)}-error" ].compact.join(" ") if described && errors_for(method).any?
-        data = { slot: slot }.merge(options.delete(:data) || {})
-        options.merge(class: @template.lc_tw(classes, options[:class]), aria: aria, data: data)
+      # aria-invalid for an attribute with errors, unless the caller set it either way.
+      def invalid(method, options)
+        return options unless errors_for(method).any?
+
+        options = @template.send(:lc_normalize_attributes, options)
+        options.dig(:aria, :invalid).nil? ? @template.send(:lc_attributes, options, { aria: { invalid: true } }) : options
       end
 
-      def choice_label(method, text, hint, slot, input)
-        @template.send(:lc_choice_label, slot, text || human_name(method), hint, input, errors: errors_for(method), error_id: "#{field_id(method)}-error", for: field_id(method))
+      # A control's attributes: the kit's class and slot, the caller's on top, aria-invalid from the model.
+      def control(method, options, slot, classes, more = {})
+        options = @template.send(:lc_attributes, options, more)
+        invalid(method, @template.send(:lc_attributes, { class: classes, data: { slot: slot } }, options))
+      end
+
+      def select_wrapper(method, html_options)
+        html_options = html_options.dup
+        size = control_size!(html_options)
+        attributes = control(method, html_options.except(:wrapper_attributes), "select", nil)
+        @template.send(:lc_select_wrapper, size, attributes, html_options.fetch(:wrapper_attributes, {})) { |select| yield select }
+      end
+
+      def choice_label(slot, method, text, hint, &input)
+        @template.send(:lc_choice_label, slot, text || label_text(method), {}, field_id(method), hint: hint, errors: errors_for(method), &input)
       end
 
       def errors_for(method)
-        return [] unless object.respond_to?(:errors)
-
-        object.errors.full_messages_for(method)
+        object.respond_to?(:errors) ? object.errors.full_messages_for(method) : []
       end
 
-      def human_name(method)
-        object.class.respond_to?(:human_attribute_name) ? object.class.human_attribute_name(method) : method.to_s.humanize
+      # What form.label shows: the helpers.label translation, or the attribute's human name.
+      def label_text(method)
+        ActionView::Helpers::Tags::Translator.new(object, object_name.to_s, method.to_s, scope: "helpers.label").translate || method.to_s.humanize
       end
   end
 end

@@ -118,8 +118,9 @@ module Showcase
         Example.new(:layout_form_actions, "Form actions", :panel),
         Example.new(:form_builder, "Form builder", :panel),
         Example.new(:fieldset, "Grouped controls", :panel),
-        Example.new(:file_drop, "File drop", :panel)
-      ], %i[lc_field lc_fieldset lc_form_with lc_file_drop]),
+        Example.new(:file_drop, "File drop", :panel),
+        Example.new(:error_summary, "Error summary, required and optional", :panel)
+      ], %i[lc_field lc_fieldset lc_error_summary lc_form_with lc_file_drop]),
       Section.new(:checkbox, "Checkbox", "Native checkboxes with labels and hints.", [
         Example.new(:checkbox, "Checkboxes", :panel)
       ]),

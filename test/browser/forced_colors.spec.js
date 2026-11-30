@@ -67,7 +67,7 @@ test.describe("forced colors", () => {
 
   test("a round checkbox falls back to the system checkbox", async ({ page }) => {
     await visit(page, "components/checkbox")
-    await expect(page.locator("main input.lc-checkbox-round").first()).toHaveCSS(
+    await expect(page.locator("main input.lc-checkbox--round").first()).toHaveCSS(
       "appearance",
       "auto",
     )
@@ -146,7 +146,7 @@ test.describe("forced colors", () => {
     await forced(page, "components/checkbox")
     // Checked and unchecked: the kit's own circle, fill and check mark all step aside.
     const round = await page.evaluate(() =>
-      [...document.querySelectorAll("[data-example-preview] input.lc-checkbox-round")].map(
+      [...document.querySelectorAll("[data-example-preview] input.lc-checkbox--round")].map(
         (input) => ({
           checked: input.checked,
           appearance: getComputedStyle(input).appearance,

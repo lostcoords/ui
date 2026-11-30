@@ -45,6 +45,19 @@
     }
   }
 
+  /* lc_error_summary's list: each message links to its control, a full target tall. */
+  [data-slot="error-summary-list"] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 400;
+
+    & a {
+      display: inline-block;
+      min-block-size: --spacing(6);
+    }
+  }
+
   .lc-alert--primary > [data-slot="alert-icon"] { color: var(--primary); }
   .lc-alert--success > [data-slot="alert-icon"] { color: var(--success); }
   .lc-alert--warning > [data-slot="alert-icon"] { color: var(--warning); }

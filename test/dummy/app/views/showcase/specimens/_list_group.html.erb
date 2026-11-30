@@ -7,7 +7,7 @@
       <%= lc_button "Add", variant: :secondary, size: :sm %>
     <% end %>
     <%= lc_list_row "Sign-in alerts", subtitle: "Email me when a new device signs in", icon: "bell", as: :label, class: "cursor-pointer" do %>
-      <input type="checkbox" role="switch" name="alerts" class="<%= lc_switch_class %>" checked>
+      <input type="checkbox" role="switch" name="alerts" class="lc-switch" checked>
     <% end %>
     <%= lc_list_row "Recovery codes", icon: "document-text", href: "#recovery-codes" do %>
       <%= lc_icon "chevron-right", variant: :mini, **{ class: "size-5 text-muted-foreground rtl:rotate-180", "aria-hidden": true } %>

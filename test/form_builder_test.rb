@@ -9,40 +9,135 @@ module Lostcoords::Ui
     test "fields read the model's errors and connect them to the control" do
       html = form { |f| f.field(:name, hint: "Shown to members") }
       input = html.at_css("input#docs_project_name")
+
       assert_equal "docs_project[name]", input["name"]
       assert_equal "true", input["aria-invalid"]
       assert_equal "docs_project_name-hint docs_project_name-error", input["aria-describedby"]
-      assert_equal "Name can't be blank", html.at_css("[data-slot=field-error]").text
+      assert_equal "Error: Name can't be blank", html.at_css("[data-slot=field-error]").text
       assert_equal "Name", html.at_css("label[for=docs_project_name]").text
-      assert_nil html.at_css(".field_with_errors"), "the field shows its own error"
+      assert_includes html.at_css("form")["class"].split, "lc-form"
     end
 
     test "valid attributes are not marked invalid" do
       html = form { |f| f.field(:email, as: :email_field) }
       input = html.at_css("input[type=email]")
+
       assert_nil input["aria-invalid"]
       assert_equal "team@example.com", input["value"]
+      assert_equal "email", input["autocomplete"]
       assert_nil html.at_css("[data-slot=field-error]")
     end
 
-    test "controls use library classes and symbol sizes" do
-      html = form { |f| view.safe_join([ f.text_field(:name, size: :sm), f.text_field(:email, size: 20), f.submit("Save", variant: :secondary) ]) }
-      small, sized = html.css("input[type=text], input[type=email]")
-      assert_includes small["class"].split, "h-control-sm"
-      assert_nil small["size"]
-      assert_equal "20", sized["size"]
-      assert_includes sized["class"].split, "h-control-md"
-      submit = html.at_css("input[type=submit]")
-      assert_equal "Save", submit["value"]
+    test "a field's id goes to the control, the label, the hint and the error" do
+      html = form { |f| f.field(:name, id: "custom", hint: "Shown to members") }
+
+      assert_equal "custom", html.at_css("input")["id"]
+      assert_equal "custom", html.at_css("label")["for"]
+      assert_equal "custom-hint custom-error", html.at_css("input")["aria-describedby"]
+      assert html.at_css("#custom-hint") && html.at_css("#custom-error")
     end
 
-    test "switches render a labelled checkbox with an unchecked value" do
-      html = form { |f| f.switch(:public, hint: "Anyone can view") }
-      switch = html.at_css("input[role=switch][type=checkbox]")
-      assert_equal "docs_project[public]", switch["name"]
-      assert switch["checked"]
+    test "a field is required or optional, and its label follows helpers.label" do
+      html = form { |f| view.safe_join([ f.field(:name, required: true), f.field(:email, optional: true) ]) }
+      assert html.at_css("#docs_project_name").key?("required")
+      assert_equal "Email (optional)", html.at_css("label[for=docs_project_email]").text
+
+      I18n.backend.store_translations(:en, helpers: { label: { docs_project: { email: "Work email" } } })
+      assert_equal "Work email", form { |f| f.field(:email) }.at_css("label").text
+    ensure
+      I18n.backend.reload!
+    end
+
+    test "inputs take the kit's options, which never reach the HTML" do
+      html = form { |f| view.safe_join([ f.search_field(:name, variant: :filled, icon: "magnifying-glass", size: :sm), f.text_field(:email, size: 20), f.text_field(:name, numeric: :decimal, trailing: "kg") ]) }
+      search, sized, weight = html.css("input")
+
+      assert_equal %w[lc-input-group lc-input-group--filled lc-input-group--sm], html.at_css("span[data-slot=input-group]")["class"].split
+      assert_equal [ nil, nil, nil ], %w[variant icon size].map { |name| search[name] }
+      assert_equal "true", search["aria-invalid"]
+      assert_equal "20", sized["size"]
+      assert_equal %w[lc-input lc-input--outline lc-input--md], sized["class"].split
+      assert_equal %w[decimal kg], [ weight["inputmode"], weight.ancestors("span").first.at_css("[data-slot=input-trailing]").text ]
+      assert_nil weight["numeric"]
+    end
+
+    test "both spellings of the textarea and checkbox helpers render the kit's controls" do
+      html = form { |f| view.safe_join([ f.text_area(:name, autogrow: true), f.textarea(:email), f.check_box(:public), f.checkbox(:public, role: "switch") ]) }
+      first, second = html.css("textarea")
+      box, switch = html.css("input[type=checkbox]")
+
+      assert_equal %w[lc-textarea lc-textarea--autogrow], first["class"].split
+      assert_equal "true", first["aria-invalid"]
+      assert_nil first["autogrow"]
+      assert_equal "lc-textarea", second["class"]
+      assert_equal %w[lc-checkbox checkbox-input], [ box["class"], box["data-slot"] ]
+      assert_equal %w[lc-switch switch-input], [ switch["class"], switch["data-slot"] ]
+    end
+
+    test "every select helper is wrapped, sized and marked invalid" do
+      html = form do |f|
+        view.safe_join([
+          f.select(:name, %w[One Two], { include_blank: true }, { size: :sm, class: "w-40" }),
+          f.collection_select(:name, [ %w[1 One] ], :first, :last),
+          f.time_zone_select(:name),
+          f.weekday_select(:name)
+        ])
+      end
+      wrappers = html.css("span[data-slot=select-wrapper]")
+
+      assert_equal 4, wrappers.size
+      assert_equal %w[lc-select lc-select--sm], wrappers.first["class"].split
+      assert_equal %w[w-40 select true], wrappers.first.at_css("select").then { |select| [ select["class"], select["data-slot"], select["aria-invalid"] ] }
+      assert_equal [ "", "One", "Two" ], wrappers.first.css("option").map { |option| option["value"] }
+      assert_equal %w[true] * 4, wrappers.map { |wrapper| wrapper.at_css("select")["aria-invalid"] }
+    end
+
+    test "date selects sit in a group, and file, range and color fields carry a slot" do
+      html = form { |f| view.safe_join([ f.date_select(:name), f.file_field(:name), f.range_field(:email), f.color_field(:email) ]) }
+
+      assert_equal 3, html.css("span.lc-select-group select").size
+      assert_equal %w[file-field true], html.at_css("input[type=file]").then { |input| [ input["data-slot"], input["aria-invalid"] ] }
+      assert_equal "range-field", html.at_css("input[type=range]")["data-slot"]
+      assert_equal "color-field", html.at_css("input[type=color]")["data-slot"]
+    end
+
+    test "switches and choices are named by their label and described by the hint and the error" do
+      project = DocsProject.invalid_example.tap { |p| p.errors.add(:public, "must be on") }
+      html = form(project) { |f| f.switch(:public, hint: "Anyone can view") }
+      label = html.at_css("label[data-slot=switch]")
+      switch = label.at_css("input[role=switch]")
+
+      assert_equal %w[lc-switch switch-input], [ switch["class"], switch["data-slot"] ]
+      assert_equal "docs_project_public-label", switch["aria-labelledby"]
+      assert_equal "docs_project_public-hint docs_project_public-error", switch["aria-describedby"]
+      assert_equal "true", switch["aria-invalid"]
+      assert_equal "Public", label.at_css("#docs_project_public-label").text
+      assert_equal "Error: Public must be on", label.at_css("#docs_project_public-error").text
       assert_equal "0", html.at_css("input[type=hidden][name='docs_project[public]']")["value"]
-      assert_equal "docs_project_public", html.at_css("label[data-slot=switch]")["for"]
+
+      choice = form { |f| f.choice(:public, label: "Make public", id: "public_choice") }.at_css("label[data-slot=checkbox]")
+      assert_equal %w[public_choice lc-checkbox], choice.at_css("input[type=checkbox]").then { |input| [ input["id"], input["class"] ] }
+      assert_equal "Make public", choice.at_css("[data-slot=choice-label]").text
+    end
+
+    test "the collection helpers render one kit choice per item" do
+      html = form { |f| view.safe_join([ f.collection_check_boxes(:name, [ %w[a Alpha], %w[b Beta] ], :first, :last), f.collection_radio_buttons(:email, [ %w[x Ex] ], :first, :last) ]) }
+      boxes = html.css("label[data-slot=checkbox]")
+
+      assert_equal %w[Alpha Beta], boxes.map { |label| label.at_css("[data-slot=choice-label]").text }
+      assert_equal %w[lc-checkbox lc-checkbox], boxes.map { |label| label.at_css("input[type=checkbox]")["class"] }
+      assert_equal boxes.first.at_css("[data-slot=choice-label]")["id"], boxes.first.at_css("input[type=checkbox]")["aria-labelledby"]
+      assert_equal "true", boxes.first.at_css("input[type=checkbox]")["aria-invalid"]
+      assert_equal "lc-radio", html.at_css("label[data-slot=radio] input[type=radio]")["class"]
+    end
+
+    test "an error summary lists the model's errors and links each to its control" do
+      project = DocsProject.invalid_example.tap { |p| p.errors.add(:base, "The form expired") }
+      summary = form(project) { |f| f.error_summary }.at_css("[data-slot=error-summary]")
+
+      assert_equal [ "Name can't be blank", "The form expired" ], summary.css("li").map(&:text)
+      assert_equal "#docs_project_name", summary.at_css("li a")["href"]
+      assert_nil form(DocsProject.new(name: "Ok")) { |f| f.error_summary.to_s }.at_css("[data-slot=error-summary]")
     end
 
     test "custom field blocks receive control attributes" do
@@ -52,59 +147,41 @@ module Lostcoords::Ui
 
     test "select fields take choices and keep the field's aria wiring" do
       html = form { |f| f.field(:name, as: :select, choices: %w[One Two], include_blank: true, aria: { label: "Project name" }) }
-      select = html.at_css("select#docs_project_name")
+      select = html.at_css("span.lc-select select#docs_project_name")
+
       assert_equal [ "", "One", "Two" ], select.css("option").map { |option| option["value"] }
       assert_equal "true", select["aria-invalid"]
       assert_equal "docs_project_name-error", select["aria-describedby"]
       assert_equal "Project name", select["aria-label"]
     end
 
-    test "switches and choices match the standalone helpers and show their errors" do
-      project = DocsProject.invalid_example.tap { |p| p.errors.add(:public, "must be on") }
-      html = form(project) { |f| view.safe_join([ f.switch(:public), f.choice(:public, id: "public_choice") ]) }
-      switch = html.at_css("input[role=switch]")
-      assert_equal view.lc_switch_class.split.sort, switch["class"].split.sort
-      assert_equal "switch-input", switch["data-slot"]
-      assert_equal "docs_project_public-error", switch["aria-describedby"]
-      assert_equal "Public must be on", html.at_css("#docs_project_public-error").text
-      assert_nil html.at_css(".field_with_errors"), "no block wrapper inside the inline choice label"
-      assert_includes html.at_css("#public_choice")["class"].split, "lc-checkbox"
-    end
-
-    test "other form builders keep Rails' error wrapper" do
+    test "no Rails internals are patched: other builders keep the error wrapper as it is" do
       html = fragment(view.form_with(model: DocsProject.invalid_example, url: "/projects") { |f| f.text_field(:name) })
       assert html.at_css(".field_with_errors input#docs_project_name")
+      assert form { |f| f.text_field(:name) }.at_css("form.lc-form .field_with_errors input.lc-input")
     end
 
-    test "nested fields_for builders render library controls" do
+    test "nested fields_for builders render the kit's controls" do
       html = form { |f| f.fields_for(:owner, DocsProject.invalid_example) { |owner| owner.text_field(:name, size: :sm) } }
       input = html.at_css("input[name='docs_project[owner][name]']")
-      assert_includes input["class"].split, "h-control-sm"
+
+      assert_equal %w[lc-input lc-input--outline lc-input--sm], input["class"].split
       assert_equal "input", input["data-slot"]
     end
 
     test "compact fields shrink the label and the control" do
       html = form { |f| f.field(:email, as: :email_field, size: :sm) }
-      assert_includes html.at_css("[data-slot=field]")["class"].split, "gap-tight"
-      assert_includes html.at_css("label")["class"].split, "text-caption"
-      assert_includes html.at_css("input")["class"].split, "h-control-sm"
+
+      assert_includes html.at_css("[data-slot=field]")["class"].split, "lc-field--sm"
+      assert_includes html.at_css("label")["class"].split, "lc-label--sm"
+      assert_includes html.at_css("input")["class"].split, "lc-input--sm"
     end
 
-    test "check boxes with the switch role draw as switches" do
-      switch = form { |f| f.check_box(:public, role: "switch") }.at_css("input[type=checkbox]")
-      assert_equal "switch-input", switch["data-slot"]
-      assert_includes switch["class"].split, "lc-switch"
-      refute_includes switch["class"].split, "lc-checkbox"
-    end
-
-    test "submit buttons carry the button slots" do
-      button = form { |f| f.submit("Save", variant: :secondary) }.at_css("input[type=submit]")
-      assert_equal [ "button", "secondary", "md" ], %w[data-slot data-variant data-size].map { |name| button[name] }
-    end
-
-    test "submit and button take the button's tone, size and block options" do
+    test "submit and button take the button's variant, tone, size and block" do
       submit = form { |f| f.submit("Save", block: true, class: "mt-2") }.at_css("input[type=submit]")
-      assert_equal view.lc_button_class(block: true, extra: "mt-2"), submit["class"]
+      assert_equal %w[lc-button lc-button--primary lc-button--md lc-button--block mt-2], submit["class"].split
+      assert_equal %w[Save button], [ submit["value"], submit["data-slot"] ]
+      assert_nil submit["block"]
 
       html = form do |f|
         view.safe_join([
@@ -113,38 +190,33 @@ module Lostcoords::Ui
         ])
       end
       remove, add = html.css("button")
-      assert_equal view.lc_button_class(variant: :ghost, tone: :destructive, size: :sm), remove["class"]
-      assert_equal [ "Remove", "remove", "1", "sm" ], [ remove.text, remove["name"], remove["value"], remove["data-size"] ]
+      assert_equal %w[lc-button lc-button--ghost lc-button--destructive lc-button--sm], remove["class"].split
+      assert_equal [ "Remove", "remove", "1", nil ], [ remove.text, remove["name"], remove["value"], remove["variant"] ]
       assert_equal "Add", add.at_css("strong").text
-      assert_equal [ "submit", "secondary" ], [ add["type"], add["data-variant"] ]
+      assert_includes add["class"].split, "lc-button--secondary"
     end
 
-    test "radio_button styles the radio and marks it invalid with the attribute's errors" do
+    test "radio_button draws the radio and marks it invalid with the attribute's errors" do
       html = form { |f| view.safe_join([ f.radio_button(:name, "one", data: { test: "radio" }), f.radio_button(:email, "team@example.com") ]) }
       invalid, valid = html.css("input[type=radio]")
+
       assert_equal [ "docs_project[name]", "one" ], [ invalid["name"], invalid["value"] ]
-      assert_equal "radio-input", invalid["data-slot"]
-      assert_equal "radio", invalid["data-test"]
-      assert_includes invalid["class"].split, "lc-radio"
-      assert_equal "true", invalid["aria-invalid"]
-      assert_nil html.at_css(".field_with_errors input[type=radio]"), "the radio is not wrapped"
+      assert_equal %w[radio-input radio lc-radio true], [ invalid["data-slot"], invalid["data-test"], invalid["class"], invalid["aria-invalid"] ]
       assert_nil valid["aria-invalid"]
       assert valid.key?("checked")
     end
 
     test "label takes options as its second argument and a block" do
       html = form do |f|
-        view.safe_join([ f.label(:email, class: "sr-only", data: { test: "label" }) { view.tag.em("Work email") }, f.label(:email, "Email address"), f.label(:email) ])
+        view.safe_join([ f.label(:email, class: "truncate", data: { test: "label" }) { view.tag.em("Work email") }, f.label(:email, "Email address"), f.label(:email) ])
       end
       block, text, default = html.css("label")
+
       assert_equal "docs_project_email", block["for"]
+      assert_equal %w[lc-label truncate], block["class"].split
+      assert_equal %w[label field-label], [ block["data-test"], block["data-slot"] ]
       assert_equal "Work email", block.at_css("em").text
-      assert_equal "label", block["data-test"]
-      assert_equal view.lc_field_label_class(extra: "sr-only"), block["class"]
-      assert_includes block["class"].split, "sr-only"
-      assert_equal "Email address", text.text
-      assert_equal view.lc_field_label_class, text["class"]
-      assert_equal "Email", default.text
+      assert_equal [ "Email address", "Email" ], [ text.text, default.text ]
     end
   end
 end

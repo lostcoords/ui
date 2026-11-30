@@ -2,62 +2,67 @@ require "test_helper"
 
 module Lostcoords::Ui
   class ChoiceTest < HelperTest
-    test "checkboxes, radios and switches" do
-      html = fragment(view.lc_switch("Public", name: "public", checked: true, hint: "Visible"))
-      assert_equal "0", html.at_css("input[type=hidden][name=public]")["value"]
-      switch = html.at_css("input[role=switch]")
-      assert switch["checked"]
-      assert_includes switch["class"].split, "lc-switch"
-      assert_includes html.at_css("label").text, "Visible"
+    test "a checkbox is named by its label's text and described by its hint and error" do
+      label = fragment(view.lc_checkbox("Email me", name: "notify", hint: "At most once a week", error: "Pick one", checked: true)).at_css("label[data-slot=checkbox]")
+      input = label.at_css("input[type=checkbox]")
 
-      checkbox = fragment(view.lc_checkbox("Email me", name: "notify", unchecked_value: nil))
-      assert_nil checkbox.at_css("input[type=hidden]")
-      assert_equal "Email me", checkbox.at_css("label").text
-
-      bare = fragment(view.lc_checkbox(nil, name: "rows[]", value: "a", unchecked_value: nil, form: "bulk", aria: { label: "Select lunch" }))
-      assert_nil bare.at_css("label")
-      assert_equal [ "bulk", "Select lunch" ], %w[form aria-label].map { |name| bare.at_css("input.lc-checkbox")[name] }
-      assert_raises(ArgumentError) { view.lc_checkbox(nil, name: "rows[]") }
-
-      radio = fragment(view.lc_choice_group(legend: "Plan", error: "Pick one") { view.lc_radio("Free", name: "plan", value: "free") })
-      assert_equal "Plan", radio.at_css("fieldset legend").text
-      assert_equal "true", radio.at_css("fieldset")["aria-invalid"]
-      assert radio.at_css("input[type=radio][name=plan][value=free]")
-    end
-
-    test "a radio card marks its label and shows its block" do
-      card = fragment(view.lc_radio("Team", name: "plan", value: "team", card: true) { "Preview" })
-      label = card.at_css("label")
-      assert_equal "true", label["data-card"]
-      assert_includes label["class"].split, "has-checked:border-primary"
-      assert_includes label.text, "Preview"
-    end
-
-    test "choice groups carry their slots and connect a hint" do
-      choices = fragment(view.lc_choice_group(legend: "Plan", id: "plan", hint: "Change later") { view.lc_radio("Free", name: "plan", value: "free") })
-      assert_equal "choice-group", choices.at_css("fieldset")["data-slot"]
-      assert_equal "choice-group-legend", choices.at_css("legend")["data-slot"]
-      assert_equal "plan-hint", choices.at_css("fieldset")["aria-describedby"]
-      assert choices.at_css("fieldset > div.flex-col input[type=radio]")
-    end
-
-    test "a round checkbox is a native checkbox with the round class and keeps its name and value" do
-      html = fragment(view.lc_checkbox("Ana", name: "split[]", value: "ana", checked: true, unchecked_value: nil, shape: :round))
-      input = html.at_css("input[type=checkbox]")
-      assert_equal %w[split[] ana], [ input["name"], input["value"] ]
+      assert_equal "lc-choice", label["class"]
+      assert_equal %w[lc-checkbox checkbox-input notify 1], [ input["class"], input["data-slot"], input["name"], input["value"] ]
       assert input.key?("checked")
-      assert_nil input["role"]
-      assert_includes input["class"].split, "lc-checkbox"
-      assert_includes input["class"].split, "lc-checkbox-round"
-      assert_equal "Ana", html.at_css("label").text
-
-      square = fragment(view.lc_checkbox("Ana", name: "split[]")).at_css("input[type=checkbox]")
-      assert_not_includes square["class"].split, "lc-checkbox-round"
+      assert_equal "notify_1-label", input["aria-labelledby"]
+      assert_equal "notify_1-hint notify_1-error", input["aria-describedby"]
+      assert_equal "true", input["aria-invalid"]
+      assert_equal "Email me", label.at_css("span#notify_1-label[data-slot=choice-label]").text
+      assert_equal "At most once a week", label.at_css("#notify_1-hint[data-slot=field-description]").text
+      assert_equal "Error: Pick one", label.at_css("#notify_1-error[data-slot=field-error]").text
+      assert_equal "0", label.at_css("input[type=hidden][name=notify]")["value"]
     end
 
-    test "lc_checkbox rejects an unknown shape" do
-      assert_raises(ArgumentError) { view.lc_checkbox("Ana", name: "split[]", shape: :diamond) }
-      assert_raises(ArgumentError) { view.lc_checkbox_class(shape: :diamond) }
+    test "an id: names the parts, and unchecked_value: nil drops the hidden input" do
+      label = fragment(view.lc_checkbox("Remember me", name: "remember", id: "remember", unchecked_value: nil, hint: "On this device")).at_css("label")
+
+      assert_equal %w[remember remember-label remember-hint], label.at_css("input").then { |input| [ input["id"], input["aria-labelledby"], input["aria-describedby"] ] }
+      assert_nil label.at_css("input[type=hidden]")
+    end
+
+    test "a round checkbox, a radio and a switch are native inputs with the kit's class" do
+      round = fragment(view.lc_checkbox("Alex", name: "members[]", value: "alex", shape: :round)).at_css("input[type=checkbox]")
+      radio = fragment(view.lc_radio("Monthly", name: "billing", value: "monthly", checked: true)).at_css("label[data-slot=radio] input[type=radio]")
+      switch = fragment(view.lc_switch("Public", name: "public", disabled: true)).at_css("label[data-slot=switch]")
+
+      assert_equal %w[lc-checkbox lc-checkbox--round], round["class"].split
+      assert_equal %w[lc-radio billing monthly], [ radio["class"], radio["name"], radio["value"] ]
+      assert radio.key?("checked")
+      assert_equal %w[switch lc-switch], switch.at_css("input[type=checkbox]").then { |input| [ input["role"], input["class"] ] }
+      assert switch.css("input").all? { |input| input.key?("disabled") }
+      assert_raises(ArgumentError) { view.lc_checkbox("Alex", shape: :star) }
+    end
+
+    test "a card choice is a tile whose block sits under the label" do
+      label = render('<%= lc_radio("Dark", name: "theme", value: "dark", card: true) do %><img alt="" src="/dark.png"><% end %>').at_css("label")
+
+      assert_equal %w[lc-choice lc-choice--card], label["class"].split
+      assert label.at_css("[data-slot=choice-body] > [data-slot=choice-content] img")
+      assert_equal "theme_dark-label", label.at_css("input")["aria-labelledby"]
+    end
+
+    test "a checkbox with no label is a hit area around the box and needs a name" do
+      label = fragment(view.lc_checkbox(nil, name: "ids[]", value: "7", unchecked_value: nil, aria: { label: "Select Ada" })).at_css("label")
+
+      assert_equal %w[lc-choice lc-choice--bare], label["class"].split
+      assert_equal "Select Ada", label.at_css("input")["aria-label"]
+      assert_nil label.at_css("[data-slot=choice-body]")
+      assert_nil label.at_css("input")["aria-labelledby"]
+      assert_raises(ArgumentError) { view.lc_checkbox(nil, name: "ids[]") }
+    end
+
+    test "a choice group is a fieldset that stacks its choices and connects a hint" do
+      html = render('<%= lc_choice_group(legend: "Notify me", id: "notify", hint: "Pick any") do %><%= lc_checkbox "Email", name: "email" %><%= lc_checkbox "Push", name: "push" %><% end %>')
+      group = html.at_css("fieldset[data-slot=choice-group]")
+
+      assert_equal "notify-hint", group["aria-describedby"]
+      assert_equal "choice-group-legend", group.at_css("legend")["data-slot"]
+      assert_equal 2, group.css("[data-slot=choice-group-items] > label").size
     end
   end
 end

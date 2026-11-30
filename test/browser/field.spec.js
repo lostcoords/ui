@@ -1,14 +1,14 @@
 import { expect, test, visit } from "./support.js"
 
 test.describe("field spacing", () => {
-  // The first example field, and a native fieldset built from its classes beside it.
+  // The first example field, and a fieldset with the kit's class beside it.
   const measure = async (page) => {
     await visit(page, "components/field")
     return page.evaluate(() => {
       const field = document.querySelector("[data-example-preview] .lc-field")
       const label = field.querySelector("label")
       const fieldset = document.createElement("fieldset")
-      fieldset.className = `${field.className} m-0 border-0 p-0`
+      fieldset.className = "lc-fieldset"
       const legend = document.createElement("legend")
       legend.className = label.className
       legend.textContent = "Currency"

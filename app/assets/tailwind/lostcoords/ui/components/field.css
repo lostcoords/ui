@@ -1,6 +1,70 @@
+/* lc_field, lc_fieldset, their label, hint and error, and the form that holds them. */
 @layer components.lc {
-  /* A legend sits outside the fieldset's internal grid. */
-  :where(fieldset.lc-field > legend) {
-    margin-block-end: --theme(--spacing-related inline);
+  /* Rails wraps an invalid control in .field_with_errors. The kit's controls show their own errors,
+     so in an lc_form_with form the wrapper's box goes and the control sits where it was put. */
+  .lc-form .field_with_errors { display: contents; }
+
+  .lc-field {
+    display: grid;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
   }
+
+  .lc-field--sm { gap: --theme(--spacing-tight inline); }
+
+  .lc-fieldset {
+    display: grid;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    /* A legend sits outside the fieldset's grid, so the gap to it is a margin. */
+    & > legend {
+      margin-block-end: --theme(--spacing-related inline);
+      padding: 0;
+    }
+  }
+
+  .lc-fieldset--sm {
+    gap: --theme(--spacing-tight inline);
+
+    & > legend { margin-block-end: --theme(--spacing-tight inline); }
+  }
+
+  .lc-label {
+    display: block;
+    color: var(--muted-foreground);
+    font-family: var(--font-sans);
+    transition: color var(--lc-motion-quick) var(--lc-ease-out);
+
+    @apply text-label;
+
+    /* After the role, whose own weight is lighter. */
+    font-weight: 600;
+
+    & > [data-slot="field-optional"] { font-weight: 400; }
+  }
+
+  .lc-label--sm {
+    @apply text-caption;
+
+    font-weight: 600;
+  }
+
+  .lc-field:has([aria-invalid="true"]) > .lc-label,
+  .lc-fieldset[data-invalid] > legend {
+    color: var(--destructive);
+  }
+
+  /* The hint and the error under a field, a fieldset, a choice or a file drop. */
+  [data-slot="field-description"], [data-slot="field-error"] {
+    margin: 0;
+
+    @apply text-small;
+  }
+
+  [data-slot="field-description"] { color: var(--muted-foreground); }
+  [data-slot="field-error"] { color: var(--destructive); }
 }

@@ -1,18 +1,95 @@
+/* lc_checkbox, lc_radio and lc_switch. All three are native inputs drawn by the kit: an --input edge
+   (3:1 on the page and on a card), a --primary fill when checked, and a mark in
+   --primary-foreground. The mark is a mask, so it takes its colour from the theme. Forced-colors
+   mode shows the browser's own controls. */
 @layer components.lc {
-  /* The thumb is a gradient on the input itself, so the switch needs no extra
-     element. Forced colors fall back to the native checkbox. */
+  :is(.lc-checkbox, .lc-radio) {
+    appearance: none;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    inline-size: --spacing(4.5);
+    block-size: --spacing(4.5);
+    margin: 0;
+    border: calc(var(--spacing) * 0.375) solid var(--input);
+    border-radius: --theme(--radius-sm inline);
+    background: transparent;
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: var(--lc-motion-quick);
+    transition-timing-function: var(--lc-ease-out);
+
+    &::before {
+      content: "";
+      inline-size: --spacing(3);
+      block-size: --spacing(3);
+      background: var(--primary-foreground);
+      mask: var(--_lc-choice-mark) center / contain no-repeat;
+      scale: 0;
+      transition: scale var(--lc-motion-quick) var(--lc-ease-out);
+    }
+
+    &:is(:checked, :indeterminate) {
+      border-color: var(--primary);
+      background: var(--primary);
+
+      &::before { scale: 1; }
+    }
+
+    &[aria-invalid="true"]:not(:checked) { border-color: var(--destructive); }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+
+      &::before { content: none; }
+    }
+  }
+
+  .lc-checkbox {
+    --_lc-choice-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+
+    &:indeterminate {
+      --_lc-choice-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+    }
+  }
+
+  /* A 22px circle, for rows you include or select. */
+  .lc-checkbox--round {
+    inline-size: --spacing(5.5);
+    block-size: --spacing(5.5);
+    border-radius: --theme(--radius-pill inline);
+
+    &::before { inline-size: --spacing(3.5); block-size: --spacing(3.5); }
+  }
+
+  .lc-radio {
+    border-radius: --theme(--radius-pill inline);
+
+    /* The dot is a shape, not a mask. */
+    &::before {
+      inline-size: --spacing(2);
+      block-size: --spacing(2);
+      border-radius: inherit;
+      mask: none;
+    }
+  }
+
+  /* The thumb is a gradient on the input itself, so the switch needs no extra element. */
   .lc-switch {
     --lc-switch-thumb: var(--background);
 
     appearance: none;
-    inline-size: calc(var(--spacing) * 9);
-    block-size: calc(var(--spacing) * 5.5);
+    flex: none;
+    inline-size: --spacing(9);
+    block-size: --spacing(5.5);
+    margin: 0;
     border-radius: --theme(--radius-pill inline);
     background-color: var(--lc-switch-track);
     background-image: radial-gradient(circle closest-side, var(--lc-switch-thumb) calc(100% - var(--spacing) * 0.375), transparent 100%);
-    background-size: calc(var(--spacing) * 5.5) calc(var(--spacing) * 5.5);
+    background-size: --spacing(5.5) --spacing(5.5);
     background-repeat: no-repeat;
     background-position: left center;
+    cursor: pointer;
     transition:
       background-color var(--lc-motion-control) var(--lc-ease-out),
       background-position var(--lc-motion-control) var(--lc-ease-out);
@@ -27,42 +104,101 @@
     &:dir(rtl) { background-position: right center; }
     &:dir(rtl):checked { background-position: left center; }
 
-    @media (forced-colors: active) {
-      appearance: auto;
-    }
+    @media (forced-colors: active) { appearance: auto; }
   }
 
-  /* The round check: an outlined circle in the field edge (3:1 on the page and a card), filled with
-     --primary and a check mark when checked. A data-URI image can't read a variable, so the mark
-     comes from --lc-check-mark, white in light and the dark page color in dark, to match
-     --primary-foreground; a host that recolors --primary-foreground sets it too. */
-  .lc-checkbox-round {
-    appearance: none;
-    flex: none;
-    border: calc(var(--spacing) * 0.375) solid var(--input);
-    background-color: transparent;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 70%;
-    transition:
-      background-color var(--lc-motion-quick) var(--lc-ease-out),
-      border-color var(--lc-motion-quick) var(--lc-ease-out);
+  /* A control with no label around it dims itself; inside lc-choice the label dims once for both. */
+  :is(.lc-checkbox, .lc-radio, .lc-switch) {
+    @variant lc-disabled { cursor: not-allowed; }
+    @variant lc-pending { cursor: progress; }
 
-    &:checked, &:indeterminate {
+    &:disabled:not(.lc-choice *) { opacity: 0.6; }
+  }
+
+  /* The label row. The control is centred on the first line of the label's text, so a hint wraps
+     under the label and not under the control. */
+  .lc-choice {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+    color: var(--foreground);
+    cursor: pointer;
+
+    @apply text-body;
+
+    & > [data-slot="choice-control"] {
+      display: flex;
+      align-items: center;
+      block-size: 1lh;
+    }
+
+    & > [data-slot="choice-body"] {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+      min-inline-size: 0;
+    }
+
+    & [data-slot="choice-content"] {
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      padding-block-start: --theme(--spacing-tight inline);
+    }
+
+    &:has(:disabled) {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &:has([aria-busy="true"]) { cursor: progress; }
+  }
+
+  /* A checkbox with no label of its own, such as a row selector: the label is its hit area, a
+     control's size, around the drawn box. */
+  .lc-choice--bare {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--spacing-control-sm);
+    block-size: var(--spacing-control-sm);
+
+    & > [data-slot="choice-control"] { block-size: auto; }
+  }
+
+  /* The whole label is a selectable tile, for plan or theme pickers. */
+  .lc-choice--card {
+    display: flex;
+    inline-size: 100%;
+    padding: --theme(--spacing-content inline);
+    border: thin solid transparent;
+    border-radius: --theme(--radius-2xl inline);
+    background: var(--lc-tile-bg, var(--muted));
+    transition-property: background-color, border-color;
+    transition-duration: var(--lc-motion-quick);
+    transition-timing-function: var(--lc-ease-out);
+
+    & [data-slot="choice-label"] { @apply text-label; }
+
+    &:hover { background: var(--accent); }
+
+    &:has(:checked) {
       border-color: var(--primary);
-      background-color: var(--primary);
-      background-image: var(--lc-check-mark);
+
+      @apply bg-primary-soft;
     }
 
-    &:indeterminate { background-image: var(--lc-check-mixed); }
-
     @media (forced-colors: active) {
-      appearance: auto;
+      border-color: CanvasText;
+
+      &:has(:checked) { border-color: Highlight; }
     }
   }
 
-  /* Rails wraps invalid controls in .field_with_errors; library controls ignore the wrapper. */
-  .field_with_errors:has(> [data-slot]) {
-    display: contents;
+  [data-slot="choice-group-items"] {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-related inline);
   }
 }

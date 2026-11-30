@@ -15,6 +15,11 @@ en:
         accept: "Confirm"
       menu:
         label: "Actions"
+      field:
+        optional: "(optional)"
+        error_prefix: "Error: "
+      error_summary:
+        title: "There is a problem"
       select_trigger:
         name: "%{label}: "
       popover:

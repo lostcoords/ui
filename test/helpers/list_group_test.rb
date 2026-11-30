@@ -126,14 +126,13 @@ module Lostcoords::Ui
     end
 
     test "list fields label one control, or name a group of controls with a legend" do
-      field = render('<%= lc_list_field "Note", icon: "pencil", id: "note" do %><%= lc_input plain: true, id: "note", name: "note" %><% end %>').at_css("[data-slot=list-field]")
+      field = render('<%= lc_list_field "Note", icon: "pencil", id: "note" do %><%= lc_input variant: :plain, id: "note", name: "note" %><% end %>').at_css("[data-slot=list-field]")
       assert_includes field["class"].split, "lc-list-row"
       label = field.at_css("label[for=note]")
       assert label.at_css("svg[aria-hidden=true]")
       assert_equal "Note", label.at_css("[data-slot=list-field-text]").text
       input = field.at_css("input#note")
-      assert_equal "true", input["data-plain"]
-      refute_includes input["class"].split, "h-control-md"
+      assert_equal %w[lc-input lc-input--plain], input["class"].split
 
       group = render('<%= lc_list_field "Paid by", icon: "user", as: :fieldset do %><div>chips</div><% end %>').at_css("fieldset")
       assert_equal "Paid by", group.at_css("legend.sr-only").text
