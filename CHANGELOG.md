@@ -2,6 +2,141 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.0
+
+The kit rebuilt on three ideas. Its elements carry `lc-*` classes that one stylesheet styles, so a
+utility of yours always wins. Everything that opens is in the browser's top layer, ordered by one
+dismiss stack. And options share one vocabulary. Almost every helper changed, so this section is
+a migration table. In 0.18 an option that was renamed or removed raises an `ArgumentError` that
+names its replacement, and `assert_lc_contract` (see the README) lists every kit class, variable
+and attribute your app uses that no longer exists.
+
+### Install and CSS
+
+| before | after |
+| --- | --- |
+| 14 imports (`base.css`, `core.css`, `components/*.css`) | `@import "../builds/tailwind/lostcoords_ui.css";` |
+| `@layer theme, base, layout, components, modules, utilities;` | drop `modules`; plain `@import "tailwindcss";` works |
+| `@plugin "@tailwindcss/typography";` for `lc_prose` | remove it unless the app uses `prose` itself |
+| `import { confirm } from "lostcoords/ui/helpers/confirm"; Turbo.config.forms.confirm = confirm` | `import "lostcoords/ui"` |
+| `import { registerControllers } from "lostcoords/ui"` | `lazyLoadControllersFrom("controllers", application)` |
+| `lc_button_class(variant: :secondary, size: :sm)` and every other `lc_*_class` builder | the classes: `"lc-button lc-button--secondary lc-button--sm"`, `"lc-card"`, `"lc-link lc-link--primary"`, `"lc-glass lc-glass--menu"`, `"lc-toggle"`, `"lc-section-header"`, `"lc-stack lc-stack--heading"`, `"lc-text lc-text--small lc-text--muted"` |
+| Kit elements carried Tailwind utilities; `lc_tw` resolved a caller's `class:` against them | kit elements carry `lc-*` classes in the `components.lc` layer; a caller's utility wins by layer. A selector of yours that matched a kit utility (`[class*="rounded-full"]`, `.h-control-md`) must match the `lc-*` class or the `data-slot` |
+| The gem's stylesheets carried `@source` lines | none: Ruby emits no utilities |
+| `data-theme="system"`, `data-surface="canvas"`, `--lc-density`, `@variant lc-dark-tokens`, `lc-trim` | removed |
+| `--lc-inset`, `--lc-gutter`, `--lc-control-sm/md/lg`, `--lc-z-raised`, `--lc-z-sticky` | `--spacing-inset`, `--spacing-gutter`, `--spacing-control-sm/md/lg`, `--z-index-raised`, `--z-index-sticky` |
+| `--lc-z-popover`, `--lc-z-overlay`, `--lc-z-toast` | removed; overlays are in the top layer |
+| `--lc-avatar-cutout`, `--lc-card-bg` | `--lc-surface`, set on the surface that holds the component |
+| `--table-rule` | `--lc-table-rule` |
+| Ruby `>= 3.2`, Rails `>= 8.0` | Ruby `>= 4.0`, Rails `>= 8.1` |
+| `rake lostcoords:ui:components`, `:builders`, `Lostcoords::Ui::TOKENS` | removed; `Lostcoords::Ui::Contract.to_h` lists what an app may hook into |
+
+### Removed components
+
+| before | after |
+| --- | --- |
+| `lc_sidebar`, `lc_stats`, `lc_stat`, `lc_time`, `lc_hovercard`, `lc_char_counter`, `lc_kbd`, `lc_shortcut_data`, `data-controller="lc-shortcut"` | removed; `lc_search(shortcut: "mod+k")` stays |
+| `lc_code_block`, `lc_docs_shell`, `lc_pager` | live in the docs app; copy them from `test/dummy` if needed |
+| `lc_tab_bar { tabs.link "A", url, count: 3 }` | `lc_nav_list(label:, layout: :row, indicator: :underline) { nav.link "A", url, count: 3 }`; for equal-width tabs add `class: "[&_li]:flex-1"` |
+| `popover: true` on any helper, `lc-light-dismiss`, `data-lc-popover-close` | `lc_popover` or `lc_menu` |
+| the card builder (`card.header`, `card.title`, …) | `lc_section_header`, `lc_heading`, your own markup |
+
+### Option vocabulary
+
+A look is `variant:`, a colour role `tone:`, a scale `size:`. A state takes its ARIA name. A part's
+attributes are `<part>_attributes:`. The resting tone is `:default`.
+
+| before | after |
+| --- | --- |
+| `lc_icon("plus", options: { class: "size-4" })`, `path_options:` | `lc_icon("plus", class: "size-4")`; `label: "Add"` for a named icon |
+| `lc_button(variant: :destructive)` | `tone: :destructive` |
+| `lc_button(as: :span)`, `expanded_icon:` | removed; a button with `aria-expanded` turns its trailing icon |
+| `lc_toggle(active: true)`, `ghost: true`, `name:`, `value:`, `input:` | `pressed: true`, `variant: :dashed`; a radio chip is an item of `lc_toggle_group(variant: :pills, name:)` |
+| `lc_input(plain: true)`, `lc_list_field(surface: false)` | `variant: :plain` |
+| `lc_glass(thick: true)` | `variant: :thick` |
+| `lc_nav_list(compact: true)`, `nav.link(indent:)` | removed; `lc_toc` is the "on this page" list |
+| `lc_nav_list(layout: :responsive, indicator: true)`, `layout: :dock` | `layout: :row, dock: :sm` |
+| `nav.link(current: false)` by default | `current: :auto`: the link to the current page marks itself |
+| `lc_row_link(picked: true)` | `current: true` on a link, `pressed: true` on a button |
+| `lc_badge(tone: :neutral)`, `lc_icon_badge(tone: :neutral)` | `tone: :default` |
+| `lc_avatar(content, alt:, ink:, linked:)`, `size: :xxl` | `lc_avatar(name, initials:, color:, ring:)`, `size: :"2xl"` or any spacing step; `ink:` removed |
+| `lc_avatar_stack(compact: true, row: {})` | `size: :sm`, `row_attributes: {}` |
+| `lc_card(href:)`, `interactive:` | `lc_card { … lc_link(title, url, stretch: true) … }` |
+| A destructive badge or button tinted its card's edge | only an invalid control or a destructive alert does; `lc_card(tone: :destructive)` for a danger card |
+| `lc_list_group(as:)`, rows as direct children | always `<ul role="list">` with an `<li>` around each row; a stream that appends a row appends the `<li>`. `role:` raises: wrap the group in the element that carries the role |
+| `lc_list_row(choice:, name:, value:, checked:, input:, as:, padded: false)` | `lc_list_choice(title, name:, value:, checked:, input_attributes:)`; `padding: :none` |
+| `lc_table { … }` rendered a bare table | it wraps itself in a scroll region and needs `label:`; `scroll: false` for the bare table |
+| `lc_tabs(list: {}, orientation:, activation:)` | `list_attributes: {}`; horizontal, activated on focus |
+| `lc_split_button(action:, toggle:, menu:)`, `lc_file_drop(input:)`, `lc_app_header(bar:)`, `lc_toggle_group_item(input:)` | `action_attributes:`, `toggle_attributes:`, `menu_attributes:`, `input_attributes:`, `bar_attributes:` |
+| `lc_collapsible(summary_class:, button:)` | `summary_attributes: { class: }`; for a button look pass `class: "lc-button lc-button--secondary"` there with `indicator: :none` |
+| `lc_dock` showed at every width; `dock.menu` needed `dock.nav` | `until: :sm` by default; any part alone is valid. Render the page's bottom room with the sibling `[data-slot="dock-space"]` it brings |
+| `lc_app_header`: `header.brand`, `header.sticky` | `header.start`, a plain container for your own link; the header is sticky and sets `--lc-sticky-offset` |
+| `lc_heading(trim:)`, `lc_text(trim:)` | removed |
+| `lc_copy_button(icon_only: true)` was a squared secondary button | an icon button, ghost by default |
+| `lc_search(trigger: "Search…", prompt:)`; the trigger's `aria-label` was `label:` | `trigger_label:`; `prompt:` removed; the trigger is named by its text |
+| `lc_prose` had the classes `prose lc-prose` and Tailwind size utilities | `lc-prose` alone, styled by the kit; `--lc-reading-*` variables as before |
+
+### Forms
+
+| before | after |
+| --- | --- |
+| `<p role="alert" data-slot="field-error">` | no role; a hidden "Error: " prefix; announce with `form.error_summary` or `lc_error_summary` |
+| `aria-disabled="true"` only greyed a control | it also blocks the default action (`import "lostcoords/ui"` installs the guard); `click` still fires |
+| A button toggle group with no value selected its first item | it selects nothing; the first item is the Tab stop. Setting `data-lc-selection-value-value` moves the selection |
+| `lc_select` was a bare `<select>`; `prompt:` and `include_blank:` leaked as attributes | wrapped in `span.lc-select`; both render options; `wrapper_attributes:`; `class:` goes to the control |
+| `lc_input(icon:)`'s wrapper took no attributes | `wrapper_attributes:`; `hidden` lands on the wrapper |
+| `aria-invalid` on `<fieldset>` | `data-invalid` |
+| Rails' `div.field_with_errors` removed by a patch | left in the DOM, `display: contents` inside `.lc-form` |
+| A choice row was 24px tall on touch | 44px: its padding is the label's hit area |
+| `lc_emoji_picker(form:, field:, catalog_url:, popover_size:, picker_class:, trigger_class:, popover_class:)` | `lc_emoji_picker(name:, value:, label:, size:, trigger_attributes:, panel_attributes:)` or `form.emoji_picker :icon, label:`. The value is a radio of the field's name, not a hidden field, and may be blank. The engine serves the catalog: delete your route and controller for it |
+| `Lostcoords::Ui::EmojiPickerHelper.kana_to_romaji`, `lc_emoji_picker_version`, `lc_emoji_picker_groups` | `Lostcoords::Ui::EmojiCatalog.kana_to_romaji`, `.version`, `.localized_groups` |
+| `lc-emoji-picker:changed` with `{ value, button }` | `lc-emoji-picker:change` with `{ value }` |
+| `.lc-emoji-picker__*` classes | `lc-emoji-picker`, `lc-emoji-picker-choice`, `lc-picker-panel` and `data-slot`s |
+
+### Overlays
+
+| before | after |
+| --- | --- |
+| `lc_dialog(trigger: "New project")`; a default "Open dialog" | `label: "New project"`; `trigger:` is `:button`, `:icon` or `false`; raises without a label. `trigger_variant:`, `trigger_size:`, `icon:`, `trigger_attributes:`, `wrapper_attributes:` as on `lc_menu` |
+| `dialog.actions`, `title_attributes:`, `description_attributes:`, `data-dialog-size` | removed; `size:` also widens a context dialog |
+| `.lc-dialog-lg`, `[data-variant]` on buttons | `.lc-dialog--lg`, `.lc-button--destructive` |
+| `lc_popover(id:)` named "Open popover" | `label:` required |
+| `detents: "medium large"` | `detents: %i[medium large]`, `:fit`, `:large`; two detents bring a grabber button |
+| `lc_menu_option "Euro", checked: true` | `lc_menu_radio "Euro", checked: true, value: "EUR"` |
+| `lc_menu_option "Pinned", checkbox: true` | `lc_menu_checkbox "Pinned", checked: false` |
+| `lc_sheet(as: :div or :dialog, anchored:, surface:, popover:)` | `lc_sheet(detents:, size:)`, always a modal dialog, and it needs an accessible name; a picker uses `lc_picker_panel` |
+| `lc-sheet:dismiss` | the dialog's own `close` event; `lc-sheet:exit` once it has left |
+| `lc_confirm_sheet`, `#lc-confirm-sheet`, `[data-slot=confirm-sheet-accept]` | `lc_confirm_dialog`, `#lc-confirm`, `[data-slot=confirm-dialog-accept]`; it is an `alertdialog` |
+| `lc_tooltip "Copy a link", id: "copy-tip"` | `describes: true` (the id is optional) |
+| `lc_toast "Saved"` left after 4000ms, errors too | `timeout: nil`: 5 to 10 seconds by length; a destructive toast stays, with a close button; an integer overrides; `toast.action` adds a button |
+| A panel was open while `[data-open]` | while `:popover-open`; a dialog while `[open]` |
+| `.lc-menu__popover`, `[data-lc-menu-target="popover"]` as a style hook | `.lc-panel`, `.lc-menu`, `[data-slot="menu"]`; items are `.lc-menu-item` |
+| `data-lc-menu-lift-value="false"`, `static togglesHidden`, `static closesOnOutsideClick` | removed: every panel is a top-layer popover; a host panel that its stylesheet places sets `static places = false` |
+| `registerDismissable({ type:, priority: })`, `registerDialog(dialog, { priority:, lockScroll: })` | `{ element, close, modal }`; last opened closes first |
+| `showDialog(dialog); registerDialog(dialog, options)` | `openDialog(dialog, options)`; the pair still works |
+| `holdDocumentScroll()` | `holdScroll()`, which sets `html[data-lc-scroll-lock]` |
+| `data-modal-scroll-lock`, `--lc-scroll-lock-y` | removed; the page no longer moves under a lock |
+| `overlay:before-open`, `data-top-layer-floor` | `lc:before-open`, `data-lc-top-layer-floor` |
+| `import { anchorDialog } from "lostcoords/ui/helpers/context_dialog"`, `sheetDuration` from `helpers/sheet_motion`, `helpers/menu_keys` | `helpers/dialog`; `helpers/drag`; `navigateMenu` from `helpers/roving_focus` |
+| `inertOutside` from `helpers/focus`, `supportsTopLayer`, `showTopLayer`, `hideTopLayer` | removed; `showPopover`, `hidePopover` and `afterExit` from `helpers/top_layer` |
+| A host picker on `CatalogPicker` rendered `lc_sheet anchored: true` with a `popover` target | it renders `lc_picker_panel` with a `panel` target; `open(opener)`, `close()` (a promise), `loadCatalog()`; loading, error and status targets are optional |
+| new | `lc-menu:open` and `:close`, `lc-popover:…`, `lc-dialog:…`, `lc-menu:choose` and `:check`, `lc:modalchange`, `lc-snap-sheet` (a non-modal sheet with rests) |
+
+### Fixed along the way
+
+- A dialog, a sheet, a menu and a toast stack in the order they opened; Escape, Back and a press
+  outside close only the top one.
+- The page behind a modal no longer jumps: the lock is `overflow: hidden` with a stable scrollbar
+  gutter.
+- A phone sheet follows the keyboard and a rotation, keeps the caret when a field in it is tapped,
+  and leaves on a shorter beat than it arrives on.
+- `lc_search` closes from anywhere on its backdrop, and a failed request clears the old results and
+  says so.
+- The emoji picker's panel is a modal dialog at every width, announces how many emoji a search
+  found, shows a spinner while its catalog loads and offers a retry when it fails.
+- Every filled surface keeps an edge in forced-colours mode; a `lang="ja"` passage takes the
+  Japanese font stack; every example control is a 44px touch target.
+
 ## 0.17.1
 
 Fixes to the 0.17.0 control set. Breaking changes are marked, each with its migration under "Upgrading".

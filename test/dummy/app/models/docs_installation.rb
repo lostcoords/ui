@@ -7,13 +7,7 @@ module DocsInstallation
 
   def self.stylesheet
     <<~CSS
-      @layer theme, base, layout, components, modules, utilities;
-
-      @import "tailwindcss/theme.css" layer(theme);
-      @import "tailwindcss/preflight.css" layer(base);
-      @import "tailwindcss/utilities.css" layer(utilities);
-
-
+      @import "tailwindcss";
       @import "../builds/tailwind/lostcoords_ui.css";
     CSS
   end

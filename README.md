@@ -1,7 +1,7 @@
 # lostcoords-ui
 
-Render complete UI components from Rails views. Helpers include semantic HTML, accessible attributes and
-Stimulus wiring. Tailwind v4 supplies the styles. The Rails engine integrates Propshaft, importmap and
+Render complete UI components from Rails views. Helpers write semantic HTML, accessible attributes and
+Stimulus wiring; one stylesheet styles them. The Rails engine plugs into Propshaft, importmap and
 `tailwindcss-rails`.
 
 ```erb
@@ -15,66 +15,81 @@ Stimulus wiring. Tailwind v4 supplies the styles. The Rails engine integrates Pr
 <% end %>
 ```
 
-The supported stack is Rails 8 or later with ERB, Tailwind and Stimulus. Each host application's
-lockfile pins its gem version, so publishing a library update does not upgrade consumers.
+It needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. Every component, with live examples and
+its options, is at [ui.lostcoords.com](https://ui.lostcoords.com). `CHANGELOG.md` lists every
+release and how to upgrade.
 
 ## Install
 
 ```ruby
-gem "lostcoords-ui", "~> 0.17.1"
+# Gemfile
+gem "lostcoords-ui", "~> 0.18.0"
 ```
 
-The engine adds its rendering helpers to host views, its views and translations to the host's lookup
-paths, its JavaScript to the asset paths and its pins to the importmap. Translations live under
-`lostcoords.ui.*`; a host locale file overrides any of them.
-
-### Stylesheets
-
-Import the engine's stylesheet after your Tailwind imports. `tailwindcss-rails` generates this path from
-the installed gem on every build:
-
 ```css
-/* app/assets/tailwind/application.css */
+/* app/assets/tailwind/application.css, after @import "tailwindcss" */
 @import "../builds/tailwind/lostcoords_ui.css";
 ```
 
-Tailwind always ships component rules, used or not, and generates every utility the scanned helpers
-mention. For a smaller build, import `core.css` and the opt-in components you render instead of
-everything. Each entry carries the rules and scans the sources of its own component only. Every
-Tailwind build writes stable paths for them next to the engine's own import:
-
-```css
-/* app/assets/tailwind/application.css, instead of ../builds/tailwind/lostcoords_ui.css */
-@import "../builds/tailwind/lostcoords_ui/base.css";
-@import "../builds/tailwind/lostcoords_ui/core.css";
-@import "../builds/tailwind/lostcoords_ui/components/dialog.css";
-@import "../builds/tailwind/lostcoords_ui/components/menu.css";
+```javascript
+// app/javascript/application.js
+import "lostcoords/ui"
 ```
 
-`base.css` holds the document defaults: body styles, heading defaults, global inline-code styles, the
-focus ring and the reduced-motion reset. Skip it when the host owns its base styles, map the library's tokens to your
-app's theme and keep your Tailwind theme declarations after the imports.
-`core.css` holds the tokens, buttons, badges, avatars, cards, alerts, form controls, choices,
-toggles, layout, typography and navigation. The opt-in entries are `dialog` (with the phone sheet),
-`menu` (menus and popovers), `toast`, `search`, `tooltip`, `hovercard`, `collapsible`, `code-block`,
-`emoji-picker` (its phone sheet also needs `dialog`), `table`, `prose` and `shell` (`lc_app_header`, `lc_sidebar`, `lc_docs_shell` and `lc_dock`; the
-dock's action menu and the sidebar's account menu also need `menu`). A component whose entry is missing renders unstyled.
+```javascript
+// app/javascript/controllers/index.js
+import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
+import { application } from "controllers/application"
 
-The gem's stylesheets write into the `components` and `modules` layers, so the host declares that layer order.
-The theme defines the `dark:` variant with `html[data-theme="dark"]`, and with `html[data-theme="system"]` under an OS dark preference. Each entry carries its own `@source` lines, so Tailwind
-scans the gem's helpers, views and JavaScript wherever the gem is installed.
+lazyLoadControllersFrom("controllers", application)
+```
+
+That is the whole install. `tailwindcss-rails` writes the stylesheet's path from the installed gem
+on every build. `import "lostcoords/ui"` makes `aria-disabled` controls ignore a click and routes
+Turbo's `data-turbo-confirm` through `lc_confirm_dialog`. The engine pins its controllers under your
+`controllers/*` key, so the loader registers them as `lc-dialog`, `lc-menu` and so on, each fetched
+the first time its `data-controller` appears. A file of yours with the same name, such as
+`app/javascript/controllers/lc_dialog_controller.js`, replaces the kit's.
+
+Render two things once in the layout, before `</body>`:
+
+```erb
+<%= lc_toast_region %>
+<%= lc_confirm_dialog %>
+```
+
+Translations live under `lostcoords.ui.*` in English, Japanese and Spanish; a locale file of yours
+overrides any of them, and a locale the kit doesn't ship reads in English.
+
+## How it is styled
+
+Every element the kit renders carries an `lc-*` class, such as `lc-button lc-button--secondary`,
+and every part a `data-slot`. The rules sit in the cascade layer `components.lc`, below your own
+component rules and below every utility. So:
+
+- a utility you pass wins without `!important`: `lc_button "Save", class: "w-full"`;
+- your stylesheet can restyle a part: `[data-slot="dialog-header"] { … }`;
+- the kit needs no Tailwind scan of the gem, and no typography plugin for `lc_prose`.
+
+For markup of your own, write the classes: `<a class="lc-link lc-link--primary">`. `lc_tw("p-4",
+extra)` merges utility classes for your own elements, later classes winning.
+
+Options share one vocabulary. A look is `variant:`, a colour role `tone:` (the resting one is
+`:default`), a scale `size:`. A state takes its ARIA name: `pressed:`, `selected:`, `checked:`,
+`current:`. A part's attributes are `<part>_attributes:`, such as `trigger_attributes:` or
+`input_attributes:`. Everything else you pass is an HTML attribute of the root element. An option
+that 0.18.0 renamed raises with its replacement.
 
 ### Theming
 
-Colors use [shadcn/ui](https://ui.shadcn.com/docs/theming) names, so a shadcn or tweakcn theme drops in.
-Set `data-theme="dark"` on `<html>` for dark mode, or `data-theme="system"` to follow the OS with no pre-paint script, which keeps cached HTML theme-agnostic. Your app owns the switch and saved preference. A dark override written for `html[data-theme="dark"]` does not reach `system`: use `light-dark()` for colors, or repeat it under `@media (prefers-color-scheme: dark)`.
-Override any of these after the engine import:
+Colours use [shadcn/ui](https://ui.shadcn.com/docs/theming) names, so a shadcn or tweakcn theme
+drops in. Set `data-theme="dark"` on `<html>` for dark mode; your app owns the switch and the saved
+preference. Override any of these after the import:
 
 ```css
 :root {
   --primary: oklch(46% 0.14 155);
-  --radius: 0.625rem;      /* every corner scales from this */
-  --lc-density: 0.875;     /* semantic spacing and control heights */
+  --radius: 0.625rem; /* every corner scales from this */
 }
 
 html[data-theme="dark"] {
@@ -82,9 +97,8 @@ html[data-theme="dark"] {
 }
 ```
 
-The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12` ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps. Each role points at a step: page 1 (white in light mode), cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, secondary text 11, text 12. In dark mode each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow: page #151515, card #1d1d1d, border #414141, text #e5e5e5. Reach for a step yourself, such as `var(--lc-gray-8)` for a stronger border, rather than mixing a new gray.
-
-A site keeps the default: a white page with gray cards and tiles. An app, such as a dashboard or settings screens, sets `data-surface="canvas"` on `<html>` for a gray page (step 2) with white cards and popovers, each card edged by a hairline. Dark mode looks the same either way.
+The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12`
+([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps.
 
 | Setting | Default | Drives |
 | --- | --- | --- |
@@ -100,996 +114,170 @@ A site keeps the default: a white page with gray cards and tiles. An app, such a
 | `--lc-toggle-track` `--lc-toggle-edge` | a 6% text tint, a 56% text tint | the segmented control's track, a step darker than its surface; the selected segment's edge, 3:1 against the track |
 | `--lc-hairline` | `1px`, `0.5px` on 2x screens | the width of borders, tables, tab bars and the `lc-hairline` utilities (`lc-hairline-t`, `-b`, `-s`, `-e`) |
 | `--radius` | `0.5rem` | `rounded-sm` to `rounded-3xl` and `rounded-pill`; the default keeps Tailwind's own sizes |
-| `--lc-density` | `1` | the semantic spacing and control heights below |
-| `--lc-inset` | `1.25rem` | padding of cards, dialogs and popovers |
 | `--font-sans` `--font-display` `--font-mono` | system | font families |
 | `--font-eyebrow` | `var(--font-mono)` | eyebrow text; Japanese eyebrows use `--font-sans` |
 
-Defaults live in `app/assets/tailwind/lostcoords/ui/theme.css`. `Lostcoords::Ui::TOKENS` lists the
-public colors and fonts. Library-internal settings use the `--lc-` prefix.
-
-### Foundations
-
-Components never set outer margin. Layout helpers own the space between things, and components pad
-themselves from `--lc-inset`. Every token is a Tailwind utility:
-
-| Spacing | Default | Use |
-| --- | --- | --- |
-| `tight` | 4px | icon and label |
-| `related` | 8px | label and control, button groups |
-| `heading` | 12px | a heading and its content |
-| `content` | 16px | blocks and fields |
-| `inset` | `--lc-inset` | container padding and the gaps between its blocks |
-| `section` | 32px | sections on a page |
-
-Use them as `gap-related`, `p-inset`, `py-section` and so on. Setting `--lc-inset` on an element
-changes the padding of every card or dialog inside it.
-
-| Type role | Size / line height | Use |
-| --- | --- | --- |
-| `text-display` | 36 / 40px, bold | hero |
-| `text-title` | 30 / 36px, bold | page title |
-| `text-heading` | 20 / 28px, bold | section title |
-| `text-subheading` | 18 / 24px, semibold | card and dialog titles |
-| `text-body` | 16 / 24px | text |
-| `text-small` | 14 / 20px | hints and secondary text |
-| `text-label` | 14 / 20px, medium | labels, buttons, menu items |
-| `text-caption` | 12 / 16px | metadata, table headers |
-| `text-eyebrow` | 12 / 16px, medium, uppercase | kickers and column labels |
-
-Each role sets size, line height, tracking and weight together. `lc-trim` trims the space above the
-capital letters and below the baseline where the browser supports `text-box`.
-
-Japanese text (`lang="ja"`) follows [JLReq](https://www.w3.org/TR/jlreq/) and the Digital Agency's
-[DADS](https://design.digital.go.jp/dads/foundations/typography/): heading roles run at 1.4 with no
-negative tracking, `lc_text` tracks 0.02em, and its body and small roles run at 1.7. Labels and
-captions keep their one-line leading. With `base.css`, body text tracks 0.02em and a paragraph runs at 1.7.
-
-Buttons, inputs, selects, toggles and icon buttons share heights: `h-control-sm` (32px),
-`h-control-md` (40px) and `h-control-lg` (48px). On touch screens they grow to at least 44, 48 and
-56px. Section headers, list fields, nav tabs and collapsible triggers take their height from the
-same tokens, so changing a control size moves them too. Containers use `max-w-page`, `max-w-reading` and `max-w-form`, and the page
-container pads with `px-gutter`.
-
-### Importmap
-
-The engine pins its modules under `lostcoords/ui/*`. Controllers are also pinned under the host's
-`controllers/*` key with an `lc_` prefix, so Rails' controller loading registers them as `lc-dialog`,
-`lc-menu`, `lc-copy` and so on. Load them lazily, so a page downloads only the controllers it uses,
-the first time their `data-controller` appears:
-
-```javascript
-// app/javascript/controllers/index.js
-import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
-import { application } from "controllers/application"
-
-lazyLoadControllersFrom("controllers", application)
-```
-
-`eagerLoadControllersFrom` also works and downloads all of them on every page. A host file with the
-same name, such as `app/javascript/controllers/lc_dialog_controller.js`, replaces the gem's.
-
-To register controllers by hand instead, import `registerControllers` from the `lostcoords/ui` pin:
-
-```javascript
-import { registerControllers } from "lostcoords/ui"
-
-registerControllers(application, { only: ["lc-copy", "lc-collapsible"] })
-```
-
-Omit `only` to register every library controller. Unknown identifiers raise before anything is
-registered, and repeated calls on the same application keep later overrides, so register defaults
-before application overrides.
+Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` and `gutter`
+(`gap-related`, `p-inset`), and controls come in three heights, `control-sm`, `-md` and `-lg`,
+which grow to 44, 48 and 56px on touch screens. A surface that holds kit components sets
+`--lc-surface` to its own colour, so cutouts and sticky parts match it. The
+[theming guide](https://ui.lostcoords.com/theming) lists every setting.
 
 ## Components
 
-[Installation and setup](https://ui.lostcoords.com/installation) · [Live examples](https://ui.lostcoords.com). Each example renders the same ERB source shown
-in its code panel. The API reference reads signatures from the helper definitions.
-[API JSON](https://ui.lostcoords.com/api.json) and [llms.txt](https://ui.lostcoords.com/llms.txt)
-include those signatures and the runnable examples.
+| | helpers |
+| --- | --- |
+| Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
+| Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker` |
+| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group` with `lc_list_row`, `lc_list_choice` and `lc_list_field`, `lc_row_link` |
+| Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search` |
+| Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass` |
+| Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
 
-Buttons use `primary`, `secondary`, `outline`, `ghost`, `inset`, `glass` or `destructive`, with `sm`, `md` or `lg` sizes.
-`inset` fills with the page colour and muted ink, for a quiet control on a card.
-Primary, secondary and destructive buttons have visible filled surfaces. Ghost buttons and the
-`lc_icon_button` toolbar action are transparent at rest and show their full shape on hover.
-Primary, secondary and destructive buttons are flat. Secondary buttons use a soft neutral fill distinct from page and card backgrounds.
-Outline buttons have a transparent fill and a visible edge. Glass buttons use the shared translucent material, rim and shadow for floating controls.
-The default light theme uses white pages and softly shaded cards, with no visible card borders or resting shadows.
-Menu and popover triggers accept `trigger_variant` using the same button variants.
-Button hover and press fills mix 94% of the base background with 6% of its foreground in OKLab.
-Ghost and icon buttons stay transparent at rest and use the secondary base for that calculation.
-Apps can override `--secondary` for the neutral base, or `--lc-button-bg` and `--lc-button-ink` on individual buttons.
-Fields are outlined: transparent, so they show the surface they sit on, with a `--input` border that darkens on hover.
-`lc_button_to` preserves Rails' form, HTTP method and CSRF behavior. Its form is `display: contents`, so the button sits directly in the caller's row or grid; `form: { class: }` merges over that. `lc_icon_button_link_to` and `lc_icon_button_to` are the link and form versions of `lc_icon_button`; a block replaces its icon with custom content. Icon buttons take `lc_button`'s `variant:` and `tone:` too; the default `:ghost` is the quiet toolbar look. Their icon is 18, 20 or 24px for `sm`, `md` or `lg`; `icon_size:` picks another of those tiers, as in `size: :sm, icon_size: :md`. `block: true` makes any button full width. Block helpers capture ERB content.
-Use `icon: "plus"` for a leading Heroicon or `icon_position: :end` for a trailing one. Custom icons and
-spinners use `data-icon="inline-start"` or `data-icon="inline-end"`; buttons adjust that edge's padding.
-`lc_button(expanded_icon: "x-mark")` swaps its content for that icon while `aria-expanded` is true, for a trigger
-that closes what it opened; the content stays as the accessible name.
-`lc_button(as: :span)` renders the look without a control, for a decorative button inside a larger target such as
-a file drop zone's label; give it `aria: { hidden: true }` when the target already names the action.
-`tone: :destructive` recolours any variant for destructive actions and keeps its emphasis: a ghost or
-outline button takes destructive ink, a secondary button a soft destructive fill (the ghost button's hover),
-and a primary button becomes the filled `variant: :destructive` surface.
-`lc_select_trigger(value, label:, popup:)` is the value trigger: a button that shows the current value and opens
-a chooser. `label:` says what the value is, and the accessible name reads "Currency: EUR". Inside `lc_field`,
-given the field's id (`**field`), it takes no `label:`: the field's label and the value name it through
-`aria-labelledby`. `popup:` declares what opens: `:menu` for a short list in a popover (the trigger carries
-`aria-expanded`, which the menu keeps current), `:dialog` for a long or searchable list in a sheet (no
-`aria-expanded`). It never takes `aria-pressed`. Its label starts at the inline start and its chevron sits at
-the inline end and turns while `aria-expanded` is true. `variant: :filled` (the default) is a secondary-fill
-pill at 14px / 500 that darkens on hover and stays darkened while open; `:field` has `lc_input`'s edge,
-invalid and disabled states, for a form; `:ghost` has no fill and hovers `--accent`, for a title or header
-menu. `active: true` marks a picked filter (`data-active`,
-a primary-soft fill), and `icon:` adds a leading icon. A block replaces the value, such as a flag and a code.
-An action menu that shows no value, such as "Choose a method", keeps `lc_menu`'s default trigger.
-`lc_split_button` is one pill with two targets: a primary action, a link with `href:`, and a square toggle
-named by `menu_label:` that opens a menu of the block's `lc_menu_option` items. The toggle draws a divider
-from its ink and keeps its pressed fill while open. It takes the button's `variant:`, `tone:`, `size:` and
-`icon:`; `action:`, `toggle:` and `menu:` add attributes to those parts.
+A compound helper yields a builder for its parts:
 
 ```erb
-<%= lc_button_to "Archive", project_path(@project), method: :delete, variant: :destructive %>
-<%= lc_button_to "Revoke", api_key_path(@key), method: :delete, variant: :ghost, tone: :destructive %>
-<%= lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm %>
-<%= lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true %>
-<%= lc_field label: "Category", id: "category-trigger" do |field| %>
-  <%= lc_menu id: "category", label: "Category" do |menu| %>
-    <% menu.trigger(**field) { |attrs| lc_select_trigger "Food", popup: :menu, variant: :field, **attrs } %>
-    <%= lc_menu_option "Food", checked: true %>
-  <% end %>
-<% end %>
-<%= lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language" %>
-<%= lc_icon_button "Send feedback", icon: "chat-bubble-left-ellipsis", variant: :glass, size: :lg %>
-<%= lc_split_button "Add expense", id: "add-menu", href: new_expense_path, icon: "plus", menu_label: "More ways to add" do %>
-  <%= lc_menu_option "Import a CSV", icon: "arrow-down-tray" %>
-<% end %>
-<%= lc_icon_button "Settings", icon: "cog-6-tooth" %>
-<%= lc_icon_button_link_to "Back", projects_path, icon: "chevron-left" %>
-<%= lc_icon_button_to "Delete", attachment_path(@attachment), icon: "trash", method: :delete %>
-<%= lc_icon_button "Account" do %><%= lc_avatar current_user.initials %><% end %>
-
-<%= lc_button block: true, data: { action: "editor#save" }, aria: { busy: true } do %>
-  <%= lc_spinner size: :sm %>
-  Saving…
-<% end %>
-```
-
-A disabled control that is also `aria-busy="true"` is pending: it keeps its enabled look and a `progress`
-cursor but can't be pressed, so a control waiting for its script or its request doesn't flash grey. Style
-your own controls with the `lc-disabled:` and `lc-pending:` variants, which tell the two apart.
-
-Use native attributes for application behavior, `class:` to merge additional Tailwind utilities, and
-theme tokens to restyle the library. `popover: true` renders `popover="auto"`, as a bare `popover`
-attribute does, with the `lc-light-dismiss` controller: it makes the popover manual once it connects and
-closes it itself on a tap outside, Escape, a `popovertarget` button that hides it, or a click on an
-element inside marked `data-lc-popover-close`, so its exit plays in Safari too. Without JavaScript it stays
-a native auto popover. `lc_field` yields the input's `id` and validation attributes so
-labels, hints and errors stay connected. Linked cards use `lc_card(href: ...)`; cards containing
-buttons or fields remain ordinary containers.
-
-`lc_table` renders a native table with a shaded header and subtle row dividers. Supply the caption, header cells and body in its block.
-Wrap wide tables in an app-owned horizontal scroll region with an accessible name and keyboard focus.
-Use `lc_table_class` when an existing table renderer owns the markup.
-
-Cards share one API: `lc_card(padding: :md)`, with `:sm` and `:none` for tighter or custom spacing. Padding sizes set `--lc-inset`, so content inside follows the card.
-An unpadded card drops its border and clips its children to its corners, so full-bleed rows meet its edge and a hovered row's fill rounds with it, with no negative margins or corner classes. Menus and dialogs inside it render in the top layer and are not clipped.
-Fields are outlined, secondary fills sit a step above the hover fill and toggle tracks are a tint (`--lc-toggle-track`), so none of them need anything on a card. Cards provide avatar cutouts and a validation border when they contain errors. Fills that are muted on the page switch so they stay visible on the card: choice tiles, alerts, neutral badges and skeletons take the page background (`--lc-tile-bg`). Set it to apply the same context to your own muted surface.
-`lc_row_link(href, picked: nil)` is a row to press inside a card, such as a settlement or a stats bar: a link with `href:`, a button without, or `as: :label` around a control the row picks. It hovers `--accent`, shows the focus ring inside and fills with primary-soft when picked: `picked: true` sets `aria-pressed` on a button and `aria-current="true"` on a link (as do `aria-current` and `aria-selected` you pass). Pass `picked: false` to the other rows of a set of buttons. A list item wraps the row, and `lc_row_link_class` returns its classes.
-Add `class: "@container"` when a card owns its width and its children use container queries.
-Use `--lc-card-bg`, `--lc-card-border`, `--lc-card-radius` and `--lc-card-shadow` for local appearance overrides. `--lc-card-edge-width` draws a hairline around the card (a canvas page sets it), in `--lc-card-edge` or `--border`; a card holding an error tints it.
-
-`lc_badge` handles labels, counts and status. Pass `shape: :pill` for a fully rounded label such as "You" or an error count.
-`lc_icon_badge` handles decorative icon containers: pass `icon:` for a library icon, or content or a block for an emoji. It takes `shape: :square`, `:circle` or `:plain` (no tile and a larger glyph, as at the start of a list row) and `sm` (26px), `md` (40px), `lg` (48px) or `xl` (56px) sizes.
-`lc_avatar` sizes are `xs` (20px), `sm` (26px), `md` (32px), `lg` (48px), `xl` (96px) and `xxl` (112px).
-Between them, both take a step on the spacing scale, as in `size-7`: `lc_avatar` takes `7` (28px) and `11` (44px),
-`lc_icon_badge` takes `6` (24px), `7` (28px) and `11` (44px).
-Pass `as: :button` when the avatar is itself the control, such as a colour picker's trigger.
-`lc_avatar_badge(icon, label:, as:)` pins a round badge to an avatar's bottom corner; render it after the avatar
-in a `relative` wrapper. `as: :span` (the default) is a 28px decorative mark, such as a lock on a gated group;
-`as: :button` and `as: :label` are 44px controls named by `label:`, such as a camera that changes the photo. A
-label needs `for:` and shows the focus halo while the visually hidden input after it has focus; as a menu
-trigger, splat `menu.trigger`'s attributes into an `as: :button` badge. `lc_avatar_stack`
-takes `row:` attributes for the inner row that overlaps the avatars, such as a controller target. Its `size:`
-(`xs`, `5.5`, `sm`, `md` or `lg`) pins every avatar in it to one size, and `overlap: :sm` tucks them closer and
-drops the row's padding, for a stack in a line of text. `compact: true` is a preset of both and takes neither.
-Initials and icons scale with the size, including a size set through `--lc-avatar-size` or `--lc-icon-badge-size`;
-set `--lc-avatar-font-scale` or `--lc-icon-badge-font-scale` to change the share, or the `-font-size` variable to pin it.
-Badge, icon badge, Alert and Toast share `neutral`, `primary`, `success`, `warning` and `destructive` tones.
-
-`lc_toggle` renders a button that flips its own `aria-pressed`; set `aria-pressed` yourself and it leaves the
-state to your controller. A selected toggle is primary with a semibold label. A toggle never opens anything and
-raises on `aria-haspopup` or `aria-expanded`: a control that shows a value and opens a picker is
-`lc_select_trigger`, an action that opens one is `lc_button`. `href:` renders a link marked `aria-current` when active, and `name:`
-with `value:` a label around a visually hidden native radio, styled by `:checked`.
-`icon:` adds a leading icon, and `icon_only: true` makes a square toggle of just that icon whose label stays as its
-accessible name; `tooltip: true` shows the label on hover and focus, as on `lc_icon_button`.
-`lc_toggle_group` with `lc_toggle_group_item` holds mutually exclusive choices, and the group decides what its items are.
-With `name:` they are native radios in labels, which bring their own arrows, submitted value and reset; items take
-`value:` and `checked:`, and the group's `value:` checks the matching item. With `as: :nav` they are links in a
-labelled `nav`; items take `href:` and `current:`. Otherwise they are radio buttons whose selection lives in the
-`lc-selection` controller, which dispatches `lc-selection:change`; items take `value:` and `selected:`. An item
-given another kind's arguments raises. `variant: :pills` lays any of them out as wrapping toggle pills, sized by `size:`, instead of a segmented track; with `scroll: true` (or `:narrow`, only inside a container under `@md`) the pills stay in one row that scrolls sideways.
-Items take `icon:` and `icon_only:` as `lc_toggle` does. A segmented group's `layout: :stacked` puts each item's icon
-over its label, and `layout: :adaptive` makes the group full width and stacks its items only while the group is
-narrower than 24rem. `scroll: true` lets a track wider than its container scroll sideways, its edges fading.
-
-```erb
-<%= lc_toggle_group label: "Period", as: :nav do %>
-  <%= lc_toggle_group_item "Month", href: stats_path(period: :month), current: true %>
-  <%= lc_toggle_group_item "Year", href: stats_path(period: :year) %>
-<% end %>
-<%= lc_toggle_group label: "Billing", name: "billing", value: "monthly" do %>
-  <%= lc_toggle_group_item "Monthly", value: "monthly" %>
-  <%= lc_toggle_group_item "Annual", value: "annual" %>
-<% end %>
-<%= lc_toggle "Food", aria: { pressed: false }, data: { value: "food" } %>
-<%= lc_toggle "Bold", icon: "bold", icon_only: true, tooltip: true %>
-<%= lc_toggle_group label: "View", as: :nav do %>
-  <%= lc_toggle_group_item "List", href: "/", current: true, icon: "list-bullet", icon_only: true %>
-  <%= lc_toggle_group_item "Calendar", href: "/calendar", icon: "calendar-days", icon_only: true %>
-<% end %>
-```
-
-`lc_emoji_picker(popover_size: :lg)` widens the desktop popover from 22rem to 28rem for a roomier grid. Its
-options are a listbox; on a phone it opens as a modal sheet that takes focus and leaves the page inert.
-
-`lc_empty_state(title:, text:, icon:)` lays out the usual empty state: a round icon badge, a heading
-(`level:`, 2 by default), a line of muted text, then the block, such as an action. `card: true` puts it on a card.
-Without those options the block is the whole content, as before.
-
-```erb
-<%= lc_empty_state title: "No drafts yet", text: "Drafts appear here until you post them.", icon: "pencil-square", card: true do %>
-  <%= lc_button_link_to "New draft", new_draft_path, icon: "plus" %>
-<% end %>
-```
-
-`lc_stats` shows headline numbers as a description list of `lc_stat` items: the value in bold tabular figures
-and its label in muted text. `layout: :inline` (the default) runs them along a line; `layout: :grid` gives each a
-tile, in `columns:` 2, 3 or 4, or as many as fit. `tone:` colours a value with a status tone, and a block replaces
-the value, such as a link around it.
-
-```erb
-<%= lc_stats do %>
-  <%= lc_stat number_with_delimiter(@replies), label: "replies sent", tone: :primary %>
-  <%= lc_stat(label: "people") { link_to @people, people_path } %>
-<% end %>
-<%= lc_stats layout: :grid, columns: 2 do %>…<% end %>
-```
-
-`lc_time(time)` renders a `<time>` with the short text X shows: "now", "12m" and "4h" within a day, then
-"4 Nov", and "4 Nov 2025" in another year. The full date and time is its title, and `detail:` adds to it. The
-texts and date formats are translations under `lostcoords.ui.time`; month names come from the host's
-`date.month_names`, as rails-i18n provides them, and fall back to English. `now:` sets the moment to count from.
-
-`lc_collapsible` expands content through a native `<details>` element. `lc_alert` renders persistent inline feedback;
-`lc_toast` adds timed dismissal.
-
-```erb
-<%= lc_collapsible card: false, indicator: :chevron, summary_class: "rounded-2xl px-3 hover:bg-accent" do |collapsible| %>
-  <% collapsible.summary do %><span class="me-auto">Language</span><span>English</span><% end %>
+<%= lc_dialog id: "new-project", title: "New project", label: "New project" do |dialog| %>
   …
-<% end %>
-```
-
-The `summary` part replaces `title:` with your own markup and takes attributes for the `<summary>`.
-`card: false` drops the card surface, `summary_class:` adds classes to the summary, `button: { variant:, tone:, size: }`
-makes the summary look like that `lc_button` without the native marker, and `indicator:` is `:marker` (native),
-`:chevron` (turns as it opens) or `:none`.
-
-```erb
-<%= lc_list_section "Security", id: "security", footnote: "Keep one way to sign in." do %>
-  <%= lc_list_group do %>
-    <%= lc_list_row "Email", subtitle: "ada@example.com", icon: "envelope" do %>
-      <%= lc_button "Change", variant: :secondary, size: :sm %>
-    <% end %>
-    <%= lc_list_row "Alerts", as: :label do %><%= check_box_tag :alerts, class: lc_switch_class %><% end %>
+  <%= dialog.footer do %>
+    <%= dialog.close %>
+    <%= lc_button "Create", type: :submit %>
   <% end %>
 <% end %>
 ```
-
-`lc_list_group` draws grouped settings rows: each row is its own card-coloured panel, 2px apart, and
-only the group's ends round. The group rounds its first and last shown child, so a collapsible or any other
-element at an end rounds too, and a `hidden` row hands its corners to the next one shown. Rows are card surfaces, so secondary buttons and pills in them
-take `--accent`. `lc_list_row` with a title lays out `icon:` (a name, or your own
-markup such as a logo), the title, `subtitle:` and the block as trailing content; `as:` makes it a
-`label`, `li`, `details` or `a` (`href:`). `href:` with `as: :li` or `:div` links the title instead
-and stretches it over the row, so the block can hold buttons and links of its own; a click anywhere
-else in the row follows the title. Without a title the block is the whole row, and
-`padded: false` leaves the padding to content such as an `lc_list_item` button or summary, which lays
-out the same icon, title and subtitle inside your own element. `lc_list_section` adds the heading and
-footnote; with an `id:`, the heading labels the section. Put a form around `lc_list_group` inside it
-when the rows save together.
-
-`lc_list_row(choice: :radio, name:, value:, checked:)` makes a row one choice of a radio group: a `label` around a
-visually hidden radio, then the title or block, then a check shown while it is checked. The checked row fills
-with `--primary-soft` and its text turns semibold, and the focus halo rings the row while its radio has focus.
-`input:` adds attributes to the radio, such as `required: true` or a Stimulus action.
-
-```erb
-<%= lc_list_group role: "radiogroup", aria: { label: "How did you hear about us?" } do %>
-  <%= lc_list_row "A friend", choice: :radio, name: :heard_about, value: "friend", checked: true %>
-  <%= lc_list_row "Search", choice: :radio, name: :heard_about, value: "search" %>
-<% end %>
-```
-
-`lc_list_field` is a form row in the same group: a label column, then the block as the control. In a
-narrow row the label folds to its `icon:`, and the text stays the accessible name. `id:` makes the label
-a `<label>` for that control; `as: :fieldset` names a group of controls, such as chips, with a legend.
-`as: :span, surface: false` draws the row inside another element, such as a collapsible's summary.
-`lc_input(plain: true)` drops the field's fill, border, padding and height so the text sits in the row,
-which tints and shows the focus ring while that input has focus. Toggles fill with `--secondary`, so on a card or list
-row they take `--accent`.
-
-```erb
-<%= lc_list_group do %>
-  <%= lc_list_field "Description", icon: "pencil", id: "description" do %>
-    <%= lc_input plain: true, id: "description", name: "description" %>
-  <% end %>
-  <%= lc_list_field "Paid by", icon: "user", as: :fieldset do %>
-    <div class="flex flex-wrap gap-related"><%= lc_toggle "Ada", size: :sm, aria: { pressed: true } %></div>
-  <% end %>
-<% end %>
-```
-
-### Parts and slots
-
-Compound components yield a builder, so their parts are scoped and discoverable. A card stacks its
-parts with the same gap it pads with:
-
-```erb
-<%= lc_card do |card| %>
-  <%= card.header title: "Members", description: "People in this workspace" do %>
-    <%= lc_button "Invite", size: :sm %>
-  <% end %>
-  <%= card.content do %>…<% end %>
-  <%= card.footer do %><%= lc_button "Save" %><% end %>
-<% end %>
-
-<%= lc_alert "Your card was declined.", title: "Payment failed" do |alert| %>
-  <%= alert.actions do %><%= lc_button "Update payment", size: :sm %><% end %>
-<% end %>
-
-<%= lc_dialog id: "new-project", title: "Create project", description: "Projects group pages." do |dialog| %>
-  …
-  <%= dialog.footer do %><%= dialog.close %><%= lc_button "Create" %><% end %>
-<% end %>
-```
-
-Every component root and part carries `data-slot`, plus `data-variant`, `data-size` or `data-tone`
-where they apply, so a context can restyle parts without matching utility classes:
-`[data-slot=card-footer] { justify-content: start }`.
 
 ### Forms
 
-`lc_form_with` is `form_with` with `Lostcoords::Ui::FormBuilder`. Standard helpers keep their Rails
-signatures and render library controls; `field` adds the label, hint and the attribute's errors, and
-sets `aria-invalid` on the control. Rails' `field_with_errors` wrapper does not affect the layout.
+`lc_form_with` is `form_with` with the kit's builder, so `form.text_field`, `form.select`,
+`form.check_box` and the rest render kit controls. `form.field` adds the label, hint and the
+attribute's errors around one:
 
 ```erb
-<%= lc_form_with model: @project, gap: :content do |form| %>
-  <%= form.field :name, hint: "Shown to members" %>
-  <%= form.field :email, as: :email_field %>
-  <%= form.switch :public %>
-  <%= form.submit "Save project" %>
+<%= lc_form_with model: @project do |form| %>
+  <%= form.error_summary %>
+  <%= form.field :name, hint: "Shown to everyone in the group" %>
+  <%= form.field :currency, as: :select, choices: Currency.codes %>
+  <%= form.emoji_picker :icon, label: "Icon", quick: %w[✨ 🍣 ☕] %>
+  <%= form.submit %>
 <% end %>
 ```
 
-`gap:` makes the form a stack and `card: true` (with `padding:`) makes the form the card, so neither
-needs a wrapper element. Nested `fields_for` builders render library controls too, and
-`form.check_box :x, role: "switch"` draws a switch inside a label row you build yourself.
-`form.submit` and `form.button` take `lc_button`'s `variant:`, `tone:`, `size:` and `block:`.
+- **Errors.** A field's error is linked to its control with `aria-describedby` and starts with a
+  hidden "Error: ". It is not a live region: `form.error_summary` (or `lc_error_summary`) is the one
+  alert, focused after a failed submit, with a link to each control.
+- **Disabled.** `disabled: true` is the native state. `aria: { disabled: true }` keeps the control
+  focusable, for a Save button that explains itself; the kit greys it and blocks its click.
+- **Inputs.** `lc_input(type:)` sets the keyboard, autocomplete and spelling defaults a type wants;
+  `numeric: :integer` or `:decimal` types a number as text. `icon:`, `leading:` and `trailing:` sit
+  inside the field, whose wrapper takes `wrapper_attributes:`.
+- **A value that opens a chooser** is `lc_select_trigger`; in an `lc_field` it is named by the
+  field's label and its own value.
 
-A symbol `size:` such as `size: :sm` picks the control height; an integer still sets the HTML
-attribute. `form.field … size: :sm` (or `lc_field size: :sm`) is the compact field for dense forms,
-with a caption label. Pass `builder: Lostcoords::Ui::FormBuilder` to `form_with` directly, or call `lc_field`
-with `error: record.errors.full_messages_for(:name)` when you keep your own builder.
-
-`lc_char_counter(max:)` is the ring X shows under a post: it fills as a field nears `max:` characters, hides
-while the field is empty, turns to the warning tone with the characters left once `warn:` (20) or fewer remain,
-and to the destructive tone with a negative number past the limit. Its accessible name reads "120 of 280
-characters". It counts the field whose id is `for:`, or the nearest field around it. To count another way,
-such as X's weighted characters, set `data-lc-char-counter-count-value` or send it an event whose
-`detail.count` is the count, as in `data: { action: "composer:count@window->lc-char-counter#update" }`; `count:` renders a count
-before JavaScript runs.
+### The emoji picker
 
 ```erb
-<%= lc_field label: "Post", id: "post" do |field| %>
-  <%= lc_textarea name: "post[text]", rows: 4, **field %>
-  <%= lc_char_counter max: 280, for: "post" %>
-<% end %>
+<%= lc_emoji_picker name: "group[icon]", label: "Icon", value: @group.icon,
+      quick: %w[✨ 🍣 ☕], recent: current_user.recent_emoji, recent_scope: "groups" %>
 ```
 
-`lc_file_drop(title:, hint:, button:, icon:)` is a dashed drop zone: a label around a visually hidden file
-input, so a click or a dropped file reaches it. `name:` builds the input with `accept:`, `multiple:` and
-`input:` attributes, such as a controller target; `form.file_drop :files, title: …` wraps the form's own
-`file_field`, and its other options (`accept:`, `multiple:`, `data:`) reach the input. `button:` adds a
-decorative button inside, which the label already names.
+`quick:` are native radios, so the field works without JavaScript and resets with its form. A
+button after them opens every emoji in a panel with search (English, Japanese and romaji), category
+tabs and skin tones; the trigger shows the picked emoji and is named "Icon: sushi". `recent:` lists
+emoji used lately and `recent_scope:` remembers them in the browser. `auto_submit: true` submits
+the form on a choice, `size: :lg` widens the panel, and `trigger_attributes:` and
+`panel_attributes:` reach those parts. A choice dispatches `lc-emoji-picker:change` with
+`{ value }`. The engine serves the catalog at `/lostcoords/ui/emoji/<locale>/<version>`, cached for
+good; `catalog_url:` points at a copy of your own. The data is `Lostcoords::Ui::EmojiCatalog`.
 
-```erb
-<%= form.file_drop :files, title: "Add receipts", hint: "Up to 10 MB each", button: "Browse",
-      multiple: true, accept: "image/*,application/pdf", data: { action: "change->upload#update" } %>
+A picker of your own renders `lc_picker_panel` and extends `CatalogPicker`
+(`lostcoords/ui/helpers/catalog_picker`), which opens the panel, loads the catalog, searches it and
+moves through the options.
+
+### Overlays
+
+Everything that opens is in the browser's top layer, so nothing needs a `z-index`:
+
+- `lc_dialog`, `lc_sheet`, `lc_confirm_dialog` and `lc_picker_panel` are modal `<dialog>`s. Below
+  the `sm` breakpoint a dialog is a sheet on the bottom edge that swipes away; `detents:
+  %i[medium large]` gives it two heights and a grabber. `kind: :context` opens a compact dialog
+  beside its trigger.
+- `lc_menu`, `lc_popover`, the menu of `lc_split_button` and `lc_tooltip` are `popover="manual"`
+  panels, placed beside their trigger and flipped when they don't fit. A panel is open while it
+  matches `:popover-open`, a dialog while `[open]`.
+- `lc_toast` shows in `lc_toast_region`, which climbs above an open dialog. A toast leaves after 5
+  to 10 seconds by its length; a destructive one stays until closed.
+
+One dismiss stack orders them all: Escape, the Back button and a press outside close the overlay
+opened last, and only that one. A closed overlay hands focus back to what opened it. While a modal
+is open the page behind can't scroll (`html[data-lc-scroll-lock]`) and doesn't move.
+
+From your own controller:
+
+```javascript
+import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
+import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
+
+openDialog(dialog, { close: () => this.askToDiscard() }) // shows it and joins the stack
+await closeDialog(dialog) // settles once it has left
+
+const release = registerDismissable({ element: panel, close: () => this.hide() })
 ```
 
-`lc_input(icon: "magnifying-glass")` draws a leading icon inside the field. The input comes wrapped in a
-span then; `class:` and the other attributes still reach the `<input>`. `variant: :filled` is a borderless
-pill on the tile fill, for a search field inside a picker: `lc_input type: :search, variant: :filled, icon: "magnifying-glass"`.
-
-`lc_checkbox`, `lc_radio` and `lc_switch` render native inputs with a label and optional hint.
-`lc_checkbox(shape: :round)` is a round check for include and select rows, still a native checkbox.
-Checkboxes and switches submit an unchecked value like Rails' `check_box`; pass `unchecked_value: nil`
-to omit it. A `nil` label renders the bare input, for a row selector the row labels; give it
-`aria: { label: }`. `lc_choice_group` groups them in a fieldset with a legend, hint and error.
-
-`lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md)` names a group of controls that no single
-label can, such as toggles, a picker or several inputs; with an `id`, its hint and error describe the fieldset,
-and `size: :sm` matches a compact `lc_field`. `lc_choice_group` is `lc_fieldset` with its choices stacked.
-Text that labels something other than one control, such as a list, uses `lc_text size: :label`, the field label's role.
-
-### Navigation and overlays
-
-```erb
-<%= lc_breadcrumb [ [ "Projects", projects_path ], @project.name ] %>
-
-<%= lc_tabs id: "project-tabs", label: "Project" do |tabs| %>
-  <% tabs.panel "Overview" do %>…<% end %>
-  <% tabs.panel "Activity", value: :activity do %>…<% end %>
-<% end %>
-
-<%= lc_tooltip "Copy a link", id: "copy-tip" do |tip| %>
-  <%= lc_icon_button "Copy link", icon: "link", **tip %>
-<% end %>
-
-<%= lc_icon_button "Stop", icon: "stop", tooltip: true %>
-
-<%= lc_description_list do |list| %>
-  <%= list.item "Owner", @project.owner.name %>
-  <%= list.item("Plan") { lc_badge @project.plan } %>
-<% end %>
-```
-
-```erb
-<%= lc_tab_bar label: "Drafts", fill: true do |bar| %>
-  <%= bar.link "Open", drafts_path, current: true, count: @open_count %>
-  <%= bar.link "Posted", drafts_path(status: :posted), count: @posted_count %>
-<% end %>
-```
-
-`lc_tab_bar` is a row of links styled as underlined tabs, for the views of a page that each have a URL; use
-`lc_tabs` when the panels live on one page. The current tab carries `aria-current="page"`, bold text and a
-rounded underline in `--lc-tab-bar-indicator` (the primary color by default). `count:` adds a muted number after
-the label, and `fill: true` stretches the tabs to share the row. A row too long for its container scrolls
-sideways and fades at the edge it continues past.
-
-Tabs follow the ARIA tabs pattern with arrow key, Home and End navigation, and dispatch
-`lc-tabs:change`. Tab and panel ids come from each panel's place (`<id>-0-tab`), so any label works; the
-value is the tab's `data-value`. `orientation: :vertical` stacks the tabs beside their panels and moves with Arrow Up
-and Down; `activation: :manual` moves focus with the arrows and selects with Enter or Space; `list:` adds attributes to the tab list. Icon buttons take `tooltip: true` to show their label, or `tooltip: "text"` to describe themselves
-with other text. A tooltip without an `id:` repeats its trigger's label and stays hidden from
-assistive technology. Tooltips show on hover and keyboard focus, Escape hides them, and they describe
-their trigger, in the top layer; keep essential information visible. Description lists stack on phones and use two
-columns from `sm`.
-
-```erb
-<%= lc_skip_link %>
-
-<%= lc_nav_list label: "Settings" do |nav| %>
-  <%= nav.group "Workspace" do %>
-    <%= nav.link "General", settings_path, current: current_page?(settings_path) %>
-    <%= nav.link "Members", members_path %>
-  <% end %>
-<% end %>
-
-<%= lc_pager previous: [ "Install", install_path ], next: [ "Theming", theming_path ] %>
-
-Read the <%= lc_link "guide", guide_path %>.
-```
-
-```erb
-<%= lc_nav_list label: "Project", layout: :responsive, indicator: true do |nav| %>
-  <%= nav.link "Overview", project_path(@project), icon: "document-text", current: true %>
-  <%= nav.link "Activity", project_activity_path(@project), icon: "clock" %>
-<% end %>
-```
-
-`lc_nav_list` marks the current link with `aria-current="page"`. Its default `layout: :column` is a
-sidebar, where `compact: true` is the quieter style for an "On this page" list and `indent: true`
-nests a link. `layout: :row` lays links in a line, `:dock` stacks each icon above its label in equal
-cells for a phone's bottom bar (a long label wraps between words, hyphenates a word that can't fit, keeps
-Japanese words whole and never truncates, and the cells keep one height), and `:responsive` is a dock below `sm` and a row from `sm`; position a
-dock yourself, such as `fixed bottom-0`. `indicator: true` slides one fill to the current link, and
-after a Turbo visit the new list starts the fill where the last one left it. Set `--lc-nav-indicator`
-(or `--lc-nav-dock-indicator` for a dock, such as one on glass) to change the fill, and pass `layout:` to `lc_nav_link_class` for links you render yourself. `lc_pager` takes `[title, url]`
-for each side and `compact: true` for icon buttons. `lc_link` has `inherit`, `muted` and `primary`
-tones; `lc_link_class` styles links you render yourself. `lc_skip_link` targets `#main` by default.
-Pass `card: true` to `lc_radio` or `lc_checkbox` for selectable tiles; a block adds content, such as a
-preview, under the label.
-
-A sidebar that scrolls on its own starts at the top on every page. Put `data-controller="lc-scroll-keeper"`
-on the scroll container to keep its position across Turbo visits and reloads. Containers with the same
-`data-lc-scroll-keeper-key-value` share one position for the browser tab. Without a saved position,
-it scrolls the `aria-current="page"` link into view.
-
-Page chrome lives in the `shell` stylesheet entry. `lc_app_header` is a sticky glass header,
-`lc_docs_shell` lays out a documentation page, and `lc_toc` lists the page's sections and marks the one
-the reader has scrolled to. This documentation site is built with them.
-
-```erb
-<%= lc_app_header do |header| %>
-  <%= header.brand root_path, label: "Acme home" do %><%= image_tag "logo.svg", alt: "" %> Acme<% end %>
-  <%= header.nav class: "max-sm:hidden" do |nav| %>
-    <%= nav.link "Guides", guides_path, current: true %>
-  <% end %>
-  <%= header.actions do %><%= lc_icon_button "Search", icon: "magnifying-glass", size: :sm %><% end %>
-<% end %>
-
-<% contents = lc_toc do |toc| %>
-  <%= toc.link "Usage", "#usage" %>
-  <%= toc.link "Sizes", "#sizes", indent: true %>
-<% end %>
-<%= lc_docs_shell navigation: render("guides/sidebar"), contents: do %>
-  <%= lc_section title: "Usage", id: "usage", anchor: true do %>…<% end %>
-<% end %>
-```
-
-`lc_sidebar` is a sticky, full-height app sidebar that folds to an icon rail. Its toggle stores the choice in a
-cookie (`cookie:`, `lc_sidebar` by default) that the helper reads back, so the server renders the next page the
-same way; `state: "collapsed"` or `"expanded"` overrides it. Below `rail_below:` (`:xl` by default; `:md`, `:lg`,
-`:2xl`, or `false` for never) it starts as a rail unless the reader expanded it. On the rail, `lc_nav_list` group
-titles and link labels stay for screen readers only and links center their icons, so give each link a `title:`.
-The current link gets a bar at the sidebar's edge in `--lc-sidebar-indicator` (any background, such as a
-gradient). `--lc-sidebar-width` (15rem) and `--lc-sidebar-rail-width` (4rem) set the widths, and the `lc-rail:`
-variant styles your own content on the rail, as in `lc-rail:hidden`. It dispatches `lc-sidebar:toggle` with
-`{ collapsed }`.
-
-```erb
-<%= lc_sidebar cookie: "sidebar" do |sidebar| %>
-  <%= sidebar.header do %>
-    <%= link_to root_path, aria: { label: "Acme home" } do %>
-      <span class="lc-rail:hidden">Acme</span><span class="hidden lc-rail:inline" aria-hidden="true">A</span>
-    <% end %>
-  <% end %>
-  <%= sidebar.body do %>
-    <%= lc_nav_list label: "Main", indicator: true do |nav| %>
-      <%= nav.link "Inbox", inbox_path, icon: "inbox", title: "Inbox", current: true %>
-    <% end %>
-  <% end %>
-  <%= sidebar.footer do %>
-    <%= sidebar.account current_user.name, detail: current_user.email, avatar: lc_avatar(current_user.initials, size: :sm) do %>
-      <%= lc_menu_option "Settings", icon: "cog-6-tooth", href: settings_path %>
-      <%= lc_menu_option "Sign out", href: session_path, method: :delete %>
-    <% end %>
-  <% end %>
-<% end %>
-```
-
-`sidebar.header` renders the toggle after its block (`toggle: false` leaves it out; `sidebar.toggle` renders it
-anywhere). `sidebar.account` is a full-width row, the avatar, name, a detail line and an ellipsis, that opens an
-`lc_menu` of the block's options; on the rail only the avatar shows.
-
-For rendered Markdown, such as a Kiln `.md` view, pass the HTML to both: `lc_prose(anchors: true) { html }`
-links its headings, and `lc_toc(headings: html)` lists them. On phones, `lc_dock` floats `dock.nav` and a
-`dock.menu` of quick actions at the bottom of the screen; render it last, since it reserves its height there.
-
-```erb
-<%= lc_menu id: "member-actions", label: "Actions for #{member.name}", trigger: :icon do %>
-  <%= lc_menu_option "Rename", icon: "pencil" %>
-  <%= lc_menu_option "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
-  <%= lc_menu_option "Remove", icon: "trash", href: member_path(member), method: :delete, tone: :destructive %>
-<% end %>
-```
-
-Menu options take a leading `icon:` or other rendered `leading:` content, which is hidden from
-assistive technology so the label stays the name. Leading visuals share one column across the menu, so
-labels line up with and without them. `hint:` adds a secondary line. `checked: true` or `false` makes
-a `menuitemradio` with a check mark. `checkbox: true` makes a `menuitemcheckbox` that flips its
-`aria-checked` on click, dispatches `lc-menu:check` with `{ checked }`, and leaves the menu open.
-`method:` renders a `button_to` form and passes `params:` on, and `form_attributes:` to the form. `form:` is the
-button's own attribute: with `type: "submit"` the option submits that form from elsewhere on the page.
-`lc_menu_group(label, id:)` wraps options in a `role="group"` labelled by an eyebrow heading; its
-options stay on the menu's columns.
-`lc_menu` and `lc_popover` take `trigger: false` to render only the panel, named by `label:` (or
-`title:`), when an ancestor hosts the `lc-menu` or `lc-popover` controller and wires its own
-`trigger` targets. With `click->lc-popover#toggleFromRow` on that host, a click anywhere on it that
-misses a control opens the panel; mark other regions `data-lc-menu-ignore`.
-A popover dispatches `lc-popover:closed` on its host once it has closed, however it closed, so the host
-can act on a choice made inside, such as saving a radio group's value.
-`lc_menu` and `lc_popover` take `trigger: :icon` with `icon:` for a quiet icon button named by `label:`,
-or rendered content such as an avatar for a custom trigger. `trigger_size: :sm` makes any trigger a small control, and
-`trigger_variant:` picks the button variant of a text trigger.
-`side: :top` opens the panel above its trigger, for one near the bottom of the screen. `trigger_attributes:` adds attributes such as `class:` or `title:` to either.
-For any other trigger, call the yielded part's `trigger` with a block. It receives the attributes that
-wire an element as the trigger (its id, `aria-haspopup`, `aria-expanded`, `aria-controls` and the
-Stimulus target and action), merged with any passed to `trigger`, and the element it renders replaces
-the default button:
-
-```erb
-<%= lc_menu id: "member-filter", label: "Member" do |menu| %>
-  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", **attrs } %>
-  <%= lc_menu_option "Alex" %>
-<% end %>
-```
-The icon trigger is muted at rest, with full ink and a slightly larger icon on hover, focus and while open.
-`wrapper_attributes:` styles the element that holds the trigger and panel, an `inline-flex` box by default,
-for example `class: "flex min-w-0"` when the trigger fills a grid cell. A `data: { controller: }` there joins the panel's own.
-
-`lc_dialog` handles modal content and the mobile sheet layout: on phones it is a sheet across the screen's
-width, with the ✕ at the start of its title bar and the title centred. The default `detents: "fit"` is a half
-sheet at its content's height; `"large"` fills the screen and `"medium large"` drags between half and full. Icon buttons, avatar groups, motion and mobile dialogs
-appear with their parent component examples.
-
-`size:` sets the desktop width: `:sm` (24rem), `:md` (32rem, the modal default), `:lg` (40rem) or `:xl`
-(64rem). Content marked `data-dialog-size="xl"` (any size) switches the dialog to that size while it is in
-the dialog, for a step that needs more room. The size sets `--lc-dialog-width`, so content can size itself
-with `calc(var(--lc-dialog-width) - 2px)`. On desktop the header stays put and the body scrolls; an anchored
-dialog stops 1rem above the viewport's bottom edge. `dialog.actions` adds content to the header, before the
-close button. `dialog.trigger { |attrs| … }` renders your own element as the trigger, like `menu.trigger`:
-splat `**attrs` into it to wire it to open the dialog. Pass `trigger: false` when a controller of your own opens the dialog: only the `<dialog>` renders,
-and `close_action:` (default `"lc-dialog#close"`) and `close_label:` wire the close buttons to it. `data:`
-and `aria:` reach the `<dialog>`; `title_attributes:` and `description_attributes:` reach the heading and
-description, for a controller that rewrites them.
-
-```erb
-<div data-controller="import">
-  <button type="button" data-action="import#open">Import</button>
-  <%= lc_dialog id: "import", title: "Import", trigger: false, size: :lg, close_action: "import#close",
-        data: { import_target: "dialog" } do |dialog| %>
-    …
-  <% end %>
-</div>
-```
-
-`lc_confirm_sheet` replaces the browser's confirm for `data-turbo-confirm`. Render it once in the layout
-and hand Turbo the gem's function:
-
-```js
-import { confirm } from "lostcoords/ui/helpers/confirm"
-Turbo.config.forms.confirm = confirm
-```
-
-The sheet shows the message as its title, Cancel and a confirm button. The submitter, then the form, can
-add `data-turbo-confirm-description` (a line under the title) and `data-turbo-confirm-accept` (the confirm
-button's label; without it a short submitter label is used). The confirm button is destructive when either
-has `data-turbo-confirm-tone="destructive"`, or the submitter is an `lc_button_to` with
-`variant: :destructive` or an `lc_menu_option` with `tone: :destructive`. Confirming from an `lc_menu` opens
-the sheet beside the menu on desktop. `ask(message, { description, accept, destructive, anchor })` from the
-same module opens it from your own code and resolves to `true` or `false`.
-
-`lc_sheet` renders any other phone sheet, with the `lc-sheet` controller wired. `as: :dialog` makes a
-modal `<dialog>` sheet, which is what `lc_dialog` and `lc_confirm_sheet` render; with `size:` it gets
-`lc_dialog`'s frame and width without its header, for content that brings its own. The default `as: :div`
-shows while it is `:popover-open` or carries `[data-open]`, so a native `[popover]` and a FloatingPanel
-picker both work; a div you toggle yourself sets `data-open` and removes it to slide out. From `sm` up
-the div keeps your frame, or `anchored: true` makes it a popover under its trigger inside a positioned
-ancestor. `detents:` takes the same stops as `lc_dialog`. A swipe down dispatches `lc-sheet:dismiss`; unless a listener cancels it, an open popover then
-hides. `surface: :glass` draws a div in the translucent menu material, as a picker that is a menu on desktop
-and a sheet on phones. The block gets a builder: `sheet.close "Close"` is the ✕ every phone sheet has at the
-start of its header, and `sheet.header` and `sheet.footer` stay pinned to the top and
-bottom of the scrolling content, painted with the sheet's surface (`--lc-sheet-bg` on phones, `--popover`
-above), so content scrolls under them. Put the footer last in a scroller padded with `px-inset`; it bleeds to
-the scroller's edges and clears the home indicator.
-
-```erb
-<%= lc_sheet as: :dialog, size: :lg, aria: { label: "New expense" } do |sheet| %>
-  <%= sheet.header do %>
-    <h2 class="mx-auto">New expense</h2>
-    <%= sheet.close "Close", data: { action: "expense#close" } %>
-  <% end %>
-  <div class="min-h-0 overflow-y-auto px-inset">
-    …
-    <%= sheet.footer do %><%= lc_button "Save" %><% end %>
-  </div>
-<% end %>
-```
-
-A controller that opens a `<dialog>` itself shows it with `showDialog(dialog)` and joins it to the dismiss
-stack with `registerDialog`, both from `lostcoords/ui/helpers/dialog`. `showDialog` opens it modal with focus
-on the dialog itself, so no focus ring lands on its close button and no keyboard rises for a first field; a
-control marked `autofocus` still takes focus. With `registerDialog`, Escape, a backdrop click and a swipe close
-it, and the page stops scrolling behind it.
-`registerDialog(dialog, { close, priority, restoreFocus, lockScroll })`: `close` may return `false` to keep the dialog open, such as while it asks to discard changes; `priority` ranks it against panels open in
-it (a dialog is 10, a panel 20); `restoreFocus` runs after a close; `lockScroll: false` leaves the page
-scrollable. It returns the unregister function and ends when the dialog closes; a click on the dialog's own
-padding does not close it. `closeDialog(dialog, returnValue)` closes it and returns a promise that settles
-once it has left, closed and with its exit over; clear up after a dialog (empty its frame, remove it) when
-that settles, not when `close()` returns, since Safari keeps a dialog open while its exit plays.
-
-```erb
-<button type="button" popovertarget="filters">Filters</button>
-<%= lc_sheet id: "filters", popover: "auto", class: "sm:w-80 sm:rounded-3xl sm:bg-popover",
-      data: { action: "lc-sheet:dismiss->filters#reset" } do %>…<% end %>
-```
-
-`lc-popover-shell` gives a native `[popover]` menu the same enter and exit as FloatingPanel panels;
-`hidePopoverAfterExit(popover)` from `lostcoords/ui/helpers/top_layer` hides one from your own code with
-its exit, as `lc-light-dismiss` does. Set
-`--lc-popover-from` to change the closed pose and an `origin-*` utility for where it grows from.
-
-`lc_hovercard` previews what a link points to, such as a profile over a name, with the `lc-hovercard`
-controller. The card opens after a short hover, or at once on keyboard focus, in the top layer beside the
-trigger, flips above it near the bottom of the screen, and stays open while the pointer crosses onto it.
-Leaving both closes it, Escape closes it at once, and touch screens never open it, so a tap follows the
-link. Splat the yielded attributes on the trigger. `content:` renders the card up front; `src:` loads it as
-HTML from your endpoint the first time it opens, from the page's own origin only, so a long list of
-triggers costs nothing until one is hovered, and a skeleton shows until then. The card is a preview: it is
-hidden from assistive technology and its links leave the tab order, so keep everything in it reachable
-from the page the link opens. Inside a paragraph, keep `content:` to phrasing elements such as spans.
-
-```erb
-<%= lc_hovercard src: card_person_path(person) do |card| %>
-  <%= link_to person.name, person, **card %>
-<% end %>
-```
+`lc-dialog:open` and `:close`, `lc-menu:open`, `:close` and `:choose`, and `lc-popover:open` and
+`:close` bubble from the element; `lc:modalchange` fires on the document when the top modal changes.
 
 ### Search
 
-`lc_search` renders a search trigger, a pill with the ⌘K hint that is a plain icon button on phones, and
-the full-screen search it opens. Attributes go to the trigger, which is what sits in your layout.
-Build results from `lc_search_group` and `lc_search_result`.
-
 ```erb
-<%= lc_search label: "Search", src: search_path %>
-
-<%# app/views/searches/show.html.erb, rendered without a layout for lc_search's requests %>
-<%= lc_search_group "Projects" do %>
-  <% @projects.each do |project| %>
-    <%= lc_search_result project.name, project_path(project), detail: project.client, icon: "folder" %>
-  <% end %>
-<% end %>
+<%= lc_search label: "Search projects", src: search_path %>
 ```
 
-With `src:`, each pause in typing requests `src` with the query in `param` (`q` by default) and shows
-the HTML the server answers; that endpoint is yours, as a Turbo Frame's would be. Without
-JavaScript the field submits the same GET, so a full search page still works. Without `src:`, the
-rows rendered in the block are filtered in the browser by their text and `keywords:`. To search
-another way, handle `lc-search:query`, call `preventDefault()` and fill `event.detail.results` with
-the same helpers' markup, cloned from a `<template>`; the docs search does this with MiniSearch.
-
-The block also renders what shows before anything is typed. Arrow keys move through the results,
-Enter opens the first one, and choosing a result or pressing Escape closes search and returns focus.
-Groups without a visible result hide, a query with none shows the empty note, and a status region
-announces the count. `empty:` sets that note, with `%{query}` standing for the query, and `prompt:`
-adds a note for when nothing is typed and there is nothing to show. While `src` is answering, the
-panel is `aria-busy` and both notes wait, so they never flash before the results arrive. Pass `shortcut: nil` to drop the page shortcut, and `id:` when a page has two searches.
-
-### Keyboard
-
-Every interactive component works from the keyboard without extra code:
-
-| Component | Keys |
-|---|---|
-| Menu | Arrow Down or Up on the button opens on the first or last item. Arrows move and wrap, Home and End jump, a letter jumps to the next item that starts with it, Enter or Space activates, Escape closes and returns focus. |
-| Tabs | Arrows along the tab list's orientation, Home and End. Automatic tabs select on focus; manual tabs on Enter or Space. |
-| Toggle group | One Tab stop. All four arrows move and select, wrapping, as native radios do; Left and Right follow the text direction. |
-| Emoji picker | Arrow Down from the search enters the grid, arrows move through it by row, Arrow Up from the top row returns to the search, and Enter in the search picks the best match. The grid is one Tab stop. |
-| Dialogs, sheets, popovers, menus, tooltips | Escape closes the topmost one and returns focus to what opened it; an open tooltip closes before the menu or dialog around it. Escape in a search field with text clears it first. |
-
-The focus ring follows how the person is moving. Focus that comes back from a closed dialog, sheet, menu
-or popover shows its ring only after Tab or an arrow key moved focus; Escape, Enter in a field and typing
-don't count, so a dialog opened with the mouse and closed with Escape leaves no ring on its button. A panel
-closed from inside, such as by choosing a menu item, returns focus to what opened it, and a dialog
-closed with nothing focused before it, as after a click in Safari, returns focus to the control that was
-pressed. A controller that
-moves focus back itself calls `settleFocus()` from `lostcoords/ui/helpers/focus` afterwards for the same
-rule. Hosts that skip `base.css` hide the ring on `[data-lc-focus-quiet]:focus-visible`.
-
-The ring itself is the `lc-focus-ring` utility: two units of `--ring` (full `--primary` by default), set two
-units off the element and following its radius, so it sits on the surface around the control and keeps 3:1
-against it in both themes. `lc-focus-ring-inset` draws it two units inside, for rows that touch their
-neighbours and controls in a scroller.
-`base.css` draws it on every focusable element, so a component never restates an outline. One whose ring
-belongs on another element applies the utility through a variant, as a linked list row does with
-`has-[[data-slot=list-link]:focus-visible]:lc-focus-ring`.
-
-Page-wide shortcuts focus a field or press a button. Merge `lc_shortcut_data` into the element's data and
-show the keys with `lc_kbd`:
-
-```erb
-<%= lc_input type: :search, name: "q", aria: { label: "Search" }, data: lc_shortcut_data("mod+k") %>
-<%= lc_button data: lc_shortcut_data("n", action: "projects#new") do %>
-  New project <%= lc_kbd "n", aria: { hidden: true } %>
-<% end %>
-```
-
-Keys are joined with `+`: `mod` is ⌘ on Apple platforms and Ctrl elsewhere, and `ctrl`, `alt`, `shift`
-and `meta` name the others. Separate alternatives with spaces. The element announces its keys through
-`aria-keyshortcuts`. Shortcuts without `mod`, `ctrl` or `alt` don't fire while typing in a field, only
-shortcuts inside an open modal dialog respond, and when two visible elements share keys the first wins
-and the console warns. `lc_kbd` renders the Ctrl form and switches to Apple symbols once JavaScript runs.
-
-Custom widgets can use the same navigation: `navigate(event, items, { orientation, wrap, typeahead })`
-from `lostcoords/ui/helpers/roving_focus` handles vertical, horizontal and grid layouts, right-to-left
-text, Home and End, and typeahead; `rove(items, current)` keeps a single Tab stop.
-
-### Layers
-
-Overlays never need a z-index. Dialogs and sheets open as modal `<dialog>` elements; menus,
-popovers, pickers and tooltips move into the browser's top layer while they are open; toasts go in
-`lc_toast_region`, which does the same. The top layer paints above every z-index, `overflow` clip
-and stacking context on the page, so a sticky header, a `transform` or a glass `backdrop-filter`
-can't cover them. A modal dialog makes the rest of the page inert, so while one is open the toast
-region moves inside it and back when it closes. The region is the live region that announces its
-toasts; destructive toasts are alerts. Where the Popover API is missing overlays stay in place,
-ordered by `--lc-z-popover`, `--lc-z-overlay` and `--lc-z-toast`.
-
-```erb
-<%# In the layout, once %>
-<%= lc_toast_region id: "toasts" do %>
-  <% flash.each do |type, message| %><%= lc_toast message, tone: type == "alert" ? :destructive : :success %><% end %>
-<% end %>
-
-<%# From a controller or job %>
-<%= turbo_stream.append "toasts" do %><%= lc_toast "Project saved." %><% end %>
-```
-
-The region sits at the bottom-end corner. `placement:` takes `:bottom_end`, `:bottom_center`,
-`:top_end` or `:top_center`, and `mobile_placement:` takes the same values below `sm`, as in
-`lc_toast_region id: "toasts", placement: :bottom_center, mobile_placement: :top_center`. The region
-keeps clear of the safe area; set `--lc-toast-offset` to move it further from the edges, or
-`--lc-toast-offset-top` and `--lc-toast-offset-bottom` for one edge, such as below a sticky header.
-
-While a modal dialog or sheet is open the page behind it can't scroll: the body is pinned with
-`position: fixed` and marked `data-modal-scroll-lock="true"`, so `window.scrollY` reads 0 until it
-closes. Scroll-driven chrome, such as a header that fills in once the page scrolls, should keep its
-state while that attribute is set; the body's `--lc-scroll-lock-y` holds the real offset.
-
-Two in-page layers remain: `z-sticky` keeps app chrome such as a sticky header above content, and
-`z-raised` lifts an element over its neighbours. Put `isolate` on the main content area, so any z-index
-inside it stays below the chrome. Tailwind drops a `z-*` class it can't resolve without a warning, so
-use these two names, a number or `z-(--a-defined-variable)`.
-
-## Copy feedback and motion
-
-```erb
-<%= lc_copy_button value: "https://example.com/invite" %>
-<%= lc_copy_button "Copy invite link", value: invite_url, copied_label: "Link copied" %>
-<%= lc_copy_button "Copy link", value: invite_url, icon_only: true, variant: :ghost %>
-<%= lc_copy_button "Copy code", source: "code-snippet", reset_after: 2500 %>
-```
-
-Pass exactly one of `value:` (literal text) or `source:` (an element ID). The source is read at click time:
-inputs and textareas use their current value; other elements use their text content. Text is copied as supplied,
-including whitespace. Clipboard access requires HTTPS or localhost and browser permission.
-
-After a successful copy, the button transitions to a check and "Copied", then resets after `reset_after:`
-milliseconds (2000 by default). Failure shows a retry icon and label with an accessible explanation.
-The button reserves space for all labels, preserves focus, and announces the outcome through a live region.
-Default labels are translated in English, Japanese and Spanish. Use `label` (the first argument),
-`copied_label:` and `error_label:` to customize visible text, and `aria: { label: ... }` for a contextual name.
-Normal button variants, sizes, classes, disabled state and attributes are supported.
-
-The component emits bubbling `lc-copy:copied` (`detail.text`) and `lc-copy:error` (`detail.error`) events
-from its wrapper. Listen on an ancestor to connect application behavior.
-
-```erb
-<%= lc_code_block "puts 'Hello'", id: "ruby-example", language: :ruby %>
-<%= lc_code_block source, id: "file-example", language: :ruby, title: "app/helpers/greeting_helper.rb" %>
-<%= lc_code_block source, id: "long-example", language: :ruby, max_lines: 5 %>
-```
-
-Code blocks escape plain source, preserve whitespace, and include a floating icon-only copy button.
-The copy control appears on hover or keyboard focus and stays visible on touch devices and during copy feedback.
-Snippets have no header by default; use `title:` for a compact filename or heading. `language:` sets code metadata
-without adding a visible label. Snippets longer
-than `max_lines:` (10 by default) can expand and collapse; use `max_lines: nil` to show all lines.
-Copy failures expand clipped source for manual selection. Labels are translated in English, Japanese and Spanish.
-An optional block receives the raw source and can return highlighted markup from the app's syntax highlighter.
-For selective JavaScript registration, include both `lc-code-block` and `lc-copy`.
-
-Buttons include hover and press feedback. Override `--lc-motion-quick` (140ms), `--lc-motion-control` (180ms),
-`--lc-motion-feedback` (160ms), `--lc-press-scale` (0.96) and `--lc-ease-out` in your theme or on a container.
-Reduced motion removes control movement and makes copy feedback immediate. Your application owns the
-pending, success and failure states of network actions such as saving a form.
-
-[Try the copy button](https://ui.lostcoords.com/components/copy_button) ·
-[Motion reference](https://ui.lostcoords.com/components/foundations#motion)
-
-### Icons
-
-`lc_icon` renders Heroicons v2.2.0 SVGs. Variants are `outline` (the default), `solid`, `mini` and `micro`.
-Pass SVG attributes through `options:` and existing path attributes through `path_options:`.
-
-```erb
-<%= lc_icon "check", options: { class: "size-5" } %>
-<%= lc_icon "check", variant: :mini, options: {
-  class: "size-4", role: "img", aria: { label: "Complete", hidden: false }
-} %>
-```
-
-## Advanced style composition
-
-### Typography and layout
-
-Heading level controls document structure independently of its visual size. Layout parents own the
-spacing between children, including fields. Inline `<code>` elements get a shared monospace style;
-`<pre><code>` blocks keep their block styling.
-
-```erb
-<%= lc_stack gap: :section do %>
-  <%= lc_heading "Workspace", level: 1, size: :title %>
-  <%= lc_section title: "Members" do %>
-    <%= lc_card do %>
-      <%= lc_stack gap: :related do %>
-        <%= lc_heading "Design team", level: 3, size: :subheading %>
-        <%= lc_text "Three people share this workspace.", tone: :muted %>
-      <% end %>
-    <% end %>
-  <% end %>
-<% end %>
-```
-
-Heading sizes are `display`, `title`, `heading` and `subheading`. Text sizes are `body`, `small`,
-`label`, `caption` and `eyebrow`, with `default` and `muted` tones. `lc_text_class(size: :eyebrow, tone: :muted)`
-styles a kicker or footer column label; under `lang="ja"` it keeps natural case and letter spacing. Pass `trim: true` to trim the text box.
-Stacks and inline groups take the spacing names from [Foundations](#foundations). `lc_stack`, `lc_inline`,
-`lc_text` and `lc_card` take `as:` to render a meaningful element, such as `lc_stack(as: :ul)`, `lc_text(as: :span)` or
-`lc_card(as: :section)`. `lc_heading(as: :span)` sets text in a heading role without adding a heading to the outline, such as a total in a summary row. `lc_section` leaves
-`heading` below its title and `content` between blocks. `lc_split` lays out a main column and an aside: one
-column on small screens, and from `lg` a flexible main beside an aside of `aside: :sm` (16rem), `:md` (20rem)
-or `:lg` (24rem). `lc_columns(count: 2)` flows groups, such as settings sections, into balanced columns from
-`lg` (`count: 3` adds a third from `xl`) without breaking a group across two. `lc_section_header` is that heading row on its own,
-for a heading that needs more than a title, such as a lede under it. `lc_container` provides `page`, `reading` and
-`form` widths; only the page container adds gutters. Japanese headings inherit `lang="ja"` and use
-natural letter spacing.
-
-[Browse the foundations examples](https://ui.lostcoords.com/components/foundations).
+A trigger, named by its text (`trigger_label:`), opens a full-screen search; `shortcut: "mod+k"`
+opens it from anywhere. With `src:` the server answers each query with `lc_search_group` and
+`lc_search_result` rows. With a block, the rows in it are filtered in the browser. Or handle
+`lc-search:query` yourself. A search that fails says so.
 
 ### Reading content
 
-For articles or rendered Markdown, enable Tailwind Typography in the host input:
+`lc_prose` styles what rendered Markdown produces: headings, lists, quotes, code, tables and
+figures. `anchors: true` links each heading that has an id to itself, and `lc_toc(headings:)` builds
+the "On this page" list from the same HTML. A `.not-prose` element inside opts out. Tune it with
+`--lc-reading-size`, `--lc-reading-leading`, `--lc-reading-measure` and `--lc-reading-flow`.
 
-```css
-@plugin "@tailwindcss/typography";
+## The contract
+
+`Lostcoords::Ui::Contract.to_h` lists what an app may hook into: the classes and utilities, part
+slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events. It is read from the
+kit's source, pinned by `test/contract.json` and published at
+[ui.lostcoords.com/contract.json](https://ui.lostcoords.com/contract.json). An app checks itself
+against the version it has installed:
+
+```ruby
+# test/lib/ui_contract_test.rb
+require "test_helper"
+require "lostcoords/ui/test/contract_assertions"
+
+class UiContractTest < ActiveSupport::TestCase
+  include Lostcoords::Ui::Test::ContractAssertions
+
+  test "the app uses only what lostcoords-ui publishes" do
+    assert_lc_contract(root: Rails.root, allow: %w[lc-own-thing])
+  end
+end
 ```
-
-The standalone Tailwind CLI used by `tailwindcss-rails` includes this plugin. `lc_prose` supplies the host
-theme colours, a 65ch maximum width, 1.75 line height and proportional block spacing. Its block follows
-Rails' normal escaping rules; sanitise rendered user content before marking it safe.
-
-```erb
-<%= lc_prose do %>
-  <h2>Share a workspace</h2>
-  <p>Invite your team and keep your work together.</p>
-  <div class="not-prose"><%= lc_button "Invite someone" %></div>
-<% end %>
-```
-
-Override `--lc-reading-size`, `--lc-reading-leading`, `--lc-reading-flow` and `--lc-reading-measure`
-to tune a reading context. Use `not-prose` for embedded components.
-
-
-## Blocks
-
-[Browse the blocks](https://ui.lostcoords.com/blocks) for complete layouts assembled from the
-existing components. Each block has an interactive preview and the ERB, CSS and JavaScript that
-render it. Copy the files into your app and adapt the content, routes and actions.
-
-Blocks live in the docs app. They add no rendering helpers or installable block APIs to the gem.
-
-## Docs
-
-The docs app lives in `test/dummy`. Run `parcela up --detach` and open https://ui.localhost.
-Parcela starts Rails (with live reload through Hotwire Spark) and the Tailwind watcher.
-`parcela down` stops this environment.
-
-`bin/rails kiln:build` exports every docs route to `docs/`, which Cloudflare serves at ui.lostcoords.com, with
-[Kiln](https://github.com/davafons/kiln): pages, blocks, the token reference, the machine-readable API and
-assets. Param sources for the component and block pages live in `test/dummy/config/kiln.rb`, and a route
-without one fails the build. `bin/rails kiln:serve` serves the export the way Cloudflare does. CI runs
-`bin/rails kiln:build` and fails when `docs/` changes, and checks that every public rendering helper has a
-runnable example.
 
 ## Development
 
 ```sh
 bundle install && npm ci
-bin/rails server            # the dummy app in test/dummy
-bin/rails tailwindcss:build
-bin/test
-bin/lint
-npx playwright install chromium   # once
-bin/browser-test            # every suite in test/browser, headless, against its own docs server
-bin/browser-test sheets     # one suite; BASE_URL=https://ui.localhost reuses a running server
+bin/rails server              # the docs app in test/dummy
+bin/test                      # Ruby tests
+node --test test/unit/*.test.js
+bin/lint                      # rubocop, biome, stylelint and bin/house-rules
+npx playwright install        # once
+bin/browser-test --project=chromium test/browser/dialog.spec.js
+bin/visual-diff v0.17.1 dialog   # example panels against a ref, pixel by pixel
 ```
 
-The icon catalog and its MIT license live in `vendor/heroicons`. Regenerate them from the pinned
+The icon catalog and its MIT license live in `vendor/heroicons`; regenerate them from the pinned
 upstream archive with `ruby bin/update-icons`.
