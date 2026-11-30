@@ -7,7 +7,7 @@ end %>
 <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-[1.15fr_1fr_0.85fr]">
   <div class="flex min-w-0 flex-col gap-4">
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-workspace-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-workspace-title" } do %>
         <%= render "showcase/bento_header", id: "workspace", title: "Workspace settings", component: :field %>
         <div class="flex flex-1 flex-col justify-between gap-4">
           <div class="flex items-center justify-between gap-3">
@@ -35,14 +35,14 @@ end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-activity-title" } do %>
-        <%= render "showcase/bento_header", id: "activity", title: "Recent activity", component: :table %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-activity-title" } do %>
+        <%= render "showcase/bento_header", id: "activity", title: "Activity", component: :table %>
         <div class="flex flex-1 items-center"><%= render_example.call(:table, :table, "bento-activity-table") %></div>
       <% end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-code-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-code-title" } do %>
         <%= render "showcase/bento_header", id: "code", title: "Share and explain", component: :code_block %>
         <div class="flex flex-col gap-3">
           <%= render_example.call(:code_block, :code_block, "bento-code-example") %>
@@ -53,7 +53,7 @@ end %>
   </div>
   <div class="flex min-w-0 flex-col gap-4">
     <article class="min-w-0">
-      <%= lc_card class: lc_stack_class, aria: { labelledby: "bento-invite-title" } do %>
+      <%= lc_card as: :section, class: lc_stack_class, aria: { labelledby: "bento-invite-title" } do %>
         <%= lc_icon_badge shape: :circle, icon: "user-plus", tone: :primary, size: :lg%>
         <%= render "showcase/bento_header", id: "invite", title: "Invite a teammate", component: :field %>
         <p class="text-sm text-muted-foreground">Invite someone to your workspace.</p>
@@ -68,7 +68,7 @@ end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-overview-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-overview-title" } do %>
         <%= render "showcase/bento_header", id: "overview", title: "Project overview", component: :toggle_group %>
         <div class="flex flex-1 flex-col justify-between gap-4">
           <div class="flex items-center justify-between gap-3">
@@ -84,7 +84,7 @@ end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-feedback-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-feedback-title" } do %>
         <%= render "showcase/bento_header", id: "feedback", title: "Feedback and loading", component: :alert %>
         <div class="flex flex-1 flex-col justify-between gap-3">
           <div class="flex flex-wrap gap-2"><%= lc_alert "Changes saved.", tone: :success %><%= lc_alert "That name is already taken." %></div>
@@ -96,7 +96,7 @@ end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-emoji-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-emoji-title" } do %>
         <%= render "showcase/bento_header", id: "emoji", title: "Add a little personality", component: :emoji %>
         <div class="flex flex-1 items-center justify-center"><%= render_example.call(:emoji, :html, "bento-emoji-picker") %></div>
       <% end %>
@@ -104,7 +104,7 @@ end %>
   </div>
   <div class="flex min-w-0 flex-col gap-4 md:col-span-2 md:grid md:grid-cols-2 xl:col-span-1 xl:flex">
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-team-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-team-title" } do %>
         <%= render "showcase/bento_header", id: "team", title: "Team", component: :avatar %>
         <div class="flex flex-1 flex-col justify-between gap-3">
           <% { "Alex Lee" => ["AL", "Owner", "bg-success-soft"], "Sam Kim" => ["SK", "Editor", "bg-warning-soft"], "Jamie Reed" => ["JR", "Editor", "bg-destructive-soft"] }.each do |name, (initials, role, tone)| %>
@@ -120,7 +120,7 @@ end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-actions-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-actions-title" } do %>
         <%= render "showcase/bento_header", id: "actions", title: "Quick actions", component: :menu %>
         <div class="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-2">
           <%= render_example.call(:menu, :row_menu, "bento-actions-menu") %>
@@ -132,14 +132,14 @@ end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-empty-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-empty-title" } do %>
         <%= render "showcase/bento_header", id: "empty", title: "A clear starting point", component: :empty_state %>
         <%= render_example.call(:empty_state, :empty_state, "bento-empty-projects") %>
       <% end %>
     </article>
 
     <article class="flex min-w-0">
-      <%= lc_card class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-motion-title" } do %>
+      <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-motion-title" } do %>
         <%= render "showcase/bento_header", id: "motion", title: "Small, clear motion", component: :foundations %>
         <div class="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-3">
           <%= render_example.call(:foundations, :motion_controls, "bento-motion-controls") %>

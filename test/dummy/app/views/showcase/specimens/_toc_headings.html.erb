@@ -5,6 +5,6 @@
   <p>The list and the links come from the same HTML.</p>
 <% end %>
 <div class="flex w-full flex-col gap-section sm:flex-row-reverse sm:items-start">
-  <%= lc_toc headings: article, class: "w-full sm:max-w-44" %>
+  <%= lc_toc label: "In this article", headings: article, class: "w-full sm:max-w-44" %>
   <%= lc_prose(anchors: true) { article } %>
 </div>

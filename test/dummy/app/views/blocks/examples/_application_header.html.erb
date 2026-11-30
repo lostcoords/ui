@@ -12,7 +12,7 @@
     <%= header.actions do %>
       <span class="hidden sm:inline-flex"><%= lc_badge "Personal workspace" %></span>
       <div class="relative" data-controller="lc-menu">
-        <button class="<%= lc_icon_button_class(shape: :circle, size: :sm) %>" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-menu" data-lc-menu-target="trigger" data-action="lc-menu#toggle">
+        <button class="<%= lc_icon_button_class(shape: :circle, size: :sm) %>" type="button" aria-label="AL, account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-menu" data-lc-menu-target="trigger" data-action="lc-menu#toggle">
           <%= lc_avatar "AL", size: :sm, class: "bg-primary-soft text-primary" %>
         </button>
         <div id="header-account-menu" class="<%= lc_menu_popover_class %>" role="menu" aria-label="Account" data-lc-menu-target="popover">

@@ -1,11 +1,9 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class SidebarTest < ActionView::TestCase
-    def fragment(html) = Nokogiri::HTML.fragment(html)
-
+  class SidebarTest < HelperTest
     def sidebar(**options)
-      fragment(render(inline: <<~ERB, locals: { options: options }))
+      fragment(view.render(inline: <<~ERB, locals: { options: options }))
         <%= lc_sidebar(**options) do |sidebar| %>
           <%= sidebar.header do %><a href="/">Acme</a><% end %>
           <%= sidebar.body do %>

@@ -1,13 +1,12 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class TimeTest < ActiveSupport::TestCase
+  class TimeTest < HelperTest
     setup do
-      @view = ApplicationController.new.view_context
       @now = Time.utc(2026, 11, 4, 12)
     end
 
-    def render_time(value, **options) = Nokogiri::HTML.fragment(@view.lc_time(value, now: @now, **options)).at_css("time[data-slot=time]")
+    def render_time(value, **options) = fragment(view.lc_time(value, now: @now, **options)).at_css("time[data-slot=time]")
 
     test "recent times read as X shows them" do
       assert_equal "now", render_time(@now - 30.seconds).text
@@ -41,8 +40,8 @@ module Lostcoords::Ui
     end
 
     test "lc_time needs a time" do
-      assert_raises(ArgumentError) { @view.lc_time("yesterday") }
-      assert_raises(ArgumentError) { @view.lc_time(nil) }
+      assert_raises(ArgumentError) { view.lc_time("yesterday") }
+      assert_raises(ArgumentError) { view.lc_time(nil) }
     end
   end
 end

@@ -21,7 +21,7 @@
   <header class="<%= lc_stack_class(gap: :heading) %>">
     <div class="flex items-center justify-between gap-4">
       <%= lc_breadcrumb [ [ "Components", "/" ], @section.title ] %>
-      <%= lc_pager **pages, label: "Components", compact: true %>
+      <%= lc_pager **pages, label: "Previous and next component", compact: true %>
     </div>
     <%= lc_heading @section.title, level: 1, size: :title %>
     <p class="<%= lc_text_class(tone: :muted, extra: "text-pretty") %>"><%= Showcase.description(@section.id) %></p>
@@ -41,6 +41,6 @@
     <% end %>
   <% end %>
   <%= render "showcase/api", section: @section %>
-  <%= lc_pager **pages, label: "Components" %>
+  <%= lc_pager **pages, label: "Previous and next component, end of page" %>
 </div>
 <% end %>

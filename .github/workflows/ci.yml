@@ -7,7 +7,8 @@ on:
   workflow_call:
 
 jobs:
-  # bin/ci runs these checks locally and signs the commit off; a signed-off commit skips them here.
+  # bin/ci runs these checks locally and signs the commit off. Only the Release workflow skips them for a
+  # signed-off commit; a push or a pull request always runs them.
   signoff:
     runs-on: ubuntu-24.04
     permissions:
@@ -20,6 +21,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STATUS_URL: repos/${{ github.repository }}/commits/${{ github.sha }}/status
         run: |
+          if [ "$GITHUB_EVENT_NAME" != push ] || [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "state=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           state=$(gh api "$STATUS_URL" --jq '[.statuses[] | select(.context == "signoff")][0].state // "none"') || state=unreadable
           echo "state=$state" >> "$GITHUB_OUTPUT"
           if [ "$state" = success ]; then
@@ -44,6 +49,7 @@ jobs:
       - run: npm ci
       - run: bin/lint
       - run: bin/test
+      - run: node --test "test/unit/*.test.js"
 
   browser:
     needs: signoff
@@ -59,21 +65,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps chromium webkit firefox
       - run: bin/rails tailwindcss:build
       - run: bin/browser-test
-
-  docs:
-    needs: signoff
-    if: needs.signoff.outputs.state != 'success'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - run: SKIP_BUILD=1 bin/browser-test --project=docs
+      - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          bundler-cache: true
-      - run: bin/rails kiln:build
-      - name: Fail when the committed docs/ export is stale
-        run: |
-          git status --porcelain docs
-          test -z "$(git status --porcelain docs)"
+          name: browser-traces
+          path: test/dummy/tmp/browser-test
+          retention-days: 7

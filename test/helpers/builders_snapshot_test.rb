@@ -1,7 +1,7 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class BuildersSnapshotTest < ActiveSupport::TestCase
+  class BuildersSnapshotTest < HelperTest
     SNAPSHOT = {
       "lc_button_class(variant: :outline)" => "inline-flex items-center justify-center gap-related rounded-pill font-sans whitespace-nowrap no-underline cursor-pointer transition-[background-color,border-color,color,box-shadow,transform,translate,scale,filter] duration-(--lc-motion-control) ease-(--lc-ease-out) motion-safe:lc-enabled:hover:-translate-y-px motion-safe:lc-enabled:active:translate-y-px active:shadow-none lc-disabled:cursor-not-allowed lc-pending:cursor-progress lc-disabled:shadow-none lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_10%,transparent)] lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] [&_svg]:block [&_svg:not([class*='size-'])]:size-[1.1em] [&_svg]:shrink-0 h-control-md px-4 has-[>[data-icon=inline-start]]:ps-3.5 has-[>[data-icon=inline-end]]:pe-3.5 text-label border border-border bg-transparent text-(--lc-button-ink,var(--foreground)) lc-enabled:hover:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] lc-enabled:active:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] aria-expanded:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))]",
       "lc_tw(\"p-2 p-4\", nil, [\"m-1\"])" => "p-4 m-1",

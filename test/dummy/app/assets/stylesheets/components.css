@@ -81,8 +81,6 @@
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
-  opacity: calc(0.6 + 0.4 * var(--picker-shift-weight));
-  transition: opacity 240ms ease;
 }
 
 .component-picker__body {
@@ -105,13 +103,18 @@
   letter-spacing: -0.035em;
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: calc(0.5 + 0.5 * var(--picker-shift-weight));
+  /* Far rows fade from the ink to the muted ink, never below it, so every title keeps 4.5:1. */
+  color: color-mix(
+    in oklab,
+    var(--foreground) calc(100% * var(--picker-shift-weight)),
+    var(--muted-foreground)
+  );
   transform: translateX(calc(var(--picker-shift) * var(--picker-shift-weight)))
     scale(calc(1 + var(--picker-growth) * var(--picker-scale-weight)));
   transform-origin: left center;
   transition:
     transform 420ms var(--picker-ease),
-    opacity 240ms ease;
+    color 240ms ease;
 }
 
 .component-picker__description {
@@ -143,8 +146,7 @@
 @media (prefers-reduced-motion: reduce) {
   .component-picker__title,
   .component-picker__description,
-  .component-picker__arrow,
-  .component-picker__number {
+  .component-picker__arrow {
     transform: none;
     transition: none;
   }

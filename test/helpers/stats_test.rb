@@ -1,14 +1,7 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class StatsTest < ActiveSupport::TestCase
-    setup do
-      @view = ApplicationController.new.view_context
-    end
-
-    def fragment(html) = Nokogiri::HTML.fragment(html)
-    def render(erb) = fragment(@view.render(inline: erb))
-
+  class StatsTest < HelperTest
     test "stats are a description list, each label before its value" do
       list = render(<<~ERB).at_css("dl[data-slot=stats]")
         <%= lc_stats class: "justify-end" do %>
@@ -40,12 +33,12 @@ module Lostcoords::Ui
     end
 
     test "stats reject unknown options" do
-      assert_raises(ArgumentError) { @view.lc_stats(columns: 2) { "" } }
-      assert_raises(ArgumentError) { @view.lc_stats(layout: :grid, columns: 5) { "" } }
-      assert_raises(ArgumentError) { @view.lc_stats(layout: :list) { "" } }
-      assert_raises(ArgumentError) { @view.lc_stat(1, label: "Likes", tone: :like) }
-      assert_raises(ArgumentError) { @view.lc_stat(1, label: "") }
-      assert_raises(ArgumentError) { @view.lc_stat(label: "Likes") }
+      assert_raises(ArgumentError) { view.lc_stats(columns: 2) { "" } }
+      assert_raises(ArgumentError) { view.lc_stats(layout: :grid, columns: 5) { "" } }
+      assert_raises(ArgumentError) { view.lc_stats(layout: :list) { "" } }
+      assert_raises(ArgumentError) { view.lc_stat(1, label: "Likes", tone: :like) }
+      assert_raises(ArgumentError) { view.lc_stat(1, label: "") }
+      assert_raises(ArgumentError) { view.lc_stat(label: "Likes") }
     end
   end
 end

@@ -1,13 +1,9 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class SearchTest < ActiveSupport::TestCase
-    setup do
-      @view = ActionController::Base.new.view_context
-    end
-
+  class SearchTest < HelperTest
     test "the trigger takes the attributes and opens a labelled full-screen dialog" do
-      fragment = Nokogiri::HTML.fragment(@view.lc_search(label: "Search <projects>", class: "w-96", data: { turbo: false }) { @view.tag.p("Recent") })
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search <projects>", class: "w-96", data: { turbo: false }) { view.tag.p("Recent") })
       root = fragment.at_css("[data-slot=search]")
       trigger = fragment.at_css("[data-slot=search-trigger]")
       dialog = fragment.at_css("dialog")
@@ -32,7 +28,7 @@ module Lostcoords::Ui
     end
 
     test "src makes the field a GET form that names the query parameter" do
-      fragment = Nokogiri::HTML.fragment(@view.lc_search(label: "Search", src: "/search", param: "query", id: "site-search", shortcut: nil))
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", src: "/search", param: "query", id: "site-search", shortcut: nil))
       form = fragment.at_css("form[role=search]")
 
       assert_equal "/search", form["action"]
@@ -45,10 +41,10 @@ module Lostcoords::Ui
     end
 
     test "groups and results render labelled sections of links" do
-      html = @view.lc_search_group("People", id: "people") do
-        @view.lc_search_result("Alex <Lee>", "/people/1", detail: "Designer", icon: "user", keywords: "alex@example.com")
+      html = view.lc_search_group("People", id: "people") do
+        view.lc_search_result("Alex <Lee>", "/people/1", detail: "Designer", icon: "user", keywords: "alex@example.com")
       end
-      group = Nokogiri::HTML.fragment(html).at_css("section")
+      group = fragment(html).at_css("section")
       result = group.at_css("a")
 
       assert_equal "People", group["aria-label"]
@@ -63,27 +59,27 @@ module Lostcoords::Ui
     end
 
     test "a result block replaces the title and detail" do
-      result = Nokogiri::HTML.fragment(@view.lc_search_result(nil, "/x") { @view.tag.strong("Custom") }).at_css("a")
+      result = fragment(view.lc_search_result(nil, "/x") { view.tag.strong("Custom") }).at_css("a")
 
       assert_equal "Custom", result.at_css("strong").text
       assert_nil result.at_css("[data-slot=search-result-title], [data-lc-search-keywords], [data-slot=icon-badge]")
     end
 
     test "labels are required" do
-      assert_raises(ArgumentError) { @view.lc_search(label: "") }
-      assert_raises(ArgumentError) { @view.lc_search_group("") }
-      assert_raises(ArgumentError) { @view.lc_search_result("", "/x") }
-      assert_raises(ArgumentError) { @view.lc_search_result("Title", "") }
+      assert_raises(ArgumentError) { view.lc_search(label: "") }
+      assert_raises(ArgumentError) { view.lc_search_group("") }
+      assert_raises(ArgumentError) { view.lc_search_result("", "/x") }
+      assert_raises(ArgumentError) { view.lc_search_result("Title", "") }
     end
 
     test "search carries its empty note and prompt" do
-      fragment = Nokogiri::HTML.fragment(@view.lc_search(label: "Search", src: "/search", empty: "No results for %{query}", prompt: "Search your groups"))
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", src: "/search", empty: "No results for %{query}", prompt: "Search your groups"))
       assert_equal "No results for %{query}", fragment.at_css("[data-slot=search]")["data-lc-search-empty-value"]
       prompt = fragment.at_css("[data-slot=search-prompt][data-lc-search-target=prompt]")
       assert_equal "Search your groups", prompt.text
       assert prompt.key?("hidden")
-      assert_nil Nokogiri::HTML.fragment(@view.lc_search(label: "Search")).at_css("[data-slot=search-prompt]")
-      assert_raises(ArgumentError) { @view.lc_search(label: "Search", empty: "") }
+      assert_nil Nokogiri::HTML.fragment(view.lc_search(label: "Search")).at_css("[data-slot=search-prompt]")
+      assert_raises(ArgumentError) { view.lc_search(label: "Search", empty: "") }
     end
   end
 end

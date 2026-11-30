@@ -1,12 +1,8 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class CharCounterTest < ActiveSupport::TestCase
-    setup do
-      @view = ApplicationController.new.view_context
-    end
-
-    def counter(**options) = Nokogiri::HTML.fragment(@view.lc_char_counter(**options)).at_css("[data-slot=char-counter]")
+  class CharCounterTest < HelperTest
+    def counter(**options) = fragment(view.lc_char_counter(**options)).at_css("[data-slot=char-counter]")
 
     test "an empty counter is hidden and wired to its field" do
       ring = counter(max: 280, for: "post")

@@ -1,0 +1,66 @@
+require "test_helper"
+
+module Lostcoords::Ui
+  class PopoverTest < HelperTest
+    test "an optional blank popover title falls back to its trigger label" do
+      [ nil, "", "   " ].each do |title|
+        popover = fragment(view.lc_popover(id: "preferences", label: "Preferences", title: title) { "Content" })
+        assert_equal "preferences-trigger", popover.at_css("#preferences")["aria-labelledby"]
+        assert_equal "Preferences", popover.at_css("#preferences-trigger").text
+        assert_nil popover.at_css("h2")
+      end
+    end
+
+    test "popovers are labelled dialogs wired to their trigger" do
+      popup = view.lc_popover(id: "settings", label: "Settings", title: "Preferences", trigger_variant: :ghost) { view.lc_input(name: "theme") }
+      html = fragment(popup)
+      assert_equal "dialog", html.at_css("#settings")["role"]
+      assert_equal "-1", html.at_css("#settings")["tabindex"]
+      assert_equal "settings-title", html.at_css("#settings")["aria-labelledby"]
+      assert_equal "lc-popover#toggle", html.at_css("#settings-trigger")["data-action"]
+      assert_includes html.at_css("#settings-trigger")["class"].split, "bg-transparent"
+      assert_nil html.at_css("#settings")["trigger_variant"]
+    end
+
+    test "popovers reject an unknown alignment" do
+      assert_raises(ArgumentError) { view.lc_popover_class(align: :left) }
+    end
+
+    test "popovers take the shared trigger and placement options" do
+      build = ->(**options) { fragment(view.lc_popover(id: "panel", label: "Open", **options) { "" }) }
+      button = build.(trigger_variant: :ghost, trigger_size: :sm).at_css("#panel-trigger")
+      assert_equal %w[ghost sm], [ button["data-variant"], button["data-size"] ]
+      assert_includes button["class"].split, "h-control-sm"
+      assert_includes build.(trigger: :icon, trigger_size: :lg).at_css("#panel-trigger")["class"].split, "size-control-lg"
+      assert_includes build.(side: :top).at_css("#panel")["class"].split, "top-auto"
+      assert_raises(ArgumentError) { build.(trigger_variant: :nope) }
+      assert_raises(ArgumentError) { build.(trigger_size: :xl) }
+      assert_raises(ArgumentError) { build.(side: :left) }
+    end
+
+    test "a popover's trigger part renders its own element with the panel's wiring" do
+      popover = fragment(view.lc_popover(id: "total", label: "Total") do |panel|
+        panel.trigger { |attrs| view.tag.button(type: "button", title: "Paid so far", **attrs) { "Total ¥3,000" } }
+        "Body"
+      end)
+      trigger = popover.at_css("button#total-trigger")
+      assert_equal "Paid so far", trigger["title"]
+      assert_equal "dialog", trigger["aria-haspopup"]
+      assert_equal "lc-popover#toggle", trigger["data-action"]
+    end
+
+    test "a popover's root keeps its controller" do
+      popover = fragment(view.lc_popover(id: "note", label: "Note") { "Body" })
+      assert_equal "lc-popover", popover.at_css("div:has(> #note)")["data-controller"]
+    end
+
+    test "custom trigger content keeps the trigger wiring" do
+      html = fragment(view.lc_popover(id: "who", label: "Alex's profile", trigger: view.tag.span("AL")) { "Body" })
+      trigger = html.at_css("button#who-trigger")
+      assert_equal "AL", trigger.text
+      assert_equal "Alex's profile", trigger["aria-label"]
+      assert_equal "dialog", trigger["aria-haspopup"]
+      assert_equal "lc-popover#toggle", trigger["data-action"]
+    end
+  end
+end

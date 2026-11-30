@@ -1,13 +1,7 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class HovercardTest < ActiveSupport::TestCase
-    setup do
-      @view = ApplicationController.new.view_context
-    end
-
-    def render(erb) = Nokogiri::HTML.fragment(@view.render(inline: erb))
-
+  class HovercardTest < HelperTest
     test "a hover card wires its trigger and keeps the card out of the accessibility tree" do
       html = render(<<~ERB)
         <%= lc_hovercard content: tag.span("Ada", class: "card"), side: :top do |card| %><%= link_to "Ada", "/ada", **card %><% end %>
@@ -31,10 +25,10 @@ module Lostcoords::Ui
     end
 
     test "a hover card needs one source and a trigger" do
-      assert_raises(ArgumentError) { @view.lc_hovercard(src: "/a", content: "b") { "x" } }
-      assert_raises(ArgumentError) { @view.lc_hovercard { "x" } }
-      assert_raises(ArgumentError) { @view.lc_hovercard(content: "b") }
-      assert_raises(ArgumentError) { @view.lc_hovercard(content: "b", side: :left) { "x" } }
+      assert_raises(ArgumentError) { view.lc_hovercard(src: "/a", content: "b") { "x" } }
+      assert_raises(ArgumentError) { view.lc_hovercard { "x" } }
+      assert_raises(ArgumentError) { view.lc_hovercard(content: "b") }
+      assert_raises(ArgumentError) { view.lc_hovercard(content: "b", side: :left) { "x" } }
     end
   end
 end

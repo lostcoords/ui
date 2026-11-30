@@ -1,7 +1,8 @@
 <%# locals: (tokens:, id:) %>
-<div class="overflow-x-auto">
+<% caption = id == "theme-color-table" ? "Theme colors" : "Style settings" %>
+<div class="overflow-x-auto" tabindex="0" role="region" aria-label="<%= caption %>">
   <%= lc_table id: id, class: "min-w-[42rem]" do %>
-    <caption class="sr-only"><%= id == "theme-color-table" ? "Theme colors" : "Style settings" %></caption>
+    <caption class="sr-only"><%= caption %></caption>
     <thead>
       <tr>
         <th scope="col" class="text-start">CSS property</th>

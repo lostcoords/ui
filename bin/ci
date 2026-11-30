@@ -1,8 +1,9 @@
 #!/usr/bin/env ruby
 # Runs every check the CI workflow runs, on a clean working copy at main. When they all pass it
 # pushes main and signs the commit off on GitHub, so CI and the Release workflow skip their own
-# checks for it. A release is then: bump the version, describe the change, bin/rails kiln:build,
-# bin/ci, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`.
+# checks for it. A release is then: bump the version, describe the change, bin/ci, then
+# `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The docs export in docs/ is a
+# build product: bin/browser-test builds it for the specs, and the Deploy workflow builds it to publish.
 require "bundler/setup"
 require "active_support"
 require "active_support/continuous_integration"
@@ -14,10 +15,10 @@ ActiveSupport::ContinuousIntegration.run do
 
   step "Style: Lint", "bin/lint"
   step "Tests: Ruby", "bin/test"
+  step "Tests: JavaScript units", %(node --test "test/unit/*.test.js")
   step "Assets: Build styles", "bin/rails tailwindcss:build"
   step "Tests: Browser", "bin/browser-test"
-  step "Docs: Export", "bin/rails kiln:build"
-  step "Docs: Export committed", 'test -z "$(jj diff -r @ --name-only -- docs)"'
+  step "Tests: Docs site", "SKIP_BUILD=1 bin/browser-test --project=docs"
 
   if success?
     step "Release: Tree still matches main", "bin/release-gate working-copy"

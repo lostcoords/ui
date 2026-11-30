@@ -1,0 +1,248 @@
+import { expect, near, test, visit } from "./support.js"
+
+test.describe("search", () => {
+  test.describe("the docs search", () => {
+    const dialog = (page) => page.locator("dialog[aria-label='Search documentation']")
+    const input = (page) => page.getByRole("searchbox", { name: "Search documentation" })
+    const results = (page) => page.locator("dialog[open] [data-slot=search-result]:visible")
+    // Opens search from its trigger and waits for the rows an empty query lists.
+    const open = async (page) => {
+      await page.getByRole("button", { name: "Search documentation" }).click()
+      await expect(results(page).first()).toBeVisible()
+    }
+    const isOpen = (page) => dialog(page).evaluate((element) => element.open)
+    // mod+k: Command where the page reports an Apple platform, Control elsewhere.
+    const pressShortcut = async (page) => {
+      const apple = await page.evaluate(() =>
+        /mac|iphone|ipad|ipod/i.test(
+          navigator.userAgentData?.platform || navigator.platform || navigator.userAgent,
+        ),
+      )
+      await page.keyboard.press(apple ? "Meta+k" : "Control+k")
+    }
+
+    test.beforeEach(async ({ page }) => {
+      await visit(page, "installation")
+    })
+
+    test("Opening search focuses the field", async ({ page }) => {
+      await open(page)
+      await expect(input(page)).toBeFocused()
+    })
+
+    test("A query with no results says so", async ({ page }) => {
+      await open(page)
+      await input(page).fill("zzzz nothing")
+      await expect(page.getByText("No results", { exact: true })).toBeVisible()
+    })
+
+    test("The result count is announced", async ({ page }) => {
+      await open(page)
+      await input(page).fill("zzzz nothing")
+      await expect(page.getByRole("status").filter({ hasText: "0 results" })).toHaveCount(1)
+    })
+
+    test("Arrow Down moves to the first result", async ({ page }) => {
+      await open(page)
+      await input(page).fill("switch themes")
+      await expect(results(page).first()).toHaveAttribute("href", "/theming#dark-mode")
+      await page.keyboard.press("ArrowDown")
+      await expect
+        .poll(() => page.evaluate(() => document.activeElement.getAttribute("href")))
+        .toBe("/theming#dark-mode")
+    })
+
+    test("Enter in the field opens the top result", async ({ page }) => {
+      await open(page)
+      await input(page).fill("switch themes")
+      await expect(results(page).first()).toHaveAttribute("href", "/theming#dark-mode")
+      await page.keyboard.press("ArrowDown")
+      await expect(results(page).first()).toBeFocused()
+      await page.keyboard.press("ArrowUp")
+      await expect(input(page)).toBeFocused()
+      await page.keyboard.press("Enter")
+      await expect(page).toHaveURL(/theming#dark-mode$/)
+    })
+
+    test("The keyboard shortcut opens search", async ({ page }) => {
+      await pressShortcut(page)
+      await expect.poll(() => isOpen(page)).toBe(true)
+    })
+
+    test("Escape closes search", async ({ page }) => {
+      await pressShortcut(page)
+      await expect.poll(() => isOpen(page)).toBe(true)
+      await page.keyboard.press("Escape")
+      await expect.poll(() => isOpen(page)).toBe(false)
+    })
+  })
+
+  // lc_search filtering the rows rendered in its block, on its own docs page.
+  test.describe("rows in the block", () => {
+    const trigger = (page) =>
+      page.getByRole("button", { name: "Search the workspace", exact: true })
+    const dialog = (page) => page.getByRole("dialog", { name: "Search the workspace", exact: true })
+    const field = (page) => dialog(page).getByRole("searchbox")
+    const open = async (page) => {
+      await trigger(page).click()
+      await expect(dialog(page)).toBeVisible()
+    }
+
+    test.beforeEach(async ({ page }) => {
+      await visit(page, "components/search")
+    })
+
+    test("An empty query shows every row in the block", async ({ page }) => {
+      await open(page)
+      await expect(dialog(page).locator("[data-slot=search-result]:visible")).toHaveCount(4)
+    })
+
+    test("Filtering shows the empty note with the query", async ({ page }) => {
+      await open(page)
+      await field(page).fill("no-such-workspace-item")
+      await expect(
+        dialog(page).getByText("Nothing matches no-such-workspace-item", { exact: true }),
+      ).toBeVisible()
+    })
+
+    test("Keywords match, and groups without a match hide", async ({ page }) => {
+      await open(page)
+      await field(page).fill("brand")
+      await expect(dialog(page).locator("[data-slot=search-group]:visible")).toHaveCount(1)
+      const rows = await dialog(page).locator("[data-slot=search-result]:visible").allTextContents()
+      expect(rows.join(" ")).toContain("Fieldwork")
+    })
+
+    test("Enter opens the only result", async ({ page }) => {
+      await open(page)
+      await field(page).fill("alex")
+      await expect(dialog(page).locator("[data-slot=search-result]:visible")).toHaveCount(1)
+      await page.keyboard.press("Enter")
+      await expect(page).toHaveURL(/#alex-lee$/)
+    })
+
+    test("Clear empties the field", async ({ page }) => {
+      await open(page)
+      await field(page).fill("alex")
+      await dialog(page).getByRole("button", { name: "Clear search", exact: true }).click()
+      await expect(field(page)).toHaveValue("")
+    })
+
+    test("Closing returns focus to the trigger", async ({ page }) => {
+      await open(page)
+      await page.keyboard.press("Escape")
+      await expect(dialog(page)).toBeHidden()
+      await expect(trigger(page)).toBeFocused()
+    })
+
+    // The same search answered by a server: the notes wait for the answer instead of flashing.
+    test.describe("answered by a server", () => {
+      const note = (page) => dialog(page).locator("[data-slot=search-empty]")
+      // Routes /remote-search and holds each request until the test answers its query.
+      const server = async (page) => {
+        const held = new Map()
+        const asked = new Map()
+        await page.route(
+          (url) => url.pathname === "/remote-search",
+          async (route) => {
+            const query = new URL(route.request().url()).searchParams.get("q")
+            await new Promise((resolve) => {
+              held.set(query, resolve)
+              asked.get(query)?.()
+            })
+            await route.fulfill({
+              contentType: "text/html",
+              body:
+                query === "field"
+                  ? '<a data-slot="search-result" data-lc-search-target="result" href="#fieldwork">Fieldwork</a>'
+                  : "",
+            })
+          },
+        )
+        await page.evaluate(() => {
+          document.querySelector(
+            "[data-slot=search]:has(dialog[aria-label='Search the workspace'])",
+          ).dataset.lcSearchSrcValue = "/remote-search"
+        })
+        const arrived = async (query) => {
+          if (!held.has(query)) await new Promise((resolve) => asked.set(query, resolve))
+        }
+        return {
+          arrived,
+          async answer(query) {
+            await arrived(query)
+            held.get(query)()
+          },
+        }
+      }
+      const busy = (page) => page.locator("dialog[open] [data-slot=search-panel][aria-busy=true]")
+
+      test("While the server answers, the empty note waits", async ({ page }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("nothing-here")
+        await remote.arrived("nothing-here")
+        await expect(busy(page)).toHaveCount(1)
+        await expect(note(page)).toBeHidden()
+      })
+
+      test("An empty answer shows the empty note", async ({ page }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("nothing-here")
+        await remote.answer("nothing-here")
+        await expect(
+          dialog(page).getByText("Nothing matches nothing-here", { exact: true }),
+        ).toBeVisible()
+      })
+
+      test("Results from the server replace the note", async ({ page }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("nothing-here")
+        await remote.answer("nothing-here")
+        await expect(note(page)).toBeVisible()
+        await field(page).fill("field")
+        await remote.answer("field")
+        await expect(dialog(page).locator("a[href='#fieldwork']")).toBeVisible()
+        await expect(note(page)).toBeHidden()
+      })
+    })
+  })
+
+  // The trigger is a filled pill from sm up and a plain icon button on phones.
+  test.describe("the trigger", () => {
+    const look = async (page) => {
+      await visit(page, "components/search")
+      return page
+        .locator(
+          "[data-slot=search]:has(dialog[aria-label='Search the workspace']) [data-slot=search-trigger]",
+        )
+        .evaluate((trigger) => {
+          const rect = trigger.getBoundingClientRect()
+          return {
+            fill: getComputedStyle(trigger).backgroundColor,
+            width: rect.width,
+            height: rect.height,
+          }
+        })
+    }
+
+    test("the search trigger is a filled pill from sm up", async ({ page }) => {
+      const pill = await look(page)
+      expect(pill.fill, JSON.stringify(pill)).not.toBe("rgba(0, 0, 0, 0)")
+      expect(pill.width, JSON.stringify(pill)).toBeGreaterThan(200)
+    })
+
+    test.describe("on a phone", () => {
+      test.use({ viewport: { width: 390, height: 844 } })
+
+      test("the search trigger is a plain icon button on phones", async ({ page }) => {
+        const icon = await look(page)
+        expect(icon.fill, JSON.stringify(icon)).toBe("rgba(0, 0, 0, 0)")
+        expect(near(icon.width, icon.height), JSON.stringify(icon)).toBe(true)
+        expect(icon.width, JSON.stringify(icon)).toBeLessThan(60)
+      })
+    })
+  })
+})

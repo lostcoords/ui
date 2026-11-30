@@ -1,0 +1,171 @@
+import { expect, test, visit } from "./support.js"
+
+// Five long labels at 320px, in English and Japanese: the dock fits its pill, no label is cut
+// short with an ellipsis, Japanese words stay whole, and every cell is the same height. An
+// English word too long for its cell hyphenates; a browser without an English hyphenation
+// dictionary has nowhere to break it, so there the label check is skipped.
+test.describe("a dock with long labels", () => {
+  test.use({ viewport: { width: 320, height: 700 } })
+
+  const labels = {
+    en: ["Settlements", "Transactions", "Statistics", "Recurring", "Attachments"],
+    ja: ["精算", "取引履歴", "統計情報", "メンバー一覧", "添付ファイル"],
+  }
+  const fit = async (page, lang) => {
+    await visit(page, "components/nav_list")
+    return page.evaluate(
+      ({ lang, words }) => {
+        const nav = document.querySelector('main nav[data-slot=nav-list][data-layout="dock"]')
+        const list = nav.querySelector("ul")
+        while (list.children.length < words.length) {
+          const copy = list.lastElementChild.cloneNode(true)
+          copy.querySelector("a").removeAttribute("aria-current")
+          list.append(copy)
+        }
+        nav.lang = lang
+        const links = [...nav.querySelectorAll("a")]
+        links.forEach((link, i) => {
+          link.querySelector("span").textContent = words[i]
+        })
+        const probe = document.createElement("span")
+        probe.lang = lang
+        Object.assign(probe.style, { display: "inline-block", width: "3em", hyphens: "auto" })
+        probe.textContent = "hyphenation"
+        document.body.append(probe)
+        const hyphenates = probe.scrollWidth <= probe.clientWidth + 1
+        probe.remove()
+        const box = nav.getBoundingClientRect()
+        const heights = links.map((link) => link.getBoundingClientRect().height)
+        return {
+          hyphenates,
+          inView: box.left >= 0 && box.right <= window.innerWidth,
+          listFits: list.scrollWidth <= list.clientWidth + 1,
+          labelsInside: links.every((link) => {
+            const cell = link.getBoundingClientRect()
+            const label = link.querySelector("span").getBoundingClientRect()
+            return label.left >= cell.left - 0.5 && label.right <= cell.right + 0.5
+          }),
+          noEllipsis: links.every(
+            (link) => getComputedStyle(link.querySelector("span")).textOverflow !== "ellipsis",
+          ),
+          equal: Math.max(...heights) - Math.min(...heights) < 1,
+        }
+      },
+      { lang, words: labels[lang] },
+    )
+  }
+
+  for (const lang of Object.keys(labels)) {
+    test(`${lang}: a five-item dock with long labels fits its pill at 320, without an ellipsis, its cells one height`, async ({
+      page,
+    }) => {
+      const result = await fit(page, lang)
+      expect(result, JSON.stringify(result)).toMatchObject({
+        inView: true,
+        listFits: true,
+        noEllipsis: true,
+        equal: true,
+      })
+    })
+
+    test(`${lang}: every label wraps inside its cell`, async ({ page }) => {
+      const result = await fit(page, lang)
+      test.skip(
+        lang !== "ja" && !result.hyphenates,
+        "this browser has no hyphenation dictionary for the language",
+      )
+      expect(result.labelsInside, JSON.stringify(result)).toBe(true)
+    })
+  }
+})
+
+test.describe("nav list layouts", () => {
+  const row = 'main nav[data-slot=nav-list][data-layout="row"]'
+  const dock = 'main nav[data-slot=nav-list][data-layout="dock"]'
+  // The indicator is placed and its box is the current link's box.
+  const indicatorOnCurrent = (page, selector) =>
+    expect
+      .poll(() =>
+        page.evaluate((selector) => {
+          const nav = document.querySelector(selector)
+          const indicator = nav.querySelector("[data-slot=nav-indicator]").getBoundingClientRect()
+          const current = nav.querySelector("[aria-current=page]").getBoundingClientRect()
+          return (
+            nav.hasAttribute("data-indicator") &&
+            ["left", "top", "width", "height"].every(
+              (side) => Math.abs(indicator[side] - current[side]) < 1,
+            )
+          )
+        }, selector),
+      )
+      .toBe(true)
+  const dockLayout = (page) =>
+    page.evaluate((selector) => {
+      const link = document.querySelector(`${selector} a`)
+      const icon = link.querySelector("svg").getBoundingClientRect()
+      const label = link.querySelector("span").getBoundingClientRect()
+      const widths = [...document.querySelectorAll(`${selector} a`)].map(
+        (a) => a.getBoundingClientRect().width,
+      )
+      return {
+        iconBottom: icon.bottom,
+        labelTop: label.top,
+        height: link.getBoundingClientRect().height,
+        widths,
+      }
+    }, dock)
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/nav_list")
+  })
+
+  test("the indicator covers the current link once placed", async ({ page }) => {
+    await indicatorOnCurrent(page, row)
+  })
+
+  test("with the indicator placed the current link drops its own fill", async ({ page }) => {
+    await indicatorOnCurrent(page, row)
+    await expect(page.locator(`${row} [aria-current=page]`)).toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    )
+  })
+
+  test("clicking a link makes it current", async ({ page }) => {
+    const activity = page.locator(`${row} a[href="#activity"]`)
+    await activity.click()
+    await expect(activity).toHaveAttribute("aria-current", "page")
+  })
+
+  test("the indicator slides to the clicked link", async ({ page }) => {
+    const activity = page.locator(`${row} a[href="#activity"]`)
+    await activity.click()
+    await expect(activity).toHaveAttribute("aria-current", "page")
+    await indicatorOnCurrent(page, row)
+  })
+
+  test("the indicator follows the current link right to left", async ({ page }) => {
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl"
+    })
+    const files = page.locator(`${row} a[href="#files"]`)
+    await files.click()
+    await expect(files).toHaveAttribute("aria-current", "page")
+    await indicatorOnCurrent(page, row)
+  })
+
+  test("the dock stacks each icon above its label", async ({ page }) => {
+    const layout = await dockLayout(page)
+    expect(layout.iconBottom, JSON.stringify(layout)).toBeLessThanOrEqual(layout.labelTop + 1)
+  })
+
+  test("dock cells share the width", async ({ page }) => {
+    const { widths } = await dockLayout(page)
+    expect(Math.max(...widths) - Math.min(...widths), JSON.stringify(widths)).toBeLessThan(1)
+  })
+
+  test("dock links are at least 44px tall", async ({ page }) => {
+    const { height } = await dockLayout(page)
+    expect(height).toBeGreaterThanOrEqual(44)
+  })
+})

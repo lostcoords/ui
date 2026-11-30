@@ -1,14 +1,7 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class TabBarTest < ActiveSupport::TestCase
-    setup do
-      @view = ApplicationController.new.view_context
-    end
-
-    def fragment(html) = Nokogiri::HTML.fragment(html)
-    def render(erb) = fragment(@view.render(inline: erb))
-
+  class TabBarTest < HelperTest
     test "tabs are links in a labelled nav, the current one marked and underlined" do
       html = render(<<~ERB)
         <%= lc_tab_bar label: "Compose", class: "mt-4" do |bar| %>
@@ -41,10 +34,10 @@ module Lostcoords::Ui
     end
 
     test "a tab bar needs a label, a block and linked tabs" do
-      assert_raises(ArgumentError) { @view.lc_tab_bar(label: "") { "" } }
-      assert_raises(ArgumentError) { @view.lc_tab_bar(label: "Tabs") }
-      assert_raises(ArgumentError) { @view.lc_tab_bar(label: "Tabs") { |bar| bar.link("All", nil) } }
-      assert_raises(ArgumentError) { @view.lc_tab_bar(label: "Tabs") { |bar| bar.link("", "/") } }
+      assert_raises(ArgumentError) { view.lc_tab_bar(label: "") { "" } }
+      assert_raises(ArgumentError) { view.lc_tab_bar(label: "Tabs") }
+      assert_raises(ArgumentError) { view.lc_tab_bar(label: "Tabs") { |bar| bar.link("All", nil) } }
+      assert_raises(ArgumentError) { view.lc_tab_bar(label: "Tabs") { |bar| bar.link("", "/") } }
     end
   end
 end

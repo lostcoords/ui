@@ -1,0 +1,24 @@
+require "test_helper"
+
+module Lostcoords::Ui
+  class TocTest < HelperTest
+    test "tables of contents list links or rendered headings and spy on scroll" do
+      toc = render('<%= lc_toc do |toc| %><%= toc.link "Usage", "#usage" %><%= toc.link "Sizes", "#sizes", indent: true %><% end %>').at_css("nav")
+      assert_equal "lc-toc", toc["data-controller"]
+      assert_equal "On this page", toc["aria-label"]
+      assert_equal %w[#usage #sizes], toc.css("ul > li > a[data-lc-toc-target=link]").map { |link| link["href"] }
+      assert toc.at_css("> [data-lc-toc-target=indicator][aria-hidden=true]")
+      assert_nil toc.at_css("ul > span")
+
+      headings = fragment(view.lc_toc(headings: '<h2 id="a">A</h2><h3 id="b">B</h3><h4 id="c">C</h4><h2>No id</h2>'))
+      links = headings.css("a")
+      assert_equal %w[#a #b], links.map { |link| link["href"] }
+      assert_equal %w[A B], links.map(&:text)
+      assert_includes links.last["class"], "ps-[calc(var(--spacing-content)*2)]"
+
+      assert_raises(ArgumentError) { view.lc_toc }
+      assert_raises(ArgumentError) { view.lc_toc(headings: "<h2 id=a>A</h2>") { "" } }
+      assert_raises(ActionView::Template::Error) { render('<%= lc_toc do |toc| %><%= toc.link "Usage", "/usage" %><% end %>') }
+    end
+  end
+end

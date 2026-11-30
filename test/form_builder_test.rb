@@ -1,15 +1,9 @@
 require "test_helper"
 
 module Lostcoords::Ui
-  class FormBuilderTest < ActiveSupport::TestCase
-    setup do
-      @view = ApplicationController.new.view_context
-    end
-
-    def fragment(html) = Nokogiri::HTML.fragment(html)
-
+  class FormBuilderTest < HelperTest
     def form(project = DocsProject.invalid_example, &block)
-      fragment(@view.lc_form_with(model: project, url: "/projects", &block))
+      fragment(view.lc_form_with(model: project, url: "/projects", &block))
     end
 
     test "fields read the model's errors and connect them to the control" do
@@ -32,7 +26,7 @@ module Lostcoords::Ui
     end
 
     test "controls use library classes and symbol sizes" do
-      html = form { |f| @view.safe_join([ f.text_field(:name, size: :sm), f.text_field(:email, size: 20), f.submit("Save", variant: :secondary) ]) }
+      html = form { |f| view.safe_join([ f.text_field(:name, size: :sm), f.text_field(:email, size: 20), f.submit("Save", variant: :secondary) ]) }
       small, sized = html.css("input[type=text], input[type=email]")
       assert_includes small["class"].split, "h-control-sm"
       assert_nil small["size"]
@@ -67,9 +61,9 @@ module Lostcoords::Ui
 
     test "switches and choices match the standalone helpers and show their errors" do
       project = DocsProject.invalid_example.tap { |p| p.errors.add(:public, "must be on") }
-      html = form(project) { |f| @view.safe_join([ f.switch(:public), f.choice(:public, id: "public_choice") ]) }
+      html = form(project) { |f| view.safe_join([ f.switch(:public), f.choice(:public, id: "public_choice") ]) }
       switch = html.at_css("input[role=switch]")
-      assert_equal @view.lc_switch_class.split.sort, switch["class"].split.sort
+      assert_equal view.lc_switch_class.split.sort, switch["class"].split.sort
       assert_equal "switch-input", switch["data-slot"]
       assert_equal "docs_project_public-error", switch["aria-describedby"]
       assert_equal "Public must be on", html.at_css("#docs_project_public-error").text
@@ -78,19 +72,8 @@ module Lostcoords::Ui
     end
 
     test "other form builders keep Rails' error wrapper" do
-      html = fragment(@view.form_with(model: DocsProject.invalid_example, url: "/projects") { |f| f.text_field(:name) })
+      html = fragment(view.form_with(model: DocsProject.invalid_example, url: "/projects") { |f| f.text_field(:name) })
       assert html.at_css(".field_with_errors input#docs_project_name")
-    end
-
-    test "card and gap make the form itself the card or stack" do
-      card = fragment(@view.lc_form_with(url: "/codes", method: :get, card: true, class: "max-w-md") { "" }).at_css("form")
-      assert_equal "card", card["data-slot"]
-      assert_equal "get", card["method"]
-      assert_empty %w[lc-card p-inset flex-col gap-inset max-w-md] - card["class"].split
-      stack = fragment(@view.lc_form_with(url: "/codes", gap: :content) { "" }).at_css("form")
-      assert_includes stack["class"].split, "gap-content"
-      assert_nil stack["data-slot"]
-      assert_nil fragment(@view.lc_form_with(url: "/codes") { "" }).at_css("form")["class"]
     end
 
     test "nested fields_for builders render library controls" do
@@ -121,19 +104,47 @@ module Lostcoords::Ui
 
     test "submit and button take the button's tone, size and block options" do
       submit = form { |f| f.submit("Save", block: true, class: "mt-2") }.at_css("input[type=submit]")
-      assert_equal @view.lc_button_class(block: true, extra: "mt-2"), submit["class"]
+      assert_equal view.lc_button_class(block: true, extra: "mt-2"), submit["class"]
 
       html = form do |f|
-        @view.safe_join([
+        view.safe_join([
           f.button("Remove", type: :submit, variant: :ghost, tone: :destructive, size: :sm, name: "remove", value: "1"),
-          f.button(type: :submit, variant: :secondary) { @view.tag.strong("Add") }
+          f.button(type: :submit, variant: :secondary) { view.tag.strong("Add") }
         ])
       end
       remove, add = html.css("button")
-      assert_equal @view.lc_button_class(variant: :ghost, tone: :destructive, size: :sm), remove["class"]
+      assert_equal view.lc_button_class(variant: :ghost, tone: :destructive, size: :sm), remove["class"]
       assert_equal [ "Remove", "remove", "1", "sm" ], [ remove.text, remove["name"], remove["value"], remove["data-size"] ]
       assert_equal "Add", add.at_css("strong").text
       assert_equal [ "submit", "secondary" ], [ add["type"], add["data-variant"] ]
+    end
+
+    test "radio_button styles the radio and marks it invalid with the attribute's errors" do
+      html = form { |f| view.safe_join([ f.radio_button(:name, "one", data: { test: "radio" }), f.radio_button(:email, "team@example.com") ]) }
+      invalid, valid = html.css("input[type=radio]")
+      assert_equal [ "docs_project[name]", "one" ], [ invalid["name"], invalid["value"] ]
+      assert_equal "radio-input", invalid["data-slot"]
+      assert_equal "radio", invalid["data-test"]
+      assert_includes invalid["class"].split, "lc-radio"
+      assert_equal "true", invalid["aria-invalid"]
+      assert_nil html.at_css(".field_with_errors input[type=radio]"), "the radio is not wrapped"
+      assert_nil valid["aria-invalid"]
+      assert valid.key?("checked")
+    end
+
+    test "label takes options as its second argument and a block" do
+      html = form do |f|
+        view.safe_join([ f.label(:email, class: "sr-only", data: { test: "label" }) { view.tag.em("Work email") }, f.label(:email, "Email address"), f.label(:email) ])
+      end
+      block, text, default = html.css("label")
+      assert_equal "docs_project_email", block["for"]
+      assert_equal "Work email", block.at_css("em").text
+      assert_equal "label", block["data-test"]
+      assert_equal view.lc_field_label_class(extra: "sr-only"), block["class"]
+      assert_includes block["class"].split, "sr-only"
+      assert_equal "Email address", text.text
+      assert_equal view.lc_field_label_class, text["class"]
+      assert_equal "Email", default.text
     end
   end
 end

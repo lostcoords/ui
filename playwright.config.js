@@ -1,0 +1,48 @@
+// Browser tests run against the static docs export (bin/rails kiln:build), served by kiln:serve:
+// the same bytes ui.lostcoords.com serves, with no page rendering in the test path.
+//
+//   bin/browser-test                        build the export, then every kit spec in three engines
+//   bin/browser-test menu --project=webkit  one spec, one engine
+//   BASE_URL=https://ui.localhost npx playwright test   reuse a running server
+import { defineConfig, devices } from "@playwright/test"
+
+const port = process.env.PORT || "4318"
+const baseURL = process.env.BASE_URL || `http://127.0.0.1:${port}`
+const kit = /test\/browser\/[^/]+\.spec\.js$/
+const docs = /test\/docs\/browser\/[^/]+\.spec\.js$/
+
+export default defineConfig({
+  testDir: "test",
+  outputDir: "test/dummy/tmp/browser-test",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  // No retries: a retry hides the race it was added for.
+  retries: 0,
+  workers: process.env.WORKERS ? Number(process.env.WORKERS) : undefined,
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+  reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
+  use: {
+    baseURL,
+    viewport: { width: 1440, height: 900 },
+    ignoreHTTPSErrors: true,
+    trace: "retain-on-failure",
+    actionTimeout: 10_000,
+  },
+  projects: [
+    { name: "chromium", testMatch: kit, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "webkit", testMatch: kit, use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
+    { name: "firefox", testMatch: kit, use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
+    // The docs site's own features: its picker, palette, blocks and search.
+    { name: "docs", testMatch: docs, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+  ],
+  webServer: process.env.BASE_URL
+    ? undefined
+    : {
+        command: "bin/rails kiln:serve",
+        env: { PORT: port, BIND: "127.0.0.1" },
+        url: baseURL,
+        reuseExistingServer: false,
+        timeout: 120_000,
+      },
+})

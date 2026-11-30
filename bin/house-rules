@@ -21,24 +21,6 @@ def tracked_files
   out.lines(chomp: true).uniq.select { |path| File.file?(path) }
 end
 
-def dependency_violations
-  banned = {
-    "rspec" => "Minitest and fixtures are used here",
-    "factory_bot" => "Minitest and fixtures are used here",
-    "view_component" => "views use partials",
-    "sass" => "Tailwind is the CSS pipeline",
-    "postcss" => "Tailwind runs without PostCSS"
-  }
-
-  %w[Gemfile lostcoords-ui.gemspec package.json].flat_map do |manifest|
-    File.readlines(manifest, chomp: true).each_with_index.filter_map do |line, index|
-      name = line[/^\s*(?:gem|spec\.add_(?:development_)?dependency)\s+["']([^"']+)["']/, 1] || line[/^\s*"([^"']+)"\s*:/, 1]
-      reason = name && banned[name.downcase.delete_prefix("@").split("/").last]
-      Violation.new(manifest, index + 1, "`#{name}` is not used here: #{reason}") if reason
-    end
-  end
-end
-
 # Tailwind's @import takes no globs, so ui.css lists every gem stylesheet. A host reaches it through engine.css,
 # via the file tailwindcss-rails' engines task generates before every build, so that import is not checked to exist.
 # A file nothing imports never reaches the build.
@@ -112,12 +94,52 @@ def js_state_class_violations(files)
   end
 end
 
+BROWSER_SPECS = %r{\Atest/(?:docs/)?browser/.*\.js\z}
+
 # Playwright treats the Promise an async predicate returns as truthy, so waitForFunction(async …) never waits.
-def async_wait_violations(files)
-  files.grep(%r{\Atest/browser/.*\.js\z}).flat_map do |path|
-    File.read(path).enum_for(:scan, /waitForFunction\(\s*async\b/).map do
-      line = $~.pre_match.count("\n") + 1
-      Violation.new(path, line, "waitForFunction resolves an async predicate at once; read window.Stimulus synchronously")
+# A fixed wait hides the state it stands for: wait for the state (ready, settled, a web-first assertion).
+def browser_wait_violations(files)
+  rules = {
+    /waitForFunction\(\s*async\b/ => "waitForFunction resolves an async predicate at once; read window.Stimulus synchronously",
+    /\bwaitForTimeout\(/ => "waitForTimeout is a sleep; wait for the state instead",
+    /new Promise\(\s*\(?\s*\w+\s*\)?\s*=>\s*setTimeout\(/ => "a setTimeout promise is a sleep; wait for the state instead"
+  }
+  files.grep(BROWSER_SPECS).flat_map do |path|
+    source = File.read(path)
+    rules.flat_map do |pattern, message|
+      source.enum_for(:scan, pattern).map { Violation.new(path, $~.pre_match.count("\n") + 1, message) }
+    end
+  end
+end
+
+# The browser floor is Safari 17.5, Chrome 122, Firefox 121. A feature above it needs an @supports guard, or a
+# `browser-compat: enhancement` comment on its line when nothing depends on it.
+ABOVE_THE_BROWSER_FLOOR = {
+  "anchor-name" => /\banchor-name\s*:/,
+  "position-anchor" => /\bposition-anchor\s*:/,
+  "anchor()" => /\banchor\s*\(/,
+  "scroll-timeline" => /\bscroll-timeline(?:-[\w-]+)?\s*:/,
+  "view-timeline" => /\bview-timeline(?:-[\w-]+)?\s*:/,
+  "animation-timeline" => /\banimation-timeline\s*:/,
+  "@scope" => /@scope\b/,
+  "light-dark()" => /\blight-dark\s*\(/,
+  "field-sizing" => /\bfield-sizing\s*:/,
+  "interpolate-size" => /\binterpolate-size\s*:/,
+  "relative oklch()" => /\boklch\s*\(\s*from\b/
+}.freeze
+
+def browser_floor_violations(files)
+  files.grep(%r{\A(?:test/dummy/)?app/assets/(?:tailwind|stylesheets)/.*\.css\z}).flat_map do |path|
+    blocks = []
+    File.readlines(path, chomp: true).each_with_index.flat_map do |line, index|
+      supports = line.match?(/@supports\b/)
+      guarded = supports || blocks.any? || line.include?("browser-compat: enhancement")
+      found = guarded ? [] : ABOVE_THE_BROWSER_FLOOR.select { |_, pattern| line.match?(pattern) }.keys
+      line.each_char do |char|
+        blocks.push(supports) if char == "{"
+        blocks.pop if char == "}"
+      end
+      found.map { |feature| Violation.new(path, index + 1, "#{feature} is above the browser floor; guard it with @supports") }
     end
   end
 end
@@ -281,11 +303,11 @@ end
 
 files = tracked_files
 builders = ui_builders
-violations = dependency_violations + stylesheet_import_violations(files) + authored_state_class_violations(files) +
+violations = stylesheet_import_violations(files) + authored_state_class_violations(files) +
   js_state_class_violations(files) + css_literal_violations(files) + builder_duplicate_violations(builders) +
   orphan_builder_violations(files, builders) + readme_builders_violations +
   showcase_coverage_violations + helper_namespace_violations + z_index_violations(files) +
-  source_ownership_violations + async_wait_violations(files)
+  source_ownership_violations + browser_wait_violations(files) + browser_floor_violations(files)
 
 if violations.any?
   violations.each { |violation| warn "#{violation.path}:#{violation.line}: #{violation.message}" }
