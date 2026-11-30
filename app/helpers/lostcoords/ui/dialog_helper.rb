@@ -1,71 +1,83 @@
 module Lostcoords::Ui
+  module Dialog
+    # A context dialog is compact and opens beside the control that opened it, as a menu's follow-up does.
+    KINDS = %i[modal context].freeze
+    # Widths from sm up. Below sm every dialog is a sheet as wide as the screen.
+    SIZES = %i[sm md lg xl].freeze
+    CONFIRM_ID = "lc-confirm"
+  end
+
   module DialogHelper
-    # Below sm these open as sheets (sheet.css), which paint their own surface.
-    SHEET_DIALOG_SURFACE =
-      "sm:border sm:border-(--lc-glass-edge) sm:rounded-3xl sm:bg-popover text-popover-foreground sm:shadow-[var(--lc-glass-rim),var(--lc-shadow-lg)]"
-
-    # An anchored dialog opens below its trigger, so its height stops short of the viewport's bottom edge.
-    ANCHORED = "data-anchored:[inset:var(--lc-dialog-top)_var(--lc-dialog-right)_auto_auto] data-anchored:m-0 " \
-      "data-anchored:sm:max-h-[calc(100dvh-var(--lc-dialog-top)-1rem)]"
-
-    # The desktop width reads --lc-dialog-width, so a caller can widen the dialog or size content to it.
-    DIALOG_WIDTH = "sm:w-[min(var(--lc-dialog-width),calc(100vw-2rem))]"
-
-    DIALOGS = {
-      modal: "lc-dialog #{SHEET_DIALOG_SURFACE} #{DIALOG_WIDTH} sm:max-h-[calc(100dvh-2rem)]",
-      context:
-        "lc-dialog lc-dialog-context #{SHEET_DIALOG_SURFACE} #{DIALOG_WIDTH} " \
-        "sm:max-h-[calc(100dvh-2rem)] sm:origin-(--lc-dialog-origin,center) [--lc-dialog-from:scale(0.96)] #{ANCHORED}"
-    }.freeze
-
-    # Desktop widths, set in dialog.css, which also applies them to content marked
-    # data-dialog-size="sm|md|lg|xl". Below sm every dialog is a full-width sheet.
-    DIALOG_SIZES = {
-      sm: "lc-dialog-sm",
-      md: "lc-dialog-md",
-      lg: "lc-dialog-lg",
-      xl: "lc-dialog-xl"
-    }.freeze
-
-    CONFIRM_SHEET_ID = "lc-confirm-sheet"
-
-    # size: :sm, :md, :lg or :xl. A modal defaults to :md; a context dialog keeps its compact width.
-    def lc_dialog_class(kind: :modal, size: nil, extra: nil)
-      kind = lc_option!(:kind, kind, DIALOGS.keys)
-      size = lc_option!(:size, size, DIALOG_SIZES.keys) unless size.nil?
-      size ||= :md if kind == :modal
-      lc_tw("lc-squircle", DIALOGS.fetch(kind), (DIALOG_SIZES.fetch(size) if size), extra)
-    end
-
-    # Yields a builder with trigger, actions, footer and close parts. dialog.trigger { |attrs| … } renders
-    # your own element as the trigger, with the attributes that open the dialog.
-    # trigger: false renders only the <dialog>, for a controller of your own to open; point close_action at it.
-    # title_attributes: and description_attributes: reach the heading and description, for a controller that rewrites them.
-    def lc_dialog(id:, title:, description: nil, trigger: lc_t("lostcoords.ui.dialog.trigger"), kind: :modal, size: nil, detents: "fit",
-      close_action: "lc-dialog#close", close_label: nil, title_attributes: {}, description_attributes: {}, **attributes, &block)
+    # A modal dialog with a title, a close button and the button that opens it. On phones it is a
+    # sheet. label: names the trigger: trigger: :button is a button with that text, :icon an icon
+    # button (icon:) named by it, and false renders the dialog alone, for a controller of your own
+    # to open with openDialog; point close_action at it. A block yields a builder:
+    # dialog.trigger { |attrs| … } renders your own element as the trigger, dialog.footer the row
+    # of actions and dialog.close a button that closes. size: is :sm, :md, :lg or :xl; a modal
+    # defaults to :md and a context dialog keeps its compact width. detents: are lc_sheet's.
+    def lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: nil, kind: :modal, size: nil, detents: :fit,
+      close_action: "lc-dialog#close", close_label: nil, trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
       lc_label!(id, :id)
       lc_label!(title, :title)
-      lc_label!(trigger, :trigger) unless trigger == false
       lc_label!(close_action, :close_action)
-      detents = lc_option!(:detents, detents, SheetHelper::SHEET_DETENTS.map(&:to_sym)).to_s
-      defaults = { class: lc_dialog_class(kind: kind, size: size), aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog" } }
-      required = { id: id, aria: { labelledby: "#{id}-title" }, data: ({ lc_dialog_target: "dialog" } if trigger) }.compact
+      kind = lc_option!(:kind, kind, Dialog::KINDS)
+      size ||= :md if kind == :modal
       parts = Parts::Dialog.new(self, id, close_action)
       content = capture(parts, &block) if block
-      title_tag = tag.h2(title, **lc_legacy_attributes({ class: lc_heading_class(size: :subheading, extra: "max-sm:text-center"), data: { slot: "dialog-title" } }, title_attributes, { id: "#{id}-title" }))
-      description_tag = tag.p(description, **lc_legacy_attributes({ class: lc_text_class(size: :small, tone: :muted, extra: "max-sm:text-center max-sm:text-balance"), data: { slot: "dialog-description" } }, description_attributes, { id: "#{id}-description" })) if description.present?
       raise ArgumentError, "dialog.trigger can't be used with trigger: false" if trigger == false && parts.rendered_trigger
-      render "lostcoords/ui/components/lc_dialog", id: id, title: title_tag, description: description_tag, trigger: trigger, rendered_trigger: parts.rendered_trigger, detents: detents,
-        close_action: close_action, close_label: close_label || lc_t("lostcoords.ui.dialog.close", title: title),
-        attributes: lc_legacy_attributes(defaults, attributes, required), actions: parts.header_actions, content: content
+      raise ArgumentError, "trigger: false renders no trigger or wrapper" if trigger == false && (trigger_attributes.present? || wrapper_attributes.present?)
+      raise ArgumentError, "trigger: :icon needs an icon:" if trigger == :icon && icon.blank?
+
+      header = tag.header(data: { slot: "dialog-header" }) do
+        safe_join([
+          tag.div(safe_join([
+            tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading", data: { slot: "dialog-title" }),
+            (tag.p(description, id: "#{id}-description", class: "lc-text lc-text--small lc-text--muted", data: { slot: "dialog-description" }) if description.present?)
+          ].compact)),
+          Parts::Sheet.new(self).close(close_label || lc_t("lostcoords.ui.dialog.close", title: title), size: :sm, data: { action: close_action, slot: "dialog-dismiss" })
+        ])
+      end
+      defaults = { class: ("lc-dialog lc-dialog--context" if kind == :context), aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if kind == :context) } }.compact
+      required = { id: id, aria: { labelledby: "#{id}-title" } }
+      required[:data] = { lc_dialog_target: "dialog" } if trigger
+      dialog = lc_sheet(detents: detents, size: size, **lc_attributes(defaults, attributes, required)) do
+        tag.div(safe_join([ header, tag.div(content, data: { slot: "dialog-body" }) ]), data: { slot: "dialog-content" })
+      end
+      return dialog if trigger == false
+
+      wiring = { aria: { haspopup: "dialog", controls: id }, data: { action: "lc-dialog#open" } }
+      opener = parts.rendered_trigger || begin
+        lc_label!(label, :label)
+        lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, button_icon: icon).call(lc_attributes(lc_attributes({ data: { slot: "dialog-trigger" } }, trigger_attributes), {}, wiring))
+      end
+      tag.div(safe_join([ opener, dialog ]), **lc_attributes({ class: "lc-dialog-host" }, wrapper_attributes, { data: { controller: "lc-dialog" } }))
     end
 
-    # The sheet Turbo's confirm opens. Render it once in the layout and set
-    # Turbo.config.forms.confirm to `confirm` from lostcoords/ui/helpers/confirm.
-    def lc_confirm_sheet(**attributes)
-      defaults = { class: lc_dialog_class(kind: :context), data: { slot: "confirm-sheet", turbo_permanent: true } }
-      required = { id: CONFIRM_SHEET_ID, tabindex: -1, aria: { labelledby: "#{CONFIRM_SHEET_ID}-message", describedby: "#{CONFIRM_SHEET_ID}-description" } }
-      render "lostcoords/ui/components/lc_confirm_sheet", id: CONFIRM_SHEET_ID, attributes: lc_legacy_attributes(defaults, attributes, required)
+    # The dialog Turbo's confirm opens. Render it once in the layout and set
+    # Turbo.config.forms.confirm to `confirm` from lostcoords/ui/helpers/confirm (importing
+    # lostcoords/ui does it). The cross on phones and Cancel both cancel.
+    def lc_confirm_dialog(**attributes)
+      id = Dialog::CONFIRM_ID
+      defaults = { class: "lc-dialog lc-dialog--context", data: { slot: "confirm-dialog", turbo_permanent: true } }
+      required = { id: id, role: "alertdialog", tabindex: -1, aria: { labelledby: "#{id}-message", describedby: "#{id}-description" } }
+      lc_sheet(**lc_attributes(defaults, attributes, required)) do |sheet|
+        tag.form(method: "dialog", data: { slot: "confirm-dialog-content" }) do
+          safe_join([
+            tag.div(data: { slot: "confirm-dialog-header" }) do
+              tag.p(id: "#{id}-message", class: "lc-heading lc-heading--subheading", data: { slot: "confirm-dialog-message" }) +
+                tag.p(id: "#{id}-description", class: "lc-text lc-text--small lc-text--muted", hidden: true, data: { slot: "confirm-dialog-description" })
+            end,
+            sheet.close(lc_t("lostcoords.ui.confirm.close"), size: :sm, type: "submit", value: "cancel", data: { slot: "confirm-dialog-dismiss" }),
+            tag.div(data: { slot: "confirm-dialog-actions" }) do
+              safe_join([
+                lc_button(lc_t("lostcoords.ui.confirm.cancel"), variant: :secondary, block: true, type: "submit", value: "cancel", data: { slot: "confirm-dialog-cancel" }),
+                lc_button(lc_t("lostcoords.ui.confirm.accept"), block: true, type: "submit", value: "confirm", data: { slot: "confirm-dialog-accept" }),
+                lc_button(lc_t("lostcoords.ui.confirm.accept"), tone: :destructive, block: true, type: "submit", value: "confirm", hidden: true, data: { slot: "confirm-dialog-accept" })
+              ])
+            end
+          ])
+        end
+      end
     end
   end
 end

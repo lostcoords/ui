@@ -76,9 +76,10 @@ module Lostcoords::Ui
 
       # A component's attributes with the caller's. The caller's win, except: classes add up (the
       # component's first), token lists such as data-controller and aria-describedby join, and styles
-      # join. required: is what the component needs to work, merged last so a caller can't undo it.
-      def lc_attributes(defaults, attributes, required = nil)
-        return lc_attributes(lc_attributes(defaults, attributes), required) if required
+      # join. required: is what the component needs to work, merged last so a caller can't undo it:
+      # its controllers and actions join the caller's, and its ARIA relations replace them.
+      def lc_attributes(defaults, attributes, required = nil, token_lists: Support::TOKEN_LISTS)
+        return lc_attributes(lc_attributes(defaults, attributes), required, token_lists: token_lists.select { |group, _| group == :data }) if required
 
         defaults = lc_normalize_attributes(defaults)
         attributes = lc_normalize_attributes(attributes)
@@ -86,7 +87,7 @@ module Lostcoords::Ui
         %i[data aria].each do |key|
           merged[key] = defaults[key].merge(attributes[key]) if defaults[key].is_a?(Hash) && attributes[key].is_a?(Hash)
         end
-        Support::TOKEN_LISTS.each do |group, key|
+        token_lists.each do |group, key|
           tokens = [ defaults.dig(group, key), attributes.dig(group, key) ]
           merged[group][key] = tokens.join(" ").split.uniq.join(" ") if tokens.all?(&:present?)
         end

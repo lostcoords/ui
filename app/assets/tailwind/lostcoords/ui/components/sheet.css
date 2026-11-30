@@ -1,91 +1,100 @@
+/* lc_sheet, and so every kit dialog, on a phone: it spans the screen's width and sits on its
+   bottom edge, at its content's height up to the large detent, and slides in and out. From sm up
+   it is a plain modal <dialog>, framed by lc-dialog when it has a size. */
 @layer components.lc {
-  /* From sm up an anchored sheet is a popover under its trigger, opened by a
-     FloatingPanel ([data-open]); the positioned ancestor is the caller's. */
-  @media (width >= 40rem) {
-    .lc-sheet-anchored {
-      @apply lc-popover-shell;
-
-      display: none;
-      flex-direction: column;
-      position: absolute;
-      inset-block: calc(100% + --spacing(2)) auto;
-      inset-inline: auto 0;
-      z-index: var(--lc-z-popover);
-      inline-size: min(24rem, calc(100vw - --spacing(8)));
-      max-block-size: min(28rem, calc(100vh - --spacing(24)));
-      border-radius: var(--radius-3xl);
-
-      &[data-open] { display: flex; }
-    }
+  /* Parts that stay put while the sheet's content scrolls under them, painted with its surface. */
+  [data-slot="sheet-header"] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-index-sticky);
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-block-size: --spacing(14);
+    background: var(--lc-sheet-bg, var(--popover));
   }
+
+  [data-slot="sheet-footer"] {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--z-index-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: --theme(--spacing-related inline);
+    margin-inline: calc(var(--spacing-inset) * -1);
+    padding: --spacing(3) var(--spacing-inset) max(env(safe-area-inset-bottom), --spacing(3));
+    background: var(--lc-sheet-bg, var(--popover));
+  }
+
+  /* The grabber is a phone sheet's. */
+  [data-slot="sheet-grabber"] { display: none; }
 }
 
+/* In the context layer, so the sheet out-ranks a dialog's own frame. */
 @layer components.lc-context {
-  /* Phones: every modal dialog is a sheet (lc-sheet), and so is any .lc-sheet
-     panel. It spans the screen's width and sits on its bottom edge, at its
-     content's height up to the large detent. Lives in this layer so it
-     out-ranks a panel's own frame. A dialog is open while [open]; a .lc-sheet
-     while :popover-open or [data-open]. */
   @media (width < 40rem) {
-    :is(dialog[data-controller~="lc-sheet"], .lc-sheet) {
+    .lc-sheet {
       --lc-sheet-radius: 2.25rem;
       --lc-sheet-bg: var(--background);
 
       position: fixed;
 
-      /* Anchored from the top edge: the keyboard covers it and
-         nothing moves. */
+      /* Placed from the top edge, at the height the screen had when it opened: the keyboard
+         covers it and nothing moves. */
       inset: var(--lc-sheet-floor, 100dvh) 0 auto;
       translate: 0 -100%;
-      margin: 0;
       inline-size: auto;
       max-inline-size: none;
       block-size: auto;
-      max-block-size: calc(var(--lc-sheet-floor, 100dvh) - max(env(safe-area-inset-top), 0.75rem) - 0.625rem);
+      max-block-size: calc(var(--lc-sheet-floor, 100dvh) - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5));
+      margin: 0;
       padding: 0 0 env(safe-area-inset-bottom);
       overflow: hidden auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
-      border: 1px solid var(--lc-glass-edge);
+      border: thin solid var(--lc-glass-edge);
       border-block-end: 0;
       border-radius: var(--lc-sheet-radius) var(--lc-sheet-radius) 0 0;
       background: var(--lc-sheet-bg);
-      box-shadow: var(--lc-glass-rim), 0 -8px 40px -12px rgb(0 0 0 / 0.28);
+      box-shadow: var(--lc-glass-rim), var(--lc-shadow-sheet);
       opacity: 1;
       transform: translateY(var(--lc-sheet-offscreen));
       transform-origin: bottom center;
-      transition:
-        transform var(--lc-sheet-duration) var(--lc-ease-sheet),
-        display var(--lc-sheet-duration) allow-discrete,
-        overlay var(--lc-sheet-duration) allow-discrete;
 
-      &:is([open], :popover-open, .lc-sheet[data-open]) {
+      /* It leaves on a shorter beat than it arrives on: where the browser keeps a closing dialog
+         modal for its exit, the page ignores taps until the exit ends. */
+      transition:
+        transform var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
+        display var(--lc-sheet-exit-duration) allow-discrete,
+        overlay var(--lc-sheet-exit-duration) allow-discrete;
+
+      &[open]:not([data-closing]) {
         transform: none;
+        transition-duration: var(--lc-sheet-duration);
 
         @starting-style { transform: translateY(var(--lc-sheet-offscreen)); }
       }
-
-      /* Where `overlay` can't transition, a closing dialog or popover stays
-         open in its exit pose until the slide ends. */
-      &:is([open], :popover-open)[data-closing] { transform: translateY(var(--lc-sheet-offscreen)); }
 
       &::backdrop {
         background: var(--lc-scrim-sheet);
         backdrop-filter: none;
         opacity: 0;
         transition:
-          opacity var(--lc-sheet-duration) var(--lc-ease-sheet),
-          display var(--lc-sheet-duration) allow-discrete,
-          overlay var(--lc-sheet-duration) allow-discrete;
+          opacity var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
+          display var(--lc-sheet-exit-duration) allow-discrete,
+          overlay var(--lc-sheet-exit-duration) allow-discrete;
       }
 
-      &:is([open], :popover-open)::backdrop {
+      &[open]:not([data-closing])::backdrop {
+        background: var(--lc-scrim-sheet);
+        backdrop-filter: none;
         opacity: 1;
+        transition-duration: var(--lc-sheet-duration);
 
         @starting-style { opacity: 0; }
       }
-
-      &:is([open], :popover-open)[data-closing]::backdrop { opacity: 0; }
 
       /* The sheet appears in place; lc-sheet's own slides already skip under reduced motion. */
       @media (prefers-reduced-motion: reduce) {
@@ -93,14 +102,49 @@
 
         &::backdrop { transition: none; }
       }
-    }
 
-    .lc-sheet {
-      z-index: var(--lc-z-overlay);
-      display: none;
-      flex-direction: column;
+      /* Every phone sheet closes from a 44px cross at its start. */
+      & .lc-sheet-close {
+        position: absolute;
+        inset-block-start: --spacing(1.5);
+        inset-inline-start: --spacing(3);
+        inline-size: --spacing(11);
+        block-size: --spacing(11);
+        background: var(--muted);
 
-      &:is(:popover-open, [data-open]) { display: flex; }
+        & svg {
+          inline-size: --spacing(5);
+          block-size: --spacing(5);
+        }
+      }
+
+      /* A sheet with two detents steps between them from the grabber: a bar at its top centre,
+         in a 44px target. */
+      & > [data-slot="sheet-grabber"]:not([hidden]) {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 50%;
+        z-index: calc(var(--z-index-sticky) + 1);
+        display: grid;
+        place-items: start center;
+        inline-size: --spacing(16);
+        block-size: --spacing(11);
+        padding: --spacing(1.5) 0 0;
+        border: 0;
+        background: none;
+        translate: -50% 0;
+        cursor: pointer;
+
+        &::before {
+          content: "";
+          inline-size: --spacing(9);
+          block-size: calc(var(--spacing) * 1.25);
+          border-radius: --theme(--radius-pill inline);
+          background: color-mix(in oklab, var(--foreground) 22%, transparent);
+        }
+
+        &:dir(rtl) { translate: 50% 0; }
+      }
     }
   }
 }

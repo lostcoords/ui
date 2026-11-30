@@ -6,7 +6,8 @@
 // the moment it closes. There it stays open in its closed pose ([data-closing]) until that ends.
 const EXITS_NATIVELY = CSS.supports("overlay", "auto")
 
-const finished = (element) =>
+// Settles once every transition and animation running on element now has ended.
+export const finished = (element) =>
   Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(() => {})
 
 // Plays element's exit and settles once it has left the top layer. leave takes it out: hidePopover

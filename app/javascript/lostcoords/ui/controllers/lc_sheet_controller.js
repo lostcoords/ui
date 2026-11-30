@@ -1,210 +1,150 @@
 import { Controller } from "@hotwired/stimulus"
-import { SHEET_TIMING, sheetDuration } from "lostcoords/ui/helpers/sheet_motion"
-import { hideTopLayer, supportsTopLayer } from "lostcoords/ui/helpers/top_layer"
-import { isSheetViewport, prefersReducedMotion, TEXT_ENTRY } from "lostcoords/ui/helpers/viewport"
+import { nearest, pace, project, rubberBand, trackDrag } from "lostcoords/ui/helpers/drag"
+import { afterExit, finished } from "lostcoords/ui/helpers/top_layer"
+import { isSheetViewport, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
-const PROJECTION_MS = 180
 const MEDIUM_FRACTION = 0.5
 const NO_DRAG = "input[type=range], [data-lc-sheet-no-drag]"
+// A mouse drags the sheet by this much of its top edge.
 const DRAG_ZONE = 28
+// No keyboard reaches the top half of the screen.
 const KEYBOARD_FREE = 0.5
-// A finger held still this long before lifting has no fling left in it.
-const STILL_MS = 80
-// --lc-ease-sheet, cubic-bezier(0.32, 0.72, 0, 1), starts at 0.72 / 0.32 = 2.25×
-// its average speed. Change both together.
-const EASE_START = 0.72 / 0.32
-const FASTEST_MS = 240
-// Safari and Firefox can't transition `overlay`, so a closing <dialog> leaves
-// the top layer at once and vanishes mid-slide. There the controller plays the
-// exit pose ([data-closing]) first and closes when it ends.
-const EXITS_NATIVELY = CSS.supports("overlay", "auto")
+// Fields a tap puts a caret in. A date or time field opens its picker on the tap's click.
+const TEXT_FIELD =
+  "textarea, input:is(:not([type]), [type=text], [type=search], [type=email], [type=url], [type=tel], [type=password], [type=number])"
+const TIMING = "var(--lc-sheet-duration) var(--lc-ease-sheet)"
 
+// A modal <dialog> that is a sheet on phones: it sits on the bottom edge at one of its detents,
+// follows a drag between them, and a swipe down dismisses it. At every width it holds a close for
+// its exit, so the dialog leaves the top layer only once it has slid or faded away.
 export default class extends Controller {
   static values = { detents: { type: String, default: "fit" } }
+  static targets = ["grabber"]
 
   connect() {
-    this.onTouchStart = this.onTouchStart.bind(this)
-    this.onTouchMove = this.onTouchMove.bind(this)
-    this.onTouchEnd = this.onTouchEnd.bind(this)
-    this.onPointerDown = this.onPointerDown.bind(this)
-    this.onPointerMove = this.onPointerMove.bind(this)
-    this.onPointerUp = this.onPointerUp.bind(this)
-
-    this.element.addEventListener("touchstart", this.onTouchStart, { passive: true })
-    this.element.addEventListener("touchmove", this.onTouchMove, { passive: false })
-    this.element.addEventListener("touchend", this.onTouchEnd)
-    this.element.addEventListener("touchcancel", this.onTouchEnd)
-    this.element.addEventListener("pointerdown", this.onPointerDown)
-    if (this.isDialog && !EXITS_NATIVELY) this.holdClose()
-
-    this.sync = this.sync.bind(this)
-    this.shown = false
-    this.observer = new MutationObserver(this.sync)
-    this.observer.observe(this.element, {
-      attributes: true,
-      attributeFilter: ["open", "data-open"],
+    this.stopDrag = trackDrag(this.element, {
+      enabled: (event) => this.isSheet && this.element.open && !event.target.closest(NO_DRAG),
+      claims: (move) => this.claims(move),
+      grip: (event) => event.clientY - this.element.getBoundingClientRect().top <= DRAG_ZONE,
+      start: () => this.startDrag(),
+      move: (dy) =>
+        this.show(
+          rubberBand(this.drag.visible - dy, {
+            max: this.drag.largest,
+            room: window.innerHeight - this.drag.largest + 24,
+          }),
+          this.drag.detents,
+        ),
+      end: (velocity) => this.release(velocity),
+      tap: (event) => this.focusInPlace(event),
     })
-    this.element.addEventListener("toggle", this.sync)
+    this.holdClose()
+    this.repin = () => this.resized()
+    this.shown = false
+    this.observer = new MutationObserver(() => this.sync())
+    this.observer.observe(this.element, { attributes: true, attributeFilter: ["open"] })
     this.sync()
   }
 
-  sync() {
-    const shown = this.isShown
-    if (shown === this.shown) return
-    this.shown = shown
-    shown ? this.present() : this.closed()
+  disconnect() {
+    this.observer.disconnect()
+    this.stopDrag()
+    this.releaseClose()
+    window.removeEventListener("resize", this.repin)
+    this.resetSurface()
   }
 
-  disconnect() {
-    this.observer?.disconnect()
-    this.element.removeEventListener("toggle", this.sync)
-    this.element.removeEventListener("touchstart", this.onTouchStart)
-    this.element.removeEventListener("touchmove", this.onTouchMove)
-    this.element.removeEventListener("touchend", this.onTouchEnd)
-    this.element.removeEventListener("touchcancel", this.onTouchEnd)
-    this.element.removeEventListener("pointerdown", this.onPointerDown)
-    this.releaseClose()
-    this.stopMouseTracking()
-    clearTimeout(this.settleTimer)
-    clearTimeout(this.transitionTimer)
-    this.resetSurface()
+  sync() {
+    if (this.element.open === this.shown) return
+
+    this.shown = this.element.open
+    this.shown ? this.present() : this.closed()
   }
 
   present() {
-    clearTimeout(this.settleTimer)
-    if (!this.isSheet) return
+    window.addEventListener("resize", this.repin)
     this.resetSurface()
+    if (!this.isSheet) return
+
+    this.pinFloor()
+    this.rest(this.detents()[0])
+  }
+
+  // The inline height stays while the sheet slides away.
+  closed() {
+    window.removeEventListener("resize", this.repin)
+    this.drag = null
+    finished(this.element).then(() => {
+      if (!this.element.open) this.resetSurface()
+    })
+  }
+
+  // The keyboard rises over the sheet. Safari and in-app browsers shrink the page under it, which
+  // would drag a bottom-pinned sheet up and squash it, so the sheet is placed from the top at the
+  // height the screen had when it opened (see --lc-sheet-floor in the CSS).
+  pinFloor() {
+    this.element.style.setProperty("--lc-sheet-floor", `${window.innerHeight}px`)
+  }
+
+  // A rotation, split view or window resize: the sheet takes the screen's new height. Not while a
+  // field in it has focus, when the resize is the keyboard's.
+  resized() {
+    if (!this.isSheet) return this.resetSurface()
+    if (this.element.querySelector(":focus")?.matches(TEXT_FIELD)) return
+
+    this.element.style.blockSize = ""
     this.pinFloor()
     const detents = this.detents()
-    this.detent = detents[0]
-    if (detents.length > 1 || this.detent.large)
-      this.element.style.blockSize = `${this.detent.height}px`
+    this.rest(detents.find((detent) => detent.large === this.detent?.large) ?? detents[0])
   }
 
-  // The keyboard rises over the sheet. Safari and in-app browsers shrink the
-  // page under it, which would drag a bottom-pinned sheet up and squash it, so
-  // the sheet is placed from the top at the height the screen had when it
-  // opened (see --lc-sheet-floor in the CSS).
-  pinFloor() {
-    if (this.isSheet) this.element.style.setProperty("--lc-sheet-floor", `${window.innerHeight}px`)
+  // Sits the sheet at a detent, with no motion.
+  rest(detent) {
+    const detents = this.detents()
+    this.detent = detent
+    if (detents.length > 1 || detent.large) this.element.style.blockSize = `${detent.height}px`
+    this.markGrabber(detents)
   }
 
-  closed() {
-    this.gesture = null
-    this.later(() => this.resetSurface())
+  // The grabber says whether the sheet is at its large detent, and is no use to a sheet with one.
+  markGrabber(detents) {
+    if (!this.hasGrabberTarget) return
+
+    const grabber = this.grabberTarget
+    const large = Boolean(this.detent?.large)
+    grabber.hidden = detents.length < 2
+    grabber.setAttribute("aria-expanded", String(large))
+    grabber.setAttribute(
+      "aria-label",
+      large ? grabber.dataset.collapseLabel : grabber.dataset.expandLabel,
+    )
   }
 
-  // Touch: decide on the first move whether the gesture is the sheet's or the
-  // scroller's. A touchmove that isn't cancelled at once lets native scrolling
-  // start, and that can't be taken back.
-  onTouchStart(event) {
-    this.gesture = null
-    if (!this.isSheet || event.touches.length !== 1 || event.target.closest(NO_DRAG)) return
-    const touch = event.touches[0]
-    this.begin(touch.clientX, touch.clientY, event.timeStamp, this.scrollerFor(event.target))
+  // Dragging is not the only way between two detents: the grabber is a button.
+  toggleDetent() {
+    const detents = this.detents()
+    if (detents.length < 2) return
+
+    this.element.style.removeProperty("--lc-sheet-duration")
+    this.settle(
+      detents.find((detent) => detent.large !== this.detent?.large),
+      detents,
+    )
   }
 
-  onTouchMove(event) {
-    const gesture = this.gesture
-    if (!gesture) return
-    const touch = event.touches[0]
-
-    if (!gesture.dragging) {
-      const dx = touch.clientX - gesture.startX
-      const dy = touch.clientY - gesture.startY
-      if (dx === 0 && dy === 0) return
-      if (!this.claims(dx, dy, gesture.scroller)) {
-        this.gesture = null
-        return
-      }
-      this.startDrag(touch.clientY)
-    }
-
-    event.preventDefault()
-    this.track(touch.clientY, event.timeStamp)
-  }
-
-  onTouchEnd(event) {
-    if (this.gesture?.dragging) this.release(event?.timeStamp ?? performance.now())
-    else if (this.gesture && event?.type === "touchend") this.focusInPlace(event)
-    this.gesture = null
-  }
-
-  // The keyboard rises over the sheet; nothing moves to make room for it. But
-  // Safari scrolls the page to "reveal" a tapped field even when the keyboard
-  // won't cover it, dragging the sheet up and back. A field in the top half,
-  // which no keyboard reaches, is focused while shifted off-screen so there is
-  // nothing to reveal (react-aria's usePreventScroll trick). Lower fields keep
-  // the native reveal: moving is better than typing blind.
-  focusInPlace(event) {
-    const field = event.target.closest?.(TEXT_ENTRY)
-    if (!event.cancelable || !field || field === document.activeElement) return
-    if (field.getBoundingClientRect().bottom > window.innerHeight * KEYBOARD_FREE) return
-
-    event.preventDefault()
-    const transform = field.style.transform
-    field.style.transform = "translateY(-2000px)"
-    field.focus()
-    requestAnimationFrame(() => (field.style.transform = transform))
-  }
-
-  onPointerDown(event) {
-    if (!this.isSheet || event.pointerType !== "mouse" || event.button !== 0) return
-    if (event.clientY - this.element.getBoundingClientRect().top > DRAG_ZONE) return
-
-    this.begin(event.clientX, event.clientY, event.timeStamp, null)
-    this.startDrag(event.clientY)
-    window.addEventListener("pointermove", this.onPointerMove)
-    window.addEventListener("pointerup", this.onPointerUp)
-    window.addEventListener("pointercancel", this.onPointerUp)
-  }
-
-  onPointerMove(event) {
-    if (this.gesture?.dragging) this.track(event.clientY, event.timeStamp)
-  }
-
-  // A mouse drag that ends off the sheet is followed by a click on the
-  // <dialog> itself, which reads as a backdrop click and would close it.
-  onPointerUp(event) {
-    this.stopMouseTracking()
-    if (this.gesture && Math.abs(event.clientY - this.gesture.startY) > 4) swallowNextClick()
-    if (this.gesture?.dragging) this.release(event.timeStamp)
-    this.gesture = null
-  }
-
-  stopMouseTracking() {
-    window.removeEventListener("pointermove", this.onPointerMove)
-    window.removeEventListener("pointerup", this.onPointerUp)
-    window.removeEventListener("pointercancel", this.onPointerUp)
-  }
-
-  begin(x, y, time, scroller) {
-    this.gesture = {
-      startX: x,
-      startY: y,
-      lastY: y,
-      lastT: time,
-      velocity: 0,
-      scroller,
-      dragging: false,
-    }
-  }
-
-  claims(dx, dy, scroller) {
-    if (Math.abs(dx) > Math.abs(dy)) return false
+  // A drag over a scroller is the sheet's when the scroller can't use it: a pull down with the
+  // scroller at its top, or a push up while the sheet can still grow.
+  claims({ dy, target }) {
+    const scroller = this.scrollerFor(target)
     if (!scroller) return true
     if (dy > 0) return scroller.scrollTop <= 0
-    const detents = this.detents()
-    return this.visibleHeight() < detents.at(-1).height - 1
+    return this.visibleHeight() < this.detents().at(-1).height - 1
   }
 
-  startDrag(y) {
-    clearTimeout(this.settleTimer)
-    const gesture = this.gesture
-    gesture.dragging = true
-    gesture.anchorY = y
-    gesture.detents = this.detents()
-    gesture.startVisible = this.visibleHeight()
+  startDrag() {
+    const detents = this.detents()
+    this.drag = { detents, largest: detents.at(-1).height, visible: this.visibleHeight() }
+    this.settling = null
     this.element.style.transition = "none"
     this.element.style.willChange = "transform"
 
@@ -212,136 +152,120 @@ export default class extends Controller {
     if (this.element.contains(field) && field.matches("input, textarea, select")) field.blur()
   }
 
-  track(y, time) {
-    const gesture = this.gesture
-    const dt = time - gesture.lastT
-    if (dt > 0) gesture.velocity = (y - gesture.lastY) / dt
-    gesture.lastY = y
-    gesture.lastT = time
-
-    this.show(
-      this.rubberBand(gesture.startVisible - (y - gesture.anchorY), gesture.detents),
-      gesture.detents,
-    )
-  }
-
-  release(time) {
-    const { detents, lastT } = this.gesture
-    const velocity = time - lastT > STILL_MS ? 0 : this.gesture.velocity
+  release(velocity) {
+    const { detents } = this.drag
     const visible = this.visibleHeight()
-    const projected = visible - velocity * PROJECTION_MS
+    const projected = project(visible, velocity)
+    if (velocity >= 0 && projected < detents[0].height * 0.6) return this.dismiss()
 
-    if (velocity >= 0 && projected < detents[0].height * 0.6) {
-      this.pace(visible + this.offscreenGap, velocity)
-      return this.dismiss()
-    }
-
-    const target = detents.reduce((best, detent) =>
-      Math.abs(detent.height - projected) < Math.abs(best.height - projected) ? detent : best,
-    )
+    const target = nearest(detents, projected)
     // A fling away from the target, or a lift in place, gets the full beat.
     const toward = Math.sign(visible - target.height) === Math.sign(velocity)
-    this.pace(visible - target.height, toward ? velocity : 0)
+    pace(this.element, visible - target.height, toward ? velocity : 0)
     this.settle(target, detents)
   }
 
-  // UIKit hands a released sheet on at the finger's speed. The sheet curve opens
-  // at EASE_START times its average speed, so a beat of EASE_START × distance ÷
-  // speed carries the fling on without a jolt; a slow lift keeps the full beat.
-  pace(distance, velocity) {
-    const full = sheetDuration()
-    const speed = Math.abs(velocity)
-    if (!full || !speed) return this.element.style.removeProperty("--lc-sheet-duration")
-    const ms = Math.min(full, Math.max(FASTEST_MS, (EASE_START * Math.abs(distance)) / speed))
-    this.element.style.setProperty("--lc-sheet-duration", `${Math.round(ms)}ms`)
-  }
-
+  // Eases the sheet to a detent, then hands it back to the stylesheet.
   settle(detent, detents = this.detents()) {
     this.detent = detent
-    this.transition()
+    this.markGrabber(detents)
+    const timing = prefersReducedMotion() ? "0s" : TIMING
+    const style = this.element.style
+    style.transition = `transform ${timing}, block-size ${timing}`
     this.show(detent.height, detents)
+    const settling = (this.settling = finished(this.element).then(() => {
+      if (this.settling !== settling) return
+      style.transition = ""
+      style.willChange = ""
+      style.removeProperty("--lc-sheet-duration")
+    }))
   }
 
+  // A swipe down asks to close, as Escape does. The cancel may keep the dialog open (a listener
+  // asking whether to discard changes): then the sheet settles back.
   dismiss() {
-    if (this.isDialog) return this.dismissDialog()
+    this.element.requestClose()
+    if (this.element.open && !this.exiting) this.settle(this.detent || this.detents()[0])
+  }
 
-    this.transition()
-    this.element.style.transform = `translateY(${this.element.getBoundingClientRect().height + 48}px)`
-    this.later(() => {
-      const event = this.dispatch("dismiss", { bubbles: false, cancelable: true })
-      if (!event.defaultPrevented) hideTopLayer(this.element)
-      requestAnimationFrame(() => this.resetSurface())
+  // The keyboard rises over the sheet; nothing moves to make room for it. But Safari scrolls the
+  // page to "reveal" a tapped field even when the keyboard won't cover it, dragging the sheet up
+  // and back. A text field in the top half, which no keyboard reaches, is focused while shifted
+  // off-screen so there is nothing to reveal (react-aria's usePreventScroll trick), with the caret
+  // where the tap was. Lower fields keep the native reveal: moving is better than typing blind.
+  focusInPlace(event) {
+    const field = event.target.closest?.(TEXT_FIELD)
+    if (!event.cancelable || !field || field === document.activeElement) return
+    if (field.getBoundingClientRect().bottom > window.innerHeight * KEYBOARD_FREE) return
+
+    const { clientX, clientY } = event.changedTouches[0]
+    const caret =
+      document.caretPositionFromPoint?.(clientX, clientY)?.offset ??
+      document.caretRangeFromPoint?.(clientX, clientY)?.startOffset
+    event.preventDefault()
+    const transform = field.style.transform
+    field.style.transform = "translateY(-2000px)"
+    field.focus()
+    try {
+      if (caret != null) field.setSelectionRange(caret, caret)
+    } catch {
+      // An email or number field has no selection to set.
+    }
+    requestAnimationFrame(() => {
+      field.style.transform = transform
     })
   }
 
-  // The cancel may close the dialog, or keep it open (a listener asking to
-  // discard changes): then the sheet settles back.
-  dismissDialog() {
-    this.transition()
-    const cancel = new Event("cancel", { cancelable: true })
-    this.element.dispatchEvent(cancel)
-    if (!cancel.defaultPrevented) this.element.close()
-
-    if (this.element.open && !this.closing) return this.settle(this.detent || this.detents()[0])
-    this.element.style.transform = ""
-  }
-
-  // Every close() then goes through the exit, whoever calls it, and so does a
-  // method=dialog form, which the browser would close at once. A native Escape
-  // on a dialog no dismiss stack handles still closes at once.
+  // Every way of closing goes through the exit: close(), requestClose(), Escape, the backdrop and
+  // a method=dialog form, which the browser would close at once.
   holdClose() {
+    const dialog = this.element
     const close = HTMLDialogElement.prototype.close
-    this.closeNow = (value) => close.call(this.element, value)
-    this.element.close = (value) => this.closeAfterExit(value)
-    this.onDialogSubmit = (event) => {
-      const method = event.submitter?.getAttribute("formmethod") || event.target.method
-      if (method !== "dialog" || event.target.closest("dialog") !== this.element) return
-      event.preventDefault()
-      this.element.close(event.submitter?.value)
+    this.closeNow = (value) => close.call(dialog, value)
+    dialog.close = (value) => this.exit(value)
+    dialog.requestClose = (value) => {
+      const cancel = new Event("cancel", { cancelable: true })
+      dialog.dispatchEvent(cancel)
+      if (!cancel.defaultPrevented) dialog.close(value)
     }
-    this.element.addEventListener("submit", this.onDialogSubmit)
+    this.submitted = (event) => {
+      const method = event.submitter?.getAttribute("formmethod") || event.target.method
+      if (method !== "dialog" || event.target.closest("dialog") !== dialog) return
+
+      event.preventDefault()
+      dialog.close(event.submitter?.value)
+    }
+    dialog.addEventListener("submit", this.submitted)
   }
 
   releaseClose() {
-    if (!this.closeNow) return
     delete this.element.close
-    this.element.removeEventListener("submit", this.onDialogSubmit)
-    clearTimeout(this.exitTimer)
-    if (this.closing) this.finishClose()
+    delete this.element.requestClose
+    this.element.removeEventListener("submit", this.submitted)
+    if (this.exiting) this.closeNow(this.exiting.value)
+    this.exiting = null
   }
 
-  closeAfterExit(value) {
-    if (!this.element.open || this.closing) return
-    this.closing = { value }
-    if (value !== undefined) this.element.returnValue = value
-    this.element.toggleAttribute("data-closing", true)
-    // close fires once the slide ends; lc-sheet:exit tells a caller waiting on the answer now.
+  // close fires once the exit ends; lc-sheet:exit tells a caller waiting on the answer now.
+  exit(value) {
+    const dialog = this.element
+    if (!dialog.open || this.exiting) return
+
+    const exiting = (this.exiting = { value })
+    if (value !== undefined) dialog.returnValue = value
     this.dispatch("exit", { bubbles: false })
-    this.element.style.transform = ""
-    this.exitTimer = setTimeout(() => this.finishClose(), this.exitDuration())
-  }
-
-  finishClose() {
-    const { value } = this.closing
-    this.closing = null
-    this.closeNow(value)
-    this.element.removeAttribute("data-closing")
-  }
-
-  exitDuration() {
-    const { transitionDuration, transitionDelay } = getComputedStyle(this.element)
-    const ms = (list) =>
-      list.split(",").map((time) => parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000))
-    const delays = ms(transitionDelay)
-    return Math.max(
-      0,
-      ...ms(transitionDuration).map((duration, i) => duration + (delays[i % delays.length] || 0)),
-    )
+    this.settling = null
+    dialog.style.transition = ""
+    dialog.style.transform = ""
+    afterExit(dialog, () => this.closeNow(value)).then(() => {
+      if (this.exiting === exiting) this.exiting = null
+    })
   }
 
   detents() {
     const names = this.detentsValue.split(/\s+/)
-    const large = this.largeHeight
+    const large =
+      Number.parseFloat(getComputedStyle(this.element).maxBlockSize) || window.innerHeight
     const fit = Math.min(this.fitHeight(), large)
     const medium = Math.round(window.innerHeight * MEDIUM_FRACTION)
 
@@ -354,12 +278,10 @@ export default class extends Controller {
     ]
   }
 
-  // Between detents the sheet resizes, so a pinned footer stays on screen;
-  // below the smallest it slides down whole; past the largest it stretches
-  // against resistance — the UIKit rubber band.
+  // Between detents the sheet resizes, so a pinned footer stays on screen; below the smallest it
+  // slides down whole; past the largest it stretches against resistance.
   show(visible, detents) {
     const smallest = detents[0].height
-    const largest = detents.at(-1).height
     const resizes = detents.length > 1 || detents[0].large
     const style = this.element.style
 
@@ -368,15 +290,8 @@ export default class extends Controller {
       if (resizes) style.blockSize = `${smallest}px`
     } else {
       style.transform = ""
-      if (resizes || visible > largest) style.blockSize = `${visible}px`
+      if (resizes || visible > detents.at(-1).height) style.blockSize = `${visible}px`
     }
-  }
-
-  rubberBand(wanted, detents) {
-    const largest = detents.at(-1).height
-    if (wanted <= largest) return wanted
-    const room = window.innerHeight - largest + 24
-    return largest + room * (1 - 1 / ((wanted - largest) / room + 1))
   }
 
   // The sheet's height less however far it is slid down off its resting place.
@@ -386,9 +301,9 @@ export default class extends Controller {
     return this.element.getBoundingClientRect().height - slid
   }
 
-  // Only a settle's inline transition animates block-size, so only that one is
-  // paused. Touching the transition as the sheet opens would cancel its
-  // @starting-style slide-up and it would pop into place.
+  // Only a settle's inline transition animates block-size, so only that one is paused. Touching
+  // the transition as the sheet opens would cancel its @starting-style slide-up and it would pop
+  // into place.
   fitHeight() {
     const style = this.element.style
     const saved = [style.blockSize, style.transition]
@@ -399,32 +314,9 @@ export default class extends Controller {
     return height
   }
 
-  get largeHeight() {
-    return parseFloat(getComputedStyle(this.element).maxBlockSize) || window.innerHeight
-  }
-
-  transition() {
-    const timing = prefersReducedMotion() ? "0s" : SHEET_TIMING
-    this.element.style.transition = `transform ${timing}, block-size ${timing}, display ${timing} allow-discrete, overlay ${timing} allow-discrete`
-    clearTimeout(this.transitionTimer)
-    this.transitionTimer = setTimeout(() => {
-      this.element.style.transition = ""
-      this.element.style.willChange = ""
-      this.element.style.removeProperty("--lc-sheet-duration")
-    }, sheetDuration(this.element))
-  }
-
-  later(callback) {
-    clearTimeout(this.settleTimer)
-    this.settleTimer = setTimeout(callback, sheetDuration(this.element))
-  }
-
-  get offscreenGap() {
-    return parseFloat(getComputedStyle(document.documentElement).fontSize) * 2
-  }
-
   resetSurface() {
     const style = this.element.style
+    this.settling = null
     style.transition = ""
     style.transform = ""
     style.willChange = ""
@@ -445,28 +337,7 @@ export default class extends Controller {
     return null
   }
 
-  get isDialog() {
-    return this.element instanceof HTMLDialogElement
-  }
-
-  get isShown() {
-    if (this.isDialog) return this.element.open
-    return (
-      this.element.hasAttribute("data-open") ||
-      (supportsTopLayer() && this.element.matches(":popover-open"))
-    )
-  }
-
   get isSheet() {
     return isSheetViewport()
   }
-}
-
-function swallowNextClick() {
-  const swallow = (event) => {
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-  window.addEventListener("click", swallow, { capture: true, once: true })
-  setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0)
 }

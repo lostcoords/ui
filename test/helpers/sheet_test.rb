@@ -2,53 +2,47 @@ require "test_helper"
 
 module Lostcoords::Ui
   class SheetTest < HelperTest
-    test "a glass sheet takes the menu material and its parts stay pinned" do
-      html = view.render(inline: "<%= lc_sheet surface: :glass do |sheet| %><%= sheet.header do %>Title<% end %>Body<%= sheet.footer do %>Save<% end %><% end %>")
-      sheet = fragment(html).at_css("[data-slot=sheet]")
-      assert_includes sheet["class"].split, "lc-glass"
-      assert_includes sheet.at_css("[data-slot=sheet-header]")["class"].split, "sticky"
-      assert_includes sheet.at_css("[data-slot=sheet-footer]")["class"].split, "bottom-0"
-      assert_raises(ArgumentError) { view.lc_sheet(as: :dialog, surface: :glass) }
+    test "a sheet is a named modal dialog with the sheet controller and its detents" do
+      sheet = fragment(view.lc_sheet(id: "filters", detents: :large, class: "sm:w-80", aria: { label: "Filters" }, data: { controller: "picker", action: "close->filters#reset" }) { "Body" }).at_css("dialog#filters")
+
+      assert_equal %w[lc-sheet sm:w-80], sheet["class"].split
+      assert_equal [ "sheet", "lc-sheet picker", "large", "close->filters#reset", "Filters" ],
+        [ sheet["data-slot"], sheet["data-controller"], sheet["data-lc-sheet-detents-value"], sheet["data-action"], sheet["aria-label"] ]
+      assert_equal "Body", sheet.text
+      assert_equal "fit", fragment(view.lc_sheet(aria: { labelledby: "title" }) { "" }).at_css("dialog")["data-lc-sheet-detents-value"]
     end
 
-    test "a sheet's close part is a labelled icon button that takes the caller's wiring" do
-      html = view.render(inline: "<%= lc_sheet as: :dialog do |sheet| %><%= sheet.header do %><%= sheet.close 'Close', data: { action: 'form#cancel' } %><% end %><% end %>")
-      close = fragment(html).at_css("[data-slot=sheet-header] > button")
-      assert_equal "Close", close["aria-label"]
-      assert_equal "button", close["type"]
-      assert_equal "form#cancel", close["data-action"]
-      assert_equal "sheet-close", close["data-slot"]
+    test "size: draws the dialog's frame at that width" do
+      framed = fragment(view.lc_sheet(size: :lg, class: "[--lc-dialog-width:42rem]", aria: { label: "New expense" }) { "Body" }).at_css("dialog")
+      assert_equal %w[lc-sheet lc-dialog lc-dialog--lg [--lc-dialog-width:42rem]], framed["class"].split
+      assert_raises(ArgumentError) { view.lc_sheet(size: :huge, aria: { label: "x" }) }
     end
 
-    test "a sheet renders its element with the controller and detents" do
-      panel = fragment(view.lc_sheet(id: "filters", popover: "auto", anchored: true, detents: "large", class: "sm:w-80", data: { action: "lc-sheet:dismiss->filters#reset" }) { "Body" }).at_css("div")
-      assert_equal %w[lc-sheet lc-sheet-anchored sm:w-80], panel["class"].split
-      assert_equal "auto", panel["popover"]
-      assert_equal "lc-sheet", panel["data-controller"]
-      assert_equal "large", panel["data-lc-sheet-detents-value"]
-      assert_equal "lc-sheet:dismiss->filters#reset", panel["data-action"]
-      assert_equal "Body", panel.text
+    test "two detents render a grabber button that steps between them" do
+      sheet = fragment(view.lc_sheet(detents: %i[medium large], aria: { label: "Notes" }) { "Body" }).at_css("dialog")
+      grabber = sheet.at_css("> button[data-slot=sheet-grabber]")
 
-      modal = fragment(view.lc_sheet(as: :dialog, data: { controller: "picker" }) { "Body" }).at_css("dialog")
-      assert_nil modal["class"]
-      assert_equal "lc-sheet picker", modal["data-controller"]
-
-      framed = fragment(view.lc_sheet(as: :dialog, size: :lg, class: "[--lc-dialog-width:42rem]", aria: { label: "New expense" }) { "Body" }).at_css("dialog")
-      assert_equal view.lc_dialog_class(size: :lg, extra: "[--lc-dialog-width:42rem]").split, framed["class"].split
-      assert_raises(ArgumentError) { view.lc_sheet(size: :lg) }
+      assert_equal "medium large", sheet["data-lc-sheet-detents-value"]
+      assert_equal %w[button Expand false grabber lc-sheet#toggleDetent Expand Collapse],
+        [ grabber["type"], grabber["aria-label"], grabber["aria-expanded"], grabber["data-lc-sheet-target"], grabber["data-action"], grabber["data-expand-label"], grabber["data-collapse-label"] ]
+      assert_nil fragment(view.lc_sheet(detents: :large, aria: { label: "Notes" }) { "" }).at_css("[data-slot=sheet-grabber]")
+      assert_equal "広げる", I18n.with_locale(:ja) { fragment(view.lc_sheet(detents: %i[medium large], aria: { label: "x" })).at_css("[data-slot=sheet-grabber]")["aria-label"] }
     end
 
-    test "sheets preserve additional controllers and own detents" do
-      sheet = fragment(view.lc_dialog(id: "edit", title: "Edit", detents: "medium large", data: { controller: "validation" }) { "Body" })
-      assert_equal "lc-sheet validation", sheet.at_css("dialog")["data-controller"]
-      assert_equal "medium large", sheet.at_css("dialog")["data-lc-sheet-detents-value"]
-      assert_equal "edit-title", sheet.at_css("dialog")["aria-labelledby"]
+    test "a sheet's header and footer are parts, and its close part is a labelled icon button" do
+      html = render("<%= lc_sheet aria: { label: 'Edit' } do |sheet| %><%= sheet.header class: 'px-4' do %><%= sheet.close 'Close', data: { action: 'form#cancel' } %><% end %>Body<%= sheet.footer do %>Save<% end %><% end %>")
+      close = html.at_css("header[data-slot=sheet-header] > button")
+
+      assert_equal "px-4", html.at_css("[data-slot=sheet-header]")["class"]
+      assert_equal %w[Close button form#cancel sheet-close], [ close["aria-label"], close["type"], close["data-action"], close["data-slot"] ]
+      assert_equal "Save", html.at_css("footer[data-slot=sheet-footer]").text
     end
 
-    test "sheets reject unknown detents and elements and anchored dialogs" do
-      assert_raises(ArgumentError) { view.lc_sheet(detents: "huge") }
-      assert_raises(ArgumentError) { view.lc_sheet(as: :section) }
-      assert_raises(ArgumentError) { view.lc_sheet(as: :dialog, anchored: true) }
+    test "sheets need a name and known detents, and the 0.17 options say what replaced them" do
+      assert_match(/a sheet needs a name/, assert_raises(ArgumentError) { view.lc_sheet { "Body" } }.message)
+      assert_raises(ArgumentError) { view.lc_sheet(detents: :huge, aria: { label: "x" }) }
+      assert_raises(ArgumentError) { view.lc_sheet(detents: %i[large medium], aria: { label: "x" }) }
+      assert_match(/anchored: was removed in 0\.18\.0; use lc_picker_panel/, assert_raises(ArgumentError) { view.lc_sheet(anchored: true, aria: { label: "x" }) }.message)
     end
   end
 end

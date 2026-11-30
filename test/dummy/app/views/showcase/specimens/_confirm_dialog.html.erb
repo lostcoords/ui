@@ -1,5 +1,5 @@
 <%# In the layout, once. %>
-<%= lc_confirm_sheet %>
+<%= lc_confirm_dialog %>
 
 <%= lc_button_to "Delete project", "/projects/42", method: :delete, tone: :destructive, form_attributes: { data: { turbo_confirm: "Delete this project?", turbo_confirm_description: "Its pages and files are deleted for everyone.", controller: "confirm-demo", action: "confirm-demo#submit" } } %>
 <%= lc_button_to "Archive", "/projects/42/archival", form_attributes: { data: { turbo_confirm: "Archive this project?", turbo_confirm_accept: "Archive project", controller: "confirm-demo", action: "confirm-demo#submit" } } %>

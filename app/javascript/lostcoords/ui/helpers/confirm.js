@@ -1,6 +1,6 @@
 import { openDialog } from "lostcoords/ui/helpers/dialog"
 
-const SHEET_ID = "lc-confirm-sheet"
+const DIALOG_ID = "lc-confirm"
 const SHORT_LABEL = 24
 const DESTRUCTIVE =
   "[data-turbo-confirm-tone=destructive], .lc-button--destructive, .lc-icon-button--destructive, .lc-menu-item--destructive"
@@ -21,20 +21,20 @@ export function confirm(message, element, submitter) {
   })
 }
 
-// anchor: on desktop the sheet opens beside this element, as a menu's follow-up does.
+// anchor: from sm up the dialog opens beside this element, as a menu's follow-up does.
 export function ask(
   message,
   { description = null, accept = null, destructive = false, anchor = null } = {},
 ) {
-  const dialog = document.getElementById(SHEET_ID)
+  const dialog = document.getElementById(DIALOG_ID)
   if (!dialog) return Promise.resolve(window.confirm(message))
   if (dialog.open) return Promise.resolve(false)
 
-  dialog.querySelector("[data-slot=confirm-sheet-message]").textContent = message
-  const details = dialog.querySelector("[data-slot=confirm-sheet-description]")
+  dialog.querySelector("[data-slot=confirm-dialog-message]").textContent = message
+  const details = dialog.querySelector("[data-slot=confirm-dialog-description]")
   details.textContent = description || ""
   details.hidden = !description
-  for (const button of dialog.querySelectorAll("[data-slot=confirm-sheet-accept]")) {
+  for (const button of dialog.querySelectorAll("[data-slot=confirm-dialog-accept]")) {
     const shown = button.matches(".lc-button--destructive") === destructive
     button.hidden = !shown
     button.dataset.defaultLabel ??= button.textContent.trim()

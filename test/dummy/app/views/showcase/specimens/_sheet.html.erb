@@ -1,0 +1,11 @@
+<%# lc_sheet is the dialog without lc_dialog's header: the content, and the name, are yours. %>
+<div data-controller="lc-dialog">
+  <%= lc_button "Filters", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-filters" }, data: { action: "lc-dialog#open" } %>
+  <%= lc_sheet id: "EXAMPLE_ID-filters", size: :sm, aria: { labelledby: "EXAMPLE_ID-filters-title" }, data: { lc_dialog_target: "dialog" } do |sheet| %>
+    <div class="grid gap-content p-inset">
+      <%= lc_heading "Filters", id: "EXAMPLE_ID-filters-title", size: :title %>
+      <%= lc_text "A dialog from sm up, a sheet you can swipe away on phones.", size: :small, tone: :muted %>
+      <%= lc_button "Done", block: true, data: { action: "lc-dialog#close" } %>
+    </div>
+  <% end %>
+</div>

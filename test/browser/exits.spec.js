@@ -132,12 +132,12 @@ test.describe("exits", () => {
           window.answer = ask("Delete?")
         })
         await expect
-          .poll(() => page.evaluate(() => document.getElementById("lc-confirm-sheet").open))
+          .poll(() => page.evaluate(() => document.getElementById("lc-confirm").open))
           .toBe(true)
-        await settled(page, "#lc-confirm-sheet")
+        await settled(page, "#lc-confirm")
         return page.evaluate(async () => {
-          const dialog = document.getElementById("lc-confirm-sheet")
-          const accept = [...dialog.querySelectorAll("[data-slot=confirm-sheet-accept]")].find(
+          const dialog = document.getElementById("lc-confirm")
+          const accept = [...dialog.querySelectorAll("[data-slot=confirm-dialog-accept]")].find(
             (button) => !button.hidden,
           )
           accept.click()

@@ -71,7 +71,7 @@ module ShowcaseHelper
       lc_input: { size: ui::Button::SIZES, type: ui::Input::TYPES, variant: ui::Input::VARIANTS },
       lc_select: { size: ui::Button::SIZES },
       lc_card: { padding: ui::Card::PADDINGS, tone: ui::Card::TONES },
-      lc_dialog: { kind: ui::DialogHelper::DIALOGS.keys, size: ui::DialogHelper::DIALOG_SIZES.keys },
+      lc_dialog: { kind: ui::Dialog::KINDS, size: ui::Dialog::SIZES, trigger_variant: ui::Button::VARIANTS, trigger_size: ui::Button::SIZES }, lc_sheet: { size: ui::Dialog::SIZES },
       lc_alert: { tone: ui::Alert::TONES },
       lc_toast: { tone: ui::Alert::TONES },
       lc_spinner: { size: ui::Spinner::SIZES },

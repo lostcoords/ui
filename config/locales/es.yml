@@ -6,7 +6,6 @@ es:
       spinner:
         label: "Cargando…"
       dialog:
-        trigger: "Abrir diálogo"
         cancel: "Cancelar"
         close: "Cerrar %{title}"
       confirm:
@@ -22,8 +21,9 @@ es:
         title: "Hay un problema"
       select_trigger:
         name: "%{label}: "
-      popover:
-        trigger: "Abrir panel"
+      sheet:
+        expand: "Ampliar"
+        collapse: "Reducir"
       toast:
         dismiss: "Cerrar"
       toc:

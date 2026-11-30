@@ -143,6 +143,8 @@
     --lc-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --lc-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
     --lc-sheet-duration: 500ms;
+    --lc-sheet-exit-duration: 300ms;
+    --lc-shadow-sheet: 0 -8px 40px -12px rgb(0 0 0 / 0.28);
     --lc-sheet-offscreen: calc(100% + 2rem);
 
     /* Dialogs, sheets, menus, popovers, tooltips and toasts open in the

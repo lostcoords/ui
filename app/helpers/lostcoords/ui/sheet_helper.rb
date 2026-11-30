@@ -1,34 +1,43 @@
 module Lostcoords::Ui
+  module Sheet
+    # Where a phone sheet rests: :fit is its content's height, :large fills the screen, and
+    # %i[medium large] rests at half the screen and drags, or steps with its grabber, to all of it.
+    DETENTS = [ :fit, :large, %i[medium large] ].freeze
+  end
+
   module SheetHelper
-    SHEET_ELEMENTS = %i[div dialog].freeze
-    SHEET_DETENTS = [ "fit", "medium large", "large" ].freeze
-    SHEET_SURFACES = %i[glass].freeze
+    # A modal <dialog> whose content is yours, header and all: on phones a sheet on the bottom edge
+    # that a swipe down dismisses, from sm up a dialog. lc_dialog builds on it and adds the title,
+    # the close button and the trigger; use it for a dialog that draws its own header. It needs a
+    # name: aria: { label: } or aria: { labelledby: }. size: draws the dialog's frame at that width
+    # from sm up; without it the frame is yours. It yields a builder: sheet.header and sheet.footer
+    # stay pinned while the content scrolls, and sheet.close is the ✕ at the header's start.
+    # Open it with openDialog from lostcoords/ui/helpers/dialog, or from an lc-dialog host.
+    def lc_sheet(detents: :fit, size: nil, **attributes, &block)
+      detents = lc_sheet_detents(detents)
+      size = lc_option!(:size, size, Dialog::SIZES) unless size.nil?
+      attributes = lc_normalize_attributes(attributes)
+      raise ArgumentError, "a sheet needs a name: aria: { label: } or aria: { labelledby: }" if attributes.dig(:aria, :label).blank? && attributes.dig(:aria, :labelledby).blank?
 
-    # A panel that is a sheet on phones, with the lc-sheet controller: it spans the screen's width and sits
-    # on its bottom edge. as: :dialog is a modal <dialog> (lc_dialog builds on it). A :div shows while
-    # [data-open] or, with popover:, :popover-open; from sm up it keeps your frame, or with anchored: true it
-    # is a popover under its trigger, opened by a FloatingPanel inside a positioned ancestor.
-    # detents: "fit" is a half sheet at its content's height, "large" fills the screen and "medium large"
-    # drags between half the screen and all of it.
-    # A swipe down dispatches lc-sheet:dismiss; unless a listener cancels it, an open popover hides.
-    # With as: :dialog, size: draws lc_dialog's modal frame at that width, for a dialog whose content
-    # brings its own header and labels the dialog with aria-label.
-    # surface: :glass draws a :div in the translucent menu material, a menu on desktop and a sheet on phones.
-    # Yields a builder whose header and footer parts stay pinned while the content scrolls, and whose close
-    # part is the ✕ at the header's start.
-    def lc_sheet(as: :div, anchored: false, detents: "fit", size: nil, surface: nil, **attributes, &block)
-      as = lc_option!(:as, as, SHEET_ELEMENTS)
-      detents = lc_option!(:detents, detents, SHEET_DETENTS.map(&:to_sym)).to_s
-      surface = lc_option!(:surface, surface, SHEET_SURFACES) unless surface.nil?
-      raise ArgumentError, "anchored: true needs as: :div" if anchored && as == :dialog
-      raise ArgumentError, "size: needs as: :dialog" if size && as != :dialog
-      raise ArgumentError, "surface: :glass needs as: :div" if surface && as == :dialog
-
-      defaults = { data: { slot: "sheet", controller: "lc-sheet", lc_sheet_detents_value: detents } }
-      defaults[:class] = lc_tw("lc-sheet", ("lc-sheet-anchored" if anchored), (lc_glass_class(shape: :picker) if surface == :glass)) unless as == :dialog
-      defaults[:class] = lc_dialog_class(size: size) if size
+      classes = [ "lc-sheet", (lc_class("lc-dialog", size) if size) ]
       content = capture(Parts::Sheet.new(self), &block) if block
-      content_tag(as, content, **lc_legacy_attributes(defaults, attributes))
+      defaults = { class: classes, data: { slot: "sheet", controller: "lc-sheet", lc_sheet_detents_value: detents } }
+      tag.dialog(safe_join([ (lc_sheet_grabber if detents == "medium large"), content ].compact), **lc_attributes(defaults, attributes))
     end
+
+    private
+      def lc_sheet_detents(detents)
+        detents = detents.is_a?(Array) ? detents.map(&:to_sym) : detents.to_s.to_sym
+        raise ArgumentError, "Invalid detents: #{detents.inspect}. Expected one of: :fit, :large, %i[medium large]" unless Sheet::DETENTS.include?(detents)
+
+        Array(detents).join(" ")
+      end
+
+      # Dragging is not the only way between two detents: the grabber is a button that steps.
+      def lc_sheet_grabber
+        labels = { expand: lc_t("lostcoords.ui.sheet.expand"), collapse: lc_t("lostcoords.ui.sheet.collapse") }
+        tag.button(type: "button", aria: { label: labels[:expand], expanded: false },
+          data: { slot: "sheet-grabber", lc_sheet_target: "grabber", action: "lc-sheet#toggleDetent", expand_label: labels[:expand], collapse_label: labels[:collapse] })
+      end
   end
 end

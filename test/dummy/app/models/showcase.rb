@@ -209,10 +209,10 @@ module Showcase
         Example.new(:dialog_fit, "Mobile dialog", :panel),
         Example.new(:dialog_heights, "Mobile height options", :panel),
         Example.new(:dialog_context, "Compact dialog", :panel),
-        Example.new(:sheet_popover, "Popover sheet", :panel),
+        Example.new(:sheet, "Sheet with its own content", :panel),
         Example.new(:dialog_controlled, "Opened by your controller", :panel),
-        Example.new(:confirm_sheet, "Turbo confirm", :panel)
-      ], %i[lc_dialog lc_confirm_sheet lc_sheet]),
+        Example.new(:confirm_dialog, "Turbo confirm", :panel)
+      ], %i[lc_dialog lc_confirm_dialog lc_sheet]),
       Section.new(:toast, "Toast", "Brief feedback after an action.", [
         Example.new(:toast, "Brief feedback", :panel),
         Example.new(:toast_region, "Over dialogs and sticky headers", :panel),

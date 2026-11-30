@@ -1,25 +1,39 @@
+/* lc_dialog, and lc_sheet with a size: a modal <dialog>. From sm up it is a framed panel in the
+   middle of the screen; below sm it is a sheet (sheet.css). Closed is the exit pose, so closing
+   animates too; where `overlay` can't transition, lc-sheet holds a closing dialog open in that
+   pose ([data-closing]). --lc-dialog-width is its width, for a caller to widen it or size content
+   to it. */
 @layer components.lc {
   .lc-dialog {
-    --lc-dialog-from: translateY(0.4rem) scale(0.98);
-    --lc-dialog-fade: 0.2s;
-    --lc-dialog-duration: 0.2s;
+    --lc-dialog-from: translateY(--spacing(1.5)) scale(0.98);
+    --lc-dialog-width: 32rem;
 
     /* Preflight's `margin: 0` clobbers the UA `margin: auto` that centres a modal dialog. */
     margin: auto;
     overflow: hidden;
     overscroll-behavior: contain;
+    color: var(--popover-foreground);
     opacity: 0;
     transform: var(--lc-dialog-from);
 
     /* inline-size: a dialog that widens, such as one opening a side panel, slides to its new width. */
     transition:
-      opacity var(--lc-dialog-fade) var(--lc-ease-out-expo),
-      transform var(--lc-dialog-duration) var(--lc-ease-out-expo),
-      inline-size var(--lc-dialog-duration) var(--lc-ease-out-expo),
-      display var(--lc-dialog-duration) allow-discrete,
-      overlay var(--lc-dialog-duration) allow-discrete;
+      opacity 200ms var(--lc-ease-out-expo),
+      transform 200ms var(--lc-ease-out-expo),
+      inline-size 200ms var(--lc-ease-out-expo),
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
 
-    &[open] {
+    @media (width >= 40rem) {
+      inline-size: min(var(--lc-dialog-width), calc(100vw - --spacing(8)));
+      max-block-size: calc(100dvh - --spacing(8));
+      border: thin solid var(--lc-glass-edge);
+      border-radius: --theme(--radius-3xl inline);
+      background: var(--popover);
+      box-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
+    }
+
+    &[open]:not([data-closing]) {
       opacity: 1;
       transform: none;
 
@@ -29,27 +43,21 @@
       }
     }
 
-    /* Where `overlay` can't transition, lc-sheet holds a closing dialog open in its exit pose. */
-    &[open][data-closing] {
-      opacity: 0;
-      transform: var(--lc-dialog-from);
-    }
-
-    /* Fades the tint and the blur, not opacity: Chrome applies a backdrop-filter
-       under opacity < 1 to only some of the page's layers. */
+    /* Fades the tint and the blur, not opacity: Chrome applies a backdrop-filter under
+       opacity < 1 to only some of the page's layers. */
     &::backdrop {
       background: transparent;
       backdrop-filter: blur(0);
       transition:
-        background-color var(--lc-dialog-fade) var(--lc-ease-out),
-        backdrop-filter var(--lc-dialog-fade) var(--lc-ease-out),
-        display var(--lc-dialog-fade) allow-discrete,
-        overlay var(--lc-dialog-fade) allow-discrete;
+        background-color 200ms var(--lc-ease-out),
+        backdrop-filter 200ms var(--lc-ease-out),
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
     }
 
-    &[open]::backdrop {
+    &[open]:not([data-closing])::backdrop {
       background: var(--lc-scrim);
-      backdrop-filter: blur(2px);
+      backdrop-filter: blur(calc(var(--spacing) * 0.5));
 
       @starting-style {
         background: transparent;
@@ -57,43 +65,161 @@
       }
     }
 
-    /* The size scale. Content marked data-dialog-size switches the dialog to that size while it is
-       inside, so the :has() rules come after the size classes and win over them. */
-    --lc-dialog-sm: 24rem;
-    --lc-dialog-md: 32rem;
-    --lc-dialog-lg: 40rem;
-    --lc-dialog-xl: 64rem;
+    /* The dialog still fades; it no longer moves or grows. */
+    @media (prefers-reduced-motion: reduce) {
+      --lc-dialog-from: none;
 
-    &.lc-dialog-context { --lc-dialog-width: 22rem; }
-    &.lc-dialog-sm { --lc-dialog-width: var(--lc-dialog-sm); }
-    &.lc-dialog-md { --lc-dialog-width: var(--lc-dialog-md); }
-    &.lc-dialog-lg { --lc-dialog-width: var(--lc-dialog-lg); }
-    &.lc-dialog-xl { --lc-dialog-width: var(--lc-dialog-xl); }
-    &:has([data-dialog-size="sm"]) { --lc-dialog-width: var(--lc-dialog-sm); }
-    &:has([data-dialog-size="md"]) { --lc-dialog-width: var(--lc-dialog-md); }
-    &:has([data-dialog-size="lg"]) { --lc-dialog-width: var(--lc-dialog-lg); }
-    &:has([data-dialog-size="xl"]) { --lc-dialog-width: var(--lc-dialog-xl); }
+      transition-property: opacity, display, overlay;
 
-    &.lc-dialog-context[open]::backdrop {
+      &::backdrop { transition: none; }
+    }
+  }
+
+  /* Before the sizes, so a context dialog given one takes it. */
+  .lc-dialog--context { --lc-dialog-width: 22rem; }
+  .lc-dialog--sm { --lc-dialog-width: 24rem; }
+  .lc-dialog--md { --lc-dialog-width: 32rem; }
+  .lc-dialog--lg { --lc-dialog-width: 40rem; }
+  .lc-dialog--xl { --lc-dialog-width: 64rem; }
+
+  /* A compact dialog that grows from where it was asked for: beside the control that opened it
+     once lc-dialog has anchored it there ([data-anchored]), over a lighter scrim. */
+  .lc-dialog--context {
+    --lc-dialog-from: scale(0.96);
+
+    @media (width >= 40rem) {
+      transform-origin: var(--lc-dialog-origin, center);
+
+      &[data-anchored] {
+        inset: var(--lc-dialog-top) var(--lc-dialog-right) auto auto;
+        max-block-size: calc(100dvh - var(--lc-dialog-top) - --spacing(4));
+        margin: 0;
+      }
+    }
+
+    &[open]:not([data-closing])::backdrop {
       background: var(--lc-scrim-soft);
       backdrop-filter: none;
     }
+  }
 
-    /* After the context scrim, which it must outrank. */
-    &[open][data-closing]::backdrop {
-      background: transparent;
-      backdrop-filter: blur(0);
+  /* The host of a dialog and its trigger takes no box, so the trigger sits in the caller's row. */
+  .lc-dialog-host { display: contents; }
+
+  /* lc_dialog's own content: a header with the title and the close button, then the body, which
+     scrolls from sm up while the header stays. On phones the header is the sheet's title bar. */
+  [data-slot="dialog-content"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-inset);
+    min-block-size: 0;
+    padding: var(--spacing-inset);
+
+    @media (width >= 40rem) {
+      block-size: 100%;
+      max-block-size: inherit;
     }
 
-    /* The dialog still fades; it no longer moves or grows. */
-    @media (prefers-reduced-motion: reduce) {
-      transform: none;
+    @media (width < 40rem) { padding-block-start: 0; }
+  }
 
-      &[open] {
-        @starting-style { transform: none; }
+  [data-slot="dialog-header"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: --theme(--spacing-content inline);
+
+    & > div {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+      min-inline-size: 0;
+    }
+
+    @media (width >= 40rem) {
+      & > .lc-sheet-close { margin: calc(--theme(--spacing-tight inline) * -1) calc(--theme(--spacing-related inline) * -1) 0 0; }
+    }
+
+    @media (width < 40rem) {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--z-index-sticky);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-block-size: --spacing(14);
+      margin-inline: calc(var(--spacing-inset) * -1);
+      padding: --spacing(2) --spacing(14);
+      background: var(--lc-sheet-bg);
+      text-align: center;
+
+      & [data-slot="dialog-description"] { text-wrap: balance; }
+    }
+  }
+
+  /* Children keep their height, so a long body scrolls instead of squashing a fixed-height button. */
+  [data-slot="dialog-body"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-inset);
+    min-block-size: 0;
+    margin: 0 calc(var(--spacing-inset) * -1) calc(var(--spacing-inset) * -1);
+    padding: 0 var(--spacing-inset) var(--spacing-inset);
+
+    & > * { flex-shrink: 0; }
+
+    @media (width >= 40rem) {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  [data-slot="dialog-footer"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: --theme(--spacing-related inline);
+  }
+
+  /* lc_confirm_dialog: the question, then Cancel and the answer side by side. */
+  [data-slot="confirm-dialog-content"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-inset);
+    margin: 0;
+    padding: var(--spacing-inset);
+
+    & > [data-slot="confirm-dialog-header"] {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+    }
+
+    & > [data-slot="confirm-dialog-actions"] {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: --theme(--spacing-related inline);
+    }
+
+    @media (width >= 40rem) {
+      & > .lc-sheet-close { display: none; }
+    }
+
+    @media (width < 40rem) {
+      padding-block-start: 0;
+
+      & > [data-slot="confirm-dialog-header"] {
+        justify-content: center;
+        min-block-size: --spacing(14);
+        margin-inline: calc(var(--spacing-inset) * -1);
+        padding: --spacing(2) --spacing(14);
+        text-align: center;
       }
 
-      &::backdrop { transition: none; }
+      & [data-slot="confirm-dialog-description"] { text-wrap: balance; }
     }
   }
 }

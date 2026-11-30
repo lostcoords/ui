@@ -61,32 +61,25 @@ module Lostcoords::Ui
 
     # Rows that stay put while the sheet's content scrolls under them, painted with the sheet's surface.
     # On phones the header is the sheet's title bar: the ✕ at its start and the title centred.
-    # The footer sits last in an inset-padded scroller and bleeds to its edges, clearing the home indicator.
+    # The footer bleeds to the sheet's edges and clears the home indicator.
     class Sheet < Base
-      SURFACE = "sticky z-sticky bg-(--lc-sheet-bg,var(--popover))"
-
-      # Every phone sheet closes from a 44px ✕ at its header's start.
-      CLOSE = "max-sm:absolute max-sm:start-3 max-sm:top-1.5 max-sm:size-11 max-sm:bg-muted max-sm:[&_svg]:size-5"
-
       def header(**attributes, &block)
-        part(:header, "sheet-header", "#{SURFACE} top-0 flex min-h-14 shrink-0 items-center", attributes, &block)
+        view.tag.header(**attrs({ data: { slot: "sheet-header" } }, attributes), &block)
       end
 
-      # Goes in the header. From sm up it is a plain icon button, placed by the caller.
+      # Goes in the header. On phones it is the 44px ✕ every sheet closes from; from sm up it is a
+      # plain icon button, placed by the caller.
       def close(label, **attributes)
-        view.lc_icon_button(label, **slot("sheet-close", attributes, class: CLOSE)) { view.lc_icon("x-mark", **{ aria: { hidden: true } }) }
+        view.lc_icon_button(label, icon: "x-mark", **attrs({ class: "lc-sheet-close", data: { slot: "sheet-close" } }, attributes))
       end
 
       def footer(**attributes, &block)
-        part(:footer, "sheet-footer", "#{SURFACE} bottom-0 -mx-inset flex flex-wrap items-center justify-end gap-related " \
-          "px-inset pt-3 pb-[max(env(safe-area-inset-bottom),--spacing(3))]", attributes, &block)
+        view.tag.footer(**attrs({ data: { slot: "sheet-footer" } }, attributes), &block)
       end
     end
 
     class Dialog < Base
       include CustomTrigger
-
-      attr_reader :header_actions
 
       def initialize(view, id, close_action = "lc-dialog#close")
         super(view)
@@ -95,19 +88,15 @@ module Lostcoords::Ui
         @wiring = { aria: { haspopup: "dialog", controls: id }, data: { action: "lc-dialog#open" } }
       end
 
-      # Content placed in the header, before the close button. Renders nothing where it is called.
-      def actions(&block)
-        @header_actions = view.capture(&block)
-        nil
-      end
-
+      # The row of actions at the end of the dialog.
       def footer(**attributes, &block)
-        part(:div, "dialog-footer", "flex flex-wrap items-center justify-end gap-related", attributes, &block)
+        view.tag.div(**attrs({ data: { slot: "dialog-footer" } }, attributes), &block)
       end
 
+      # A button that closes the dialog: "Cancel" unless given a label.
       def close(label = nil, variant: :secondary, **attributes)
         label ||= view.send(:lc_t, "lostcoords.ui.dialog.cancel")
-        view.lc_button(label, variant: variant, **merge({ data: { action: @close_action, slot: "dialog-close" } }, attributes))
+        view.lc_button(label, variant: variant, **attrs({ data: { action: @close_action, slot: "dialog-close" } }, attributes))
       end
     end
 

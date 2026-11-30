@@ -110,137 +110,6 @@ test.describe("sheets", () => {
       })
     })
 
-    // A native [popover] with lc_sheet_class is the same phone sheet, and a swipe down hides it.
-    test.describe("a popover sheet", () => {
-      const openPopover = async (page) => {
-        const sheet = page.locator('[popover].lc-sheet[id$="-filters"]').first()
-        const id = await sheet.getAttribute("id")
-        await page.locator(`button[popovertarget="${id}"]:not([popovertargetaction])`).click()
-        await expect.poll(() => isOpen(sheet)).toBe(true)
-        await settled(page)
-        return sheet
-      }
-      const isOpen = (sheet) => sheet.evaluate((element) => element.matches(":popover-open"))
-      const opened = async (page) =>
-        (await openPopover(page)).evaluate((sheet) => {
-          const style = getComputedStyle(sheet)
-          const rect = sheet.getBoundingClientRect()
-          return {
-            position: style.position,
-            transform: style.transform,
-            display: style.display,
-            bottomGap: innerHeight - rect.bottom,
-            width: rect.width,
-            backdrop: getComputedStyle(sheet, "::backdrop").opacity,
-            grabber: getComputedStyle(sheet, "::before").content,
-            floor: sheet.style.getPropertyValue("--lc-sheet-floor"),
-          }
-        })
-
-      test("a popover sheet opens as a flex column", async ({ page }) => {
-        expect((await opened(page)).display).toBe("flex")
-      })
-
-      test("a popover sheet rests in place", async ({ page }) => {
-        const { position, transform } = await opened(page)
-        expect([position, transform]).toEqual(["fixed", "none"])
-      })
-
-      test("a popover sheet sits on the bottom edge", async ({ page }) => {
-        expect(Math.abs((await opened(page)).bottomGap)).toBeLessThan(1)
-      })
-
-      test("a popover sheet spans the phone's width", async ({ page }) => {
-        expect((await opened(page)).width).toBe(390)
-      })
-
-      test("a popover sheet dims the page behind it", async ({ page }) => {
-        expect((await opened(page)).backdrop).toBe("1")
-      })
-
-      test("a popover sheet draws no grabber", async ({ page }) => {
-        expect((await opened(page)).grabber).toBe("none")
-      })
-
-      test("lc-sheet pins a popover sheet's floor as it opens", async ({ page }) => {
-        expect((await opened(page)).floor).toMatch(/px$/)
-      })
-
-      test("swiping a popover sheet down hides it", async ({ page }) => {
-        const sheet = await openPopover(page)
-        await dragFromTop(page, await sheet.boundingBox(), 830)
-        await expect.poll(() => isOpen(sheet)).toBe(false)
-      })
-    })
-
-    // A div the caller shows with [data-open] is a sheet too, and the caller owns its dismissal.
-    test.describe("a panel sheet", () => {
-      const panel = (page) => page.locator("body > .lc-sheet")
-      const display = (page) => panel(page).evaluate((sheet) => getComputedStyle(sheet).display)
-      const addPanel = async (page) => {
-        await page.evaluate(() => {
-          const sheet = document.createElement("div")
-          sheet.className = "lc-sheet"
-          sheet.dataset.controller = "lc-sheet"
-          const body = document.createElement("p")
-          body.style.blockSize = "12rem"
-          body.textContent = "Panel"
-          sheet.append(body)
-          document.body.append(sheet)
-        })
-        await ready(page)
-      }
-      const openPanel = async (page) => {
-        await addPanel(page)
-        await panel(page).evaluate((sheet) => sheet.setAttribute("data-open", ""))
-        await settled(page, "body > .lc-sheet")
-        return panel(page).evaluate((sheet) => {
-          const rect = sheet.getBoundingClientRect()
-          return {
-            display: getComputedStyle(sheet).display,
-            transform: getComputedStyle(sheet).transform,
-            bottomGap: innerHeight - rect.bottom,
-            floor: sheet.style.getPropertyValue("--lc-sheet-floor"),
-          }
-        })
-      }
-
-      test("a panel sheet stays out of the layout until [data-open]", async ({ page }) => {
-        await addPanel(page)
-        expect(await display(page)).toBe("none")
-      })
-
-      test("a panel sheet slides in on [data-open]", async ({ page }) => {
-        const { display, transform } = await openPanel(page)
-        expect([display, transform]).toEqual(["flex", "none"])
-      })
-
-      test("a panel sheet sits on the bottom edge", async ({ page }) => {
-        expect(Math.abs((await openPanel(page)).bottomGap)).toBeLessThan(1)
-      })
-
-      test("lc-sheet pins a panel sheet's floor as it opens", async ({ page }) => {
-        expect((await openPanel(page)).floor).toMatch(/px$/)
-      })
-
-      test("swiping a panel sheet down asks its owner to dismiss it", async ({ page }) => {
-        await openPanel(page)
-        await panel(page).evaluate((sheet) =>
-          sheet.addEventListener("lc-sheet:dismiss", () => {
-            window.panelDismissed = true
-          }),
-        )
-        await dragFromTop(page, await panel(page).boundingBox(), 830)
-        await expect.poll(() => page.evaluate(() => window.panelDismissed ?? false)).toBe(true)
-      })
-
-      test("a panel sheet leaves the layout once [data-open] goes", async ({ page }) => {
-        await openPanel(page)
-        await panel(page).evaluate((sheet) => sheet.removeAttribute("data-open"))
-        await expect.poll(() => display(page)).toBe("none")
-      })
-    })
-
     // A dialog that arrives from a server (a Turbo frame, a stream) is inserted and opened in one
     // task, with no closed frame to start from. It still slides up from the bottom edge. Each pose
     // is read in the task that causes it, and the middle of the exit by seeking its transition, so
@@ -253,7 +122,7 @@ test.describe("sheets", () => {
           const finished = (sheet) =>
             Promise.allSettled(sheet.getAnimations().map((animation) => animation.finished))
           const sheet = document.createElement("dialog")
-          sheet.className = "lc-dialog"
+          sheet.className = "lc-sheet lc-dialog"
           sheet.dataset.controller = "lc-sheet"
           const body = document.createElement("p")
           body.style.blockSize = "20rem"
@@ -315,63 +184,6 @@ test.describe("sheets", () => {
         expect(arriving.leaving, data).toBeGreaterThan(arriving.top)
         expect(arriving.gone, data).toBe("none")
       })
-    })
-  })
-
-  // From sm up an anchored sheet is a popover under its trigger.
-  test.describe("an anchored sheet on desktop", () => {
-    const sheet = (page) => page.locator("#anchored-host > .lc-sheet")
-    const addSheet = async (page) => {
-      await visit(page, "components/dialog")
-      await page.evaluate(() => {
-        const host = document.createElement("div")
-        host.id = "anchored-host"
-        host.style.cssText = "position: relative; inline-size: 30rem; margin: 2rem"
-        const trigger = document.createElement("button")
-        trigger.type = "button"
-        trigger.textContent = "Currency"
-        const sheet = document.createElement("div")
-        sheet.className = "lc-sheet lc-sheet-anchored"
-        sheet.dataset.controller = "lc-sheet"
-        const options = document.createElement("p")
-        options.textContent = "Options"
-        sheet.append(options)
-        host.append(trigger, sheet)
-        document.body.prepend(host)
-      })
-      await ready(page)
-    }
-    const openSheet = async (page) => {
-      await addSheet(page)
-      await sheet(page).evaluate((element) => element.setAttribute("data-open", ""))
-      await settled(page, "#anchored-host")
-      return sheet(page).evaluate((element) => {
-        const host = element.parentElement
-        const style = getComputedStyle(element)
-        const rect = element.getBoundingClientRect()
-        return {
-          display: style.display,
-          position: style.position,
-          opacity: style.opacity,
-          below: rect.top >= host.querySelector("button").getBoundingClientRect().bottom,
-          endAligned: Math.abs(rect.right - host.getBoundingClientRect().right) < 1,
-        }
-      })
-    }
-
-    test("an anchored sheet stays hidden on desktop until [data-open]", async ({ page }) => {
-      await addSheet(page)
-      await expect(sheet(page)).toHaveCSS("display", "none")
-    })
-
-    test("an anchored sheet opens as a popover on desktop", async ({ page }) => {
-      const { display, position, opacity } = await openSheet(page)
-      expect([display, position, opacity]).toEqual(["flex", "absolute", "1"])
-    })
-
-    test("an anchored sheet hangs under its trigger, end-aligned", async ({ page }) => {
-      const { below, endAligned } = await openSheet(page)
-      expect([below, endAligned]).toEqual([true, true])
     })
   })
 })

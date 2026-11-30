@@ -396,14 +396,6 @@ test.describe("dialogs", () => {
       await expect.poll(() => dialog.evaluate((element) => element.offsetWidth)).toBe(640)
     })
 
-    test("header actions sit before the close button", async ({ page }) => {
-      const dialog = await openMembers(page)
-      const first = await dialog
-        .locator("[data-slot=dialog-actions]")
-        .evaluate((actions) => actions.firstElementChild.textContent.trim())
-      expect(first).toBe("Invite")
-    })
-
     test("the dialog body scrolls under a fixed header on desktop", async ({ page }) => {
       const dialog = await openMembers(page)
       await expect(dialog.locator("[data-slot=dialog-body]")).toHaveCSS("overflow-y", "auto")
@@ -433,7 +425,7 @@ test.describe("dialogs", () => {
     })
   })
 
-  test("a custom trigger opens the dialog, and data-dialog-size content widens it to 32rem", async ({
+  test("a custom trigger opens the dialog, and size: :md widens a context dialog to 32rem", async ({
     page,
   }) => {
     await page.getByRole("button", { name: "Invite with your own trigger" }).click()
@@ -443,11 +435,11 @@ test.describe("dialogs", () => {
   })
 
   test.describe("the confirm", () => {
-    const sheet = (page) => page.locator("#lc-confirm-sheet")
+    const sheet = (page) => page.locator("#lc-confirm")
     // The accept buttons the confirm shows, as "variant:label".
     const accepts = (page) =>
       sheet(page)
-        .locator("[data-slot=confirm-sheet-accept]")
+        .locator("[data-slot=confirm-dialog-accept]")
         .evaluateAll((buttons) =>
           buttons
             .filter((button) => !button.hidden)
@@ -456,7 +448,7 @@ test.describe("dialogs", () => {
                 `${button.matches(".lc-button--destructive") ? "destructive" : "primary"}:${button.textContent.trim()}`,
             ),
         )
-    const description = (page) => sheet(page).locator("[data-slot=confirm-sheet-description]")
+    const description = (page) => sheet(page).locator("[data-slot=confirm-dialog-description]")
     // What the demo form recorded once its confirm was answered.
     const answer = (page, form) =>
       page.locator(form).evaluate((element) => element.dataset.confirmed ?? null)
@@ -472,7 +464,7 @@ test.describe("dialogs", () => {
       })
 
       test("the sheet shows the Turbo confirm message", async ({ page }) => {
-        await expect(sheet(page).locator("[data-slot=confirm-sheet-message]")).toHaveText(
+        await expect(sheet(page).locator("[data-slot=confirm-dialog-message]")).toHaveText(
           "Delete this project?",
         )
       })
@@ -499,7 +491,7 @@ test.describe("dialogs", () => {
       test("the confirm dialog has no ✕ on desktop, where Cancel is beside the accept button", async ({
         page,
       }) => {
-        await expect(sheet(page).locator("[data-slot=confirm-sheet-dismiss]")).toBeHidden()
+        await expect(sheet(page).locator("[data-slot=confirm-dialog-dismiss]")).toBeHidden()
       })
 
       test("Escape declines the confirmation", async ({ page }) => {
@@ -526,12 +518,12 @@ test.describe("dialogs", () => {
       })
 
       test("the accept button confirms", async ({ page }) => {
-        await sheet(page).locator("button[data-variant=primary]").click()
+        await sheet(page).locator("[data-slot=confirm-dialog-accept]:not([hidden])").click()
         await expect.poll(() => answer(page, form)).toBe("true")
       })
 
       test("the sheet closes after answering", async ({ page }) => {
-        await sheet(page).locator("button[data-variant=primary]").click()
+        await sheet(page).locator("[data-slot=confirm-dialog-accept]:not([hidden])").click()
         await expect.poll(() => answer(page, form)).toBe("true")
         await closed(sheet(page))
       })
@@ -681,7 +673,7 @@ test.describe("dialogs as phone sheets", () => {
 
   // The confirm sheet has the ✕ every phone sheet closes from, and it cancels.
   test.describe("the confirm sheet", () => {
-    const sheet = (page) => page.locator("#lc-confirm-sheet")
+    const sheet = (page) => page.locator("#lc-confirm")
     const isOpen = (page) => sheet(page).evaluate((dialog) => dialog.open)
     const openConfirm = async (page) => {
       const button = page.getByRole("button", { name: "Delete project", exact: true })
@@ -695,10 +687,10 @@ test.describe("dialogs as phone sheets", () => {
       return sheet(page).evaluate((dialog) => {
         const rect = dialog.getBoundingClientRect()
         const close = dialog
-          .querySelector("[data-slot=confirm-sheet-dismiss]")
+          .querySelector("[data-slot=confirm-dialog-dismiss]")
           .getBoundingClientRect()
         const message = dialog
-          .querySelector("[data-slot=confirm-sheet-message]")
+          .querySelector("[data-slot=confirm-dialog-message]")
           .getBoundingClientRect()
         return {
           left: close.left - rect.left,
@@ -725,7 +717,7 @@ test.describe("dialogs as phone sheets", () => {
 
     test("the confirm sheet's ✕ declines, as Cancel does", async ({ page }) => {
       await openConfirm(page)
-      await sheet(page).locator("[data-slot=confirm-sheet-dismiss]").click()
+      await sheet(page).locator("[data-slot=confirm-dialog-dismiss]").click()
       await expect.poll(() => isOpen(page)).toBe(false)
       await expect
         .poll(() =>

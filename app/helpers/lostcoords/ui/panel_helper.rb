@@ -12,13 +12,14 @@ module Lostcoords::Ui
   module PanelHelper
     private
       # The default trigger as a callable that takes the panel's wiring, or nil for trigger: false.
-      def lc_panel_trigger(label, trigger, icon, variant, size, chevron: false)
+      def lc_panel_trigger(label, trigger, icon, variant, size, chevron: false, button_icon: nil)
         return if trigger == false
 
         custom = trigger.is_a?(String) && trigger.html_safe?
         kind = custom ? :custom : lc_option!(:trigger, trigger, Panel::TRIGGERS)
         lambda do |wiring|
-          next lc_button(label, variant: variant, size: size, icon: ("chevron-down" if chevron), icon_position: :end, **wiring) if kind == :button
+          next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **wiring) if kind == :button && chevron
+          next lc_button(label, variant: variant, size: size, icon: button_icon, **wiring) if kind == :button
 
           classes = lc_icon_button_classes(size: size, quiet: true)
           tag.button(custom ? trigger : lc_icon(icon), **lc_attributes({ type: "button", class: classes, aria: { label: label }, data: { slot: "icon-button" } }, wiring))
