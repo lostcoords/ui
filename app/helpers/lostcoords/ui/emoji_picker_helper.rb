@@ -49,7 +49,8 @@ module Lostcoords::Ui
               lc_input(type: :search, variant: :filled, icon: "magnifying-glass", autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "search",
                 placeholder: t.("search_placeholder"), aria: { label: t.("search_label") }, wrapper_attributes: { class: "lc-emoji-picker-search" },
                 data: { lc_emoji_picker_target: "searchInput", action: "input->lc-emoji-picker#filter keydown->lc-emoji-picker#onSearchKeydown" }) +
-                lc_menu(id: "#{id}-tones", label: t.("skin_tone"), trigger: tag.span("✋", data: { lc_emoji_picker_target: "toneGlyph" }), trigger_size: :sm, data: { action: "lc-menu:choose->lc-emoji-picker#selectTone" }) do
+                lc_menu(id: "#{id}-tones", label: t.("skin_tone"), trigger: tag.span("✋", data: { lc_emoji_picker_target: "toneGlyph" }), trigger_attributes: { class: "lc-emoji-picker-tones" },
+                  data: { action: "lc-menu:choose->lc-emoji-picker#selectTone" }) do
                   safe_join(catalog::TONE_NAMES.each_with_index.map do |tone, index|
                     lc_menu_radio(t.("skin_tones.#{tone}"), checked: false, value: index, leading: "✋#{catalog::TONE_MODIFIERS[index]}", data: { lc_emoji_picker_target: "tone" })
                   end)

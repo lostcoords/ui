@@ -58,6 +58,14 @@ module Lostcoords::Ui
       assert empty.at_css("a[data-target-section=recent]").key?("hidden")
     end
 
+    test "the skin-tone control is a button named Skin tone that opens the tone menu" do
+      tones = picker.at_css("[data-slot=picker-search] button[aria-haspopup=menu]")
+
+      assert_equal [ "Skin tone", "button", "project-emoji-picker-panel-tones" ], [ tones["aria-label"], tones["type"], tones["aria-controls"] ]
+      assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--md lc-icon-button--quiet lc-emoji-picker-tones], tones["class"].split
+      assert_equal "✋", tones.text
+    end
+
     test "form.emoji_picker takes the name and the value from the model" do
       model = Struct.new(:icon).new("🍣")
       html = fragment(view.render(inline: "<%= lc_form_with model: model, scope: :project, url: '/' do |form| %><%= form.emoji_picker :icon, label: 'Icon', quick: %w[✨ 🍣] %><% end %>", locals: { model: model }))

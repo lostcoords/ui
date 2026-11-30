@@ -143,3 +143,14 @@
     }
   }
 }
+
+/* The skin-tone button beside the search: a ghost icon button with the filled field's fill at rest,
+   so the two read as one row of controls. In the context layer, so it wins over the ghost variant. */
+@layer components.lc-context {
+  .lc-emoji-picker-tones {
+    --lc-button-bg: var(--lc-tile-bg, var(--muted));
+
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+}

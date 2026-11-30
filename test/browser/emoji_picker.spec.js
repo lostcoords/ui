@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, resolveColor, test, visit } from "./support.js"
 
 test.describe("the emoji picker's trigger look", () => {
   test("The emoji picker's trigger is outlined like the field beside it", async ({ page }) => {
@@ -170,6 +170,33 @@ test.describe("emoji picker focus", () => {
       await openByMouse(page)
     })
 
+    // At 390 the categories overflow their strip, which scrolls sideways to the last one.
+    const strip = (page) => openPanel(page).locator("nav[aria-label='Emoji categories']")
+    const lastTabInView = (page) =>
+      strip(page).evaluate((nav) => {
+        const tab = [...nav.querySelectorAll("a:not([hidden])")].at(-1)
+        const box = tab.getBoundingClientRect()
+        const view = nav.getBoundingClientRect()
+        return box.left >= view.left - 0.5 && box.right <= view.right + 0.5
+      })
+
+    test("the category strip scrolls to the last category", async ({ page }) => {
+      expect(await lastTabInView(page)).toBe(false)
+      await strip(page).evaluate((nav) => nav.scrollBy({ left: nav.scrollWidth }))
+      await expect.poll(() => lastTabInView(page)).toBe(true)
+    })
+
+    test("scrolling the emoji to the last category brings its tab into view", async ({ page }) => {
+      await expect(openPanel(page).locator("[data-section=flags]")).toBeAttached()
+      await openPanel(page)
+        .locator("[data-slot=picker-body]")
+        .evaluate((body) => {
+          body.scrollTop = body.scrollHeight
+        })
+      await expect(strip(page).locator("a").last()).toHaveAttribute("aria-current", "location")
+      await expect.poll(() => lastTabInView(page)).toBe(true)
+    })
+
     test("the phone picker sheet is a modal dialog that takes focus itself", async ({ page }) => {
       await expect.poll(() => sheetState(page)).toEqual({ modal: true, focused: true })
     })
@@ -280,6 +307,22 @@ test.describe("emoji picker keyboard", () => {
     await expect(search(page)).toHaveValue("pizza")
     await page.keyboard.press("Enter")
     await expect(page.locator('input[name="project[emoji]"]:checked')).toHaveValue("🍕")
+  })
+
+  // The example sits in a card, whose tile fill is the page's; the panel is a surface of its own.
+  test("The skin-tone button has the search field's fill and height", async ({ page }) => {
+    const [button, field] = await Promise.all([
+      tones(page).evaluate((element) => {
+        const style = getComputedStyle(element)
+        return { fill: style.backgroundColor, height: element.getBoundingClientRect().height }
+      }),
+      page.locator("dialog[open] .lc-emoji-picker-search").evaluate((element) => {
+        const style = getComputedStyle(element)
+        return { fill: style.backgroundColor, height: element.getBoundingClientRect().height }
+      }),
+    ])
+    expect(button.fill).toBe(await resolveColor(page, "var(--muted)"))
+    expect(button).toEqual(field)
   })
 
   test.describe("the tone menu", () => {

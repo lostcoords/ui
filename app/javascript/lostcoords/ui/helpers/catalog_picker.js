@@ -382,9 +382,29 @@ export class CatalogPicker extends Controller {
     if (!this.hasTabTarget) return
     this.tabTargets.forEach((tab) => {
       const active = tab.dataset.targetSection === key
-      if (active) tab.setAttribute("aria-current", "location")
-      else tab.removeAttribute("aria-current")
+      if (active && tab.getAttribute("aria-current") !== "location") {
+        tab.setAttribute("aria-current", "location")
+        this.revealTab(tab)
+      } else if (!active) tab.removeAttribute("aria-current")
     })
+  }
+
+  // On a narrow screen the tabs scroll sideways: the current one is brought into view, sideways
+  // only, as the body scrolls through the sections.
+  revealTab(tab) {
+    for (
+      let strip = tab.parentElement;
+      strip && strip !== this.panelTarget;
+      strip = strip.parentElement
+    ) {
+      if (strip.scrollWidth <= strip.clientWidth) continue
+
+      const box = tab.getBoundingClientRect()
+      const view = strip.getBoundingClientRect()
+      if (box.left < view.left) strip.scrollBy({ left: box.left - view.left })
+      else if (box.right > view.right) strip.scrollBy({ left: box.right - view.right })
+      return
+    }
   }
 
   preview(event) {
