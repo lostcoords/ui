@@ -80,5 +80,20 @@ module Lostcoords::Ui
       assert_equal "3 problems", fragment(view.lc_error_summary([ [ "x", nil ] ], title: "3 problems")).at_css("[data-slot=alert-title]").text
       assert_nil view.lc_error_summary([])
     end
+
+    test "an error summary takes a model's errors, or plain messages, as text with no links" do
+      record = Struct.new(:name) { include ActiveModel::Validations; validates :name, presence: true; def self.name = "Project" }.new
+      record.validate
+      record.errors.add(:base, "The form expired")
+
+      [ record.errors, record.errors.to_a, record.errors.where(:name) + record.errors.where(:base) ].each do |errors|
+        summary = fragment(view.lc_error_summary(errors)).at_css("[data-slot=error-summary]")
+        assert_equal [ "Name can't be blank", "The form expired" ], summary.css("li").map(&:text)
+        assert_empty summary.css("li a")
+      end
+      assert_equal [ "Try again" ], fragment(view.lc_error_summary([ "Try again" ])).css("li").map(&:text)
+      assert_nil view.lc_error_summary(nil)
+      assert_nil view.lc_error_summary(Struct.new(:name) { include ActiveModel::Validations }.new.errors)
+    end
   end
 end

@@ -49,10 +49,13 @@ module Lostcoords::Ui
 
     # One box that says what went wrong, for the top of a form that failed. errors is a list of
     # [message, control_id]: each message links to its control, and a message with no id is plain
-    # text. It is one alert, focused when the page or the Turbo response renders, so a screen reader
-    # reads it once and the keyboard starts at it. With no errors it renders nothing.
+    # text. A model's errors (record.errors, or some of them) and plain strings are messages with
+    # no link; form.error_summary links a model's errors to the builder's fields. It is one alert,
+    # focused when the page or the Turbo response renders, so a screen reader reads it once and the
+    # keyboard starts at it. With no errors, or nil, it renders nothing.
     def lc_error_summary(errors, title: nil, **attributes)
-      errors = errors.map { |message, id| [ message, id ] }.reject { |message, _| message.blank? }
+      errors = Array(errors).map { |error| error.respond_to?(:full_message) ? [ error.full_message ] : Array(error) }
+        .map { |message, id| [ message, id ] }.reject { |message, _| message.blank? }
       return if errors.empty?
 
       title ||= lc_t("lostcoords.ui.error_summary.title")
