@@ -19,7 +19,9 @@
 
   /* Japanese (W3C JLReq, the Digital Agency's DADS): text tracks 0.02em, paragraphs run at 1.7
      and headings at 1.4. One-line UI keeps body's 1.5 or its role's leading. */
-  /* A passage in another language takes that language's font stack, which it would otherwise inherit computed. */
+
+  /* A passage in another language takes that language's font stack; inherited, it would keep
+     the page's. */
   :where([lang]:not(html)) { font-family: var(--font-sans); }
   :where(body):lang(ja) { letter-spacing: 0.02em; }
   :where(p):lang(ja) { line-height: 1.7; }
