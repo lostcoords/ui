@@ -17,13 +17,14 @@
     color: var(--foreground);
   }
 
-  /* Japanese (W3C JLReq, the Digital Agency's DADS): text tracks 0.02em, paragraphs run at 1.7
-     and headings at 1.4. One-line UI keeps body's 1.5 or its role's leading. */
-
   /* A passage in another language takes that language's font stack; inherited, it would keep
      the page's. */
   :where([lang]:not(html)) { font-family: var(--font-sans); }
-  :where(body):lang(ja) { letter-spacing: 0.02em; }
+
+  /* Japanese (W3C JLReq, the Digital Agency's DADS), in a Japanese page or a lang="ja" passage:
+     text tracks 0.02em, paragraphs run at 1.7 and headings at 1.4. One-line UI keeps body's 1.5 or
+     its role's leading. */
+  :where(body, [lang]:not(html)):lang(ja) { letter-spacing: 0.02em; }
   :where(p):lang(ja) { line-height: 1.7; }
   :where(h1, h2, h3, h4, h5):lang(ja) { line-height: 1.4; letter-spacing: 0; }
 

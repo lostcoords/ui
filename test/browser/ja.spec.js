@@ -120,34 +120,40 @@ test.describe("japanese", () => {
     }
   })
 
-  test("a lang=ja passage inside an English page takes the Japanese font stack", async ({
-    page,
-  }) => {
-    knownTo("a lang=ja passage inside an English page takes the Japanese font stack")
+  test("a lang=ja passage inside an English page takes Japanese type", async ({ page }) => {
+    knownTo("a lang=ja passage inside an English page takes Japanese type")
     await visit(page, "components/foundations")
     const fonts = await page.evaluate(() => {
       const host = document.querySelector("[data-example-preview]")
-      const family = (text, attributes = {}) => {
-        const passage = Object.assign(
-          document.createElement("p"),
-          { textContent: text },
-          attributes,
+      // Renders html inside host, reads the computed style of its first element matching
+      // selector and takes it out again.
+      const style = (html, selector = "*") => {
+        const box = document.createElement("div")
+        box.innerHTML = html
+        host.append(box)
+        const { fontFamily, letterSpacing, fontSize } = getComputedStyle(
+          box.querySelector(selector),
         )
-        host.append(passage)
-        const family = getComputedStyle(passage).fontFamily
-        passage.remove()
-        return family
+        box.remove()
+        return {
+          family: fontFamily,
+          tracking: Number.parseFloat(letterSpacing) / Number.parseFloat(fontSize),
+        }
       }
-      const stack = family("和文", { style: "font-family: var(--font-japanese)" })
       return {
         page: document.documentElement.lang,
-        japanese: stack,
-        english: family("English"),
-        passage: family("日本語の文章", { lang: "ja" }),
+        japanese: style('<p style="font-family: var(--font-japanese)">和文</p>').family,
+        english: style("<p>English</p>").family,
+        passage: style('<p lang="ja">日本語の文章</p>'),
+        heading: style('<section lang="ja"><h2 class="lc-heading">見出し</h2></section>', "h2")
+          .family,
       }
     })
-    expect(fonts.page, JSON.stringify(fonts)).not.toBe("ja")
-    expect(fonts.english, JSON.stringify(fonts)).not.toBe(fonts.japanese)
-    expect(fonts.passage, JSON.stringify(fonts)).toBe(fonts.japanese)
+    const told = JSON.stringify(fonts)
+    expect(fonts.page, told).not.toBe("ja")
+    expect(fonts.english, told).not.toBe(fonts.japanese)
+    expect(fonts.passage.family, told).toBe(fonts.japanese)
+    expect(fonts.passage.tracking, told).toBeCloseTo(0.02, 3)
+    expect(fonts.heading, told).toBe(fonts.japanese)
   })
 })

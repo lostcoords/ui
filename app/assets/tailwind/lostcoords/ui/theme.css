@@ -340,8 +340,14 @@
     }
   }
 
-  /* Wherever the language is Japanese: the page, or a lang="ja" passage in another page. */
-  :where(html, [lang]):lang(ja) { --font-sans: var(--font-japanese); }
+  /* Wherever the language is Japanese, the page or a lang="ja" passage in another page, text and
+     headings take the Japanese stack. --font-display is set here too: it points at --font-sans,
+     and a variable that points at another is resolved where it's set, so a passage would keep
+     the page's display stack. */
+  :where(html, [lang]):lang(ja) {
+    --font-sans: var(--font-japanese);
+    --font-display: var(--font-japanese);
+  }
 
   /* Japanese headings (W3C JLReq, the Digital Agency's DADS): 1.4 line height and no negative
      tracking, which squeezes kana and kanji together. Set where the language changes, so a
