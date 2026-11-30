@@ -13,7 +13,7 @@ module Lostcoords::Ui
           tag.span(content, class: "inline-flex items-center gap-related", data: { slot: "button-label" }),
           lc_icon(expanded_icon, options: { "aria-hidden": true, "data-slot": "button-expanded-icon" })
         ])
-        attributes = lc_attributes({ class: BUTTON_EXPANDED_SWAP }, attributes)
+        attributes = lc_legacy_attributes({ class: BUTTON_EXPANDED_SWAP }, attributes)
       end
       attributes = lc_button_attributes(variant, tone, size, block, (as == :button ? { type: "button" } : {}), attributes)
       tag.public_send(as, content, **attributes)
@@ -57,7 +57,7 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_select_trigger needs a value or a block" if value.blank? && !content
       raise ArgumentError, "active: marks a picked filter; a :field trigger holds a form value" if active && variant == :field
 
-      attributes = lc_normalize_attributes(attributes)
+      attributes = lc_legacy_normalize(attributes)
       aria = attributes.fetch(:aria, {})
       raise ArgumentError, "a select trigger opens something; it never takes aria-pressed" if aria.key?(:pressed)
       raise ArgumentError, "a select trigger is named by label: and its value; drop aria-label" if aria.key?(:label)
@@ -81,7 +81,7 @@ module Lostcoords::Ui
       defaults = { type: "button", class: lc_select_trigger_class(variant: variant, size: size, block: block),
         aria: { haspopup: popup, expanded: (false if popup == :menu), labelledby: ("#{field[:label_id]} #{value_id}" if field) },
         data: { slot: "select-trigger", size: size, variant: variant, active: (true if active) } }
-      tag.button(safe_join([ name, glyph, body, chevron ].compact), **lc_attributes(defaults, attributes))
+      tag.button(safe_join([ name, glyph, body, chevron ].compact), **lc_legacy_attributes(defaults, attributes))
     end
 
     # One pill with a primary action and a toggle on its inline end that opens a menu of the block's
@@ -96,7 +96,7 @@ module Lostcoords::Ui
       variant = lc_option!(:variant, variant, ButtonHelper::BUTTON_VARIANTS.keys)
       size = lc_option!(:size, size, ButtonHelper::BUTTON_SIZES.keys)
       button = { variant: variant, tone: tone, size: size, icon: icon, icon_position: icon_position }
-      action = lc_attributes({ class: lc_tw(ButtonHelper::SPLIT_BUTTON_PART, ButtonHelper::SPLIT_BUTTON_ACTION) }, action)
+      action = lc_legacy_attributes({ class: lc_tw(ButtonHelper::SPLIT_BUTTON_PART, ButtonHelper::SPLIT_BUTTON_ACTION) }, action)
       primary = href ? lc_button_link_to(label, href, **button, **action) : lc_button(label, **button, **action)
 
       toggle_class = lc_button_class(variant: variant, tone: tone, size: size, extra: lc_tw(
@@ -105,41 +105,41 @@ module Lostcoords::Ui
       ))
       halves = lambda do |wiring|
         chevron = lc_icon("chevron-down", variant: :mini, options: { "aria-hidden": true })
-        safe_join([ primary, tag.button(chevron, **lc_attributes({ type: "button", class: toggle_class, aria: { label: menu_label }, data: { slot: "split-button-toggle" } }, wiring)) ])
+        safe_join([ primary, tag.button(chevron, **lc_legacy_attributes({ type: "button", class: toggle_class, aria: { label: menu_label }, data: { slot: "split-button-toggle" } }, wiring)) ])
       end
-      wrapper = lc_attributes({ class: lc_tw(ButtonHelper::SPLIT_BUTTON_BASE, ("flex w-full" if block)), data: { controller: "lc-menu", slot: "split-button" } }, attributes)
-      lc_panel(id: id, label: menu_label, controller: "lc-menu", role: "menu", classes: lc_menu_popover_class(align: align), attributes: lc_attributes({ data: { slot: "menu" } }, menu),
+      wrapper = lc_legacy_attributes({ class: lc_tw(ButtonHelper::SPLIT_BUTTON_BASE, ("flex w-full" if block)), data: { controller: "lc-menu", slot: "split-button" } }, attributes)
+      lc_panel(id: id, label: menu_label, controller: "lc-menu", role: "menu", classes: lc_menu_popover_class(align: align), attributes: lc_legacy_attributes({ data: { slot: "menu" } }, menu),
         default_trigger: halves, trigger_attributes: toggle, wrapper_attributes: wrapper, &items)
     end
 
     # A block replaces the icon with custom content, such as an avatar or two stacked icons.
     def lc_icon_button(label, icon: nil, size: :md, icon_size: size, shape: :circle, variant: :ghost, tone: :default, tooltip: nil, **attributes, &content)
       attributes = lc_icon_button_attributes(label, size, icon_size, shape, variant, tone, { type: "button" }, attributes)
-      lc_icon_button_tooltip(label, tooltip, attributes) { |tip| tag.button(lc_icon_button_content(icon, &content), **lc_attributes(attributes, tip)) }
+      lc_icon_button_tooltip(label, tooltip, attributes) { |tip| tag.button(lc_icon_button_content(icon, &content), **lc_legacy_attributes(attributes, tip)) }
     end
 
     def lc_icon_button_link_to(label, url, icon: nil, size: :md, icon_size: size, shape: :circle, variant: :ghost, tone: :default, tooltip: nil, **attributes, &content)
       attributes = lc_icon_button_attributes(label, size, icon_size, shape, variant, tone, {}, attributes)
       raise ArgumentError, "Links cannot be disabled; use lc_icon_button for a disabled control" if attributes[:disabled]
 
-      lc_icon_button_tooltip(label, tooltip, attributes) { |tip| link_to(lc_icon_button_content(icon, &content), url, lc_attributes(attributes, tip)) }
+      lc_icon_button_tooltip(label, tooltip, attributes) { |tip| link_to(lc_icon_button_content(icon, &content), url, lc_legacy_attributes(attributes, tip)) }
     end
 
     def lc_icon_button_to(label, url, icon: nil, size: :md, icon_size: size, shape: :circle, variant: :ghost, tone: :default, tooltip: nil, **attributes, &content)
       attributes = lc_icon_button_attributes(label, size, icon_size, shape, variant, tone, {}, attributes)
-      lc_icon_button_tooltip(label, tooltip, attributes) { |tip| button_to(lc_icon_button_content(icon, &content), url, lc_attributes(lc_button_form(attributes), tip)) }
+      lc_icon_button_tooltip(label, tooltip, attributes) { |tip| button_to(lc_icon_button_content(icon, &content), url, lc_legacy_attributes(lc_button_form(attributes), tip)) }
     end
 
     def lc_badge(content = nil, tone: :neutral, shape: :rounded, **attributes, &block)
       tone = lc_option!(:tone, tone, BadgeHelper::BADGE_TONES.keys)
-      tag.span(content, **lc_attributes({ class: lc_badge_class(tone: tone, shape: shape), data: { slot: "badge", tone: tone } }, attributes), &block)
+      tag.span(content, **lc_legacy_attributes({ class: lc_badge_class(tone: tone, shape: shape), data: { slot: "badge", tone: tone } }, attributes), &block)
     end
 
     # Pass icon: for a library icon, or content or a block for an emoji or a custom glyph.
     def lc_icon_badge(content = nil, icon: nil, size: :md, shape: :square, tone: :neutral, **attributes, &block)
       raise ArgumentError, "Pass icon:, content or a block, not more than one" if [ icon, content, block ].compact.size > 1
 
-      tag.span(**lc_attributes({ class: lc_icon_badge_class(size: size, shape: shape, tone: tone), data: { slot: "icon-badge" } }, attributes)) do
+      tag.span(**lc_legacy_attributes({ class: lc_icon_badge_class(size: size, shape: shape, tone: tone), data: { slot: "icon-badge" } }, attributes)) do
         icon ? lc_icon(icon, options: { class: "size-[1em]", "aria-hidden": true }) : block ? capture(&block) : content
       end
     end
@@ -150,20 +150,20 @@ module Lostcoords::Ui
       as = lc_option!(:as, as, %i[span button])
       defaults = { class: lc_avatar_class(size: size, ink: ink, linked: linked), data: { slot: "avatar" } }
       if src
-        tag.img(**lc_attributes(defaults.merge(src: src, alt: alt.to_s, class: lc_tw(defaults[:class], "object-cover")), attributes))
+        tag.img(**lc_legacy_attributes(defaults.merge(src: src, alt: alt.to_s, class: lc_tw(defaults[:class], "object-cover")), attributes))
       elsif as == :button
         defaults.merge!(type: "button", class: lc_tw(defaults[:class], "cursor-pointer border-0 p-0"))
-        tag.button(content, **lc_attributes(defaults, attributes), &block)
+        tag.button(content, **lc_legacy_attributes(defaults, attributes), &block)
       else
-        tag.span(content, **lc_attributes(defaults, attributes), &block)
+        tag.span(content, **lc_legacy_attributes(defaults, attributes), &block)
       end
     end
 
     # row: takes attributes for the inner row that overlaps the avatars, such as a controller target.
     # size: pins every avatar in the stack to one lc_avatar size; overlap: :sm tightens it for a line of text.
     def lc_avatar_stack(compact: false, size: :md, overlap: :md, row: {}, **attributes, &block)
-      tag.span(**lc_attributes({ class: lc_avatar_stack_class(compact: compact, size: size, overlap: overlap), data: { slot: "avatar-stack" } }, attributes)) do
-        tag.span(**lc_attributes({ class: lc_avatar_stack_row_class }, row), &block)
+      tag.span(**lc_legacy_attributes({ class: lc_avatar_stack_class(compact: compact, size: size, overlap: overlap), data: { slot: "avatar-stack" } }, attributes)) do
+        tag.span(**lc_legacy_attributes({ class: lc_avatar_stack_row_class }, row), &block)
       end
     end
 
@@ -175,10 +175,10 @@ module Lostcoords::Ui
       defaults = { class: lc_card_class(interactive: interactive || !href.nil?, padding: padding, extra: [ "flex flex-col", ("gap-inset" unless padding.to_s == "none") ]), data: { slot: "card" } }
       content = capture(Parts::Card.new(self), &block) if block
       if href.nil?
-        tag.public_send(lc_option!(:as, as, CARD_ELEMENTS), content, **lc_attributes(defaults, attributes))
+        tag.public_send(lc_option!(:as, as, CARD_ELEMENTS), content, **lc_legacy_attributes(defaults, attributes))
       else
         defaults.merge!(href: href, class: lc_tw(defaults[:class], "no-underline text-inherit"))
-        tag.a(content, **lc_attributes(defaults, attributes))
+        tag.a(content, **lc_legacy_attributes(defaults, attributes))
       end
     end
 
@@ -200,20 +200,20 @@ module Lostcoords::Ui
       else
         extra
       end
-      state = tag.div(content, **lc_attributes({ class: lc_empty_state_class, data: { slot: "empty-state" } }, attributes))
+      state = tag.div(content, **lc_legacy_attributes({ class: lc_empty_state_class, data: { slot: "empty-state" } }, attributes))
       card ? lc_card { state } : state
     end
 
     def lc_spinner(size: :md, label: lc_t("lostcoords.ui.spinner.label"), **attributes)
       size = lc_option!(:size, size, FeedbackHelper::SPINNER_SIZES.keys)
       defaults = { class: lc_spinner_class(size: size), role: ("status" if label.present?), aria: { hidden: (true if label.blank?) }, data: { slot: "spinner" } }
-      tag.span(**lc_attributes(defaults, attributes)) do
+      tag.span(**lc_legacy_attributes(defaults, attributes)) do
         tag.span(label, class: "sr-only") if label.present?
       end
     end
 
     def lc_skeleton(**attributes)
-      tag.span(**lc_attributes({ class: lc_tw(lc_skeleton_class, "h-4 w-full"), aria: { hidden: true }, data: { slot: "skeleton" } }, attributes))
+      tag.span(**lc_legacy_attributes({ class: lc_tw(lc_skeleton_class, "h-4 w-full"), aria: { hidden: true }, data: { slot: "skeleton" } }, attributes))
     end
 
     # A block adds content below the message and yields a builder with an actions part.
@@ -224,7 +224,7 @@ module Lostcoords::Ui
       defaults = { class: lc_alert_class, role: (tone == :destructive ? "alert" : "status"), data: { tone: tone, slot: "alert" } }
       extra = capture(Parts::Alert.new(self), &block) if block
       text = "m-0 min-w-0 text-pretty [overflow-wrap:anywhere]"
-      tag.div(**lc_attributes(defaults, attributes)) do
+      tag.div(**lc_legacy_attributes(defaults, attributes)) do
         body = [
           (tag.p(title, class: "#{text} font-semibold", data: { slot: "alert-title" }) if title.present?),
           (tag.p(message, class: lc_tw(text, ("font-normal" if title.present?)), data: { slot: "alert-description" }) if message.present?),
@@ -247,7 +247,7 @@ module Lostcoords::Ui
       def lc_button_attributes(variant, tone, size, block, defaults, attributes)
         tone = lc_option!(:tone, tone, ButtonHelper::BUTTON_TONES.keys)
         data = { slot: "button", variant: lc_option!(:variant, variant, ButtonHelper::BUTTON_VARIANTS.keys), tone: (tone unless tone == :default), size: lc_option!(:size, size, ButtonHelper::BUTTON_SIZES.keys) }
-        lc_attributes(defaults.merge(class: lc_button_class(variant: variant, tone: tone, size: size, block: block), data: data), attributes)
+        lc_legacy_attributes(defaults.merge(class: lc_button_class(variant: variant, tone: tone, size: size, block: block), data: data), attributes)
       end
 
       def lc_icon_button_attributes(label, size, icon_size, shape, variant, tone, defaults, attributes)
@@ -255,7 +255,7 @@ module Lostcoords::Ui
         shape = lc_option!(:shape, shape, ButtonHelper::ICON_BUTTON_SHAPES.keys)
         data = { slot: "icon-button", size: size, variant: (variant.to_sym unless variant.to_sym == :ghost), tone: (tone.to_sym unless tone.to_sym == :default) }.compact
         defaults = defaults.merge(class: lc_icon_button_class(size: size, icon_size: icon_size, shape: shape, variant: variant, tone: tone), aria: { label: label }, data: data)
-        attributes = lc_attributes(defaults, attributes)
+        attributes = lc_legacy_attributes(defaults, attributes)
         accessible_label = attributes.fetch(:"aria-label", attributes.dig(:aria, :label))
         raise ArgumentError, "lc_icon_button requires a nonblank accessible label" if label.blank? || accessible_label.blank?
 
@@ -276,7 +276,7 @@ module Lostcoords::Ui
       def lc_button_form(attributes)
         attributes = attributes.dup
         form = attributes.delete(:form) || attributes.delete("form") || {}
-        attributes.merge(form: lc_attributes({ class: "contents" }, form))
+        attributes.merge(form: lc_legacy_attributes({ class: "contents" }, form))
       end
 
       def lc_icon_button_content(icon, &content)

@@ -24,8 +24,8 @@ module Lostcoords::Ui
       defaults = { class: (card ? lc_card_class(extra: "lc-collapsible") : "lc-collapsible"), open: open, data: { slot: "collapsible", controller: "lc-collapsible", action: "click->lc-collapsible#toggle" } }
       render "lostcoords/ui/components/lc_collapsible",
         summary: safe_join([ summary, chevron ].compact),
-        summary_attributes: lc_attributes({ class: summary_classes, data: { slot: "collapsible-summary" } }, parts.summary_attributes),
-        attributes: lc_attributes(defaults, attributes), content: content
+        summary_attributes: lc_legacy_attributes({ class: summary_classes, data: { slot: "collapsible-summary" } }, parts.summary_attributes),
+        attributes: lc_legacy_attributes(defaults, attributes), content: content
     end
   end
 end

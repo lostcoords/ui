@@ -17,8 +17,8 @@ module Lostcoords::Ui
       raise ArgumentError, "Pass name: or a block that renders the file input, not both" if name && block
       raise ArgumentError, "lc_file_drop needs name: or a block that renders the file input" unless name || block
 
-      field = block ? capture(&block) : file_field_tag(name, **lc_attributes({ class: "sr-only", accept: accept, multiple: multiple }, input))
-      tag.label(**lc_attributes({ class: lc_file_drop_class, data: { slot: "file-drop" } }, attributes)) do
+      field = block ? capture(&block) : file_field_tag(name, **lc_legacy_attributes({ class: "sr-only", accept: accept, multiple: multiple }, input))
+      tag.label(**lc_legacy_attributes({ class: lc_file_drop_class, data: { slot: "file-drop" } }, attributes)) do
         safe_join([
           lc_icon_badge(icon: icon, size: :lg, shape: :circle, tone: :primary, class: "mb-2", aria: { hidden: true }),
           tag.span(title, class: lc_heading_class(size: :subheading), data: { slot: "file-drop-title" }),

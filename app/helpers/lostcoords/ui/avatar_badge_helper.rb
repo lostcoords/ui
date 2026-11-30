@@ -32,11 +32,11 @@ module Lostcoords::Ui
       defaults = { class: lc_avatar_badge_class(size: size, control: control), data: { slot: "avatar-badge" } }
       case as
       when :button
-        tag.button(glyph, **lc_attributes(defaults.merge(type: "button", aria: { label: label }), attributes))
+        tag.button(glyph, **lc_legacy_attributes(defaults.merge(type: "button", aria: { label: label }), attributes))
       when :label
-        tag.label(safe_join([ glyph, tag.span(label, class: "sr-only") ]), **lc_attributes(defaults.merge(title: label), attributes))
+        tag.label(safe_join([ glyph, tag.span(label, class: "sr-only") ]), **lc_legacy_attributes(defaults.merge(title: label), attributes))
       else
-        tag.span(glyph, **lc_attributes(defaults.merge(aria: (label ? { label: label } : { hidden: true }), role: ("img" if label)), attributes))
+        tag.span(glyph, **lc_legacy_attributes(defaults.merge(aria: (label ? { label: label } : { hidden: true }), role: ("img" if label)), attributes))
       end
     end
   end

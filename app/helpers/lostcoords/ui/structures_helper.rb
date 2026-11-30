@@ -13,7 +13,7 @@ module Lostcoords::Ui
       raise ArgumentError, "icon: needs a field; plain: true has no room for one" if icon && plain
 
       data = { slot: "input", plain: (true if plain), variant: (variant unless variant.to_sym == :outline) }.compact
-      input = tag.input(**lc_attributes({ type: type, name: name, value: value, class: lc_input_class(size: size, plain: plain, variant: variant, extra: ("ps-10" if icon)), data: data }, attributes))
+      input = tag.input(**lc_legacy_attributes({ type: type, name: name, value: value, class: lc_input_class(size: size, plain: plain, variant: variant, extra: ("ps-10" if icon)), data: data }, attributes))
       return input unless icon
 
       tag.span(class: "relative flex min-w-0 items-center", data: { slot: "input-group" }) do
@@ -22,13 +22,13 @@ module Lostcoords::Ui
     end
 
     def lc_textarea(content = nil, name: nil, **attributes, &block)
-      tag.textarea(block ? capture(&block) : content, **lc_attributes({ name: name, class: lc_textarea_class, data: { slot: "textarea" } }, attributes))
+      tag.textarea(block ? capture(&block) : content, **lc_legacy_attributes({ name: name, class: lc_textarea_class, data: { slot: "textarea" } }, attributes))
     end
 
     def lc_select(options = nil, name: nil, selected: nil, size: :md, **attributes, &block)
       size = lc_option!(:size, size, TailwindHelper::CONTROL_SIZES.keys)
       content = block ? capture(&block) : options_for_select(options || [], selected)
-      tag.select(content, **lc_attributes({ name: name, class: lc_select_class(size: size), data: { slot: "select" } }, attributes))
+      tag.select(content, **lc_legacy_attributes({ name: name, class: lc_select_class(size: size), data: { slot: "select" } }, attributes))
     end
 
     # Yields the control's attributes; splat them into the control with `**field`. error: takes a
@@ -40,7 +40,7 @@ module Lostcoords::Ui
       errors = Array(error).compact_blank
       descriptions = [ ("#{id}-hint" if hint.present?), ("#{id}-error" if errors.any?) ].compact
       control = { id: id, aria: { describedby: descriptions.presence&.join(" "), invalid: (true if errors.any?) } }
-      tag.div(**lc_attributes({ class: lc_field_class(size: size), data: { slot: "field", invalid: (true if errors.any?) } }, attributes)) do
+      tag.div(**lc_legacy_attributes({ class: lc_field_class(size: size), data: { slot: "field", invalid: (true if errors.any?) } }, attributes)) do
         safe_join([
           tag.label(label, id: "#{id}-label", for: id, class: lc_field_label_class(size: size), data: { slot: "field-label" }),
           (lc_within_field(id: id.to_s, label_id: "#{id}-label") { capture(Parts::Field.new(self, id, control), &block) } if block),
@@ -57,7 +57,7 @@ module Lostcoords::Ui
       errors = Array(error).compact_blank
       described = [ ("#{id}-hint" if id && hint.present?), ("#{id}-error" if id && errors.any?) ].compact.presence&.join(" ")
       defaults = { id: id, class: lc_field_class(size: size, extra: "m-0 min-w-0 border-0 p-0"), aria: { invalid: (true if errors.any?), describedby: described }, data: { slot: "fieldset", invalid: (true if errors.any?) } }
-      fieldset = lc_attributes(defaults, attributes)
+      fieldset = lc_legacy_attributes(defaults, attributes)
       tag.fieldset(**fieldset) do
         safe_join([
           tag.legend(legend, class: lc_field_label_class(size: size, extra: [ "p-0", ("mb-tight" if size.to_s == "sm") ]), data: { slot: "#{fieldset.dig(:data, :slot)}-legend" }),
@@ -93,12 +93,12 @@ module Lostcoords::Ui
       defaults = { class: (variant == :pills ? lc_inline_class(extra: FormHelper::PILLS_SCROLL[scroll]) : lc_toggle_group_class(layout: layout, scroll: scroll)), data: { slot: "toggle-group" } }
       case mode
       when :links
-        tag.nav(content, **lc_attributes(defaults, attributes, { aria: { label: label } }))
+        tag.nav(content, **lc_legacy_attributes(defaults, attributes, { aria: { label: label } }))
       when :radios
-        tag.div(content, **lc_attributes(defaults, attributes, { role: "radiogroup", aria: { label: label } }))
+        tag.div(content, **lc_legacy_attributes(defaults, attributes, { role: "radiogroup", aria: { label: label } }))
       else
         defaults[:data].merge!(controller: "lc-selection", action: "click->lc-selection#select keydown->lc-selection#navigate", lc_selection_value_value: value)
-        tag.div(content, **lc_attributes(defaults, attributes, { role: "radiogroup", aria: { label: label } }))
+        tag.div(content, **lc_legacy_attributes(defaults, attributes, { role: "radiogroup", aria: { label: label } }))
       end
     end
 
@@ -127,7 +127,7 @@ module Lostcoords::Ui
 
       selected = group[:value] == value.to_s if selected.nil?
       required = { type: "button", role: "radio", data: { lc_selection_target: "option", value: value } }
-      tag.button(content, **lc_attributes(defaults.merge(aria: { checked: selected || false }), attributes, required))
+      tag.button(content, **lc_legacy_attributes(defaults.merge(aria: { checked: selected || false }), attributes, required))
     end
 
     TOGGLE_ICON_ONLY = "aspect-square px-0"
@@ -143,8 +143,8 @@ module Lostcoords::Ui
       content = lc_toggle_content(label, icon, icon_only, &block)
       defaults = { class: lc_toggle_class(ghost: ghost, size: size, extra: (TOGGLE_ICON_ONLY if icon_only)), data: { slot: "toggle", icon_only: (true if icon_only) }.compact }
       lc_icon_button_tooltip(label, tooltip, attributes) do |tip|
-        attributes = lc_attributes(attributes, tip)
-        aria = lc_normalize_attributes(attributes).fetch(:aria, {})
+        attributes = lc_legacy_attributes(attributes, tip)
+        aria = lc_legacy_normalize(attributes).fetch(:aria, {})
         if aria.key?(:haspopup) || aria.key?(:expanded)
           raise ArgumentError, "a toggle never opens anything; use lc_select_trigger for a value or lc_button for an action"
         end
@@ -162,7 +162,7 @@ module Lostcoords::Ui
           defaults[:aria] = { pressed: active }
           defaults[:data].merge!(controller: "lc-toggle", action: "click->lc-toggle#toggle")
         end
-        tag.button(content, **lc_attributes(defaults, attributes).merge(type: "button"))
+        tag.button(content, **lc_legacy_attributes(defaults, attributes).merge(type: "button"))
       end
     end
 
@@ -196,14 +196,14 @@ module Lostcoords::Ui
 
       def lc_toggle_link(content, href, current, defaults, attributes)
         raise ArgumentError, "a link can't be disabled; render it as a button instead" if attributes.key?(:disabled) || attributes.key?("disabled")
-        link_to(content, href, **lc_attributes(defaults.merge(aria: { current: ("true" if current) }), attributes))
+        link_to(content, href, **lc_legacy_attributes(defaults.merge(aria: { current: ("true" if current) }), attributes))
       end
 
       def lc_toggle_radio(content, name, value, checked, input, defaults, attributes)
         attributes = attributes.dup
         input = input.merge(disabled: attributes.delete(:disabled)) if attributes.key?(:disabled)
-        tag.label(**lc_attributes(defaults, attributes)) do
-          safe_join([ radio_button_tag(name, value, checked, **lc_attributes({ class: "sr-only" }, input)), content ])
+        tag.label(**lc_legacy_attributes(defaults, attributes)) do
+          safe_join([ radio_button_tag(name, value, checked, **lc_legacy_attributes({ class: "sr-only" }, input)), content ])
         end
       end
   end

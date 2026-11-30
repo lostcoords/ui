@@ -1,10 +1,10 @@
 require "unicode/emoji"
 require "yaml"
-require_relative "translation_helper"
+require_relative "support_helper"
 
 module Lostcoords::Ui
   module EmojiPickerHelper
-    include TranslationHelper
+    include SupportHelper
 
     # popover_class paints the desktop popover: the gem leaves it unpainted so the host can match
     # its floating surfaces. picker_class and trigger_class style the wrapper and its button.

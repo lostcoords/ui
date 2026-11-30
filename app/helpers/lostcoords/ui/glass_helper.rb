@@ -25,7 +25,7 @@ module Lostcoords::Ui
     GLASS_ELEMENTS = %i[div span label section aside header footer nav].freeze
 
     def lc_glass(shape: :bar, thick: false, as: :div, **attributes, &block)
-      tag.public_send(lc_option!(:as, as, GLASS_ELEMENTS), **lc_attributes({ class: lc_glass_class(shape: shape, thick: thick), data: { slot: "glass" } }, attributes), &block)
+      tag.public_send(lc_option!(:as, as, GLASS_ELEMENTS), **lc_legacy_attributes({ class: lc_glass_class(shape: shape, thick: thick), data: { slot: "glass" } }, attributes), &block)
     end
   end
 end

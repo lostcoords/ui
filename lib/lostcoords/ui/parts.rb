@@ -18,7 +18,7 @@ module Lostcoords::Ui
         attr_reader :view
 
         def merge(defaults, attributes)
-          view.send(:lc_attributes, defaults, attributes)
+          view.send(:lc_legacy_attributes, defaults, attributes)
         end
 
         def slot(name, attributes, defaults = {})
@@ -80,7 +80,7 @@ module Lostcoords::Ui
       def trigger(**attributes, &block)
         raise ArgumentError, "trigger needs a block that renders the trigger element" unless block
 
-        @rendered_trigger = view.capture(view.send(:lc_attributes, attributes, {}, @wiring), &block)
+        @rendered_trigger = view.capture(view.send(:lc_legacy_attributes, attributes, {}, @wiring), &block)
         nil
       end
     end

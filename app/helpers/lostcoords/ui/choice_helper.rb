@@ -51,14 +51,14 @@ module Lostcoords::Ui
 
     # lc_fieldset with its checkboxes, radios or switches stacked.
     def lc_choice_group(legend:, **options, &block)
-      lc_fieldset(legend: legend, **lc_attributes({ data: { slot: "choice-group" } }, options)) do
+      lc_fieldset(legend: legend, **lc_legacy_attributes({ data: { slot: "choice-group" } }, options)) do
         tag.div(class: "flex flex-col gap-related", &block)
       end
     end
 
     private
       def lc_choice(slot, label, hint, card, name, unchecked_value, defaults, attributes, &block)
-        input = lc_attributes(defaults.merge(data: { slot: "#{slot}-input" }), attributes)
+        input = lc_legacy_attributes(defaults.merge(data: { slot: "#{slot}-input" }), attributes)
         lc_label!(label || input.dig(:aria, :label), :label)
         hidden = hidden_field_tag(name, unchecked_value, id: nil, disabled: input[:disabled]) if name && !unchecked_value.nil?
         control = safe_join([ hidden, tag.input(**input) ].compact)
@@ -68,7 +68,7 @@ module Lostcoords::Ui
       # Shared with Lostcoords::Ui::FormBuilder, which renders its own inputs.
       def lc_choice_label(slot, label, hint, input, card: false, errors: [], error_id: nil, **attributes, &block)
         extra = capture(&block) if block
-        tag.label(**lc_attributes({ class: lc_choice_label_class(card: card), data: { slot: slot, card: (true if card) } }, attributes)) do
+        tag.label(**lc_legacy_attributes({ class: lc_choice_label_class(card: card), data: { slot: slot, card: (true if card) } }, attributes)) do
           safe_join([
             tag.span(input, class: "flex h-lh items-center"),
             tag.span(class: "flex min-w-0 flex-1 flex-col gap-tight") do

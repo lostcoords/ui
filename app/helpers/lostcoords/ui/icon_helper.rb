@@ -9,7 +9,7 @@ module Lostcoords::Ui
       defaults = svg.attribute_nodes.to_h { |attribute| [ attribute.name.to_sym, attribute.value ] }
       defaults.merge!(xmlns: "http://www.w3.org/2000/svg", class: "lc-icon")
       options = options.transform_keys { |key| key.to_s.dasherize.to_sym }
-      tag.svg(svg.children.to_xml.html_safe, **lc_attributes(defaults, options))
+      tag.svg(svg.children.to_xml.html_safe, **lc_legacy_attributes(defaults, options))
     end
   end
 end

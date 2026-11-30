@@ -63,23 +63,23 @@ module Lostcoords::Ui
 
     # as: picks the element, such as :section, :ul or :form, for layout that carries meaning.
     def lc_stack(gap: :content, as: :div, **attributes, &block)
-      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_attributes({ class: lc_stack_class(gap: gap) }, attributes), &block)
+      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_legacy_attributes({ class: lc_stack_class(gap: gap) }, attributes), &block)
     end
 
     def lc_inline(gap: :related, as: :div, **attributes, &block)
-      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_attributes({ class: lc_inline_class(gap: gap) }, attributes), &block)
+      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_legacy_attributes({ class: lc_inline_class(gap: gap) }, attributes), &block)
     end
 
     def lc_split(aside: :md, as: :div, **attributes, &block)
-      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_attributes({ class: lc_split_class(aside: aside) }, attributes), &block)
+      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_legacy_attributes({ class: lc_split_class(aside: aside) }, attributes), &block)
     end
 
     def lc_columns(count: 2, as: :div, **attributes, &block)
-      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_attributes({ class: lc_columns_class(count: count) }, attributes), &block)
+      tag.public_send(lc_option!(:as, as, LAYOUT_ELEMENTS), **lc_legacy_attributes({ class: lc_columns_class(count: count) }, attributes), &block)
     end
 
     def lc_container(size: :page, **attributes, &block)
-      tag.div(**lc_attributes({ class: lc_container_class(size: size) }, attributes), &block)
+      tag.div(**lc_legacy_attributes({ class: lc_container_class(size: size) }, attributes), &block)
     end
 
     # anchor: true links the heading to the section's id:, for pages readers link into.
@@ -89,7 +89,7 @@ module Lostcoords::Ui
       raise ArgumentError, "title must not be blank" if title.blank?
       raise ArgumentError, "anchor: true needs an id" if anchor && attributes[:id].blank?
 
-      tag.section(**lc_attributes({ class: lc_stack_class(gap: :heading, extra: ("lc-anchor-target" if anchor)) }, attributes)) do
+      tag.section(**lc_legacy_attributes({ class: lc_stack_class(gap: :heading, extra: ("lc-anchor-target" if anchor)) }, attributes)) do
         heading = lc_heading(title, level: level, size: :heading, anchor: (attributes[:id] if anchor))
         action_content = actions.respond_to?(:call) ? capture(&actions) : actions
         from_sm = lc_option!(:header, header, %i[visible from_sm]) == :from_sm
@@ -101,7 +101,7 @@ module Lostcoords::Ui
 
     # The heading row of a section whose heading needs more than a title, such as a lede under it.
     def lc_section_header(as: :header, **attributes, &block)
-      tag.public_send(lc_option!(:as, as, %i[header div]), **lc_attributes({ class: lc_section_header_class }, attributes), &block)
+      tag.public_send(lc_option!(:as, as, %i[header div]), **lc_legacy_attributes({ class: lc_section_header_class }, attributes), &block)
     end
   end
 end

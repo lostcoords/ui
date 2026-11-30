@@ -52,12 +52,12 @@ module Lostcoords::Ui
       required = { id: id, aria: { labelledby: "#{id}-title" }, data: ({ lc_dialog_target: "dialog" } if trigger) }.compact
       parts = Parts::Dialog.new(self, id, close_action)
       content = capture(parts, &block) if block
-      title_tag = tag.h2(title, **lc_attributes({ class: lc_heading_class(size: :subheading, extra: "max-sm:text-center"), data: { slot: "dialog-title" } }, title_attributes, { id: "#{id}-title" }))
-      description_tag = tag.p(description, **lc_attributes({ class: lc_text_class(size: :small, tone: :muted, extra: "max-sm:text-center max-sm:text-balance"), data: { slot: "dialog-description" } }, description_attributes, { id: "#{id}-description" })) if description.present?
+      title_tag = tag.h2(title, **lc_legacy_attributes({ class: lc_heading_class(size: :subheading, extra: "max-sm:text-center"), data: { slot: "dialog-title" } }, title_attributes, { id: "#{id}-title" }))
+      description_tag = tag.p(description, **lc_legacy_attributes({ class: lc_text_class(size: :small, tone: :muted, extra: "max-sm:text-center max-sm:text-balance"), data: { slot: "dialog-description" } }, description_attributes, { id: "#{id}-description" })) if description.present?
       raise ArgumentError, "dialog.trigger can't be used with trigger: false" if trigger == false && parts.rendered_trigger
       render "lostcoords/ui/components/lc_dialog", id: id, title: title_tag, description: description_tag, trigger: trigger, rendered_trigger: parts.rendered_trigger, detents: detents,
         close_action: close_action, close_label: close_label || lc_t("lostcoords.ui.dialog.close", title: title),
-        attributes: lc_attributes(defaults, attributes, required), actions: parts.header_actions, content: content
+        attributes: lc_legacy_attributes(defaults, attributes, required), actions: parts.header_actions, content: content
     end
 
     # The sheet Turbo's confirm opens. Render it once in the layout and set
@@ -65,7 +65,7 @@ module Lostcoords::Ui
     def lc_confirm_sheet(**attributes)
       defaults = { class: lc_dialog_class(kind: :context), data: { slot: "confirm-sheet", turbo_permanent: true } }
       required = { id: CONFIRM_SHEET_ID, tabindex: -1, aria: { labelledby: "#{CONFIRM_SHEET_ID}-message", describedby: "#{CONFIRM_SHEET_ID}-description" } }
-      render "lostcoords/ui/components/lc_confirm_sheet", id: CONFIRM_SHEET_ID, attributes: lc_attributes(defaults, attributes, required)
+      render "lostcoords/ui/components/lc_confirm_sheet", id: CONFIRM_SHEET_ID, attributes: lc_legacy_attributes(defaults, attributes, required)
     end
   end
 end

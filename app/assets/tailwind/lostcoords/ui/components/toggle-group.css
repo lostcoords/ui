@@ -10,7 +10,7 @@
      Spelled out because --radius-2xl resolves at :root, before lc-squircle
      scales it. */
   .lc-toggle-group {
-    --lc-toggle-item-radius: calc(var(--radius) * 2 * var(--lc-corner-scale, 1) - var(--spacing));
+    --lc-toggle-item-radius: calc(var(--radius) * 2 * var(--lc-squircle, 1) - var(--spacing));
     position: relative;
     isolation: isolate;
   }

@@ -5,7 +5,7 @@ module Lostcoords::Ui
     end
 
     def lc_table(**attributes, &block)
-      tag.table(**lc_attributes({ class: lc_table_class }, attributes), &block)
+      tag.table(**lc_legacy_attributes({ class: lc_table_class }, attributes), &block)
     end
   end
 end

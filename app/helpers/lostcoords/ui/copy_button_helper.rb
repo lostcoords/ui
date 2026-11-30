@@ -13,7 +13,7 @@ module Lostcoords::Ui
         class: lc_tw("inline-grid", ({ sm: "size-control-sm p-0", md: "size-control-md p-0", lg: "size-control-lg p-0" }.fetch(size) if icon_only)),
         aria: { label: label }, data: { action: "lc-copy#copy", lc_copy_target: "button" }
       }
-      button_attributes = lc_attributes(defaults, attributes).merge(type: "button")
+      button_attributes = lc_legacy_attributes(defaults, attributes).merge(type: "button")
       raise ArgumentError, "A copy button requires a nonblank accessible label" if button_attributes.dig(:aria, :label).blank?
 
       tag.span(class: "lc-copy", data: { controller: "lc-copy", state: "idle", lc_copy_value_value: value, lc_copy_source_value: source, lc_copy_reset_after_value: reset_after }) do

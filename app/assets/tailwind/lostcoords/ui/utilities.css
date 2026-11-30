@@ -8,6 +8,14 @@
 @custom-variant lc-pending (&:is(:disabled, [aria-disabled="true"])[aria-busy="true"]);
 @custom-variant lc-enabled (&:not(:disabled, [aria-disabled="true"]));
 
+/* lc-selected: the one of several that is chosen, whichever state says so: a pressed toggle, a
+   checked or selected item, the current link, a label around a checked input. */
+@custom-variant lc-selected (&:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), :has(:checked)));
+
+/* lc-phone: below the sm breakpoint, where a dialog is a sheet. JS reads the same width from
+   --lc-phone-max (theme.css). */
+@custom-variant lc-phone (@media (width < 40rem));
+
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
    focus; a component whose ring belongs on another element, such as a row around its link,
    applies it through a variant. It is full --primary, 2px, set 2px off the control, so it sits on
@@ -115,21 +123,22 @@
   /* stylelint-enable no-invalid-position-declaration */
 }
 
-/* Squircle corners where the browser supports corner-shape. WebKit keeps plain
-   rounded corners. A squircle reads tighter than a circular arc of the same
-   radius, so its radius grows by a third. Library surfaces carry this class;
-   host elements are never matched by their rounded-* classes. A pill is never
-   a squircle; an element that is a pill only on phones (max-sm:) is one from sm up. */
+/* Squircle corners where the browser supports corner-shape; elsewhere the corners stay round. A
+   squircle reads tighter than a circular arc of the same radius, so its radius grows by a third:
+   the radius tokens multiply by --lc-squircle. The kit's own surfaces are squircles through one
+   selector list (context.css); this utility is for a host's elements. A pill is never a squircle. */
+@property --lc-squircle { syntax: "<number>"; inherits: false; initial-value: 1; }
+
 @utility lc-squircle {
   @supports (corner-shape: squircle) {
     &:not([class*="rounded-full"], [class*="rounded-pill"]) {
-      --lc-corner-scale: 1.333;
+      --lc-squircle: 1.333;
       corner-shape: squircle;
     }
 
     @media (width >= 40rem) {
       &:is([class~="max-sm:rounded-pill"], [class~="max-sm:rounded-full"]):not([class~="rounded-pill"], [class~="rounded-full"]) {
-        --lc-corner-scale: 1.333;
+        --lc-squircle: 1.333;
         corner-shape: squircle;
       }
     }

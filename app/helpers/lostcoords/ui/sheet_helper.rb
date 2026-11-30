@@ -28,7 +28,7 @@ module Lostcoords::Ui
       defaults[:class] = lc_tw("lc-sheet", ("lc-sheet-anchored" if anchored), (lc_glass_class(shape: :picker) if surface == :glass)) unless as == :dialog
       defaults[:class] = lc_dialog_class(size: size) if size
       content = capture(Parts::Sheet.new(self), &block) if block
-      content_tag(as, content, **lc_attributes(defaults, attributes))
+      content_tag(as, content, **lc_legacy_attributes(defaults, attributes))
     end
   end
 end

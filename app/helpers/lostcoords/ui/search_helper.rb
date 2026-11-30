@@ -29,14 +29,14 @@ module Lostcoords::Ui
       data = { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" }
       required = { type: "button", aria: { haspopup: "dialog", controls: id }, data: data }
       render "lostcoords/ui/components/lc_search", id:, label:, src:, param:, placeholder:, trigger:, empty:, prompt: prompt.presence, shortcut:,
-        attributes: lc_attributes(defaults, attributes, required), content: (capture(&block) if block)
+        attributes: lc_legacy_attributes(defaults, attributes, required), content: (capture(&block) if block)
     end
 
     # A titled group of results.
     def lc_search_group(title, **attributes, &block)
       lc_label!(title, :title)
       defaults = { class: "flex flex-col py-related", aria: { label: title }, data: { slot: "search-group" } }
-      tag.section(**lc_attributes(defaults, attributes)) do
+      tag.section(**lc_legacy_attributes(defaults, attributes)) do
         safe_join([ tag.h2(title, class: lc_text_class(size: :eyebrow, tone: :muted, extra: "px-heading pb-related"), data: { slot: "search-group-title" }), (capture(&block) if block) ])
       end
     end
@@ -47,7 +47,7 @@ module Lostcoords::Ui
       lc_label!(url, :url)
       lc_label!(title, :title) unless block
       defaults = { class: "lc-search-result group/result flex min-h-control-lg w-full items-center gap-heading rounded-2xl px-heading py-related text-start no-underline", data: { slot: "search-result", lc_search_target: "result", lc_search_keywords: keywords.presence } }
-      tag.a(**lc_attributes(defaults, attributes, { href: url })) do
+      tag.a(**lc_legacy_attributes(defaults, attributes, { href: url })) do
         body = block ? capture(&block) : tag.span(class: "flex min-w-0 flex-1 flex-col gap-tight") do
           safe_join([ tag.span(title, class: "truncate text-label font-semibold", data: { slot: "search-result-title" }), tag.span(detail, class: RESULT_DETAIL, data: { slot: "search-result-detail" }) ])
         end

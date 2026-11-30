@@ -8,10 +8,10 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_app_header needs a block" unless block
 
       content = capture(Parts::AppHeader.new(self), &block)
-      tag.header(**lc_attributes({ class: "lc-app-header sticky top-0 z-sticky px-3 pt-3 pb-4 sm:px-6",
+      tag.header(**lc_legacy_attributes({ class: "lc-app-header sticky top-0 z-sticky px-3 pt-3 pb-4 sm:px-6",
         data: { slot: "app-header", controller: "lc-app-header", action: "scroll@window->lc-app-header#scroll" } }, attributes)) do
-        tag.div(**lc_attributes({ class: "relative isolate mx-auto flex min-h-16 w-full max-w-page items-center gap-related px-3 py-2 sm:gap-content sm:px-5", data: { slot: "app-header-bar" } }, bar)) do
-          safe_join([ tag.span(class: lc_glass_class(thick: true, extra: "lc-app-header__glass pointer-events-none absolute inset-0 -z-(--lc-z-raised)"), aria: { hidden: true }), content ])
+        tag.div(**lc_legacy_attributes({ class: "relative isolate mx-auto flex min-h-16 w-full max-w-page items-center gap-related px-3 py-2 sm:gap-content sm:px-5", data: { slot: "app-header-bar" } }, bar)) do
+          safe_join([ tag.span(class: lc_glass_class(thick: true, extra: "lc-app-header__glass pointer-events-none absolute inset-0 -z-raised"), aria: { hidden: true }), content ])
         end
       end
     end
@@ -23,7 +23,7 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_dock needs a block" unless block
 
       content = capture(Parts::Dock.new(self), &block)
-      tag.div(**lc_attributes({ class: "lc-dock", data: { slot: "dock", controller: "lc-dock",
+      tag.div(**lc_legacy_attributes({ class: "lc-dock", data: { slot: "dock", controller: "lc-dock",
         action: "resize@window->lc-dock#keyboard focusin@document->lc-dock#keyboard focusout@document->lc-dock#keyboard" } }, attributes)) do
         safe_join([ content, tag.div(class: "lc-dock__space", aria: { hidden: true }) ])
       end

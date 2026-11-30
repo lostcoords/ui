@@ -48,13 +48,14 @@
 
   /* One --radius drives every corner, as in shadcn. The default reproduces
      Tailwind's own scale, so host rounded-* classes keep their sizes until the
-     knob moves. rounded-pill collapses to square corners when --radius is 0. */
-  --radius-sm: calc(var(--radius) * 0.5 * var(--lc-corner-scale, 1));
-  --radius-md: calc(var(--radius) * 0.75 * var(--lc-corner-scale, 1));
-  --radius-lg: calc(var(--radius) * var(--lc-corner-scale, 1));
-  --radius-xl: calc(var(--radius) * 1.5 * var(--lc-corner-scale, 1));
-  --radius-2xl: calc(var(--radius) * 2 * var(--lc-corner-scale, 1));
-  --radius-3xl: calc(var(--radius) * 3 * var(--lc-corner-scale, 1));
+     knob moves. rounded-pill collapses to square corners when --radius is 0.
+     --lc-squircle is 1 except on a squircle (utilities.css), whose radius grows by a third. */
+  --radius-sm: calc(var(--radius) * 0.5 * var(--lc-squircle, 1));
+  --radius-md: calc(var(--radius) * 0.75 * var(--lc-squircle, 1));
+  --radius-lg: calc(var(--radius) * var(--lc-squircle, 1));
+  --radius-xl: calc(var(--radius) * 1.5 * var(--lc-squircle, 1));
+  --radius-2xl: calc(var(--radius) * 2 * var(--lc-squircle, 1));
+  --radius-3xl: calc(var(--radius) * 3 * var(--lc-squircle, 1));
   --radius-pill: calc(var(--radius) * 1000);
 
   /* Semantic spacing: gap-related, p-inset, gap-section and so on. Components
@@ -63,22 +64,27 @@
   --spacing-related: calc(var(--spacing) * 2);
   --spacing-heading: calc(var(--spacing) * 3);
   --spacing-content: calc(var(--spacing) * 4);
-  --spacing-inset: var(--lc-inset);
   --spacing-section: calc(var(--spacing) * 8);
-  --spacing-gutter: var(--lc-gutter);
 
-  /* Buttons, inputs, selects and icon buttons share these heights. */
-  --spacing-control-sm: var(--lc-control-sm);
-  --spacing-control-md: var(--lc-control-md);
-  --spacing-control-lg: var(--lc-control-lg);
-
-  /* In-page layers: z-raised lifts content over its neighbours, z-sticky keeps
-     app chrome above content. Overlays need no z-index; see --lc-z-popover. */
-  --z-index-raised: var(--lc-z-raised);
-  --z-index-sticky: var(--lc-z-sticky);
 }
 
 @theme {
+  /* Set where they are used, not inlined: a card that sets --spacing-inset pads and gaps its
+     content with it, and a host overrides a control height in one place. */
+  --spacing-inset: calc(var(--spacing) * 5);
+  --spacing-gutter: clamp(1rem, 3vw, 1.5rem);
+
+  /* Buttons, inputs, selects and icon buttons share these heights. On a touch screen they are at
+     least 44, 48 and 56px (the theme layer below). */
+  --spacing-control-sm: calc(var(--spacing) * 8);
+  --spacing-control-md: calc(var(--spacing) * 10);
+  --spacing-control-lg: calc(var(--spacing) * 12);
+
+  /* In-page layers: z-raised lifts content over its neighbours, z-sticky keeps app chrome above
+     content. Overlays open in the browser's top layer and need no z-index. */
+  --z-index-raised: 1;
+  --z-index-sticky: 20;
+
   --font-display: var(--font-sans);
   --font-eyebrow: var(--font-mono);
   --font-japanese: "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", ui-sans-serif, system-ui, sans-serif;
@@ -124,11 +130,10 @@
 @layer theme {
   :root {
     --radius: 0.5rem;
-    --lc-inset: calc(var(--spacing) * 5);
-    --lc-gutter: clamp(1rem, 3vw, 1.5rem);
-    --lc-control-sm: calc(var(--spacing) * 8);
-    --lc-control-md: calc(var(--spacing) * 10);
-    --lc-control-lg: calc(var(--spacing) * 12);
+
+    /* Below this width a dialog is a sheet and a picker fills the screen's width. It is the sm
+       breakpoint, which the lc-phone variant spells out because a media query can't read a variable. */
+    --lc-phone-max: 40rem;
 
     --lc-motion-quick: 140ms;
     --lc-motion-control: 180ms;
@@ -140,9 +145,6 @@
     --lc-sheet-duration: 500ms;
     --lc-sheet-offscreen: calc(100% + 2rem);
 
-    --lc-z-raised: 1;
-    --lc-z-sticky: 20;
-
     /* Dialogs, sheets, menus, popovers, tooltips and toasts open in the
        browser's top layer, above every z-index. These order them only where
        the Popover API is missing. */
@@ -152,7 +154,7 @@
 
     /* Distance from the screen edge to the toast region, on top of the safe area.
        --lc-toast-offset-top and --lc-toast-offset-bottom override one edge. */
-    --lc-toast-offset: var(--lc-gutter);
+    --lc-toast-offset: var(--spacing-gutter);
 
     /* One 12-step gray scale, Radix Colors' gray 3.0 converted exactly to OKLCH (each renders
        its published hex). The dark token block swaps in the dark scale; the roles below map
@@ -269,9 +271,9 @@
 
     /* Touch targets are at least 44, 48 and 56px: Apple's 44pt minimum, Android's 48dp. */
     @media (pointer: coarse) {
-      --lc-control-sm: max(2.75rem, calc(var(--spacing) * 8));
-      --lc-control-md: max(3rem, calc(var(--spacing) * 10));
-      --lc-control-lg: max(3.5rem, calc(var(--spacing) * 12));
+      --spacing-control-sm: max(2.75rem, calc(var(--spacing) * 8));
+      --spacing-control-md: max(3rem, calc(var(--spacing) * 10));
+      --spacing-control-lg: max(3.5rem, calc(var(--spacing) * 12));
     }
   }
 

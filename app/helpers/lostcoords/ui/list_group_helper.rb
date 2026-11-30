@@ -62,7 +62,7 @@ module Lostcoords::Ui
 
       state = { pressed: (picked if as == :button && !picked.nil?), current: ("true" if picked && as == :a) }
       defaults = { href: href, type: ("button" if as == :button), class: lc_row_link_class, aria: state, data: { slot: "row-link" } }
-      content_tag(as, capture(&block), **lc_attributes(defaults, attributes))
+      content_tag(as, capture(&block), **lc_legacy_attributes(defaults, attributes))
     end
 
     # A titled group of list rows: the heading, then the block, then an optional footnote. The block
@@ -72,7 +72,7 @@ module Lostcoords::Ui
       raise ArgumentError, "Invalid level: #{level.inspect}. Expected an integer from 1 to 6" unless level.is_a?(Integer) && (1..6).include?(level)
 
       heading_id = "#{attributes[:id]}-heading" if attributes[:id]
-      tag.section(**lc_attributes({ class: "grid min-w-0 gap-related", aria: { labelledby: heading_id }, data: { slot: "list-section" } }, attributes)) do
+      tag.section(**lc_legacy_attributes({ class: "grid min-w-0 gap-related", aria: { labelledby: heading_id }, data: { slot: "list-section" } }, attributes)) do
         safe_join([
           tag.public_send("h#{level}", heading, id: heading_id, class: "m-0 px-content text-label font-semibold text-muted-foreground sm:px-inset", data: { slot: "list-heading" }),
           (capture(&block) if block),
@@ -85,7 +85,7 @@ module Lostcoords::Ui
     # first and last rows round.
     def lc_list_group(as: :div, **attributes, &block)
       as = lc_option!(:as, as, %i[div ul])
-      content_tag(as, (capture(&block) if block), **lc_attributes({ class: LIST_GROUP, data: { slot: "list-group" } }, attributes))
+      content_tag(as, (capture(&block) if block), **lc_legacy_attributes({ class: LIST_GROUP, data: { slot: "list-group" } }, attributes))
     end
 
     # With a title, the row lays out icon:, the title and subtitle, then the block as its trailing
@@ -107,10 +107,10 @@ module Lostcoords::Ui
 
       link = (titled ? lc_tw(LIST_ROW_HOVER, LIST_ROW_LINKED) : lc_tw("no-underline", LIST_ROW_HOVER)) if href
       defaults = { href: (href unless titled), data: { slot: "list-row" } }
-      return lc_list_item(title, subtitle: subtitle, icon: icon, link: (href if titled), as: as, **lc_attributes(defaults.merge(class: lc_tw(LIST_ROW, link)), attributes), &block) if title.present?
+      return lc_list_item(title, subtitle: subtitle, icon: icon, link: (href if titled), as: as, **lc_legacy_attributes(defaults.merge(class: lc_tw(LIST_ROW, link)), attributes), &block) if title.present?
 
       classes = lc_tw(LIST_ROW, (LIST_ROW_PADDING if padded), link)
-      content_tag(as, (capture(&block) if block), **lc_attributes(defaults.merge(class: classes), attributes))
+      content_tag(as, (capture(&block) if block), **lc_legacy_attributes(defaults.merge(class: classes), attributes))
     end
 
     private def lc_list_choice_row(title, choice, name, value, checked, input, attributes, &block)
@@ -122,9 +122,9 @@ module Lostcoords::Ui
       attributes = attributes.dup
       input = input.merge(disabled: attributes.delete(:disabled)) if attributes.key?(:disabled)
       content = block ? capture(&block) : content_tag(:span, title, class: "min-w-0", data: { slot: "list-title" })
-      content_tag(:label, **lc_attributes({ class: lc_tw(LIST_ROW, LIST_ROW_PADDING, LIST_ROW_CHOICE), data: { slot: "list-row", choice: "radio" } }, attributes)) do
+      content_tag(:label, **lc_legacy_attributes({ class: lc_tw(LIST_ROW, LIST_ROW_PADDING, LIST_ROW_CHOICE), data: { slot: "list-row", choice: "radio" } }, attributes)) do
         safe_join([
-          radio_button_tag(name, value, checked, **lc_attributes({ class: "sr-only" }, input)),
+          radio_button_tag(name, value, checked, **lc_legacy_attributes({ class: "sr-only" }, input)),
           content,
           lc_icon("check", variant: :mini, options: { class: LIST_ROW_CHOICE_CHECK, "aria-hidden": true })
         ])
@@ -152,7 +152,7 @@ module Lostcoords::Ui
       grid = content_tag(inline, safe_join([ label_tag, (capture(&block) if block) ].compact), class: LIST_FIELD_GRID)
       legend = content_tag(:legend, label, class: "sr-only") if as == :fieldset
       classes = lc_tw((LIST_ROW if surface), LIST_FIELD, ("block" if as == :span), ("m-0 min-w-0 border-0" if as == :fieldset))
-      content_tag(as, safe_join([ legend, grid ].compact), **lc_attributes({ class: classes, data: { slot: "list-field" } }, attributes))
+      content_tag(as, safe_join([ legend, grid ].compact), **lc_legacy_attributes({ class: classes, data: { slot: "list-field" } }, attributes))
     end
 
     # The row layout without the row's surface, for an element inside a free-form row: a summary, a
@@ -162,7 +162,7 @@ module Lostcoords::Ui
       lc_label!(title, :title)
       glyph = icon.is_a?(ActiveSupport::SafeBuffer) ? icon : lc_icon(icon) if icon.present?
       title = link_to(title, link, class: LIST_LINK, data: { slot: "list-link" }) if link
-      content_tag(as, **lc_attributes({ class: LIST_ITEM, data: { slot: "list-item" } }, attributes)) do
+      content_tag(as, **lc_legacy_attributes({ class: LIST_ITEM, data: { slot: "list-item" } }, attributes)) do
         text = safe_join([
           content_tag(:span, title, class: "font-semibold", data: { slot: "list-title" }),
           (content_tag(:span, subtitle, class: "text-small text-muted-foreground [overflow-wrap:anywhere]", data: { slot: "list-subtitle" }) if subtitle.present?)

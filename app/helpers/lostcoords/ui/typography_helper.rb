@@ -28,12 +28,12 @@ module Lostcoords::Ui
       content = capture(&block) if block
       content = tag.a(content, href: "##{target}", class: "lc-anchor", data: { slot: "heading-anchor" }) if target
       element = as ? lc_option!(:as, as, %i[span div]) : "h#{level}"
-      tag.public_send(element, content, **lc_attributes({ class: lc_heading_class(size: size, extra: ("lc-anchor-target" if anchor == true)) }, attributes))
+      tag.public_send(element, content, **lc_legacy_attributes({ class: lc_heading_class(size: size, extra: ("lc-anchor-target" if anchor == true)) }, attributes))
     end
 
     # as: picks the element, such as :span inside a row or :h3 for a heading set in a text role.
     def lc_text(content = nil, size: :body, tone: :default, as: :p, **attributes, &block)
-      tag.public_send(lc_option!(:as, as, TEXT_ELEMENTS), content, **lc_attributes({ class: lc_text_class(size: size, tone: tone) }, attributes), &block)
+      tag.public_send(lc_option!(:as, as, TEXT_ELEMENTS), content, **lc_legacy_attributes({ class: lc_text_class(size: size, tone: tone) }, attributes), &block)
     end
   end
 end

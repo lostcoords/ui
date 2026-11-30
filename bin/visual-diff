@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+// Compares every docs example panel ([data-example-preview]) between a ref and the working copy,
+// both built and rendered on this machine, so nothing is stored and fonts and antialiasing match.
+//
+//   bin/visual-diff v0.17.1                     every component page, light, 1280 wide
+//   bin/visual-diff v0.17.1 button toggle       the named pages
+//   bin/visual-diff v0.17.1 --theme=dark --width=390
+//   bin/visual-diff v0.17.1 --changelog         fail only on panels whose component the top
+//                                               CHANGELOG.md section does not name (the release gate)
+//
+// The ref's export is its tracked docs/ when it has one (0.17.1 and earlier); otherwise the ref is
+// built in a temporary jj workspace. Either way it is kept per commit under test/dummy/tmp. The working copy's export is docs/, as bin/browser-test leaves
+// it: pass --build to rebuild it first. Changed panels are written as PNGs (ref, now, diff) under
+// test/dummy/tmp/visual-diff.
+import { execFileSync } from "node:child_process"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
+import { tmpdir } from "node:os"
+import { dirname, extname, join, normalize } from "node:path"
+import { fileURLToPath } from "node:url"
+import pixelmatch from "pixelmatch"
+import { chromium } from "playwright"
+import { PNG } from "pngjs"
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..")
+const args = process.argv.slice(2)
+const flags = Object.fromEntries(
+  args.filter((arg) => arg.startsWith("--")).map((arg) => arg.slice(2).split("=")),
+)
+const [ref, ...only] = args.filter((arg) => !arg.startsWith("--"))
+if (!ref) {
+  console.error("Usage: bin/visual-diff <ref> [page…] [--theme=dark] [--width=390] [--changelog] [--build]")
+  process.exit(2)
+}
+const theme = flags.theme || "light"
+const width = Number(flags.width || 1280)
+const out = join(root, "test/dummy/tmp/visual-diff")
+const run = (command, argv, cwd = root) =>
+  execFileSync(command, argv, { cwd, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 })
+
+// The ref's export, built once per commit and kept under test/dummy/tmp, which is ignored.
+function refExport() {
+  const commit = run("jj", ["log", "-r", ref, "--no-graph", "-T", "commit_id"]).toString().trim()
+  const directory = join(root, "test/dummy/tmp/visual-diff-ref", commit)
+  if (existsSync(join(directory, "index.html"))) return directory
+
+  const workspace = mkdtempSync(join(tmpdir(), "lc-visual-diff-"))
+  const name = `visual-diff-${process.pid}`
+  run("jj", ["workspace", "add", "--name", name, "-r", ref, workspace])
+  try {
+    if (!existsSync(join(workspace, "docs/index.html"))) run("bin/rails", ["kiln:build"], workspace)
+    mkdirSync(dirname(directory), { recursive: true })
+    cpSync(join(workspace, "docs"), directory, { recursive: true })
+  } finally {
+    run("jj", ["workspace", "forget", name])
+    rmSync(workspace, { recursive: true, force: true })
+  }
+  return directory
+}
+
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" }
+
+function serve(directory) {
+  const server = createServer((request, response) => {
+    const path = normalize(decodeURIComponent(new URL(request.url, "http://x").pathname))
+    const candidates = [path, `${path}.html`, join(path, "index.html")].map((file) => join(directory, file))
+    const file = candidates.find((candidate) => existsSync(candidate) && !candidate.endsWith("/") && extname(candidate))
+    if (!file) return response.writeHead(404).end()
+    response.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" })
+    response.end(readFileSync(file))
+  })
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)))
+}
+
+async function panels(browser, origin, page) {
+  const context = await browser.newContext({ viewport: { width, height: 1600 }, reducedMotion: "reduce", colorScheme: theme })
+  await context.addInitScript((value) => localStorage.setItem("lostcoords-ui:theme", value), theme)
+  const tab = await context.newPage()
+  const response = await tab.goto(`${origin}/components/${page}.html`)
+  const shots = new Map()
+  if (response?.ok()) {
+    await tab.waitForFunction(() => {
+      const application = window.Stimulus
+      return (
+        application &&
+        [...document.querySelectorAll("[data-controller]")].every((element) =>
+          element.dataset.controller.split(/\s+/).filter(Boolean).every((name) => application.getControllerForElementAndIdentifier(element, name)),
+        )
+      )
+    })
+    await tab.evaluate(() => document.fonts.ready)
+    // Each panel is lifted to the viewport's corner while it is photographed. Text rasterises
+    // differently at a fractional offset, so a change above a panel would read as a change in it.
+    const count = await tab.locator("[data-example-preview]").count()
+    for (let index = 0; index < count; index++) {
+      const clip = await tab.evaluate((index) => {
+        const panel = document.querySelectorAll("[data-example-preview]")[index]
+        const { width } = panel.getBoundingClientRect()
+        panel.dataset.visualDiffStyle = panel.getAttribute("style") ?? ""
+        Object.assign(panel.style, { position: "fixed", inset: "0 auto auto 0", width: `${width}px`, margin: "0", zIndex: "2147483647" })
+        const box = panel.getBoundingClientRect()
+        return { x: 0, y: 0, width: Math.ceil(box.width), height: Math.min(Math.ceil(box.height), innerHeight) }
+      }, index)
+      shots.set(index, PNG.sync.read(await tab.screenshot({ clip, animations: "disabled" })))
+      await tab.evaluate((index) => {
+        const panel = document.querySelectorAll("[data-example-preview]")[index]
+        panel.setAttribute("style", panel.dataset.visualDiffStyle)
+        delete panel.dataset.visualDiffStyle
+      }, index)
+    }
+  }
+  await context.close()
+  return shots
+}
+
+if (flags.build !== undefined) run("bin/rails", ["kiln:build"])
+const before = { directory: refExport() }
+let changed = []
+{
+  const names = (directory) =>
+    existsSync(join(directory, "components"))
+      ? readdirSync(join(directory, "components")).filter((file) => file.endsWith(".html")).map((file) => file.slice(0, -5))
+      : []
+  const now = join(root, "docs")
+  const pages = [...new Set([...names(before.directory), ...names(now)])].filter((name) => !only.length || only.includes(name)).sort()
+  const [old, current] = await Promise.all([serve(before.directory), serve(now)])
+  const browser = await chromium.launch()
+  rmSync(out, { recursive: true, force: true })
+  for (const page of pages) {
+    const was = await panels(browser, `http://127.0.0.1:${old.address().port}`, page)
+    const is = await panels(browser, `http://127.0.0.1:${current.address().port}`, page)
+    if (!was.size || !is.size) {
+      console.log(`${page}: ${was.size ? "removed" : "new"}`)
+      continue
+    }
+    for (const index of new Set([...was.keys(), ...is.keys()])) {
+      const [a, b] = [was.get(index), is.get(index)]
+      let pixels = null
+      let diff = null
+      if (a && b && a.width === b.width && a.height === b.height) {
+        diff = new PNG({ width: a.width, height: a.height })
+        pixels = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 })
+        if (!pixels) continue
+      }
+      const what = pixels === null ? (a && b ? `size ${a.width}×${a.height} → ${b.width}×${b.height}` : a ? "panel removed" : "panel added") : `${pixels} px`
+      changed.push({ page, index, what })
+      mkdirSync(out, { recursive: true })
+      const base = join(out, `${page}-${index}-${theme}-${width}`)
+      if (a) writeFileSync(`${base}-ref.png`, PNG.sync.write(a))
+      if (b) writeFileSync(`${base}-now.png`, PNG.sync.write(b))
+      if (diff) writeFileSync(`${base}-diff.png`, PNG.sync.write(diff))
+    }
+  }
+  await browser.close()
+  old.close()
+  current.close()
+}
+
+for (const { page, index, what } of changed) console.log(`${page} #example-${index}: ${what}`)
+if (flags.changelog !== undefined) {
+  const top = readFileSync(join(root, "CHANGELOG.md"), "utf8").split(/^## /m)[1] || ""
+  const named = (page) => top.includes(`lc_${page}`) || top.toLowerCase().includes(page.replaceAll("_", " "))
+  changed = changed.filter(({ page }) => !named(page))
+  for (const { page } of changed) console.log(`${page}: changed, and the top CHANGELOG.md section does not name it`)
+}
+console.log(changed.length ? `${changed.length} panels changed; see ${out}` : "No panel changed")
+process.exit(changed.length ? 1 : 0)

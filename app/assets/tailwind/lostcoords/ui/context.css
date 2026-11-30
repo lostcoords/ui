@@ -1,0 +1,12 @@
+/* Rules where one component restyles another. They sit in their own layer, above every component
+   file, so the order of those files never matters. */
+@layer components.lc-context {
+  /* The kit's squircles. A component in this list writes its radius as
+     calc(var(--radius-…) * var(--lc-squircle, 1)), so it grows with the shape. */
+  @supports (corner-shape: squircle) {
+    :is(.lc-squircle-surface) {
+      --lc-squircle: 1.333;
+      corner-shape: squircle;
+    }
+  }
+}

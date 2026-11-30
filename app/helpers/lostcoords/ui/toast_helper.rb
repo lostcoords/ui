@@ -7,7 +7,7 @@ module Lostcoords::Ui
       raise ArgumentError, "timeout must be a nonnegative integer" unless timeout.is_a?(Integer) && timeout >= 0
 
       defaults = { class: lc_glass_class(shape: :hud, extra: "flex items-center gap-related px-content py-heading text-label font-semibold transition-opacity data-leaving:opacity-0"), role: ("alert" if tone == :destructive), data: { slot: "toast", tone: tone, controller: "lc-toast", action: "click->lc-toast#dismiss", lc_toast_timeout_value: timeout } }
-      tag.div(**lc_attributes(defaults, attributes)) do
+      tag.div(**lc_legacy_attributes(defaults, attributes)) do
         safe_join([ lc_alert_icon(tone: tone), tag.span(block ? capture(&block) : message) ])
       end
     end
@@ -23,7 +23,7 @@ module Lostcoords::Ui
       mobile_placement = lc_option!(:mobile_placement, mobile_placement, TOAST_PLACEMENTS) if mobile_placement
       data = { slot: "toast-region", controller: "lc-toast-region", placement: placement.to_s.dasherize, mobile_placement: mobile_placement&.to_s&.dasherize }.compact
       defaults = { class: "lc-toast-region", role: "status", aria: { live: "polite" }, data: data }
-      tag.div(**lc_attributes(defaults, attributes)) { capture(&block) if block }
+      tag.div(**lc_legacy_attributes(defaults, attributes)) { capture(&block) if block }
     end
   end
 end

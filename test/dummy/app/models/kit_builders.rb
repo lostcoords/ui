@@ -28,7 +28,8 @@ module KitBuilders
 
   def self.public_instance_methods_in(path)
     namespace = Prism.parse_file(path).value.statements.body.grep(Prism::ModuleNode).first
-    helper = namespace.body.body.first
+    # A helper file holds its option lists in a plain module, then the helper module itself.
+    helper = namespace.body.body.grep(Prism::ModuleNode).find { |node| node.constant_path.slice.end_with?("Helper") }
     visible = true
     helper.body.body.filter_map do |node|
       visible = false if node.is_a?(Prism::CallNode) && node.name == :private && node.arguments.nil?

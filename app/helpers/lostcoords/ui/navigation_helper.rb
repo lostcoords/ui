@@ -65,7 +65,7 @@ module Lostcoords::Ui
       end
       raise ArgumentError, "lc_link needs a URL" if url.blank?
 
-      link_to(content, url, **lc_attributes({ class: lc_link_class(tone: tone), data: { slot: "link" } }, attributes))
+      link_to(content, url, **lc_legacy_attributes({ class: lc_link_class(tone: tone), data: { slot: "link" } }, attributes))
     end
 
     # compact: true is the quieter style for an "On this page" list, in the column layout only.
@@ -87,7 +87,7 @@ module Lostcoords::Ui
       raise ArgumentError, "compact: true needs layout: :column" if compact && layout != :column
 
       data = { slot: "nav-list", compact: (true if compact), layout: (layout unless layout == :column), controller: ("lc-nav" if indicator) }.compact
-      tag.nav(**lc_attributes({ class: ("group/nav relative" if indicator), aria: { label: label }, data: data }, attributes)) do
+      tag.nav(**lc_legacy_attributes({ class: ("group/nav relative" if indicator), aria: { label: label }, data: data }, attributes)) do
         safe_join([
           (tag.span(class: lc_tw(NAV_INDICATOR, NAV_LAYOUTS.dig(layout, :indicator)), aria: { hidden: true }, data: { slot: "nav-indicator", lc_nav_target: "indicator" }) if indicator),
           tag.ul(capture(Parts::NavList.new(self, compact, layout, indicator), &block), class: NAV_LAYOUTS.dig(layout, :list))
@@ -103,7 +103,7 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_tab_bar needs a block" unless block
 
       data = { slot: "tab-bar", fill: (true if fill) }.compact
-      tag.nav(**lc_attributes({ class: "min-w-0 lc-hairline-b", aria: { label: label }, data: data }, attributes)) do
+      tag.nav(**lc_legacy_attributes({ class: "min-w-0 lc-hairline-b", aria: { label: label }, data: data }, attributes)) do
         tag.ul(capture(Parts::TabBar.new(self, fill), &block), class: "m-0 flex min-w-0 list-none overflow-x-auto p-0 [scrollbar-width:none] lc-scroll-fade-x [&::-webkit-scrollbar]:hidden")
       end
     end
@@ -129,7 +129,7 @@ module Lostcoords::Ui
         safe_join(found.map { |heading| toc.link(heading.text.strip, "##{heading['id']}", indent: heading.name.delete("h").to_i > levels.min) })
       end
 
-      tag.nav(**lc_attributes({ class: "relative", aria: { label: label }, data: { slot: "toc", controller: "lc-toc" } }, attributes)) do
+      tag.nav(**lc_legacy_attributes({ class: "relative", aria: { label: label }, data: { slot: "toc", controller: "lc-toc" } }, attributes)) do
         safe_join([
           tag.span(class: TOC_INDICATOR, aria: { hidden: true }, data: { slot: "toc-indicator", lc_toc_target: "indicator" }),
           tag.ul(links, class: "m-0 flex list-none flex-col lc-hairline-s p-0")
@@ -142,7 +142,7 @@ module Lostcoords::Ui
       defaults = { class: "sr-only focus:not-sr-only focus:fixed focus:top-content focus:start-content focus:z-(--lc-z-toast) " \
         "focus:rounded-xl focus:bg-popover focus:px-content focus:py-related focus:text-label focus:text-popover-foreground focus:shadow-(--lc-shadow-lg)",
         data: { slot: "skip-link" } }
-      link_to(label, target, **lc_attributes(defaults, attributes))
+      link_to(label, target, **lc_legacy_attributes(defaults, attributes))
     end
 
     # items: [[label, url], …, label]. The last item is the current page.
@@ -150,7 +150,7 @@ module Lostcoords::Ui
       items = Array(items).map { |item| Array(item) }
       raise ArgumentError, "lc_breadcrumb needs at least one item" if items.empty?
 
-      tag.nav(**lc_attributes({ aria: { label: label }, data: { slot: "breadcrumb" } }, attributes)) do
+      tag.nav(**lc_legacy_attributes({ aria: { label: label }, data: { slot: "breadcrumb" } }, attributes)) do
         tag.ol(class: "m-0 flex min-w-0 list-none flex-wrap items-center gap-tight p-0 text-small") do
           safe_join(items.each_with_index.map do |(text, url), index|
             current = index == items.size - 1
@@ -190,7 +190,7 @@ module Lostcoords::Ui
       # stays in data-value.
       keys = tabs.panels.each_with_index.to_h { |panel, index| [ panel, "#{id}-#{index}" ] }
       key = keys.method(:fetch)
-      list_attributes = lc_attributes({ class: lc_toggle_group_class(extra: layout[:list]), data: { slot: "tabs-list" } }, list,
+      list_attributes = lc_legacy_attributes({ class: lc_toggle_group_class(extra: layout[:list]), data: { slot: "tabs-list" } }, list,
         { role: "tablist", aria: { label: label, orientation: (orientation if orientation == :vertical) } })
       tablist = tag.div(**list_attributes) do
         safe_join(tabs.panels.map do |panel|
@@ -201,11 +201,11 @@ module Lostcoords::Ui
         end)
       end
       panels = tabs.panels.map do |panel|
-        tag.div(panel.content, **lc_attributes({ role: "tabpanel", id: "#{key.(panel)}-panel", tabindex: 0, hidden: (panel.value != selected),
+        tag.div(panel.content, **lc_legacy_attributes({ role: "tabpanel", id: "#{key.(panel)}-panel", tabindex: 0, hidden: (panel.value != selected),
           aria: { labelledby: "#{key.(panel)}-tab" }, class: lc_tw("min-w-0 rounded-lg outline-offset-4", ("flex-1" if orientation == :vertical)), data: { slot: "tabs-panel", lc_tabs_target: "panel" } }, panel.attributes))
       end
       data = { slot: "tabs", controller: "lc-tabs", lc_tabs_activation_value: (activation.to_s if activation == :manual) }.compact
-      tag.div(**lc_attributes({ id: id, class: layout[:root], data: data }, attributes)) do
+      tag.div(**lc_legacy_attributes({ id: id, class: layout[:root], data: data }, attributes)) do
         safe_join([ tablist, *panels ])
       end
     end

@@ -13,7 +13,7 @@ module Lostcoords::Ui
     def lc_prose(anchors: false, **attributes, &block)
       content = capture(&block) if block
       content = lc_anchor_headings(content) if anchors && content
-      tag.div(content, **lc_attributes({ class: lc_prose_class }, attributes))
+      tag.div(content, **lc_legacy_attributes({ class: lc_prose_class }, attributes))
     end
 
     private

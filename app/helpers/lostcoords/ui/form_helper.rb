@@ -92,7 +92,7 @@ module Lostcoords::Ui
       if card || gap
         stack = lc_stack_class(gap: gap || :inset)
         layout = { class: card ? lc_card_class(padding: padding, extra: stack) : stack, data: ({ slot: "card" } if card) }.compact
-        options = lc_attributes(layout, options)
+        options = lc_legacy_attributes(layout, options)
       end
       form_with(**options, builder: Lostcoords::Ui::FormBuilder, &block)
     end

@@ -121,7 +121,7 @@ module Lostcoords::Ui
       @template.lc_field(label: label || human_name(method), id: field_id(method), hint: hint, error: errors_for(method), size: size) do |control|
         next @template.capture(control, &block) if block
 
-        attributes = @template.send(:lc_attributes, options.except(*SELECT_OPTIONS), control.to_hash.except(:id))
+        attributes = @template.send(:lc_legacy_attributes, options.except(*SELECT_OPTIONS), control.to_hash.except(:id))
         if as.to_sym == :select
           select(method, choices, options.slice(*SELECT_OPTIONS), attributes)
         else

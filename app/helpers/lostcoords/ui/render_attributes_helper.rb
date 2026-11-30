@@ -1,12 +1,13 @@
 module Lostcoords::Ui
+  # The 0.17 attribute merger, which resolves Tailwind conflicts. Helpers not yet ported to lc-* classes use it.
   module RenderAttributesHelper
     private
       # required: attributes the component needs to work, merged last so a caller can't override them.
-      def lc_attributes(defaults, attributes, required = nil)
-        return lc_attributes(lc_attributes(defaults, attributes), required) if required
+      def lc_legacy_attributes(defaults, attributes, required = nil)
+        return lc_legacy_attributes(lc_legacy_attributes(defaults, attributes), required) if required
 
-        defaults = lc_normalize_attributes(defaults)
-        attributes = lc_normalize_attributes(attributes)
+        defaults = lc_legacy_normalize(defaults)
+        attributes = lc_legacy_normalize(attributes)
         merged = defaults.merge(attributes)
         merged[:class] = lc_tw(CGI.unescape_html(class_names(defaults[:class], attributes[:class]))) if defaults.key?(:class) || attributes.key?(:class)
         %i[data aria].each do |key|
@@ -23,7 +24,7 @@ module Lostcoords::Ui
         merged
       end
 
-      def lc_normalize_attributes(attributes)
+      def lc_legacy_normalize(attributes)
         normalized = attributes.deep_symbolize_keys
         %i[data aria].each do |prefix|
           values = normalized[prefix]
@@ -39,10 +40,6 @@ module Lostcoords::Ui
         normalized
       end
 
-      def lc_label!(value, name)
-        raise ArgumentError, "#{name} must not be blank" if value.blank?
-      end
-
       # The hint and error paragraphs under a field or choice group. With an id, controls can point
       # aria-describedby at them.
       def lc_field_messages(id, hint, errors)
@@ -50,13 +47,6 @@ module Lostcoords::Ui
           (tag.p(hint, id: ("#{id}-hint" if id), class: "m-0 text-small text-muted-foreground", data: { slot: "field-description" }) if hint.present?),
           (tag.p(safe_join(errors, tag.br), id: ("#{id}-error" if id), class: "m-0 text-small text-destructive", role: "alert", data: { slot: "field-error" }) if errors.any?)
         ].compact
-      end
-
-      def lc_option!(name, value, allowed)
-        normalized = value.is_a?(Numeric) ? value : (value.to_sym if value.is_a?(String) || value.is_a?(Symbol))
-        return normalized if allowed.include?(normalized)
-
-        raise ArgumentError, "Invalid #{name}: #{value.inspect}. Expected one of: #{allowed.map(&:inspect).join(', ')}"
       end
   end
 end

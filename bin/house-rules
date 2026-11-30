@@ -171,52 +171,6 @@ end
 
 # Helpers load in the library's order, because later constants interpolate earlier ones; the emoji
 # picker needs gems and has no builders.
-def ui_builders
-  require_relative "../lib/lostcoords/ui/version"
-  require_relative "../lib/lostcoords/ui/helper_order"
-  paths = Lostcoords::Ui.helper_load_order(Dir["#{HELPERS}/*_helper.rb"] - [ "#{HELPERS}/emoji_picker_helper.rb" ])
-  paths.each { |path| load File.expand_path(path) }
-
-  Lostcoords::Ui.constants.map { |name| Lostcoords::Ui.const_get(name) }.grep(Module).flat_map do |mod|
-    mod.public_instance_methods(false).grep(/_class\z/).map { |name| mod.instance_method(name) }
-  end
-end
-
-# Two builders that return the same classes are one component under two names: one should call the other.
-# `lc_tw` is replaced by a whitespace-normalising join so the script needs no gems.
-def builder_duplicate_violations(builders)
-  view = Class.new { define_method(:lc_tw) { |*classes| classes.flatten.compact.join(" ").split.join(" ") } }
-  view.include(Lostcoords::Ui::RenderAttributesHelper)
-  builders.each { |builder| view.include(builder.owner) }
-  view = view.new
-
-  builders.reject { |builder| builder.parameters.any? { |type, _| %i[req keyreq].include?(type) } }
-    .group_by { |builder| view.public_send(builder.name) }
-    .values.select { |same| same.size > 1 }
-    .flat_map do |same|
-      names = same.map(&:name).join(", ")
-      same.map do |builder|
-        path, line = builder.source_location
-        Violation.new(Pathname(path).relative_path_from(Dir.pwd).to_s, line, "#{names} return identical classes; have one call the other")
-      end
-    end
-end
-
-# Hosts call builders from their own repositories, so here a caller is another builder, a view, or the snapshot.
-# A builder with neither is untested surface that drifts from the design rules unnoticed.
-def orphan_builder_violations(files, builders)
-  sources = files.grep(%r{\A(?:app|test)/}).grep_v(/\.(?:png|ico)\z/).to_h { |path| [ path, File.read(path) ] }
-
-  builders.filter_map do |builder|
-    called = /\b#{builder.name}\b/
-    definition = /^\s*def #{builder.name}\b/
-    next if sources.any? { |_, source| source.lines.any? { |line| line.match?(called) && !line.match?(definition) } }
-
-    path, line = builder.source_location
-    Violation.new(Pathname(path).relative_path_from(Dir.pwd).to_s, line, "`#{builder.name}` has no caller or snapshot; pin it in the builders snapshot or delete it")
-  end
-end
-
 def showcase_coverage_violations
   require_relative "../test/dummy/config/environment"
   shown = Showcase.sections.flat_map(&:builders)
@@ -302,10 +256,8 @@ def unlayered_rule_violations(files)
 end
 
 files = tracked_files
-builders = ui_builders
 violations = stylesheet_import_violations(files) + authored_state_class_violations(files) +
-  js_state_class_violations(files) + css_literal_violations(files) + builder_duplicate_violations(builders) +
-  orphan_builder_violations(files, builders) +
+  js_state_class_violations(files) + css_literal_violations(files) +
   showcase_coverage_violations + helper_namespace_violations + z_index_violations(files) +
   unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
 

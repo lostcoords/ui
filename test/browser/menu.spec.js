@@ -128,7 +128,7 @@ test.describe("menus", () => {
     const box = await trigger.boundingBox()
     const control = await trigger.evaluate((button) => {
       const probe = document.createElement("div")
-      probe.style.height = "var(--lc-control-md)"
+      probe.style.height = "var(--spacing-control-md)"
       button.parentElement.append(probe)
       const height = probe.getBoundingClientRect().height
       probe.remove()

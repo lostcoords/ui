@@ -64,7 +64,7 @@ module Lostcoords::Ui
     # It names an action menu; a trigger that shows a value is lc_select_trigger in a trigger part.
     def lc_menu(id:, label: lc_t("lostcoords.ui.menu.label"), align: :end, side: :bottom, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, chevron: true)
-      lc_panel(id: id, label: label, controller: "lc-menu", role: "menu", classes: lc_menu_popover_class(align: align, side: side), attributes: lc_attributes({ data: { slot: "menu" } }, attributes),
+      lc_panel(id: id, label: label, controller: "lc-menu", role: "menu", classes: lc_menu_popover_class(align: align, side: side), attributes: lc_legacy_attributes({ data: { slot: "menu" } }, attributes),
         default_trigger: default_trigger, trigger_attributes: trigger_attributes, wrapper_attributes: wrapper_attributes, &block)
     end
 
@@ -72,7 +72,7 @@ module Lostcoords::Ui
     def lc_popover(id:, label: lc_t("lostcoords.ui.popover.trigger"), title: nil, align: :end, side: :bottom, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size)
       classes = lc_popover_class(align: align, side: side, extra: "data-open:flex flex-col gap-content p-inset z-(--lc-z-popover) min-w-64 max-w-[calc(100vw-2rem)]")
-      lc_panel(id: id, label: label, title: title.presence, controller: "lc-popover", role: "dialog", classes: classes, attributes: lc_attributes({ data: { slot: "popover" } }, attributes),
+      lc_panel(id: id, label: label, title: title.presence, controller: "lc-popover", role: "dialog", classes: classes, attributes: lc_legacy_attributes({ data: { slot: "popover" } }, attributes),
         default_trigger: default_trigger, trigger_attributes: trigger_attributes, wrapper_attributes: wrapper_attributes, &block)
     end
 
@@ -101,13 +101,13 @@ module Lostcoords::Ui
       defaults[:aria] = { checked: checked } unless checked.nil?
 
       if method
-        button_to(content, href, **lc_attributes(defaults, attributes), method: method, params: params, form: lc_attributes({ class: "contents" }, form_attributes))
+        button_to(content, href, **lc_legacy_attributes(defaults, attributes), method: method, params: params, form: lc_legacy_attributes({ class: "contents" }, form_attributes))
       elsif href
         raise ArgumentError, "Links cannot be disabled; use a menu button instead" if attributes[:disabled] || attributes["disabled"]
 
-        tag.a(content, **lc_attributes(defaults.merge(href: href), attributes))
+        tag.a(content, **lc_legacy_attributes(defaults.merge(href: href), attributes))
       else
-        tag.button(content, **lc_attributes(defaults.merge(type: "button"), attributes))
+        tag.button(content, **lc_legacy_attributes(defaults.merge(type: "button"), attributes))
       end
     end
 
@@ -116,7 +116,7 @@ module Lostcoords::Ui
       lc_label!(label, :label)
       lc_label!(id, :id)
       heading = lc_text(label, size: :eyebrow, tone: :muted, as: :div, id: "#{id}-label", class: MENU_GROUP_LABEL, role: "presentation")
-      tag.div(safe_join([ heading, capture(&block) ]), **lc_attributes({ class: MENU_GROUP_BASE, data: { slot: "menu-group" } }, attributes, { id: id, role: "group", aria: { labelledby: "#{id}-label" } }))
+      tag.div(safe_join([ heading, capture(&block) ]), **lc_legacy_attributes({ class: MENU_GROUP_BASE, data: { slot: "menu-group" } }, attributes, { id: id, role: "group", aria: { labelledby: "#{id}-label" } }))
     end
 
     private
@@ -136,12 +136,12 @@ module Lostcoords::Ui
         if kind == :button
           next lc_button(label, variant: variant, size: size, **wiring) unless chevron
 
-          next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **lc_attributes({ class: MENU_BUTTON_CHEVRON }, wiring))
+          next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **lc_legacy_attributes({ class: MENU_BUTTON_CHEVRON }, wiring))
         end
 
         content = custom ? trigger : lc_icon(icon, options: { "aria-hidden": true })
         icon_button = { type: "button", class: lc_icon_button_class(shape: :circle, size: size, extra: ButtonHelper::ICON_BUTTON_QUIET), aria: { label: label }, data: { slot: "icon-button" } }
-        tag.button(content, **lc_attributes(icon_button, wiring))
+        tag.button(content, **lc_legacy_attributes(icon_button, wiring))
       end
     end
 
@@ -158,16 +158,16 @@ module Lostcoords::Ui
       wiring = { id: "#{id}-trigger", aria: { haspopup: role, expanded: false, controls: id }, data: { "#{controller}_target" => "trigger", action: "#{controller}#toggle" } }
       parts = Parts::Panel.new(self, wiring)
       content = capture(parts, &block) if block
-      trigger = parts.rendered_trigger || default_trigger.call(lc_attributes(trigger_attributes, wiring)) unless standalone
+      trigger = parts.rendered_trigger || default_trigger.call(lc_legacy_attributes(trigger_attributes, wiring)) unless standalone
       name = if title then { labelledby: "#{id}-title" } elsif standalone then { label: label } else { labelledby: "#{id}-trigger" } end
       required = { id: id, role: role, aria: name, data: { "#{controller}_target" => "popover" } }
       required[:tabindex] = -1 if role == "dialog"
-      merged = lc_attributes({ class: classes }, attributes, required)
+      merged = lc_legacy_attributes({ class: classes }, attributes, required)
       heading = tag.h2(title, id: "#{id}-title", class: lc_heading_class(size: :subheading)) if title
       panel = tag.div(safe_join([ heading, content ].compact), **merged)
       return panel if standalone
 
-      tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "relative inline-flex" }, wrapper_attributes, { data: { controller: controller } }))
+      tag.div(safe_join([ trigger, panel ]), **lc_legacy_attributes({ class: "relative inline-flex" }, wrapper_attributes, { data: { controller: controller } }))
     end
   end
 end

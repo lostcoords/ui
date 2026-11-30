@@ -7,7 +7,7 @@
   tone_modifiers = [ "", "🏻", "🏼", "🏽", "🏾", "🏿" ]
   tone_names = %w[default light medium_light medium medium_dark dark] %>
 
-<%= tag.div(**lc_attributes({ class: lc_tw("lc-emoji-picker", picker_class), data: { controller: "lc-emoji-picker", lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope } }, attributes)) do %>
+<%= tag.div(**lc_legacy_attributes({ class: lc_tw("lc-emoji-picker", picker_class), data: { controller: "lc-emoji-picker", lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope } }, attributes)) do %>
   <%= form.hidden_field field,
       value: selected,
       data: { lc_emoji_picker_target: "input" } %>

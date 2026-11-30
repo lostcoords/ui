@@ -139,7 +139,7 @@ test.describe("foundations page", () => {
       const controls = await page.evaluate(() =>
         ["sm", "md", "lg"].map((size) => {
           const probe = document.createElement("div")
-          probe.style.height = `var(--lc-control-${size})`
+          probe.style.height = `var(--spacing-control-${size})`
           document.body.append(probe)
           const height = probe.getBoundingClientRect().height
           probe.remove()

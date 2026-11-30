@@ -10,7 +10,7 @@ module Lostcoords::Ui
       lc_label!(id, :id) unless id.nil?
       side = lc_option!(:side, side, TOOLTIP_SIDES)
       trigger = capture(id ? { aria: { describedby: id } } : {}, &block) if block
-      tag.span(**lc_attributes({ class: "lc-tooltip relative inline-flex", data: { slot: "tooltip", side: side, controller: "lc-tooltip", action: "mouseenter->lc-tooltip#show focusin->lc-tooltip#show mouseleave->lc-tooltip#hide focusout->lc-tooltip#hide" } }, attributes)) do
+      tag.span(**lc_legacy_attributes({ class: "lc-tooltip relative inline-flex", data: { slot: "tooltip", side: side, controller: "lc-tooltip", action: "mouseenter->lc-tooltip#show focusin->lc-tooltip#show mouseleave->lc-tooltip#hide focusout->lc-tooltip#hide" } }, attributes)) do
         safe_join([ trigger, tag.span(text, id: id, role: ("tooltip" if id), aria: { hidden: ("true" unless id) }, class: "lc-tooltip__content", data: { slot: "tooltip-content", lc_tooltip_target: "content" }) ].compact)
       end
     end

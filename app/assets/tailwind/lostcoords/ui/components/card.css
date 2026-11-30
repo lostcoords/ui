@@ -1,5 +1,5 @@
 @layer components.lc {
-  /* Padding comes from --lc-inset, so a card that sets --lc-inset passes the
+  /* Padding comes from --spacing-inset, so a card that sets --spacing-inset passes the
      same rhythm to everything inside it. */
 
   /* Fills that are muted on the page (choice tiles, alerts, neutral badges,

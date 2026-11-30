@@ -7,10 +7,10 @@ module DocsFoundations
 
   APPEARANCE = [
     Token.new("Shape and density", "--radius", "0.5rem", "Every corner radius; rounded-sm to rounded-3xl and rounded-pill scale from it"),
-    Token.new("Shape and density", "--lc-inset", "1.25rem", "Card, dialog and popover padding"),
-    Token.new("Controls", "--lc-control-sm", "2rem", "Small control height (h-control-sm); at least 2.75rem on touch screens"),
-    Token.new("Controls", "--lc-control-md", "2.5rem", "Default control height (h-control-md); at least 3rem on touch screens"),
-    Token.new("Controls", "--lc-control-lg", "3rem", "Large control height (h-control-lg); at least 3.5rem on touch screens"),
+    Token.new("Shape and density", "--spacing-inset", "1.25rem", "Card, dialog and popover padding"),
+    Token.new("Controls", "--spacing-control-sm", "2rem", "Small control height (h-control-sm); at least 2.75rem on touch screens"),
+    Token.new("Controls", "--spacing-control-md", "2.5rem", "Default control height (h-control-md); at least 3rem on touch screens"),
+    Token.new("Controls", "--spacing-control-lg", "3rem", "Large control height (h-control-lg); at least 3.5rem on touch screens"),
     Token.new("Controls", "--lc-switch-track", nil, "Unchecked switch track; a translucent tint that shows on any surface"),
     Token.new("Shadows", "--lc-shadow-sm", nil, "Small surface shadow"),
     Token.new("Shadows", "--lc-shadow", nil, "Default floating surface shadow"),
@@ -44,9 +44,9 @@ module DocsFoundations
     Token.new("Spacing", "--spacing-related", "0.5rem", "Label and control, button groups (gap-related)"),
     Token.new("Spacing", "--spacing-heading", "0.75rem", "Heading and its content (gap-heading)"),
     Token.new("Spacing", "--spacing-content", "1rem", "Blocks and fields (gap-content)"),
-    Token.new("Spacing", "--spacing-inset", "var(--lc-inset)", "Container padding and the gaps between its blocks (p-inset)"),
+    Token.new("Spacing", "--spacing-inset", "var(--spacing-inset)", "Container padding and the gaps between its blocks (p-inset)"),
     Token.new("Spacing", "--spacing-section", "2rem", "Page sections (gap-section)"),
-    Token.new("Layout and reading", "--lc-gutter", "clamp(1rem, 3vw, 1.5rem)", "Page container side padding (px-gutter)"),
+    Token.new("Layout and reading", "--spacing-gutter", "clamp(1rem, 3vw, 1.5rem)", "Page container side padding (px-gutter)"),
     Token.new("Layout and reading", "--container-page", "75rem", "Maximum page container width (max-w-page)"),
     Token.new("Layout and reading", "--container-form", "32rem", "Maximum form container width (max-w-form)"),
     Token.new("Layout and reading", "--container-reading", "65ch", "Maximum reading width (max-w-reading)"),
@@ -59,7 +59,7 @@ module DocsFoundations
   OVERRIDE = <<~CSS.strip.freeze
     .report-page {
     	--primary: oklch(46% 0.14 155);
-    	--lc-inset: 1.5rem;
+    	--spacing-inset: 1.5rem;
     	--text-title: 2rem;
     }
   CSS
