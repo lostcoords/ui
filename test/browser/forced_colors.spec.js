@@ -78,7 +78,7 @@ test.describe("forced colors", () => {
     const highlight = await resolveColor(page, "Highlight")
     const segment = await page
       .locator(
-        "main .lc-toggle-group .lc-toggle-group-item:is([aria-checked=true],[aria-pressed=true],[aria-selected=true],:has(input:checked))",
+        "main .lc-toggle-group--segmented [data-slot=toggle-group-item]:is([aria-checked=true],[aria-pressed=true],[aria-selected=true],:has(input:checked))",
       )
       .first()
       .evaluate((item) => {
@@ -164,7 +164,7 @@ test.describe("forced colors", () => {
     // has a border on all four sides and no other segment has one.
     const current =
       ':is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], :has(input:checked))'
-    const item = "[data-example-preview] .lc-toggle-group .lc-toggle-group-item"
+    const item = "[data-example-preview] .lc-toggle-group--segmented [data-slot=toggle-group-item]"
     const selected = await edges(page, `${item}${current}`)
     const others = await edges(page, `${item}:not(${current})`)
     const boxed = (segment) => segment.top && segment.right && segment.bottom && segment.left

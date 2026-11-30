@@ -1,86 +1,215 @@
-/* Segmented toggle group (lc_toggle_group_class, lc_toggle_group_item_class).
-
-   Where anchor positioning is supported, the current item's surface is one
-   indicator on the track that slides from item to item, whichever state marks
-   it (aria-current, aria-selected, aria-checked, aria-pressed, a checked radio
-   or the active: class). Elsewhere each current item paints its own surface. */
-
+/* lc_toggle_group. Segmented, it is one track: the chosen item takes the page fill and an edge
+   (--lc-toggle-edge, 3:1 against the track), so it reads by more than a faint shadow. Where anchor
+   positioning works, that look is one indicator on the track that slides from item to item,
+   whichever state marks the item chosen; elsewhere each chosen item paints its own. As pills, the
+   group only lays out lc-toggle chips. */
 @layer components.lc {
-  /* Concentric with the track: its radius (rounded-2xl) less its padding (p-1).
-     Spelled out because --radius-2xl resolves at :root, before lc-squircle
-     scales it. */
-  .lc-toggle-group {
-    --lc-toggle-item-radius: calc(var(--radius) * 2 * var(--lc-squircle, 1) - var(--spacing));
+  .lc-toggle-group--segmented {
+    /* Concentric with the track: its radius less its padding. */
+    --lc-toggle-item-radius: calc(var(--radius-2xl) * var(--lc-squircle, 1) - var(--spacing));
+
     position: relative;
     isolation: isolate;
-  }
-}
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing);
+    padding: var(--spacing);
+    border-radius: calc(var(--radius-2xl) * var(--lc-squircle, 1));
+    background: var(--lc-toggle-track);
 
-@supports (anchor-name: --a) and (anchor-scope: all) {
-  .lc-toggle-group {
-    anchor-scope: --lc-toggle-current;
-  }
+    & > * { flex-grow: 1; }
 
-  .lc-toggle-group::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    position-anchor: --lc-toggle-current;
-    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
-    border-radius: var(--lc-toggle-item-radius);
-    corner-shape: inherit;
-    background-color: var(--color-background);
-    box-shadow: 0 0 0 calc(var(--spacing) * 0.25) var(--lc-toggle-edge), var(--lc-shadow-sm);
-    pointer-events: none;
-  }
+    & :is([data-slot="toggle-group-item"], [role="tab"]) {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: --spacing(1.5);
+      block-size: var(--spacing-control-sm);
+      padding-inline: --spacing(3);
+      border: 0;
+      border-radius: var(--lc-toggle-item-radius);
+      background: transparent;
+      color: var(--muted-foreground);
+      font-family: var(--font-sans);
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition-property: background-color, color, box-shadow, transform;
+      transition-duration: var(--lc-motion-quick);
+      transition-timing-function: var(--lc-ease-out);
 
-  @media (prefers-reduced-motion: no-preference) {
-    .lc-toggle-group::after {
-      transition: inset var(--lc-motion-control) var(--lc-ease-out);
+      @apply text-label lc-press;
+
+      & svg {
+        flex-shrink: 0;
+        inline-size: 1.1em;
+        block-size: 1.1em;
+      }
+
+      @variant lc-enabled {
+        &:hover { color: var(--foreground); }
+      }
+
+      @variant lc-selected {
+        background: var(--lc-toggle-selected-bg, var(--background));
+        box-shadow: var(--lc-toggle-selected-shadow, 0 0 0 --spacing(0.25) var(--lc-toggle-edge), var(--lc-shadow-sm));
+        color: var(--foreground);
+
+        /* Forced-colors mode drops fills and shadows, so the chosen segment draws a highlight border. */
+        @media (forced-colors: active) { border: --spacing(0.5) solid Highlight; }
+      }
+
+      @variant lc-disabled {
+        color: color-mix(in oklab, var(--foreground) 38%, transparent);
+        cursor: not-allowed;
+      }
+
+      @variant lc-pending { cursor: progress; }
+
+      &:has(:disabled) {
+        color: color-mix(in oklab, var(--foreground) 38%, transparent);
+        cursor: not-allowed;
+      }
+
+      &[data-icon-only] {
+        aspect-ratio: 1;
+        padding-inline: 0;
+      }
     }
   }
 
-  /* Unlayered, so it wins over the items' own aria-*:bg-background and edge utilities. */
-  .lc-toggle-group .lc-toggle-group-item {
-    background-color: transparent;
-    box-shadow: none;
+  /* One indicator slides between the items. They give up their own fill through the variables, so a
+     host can still set either on an item. With nothing chosen there is no anchor and no indicator. */
+  @supports (anchor-name: --a) and (anchor-scope: all) {
+    .lc-toggle-group--segmented {
+      --lc-toggle-selected-bg: transparent;
+      --lc-toggle-selected-shadow: none;
+
+      anchor-scope: --lc-toggle-current;
+
+      & :is([data-slot="toggle-group-item"], [role="tab"]) {
+        @variant lc-selected { anchor-name: --lc-toggle-current; }
+      }
+
+      /* :has() can't nest, so a label's checked radio is matched as its child. */
+      &:has(:is([data-slot="toggle-group-item"], [role="tab"]):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])))::after,
+      &:has([data-slot="toggle-group-item"] > :checked)::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        position-anchor: --lc-toggle-current;
+        inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+        border-radius: var(--lc-toggle-item-radius);
+        corner-shape: inherit;
+        background-color: var(--background);
+        box-shadow: 0 0 0 --spacing(0.25) var(--lc-toggle-edge), var(--lc-shadow-sm);
+        pointer-events: none;
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition: inset var(--lc-motion-control) var(--lc-ease-out);
+        }
+
+        @media (forced-colors: active) { display: none; }
+      }
+    }
   }
 
-  .lc-toggle-group
-    .lc-toggle-group-item:is(
-      [aria-current]:not([aria-current="false"]),
-      [aria-selected="true"],
-      [aria-checked="true"],
-      [aria-pressed="true"],
-      :has(input:checked),
-      .lc-toggle-group-item-active
-    ) {
-    anchor-name: --lc-toggle-current;
-  }
-}
+  /* Each item's icon sits over its label. */
+  .lc-toggle-group--stacked :is([data-slot="toggle-group-item"], [role="tab"]) {
+    flex-direction: column;
+    gap: --spacing(0.5);
+    block-size: auto;
+    min-block-size: var(--spacing-control-sm);
+    padding: --spacing(1.5);
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+    font-weight: inherit;
 
-/* Forced-colors mode drops fills and shadows, so the selected segment draws a highlight border. */
-@media (forced-colors: active) {
-  .lc-toggle-group .lc-toggle-group-item:is(
-      [aria-current]:not([aria-current="false"]),
-      [aria-selected="true"],
-      [aria-checked="true"],
-      [aria-pressed="true"],
-      :has(input:checked),
-      .lc-toggle-group-item-active
-    ) {
-    border: calc(var(--spacing) * 0.5) solid Highlight;
+    @apply text-caption;
+
+    & svg { inline-size: --spacing(5); block-size: --spacing(5); }
   }
 
-  .lc-toggle-group::after { display: none; }
+  /* Full width, and stacked only while the group itself is narrow. */
+  .lc-toggle-group--adaptive {
+    container: lc-toggle / inline-size;
+    display: flex;
+    inline-size: 100%;
 
-  /* A selected chip's primary fill is dropped too. */
-  :is([data-slot="toggle"], [data-slot="toggle-group-item"]):not(.lc-toggle-group-item):is(
-      [aria-current]:not([aria-current="false"]),
-      [aria-checked="true"],
-      [aria-pressed="true"],
-      :has(input:checked)
-    ) {
-    border: calc(var(--spacing) * 0.5) solid Highlight;
+    @container lc-toggle (width < 24rem) {
+      & :is([data-slot="toggle-group-item"], [role="tab"]) {
+        flex-direction: column;
+        gap: --spacing(0.5);
+        block-size: auto;
+        padding: --spacing(1.5);
+        font-weight: inherit;
+
+        @apply text-caption;
+
+        & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+      }
+    }
+  }
+
+  /* A track wider than its container scrolls sideways, its edges fading while there is more to see. */
+  .lc-toggle-group--segmented.lc-toggle-group--scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    @apply lc-scroll-fade-x;
+
+    & > * { flex-shrink: 0; }
+  }
+
+  .lc-toggle-group--pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-related);
+    min-inline-size: 0;
+  }
+
+  /* Pills in one row that scrolls sideways instead of wrapping. The inset keeps a pill's focus ring
+     inside the scroller, which clips it otherwise. */
+  .lc-toggle-group--pills.lc-toggle-group--scroll {
+    flex-wrap: nowrap;
+    margin: calc(var(--spacing) * -1);
+    padding: var(--spacing);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    @apply lc-scroll-fade-x;
+
+    & > * { flex-shrink: 0; }
+
+    @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+  }
+
+  /* The same, only while the nearest container is narrow; above that the pills wrap. */
+  .lc-toggle-group--pills.lc-toggle-group--scroll-narrow {
+    @apply lc-scroll-fade-x;
+
+    @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+
+    @container (width < 28rem) {
+      flex-wrap: nowrap;
+      margin: calc(var(--spacing) * -1);
+      padding: var(--spacing);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar { display: none; }
+
+      & > * { flex-shrink: 0; }
+    }
   }
 }

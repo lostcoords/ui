@@ -23,6 +23,10 @@
 @import "../lostcoords/ui/components/toggle-group.css";
 @import "../lostcoords/ui/components/tooltip.css";
 @import "../lostcoords/ui/components/typography.css";
+@import "../lostcoords/ui/components/button.css";
+@import "../lostcoords/ui/components/icon-button.css";
+@import "../lostcoords/ui/components/select-trigger.css";
+@import "../lostcoords/ui/components/toggle.css";
 @import "../lostcoords/ui/context.css";
 
 @source "../../../helpers/lostcoords/ui";

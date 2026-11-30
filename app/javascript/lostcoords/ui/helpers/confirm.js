@@ -4,7 +4,7 @@ import { registerDialog } from "lostcoords/ui/helpers/dialog"
 const SHEET_ID = "lc-confirm-sheet"
 const SHORT_LABEL = 24
 const DESTRUCTIVE =
-  "[data-turbo-confirm-tone=destructive], [data-variant=destructive], [data-tone=destructive]"
+  "[data-turbo-confirm-tone=destructive], .lc-button--destructive, .lc-icon-button--destructive, [data-tone=destructive]"
 const MENU = "[data-lc-menu-target~=popover]"
 
 // Turbo.config.forms.confirm = confirm. The submitter, then the form, can set

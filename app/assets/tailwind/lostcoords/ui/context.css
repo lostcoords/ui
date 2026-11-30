@@ -3,8 +3,25 @@
 @layer components.lc-context {
   /* The kit's squircles. A component in this list writes its radius as
      calc(var(--radius-…) * var(--lc-squircle, 1)), so it grows with the shape. */
+
+  /* Text for screen readers only: an accessible name's hidden part, a live region. */
+  .lc-sr-only {
+    position: absolute;
+    inline-size: calc(var(--spacing) * 0.25);
+    block-size: calc(var(--spacing) * 0.25);
+    padding: 0;
+    margin: calc(var(--spacing) * -0.25);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
   @supports (corner-shape: squircle) {
-    :is(.lc-squircle-surface) {
+    :is(
+        .lc-icon-button--square, .lc-select-trigger--field,
+        .lc-toggle-group--segmented, .lc-toggle-group--segmented :is([data-slot="toggle-group-item"], [role="tab"])
+      ) {
       --lc-squircle: 1.333;
       corner-shape: squircle;
     }

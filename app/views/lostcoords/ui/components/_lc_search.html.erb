@@ -1,7 +1,7 @@
 <%# locals: (id:, label:, src:, param:, placeholder:, trigger:, empty:, prompt:, shortcut:, attributes:, content:) %>
 <div class="contents" data-slot="search" data-controller="lc-search" data-action="turbo:before-cache@document->lc-search#reset" data-lc-search-src-value="<%= src %>" data-lc-search-param-value="<%= param %>"<% if shortcut %> data-lc-search-shortcut-value="<%= shortcut %>"<% end %> data-lc-search-empty-value="<%= empty %>" data-lc-search-one-value="<%= lc_t("lostcoords.ui.search.results.one", count: "%{count}") %>" data-lc-search-other-value="<%= lc_t("lostcoords.ui.search.results.other", count: "%{count}") %>">
   <%= tag.button(**attributes) do %>
-    <%= lc_icon "magnifying-glass", options: { class: "size-4 shrink-0 max-sm:size-4.5", "aria-hidden": true } %>
+    <%= lc_icon "magnifying-glass", **{ class: "size-4 shrink-0 max-sm:size-4.5", "aria-hidden": true } %>
     <span class="flex-1 truncate text-start max-sm:sr-only"><%= trigger %></span>
     <% if shortcut %><kbd class="hidden items-center rounded-md font-sans text-caption leading-5 whitespace-nowrap text-muted-foreground any-pointer-fine:sm:inline" aria-hidden="true" data-slot="search-shortcut" data-lc-search-target="hint"><%= lc_search_shortcut_hint(shortcut) %></kbd><% end %>
   <% end %>
@@ -9,7 +9,7 @@
     <div class="lc-search-stack" data-lc-search-target="stack" data-lc-search-dismiss>
       <%= tag.form action: src, method: :get, role: "search", class: "flex shrink-0 items-center gap-heading", data: { action: "submit->lc-search#submit" } do %>
         <label class="<%= lc_glass_class(extra: "flex min-h-14 min-w-0 flex-1 cursor-text items-center gap-heading ps-5 pe-2 sm:min-h-16") %>" data-lc-search-target="bar">
-          <%= lc_icon "magnifying-glass", options: { class: "size-6 shrink-0 text-muted-foreground", "aria-hidden": true, "data-lc-search-target": "glyph" } %>
+          <%= lc_icon "magnifying-glass", **{ class: "size-6 shrink-0 text-muted-foreground", "aria-hidden": true, "data-lc-search-target": "glyph" } %>
           <input type="search" name="<%= param %>" class="lc-search-input min-w-0 flex-1 self-stretch border-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" aria-label="<%= label %>" placeholder="<%= placeholder %>" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-lc-search-target="input" data-action="input->lc-search#input compositionend->lc-search#input">
           <%= lc_icon_button lc_t("lostcoords.ui.search.clear"), icon: "x-circle", size: :sm, shape: :circle, hidden: true, data: { lc_search_target: "clear", action: "lc-search#clear" } %>
         </label>

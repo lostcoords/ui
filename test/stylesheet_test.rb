@@ -9,7 +9,7 @@ module Lostcoords::Ui
     test "the one entry builds on its own" do
       css = build(%(@import "tailwindcss";\n@import "#{ENTRY}";))
 
-      assert_includes css, ".lc-copy-content"
+      assert_includes css, ".lc-button--secondary"
       assert_includes css, ".lc-prose"
       assert_match(/html\[data-theme="?dark"?\]\s*\{\s*--lc-gray-1/, css)
     end
@@ -40,8 +40,8 @@ module Lostcoords::Ui
       assert_equal ENTRY.to_s, target
 
       css = build(Rails.root.join("app/assets/tailwind/application.css").read, directory: Rails.root.join("app/assets/tailwind"))
-      assert_includes css, ".duration-\\(--lc-motion-control\\)"
-      assert_includes css, ".lc-copy-content"
+      assert_includes css, ".lc-button--secondary"
+      assert_includes css, ".lc-glass--thick"
     end
 
     private

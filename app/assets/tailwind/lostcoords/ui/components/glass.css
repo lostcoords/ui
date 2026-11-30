@@ -1,34 +1,72 @@
-/* Glass — the floating control layer, used the way iOS uses it: only on
-   chrome that floats over content (the nav pills, the phone CTA dock, menus
-   and popovers), never on cards or sections. Menus lift further, on
-   --lc-shadow-lg. Written once here because Safari
-   drops custom properties inside -webkit-backdrop-filter, so the blur needs
-   literal values, and because the solid fallback needs
-   prefers-reduced-transparency. glass_class is the only writer of the name. */
+/* Glass — the floating control layer, used the way iOS uses it: only on chrome that floats over
+   content (the nav pills, the phone dock, menus and popovers), never on cards or sections.
+   Written once here because Safari drops custom properties inside -webkit-backdrop-filter, so the
+   blur needs literal values. */
 @layer components.lc {
-  /* The emoji and currency pickers are glass only as desktop popovers; on
-     phones they're bottom sheets, whose rules come later in the cascade and repaint them solid. */
   .lc-glass {
     --_lc-glass-fill: var(--lc-glass-fill);
+    --lc-surface: var(--lc-glass-solid, var(--background));
+
     background: var(--_lc-glass-fill);
     border: 1px solid var(--lc-glass-edge);
     box-shadow: var(--lc-glass-shadow);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     backdrop-filter: blur(24px) saturate(160%);
 
-    /* Phones take a tighter blur and richer saturation, as iOS materials
-       do. At 3x density Chromium renders a wide blur over a short bar as the
-       sharp backdrop faded out, so 24px let nav text read straight through. */
+    /* Phones take a tighter blur and richer saturation, as iOS materials do. At 3x density
+       Chromium renders a wide blur over a short bar as the sharp backdrop faded out, so 24px let
+       nav text read straight through. */
     @media (width < 48rem) {
       -webkit-backdrop-filter: blur(12px) saturate(180%);
       backdrop-filter: blur(12px) saturate(180%);
     }
 
-    /* --lc-glass-solid lets inverted (HUD) glass fall back to its own colour. */
-    @media (prefers-reduced-transparency: reduce) {
+    /* Solid for a reader who asked for less transparency or more contrast. --lc-glass-solid lets
+       inverted (HUD) glass fall back to its own colour. */
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
       --_lc-glass-fill: var(--lc-glass-solid, var(--background));
+
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+    }
+  }
+
+  .lc-glass--bar {
+    border-color: var(--lc-glass-bar-edge);
+    border-radius: var(--radius-pill);
+  }
+
+  .lc-glass--disc { border-radius: var(--radius-pill); }
+  .lc-glass--panel, .lc-glass--menu { border-radius: var(--radius-3xl); }
+
+  /* Menus lift further, and on phones go solid: they cover rows that look like their own options,
+     and some open where nothing blurs (the dock). Dark lifts to --accent to clear cards. A picker
+     is a menu from sm up and a sheet on phones, so the sheet owns its corners. */
+  .lc-glass--menu, .lc-glass--picker {
+    --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
+
+    @media (width < 48rem) {
+      --lc-glass-fill: var(--background);
+
+      @variant dark { --lc-glass-fill: var(--accent); }
+    }
+  }
+
+  .lc-glass--hud {
+    --lc-glass-fill: var(--lc-glass-hud-fill);
+    --lc-glass-shadow: var(--lc-glass-hud-shadow);
+    --lc-glass-solid: var(--lc-glass-hud-solid);
+
+    border-color: transparent;
+    border-radius: 1.375rem;
+    color: var(--lc-glass-hud-ink);
+  }
+
+  .lc-glass--thick {
+    @media (width < 48rem) {
+      --lc-glass-fill: color-mix(in oklab, var(--background) 90%, transparent);
+
+      @variant dark { --lc-glass-fill: color-mix(in oklab, var(--muted) 92%, transparent); }
     }
   }
 }

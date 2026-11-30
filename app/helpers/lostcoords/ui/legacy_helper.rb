@@ -1,6 +1,35 @@
 module Lostcoords::Ui
   # The 0.17 attribute merger, which resolves Tailwind conflicts. Helpers not yet ported to lc-* classes use it.
-  module RenderAttributesHelper
+  module LegacyHelper
+    SPLIT_BUTTON_BASE = "relative inline-flex max-w-full min-w-0 items-stretch"
+    SPLIT_BUTTON_ACTION = "min-w-0 flex-1 rounded-e-none border-e-0"
+    # The two halves press as one pill, so neither lifts on its own.
+    SPLIT_BUTTON_PART = "motion-safe:lc-enabled:hover:translate-none motion-safe:lc-enabled:active:translate-none"
+    SPLIT_BUTTON_TOGGLE =
+      "shrink-0 px-0 rounded-s-none [&_svg]:size-4 " \
+      "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-(--lc-motion-quick) aria-expanded:[&_svg]:rotate-180"
+    SPLIT_BUTTON_TOGGLE_WIDTHS = { sm: "w-control-sm", md: "w-control-md", lg: "w-control-lg" }.freeze
+    # Outline halves already share a visible edge; filled and transparent halves draw one from their ink.
+    SPLIT_BUTTON_DIVIDER = "border-s border-s-[color-mix(in_oklab,currentColor_24%,transparent)]"
+
+    # Builders that helpers not yet ported still call. Each returns the ported component's classes.
+    def lc_glass_class(shape: :bar, thick: false, extra: nil)
+      lc_tw(lc_glass_classes(shape, thick ? :thick : :regular), extra)
+    end
+
+    def lc_button_class(variant: :primary, tone: :default, size: :md, block: false, extra: nil)
+      variant, tone = :primary, :destructive if variant.to_sym == :destructive
+      lc_tw(lc_button_root(variant, tone, size, block)[:class], extra)
+    end
+
+    def lc_icon_button_class(shape: :circle, size: :md, icon_size: size, variant: :ghost, tone: :default, extra: nil)
+      lc_tw(lc_icon_button_classes(size: size, icon_size: icon_size, shape: shape, variant: variant, tone: tone), extra)
+    end
+
+    def lc_toggle_group_class(extra: nil)
+      lc_tw("lc-toggle-group lc-toggle-group--segmented", extra)
+    end
+
     private
       # required: attributes the component needs to work, merged last so a caller can't override them.
       def lc_legacy_attributes(defaults, attributes, required = nil)

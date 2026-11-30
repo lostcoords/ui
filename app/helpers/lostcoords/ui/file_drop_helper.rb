@@ -23,7 +23,7 @@ module Lostcoords::Ui
           lc_icon_badge(icon: icon, size: :lg, shape: :circle, tone: :primary, class: "mb-2", aria: { hidden: true }),
           tag.span(title, class: lc_heading_class(size: :subheading), data: { slot: "file-drop-title" }),
           (lc_text(hint, as: :span, size: :small, tone: :muted, data: { slot: "file-drop-hint" }) if hint.present?),
-          (lc_button(button, as: :span, size: :sm, class: "mt-2 pointer-events-none", aria: { hidden: true }) if button.present?),
+          (tag.span(button, class: "lc-button lc-button--primary lc-button--sm mt-2 pointer-events-none", aria: { hidden: true }, data: { slot: "file-drop-button" }) if button.present?),
           field
         ].compact)
       end

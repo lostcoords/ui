@@ -30,7 +30,7 @@
 
     /* A closed menu or popover inside the card (a row's "Remove" option) is
        not the card's own control, so it doesn't tint the edge. */
-    &:has(:is([data-tone="destructive"], [aria-invalid="true"]):not([data-slot="menu"] *, [data-slot="popover"] *)) {
+    &:has(:is(.lc-button--destructive, .lc-icon-button--destructive, [aria-invalid="true"]):not([data-slot="menu"] *, [data-slot="popover"] *)) {
       --lc-card-edge: color-mix(in oklab, var(--destructive) 30%, var(--border));
       --lc-card-edge-width: max(var(--lc-hairline), calc(var(--spacing) * 0.25));
     }

@@ -58,16 +58,17 @@ test.describe("buttons", () => {
   test.describe("the select trigger", () => {
     const stage = (page) => preview(page, "All members")
     const currency = (page) => page.getByRole("button", { name: "Currency: EUR", exact: true })
-    const filled = (page) =>
-      stage(page).locator("[data-slot=select-trigger][data-variant=filled]").first()
-    const ghost = (page) => stage(page).locator("[data-slot=select-trigger][data-variant=ghost]")
+    const filled = (page) => stage(page).locator(".lc-select-trigger--filled").first()
+    const ghost = (page) => stage(page).locator(".lc-select-trigger--ghost")
     const measure = (page) =>
       stage(page).evaluate((stage) => {
-        const trigger = stage.querySelector("[data-slot=select-trigger][data-variant=field]")
+        const trigger = stage.querySelector(".lc-select-trigger--field")
         const box = trigger.getBoundingClientRect()
-        const label = trigger.querySelector("span.truncate").getBoundingClientRect()
+        const label = trigger
+          .querySelector("[data-slot=select-trigger-value]")
+          .getBoundingClientRect()
         const chevron = trigger.querySelector("[data-icon=inline-end]").getBoundingClientRect()
-        const pill = stage.querySelector("[data-slot=select-trigger][data-variant=filled]")
+        const pill = stage.querySelector(".lc-select-trigger--filled")
         return {
           labelInset: label.left - box.left,
           chevronInset: box.right - chevron.right,
@@ -290,29 +291,6 @@ test.describe("buttons", () => {
         }),
       )
       expect(variants).toEqual([true, true, true])
-    })
-  })
-
-  test("an expanded button swaps its label for the icon and keeps its name", async ({ page }) => {
-    const swap = await preview(page, "New entry").evaluate((stage) => {
-      const [closed, open] = stage.querySelectorAll("button")
-      const shown = (button, slot) =>
-        getComputedStyle(button.querySelector(`[data-slot=${slot}]`)).display !== "none" &&
-        button.querySelector(`[data-slot=${slot}]`).getBoundingClientRect().width > 1
-      return {
-        closedLabel: shown(closed, "button-label"),
-        closedIcon: shown(closed, "button-expanded-icon"),
-        openLabel: shown(open, "button-label"),
-        openIcon: shown(open, "button-expanded-icon"),
-        openName: open.textContent.trim(),
-      }
-    })
-    expect(swap).toEqual({
-      closedLabel: true,
-      closedIcon: false,
-      openLabel: false,
-      openIcon: true,
-      openName: "New entry",
     })
   })
 

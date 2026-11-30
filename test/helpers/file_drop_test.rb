@@ -12,7 +12,7 @@ module Lostcoords::Ui
       assert_equal "change->upload#update", input["data-action"]
       assert_equal "Add files", drop.at_css("[data-slot=file-drop-title]").text
       assert_equal "Up to 10 MB", drop.at_css("[data-slot=file-drop-hint]").text
-      assert_equal "true", drop.at_css("[data-slot=button]")["aria-hidden"]
+      assert_equal "true", drop.at_css("[data-slot=file-drop-button]")["aria-hidden"]
       assert_raises(ArgumentError) { view.lc_file_drop(title: "Add files") }
     end
 

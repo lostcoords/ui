@@ -205,7 +205,7 @@ test.describe("exits", () => {
           target: host,
         })
       })
-      const content = '[data-controller~="lc-tooltip"] .lc-tooltip__content'
+      const content = '[data-controller~="lc-tooltip"] [data-slot=tooltip-content]'
       await expect(page.locator(content).first()).toBeVisible()
       await settled(page)
       expect(await exitsInPlace(page, content, "lc-tooltip")).toEqual({

@@ -4,9 +4,9 @@
     <%= lc_toggle_group_item "Annual", value: "annual" %>
     <%= lc_toggle_group_item "Custom", value: "custom", disabled: true %>
   <% end %>
-  <%= lc_inline role: "radiogroup", aria: { label: "Heard about us" } do %>
-    <%= lc_toggle "A friend", name: "source", value: "friend", size: :sm %>
-    <%= lc_toggle "Search", name: "source", value: "search", size: :sm %>
+  <%= lc_toggle_group label: "Heard about us", name: "source", variant: :pills, size: :sm do %>
+    <%= lc_toggle_group_item "A friend", value: "friend" %>
+    <%= lc_toggle_group_item "Search", value: "search" %>
   <% end %>
   <%= lc_button "Reset", type: :reset, variant: :ghost, size: :sm %>
 </form>

@@ -97,7 +97,14 @@ async function panels(browser, origin, page) {
         const panel = document.querySelectorAll("[data-example-preview]")[index]
         const { width } = panel.getBoundingClientRect()
         panel.dataset.visualDiffStyle = panel.getAttribute("style") ?? ""
-        Object.assign(panel.style, { position: "fixed", inset: "0 auto auto 0", width: `${width}px`, margin: "0", zIndex: "2147483647" })
+        // The rest of the page is hidden: a sticky header would paint over the panel, and the page
+        // under a transparent one would show through it.
+        panel.dataset.visualDiff = ""
+        const hide = document.createElement("style")
+        hide.id = "visual-diff-hide"
+        hide.textContent = "html *:not([data-visual-diff], [data-visual-diff] *) { visibility: hidden !important }"
+        document.head.append(hide)
+        Object.assign(panel.style, { position: "fixed", inset: "0 auto auto 0", width: `${width}px`, margin: "0", zIndex: "2147483647", visibility: "visible" })
         const box = panel.getBoundingClientRect()
         return { x: 0, y: 0, width: Math.ceil(box.width), height: Math.min(Math.ceil(box.height), innerHeight) }
       }, index)
@@ -105,6 +112,8 @@ async function panels(browser, origin, page) {
       await tab.evaluate((index) => {
         const panel = document.querySelectorAll("[data-example-preview]")[index]
         panel.setAttribute("style", panel.dataset.visualDiffStyle)
+        delete panel.dataset.visualDiff
+        document.getElementById("visual-diff-hide").remove()
         delete panel.dataset.visualDiffStyle
       }, index)
     }
@@ -113,7 +122,7 @@ async function panels(browser, origin, page) {
   return shots
 }
 
-if (flags.build !== undefined) run("bin/rails", ["kiln:build"])
+if ("build" in flags) run("bin/rails", ["kiln:build"])
 const before = { directory: refExport() }
 let changed = []
 {
@@ -157,7 +166,7 @@ let changed = []
 }
 
 for (const { page, index, what } of changed) console.log(`${page} #example-${index}: ${what}`)
-if (flags.changelog !== undefined) {
+if ("changelog" in flags) {
   const top = readFileSync(join(root, "CHANGELOG.md"), "utf8").split(/^## /m)[1] || ""
   const named = (page) => top.includes(`lc_${page}`) || top.toLowerCase().includes(page.replaceAll("_", " "))
   changed = changed.filter(({ page }) => !named(page))

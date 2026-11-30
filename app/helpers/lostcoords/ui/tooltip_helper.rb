@@ -1,18 +1,24 @@
 module Lostcoords::Ui
-  module TooltipHelper
-    TOOLTIP_SIDES = %i[top bottom].freeze
+  module Tooltip
+    SIDES = %i[top bottom].freeze
+  end
 
-    # Yields attributes for the trigger; splat them with `**tip` so the trigger is described by the tooltip.
-    # Leave out id: when the tooltip repeats the trigger's own label, so it is not read twice.
-    # The tooltip shows on hover and keyboard focus, and Escape hides it. It is a hint: keep essential information visible.
-    def lc_tooltip(text, id: nil, side: :top, **attributes, &block)
+  module TooltipHelper
+    # A short hint that shows on hover and keyboard focus; Escape hides it. Keep essential information
+    # visible: a tooltip never shows on touch. The block renders the trigger and receives attributes to
+    # splat into it. describes: true points the trigger's aria-describedby at the tooltip, for text
+    # that adds to the trigger's own name; leave it out when the tooltip repeats that name, so it is
+    # not read twice. id: names the tooltip yourself; otherwise it gets a random one, which stays
+    # unique when a Turbo Stream or frame renders more of the same.
+    def lc_tooltip(text, describes: false, id: nil, side: :top, **attributes, &block)
       lc_label!(text, :text)
       lc_label!(id, :id) unless id.nil?
-      side = lc_option!(:side, side, TOOLTIP_SIDES)
-      trigger = capture(id ? { aria: { describedby: id } } : {}, &block) if block
-      tag.span(**lc_legacy_attributes({ class: "lc-tooltip relative inline-flex", data: { slot: "tooltip", side: side, controller: "lc-tooltip", action: "mouseenter->lc-tooltip#show focusin->lc-tooltip#show mouseleave->lc-tooltip#hide focusout->lc-tooltip#hide" } }, attributes)) do
-        safe_join([ trigger, tag.span(text, id: id, role: ("tooltip" if id), aria: { hidden: ("true" unless id) }, class: "lc-tooltip__content", data: { slot: "tooltip-content", lc_tooltip_target: "content" }) ].compact)
-      end
+      side = lc_option!(:side, side, Tooltip::SIDES)
+      id ||= "lc-tooltip-#{SecureRandom.alphanumeric(8)}" if describes
+      trigger = capture(describes ? { aria: { describedby: id } } : {}, &block) if block
+      content = tag.span(text, id: id, role: ("tooltip" if describes), aria: { hidden: (true unless describes) }, data: { slot: "tooltip-content", lc_tooltip_target: "content" })
+      wiring = { controller: "lc-tooltip", action: "mouseenter->lc-tooltip#show focusin->lc-tooltip#show mouseleave->lc-tooltip#hide focusout->lc-tooltip#hide" }
+      tag.span(safe_join([ trigger, content ].compact), **lc_attributes({ class: lc_class("lc-tooltip", (side unless side == :top)), data: { slot: "tooltip", **wiring } }, attributes))
     end
   end
 end

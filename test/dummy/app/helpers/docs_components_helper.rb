@@ -34,7 +34,7 @@ module DocsComponentsHelper
     lc_label!(sidebar_label, :sidebar_label)
     raise ArgumentError, "lc_docs_shell needs navigation:" if navigation.blank?
 
-    chevron = lc_icon("chevron-down", options: { class: "size-4 transition-transform duration-(--lc-motion-quick) group-open/menu:rotate-180", "aria-hidden": true })
+    chevron = lc_icon("chevron-down", **{ class: "size-4 transition-transform duration-(--lc-motion-quick) group-open/menu:rotate-180", "aria-hidden": true })
     menu = tag.details(class: "group/menu relative z-raised rounded-2xl lc-squircle bg-muted lg:hidden", data: { slot: "docs-shell-menu" }) do
       safe_join([
         tag.summary(safe_join([ menu_label, chevron ]), class: "flex min-h-12 cursor-pointer list-none items-center justify-between gap-content px-4 text-label [&::-webkit-details-marker]:hidden"),
@@ -69,9 +69,9 @@ module DocsComponentsHelper
         title, url = page
         word = lc_t("lostcoords.ui.pager.#{direction}")
         icon = direction == :previous ? "arrow-left" : "arrow-right"
-        glyph = lc_icon(icon, variant: :mini, options: { class: "size-4 shrink-0 rtl:rotate-180", "aria-hidden": true })
+        glyph = lc_icon(icon, variant: :mini, **{ class: "size-4 shrink-0 rtl:rotate-180", "aria-hidden": true })
         if compact
-          link_to(glyph, url, class: lc_icon_button_class(size: :sm), aria: { label: "#{word}: #{title}" }, rel: (direction == :previous ? "prev" : "next"), data: { slot: "pager-#{direction}" })
+          link_to(glyph, url, class: "lc-icon-button lc-icon-button--sm", aria: { label: "#{word}: #{title}" }, rel: (direction == :previous ? "prev" : "next"), data: { slot: "pager-#{direction}" })
         else
           link_to(url, rel: (direction == :previous ? "prev" : "next"), data: { slot: "pager-#{direction}" },
             class: lc_tw("flex min-w-0 flex-1 basis-0 flex-col gap-tight rounded-2xl lc-squircle bg-card p-content no-underline text-inherit transition-colors hover:bg-accent sm:max-w-80", ("ms-auto items-end text-end" if direction == :next))) do

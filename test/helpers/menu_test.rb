@@ -91,11 +91,11 @@ module Lostcoords::Ui
 
     test "trigger_size: sizes the icon and custom triggers" do
       trigger = ->(**options) { fragment(view.lc_menu(id: "row", label: "Row actions", **options) { "" }).at_css("#row-trigger")["class"].split }
-      assert_includes trigger.(trigger: :icon), "size-control-md"
+      assert_includes trigger.(trigger: :icon), "lc-icon-button--md"
       small = trigger.(trigger: :icon, trigger_size: :sm)
-      assert_includes small, "size-control-sm"
-      refute_includes small, "size-control-md"
-      assert_includes trigger.(trigger: view.tag.span("AL"), trigger_size: :sm), "size-control-sm"
+      assert_includes small, "lc-icon-button--sm"
+      refute_includes small, "lc-icon-button--md"
+      assert_includes trigger.(trigger: view.tag.span("AL"), trigger_size: :sm), "lc-icon-button--sm"
       assert_raises(ArgumentError) { view.lc_menu(id: "row", trigger: :icon, trigger_size: :xl) { "" } }
     end
 
@@ -107,7 +107,7 @@ module Lostcoords::Ui
       assert_equal "row", trigger["aria-controls"]
       assert_equal "lc-menu#toggle", trigger["data-action"]
       assert_includes trigger["class"].split, "ms-auto"
-      assert_includes trigger["class"].split, "aria-expanded:text-foreground"
+      assert_includes trigger["class"].split, "lc-icon-button--quiet"
       assert trigger.at_css("svg[aria-hidden=true]")
       assert_equal "row-trigger", html.at_css("#row")["aria-labelledby"]
     end
@@ -151,9 +151,8 @@ module Lostcoords::Ui
     test "menus take the shared trigger and placement options" do
       build = ->(**options) { fragment(view.lc_menu(id: "panel", label: "Open", **options) { "" }) }
       button = build.(trigger_variant: :ghost, trigger_size: :sm).at_css("#panel-trigger")
-      assert_equal %w[ghost sm], [ button["data-variant"], button["data-size"] ]
-      assert_includes button["class"].split, "h-control-sm"
-      assert_includes build.(trigger: :icon, trigger_size: :lg).at_css("#panel-trigger")["class"].split, "size-control-lg"
+      assert_equal %w[lc-button lc-button--ghost lc-button--sm], button["class"].split
+      assert_includes build.(trigger: :icon, trigger_size: :lg).at_css("#panel-trigger")["class"].split, "lc-icon-button--lg"
       assert_includes build.(side: :top).at_css("#panel")["class"].split, "top-auto"
       assert_raises(ArgumentError) { build.(trigger_variant: :nope) }
       assert_raises(ArgumentError) { build.(trigger_size: :xl) }
@@ -174,7 +173,7 @@ module Lostcoords::Ui
       assert_equal "trigger", trigger["data-lc-menu-target"]
       assert_equal "click->stats#track lc-menu#toggle", trigger["data-action"]
       assert_includes trigger["class"].split, "w-48"
-      assert_includes trigger["class"].split, "h-control-sm"
+      assert_includes trigger["class"].split, "lc-select-trigger--sm"
       assert_equal 1, html.css("button[aria-haspopup]").size
       assert_equal "members-trigger", html.at_css("#members")["aria-labelledby"]
       assert_equal "Alex", html.at_css("#members [role=menuitem]").text.strip

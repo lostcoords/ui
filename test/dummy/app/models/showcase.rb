@@ -65,8 +65,7 @@ module Showcase
         Example.new(:icon_button, "Icon buttons", :panel),
         Example.new(:select_trigger, "Select trigger", :panel),
         Example.new(:split_button, "Split button", :panel),
-        Example.new(:split_button_variants, "Split button variants and sizes", :panel),
-        Example.new(:button_expanded, "Expanded swap and decorative span", :panel)
+        Example.new(:split_button_variants, "Split button variants and sizes", :panel)
       ], %i[lc_button lc_button_link_to lc_button_to lc_icon_button lc_icon_button_link_to lc_icon_button_to lc_icon lc_select_trigger lc_split_button]),
       Section.new(:copy_button, "Copy button", "Copy text or a live field value with animated confirmation and accessible feedback.", [
         Example.new(:copy_button, "Labels, icons and disabled controls", :panel),

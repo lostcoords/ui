@@ -49,8 +49,9 @@ test.describe("collapsible summaries", () => {
   })
 
   test("a button summary takes the button's layout", async ({ page }) => {
-    await expect(
-      page.locator("details[data-slot=collapsible] summary[class*=rounded-pill]"),
-    ).toHaveCSS("display", "inline-flex")
+    await expect(page.locator("details[data-slot=collapsible] summary.lc-button")).toHaveCSS(
+      "display",
+      "inline-flex",
+    )
   })
 })

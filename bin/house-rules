@@ -226,8 +226,6 @@ end
 # Every kit rule sits in a layer, so a host rule or a utility can beat it. Only directives (@import, @source,
 # @theme, @utility, @custom-variant), @property and @keyframes may stand at the top of a kit stylesheet.
 TOP_LEVEL_ALLOWED = /\A@(?:layer|import|source|theme|utility|custom-variant|property|keyframes)\b/
-UNLAYERED_UNTIL_P4 = [ "app/assets/tailwind/lostcoords/ui/components/toggle-group.css" ].freeze
-
 def top_level_statements(css)
   statements = []
   depth = 0
@@ -247,7 +245,7 @@ def top_level_statements(css)
 end
 
 def unlayered_rule_violations(files)
-  (files.grep(%r{\Aapp/assets/tailwind/.*\.css\z}) - UNLAYERED_UNTIL_P4).flat_map do |path|
+  files.grep(%r{\Aapp/assets/tailwind/.*\.css\z}).flat_map do |path|
     css = css_without_comments(File.read(path))
     top_level_statements(css).reject { |statement, _| statement.match?(TOP_LEVEL_ALLOWED) }.map do |statement, offset|
       Violation.new(path, css_line(css, offset), "`#{statement[/\A[^{;]*/].strip}` is unlayered; put it in @layer components.lc")

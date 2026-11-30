@@ -1,7 +1,12 @@
 @layer components.lc {
   /* lc-tooltip lifts the content into the top layer while it shows. Without
      JavaScript or the Popover API it shows in place, over its neighbours. */
-  .lc-tooltip__content {
+  .lc-tooltip {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .lc-tooltip > [data-slot="tooltip-content"] {
     position: absolute;
     inset-block-end: calc(100% + var(--spacing-related));
     inset-inline-start: 50%;
@@ -33,17 +38,17 @@
     &:dir(rtl) { translate: 50% 0; }
   }
 
-  .lc-tooltip[data-side="bottom"] > .lc-tooltip__content {
+  .lc-tooltip--bottom > [data-slot="tooltip-content"] {
     inset-block: calc(100% + var(--spacing-related)) auto;
   }
 
-  .lc-tooltip:is([data-open], :hover, :has(:focus-visible)) > .lc-tooltip__content {
+  .lc-tooltip:is([data-open], :hover, :has(:focus-visible)) > [data-slot="tooltip-content"] {
     opacity: 1;
     visibility: visible;
     transition-delay: 300ms;
   }
 
-  .lc-tooltip[data-dismissed] > .lc-tooltip__content {
+  .lc-tooltip[data-dismissed] > [data-slot="tooltip-content"] {
     opacity: 0;
     visibility: hidden;
     transition: none;

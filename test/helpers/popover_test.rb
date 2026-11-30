@@ -18,7 +18,7 @@ module Lostcoords::Ui
       assert_equal "-1", html.at_css("#settings")["tabindex"]
       assert_equal "settings-title", html.at_css("#settings")["aria-labelledby"]
       assert_equal "lc-popover#toggle", html.at_css("#settings-trigger")["data-action"]
-      assert_includes html.at_css("#settings-trigger")["class"].split, "bg-transparent"
+      assert_includes html.at_css("#settings-trigger")["class"].split, "lc-button--ghost"
       assert_nil html.at_css("#settings")["trigger_variant"]
     end
 
@@ -29,9 +29,8 @@ module Lostcoords::Ui
     test "popovers take the shared trigger and placement options" do
       build = ->(**options) { fragment(view.lc_popover(id: "panel", label: "Open", **options) { "" }) }
       button = build.(trigger_variant: :ghost, trigger_size: :sm).at_css("#panel-trigger")
-      assert_equal %w[ghost sm], [ button["data-variant"], button["data-size"] ]
-      assert_includes button["class"].split, "h-control-sm"
-      assert_includes build.(trigger: :icon, trigger_size: :lg).at_css("#panel-trigger")["class"].split, "size-control-lg"
+      assert_equal %w[lc-button lc-button--ghost lc-button--sm], button["class"].split
+      assert_includes build.(trigger: :icon, trigger_size: :lg).at_css("#panel-trigger")["class"].split, "lc-icon-button--lg"
       assert_includes build.(side: :top).at_css("#panel")["class"].split, "top-auto"
       assert_raises(ArgumentError) { build.(trigger_variant: :nope) }
       assert_raises(ArgumentError) { build.(trigger_size: :xl) }

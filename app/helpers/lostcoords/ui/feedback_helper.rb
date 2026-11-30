@@ -31,7 +31,7 @@ module Lostcoords::Ui
     def lc_alert_icon(tone: :destructive)
       tone = lc_option!(:tone, tone, ALERT_ICONS.keys)
       name, color = ALERT_ICONS.fetch(tone)
-      lc_icon name, variant: :mini, options: { class: lc_tw("size-5 shrink-0", color), "aria-hidden": "true" }
+      lc_icon name, variant: :mini, **{ class: lc_tw("size-5 shrink-0", color), "aria-hidden": "true" }
     end
 
     def lc_spinner_class(size: :md, extra: nil)

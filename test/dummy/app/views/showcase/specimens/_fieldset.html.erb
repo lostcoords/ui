@@ -1,7 +1,7 @@
 <%= lc_stack class: "w-full max-w-sm" do %>
   <%= lc_fieldset legend: "Split", id: "EXAMPLE_ID-split", hint: "Everyone pays the same share unless you change it." do %>
     <%= lc_inline do %>
-      <%= lc_toggle "Equally", active: true %>
+      <%= lc_toggle "Equally", pressed: true %>
       <%= lc_toggle "By amount" %>
       <%= lc_toggle "By share" %>
     <% end %>

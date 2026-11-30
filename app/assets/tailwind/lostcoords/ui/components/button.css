@@ -1,0 +1,216 @@
+/* lc_button, and the fill model lc_icon_button shares with it.
+
+   A button paints --lc-button-bg and --lc-button-ink, which its variant sets and a host may set on
+   any one button. One hover model: a filled button darkens its own fill by 6% of its ink on hover and
+   press, and keeps that fill while what it opens is open (aria-expanded). A variant with no fill to
+   darken names its hover fill in --lc-button-hover-bg. A disabled button (:disabled or
+   aria-disabled="true") drops its colours for a faint tint and dim ink, so it reads as unavailable on
+   any surface; a pending one (aria-busy) keeps its look and only its cursor tells. */
+@layer components.lc {
+  :is(.lc-button, .lc-icon-button) {
+    border: thin solid transparent;
+    background: var(--lc-button-bg);
+    color: var(--lc-button-ink);
+    font-family: var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+
+    & svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    &[aria-expanded="true"] {
+      background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink)));
+      color: var(--lc-button-hover-ink, var(--lc-button-ink));
+    }
+
+    @variant lc-enabled {
+      &:is(:hover, :active) {
+        background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink)));
+        color: var(--lc-button-hover-ink, var(--lc-button-ink));
+      }
+    }
+
+    @variant lc-disabled {
+      --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
+
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    @variant lc-pending { cursor: progress; }
+  }
+
+  /* The root class alone is the default variant: primary for a button, ghost for an icon button,
+     which has no fill until hovered or open, when it takes --accent, the hover fill of rows and
+     menu items. These two rules come before every variant, so a variant always wins. */
+  .lc-button {
+    --lc-button-bg: var(--primary);
+    --lc-button-ink: var(--primary-foreground);
+
+    /* Height comes from the shared control sizes; an icon trims the padding on its side. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-related);
+    block-size: var(--spacing-control-md);
+    padding-inline: --spacing(4);
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    transition-property: background-color, border-color, color, box-shadow, translate;
+    transition-duration: var(--lc-motion-control);
+    transition-timing-function: var(--lc-ease-out);
+
+    @apply text-label;
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(3.5); }
+    &:has(> [data-icon="inline-end"]) { padding-inline-end: --spacing(3.5); }
+    & svg { inline-size: 1.1em; block-size: 1.1em; }
+    &:active { box-shadow: none; }
+
+    /* A button lifts a pixel under the pointer and sinks one as it is pressed. */
+    @media (prefers-reduced-motion: no-preference) {
+      @variant lc-enabled {
+        &:hover { translate: 0 calc(var(--spacing) * -0.25); }
+        &:active { translate: 0 calc(var(--spacing) * 0.25); }
+      }
+    }
+
+  }
+
+  .lc-icon-button {
+    --lc-button-bg: transparent;
+    --lc-button-ink: var(--muted-foreground);
+    --lc-button-hover-bg: var(--accent);
+    --lc-button-hover-ink: var(--foreground);
+  }
+
+  :is(.lc-button--primary, .lc-icon-button--primary) {
+    --lc-button-bg: var(--primary);
+    --lc-button-ink: var(--primary-foreground);
+    --lc-button-hover-bg: initial;
+    --lc-button-hover-ink: initial;
+  }
+
+  :is(.lc-button--secondary, .lc-icon-button--secondary) {
+    --lc-button-bg: var(--secondary);
+    --lc-button-ink: var(--secondary-foreground);
+    --lc-button-hover-bg: initial;
+    --lc-button-hover-ink: initial;
+  }
+
+  :is(.lc-button--outline, .lc-icon-button--outline) {
+    --lc-button-bg: transparent;
+    --lc-button-ink: var(--foreground);
+    --lc-button-hover-bg: color-mix(in oklab, var(--secondary) 94%, var(--lc-button-ink));
+
+    border-color: var(--border);
+  }
+
+  :is(.lc-button--ghost, .lc-icon-button--ghost) {
+    --lc-button-bg: transparent;
+    --lc-button-ink: var(--muted-foreground);
+    --lc-button-hover-bg: var(--accent);
+    --lc-button-hover-ink: var(--foreground);
+  }
+
+  /* The fill, edge and shadow are lc-glass's; the edge is restated here so this file's own border wins. */
+  :is(.lc-button--glass, .lc-icon-button--glass) {
+    --lc-button-bg: var(--_lc-glass-fill);
+    --lc-button-ink: var(--foreground);
+    --lc-button-hover-bg: initial;
+    --lc-button-hover-ink: initial;
+
+    border-color: var(--lc-glass-bar-edge);
+  }
+
+  /* The page's own fill, for a quiet control sitting on a card. */
+  :is(.lc-button--inset, .lc-icon-button--inset) {
+    --lc-button-bg: var(--background);
+    --lc-button-ink: var(--muted-foreground);
+    --lc-button-hover-bg: color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-hover-ink));
+    --lc-button-hover-ink: var(--foreground);
+  }
+
+  .lc-icon-button, :is(.lc-button--outline, .lc-button--ghost, .lc-icon-button--outline, .lc-icon-button--ghost) {
+    @variant lc-disabled { --lc-button-bg: transparent; }
+  }
+
+  :is(.lc-icon-button--primary, .lc-icon-button--secondary, .lc-icon-button--glass, .lc-icon-button--inset) {
+    @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent); }
+  }
+
+  /* tone: :destructive. A solid button turns solid red; the quieter variants keep their weight and
+     take destructive ink, on a soft red fill where they have one. */
+  :is(.lc-button--destructive, .lc-icon-button--destructive) {
+    --lc-button-bg: var(--destructive-solid);
+    --lc-button-ink: var(--destructive-foreground);
+  }
+
+  :is(.lc-button--destructive, .lc-icon-button--destructive):is(
+      .lc-button--secondary, .lc-button--outline, .lc-button--ghost, .lc-button--glass, .lc-button--inset,
+      .lc-icon-button--secondary, .lc-icon-button--outline, .lc-icon-button--ghost, .lc-icon-button--glass, .lc-icon-button--inset
+    ) {
+    --lc-button-ink: var(--destructive);
+    --lc-button-hover-ink: var(--destructive);
+  }
+
+  :is(.lc-button--destructive.lc-button--secondary, .lc-icon-button--destructive.lc-icon-button--secondary) {
+    --lc-button-bg: color-mix(in oklab, var(--destructive) 12%, var(--background));
+  }
+
+  :is(.lc-button--destructive.lc-button--outline, .lc-icon-button--destructive.lc-icon-button--outline) {
+    --lc-button-bg: transparent;
+
+    border-color: color-mix(in oklab, var(--destructive) 32%, var(--border));
+  }
+
+  :is(.lc-button--destructive.lc-button--ghost, .lc-icon-button--destructive.lc-icon-button--ghost) {
+    --lc-button-bg: transparent;
+    --lc-button-hover-bg: color-mix(in oklab, var(--destructive) 12%, var(--background));
+  }
+
+  :is(.lc-button--destructive.lc-button--glass, .lc-icon-button--destructive.lc-icon-button--glass) {
+    --lc-button-bg: var(--_lc-glass-fill);
+  }
+
+  :is(.lc-button--destructive.lc-button--inset, .lc-icon-button--destructive.lc-icon-button--inset) {
+    --lc-button-bg: var(--background);
+  }
+
+  .lc-button--sm {
+    block-size: var(--spacing-control-sm);
+    padding-inline: --spacing(3);
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(2.5); }
+    &:has(> [data-icon="inline-end"]) { padding-inline-end: --spacing(2.5); }
+  }
+
+  .lc-button--lg {
+    block-size: var(--spacing-control-lg);
+    padding-inline: --spacing(5);
+    font-weight: 500;
+
+    @apply text-body;
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(4); }
+    &:has(> [data-icon="inline-end"]) { padding-inline-end: --spacing(4); }
+  }
+
+  .lc-button--block { inline-size: 100%; }
+
+  /* A trailing icon on a button that discloses something is its chevron: it turns while open. */
+  .lc-button[aria-expanded] > [data-icon="inline-end"] {
+    opacity: 0.7;
+
+    @media (prefers-reduced-motion: no-preference) { transition: rotate var(--lc-motion-quick); }
+  }
+
+  .lc-button[aria-expanded="true"] > [data-icon="inline-end"] { rotate: 180deg; }
+
+  /* button_to wraps its button in a form; this takes the form's box away, so the button sits in the
+     caller's row or grid. */
+  .lc-button-form { display: contents; }
+}

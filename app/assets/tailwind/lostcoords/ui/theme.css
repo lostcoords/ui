@@ -218,6 +218,10 @@
     --success: oklch(48% 0.089 144.3deg);
     --warning: oklch(48% 0.090 86deg);
 
+    /* A solid destructive fill and the ink on it, for a primary button that deletes. */
+    --destructive-solid: color-mix(in oklab, var(--destructive) 60%, black);
+    --destructive-foreground: #fff;
+
     --lc-scrim: color-mix(in oklab, var(--foreground) 55%, transparent);
     --lc-scrim-soft: color-mix(in oklab, var(--foreground) 12%, transparent);
     --lc-scrim-sheet: rgb(0 0 0 / 0.28);

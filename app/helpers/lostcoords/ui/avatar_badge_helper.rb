@@ -28,7 +28,7 @@ module Lostcoords::Ui
       lc_label!(label, :label) if control
       raise ArgumentError, "as: :label needs for:" if as == :label && attributes[:for].blank?
 
-      glyph = lc_icon(icon, variant: (size == :sm ? :mini : :outline), options: { "aria-hidden": true })
+      glyph = lc_icon(icon, variant: (size == :sm ? :mini : :outline), **{ "aria-hidden": true })
       defaults = { class: lc_avatar_badge_class(size: size, control: control), data: { slot: "avatar-badge" } }
       case as
       when :button

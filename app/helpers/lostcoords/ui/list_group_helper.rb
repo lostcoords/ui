@@ -126,7 +126,7 @@ module Lostcoords::Ui
         safe_join([
           radio_button_tag(name, value, checked, **lc_legacy_attributes({ class: "sr-only" }, input)),
           content,
-          lc_icon("check", variant: :mini, options: { class: LIST_ROW_CHOICE_CHECK, "aria-hidden": true })
+          lc_icon("check", variant: :mini, **{ class: LIST_ROW_CHOICE_CHECK, "aria-hidden": true })
         ])
       end
     end
@@ -142,7 +142,7 @@ module Lostcoords::Ui
 
       inline = as == :span ? :span : :div
       text = content_tag(:span, label, class: "@max-md:sr-only", data: { slot: "list-field-text" })
-      glyph = (icon.is_a?(ActiveSupport::SafeBuffer) ? icon : lc_icon(icon, options: { "aria-hidden": true })) if icon.present?
+      glyph = (icon.is_a?(ActiveSupport::SafeBuffer) ? icon : lc_icon(icon, **{ "aria-hidden": true })) if icon.present?
       label_classes = lc_tw(LIST_FIELD_LABEL, ("self-start min-h-control-sm" if as == :fieldset))
       label_tag = if id
         content_tag(:label, safe_join([ glyph, text ].compact), for: id, class: label_classes, data: { slot: "list-field-label" })

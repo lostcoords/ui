@@ -1,0 +1,66 @@
+/* lc_icon_button: a round or square control that is only an icon. Its colours and variants are the
+   button's, in button.css, where ghost is its default. */
+@layer components.lc {
+  .lc-icon-button {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--spacing-control-md);
+    block-size: var(--spacing-control-md);
+    padding: 0;
+    border-radius: var(--radius-pill);
+    transition-property: background-color, color, transform;
+    transition-duration: var(--lc-motion-quick);
+    transition-timing-function: var(--lc-ease-out);
+
+    @apply lc-press;
+
+    /* The icon keeps about the same share of the button at every size; icon_size: picks another tier. */
+    & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+  }
+
+  .lc-icon-button--sm {
+    inline-size: var(--spacing-control-sm);
+    block-size: var(--spacing-control-sm);
+
+    & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+  }
+
+  .lc-icon-button--lg {
+    inline-size: var(--spacing-control-lg);
+    block-size: var(--spacing-control-lg);
+
+    & svg { inline-size: --spacing(6); block-size: --spacing(6); }
+  }
+
+  .lc-icon-button--icon-sm svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+  .lc-icon-button--icon-md svg { inline-size: --spacing(5); block-size: --spacing(5); }
+  .lc-icon-button--icon-lg svg { inline-size: --spacing(6); block-size: --spacing(6); }
+
+  .lc-icon-button--square { border-radius: calc(var(--radius-xl) * var(--lc-squircle, 1)); }
+
+  /* A glass icon button is the floating action button: it lifts off the page with the large shadow.
+     The app positions it. */
+  .lc-icon-button--glass {
+    --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
+
+    border-radius: var(--radius-pill);
+  }
+
+  /* A row action that stays out of the way until it is hovered, focused or open: its icon grows then. */
+  .lc-icon-button--quiet {
+    &:is(:focus-visible, [aria-expanded="true"]) { color: var(--foreground); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & svg {
+        transition: scale var(--lc-motion-control) var(--lc-ease-out-expo);
+      }
+
+      &:is(:focus-visible, [aria-expanded="true"]) svg { scale: 1.25; }
+
+      @variant lc-enabled {
+        &:hover svg { scale: 1.25; }
+      }
+    }
+  }
+}

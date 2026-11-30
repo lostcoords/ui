@@ -1,7 +1,10 @@
+/* lc_copy_button. Its three contents (idle, copied, error) share one grid cell, so the button keeps
+   the width of the widest and the label swaps in place. */
 @layer components.lc {
   .lc-copy { display: inline-grid; }
+  .lc-copy > .lc-button { display: inline-grid; }
 
-  .lc-copy-content {
+  .lc-copy [data-slot="copy-content"] {
     grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
@@ -14,6 +17,11 @@
       opacity var(--lc-motion-feedback) var(--lc-ease-out),
       transform var(--lc-motion-feedback) var(--lc-ease-out),
       visibility var(--lc-motion-feedback);
+
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+      transition: none;
+    }
   }
 
   .lc-copy[data-state="idle"] [data-copy-state="idle"],
@@ -22,12 +30,5 @@
     opacity: 1;
     visibility: visible;
     transform: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lc-copy-content {
-      transform: none;
-      transition: none;
-    }
   }
 }

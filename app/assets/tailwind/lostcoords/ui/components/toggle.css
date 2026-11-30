@@ -1,0 +1,111 @@
+/* lc_toggle and the pills of lc_toggle_group: a choice chip. It rests on the secondary fill with
+   muted ink and hovers like a button; chosen (lc-selected: pressed, checked, current, or a label
+   around a checked radio) it is a solid primary fill with a semibold label. The border stays
+   transparent, so choosing never shifts the chip's edge. An avatar at the start tucks in. */
+@layer components.lc {
+  .lc-toggle {
+    --lc-button-bg: var(--secondary);
+    --lc-button-ink: var(--muted-foreground);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-related);
+    block-size: var(--spacing-control-md);
+    padding-inline: --spacing(4);
+    border: thin solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--lc-button-bg);
+    color: var(--lc-button-ink);
+    font-family: var(--font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition-property: background-color, border-color, color, transform;
+    transition-duration: var(--lc-motion-quick);
+    transition-timing-function: var(--lc-ease-out);
+
+    @apply text-label lc-press;
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(3.5); }
+    &:has(> [data-slot="avatar"]) { padding-inline-start: --spacing(1.5); }
+
+    & svg {
+      flex-shrink: 0;
+      inline-size: 1.1em;
+      block-size: 1.1em;
+    }
+
+    @variant lc-enabled {
+      &:hover { color: var(--foreground); }
+      &:is(:hover, :active) { background: color-mix(in oklab, var(--lc-button-bg) 94%, var(--foreground)); }
+    }
+
+    @variant lc-selected {
+      --lc-button-bg: var(--primary);
+      --lc-button-ink: var(--primary-foreground);
+
+      border-color: transparent;
+      border-style: solid;
+      font-weight: 600;
+
+      @variant lc-enabled {
+        &:is(:hover, :active) {
+          background: color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink));
+          color: var(--lc-button-ink);
+        }
+      }
+
+      /* Forced-colors mode drops the fill, so the chosen chip draws a highlight border. */
+      @media (forced-colors: active) { border: --spacing(0.5) solid Highlight; }
+    }
+
+    @variant lc-disabled {
+      --lc-button-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    /* A label around a disabled radio. */
+    &:has(:disabled) {
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+  }
+
+  .lc-toggle--sm {
+    block-size: var(--spacing-control-sm);
+    padding-inline: --spacing(3);
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(2.5); }
+  }
+
+  .lc-toggle--lg {
+    block-size: var(--spacing-control-lg);
+    padding-inline: --spacing(5);
+    font-weight: 500;
+
+    @apply text-body;
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(4); }
+  }
+
+  /* A dashed chip with no fill, for an optional choice among chips. It hovers --accent. */
+  .lc-toggle--dashed:not(:is([aria-pressed="true"], [aria-current]:not([aria-current="false"]))) {
+    --lc-button-bg: transparent;
+
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+
+    @variant lc-enabled {
+      &:is(:hover, :active) { background: var(--accent); }
+    }
+  }
+
+  .lc-toggle--icon-only {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+}

@@ -396,7 +396,7 @@ test.describe("theming guide", () => {
           .querySelector("#example-0 [data-example-preview]").firstElementChild
         const button = parser
           .parseFromString(buttonPage, "text/html")
-          .querySelector('#example-0 [data-example-preview] button[data-variant="primary"]')
+          .querySelector("#example-0 [data-example-preview] button.lc-button--primary")
         card.dataset.defaultCard = ""
         button.dataset.themingButton = ""
         card.append(button)

@@ -66,9 +66,10 @@ test.describe("a card's edge", () => {
       document.body.append(card)
       const edge = () => getComputedStyle(card).boxShadow
       const plain = edge()
-      card.innerHTML = '<div data-slot="menu"><button data-tone="destructive">Remove</button></div>'
+      card.innerHTML =
+        '<div data-slot="menu"><button class="lc-button lc-button--destructive">Remove</button></div>'
       const menu = edge()
-      card.innerHTML = '<button data-tone="destructive">Delete</button>'
+      card.innerHTML = '<button class="lc-button lc-button--destructive">Delete</button>'
       const own = edge()
       card.remove()
       return { plain, menu, own }

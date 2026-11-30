@@ -89,12 +89,12 @@ module Lostcoords::Ui
       raise ArgumentError, "checkbox: true renders a button; drop href:" if checkbox && href
       checked = !!checked if checkbox
 
-      leading = lc_icon(icon, options: { class: MENU_OPTION_ICON }) if icon
+      leading = lc_icon(icon, **{ class: MENU_OPTION_ICON }) if icon
       text = block ? capture(&block) : label
       content = safe_join([
         (tag.span(leading, class: MENU_OPTION_LEADING, aria: { hidden: true }, data: { slot: "menu-item-leading" }) if leading),
         tag.span(hint ? safe_join([ tag.span(text), tag.span(hint, class: MENU_OPTION_HINT, data: { slot: "menu-item-hint" }) ]) : text, class: MENU_OPTION_LABEL),
-        (lc_icon("check", variant: :mini, options: { class: MENU_OPTION_CHECK, "aria-hidden": true }) unless checked.nil?)
+        (lc_icon("check", variant: :mini, **{ class: MENU_OPTION_CHECK, "aria-hidden": true }) unless checked.nil?)
       ])
       role = checkbox ? "menuitemcheckbox" : (checked.nil? ? "menuitem" : "menuitemradio")
       defaults = { class: lc_menu_option_class(tone: tone, extra: "gap-x-0"), role: role, data: { slot: "menu-item", tone: tone, action: checkbox ? "click->lc-menu#check" : "click->lc-menu#close" } }
@@ -121,26 +121,22 @@ module Lostcoords::Ui
 
     private
     # The default trigger as a callable that takes the panel's wiring, or nil for trigger: false.
-    MENU_BUTTON_CHEVRON =
-      "motion-safe:[&>[data-icon=inline-end]]:transition-transform motion-safe:[&>[data-icon=inline-end]]:duration-(--lc-motion-quick) " \
-      "aria-expanded:[&>[data-icon=inline-end]]:rotate-180 [&>[data-icon=inline-end]]:size-4 [&>[data-icon=inline-end]]:opacity-70"
-
     def lc_panel_trigger(label, trigger, icon, variant, size, chevron: false)
       return if trigger == false
 
-      size = lc_option!(:trigger_size, size, ButtonHelper::BUTTON_SIZES.keys)
-      variant = lc_option!(:trigger_variant, variant, ButtonHelper::BUTTON_VARIANTS.keys)
+      size = lc_option!(:trigger_size, size, Button::SIZES)
+      variant = lc_option!(:trigger_variant, variant, Button::VARIANTS)
       custom = trigger.is_a?(String) && trigger.html_safe?
       kind = custom ? :custom : lc_option!(:trigger, trigger, MENU_TRIGGERS)
       lambda do |wiring|
         if kind == :button
           next lc_button(label, variant: variant, size: size, **wiring) unless chevron
 
-          next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **lc_legacy_attributes({ class: MENU_BUTTON_CHEVRON }, wiring))
+          next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **wiring)
         end
 
-        content = custom ? trigger : lc_icon(icon, options: { "aria-hidden": true })
-        icon_button = { type: "button", class: lc_icon_button_class(shape: :circle, size: size, extra: ButtonHelper::ICON_BUTTON_QUIET), aria: { label: label }, data: { slot: "icon-button" } }
+        content = custom ? trigger : lc_icon(icon, **{ "aria-hidden": true })
+        icon_button = { type: "button", class: lc_icon_button_class(shape: :circle, size: size, extra: "lc-icon-button--quiet"), aria: { label: label }, data: { slot: "icon-button" } }
         tag.button(content, **lc_legacy_attributes(icon_button, wiring))
       end
     end

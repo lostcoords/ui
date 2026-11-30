@@ -1,0 +1,150 @@
+/* lc_select_trigger: a button that shows a value and opens a menu or a dialog to change it. Its
+   content is the current value, then a chevron that turns while the popup is open (aria-expanded).
+   It never takes aria-pressed and never turns primary while open. An applied filter (data-active)
+   fills with primary-soft. */
+@layer components.lc {
+  .lc-select-trigger {
+    --lc-button-bg: var(--secondary);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-related);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: var(--spacing-control-md);
+    padding-inline: --spacing(4) --spacing(3);
+    border: thin solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--lc-button-bg);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: var(--lc-motion-quick);
+    transition-timing-function: var(--lc-ease-out);
+
+    @apply text-label;
+
+    /* The chevron side is a step tighter than the label side, as on a button with a trailing icon. */
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(3.5); }
+
+    & svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    & > [data-icon] { color: var(--muted-foreground); }
+    & > [data-icon="inline-start"] { inline-size: 1.1em; block-size: 1.1em; }
+
+    & > [data-icon="inline-end"] {
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+      margin-inline-start: auto;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: rotate var(--lc-motion-quick);
+      }
+    }
+
+    &[aria-expanded="true"] > [data-icon="inline-end"] { rotate: 180deg; }
+
+    & > [data-slot="select-trigger-value"] {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & > [data-slot="select-trigger-content"] { display: contents; }
+
+    &[aria-expanded="true"] { background: color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, var(--foreground))); }
+
+    @variant lc-enabled {
+      &:is(:hover, :active) { background: color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, var(--foreground))); }
+    }
+
+    &[data-active] {
+      --lc-button-bg: color-mix(in oklab, var(--primary) 12%, var(--background));
+
+      color: color-mix(in oklab, var(--primary) 72%, var(--foreground));
+
+      & > [data-icon] { color: currentcolor; }
+
+      /* Forced-colors mode drops fills, so an applied filter takes a highlight edge. */
+      @media (forced-colors: active) { border-color: Highlight; }
+    }
+
+    @variant lc-disabled {
+      --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
+
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    @variant lc-pending { cursor: progress; }
+  }
+
+  .lc-select-trigger--sm {
+    block-size: var(--spacing-control-sm);
+    padding-inline: --spacing(3) --spacing(2);
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(2.5); }
+  }
+
+  .lc-select-trigger--lg {
+    block-size: var(--spacing-control-lg);
+    padding-inline: --spacing(5) --spacing(4);
+
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(4); }
+  }
+
+  .lc-select-trigger--block { inline-size: 100%; }
+
+  /* No fill until hovered or open, when it takes --accent. */
+  .lc-select-trigger--ghost {
+    --lc-button-bg: transparent;
+
+    &[aria-expanded="true"] { background: var(--accent); }
+
+    @variant lc-enabled {
+      &:is(:hover, :active):not([data-active]) { background: var(--accent); }
+    }
+
+    &[data-active] { background: color-mix(in oklab, var(--primary) 12%, var(--background)); }
+
+    @variant lc-disabled { --lc-button-bg: transparent; }
+  }
+
+  /* A form field: lc_input's edge, its hover, its invalid edge and halo, and its disabled fill. */
+  .lc-select-trigger--field {
+    --lc-button-bg: transparent;
+
+    border-color: var(--input);
+    border-radius: calc(var(--radius-xl) * var(--lc-squircle, 1));
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: inherit;
+
+    & > [data-icon="inline-end"] { inline-size: --spacing(5); block-size: --spacing(5); }
+
+    &[aria-expanded="true"] { background: transparent; }
+
+    &:not([aria-invalid="true"]) {
+      &[aria-expanded="true"], &:enabled:hover { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
+    }
+
+    @variant lc-enabled {
+      &:is(:hover, :active) { background: transparent; }
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
+    }
+
+    @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 4%, transparent); }
+  }
+}

@@ -4,6 +4,7 @@ require "digest"
 require "fileutils"
 require "json"
 require "net/http"
+require "nokogiri"
 require "rubygems/package"
 require "stringio"
 require "zlib"
@@ -20,6 +21,15 @@ else
 end
 abort "Icon archive checksum mismatch" unless Digest::SHA256.hexdigest(archive) == checksum
 
+# An icon is stored as its <svg> attributes and its inner markup, so rendering one is a hash lookup
+# and a tag, with no XML parsing.
+def split_icon(svg)
+  root = Nokogiri::XML(svg) { |config| config.strict.nonet }.root
+  root.xpath("//text()[normalize-space(.) = '']").remove
+  attributes = root.attribute_nodes.to_h { |attribute| [ attribute.name, attribute.value ] }
+  { "attributes" => attributes.merge("xmlns" => "http://www.w3.org/2000/svg"), "body" => root.children.map { |child| child.to_xml(indent: 0) }.join }
+end
+
 variants = { "24/outline" => "outline", "24/solid" => "solid", "20/solid" => "mini", "16/solid" => "micro" }
 icons = variants.values.to_h { |variant| [ variant, {} ] }
 license = nil
@@ -31,7 +41,7 @@ Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(archive))) do |tar
     license = entry.read if relative == "LICENSE"
     next unless (match = relative.match(%r{\Aoptimized/(24/outline|24/solid|20/solid|16/solid)/([\w-]+)\.svg\z}))
 
-    icons.fetch(variants.fetch(match[1]))[match[2]] = entry.read.strip
+    icons.fetch(variants.fetch(match[1]))[match[2]] = split_icon(entry.read)
   end
 end
 abort "Icon archive is incomplete" unless license && icons.values.all?(&:any?)

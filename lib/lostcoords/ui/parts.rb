@@ -100,7 +100,7 @@ module Lostcoords::Ui
 
       # Goes in the header. From sm up it is a plain icon button, placed by the caller.
       def close(label, **attributes)
-        view.lc_icon_button(label, **slot("sheet-close", attributes, class: CLOSE)) { view.lc_icon("x-mark", options: { aria: { hidden: true } }) }
+        view.lc_icon_button(label, **slot("sheet-close", attributes, class: CLOSE)) { view.lc_icon("x-mark", **{ aria: { hidden: true } }) }
       end
 
       def footer(**attributes, &block)
@@ -198,7 +198,7 @@ module Lostcoords::Ui
           content = view.capture(&block)
         else
           view.send(:lc_label!, label, :label)
-          glyph = view.lc_icon(icon, variant: (current ? :solid : :outline), options: { aria: { hidden: true } }) if icon
+          glyph = view.lc_icon(icon, variant: (current ? :solid : :outline), **{ aria: { hidden: true } }) if icon
           content = icon ? view.safe_join([ glyph, view.tag.span(label) ]) : label
         end
         raise ArgumentError, "nav link needs a URL" if url.blank?
@@ -305,7 +305,7 @@ module Lostcoords::Ui
         actions = view.capture(DockMenu.new(view), &block)
         view.tag.div(**merge({ class: "lc-dock__menu", data: { slot: "dock-menu", controller: "lc-menu", lc_menu_lift_value: false } }, attributes)) do
           view.safe_join([
-            view.tag.button(view.lc_icon(icon, options: { class: "size-7", "aria-hidden": true }), type: "button",
+            view.tag.button(view.lc_icon(icon, **{ class: "size-7", "aria-hidden": true }), type: "button",
               class: view.lc_glass_class(shape: :disc, thick: true, extra: "lc-dock__trigger"), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
               data: { slot: "dock-menu-trigger", lc_menu_target: "trigger", action: "lc-menu#toggle" }),
             view.tag.div(id: id, class: "lc-dock__actions", role: "menu", aria: { label: label }, data: { lc_menu_target: "popover" }) do
@@ -332,7 +332,7 @@ module Lostcoords::Ui
         @count += 1
         defaults = { class: view.lc_glass_class(shape: :disc, thick: true, extra: "lc-dock__action"), data: { slot: "dock-action", action: "lc-menu#close" } }
         view.tag.button(**merge(defaults, attributes), type: "button", role: "menuitem", style: "--lc-dock-action-index: #{@count}") do
-          view.safe_join([ view.tag.span(label, class: "lc-dock__action-label"), view.lc_icon(icon, options: { class: "size-6", "aria-hidden": true }) ])
+          view.safe_join([ view.tag.span(label, class: "lc-dock__action-label"), view.lc_icon(icon, **{ class: "size-6", "aria-hidden": true }) ])
         end
       end
     end

@@ -1,11 +1,11 @@
 /* A control is unavailable when it is :disabled or carries aria-disabled="true", which keeps it
    focusable (a Save button that explains why it can't save yet). A pending control is disabled
-   with aria-busy="true" while its script loads: it keeps its enabled look, so it does not flash
-   grey, and only its cursor tells.
+   with aria-busy="true" while its script loads, and so is the submit button Turbo disables while
+   its form is busy: it keeps its enabled look, so it does not flash grey, and only its cursor tells.
    lc-disabled: styles an unavailable control that is not pending; lc-pending: one that is;
    lc-enabled: one that is neither, for hover and press. They compose, as in has-lc-disabled:opacity-60. */
-@custom-variant lc-disabled (&:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]));
-@custom-variant lc-pending (&:is(:disabled, [aria-disabled="true"])[aria-busy="true"]);
+@custom-variant lc-disabled (&:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], form[aria-busy="true"] :is([type="submit"], button:not([type]))));
+@custom-variant lc-pending (&:is(:disabled, [aria-disabled="true"]):is([aria-busy="true"], form[aria-busy="true"] :is([type="submit"], button:not([type]))));
 @custom-variant lc-enabled (&:not(:disabled, [aria-disabled="true"]));
 
 /* lc-selected: the one of several that is chosen, whichever state says so: a pressed toggle, a

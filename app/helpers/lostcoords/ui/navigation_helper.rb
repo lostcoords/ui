@@ -157,7 +157,7 @@ module Lostcoords::Ui
             tag.li(class: "inline-flex min-w-0 items-center gap-tight", data: { slot: "breadcrumb-item" }) do
               safe_join([
                 (current || url.nil? ? tag.span(text, class: "truncate font-medium text-foreground", aria: { current: ("page" if current) }) : link_to(text, url, class: BREADCRUMB_LINK)),
-                (lc_icon("chevron-right", variant: :mini, options: { class: "size-4 shrink-0 text-muted-foreground rtl:rotate-180", "aria-hidden": true }) unless current)
+                (lc_icon("chevron-right", variant: :mini, **{ class: "size-4 shrink-0 text-muted-foreground rtl:rotate-180", "aria-hidden": true }) unless current)
               ].compact)
             end
           end)
@@ -196,7 +196,7 @@ module Lostcoords::Ui
         safe_join(tabs.panels.map do |panel|
           active = panel.value == selected
           tag.button(panel.label, type: "button", role: "tab", id: "#{key.(panel)}-tab", tabindex: (active ? 0 : -1),
-            aria: { selected: active, controls: "#{key.(panel)}-panel" }, class: lc_toggle_group_item_class,
+            aria: { selected: active, controls: "#{key.(panel)}-panel" },
             data: { slot: "tabs-trigger", value: panel.value, lc_tabs_target: "tab", action: "click->lc-tabs#select keydown->lc-tabs#navigate" })
         end)
       end

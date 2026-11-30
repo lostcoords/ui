@@ -20,7 +20,7 @@ module Lostcoords::Ui
       summary_classes = lc_tw((button ? lc_button_class(**button) : "cursor-pointer text-label font-semibold"),
         ("list-none [&::-webkit-details-marker]:hidden" unless indicator == :marker),
         ("flex min-h-control-md items-center gap-related" if indicator == :chevron), summary_class)
-      chevron = lc_icon("chevron-down", variant: :mini, options: { class: "size-4 shrink-0 text-muted-foreground", aria: { hidden: true }, data: { slot: "collapsible-indicator" } }) if indicator == :chevron
+      chevron = lc_icon("chevron-down", variant: :mini, **{ class: "size-4 shrink-0 text-muted-foreground", aria: { hidden: true }, data: { slot: "collapsible-indicator" } }) if indicator == :chevron
       defaults = { class: (card ? lc_card_class(extra: "lc-collapsible") : "lc-collapsible"), open: open, data: { slot: "collapsible", controller: "lc-collapsible", action: "click->lc-collapsible#toggle" } }
       render "lostcoords/ui/components/lc_collapsible",
         summary: safe_join([ summary, chevron ].compact),

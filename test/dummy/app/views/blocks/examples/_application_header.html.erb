@@ -1,7 +1,7 @@
 <div class="min-h-screen">
   <%= lc_app_header bar: { class: "max-w-5xl" } do |header| %>
     <%= header.brand "#overview", label: "Studio home" do %>
-      <span class="grid size-8 place-items-center rounded-xl bg-foreground text-background"><%= lc_icon "square-3-stack-3d", options: { class: "size-4.5", "aria-hidden": true } %></span>
+      <span class="grid size-8 place-items-center rounded-xl bg-foreground text-background"><%= lc_icon "square-3-stack-3d", **{ class: "size-4.5", "aria-hidden": true } %></span>
       Studio
     <% end %>
     <%= header.nav label: "Workspace", class: "max-sm:hidden" do |nav| %>
@@ -12,7 +12,7 @@
     <%= header.actions do %>
       <span class="hidden sm:inline-flex"><%= lc_badge "Personal workspace" %></span>
       <div class="relative" data-controller="lc-menu">
-        <button class="<%= lc_icon_button_class(shape: :circle, size: :sm) %>" type="button" aria-label="AL, account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-menu" data-lc-menu-target="trigger" data-action="lc-menu#toggle">
+        <button class="lc-icon-button lc-icon-button--sm" type="button" aria-label="AL, account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-menu" data-lc-menu-target="trigger" data-action="lc-menu#toggle">
           <%= lc_avatar "AL", size: :sm, class: "bg-primary-soft text-primary" %>
         </button>
         <div id="header-account-menu" class="<%= lc_menu_popover_class %>" role="menu" aria-label="Account" data-lc-menu-target="popover">
@@ -41,7 +41,7 @@
       <div class="grid gap-4 sm:grid-cols-3">
         <% [ [ "Projects in motion", "06", "rectangle-stack" ], [ "Your collaborators", "12", "users" ], [ "This week’s milestones", "03", "flag" ] ].each do |label, number, icon| %>
           <%= lc_card class: "flex flex-col gap-6" do %>
-            <div class="flex items-center justify-between gap-3"><span class="text-sm text-muted-foreground"><%= label %></span><%= lc_icon icon, options: { class: "size-5 shrink-0 text-muted-foreground", "aria-hidden": true } %></div>
+            <div class="flex items-center justify-between gap-3"><span class="text-sm text-muted-foreground"><%= label %></span><%= lc_icon icon, **{ class: "size-5 shrink-0 text-muted-foreground", "aria-hidden": true } %></div>
             <p class="text-4xl font-semibold tracking-tight tabular-nums"><%= number %></p>
           <% end %>
         <% end %>

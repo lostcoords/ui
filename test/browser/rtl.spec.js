@@ -105,33 +105,33 @@ test.describe("right to left", () => {
         ':is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], :has(input:checked))'
       const slides = CSS.supports("(anchor-name: --a) and (anchor-scope: all)")
       const clear = (color) => color === "transparent" || /^rgba\(.*, 0\)$/.test(color)
-      return [...document.querySelectorAll("[data-example-preview] .lc-toggle-group")].flatMap(
-        (group) => {
-          const item = group.querySelector(`.lc-toggle-group-item${current}`)
-          if (!item) return []
-          const track = group.getBoundingClientRect()
-          const box = item.getBoundingClientRect()
-          const checked = {
-            left: box.left - track.left - group.clientLeft,
-            right: track.right - box.right - group.clientLeft,
-            top: box.top - track.top - group.clientTop,
-            width: box.width,
-            height: box.height,
-          }
-          if (!slides)
-            return [
-              {
-                checked,
-                indicator: clear(getComputedStyle(item).backgroundColor) ? null : checked,
-              },
-            ]
-          const after = getComputedStyle(group, "::after")
-          const indicator = Object.fromEntries(
-            Object.keys(checked).map((side) => [side, Number.parseFloat(after[side])]),
-          )
-          return [{ checked, indicator }]
-        },
-      )
+      return [
+        ...document.querySelectorAll("[data-example-preview] .lc-toggle-group--segmented"),
+      ].flatMap((group) => {
+        const item = group.querySelector(`[data-slot=toggle-group-item]${current}`)
+        if (!item) return []
+        const track = group.getBoundingClientRect()
+        const box = item.getBoundingClientRect()
+        const checked = {
+          left: box.left - track.left - group.clientLeft,
+          right: track.right - box.right - group.clientLeft,
+          top: box.top - track.top - group.clientTop,
+          width: box.width,
+          height: box.height,
+        }
+        if (!slides)
+          return [
+            {
+              checked,
+              indicator: clear(getComputedStyle(item).backgroundColor) ? null : checked,
+            },
+          ]
+        const after = getComputedStyle(group, "::after")
+        const indicator = Object.fromEntries(
+          Object.keys(checked).map((side) => [side, Number.parseFloat(after[side])]),
+        )
+        return [{ checked, indicator }]
+      })
     })
     expect(groups.length).toBeGreaterThan(0)
     for (const { checked, indicator } of groups) {

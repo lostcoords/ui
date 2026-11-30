@@ -429,7 +429,7 @@ test.describe("dialogs", () => {
       page.locator(form).evaluate((element) => element.dataset.confirmed ?? null)
 
     test.describe("for a destructive submit button", () => {
-      const form = "form:has(button[data-variant=destructive])[data-turbo-confirm]"
+      const form = "form:has(button.lc-button--destructive)[data-turbo-confirm]"
 
       test.beforeEach(async ({ page }) => {
         const button = page.getByRole("button", { name: "Delete project", exact: true })
@@ -697,7 +697,7 @@ test.describe("dialogs as phone sheets", () => {
       await expect
         .poll(() =>
           page
-            .locator("form:has(button[data-variant=destructive])[data-turbo-confirm]")
+            .locator("form:has(button.lc-button--destructive)[data-turbo-confirm]")
             .evaluate((form) => form.dataset.confirmed ?? null),
         )
         .toBe("false")

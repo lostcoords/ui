@@ -34,8 +34,7 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_collapsible { "Body" } }
       assert_raises(ArgumentError) { view.lc_collapsible(title: "Details", indicator: :arrow) }
       summary = fragment(view.lc_collapsible(title: "Invite", indicator: :none, summary_class: view.lc_button_class(variant: :secondary, size: :sm))).at_css("summary")
-      assert_includes summary["class"].split, "inline-flex"
-      assert_not_includes summary["class"].split, "flex"
+      assert_includes summary["class"].split, "lc-button--secondary"
     end
 
     test "a collapsible with button: styles its summary as that button" do

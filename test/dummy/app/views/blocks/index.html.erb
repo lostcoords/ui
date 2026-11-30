@@ -13,8 +13,8 @@
           <%= lc_button "Mobile", variant: :ghost, size: :sm, class: "aria-pressed:bg-background", aria: { pressed: false }, data: { block_stage_target: "width", action: "block-stage#resize", width: "mobile" } %>
         </div>
         <%= lc_button_link_to "Code", "#{block.url}#files-title", variant: :ghost, size: :sm, aria: { label: "#{block.title} source code" } %>
-        <%= link_to block.preview_url, class: lc_icon_button_class(size: :sm, shape: :circle), aria: { label: "Open #{block.title} preview" }, target: "_blank", rel: "noopener" do %>
-          <%= lc_icon "arrow-up-right", options: { "aria-hidden": true } %>
+        <%= link_to block.preview_url, class: "lc-icon-button lc-icon-button--sm", aria: { label: "Open #{block.title} preview" }, target: "_blank", rel: "noopener" do %>
+          <%= lc_icon "arrow-up-right", **{ "aria-hidden": true } %>
         <% end %>
       </div>
       <div class="flex justify-center overflow-hidden rounded-3xl bg-muted p-2 sm:p-3">

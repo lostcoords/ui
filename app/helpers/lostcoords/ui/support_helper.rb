@@ -112,7 +112,7 @@ module Lostcoords::Ui
         end
         normalized.each do |key, value|
           raise ArgumentError, "#{key}: was removed in 0.18.0; use #{Support::REMOVED_OPTIONS.fetch(key)}" if Support::REMOVED_OPTIONS.key?(key)
-          raise ArgumentError, "#{key}: takes no hash; a part's attributes are #{key}_attributes:" if value.is_a?(Hash) && !%i[data aria class].include?(key)
+          raise ArgumentError, "#{key}: takes no hash; a part's attributes are #{key}_attributes:" if value.is_a?(Hash) && !%i[data aria class params].include?(key)
         end
         normalized
       end

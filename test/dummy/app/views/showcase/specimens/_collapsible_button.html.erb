@@ -1,6 +1,6 @@
 <%= lc_collapsible card: false, button: { variant: :secondary, size: :sm }, summary_class: "w-fit", class: "w-full max-w-80" do |collapsible| %>
   <% collapsible.summary do %>
-    <%= lc_icon "user-plus", options: { "aria-hidden": true } %>
+    <%= lc_icon "user-plus", **{ "aria-hidden": true } %>
     <span>Invite people</span>
   <% end %>
   <%= lc_field label: "Email", id: "EXAMPLE_ID-email" do |field| %>
