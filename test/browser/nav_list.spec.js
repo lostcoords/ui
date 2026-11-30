@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, tab, test, visit } from "./support.js"
 
 // Five long labels at 320px, in English and Japanese: the dock fits its pill, no label is cut
 // short with an ellipsis, Japanese words stay whole, and every cell is the same height. An
@@ -186,8 +186,8 @@ test.describe("nav list layouts", () => {
   test("a row's links draw their focus ring inside", async ({ page }) => {
     const link = page.locator(`${tabs} a`).first()
     await link.focus()
-    await page.keyboard.press("Tab")
-    await page.keyboard.press("Shift+Tab")
+    await tab(page)
+    await tab(page, { shift: true })
     const offset = await link.evaluate((link) =>
       Number.parseFloat(getComputedStyle(link).outlineOffset),
     )

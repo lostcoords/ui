@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
-import { settleFocus } from "lostcoords/ui/helpers/focus"
+import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 const APPLE = /mac|iphone|ipad|ipod/i.test(
@@ -106,8 +106,7 @@ export default class extends Controller {
   open() {
     if (this.closing) return
     if (this.dialogTarget.open) return this.inputTarget.focus()
-    this.returnFocus =
-      document.activeElement === document.body ? this.triggerTarget : document.activeElement
+    this.returnFocus = currentOpener(this.dialogTarget) ?? this.triggerTarget
     this.element.dataset.open = ""
     this.dialogTarget.showModal()
     this.unregisterDialog = registerDialog(this.dialogTarget, { close: () => this.close() })

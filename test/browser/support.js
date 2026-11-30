@@ -34,7 +34,9 @@ export async function visit(page, path = "") {
   await ready(page)
 }
 
-// Every running animation and transition has finished, so boxes and colours are at rest.
+// Every running animation and transition has finished, so boxes and colours are at rest. One on
+// an element that isn't rendered, such as a link in a closed drawer, shows nothing, and Firefox
+// leaves it running for as long as the element stays that way.
 export async function settled(page, selector = "html") {
   await page.waitForFunction((selector) => {
     const root = document.querySelector(selector)
@@ -42,6 +44,7 @@ export async function settled(page, selector = "html") {
     return document
       .getAnimations()
       .filter((animation) => root.contains(animation.effect?.target))
+      .filter((animation) => animation.effect.target.checkVisibility())
       .every((animation) => animation.playState !== "running" && animation.playState !== "pending")
   }, selector)
 }

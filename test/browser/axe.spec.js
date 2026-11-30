@@ -44,13 +44,15 @@ test.describe("axe", () => {
     await atRest(page)
   }
   // settled(), less the animations that never finish: a spinner or a skeleton turns for as long as
-  // it shows, and a scroll fade follows a scroll position, not the clock.
+  // it shows, a scroll fade follows a scroll position, not the clock, and Firefox never ends one on
+  // an element that isn't rendered.
   const atRest = (page) =>
     page.waitForFunction(() =>
       document
         .getAnimations()
         .filter((animation) => animation.timeline instanceof DocumentTimeline)
         .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+        .filter((animation) => animation.effect.target?.checkVisibility() ?? true)
         .every(
           (animation) => animation.playState !== "running" && animation.playState !== "pending",
         ),

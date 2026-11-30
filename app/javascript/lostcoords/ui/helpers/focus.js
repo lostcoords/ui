@@ -31,19 +31,28 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (event.detail.attributeName === QUIET) event.preventDefault()
 })
 
-// What opened whatever is opening now: the element with focus, or the control just pressed.
-// Safari on a Mac doesn't focus a button or link on click, so there the browser has nothing to
-// hand focus back to when a dialog closes.
+// What opened whatever is opening now: the control just pressed, or the element with focus.
+// Safari on a Mac doesn't focus a button or link on click: focus stays on the body, or goes to the
+// nearest focusable ancestor, such as a <main tabindex="-1">. So a pressed control wins over an
+// ancestor of it that has focus, and there the browser has nothing right to hand focus back to
+// when a dialog closes.
 export function currentOpener(overlay) {
   const active = document.activeElement
+  const press = pressed && !overlay.contains(pressed) ? pressed : null
+  if (press && (!active || active === document.body || active.contains(press))) return press
   if (active && active !== document.body && !overlay.contains(active)) return active
-  return pressed && !overlay.contains(pressed) ? pressed : null
+  return press
 }
 
-// Focus goes back to opener when closing overlay left it nowhere: on the body, or still inside.
+// Focus goes back to opener when closing overlay left it nowhere: on the body, still inside, or on
+// an ancestor of the opener.
 export function returnFocus(opener, overlay) {
   const active = document.activeElement
-  const lost = !active || active === document.body || overlay.contains(active)
+  const lost =
+    !active ||
+    active === document.body ||
+    overlay.contains(active) ||
+    (opener && active !== opener && active.contains(opener))
   if (lost && opener?.isConnected && opener.getClientRects().length > 0)
     opener.focus({ preventScroll: true })
 }
