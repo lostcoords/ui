@@ -188,7 +188,8 @@ module Lostcoords::Ui
         @indicator = indicator
       end
 
-      # current: marks the page the reader is on with aria-current="page". icon: names an icon before
+      # current: marks the page the reader is on with aria-current="page", and its icon turns solid, so
+      # the current page reads by shape as well as by fill and weight. icon: names an icon before
       # the label; a block replaces both, as in `nav.link(url) { … }`. Outside the column layout the
       # item takes no box, so a class that hides the link removes its cell too.
       def link(label = nil, url = nil, icon: nil, current: false, indent: false, **attributes, &block)
@@ -197,7 +198,8 @@ module Lostcoords::Ui
           content = view.capture(&block)
         else
           view.send(:lc_label!, label, :label)
-          content = icon ? view.safe_join([ view.lc_icon(icon, options: { aria: { hidden: true } }), view.tag.span(label) ]) : label
+          glyph = view.lc_icon(icon, variant: (current ? :solid : :outline), options: { aria: { hidden: true } }) if icon
+          content = icon ? view.safe_join([ glyph, view.tag.span(label) ]) : label
         end
         raise ArgumentError, "nav link needs a URL" if url.blank?
 

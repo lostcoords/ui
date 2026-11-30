@@ -1,16 +1,27 @@
-/* A pending control is disabled with aria-busy="true" while its script loads: it
-   keeps its enabled look, so it does not flash grey, and only its cursor tells.
-   lc-disabled: styles a disabled control that is not pending; lc-pending: one that is.
-   Both compose, as in has-lc-disabled:opacity-60. */
-@custom-variant lc-disabled (&:disabled:not([aria-busy="true"]));
-@custom-variant lc-pending (&:disabled[aria-busy="true"]);
+/* A control is unavailable when it is :disabled or carries aria-disabled="true", which keeps it
+   focusable (a Save button that explains why it can't save yet). A pending control is disabled
+   with aria-busy="true" while its script loads: it keeps its enabled look, so it does not flash
+   grey, and only its cursor tells.
+   lc-disabled: styles an unavailable control that is not pending; lc-pending: one that is;
+   lc-enabled: one that is neither, for hover and press. They compose, as in has-lc-disabled:opacity-60. */
+@custom-variant lc-disabled (&:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]));
+@custom-variant lc-pending (&:is(:disabled, [aria-disabled="true"])[aria-busy="true"]);
+@custom-variant lc-enabled (&:not(:disabled, [aria-disabled="true"]));
 
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
    focus; a component whose ring belongs on another element, such as a row around its link,
-   applies it through a variant. */
+   applies it through a variant. It is full --primary, 2px, set 2px off the control, so it sits on
+   the surface around the control and keeps 3:1 against it in both themes (WCAG 2.4.11, 1.4.11):
+   it never has to show against the control's own fill. A host that sets --ring picks another
+   color and owns its contrast. lc-focus-ring-inset draws it 2px inside instead, for a row that
+   touches its neighbours or a control inside a scroller that would clip it. */
 @utility lc-focus-ring {
-  outline: calc(var(--spacing) * 0.5) solid var(--ring, color-mix(in oklab, var(--primary) 50%, transparent));
-  outline-offset: 0;
+  outline: calc(var(--spacing) * 0.5) solid var(--ring, var(--primary));
+  outline-offset: calc(var(--spacing) * 0.5);
+}
+@utility lc-focus-ring-inset {
+  outline: calc(var(--spacing) * 0.5) solid var(--ring, var(--primary));
+  outline-offset: calc(var(--spacing) * -0.5);
 }
 
 /* Dividers and outlines one device pixel thick (--lc-hairline), in --border unless

@@ -19,6 +19,8 @@ en:
         accept: "Confirm"
       menu:
         label: "Actions"
+      select_trigger:
+        name: "%{label}: "
       popover:
         trigger: "Open popover"
       toc:

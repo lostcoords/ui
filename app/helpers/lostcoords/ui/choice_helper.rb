@@ -14,8 +14,13 @@ module Lostcoords::Ui
       lc_tw(CHOICE_LABEL, (CHOICE_CARD if card), extra)
     end
 
-    def lc_checkbox_class(extra: nil)
-      lc_tw("lc-checkbox rounded-sm", CHOICE_BASE, extra)
+    # shape: :round is a 22px circle that fills with --primary and a check when checked, for rows you
+    # include or select (who splits a bill, which items to act on). It stays a native checkbox, and
+    # forced-colors mode shows the system one.
+    CHECKBOX_SHAPES = { square: "lc-checkbox rounded-sm", round: "lc-checkbox lc-checkbox-round rounded-full size-5.5" }.freeze
+
+    def lc_checkbox_class(shape: :square, extra: nil)
+      lc_tw(CHOICE_BASE, CHECKBOX_SHAPES.fetch(lc_option!(:shape, shape, CHECKBOX_SHAPES.keys)), extra)
     end
 
     def lc_radio_class(extra: nil)
@@ -29,8 +34,10 @@ module Lostcoords::Ui
     # A native checkbox. unchecked_value: submits a value when unchecked, like Rails' check_box; pass nil to omit it.
     # A block adds content under the label, such as a preview inside a card: true tile. A nil label renders the
     # bare input for a row selector the row labels, which then needs aria: { label: }.
-    def lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, card: false, **attributes, &block)
-      lc_choice("checkbox", label, hint, card, name, unchecked_value, { type: "checkbox", name: name, value: value, checked: checked, class: lc_checkbox_class }, attributes, &block)
+    def lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, card: false, shape: :square, **attributes, &block)
+      shape = lc_option!(:shape, shape, CHECKBOX_SHAPES.keys)
+      defaults = { type: "checkbox", name: name, value: value, checked: checked, class: lc_checkbox_class(shape: shape), data: { shape: (shape unless shape == :square) } }
+      lc_choice("checkbox", label, hint, card, name, unchecked_value, defaults, attributes, &block)
     end
 
     def lc_radio(label, name:, value:, checked: false, hint: nil, card: false, **attributes, &block)

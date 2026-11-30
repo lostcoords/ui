@@ -19,6 +19,8 @@ es:
         accept: "Confirmar"
       menu:
         label: "Acciones"
+      select_trigger:
+        name: "%{label}: "
       popover:
         trigger: "Abrir panel"
       toc:

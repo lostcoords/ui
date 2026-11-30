@@ -89,32 +89,39 @@ module Lostcoords::Ui
       success: "bg-success-soft text-success",
       warning: "bg-warning-soft text-warning",
       destructive: "bg-destructive-soft text-destructive",
-      primary: "bg-primary-soft text-primary"
+      primary: "bg-primary-soft text-primary-soft-foreground"
     }.freeze
 
     BADGE_SHAPES = { rounded: "", pill: "rounded-full px-2.5" }.freeze
 
-    # A selected pill fills solid with the primary color; its border stays transparent, so the
-    # fill alone carries the state and selecting never shifts the pill's edge.
+    # The selected look, one per state that marks a pill selected: a solid primary fill and a semibold
+    # label. The border stays transparent, so selecting never shifts the pill's edge.
+    TOGGLE_SELECTED = "[--lc-button-bg:var(--primary)] [--lc-button-ink:var(--primary-foreground)] border-transparent text-primary-foreground font-semibold shadow-none"
+
+    # A choice chip: the secondary fill and muted ink, the button hover. aria-expanded is not a
+    # selected state, so a chip that opens something only takes the hover fill while open; a control
+    # that shows a value and opens a picker is lc_select_trigger. An avatar at the start tucks in.
+    # The selected classes are written out whole, so Tailwind finds every one in this source.
     TOGGLE_BASE =
       "inline-flex items-center justify-center gap-related rounded-pill " \
-      "border border-transparent bg-secondary " \
+      "border border-transparent [--lc-button-bg:var(--secondary)] bg-(--lc-button-bg) " \
       "font-sans text-muted-foreground whitespace-nowrap cursor-pointer no-underline " \
       "transition-[background-color,border-color,color,transform] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
-      "lc-press hover:text-foreground " \
+      "lc-press lc-enabled:hover:text-foreground aria-expanded:text-foreground #{ButtonHelper::BUTTON_HOVER} " \
       "lc-disabled:cursor-not-allowed lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
+      "lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_6%,transparent)] " \
       "has-lc-disabled:cursor-not-allowed has-lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
-      "aria-pressed:bg-primary aria-pressed:border-transparent aria-pressed:text-primary-foreground aria-pressed:shadow-none " \
-      "aria-checked:bg-primary aria-checked:border-transparent aria-checked:text-primary-foreground aria-checked:shadow-none " \
-      "aria-[current]:not-aria-[current=false]:bg-primary aria-[current]:not-aria-[current=false]:border-transparent " \
-      "aria-[current]:not-aria-[current=false]:text-primary-foreground aria-[current]:not-aria-[current=false]:shadow-none " \
-      "has-checked:bg-primary has-checked:border-transparent has-checked:text-primary-foreground has-checked:shadow-none " \
-      "aria-expanded:bg-primary aria-expanded:border-transparent aria-expanded:text-primary-foreground aria-expanded:shadow-none " \
-      "[&_svg]:size-[1.1em] [&_svg]:shrink-0"
+      "aria-pressed:[--lc-button-bg:var(--primary)] aria-pressed:[--lc-button-ink:var(--primary-foreground)] aria-pressed:border-transparent aria-pressed:text-primary-foreground aria-pressed:font-semibold aria-pressed:shadow-none " \
+      "aria-checked:[--lc-button-bg:var(--primary)] aria-checked:[--lc-button-ink:var(--primary-foreground)] aria-checked:border-transparent aria-checked:text-primary-foreground aria-checked:font-semibold aria-checked:shadow-none " \
+      "aria-[current]:not-aria-[current=false]:[--lc-button-bg:var(--primary)] aria-[current]:not-aria-[current=false]:[--lc-button-ink:var(--primary-foreground)] aria-[current]:not-aria-[current=false]:border-transparent aria-[current]:not-aria-[current=false]:text-primary-foreground aria-[current]:not-aria-[current=false]:font-semibold aria-[current]:not-aria-[current=false]:shadow-none " \
+      "has-checked:[--lc-button-bg:var(--primary)] has-checked:[--lc-button-ink:var(--primary-foreground)] has-checked:border-transparent has-checked:text-primary-foreground has-checked:font-semibold has-checked:shadow-none " \
+      "has-[>[data-slot=avatar]]:ps-1.5 [&_svg]:size-[1.1em] [&_svg]:shrink-0"
 
-    TOGGLE_ACTIVE = "bg-primary border-transparent text-primary-foreground hover:text-primary-foreground shadow-none"
+    TOGGLE_ACTIVE = "#{TOGGLE_SELECTED} hover:text-primary-foreground"
 
-    TOGGLE_GHOST = "border-dashed border-muted-foreground/40 [background:none] shadow-none text-muted-foreground"
+    # A dashed chip with no fill, for an action among chips such as "+ More". It hovers --accent.
+    TOGGLE_GHOST = "border-dashed border-muted-foreground/40 bg-transparent shadow-none text-muted-foreground " \
+      "lc-enabled:hover:bg-accent lc-enabled:active:bg-accent aria-expanded:bg-accent"
 
     def lc_icon_badge_class(size: :md, shape: :square, tone: :neutral, extra: nil)
       size = lc_option!(:size, size, ICON_BADGE_SIZES.keys)

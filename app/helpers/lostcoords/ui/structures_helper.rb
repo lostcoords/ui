@@ -7,12 +7,13 @@ module Lostcoords::Ui
 
     # icon: draws a leading icon inside the field, such as a magnifying glass on a search field; the field
     # comes wrapped in a span then, and class: and the other attributes still reach the <input>.
-    def lc_input(name: nil, value: nil, type: :text, size: :md, plain: false, icon: nil, **attributes)
+    # variant: :filled is the filled search pill: `lc_input type: :search, variant: :filled, icon: "magnifying-glass"`.
+    def lc_input(name: nil, value: nil, type: :text, size: :md, plain: false, icon: nil, variant: :outline, **attributes)
       type = lc_option!(:type, type, INPUT_TYPES)
       raise ArgumentError, "icon: needs a field; plain: true has no room for one" if icon && plain
 
-      data = { slot: "input", plain: (true if plain) }.compact
-      input = tag.input(**lc_attributes({ type: type, name: name, value: value, class: lc_input_class(size: size, plain: plain, extra: ("ps-10" if icon)), data: data }, attributes))
+      data = { slot: "input", plain: (true if plain), variant: (variant unless variant.to_sym == :outline) }.compact
+      input = tag.input(**lc_attributes({ type: type, name: name, value: value, class: lc_input_class(size: size, plain: plain, variant: variant, extra: ("ps-10" if icon)), data: data }, attributes))
       return input unless icon
 
       tag.span(class: "relative flex min-w-0 items-center", data: { slot: "input-group" }) do

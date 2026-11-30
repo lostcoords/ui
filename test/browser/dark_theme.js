@@ -105,13 +105,14 @@ async function _verifyDarkTheme(page) {
       ["page", "muted", "1d1d1d"],
       ["page", "accent", "262626"],
       ["page", "border", "414141"],
-      ["page", "input", "545454"],
+      ["page", "input", "747474"],
+      ["page", "secondary", "2d2d2d"],
       ["page", "foreground", "e5e5e5"],
       ["page", "muted-foreground", "bcbdbd"],
-      ["card", "secondary", "262626"],
+      ["card", "secondary", "2d2d2d"],
       ["sheet-card", "card", "262626"],
       ["sheet", "accent", "2d2d2d"],
-      ["sheet", "secondary", "2d2d2d"],
+      ["sheet", "secondary", "353535"],
     ]
     for (const [where, role, hex] of expected)
       verify(

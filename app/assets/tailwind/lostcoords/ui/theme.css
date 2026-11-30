@@ -19,7 +19,7 @@
   /* Muted fills that a card switches to stay visible on it (card.css): bg-tile for choice tiles,
      alerts, neutral badges, skeletons and key hints; bg-track for toggle group tracks. */
   --color-tile: var(--lc-tile-bg, var(--muted));
-  --color-track: var(--lc-track-bg, var(--muted));
+  --color-track: var(--lc-toggle-track);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -28,10 +28,14 @@
   --color-border: var(--border);
   --color-input: var(--input);
 
-  /* Unset by default, so the ring follows a scoped --primary. */
-  --color-ring: var(--ring, color-mix(in oklab, var(--primary) 50%, transparent));
+  /* Unset by default, so the ring follows a scoped --primary at full strength. */
+  --color-ring: var(--ring, var(--primary));
 
   --color-primary-soft: color-mix(in oklab, var(--primary) 12%, var(--background));
+
+  /* Text on primary-soft: the primary pulled a quarter toward the text color, so a mid-tone
+     brand primary (a sky blue) still reaches 4.5:1 on its own soft fill in both themes. */
+  --color-primary-soft-foreground: color-mix(in oklab, var(--primary) 72%, var(--foreground));
   --color-success-soft: color-mix(in oklab, var(--success) 12%, var(--background));
   --color-warning-soft: color-mix(in oklab, var(--warning) 12%, var(--background));
   --color-destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--background));
@@ -204,13 +208,25 @@
     --accent-foreground: var(--foreground);
 
     /* Controls. Fields are outlined: --input is their border, as in shadcn, and they show the
-       surface they sit on. Secondary buttons and pills fill with --secondary, which a card
-       turns to --accent so they show on it. */
+       surface they sit on. It is step 9, which keeps 3:1 against the page and a card (WCAG
+       1.4.11): the edge is what tells an empty field apart. Secondary buttons, chips and select
+       triggers fill with --secondary, one step above --accent, so a resting chip never matches
+       a hovered row; it shows on the page and on a card alike. */
     --primary: var(--lc-gray-12);
     --primary-foreground: var(--lc-gray-1);
-    --secondary: var(--accent);
+    --secondary: var(--lc-gray-4);
     --secondary-foreground: var(--foreground);
-    --input: var(--lc-gray-7);
+    --input: var(--lc-gray-9);
+
+    /* The segmented control's track is a tint of the text color rather than a gray, so it is
+       one step darker (lighter in dark) than whatever it sits on: the page, a card or a sheet.
+       Its selected item takes the page fill and an edge in --lc-toggle-edge, 3:1 against the track. */
+    --lc-toggle-track: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --lc-toggle-edge: color-mix(in oklab, var(--foreground) 56%, transparent);
+
+    /* The round checkbox's marks, in --primary-foreground's color for each theme. */
+    --lc-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+    --lc-check-mixed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
 
     /* Lines, drawn as hairlines (--lc-hairline). */
     --border: var(--lc-gray-6);
@@ -317,8 +333,13 @@
       --muted: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
       --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
       --accent: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+      --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
       --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
-      --input: color-mix(in oklab, var(--lc-gray-7), var(--lc-gray-8));
+      --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
+      --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --lc-toggle-edge: color-mix(in oklab, var(--foreground) 50%, transparent);
+      --lc-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+      --lc-check-mixed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23151515' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
       --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
       --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
       --destructive: oklch(78% 0.120 41.4deg);
@@ -366,7 +387,7 @@
         --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
         --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
         --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
-        --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+        --secondary: color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6));
       }
     }
   }

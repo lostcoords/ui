@@ -1,12 +1,25 @@
-<%= lc_menu id: "EXAMPLE_ID-menu", label: "Member", align: :start do |menu| %>
-  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", **attrs } %>
+<%= lc_menu id: "EXAMPLE_ID-currency", label: "Show amounts in", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm, **attrs } %>
+  <%= lc_menu_option "EUR", checked: true %>
+  <%= lc_menu_option "JPY", checked: false %>
+  <%= lc_menu_option "USD", checked: false %>
+<% end %>
+<%= lc_menu id: "EXAMPLE_ID-period", label: "Period", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true, **attrs } %>
+  <%= lc_menu_option "All time", checked: false %>
+  <%= lc_menu_option "This month", checked: true %>
+<% end %>
+<%= lc_menu id: "EXAMPLE_ID-member", label: "Member", align: :start do |menu| %>
+  <% menu.trigger(class: "min-w-44") { |attrs| lc_select_trigger "All members", label: "Member", popup: :menu, variant: :field, **attrs } %>
   <%= lc_menu_option "All members", checked: true %>
   <%= lc_menu_option "Alex", checked: false %>
   <%= lc_menu_option "Sam", checked: false %>
 <% end %>
-<%= lc_menu id: "EXAMPLE_ID-currency", label: "Show amounts in", align: :end do |menu| %>
-  <% menu.trigger { |attrs| lc_select_trigger "EUR", variant: :filled, size: :sm, **attrs } %>
-  <%= lc_menu_option "EUR", checked: true %>
-  <%= lc_menu_option "JPY", checked: false %>
-  <%= lc_menu_option "USD", checked: false %>
+<%= lc_menu id: "EXAMPLE_ID-language", label: "Language", align: :end do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language", **attrs } %>
+  <%= lc_menu_option "English", checked: true %>
+  <%= lc_menu_option "日本語", checked: false %>
+<% end %>
+<%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "EXAMPLE_ID-picker" } do %>
+  <span aria-hidden="true">🇯🇵</span><span>JPY</span>
 <% end %>

@@ -14,7 +14,7 @@ module Lostcoords::Ui
     # A linked li or div row: the title's link covers the row, the row's own controls sit above it,
     # and the row shows the link's focus ring.
     LIST_ROW_LINKED =
-      "relative has-[[data-slot=list-link]:focus-visible]:lc-focus-ring " \
+      "relative has-[[data-slot=list-link]:focus-visible]:lc-focus-ring-inset " \
       "[&_:is(a[href],button,input,select,textarea,summary,[tabindex]):not([data-slot=list-link])]:relative " \
       "[&_:is(a[href],button,input,select,textarea,summary,[tabindex]):not([data-slot=list-link])]:z-raised"
     LIST_LINK = "text-inherit no-underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
@@ -22,14 +22,40 @@ module Lostcoords::Ui
     # a menuitemradio does. The global focus halo rings the row while its radio has focus.
     LIST_ROW_CHOICE =
       "group/choice flex items-center gap-heading cursor-pointer transition-colors duration-(--lc-motion-quick) " \
-      "hover:bg-accent has-checked:bg-primary-soft has-checked:font-semibold has-lc-disabled:cursor-not-allowed has-lc-pending:cursor-progress has-lc-disabled:opacity-45"
+      "hover:bg-accent has-checked:bg-primary-soft has-checked:font-semibold has-lc-disabled:cursor-not-allowed has-lc-pending:cursor-progress has-lc-disabled:opacity-45 " \
+      "has-[input:focus-visible]:lc-focus-ring-inset"
     LIST_ROW_CHOICE_CHECK = "ms-auto size-4 shrink-0 text-primary invisible group-has-checked/choice:visible"
     LIST_FIELD_ELEMENTS = %i[div fieldset span].freeze
-    LIST_FIELD = "@container px-content py-2.5 sm:px-inset transition-colors duration-(--lc-motion-quick) has-[[data-plain]:focus]:bg-accent has-[[data-plain]:focus-visible]:lc-focus-ring"
+    LIST_FIELD = "@container px-content py-2.5 sm:px-inset transition-colors duration-(--lc-motion-quick) has-[[data-plain]:focus]:bg-accent has-[[data-plain]:focus-visible]:lc-focus-ring-inset"
     LIST_FIELD_GRID = "grid min-h-9 grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-x-heading gap-y-related @md:grid-cols-[8rem_minmax(0,1fr)]"
     LIST_FIELD_LABEL =
       "flex items-center gap-related text-label font-semibold text-muted-foreground " \
       "[&_svg]:size-5 [&_svg]:shrink-0 @md:[&_svg]:size-4.5"
+
+    # A row or tile that opens something, inside a card or a list: a stat bar, a settlement, a person.
+    # It hovers --accent like list rows and menu items, and a picked row (aria-current, aria-selected or
+    # data-picked) fills with primary-soft. A checkbox inside, such as an include tick, does not pick it.
+    ROW_LINK =
+      "flex min-w-0 items-center gap-heading rounded-2xl lc-squircle p-related text-start text-inherit no-underline cursor-pointer " \
+      "transition-colors duration-(--lc-motion-quick) ease-(--lc-ease-out) hover:bg-accent active:bg-accent " \
+      "aria-[current]:not-aria-[current=false]:bg-primary-soft aria-selected:bg-primary-soft data-picked:bg-primary-soft " \
+      "hover:[--lc-avatar-cutout:var(--accent)] focus-visible:lc-focus-ring-inset"
+    ROW_LINK_ELEMENTS = %i[a button div label li].freeze
+
+    def lc_row_link_class(extra: nil)
+      lc_tw(ROW_LINK, extra)
+    end
+
+    # href: renders a link, as: :button a button; the block is the row's content. picked: true marks the
+    # row picked with data-picked; a link that is the current page passes aria: { current: "page" } instead.
+    def lc_row_link(href = nil, as: nil, picked: false, **attributes, &block)
+      as = lc_option!(:as, as || (href ? :a : :div), ROW_LINK_ELEMENTS)
+      raise ArgumentError, "href: needs as: :a" if href && as != :a
+      raise ArgumentError, "a row link needs a block" unless block
+
+      defaults = { href: href, type: ("button" if as == :button), class: lc_row_link_class, data: { slot: "row-link", picked: (true if picked) } }
+      content_tag(as, capture(&block), **lc_attributes(defaults, attributes))
+    end
 
     # A titled group of list rows: the heading, then the block, then an optional footnote. The block
     # holds lc_list_group and anything that belongs with it, such as the form that wraps the rows.

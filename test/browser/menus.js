@@ -86,7 +86,7 @@ async function _verifyMenus(page) {
   verify(labels[0].start - labels[0].itemStart > 20, "The label sits after the leading icon column")
   await page.keyboard.press("Escape")
 
-  const currency = page.getByRole("button", { name: "Euro", exact: true }).first()
+  const currency = page.getByRole("button", { name: "Currency: Euro", exact: true }).first()
   await currency.focus()
   await page.keyboard.press("ArrowDown")
   const radios = page.locator(

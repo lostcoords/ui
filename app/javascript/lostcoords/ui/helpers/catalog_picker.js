@@ -395,7 +395,9 @@ export class CatalogPicker extends FloatingPanel {
     return catalog.request
   }
 
+  // A tab may be a link to its section (a nav toggle group): the body scrolls, the page does not.
   jumpTo(event) {
+    event.preventDefault()
     const key = event.currentTarget.dataset.targetSection
     const section = this.bodyTarget.querySelector(`[data-section="${key}"]`)
     if (!section) return

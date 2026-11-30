@@ -1,6 +1,7 @@
 module Lostcoords::Ui
   module ButtonHelper
-    # Disabled controls, unless pending (aria-busy), drop their variant colours for a faint tint and dim ink, so they read as unavailable on any surface.
+    # Disabled controls (:disabled or aria-disabled="true"), unless pending (aria-busy), drop their variant colours
+    # for a faint tint and dim ink, so they read as unavailable on any surface.
     BUTTON_DISABLED =
       "lc-disabled:cursor-not-allowed lc-pending:cursor-progress lc-disabled:shadow-none " \
       "lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_10%,transparent)] " \
@@ -10,7 +11,7 @@ module Lostcoords::Ui
       "inline-flex items-center justify-center gap-related rounded-pill font-sans " \
       "whitespace-nowrap no-underline cursor-pointer " \
       "transition-[background-color,border-color,color,box-shadow,transform,translate,scale,filter] duration-(--lc-motion-control) ease-(--lc-ease-out) " \
-      "motion-safe:not-disabled:hover:-translate-y-px motion-safe:not-disabled:active:translate-y-px active:shadow-none #{BUTTON_DISABLED} " \
+      "motion-safe:lc-enabled:hover:-translate-y-px motion-safe:lc-enabled:active:translate-y-px active:shadow-none #{BUTTON_DISABLED} " \
       "[&_svg]:block [&_svg:not([class*='size-'])]:size-[1.1em] [&_svg]:shrink-0"
 
     # Height comes from the shared control sizes; an icon trims the padding on its side.
@@ -20,18 +21,26 @@ module Lostcoords::Ui
       lg: "#{TailwindHelper::CONTROL_SIZES[:lg]} px-5 has-[>[data-icon=inline-start]]:ps-4 has-[>[data-icon=inline-end]]:pe-4 text-body font-medium"
     }.freeze
 
+    # One hover model. A filled control darkens its own fill by 6% of its ink on hover and press, and
+    # keeps that fill while what it opens is open (aria-expanded). A ghost control has no fill to darken,
+    # so it takes --accent, the hover fill of rows and menu items.
+    # Written out whole, so Tailwind finds every class in this source.
     BUTTON_HOVER =
-      "not-disabled:hover:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] " \
-      "not-disabled:active:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))]"
+      "lc-enabled:hover:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] " \
+      "lc-enabled:active:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] " \
+      "aria-expanded:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))]"
+    GHOST_HOVER =
+      "lc-enabled:hover:bg-(--lc-button-bg,var(--accent)) lc-enabled:active:bg-(--lc-button-bg,var(--accent)) " \
+      "aria-expanded:bg-(--lc-button-bg,var(--accent)) lc-enabled:hover:text-(--lc-button-ink,var(--foreground)) aria-expanded:text-(--lc-button-ink,var(--foreground))"
 
     BUTTON_VARIANTS = {
       primary: "border border-transparent [--lc-button-bg:var(--primary)] [--lc-button-ink:var(--primary-foreground)] bg-(--lc-button-bg) text-(--lc-button-ink) #{BUTTON_HOVER}",
       secondary: "border border-transparent [--lc-button-bg:var(--secondary)] [--lc-button-ink:var(--secondary-foreground)] bg-(--lc-button-bg) text-(--lc-button-ink) #{BUTTON_HOVER}",
       outline: "border border-border bg-transparent text-(--lc-button-ink,var(--foreground)) #{BUTTON_HOVER}",
       glass: "[--lc-button-bg:var(--_lc-glass-fill)] text-(--lc-button-ink,var(--foreground)) #{BUTTON_HOVER}",
-      ghost: "border border-transparent bg-transparent text-muted-foreground not-disabled:hover:text-(--lc-button-ink,var(--foreground)) #{BUTTON_HOVER}",
+      ghost: "border border-transparent bg-transparent text-muted-foreground #{GHOST_HOVER}",
       # The page's own fill, for a quiet control sitting on a card.
-      inset: "border border-transparent [--lc-button-bg:var(--background)] bg-(--lc-button-bg) text-muted-foreground not-disabled:hover:text-(--lc-button-ink,var(--foreground)) #{BUTTON_HOVER}",
+      inset: "border border-transparent [--lc-button-bg:var(--background)] bg-(--lc-button-bg) text-muted-foreground lc-enabled:hover:text-(--lc-button-ink,var(--foreground)) #{BUTTON_HOVER}",
       destructive: "border border-transparent [--lc-button-bg:color-mix(in_oklab,var(--destructive)_60%,black)] [--lc-button-ink:#fff] bg-(--lc-button-bg) text-(--lc-button-ink) #{BUTTON_HOVER}"
     }.freeze
 
@@ -52,32 +61,50 @@ module Lostcoords::Ui
       }
     }.freeze
 
+    # A button that shows a value and opens a menu, listbox or dialog to change it: its content is the
+    # current value, then a chevron that turns while the popup is open (aria-expanded). It never takes
+    # aria-pressed and never turns primary while open.
     SELECT_TRIGGER_BASE =
-      "inline-flex items-center justify-start gap-related min-w-0 max-w-full ps-4 pe-3 rounded-pill border " \
-      "font-sans text-base text-start text-foreground whitespace-nowrap no-underline cursor-pointer " \
+      "inline-flex items-center justify-start gap-related min-w-0 max-w-full rounded-pill border " \
+      "font-sans text-start whitespace-nowrap no-underline cursor-pointer " \
       "transition-[background-color,border-color,color] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
       "lc-disabled:cursor-not-allowed lc-pending:cursor-progress lc-disabled:text-[color-mix(in_oklab,var(--foreground)_38%,transparent)] " \
-      "[&_svg]:block [&_svg]:shrink-0 " \
-      "[&>[data-icon=inline-end]]:ms-auto [&>[data-icon=inline-end]]:size-5 [&>[data-icon=inline-end]]:text-muted-foreground " \
+      "[&_svg]:block [&_svg]:shrink-0 [&>[data-icon=inline-start]]:size-[1.1em] [&>[data-icon=inline-start]]:text-muted-foreground " \
+      "[&>[data-icon=inline-end]]:ms-auto [&>[data-icon=inline-end]]:text-muted-foreground " \
       "motion-safe:[&>[data-icon=inline-end]]:transition-transform motion-safe:[&>[data-icon=inline-end]]:duration-(--lc-motion-quick) " \
       "aria-expanded:[&>[data-icon=inline-end]]:rotate-180"
 
-    # :outline reads as a field, like lc_select. :filled is a secondary pill with no edge, for a
-    # compact choice in a header or toolbar that sits beside filled buttons and toggles.
+    # :filled is the picker pill, for a compact value in a toolbar, header or sheet: the secondary fill,
+    # 14px labels, the button hover. :field reads as a form field, outlined like lc_input, for a value
+    # among text fields. :ghost has no fill until hovered or open (--accent), for a menu whose trigger is
+    # a title or a nav label. A picked filter (data-active) fills with primary-soft.
     SELECT_TRIGGER_VARIANTS = {
-      outline: "border-input bg-transparent " \
-        "not-disabled:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] aria-expanded:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)]",
-      filled: "border-transparent [--lc-button-bg:var(--secondary)] bg-(--lc-button-bg) text-secondary-foreground " \
-        "not-disabled:hover:bg-[color-mix(in_oklab,var(--lc-button-bg)_94%,var(--foreground))] aria-expanded:bg-[color-mix(in_oklab,var(--lc-button-bg)_94%,var(--foreground))] " \
-        "lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_10%,transparent)]"
+      filled: "border-transparent [--lc-button-bg:var(--secondary)] bg-(--lc-button-bg) text-foreground text-label #{BUTTON_HOVER} " \
+        "lc-disabled:[--lc-button-bg:color-mix(in_oklab,var(--foreground)_10%,transparent)] [&>[data-icon=inline-end]]:size-4 " \
+        "data-active:[--lc-button-bg:color-mix(in_oklab,var(--primary)_12%,var(--background))] data-active:text-primary-soft-foreground " \
+        "data-active:[&>[data-icon]]:text-current",
+      field: "rounded-xl lc-squircle border-input bg-transparent text-foreground text-base [&>[data-icon=inline-end]]:size-5 " \
+        "lc-enabled:hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)] aria-expanded:border-[color-mix(in_oklab,var(--input),var(--foreground)_22%)]",
+      ghost: "border-transparent bg-transparent text-foreground text-label [&>[data-icon=inline-end]]:size-4 " \
+        "lc-enabled:hover:bg-accent lc-enabled:active:bg-accent aria-expanded:bg-accent " \
+        "data-active:bg-primary-soft data-active:text-primary-soft-foreground data-active:[&>[data-icon]]:text-current"
     }.freeze
+
+    # The chevron side is a step tighter than the label side, as on a button with a trailing icon.
+    SELECT_TRIGGER_PADDING = {
+      sm: "ps-3 pe-2 has-[>[data-icon=inline-start]]:ps-2.5",
+      md: "ps-4 pe-3 has-[>[data-icon=inline-start]]:ps-3.5",
+      lg: "ps-5 pe-4 has-[>[data-icon=inline-start]]:ps-4"
+    }.freeze
+
+    SELECT_TRIGGER_POPUPS = %i[menu listbox dialog].freeze
 
     SPLIT_BUTTON_BASE = "relative inline-flex max-w-full min-w-0 items-stretch"
 
     SPLIT_BUTTON_ACTION = "min-w-0 flex-1 rounded-e-none border-e-0"
 
     # The two halves press as one pill, so neither lifts on its own.
-    SPLIT_BUTTON_PART = "motion-safe:not-disabled:hover:translate-y-0 motion-safe:not-disabled:active:translate-y-0"
+    SPLIT_BUTTON_PART = "motion-safe:lc-enabled:hover:translate-y-0 motion-safe:lc-enabled:active:translate-y-0"
 
     SPLIT_BUTTON_TOGGLE =
       "shrink-0 px-0 rounded-s-none aria-expanded:bg-[color-mix(in_oklab,var(--lc-button-bg,var(--secondary))_94%,var(--lc-button-ink,var(--foreground)))] [&_svg]:size-4 " \
@@ -96,9 +123,13 @@ module Lostcoords::Ui
       "lc-press inline-grid place-items-center shrink-0 border-0 bg-transparent " \
       "text-muted-foreground cursor-pointer no-underline " \
       "transition-[background-color,color,transform,scale] duration-(--lc-motion-quick) ease-(--lc-ease-out) " \
-      "not-disabled:hover:text-(--lc-button-ink,var(--foreground)) #{BUTTON_HOVER} " \
+      "lc-enabled:hover:text-(--lc-button-ink,var(--foreground)) aria-expanded:text-(--lc-button-ink,var(--foreground)) " \
       "#{BUTTON_DISABLED} " \
       "[&_svg]:block [&_svg]:shrink-0"
+
+    # A glass icon button is the floating action button: it lifts off the page with the large shadow.
+    # The app positions it.
+    ICON_BUTTON_FLOATING = "[--lc-glass-shadow:var(--lc-glass-rim),var(--lc-shadow-lg)]"
 
     ICON_BUTTON_SHAPES = {
       square: "rounded-xl lc-squircle",
@@ -122,7 +153,7 @@ module Lostcoords::Ui
     ICON_BUTTON_QUIET =
       "focus-visible:text-foreground aria-expanded:text-foreground " \
       "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-(--lc-motion-control) motion-safe:[&_svg]:ease-(--lc-ease-out-expo) " \
-      "motion-safe:not-disabled:hover:[&_svg]:scale-125 motion-safe:focus-visible:[&_svg]:scale-125 motion-safe:aria-expanded:[&_svg]:scale-125"
+      "motion-safe:lc-enabled:hover:[&_svg]:scale-125 motion-safe:focus-visible:[&_svg]:scale-125 motion-safe:aria-expanded:[&_svg]:scale-125"
 
     def lc_button_class(variant: :primary, tone: :default, size: :md, block: false, extra: nil)
       variant = lc_option!(:variant, variant, BUTTON_VARIANTS.keys)
@@ -139,12 +170,11 @@ module Lostcoords::Ui
       )
     end
 
-    # A button that reads as a select: start-aligned content and a trailing chevron that turns while
-    # aria-expanded is true. Use it for buttons that open a menu or picker.
-    def lc_select_trigger_class(variant: :outline, size: :md, block: false, extra: nil)
+    # The look of lc_select_trigger, for markup it cannot render.
+    def lc_select_trigger_class(variant: :filled, size: :md, block: false, extra: nil)
       variant = lc_option!(:variant, variant, SELECT_TRIGGER_VARIANTS.keys)
       size = lc_option!(:size, size, TailwindHelper::CONTROL_SIZES.keys)
-      lc_tw(SELECT_TRIGGER_BASE, SELECT_TRIGGER_VARIANTS.fetch(variant), TailwindHelper::CONTROL_SIZES.fetch(size), ("w-full" if block), extra)
+      lc_tw(SELECT_TRIGGER_BASE, TailwindHelper::CONTROL_SIZES.fetch(size), SELECT_TRIGGER_PADDING.fetch(size), SELECT_TRIGGER_VARIANTS.fetch(variant), ("w-full" if block), extra)
     end
 
     # The base is already a ghost button, so variant: :ghost adds nothing; tone: recolours any variant.
@@ -159,8 +189,8 @@ module Lostcoords::Ui
         ICON_BUTTON_SHAPES.fetch(shape),
         ICON_BUTTON_SIZES.fetch(size),
         ICON_BUTTON_ICON_SIZES.fetch(icon_size),
-        (lc_glass_class(shape: :bar) if variant == :glass),
-        (BUTTON_VARIANTS.fetch(variant) unless variant == :ghost),
+        (lc_glass_class(shape: :bar, extra: ICON_BUTTON_FLOATING) if variant == :glass),
+        (variant == :ghost ? GHOST_HOVER : BUTTON_VARIANTS.fetch(variant)),
         BUTTON_TONES.fetch(tone).fetch(variant),
         extra
       )

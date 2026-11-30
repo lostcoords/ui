@@ -145,12 +145,12 @@ module Lostcoords::Ui
 
     test "a trigger part renders its own element with the panel's wiring merged in" do
       html = fragment(@view.lc_menu(id: "members", label: "Member") do |menu|
-        menu.trigger(class: "w-48", data: { action: "click->stats#track" }) { |attrs| @view.lc_select_trigger("All members", size: :sm, **attrs) }
+        menu.trigger(class: "w-48", data: { action: "click->stats#track" }) { |attrs| @view.lc_select_trigger("All members", label: "Member", popup: :menu, size: :sm, **attrs) }
         @view.lc_menu_option("Alex")
       end)
       trigger = html.at_css("button#members-trigger")
       assert_equal "select-trigger", trigger["data-slot"]
-      assert_equal "All members", trigger.text
+      assert_equal "Member: All members", trigger.text
       assert_equal "menu", trigger["aria-haspopup"]
       assert_equal "false", trigger["aria-expanded"]
       assert_equal "members", trigger["aria-controls"]
@@ -175,7 +175,7 @@ module Lostcoords::Ui
       erb = <<~ERB
         <%= lc_menu id: "cat", label: "Category" do |menu| %>
           <% menu.trigger do |attrs| %>
-            <%= lc_select_trigger(**attrs) do %><strong>Food</strong><% end %>
+            <%= lc_select_trigger(label: "Category", popup: :menu, **attrs) do %><strong>Food</strong><% end %>
           <% end %>
           <%= lc_menu_option "Travel" %>
         <% end %>

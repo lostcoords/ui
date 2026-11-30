@@ -32,6 +32,35 @@
     }
   }
 
+  /* The round check: an outlined circle in the field edge (3:1 on the page and a card), filled with
+     --primary and a check mark when checked. A data-URI image can't read a variable, so the mark
+     comes from --lc-check-mark, white in light and the dark page color in dark, to match
+     --primary-foreground; a host that recolors --primary-foreground sets it too. */
+  .lc-checkbox-round {
+    appearance: none;
+    flex: none;
+    border: calc(var(--spacing) * 0.375) solid var(--input);
+    background-color: transparent;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 70%;
+    transition:
+      background-color var(--lc-motion-quick) var(--lc-ease-out),
+      border-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    &:checked, &:indeterminate {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      background-image: var(--lc-check-mark);
+    }
+
+    &:indeterminate { background-image: var(--lc-check-mixed); }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+    }
+  }
+
   /* Rails wraps invalid controls in .field_with_errors; library controls ignore the wrapper. */
   .field_with_errors:has(> [data-slot]) {
     display: contents;

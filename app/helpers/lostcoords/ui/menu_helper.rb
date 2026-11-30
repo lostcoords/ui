@@ -25,7 +25,7 @@ module Lostcoords::Ui
       "lc-menu__item lc-press [--lc-press-scale:0.98] group/option grid col-span-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 w-full " \
       "min-h-control-md px-3 py-1.5 rounded-2xl lc-squircle border-none bg-transparent text-start font-sans text-label text-foreground " \
       "no-underline cursor-pointer transition-[background-color] duration-120 [--lc-avatar-size:--spacing(7)] " \
-      "hover:bg-accent focus-visible:bg-accent focus-visible:outline-none " \
+      "hover:bg-accent focus-visible:bg-accent focus-visible:lc-focus-ring-inset " \
       "lc-disabled:text-muted-foreground lc-disabled:cursor-not-allowed lc-pending:cursor-progress disabled:hover:bg-transparent"
 
     MENU_OPTION_TONES = {
@@ -60,8 +60,10 @@ module Lostcoords::Ui
 
     # trigger: :icon renders a quiet icon button named by label; rendered HTML becomes the content
     # of a custom trigger, also named by label. trigger_variant: and trigger_size: style the trigger.
+    # The default :button trigger is a menu button: the label, then a chevron that turns while open.
+    # It names an action menu; a trigger that shows a value is lc_select_trigger in a trigger part.
     def lc_menu(id:, label: lc_t("lostcoords.ui.menu.label"), align: :end, side: :bottom, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
-      default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size)
+      default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, chevron: true)
       lc_panel(id: id, label: label, controller: "lc-menu", role: "menu", classes: lc_menu_popover_class(align: align, side: side), attributes: lc_attributes({ data: { slot: "menu" } }, attributes),
         default_trigger: default_trigger, trigger_attributes: trigger_attributes, wrapper_attributes: wrapper_attributes, &block)
     end
@@ -119,7 +121,11 @@ module Lostcoords::Ui
 
     private
     # The default trigger as a callable that takes the panel's wiring, or nil for trigger: false.
-    def lc_panel_trigger(label, trigger, icon, variant, size)
+    MENU_BUTTON_CHEVRON =
+      "motion-safe:[&>[data-icon=inline-end]]:transition-transform motion-safe:[&>[data-icon=inline-end]]:duration-(--lc-motion-quick) " \
+      "aria-expanded:[&>[data-icon=inline-end]]:rotate-180 [&>[data-icon=inline-end]]:size-4 [&>[data-icon=inline-end]]:opacity-70"
+
+    def lc_panel_trigger(label, trigger, icon, variant, size, chevron: false)
       return if trigger == false
 
       size = lc_option!(:trigger_size, size, ButtonHelper::BUTTON_SIZES.keys)
@@ -127,7 +133,11 @@ module Lostcoords::Ui
       custom = trigger.is_a?(String) && trigger.html_safe?
       kind = custom ? :custom : lc_option!(:trigger, trigger, MENU_TRIGGERS)
       lambda do |wiring|
-        next lc_button(label, variant: variant, size: size, **wiring) if kind == :button
+        if kind == :button
+          next lc_button(label, variant: variant, size: size, **wiring) unless chevron
+
+          next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **lc_attributes({ class: MENU_BUTTON_CHEVRON }, wiring))
+        end
 
         content = custom ? trigger : lc_icon(icon, options: { "aria-hidden": true })
         icon_button = { type: "button", class: lc_icon_button_class(shape: :circle, size: size, extra: ButtonHelper::ICON_BUTTON_QUIET), aria: { label: label }, data: { slot: "icon-button" } }

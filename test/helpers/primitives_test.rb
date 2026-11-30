@@ -147,12 +147,17 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { @view.lc_button("Save", tone: :warning) }
     end
 
-    test "select triggers are buttons with a start-aligned label and a decorative trailing chevron" do
-      trigger = fragment(@view.lc_select_trigger("<All members>", size: :sm, block: true, aria: { expanded: false })).at_css("button")
+    test "select triggers show a value, name what it is and declare what they open" do
+      trigger = fragment(@view.lc_select_trigger("<EUR>", label: "Currency", popup: :menu, size: :sm, block: true)).at_css("button")
       assert_equal "button", trigger["type"]
       assert_equal "select-trigger", trigger["data-slot"]
+      assert_equal "filled", trigger["data-variant"]
+      assert_equal "menu", trigger["aria-haspopup"]
       assert_equal "false", trigger["aria-expanded"]
-      assert_equal "<All members>", trigger.at_css("span.truncate").text
+      assert_nil trigger["aria-pressed"]
+      assert_equal "Currency: <EUR>", trigger.text
+      assert_equal "Currency: ", trigger.at_css("span.sr-only").text
+      assert_equal "<EUR>", trigger.at_css("span.truncate").text
       chevron = trigger.element_children.last
       assert_equal "inline-end", chevron["data-icon"]
       assert_equal "true", chevron["aria-hidden"]
@@ -160,26 +165,45 @@ module Lostcoords::Ui
       assert_includes classes, "justify-start"
       assert_includes classes, "h-control-sm"
       assert_includes classes, "w-full"
+      assert_includes classes, "text-label"
 
-      html = @view.lc_select_trigger { @view.tag.strong("Alex") }
-      assert_equal %w[strong svg], fragment(html).at_css("button").element_children.map(&:name)
-      assert_raises(ArgumentError) { @view.lc_select_trigger("All", size: :xl) }
+      dialog = fragment(@view.lc_select_trigger(label: "Currency", popup: :dialog) { @view.tag.strong("JPY") }).at_css("button")
+      assert_equal "dialog", dialog["aria-haspopup"]
+      assert_equal %w[span strong svg], dialog.element_children.map(&:name)
+
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :menu, size: :xl) }
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", popup: :menu) }
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member") }
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :tooltip) }
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "", popup: :menu) }
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :menu, aria: { pressed: false }) }
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :menu, aria: { label: "All members" }) }
+      assert_raises(ArgumentError) { @view.lc_select_trigger("All", label: "Member", popup: :dialog, aria: { haspopup: "menu" }) }
     end
 
-    test "a filled select trigger is a secondary pill with no outline" do
-      outline = fragment(@view.lc_select_trigger("EUR")).at_css("button")
-      assert_nil outline["data-variant"]
-      assert_includes outline["class"].split, "border-input"
-
-      filled = fragment(@view.lc_select_trigger("EUR", variant: :filled, size: :sm)).at_css("button")
-      assert_equal "filled", filled["data-variant"]
+    test "select triggers come filled, as a field or as a ghost, and mark a picked filter" do
+      filled = fragment(@view.lc_select_trigger("EUR", label: "Currency", popup: :menu)).at_css("button")
       classes = filled["class"].split
       assert_includes classes, "border-transparent"
       assert_includes classes, "[--lc-button-bg:var(--secondary)]"
       assert_includes classes, "bg-(--lc-button-bg)"
       assert_not_includes classes, "border-input"
-      assert_not_includes classes, "bg-transparent"
-      assert_raises(ArgumentError) { @view.lc_select_trigger("EUR", variant: :ghost) }
+      assert classes.none? { |name| name.include?("primary)") && !name.start_with?("data-active:") }, "an open trigger never turns primary"
+
+      field = fragment(@view.lc_select_trigger("All", label: "Member", popup: :listbox, variant: :field)).at_css("button")
+      assert_equal "field", field["data-variant"]
+      assert_includes field["class"].split, "border-input"
+      assert_includes field["class"].split, "rounded-xl"
+      assert_includes field["class"].split, "text-base"
+
+      ghost = fragment(@view.lc_select_trigger("English", label: "Language", popup: :menu, variant: :ghost, icon: "language")).at_css("button")
+      assert_includes ghost["class"].split, "aria-expanded:bg-accent"
+      assert_includes ghost["class"].split, "lc-enabled:hover:bg-accent"
+      assert_equal "inline-start", ghost.at_css("svg")["data-icon"]
+
+      picked = fragment(@view.lc_select_trigger("May", label: "Period", popup: :menu, active: true)).at_css("button")
+      assert_equal "true", picked["data-active"]
+      assert_raises(ArgumentError) { @view.lc_select_trigger("EUR", label: "Currency", popup: :menu, variant: :outline) }
     end
 
     test "split buttons join an action and a menu toggle into one pill for every variant and size" do

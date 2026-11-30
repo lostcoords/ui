@@ -85,16 +85,20 @@ async function _verifyButtons(page) {
     )
   }
 
-  const select = await preview("All members").evaluate((stage) => {
-    const trigger = stage.querySelector("[data-slot=select-trigger]")
+  // The value trigger: one component for every control that shows a value and opens a chooser.
+  const stage = preview("All members")
+  const select = await stage.evaluate((stage) => {
+    const trigger = stage.querySelector("[data-slot=select-trigger][data-variant=field]")
     const box = trigger.getBoundingClientRect()
-    const label = trigger.querySelector("span").getBoundingClientRect()
+    const label = trigger.querySelector("span.truncate").getBoundingClientRect()
     const chevron = trigger.querySelector("[data-icon=inline-end]").getBoundingClientRect()
+    const pill = stage.querySelector("[data-slot=select-trigger][data-variant=filled]")
     return {
-      height: box.height,
       labelInset: label.left - box.left,
       chevronInset: box.right - chevron.right,
-      fontSize: getComputedStyle(trigger).fontSize,
+      fieldFont: getComputedStyle(trigger).fontSize,
+      pillFont: getComputedStyle(pill).fontSize,
+      pillWeight: getComputedStyle(pill).fontWeight,
     }
   })
   verify(
@@ -105,28 +109,77 @@ async function _verifyButtons(page) {
     select.chevronInset < 16,
     `the select trigger chevron sits at the inline end (${select.chevronInset}px)`,
   )
-  verify(select.fontSize === "16px", "the select trigger keeps field text at 16px")
-
-  const selectTrigger = preview("All members").locator("[data-slot=select-trigger]").first()
-  await selectTrigger.click()
+  verify(select.fieldFont === "16px", "a field select trigger keeps field text at 16px")
   verify(
-    (await selectTrigger.getAttribute("aria-expanded")) === "true",
-    "the select trigger opens its menu",
+    select.pillFont === "14px" && select.pillWeight === "500",
+    `a filled select trigger labels at 14px / 500 (${select.pillFont} / ${select.pillWeight})`,
+  )
+
+  // Semantics: the name says what the value is, aria-haspopup says what opens, no aria-pressed.
+  const currency = page.getByRole("button", { name: "Currency: EUR", exact: true })
+  verify(
+    (await currency.count()) === 1,
+    "a select trigger is named by what it is and its value (Currency: EUR)",
+  )
+  const semantics = await stage.evaluate((stage) =>
+    [...stage.querySelectorAll("[data-slot=select-trigger]")].map((trigger) => ({
+      popup: trigger.getAttribute("aria-haspopup"),
+      expanded: trigger.getAttribute("aria-expanded"),
+      pressed: trigger.hasAttribute("aria-pressed"),
+    })),
+  )
+  verify(
+    semantics.every(
+      (t) =>
+        ["menu", "listbox", "dialog"].includes(t.popup) && t.expanded === "false" && !t.pressed,
+    ),
+    `every select trigger declares its popup, starts collapsed and never takes aria-pressed: ${JSON.stringify(semantics)}`,
+  )
+  verify(
+    semantics.some((t) => t.popup === "dialog"),
+    "a select trigger that opens a long list declares a dialog",
+  )
+
+  // Keyboard: Enter opens the menu with focus inside, Escape closes it and returns focus.
+  await currency.focus()
+  await page.keyboard.press("Enter")
+  await page.waitForFunction(() =>
+    document.activeElement?.getAttribute("role")?.startsWith("menuitem"),
+  )
+  verify(
+    (await currency.getAttribute("aria-expanded")) === "true",
+    "Enter opens a select trigger's menu and marks it expanded",
   )
   await page.keyboard.press("Escape")
+  await page.waitForFunction(() => document.activeElement?.dataset.slot === "select-trigger")
+  verify(
+    (await currency.getAttribute("aria-expanded")) === "false",
+    "Escape closes the menu and returns focus to the trigger",
+  )
 
-  // The filled trigger: the secondary fill, no outline, darker on hover and while open.
-  const filled = preview("All members").locator("[data-slot=select-trigger][data-variant=filled]")
-  const filledLook = async () =>
-    filled.evaluate((trigger) => {
+  // Looks: filled is the secondary fill with no edge, darker on hover and while open, never primary;
+  // a picked filter fills with primary-soft; ghost hovers --accent.
+  const filled = stage.locator("[data-slot=select-trigger][data-variant=filled]").first()
+  const ghost = stage.locator("[data-slot=select-trigger][data-variant=ghost]")
+  const look = async (locator) =>
+    locator.evaluate((trigger) => {
       for (const animation of trigger.getAnimations()) animation.finish()
+      const probe = (value) => {
+        const element = document.createElement("i")
+        element.style.color = value
+        trigger.parentElement.append(element)
+        const color = getComputedStyle(element).color
+        element.remove()
+        return color
+      }
       const style = getComputedStyle(trigger)
-      const probe = document.createElement("i")
-      probe.style.color = "var(--secondary)"
-      trigger.parentElement.append(probe)
-      const secondary = getComputedStyle(probe).color
-      probe.remove()
-      return { fill: style.backgroundColor, edge: style.borderTopColor, secondary }
+      return {
+        fill: style.backgroundColor,
+        edge: style.borderTopColor,
+        secondary: probe("var(--secondary)"),
+        accent: probe("var(--accent)"),
+        primary: probe("var(--primary)"),
+      }
     })
   const startTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"))
   for (const theme of ["light", "dark"]) {
@@ -134,22 +187,36 @@ async function _verifyButtons(page) {
       document.documentElement.dataset.theme = theme
     }, theme)
     await page.mouse.move(0, 0)
-    const rest = await filledLook()
+    const rest = await look(filled)
     verify(
       rest.fill === rest.secondary && rest.edge === "rgba(0, 0, 0, 0)",
       `${theme}: a filled select trigger has the secondary fill and no outline`,
     )
     await filled.hover()
-    const hovered = await filledLook()
+    const hovered = await look(filled)
     verify(hovered.fill !== rest.fill, `${theme}: a filled select trigger darkens on hover`)
     await page.mouse.move(0, 0)
     await filled.click()
-    const open = await filledLook()
+    const open = await look(filled)
     verify(
-      (await filled.getAttribute("aria-expanded")) === "true" && open.fill !== rest.fill,
-      `${theme}: a filled select trigger opens its menu and keeps the pressed fill`,
+      (await filled.getAttribute("aria-expanded")) === "true" &&
+        open.fill === hovered.fill &&
+        open.fill !== open.primary,
+      `${theme}: an open select trigger keeps the hover fill, never primary`,
     )
     await page.keyboard.press("Escape")
+    const picked = await look(stage.locator("[data-slot=select-trigger][data-active]"))
+    verify(
+      picked.fill !== rest.fill && picked.fill !== picked.primary,
+      `${theme}: a picked filter trigger fills with primary-soft`,
+    )
+    await ghost.hover()
+    const ghostHover = await look(ghost)
+    verify(
+      ghostHover.fill === ghostHover.accent,
+      `${theme}: a ghost select trigger hovers --accent`,
+    )
+    await page.mouse.move(0, 0)
   }
   await page.evaluate((theme) => {
     if (theme === null) document.documentElement.removeAttribute("data-theme")

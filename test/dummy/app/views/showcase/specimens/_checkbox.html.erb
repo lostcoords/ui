@@ -2,4 +2,6 @@
   <%= lc_checkbox "Email me about comments", name: "notify[comments]", checked: true %>
   <%= lc_checkbox "Weekly digest", name: "notify[digest]", hint: "A summary every Monday." %>
   <%= lc_checkbox "Product news", name: "notify[news]", disabled: true %>
+  <%= lc_checkbox "Ada splits this bill", name: "split[ada]", shape: :round, checked: true %>
+  <%= lc_checkbox "Grace splits this bill", name: "split[grace]", shape: :round %>
 <% end %>

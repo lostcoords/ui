@@ -14,7 +14,7 @@ module Lostcoords::Ui
       assert_equal "primary", badge["data-tone"]
       assert_includes classes, "rounded-full"
       assert_includes classes, "px-2.5"
-      assert_includes classes, "text-primary"
+      assert_includes classes, "text-primary-soft-foreground"
       assert_not_includes classes, "rounded-lg"
       assert_not_includes classes, "px-2"
       assert_equal @view.lc_badge_class, @view.lc_badge_class(shape: :rounded)

@@ -30,6 +30,7 @@
     border-radius: var(--lc-toggle-item-radius);
     corner-shape: inherit;
     background-color: var(--color-background);
+    box-shadow: 0 0 0 calc(var(--spacing) * 0.25) var(--lc-toggle-edge), var(--lc-shadow-sm);
     pointer-events: none;
   }
 
@@ -39,9 +40,10 @@
     }
   }
 
-  /* Unlayered, so it wins over the items' own aria-*:bg-background utilities. */
+  /* Unlayered, so it wins over the items' own aria-*:bg-background and edge utilities. */
   .lc-toggle-group .lc-toggle-group-item {
     background-color: transparent;
+    box-shadow: none;
   }
 
   .lc-toggle-group
@@ -54,5 +56,31 @@
       .lc-toggle-group-item-active
     ) {
     anchor-name: --lc-toggle-current;
+  }
+}
+
+/* Forced-colors mode drops fills and shadows, so the selected segment draws a highlight border. */
+@media (forced-colors: active) {
+  .lc-toggle-group .lc-toggle-group-item:is(
+      [aria-current]:not([aria-current="false"]),
+      [aria-selected="true"],
+      [aria-checked="true"],
+      [aria-pressed="true"],
+      :has(input:checked),
+      .lc-toggle-group-item-active
+    ) {
+    border: calc(var(--spacing) * 0.5) solid Highlight;
+  }
+
+  .lc-toggle-group::after { display: none; }
+
+  /* A selected chip's primary fill is dropped too. */
+  :is([data-slot="toggle"], [data-slot="toggle-group-item"]):not(.lc-toggle-group-item):is(
+      [aria-current]:not([aria-current="false"]),
+      [aria-checked="true"],
+      [aria-pressed="true"],
+      :has(input:checked)
+    ) {
+    border: calc(var(--spacing) * 0.5) solid Highlight;
   }
 }

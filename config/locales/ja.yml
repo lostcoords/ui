@@ -19,6 +19,8 @@ ja:
         accept: "OK"
       menu:
         label: "操作"
+      select_trigger:
+        name: "%{label}："
       popover:
         trigger: "パネルを開く"
       toc:

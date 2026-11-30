@@ -3,13 +3,11 @@
      same rhythm to everything inside it. */
 
   /* Fills that are muted on the page (choice tiles, alerts, neutral badges,
-     skeletons) switch to the page background, toggle group tracks, secondary
-     buttons and pills to the accent fill, so they stay visible on the card.
-     Fields are outlined and need nothing. List rows are card surfaces too. */
+     skeletons) switch to the page background, so they stay visible on the card.
+     Fields are outlined, toggle tracks are a tint and secondary fills sit a step
+     above the hover fill, so those need nothing. List rows are card surfaces too. */
   .lc-card, .lc-list-row {
     --lc-tile-bg: var(--background);
-    --lc-track-bg: var(--accent);
-    --secondary: var(--accent);
     --lc-avatar-cutout: var(--lc-card-bg, var(--card));
   }
 

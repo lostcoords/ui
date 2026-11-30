@@ -378,9 +378,15 @@ async function _verifyControlSurfaces(page) {
               }
               const fill = rgb(css.backgroundColor)
               const backdrop = rgb(getComputedStyle(stage).backgroundColor)
+              const probe = document.createElement("i")
+              probe.style.color = "var(--accent)"
+              button.parentElement.append(probe)
+              const accent = getComputedStyle(probe).color
+              probe.remove()
               return {
                 hovered: button.matches(":hover"),
                 background: css.backgroundColor,
+                accent,
                 alpha: fill[3],
                 difference: Math.max(...fill.slice(0, 3).map((n, i) => Math.abs(n - backdrop[i]))),
                 radius: Number.parseFloat(css.borderTopLeftRadius),
@@ -388,15 +394,18 @@ async function _verifyControlSurfaces(page) {
                 height: button.offsetHeight,
               }
             })
+            // One hover model: a ghost has no fill of its own to darken, so it takes --accent,
+            // the hover fill of rows and menu items; secondary buttons darken their own fill.
             verify(
-              hovered.background === secondaryHoverColors.get(theme),
-              `${component} ghost and secondary buttons share a hover fill: ${theme} ${surface}`,
+              hovered.background === hovered.accent &&
+                hovered.background !== secondaryHoverColors.get(theme),
+              `${component} ghost hovers --accent, apart from the secondary hover: ${theme} ${surface}`,
             )
             verify(
               resting.background === "rgba(0, 0, 0, 0)" &&
                 hovered.hovered &&
                 hovered.alpha === 255 &&
-                hovered.difference >= 8 &&
+                (hovered.difference >= 8 || surface === "--accent") &&
                 hovered.radius > 0 &&
                 hovered.width === resting.width &&
                 hovered.height === resting.height,

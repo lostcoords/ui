@@ -37,6 +37,14 @@
     @apply lc-focus-ring;
   }
 
+  /* Forced-colors mode repaints the ring in the system highlight, so it stays visible there. */
+  @media (forced-colors: active) {
+    :is(a, button, input, textarea, select, summary, [tabindex]:not(dialog)):focus-visible:not([data-lc-focus-quiet]),
+    label:has(input.sr-only:focus-visible, + input.sr-only:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+
   dialog:focus-visible, [data-lc-focus-quiet]:focus-visible { outline: none; }
 
   :where(code):not(:where(pre code)) {

@@ -7,7 +7,7 @@
     <%= lc_menu_option "Remove", icon: "trash", href: "/components/menu.html", method: :delete, tone: :destructive %>
   <% end %>
   <%= lc_menu id: "EXAMPLE_ID-currency-menu", label: "Currency", align: :start do |menu| %>
-    <% menu.trigger { |attrs| lc_select_trigger "Euro", **attrs } %>
+    <% menu.trigger { |attrs| lc_select_trigger "Euro", label: "Currency", popup: :menu, **attrs } %>
     <%= lc_menu_group "Suggested", id: "EXAMPLE_ID-suggested" do %>
       <%= lc_menu_option "Euro", hint: "EUR", leading: tag.span("€"), checked: true %>
       <%= lc_menu_option "Japanese yen", hint: "JPY", leading: tag.span("¥"), checked: false %>

@@ -10,7 +10,11 @@ module Lostcoords::Ui
 
     NAV_LINK = "flex min-w-0 items-center gap-related rounded-xl lc-squircle no-underline transition-colors duration-(--lc-motion-quick) " \
       "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 " \
-      "group-data-[indicator]/nav:relative group-data-[indicator]/nav:aria-[current=page]:bg-transparent"
+      "group-data-[indicator]/nav:relative group-data-[indicator]/nav:aria-[current=page]:bg-transparent group-data-[indicator]/nav:aria-[current=page]:shadow-none"
+
+    # The current link of a dock, where every label is already semibold, takes an edge as well as its
+    # fill (--lc-toggle-edge, 3:1 against the bar, as on the selected segment), so it never rests on a
+    # faint fill alone. Classes are written out whole so Tailwind finds them in this source.
 
     # Each layout styles the list and its links; the indicator fill follows the links' corners.
     NAV_LAYOUTS = {
@@ -25,16 +29,16 @@ module Lostcoords::Ui
         indicator: "rounded-xl lc-squircle"
       },
       dock: {
-        list: "m-0 grid list-none grid-flow-col auto-cols-fr gap-0.5 rounded-pill p-tight",
-        link: "min-h-14 flex-col justify-center gap-0.5 rounded-pill px-0 text-caption font-semibold hover:bg-transparent [&_svg]:size-6",
-        indicator: "rounded-pill bg-(--lc-nav-dock-indicator,var(--lc-nav-indicator,var(--accent)))"
+        list: "m-0 grid list-none grid-flow-col auto-cols-[minmax(min-content,1fr)] gap-0.5 rounded-pill p-tight",
+        link: "min-h-14 flex-col justify-center gap-0.5 rounded-pill px-0 text-caption font-semibold hover:bg-transparent [&_svg]:size-6 aria-[current=page]:shadow-[0_0_0_1px_var(--lc-toggle-edge)]",
+        indicator: "rounded-pill bg-(--lc-nav-dock-indicator,var(--lc-nav-indicator,var(--accent))) shadow-[0_0_0_1px_var(--lc-toggle-edge)]"
       },
       responsive: {
-        list: "m-0 list-none p-0 max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-fr max-sm:gap-0.5 max-sm:rounded-pill max-sm:p-tight " \
+        list: "m-0 list-none p-0 max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-[minmax(min-content,1fr)] max-sm:gap-0.5 max-sm:rounded-pill max-sm:p-tight " \
           "sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:gap-tight",
         link: "justify-center max-sm:min-h-14 max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-pill max-sm:px-0 max-sm:text-caption " \
-          "max-sm:font-semibold max-sm:hover:bg-transparent max-sm:[&_svg]:size-6 sm:shrink-0 sm:[&_svg]:size-4.5",
-        indicator: "max-sm:rounded-pill max-sm:bg-(--lc-nav-dock-indicator,var(--lc-nav-indicator,var(--accent))) sm:rounded-xl lc-squircle"
+          "max-sm:font-semibold max-sm:hover:bg-transparent max-sm:[&_svg]:size-6 max-sm:aria-[current=page]:shadow-[0_0_0_1px_var(--lc-toggle-edge)] sm:shrink-0 sm:[&_svg]:size-4.5",
+        indicator: "max-sm:rounded-pill max-sm:bg-(--lc-nav-dock-indicator,var(--lc-nav-indicator,var(--accent))) max-sm:shadow-[0_0_0_1px_var(--lc-toggle-edge)] sm:rounded-xl lc-squircle"
       }
     }.freeze
     NAV_INDICATOR = "pointer-events-none absolute start-0 top-0 bg-(--lc-nav-indicator,var(--accent)) opacity-0 " \

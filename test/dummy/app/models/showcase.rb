@@ -265,9 +265,10 @@ module Showcase
       ]),
       Section.new(:list_group, "List group", "Grouped rows of settings, with a heading and footnote.", [
         Example.new(:list_group, "Settings", :bare),
+        Example.new(:row_link, "Row links in a card", :bare),
         Example.new(:list_field, "Form rows", :panel),
         Example.new(:list_choice, "Choice rows", :bare)
-      ], %i[lc_list_section lc_list_group lc_list_row lc_list_item lc_list_field]),
+      ], %i[lc_list_section lc_list_group lc_list_row lc_list_item lc_list_field lc_row_link]),
       Section.new(:emoji, "Emoji picker", "Search, categories and skin tones.", [
         Example.new(:html, "Emoji picker", :panel)
       ], %i[lc_emoji_picker])

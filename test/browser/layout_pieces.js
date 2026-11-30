@@ -181,16 +181,29 @@ async function _verifyLayoutPieces(page) {
   })
   verify(control, "a linked row's own controls sit above its link")
 
+  // Secondary fills sit a step above --accent everywhere, rows included, so a resting button never
+  // matches a hovered row.
   const surfaces = await page.evaluate(() => {
-    const root = document.documentElement
-    root.style.setProperty("--accent", "rgb(1, 2, 3)")
     const button = document.querySelector("[data-slot=list-row] [data-slot=button]")
     button.style.transition = "none"
-    const result = { button: getComputedStyle(button).backgroundColor }
-    root.style.removeProperty("--accent")
-    return result
+    const probe = (value) => {
+      const element = document.createElement("i")
+      element.style.color = value
+      button.parentElement.append(element)
+      const color = getComputedStyle(element).color
+      element.remove()
+      return color
+    }
+    return {
+      button: getComputedStyle(button).backgroundColor,
+      secondary: probe("var(--secondary)"),
+      accent: probe("var(--accent)"),
+    }
   })
-  verify(surfaces.button === "rgb(1, 2, 3)", "secondary buttons in rows fill with --accent")
+  verify(
+    surfaces.button === surfaces.secondary && surfaces.button !== surfaces.accent,
+    "secondary buttons in rows keep --secondary, apart from the --accent row hover",
+  )
 
   await visit("card")
   const field = await page.evaluate(() => {

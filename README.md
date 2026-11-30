@@ -82,7 +82,7 @@ html[data-theme="dark"] {
 }
 ```
 
-The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12` ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps. Each role points at a step: page 1 (white in light mode), cards 2, hover and secondary buttons 3, borders 6, field borders 7, secondary text 11, text 12. In dark mode each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow: page #151515, card #1d1d1d, border #414141, text #e5e5e5. Reach for a step yourself, such as `var(--lc-gray-8)` for a stronger border, rather than mixing a new gray.
+The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12` ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps. Each role points at a step: page 1 (white in light mode), cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, secondary text 11, text 12. In dark mode each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow: page #151515, card #1d1d1d, border #414141, text #e5e5e5. Reach for a step yourself, such as `var(--lc-gray-8)` for a stronger border, rather than mixing a new gray.
 
 A site keeps the default: a white page with gray cards and tiles. An app, such as a dashboard or settings screens, sets `data-surface="canvas"` on `<html>` for a gray page (step 2) with white cards and popovers, each card edged by a hairline. Dark mode looks the same either way.
 
@@ -92,11 +92,12 @@ A site keeps the default: a white page with gray cards and tiles. An app, such a
 | `--card` `--card-foreground` | gray 2 | cards |
 | `--popover` `--popover-foreground` | page background | menus, popovers, dialogs |
 | `--primary` `--primary-foreground` | near black, white | primary actions, links, selection, focus |
-| `--secondary` `--secondary-foreground` | gray 3 | secondary buttons and pills; inside a card they take `--accent` |
+| `--secondary` `--secondary-foreground` | gray 4 | secondary buttons, chips and select triggers, one step above `--accent` |
 | `--muted` `--muted-foreground` | light gray, mid gray | subtle fills; secondary text, hints, placeholders |
 | `--accent` `--accent-foreground` | gray | hovered rows and menu items, inline code |
 | `--destructive` `--success` `--warning` | | status; soft fills such as `bg-success-soft` are generated |
-| `--border` `--input` `--ring` | gray 6, gray 7 (dark: halfway to the next step) | dividers (drawn one device pixel thick, see `--lc-hairline`), field borders, focus ring |
+| `--border` `--input` `--ring` | gray 6, gray 9 (dark: halfway to the next step), `--primary` | dividers (drawn one device pixel thick, see `--lc-hairline`), field borders (3:1 against the page and a card), focus ring |
+| `--lc-toggle-track` `--lc-toggle-edge` | a 6% text tint, a 56% text tint | the segmented control's track, a step darker than its surface; the selected segment's edge, 3:1 against the track |
 | `--lc-hairline` | `1px`, `0.5px` on 2x screens | the width of borders, tables, tab bars and the `lc-hairline` utilities (`lc-hairline-t`, `-b`, `-s`, `-e`) |
 | `--radius` | `0.5rem` | `rounded-sm` to `rounded-3xl` and `rounded-pill`; the default keeps Tailwind's own sizes |
 | `--lc-density` | `1` | the semantic spacing and control heights below |
@@ -179,6 +180,77 @@ registerControllers(application, { only: ["lc-copy", "lc-collapsible"] })
 Omit `only` to register every library controller. Unknown identifiers raise before anything is
 registered, and repeated calls on the same application keep later overrides, so register defaults
 before application overrides.
+
+## Changes in 0.17.0
+
+One control set: every control that shows a value and opens a chooser is `lc_select_trigger`, chips,
+select triggers and buttons share one hover, and focus, field edges, the selected segment and primary
+badges meet WCAG contrast. Breaking changes are marked, each with its migration under "Upgrading".
+
+- **`lc_select_trigger` is the value trigger** (breaking). It shows the current value and opens a
+  chooser. `label:` names what the value is: the trigger's accessible name is "Currency: EUR", from a
+  visually hidden prefix. `popup:` (`:menu`, `:listbox` or `:dialog`) sets `aria-haspopup`, and the
+  trigger starts with `aria-expanded="false"`: `:menu` or `:listbox` for a short list in a popover,
+  `:dialog` for a long or searchable list in a sheet. It raises if passed `aria-pressed` or `aria-label`. Variants:
+  `:filled` (the default, a secondary-fill pill), `:field` (outlined, `rounded-xl`, 16px, for forms) and
+  `:ghost` (no fill, hovers `--accent`, for a title or header menu). Filled and ghost labels are 14px /
+  500. Open, a trigger keeps its hover fill, never `--primary`. `active: true` sets `data-active` for a
+  picked filter, which fills with primary-soft. `icon:` adds a leading icon.
+- **`lc_toggle` no longer looks pressed while `aria-expanded` is true** (breaking for a toggle that
+  opened a picker; use `lc_select_trigger`). A selected chip's label is semibold, an avatar at its start
+  tucks in, and it hovers with the button fill mix.
+- **One hover model.** Buttons, chips and select triggers darken their own fill (the `--lc-button-bg`
+  mix). Ghost buttons, ghost icon buttons, ghost select triggers and dashed chips hover `--accent`, the
+  fill of a hovered row or menu item.
+- **`--secondary` is gray 4 in light** (dark: halfway between 4 and 5; in a dark overlay between 5 and
+  6), one step above `--accent`, so a resting chip never matches a hovered row. Cards no longer set
+  `--secondary` to `--accent` (breaking for a host that relied on it).
+- **The focus ring is full `--primary`, 2px, set 2px off the control** (was half-strength `--primary`
+  with no offset, about 2:1). It now keeps 3:1 against the page, a card and a hovered row in both
+  themes. `lc-focus-ring-inset` draws it inside, for list rows and menu items, which now show it. In
+  forced-colors mode it is `Highlight`.
+- **Field edges are 3:1 against the page and a card.** `--input` is gray 9 in light (#8d8d8d, was gray 7)
+  and halfway between 9 and 10 in dark (#747474). That is a visibly darker outline: the edge is what
+  identifies an empty field (WCAG 1.4.11). `lc_select` is `rounded-xl` like `lc_select_trigger(variant:
+  :field)` (breaking: it was a pill).
+- **The segmented control's track is `--lc-toggle-track`**, a tint of the text color, so it is one step
+  darker than the page, a card or a sheet with no override. The selected segment takes the page fill
+  and an edge in `--lc-toggle-edge`, 3:1 against the track. `--lc-track-bg` is gone (breaking).
+- **Primary badges and primary-soft text use `text-primary-soft-foreground`**, the primary pulled a
+  quarter toward the text color, 4.5:1 on its soft fill for a mid-tone brand primary.
+- **The current nav link is marked by more than color**: a nav list's current icon turns solid, and the
+  dock's current link takes an edge. Dock columns are as wide as their longest word.
+- **`lc-disabled:` matches `[aria-disabled="true"]`** as well as `:disabled`, and `lc-enabled:` styles a
+  control that is neither. Every kit control greys out under `aria-disabled="true"`, so a focusable
+  disabled Save needs no opacity class.
+- **`lc_input(variant: :filled)`**: a filled pill field, for search inside a picker.
+- **`lc_checkbox(shape: :round)`**: a native round checkbox for include and select rows; forced-colors
+  mode shows the system checkbox.
+- **`lc_icon_button(variant: :glass, size: :lg)` is the floating action button**, with the floating shadow.
+  `variant: :secondary` gives a filled icon button.
+- **`lc_row_link`** (and `lc_row_link_class`) is a linked row inside a card: `--accent` hover, a
+  primary-soft fill when picked (`picked: true`, `aria-current` or `aria-selected`) and an inset focus
+  ring.
+- **`lc_menu`'s default text trigger has a chevron**, for an action menu ("Choose a method ⌄").
+- **The emoji picker's trigger declares `aria-haspopup="dialog"`.**
+- **A catalog picker's section tabs may be links** (`lc_toggle_group as: :nav` with `href="#section"`): a
+  tab scrolls the picker's body to its section and the page stays put.
+
+### Upgrading
+
+- **`lc_select_trigger`**: add `label:` and `popup:`, as in
+  `lc_select_trigger "EUR", label: "Currency", popup: :menu`. Inside `menu.trigger`, its attributes
+  already carry `aria-haspopup="menu"`, so pass `popup: :menu`. `variant: :outline` is now
+  `variant: :field`; a trigger that relied on the old default and should still look like a field passes
+  `variant: :field`. Drop `aria-pressed` and `aria-label`: the name comes from `label:` and the value.
+- **A toggle used as a picker trigger** (`lc_toggle` with `aria-haspopup`): use `lc_select_trigger`.
+- **`--lc-track-bg`**: delete it, and any `bg-accent` on a toggle group track. Set `--lc-toggle-track` to
+  restyle the track.
+- **`--secondary` in cards**: a host that set `--accent` to restyle secondary fills in cards sets
+  `--secondary` instead.
+- **`not-disabled:` in host classes** that copied kit strings: use `lc-enabled:`. Drop
+  `aria-disabled:opacity-*` and `disabled:opacity-*` on kit controls.
+- **Forms look heavier.** A host that wants lighter edges can set `--input`, and owns the contrast.
 
 ## Changes in 0.16.1
 
@@ -745,11 +817,15 @@ a file drop zone's label; give it `aria: { hidden: true }` when the target alrea
 `tone: :destructive` recolours any variant for destructive actions and keeps its emphasis: a ghost or
 outline button takes destructive ink, a secondary button a soft destructive fill (the ghost button's hover),
 and a primary button becomes the filled `variant: :destructive` surface.
-`lc_select_trigger` is a button that looks like `lc_select`, for buttons that open a menu or picker. Its label
-starts at the inline start and its chevron sits at the inline end and turns while `aria-expanded` is true.
-It is outlined like a field. `variant: :filled` drops the outline for the secondary fill, for a compact choice in
-a section header or toolbar beside filled buttons and toggles, such as the currency a list is shown in. It
-darkens on hover and while open, takes `--accent` inside a card as secondary buttons do, and shows the focus ring.
+`lc_select_trigger(value, label:, popup:)` is the value trigger: a button that shows the current value and opens
+a chooser. `label:` says what the value is, and the accessible name reads "Currency: EUR". `popup:` declares what
+opens: `:menu` or `:listbox` for a short list in a popover, `:dialog` for a long or searchable list in a sheet. It
+never takes `aria-pressed`. Its label starts at the inline start and its chevron sits at the inline end and turns
+while `aria-expanded` is true. `variant: :filled` (the default) is a secondary-fill pill at 14px / 500 that
+darkens on hover and stays darkened while open; `:field` is outlined like `lc_select`, for a form; `:ghost` has no
+fill and hovers `--accent`, for a title or header menu. `active: true` marks a picked filter (`data-active`,
+a primary-soft fill), and `icon:` adds a leading icon. A block replaces the value, such as a flag and a code.
+An action menu that shows no value, such as "Choose a method", keeps `lc_menu`'s default trigger.
 `lc_split_button` is one pill with two targets: a primary action, a link with `href:`, and a square toggle
 named by `menu_label:` that opens a menu of the block's `lc_menu_option` items. The toggle draws a divider
 from its ink and keeps its pressed fill while open. It takes the button's `variant:`, `tone:`, `size:` and
@@ -758,8 +834,11 @@ from its ink and keeps its pressed fill while open. It takes the button's `varia
 ```erb
 <%= lc_button_to "Archive", project_path(@project), method: :delete, variant: :destructive %>
 <%= lc_button_to "Revoke", api_key_path(@key), method: :delete, variant: :ghost, tone: :destructive %>
-<%= lc_select_trigger "All members", aria: { haspopup: "menu", expanded: false } %>
-<%= lc_select_trigger "EUR", variant: :filled, size: :sm, aria: { haspopup: "menu", expanded: false } %>
+<%= lc_select_trigger "EUR", label: "Currency", popup: :menu, size: :sm %>
+<%= lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true %>
+<%= lc_select_trigger "All members", label: "Member", popup: :listbox, variant: :field %>
+<%= lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language" %>
+<%= lc_icon_button "Send feedback", icon: "chat-bubble-left-ellipsis", variant: :glass, size: :lg %>
 <%= lc_split_button "Add expense", id: "add-menu", href: new_expense_path, icon: "plus", menu_label: "More ways to add" do %>
   <%= lc_menu_option "Import a CSV", icon: "arrow-down-tray" %>
 <% end %>
@@ -793,7 +872,8 @@ Use `lc_table_class` when an existing table renderer owns the markup.
 
 Cards share one API: `lc_card(padding: :md)`, with `:sm` and `:none` for tighter or custom spacing. Padding sizes set `--lc-inset`, so content inside follows the card.
 An unpadded card drops its border and clips its children to its corners, so full-bleed rows meet its edge and a hovered row's fill rounds with it, with no negative margins or corner classes. Menus and dialogs inside it render in the top layer and are not clipped.
-Fields are outlined, so they need nothing on a card; secondary buttons and pills inside a card take `--accent`. Cards provide avatar cutouts and a validation border when they contain errors. Fills that are muted on the page switch so they stay visible on the card: choice tiles, alerts, neutral badges and skeletons take the page background (`--lc-tile-bg`), and toggle group and tab tracks take the accent fill (`--lc-track-bg`). Set either variable to apply the same context to your own muted surface.
+Fields are outlined, secondary fills sit a step above the hover fill and toggle tracks are a tint (`--lc-toggle-track`), so none of them need anything on a card. Cards provide avatar cutouts and a validation border when they contain errors. Fills that are muted on the page switch so they stay visible on the card: choice tiles, alerts, neutral badges and skeletons take the page background (`--lc-tile-bg`). Set it to apply the same context to your own muted surface.
+`lc_row_link(href, picked: false)` is a linked row inside a card, such as a settlement or a stats bar: it hovers `--accent`, fills with primary-soft when picked (or under `aria-current` or `aria-selected`), and shows the focus ring inside. `as:` renders a `button`, `div`, `label` or `li` instead of a link, and `lc_row_link_class` returns its classes.
 Add `class: "@container"` when a card owns its width and its children use container queries.
 Use `--lc-card-bg`, `--lc-card-border`, `--lc-card-radius` and `--lc-card-shadow` for local appearance overrides. `--lc-card-edge-width` draws a hairline around the card (a canvas page sets it), in `--lc-card-edge` or `--border`; a card holding an error tints it.
 
@@ -815,8 +895,9 @@ Initials and icons scale with the size, including a size set through `--lc-avata
 set `--lc-avatar-font-scale` or `--lc-icon-badge-font-scale` to change the share, or the `-font-size` variable to pin it.
 Badge, icon badge, Alert and Toast share `neutral`, `primary`, `success`, `warning` and `destructive` tones.
 
-`lc_toggle` renders a button that flips its own `aria-pressed`; set `aria-pressed` or `aria-expanded` yourself
-and it leaves the state to your controller. `href:` renders a link marked `aria-current` when active, and `name:`
+`lc_toggle` renders a button that flips its own `aria-pressed`; set `aria-pressed` yourself and it leaves the
+state to your controller. A selected toggle is primary with a semibold label. A toggle that opens something is
+not selected while open: a control that shows a value and opens a picker is `lc_select_trigger`. `href:` renders a link marked `aria-current` when active, and `name:`
 with `value:` a label around a visually hidden native radio, styled by `:checked`.
 `icon:` adds a leading icon, and `icon_only: true` makes a square toggle of just that icon whose label stays as its
 accessible name; `tooltip: true` shows the label on hover and focus, as on `lc_icon_button`.
@@ -1027,9 +1108,11 @@ decorative button inside, which the label already names.
 ```
 
 `lc_input(icon: "magnifying-glass")` draws a leading icon inside the field. The input comes wrapped in a
-span then; `class:` and the other attributes still reach the `<input>`.
+span then; `class:` and the other attributes still reach the `<input>`. `variant: :filled` is a borderless
+pill on the tile fill, for a search field inside a picker: `lc_input type: :search, variant: :filled, icon: "magnifying-glass"`.
 
 `lc_checkbox`, `lc_radio` and `lc_switch` render native inputs with a label and optional hint.
+`lc_checkbox(shape: :round)` is a round check for include and select rows, still a native checkbox.
 Checkboxes and switches submit an unchecked value like Rails' `check_box`; pass `unchecked_value: nil`
 to omit it. A `nil` label renders the bare input, for a row selector the row labels; give it
 `aria: { label: }`. `lc_choice_group` groups them in a fieldset with a legend, hint and error.
@@ -1382,7 +1465,10 @@ pressed. A controller that
 moves focus back itself calls `settleFocus()` from `lostcoords/ui/helpers/focus` afterwards for the same
 rule. Hosts that skip `base.css` hide the ring on `[data-lc-focus-quiet]:focus-visible`.
 
-The ring itself is the `lc-focus-ring` utility: two units of `--ring` hugging the element's own radius.
+The ring itself is the `lc-focus-ring` utility: two units of `--ring` (full `--primary` by default), set two
+units off the element and following its radius, so it sits on the surface around the control and keeps 3:1
+against it in both themes. `lc-focus-ring-inset` draws it two units inside, for rows that touch their
+neighbours and controls in a scroller.
 `base.css` draws it on every focusable element, so a component never restates an outline. One whose ring
 belongs on another element applies the utility through a variant, as a linked list row does with
 `has-[[data-slot=list-link]:focus-visible]:lc-focus-ring`.
@@ -1586,11 +1672,11 @@ Generated by `bin/rails lostcoords:ui:builders`; `bin/lint` checks this list aga
 - `lc_badge_class(tone: :neutral, shape: :rounded, extra: nil)` (BadgeHelper)
 - `lc_toggle_class(active: false, ghost: false, size: :md, extra: nil)` (BadgeHelper)
 - `lc_button_class(variant: :primary, tone: :default, size: :md, block: false, extra: nil)` (ButtonHelper)
-- `lc_select_trigger_class(variant: :outline, size: :md, block: false, extra: nil)` (ButtonHelper)
+- `lc_select_trigger_class(variant: :filled, size: :md, block: false, extra: nil)` (ButtonHelper)
 - `lc_icon_button_class(shape: :circle, size: :md, icon_size: size, variant: :ghost, tone: :default, extra: nil)` (ButtonHelper)
 - `lc_card_class(interactive: false, padding: :md, extra: nil)` (CardHelper)
 - `lc_choice_label_class(card: false, extra: nil)` (ChoiceHelper)
-- `lc_checkbox_class(extra: nil)` (ChoiceHelper)
+- `lc_checkbox_class(shape: :square, extra: nil)` (ChoiceHelper)
 - `lc_radio_class(extra: nil)` (ChoiceHelper)
 - `lc_switch_class(extra: nil)` (ChoiceHelper)
 - `lc_dialog_class(kind: :modal, size: nil, extra: nil)` (DialogHelper)
@@ -1609,7 +1695,7 @@ Generated by `bin/rails lostcoords:ui:builders`; `bin/lint` checks this list aga
 - `lc_file_drop_class(extra: nil)` (FileDropHelper)
 - `lc_toggle_group_class(layout: :inline, scroll: false, extra: nil)` (FormHelper)
 - `lc_toggle_group_item_class(active: false, layout: :inline, extra: nil)` (FormHelper)
-- `lc_input_class(size: :md, plain: false, extra: nil)` (FormHelper)
+- `lc_input_class(size: :md, plain: false, variant: :outline, extra: nil)` (FormHelper)
 - `lc_select_class(size: :md, extra: nil)` (FormHelper)
 - `lc_textarea_class(extra: nil)` (FormHelper)
 - `lc_field_class(size: :md, extra: nil)` (FormHelper)
@@ -1621,6 +1707,7 @@ Generated by `bin/rails lostcoords:ui:builders`; `bin/lint` checks this list aga
 - `lc_split_class(aside: :md, extra: nil)` (LayoutHelper)
 - `lc_columns_class(count: 2, extra: nil)` (LayoutHelper)
 - `lc_section_header_class(extra: nil)` (LayoutHelper)
+- `lc_row_link_class(extra: nil)` (ListGroupHelper)
 - `lc_popover_class(align: :end, side: :bottom, extra: nil)` (MenuHelper)
 - `lc_menu_popover_class(align: :end, side: :bottom, extra: nil)` (MenuHelper)
 - `lc_menu_option_class(tone: :default, extra: nil)` (MenuHelper)
