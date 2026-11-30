@@ -3,10 +3,7 @@ import { COMPONENT_PAGES, expect, near, test, visit } from "./support.js"
 test.describe("japanese", () => {
   // Tests that fail today, each with the finding that owns the fix. A key is a test title, or a
   // page for the per-page clipping test. Delete the line when the finding is fixed.
-  const KNOWN = {
-    "a lang=ja passage inside an English page takes the Japanese font stack":
-      "ARCH-37: --font-sans switches on html:lang(ja) only, so a lang=ja passage keeps the Latin stack",
-  }
+  const KNOWN = {}
 
   const knownTo = (key) => test.fixme(Boolean(KNOWN[key]), KNOWN[key])
 

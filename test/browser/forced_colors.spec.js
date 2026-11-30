@@ -99,16 +99,7 @@ test.describe("forced colors", () => {
 
   // Tests that fail today, each with the finding that owns the fix. A key is a test title, or a
   // page for the per-page boundary test. Delete the line when the finding is fixed.
-  const KNOWN = {
-    "a card keeps a border":
-      "NEW: lc_card(padding: :none) adds border-0, so a flush card has no edge (ARCH-13's fix should cover it)",
-    "components/alert": "ARCH-13: alerts have no forced-colors edge",
-    "components/badge": "ARCH-13: badges have no forced-colors edge",
-    "components/button": "ARCH-13: the glass icon button has no forced-colors edge",
-    "components/card":
-      "ARCH-13: an alert inside a card has no edge; NEW: the flush card (padding: :none) has none either",
-    "components/description_list": "ARCH-13: the badge in a description has no forced-colors edge",
-  }
+  const KNOWN = {}
 
   const knownTo = (key) => test.fixme(Boolean(KNOWN[key]), KNOWN[key])
 

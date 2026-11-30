@@ -5,12 +5,7 @@ test.describe("narrow", () => {
 
   // Pages that fail today, each with the finding that owns the fix. A key is a page, or a page
   // and an engine ("components/glass@firefox"). Delete the line when the finding is fixed.
-  const KNOWN = {
-    "components/glass@firefox":
-      "NEW: in Firefox the docs glass search bar keeps its input's default width, 272px in a 232px frame, and is cut off",
-    "components/toggle_group":
-      "NEW: the sr-only radios of a scrolling pills group escape the scroller and widen the page to 576px",
-  }
+  const KNOWN = {}
 
   // Every animation that can end has ended. settled() waits for all of them, and some never
   // end: a spinner, a skeleton, a scroll-driven fade, and in WebKit a transition on an element

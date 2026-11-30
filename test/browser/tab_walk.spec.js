@@ -5,10 +5,7 @@ test.describe("tab walk", () => {
 
   // Pages that fail today, each with the finding that owns the fix. A key is a page, or a page
   // and an engine ("components/list_group@webkit"). Delete the line when the finding is fixed.
-  const KNOWN = {
-    "components/list_group@webkit":
-      "QUALITY-4: in WebKit a focused date field in a list field draws no ring on its row",
-  }
+  const KNOWN = {}
 
   // Tab on the last control hands focus to the browser's own UI, and that is how the walk sees
   // its end. Playwright's Firefox has no such UI: focus stays on the last control, which looks

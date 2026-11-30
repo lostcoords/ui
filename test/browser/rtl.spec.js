@@ -5,10 +5,7 @@ test.describe("right to left", () => {
 
   // Tests that fail today, each with the finding that owns the fix. A key is a test title, or a
   // page for the per-page overflow test. Delete the line when the finding is fixed.
-  const KNOWN = {
-    "the select chevron sits at the inline end":
-      "ARCH-14: the chevron is a background image at a physical right, so in RTL it sits at the inline start (also FORMS-9)",
-  }
+  const KNOWN = {}
 
   const knownTo = (key) => test.fixme(Boolean(KNOWN[key]), KNOWN[key])
 

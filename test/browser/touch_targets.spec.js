@@ -3,14 +3,7 @@ import { COMPONENT_PAGES, expect, test, visit } from "./support.js"
 test.describe("touch targets", () => {
   // Pages a known kit defect fails today, by the finding that owns the fix. Delete a line when its
   // finding is fixed.
-  const KNOWN = {
-    "components/button":
-      "QUALITY-24: an lc_button showing only its expanded_icon is narrower than 44px",
-    "components/checkbox": "QUALITY-22: a choice row with no hint is 24px tall on touch",
-    "components/collapsible": "QUALITY-23: a plain collapsible summary is 20px tall on touch",
-    "components/radio": "QUALITY-22: a choice row with no hint is 24px tall on touch",
-    "components/switch": "QUALITY-22: a choice row with no hint is 24px tall on touch",
-  }
+  const KNOWN = {}
 
   // Buttons and icon buttons, link-buttons, toggles, and the choice rows: checkboxes, radios and
   // switches, which are hit anywhere on their label. A summary is a collapsible's button.

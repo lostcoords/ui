@@ -41,6 +41,9 @@
     padding: 0;
     overflow: clip;
     border: 0;
+
+    /* Its content runs to the edge, so the border that outlines a card returns only where fills go. */
+    @media (forced-colors: active) { border: thin solid transparent; }
   }
 
   /* An invalid control or a destructive alert tints the card's edge, and so does a danger card.
