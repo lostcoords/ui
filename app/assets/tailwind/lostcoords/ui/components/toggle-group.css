@@ -5,7 +5,7 @@
    it (aria-current, aria-selected, aria-checked, aria-pressed, a checked radio
    or the active: class). Elsewhere each current item paints its own surface. */
 
-@layer components {
+@layer components.lc {
   /* Concentric with the track: its radius (rounded-2xl) less its padding (p-1).
      Spelled out because --radius-2xl resolves at :root, before lc-squircle
      scales it. */

@@ -1,3 +1,9 @@
+/* The kit's two layers sit inside Tailwind's components layer, which always exists, so the order holds
+   whether or not the host writes a layer statement: a host rule in @layer components and every utility
+   beat the kit. components.lc holds each component; components.lc-context holds the rules where one
+   component restyles another. */
+@layer components.lc, components.lc-context;
+
 /* Every public setting lives in this file. Hosts override the plain custom
    properties in :root or html[data-theme="dark"] after importing the library;
    the @theme blocks only map those properties to Tailwind utilities. */

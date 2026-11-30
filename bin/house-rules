@@ -21,12 +21,12 @@ def tracked_files
   out.lines(chomp: true).uniq.select { |path| File.file?(path) }
 end
 
-# Tailwind's @import takes no globs, so ui.css lists every gem stylesheet. A host reaches it through engine.css,
-# via the file tailwindcss-rails' engines task generates before every build, so that import is not checked to exist.
+# Tailwind's @import takes no globs, so engine.css lists every gem stylesheet. A host reaches it through the
+# file tailwindcss-rails' engines task generates before every build, so that import is not checked to exist.
 # A file nothing imports never reaches the build.
 ENGINE_STYLESHEET = "app/assets/tailwind/lostcoords_ui/engine.css"
 GENERATED_ENGINE_IMPORT = "test/dummy/app/assets/builds/tailwind/lostcoords_ui.css"
-STYLESHEET_ENTRIES = [ HOST_STYLESHEET, ENGINE_STYLESHEET, "app/assets/tailwind/lostcoords/ui/ui.css" ].freeze
+STYLESHEET_ENTRIES = [ HOST_STYLESHEET, ENGINE_STYLESHEET ].freeze
 
 def stylesheet_import_violations(files)
   imports = []
@@ -146,12 +146,12 @@ end
 
 # Stylesheets not yet converted, with the literals they still use. Shrink as they move to tokens.
 CSS_LITERAL_ALLOWED = {
-  "app/assets/tailwind/lostcoords/ui/avatar.css" => %w[1.5px 3px],
-  "app/assets/tailwind/lostcoords/ui/dialog.css" => %w[2px],
-  "app/assets/tailwind/lostcoords/ui/emoji-picker.css" => %w[1px 2px 4px 6px 8px 14px 18px 32px 36px 40px 44px 96px 999px #000],
-  "app/assets/tailwind/lostcoords/ui/glass.css" => %w[1px 12px 24px],
-  "app/assets/tailwind/lostcoords/ui/search.css" => %w[20px],
-  "app/assets/tailwind/lostcoords/ui/sheet.css" => %w[#000 0px 1px 2px 40px 9999px rgb(]
+  "app/assets/tailwind/lostcoords/ui/components/avatar.css" => %w[1.5px 3px],
+  "app/assets/tailwind/lostcoords/ui/components/dialog.css" => %w[2px],
+  "app/assets/tailwind/lostcoords/ui/components/emoji-picker.css" => %w[1px 2px 4px 6px 8px 14px 18px 32px 36px 40px 44px 96px 999px #000],
+  "app/assets/tailwind/lostcoords/ui/components/glass.css" => %w[1px 12px 24px],
+  "app/assets/tailwind/lostcoords/ui/components/search.css" => %w[20px],
+  "app/assets/tailwind/lostcoords/ui/components/sheet.css" => %w[#000 0px 1px 2px 40px 9999px rgb(]
 }.freeze
 
 # Colours and pixel sizes are tokens: a literal elsewhere skips dark mode and drifts from the scale.
@@ -279,25 +279,35 @@ def z_index_violations(files)
   end
 end
 
-# core.css and components/*.css each scan only their own sources, so a granular build trims the rest. Every
-# helper, partial and controller must be scanned by exactly one of them, or its classes go missing silently.
-UI_STYLESHEETS = "app/assets/tailwind/lostcoords/ui"
+# Every kit rule sits in a layer, so a host rule or a utility can beat it. Only directives (@import, @source,
+# @theme, @utility, @custom-variant), @property and @keyframes may stand at the top of a kit stylesheet.
+TOP_LEVEL_ALLOWED = /\A@(?:layer|import|source|theme|utility|custom-variant|property|keyframes)\b/
+UNLAYERED_UNTIL_P4 = [ "app/assets/tailwind/lostcoords/ui/components/toggle-group.css" ].freeze
 
-def source_ownership_violations
-  entries = [ "#{UI_STYLESHEETS}/core.css", *Dir["#{UI_STYLESHEETS}/components/*.css"] ]
-  owners = Hash.new { |hash, key| hash[key] = [] }
-  entries.each do |entry|
-    File.read(entry).scan(/@source\s+"([^"]+)"/).flatten.each do |glob|
-      Dir.glob(File.expand_path(glob, File.dirname(entry))).each { |path| owners[Pathname(path).relative_path_from(Dir.pwd).to_s] << entry }
+def top_level_statements(css)
+  statements = []
+  depth = 0
+  start = nil
+  css.each_char.with_index do |char, index|
+    start = index if depth.zero? && start.nil? && !char.match?(/\s/)
+    case char
+    when "{" then depth += 1
+    when "}"
+      depth -= 1
+      (statements << [ css[start..index], start ]; start = nil) if depth.zero?
+    when ";"
+      (statements << [ css[start..index], start ]; start = nil) if depth.zero?
     end
   end
+  statements
+end
 
-  sources = Dir["app/helpers/lostcoords/ui/*_helper.rb", "app/views/lostcoords/ui/components/*.erb", "app/javascript/lostcoords/ui/{controllers,helpers}/*.js"]
-  sources.filter_map do |path|
-    count = owners[path].uniq.size
-    next if count == 1
-
-    Violation.new(path, 1, count.zero? ? "no stylesheet in #{UI_STYLESHEETS} scans this file; add it to core.css or a components/ entry" : "scanned by #{owners[path].uniq.join(' and ')}; keep one owner")
+def unlayered_rule_violations(files)
+  (files.grep(%r{\Aapp/assets/tailwind/.*\.css\z}) - UNLAYERED_UNTIL_P4).flat_map do |path|
+    css = css_without_comments(File.read(path))
+    top_level_statements(css).reject { |statement, _| statement.match?(TOP_LEVEL_ALLOWED) }.map do |statement, offset|
+      Violation.new(path, css_line(css, offset), "`#{statement[/\A[^{;]*/].strip}` is unlayered; put it in @layer components.lc")
+    end
   end
 end
 
@@ -307,7 +317,7 @@ violations = stylesheet_import_violations(files) + authored_state_class_violatio
   js_state_class_violations(files) + css_literal_violations(files) + builder_duplicate_violations(builders) +
   orphan_builder_violations(files, builders) + readme_builders_violations +
   showcase_coverage_violations + helper_namespace_violations + z_index_violations(files) +
-  source_ownership_violations + browser_wait_violations(files) + browser_floor_violations(files)
+  unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
 
 if violations.any?
   violations.each { |violation| warn "#{violation.path}:#{violation.line}: #{violation.message}" }

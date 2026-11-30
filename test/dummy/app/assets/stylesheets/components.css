@@ -103,6 +103,7 @@
   letter-spacing: -0.035em;
   text-overflow: ellipsis;
   white-space: nowrap;
+
   /* Far rows fade from the ink to the muted ink, never below it, so every title keeps 4.5:1. */
   color: color-mix(
     in oklab,

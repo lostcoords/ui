@@ -1,4 +1,4 @@
-@layer theme, base, layout, components, modules, utilities;
+@layer theme, base, layout, components, utilities;
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);

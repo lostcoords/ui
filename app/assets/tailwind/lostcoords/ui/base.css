@@ -1,5 +1,5 @@
-/* Document defaults for apps that let the library own the page. components.css
-   omits this file, so a host with its own base styles keeps them. */
+/* Document defaults and the accessibility floor: the focus ring, the reduced-motion guard and Japanese
+   type. They sit in the base layer, under every component and every host rule. */
 @layer base {
   :root { color-scheme: light; }
   html[data-theme="dark"] { color-scheme: dark; }

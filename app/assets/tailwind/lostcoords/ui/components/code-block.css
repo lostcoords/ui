@@ -1,5 +1,10 @@
-/* lc_code_block. Its copy button ships in core. */
-@import "../code-block.css";
-@source "../../../../../helpers/lostcoords/ui/code_block_helper.rb";
-@source "../../../../../views/lostcoords/ui/components/_lc_code_block.html.erb";
-@source "../../../../../javascript/lostcoords/ui/controllers/lc_code_block_controller.js";
+@layer components.lc {
+  @media (hover: hover) and (pointer: fine) {
+    .lc-code-block-copy { opacity: 0; }
+
+    .lc-code-block:is(:hover, :focus-within) .lc-code-block-copy,
+    .lc-code-block-copy:has([data-state="copied"], [data-state="error"]) {
+      opacity: 1;
+    }
+  }
+}

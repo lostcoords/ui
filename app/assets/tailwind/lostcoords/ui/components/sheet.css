@@ -1,4 +1,4 @@
-@layer components {
+@layer components.lc {
   /* From sm up an anchored sheet is a popover under its trigger, opened by a
      FloatingPanel ([data-open]); the positioned ancestor is the caller's. */
   @media (width >= 40rem) {
@@ -20,7 +20,7 @@
   }
 }
 
-@layer modules {
+@layer components.lc-context {
   /* Phones: every modal dialog is a sheet (lc-sheet), and so is any .lc-sheet
      panel. It spans the screen's width and sits on its bottom edge, at its
      content's height up to the large detent. Lives in this layer so it

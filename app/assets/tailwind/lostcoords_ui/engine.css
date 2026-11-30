@@ -1,1 +1,32 @@
-@import "../lostcoords/ui/ui.css";
+/* The kit's one stylesheet. A host imports the file tailwindcss-rails generates for it,
+   ../builds/tailwind/lostcoords_ui.css, and nothing else. */
+@import "../lostcoords/ui/theme.css";
+@import "../lostcoords/ui/base.css";
+@import "../lostcoords/ui/utilities.css";
+@import "../lostcoords/ui/components/avatar.css";
+@import "../lostcoords/ui/components/card.css";
+@import "../lostcoords/ui/components/choice.css";
+@import "../lostcoords/ui/components/code-block.css";
+@import "../lostcoords/ui/components/collapsible.css";
+@import "../lostcoords/ui/components/copy-button.css";
+@import "../lostcoords/ui/components/dialog.css";
+@import "../lostcoords/ui/components/emoji-picker.css";
+@import "../lostcoords/ui/components/field.css";
+@import "../lostcoords/ui/components/glass.css";
+@import "../lostcoords/ui/components/hovercard.css";
+@import "../lostcoords/ui/components/layout.css";
+@import "../lostcoords/ui/components/popover.css";
+@import "../lostcoords/ui/components/prose.css";
+@import "../lostcoords/ui/components/search.css";
+@import "../lostcoords/ui/components/sheet.css";
+@import "../lostcoords/ui/components/shell.css";
+@import "../lostcoords/ui/components/table.css";
+@import "../lostcoords/ui/components/toast.css";
+@import "../lostcoords/ui/components/toggle-group.css";
+@import "../lostcoords/ui/components/tooltip.css";
+@import "../lostcoords/ui/components/typography.css";
+
+@source "../../../helpers/lostcoords/ui";
+@source "../../../views/lostcoords/ui";
+@source "../../../javascript/lostcoords/ui";
+@source "../../../../lib/lostcoords/ui";

@@ -1,4 +1,4 @@
-@layer components {
+@layer components.lc {
   /* The thumb is a gradient on the input itself, so the switch needs no extra
      element. Forced colors fall back to the native checkbox. */
   .lc-switch {

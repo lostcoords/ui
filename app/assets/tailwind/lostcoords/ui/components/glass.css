@@ -5,7 +5,7 @@
    drops custom properties inside -webkit-backdrop-filter, so the blur needs
    literal values, and because the solid fallbacks need @supports and
    prefers-reduced-transparency. glass_class is the only writer of the name. */
-@layer components {
+@layer components.lc {
   /* The emoji and currency pickers are glass only as desktop popovers; on
      phones they're bottom sheets, whose rules come later in the cascade and repaint them solid. */
   .lc-glass {

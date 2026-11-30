@@ -1,7 +1,7 @@
 /* Type roles are utilities from theme.css (text-title, text-heading, text-body
    …). These classes add what a role cannot carry: the display family, wrapping
    and Japanese line breaking. */
-@layer components {
+@layer components.lc {
   :where(.lc-heading) {
     font-family: var(--font-display);
     overflow-wrap: anywhere;
