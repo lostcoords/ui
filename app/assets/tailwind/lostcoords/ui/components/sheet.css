@@ -49,8 +49,9 @@
       position: fixed;
 
       /* Placed from the top edge, at the height the screen had when it opened: the keyboard
-         covers it and nothing moves. */
-      inset: var(--_lc-sheet-floor, 100dvh) 0 auto;
+         covers it and nothing moves. It spans the window, over the gutter the page keeps for its
+         scrollbar (base.css), which Chromium keeps at the right in either direction. */
+      inset: var(--_lc-sheet-floor, 100dvh) calc(100% - 100vw) auto 0;
       translate: 0 -100%;
       inline-size: auto;
       max-inline-size: none;

@@ -205,7 +205,9 @@ test.describe("toast layer", () => {
 
 test.describe("a placed toast region", () => {
   const region = (page) => page.locator('[data-slot=toast-region][data-placement="bottom-center"]')
-  // Empties the region, adds a toast and measures the region once it is in the top layer.
+  // Empties the region, adds a toast and measures the region once it is in the top layer. The
+  // width is a fixed box's room: the window less the gutter of a scrollbar that takes room
+  // (Windows, Linux), so the toast centres over the page, as the page's own content does.
   const show = async (page) => {
     await region(page).evaluate((element) => element.replaceChildren())
     await page.getByRole("button", { name: "Add expense" }).click()
@@ -215,11 +217,16 @@ test.describe("a placed toast region", () => {
       .toBe(true)
     return region(page).evaluate((element) => {
       const box = element.getBoundingClientRect()
+      const room = document.createElement("div")
+      room.style.cssText = "position: fixed; inset: 0; visibility: hidden"
+      document.body.append(room)
+      const { width } = room.getBoundingClientRect()
+      room.remove()
       return {
         centre: box.left + box.width / 2,
         top: box.top,
         bottom: box.bottom,
-        width: innerWidth,
+        width,
         height: innerHeight,
       }
     })

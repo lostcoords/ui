@@ -88,8 +88,11 @@ test.describe("axe", () => {
     for (const path of COMPONENT_PAGES) {
       const title = `${path}: open overlays have no axe violations`
       const known = KNOWN[title]
-      test(title, async ({ page }) => {
+      test(title, async ({ page, browserName }) => {
         test.fixme(Boolean(known), known)
+        // WebKit on Linux paints in software: a frame with a modal over a docs page takes it about
+        // a second, and this test opens and closes every overlay on the page in turn.
+        test.slow(browserName === "webkit" && process.platform === "linux", "software painting")
         await open(page, path, "light")
         const violations = []
         for (const trigger of await page.locator(TRIGGERS).all()) {

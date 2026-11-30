@@ -54,11 +54,16 @@
     @apply lc-inline-code;
   }
 
+  /* Under reduced motion animations jump to their end and transitions don't run. A transition's
+     duration goes to 0s, not a hair above it: every element's transition-property is `all` until
+     a rule says otherwise, so any duration at all would start a transition on every property that
+     changes, on every element. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
     }
   }
 
@@ -66,4 +71,9 @@
      true. The gutter keeps the page's width when the scrollbar goes. */
   html { scrollbar-gutter: stable; }
   html:has(dialog:modal), html[data-lc-scroll-lock] { overflow: hidden; }
+
+  /* Fixed boxes are placed in the viewport less that gutter, and where a scrollbar takes room
+     (Windows, Linux) a backdrop would leave it an undimmed strip. The backdrop reaches past it to
+     the window's edges: 100vw is the whole window. */
+  ::backdrop { inset-inline: calc(100% - 100vw); }
 }

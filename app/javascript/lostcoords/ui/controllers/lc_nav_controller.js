@@ -102,15 +102,31 @@ export default class extends Controller {
       return
     }
 
-    const rtl = getComputedStyle(this.element).direction === "rtl"
-    const spot = {
-      x: rtl ? link.offsetLeft + link.offsetWidth - this.element.clientWidth : link.offsetLeft,
-      y: link.offsetTop,
-      width: link.offsetWidth,
-      height: link.offsetHeight,
-    }
+    const spot = this.spotOf(link)
     spots.set(this.key, spot)
     this.move(spot, { animate })
+  }
+
+  // The link's box in the indicator's frame: from the row's padding box at its inline start, in
+  // layout pixels. Read from the boxes on screen, since offsetLeft and offsetWidth round to whole
+  // pixels and links that share a row's width (a dock's cells) are rarely whole, then scaled back,
+  // so a row that is still zooming in (a dialog opening) measures as it will rest.
+  spotOf(link) {
+    const row = this.element
+    const style = getComputedStyle(row)
+    const frame = row.getBoundingClientRect()
+    const box = link.getBoundingClientRect()
+    const scale = frame.width / Number.parseFloat(style.width) || 1
+    const x =
+      style.direction === "rtl"
+        ? (box.right - frame.right) / scale + Number.parseFloat(style.borderRightWidth)
+        : (box.left - frame.left) / scale - row.clientLeft
+    return {
+      x: x + row.scrollLeft,
+      y: (box.top - frame.top) / scale - row.clientTop + row.scrollTop,
+      width: box.width / scale,
+      height: box.height / scale,
+    }
   }
 
   move({ x, y, width, height }, { animate }) {
