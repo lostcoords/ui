@@ -21,7 +21,7 @@ lockfile pins its gem version, so publishing a library update does not upgrade c
 ## Install
 
 ```ruby
-gem "lostcoords-ui", "~> 0.15.0"
+gem "lostcoords-ui", "~> 0.16.0"
 ```
 
 The engine adds its rendering helpers to host views, its views and translations to the host's lookup
@@ -139,9 +139,15 @@ changes the padding of every card or dialog inside it.
 Each role sets size, line height, tracking and weight together. `lc-trim` trims the space above the
 capital letters and below the baseline where the browser supports `text-box`.
 
+Japanese text (`lang="ja"`) follows [JLReq](https://www.w3.org/TR/jlreq/) and the Digital Agency's
+[DADS](https://design.digital.go.jp/dads/foundations/typography/): heading roles run at 1.4 with no
+negative tracking, `lc_text` tracks 0.02em, and its body and small roles run at 1.7. Labels and
+captions keep their one-line leading. With `base.css`, body text tracks 0.02em and a paragraph runs at 1.7.
+
 Buttons, inputs, selects, toggles and icon buttons share heights: `h-control-sm` (32px),
-`h-control-md` (40px) and `h-control-lg` (48px). On touch screens the small and medium sizes grow to
-at least 40 and 44px. Containers use `max-w-page`, `max-w-reading` and `max-w-form`, and the page
+`h-control-md` (40px) and `h-control-lg` (48px). On touch screens they grow to at least 44, 48 and
+56px. Section headers, list fields, nav tabs and collapsible triggers take their height from the
+same tokens, so changing a control size moves them too. Containers use `max-w-page`, `max-w-reading` and `max-w-form`, and the page
 container pads with `px-gutter`.
 
 ### Importmap
@@ -173,6 +179,22 @@ registerControllers(application, { only: ["lc-copy", "lc-collapsible"] })
 Omit `only` to register every library controller. Unknown identifiers raise before anything is
 registered, and repeated calls on the same application keep later overrides, so register defaults
 before application overrides.
+
+## Changes in 0.16.0
+
+Bigger touch targets and Japanese type set the Japanese way. Nothing needs an edit; phones and
+Japanese pages look different:
+
+- **On touch screens controls are 44, 48 and 56px** (`sm`, `md`, `lg`), up from 40, 44 and 48. Apple's
+  minimum target is 44pt and Android's 48dp; the small size drove the 40px icon buttons in phone top
+  bars. Section headers, list fields, nav tabs and collapsible triggers follow. With a mouse they stay
+  32, 40 and 48px.
+- **Japanese headings run at 1.4 with no negative tracking.** The heading roles (`text-display` to
+  `text-subheading`) take it wherever `lang="ja"` is set, as does a plain `h1` to `h5` with `base.css`.
+  Latin tracking squeezed kana and kanji, and 1.1 to 1.33 left a two-line heading cramped.
+- **Japanese text tracks 0.02em and runs at 1.7**, as the Digital Agency's design system sets it:
+  `lc_text` at the body and small sizes, `lc_prose`, and, with `base.css`, every paragraph. Labels,
+  captions and other one-line UI keep their leading. English and other languages are unchanged.
 
 ## Changes in 0.15.2
 

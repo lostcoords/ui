@@ -271,10 +271,11 @@
       0 1px 2px rgb(0 0 0 / 0.06),
       0 6px 16px -6px rgb(0 0 0 / 0.16);
 
-    /* Touch targets stay at least 40 and 44px. */
+    /* Touch targets are at least 44, 48 and 56px: Apple's 44pt minimum, Android's 48dp. */
     @media (pointer: coarse) {
-      --lc-control-sm: max(2.5rem, calc(var(--spacing) * 8 * var(--lc-density)));
-      --lc-control-md: max(2.75rem, calc(var(--spacing) * 10 * var(--lc-density)));
+      --lc-control-sm: max(2.75rem, calc(var(--spacing) * 8 * var(--lc-density)));
+      --lc-control-md: max(3rem, calc(var(--spacing) * 10 * var(--lc-density)));
+      --lc-control-lg: max(3.5rem, calc(var(--spacing) * 12 * var(--lc-density)));
     }
   }
 
@@ -361,4 +362,18 @@
   }
 
   html:lang(ja) { --font-sans: var(--font-japanese); }
+
+  /* Japanese headings (W3C JLReq, the Digital Agency's DADS): 1.4 line height and no negative
+     tracking, which squeezes kana and kanji together. Set where the language changes, so a
+     heading role used anywhere in Japanese text follows it. */
+  [lang]:lang(ja) {
+    --text-display--line-height: 1.4;
+    --text-display--letter-spacing: 0em;
+    --text-title--line-height: 1.4;
+    --text-title--letter-spacing: 0em;
+    --text-heading--line-height: 1.4;
+    --text-heading--letter-spacing: 0em;
+    --text-subheading--line-height: 1.4;
+    --text-subheading--letter-spacing: 0em;
+  }
 }

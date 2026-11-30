@@ -41,6 +41,7 @@
     }
 
     &:lang(ja) {
+      letter-spacing: 0.02em;
       line-break: strict;
       word-break: normal;
       overflow-wrap: anywhere;

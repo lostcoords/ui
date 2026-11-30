@@ -50,6 +50,14 @@ async function _verifyFoundations(page) {
           proseColor: getComputedStyle(paragraphs[0]).color,
           bodyColor,
           japaneseTracking: style("#example-1 [data-example-preview] .lc-heading").letterSpacing,
+          japanese: [
+            ...document.querySelectorAll(
+              "#example-1 [data-example-preview] .lc-heading, #example-1 [data-example-preview] .lc-text",
+            ),
+          ].map((element) => {
+            const { lineHeight, letterSpacing } = getComputedStyle(element)
+            return [lineHeight, letterSpacing === "normal" ? "0px" : letterSpacing]
+          }),
           japaneseReadingTracking: style("#example-6 .lc-prose h2").letterSpacing,
           buttonSize: style("#example-5 .not-prose button").fontSize,
         }
@@ -82,6 +90,16 @@ async function _verifyFoundations(page) {
         ["normal", "0px"].includes(result.japaneseTracking) &&
           ["normal", "0px"].includes(result.japaneseReadingTracking),
         `${label}: Japanese headings keep natural tracking`,
+      )
+      verify(
+        JSON.stringify(result.japanese) ===
+          JSON.stringify([
+            ["42px", "0px"],
+            ["27.2px", "0.32px"],
+            ["23.8px", "0.28px"],
+            ["16px", "0.24px"],
+          ]),
+        `${label}: Japanese headings run at 1.4 and text at 1.7 with 0.02em tracking; captions keep their leading`,
       )
       verify(result.buttonSize === "14px", `${label}: embedded controls opt out of prose`)
     }
@@ -126,5 +144,32 @@ async function _verifyFoundations(page) {
     return result
   })
   verify(overrides.join() === "40px,32px", "Host custom properties adjust spacing and text roles")
+
+  const touch = await page
+    .context()
+    .browser()
+    .newContext({
+      ignoreHTTPSErrors: true,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+  try {
+    const phone = await touch.newPage()
+    await phone.goto(`${origin}/components/foundations.html`)
+    const controls = await phone.evaluate(() =>
+      ["sm", "md", "lg"].map((size) => {
+        const probe = document.createElement("div")
+        probe.style.height = `var(--lc-control-${size})`
+        document.body.append(probe)
+        const height = probe.getBoundingClientRect().height
+        probe.remove()
+        return height
+      }),
+    )
+    verify(controls.join() === "44,48,56", "Touch screens size controls 44, 48 and 56px")
+  } finally {
+    await touch.close()
+  }
   return checks
 }

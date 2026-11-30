@@ -48,10 +48,22 @@
     text-transform: none;
   }
 
-  /* Type role utilities read --tw-tracking first, so this wins over their tracking. */
+  /* Type role utilities read --tw-tracking first, so this wins over their tracking. Japanese
+     headings take none; text tracks 0.02em, and its body and small roles run at 1.7 as DADS
+     sets running text, while labels and captions keep their one-line leading. */
   :where(.lc-heading, .lc-text):lang(ja) {
-    --tw-tracking: 0;
     line-break: strict;
+  }
+
+  :where(.lc-heading):lang(ja) {
+    --tw-tracking: 0;
+  }
+
+  :where(.lc-text):lang(ja) {
+    --tw-tracking: 0.02em;
+    --text-body--line-height: 1.7;
+    --text-small--line-height: 1.7;
+    letter-spacing: 0.02em;
   }
 
   @supports (word-break: auto-phrase) {
