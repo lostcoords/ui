@@ -2,6 +2,13 @@
    bottom edge, at its content's height up to the large detent, and slides in and out. From sm up
    it is a plain modal <dialog>, framed by lc-dialog when it has a size. */
 @layer components.lc {
+  /* A surface of its own, wherever it was rendered: the top layer shows it apart from the card or
+     list it sits in, so it takes neither their --lc-surface nor their tile fill (--lc-tile-bg). */
+  .lc-sheet {
+    --lc-surface: var(--lc-sheet-bg, var(--popover));
+    --lc-tile-bg: initial;
+  }
+
   /* Parts that stay put while the sheet's content scrolls under them, painted with its surface. */
   [data-slot="sheet-header"] {
     position: sticky;

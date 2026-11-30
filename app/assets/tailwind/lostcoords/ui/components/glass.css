@@ -7,6 +7,9 @@
     --_lc-glass-fill: var(--lc-glass-fill);
     --lc-surface: var(--lc-glass-solid, var(--background));
 
+    /* Floating chrome is its own surface: tiles in it take the default fill, not a card's. */
+    --lc-tile-bg: initial;
+
     background: var(--_lc-glass-fill);
     border: 1px solid var(--lc-glass-edge);
     box-shadow: var(--lc-glass-shadow);
