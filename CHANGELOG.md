@@ -2,6 +2,36 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.2
+
+The last of 0.18: every public setting is documented, every helper's options table lists its
+values, and the emoji picker and error summary are finished. Some names changed; the table says
+what to do.
+
+- **The kit's own working values are `--_lc-*`.** A public `--lc-*` variable is one you may set,
+  and each has a row in the theming guide: `bin/house-rules` checks it against the contract. The
+  values the kit only passes between its own rules took the `--_lc-` prefix and left the contract.
+- **Sheets, dialogs and glass panels are surfaces of their own.** Rendered inside a card or a list,
+  they took its `--lc-surface` and tile fill (`--lc-tile-bg`). Now they reset both, so a filled
+  control in a sheet has the same fill wherever the sheet was rendered.
+- **The emoji picker's skin-tone button** is a quiet icon button at the search field's height and
+  fill (`.lc-emoji-picker-tones`), and the category strip scrolls the current category's tab into
+  view, so the last ones are reachable on a phone.
+- **`lc_error_summary` takes a model's errors** (`record.errors`, or some of them) and plain
+  strings as well as `[message, control_id]` pairs, and `nil` renders nothing. A form without the
+  kit's builder can show the same summary as `form.error_summary`.
+- **Each helper's inputs table** in the docs lists the values of every option with a fixed set,
+  read from the kit's option lists.
+- **One test for a text field:** `isTextEntry(element)` in `lostcoords/ui/helpers/roving_focus`,
+  used by keyboard navigation, the focus mark and the dock.
+
+| before | after |
+| --- | --- |
+| `--lc-dialog-from`, `--lc-dialog-top`, `--lc-dialog-right`, `--lc-panel-from`, `--lc-picker-panel-from`, `--lc-sheet-floor`, `--lc-sheet-offscreen`, `--lc-dock-action-index`, `--lc-hairline-all/top/bottom/start/end`, `--lc-nav-fade-start/end`, `--lc-scroll-fade-start/end`, `--lc-prose-flow`, `--lc-squircle`, `--lc-toggle-current`, `--lc-toggle-item-radius` | private (`--_lc-*`); set the public setting the theming guide lists instead |
+| `--lc-phone-max` | removed; media queries can't read it. In JS, `PHONE_QUERY` from `lostcoords/ui/helpers/viewport` |
+| `TEXT_ENTRY` from `lostcoords/ui/helpers/viewport` | `isTextEntry(element)` from `lostcoords/ui/helpers/roving_focus` |
+| A sheet or dialog inside a card drew its tiles with the card's `--lc-tile-bg` | set `--lc-tile-bg` on the sheet itself if you want a different fill there |
+
 ## 0.18.1
 
 Two fixes found running wariwari's tests in Safari on 0.18.0. Nothing to migrate.
