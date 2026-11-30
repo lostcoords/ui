@@ -5,7 +5,7 @@
    to it. */
 @layer components.lc {
   .lc-dialog {
-    --lc-dialog-from: translateY(--spacing(1.5)) scale(0.98);
+    --_lc-dialog-from: translateY(--spacing(1.5)) scale(0.98);
     --lc-dialog-width: 32rem;
 
     /* Preflight's `margin: 0` clobbers the UA `margin: auto` that centres a modal dialog. */
@@ -14,7 +14,7 @@
     overscroll-behavior: contain;
     color: var(--popover-foreground);
     opacity: 0;
-    transform: var(--lc-dialog-from);
+    transform: var(--_lc-dialog-from);
 
     /* inline-size: a dialog that widens, such as one opening a side panel, slides to its new width. */
     transition:
@@ -39,7 +39,7 @@
 
       @starting-style {
         opacity: 0;
-        transform: var(--lc-dialog-from);
+        transform: var(--_lc-dialog-from);
       }
     }
 
@@ -67,7 +67,7 @@
 
     /* The dialog still fades; it no longer moves or grows. */
     @media (prefers-reduced-motion: reduce) {
-      --lc-dialog-from: none;
+      --_lc-dialog-from: none;
 
       transition-property: opacity, display, overlay;
 
@@ -79,14 +79,14 @@
      once lc-dialog has anchored it there ([data-anchored]), over a lighter scrim. */
   .lc-dialog--context {
     --lc-dialog-width: 22rem;
-    --lc-dialog-from: scale(0.96);
+    --_lc-dialog-from: scale(0.96);
 
     @media (width >= 40rem) {
       transform-origin: var(--lc-dialog-origin, center);
 
       &[data-anchored] {
-        inset: var(--lc-dialog-top) var(--lc-dialog-right) auto auto;
-        max-block-size: calc(100dvh - var(--lc-dialog-top) - --spacing(4));
+        inset: var(--_lc-dialog-top) var(--_lc-dialog-right) auto auto;
+        max-block-size: calc(100dvh - var(--_lc-dialog-top) - --spacing(4));
         margin: 0;
       }
     }

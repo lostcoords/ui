@@ -3,6 +3,7 @@
   <%= toc.link "Choose colors by purpose", "#color-roles" %>
   <%= toc.link "Switch themes", "#dark-mode" %>
   <%= toc.link "Fonts, corners and shadows", "#advanced" %>
+  <%= toc.link "Component settings", "#component-settings" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -32,9 +33,9 @@
       Set <code>data-theme="dark"</code> on <code>&lt;html&gt;</code> for dark mode and Tailwind's <code>dark:</code> variant. Remove it for light mode. Your app controls the switch and saved preference.
     <% end %>
   <% end %>
-  <%= lc_section title: "Stack surfaces for a site or an app", id: "surfaces", anchor: true do %>
+  <%= lc_section title: "Stack surfaces", id: "surfaces", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Both themes take their grays from one 12-step scale, <code>--lc-gray-1</code> to <code>--lc-gray-12</code> (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, text 11 and 12. Reach for a step, such as 8 for a stronger border, rather than mixing a new gray. In light mode a site made of pages keeps the default: a white page with light gray cards. An app made of panels, such as a dashboard or settings screens, sets <code>data-surface="canvas"</code> on <code>&lt;html&gt;</code>: the page turns light gray (step 2), and cards and popovers turn white, each card edged by a hairline. Dark mode looks the same with or without it, the page darkest and each raised surface a step lighter. In dark mode each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow.
+      Both themes take their grays from one 12-step scale, <code>--lc-gray-1</code> to <code>--lc-gray-12</code> (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, text 11 and 12. Reach for a step, such as 7 for a stronger border, rather than mixing a new gray. In dark mode the page is darkest and each raised surface a step lighter; each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow.
     <% end %>
   <% end %>
   <%= lc_stack do %>
@@ -56,6 +57,12 @@
     <%= lc_text size: :small, tone: :muted do %>
       Browse the <a href="<%= component_path(:foundations, anchor: "tokens") %>" class="lc-link">color roles, typography, spacing and appearance settings</a> for defaults, current theme values and page-scoped override names.
     <% end %>
+  <% end %>
+  <%= lc_section title: "Component settings", id: "component-settings", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Each component reads a few <code>--lc-*</code> properties of its own. Set one on the component with <code>class:</code>, such as <code>[--lc-dialog-width:40rem]</code>, or on a wrapper for everything inside it. Names that start <code>--_lc-</code> are the kit's working values: they change without notice, so don't set or read them.
+    <% end %>
+    <%= render "showcase/token_table", tokens: DocsTheming::SETTINGS, id: "theme-settings-table", caption: "Component settings" %>
   <% end %>
 <% end %>
 <% end %>

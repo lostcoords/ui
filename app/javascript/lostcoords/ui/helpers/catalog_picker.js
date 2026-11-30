@@ -3,7 +3,7 @@ import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
 import { place } from "lostcoords/ui/helpers/place"
 import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_focus"
-import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
+import { isSheetViewport, PHONE_QUERY } from "lostcoords/ui/helpers/viewport"
 
 const catalogs = new Map()
 const MAX_RESULTS = 250
@@ -62,7 +62,7 @@ export class CatalogPicker extends Controller {
     openDialog(panel, { close: () => this.close() })
     panel.addEventListener("close", this.onClose)
     // Across the breakpoint the panel is another thing in another place, so it closes.
-    this.breakpoint = window.matchMedia("(width < 40rem)")
+    this.breakpoint = window.matchMedia(PHONE_QUERY)
     this.breakpoint.addEventListener("change", this.onClose)
     if (!isSheetViewport()) this.stopPlacing = place(panel, anchor)
 

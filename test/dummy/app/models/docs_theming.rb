@@ -23,4 +23,47 @@ module DocsTheming
       --lc-shadow: 0 2px 12px rgb(0 0 0 / 0.3);
     }
   CSS
+
+  Setting = DocsFoundations::Token
+
+  # Every component's own --lc-* setting. Theme-wide ones are on the foundations page
+  # (DocsFoundations::TOKENS and APPEARANCE); bin/house-rules checks that the two lists name every
+  # public variable in the kit's contract once.
+  SETTINGS = [
+    Setting.new("Avatar", "--lc-avatar-size", "2rem", "Size of an avatar; size: sets it, and a stack sets it for every avatar inside"),
+    Setting.new("Avatar", "--lc-avatar-bg", "a soft primary", "Fill behind initials; color: sets it from a name"),
+    Setting.new("Avatar", "--lc-avatar-color", "a dark primary", "Initials"),
+    Setting.new("Avatar", "--lc-avatar-font-size", "37.5% of the size", "Size of the initials"),
+    Setting.new("Avatar", "--lc-avatar-tracking", "0.05em", "Letter spacing of the initials"),
+    Setting.new("Avatar", "--lc-avatar-border", "0", "Width of the cutout around an avatar, in the fill of the surface it sits on; a stack sets it"),
+    Setting.new("Avatar", "--lc-avatar-ring-gap", "2", "How far a ringed photo starts from the edge, in ring widths"),
+    Setting.new("Avatar", "--lc-avatar-stack-overlap", "0.375rem", "How far each avatar in a stack covers the one before"),
+    Setting.new("Avatar", "--lc-avatar-stack-padding", "0.25rem", "Padding around a stack's row"),
+    Setting.new("Button", "--lc-button-bg", "the variant's fill", "Button and icon button fill"),
+    Setting.new("Button", "--lc-button-ink", "the variant's text", "Button and icon button text and icon"),
+    Setting.new("Button", "--lc-button-hover-bg", "the fill mixed 6% toward the text", "Fill while hovered or open"),
+    Setting.new("Button", "--lc-button-hover-ink", "var(--lc-button-ink)", "Text while hovered or open"),
+    Setting.new("Card", "--lc-card-edge", "var(--border)", "Color of the line around a card"),
+    Setting.new("Card", "--lc-card-edge-width", "0", "Width of the line around a card; tone: :destructive draws one"),
+    Setting.new("Card", "--lc-card-shadow", "none", "Shadow under a card"),
+    Setting.new("Dialog", "--lc-dialog-width", "32rem", "Width of a dialog from sm up; size: sets it, and a context dialog is 22rem"),
+    Setting.new("Dialog", "--lc-dialog-origin", "center", "Where a context dialog grows from as it opens"),
+    Setting.new("Sheet", "--lc-sheet-bg", "var(--popover)", "Fill of a sheet; on a phone, --background"),
+    Setting.new("Sheet", "--lc-sheet-radius", "2.25rem", "Top corners of a sheet on a phone"),
+    Setting.new("Sheet", "--lc-snap-sheet-*", nil, "Visible height of a snap sheet at each rest: --lc-snap-sheet-peek for data-snap=\"peek\""),
+    Setting.new("Dock", "--lc-dock-size", "4rem", "Height of the dock and its action"),
+    Setting.new("Dock", "--lc-dock-bottom", "0.75rem or the safe area", "Distance from the bottom of the screen"),
+    Setting.new("Dock", "--lc-dock-edge", "1rem or the safe area", "Distance from the sides of the screen"),
+    Setting.new("Dock", "--lc-dock-room", "the dock's height and gaps", "Room the dock takes at the bottom, for the page's own bottom padding to read"),
+    Setting.new("Emoji picker", "--lc-emoji-cell", "2.25rem; a small control on touch screens", "Smallest cell in the emoji grid"),
+    Setting.new("Icon badge", "--lc-icon-badge-size", "2.5rem", "Size of an icon badge; size: sets it"),
+    Setting.new("Icon badge", "--lc-icon-badge-font-size", "half the size", "Size of the icon or emoji inside"),
+    Setting.new("Navigation", "--lc-nav-indicator", "var(--accent)", "Fill that marks the current link and slides between links"),
+    Setting.new("Navigation", "--lc-nav-dock-indicator", "var(--lc-nav-indicator)", "The same mark in the dock"),
+    Setting.new("Picker panel", "--lc-picker-panel-width", "22rem", "Width of a picker panel from sm up; size: :lg makes it 28rem"),
+    Setting.new("Switch", "--lc-switch-thumb", "var(--background)", "Switch thumb; checked, --primary-foreground"),
+    Setting.new("Table", "--lc-table-rule", "var(--border)", "Color of the rules between rows"),
+    Setting.new("Toggle group", "--lc-toggle-selected-bg", "var(--background)", "Fill of the selected segment"),
+    Setting.new("Toggle group", "--lc-toggle-selected-shadow", "an edge and a small shadow", "Edge and shadow of the selected segment")
+  ].freeze
 end

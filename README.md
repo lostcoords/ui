@@ -249,8 +249,9 @@ the "On this page" list from the same HTML. A `.not-prose` element inside opts o
 `Lostcoords::Ui::Contract.to_h` lists what an app may hook into: the classes and utilities, part
 slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events. It is read from the
 kit's source, pinned by `test/contract.json` and published at
-[ui.lostcoords.com/contract.json](https://ui.lostcoords.com/contract.json). An app checks itself
-against the version it has installed:
+[ui.lostcoords.com/contract.json](https://ui.lostcoords.com/contract.json). Every `--lc-*`
+variable in it has a row in the theming guide; the kit's own working values are named `--_lc-*`
+and stay out of it. An app checks itself against the version it has installed:
 
 ```ruby
 # test/lib/ui_contract_test.rb

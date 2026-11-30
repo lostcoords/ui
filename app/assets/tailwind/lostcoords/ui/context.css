@@ -16,7 +16,7 @@
 
   /* The kit's squircles. Component files write a radius or a named space as
      --theme(--radius-xl inline): the token's formula lands in the rule, so it follows a --radius
-     or --spacing set on any ancestor and grows with --lc-squircle here. */
+     or --spacing set on any ancestor and grows with --_lc-squircle here. */
   @supports (corner-shape: squircle) {
     :is(
         .lc-icon-button--square, .lc-select-trigger--field, .lc-card, .lc-alert, .lc-badge:not(.lc-badge--pill),
@@ -25,7 +25,7 @@
         .lc-choice--card, .lc-list-group, .lc-row-link, .lc-panel, .lc-menu-item,
         .lc-toggle-group--segmented, .lc-toggle-group--segmented :is([data-slot="toggle-group-item"], [role="tab"])
       ) {
-      --lc-squircle: 1.333;
+      --_lc-squircle: 1.333;
       corner-shape: squircle;
     }
   }

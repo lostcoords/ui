@@ -81,9 +81,9 @@ export default class extends Controller {
 
   // The keyboard rises over the sheet. Safari and in-app browsers shrink the page under it, which
   // would drag a bottom-pinned sheet up and squash it, so the sheet is placed from the top at the
-  // height the screen had when it opened (see --lc-sheet-floor in the CSS).
+  // height the screen had when it opened (see --_lc-sheet-floor in the CSS).
   pinFloor() {
-    this.element.style.setProperty("--lc-sheet-floor", `${window.innerHeight}px`)
+    this.element.style.setProperty("--_lc-sheet-floor", `${window.innerHeight}px`)
   }
 
   // A rotation, split view or window resize: the sheet takes the screen's new height. Not while a
@@ -321,7 +321,7 @@ export default class extends Controller {
     style.transform = ""
     style.willChange = ""
     style.blockSize = ""
-    style.removeProperty("--lc-sheet-floor")
+    style.removeProperty("--_lc-sheet-floor")
     style.removeProperty("--lc-sheet-duration")
   }
 

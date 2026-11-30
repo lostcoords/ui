@@ -12,8 +12,8 @@
    checked or selected item, the current link, a label around a checked input. */
 @custom-variant lc-selected (&:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), :has(:checked)));
 
-/* lc-phone: below the sm breakpoint, where a dialog is a sheet. JS reads the same width from
-   --lc-phone-max (theme.css). */
+/* lc-phone: below the sm breakpoint, where a dialog is a sheet. A media query can't read a
+   variable, so the width is spelled out here and once in JS (PHONE_QUERY in helpers/viewport.js). */
 @custom-variant lc-phone (@media (width < 40rem));
 
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
@@ -37,43 +37,43 @@
    its own property that children don't inherit, so lc-hairline-t and lc-hairline-b combine.
    They replace any other box-shadow on the element. -s and -e follow the writing direction.
    Forced-colors mode and print drop shadows, so there each is a thin border. */
-@property --lc-hairline-all { syntax: "*"; inherits: false; }
-@property --lc-hairline-top { syntax: "*"; inherits: false; }
-@property --lc-hairline-bottom { syntax: "*"; inherits: false; }
-@property --lc-hairline-start { syntax: "*"; inherits: false; }
-@property --lc-hairline-end { syntax: "*"; inherits: false; }
+@property --_lc-hairline-all { syntax: "*"; inherits: false; }
+@property --_lc-hairline-top { syntax: "*"; inherits: false; }
+@property --_lc-hairline-bottom { syntax: "*"; inherits: false; }
+@property --_lc-hairline-start { syntax: "*"; inherits: false; }
+@property --_lc-hairline-end { syntax: "*"; inherits: false; }
 
 @utility lc-hairline-sides {
   box-shadow:
-    var(--lc-hairline-all, 0 0 transparent), var(--lc-hairline-top, 0 0 transparent), var(--lc-hairline-bottom, 0 0 transparent),
-    var(--lc-hairline-start, 0 0 transparent), var(--lc-hairline-end, 0 0 transparent);
+    var(--_lc-hairline-all, 0 0 transparent), var(--_lc-hairline-top, 0 0 transparent), var(--_lc-hairline-bottom, 0 0 transparent),
+    var(--_lc-hairline-start, 0 0 transparent), var(--_lc-hairline-end, 0 0 transparent);
 }
 /* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
 @utility lc-hairline {
   @apply lc-hairline-sides;
-  --lc-hairline-all: inset 0 0 0 var(--lc-hairline) var(--lc-hairline-color, var(--border));
+  --_lc-hairline-all: inset 0 0 0 var(--lc-hairline) var(--lc-hairline-color, var(--border));
   @media (forced-colors: active), print { border: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-t {
   @apply lc-hairline-sides;
-  --lc-hairline-top: inset 0 var(--lc-hairline) 0 0 var(--lc-hairline-color, var(--border));
+  --_lc-hairline-top: inset 0 var(--lc-hairline) 0 0 var(--lc-hairline-color, var(--border));
   @media (forced-colors: active), print { border-block-start: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-b {
   @apply lc-hairline-sides;
-  --lc-hairline-bottom: inset 0 calc(var(--lc-hairline) * -1) 0 0 var(--lc-hairline-color, var(--border));
+  --_lc-hairline-bottom: inset 0 calc(var(--lc-hairline) * -1) 0 0 var(--lc-hairline-color, var(--border));
   @media (forced-colors: active), print { border-block-end: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-s {
   @apply lc-hairline-sides;
-  --lc-hairline-start: inset var(--lc-hairline) 0 0 0 var(--lc-hairline-color, var(--border));
-  &:dir(rtl) { --lc-hairline-start: inset calc(var(--lc-hairline) * -1) 0 0 0 var(--lc-hairline-color, var(--border)); }
+  --_lc-hairline-start: inset var(--lc-hairline) 0 0 0 var(--lc-hairline-color, var(--border));
+  &:dir(rtl) { --_lc-hairline-start: inset calc(var(--lc-hairline) * -1) 0 0 0 var(--lc-hairline-color, var(--border)); }
   @media (forced-colors: active), print { border-inline-start: thin solid var(--lc-hairline-color, var(--border)); }
 }
 @utility lc-hairline-e {
   @apply lc-hairline-sides;
-  --lc-hairline-end: inset calc(var(--lc-hairline) * -1) 0 0 0 var(--lc-hairline-color, var(--border));
-  &:dir(rtl) { --lc-hairline-end: inset var(--lc-hairline) 0 0 0 var(--lc-hairline-color, var(--border)); }
+  --_lc-hairline-end: inset calc(var(--lc-hairline) * -1) 0 0 0 var(--lc-hairline-color, var(--border));
+  &:dir(rtl) { --_lc-hairline-end: inset var(--lc-hairline) 0 0 0 var(--lc-hairline-color, var(--border)); }
   @media (forced-colors: active), print { border-inline-end: thin solid var(--lc-hairline-color, var(--border)); }
 }
 /* stylelint-enable no-invalid-position-declaration */
@@ -87,21 +87,21 @@
   }
 }
 
-@property --lc-scroll-fade-start { syntax: "<length>"; inherits: false; initial-value: 0; }
-@property --lc-scroll-fade-end { syntax: "<length>"; inherits: false; initial-value: 0; }
+@property --_lc-scroll-fade-start { syntax: "<length>"; inherits: false; initial-value: 0; }
+@property --_lc-scroll-fade-end { syntax: "<length>"; inherits: false; initial-value: 0; }
 
 @keyframes lc-scroll-fade-x {
-  0%   { --lc-scroll-fade-start: 0; --lc-scroll-fade-end: 2rem; }
-  15%  { --lc-scroll-fade-start: 2rem; }
-  85%  { --lc-scroll-fade-end: 2rem; }
-  100% { --lc-scroll-fade-start: 2rem; --lc-scroll-fade-end: 0; }
+  0%   { --_lc-scroll-fade-start: 0; --_lc-scroll-fade-end: 2rem; }
+  15%  { --_lc-scroll-fade-start: 2rem; }
+  85%  { --_lc-scroll-fade-end: 2rem; }
+  100% { --_lc-scroll-fade-start: 2rem; --_lc-scroll-fade-end: 0; }
 }
 
 /* A sideways scroller fades at whichever edge has more to show. */
 @utility lc-scroll-fade-x {
   /* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
   @supports (animation-timeline: scroll(self inline)) {
-    mask-image: linear-gradient(to right, transparent, black var(--lc-scroll-fade-start), black calc(100% - var(--lc-scroll-fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, black var(--_lc-scroll-fade-start), black calc(100% - var(--_lc-scroll-fade-end)), transparent);
     animation: lc-scroll-fade-x linear both;
     animation-timeline: scroll(self inline);
   }
@@ -110,20 +110,20 @@
 
 /* Squircle corners where the browser supports corner-shape; elsewhere the corners stay round. A
    squircle reads tighter than a circular arc of the same radius, so its radius grows by a third:
-   the radius tokens multiply by --lc-squircle. The kit's own surfaces are squircles through one
+   the radius tokens multiply by --_lc-squircle. The kit's own surfaces are squircles through one
    selector list (context.css); this utility is for a host's elements. A pill is never a squircle. */
-@property --lc-squircle { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --_lc-squircle { syntax: "<number>"; inherits: false; initial-value: 1; }
 
 @utility lc-squircle {
   @supports (corner-shape: squircle) {
     &:not([class*="rounded-full"], [class*="rounded-pill"]) {
-      --lc-squircle: 1.333;
+      --_lc-squircle: 1.333;
       corner-shape: squircle;
     }
 
     @media (width >= 40rem) {
       &:is([class~="max-sm:rounded-pill"], [class~="max-sm:rounded-full"]):not([class~="rounded-pill"], [class~="rounded-full"]) {
-        --lc-squircle: 1.333;
+        --_lc-squircle: 1.333;
         corner-shape: squircle;
       }
     }

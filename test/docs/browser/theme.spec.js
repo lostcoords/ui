@@ -58,7 +58,7 @@ test.describe("theme reference", () => {
     await page.locator("#foundation-token-filter").fill("shadow")
     await expect(
       page.locator("#foundation-token-table [data-showcase-target~='filterableToken']:visible"),
-    ).toHaveCount(3)
+    ).toHaveCount(6)
   })
 
   test("Filtering style settings leaves everyday colors visible", async ({ page }) => {
@@ -66,7 +66,7 @@ test.describe("theme reference", () => {
     await page.locator("#foundation-token-filter").fill("shadow")
     await expect(
       page.locator("#foundation-token-table [data-showcase-target~='filterableToken']:visible"),
-    ).toHaveCount(3)
+    ).toHaveCount(6)
     await expect(page.locator("#theme-color-table [data-token]:visible")).toHaveCount(20)
   })
 

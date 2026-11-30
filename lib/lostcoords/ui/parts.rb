@@ -262,7 +262,7 @@ module Lostcoords::Ui
       def action(label, icon:, href: nil, primary: false, **attributes)
         view.send(:lc_label!, label, :label)
         @count += 1
-        defaults = { role: "menuitem", tabindex: -1, style: "--lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary), action: "click->lc-menu#close" } }
+        defaults = { role: "menuitem", tabindex: -1, style: "--_lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary), action: "click->lc-menu#close" } }
         content = view.safe_join([
           view.tag.span(label, data: { slot: "dock-action-label" }),
           view.tag.span(view.lc_icon(icon), class: view.send(:lc_glass_classes, :disc, :thick), data: { slot: "dock-action-icon" })

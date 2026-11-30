@@ -49,13 +49,13 @@
   /* One --radius drives every corner, as in shadcn. The default reproduces
      Tailwind's own scale, so host rounded-* classes keep their sizes until the
      knob moves. rounded-pill collapses to square corners when --radius is 0.
-     --lc-squircle is 1 except on a squircle (utilities.css), whose radius grows by a third. */
-  --radius-sm: calc(var(--radius) * 0.5 * var(--lc-squircle, 1));
-  --radius-md: calc(var(--radius) * 0.75 * var(--lc-squircle, 1));
-  --radius-lg: calc(var(--radius) * var(--lc-squircle, 1));
-  --radius-xl: calc(var(--radius) * 1.5 * var(--lc-squircle, 1));
-  --radius-2xl: calc(var(--radius) * 2 * var(--lc-squircle, 1));
-  --radius-3xl: calc(var(--radius) * 3 * var(--lc-squircle, 1));
+     --_lc-squircle is 1 except on a squircle (utilities.css), whose radius grows by a third. */
+  --radius-sm: calc(var(--radius) * 0.5 * var(--_lc-squircle, 1));
+  --radius-md: calc(var(--radius) * 0.75 * var(--_lc-squircle, 1));
+  --radius-lg: calc(var(--radius) * var(--_lc-squircle, 1));
+  --radius-xl: calc(var(--radius) * 1.5 * var(--_lc-squircle, 1));
+  --radius-2xl: calc(var(--radius) * 2 * var(--_lc-squircle, 1));
+  --radius-3xl: calc(var(--radius) * 3 * var(--_lc-squircle, 1));
   --radius-pill: calc(var(--radius) * 1000);
 
   /* Semantic spacing: gap-related, p-inset, gap-section and so on. Components
@@ -131,10 +131,6 @@
   :root {
     --radius: 0.5rem;
 
-    /* Below this width a dialog is a sheet and a picker fills the screen's width. It is the sm
-       breakpoint, which the lc-phone variant spells out because a media query can't read a variable. */
-    --lc-phone-max: 40rem;
-
     --lc-motion-quick: 140ms;
     --lc-motion-control: 180ms;
     --lc-motion-feedback: 160ms;
@@ -145,7 +141,7 @@
     --lc-sheet-duration: 500ms;
     --lc-sheet-exit-duration: 300ms;
     --lc-shadow-sheet: 0 -8px 40px -12px rgb(0 0 0 / 0.28);
-    --lc-sheet-offscreen: calc(100% + 2rem);
+    --_lc-sheet-offscreen: calc(100% + 2rem);
 
     /* Distance from the screen edge to the toast region, on top of the safe area.
        --lc-toast-offset-top and --lc-toast-offset-bottom override one edge. */

@@ -5,7 +5,7 @@
    --lc-reading-flow (the space between blocks) and --lc-reading-heading-leading tune it. */
 @layer components.lc {
   .lc-prose {
-    --lc-prose-flow: var(--lc-reading-flow, 1.25em);
+    --_lc-prose-flow: var(--lc-reading-flow, 1.25em);
 
     min-inline-size: 0;
     max-inline-size: var(--lc-reading-measure, 65ch);
@@ -23,10 +23,10 @@
 
   /* At no specificity, so a class on an element in prose wins whatever the order. */
   :where(.lc-prose) {
-    & :where(p, ul, ol, dl, blockquote, pre, table, figure, hr, img, picture, video):not(:where(.not-prose, .not-prose *)) { margin-block: var(--lc-prose-flow) 0; }
+    & :where(p, ul, ol, dl, blockquote, pre, table, figure, hr, img, picture, video):not(:where(.not-prose, .not-prose *)) { margin-block: var(--_lc-prose-flow) 0; }
 
     & :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
-      margin-block: calc(var(--lc-prose-flow) * 1.6) 0;
+      margin-block: calc(var(--_lc-prose-flow) * 1.6) 0;
       color: var(--foreground);
       font-family: var(--font-display, inherit);
       font-weight: 600;
@@ -39,7 +39,7 @@
         word-break: auto-phrase;
       }
 
-      & + :is(p, ul, ol) { margin-block-start: calc(var(--lc-prose-flow) * 0.5); }
+      & + :is(p, ul, ol) { margin-block-start: calc(var(--_lc-prose-flow) * 0.5); }
     }
 
     & :where(h1):not(:where(.not-prose, .not-prose *)) {
@@ -89,7 +89,7 @@
       padding-inline-start: 0.375em;
 
       &::marker { color: var(--muted-foreground); }
-      & > :is(p, ul, ol) { margin-block-start: calc(var(--lc-prose-flow) * 0.5); }
+      & > :is(p, ul, ol) { margin-block-start: calc(var(--_lc-prose-flow) * 0.5); }
     }
 
     & :where(dd):not(:where(.not-prose, .not-prose *)) {
@@ -98,7 +98,7 @@
     }
 
     & :where(hr):not(:where(.not-prose, .not-prose *)) {
-      margin-block: calc(var(--lc-prose-flow) * 2.4);
+      margin-block: calc(var(--_lc-prose-flow) * 2.4);
       border: 0;
       border-block-start: thin solid var(--border);
     }

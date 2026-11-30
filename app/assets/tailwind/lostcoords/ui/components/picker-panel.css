@@ -14,14 +14,14 @@
     &[open] { display: flex; }
 
     @media (width >= 40rem) {
-      --lc-picker-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
+      --_lc-picker-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
 
       inline-size: min(var(--lc-picker-panel-width), calc(100vw - --spacing(8)));
       block-size: min(28rem, calc(100dvh - --spacing(24)));
       margin: auto;
       border-radius: --theme(--radius-3xl inline);
       opacity: 0;
-      transform: var(--lc-picker-panel-from);
+      transform: var(--_lc-picker-panel-from);
       transform-origin: top;
       transition:
         opacity var(--lc-motion-feedback) var(--lc-ease-out-expo),
@@ -36,7 +36,7 @@
       }
 
       &[data-placed="top"] {
-        --lc-picker-panel-from: translateY(var(--spacing)) scale(0.98);
+        --_lc-picker-panel-from: translateY(var(--spacing)) scale(0.98);
 
         transform-origin: bottom;
       }
@@ -47,14 +47,14 @@
 
         @starting-style {
           opacity: 0;
-          transform: var(--lc-picker-panel-from);
+          transform: var(--_lc-picker-panel-from);
         }
       }
 
       &::backdrop { background: transparent; }
 
       /* The panel still fades; it no longer moves or grows. */
-      @media (prefers-reduced-motion: reduce) { --lc-picker-panel-from: none; }
+      @media (prefers-reduced-motion: reduce) { --_lc-picker-panel-from: none; }
     }
 
     & > [data-slot="picker-search"] {
@@ -100,7 +100,7 @@
 @layer components.lc-context {
   @media (width < 40rem) {
     .lc-picker-panel.lc-sheet {
-      block-size: min(calc(var(--lc-sheet-floor, 100svh) * 0.72), 34rem);
+      block-size: min(calc(var(--_lc-sheet-floor, 100svh) * 0.72), 34rem);
       overflow: hidden;
     }
   }

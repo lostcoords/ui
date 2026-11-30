@@ -21,10 +21,11 @@ module Lostcoords::Ui
           # In a stylesheet a colon starts a pseudo-class; elsewhere it may name an event.
           event = path.end_with?(".css") ? "" : "(?::[a-z]+(?:-[a-z]+)*)?"
           File.readlines(path).each_with_index.flat_map do |line, index|
-            line.scan(/(?<![\w-])(--lc-[a-z][\w-]*\w|data-lc-[a-z][\w-]*\w|lc-[a-z][\w-]*\w#{event})/).flatten.filter_map do |name|
+            line.scan(/(?<![\w-])(--lc-[a-z][\w-]*\w(?:-\*)?|data-lc-[a-z][\w-]*\w|lc-[a-z][\w-]*\w#{event})/).flatten.filter_map do |name|
               base, action = name.split(":")
               # "lc-menu:choose" is an event; "lc-enabled:hover" a variant; "lc-dialog:open" both known.
               next if known.include?(name) || (action && contract[:variants].include?(base))
+              next if name.start_with?("--lc-") && Contract.variable?(name)
               next if name.start_with?("data-lc-") && Contract.wiring?(name)
 
               "#{path.delete_prefix("#{root}/")}:#{index + 1}: #{name}"

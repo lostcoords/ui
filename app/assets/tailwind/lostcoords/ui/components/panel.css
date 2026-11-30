@@ -10,7 +10,7 @@
   }
 
   .lc-panel {
-    --lc-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
+    --_lc-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
 
     position: fixed;
     inset: auto;
@@ -23,7 +23,7 @@
     inline-size: max-content;
     max-inline-size: calc(100vw - --spacing(8));
     opacity: 0;
-    transform: var(--lc-panel-from);
+    transform: var(--_lc-panel-from);
     transform-origin: top;
     transition:
       opacity var(--lc-motion-feedback) var(--lc-ease-out-expo),
@@ -32,7 +32,7 @@
       overlay var(--lc-motion-feedback) allow-discrete;
 
     &[data-placed="top"] {
-      --lc-panel-from: translateY(var(--spacing)) scale(0.98);
+      --_lc-panel-from: translateY(var(--spacing)) scale(0.98);
 
       transform-origin: bottom;
     }
@@ -43,12 +43,12 @@
 
       @starting-style {
         opacity: 0;
-        transform: var(--lc-panel-from);
+        transform: var(--_lc-panel-from);
       }
     }
 
     /* The panel still fades; it no longer moves or grows. */
-    @media (prefers-reduced-motion: reduce) { --lc-panel-from: none; }
+    @media (prefers-reduced-motion: reduce) { --_lc-panel-from: none; }
 
     & form { margin: 0; }
   }

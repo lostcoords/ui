@@ -123,7 +123,7 @@
     text-decoration: none;
     cursor: pointer;
     opacity: 0;
-    translate: 0 calc(var(--lc-dock-action-index, 1) * 100%);
+    translate: 0 calc(var(--_lc-dock-action-index, 1) * 100%);
     scale: 0.4;
     transform-origin: right center;
     transition: translate 300ms var(--lc-ease-out), scale 300ms var(--lc-ease-out), opacity 150ms var(--lc-ease-out);
@@ -135,11 +135,11 @@
       translate: none;
       scale: 1;
       transition: translate 420ms cubic-bezier(0.34, 1.45, 0.64, 1), scale 420ms cubic-bezier(0.34, 1.45, 0.64, 1), opacity 160ms var(--lc-ease-out);
-      transition-delay: calc((var(--lc-dock-action-index, 1) - 1) * 40ms);
+      transition-delay: calc((var(--_lc-dock-action-index, 1) - 1) * 40ms);
 
       @starting-style {
         opacity: 0;
-        translate: 0 calc(var(--lc-dock-action-index, 1) * 100%);
+        translate: 0 calc(var(--_lc-dock-action-index, 1) * 100%);
         scale: 0.4;
       }
     }

@@ -57,7 +57,7 @@ export function closeDialog(dialog, returnValue) {
 // in the centre. Returns whether the dialog is anchored.
 export function anchorDialog(dialog, anchor) {
   delete dialog.dataset.anchored
-  for (const name of ["--lc-dialog-top", "--lc-dialog-right", "--lc-dialog-origin"])
+  for (const name of ["--_lc-dialog-top", "--_lc-dialog-right", "--lc-dialog-origin"])
     dialog.style.removeProperty(name)
   if (anchor instanceof Element) {
     const box = anchor.getBoundingClientRect()
@@ -68,9 +68,9 @@ export function anchorDialog(dialog, anchor) {
   if (!anchor || isSheetViewport()) return false
 
   dialog.dataset.anchored = ""
-  dialog.style.setProperty("--lc-dialog-top", `${anchor.top}px`)
+  dialog.style.setProperty("--_lc-dialog-top", `${anchor.top}px`)
   dialog.style.setProperty(
-    "--lc-dialog-right",
+    "--_lc-dialog-right",
     `${Math.max(EDGE, window.innerWidth - anchor.right)}px`,
   )
   return true

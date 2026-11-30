@@ -25,9 +25,9 @@ module Lostcoords::Ui
       assert_equal %w[manual Create top end popover], [ panel["popover"], panel["aria-label"], panel["data-side"], panel["data-align"], panel["data-lc-menu-target"] ]
       assert_equal %w[true click->lc-menu#close], menu.at_css("> div[data-slot=dock-scrim]").then { |scrim| [ scrim["aria-hidden"], scrim["data-action"] ] }
       assert_nil panel.at_css("[data-slot=dock-scrim]"), "a menu owns only its items"
-      assert_equal [ "button", "New note", "-1", "true", "click->lc-menu#close notes#add", "--lc-dock-action-index: 1" ],
+      assert_equal [ "button", "New note", "-1", "true", "click->lc-menu#close notes#add", "--_lc-dock-action-index: 1" ],
         [ note.name, note.at_css("[data-slot=dock-action-label]").text, note["tabindex"], note["data-primary"], note["data-action"], note["style"] ]
-      assert_equal [ "a", "/projects/new", nil, "--lc-dock-action-index: 2" ], [ project.name, project["href"], project["data-primary"], project["style"] ]
+      assert_equal [ "a", "/projects/new", nil, "--_lc-dock-action-index: 2" ], [ project.name, project["href"], project["data-primary"], project["style"] ]
       assert_equal "true", html.at_css("#dock + div[data-slot=dock-space]")["aria-hidden"]
     end
 

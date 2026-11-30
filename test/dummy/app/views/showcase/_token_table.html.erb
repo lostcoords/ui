@@ -1,5 +1,4 @@
-<%# locals: (tokens:, id:) %>
-<% caption = id == "theme-color-table" ? "Theme colors" : "Style settings" %>
+<%# locals: (tokens:, id:, caption: id == "theme-color-table" ? "Theme colors" : "Style settings") %>
 <%= lc_table label: caption, id: id, class: "min-w-[42rem]" do %>
     <caption class="sr-only"><%= caption %></caption>
     <thead>

@@ -150,7 +150,7 @@
     /* Squircles, except in a dock, whose links are pills. */
     @supports (corner-shape: squircle) {
       & :is([data-slot="nav-link"], [data-slot="nav-indicator"]) {
-        --lc-squircle: 1.333;
+        --_lc-squircle: 1.333;
 
         corner-shape: squircle;
       }
@@ -178,18 +178,18 @@
   /* One line of links. A row too long for its place scrolls sideways and fades at whichever edge
      has more to show (lc-nav marks the edges); a scroller clips, so the focus ring is drawn inside. */
   .lc-nav-list--row {
-    --lc-nav-fade-start: 0rem;
-    --lc-nav-fade-end: 0rem;
+    --_lc-nav-fade-start: 0rem;
+    --_lc-nav-fade-end: 0rem;
 
     overflow-x: auto;
     scrollbar-width: none;
-    mask-image: linear-gradient(to right, transparent, black var(--lc-nav-fade-start), black calc(100% - var(--lc-nav-fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);
 
-    &[data-overflow-start] { --lc-nav-fade-start: 2rem; }
-    &[data-overflow-end] { --lc-nav-fade-end: 2rem; }
+    &[data-overflow-start] { --_lc-nav-fade-start: 2rem; }
+    &[data-overflow-end] { --_lc-nav-fade-end: 2rem; }
 
     &:dir(rtl) {
-      mask-image: linear-gradient(to left, transparent, black var(--lc-nav-fade-start), black calc(100% - var(--lc-nav-fade-end)), transparent);
+      mask-image: linear-gradient(to left, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);
     }
 
     & > ul {

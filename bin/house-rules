@@ -184,6 +184,20 @@ def showcase_coverage_violations
   end
 end
 
+# Every public --lc-* variable, which is every one in the kit's contract, has one row in the docs'
+# settings tables: the theme-wide ones on the foundations page, each component's own on the theming
+# page. A row names a variable that exists. The kit's working values are --_lc-* and need no row.
+SETTINGS_TABLES = "test/dummy/app/models/docs_theming.rb"
+def theming_table_violations
+  require_relative "../test/dummy/config/environment"
+  rows = (DocsFoundations::TOKENS + DocsFoundations::APPEARANCE + DocsTheming::SETTINGS).map(&:name).grep(/\A--lc-/)
+  variables = Lostcoords::Ui::Contract.variables
+  missing = (variables - rows).map { |name| "`#{name}` is public but has no row in the docs' settings tables; add it to DocsTheming::SETTINGS or DocsFoundations::APPEARANCE, or rename it --_lc-* if it is the kit's own" }
+  stale = (rows - variables).map { |name| "`#{name}` has a row in the docs' settings tables but the kit no longer has it" }
+  twice = rows.tally.select { |_, count| count > 1 }.keys.map { |name| "`#{name}` has more than one row in the docs' settings tables" }
+  (missing + stale + twice).map { |message| Violation.new(SETTINGS_TABLES, 1, message) }
+end
+
 # One API vocabulary. A look is variant:, a colour role tone:, a scale size:, a state is named after
 # its ARIA attribute, a part's attributes are <part>_attributes:, and the resting tone is :default.
 BANNED_KEYWORDS = %w[ghost plain thick compact interactive surface active picked].freeze
@@ -290,7 +304,7 @@ end
 files = tracked_files
 violations = stylesheet_import_violations(files) + authored_state_class_violations(files) +
   js_state_class_violations(files) + css_literal_violations(files) +
-  showcase_coverage_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +
+  showcase_coverage_violations + theming_table_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +
   unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
 
 if violations.any?

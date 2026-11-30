@@ -6,7 +6,7 @@
 @layer components.lc {
   .lc-toggle-group--segmented {
     /* Concentric with the track: its radius less its padding. */
-    --lc-toggle-item-radius: calc(--theme(--radius-2xl inline) - var(--spacing));
+    --_lc-toggle-item-radius: calc(--theme(--radius-2xl inline) - var(--spacing));
 
     position: relative;
     isolation: isolate;
@@ -28,7 +28,7 @@
       block-size: var(--spacing-control-sm);
       padding-inline: --spacing(3);
       border: 0;
-      border-radius: var(--lc-toggle-item-radius);
+      border-radius: var(--_lc-toggle-item-radius);
       background: transparent;
       color: var(--muted-foreground);
       font-family: var(--font-sans);
@@ -86,10 +86,10 @@
       --lc-toggle-selected-bg: transparent;
       --lc-toggle-selected-shadow: none;
 
-      anchor-scope: --lc-toggle-current;
+      anchor-scope: --_lc-toggle-current;
 
       & :is([data-slot="toggle-group-item"], [role="tab"]) {
-        @variant lc-selected { anchor-name: --lc-toggle-current; }
+        @variant lc-selected { anchor-name: --_lc-toggle-current; }
       }
 
       /* :has() can't nest, so a label's checked radio is matched as its child. */
@@ -98,9 +98,9 @@
         content: "";
         position: absolute;
         z-index: -1;
-        position-anchor: --lc-toggle-current;
+        position-anchor: --_lc-toggle-current;
         inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
-        border-radius: var(--lc-toggle-item-radius);
+        border-radius: var(--_lc-toggle-item-radius);
         corner-shape: inherit;
         background-color: var(--background);
         box-shadow: 0 0 0 --spacing(0.25) var(--lc-toggle-edge), var(--lc-shadow-sm);

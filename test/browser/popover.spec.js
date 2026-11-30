@@ -47,7 +47,7 @@ test.describe("a panel-only popover", () => {
   })
 })
 
-// A panel enters from its closed pose, which --lc-panel-from sets.
+// A panel enters from its closed pose, which --_lc-panel-from sets.
 test.describe("a panel's enter pose", () => {
   // Shows the popover and reads its scale in the same task, then once it has settled.
   const show = async (page) => {
@@ -57,7 +57,7 @@ test.describe("a panel's enter pose", () => {
       menu.id = "shell-menu"
       menu.popover = "manual"
       menu.className = "lc-panel"
-      menu.style.setProperty("--lc-panel-from", "scale(0.5)")
+      menu.style.setProperty("--_lc-panel-from", "scale(0.5)")
       menu.textContent = "Menu"
       document.body.prepend(menu)
       menu.showPopover()
@@ -75,7 +75,7 @@ test.describe("a panel's enter pose", () => {
     return { entering, open }
   }
 
-  test("a panel enters from --lc-panel-from", async ({ page }) => {
+  test("a panel enters from --_lc-panel-from", async ({ page }) => {
     expect((await show(page)).entering).toBeLessThan(0.99)
   })
 

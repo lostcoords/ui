@@ -30,8 +30,18 @@ module Lostcoords::Ui
       (ruby.scan(/slot: "([a-z][\w-]*)"/) + css.scan(/\[data-slot[~^]?="?([a-z][\w-]*)"?\]/) + javascript.scan(/\[data-slot[~^]?="?([a-z][\w-]*)"?\]/)).flatten.uniq.sort
     end
 
-    # Every --lc-* custom property the stylesheets or controllers set or read.
-    def variables = (css + javascript + ruby).scan(/(?<![\w-])(--lc-[a-z][\w-]*[\w])/).flatten.uniq.sort
+    # Every --lc-* custom property the stylesheets or controllers set or read: the kit's public
+    # ones. A family of them, named in code with ${…} or in prose with <…> after the stem, is listed
+    # as the stem with -* on the end. The kit's own working values are --_lc-*, and no app should
+    # touch them.
+    def variables
+      (css + javascript + ruby).scan(/(?<![\w-])(--lc-[a-z][\w-]*[\w])(-\$\{|-<)?/).map { |name, family| family ? "#{name}-*" : name }.uniq.sort
+    end
+
+    # Whether a --lc-* name is one the contract lists, by itself or in a family.
+    def variable?(name)
+      variables.any? { |known| known.end_with?("-*") ? name.start_with?(known.delete_suffix("*")) : known == name }
+    end
 
     # data-lc-* attributes that are state or hooks, not a controller's targets and values.
     def attributes
