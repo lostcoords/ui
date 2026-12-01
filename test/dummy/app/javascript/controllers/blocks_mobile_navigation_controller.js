@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The preview's sections are panels on one page, so the dock's links switch panels instead of visiting pages.
+// The preview's sections are panels on one page, so the section links switch panels instead of visiting pages.
 export default class extends Controller {
   static targets = ["panel", "status", "projects", "notes", "draft"]
 
@@ -14,9 +14,9 @@ export default class extends Controller {
     this.open("projects")
   }
 
-  // Clicking the dock link moves its indicator and shows the panel.
+  // Clicking the section link moves its indicator and shows the panel.
   open(id) {
-    this.element.querySelector(`[data-slot=dock] a[href="#${id}"]`)?.click()
+    this.element.querySelector(`nav a[href="#${id}"]`)?.click()
   }
 
   show(id) {

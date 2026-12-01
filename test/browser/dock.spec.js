@@ -69,9 +69,54 @@ test.describe("dock on a phone", () => {
 test.describe("dock on a desktop", () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test("The dock and its space leave the layout from sm up", async ({ page }) => {
+  test("The dock leaves the layout from sm up, and the page keeps no room for it", async ({
+    page,
+  }) => {
     await visit(page, "blocks/mobile_navigation/preview")
     await expect(page.locator("[data-slot=dock]")).toBeHidden()
-    await expect(page.locator("[data-slot=dock-space]")).toBeHidden()
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px")
+  })
+
+  test("A nav list docked below sm is a row of tabs where it is rendered", async ({ page }) => {
+    await visit(page, "blocks/section_tabs/preview")
+    const nav = page.getByRole("navigation", { name: "Project" })
+    expect(await nav.evaluate((element) => getComputedStyle(element).position)).not.toBe("fixed")
+    await expect(nav.locator("[data-slot=nav-glass]")).toBeHidden()
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px")
+  })
+})
+
+// A nav list with dock: is the phone's dock wherever the page renders it.
+test.describe("docked nav list on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "blocks/section_tabs/preview")
+  })
+
+  test("It sits fixed at the bottom, leaves room for the create button and keeps the page's end clear", async ({
+    page,
+  }) => {
+    const nav = page.getByRole("navigation", { name: "Project" })
+    const button = page.locator("[data-slot=dock-menu] [data-slot=dock-button]")
+    await expect(nav.locator("[data-slot=nav-glass]")).toBeVisible()
+    const [box, trigger, padding] = await Promise.all([
+      nav.boundingBox(),
+      button.boundingBox(),
+      page.evaluate(() => Number.parseFloat(getComputedStyle(document.body).paddingBottom)),
+    ])
+    expect(await nav.evaluate((element) => getComputedStyle(element).position)).toBe("fixed")
+    expect(box.y).toBeGreaterThan(844 / 2)
+    expect(box.y + box.height).toBeLessThanOrEqual(844)
+    expect(box.x + box.width).toBeLessThanOrEqual(trigger.x)
+    expect(padding).toBeGreaterThanOrEqual(844 - box.y)
+  })
+
+  test("It hides while the keyboard is open, and the page gives back its room", async ({
+    page,
+  }) => {
+    await page.evaluate(() => document.documentElement.setAttribute("data-lc-keyboard-open", ""))
+    await expect(page.getByRole("navigation", { name: "Project" })).toBeHidden()
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px")
   })
 })

@@ -141,6 +141,16 @@ module Lostcoords::Ui
         [ lc_option!(:size, size, names), nil ]
       end
 
+      # The style that names floating chrome (the header, the dock, a docked nav) for a view
+      # transition. The kit applies the name only while a transition runs: a named element is a
+      # backdrop root, and its glass would stop blurring the page the rest of the time.
+      def lc_transition_name(name)
+        return if name.nil?
+        raise ArgumentError, "Invalid transition_name: #{name.inspect}. Expected a CSS identifier, such as \"site-nav\"" unless name.to_s.match?(/\A[a-z_][\w-]*\z/i) && name.to_s != "none"
+
+        { style: "--_lc-transition-name: #{name}" }
+      end
+
       # The kit's own text. In a locale the kit does not ship it reads in English, never as a missing key.
       def lc_t(key, **options)
         I18n.translate(key, **options, locale: (I18n.exists?(key) ? I18n.locale : :en))

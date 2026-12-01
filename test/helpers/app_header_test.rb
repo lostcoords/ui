@@ -27,5 +27,12 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_app_header }
       assert_match(/bar: takes no hash; a part's attributes are bar_attributes:/, assert_raises(ArgumentError) { view.lc_app_header(bar: { class: "x" }) { "" } }.message)
     end
+
+    test "transition_name: names the header only while a view transition runs" do
+      header = render('<%= lc_app_header(transition_name: "site-nav") { "x" } %>').at_css("header")
+
+      assert_equal "--_lc-transition-name: site-nav", header["style"]
+      assert_raises(ArgumentError) { view.lc_app_header(transition_name: "") { "x" } }
+    end
   end
 end

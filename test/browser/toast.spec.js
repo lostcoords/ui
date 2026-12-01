@@ -258,9 +258,25 @@ test.describe("a placed toast region", () => {
       expect(Math.abs(phone.centre - phone.width / 2), JSON.stringify(phone)).toBeLessThan(2)
     })
 
-    test("mobile_placement moves the region to the top below sm", async ({ page }) => {
+    // The region's top edge clears the sticky header: --lc-sticky-offset, or the safe area.
+    const headerClearance = (page) =>
+      page.evaluate(() => {
+        const probe = document.createElement("div")
+        probe.style.cssText =
+          "position:fixed;inset-block-start:var(--lc-sticky-offset, env(safe-area-inset-top))"
+        document.body.append(probe)
+        const top = probe.getBoundingClientRect().top
+        probe.remove()
+        return top
+      })
+
+    test("mobile_placement moves the region to the top below sm, under the header", async ({
+      page,
+    }) => {
       const phone = await show(page)
-      expect(phone.top, JSON.stringify(phone)).toBeLessThan(40)
+      const header = await headerClearance(page)
+      expect(phone.top, JSON.stringify(phone)).toBeGreaterThanOrEqual(header)
+      expect(phone.top - header, JSON.stringify(phone)).toBeLessThan(40)
     })
 
     test("--lc-toast-offset-top moves only the top edge", async ({ page }) => {
@@ -268,7 +284,8 @@ test.describe("a placed toast region", () => {
         element.style.setProperty("--lc-toast-offset-top", "80px"),
       )
       const belowHeader = await show(page)
-      expect(Math.abs(belowHeader.top - 80), JSON.stringify(belowHeader)).toBeLessThan(2)
+      const header = await headerClearance(page)
+      expect(Math.abs(belowHeader.top - header - 80), JSON.stringify(belowHeader)).toBeLessThan(2)
     })
   })
 })

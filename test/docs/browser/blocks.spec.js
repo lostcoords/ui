@@ -39,6 +39,7 @@ test.describe("blocks", () => {
   for (const [id, title, files] of [
     ["application_header", "Application header", 1],
     ["mobile_navigation", "Mobile navigation", 2],
+    ["section_tabs", "Section tabs", 1],
   ]) {
     test(`${title} exposes its ${files} example files`, async ({ page }) => {
       await openBlock(page, id, title)

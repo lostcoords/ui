@@ -3,8 +3,10 @@
      these rules also undo the popover defaults, which would centre it. A mobile placement sets
      every edge, so it fully replaces the desktop one. Only its toasts take the pointer. */
   .lc-toast-region {
-    --_lc-toast-top: calc(var(--lc-toast-offset-top, var(--lc-toast-offset)) + env(safe-area-inset-top));
-    --_lc-toast-bottom: calc(var(--lc-toast-offset-bottom, var(--lc-toast-offset)) + env(safe-area-inset-bottom));
+    /* Clear of the app header (--lc-sticky-offset) and the dock (--lc-dock-room) while they are on
+       the page, and of the notch and the home indicator otherwise. */
+    --_lc-toast-top: calc(var(--lc-toast-offset-top, var(--lc-toast-offset)) + var(--lc-sticky-offset, env(safe-area-inset-top)));
+    --_lc-toast-bottom: calc(var(--lc-toast-offset-bottom, var(--lc-toast-offset)) + var(--lc-dock-room, env(safe-area-inset-bottom)));
 
     position: fixed;
     inset-block: auto var(--_lc-toast-bottom);

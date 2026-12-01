@@ -2,7 +2,7 @@ require "test_helper"
 
 module Lostcoords::Ui
   class DockTest < HelperTest
-    test "the dock holds the destinations and an action menu, and reserves its own space" do
+    test "the dock holds the destinations and an action menu" do
       html = render(<<~ERB)
         <%= lc_dock id: "dock" do |dock| %>
           <%= dock.nav label: "Sections" do |nav| %><%= nav.link "Home", "/", icon: "home", current: true %><% end %>
@@ -20,7 +20,9 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-dock lc-dock--until-sm], dock["class"].split
       assert dock.key?("data-lc-top-layer-floor"), "panels open above the dock"
-      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock lc-glass lc-glass--panel lc-glass--thick], dock.at_css("> nav[aria-label=Sections]")["class"].split
+      nav = dock.at_css("> nav[aria-label=Sections]")
+      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock], nav["class"].split
+      assert_equal "lc-glass lc-glass--panel lc-glass--thick", nav.at_css("> span[data-slot=nav-glass][aria-hidden=true]")["class"]
       assert_equal %w[Create menu false create-menu lc-menu#toggle], [ trigger["aria-label"], trigger["aria-haspopup"], trigger["aria-expanded"], trigger["aria-controls"], trigger["data-action"] ]
       assert_equal %w[manual Create top end popover], [ panel["popover"], panel["aria-label"], panel["data-side"], panel["data-align"], panel["data-lc-menu-target"] ]
       assert_equal %w[true click->lc-menu#close], menu.at_css("> div[data-slot=dock-scrim]").then { |scrim| [ scrim["aria-hidden"], scrim["data-action"] ] }
@@ -28,7 +30,7 @@ module Lostcoords::Ui
       assert_equal [ "button", "New note", "-1", "true", "click->lc-menu#close notes#add", "--_lc-dock-action-index: 1" ],
         [ note.name, note.at_css("[data-slot=dock-action-label]").text, note["tabindex"], note["data-primary"], note["data-action"], note["style"] ]
       assert_equal [ "a", "/projects/new", nil, "--_lc-dock-action-index: 2" ], [ project.name, project["href"], project["data-primary"], project["style"] ]
-      assert_equal "true", html.at_css("#dock + div[data-slot=dock-space]")["aria-hidden"]
+      assert_nil html.at_css("[data-slot=dock-space]"), "the page's end keeps the dock's room, not a spacer"
     end
 
     test "any one part is a dock, and until: says from where it hides" do
@@ -41,6 +43,14 @@ module Lostcoords::Ui
       assert_equal "lc-dock", render('<%= lc_dock(until: false) do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock]")["class"]
       assert_raises(ArgumentError) { view.lc_dock(until: :xl) { "" } }
       assert_raises(ArgumentError) { view.lc_dock }
+    end
+
+    test "transition_name: names the dock only while a view transition runs" do
+      dock = render('<%= lc_dock(transition_name: "mobile-dock") do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock]")
+
+      assert_equal "--_lc-transition-name: mobile-dock", dock["style"]
+      assert_raises(ArgumentError) { view.lc_dock(transition_name: "two words") { "" } }
+      assert_raises(ArgumentError) { view.lc_dock(transition_name: "none") { "" } }
     end
   end
 end
