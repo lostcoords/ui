@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
 // Each visit renders a new nav, so the indicator's last spot is kept per nav label and the new one
@@ -15,6 +16,8 @@ export default class extends Controller {
     // A refresh morphs against server HTML, which carries neither the indicator's place nor these
     // marks.
     this.releases = [
+      // A docked nav list hides with the dock while the on-screen keyboard is open.
+      this.element.matches("[class*='lc-nav-list--dock']") ? watchKeyboard() : () => {},
       keepThroughMorph(this.element, [
         "data-indicator",
         "data-overflow-start",

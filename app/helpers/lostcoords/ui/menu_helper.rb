@@ -21,12 +21,16 @@ module Lostcoords::Ui
     # (params: and form_attributes: go to the form). icon: names a leading icon; leading: takes other
     # rendered content, such as an avatar, hidden from assistive technology so the label stays the
     # name. hint: is a second line. disabled: true keeps the item reachable by the arrow keys and
-    # makes it do nothing. A block replaces the label.
-    def lc_menu_option(label = nil, href: nil, tone: :default, icon: nil, leading: nil, hint: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
+    # makes it do nothing. current: true marks a link to the page the reader is on
+    # (aria-current="page"), in the primary colour. A block replaces the label.
+    def lc_menu_option(label = nil, href: nil, tone: :default, current: false, icon: nil, leading: nil, hint: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
       raise ArgumentError, "checked: belongs to lc_menu_radio or lc_menu_checkbox" if attributes.key?(:checked)
       raise ArgumentError, "checkbox: was removed in 0.18.0; use lc_menu_checkbox" if attributes.key?(:checkbox)
+      raise ArgumentError, "current: must be true or false" unless [ true, false ].include?(current)
+      raise ArgumentError, "current: marks a link; give the option an href:" if current && (href.blank? || method)
 
-      lc_menu_item("menuitem", label, href, tone, icon, leading, hint, method, params, form_attributes, { data: { action: "click->lc-menu#close" } }, attributes, &block)
+      state = { aria: { current: ("page" if current) }, data: { action: "click->lc-menu#close" } }
+      lc_menu_item("menuitem", label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, &block)
     end
 
     # One choice of a set, with a check while it is chosen. With href: or method: choosing it

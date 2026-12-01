@@ -2,14 +2,40 @@
    --underline, a bar under it); once lc-nav has measured the links, one indicator carries that
    mark and slides between them. --lc-nav-indicator colours the mark. */
 
-/* The look of a phone's dock: equal cells in a pill, each icon over its label. Cells share the
+/* A phone's dock: fixed at the bottom, equal cells in a glass pill, each icon over its label. Cells share the
    width (minmax(0, 1fr)), so the dock always fits: a label too long for its cell wraps between
    words, hyphenates a word that can't fit, keeps Japanese words whole and never truncates. Written
    once here and applied below each breakpoint. */
 @utility lc-nav-dock {
   /* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
+
+  /* The dock's place: fixed at the bottom, inside the dock's edges, and short of an lc_dock's
+     button when one is on the page. lc_dock's own nav sits in its row instead (dock.css). */
+  position: fixed;
+  inset-block-end: var(--lc-dock-bottom);
+  inset-inline: var(--lc-dock-edge);
+  z-index: var(--z-index-sticky);
+  isolation: isolate;
   overflow: visible;
+  border-radius: --theme(--radius-pill inline);
   mask-image: none;
+
+  :root:has(.lc-dock:not([hidden]) [data-slot="dock-button"]) &:not(.lc-dock > *) {
+    inset-inline-end: calc(var(--lc-dock-edge) + var(--lc-dock-size) + --spacing(3));
+  }
+
+  /* The on-screen keyboard is open (helpers/keyboard): nothing floats over the field. */
+  :root[data-lc-keyboard-open] & { display: none; }
+
+  /* The glass is a layer behind the links, not the nav itself: the nav carries the indicator. */
+  & > [data-slot="nav-glass"] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
 
   & > ul {
     display: grid;
@@ -71,6 +97,9 @@
   .lc-nav-list {
     position: relative;
     min-inline-size: 0;
+
+    /* A docked list's glass shows only while it is the dock. */
+    & > [data-slot="nav-glass"] { display: none; }
 
     & ul {
       display: flex;

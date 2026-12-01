@@ -30,3 +30,16 @@
     }
   }
 }
+
+/* transition_name: on lc_app_header, lc_dock and lc_nav_list. Floating chrome takes its name only
+   while a view transition runs, so it stays put while the page changes under it: a named element
+   is a backdrop root, and its glass would stop blurring the page the rest of the time. Not
+   inherited, so chrome inside named chrome keeps its own name. */
+@property --_lc-transition-name {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer components.lc-context {
+  :root:active-view-transition :is(.lc-app-header, .lc-dock, .lc-nav-list) { view-transition-name: var(--_lc-transition-name, none); }
+}

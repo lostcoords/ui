@@ -161,6 +161,13 @@
       visibility: hidden;
     }
 
+    /* A link to the page the reader is on. */
+    &[aria-current="page"] {
+      color: var(--primary);
+
+      & > [data-slot="menu-item-leading"] > svg { color: currentcolor; }
+    }
+
     &[aria-checked="true"] {
       & > [data-slot="menu-item-label"] { font-weight: 600; }
       & > [data-slot="menu-item-check"] { visibility: visible; }

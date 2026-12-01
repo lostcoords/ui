@@ -50,6 +50,16 @@ module Lostcoords::Ui
       assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock], classes.(layout: :row, dock: true)
     end
 
+    test "a docked nav list brings the dock's glass, and transition_name: names it for a view transition" do
+      docked = fragment(view.lc_nav_list(label: "Group", layout: :row, dock: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
+      plain = fragment(view.lc_nav_list(label: "Group", layout: :row) { |nav| nav.link("All", "/all") }).at_css("nav")
+
+      assert_equal "lc-glass lc-glass--panel lc-glass--thick", docked.at_css("> span[data-slot=nav-glass][aria-hidden=true]")["class"]
+      assert_equal "--_lc-transition-name: group-tabs", docked["style"]
+      assert_nil plain.at_css("[data-slot=nav-glass]")
+      assert_nil plain["style"]
+    end
+
     test "nav lists reject unknown options, links without a URL and the 0.17 options" do
       link = ->(**options) { view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: true) } }
 
