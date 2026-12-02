@@ -818,15 +818,19 @@ test.describe("a context dialog low on the screen", () => {
     await trigger.click()
     const dialog = page.locator("dialog[id$='-context']")
     await expect.poll(() => dialog.evaluate((element) => element.open)).toBe(true)
+    // To a pixel, not to the same rounded number: an edge on a half pixel rounds either way.
     const bottom = () =>
-      dialog.evaluate((element) => Math.round(element.getBoundingClientRect().bottom))
+      dialog.evaluate((element) => {
+        for (const animation of element.getAnimations({ subtree: true })) animation.finish()
+        return element.getBoundingClientRect().bottom
+      })
     const before = await bottom()
     await dialog.evaluate((element) =>
       element
         .querySelector("p")
         .insertAdjacentHTML("afterend", "<p style='block-size: 120px'>More</p>"),
     )
-    expect(await bottom()).toBe(before)
+    expect(Math.abs((await bottom()) - before)).toBeLessThan(1)
     expect(before).toBeGreaterThan(500)
   })
 })
