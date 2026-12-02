@@ -28,6 +28,12 @@ module Lostcoords::Ui
       assert_match(/bar: takes no hash; a part's attributes are bar_attributes:/, assert_raises(ArgumentError) { view.lc_app_header(bar: { class: "x" }) { "" } }.message)
     end
 
+    test "glass: picks the scrolled bar's glass" do
+      assert_equal "lc-glass lc-glass--thick", render('<%= lc_app_header { "x" } %>').at_css("[data-slot=app-header-glass]")["class"]
+      assert_equal "lc-glass lc-glass--bar", render('<%= lc_app_header(glass: :bar) { "x" } %>').at_css("[data-slot=app-header-glass]")["class"]
+      assert_raises(ArgumentError) { view.lc_app_header(glass: :frosted) { "x" } }
+    end
+
     test "transition_name: names the header only while a view transition runs" do
       header = render('<%= lc_app_header(transition_name: "site-nav") { "x" } %>').at_css("header")
 

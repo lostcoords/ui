@@ -14,11 +14,16 @@ that need no patches. Some markup changed; the table says what to do.
   dock: :sm)` is a row of tabs where you put it from sm up, and below sm the fixed glass dock at
   the bottom of the screen, with the dock's safe-area spacing, keyboard hiding and room at the
   page's end. An `lc_dock` holding only a menu sits at its end; the nav list leaves room for its
-  button. Inside `lc_dock` (`dock.nav`) it stays in the dock's row.
+  button whenever the page has an `lc_dock`, shown or hidden, so the tabs keep one width. Inside
+  `lc_dock` (`dock.nav`) it stays in the dock's row.
 - **The page keeps the dock's room only while a dock shows.** `--lc-dock-room` is defined while a
   dock or docked nav list is on screen and the keyboard is shut, and the body's
   `padding-block-end` keeps it clear. The `dock-space` spacer after `lc_dock` is gone.
   `--lc-dock-edge`, `--lc-dock-bottom` and `--lc-dock-size` are on the root for your own layout.
+- **`lc_app_header(glass: :bar)`** gives the scrolled bar the bar glass, for a bar narrower than
+  the page (`bar_attributes: { class: "max-w-…" }`) that reads as a floating pill. The default
+  stays `:thick`. The header's sides are the gutter or the safe area, whichever is wider, at every
+  width.
 - **`transition_name:`** on `lc_app_header`, `lc_dock` and `lc_nav_list` names the element only
   while a view transition runs, so it holds still as pages change.
 - **Toasts clear the sticky header and the dock** by default.
