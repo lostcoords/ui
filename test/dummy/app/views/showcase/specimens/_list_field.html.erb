@@ -8,7 +8,11 @@
       <%= lc_toggle "Grace", size: :sm %>
     </div>
   <% end %>
+  <%# A plain date or time is as wide as its value, and a press anywhere on it opens the picker. %>
   <%= lc_list_field "Date", icon: "calendar", id: "EXAMPLE_ID-date" do %>
-    <%= lc_input type: :date, variant: :plain, id: "EXAMPLE_ID-date", name: "date", value: "2026-11-06" %>
+    <div class="flex flex-wrap items-center gap-1">
+      <%= lc_input type: :date, variant: :plain, id: "EXAMPLE_ID-date", name: "date", value: "2026-11-06" %>
+      <%= lc_input type: :time, variant: :plain, name: "time", value: "19:30", aria: { label: "Time" } %>
+    </div>
   <% end %>
 <% end %>

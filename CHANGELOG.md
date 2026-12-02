@@ -55,6 +55,24 @@ that need no patches. Some markup changed; the table says what to do.
 - **`lc_card(variant: :page)`** fills a card with the page's colour, for a card on a muted band.
   Its tiles take the muted fill and its fields stay clear, as on the page.
 
+### Rows and fields
+
+- **`lc_list_row(title, collapsible: true, open:)`** is a row that opens: the row is the summary,
+  with a chevron that turns, and the block opens below it with the row's padding.
+- **`tone: :destructive`** on `lc_list_row` and `lc_list_item`: the "Delete account" row, in
+  destructive ink with a destructive hover. An `lc_list_item(as: :button)` fills its row and hovers.
+- **An invalid control marks its row**: a list row or field holding `aria-invalid="true"` takes the
+  destructive tint, as a card tints its edge.
+- **`lc_row_link(bleed: true)`** pulls the row out by its own padding, so its text lines up with
+  the card's text and its hover has room.
+- **A plain icon badge is as tall as its glyph**, so an emoji in a row of text doesn't make the row
+  taller.
+- **A `:plain` input is a 44px target on a touch screen** without making its row taller.
+- **A plain date or time in a form row** is as wide as its value, fills on hover and focus, and
+  opens its picker from a press anywhere on it.
+- **Date and time fields keep WebKit's value box inside the field.**
+- **`lc_input(type: :otp)`** is centred, in even, spaced digits (`.lc-input--otp`).
+
 | before | after |
 | --- | --- |
 | `<div data-slot="dock-space">` after `lc_dock`, and CSS that sized it | removed; the body's end keeps `var(--lc-dock-room, 0px)`. Drop your own copies of the dock's height (`padding-bottom: calc(...)`) |
@@ -64,6 +82,14 @@ that need no patches. Some markup changed; the table says what to do.
 | A window event or controller of your own to open a dialog from a menu | `data: { lc_dialog_open: "<dialog id>" }` on the option |
 | `[--lc-surface:var(--background)]` on a card, and `bg-muted` on its badges | `lc_card(variant: :page)` |
 | A field on a card that should stay clear | set `--lc-tile-bg: initial` on its wrapper |
+| A `<details>` list row with `lc-collapsible` wiring, a hand chevron and marker hiding | `lc_list_row(title, collapsible: true) { body }` |
+| `text-destructive hover:bg-…` on a list item | `tone: :destructive` |
+| `has-aria-invalid:bg-…` on a list field | nothing: the kit tints it |
+| `-mx-2` on a row link in a card | `bleed: true` |
+| `-my-*` on a plain icon badge | nothing |
+| `max-sm:min-h-11 max-sm:-my-1` on a `:plain` input | nothing |
+| `w-auto [field-sizing:content] hover:bg-… [&::-webkit-calendar-picker-indicator]:hidden` on a plain date or time, and `showPicker()` on click | nothing |
+| `text-center tabular-nums tracking-[…]` on a code field | `type: :otp` |
 | `.lc-menu`'s `max-block-size: min(24rem, 70vh)` | the panel's room on its side; set `max-block-size` on your menu if you want it shorter |
 
 ## 0.18.3

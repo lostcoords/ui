@@ -1,0 +1,12 @@
+<%# collapsible: true makes a titled row a disclosure; its block opens below. tone: :destructive is the row that deletes or leaves. An invalid control marks its row. %>
+<%= lc_list_group class: "w-full max-w-md" do %>
+  <%= lc_list_row "Other devices", subtitle: "2 signed in", icon: "device-phone-mobile", collapsible: true do %>
+    <p class="m-0 text-small text-muted-foreground">iPhone · Tokyo, and a Mac · Osaka.</p>
+  <% end %>
+  <%= lc_list_field "Amount", icon: "banknotes", id: "EXAMPLE_ID-amount" do %>
+    <%= lc_input variant: :plain, id: "EXAMPLE_ID-amount", name: "amount", placeholder: "Enter an amount", aria: { invalid: true } %>
+  <% end %>
+  <%= lc_list_row padding: :none do %>
+    <%= lc_list_item "Delete account", icon: "trash", tone: :destructive, as: :button %>
+  <% end %>
+<% end %>

@@ -1,0 +1,4 @@
+<%# type: :otp is a one-time code: the digit keyboard, the code from a message offered by autofill, and centred, evenly spaced digits. %>
+<%= lc_field label: "Sign-in code", id: "EXAMPLE_ID-code" do |field| %>
+  <%= lc_input type: :otp, name: "code", maxlength: 6, **field %>
+<% end %>
