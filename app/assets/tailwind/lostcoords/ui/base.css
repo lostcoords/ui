@@ -28,6 +28,24 @@
   :where(p):lang(ja) { line-height: 1.7; }
   :where(h1, h2, h3, h4, h5):lang(ja) { line-height: 1.4; letter-spacing: 0; }
 
+  /* Japanese line breaking: no line starts with a small kana or closing punctuation, a paragraph
+     doesn't end on a line of one or two characters, and (in Chrome) a heading breaks between
+     phrases. keep-all is no stand-in: it breaks only at spaces and 、。, so a sentence with no 、
+     runs out of its box. */
+  :where(p, li, h1, h2, h3, h4, h5):lang(ja) { line-break: strict; }
+  :where(p, li, dd, figcaption):lang(ja) { text-wrap-style: pretty; }
+
+  @supports (word-break: auto-phrase) {
+    :where(h1, h2, h3, h4, h5):lang(ja) { word-break: auto-phrase; }
+  }
+
+  /* No double-tap zoom delay on controls, and no grey flash on a tap: controls draw their own
+     press state. */
+  :is(a, button, input, textarea, select, summary, [tabindex]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   button { cursor: pointer; background: none; }
 
   dialog { background: transparent; color: inherit; }

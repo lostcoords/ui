@@ -350,7 +350,7 @@
   }
 
   /* Japanese headings (W3C JLReq, the Digital Agency's DADS): 1.4 line height and no negative
-     tracking, which squeezes kana and kanji together. Set where the language changes, so a
+     tracking, which squeezes kana and kanji together; tracking-tight is none for the same reason. Set where the language changes, so a
      heading role used anywhere in Japanese text follows it. */
   [lang]:lang(ja) {
     --text-display--line-height: 1.4;
@@ -361,5 +361,6 @@
     --text-heading--letter-spacing: 0em;
     --text-subheading--line-height: 1.4;
     --text-subheading--letter-spacing: 0em;
+    --tracking-tight: 0em;
   }
 }

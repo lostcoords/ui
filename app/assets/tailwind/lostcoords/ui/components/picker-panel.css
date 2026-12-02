@@ -70,6 +70,7 @@
       padding: 0 --spacing(3) --spacing(2);
     }
 
+    /* Options fade out at the edges they scroll under. */
     & > [data-slot="picker-body"] {
       position: relative;
       flex: 1;
@@ -77,6 +78,10 @@
       padding: 0 --spacing(3) --spacing(3);
       overflow-y: auto;
       overscroll-behavior: contain;
+      scroll-behavior: smooth;
+      mask-image: linear-gradient(to bottom, transparent, black --spacing(2), black calc(100% - --spacing(5)), transparent);
+
+      @media (prefers-reduced-motion: reduce) { scroll-behavior: auto; }
     }
 
     & > [data-slot="picker-footer"] {
@@ -95,6 +100,40 @@
   }
 
   .lc-picker-panel--lg { --lc-picker-panel-width: 28rem; }
+
+  /* An option in a picker's list (role="option"): your layout inside, the kit's states around it.
+     It hovers and takes focus in --accent and is filled while aria-selected. */
+  .lc-picker-option {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    inline-size: 100%;
+    min-block-size: var(--spacing-control-sm);
+    padding: --spacing(2);
+    border: 0;
+    border-radius: --theme(--radius-xl inline);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out), color var(--lc-motion-quick) var(--lc-ease-out);
+
+    &:is(:hover, :focus-visible) {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+
+    &:focus-visible { @apply lc-focus-ring-inset; }
+
+    &[aria-selected="true"] {
+      color: var(--foreground);
+
+      @apply bg-primary-soft;
+
+      @media (forced-colors: active) { outline: medium solid Highlight; }
+    }
+  }
 }
 
 @layer components.lc-context {
