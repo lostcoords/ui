@@ -32,6 +32,9 @@ module Lostcoords::Ui
       assert_equal %w[lc-emoji-picker-choice size-12], picked["class"].split
       assert_equal [ "🐱", true ], html.at_css("[data-lc-emoji-picker-target=custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
       assert_equal [ "", true ], picker.at_css("[data-lc-emoji-picker-target=custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
+
+      alone = picker(value: "🐱").at_css("button[data-slot=emoji-picker-trigger]")
+      assert_equal [ "🐱", "Icon: cat face", nil ], [ alone.text, alone["aria-label"], alone["aria-pressed"] ]
     end
 
     test "the panel is a picker panel with a search, a tone menu, category tabs and a listbox" do

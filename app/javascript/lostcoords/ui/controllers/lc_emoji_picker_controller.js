@@ -19,8 +19,8 @@ function option(emoji, name, selected) {
 
 // The value is the checked radio of the field's name: a quick choice, or the one hidden radio that
 // carries an emoji picked from the panel. So the form posts, resets and validates it natively. The
-// trigger shows that picked emoji and is pressed while it is the value. A choice dispatches
-// lc-emoji-picker:change with { value }, and a native change on the radio.
+// trigger shows that picked emoji and, beside quick choices, is pressed while it is the value. A
+// choice dispatches lc-emoji-picker:change with { value }, and a native change on the radio.
 export default class extends CatalogPicker {
   static targets = ["custom", "recent", "previewEmoji", "previewName", "tone", "toneGlyph"]
   static values = {
@@ -102,7 +102,7 @@ export default class extends CatalogPicker {
     const trigger = this.triggerTarget
     const picked = this.customTarget.checked && value !== ""
     trigger.textContent = picked ? value : trigger.dataset.defaultLabel
-    trigger.setAttribute("aria-pressed", String(picked))
+    if (trigger.hasAttribute("aria-pressed")) trigger.setAttribute("aria-pressed", String(picked))
     const name = picked ? this.names.get(value) : null
     trigger.setAttribute("aria-label", [trigger.dataset.label, name].filter(Boolean).join(": "))
   }

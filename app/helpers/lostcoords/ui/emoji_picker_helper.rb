@@ -23,7 +23,8 @@ module Lostcoords::Ui
     # An emoji as a form value: the quick choices, then a button that opens every emoji in a picker
     # panel, with search, categories and skin tones, which shows the chosen one when it isn't a
     # quick choice. In a form, `form.emoji_picker :icon, label: "Icon"` takes the name and value
-    # from the model. id: is the picker's; its panel is "<id>-panel". It dispatches
+    # from the model. Without quick choices the trigger is the field itself, so it is never pressed
+    # and looks like any other field. id: is the picker's; its panel is "<id>-panel". It dispatches
     # lc-emoji-picker:change with { value }, and its controller's value can be read and set.
     def lc_emoji_picker(**options)
       EmojiPicker.parse(options) => [ { name:, label:, value:, quick:, recent:, recent_scope:, auto_submit:, size:, catalog_url:, trigger_attributes:, panel_attributes: }, attributes ]
@@ -46,7 +47,7 @@ module Lostcoords::Ui
       # The chosen emoji when it isn't a quick choice: one more radio of the set, never shown.
       other = radio_button_tag(name, (custom ? selected : ""), custom, id: nil, hidden: true, data: { lc_emoji_picker_target: "custom", action: "change->lc-emoji-picker#choose" })
       trigger = tag.button((custom && selected.present? ? selected : "＋"), **lc_attributes(
-        { type: "button", class: "lc-emoji-picker-choice", aria: { label: [ label, (selected_name if custom) ].compact.join(": "), haspopup: "dialog", controls: id, pressed: (custom && selected.present?) },
+        { type: "button", class: "lc-emoji-picker-choice", aria: { label: [ label, (selected_name if custom) ].compact.join(": "), haspopup: "dialog", controls: id, pressed: (custom && selected.present? if quick.any?) },
           data: { slot: "emoji-picker-trigger", label: label, default_label: "＋", lc_emoji_picker_target: "trigger", action: "lc-emoji-picker#toggle" } }, trigger_attributes))
       data = { slot: "emoji-picker", controller: "lc-emoji-picker", lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope }
       tag.div(**lc_attributes({ class: "lc-emoji-picker", role: "group", aria: { label: label }, data: data }, attributes)) do
