@@ -2,6 +2,96 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.5
+
+Architecture, and one breakpoint standard. Each component declares its surface once, the three
+searchable lists share one core, the interaction states are named once, and the CSS is phone first
+with Tailwind's named breakpoints. Nothing is meant to look different, except where the table says.
+
+### One definition per component
+
+- **Each helper's component declares its options, flags, positional arguments, removed options
+  and public names once** (`Lostcoords::Ui::Component`: `component`, `option`, `flag`, `argument`,
+  `removed`, `parse`). The helpers check their options with it, the docs print every row of their
+  inputs tables from it, and `Lostcoords::Ui::Contract` lists what the components declare instead
+  of scanning the source. A test fails if the CSS, JS or Ruby uses a public name nothing declares,
+  or the other way round; that test replaces the pinned `test/contract.json`.
+- **A part's options are declared with its component's** (`only: :link` for `nav.link`), so
+  `nav.link`, `toc.link`, `tabs.panel`, `dock.menu` and `dock.action` check their values, refuse
+  removed options and have a line of docs each, as helpers do. `dialog.close` takes `lc_button`'s
+  options, and `header.nav` and `dock.nav` take `lc_nav_list`'s.
+- **A removed option raises with what to write instead**, from its component's `removed` line.
+  `lc_toggle_group_item(active:)` raises again; 0.18.5's first build let it through as an attribute.
+- **`form.file_drop` and `form.field` take their defaults from `lc_file_drop` and `lc_field`**
+  instead of repeating them.
+
+### One searchable list
+
+- **`helpers/listbox.js` holds what `lc_search`, the emoji picker and every `CatalogPicker` share**:
+  NFKC and locale lower-casing, so full-width Latin (`ＵＳＤ`) and half-width kana (`ｾﾝ`) find what
+  their usual forms find; matching and ranking; the keys; and the polite status. The query keeps
+  its case: `lc_search` sends it, dispatches it and shows it as typed, folded only to compare. Focus moves
+  between the field and the options (roving tabindex), never `aria-activedescendant`.
+- **Several words find an option in any order** in a picker too: "dollar us" finds the US dollar,
+  as it already found a row in `lc_search`.
+- **A `lang` that is no language tag**, such as `en_US`, no longer breaks every search.
+- **A key typed in a picker's search reads no layout**; only ArrowDown and Enter look for an option.
+- **A search with no results says the empty note in its status**, as the emoji picker already did,
+  instead of "0 results".
+
+### Interaction states
+
+- **`lc-press-fill`, `lc-row-press`, `lc-selected-fill` and `lc-selected-mark`** name the press
+  fill, the `--accent` row and chip press, and the forced-colors fill and mark once. Every
+  component applies them; a control of your own can too. In forced colors a chosen chip, segment,
+  row or applied filter is filled Highlight with HighlightText, as the system marks a chosen item,
+  and its focus ring shows inside the fill.
+- **Both press rules answer a hover only where the pointer can hover**, so a tapped button or row
+  on a phone no longer stays filled, and a press still shows everywhere.
+- **List rows that are links, list choices, emoji options and the search trigger use `lc-row-press`**
+  like menu items and row links. A link row now also shows a press, and a disabled choice no
+  longer hovers. `--lc-row-hover-bg` names another fill: a destructive item sets it.
+- **`lc-press-fill` leaves the text colour alone** on a control that names no `--lc-button-ink`.
+- **Reduced-motion guards go through `motion-safe` and `motion-reduce`**, never a media query of
+  their own; a chevron's turn is under `motion-safe` too.
+
+### Breakpoints
+
+- **Phone first, Tailwind's `sm`, `md` and `lg` only.** Below `sm` is the phone layout, `sm` and up
+  the wide one, and `md` and `lg` are for page layout only; `xl` is the third column of
+  `lc_columns(count: 3)` and nothing else. A `max-*` query says why in an `exception:` comment, and
+  `bin/house-rules` fails on a number in a viewport or a container query, a bare `max-*` query, or
+  a viewport query in a component that asks its container. The foundations page says what each
+  breakpoint means.
+- **JS reads `--breakpoint-sm`** (`PHONE_QUERY`), which the theme now writes out.
+- **List sections and groups are containers.** A row is padded for the room it has, so a list in a
+  desktop sheet lays out as it does on a phone. A container takes no width from its content: in a
+  parent that sizes to its content (a flex row item, a popover, `w-fit`) a list is 20rem wide, so
+  give it a width there. An `lc_list_item` outside a list group keeps the phone padding.
+- **A layout spec** checks the shell, a dialog, a sheet, a picker and a form at 568×320, 768×1024
+  and 640×400 (a 1280 desktop zoomed to 200%), and with WCAG text spacing at 390, in Chromium.
+
+### Fixed
+
+- **An anchored dialog lines up with its opener where scrollbars take room** (Windows, Linux): it
+  sat a scrollbar's width, 15px, to the left.
+
+| before | after |
+| --- | --- |
+| `lc-phone:` | `max-sm:` |
+| `Lostcoords::Ui::Alert::TONES`, `Badge::TONES` and the other value constants | `Lostcoords::Ui::Alert.values(:tone)` |
+| `lc_option!(value, allowed, name)` in a helper of your own | `extend Lostcoords::Ui::Component` with an `option`, then `parse` |
+| `Lostcoords::Ui::Support::REMOVED_OPTIONS` | each component's `removed` lines, which `parse` reads |
+| `test/contract.json` and `UPDATE_CONTRACT=1` | the components' declarations; `Contract.to_h` and `/contract.json` are unchanged |
+| `--accent` redefined on an element to change a row's or a menu item's hover fill | `--lc-row-hover-bg` |
+| A `CatalogPicker` subclass that overrides `score` or `announce` | `rank` and `showMatches` from `lostcoords/ui/helpers/listbox` |
+| A status checked for "0 results" | the empty note |
+| List rows padded wide from the `sm` viewport | from a 36rem list group (`@xl` container) |
+| Phone glass (the tighter blur, solid menus) below `md` | below `sm` |
+| `lc_search`'s trigger widening again from `xl` | 16rem from `sm` |
+| A forced-colors border on a chosen chip, segment or applied filter, or an outline on a chosen row | a Highlight fill with HighlightText (`lc-selected-fill`) |
+| `form.error_summary(title: nil)` and other explicit `nil`s rendered no title | `nil` takes the option's default, unless the option says nil means none (`allow_nil:`, as on `shortcut:` and a spinner's `label:`) |
+
 ## 0.18.4
 
 What wariwari needed to stop overriding the kit: tabs that become the phone's dock, dialogs and
