@@ -22,8 +22,10 @@
   .lc-icon-badge--xl { --lc-icon-badge-size: --spacing(14); }
   .lc-icon-badge--circle { border-radius: --theme(--radius-pill inline); }
 
-  /* No tile: the glyph is the badge and fills it. */
+  /* No tile: the glyph is the badge. It is as tall as the glyph (1lh at line-height 1), not the
+     tile it replaces, so in a row of text it doesn't make the row taller. */
   .lc-icon-badge--plain {
+    block-size: 1lh;
     border-radius: 0;
     background: transparent;
     font-size: var(--lc-icon-badge-font-size, calc(var(--lc-icon-badge-size, --spacing(10)) * 0.875));

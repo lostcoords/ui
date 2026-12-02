@@ -85,3 +85,10 @@ test.describe("a field in a card", () => {
     expect((await field(page)).edge).toBe("rgb(4, 5, 6)")
   })
 })
+
+test("A one-time code is centred in even digits", async ({ page }) => {
+  await visit(page, "components/input")
+  const input = page.locator("input[autocomplete=one-time-code]")
+  await expect(input).toHaveCSS("text-align", "center")
+  await expect(input).toHaveCSS("font-variant-numeric", "tabular-nums")
+})

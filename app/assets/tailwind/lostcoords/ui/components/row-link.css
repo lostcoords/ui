@@ -30,4 +30,7 @@
 
     &:focus-visible, &:has(:focus-visible) { @apply lc-focus-ring-inset; }
   }
+
+  /* Out by its own padding: its text lines up with the text around it. */
+  .lc-row-link--bleed { margin-inline: calc(var(--spacing-related) * -1); }
 }

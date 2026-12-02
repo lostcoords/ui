@@ -105,6 +105,33 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_list_item("") }
     end
 
+    test "tone: :destructive marks the row or item that deletes or leaves" do
+      item = fragment(view.lc_list_item("Delete account", tone: :destructive, as: :button)).at_css("button")
+      row = render('<%= lc_list_row("Leave group", tone: :destructive, href: "/leave") %>').at_css(".lc-list-row")
+      bare = render('<%= lc_list_row(tone: :destructive) { "Leave" } %>').at_css(".lc-list-row")
+
+      assert_equal %w[lc-list-item lc-list-item--destructive], item["class"].split
+      assert_equal "button", item["type"]
+      assert_includes row["class"].split, "lc-list-item--destructive"
+      assert_includes bare["class"].split, "lc-list-row--destructive"
+      assert_raises(ArgumentError) { view.lc_list_item("x", tone: :warning) }
+    end
+
+    test "collapsible: true makes a titled row a disclosure whose block opens below it" do
+      row = render('<%= lc_list_group do %><%= lc_list_row("Other devices", subtitle: "2", icon: "device-phone-mobile", collapsible: true, open: true) do %><p>List</p><% end %><% end %>').at_css("li > details")
+
+      assert_equal %w[lc-list-row lc-list-row--padding-none lc-collapsible], row["class"].split
+      assert row.key?("open")
+      assert_equal "lc-collapsible", row["data-controller"]
+      summary = row.at_css("> summary.lc-list-item")
+      assert_equal "Other devices", summary.at_css("[data-slot=list-title]").text
+      assert summary.at_css("> svg[data-slot=collapsible-indicator]")
+      assert_equal "List", row.at_css("> [data-slot=collapsible-content] > p").text
+      assert_raises(ArgumentError) { view.lc_list_row(collapsible: true) { "" } }
+      assert_raises(ArgumentError) { view.lc_list_row("x", collapsible: true, href: "/x") }
+      assert_raises(ArgumentError) { view.lc_list_row("x", open: true) }
+    end
+
     test "list fields label one control, or name a group of controls with a legend" do
       field = render('<%= lc_list_group do %><%= lc_list_field "Note", icon: "pencil", id: "note" do %><%= lc_input variant: :plain, id: "note", name: "note" %><% end %><% end %>').at_css("li > [data-slot=list-field]")
       assert_equal %w[lc-list-row lc-list-field], field["class"].split
@@ -136,6 +163,13 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_row_link(as: :a) { "" } }
       assert_raises(ArgumentError) { view.lc_row_link(as: :div) { "" } }
       assert_raises(ArgumentError) { view.lc_row_link("/x") }
+    end
+
+    test "bleed: true pulls a row link out by its own padding" do
+      link = render('<%= lc_row_link("/people/1", bleed: true) do %>Alex<% end %>').at_css("a")
+
+      assert_equal %w[lc-row-link lc-row-link--bleed], link["class"].split
+      assert_raises(ArgumentError) { view.lc_row_link("/x", bleed: :yes) { "" } }
     end
 
     test "a row link says which row is chosen: current: on a link, pressed: on a button" do

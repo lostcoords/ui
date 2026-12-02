@@ -21,7 +21,7 @@ module Lostcoords::Ui
 
   module InputHelper
     # A text field. numeric: :integer or :decimal is a number typed as text with the digit keyboard.
-    # type: :otp is a one-time code. icon: draws a leading icon; leading: and trailing: put text or
+    # type: :otp is a one-time code, centred in even, spaced digits. icon: draws a leading icon; leading: and trailing: put text or
     # markup inside the field, such as a currency symbol, a unit or a clear button. With any of the
     # three the field is a span around the input: class: and the other attributes still reach the
     # <input>, wrapper_attributes: go to the span, and hidden: moves to it.
@@ -45,7 +45,7 @@ module Lostcoords::Ui
         grouped = leading.present? || trailing.present?
         raise ArgumentError, "a :plain input has no field to hold an icon, leading: or trailing:" if grouped && variant == :plain
 
-        look = lc_class((grouped ? "lc-input-group" : "lc-input"), variant, (size unless variant == :plain))
+        look = lc_class((grouped ? "lc-input-group" : "lc-input"), variant, (size unless variant == :plain), (:otp if type == :otp))
         attributes = lc_attributes({ type: type, data: { slot: "input" } }.merge(preset), attributes)
         return yield(lc_attributes({ class: look }, attributes)) unless grouped
 

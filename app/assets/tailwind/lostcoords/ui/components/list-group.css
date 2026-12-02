@@ -77,6 +77,58 @@
   a.lc-list-row:hover, .lc-list-choice:hover, .lc-list-row:has(.lc-link--stretch):hover { --lc-surface: var(--accent); }
   a.lc-list-row:focus-visible, .lc-list-row:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring-inset; }
 
+  /* A row that deletes or leaves. */
+  .lc-list-row--destructive, .lc-list-item--destructive {
+    color: var(--destructive);
+
+    & [data-slot="list-icon"] { color: currentcolor; }
+  }
+
+  /* An invalid control marks its row, as it marks a card's edge. A closed menu or popover in the
+     row is not the row's own content. */
+  .lc-list-row:is([aria-invalid="true"], :has([aria-invalid="true"]:not([data-slot="menu"] *, [data-slot="popover"] *))),
+  .lc-list-field:has([aria-invalid="true"]) {
+    --lc-surface: var(--color-destructive-soft);
+
+    background: var(--lc-surface);
+  }
+
+  /* A row that opens: its item is the summary, with a chevron that turns, and what opens below
+     keeps the row's padding. */
+  .lc-list-row.lc-collapsible {
+    & > summary {
+      list-style: none;
+
+      &::-webkit-details-marker { display: none; }
+
+      & > [data-slot="collapsible-indicator"] {
+        inline-size: --spacing(5);
+        block-size: --spacing(5);
+      }
+    }
+
+    & > [data-slot="collapsible-content"] {
+      padding: 0 --theme(--spacing-content inline) --theme(--spacing-content inline);
+
+      @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+    }
+  }
+
+  /* An item that is one action fills its row and hovers like a link row. */
+  :is(button, summary).lc-list-item {
+    inline-size: 100%;
+    border-radius: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    &:hover { background: var(--accent); }
+    &:focus-visible { @apply lc-focus-ring-inset; }
+  }
+
+  button.lc-list-item--destructive { color: var(--destructive); }
+  button.lc-list-item--destructive:hover { background: var(--color-destructive-soft); }
+
   /* The row layout: an icon, the title over its subtitle, then whatever trails. */
   .lc-list-item {
     display: flex;
@@ -216,6 +268,32 @@
           white-space: nowrap;
         }
       }
+    }
+  }
+
+  /* A plain date or time in a form row is as wide as its value, with room to fill on hover and
+     focus. The picker's indicator covers it unseen, so a press anywhere on the value opens the
+     picker, as the row's icon promises. */
+  .lc-list-field .lc-input--plain:is([type="date"], [type="time"]) {
+    position: relative;
+    inline-size: auto;
+    padding-inline: --spacing(2);
+    border-radius: --theme(--radius-xl inline);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    field-sizing: content; /* browser-compat: enhancement */
+    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+    &:is(:hover, :focus-visible, :active) { background: var(--lc-tile-bg, var(--muted)); }
+
+    &::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
     }
   }
 

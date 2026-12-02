@@ -146,6 +146,44 @@
     &[aria-invalid="true"]::placeholder { color: var(--destructive); }
   }
 
+  /* A :plain field on a touch screen is a 44px target that doesn't make its row taller. */
+  @media (pointer: coarse) {
+    .lc-input--plain {
+      min-block-size: var(--spacing-control-sm);
+      margin-block: calc((--spacing(9) - var(--spacing-control-sm)) / 2);
+    }
+  }
+
+  /* Native date and time fields: WebKit's value box and picker indicator keep inside the field. */
+  .lc-input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+    appearance: none;
+    overflow: hidden;
+    white-space: nowrap;
+
+    &::-webkit-date-and-time-value {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-align: start;
+      text-overflow: ellipsis;
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      flex: 0 0 auto;
+      margin-inline-start: --spacing(0.5);
+      padding: 0;
+    }
+  }
+
+  /* A one-time code (type: :otp): centred, in even digits, spaced so each reads alone. */
+  .lc-input--otp, .lc-input-group--otp [data-slot="input"] {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3em;
+    text-align: center;
+  }
+
   .lc-textarea {
     min-block-size: --spacing(28);
     padding-block: --spacing(2);

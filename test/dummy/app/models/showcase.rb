@@ -135,7 +135,8 @@ module Showcase
       Section.new(:input, "Input", "Native single-line input.", [
         Example.new(:input, "Sizes", :panel),
         Example.new(:input_states, "Disabled and read-only", :panel),
-        Example.new(:input_icon, "Leading icon", :panel)
+        Example.new(:input_icon, "Leading icon", :panel),
+        Example.new(:input_otp, "One-time code", :panel)
       ]),
       Section.new(:select, "Native select", "Native options with consistent sizing.", [
         Example.new(:select, "Native select", :panel)
@@ -233,7 +234,8 @@ module Showcase
         Example.new(:list_group, "Settings", :bare),
         Example.new(:row_link, "Row links in a card", :bare),
         Example.new(:list_field, "Form rows", :panel),
-        Example.new(:list_choice, "Choice rows", :bare)
+        Example.new(:list_choice, "Choice rows", :bare),
+        Example.new(:list_rows, "A row that opens, a destructive row and an invalid field", :bare)
       ], %i[lc_list_section lc_list_group lc_list_row lc_list_choice lc_list_item lc_list_field lc_row_link]),
       Section.new(:emoji, "Emoji picker", "Search, categories and skin tones.", [
         Example.new(:html, "Emoji picker", :panel),

@@ -94,3 +94,90 @@ test.describe("list group rows", () => {
     expect(surfaces.button).not.toBe(surfaces.accent)
   })
 })
+
+test.describe("rows that open, delete and object", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "components/list_group")
+  })
+
+  test("A collapsible row opens below itself from its summary, and its chevron turns", async ({ page }) => {
+    const row = page.locator("details.lc-list-row")
+    const content = row.locator("[data-slot=collapsible-content]")
+    await expect(content).toBeHidden()
+    await row.locator("summary").click()
+    await expect(content).toBeVisible()
+    await expect(row.locator("summary [data-slot=collapsible-indicator]")).toHaveCSS("rotate", "180deg")
+    await row.locator("summary").click()
+    await expect(content).toBeHidden()
+  })
+
+  test("An invalid control fills its row with the destructive tint", async ({ page }) => {
+    const [fill, tint] = await page.locator(".lc-list-field:has([aria-invalid=true])").evaluate((row) => {
+      const probe = document.createElement("span")
+      probe.style.backgroundColor = "var(--color-destructive-soft)"
+      document.body.append(probe)
+      return [getComputedStyle(row).backgroundColor, getComputedStyle(probe).backgroundColor]
+    })
+    expect(fill).toBe(tint)
+  })
+
+  test("A destructive row is in destructive ink, fills its row, and hovers in the destructive tint", async ({ page }) => {
+    const button = page.locator("button.lc-list-item--destructive")
+    await button.hover()
+    const result = await button.evaluate((element) => {
+      const probe = document.createElement("span")
+      probe.style.color = "var(--destructive)"
+      probe.style.backgroundColor = "var(--color-destructive-soft)"
+      document.body.append(probe)
+      for (const animation of document.getAnimations()) animation.finish()
+      return {
+        ink: getComputedStyle(element).color,
+        fill: getComputedStyle(element).backgroundColor,
+        width: element.offsetWidth,
+        row: element.parentElement.offsetWidth,
+        destructive: getComputedStyle(probe).color,
+        tint: getComputedStyle(probe).backgroundColor,
+      }
+    })
+    expect(result.ink).toBe(result.destructive)
+    expect(result.fill).toBe(result.tint)
+    expect(result.width).toBe(result.row)
+  })
+
+  test("A bled row link's text lines up with the card's heading", async ({ page }) => {
+    const card = page.locator(".lc-card:has(.lc-row-link--bleed)")
+    const [heading, link] = await Promise.all([
+      card.locator("h3").boundingBox(),
+      card.locator(".lc-row-link--bleed").first().evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        return box.left + Number.parseFloat(getComputedStyle(element).paddingLeft)
+      }),
+    ])
+    expect(Math.abs(link - heading.x)).toBeLessThan(1)
+  })
+
+  test("A plain date and time are as wide as their values", async ({ page }) => {
+    const field = page.locator(".lc-list-field:has(input[type=date])")
+    const [date, row] = await Promise.all([
+      field.locator("input[type=date]").evaluate((input) => input.offsetWidth),
+      field.evaluate((element) => element.offsetWidth),
+    ])
+    expect(date).toBeLessThan(row / 2)
+  })
+})
+
+test.describe("plain fields on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+  test("are 44px targets that don't make their row taller", async ({ page }) => {
+    await visit(page, "components/list_group")
+    const field = page.locator(".lc-list-field:has(input[name=description])")
+    const [input, grid] = await Promise.all([
+      field.locator("input").evaluate((element) => element.offsetHeight),
+      field.locator("[data-slot=list-field-grid]").evaluate((element) => element.offsetHeight),
+    ])
+    expect(input).toBeGreaterThanOrEqual(44)
+    expect(grid).toBeLessThan(44)
+  })
+})

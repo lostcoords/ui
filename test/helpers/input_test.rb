@@ -28,6 +28,7 @@ module Lostcoords::Ui
 
       otp = fragment(view.lc_input(type: :otp, name: "code")).at_css("input")
       assert_equal %w[text numeric one-time-code], [ otp["type"], otp["inputmode"], otp["autocomplete"] ]
+      assert_includes otp["class"].split, "lc-input--otp"
     end
 
     test "numeric: types a number as text with the digit keyboard" do

@@ -2,6 +2,9 @@ module Lostcoords::Ui
   module ListGroup
     # :none drops a row's padding, for content that pads itself, such as an lc_list_item button.
     ROW_PADDINGS = %i[md none].freeze
+    # :destructive is the row that deletes or leaves, such as "Delete account": destructive ink
+    # and, when it is a link or button, a destructive hover.
+    TONES = %i[default destructive].freeze
     CHOICE_TYPES = %i[radio checkbox].freeze
     # :plain drops the row's panel, for a field drawn inside another element, such as a
     # collapsible's summary (with as: :span).
@@ -44,13 +47,20 @@ module Lostcoords::Ui
     # content. Without one, the block is the whole row; padding: :none drops the row's padding.
     # href: makes the row a link. With a title, the title is the link and covers the row, so the
     # block can hold buttons and links of its own; without one the row itself is the <a>.
-    # as: picks the row's element otherwise, such as :label around a switch or :details.
-    def lc_list_row(title = nil, subtitle: nil, icon: nil, href: nil, padding: :md, as: :div, **attributes, &block)
+    # as: picks the row's element otherwise, such as :label around a switch, or :button for a row
+    # that is one action. collapsible: true makes a titled row a disclosure: the row is its summary,
+    # with a chevron that turns, and the block is what opens below it (open: starts it open).
+    # tone: :destructive is the row that deletes or leaves.
+    def lc_list_row(title = nil, subtitle: nil, icon: nil, href: nil, padding: :md, tone: :default, collapsible: false, open: false, as: :div, **attributes, &block)
       padding = lc_option!(:padding, padding, ListGroup::ROW_PADDINGS)
-      return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, as: as, **lc_attributes({ class: "lc-list-row", data: { slot: "list-row" } }, row), &block) } if title.present?
+      tone = lc_option!(:tone, tone, ListGroup::TONES)
+      raise ArgumentError, "collapsible: is a titled row's disclosure; give it a title, and no href: or as:" if collapsible && (title.blank? || href || as != :div)
+      raise ArgumentError, "open: is for a collapsible row" if open && !collapsible
+      return lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block) if collapsible
+      return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, tone: tone, as: as, **lc_attributes({ class: "lc-list-row", data: { slot: "list-row" } }, row), &block) } if title.present?
       raise ArgumentError, "a row with no title is the link itself; drop as:" if href && as != :div
 
-      classes = lc_class("lc-list-row", (:"padding-none" if padding == :none))
+      classes = lc_class("lc-list-row", (:"padding-none" if padding == :none), (tone unless tone == :default))
       lc_list_li(attributes) do |row|
         content_tag((href ? :a : as), (lc_list_within(false) { capture(&block) } if block), **lc_attributes({ href: href, class: classes, data: { slot: "list-row" } }, row))
       end
@@ -100,15 +110,33 @@ module Lostcoords::Ui
     # The row layout without the row's surface, for an element inside a free-form row: a summary, a
     # button that opens an editor. icon: takes an icon name or your own markup, such as a logo.
     # link: links the title to that URL and stretches the link over the row it sits in.
-    def lc_list_item(title, subtitle: nil, icon: nil, link: nil, as: :div, **attributes, &block)
+    # tone: :destructive is the item that deletes or leaves; as: :button makes it one action
+    # filling its row.
+    def lc_list_item(title, subtitle: nil, icon: nil, link: nil, tone: :default, as: :div, **attributes, &block)
       lc_label!(title, :title)
+      tone = lc_option!(:tone, tone, ListGroup::TONES)
       title = link_to(title, link, class: "lc-link lc-link--stretch", data: { slot: "list-link" }) if link
-      content_tag(as, **lc_attributes({ class: "lc-list-item", data: { slot: "list-item" } }, attributes)) do
+      defaults = { class: lc_class("lc-list-item", (tone unless tone == :default)), type: ("button" if as.to_s == "button"), data: { slot: "list-item" } }
+      content_tag(as, **lc_attributes(defaults, attributes)) do
         safe_join([ lc_list_item_content(title, subtitle, icon), (lc_list_within(false) { capture(&block) } if block) ].compact)
       end
     end
 
     private
+      # A row that opens: a <details> on the row's surface whose summary is the row's item.
+      def lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block)
+        chevron = lc_icon("chevron-down", variant: :mini, data: { slot: "collapsible-indicator" })
+        defaults = { class: "lc-list-row lc-list-row--padding-none lc-collapsible", open: open, data: { slot: "list-row", controller: "lc-collapsible", action: "click->lc-collapsible#toggle" } }
+        lc_list_li(attributes) do |row|
+          tag.details(**lc_attributes(defaults, row)) do
+            safe_join([
+              lc_list_item(title, subtitle: subtitle, icon: icon, tone: tone, as: :summary, data: { slot: "collapsible-summary" }) { chevron },
+              tag.div((lc_list_within(false) { capture(&block) } if block), data: { slot: "collapsible-content" })
+            ])
+          end
+        end
+      end
+
       def lc_list_item_content(title, subtitle, icon)
         glyph = (icon.is_a?(ActiveSupport::SafeBuffer) ? icon : lc_icon(icon)) if icon.present?
         text = [ tag.span(title, data: { slot: "list-title" }), (tag.span(subtitle, data: { slot: "list-subtitle" }) if subtitle.present?) ].compact
