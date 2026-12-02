@@ -43,6 +43,15 @@ module Lostcoords::Ui
       assert_match(/checkbox: was removed in 0\.18\.0; use lc_menu_checkbox/, assert_raises(ArgumentError) { view.lc_menu_option("Pinned", checkbox: true) }.message)
     end
 
+    test "current: marks the option that links to the page the reader is on" do
+      option = fragment(view.lc_menu_option("Groups", href: "/groups", current: true)).at_css("a[role=menuitem]")
+
+      assert_equal "page", option["aria-current"]
+      assert_nil fragment(view.lc_menu_option("Groups", href: "/groups")).at_css("a")["aria-current"]
+      assert_raises(ArgumentError) { view.lc_menu_option("Groups", current: true) }
+      assert_raises(ArgumentError) { view.lc_menu_option("Groups", href: "/groups", current: "yes") }
+    end
+
     test "a disabled option stays reachable and says it is disabled" do
       option = fragment(view.lc_menu_option("Archive", disabled: true)).at_css("button[role=menuitem]")
       assert_equal "true", option["aria-disabled"]

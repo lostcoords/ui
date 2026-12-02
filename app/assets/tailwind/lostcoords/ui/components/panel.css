@@ -68,7 +68,6 @@
     align-content: start;
     row-gap: calc(var(--spacing) * 0.25);
     min-inline-size: --spacing(56);
-    max-block-size: min(24rem, 70vh);
     padding: --theme(--spacing-related inline);
 
     &:popover-open { display: grid; }

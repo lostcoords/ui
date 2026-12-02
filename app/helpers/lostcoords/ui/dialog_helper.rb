@@ -14,13 +14,19 @@ module Lostcoords::Ui
     # to open with openDialog; point close_action at it. A block yields a builder:
     # dialog.trigger { |attrs| … } renders your own element as the trigger, dialog.footer the row
     # of actions and dialog.close a button that closes. size: is :sm, :md, :lg or :xl; a modal
-    # defaults to :md and a context dialog keeps its compact width. detents: are lc_sheet's.
-    def lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: nil, kind: :modal, size: nil, detents: :fit,
+    # defaults to :md and a context dialog keeps its compact width. anchored: true opens a dialog of
+    # any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel
+    # opens; kind: :context is the compact one over a light scrim. detents: are lc_sheet's. Any
+    # element with data-lc-dialog-open="<id>" opens the dialog too, from wherever it is on the page,
+    # while the dialog sits in an lc-dialog host (its own wrapper, or yours with trigger: false).
+    def lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: nil, kind: :modal, anchored: false, size: nil, detents: :fit,
       close_action: "lc-dialog#close", close_label: nil, trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
       lc_label!(id, :id)
       lc_label!(title, :title)
       lc_label!(close_action, :close_action)
       kind = lc_option!(:kind, kind, Dialog::KINDS)
+      raise ArgumentError, "Invalid anchored: #{anchored.inspect}. Expected true or false" unless [ true, false ].include?(anchored)
+      raise ArgumentError, "a context dialog is anchored already; drop anchored:" if anchored && kind == :context
       size ||= :md if kind == :modal
       parts = Parts::Dialog.new(self, id, close_action)
       content = capture(parts, &block) if block
@@ -37,7 +43,9 @@ module Lostcoords::Ui
           Parts::Sheet.new(self).close(close_label || lc_t("lostcoords.ui.dialog.close", title: title), size: :sm, data: { action: close_action, slot: "dialog-dismiss" })
         ])
       end
-      defaults = { class: ("lc-dialog lc-dialog--context" if kind == :context), aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if kind == :context) } }.compact
+      placed = kind == :context || anchored
+      look = ("lc-dialog lc-dialog--context" if kind == :context) || ("lc-dialog lc-dialog--anchored" if anchored)
+      defaults = { class: look, aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if placed) } }.compact
       required = { id: id, aria: { labelledby: "#{id}-title" } }
       required[:data] = { lc_dialog_target: "dialog" } if trigger
       dialog = lc_sheet(detents: detents, size: size, **lc_attributes(defaults, attributes, required)) do

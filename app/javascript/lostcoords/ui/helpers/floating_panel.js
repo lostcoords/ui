@@ -11,7 +11,11 @@ const BEFORE_OPEN = "lc:before-open"
 // A panel beside its trigger: a menu, a popover. The panel is a popover="manual" element, open
 // while :popover-open, and place() keeps it beside what opened it. Escape, Back, a press outside
 // and focus moving elsewhere close it, and so does another panel opening. The host dispatches
-// <identifier>:open and <identifier>:close after the change.
+// <identifier>:before-open first, with { panel, opener }, which a listener may cancel or use to
+// fill the panel, then <identifier>:open and <identifier>:close after the change.
+//
+// Any button in the host whose aria-controls names the panel is a trigger too, so one panel can
+// have several: the one pressed is the opener, the panel opens beside it and focus returns to it.
 //
 // Teardown (disconnect, a page leave) never reads a target: a Turbo morph moves a panel's
 // id-carrying trigger and panel into another host before Stimulus disconnects the emptied one, so
@@ -35,6 +39,12 @@ export class FloatingPanel extends Controller {
     this.closeOnFocusOut = (event) => {
       if (event.relatedTarget && !this.element.contains(event.relatedTarget)) this.close()
     }
+    // The kit's own triggers carry their action; one of yours is named by aria-controls alone.
+    this.element.addEventListener("click", (event) => {
+      const control = event.target.closest?.("[aria-controls]")
+      if (!control || this.triggerTargets.includes(control) || !this.controls(control)) return
+      this.toggle({ currentTarget: control, detail: event.detail, preventDefault: () => event.preventDefault() })
+    })
   }
 
   disconnect() {
@@ -44,7 +54,24 @@ export class FloatingPanel extends Controller {
   toggle(event) {
     if (isDisabled(event?.currentTarget)) return
     event?.preventDefault()
-    this.isOpen ? this.close() : this.open()
+    const trigger = event?.currentTarget
+    this.isOpen ? this.close() : this.open(this.isTrigger(trigger) ? trigger : undefined)
+  }
+
+  // Whether element opens this panel: a trigger target, or a button in the host that names it.
+  isTrigger(element) {
+    return element instanceof Element && (this.triggerTargets.includes(element) || this.controls(element))
+  }
+
+  controls(element) {
+    if (!this.hasPopoverTarget || !this.popoverTarget.id) return false
+    if (!this.element.contains(element) || this.popoverTarget.contains(element)) return false
+    return (element.getAttribute("aria-controls") ?? "").split(/\s+/).includes(this.popoverTarget.id)
+  }
+
+  get firstTrigger() {
+    if (this.hasTriggerTarget) return this.triggerTarget
+    return [...this.element.querySelectorAll("[aria-controls]")].find((element) => this.controls(element)) ?? null
   }
 
   // A host that is a whole row opens its panel from a click anywhere on the row except its controls.
@@ -57,7 +84,12 @@ export class FloatingPanel extends Controller {
 
   open(opener) {
     if (this.isOpen) return
-    this.trigger = this.hasTriggerTarget ? this.triggerTarget : null
+    const request = this.dispatch("before-open", {
+      cancelable: true,
+      detail: { panel: this.popoverTarget, opener: opener instanceof Element ? opener : null },
+    })
+    if (request.defaultPrevented) return
+    this.trigger = this.isTrigger(opener) ? opener : this.firstTrigger
     this.opener = opener instanceof Element ? opener : this.trigger
     this.panel = this.popoverTarget
 

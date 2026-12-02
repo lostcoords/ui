@@ -16,4 +16,9 @@
       <%= lc_menu_radio "US dollar", hint: "USD", leading: tag.span("$"), checked: false %>
     <% end %>
   <% end %>
+  <%# current: marks the link to the page the reader is on (aria-current="page"). %>
+  <%= lc_menu id: "EXAMPLE_ID-site-menu", label: "Menu", trigger: :icon, icon: "bars-3" do %>
+    <%= lc_menu_option "Components", icon: "squares-2x2", href: "/components/menu.html", current: true %>
+    <%= lc_menu_option "Blocks", icon: "rectangle-stack", href: "/blocks.html" %>
+  <% end %>
 </div>

@@ -27,10 +27,16 @@
     @media (width >= 40rem) {
       inline-size: min(var(--lc-dialog-width), calc(100vw - --spacing(8)));
       max-block-size: calc(100dvh - --spacing(8));
-      border: thin solid var(--lc-glass-edge);
+
+      /* The frame is a ring outside the box, as a card's edge is, so the content is exactly
+         --lc-dialog-width wide and a column pinned to that width fits. */
+      border: 0;
       border-radius: --theme(--radius-3xl inline);
       background: var(--popover);
-      box-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
+      box-shadow: 0 0 0 --spacing(0.25) var(--lc-glass-edge), var(--lc-glass-rim), var(--lc-shadow-lg);
+
+      /* Forced-colors mode drops shadows, so the frame returns as a border. */
+      @media (forced-colors: active) { border: thin solid; }
     }
 
     &[open]:not([data-closing]) {
@@ -75,24 +81,36 @@
     }
   }
 
-  /* A compact dialog that grows from where it was asked for: beside the control that opened it
-     once lc-dialog has anchored it there ([data-anchored]), over a lighter scrim. */
-  .lc-dialog--context {
-    --lc-dialog-width: 22rem;
+  /* A dialog that grows from where it was asked for: beside the control that opened it once
+     lc-dialog has anchored it there ([data-anchored]). A context dialog is compact, over a lighter
+     scrim; an anchored one keeps its size and the page shows as it is behind it. */
+  .lc-dialog--context, .lc-dialog--anchored {
     --_lc-dialog-from: scale(0.96);
 
     @media (width >= 40rem) {
       transform-origin: var(--lc-dialog-origin, center);
 
+      /* Held by its top edge, or by its bottom edge when it opened from low on the screen. */
       &[data-anchored] {
-        inset: var(--_lc-dialog-top) var(--_lc-dialog-right) auto auto;
-        max-block-size: calc(100dvh - var(--_lc-dialog-top) - --spacing(4));
+        inset: var(--_lc-dialog-top, auto) var(--_lc-dialog-right) var(--_lc-dialog-bottom, auto) auto;
+        max-block-size: calc(100dvh - var(--_lc-dialog-top, var(--_lc-dialog-bottom)) - --spacing(4));
         margin: 0;
       }
     }
+  }
+
+  .lc-dialog--context {
+    --lc-dialog-width: 22rem;
 
     &[open]:not([data-closing])::backdrop {
       background: var(--lc-scrim-soft);
+      backdrop-filter: none;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .lc-dialog--anchored[data-anchored][open]:not([data-closing])::backdrop {
+      background: transparent;
       backdrop-filter: none;
     }
   }

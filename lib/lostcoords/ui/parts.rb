@@ -278,6 +278,10 @@ module Lostcoords::Ui
         super(view)
         @wiring = wiring
       end
+
+      # Your own element as the trigger of a menu or popover, in place of the default one:
+      # `popover.trigger { |attrs| tag.button "Pay", **attrs }`. attrs wire it to the panel.
+      def trigger(**attributes, &block) = super
     end
 
     class DescriptionList < Base

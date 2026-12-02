@@ -2,6 +2,59 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.4
+
+What wariwari needed to stop overriding the kit: tabs that become the phone's dock, dialogs and
+panels opened from anywhere, fills that follow their surface, and rows, fields and Japanese text
+that need no patches. Some markup changed; the table says what to do.
+
+### Shell
+
+- **A nav list with `dock:` is the phone's dock wherever it renders.** `lc_nav_list(layout: :row,
+  dock: :sm)` is a row of tabs where you put it from sm up, and below sm the fixed glass dock at
+  the bottom of the screen, with the dock's safe-area spacing, keyboard hiding and room at the
+  page's end. An `lc_dock` holding only a menu sits at its end; the nav list leaves room for its
+  button. Inside `lc_dock` (`dock.nav`) it stays in the dock's row.
+- **The page keeps the dock's room only while a dock shows.** `--lc-dock-room` is defined while a
+  dock or docked nav list is on screen and the keyboard is shut, and the body's
+  `padding-block-end` keeps it clear. The `dock-space` spacer after `lc_dock` is gone.
+  `--lc-dock-edge`, `--lc-dock-bottom` and `--lc-dock-size` are on the root for your own layout.
+- **`transition_name:`** on `lc_app_header`, `lc_dock` and `lc_nav_list` names the element only
+  while a view transition runs, so it holds still as pages change.
+- **Toasts clear the sticky header and the dock** by default.
+- **`lc_menu_option(current: true)`** marks the link to the page the reader is on:
+  `aria-current="page"` and the primary colour.
+
+### Overlays
+
+- **`data-lc-dialog-open="<id>"`** on any element opens that dialog, as `popovertarget` opens a
+  popover: a menu option, a toast's link, a button far away. The dialog needs its `lc-dialog`
+  host. A context dialog opens beside the element pressed.
+- **`lc_dialog(anchored: true)`** opens a dialog of any size beside the control that opened it
+  from sm up, over a clear backdrop, as a picker panel opens. Opened from an option in a menu or
+  popover, which closes, it opens beside its own trigger instead.
+- **A context dialog opened low on the screen is held by its bottom edge**, so content that
+  arrives after it opens (a Turbo frame) grows it upward instead of off the screen.
+- **`lc-menu:before-open` and `lc-popover:before-open`** fire on the host before a panel opens,
+  with `{ panel, opener }`. Cancel the event to keep it shut, or fill the panel there.
+- **Several triggers for one panel.** With `trigger: false` in a host of yours, any button whose
+  `aria-controls` names the panel opens it beside itself, and focus returns to it.
+  `popover.trigger { |attrs| … }` (and `menu.trigger`) swaps in your own element as the trigger.
+- **A menu or popover is as tall as the room on the side it opens on**, and scrolls past that;
+  one that fits on neither side takes the side with more room. The menu's fixed
+  `min(24rem, 70vh)` cap is gone.
+- **A dialog's frame is drawn outside its box**, as a card's is, so its content is exactly
+  `--lc-dialog-width` wide.
+
+| before | after |
+| --- | --- |
+| `<div data-slot="dock-space">` after `lc_dock`, and CSS that sized it | removed; the body's end keeps `var(--lc-dock-room, 0px)`. Drop your own copies of the dock's height (`padding-bottom: calc(...)`) |
+| `lc_nav_list(dock: …)` placed with your own fixed positioning and an `lc_glass` behind it | remove both: the nav list places itself and brings its glass (`data-slot="nav-glass"`) |
+| A hidden `lc_dock` kept on the page so the keyboard watch hid your docked tabs | remove it: a docked nav list watches the keyboard itself |
+| `view-transition-name` set on the header, dock or tabs with your own classes | `transition_name: "<name>"` |
+| A window event or controller of your own to open a dialog from a menu | `data: { lc_dialog_open: "<dialog id>" }` on the option |
+| `.lc-menu`'s `max-block-size: min(24rem, 70vh)` | the panel's room on its side; set `max-block-size` on your menu if you want it shorter |
+
 ## 0.18.3
 
 Fixes found running the browser specs on Linux, where scrollbars take room and WebKit paints in

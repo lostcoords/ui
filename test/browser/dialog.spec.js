@@ -729,3 +729,88 @@ test.describe("dialogs as phone sheets", () => {
     })
   })
 })
+
+// data-lc-dialog-open="<id>" opens a dialog from any element, as popovertarget opens a popover.
+test.describe("a dialog opened by id", () => {
+  const rename = (page) => page.locator("dialog[id$='-rename']")
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/dialog")
+  })
+
+  test("A button names the dialog and opens it; focus goes back to the button when it closes", async ({ page }) => {
+    const button = page.getByRole("button", { name: "Rename from a button" })
+    await button.click()
+    await expect.poll(() => rename(page).evaluate((dialog) => dialog.open)).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect.poll(() => rename(page).evaluate((dialog) => dialog.open)).toBe(false)
+    await expect(button).toBeFocused()
+  })
+
+  test("A menu option opens it beside the dialog's own trigger, as the menu has closed", async ({ page }) => {
+    await page.getByRole("button", { name: "Note actions" }).click()
+    await page.getByRole("menuitem", { name: "Rename" }).click()
+    await expect.poll(() => rename(page).evaluate((dialog) => dialog.open)).toBe(true)
+    await expect(page.getByRole("menuitem", { name: "Rename" })).toBeHidden()
+    const [dialog, trigger] = await Promise.all([
+      rename(page).boundingBox(),
+      page.getByRole("button", { name: "Rename", exact: true }).boundingBox(),
+    ])
+    expect(Math.abs(dialog.x + dialog.width - (trigger.x + trigger.width))).toBeLessThan(2)
+  })
+
+  test("anchored: true opens it beside the control pressed, over a clear backdrop", async ({ page }) => {
+    const button = page.getByRole("button", { name: "Rename from a button" })
+    await button.click()
+    await expect.poll(() => rename(page).evaluate((dialog) => dialog.open)).toBe(true)
+    const [dialog, opener, backdrop] = await Promise.all([
+      rename(page).boundingBox(),
+      button.boundingBox(),
+      rename(page).evaluate((element) => {
+        for (const animation of element.getAnimations({ subtree: true })) animation.finish()
+        return getComputedStyle(element, "::backdrop").backgroundColor
+      }),
+    ])
+    expect(Math.abs(dialog.x + dialog.width - (opener.x + opener.width))).toBeLessThan(2)
+    expect(backdrop).toBe("rgba(0, 0, 0, 0)")
+  })
+
+  test("An aria-disabled opener opens nothing", async ({ page }) => {
+    const button = page.getByRole("button", { name: "Rename from a button" })
+    await button.evaluate((element) => element.setAttribute("aria-disabled", "true"))
+    await button.click({ force: true })
+    expect(await rename(page).evaluate((dialog) => dialog.open)).toBe(false)
+  })
+})
+
+test.describe("a dialog's frame", () => {
+  test("is drawn outside the box, so the content is exactly the dialog's width", async ({ page }) => {
+    await visit(page, "components/dialog")
+    await page.locator("[data-controller~='lc-dialog']:has(dialog[id$='-members']) > button").first().click()
+    const dialog = page.locator("dialog[id$='-members']")
+    await expect.poll(() => dialog.evaluate((element) => element.clientWidth)).toBe(640)
+  })
+})
+
+// A context dialog opened low on the screen is held by its bottom edge, so content that arrives
+// after it opens grows it upward instead of off the screen.
+test.describe("a context dialog low on the screen", () => {
+  test.use({ viewport: { width: 1280, height: 600 } })
+
+  test("keeps its bottom by the opener as it grows", async ({ page }) => {
+    await visit(page, "components/dialog")
+    const trigger = page.getByRole("button", { name: "Open compact dialog" })
+    await trigger.evaluate((element) => {
+      document.documentElement.style.scrollBehavior = "auto"
+      window.scrollBy(0, element.getBoundingClientRect().top - 520)
+    })
+    await trigger.click()
+    const dialog = page.locator("dialog[id$='-context']")
+    await expect.poll(() => dialog.evaluate((element) => element.open)).toBe(true)
+    const bottom = () => dialog.evaluate((element) => Math.round(element.getBoundingClientRect().bottom))
+    const before = await bottom()
+    await dialog.evaluate((element) => element.querySelector("p").insertAdjacentHTML("afterend", "<p style='block-size: 120px'>More</p>"))
+    expect(await bottom()).toBe(before)
+    expect(before).toBeGreaterThan(500)
+  })
+})

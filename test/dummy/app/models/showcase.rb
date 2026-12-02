@@ -158,7 +158,7 @@ module Showcase
         Example.new(:nav_list_row, "Row", :bare),
         Example.new(:nav_list_tabs, "Underlined tabs that share the row", :bare),
         Example.new(:nav_list_tabs_scroll, "A row that scrolls when it overflows", :bare),
-        Example.new(:nav_list_dock, "Dock", :panel)
+        Example.new(:nav_list_dock, "Tabs that become the phone's dock", :panel)
       ]),
       Section.new(:toc, "Table of contents", "An \"On this page\" list that marks the section the reader has scrolled to.", [
         Example.new(:toc, "Links you list", :panel),
@@ -195,11 +195,12 @@ module Showcase
       ]),
       Section.new(:menu, "Menu", "Actions in a floating panel.", [
         Example.new(:row_menu, "Actions", :panel),
-        Example.new(:menu_options, "Icon trigger, hints, choices and groups", :panel)
+        Example.new(:menu_options, "Icon trigger, hints, choices, groups and the current page", :panel)
       ], %i[lc_menu lc_menu_option lc_menu_radio lc_menu_checkbox lc_menu_group]),
       Section.new(:popover, "Popover", "Content anchored to a trigger.", [
         Example.new(:open_popover, "Anchored content", :panel),
-        Example.new(:row_popover, "Opened from a row", :panel)
+        Example.new(:row_popover, "Opened from a row", :panel),
+        Example.new(:popover_triggers, "Several triggers in a row of yours", :panel)
       ]),
       Section.new(:tooltip, "Tooltip", "A short hint on hover and keyboard focus.", [
         Example.new(:tooltip, "Tooltips", :panel)
@@ -209,6 +210,7 @@ module Showcase
         Example.new(:dialog_fit, "Mobile dialog", :panel),
         Example.new(:dialog_heights, "Mobile height options", :panel),
         Example.new(:dialog_context, "Compact dialog", :panel),
+        Example.new(:dialog_open_by_id, "Opened by id from anywhere", :panel),
         Example.new(:sheet, "Sheet with its own content", :panel),
         Example.new(:dialog_controlled, "Opened by your controller", :panel),
         Example.new(:confirm_dialog, "Turbo confirm", :panel)

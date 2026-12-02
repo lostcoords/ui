@@ -4,11 +4,25 @@ import { isDisabled } from "lostcoords/ui/helpers/disabled"
 
 // Opens a dialog. One whose body is a Turbo frame fetches it on open and reloads it on every
 // open, so what it shows is never staler than the page that opened it. A context dialog
-// (data-lc-dialog-context) opens beside the control that opened it.
+// or an anchored one (data-lc-dialog-context) opens beside the control that opened it.
+//
+// Any element on the page with data-lc-dialog-open="<the dialog's id>" opens it too, as
+// popovertarget opens a popover: a menu option, a button far away, a link in a toast.
 export default class extends Controller {
   static targets = ["dialog", "frame"]
 
+  connect() {
+    this.openFromElsewhere = (event) => {
+      const opener = event.target.closest?.("[data-lc-dialog-open]")
+      if (!opener || event.defaultPrevented || !this.hasDialogTarget) return
+      if (opener.getAttribute("data-lc-dialog-open") !== this.dialogTarget.id) return
+      this.open({ currentTarget: opener, preventDefault: () => event.preventDefault() })
+    }
+    document.addEventListener("click", this.openFromElsewhere)
+  }
+
   disconnect() {
+    document.removeEventListener("click", this.openFromElsewhere)
     this.unregister?.()
   }
 
@@ -20,8 +34,18 @@ export default class extends Controller {
       else this.frameTarget.src = this.frameTarget.dataset.src
     }
     const dialog = this.dialogTarget
-    const anchor = dialog.hasAttribute("data-lc-dialog-context") ? event?.currentTarget : null
+    const anchor = dialog.hasAttribute("data-lc-dialog-context") ? this.anchorFor(event?.currentTarget) : null
     this.unregister = openDialog(dialog, { anchor })
+  }
+
+  // Beside the control pressed, unless it is going from the screen (an option in a menu or
+  // popover, which closes as the dialog opens): then beside the dialog's own trigger, if it shows.
+  anchorFor(opener) {
+    const shown = (element) => element?.getClientRects().length > 0
+    const panel = opener?.closest?.('[data-slot="menu"], [data-slot="popover"]')
+    if (shown(opener) && !panel) return opener
+    const own = [...this.element.querySelectorAll('[data-action~="lc-dialog#open"]')].find(shown)
+    return own ?? null
   }
 
   close() {

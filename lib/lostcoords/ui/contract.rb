@@ -59,7 +59,7 @@ module Lostcoords::Ui
         File.read(path).scan(/this\.dispatch\("([\w-]+)"/).flatten.map { |name| "#{identifier}:#{name}" }
       end
       panels = Dir[root.join("app/javascript/lostcoords/ui/controllers/*_controller.js")].select { |path| File.read(path).include?("extends FloatingPanel") }
-        .flat_map { |path| %w[open close].map { |name| "#{File.basename(path, '_controller.js').tr('_', '-')}:#{name}" } }
+        .flat_map { |path| %w[before-open open close].map { |name| "#{File.basename(path, '_controller.js').tr('_', '-')}:#{name}" } }
       (own + panels + javascript.scan(/"(lc(?:-[a-z-]+)?:[a-z-]+)"/).flatten).uniq.sort
     end
 
