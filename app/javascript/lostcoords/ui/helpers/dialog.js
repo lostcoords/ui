@@ -83,10 +83,10 @@ export function anchorDialog(dialog, anchor) {
   dialog.dataset.anchored = ""
   if (bottom === null) dialog.style.setProperty("--_lc-dialog-top", `${anchor.top}px`)
   else dialog.style.setProperty("--_lc-dialog-bottom", `${bottom}px`)
-  dialog.style.setProperty(
-    "--_lc-dialog-right",
-    `${Math.max(EDGE, window.innerWidth - anchor.right)}px`,
-  )
+  // 100% is the width a fixed box is placed in, which is the window less a classic scrollbar's
+  // gutter (Windows, Linux). No width JS can read is that one while a modal dialog locks the page:
+  // window.innerWidth and the root's clientWidth both count the gutter then.
+  dialog.style.setProperty("--_lc-dialog-right", `max(${EDGE}px, 100% - ${anchor.right}px)`)
   return true
 }
 
