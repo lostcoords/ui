@@ -35,11 +35,11 @@ test.describe("cards holding forms", () => {
   })
 
   for (const theme of ["light", "dark"]) {
-    test(`${theme}: inputs are outlined, showing the card through a visible border`, async ({
+    test(`${theme}: inputs on a card take the tiles' fill, inside a visible border`, async ({
       page,
     }) => {
       const result = await card(page, theme)
-      expect(result.input, JSON.stringify(result)).toBe("rgba(0, 0, 0, 0)")
+      expect(result.input, JSON.stringify(result)).toBe(result.page)
       expect(result.inputEdge, JSON.stringify(result)).not.toBe(result.fill)
       expect(result.inputEdge, JSON.stringify(result)).not.toBe(result.page)
     })
@@ -136,4 +136,57 @@ test.describe("a card's edge", () => {
           nested.fill !== nested.dialog || /0px 0px 0px (?!0px)[\d.]+px/.test(nested.edge)
         expect(apart, JSON.stringify(nested)).toBe(true)
       })
+})
+
+// Outlined fields and tiles derive their fill from the surface: on a card both take the page's
+// colour; on a page-coloured card (variant: :page) tiles are muted and fields clear, as on the page.
+test.describe("fills that follow the surface", () => {
+  const fills = (page, theme) =>
+    page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme
+      for (const animation of document.getAnimations()) animation.finish()
+      const probe = (color) => {
+        const span = document.createElement("span")
+        span.style.backgroundColor = color
+        document.body.append(span)
+        return getComputedStyle(span).backgroundColor
+      }
+      const [card, pageCard] = document.querySelectorAll("#example-7 .lc-card")
+      const read = (element) => ({
+        fill: getComputedStyle(element).backgroundColor,
+        input: getComputedStyle(element.querySelector("input")).backgroundColor,
+        badge: getComputedStyle(element.querySelector(".lc-badge")).backgroundColor,
+      })
+      return { card: read(card), page: read(pageCard), background: probe("var(--background)"), muted: probe("var(--muted)") }
+    }, theme)
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "components/card")
+  })
+
+  for (const theme of ["light", "dark"]) {
+    test(`${theme}: a field and a tile on a card share one fill`, async ({ page }) => {
+      const result = await fills(page, theme)
+      expect(result.card.input, JSON.stringify(result)).toBe(result.background)
+      expect(result.card.badge, JSON.stringify(result)).toBe(result.background)
+      expect(result.card.fill).not.toBe(result.background)
+    })
+
+    test(`${theme}: on a page-coloured card tiles are muted and fields clear`, async ({ page }) => {
+      const result = await fills(page, theme)
+      expect(result.page.fill, JSON.stringify(result)).toBe(result.background)
+      expect(result.page.badge, JSON.stringify(result)).toBe(result.muted)
+      expect(result.page.input, JSON.stringify(result)).toBe("rgba(0, 0, 0, 0)")
+    })
+  }
+
+  test("a field on the page stays clear", async ({ page }) => {
+    const fill = await page.evaluate(() => {
+      const input = Object.assign(document.createElement("input"), { className: "lc-input" })
+      document.body.append(input)
+      return getComputedStyle(input).backgroundColor
+    })
+    expect(fill).toBe("rgba(0, 0, 0, 0)")
+  })
 })

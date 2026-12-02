@@ -12,7 +12,7 @@ module Lostcoords::Ui
       assert_equal "Notes", card.at_css("h3").text
     end
 
-    test "padding, tone and the element are options" do
+    test "padding, tone, variant and the element are options" do
       card = ->(**options) { fragment(view.lc_card(**options) { "Body" }).children.first }
 
       assert_equal %w[lc-card lc-card--padding-sm], card.(padding: :sm)["class"].split
@@ -20,6 +20,8 @@ module Lostcoords::Ui
       assert_equal %w[section li form], %i[section li form].map { |element| card.(as: element).name }
       assert_raises(ArgumentError) { card.(padding: :lg) }
       assert_raises(ArgumentError) { card.(tone: :warning) }
+      assert_equal %w[lc-card lc-card--page], card.(variant: :page)["class"].split
+      assert_raises(ArgumentError) { card.(variant: :muted) }
     end
 
     test "a card that is one link holds a stretched link, and href: says so" do

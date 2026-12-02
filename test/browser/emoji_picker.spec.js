@@ -1,25 +1,26 @@
 import { expect, resolveColor, test, visit } from "./support.js"
 
 test.describe("the emoji picker's trigger look", () => {
-  test("The emoji picker's trigger is outlined like the field beside it", async ({ page }) => {
+  test("The emoji picker's trigger is outlined and filled like the field beside it", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await visit(page, "components/emoji")
     const trigger = await page
       .locator("label.lc-emoji-picker-choice:not(:has(:checked))")
       .first()
       .evaluate((trigger) => {
-        const probe = document.createElement("span")
-        probe.style.borderColor = "var(--input)"
-        document.body.append(probe)
+        const probe = document.createElement("input")
+        probe.className = "lc-input"
+        trigger.parentElement.append(probe)
         const result = {
           fill: getComputedStyle(trigger).backgroundColor,
           edge: getComputedStyle(trigger).borderTopColor,
           input: getComputedStyle(probe).borderTopColor,
+          inputFill: getComputedStyle(probe).backgroundColor,
         }
         probe.remove()
         return result
       })
-    expect([trigger.fill, trigger.edge]).toEqual(["rgba(0, 0, 0, 0)", trigger.input])
+    expect([trigger.fill, trigger.edge]).toEqual([trigger.inputFill, trigger.input])
   })
 })
 

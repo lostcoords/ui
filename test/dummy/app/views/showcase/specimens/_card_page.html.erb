@@ -1,0 +1,9 @@
+<%# On a card, fields and tiles share the page's fill so they stand out from the card. variant: :page fills the card with the page's colour for a muted band, and its fields and tiles take the page's fills instead. %>
+<div class="grid w-full gap-content rounded-3xl bg-muted p-inset sm:grid-cols-2">
+  <% [ :default, :page ].each do |variant| %>
+    <%= lc_card variant: variant, padding: :sm do %>
+      <div class="flex items-center justify-between gap-related"><%= lc_heading "Groceries", level: 3, size: :subheading %><%= lc_badge "Shared" %></div>
+      <%= lc_field label: "Amount", id: "EXAMPLE_ID-#{variant}-amount" do |field| %><%= lc_input name: "amount", value: "24.80", inputmode: "decimal", **field %><% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -66,6 +66,7 @@ test.describe("a field in a card", () => {
   const field = (page) =>
     page.evaluate(() => {
       document.documentElement.style.setProperty("--input", "rgb(4, 5, 6)")
+      document.documentElement.style.setProperty("--background", "rgb(7, 8, 9)")
       const inCard = document.querySelector(".lc-card input")
       inCard.style.transition = "none"
       const style = getComputedStyle(inCard)
@@ -76,8 +77,8 @@ test.describe("a field in a card", () => {
     await visit(page, "components/card")
   })
 
-  test("fields in cards show the card through", async ({ page }) => {
-    expect((await field(page)).fill).toBe("rgba(0, 0, 0, 0)")
+  test("fields in cards take the fill of the tiles beside them, the page's colour", async ({ page }) => {
+    expect((await field(page)).fill).toBe("rgb(7, 8, 9)")
   })
 
   test("a field's border is --input", async ({ page }) => {

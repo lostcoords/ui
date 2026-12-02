@@ -46,6 +46,15 @@ that need no patches. Some markup changed; the table says what to do.
 - **A dialog's frame is drawn outside its box**, as a card's is, so its content is exactly
   `--lc-dialog-width` wide.
 
+### Surfaces
+
+- **Fields and tiles on a surface share its fill.** Outlined fields (`lc_input`, `lc_textarea`,
+  `lc_select`, an input group, an emoji choice) take `--lc-tile-bg` like the choice tiles, badges
+  and alerts beside them: clear on the page, the page's colour on a card or list. A grey card's
+  fields are white, like its tiles. Read-only, disabled and autofilled fields tint that fill.
+- **`lc_card(variant: :page)`** fills a card with the page's colour, for a card on a muted band.
+  Its tiles take the muted fill and its fields stay clear, as on the page.
+
 | before | after |
 | --- | --- |
 | `<div data-slot="dock-space">` after `lc_dock`, and CSS that sized it | removed; the body's end keeps `var(--lc-dock-room, 0px)`. Drop your own copies of the dock's height (`padding-bottom: calc(...)`) |
@@ -53,6 +62,8 @@ that need no patches. Some markup changed; the table says what to do.
 | A hidden `lc_dock` kept on the page so the keyboard watch hid your docked tabs | remove it: a docked nav list watches the keyboard itself |
 | `view-transition-name` set on the header, dock or tabs with your own classes | `transition_name: "<name>"` |
 | A window event or controller of your own to open a dialog from a menu | `data: { lc_dialog_open: "<dialog id>" }` on the option |
+| `[--lc-surface:var(--background)]` on a card, and `bg-muted` on its badges | `lc_card(variant: :page)` |
+| A field on a card that should stay clear | set `--lc-tile-bg: initial` on its wrapper |
 | `.lc-menu`'s `max-block-size: min(24rem, 70vh)` | the panel's room on its side; set `max-block-size` on your menu if you want it shorter |
 
 ## 0.18.3
