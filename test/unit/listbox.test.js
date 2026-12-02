@@ -5,7 +5,7 @@ import { register } from "node:module"
 import { describe, test } from "node:test"
 
 register("./kit_imports.mjs", import.meta.url)
-const { entry, matches, normalize, rank } = await import(
+const { entry, fieldKeydown, matches, normalize, rank } = await import(
   "../../app/javascript/lostcoords/ui/helpers/listbox.js"
 )
 
@@ -19,6 +19,10 @@ describe("normalize", () => {
   test("lower-cases in the given language", () => {
     assert.equal(normalize("I", "tr"), "ı")
     assert.equal(normalize("I", "en"), "i")
+  })
+
+  test("a lang that is no language tag lower-cases without one", () => {
+    assert.equal(normalize("USD", "en_US"), "usd")
   })
 })
 
@@ -45,6 +49,11 @@ describe("rank", () => {
     assert.equal(rank(options, "ＵＳＤ")[0].key, "USD")
   })
 
+  test("several words match in any order, as a rendered row's filter does", () => {
+    assert.deepEqual(rank(options, "dollar us").map((option) => option.key), ["USD", "AUD"])
+    assert.deepEqual(rank(options, "dollar yen").map((option) => option.key), [])
+  })
+
   test("the popular rank first among equals", () => {
     assert.deepEqual(rank(options, "ｾﾝ").map((option) => option.key), ["JPY"])
     assert.deepEqual(rank(options, "").map((option) => option.key), [])
@@ -54,5 +63,18 @@ describe("rank", () => {
     const [usd] = options
     assert.equal(usd.key, "USD")
     assert.deepEqual(usd.words, ["usd", "us", "dollar", "united", "states"])
+  })
+})
+
+describe("fieldKeydown", () => {
+  test("looks for an option only on ArrowDown and Enter, since finding one reads the layout", () => {
+    let asked = 0
+    const first = () => {
+      asked += 1
+    }
+    fieldKeydown({ key: "a", target: { value: "a" } }, [], { first })
+    assert.equal(asked, 0)
+    fieldKeydown({ key: "ArrowDown", target: { value: "a" } }, [], { first })
+    assert.equal(asked, 1)
   })
 })

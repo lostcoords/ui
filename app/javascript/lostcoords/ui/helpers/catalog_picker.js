@@ -114,13 +114,13 @@ export class CatalogPicker extends Controller {
   // for the first option in view, Enter picks the best match. The options flow in rows across
   // section breaks; choosing one (click, Enter, Space) picks it, so arrows move without choosing.
   onSearchKeydown(event) {
-    const top = this.bodyTarget.getBoundingClientRect().top
-    const options = this.gridOptions()
     fieldKeydown(event, this.allOptions(), {
-      first:
-        event.key === "Enter"
-          ? options[0]
-          : options.find((item) => item.getBoundingClientRect().bottom > top),
+      first: (key) => {
+        const options = this.gridOptions()
+        if (key === "Enter") return options[0]
+        const top = this.bodyTarget.getBoundingClientRect().top
+        return options.find((item) => item.getBoundingClientRect().bottom > top)
+      },
     })
   }
 

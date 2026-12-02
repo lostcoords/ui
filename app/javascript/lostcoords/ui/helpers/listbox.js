@@ -10,12 +10,15 @@ import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_foc
 // (roving tabindex), and aria-selected marks the option that is the value, not the one with focus.
 
 // The form a query and a text are compared in: NFKC folds full-width Latin (ＵＳＤ) and half-width
-// kana (ｾﾝ) into the forms people type, then lower-case in the page's language.
+// kana (ｾﾝ) into the forms people type, then lower-case in the page's language. A lang that is no
+// language tag, such as en_US, lower-cases without one.
 export function normalize(text, locale = globalThis.document?.documentElement.lang || undefined) {
-  return String(text ?? "")
-    .normalize("NFKC")
-    .toLocaleLowerCase(locale)
-    .trim()
+  const folded = String(text ?? "").normalize("NFKC")
+  try {
+    return folded.toLocaleLowerCase(locale).trim()
+  } catch {
+    return folded.toLowerCase().trim()
+  }
 }
 
 const words = (text) => text.split(/\s+/).filter(Boolean)
@@ -41,15 +44,19 @@ export function entry({ name, labels = [], search = name, popular = false, ...re
 }
 
 // 0 for no match; else higher for the closer match: the whole name, a whole label, the start of the
-// name, of a label, of a word, then anywhere.
+// name, of a label, of a word, then anywhere. A query of several words that matches nowhere as a
+// phrase matches as matches() does, by every word, and ranks by its weakest one.
 export function score(option, query) {
-  let score = 0
-  if (option.name === query || option.labels.includes(query)) score = 100
-  else if (option.name.startsWith(query)) score = 80
-  else if (option.labels.some((label) => label.startsWith(query))) score = 65
-  else if (option.words.some((word) => word.startsWith(query))) score = 50
-  else if (option.search.includes(query)) score = 20
-  return score && score + (option.popular ? 30 : 0)
+  const closeness = (text) => {
+    let score = 0
+    if (option.name === text || option.labels.includes(text)) score = 100
+    else if (option.name.startsWith(text)) score = 80
+    else if (option.labels.some((label) => label.startsWith(text))) score = 65
+    else if (option.words.some((word) => word.startsWith(text))) score = 50
+    else if (option.search.includes(text)) score = 20
+    return score && score + (option.popular ? 30 : 0)
+  }
+  return closeness(query) || Math.min(...words(query).map(closeness))
 }
 
 // The entries that match, best first; among equals the popular, then the shorter name.
@@ -68,18 +75,24 @@ export function rank(entries, query) {
     .map(({ option }) => option)
 }
 
-// Keydown in the field. first: the option ArrowDown lands on, the first in view by default.
-// enter: false leaves Enter to the field's form.
-export function fieldKeydown(event, options, { first = navigableItems(options)[0], enter = true }) {
-  if (event.isComposing || event.keyCode === 229 || !first) return
-  if (event.key === "ArrowDown") {
-    event.preventDefault()
-    if (first.getAttribute("role") === "option") rove(options, first)
-    first.focus()
-  } else if (event.key === "Enter" && enter && event.target.value.trim()) {
-    event.preventDefault()
-    first.click()
-  }
+// Keydown in the field: ArrowDown moves to an option and Enter picks one. first: finds that option
+// for the key, the first shown by default; it runs for those two keys only, since finding it reads
+// the layout. enter: false leaves Enter to the field's form.
+export function fieldKeydown(
+  event,
+  options,
+  { first = () => navigableItems(options)[0], enter = true } = {},
+) {
+  if (event.isComposing || event.keyCode === 229) return
+  const down = event.key === "ArrowDown"
+  if (!down && !(event.key === "Enter" && enter && event.target.value.trim())) return
+  const option = first(event.key)
+  if (!option) return
+
+  event.preventDefault()
+  if (!down) return option.click()
+  if (option.getAttribute("role") === "option") rove(options, option)
+  option.focus()
 }
 
 // Keydown on an option: the arrows, Home, End and type-ahead; ArrowUp past the first option goes
@@ -98,12 +111,14 @@ export function optionKeydown(event, options, field, layout = { orientation: "ve
 // After the options change, the one Tab stop stays where it was if that is still shown, else goes to
 // the selected option, else the first.
 export function keepStop(options) {
-  const shown = navigableItems(options)
+  const list = [...options]
+  // Whether an option is shown reads the layout, so it is asked last and of as few as it takes.
+  const shown = (option) => navigableItems([option]).length > 0
   const stop =
-    shown.find((option) => option.getAttribute("tabindex") === "0") ??
-    shown.find((option) => option.getAttribute("aria-selected") === "true") ??
-    shown[0]
-  rove(options, stop)
+    list.find((option) => option.getAttribute("tabindex") === "0" && shown(option)) ??
+    list.find((option) => option.getAttribute("aria-selected") === "true" && shown(option)) ??
+    list.find(shown)
+  rove(list, stop)
 }
 
 // The empty note and the polite status (role=status) after a search. searching: a query is in
