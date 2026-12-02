@@ -18,7 +18,9 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // No retries: a retry hides the race it was added for.
   retries: 0,
-  workers: process.env.WORKERS ? Number(process.env.WORKERS) : undefined,
+  // WORKERS sets the count. Locally it is 4 by default, so a run leaves a shared machine room to
+  // work; CI keeps Playwright's own default.
+  workers: process.env.WORKERS ? Number(process.env.WORKERS) : process.env.CI ? undefined : 4,
   timeout: 30_000,
   expect: { timeout: 5_000 },
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
