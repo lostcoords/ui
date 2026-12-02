@@ -27,6 +27,11 @@ export function position({
   const vertical = side === "top" || side === "bottom"
   const needed = (vertical ? height : width) + offset + MARGIN
   if (room[side] < needed && room[OPPOSITE[side]] >= needed) side = OPPOSITE[side]
+  // A panel taller than the room on its side scrolls inside that room rather than covering its
+  // anchor. One that fits on neither side keeps the side it was given and takes the larger room.
+  if (vertical && room[side] < needed && room[OPPOSITE[side]] > room[side]) side = OPPOSITE[side]
+  const maxHeight = vertical ? Math.max(0, room[side] - offset - MARGIN) : null
+  if (vertical) height = Math.min(height, maxHeight)
 
   let left
   let top
@@ -51,6 +56,7 @@ export function position({
     side,
     left: clamp(left, bounds.left + MARGIN, bounds.right - MARGIN - width),
     top: clamp(top, bounds.top + MARGIN, bounds.bottom - MARGIN - height),
+    maxHeight,
   }
 }
 
@@ -65,7 +71,8 @@ function bounds(anchor) {
 }
 
 // Keeps panel beside anchor while it is open: through scrolling, resizing and its own growth. The
-// panel is position: fixed with no margin (a popover or a placed dialog). side and align default
+// panel is position: fixed with no margin (a popover or a placed dialog), and as tall as the room
+// on the side it opens on allows; it scrolls past that. side and align default
 // to the panel's data-side and data-align; data-placed says which side it ended up on. Returns a
 // function that stops following.
 export function place(panel, anchor, { side, align, offset } = {}) {
@@ -74,10 +81,12 @@ export function place(panel, anchor, { side, align, offset } = {}) {
     frame = null
     if (!panel.isConnected || !anchor.isConnected) return
 
+    // Measured at its own height, then capped at the room on the side it takes.
+    panel.style.maxBlockSize = ""
     const placed = position({
       anchor: anchor.getBoundingClientRect(),
       width: panel.offsetWidth,
-      height: panel.offsetHeight,
+      height: panel.scrollHeight,
       bounds: bounds(anchor),
       side: side ?? panel.dataset.side,
       align: align ?? panel.dataset.align,
@@ -86,6 +95,7 @@ export function place(panel, anchor, { side, align, offset } = {}) {
     })
     panel.style.left = `${placed.left}px`
     panel.style.top = `${placed.top}px`
+    if (placed.maxHeight !== null) panel.style.maxBlockSize = `${placed.maxHeight}px`
     panel.dataset.placed = placed.side
   }
   const schedule = () => {

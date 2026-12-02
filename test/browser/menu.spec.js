@@ -281,3 +281,40 @@ test.describe("menus", () => {
     })
   })
 })
+
+test.describe("a site menu", () => {
+  test("current: marks the page's own link for assistive technology and in colour", async ({
+    page,
+  }) => {
+    await visit(page, "components/menu")
+    await page
+      .locator("[data-controller~=lc-menu]:has([id$='-site-menu']) [data-lc-menu-target=trigger]")
+      .click()
+    const current = page.getByRole("menuitem", { name: "Components" })
+    await expect(current).toHaveAttribute("aria-current", "page")
+    const [colour, primary] = await current.evaluate((element) => {
+      const probe = document.createElement("span")
+      probe.style.color = "var(--primary)"
+      element.append(probe)
+      return [getComputedStyle(element).color, getComputedStyle(probe).color]
+    })
+    expect(colour).toBe(primary)
+  })
+
+  test("lc-menu:before-open can keep a menu shut", async ({ page }) => {
+    await visit(page, "components/menu")
+    const host = page.locator("[data-controller~=lc-menu]:has([id$='-site-menu'])").first()
+    await host.evaluate((element) =>
+      element.addEventListener("lc-menu:before-open", (event) => event.preventDefault(), {
+        once: true,
+      }),
+    )
+    const trigger = page.locator(
+      "[data-controller~=lc-menu]:has([id$='-site-menu']) [data-lc-menu-target=trigger]",
+    )
+    await trigger.click()
+    await expect(page.getByRole("menuitem", { name: "Components" })).toBeHidden()
+    await trigger.click()
+    await expect(page.getByRole("menuitem", { name: "Components" })).toBeVisible()
+  })
+})

@@ -78,6 +78,14 @@ module Lostcoords::Ui
       refute fragment(view.lc_dialog(id: "m", title: "Modal", label: "Open") { "" }).at_css("dialog").key?("data-lc-dialog-context")
     end
 
+    test "an anchored dialog keeps its size and opens beside the control that opened it" do
+      dialog = fragment(view.lc_dialog(id: "a", title: "Feedback", label: "Open", anchored: true, size: :sm) { "" }).at_css("dialog")
+      assert_equal %w[lc-sheet lc-dialog lc-dialog--sm lc-dialog--anchored], dialog["class"].split
+      assert dialog.key?("data-lc-dialog-context")
+      assert_raises(ArgumentError) { view.lc_dialog(id: "a", title: "x", label: "x", anchored: true, kind: :context) { "" } }
+      assert_raises(ArgumentError) { view.lc_dialog(id: "a", title: "x", label: "x", anchored: "yes") { "" } }
+    end
+
     test "the confirm dialog is an alert dialog with a message slot and both accept tones" do
       dialog = fragment(view.lc_confirm_dialog(class: "print:hidden")).at_css("dialog#lc-confirm")
       accepts = dialog.css("button[data-slot=confirm-dialog-accept]")

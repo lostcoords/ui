@@ -14,7 +14,7 @@ describe("position", () => {
   const anchor = rect(400, 300, 100, 40)
 
   test("a panel opens below its anchor, its end edge on the anchor's", () => {
-    assert.deepEqual(at(anchor), { side: "bottom", left: 300, top: 344 })
+    assert.deepEqual(at(anchor), { side: "bottom", left: 300, top: 344, maxHeight: 448 })
   })
 
   test("align lines the panel up along the anchor's edge", () => {
@@ -28,16 +28,21 @@ describe("position", () => {
   })
 
   test("side: top opens above, by the offset", () => {
-    assert.deepEqual(at(anchor, { side: "top", offset: 8 }), { side: "top", left: 300, top: 192 })
+    assert.deepEqual(at(anchor, { side: "top", offset: 8 }), { side: "top", left: 300, top: 192, maxHeight: 284 })
   })
 
   test("a panel that doesn't fit below flips above", () => {
-    assert.deepEqual(at(rect(400, 740, 100, 40)), { side: "top", left: 300, top: 636 })
+    assert.deepEqual(at(rect(400, 740, 100, 40)), { side: "top", left: 300, top: 636, maxHeight: 728 })
   })
 
-  test("a panel that fits on neither side stays where it was asked and is clamped into view", () => {
+  test("a panel taller than the room on its side is capped at that room, and scrolls", () => {
     const tall = position({ anchor: rect(400, 380, 100, 40), bounds, width: 200, height: 700 })
-    assert.deepEqual(tall, { side: "bottom", left: 300, top: 92 })
+    assert.deepEqual(tall, { side: "bottom", left: 300, top: 424, maxHeight: 368 })
+  })
+
+  test("a panel that fits on neither side takes the side with more room", () => {
+    const tall = position({ anchor: rect(400, 600, 100, 40), bounds, width: 200, height: 700 })
+    assert.deepEqual(tall, { side: "top", left: 300, top: 8, maxHeight: 588 })
   })
 
   test("a floor above the bottom of the screen flips the panel sooner", () => {
@@ -51,7 +56,7 @@ describe("position", () => {
   })
 
   test("left and right open beside the anchor and centre along it", () => {
-    assert.deepEqual(at(anchor, { side: "right", align: "center" }), { side: "right", left: 504, top: 270 })
-    assert.deepEqual(at(anchor, { side: "left", align: "start" }), { side: "left", left: 196, top: 300 })
+    assert.deepEqual(at(anchor, { side: "right", align: "center" }), { side: "right", left: 504, top: 270, maxHeight: null })
+    assert.deepEqual(at(anchor, { side: "left", align: "start" }), { side: "left", left: 196, top: 300, maxHeight: null })
   })
 })

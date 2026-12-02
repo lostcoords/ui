@@ -85,3 +85,52 @@ test.describe("a panel's enter pose", () => {
     expect(open.identity, JSON.stringify(open)).toBe(true)
   })
 })
+
+// Any button in the host whose aria-controls names the panel is a trigger: the one pressed is the
+// opener, so the panel opens beside it and focus returns to it.
+test.describe("a popover with several triggers", () => {
+  const panel = (page) => page.locator("[popover][id$='-pay']")
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/popover")
+  })
+
+  test("Each button that names the panel opens it beside itself", async ({ page }) => {
+    for (const name of ["Alex", "How to pay"]) {
+      const host = page.locator("[data-controller~=lc-popover]:has([id$='-pay'])")
+      const button = host.getByRole("button", { name, exact: true })
+      await button.click()
+      await expect(panel(page)).toBeVisible()
+      const [box, trigger] = await Promise.all([panel(page).boundingBox(), button.boundingBox()])
+      expect(Math.abs(box.y - (trigger.y + trigger.height))).toBeLessThan(16)
+      await page.keyboard.press("Escape")
+      await expect(panel(page)).toBeHidden()
+      await expect(button).toBeFocused()
+    }
+  })
+
+  test("lc-popover:before-open carries the panel and the opener, and cancelling it keeps the panel shut", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const host = document.querySelector("[id$='-pay']").closest("[data-controller~=lc-popover]")
+      window.__seen = null
+      host.addEventListener(
+        "lc-popover:before-open",
+        (event) => {
+          window.__seen = [
+            event.detail.panel.id.endsWith("-pay"),
+            event.detail.opener?.textContent.trim(),
+          ]
+          event.preventDefault()
+        },
+        { once: true },
+      )
+    })
+    await page.getByRole("button", { name: "How to pay" }).click()
+    await expect(panel(page)).toBeHidden()
+    expect(await page.evaluate(() => window.__seen)).toEqual([true, "How to pay"])
+    await page.getByRole("button", { name: "How to pay" }).click()
+    await expect(panel(page)).toBeVisible()
+  })
+})

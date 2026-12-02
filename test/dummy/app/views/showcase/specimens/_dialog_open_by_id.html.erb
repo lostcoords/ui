@@ -1,0 +1,10 @@
+<%# data-lc-dialog-open names a dialog by its id, as popovertarget names a popover: a menu option, a button anywhere on the page or a link in a toast opens it. anchored: true opens it beside the control pressed from sm up, over a clear backdrop; from an option in a menu that has closed, beside its own trigger. %>
+<div class="flex flex-wrap items-center gap-content">
+  <%= lc_menu id: "EXAMPLE_ID-note-menu", label: "Note actions", trigger: :icon do %>
+    <%= lc_menu_option "Rename", icon: "pencil", data: { lc_dialog_open: "EXAMPLE_ID-rename" } %>
+  <% end %>
+  <%= lc_button "Rename from a button", variant: :secondary, aria: { haspopup: "dialog" }, data: { lc_dialog_open: "EXAMPLE_ID-rename" } %>
+  <%= lc_dialog id: "EXAMPLE_ID-rename", title: "Rename the note", label: "Rename", anchored: true do %>
+    <%= lc_field label: "Name", id: "EXAMPLE_ID-rename-name" do |field| %><%= lc_input name: "name", value: "Field notes", **field %><% end %>
+  <% end %>
+</div>

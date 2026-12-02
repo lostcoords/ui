@@ -10,7 +10,9 @@ module Lostcoords::Ui
     # renders the panel alone, for a host that wires its own triggers. The default :button trigger
     # is the label, then a chevron that turns while open. It names an action menu; a trigger that
     # shows a value is lc_select_trigger in a trigger part: `menu.trigger { |attrs| … }`.
-    # align: and side: say where the menu opens beside its trigger.
+    # align: and side: say where the menu opens beside its trigger. lc-menu:before-open fires on the
+    # host before the menu opens, with { panel, opener }: a listener can fill the panel then, or
+    # cancel the event to keep it shut.
     def lc_menu(id:, label: lc_t("lostcoords.ui.menu.label"), align: :end, side: :bottom, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, chevron: true)
       lc_panel(id: id, label: label, controller: "lc-menu", role: "menu", classes: "lc-menu", side: side, align: align, attributes: lc_attributes({ data: { slot: "menu" } }, attributes),

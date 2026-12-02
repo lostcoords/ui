@@ -53,22 +53,36 @@ export function closeDialog(dialog, returnValue) {
 }
 
 // Puts an open dialog beside anchor from the sm breakpoint up: its bottom end corner at the
-// anchor's. anchor is an element, or { top, right } in viewport pixels; null puts the dialog back
-// in the centre. Returns whether the dialog is anchored.
+// anchor's. An anchor in the lower half of the screen holds the dialog by its bottom edge, so a
+// dialog whose content arrives after it opens (a Turbo frame) grows upward, away from the screen's
+// edge. anchor is an element, or { top, right } in viewport pixels; null puts the dialog back in
+// the centre. Returns whether the dialog is anchored.
 export function anchorDialog(dialog, anchor) {
   delete dialog.dataset.anchored
-  for (const name of ["--_lc-dialog-top", "--_lc-dialog-right", "--lc-dialog-origin"])
+  for (const name of [
+    "--_lc-dialog-top",
+    "--_lc-dialog-bottom",
+    "--_lc-dialog-right",
+    "--lc-dialog-origin",
+  ])
     dialog.style.removeProperty(name)
+  let bottom = null
   if (anchor instanceof Element) {
     const box = anchor.getBoundingClientRect()
     if (!box.height) return false
-    anchor = { top: Math.max(EDGE, box.bottom - dialog.offsetHeight), right: box.right }
+    if (box.bottom > window.innerHeight / 2) {
+      bottom = Math.max(EDGE, window.innerHeight - box.bottom)
+      anchor = { top: null, right: box.right }
+    } else {
+      anchor = { top: Math.max(EDGE, box.bottom - dialog.offsetHeight), right: box.right }
+    }
     dialog.style.setProperty("--lc-dialog-origin", "bottom right")
   }
   if (!anchor || isSheetViewport()) return false
 
   dialog.dataset.anchored = ""
-  dialog.style.setProperty("--_lc-dialog-top", `${anchor.top}px`)
+  if (bottom === null) dialog.style.setProperty("--_lc-dialog-top", `${anchor.top}px`)
+  else dialog.style.setProperty("--_lc-dialog-bottom", `${bottom}px`)
   dialog.style.setProperty(
     "--_lc-dialog-right",
     `${Math.max(EDGE, window.innerWidth - anchor.right)}px`,
