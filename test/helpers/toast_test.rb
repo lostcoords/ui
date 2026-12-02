@@ -63,7 +63,7 @@ module Lostcoords::Ui
     end
 
     test "toasts take every feedback tone" do
-      Alert::TONES.each do |tone|
+      Alert.values(:tone).each do |tone|
         assert view.lc_toast("Feedback", tone: tone).present?
       end
     end

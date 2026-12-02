@@ -22,10 +22,10 @@ module Lostcoords::Ui
       search_field: :search, number_field: :number, date_field: :date, time_field: :time, datetime_field: :"datetime-local",
       datetime_local_field: :"datetime-local", month_field: :month, week_field: :week
     }.freeze
-    INPUT_OPTIONS = %i[variant numeric icon leading trailing wrapper_attributes].freeze
+    INPUT_OPTIONS = Input::FIELD - %i[size]
     # Rails' own options for a select, as form.field passes them on.
     SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
-    BUTTON_OPTIONS = { variant: :primary, tone: :default, size: :md, block: false }.freeze
+    BUTTON_OPTIONS = %i[variant tone size block].freeze
 
     INPUTS.each do |helper, type|
       define_method(helper) do |method, options = {}|
@@ -175,17 +175,17 @@ module Lostcoords::Ui
     end
 
     # lc_error_summary for the model's errors, each linked to its control. Render it first in the form.
-    def error_summary(title: nil, **attributes)
+    def error_summary(**options)
       return unless object.respond_to?(:errors)
 
       errors = object.errors.map { |error| [ error.full_message, (field_id(error.attribute) unless error.attribute == :base) ] }
-      @template.lc_error_summary(errors, title: title, **attributes)
+      @template.lc_error_summary(errors, **options)
     end
 
     private
       def button_options(options)
-        look = BUTTON_OPTIONS.to_h { |name, default| [ name, options.fetch(name, default) ] }
-        @template.send(:lc_attributes, @template.send(:lc_button_root, *look.values), options.except(*BUTTON_OPTIONS.keys))
+        look, = Button.parse(options.slice(*BUTTON_OPTIONS))
+        @template.send(:lc_attributes, @template.send(:lc_button_root, **look), options.except(*BUTTON_OPTIONS))
       end
 
       # A symbol or word size: is the kit's; an integer is the HTML attribute and stays.

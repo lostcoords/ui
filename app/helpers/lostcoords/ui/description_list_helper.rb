@@ -1,9 +1,15 @@
 module Lostcoords::Ui
+  module DescriptionList
+    extend Component
+    component classes: %w[lc-description-list], slots: %w[description-list description-detail description-item description-term]
+  end
+
   module DescriptionListHelper
     # Terms and their details. It yields a builder: `list.item "Owner", "Ada"` or
     # `list.item("Owner") { … }` adds a row. A row stacks while the list is narrow and sits in two
     # columns once the list itself is wide enough, wherever it is on the page.
-    def lc_description_list(**attributes, &block)
+    def lc_description_list(**options, &block)
+      DescriptionList.parse(options) => [ _, attributes ]
       tag.dl(**lc_attributes({ class: "lc-description-list", data: { slot: "description-list" } }, attributes)) do
         capture(Parts::DescriptionList.new(self), &block) if block
       end

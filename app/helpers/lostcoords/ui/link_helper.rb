@@ -1,15 +1,15 @@
 module Lostcoords::Ui
   module Link
-    TONES = %i[inherit muted primary].freeze
+    extend Component
+    component classes: %w[lc-link lc-link--muted lc-link--primary lc-link--stretch], slots: %w[link]
+    option :tone, "Its colour: the text's own, muted or primary", %i[inherit muted primary]
+    flag :stretch, "Covers the card or list row it sits in, which shows its focus ring; its text stays the name, and other controls stay above it"
   end
 
   module LinkHelper
     # An inline text link. Prose inside lc_prose styles its links already.
-    # stretch: true makes the link cover the card or list row it sits in: the whole surface is its
-    # target and shows its focus ring, while the link's own text stays its accessible name. Other
-    # links and controls on that surface stay above it.
-    def lc_link(content = nil, url = nil, tone: :inherit, stretch: false, **attributes, &block)
-      tone = lc_option!(:tone, tone, Link::TONES)
+    def lc_link(content = nil, url = nil, **options, &block)
+      Link.parse(options) => [ { tone:, stretch: }, attributes ]
       url, content = content, capture(&block) if block
       raise ArgumentError, "lc_link needs a URL" if url.blank?
 

@@ -56,7 +56,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-avatar lc-avatar--2xl], classes.(size: "2xl")["class"].split
       assert_equal "--lc-avatar-size: calc(var(--spacing) * 7)", classes.(size: 7)["style"]
       assert_equal "--lc-avatar-size: calc(var(--spacing) * 5.5); width: 2rem", classes.(size: 5.5, style: "width: 2rem")["style"]
-      assert_raises(ArgumentError) { classes.(size: nil) }
+      assert_equal %w[lc-avatar], classes.(size: nil)["class"].split, "nil takes the default size"
       assert_raises(ArgumentError) { classes.(size: :huge) }
       assert_raises(ArgumentError) { classes.(size: 0) }
       assert_equal 'size: :xxl was removed in 0.18.0; use size: :"2xl"', assert_raises(ArgumentError) { classes.(size: :xxl) }.message

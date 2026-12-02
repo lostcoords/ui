@@ -11,7 +11,7 @@ module Lostcoords::Ui
       assert_equal "lc-inline", fragment(view.lc_inline { "" }).at_css("div")["class"]
       assert_equal %w[lc-inline lc-inline--content], fragment(view.lc_inline(gap: :content, as: :nav) { "" }).at_css("nav")["class"].split
       assert_raises(ArgumentError) { view.lc_stack(gap: :huge) { "" } }
-      assert_raises(ArgumentError) { view.lc_inline(gap: nil) { "" } }
+      assert_equal %w[lc-inline], fragment(view.lc_inline(gap: nil) { "" }).at_css("div")["class"].split, "nil takes the default gap"
     end
 
     test "a container is the page's measure, or a narrower one, on any element" do

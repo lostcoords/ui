@@ -1,7 +1,16 @@
 module Lostcoords::Ui
+  module Textarea
+    extend Component
+    component classes: %w[lc-textarea lc-textarea--autogrow], slots: %w[textarea]
+    option :name, "The form field's name"
+    option :value, "The text, instead of content or a block"
+    flag :autogrow, "Grows with its text"
+  end
+
   module TextareaHelper
-    # The text is content, value: or a block. autogrow: true lets the field grow with its text.
-    def lc_textarea(content = nil, name: nil, value: nil, autogrow: false, **attributes, &block)
+    # The text is content, value: or a block.
+    def lc_textarea(content = nil, **options, &block)
+      Textarea.parse(options) => [ { name:, value:, autogrow: }, attributes ]
       raise ArgumentError, "pass the text as content or value:, not both" if content && value
 
       text = block ? capture(&block) : (content || value)

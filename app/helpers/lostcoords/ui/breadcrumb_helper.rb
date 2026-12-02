@@ -1,7 +1,14 @@
 module Lostcoords::Ui
+  module Breadcrumb
+    extend Component
+    component classes: %w[lc-breadcrumb], slots: %w[breadcrumb breadcrumb-item]
+    option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.breadcrumb.label") }
+  end
+
   module BreadcrumbHelper
     # items: [[label, url], …, label]. The last item is the current page.
-    def lc_breadcrumb(items, label: lc_t("lostcoords.ui.breadcrumb.label"), **attributes)
+    def lc_breadcrumb(items, **options)
+      Breadcrumb.parse(options) => [ { label: }, attributes ]
       items = Array(items).map { |item| Array(item) }
       raise ArgumentError, "lc_breadcrumb needs at least one item" if items.empty?
 

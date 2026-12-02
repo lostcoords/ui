@@ -10,7 +10,7 @@ module Lostcoords::Ui
       assert_equal "alert", alert["data-test"]
       assert_equal "<b>Card declined</b>", alert.at_css("[data-slot=alert-description]").text
       assert_equal "true", alert.at_css("svg[data-slot=alert-icon]")["aria-hidden"]
-      Alert::TONES.each do |tone|
+      Alert.values(:tone).each do |tone|
         other = fragment(view.lc_alert("Saved", tone: tone)).at_css("[data-slot=alert]")
         assert_includes other["class"].split, "lc-alert--#{tone}"
         assert_equal (tone == :destructive ? "alert" : "status"), other["role"]

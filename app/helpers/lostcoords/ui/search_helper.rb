@@ -1,7 +1,34 @@
 module Lostcoords::Ui
   module Search
+    extend Component
+    component classes: %w[lc-search lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger],
+      slots: %w[search search-cancel search-empty search-form search-panel search-results search-shortcut search-trigger],
+      attributes: %w[data-lc-search-dismiss data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:query]
+    option :label, "Names the dialog and the field", required: true
+    option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"
+    option :param, "The query's parameter", default: "q"
+    option :placeholder, "The field's placeholder; label: by default"
+    option :trigger_label, "The trigger's text, which names it", default: -> { Support.t("lostcoords.ui.search.trigger") }
+    option :empty, "The note for a query with no results; %{query} stands for the query", default: -> { Support.t("lostcoords.ui.search.empty") }
+    option :shortcut, "The page-wide key that opens it: a letter or digit with a modifier, mod being ⌘ on Apple platforms and Ctrl elsewhere; nil drops it", default: "mod+k", allow_nil: true
+    option :id, "The dialog's id, for a page with two searches", default: "lc-search"
+    removed :prompt, "render the note in the block", "0.18.0"
+    removed :trigger, "trigger_label:", "0.18.0"
     # The names a shortcut's modifiers take in the hint a server renders.
     MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
+  end
+
+  module SearchGroup
+    extend Component
+    component slots: %w[search-group search-group-title]
+  end
+
+  module SearchResult
+    extend Component
+    component classes: %w[lc-search-result], slots: %w[search-result search-result-detail search-result-enter search-result-text search-result-title]
+    option :detail, "A line of detail under the title"
+    option :icon, "A Heroicon in a badge before it"
+    option :keywords, "Words the browser filter matches without showing them"
   end
 
   module SearchHelper
@@ -14,14 +41,11 @@ module Lostcoords::Ui
     # - The block: rows rendered there are filtered in the browser by their text and keywords.
     # - Your own code: handle lc-search:query, call preventDefault and fill event.detail.results.
     #
-    # The block also renders what shows before anything is typed. empty: is the note for a query with
-    # no results, where %{query} stands for the query. Pass id: when a page has two searches.
-    # shortcut: is the page-wide key that opens search, a key with a modifier such as "mod+k" (mod
-    # is ⌘ on Apple platforms and Ctrl elsewhere); nil drops it.
-    def lc_search(label:, src: nil, param: "q", placeholder: label, trigger_label: lc_t("lostcoords.ui.search.trigger"), empty: lc_t("lostcoords.ui.search.empty"),
-      shortcut: "mod+k", id: "lc-search", **attributes, &block)
+    # The block also renders what shows before anything is typed.
+    def lc_search(**options, &block)
+      Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id: }, attributes ]
       { label: label, trigger_label: trigger_label, param: param, id: id, empty: empty }.each { |name, value| lc_label!(value, name) }
-      raise ArgumentError, "trigger: was renamed in 0.18.0; use trigger_label:" if attributes.key?(:trigger)
+      placeholder ||= label
       lc_search_shortcut!(shortcut) if shortcut
 
       hint = tag.kbd(lc_search_shortcut_hint(shortcut), aria: { hidden: true }, data: { slot: "search-shortcut", lc_search_target: "hint" }) if shortcut
@@ -34,16 +58,18 @@ module Lostcoords::Ui
     end
 
     # A titled group of results.
-    def lc_search_group(title, **attributes, &block)
+    def lc_search_group(title, **options, &block)
+      SearchGroup.parse(options) => [ _, attributes ]
       lc_label!(title, :title)
       tag.section(**lc_attributes({ aria: { label: title }, data: { slot: "search-group" } }, attributes)) do
         safe_join([ tag.h2(title, data: { slot: "search-group-title" }), (capture(&block) if block) ])
       end
     end
 
-    # One result: a link with an optional icon badge and a line of detail. keywords: adds words the
-    # browser filter matches without showing them. A block replaces the title and detail.
-    def lc_search_result(title, url, detail: nil, icon: nil, keywords: nil, **attributes, &block)
+    # One result: a link with an optional icon badge and a line of detail. A block replaces the title
+    # and detail.
+    def lc_search_result(title, url, **options, &block)
+      SearchResult.parse(options) => [ { detail:, icon:, keywords: }, attributes ]
       lc_label!(url, :url)
       lc_label!(title, :title) unless block
       defaults = { class: "lc-search-result", data: { slot: "search-result", lc_search_target: "result", lc_search_keywords: keywords.presence } }

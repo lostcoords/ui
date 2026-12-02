@@ -1,13 +1,25 @@
 module Lostcoords::Ui
+  module FileDrop
+    extend Component
+    component classes: %w[lc-file-drop], slots: %w[file-drop file-drop-button file-drop-files file-drop-hint file-drop-title], controllers: %w[lc-file-drop]
+    option :name, "Builds the input; a block renders your own instead (form.file_drop passes the form's), which must have class lc-sr-only"
+    option :title, "The zone's heading, which names the input", required: true
+    option :hint, "A line under the title"
+    option :button, "A decorative button's text inside the label, which already names the input"
+    option :icon, "The badge's Heroicon", default: "arrow-up-tray"
+    option :accept, "The file types it takes"
+    flag :multiple, "Takes several files"
+    option :error, "Marks the input invalid and shows under the zone"
+    flag :disabled, "Disables the input"
+    option :input_attributes, "Attributes for the input name: builds", default: {}
+  end
+
   module FileDropHelper
     # A dashed drop zone: a label around a visually hidden file input. A click opens the file dialog
     # and a dropped file goes to the input, which then fires input and change as if it had been
-    # picked; the zone lists the chosen files. name: builds the input with accept:, multiple: and
-    # input_attributes:, such as a controller target; a block renders your own input instead
-    # (form.file_drop passes the form's), and must give it class "lc-sr-only". button: adds a
-    # decorative button inside the label, which the label already names. error: marks the input
-    # invalid and shows under the zone.
-    def lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", accept: nil, multiple: false, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
+    # picked; the zone lists the chosen files.
+    def lc_file_drop(**options, &block)
+      FileDrop.parse(options) => [ { name:, title:, hint:, button:, icon:, accept:, multiple:, error:, disabled:, input_attributes: }, attributes ]
       lc_label!(title, :title)
       raise ArgumentError, "Pass name: or a block that renders the file input, not both" if name && block
       raise ArgumentError, "lc_file_drop needs name: or a block that renders the file input" unless name || block

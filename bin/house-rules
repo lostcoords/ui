@@ -200,24 +200,36 @@ end
 
 # One API vocabulary. A look is variant:, a colour role tone:, a scale size:, a state is named after
 # its ARIA attribute, a part's attributes are <part>_attributes:, and the resting tone is :default.
+# A component's options are its declaration; a part's are its builder method's keywords.
 BANNED_KEYWORDS = %w[ghost plain thick compact interactive surface active picked].freeze
-def vocabulary_violations
-  Dir["#{HELPERS}/*_helper.rb", "lib/lostcoords/ui/{parts,form_builder}.rb"].flat_map do |path|
-    File.readlines(path, chomp: true).each_with_index.flat_map do |line, index|
-      found = []
-      if (signature = line[/^\s*def (lc_\w+|\w+)\(.*$/])
-        keywords = signature.scan(/(\w+):/).flatten
-        (keywords & BANNED_KEYWORDS).each do |keyword|
-          next if keyword == "active" && signature.include?("lc_select_trigger")
+def vocabulary_message(keyword, helper)
+  return if keyword == "active" && helper == :lc_select_trigger
+  return "`#{keyword}:` is not in the vocabulary; a look is variant:, a state takes its ARIA name" if BANNED_KEYWORDS.include?(keyword)
 
-          found << "`#{keyword}:` is not in the vocabulary; a look is variant:, a state takes its ARIA name"
-        end
-        keywords.grep(/_class\z/).each { |keyword| found << "`#{keyword}:` styles a part; take #{keyword.delete_suffix('_class')}_attributes:" }
-      end
-      found << "`:neutral` is `:default`" if line.match?(/(?<![\w:]):neutral\b/)
-      found.map { |message| Violation.new(path, index + 1, message) }
+  "`#{keyword}:` styles a part; take #{keyword.delete_suffix('_class')}_attributes:" if keyword.end_with?("_class")
+end
+
+def vocabulary_violations
+  require_relative "../test/dummy/config/environment"
+  declared = Lostcoords::Ui::Component.all.flat_map do |component|
+    path, line = Object.const_source_location(component.name)
+    component.options.each_value.filter_map do |option|
+      message = vocabulary_message(option.name.to_s, component.helpers.first)
+      Violation.new(Pathname(path).relative_path_from(Dir.pwd).to_s, line, "#{component.name.demodulize}: #{message}") if message
     end
   end
+  parts = Dir["lib/lostcoords/ui/{parts,form_builder}.rb"].flat_map do |path|
+    File.readlines(path, chomp: true).each_with_index.flat_map do |line, index|
+      keywords = line[/^\s*def \w+\(.*$/]&.scan(/(\w+):/)&.flatten || []
+      keywords.filter_map { |keyword| vocabulary_message(keyword, nil) }.map { |message| Violation.new(path, index + 1, message) }
+    end
+  end
+  neutral = Dir["#{HELPERS}/*_helper.rb", "lib/lostcoords/ui/{parts,form_builder}.rb"].flat_map do |path|
+    File.readlines(path, chomp: true).each_with_index.filter_map do |line, index|
+      Violation.new(path, index + 1, "`:neutral` is `:default`") if line.match?(/(?<![\w:]):neutral\b/)
+    end
+  end
+  declared + parts + neutral
 end
 
 # Ruby emits lc-* classes only: a utility in a helper would need Tailwind to scan the gem, and a host

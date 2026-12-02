@@ -1,22 +1,28 @@
 module Lostcoords::Ui
   module Toggle
-    # :dashed has no fill and a dashed edge, for an optional choice among chips.
-    VARIANTS = %i[filled dashed].freeze
+    extend Component
+    component classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
+      controllers: %w[lc-toggle], events: %w[lc-toggle:change],
+      variables: %w[--lc-toggle-edge --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
+    flag :pressed, "Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller"
+    option :variant, "filled, or dashed with no fill, for an optional choice among chips", %i[filled dashed]
+    option :size, "Height and padding", %i[md sm lg]
+    option :href, "Makes it a link"
+    option :current, "On a link: true for aria-current=\"true\", :page for the page the reader is on", [ true, false, :page ], default: nil
+    option :icon, "A leading icon: a Heroicon name, or your own markup such as an emoji"
+    flag :icon_only, "A square of just the icon; the label stays its accessible name"
+    option :tooltip, "Text that describes it, or true to echo the label, as on lc_icon_button"
+    removed :ghost, "variant: :dashed", "0.18.0"
+    removed :active, "pressed: on a toggle, current: on a link", "0.18.0"
+    removed :name, "a chip that submits is an lc_toggle_group(variant: :pills, name:) item", "0.18.0"
   end
 
   module ToggleHelper
-    # A chip that is on or off. Without href: it is a button that flips its own aria-pressed; a caller
-    # that passes aria: { pressed: } owns the state, so the toggle drops its controller. With href: it
-    # is a link, and current: true marks it aria-current="true" (current: :page for the page the
-    # reader is on). A toggle never opens anything: a control that shows a value and opens a chooser
-    # is lc_select_trigger, an action that opens one is lc_button. A chip that submits with a form is
-    # an lc_toggle_group(variant: :pills, name:) item.
-    # icon: adds a leading icon (a name, or your own markup such as an emoji); with icon_only: true
-    # the toggle is a square of just the icon and the label stays as its accessible name. tooltip: works as on lc_icon_button.
-    def lc_toggle(label = nil, pressed: false, variant: :filled, size: :md, href: nil, current: nil, icon: nil, icon_only: false, tooltip: nil, **attributes, &block)
-      variant = lc_option!(:variant, variant, Toggle::VARIANTS)
-      size = lc_option!(:size, size, Button::SIZES)
-      raise ArgumentError, "name: was removed in 0.18.0; a chip that submits is an lc_toggle_group(variant: :pills, name:) item" if attributes.key?(:name)
+    # A chip that is on or off: a button that flips its own aria-pressed, or a link. A toggle never
+    # opens anything: a control that shows a value and opens a chooser is lc_select_trigger, an
+    # action that opens one is lc_button.
+    def lc_toggle(label = nil, **options, &block)
+      Toggle.parse(options) => [ { pressed:, variant:, size:, href:, current:, icon:, icon_only:, tooltip: }, attributes ]
       raise ArgumentError, "current: marks a link; a button toggle takes pressed:" if !current.nil? && !href
       raise ArgumentError, "pressed: marks a button; a link toggle takes current:" if pressed && href
 
@@ -33,7 +39,7 @@ module Lostcoords::Ui
         if aria.key?(:pressed)
           raise ArgumentError, "pass pressed: or aria: { pressed: }, not both" if pressed
         else
-          defaults[:aria] = { pressed: pressed ? true : false }
+          defaults[:aria] = { pressed: pressed }
           defaults[:data].merge!(controller: "lc-toggle", action: "click->lc-toggle#toggle")
         end
         tag.button(content, **lc_attributes(defaults, attributes, { type: "button" }))

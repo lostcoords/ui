@@ -8,33 +8,6 @@ module Lostcoords::Ui
     # Attributes a caller adds to and never replaces, so nil for one of them means nothing to add.
     ADDITIVE = %i[class data aria style rel].freeze
 
-    # Options 0.18.0 renamed or removed, with what to write instead. A stale one would otherwise render
-    # as an HTML attribute and change nothing, so it raises. The table goes in 0.19.
-    REMOVED_OPTIONS = {
-      active: "pressed: on a toggle, current: on a link, selected: on a group item",
-      activation: "tabs activate on focus",
-      anchored: "lc_picker_panel",
-      choice: "lc_list_choice",
-      compact: "size: :sm",
-      expanded_icon: "render the icon in the block",
-      ghost: "variant: :dashed",
-      indent: "lc_toc for an indented list",
-      ink: "color:",
-      interactive: "lc_link(…, stretch: true) inside the card",
-      linked: "ring: true",
-      options: "pass the attributes themselves, as in lc_icon(\"x\", class: \"size-4\")",
-      orientation: "tabs are horizontal",
-      padded: "padding: :none",
-      path_options: "style the paths in CSS",
-      picked: "current: true on a link, pressed: true on a button",
-      plain: "variant: :plain",
-      prompt: "render the note in the block",
-      summary_class: "summary_attributes: { class: }",
-      surface: "variant: :plain",
-      thick: "variant: :thick",
-      trim: "text-box in your own CSS"
-    }.freeze
-
     # The theme's own scales, so class merging knows text-label is a size and gap-related a gap.
     MERGE_THEME = {
       "text" => %w[display title heading subheading body small label caption eyebrow],
@@ -45,6 +18,11 @@ module Lostcoords::Ui
     HAIRLINES = %w[lc-hairline lc-hairline-t lc-hairline-b lc-hairline-s lc-hairline-e].freeze
     FOCUS_RINGS = %w[lc-focus-ring lc-focus-ring-inset].freeze
     OUTLINES = %w[outline-w outline-style outline-color outline-offset].freeze
+
+    # The kit's own text. In a locale the kit does not ship it reads in English, never as a missing key.
+    def self.t(key, **options)
+      I18n.translate(key, **options, locale: (I18n.exists?(key) ? I18n.locale : :en))
+    end
 
     # One merger for the process. Its cache is thread-safe and keyed by the class string, so a class
     # list merged in one request is a lookup in every later one. Beyond the theme it knows the kit's
@@ -62,6 +40,20 @@ module Lostcoords::Ui
         TailwindMerge::Merger.new(config: { theme: MERGE_THEME, class_groups: groups, conflicting_class_groups: conflicts, cache_size: 4096 })
       end
     end
+  end
+
+  # What belongs to no one component: the theme's tokens, the kit's utilities and variants, the
+  # classes and hooks every component shares, and the document-wide events.
+  module Foundations
+    extend Component
+    component helpers: [], classes: %w[lc-sr-only],
+      utilities: %w[lc-focus-ring lc-focus-ring-inset lc-hairline lc-hairline-b lc-hairline-e lc-hairline-s lc-hairline-sides lc-hairline-t lc-inline-code lc-press lc-scroll-fade-x lc-squircle],
+      variants: %w[lc-disabled lc-enabled lc-pending lc-phone lc-selected],
+      variables: %w[--lc-ease-out --lc-ease-out-expo --lc-ease-sheet --lc-gray-1 --lc-gray-2 --lc-gray-3 --lc-gray-4 --lc-gray-5 --lc-gray-6 --lc-gray-7 --lc-gray-9 --lc-gray-10 --lc-gray-11 --lc-gray-12
+        --lc-hairline --lc-hairline-color --lc-motion-control --lc-motion-feedback --lc-motion-quick --lc-press-scale --lc-scrim --lc-scrim-sheet --lc-scrim-soft --lc-scrim-veil
+        --lc-shadow --lc-shadow-lg --lc-shadow-sheet --lc-shadow-sm --lc-surface --lc-tile-bg],
+      attributes: %w[data-lc-focus-quiet data-lc-keyboard-open data-lc-scroll-lock data-lc-top-layer-floor],
+      controllers: %w[lc-selection], events: %w[lc-selection:change lc:modalchange]
   end
 
   module SupportHelper
@@ -116,7 +108,6 @@ module Lostcoords::Ui
           normalized[prefix] = values if values
         end
         normalized.each do |key, value|
-          raise ArgumentError, "#{key}: was removed in 0.18.0; use #{Support::REMOVED_OPTIONS.fetch(key)}" if Support::REMOVED_OPTIONS.key?(key)
           raise ArgumentError, "#{key}: takes no hash; a part's attributes are #{key}_attributes:" if value.is_a?(Hash) && !%i[data aria class params].include?(key)
         end
         normalized
@@ -126,19 +117,13 @@ module Lostcoords::Ui
         raise ArgumentError, "#{name} must not be blank" if value.blank?
       end
 
-      def lc_option!(name, value, allowed)
-        normalized = value.is_a?(Numeric) ? value : (value.to_sym if value.is_a?(String) || value.is_a?(Symbol))
-        return normalized if allowed.include?(normalized)
+      # A size the component's parse allowed: a name, or any step of the spacing scale. Returns the
+      # class modifier and the style that sets the component's size variable; one of the two is nil.
+      def lc_size(variable, size)
+        return [ size, nil ] unless size.is_a?(Numeric)
+        raise ArgumentError, "Invalid size: #{size}. A spacing step is positive" unless size.positive?
 
-        raise ArgumentError, "Invalid #{name}: #{value.inspect}. Expected one of: #{allowed.map(&:inspect).join(', ')}"
-      end
-
-      # A size that is one of a component's names or any step of the spacing scale. Returns the class
-      # modifier and the style that sets the component's size variable; one of the two is nil.
-      def lc_size(variable, size, names)
-        return [ nil, "#{variable}: calc(var(--spacing) * #{size})" ] if size.is_a?(Numeric) && size.positive?
-
-        [ lc_option!(:size, size, names), nil ]
+        [ nil, "#{variable}: calc(var(--spacing) * #{size})" ]
       end
 
       # The style that names floating chrome (the header, the dock, a docked nav) for a view
@@ -151,9 +136,6 @@ module Lostcoords::Ui
         { style: "--_lc-transition-name: #{name}" }
       end
 
-      # The kit's own text. In a locale the kit does not ship it reads in English, never as a missing key.
-      def lc_t(key, **options)
-        I18n.translate(key, **options, locale: (I18n.exists?(key) ? I18n.locale : :en))
-      end
+      def lc_t(key, **options) = Support.t(key, **options)
   end
 end

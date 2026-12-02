@@ -1,6 +1,36 @@
+require_relative "panel_helper"
+
 module Lostcoords::Ui
   module Menu
-    TONES = %i[default destructive].freeze
+    extend Component
+    component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu-ignore], controllers: %w[lc-menu],
+      events: %w[lc-menu:before-open lc-menu:check lc-menu:choose lc-menu:close lc-menu:open]
+    option :label, "Names the menu, and is the button trigger's text", default: -> { Support.t("lostcoords.ui.menu.label") }
+    Panel.trigger_options(self)
+  end
+
+  module MenuItem
+    extend Component
+    component helpers: %i[lc_menu_option lc_menu_radio lc_menu_checkbox], classes: %w[lc-menu-item lc-menu-item--destructive],
+      slots: %w[menu-item menu-item-check menu-item-hint menu-item-label menu-item-leading]
+    option :checked, "Whether it is chosen", [ true, false ], required: true, only: %i[lc_menu_radio lc_menu_checkbox]
+    option :value, "Sent with lc-menu:choose", only: :lc_menu_radio
+    option :href, "Makes it a link, or with method: a form's button", only: %i[lc_menu_option lc_menu_radio]
+    option :tone, "destructive for an action that deletes or leaves", %i[default destructive]
+    flag :current, "Marks a link to the page the reader is on (aria-current=\"page\"), in the primary colour", only: :lc_menu_option
+    option :icon, "A leading Heroicon"
+    option :leading, "Other leading content, such as an avatar, hidden from assistive technology so the label stays the name"
+    option :hint, "A second line"
+    option :method, "Submits with this HTTP method, as button_to does", only: %i[lc_menu_option lc_menu_radio]
+    option :params, "button_to's params", default: {}, only: %i[lc_menu_option lc_menu_radio]
+    option :form_attributes, "Attributes for button_to's form", default: {}, only: %i[lc_menu_option lc_menu_radio]
+    removed :checkbox, "lc_menu_checkbox", "0.18.0"
+  end
+
+  module MenuGroup
+    extend Component
+    component slots: %w[menu-group menu-group-label]
+    option :id, "The group's id, which its label's id starts from", required: true
   end
 
   module MenuHelper
@@ -10,25 +40,21 @@ module Lostcoords::Ui
     # renders the panel alone, for a host that wires its own triggers. The default :button trigger
     # is the label, then a chevron that turns while open. It names an action menu; a trigger that
     # shows a value is lc_select_trigger in a trigger part: `menu.trigger { |attrs| … }`.
-    # align: and side: say where the menu opens beside its trigger. lc-menu:before-open fires on the
-    # host before the menu opens, with { panel, opener }: a listener can fill the panel then, or
-    # cancel the event to keep it shut.
-    def lc_menu(id:, label: lc_t("lostcoords.ui.menu.label"), align: :end, side: :bottom, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
+    # lc-menu:before-open fires on the host before the menu opens, with { panel, opener }: a
+    # listener can fill the panel then, or cancel the event to keep it shut.
+    def lc_menu(**options, &block)
+      Menu.parse(options) => [ { id:, label:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, wrapper_attributes: }, attributes ]
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, chevron: true)
       lc_panel(id: id, label: label, controller: "lc-menu", role: "menu", classes: "lc-menu", side: side, align: align, attributes: lc_attributes({ data: { slot: "menu" } }, attributes),
         default_trigger: default_trigger, trigger_attributes: trigger_attributes, wrapper_attributes: wrapper_attributes, &block)
     end
 
-    # An action in a menu: a link with href:, a button without, or a form's button with method:
-    # (params: and form_attributes: go to the form). icon: names a leading icon; leading: takes other
-    # rendered content, such as an avatar, hidden from assistive technology so the label stays the
-    # name. hint: is a second line. disabled: true keeps the item reachable by the arrow keys and
-    # makes it do nothing. current: true marks a link to the page the reader is on
-    # (aria-current="page"), in the primary colour. A block replaces the label.
-    def lc_menu_option(label = nil, href: nil, tone: :default, current: false, icon: nil, leading: nil, hint: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
+    # An action in a menu: a link with href:, a button without, or a form's button with method:.
+    # disabled: true keeps the item reachable by the arrow keys and makes it do nothing. A block
+    # replaces the label.
+    def lc_menu_option(label = nil, **options, &block)
+      MenuItem.parse(options, :lc_menu_option) => [ { href:, tone:, current:, icon:, leading:, hint:, method:, params:, form_attributes: }, attributes ]
       raise ArgumentError, "checked: belongs to lc_menu_radio or lc_menu_checkbox" if attributes.key?(:checked)
-      raise ArgumentError, "checkbox: was removed in 0.18.0; use lc_menu_checkbox" if attributes.key?(:checkbox)
-      raise ArgumentError, "current: must be true or false" unless [ true, false ].include?(current)
       raise ArgumentError, "current: marks a link; give the option an href:" if current && (href.blank? || method)
 
       state = { aria: { current: ("page" if current) }, data: { action: "click->lc-menu#close" } }
@@ -38,21 +64,24 @@ module Lostcoords::Ui
     # One choice of a set, with a check while it is chosen. With href: or method: choosing it
     # navigates. As a plain button it takes the check from the other radios of its group (or of the
     # menu), dispatches lc-menu:choose with { value } and closes the menu.
-    def lc_menu_radio(label = nil, checked:, value: nil, href: nil, tone: :default, icon: nil, leading: nil, hint: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
+    def lc_menu_radio(label = nil, **options, &block)
+      MenuItem.parse(options, :lc_menu_radio) => [ { checked:, value:, href:, tone:, icon:, leading:, hint:, method:, params:, form_attributes: }, attributes ]
       action = href || method ? "click->lc-menu#close" : "click->lc-menu#choose"
-      state = { value: (value unless href), aria: { checked: lc_menu_checked(checked) }, data: { action: action } }
+      state = { value: (value unless href), aria: { checked: checked }, data: { action: action } }
       lc_menu_item("menuitemradio", label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, &block)
     end
 
     # A setting that flips on click and leaves the menu open; it dispatches lc-menu:check with
     # { checked }.
-    def lc_menu_checkbox(label = nil, checked:, tone: :default, icon: nil, leading: nil, hint: nil, **attributes, &block)
-      state = { aria: { checked: lc_menu_checked(checked) }, data: { action: "click->lc-menu#check" } }
+    def lc_menu_checkbox(label = nil, **options, &block)
+      MenuItem.parse(options, :lc_menu_checkbox) => [ { checked:, tone:, icon:, leading:, hint: }, attributes ]
+      state = { aria: { checked: checked }, data: { action: "click->lc-menu#check" } }
       lc_menu_item("menuitemcheckbox", label, nil, tone, icon, leading, hint, nil, {}, {}, state, attributes, &block)
     end
 
     # A labelled run of options inside a menu. Its options stay on the menu's columns.
-    def lc_menu_group(label, id:, **attributes, &block)
+    def lc_menu_group(label, **options, &block)
+      MenuGroup.parse(options) => [ { id: }, attributes ]
       lc_label!(label, :label)
       lc_label!(id, :id)
       heading = tag.div(label, id: "#{id}-label", role: "presentation", data: { slot: "menu-group-label" })
@@ -60,15 +89,8 @@ module Lostcoords::Ui
     end
 
     private
-      def lc_menu_checked(checked)
-        raise ArgumentError, "checked: must be true or false" unless [ true, false ].include?(checked)
-
-        checked
-      end
-
       # Items leave the Tab order: the menu is one Tab stop, and the arrow keys move inside it.
       def lc_menu_item(role, label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, &block)
-        tone = lc_option!(:tone, tone, Menu::TONES)
         raise ArgumentError, "Pass icon: or leading:, not both" if icon && leading
         raise ArgumentError, "method: needs an href:" if method && !href
 

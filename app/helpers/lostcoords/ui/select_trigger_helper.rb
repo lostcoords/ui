@@ -1,25 +1,25 @@
+require_relative "button_helper"
+
 module Lostcoords::Ui
   module SelectTrigger
-    # :filled is the picker pill, for a compact value in a toolbar, header or sheet. :field reads as a
-    # form field, outlined like lc_input, for a value among text fields. :ghost has no fill until
-    # hovered or open, for a menu whose trigger is a title or a nav label.
-    VARIANTS = %i[filled field ghost].freeze
-    POPUPS = %i[menu dialog].freeze
+    extend Component
+    component classes: %w[lc-select-trigger lc-select-trigger--block lc-select-trigger--field lc-select-trigger--ghost lc-select-trigger--lg lc-select-trigger--sm],
+      slots: %w[select-trigger select-trigger-content select-trigger-label select-trigger-value]
+    option :label, "What the value is (\"Currency\"), so the name reads \"Currency: EUR\"; inside lc_field the field's label names it instead"
+    option :popup, "What opens: menu for a short list that applies at once (aria-expanded), dialog for a long or searchable one", %i[menu dialog], required: true
+    option :variant, "filled is the picker pill, for a toolbar, header or sheet; field reads as a form field; ghost has no fill until hovered or open, for a title or nav label", %i[filled field ghost]
+    option :size, "Height and padding", Button.values(:size), default: :md
+    flag :block, "Fills the width of its row"
+    option :icon, "A leading Heroicon"
+    flag :active, "Marks an applied filter (data-active): no ARIA state says that, so it reads from the value itself"
   end
 
   module SelectTriggerHelper
     # A button that shows the current value and opens something to change it. value is the visible
-    # content, a string that truncates; a block renders its own, such as a flag and a code. label: says
-    # what the value is ("Currency"), so the accessible name reads "Currency: EUR". Inside lc_field,
-    # with the field's id, the field's label names it instead: aria-labelledby reads the label, then
-    # the value, so pass no label:. popup: names what opens: :menu for a short list that applies at
-    # once (it sets aria-expanded, which lc_menu keeps current), :dialog for a long or searchable one
-    # in a sheet or dialog. It sets aria-haspopup. icon: adds a leading icon. active: true marks an
-    # applied filter (data-active): no ARIA state says that, so it reads from the value itself.
-    def lc_select_trigger(value = nil, label: nil, popup:, variant: :filled, size: :md, block: false, icon: nil, active: false, **attributes, &content)
-      variant = lc_option!(:variant, variant, SelectTrigger::VARIANTS)
-      size = lc_option!(:size, size, Button::SIZES)
-      popup = lc_option!(:popup, popup, SelectTrigger::POPUPS)
+    # content, a string that truncates; a block renders its own, such as a flag and a code. Inside
+    # lc_field, with the field's id, aria-labelledby reads the field's label, then the value.
+    def lc_select_trigger(value = nil, **options, &content)
+      SelectTrigger.parse(options) => [ { label:, popup:, variant:, size:, block:, icon:, active: }, attributes ]
       raise ArgumentError, "lc_select_trigger takes a value or a block, not both" if value.present? && content
       raise ArgumentError, "lc_select_trigger needs a value or a block" if value.blank? && !content
       raise ArgumentError, "active: marks an applied filter; a :field trigger holds a form value" if active && variant == :field

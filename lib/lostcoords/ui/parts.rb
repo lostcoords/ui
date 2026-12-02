@@ -156,6 +156,7 @@ module Lostcoords::Ui
       # shape as well as by fill and weight. icon: names an icon before the label and count: shows a
       # muted number after it; a block replaces them, as in `nav.link(url) { … }`.
       def link(label = nil, url = nil, icon: nil, current: :auto, count: nil, **attributes, &block)
+        Lostcoords::Ui::NavList.refuse_removed!(attributes)
         url = label if block
         raise ArgumentError, "nav link needs a URL" if url.blank?
 

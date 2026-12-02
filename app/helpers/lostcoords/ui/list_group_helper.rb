@@ -1,23 +1,73 @@
+require_relative "typography_helper"
+
 module Lostcoords::Ui
+  module ListSection
+    extend Component
+    component classes: %w[lc-list-section], slots: %w[list-section list-heading list-footnote]
+    option :footnote, "A note under the group"
+    option :level, "The heading's level", Heading.values(:level)
+  end
+
   module ListGroup
-    # :none drops a row's padding, for content that pads itself, such as an lc_list_item button.
-    ROW_PADDINGS = %i[md none].freeze
-    # :destructive is the row that deletes or leaves, such as "Delete account": destructive ink
-    # and, when it is a link or button, a destructive hover.
-    TONES = %i[default destructive].freeze
-    CHOICE_TYPES = %i[radio checkbox].freeze
-    # :plain drops the row's panel, for a field drawn inside another element, such as a
-    # collapsible's summary (with as: :span).
-    FIELD_VARIANTS = %i[surface plain].freeze
-    FIELD_ELEMENTS = %i[div fieldset span].freeze
+    extend Component
+    component classes: %w[lc-list-group], slots: %w[list-group]
+    removed :as, "a list group is always a list", "0.18.0"
+  end
+
+  module ListRow
+    extend Component
+    component classes: %w[lc-list-row lc-list-row--destructive lc-list-row--padding-none],
+      slots: %w[list-row list-icon list-text list-title list-subtitle list-link]
+    option :subtitle, "A second line under the title"
+    option :icon, "A Heroicon name, or your own markup such as a logo"
+    option :href, "Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a>"
+    option :padding, "none drops the row's padding, for content that pads itself", %i[md none]
+    option :tone, "destructive is the row that deletes or leaves: destructive ink, and a destructive hover on a link or button", %i[default destructive]
+    flag :collapsible, "Makes a titled row a disclosure: the row is its summary with a chevron that turns, and the block opens below it"
+    flag :open, "Starts a collapsible row open"
+    option :as, "The row's element otherwise, such as :label around a switch or :button for a row that is one action", default: :div
+    removed :choice, "lc_list_choice", "0.18.0"
+    removed :padded, "padding: :none", "0.18.0"
+  end
+
+  module ListChoice
+    extend Component
+    component classes: %w[lc-list-choice], slots: %w[list-check]
+    option :name, "The input's name", required: true
+    option :value, "The input's value", required: true
+    flag :checked, "Starts chosen"
+    option :type, "A radio, or a checkbox for a choice of several", %i[radio checkbox]
+    option :subtitle, "As on lc_list_row"
+    option :icon, "As on lc_list_row"
+    option :input_attributes, "Attributes for the hidden input; disabled: on the row disables it", default: {}
+  end
+
+  module ListField
+    extend Component
+    component classes: %w[lc-list-field], slots: %w[list-field list-field-grid list-field-label list-field-text]
+    option :icon, "Stands for the label in a narrow row; the label stays the accessible name"
+    option :id, "Makes the label a <label> for the control with this id"
+    option :variant, "plain drops the row's panel, for a field drawn inside another element, such as a collapsible's summary", %i[surface plain]
+    option :as, "fieldset names a group of controls with a legend; span sits inside phrasing content", %i[div fieldset span]
+    removed :surface, "variant: :plain", "0.18.0"
+  end
+
+  module ListItem
+    extend Component
+    component classes: %w[lc-list-item lc-list-item--destructive], slots: %w[list-item]
+    option :subtitle, "As on lc_list_row"
+    option :icon, "As on lc_list_row"
+    option :link, "Links the title to this URL and stretches the link over the row it sits in"
+    option :tone, "As on lc_list_row", %i[default destructive]
+    option :as, "The element; :button makes it one action filling its row", default: :div
   end
 
   module ListGroupHelper
     # A titled group of list rows: the heading, then the block, then an optional footnote. The block
     # holds lc_list_group and anything that belongs with it, such as the form that wraps the rows.
-    def lc_list_section(heading, footnote: nil, level: 2, **attributes, &block)
+    def lc_list_section(heading, **options, &block)
+      ListSection.parse(options) => [ { footnote:, level: }, attributes ]
       lc_label!(heading, :heading)
-      raise ArgumentError, "Invalid level: #{level.inspect}. Expected an integer from 1 to 6" unless level.is_a?(Integer) && (1..6).include?(level)
 
       heading_id = "#{attributes[:id]}-heading" if attributes[:id]
       tag.section(**lc_attributes({ class: "lc-list-section", aria: { labelledby: heading_id }, data: { slot: "list-section" } }, attributes)) do
@@ -35,8 +85,8 @@ module Lostcoords::Ui
     # { … }, which makes it one item and keeps rows nested in it from becoming items. A Turbo
     # Stream that appends a row from outside the group appends the <li> too. A set of lc_list_choice
     # rows that needs a name sits in an element with role="radiogroup" around the group.
-    def lc_list_group(**attributes, &block)
-      raise ArgumentError, "as: was removed in 0.18.0; a list group is always a list" if attributes.key?(:as)
+    def lc_list_group(**options, &block)
+      ListGroup.parse(options) => [ _, attributes ]
       raise ArgumentError, "a list group is a list; put role: on an element around it, such as a radiogroup" if attributes.key?(:role)
 
       rows = lc_list_within(true) { capture(&block) if block }
@@ -44,16 +94,9 @@ module Lostcoords::Ui
     end
 
     # With a title, the row lays out icon:, the title and subtitle, then the block as its trailing
-    # content. Without one, the block is the whole row; padding: :none drops the row's padding.
-    # href: makes the row a link. With a title, the title is the link and covers the row, so the
-    # block can hold buttons and links of its own; without one the row itself is the <a>.
-    # as: picks the row's element otherwise, such as :label around a switch, or :button for a row
-    # that is one action. collapsible: true makes a titled row a disclosure: the row is its summary,
-    # with a chevron that turns, and the block is what opens below it (open: starts it open).
-    # tone: :destructive is the row that deletes or leaves.
-    def lc_list_row(title = nil, subtitle: nil, icon: nil, href: nil, padding: :md, tone: :default, collapsible: false, open: false, as: :div, **attributes, &block)
-      padding = lc_option!(:padding, padding, ListGroup::ROW_PADDINGS)
-      tone = lc_option!(:tone, tone, ListGroup::TONES)
+    # content. Without one, the block is the whole row.
+    def lc_list_row(title = nil, **options, &block)
+      ListRow.parse(options) => [ { subtitle:, icon:, href:, padding:, tone:, collapsible:, open:, as: }, attributes ]
       raise ArgumentError, "collapsible: is a titled row's disclosure; give it a title, and no href: or as:" if collapsible && (title.blank? || href || as != :div)
       raise ArgumentError, "open: is for a collapsible row" if open && !collapsible
       return lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block) if collapsible
@@ -66,11 +109,10 @@ module Lostcoords::Ui
       end
     end
 
-    # A row that is one choice: a label around a hidden radio (or checkbox, with type: :checkbox)
-    # named name: with value:. The row shows title, subtitle: and icon:, or the block, then a check
-    # while it is chosen. input_attributes: go to the input; disabled: disables it.
-    def lc_list_choice(title = nil, name:, value:, checked: false, type: :radio, subtitle: nil, icon: nil, input_attributes: {}, **attributes, &block)
-      type = lc_option!(:type, type, ListGroup::CHOICE_TYPES)
+    # A row that is one choice: a label around a hidden radio or checkbox. The row shows title,
+    # subtitle: and icon:, or the block, then a check while it is chosen.
+    def lc_list_choice(title = nil, **options, &block)
+      ListChoice.parse(options) => [ { name:, value:, checked:, type:, subtitle:, icon:, input_attributes: }, attributes ]
       lc_label!(name, :name)
       raise ArgumentError, "a list choice needs value:" if value.nil?
       raise ArgumentError, "a list choice takes a title or a block, not both" if title.present? && block
@@ -85,14 +127,11 @@ module Lostcoords::Ui
       end
     end
 
-    # A form row: a label column, then the block as the control. In a narrow row the label folds to
-    # icon: alone and stays the accessible name. id: makes the label a <label> for that control;
-    # as: :fieldset names a group of controls with a legend. The row fills and shows the focus ring
-    # while a :plain input inside it has focus.
-    def lc_list_field(label, icon: nil, id: nil, variant: :surface, as: :div, **attributes, &block)
+    # A form row: a label column, then the block as the control. The row fills and shows the focus
+    # ring while a :plain input inside it has focus.
+    def lc_list_field(label, **options, &block)
+      ListField.parse(options) => [ { icon:, id:, variant:, as: }, attributes ]
       lc_label!(label, :label)
-      variant = lc_option!(:variant, variant, ListGroup::FIELD_VARIANTS)
-      as = lc_option!(:as, as, ListGroup::FIELD_ELEMENTS)
       raise ArgumentError, "id: labels one control; a fieldset is named by its legend" if id && as == :fieldset
 
       inline = as == :span ? :span : :div
@@ -108,13 +147,10 @@ module Lostcoords::Ui
     end
 
     # The row layout without the row's surface, for an element inside a free-form row: a summary, a
-    # button that opens an editor. icon: takes an icon name or your own markup, such as a logo.
-    # link: links the title to that URL and stretches the link over the row it sits in.
-    # tone: :destructive is the item that deletes or leaves; as: :button makes it one action
-    # filling its row.
-    def lc_list_item(title, subtitle: nil, icon: nil, link: nil, tone: :default, as: :div, **attributes, &block)
+    # button that opens an editor.
+    def lc_list_item(title, **options, &block)
+      ListItem.parse(options) => [ { subtitle:, icon:, link:, tone:, as: }, attributes ]
       lc_label!(title, :title)
-      tone = lc_option!(:tone, tone, ListGroup::TONES)
       title = link_to(title, link, class: "lc-link lc-link--stretch", data: { slot: "list-link" }) if link
       defaults = { class: lc_class("lc-list-item", (tone unless tone == :default)), type: ("button" if as.to_s == "button"), data: { slot: "list-item" } }
       content_tag(as, **lc_attributes(defaults, attributes)) do

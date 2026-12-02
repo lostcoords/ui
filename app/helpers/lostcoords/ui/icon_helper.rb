@@ -1,12 +1,18 @@
 module Lostcoords::Ui
   module Icon
-    VARIANTS = %i[outline solid mini micro].freeze
+    extend Component
+    component classes: %w[lc-icon]
+    option :variant, "The Heroicons set: outline 24px, solid 24px, mini 20px, micro 16px", %i[outline solid mini micro]
+    option :label, "Names it, so it is an image a screen reader announces; without one it is decoration"
+    removed :options, "pass the attributes themselves, as in lc_icon(\"x\", class: \"size-4\")", "0.18.0"
+    removed :path_options, "style the paths in CSS", "0.18.0"
   end
 
   module IconHelper
-    # A Heroicon. It is decoration unless label: names it: then it is an image a screen reader announces.
-    def lc_icon(name, variant: :outline, label: nil, **attributes)
-      icon = Icons.fetch(name, lc_option!(:variant, variant, Icon::VARIANTS))
+    # A Heroicon.
+    def lc_icon(name, **options)
+      Icon.parse(options) => [ { variant:, label: }, attributes ]
+      icon = Icons.fetch(name, variant)
       naming = label.present? ? { role: "img", aria: { label: label, hidden: nil } } : {}
       tag.svg(icon.fetch("body").html_safe, **lc_attributes(icon.fetch("attributes").merge("class" => "lc-icon"), attributes, naming))
     end

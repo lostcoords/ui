@@ -1,16 +1,32 @@
+require_relative "picker_panel_helper"
+
 module Lostcoords::Ui
+  module EmojiPicker
+    extend Component
+    component classes: %w[lc-emoji-picker lc-emoji-picker-choice lc-emoji-picker-preview lc-emoji-picker-search lc-emoji-picker-tones],
+      slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-empty emoji-picker-error emoji-picker-grid emoji-picker-loading emoji-picker-options emoji-picker-section emoji-picker-trigger],
+      variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker], events: %w[lc-emoji-picker:change]
+    option :name, "The form field's name", required: true
+    option :label, "Names the group and the panel", required: true
+    option :value, "The chosen emoji; with none, and no quick choices, the field is blank until one is picked"
+    option :quick, "A few choices shown as they are, native radios that work without JavaScript", default: []
+    option :recent, "Emoji used lately", default: []
+    option :recent_scope, "Remembers recent emoji in the browser under this name"
+    flag :auto_submit, "Submits the form on a choice"
+    option :size, "lg widens the panel", PickerPanel.values(:size)
+    option :catalog_url, "Your own copy of the catalog; the engine serves one by default"
+    option :trigger_attributes, "Attributes for the button that opens the panel", default: {}
+    option :panel_attributes, "Attributes for the panel", default: {}
+  end
+
   module EmojiPickerHelper
-    # An emoji as a form value. quick: are a few choices shown as they are, native radios that work
-    # without JavaScript; a button after them opens every emoji in a picker panel, with search,
-    # categories and skin tones, and shows the chosen one when it isn't a quick choice. label:
-    # names the group and the panel. value: is the chosen emoji; with none, and no quick choices,
-    # the field is blank until one is picked. recent: lists emoji used lately, and recent_scope:
-    # remembers them in the browser under that name. auto_submit: true submits the form on a
-    # choice. size: :lg widens the panel. In a form, `form.emoji_picker :icon, label: "Icon"` takes
-    # the name and value from the model. The engine serves the catalog; catalog_url: points at your
-    # own copy. id: is the picker's; its panel is "<id>-panel". It dispatches
+    # An emoji as a form value: the quick choices, then a button that opens every emoji in a picker
+    # panel, with search, categories and skin tones, which shows the chosen one when it isn't a
+    # quick choice. In a form, `form.emoji_picker :icon, label: "Icon"` takes the name and value
+    # from the model. id: is the picker's; its panel is "<id>-panel". It dispatches
     # lc-emoji-picker:change with { value }, and its controller's value can be read and set.
-    def lc_emoji_picker(name:, label:, value: nil, quick: [], recent: [], recent_scope: nil, auto_submit: false, size: :md, catalog_url: nil, trigger_attributes: {}, panel_attributes: {}, **attributes)
+    def lc_emoji_picker(**options)
+      EmojiPicker.parse(options) => [ { name:, label:, value:, quick:, recent:, recent_scope:, auto_submit:, size:, catalog_url:, trigger_attributes:, panel_attributes: }, attributes ]
       lc_label!(name, :name)
       lc_label!(label, :label)
       catalog = EmojiCatalog

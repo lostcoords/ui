@@ -1,18 +1,22 @@
 module Lostcoords::Ui
   module Collapsible
-    # :marker is the browser's disclosure triangle, :chevron a chevron after the summary that turns
-    # as it opens, :none nothing, for a summary that shows its state itself.
-    INDICATORS = %i[marker chevron none].freeze
+    extend Component
+    component classes: %w[lc-collapsible lc-collapsible--chevron lc-collapsible--none], controllers: %w[lc-collapsible],
+      slots: %w[collapsible collapsible-content collapsible-indicator collapsible-summary collapsible-title]
+    option :title, "The summary; or a summary part renders your own"
+    flag :open, "Starts open"
+    option :card, "false drops the card surface", [ true, false ]
+    option :indicator, "marker is the browser's triangle; chevron a chevron that turns, at the row's end with a title; none, for a summary that shows its state itself", %i[marker chevron none]
+    option :summary_attributes, "Attributes for the <summary>, such as a class that lays it out", default: {}
+    removed :summary_class, "summary_attributes: { class: }", "0.18.0"
+    removed :button, "style the summary with summary_attributes: { class: }", "0.18.0"
   end
 
   module CollapsibleHelper
-    # A <details> that eases open and shut. title: is its summary; a block yields a builder, and
-    # `collapsible.summary do … end` renders your own summary content instead. card: false drops the
-    # card surface. summary_attributes: go to the <summary>, such as a class that lays it out. The
-    # chevron follows the summary's content; with a title it sits at the row's end.
-    def lc_collapsible(title: nil, open: false, card: true, indicator: :marker, summary_attributes: {}, **attributes, &block)
-      indicator = lc_option!(:indicator, indicator, Collapsible::INDICATORS)
-      raise ArgumentError, "button: was removed in 0.18.0; style the summary with summary_attributes: { class: }" if attributes.key?(:button)
+    # A <details> that eases open and shut. A block yields a builder, and
+    # `collapsible.summary do … end` renders your own summary content instead.
+    def lc_collapsible(**options, &block)
+      Collapsible.parse(options) => [ { title:, open:, card:, indicator:, summary_attributes: }, attributes ]
 
       parts = Parts::Collapsible.new(self)
       content = capture(parts, &block) if block

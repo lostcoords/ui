@@ -1,9 +1,18 @@
 module Lostcoords::Ui
+  module Toc
+    extend Component
+    component classes: %w[lc-toc], slots: %w[toc toc-indicator toc-item toc-link], controllers: %w[lc-toc]
+    option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.toc.label") }
+    option :headings, "Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block"
+    option :levels, "The heading levels headings: lists, the deeper ones nested", default: 2..3
+  end
+
   module TocHelper
-    # An "On this page" list that marks the section the reader has scrolled to with aria-current="location".
-    # It yields a builder: `toc.link "Usage", "#usage"`, with indent: true for a subsection. headings: takes
-    # rendered HTML, such as Markdown output, and lists its headings that carry an id, nesting the deeper level.
-    def lc_toc(label: lc_t("lostcoords.ui.toc.label"), headings: nil, levels: 2..3, **attributes, &block)
+    # An "On this page" list that marks the section the reader has scrolled to with
+    # aria-current="location". It yields a builder: `toc.link "Usage", "#usage"`, with indent: true
+    # for a subsection.
+    def lc_toc(**options, &block)
+      Toc.parse(options) => [ { label:, headings:, levels: }, attributes ]
       lc_label!(label, :label)
       raise ArgumentError, "lc_toc takes headings: or a block, not both" if headings && block
       raise ArgumentError, "lc_toc needs headings: or a block" unless headings || block

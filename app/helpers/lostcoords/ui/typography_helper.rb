@@ -1,19 +1,27 @@
 module Lostcoords::Ui
-  module Typography
-    HEADING_SIZES = %i[display title heading subheading].freeze
-    TEXT_SIZES = %i[body small label caption eyebrow].freeze
-    TEXT_TONES = %i[default muted primary success warning destructive].freeze
+  module Heading
+    extend Component
+    component classes: %w[lc-heading lc-heading--display lc-heading--subheading lc-heading--title lc-anchor lc-anchor-target],
+      slots: %w[heading-anchor], variables: %w[--lc-anchor-gap]
+    option :level, "Its place in the outline, 1 to 6", [ 2, 1, 3, 4, 5, 6 ]
+    option :size, "Its look, apart from its level", %i[heading display title subheading]
+    option :anchor, "true links it to itself (it needs id:); an id links it to an element around it, such as its <section>", default: false
+    option :as, "Sets text in a heading role without making it a heading, such as an amount in a row (:span)", default: nil
+    removed :trim, "text-box in your own CSS", "0.18.0"
+  end
+
+  module Text
+    extend Component
+    component classes: %w[lc-text lc-text--caption lc-text--destructive lc-text--eyebrow lc-text--label lc-text--muted lc-text--primary lc-text--small lc-text--success lc-text--warning]
+    option :size, "Its type role", %i[body small label caption eyebrow]
+    option :tone, "Its colour role", %i[default muted primary success warning destructive]
+    option :as, "The element, such as :span inside a row", default: :p
+    removed :trim, "text-box in your own CSS", "0.18.0"
   end
 
   module TypographyHelper
-    # level: is the heading's place in the outline and size: its look, so either can change alone.
-    # anchor: true links the heading to itself, so readers can copy a link to it; it needs id:.
-    # anchor: "section-id" links it to an element around it instead, such as its <section>.
-    # as: sets text in a heading role without making it a heading, such as an amount in a row (as: :span).
-    def lc_heading(content = nil, level: 2, size: :heading, anchor: false, as: nil, **attributes, &block)
-      raise ArgumentError, "Invalid level: #{level.inspect}. Expected an integer from 1 to 6" unless (1..6).include?(level) && level.is_a?(Integer)
-
-      size = lc_option!(:size, size, Typography::HEADING_SIZES)
+    def lc_heading(content = nil, **options, &block)
+      Heading.parse(options) => [ { level:, size:, anchor:, as: }, attributes ]
       target = anchor == true ? attributes[:id].to_s : anchor.presence&.to_s
       raise ArgumentError, "anchor: true needs an id" if anchor == true && target.blank?
 
@@ -23,10 +31,8 @@ module Lostcoords::Ui
       content_tag(as || "h#{level}", content, **lc_attributes({ class: classes }, attributes))
     end
 
-    # as: picks the element, such as :span inside a row or :h3 for a heading set in a text role.
-    def lc_text(content = nil, size: :body, tone: :default, as: :p, **attributes, &block)
-      size = lc_option!(:size, size, Typography::TEXT_SIZES)
-      tone = lc_option!(:tone, tone, Typography::TEXT_TONES)
+    def lc_text(content = nil, **options, &block)
+      Text.parse(options) => [ { size:, tone:, as: }, attributes ]
       classes = lc_class("lc-text", (size unless size == :body), (tone unless tone == :default))
       content_tag(as, content, **lc_attributes({ class: classes }, attributes), &block)
     end

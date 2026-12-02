@@ -1,9 +1,21 @@
+require_relative "typography_helper"
+
 module Lostcoords::Ui
+  module EmptyState
+    extend Component
+    component classes: %w[lc-empty-state], slots: %w[empty-state empty-state-description empty-state-heading empty-state-icon empty-state-title]
+    option :title, "The heading"
+    option :text, "A line of muted text under it"
+    option :icon, "A Heroicon in a round badge above"
+    option :level, "The heading's level", Heading.values(:level)
+    flag :card, "Puts it on an lc_card"
+  end
+
   module EmptyStateHelper
-    # title:, text: and icon: lay out the usual empty state: a round icon badge, a heading and a line
-    # of muted text, then the block, such as an action. Without them the block is the whole content.
-    # level: sets the heading level, and card: true puts the empty state on an lc_card.
-    def lc_empty_state(title: nil, text: nil, icon: nil, level: 2, card: false, **attributes, &block)
+    # The usual empty state, a round icon badge, a heading and a line of muted text, then the block,
+    # such as an action. Without them the block is the whole content.
+    def lc_empty_state(**options, &block)
+      EmptyState.parse(options) => [ { title:, text:, icon:, level:, card: }, attributes ]
       extra = capture(&block) if block
       heading = [
         (lc_heading(title, level: level, size: :subheading, data: { slot: "empty-state-title" }) if title.present?),

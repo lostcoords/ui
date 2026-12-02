@@ -1,20 +1,24 @@
 module Lostcoords::Ui
   module PickerPanel
-    # The panel's width from sm up.
-    SIZES = %i[md lg].freeze
+    extend Component
+    component classes: %w[lc-picker-panel lc-picker-panel--lg lc-picker-option],
+      slots: %w[picker-panel picker-body picker-footer picker-search picker-tabs], variables: %w[--lc-picker-panel-width]
+    option :id, "The dialog's id, which its opener's controller finds it by", required: true
+    option :label, "Names the dialog", required: true
+    option :size, "Its width from sm up", %i[md lg]
   end
 
   module PickerPanelHelper
     # The panel a picker opens: a search field over tabs over a scrolling body of options. It is a
     # modal <dialog> at every width, so focus stays in it: a sheet on phones, and from sm up a
-    # panel beside its trigger that a press outside closes. label: names it. It yields a builder
+    # panel beside its trigger that a press outside closes. It yields a builder
     # whose parts stack in order: panel.search, panel.tabs, panel.body (the part that scrolls) and
     # panel.footer. lc_emoji_picker is built on it; a picker of your own opens it from a controller
     # that extends CatalogPicker (lostcoords/ui/helpers/catalog_picker).
-    def lc_picker_panel(id:, label:, size: :md, **attributes, &block)
+    def lc_picker_panel(**options, &block)
+      PickerPanel.parse(options) => [ { id:, label:, size: }, attributes ]
       lc_label!(id, :id)
       lc_label!(label, :label)
-      size = lc_option!(:size, size, PickerPanel::SIZES)
       content = capture(Parts::PickerPanel.new(self), &block) if block
       defaults = { class: [ lc_class("lc-picker-panel", (size unless size == :md)), lc_glass_classes(:picker) ], data: { slot: "picker-panel", side: :bottom, align: :start } }
       lc_sheet(**lc_attributes(defaults, attributes, { id: id, aria: { label: label } })) { content }

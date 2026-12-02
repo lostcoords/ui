@@ -1,17 +1,21 @@
 module Lostcoords::Ui
   module Alert
+    extend Component
+    component classes: %w[lc-alert lc-alert--destructive lc-alert--primary lc-alert--success lc-alert--warning],
+      slots: %w[alert alert-actions alert-body alert-description alert-icon alert-title]
     ICONS = {
-      default: "information-circle", primary: "information-circle", success: "check-circle",
-      warning: "exclamation-triangle", destructive: "exclamation-circle"
+      destructive: "exclamation-circle", default: "information-circle", primary: "information-circle",
+      success: "check-circle", warning: "exclamation-triangle"
     }.freeze
-    TONES = ICONS.keys.freeze
+    option :title, "A bold first line above the message"
+    option :tone, "Its colour role and icon; destructive is role=\"alert\", announced at once, the others role=\"status\"", ICONS.keys
   end
 
   module AlertHelper
-    # A message in place. A destructive alert is role="alert", announced at once; the others are
-    # role="status". A block adds content below the message and yields a builder with an actions part.
-    def lc_alert(message = nil, title: nil, tone: :destructive, **attributes, &block)
-      tone = lc_option!(:tone, tone, Alert::TONES)
+    # A message in place. A block adds content below the message and yields a builder with an
+    # actions part.
+    def lc_alert(message = nil, **options, &block)
+      Alert.parse(options) => [ { title:, tone: }, attributes ]
       raise ArgumentError, "lc_alert needs a message, a title or a block" if message.blank? && title.blank? && block.nil?
 
       extra = capture(Parts::Alert.new(self), &block) if block
@@ -25,8 +29,6 @@ module Lostcoords::Ui
     end
 
     private
-      def lc_alert_icon(tone)
-        lc_icon(Alert::ICONS.fetch(tone), variant: :mini, data: { slot: "alert-icon" })
-      end
+      def lc_alert_icon(tone) = lc_icon(Alert::ICONS.fetch(tone), variant: :mini, data: { slot: "alert-icon" })
   end
 end

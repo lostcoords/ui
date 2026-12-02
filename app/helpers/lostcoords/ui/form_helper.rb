@@ -1,13 +1,24 @@
+require_relative "card_helper"
+require_relative "layout_helper"
+
 module Lostcoords::Ui
+  module Form
+    extend Component
+    component helpers: %i[lc_form_with], classes: %w[lc-form]
+    flag :card, "Makes the form the card, so it needs no wrapper element"
+    option :padding, "The card's padding, as on lc_card", Card.values(:padding)
+    option :gap, "Makes the form a stack with this gap, as on lc_stack; inset on a card by default", Stack::GAPS, default: nil
+    option :html, "The form's attributes, as form_with takes them", default: {}
+  end
+
   module FormHelper
     # form_with with Lostcoords::Ui::FormBuilder, so form.text_field, form.field and form.submit
-    # render the kit's controls. card: true makes the form the card (padding: is lc_card's), and
-    # gap: makes it a stack, so the form needs no wrapper element. Everything else is form_with's.
+    # render the kit's controls. Everything else is form_with's.
     FORM_ATTRIBUTES = %i[class data aria id style].freeze
 
-    def lc_form_with(card: false, padding: :md, gap: nil, html: {}, **options, &block)
-      padding = lc_option!(:padding, padding, Card::PADDINGS)
-      gap = lc_option!(:gap, gap || :inset, Layout::GAPS) if card || gap
+    def lc_form_with(**options, &block)
+      Form.parse(options) => [ { card:, padding:, gap:, html: }, options ]
+      gap ||= :inset if card
       classes = [
         "lc-form",
         (lc_class("lc-card", (:"padding-#{padding}" unless padding == :md)) if card),

@@ -135,6 +135,7 @@ module Lostcoords::Ui
       project = DocsProject.invalid_example.tap { |p| p.errors.add(:base, "The form expired") }
       summary = form(project) { |f| f.error_summary }.at_css("[data-slot=error-summary]")
 
+      assert_equal "There is a problem", summary.at_css("[data-slot=alert-title]")&.text&.strip
       assert_equal [ "Name can't be blank", "The form expired" ], summary.css("li").map(&:text)
       assert_equal "#docs_project_name", summary.at_css("li a")["href"]
       assert_nil form(DocsProject.new(name: "Ok")) { |f| f.error_summary.to_s }.at_css("[data-slot=error-summary]")

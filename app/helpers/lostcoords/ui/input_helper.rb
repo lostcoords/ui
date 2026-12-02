@@ -1,10 +1,21 @@
+require_relative "button_helper"
+
 module Lostcoords::Ui
   module Input
-    TYPES = %i[text search email password tel url number date time datetime-local month week otp].freeze
-    # :filled is a filled pill with no edge, the lc_search look, for search inside a picker or sheet.
-    # :plain is text and nothing else, for a control inside a row that draws the focus ring itself,
-    # such as lc_list_field.
-    VARIANTS = %i[outline filled plain].freeze
+    extend Component
+    component classes: %w[lc-input lc-input--filled lc-input--lg lc-input--otp lc-input--plain lc-input--sm lc-input-group lc-input-group--filled lc-input-group--lg lc-input-group--otp lc-input-group--sm],
+      slots: %w[input input-group input-leading input-trailing]
+    option :name, "The form field's name"
+    option :value, "Its value"
+    option :type, "The input type, with its keyboard and autofill defaults; otp is a one-time code in even, spaced digits", %i[text search email password tel url number date time datetime-local month week otp]
+    option :size, "Height and padding", Button.values(:size), default: :md
+    option :variant, "outline; filled is a pill with no edge, for search in a picker or sheet; plain is text alone, for a row that draws the focus ring", %i[outline filled plain]
+    option :numeric, "A number typed as text with the digit keyboard, so nothing spins, scrolls or rounds it", %i[integer decimal], default: nil
+    option :icon, "A leading Heroicon"
+    option :leading, "Text or markup inside the field's start, such as a currency symbol"
+    option :trailing, "Text or markup inside the field's end, such as a unit or a clear button"
+    option :wrapper_attributes, "With icon:, leading: or trailing: the field is a span around the input: these go to it, and hidden: moves to it", default: {}
+    removed :plain, "variant: :plain", "0.18.0"
     # What each type means for the keyboard and for autofill; a caller's attributes win.
     TYPE_DEFAULTS = {
       email: { autocapitalize: "none", spellcheck: false, autocomplete: "email" },
@@ -12,35 +23,30 @@ module Lostcoords::Ui
       url: { autocapitalize: "none", spellcheck: false },
       otp: { type: "text", inputmode: "numeric", autocomplete: "one-time-code" }
     }.freeze
-    # A number typed as text, so nothing spins, scrolls or rounds it. The keyboard shows digits.
     NUMERIC = {
       integer: { type: "text", inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" },
       decimal: { type: "text", inputmode: "decimal", pattern: "[0-9]*[.,]?[0-9]*", autocomplete: "off" }
     }.freeze
+    # The options that shape the field around an input, which the form builder takes too.
+    FIELD = %i[size variant numeric icon leading trailing wrapper_attributes].freeze
   end
 
   module InputHelper
-    # A text field. numeric: :integer or :decimal is a number typed as text with the digit keyboard.
-    # type: :otp is a one-time code, centred in even, spaced digits. icon: draws a leading icon; leading: and trailing: put text or
-    # markup inside the field, such as a currency symbol, a unit or a clear button. With any of the
-    # three the field is a span around the input: class: and the other attributes still reach the
-    # <input>, wrapper_attributes: go to the span, and hidden: moves to it.
-    def lc_input(name: nil, value: nil, type: :text, size: :md, variant: :outline, numeric: nil, icon: nil, leading: nil, trailing: nil, wrapper_attributes: {}, **attributes)
-      type = lc_option!(:type, type, Input::TYPES)
-      kit = { size: size, variant: variant, numeric: numeric, icon: icon, leading: leading, trailing: trailing, wrapper_attributes: wrapper_attributes }
-      lc_input_control(type, { name: name, value: value }.merge(attributes), **kit) { |input| tag.input(**input) }
+    # A text field. class: and the other attributes reach the <input>.
+    def lc_input(**options)
+      Input.parse(options) => [ { name:, value:, type: } => field, attributes ]
+      lc_input_control(type, { name: name, value: value }.merge(attributes), **field.slice(*Input::FIELD)) { |input| tag.input(**input) }
     end
 
     private
       # The field around an <input> that the block renders from the attributes it is given. Shared
       # with Lostcoords::Ui::FormBuilder, whose inputs come from Rails.
-      def lc_input_control(type, attributes, size: :md, variant: :outline, numeric: nil, icon: nil, leading: nil, trailing: nil, wrapper_attributes: {})
-        size = lc_option!(:size, size, Button::SIZES)
-        variant = lc_option!(:variant, variant, Input::VARIANTS)
+      def lc_input_control(type, attributes, **field)
+        Input.parse(field) => [ { size:, variant:, numeric:, icon:, leading:, trailing:, wrapper_attributes: }, _ ]
         raise ArgumentError, "numeric: types a number as text; drop type:" if numeric && type != :text
         raise ArgumentError, "pass icon: or leading:, not both" if icon && leading
 
-        preset = numeric ? Input::NUMERIC.fetch(lc_option!(:numeric, numeric, Input::NUMERIC.keys)) : Input::TYPE_DEFAULTS.fetch(type, {})
+        preset = numeric ? Input::NUMERIC.fetch(numeric) : Input::TYPE_DEFAULTS.fetch(type, {})
         leading = lc_icon(icon) if icon
         grouped = leading.present? || trailing.present?
         raise ArgumentError, "a :plain input has no field to hold an icon, leading: or trailing:" if grouped && variant == :plain

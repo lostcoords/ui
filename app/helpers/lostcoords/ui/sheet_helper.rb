@@ -1,21 +1,28 @@
+require_relative "dialog_helper"
+
 module Lostcoords::Ui
   module Sheet
-    # Where a phone sheet rests: :fit is its content's height, :large fills the screen, and
-    # %i[medium large] rests at half the screen and drags, or steps with its grabber, to all of it.
-    DETENTS = [ :fit, :large, %i[medium large] ].freeze
+    extend Component
+    component classes: %w[lc-sheet lc-sheet-close], slots: %w[sheet sheet-close sheet-footer sheet-grabber sheet-header],
+      variables: %w[--lc-sheet-bg --lc-sheet-duration --lc-sheet-exit-duration --lc-sheet-radius --lc-snap-sheet-*],
+      attributes: %w[data-lc-sheet-no-drag], controllers: %w[lc-sheet lc-snap-sheet], events: %w[lc-sheet:exit lc-snap-sheet:snap]
+    option :detents, "Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it",
+      [ :fit, :large, %i[medium large] ]
+    option :size, "Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours", Dialog.values(:size), default: nil
+    removed :anchored, "lc_picker_panel", "0.18.0"
+    removed :surface, "the sheet's own surface", "0.18.0"
   end
 
   module SheetHelper
     # A modal <dialog> whose content is yours, header and all: on phones a sheet on the bottom edge
     # that a swipe down dismisses, from sm up a dialog. lc_dialog builds on it and adds the title,
     # the close button and the trigger; use it for a dialog that draws its own header. It needs a
-    # name: aria: { label: } or aria: { labelledby: }. size: draws the dialog's frame at that width
-    # from sm up; without it the frame is yours. It yields a builder: sheet.header and sheet.footer
-    # stay pinned while the content scrolls, and sheet.close is the ✕ at the header's start.
-    # Open it with openDialog from lostcoords/ui/helpers/dialog, or from an lc-dialog host.
-    def lc_sheet(detents: :fit, size: nil, **attributes, &block)
-      detents = lc_sheet_detents(detents)
-      size = lc_option!(:size, size, Dialog::SIZES) unless size.nil?
+    # name: aria: { label: } or aria: { labelledby: }. It yields a builder: sheet.header and
+    # sheet.footer stay pinned while the content scrolls, and sheet.close is the ✕ at the header's
+    # start. Open it with openDialog from lostcoords/ui/helpers/dialog, or from an lc-dialog host.
+    def lc_sheet(**options, &block)
+      Sheet.parse(options) => [ { detents:, size: }, attributes ]
+      detents = Array(detents).join(" ")
       attributes = lc_normalize_attributes(attributes)
       raise ArgumentError, "a sheet needs a name: aria: { label: } or aria: { labelledby: }" if attributes.dig(:aria, :label).blank? && attributes.dig(:aria, :labelledby).blank?
 
@@ -26,13 +33,6 @@ module Lostcoords::Ui
     end
 
     private
-      def lc_sheet_detents(detents)
-        detents = detents.is_a?(Array) ? detents.map(&:to_sym) : detents.to_s.to_sym
-        raise ArgumentError, "Invalid detents: #{detents.inspect}. Expected one of: :fit, :large, %i[medium large]" unless Sheet::DETENTS.include?(detents)
-
-        Array(detents).join(" ")
-      end
-
       # Dragging is not the only way between two detents: the grabber is a button that steps.
       def lc_sheet_grabber
         labels = { expand: lc_t("lostcoords.ui.sheet.expand"), collapse: lc_t("lostcoords.ui.sheet.collapse") }

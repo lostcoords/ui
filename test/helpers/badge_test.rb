@@ -18,7 +18,7 @@ module Lostcoords::Ui
     end
 
     test "tones and shapes are strict, and :neutral is :default now" do
-      Badge::TONES.each { |tone| assert_includes fragment(view.lc_badge("x", tone: tone)).at_css("span")["class"], "lc-badge--#{tone}" }
+      Badge.values(:tone).each { |tone| assert_includes fragment(view.lc_badge("x", tone: tone)).at_css("span")["class"], "lc-badge--#{tone}" }
       assert_raises(ArgumentError) { view.lc_badge("x", tone: :neutral) }
       assert_raises(ArgumentError) { view.lc_badge("x", shape: :square) }
     end

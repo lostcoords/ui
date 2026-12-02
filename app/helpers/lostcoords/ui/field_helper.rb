@@ -1,20 +1,41 @@
 module Lostcoords::Ui
   module Field
-    # :sm is the compact field for dense forms, with a caption label closer to its control.
-    SIZES = %i[sm md].freeze
+    extend Component
+    component classes: %w[lc-field lc-field--sm lc-label lc-label--sm], slots: %w[field field-description field-error field-label field-optional]
+    option :label, "The label", required: true
+    option :id, "The control's id, which the label, hint and error follow", required: true
+    option :hint, "A line under the control that describes it"
+    option :error, "A message or a list of them, such as record.errors.full_messages_for(:name); marks the control invalid"
+    flag :required, "Marks the control required"
+    flag :optional, "Says \"(optional)\" after the label, for a form whose fields are mostly required"
+    option :size, "sm is the compact field for dense forms, with a caption label closer to its control", %i[md sm]
+  end
+
+  module Fieldset
+    extend Component
+    component classes: %w[lc-fieldset lc-fieldset--sm], slots: %w[fieldset]
+    option :legend, "Names the group", required: true
+    option :id, "With an id, aria-describedby points at the hint and error"
+    option :hint, "As on lc_field"
+    option :error, "As on lc_field; marks the fieldset data-invalid"
+    option :size, "As on lc_field", Field.values(:size)
+  end
+
+  module ErrorSummary
+    extend Component
+    component slots: %w[error-summary error-summary-list]
+    option :title, "The alert's title", default: -> { Support.t("lostcoords.ui.error_summary.title") }
   end
 
   module FieldHelper
     # A label, a control, a hint and the control's errors. It yields the control's attributes; splat
-    # them into the control with `**field`. error: takes a message or a list of messages, such as
-    # `record.errors.full_messages_for(:name)`. required: true marks the control required;
-    # optional: true says "(optional)" after the label, for a form whose fields are mostly required.
-    def lc_field(label:, id:, hint: nil, error: nil, required: false, optional: false, size: :md, **attributes, &block)
+    # them into the control with `**field`.
+    def lc_field(**options, &block)
+      Field.parse(options) => [ { label:, id:, hint:, error:, required:, optional:, size: }, attributes ]
       lc_label!(label, :label)
       lc_label!(id, :id)
       raise ArgumentError, "a field is required or optional, not both" if required && optional
 
-      size = lc_option!(:size, size, Field::SIZES)
       errors = Array(error).compact_blank
       descriptions = [ ("#{id}-hint" if hint.present?), ("#{id}-error" if errors.any?) ].compact
       control = { id: id, required: (true if required), aria: { describedby: descriptions.presence&.join(" "), invalid: (true if errors.any?), required: (true if required) } }
@@ -28,12 +49,11 @@ module Lostcoords::Ui
       end
     end
 
-    # Names a group of controls that no single label can: toggles, a picker, several inputs. With an id,
-    # the fieldset's aria-describedby points at the hint and error, as lc_field does for its control.
-    # size: :sm matches lc_field's compact size. The legend's slot follows the fieldset's.
-    def lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, **attributes, &block)
+    # Names a group of controls that no single label can: toggles, a picker, several inputs. The
+    # legend's slot follows the fieldset's.
+    def lc_fieldset(**options, &block)
+      Fieldset.parse(options) => [ { legend:, id:, hint:, error:, size: }, attributes ]
       lc_label!(legend, :legend)
-      size = lc_option!(:size, size, Field::SIZES)
       errors = Array(error).compact_blank
       described = [ ("#{id}-hint" if id && hint.present?), ("#{id}-error" if id && errors.any?) ].compact.presence&.join(" ")
       defaults = { id: id, class: lc_class("lc-fieldset", (size unless size == :md)), aria: { describedby: described }, data: { slot: "fieldset", invalid: (true if errors.any?) } }
@@ -53,12 +73,12 @@ module Lostcoords::Ui
     # no link; form.error_summary links a model's errors to the builder's fields. It is one alert,
     # focused when the page or the Turbo response renders, so a screen reader reads it once and the
     # keyboard starts at it. With no errors, or nil, it renders nothing.
-    def lc_error_summary(errors, title: nil, **attributes)
+    def lc_error_summary(errors, **options)
+      ErrorSummary.parse(options) => [ { title: }, attributes ]
       errors = Array(errors).map { |error| error.respond_to?(:full_message) ? [ error.full_message ] : Array(error) }
         .map { |message, id| [ message, id ] }.reject { |message, _| message.blank? }
       return if errors.empty?
 
-      title ||= lc_t("lostcoords.ui.error_summary.title")
       lc_alert(title: title, tone: :destructive, **lc_attributes({ tabindex: -1, autofocus: true, data: { slot: "error-summary" } }, attributes)) do
         tag.ul(data: { slot: "error-summary-list" }) do
           safe_join(errors.map { |message, id| tag.li(id.present? ? link_to(message, "##{id}", class: "lc-link") : message) })

@@ -1,54 +1,58 @@
 module Lostcoords::Ui
   module Button
-    VARIANTS = %i[primary secondary outline ghost glass inset].freeze
-    # A tone recolours a variant without changing its emphasis, so a destructive action can stay quiet.
-    TONES = %i[default destructive].freeze
-    SIZES = %i[sm md lg].freeze
+    extend Component
+    component helpers: %i[lc_button lc_button_link_to lc_button_to],
+      classes: %w[lc-button lc-button--block lc-button--destructive lc-button--ghost lc-button--glass lc-button--inset lc-button--lg lc-button--outline lc-button--primary lc-button--secondary lc-button--sm lc-button-form],
+      slots: %w[button], variables: %w[--lc-button-bg --lc-button-hover-bg --lc-button-hover-ink --lc-button-ink]
+    option :variant, "How much it stands out", %i[primary secondary outline ghost glass inset]
+    option :tone, "A colour role that keeps the variant's emphasis, so a destructive action can stay quiet", %i[default destructive]
+    option :size, "Height and padding", %i[sm md lg], default: :md
+    flag :block, "Fills the width of its row"
+    option :icon, "A Heroicon name beside the content"
+    option :icon_position, "Which side of the content the icon sits on", %i[start end]
+    flag :loading, "Disables it and marks it busy, with a spinner; it keeps its enabled look, so it does not flash grey", only: :lc_button
+    option :form_attributes, "Attributes for button_to's form, which the kit gives display: contents", default: {}, only: :lc_button_to
+    removed :variant, "tone: :destructive", "0.18.0", value: :destructive
+    removed :expanded_icon, "render the icon in the block", "0.18.0"
   end
 
   module ButtonHelper
-    # loading: true disables the button and marks it busy, with a spinner before its content. It keeps
-    # its enabled look, so a button waiting on its own request does not flash grey.
-    def lc_button(content = nil, variant: :primary, tone: :default, size: :md, block: false, icon: nil, icon_position: :start, loading: false, **attributes, &content_block)
-      root = lc_button_root(variant, tone, size, block).merge(type: "button", disabled: (true if loading), aria: { busy: (true if loading) })
+    def lc_button(content = nil, **options, &content_block)
+      Button.parse(options) => [ { icon:, icon_position:, loading: } => look, attributes ]
+      root = lc_button_root(**look).merge(type: "button", disabled: (true if loading), aria: { busy: (true if loading) })
       tag.button(lc_button_content(content, icon, icon_position, loading, &content_block), **lc_attributes(root, attributes))
     end
 
-    def lc_button_link_to(content = nil, url = nil, variant: :primary, tone: :default, size: :md, block: false, icon: nil, icon_position: :start, **attributes, &content_block)
+    def lc_button_link_to(content = nil, url = nil, **options, &content_block)
+      Button.parse(options, :lc_button_link_to) => [ { icon:, icon_position: } => look, attributes ]
       url ||= content if content_block
-      attributes = lc_attributes(lc_button_root(variant, tone, size, block), attributes)
+      attributes = lc_attributes(lc_button_root(**look), attributes)
       raise ArgumentError, "Links cannot be disabled; use lc_button for a disabled control" if attributes[:disabled]
 
       link_to(lc_button_content((content unless content_block), icon, icon_position, &content_block), url, attributes)
     end
 
-    # button_to's form is a box of its own; the kit gives it display: contents, so the button sits in
-    # the caller's row or grid. form_attributes: adds to that form.
-    def lc_button_to(content = nil, url = nil, variant: :primary, tone: :default, size: :md, block: false, icon: nil, icon_position: :start, form_attributes: {}, **attributes, &content_block)
+    def lc_button_to(content = nil, url = nil, **options, &content_block)
+      Button.parse(options, :lc_button_to) => [ { icon:, icon_position:, form_attributes: } => look, attributes ]
       url ||= content if content_block
-      attributes = lc_attributes(lc_button_root(variant, tone, size, block), attributes)
+      attributes = lc_attributes(lc_button_root(**look), attributes)
       button_to(lc_button_content((content unless content_block), icon, icon_position, &content_block), url, attributes.merge(form: lc_button_form(form_attributes)))
     end
 
     private
-      def lc_button_root(variant, tone, size, block)
-        raise ArgumentError, "variant: :destructive was removed in 0.18.0; use tone: :destructive" if variant.to_s == "destructive"
-
-        variant = lc_option!(:variant, variant, Button::VARIANTS)
-        tone = lc_option!(:tone, tone, Button::TONES)
-        classes = lc_class("lc-button", variant, (tone unless tone == :default), lc_option!(:size, size, Button::SIZES), (:block if block))
+      def lc_button_root(variant:, tone:, size:, block:, **)
+        classes = lc_class("lc-button", variant, (tone unless tone == :default), size, (:block if block))
         { class: [ classes, (lc_glass_classes(:bar) if variant == :glass) ].compact.join(" "), data: { slot: "button" } }
       end
 
       def lc_button_content(content, icon, icon_position, loading = false, &content_block)
-        position = lc_option!(:icon_position, icon_position, %i[start end])
         glyph = if loading
           lc_spinner(size: :sm, label: nil, data: { icon: "inline-start" })
         elsif icon
-          lc_icon(icon, data: { icon: "inline-#{position}" })
+          lc_icon(icon, data: { icon: "inline-#{icon_position}" })
         end
         content = capture(&content_block) if content_block
-        safe_join((position == :end && !loading ? [ content, glyph ] : [ glyph, content ]).compact)
+        safe_join((icon_position == :end && !loading ? [ content, glyph ] : [ glyph, content ]).compact)
       end
 
       def lc_button_form(form_attributes)

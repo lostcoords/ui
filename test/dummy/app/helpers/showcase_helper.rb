@@ -54,20 +54,42 @@ module ShowcaseHelper
     end
   end
 
-  # The Values column of a helper's inputs table. A set of values comes from the kit (DocsOptions);
-  # the rest describe what the input takes.
+  # The Values column of a helper's inputs table: the values its component declares, or what the
+  # input takes.
   def showcase_choices(name, signature, parameter)
-    if name.to_s.start_with?("lc_")
-      values = DocsOptions.for(name.to_sym, signature, -> { controller.view_context })[parameter]
-      return values.join(" · ") if values
+    if (option = showcase_option(name, parameter))
+      return option.values.map { |value| SHOWCASE_VALUE_NAMES.fetch(value) { value.inspect } }.join(" · ") if option.values
     end
     return "Heroicon name; spacing is handled automatically" if parameter == :icon
     return "Native HTML attributes; class:, data: and aria: merge with defaults" if %i[attrs attributes].include?(parameter)
+    return "form_with's own options, such as model: and url:" if parameter == :form_with
     return "Captured Rails ERB content" if showcase_parameters(signature).to_h[parameter] == "Captured block"
-    return "Your own copy of the catalog; the engine serves one by default" if parameter == :catalog_url
     return "Accessible name, visible where applicable" if parameter == :label
     return "true · false" if %w[true false].include?(showcase_parameters(signature).to_h[parameter])
 
     "—"
+  end
+
+  # The Description column: the option's line from its component's declaration, or for a
+  # positional argument or the rest, what that argument is.
+  def showcase_description(name, parameter)
+    showcase_option(name, parameter)&.doc || SHOWCASE_ARGUMENTS[parameter]
+  end
+
+  SHOWCASE_ARGUMENTS = {
+    content: "What it shows; or pass a block", label: "Its accessible name", title: "Its title",
+    url: "Where it goes", href: "Where it goes", name: "The form field's name", text: "Its text",
+    message: "What it says; or pass a block", heading: "The heading over the group", icon: "A Heroicon name",
+    items: "The trail, as [label, url] pairs; the last is the current page", errors: "An ActiveModel::Errors, or messages",
+    choices: "The options, as for options_for_select", attributes: "HTML attributes for its root element",
+    attrs: "HTML attributes for its root element", form_with: "form_with's own options, such as model: and url:",
+    block: "Its content", content_block: "Its content", value: "The value it shows",
+    target: "The id of the element it skips to", classes: "Class lists to merge, later ones winning"
+  }.freeze
+
+  SHOWCASE_VALUE_NAMES = { Numeric => "a spacing step", Integer => "an integer", ActiveSupport::SafeBuffer => "rendered HTML" }.freeze
+
+  def showcase_option(name, parameter)
+    Lostcoords::Ui::Component.for(name)&.options_for(name)&.find { |option| option.name == parameter } if name.to_s.start_with?("lc_")
   end
 end

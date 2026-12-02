@@ -1,10 +1,16 @@
 module Lostcoords::Ui
   module NavList
-    LAYOUTS = %i[column row].freeze
-    # How the current link is marked: a fill behind it, or a bar under it over a rule (a tab bar).
-    INDICATORS = %i[fill underline].freeze
-    # dock: a breakpoint below which a row is the phone's dock, or true for every width.
-    DOCKS = [ true, :sm, :md, :lg ].freeze
+    extend Component
+    component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-lg lc-nav-list--dock-md lc-nav-list--dock-sm lc-nav-list--row lc-nav-list--underline],
+      slots: %w[nav-list nav-count nav-glass nav-group nav-group-title nav-indicator nav-item nav-label nav-link],
+      utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-nav-initial], controllers: %w[lc-nav]
+    option :label, "Names the navigation", required: true
+    option :layout, "row lays the links in one line that scrolls sideways and keeps the current link in view", %i[column row]
+    option :indicator, "How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs", %i[fill underline]
+    option :dock, "A row that is the phone's dock below this breakpoint (true: at every width), wherever it is rendered", [ :sm, :md, :lg, true ], default: nil
+    option :transition_name, "Names it for a view transition while one runs (see lc_app_header)"
+    removed :compact, "size: :sm", "0.18.0"
+    removed :indent, "lc_toc for an indented list", "0.18.0"
   end
 
   module NavListHelper
@@ -15,18 +21,15 @@ module Lostcoords::Ui
     # keeps the current link in view. indicator: :underline is a row of tabs over a rule, each a link
     # to its own URL.
     #
-    # dock: :sm makes a row the phone's dock below that breakpoint (true: at every width), wherever
-    # it is rendered: equal cells in a glass pill fixed at the bottom of the screen, each icon above
+    # A docked row is equal cells in a glass pill fixed at the bottom of the screen, each icon above
     # its label (up to five links). It keeps clear of the home indicator and the screen's corners,
     # leaves room for an lc_dock's button while an lc_dock is on the page (hidden or not, so it keeps
-    # one width as the button comes and goes), reserves its room at the end of
-    # the page (--lc-dock-room) and hides while the on-screen keyboard is open. From the breakpoint
-    # up it is an ordinary row. transition_name: names it for a view transition (see lc_app_header).
-    def lc_nav_list(label:, layout: :column, indicator: :fill, dock: nil, transition_name: nil, **attributes, &block)
+    # one width as the button comes and goes), reserves its room at the end of the page
+    # (--lc-dock-room) and hides while the on-screen keyboard is open. From the breakpoint up it is
+    # an ordinary row.
+    def lc_nav_list(**options, &block)
+      NavList.parse(options) => [ { label:, layout:, indicator:, dock:, transition_name: }, attributes ]
       lc_label!(label, :label)
-      layout = lc_option!(:layout, layout, NavList::LAYOUTS)
-      indicator = lc_option!(:indicator, indicator, NavList::INDICATORS)
-      raise ArgumentError, "Invalid dock: #{dock.inspect}. Expected one of: true, :sm, :md, :lg" unless dock.nil? || NavList::DOCKS.include?(dock)
       raise ArgumentError, "dock: needs layout: :row" if dock && layout != :row
       raise ArgumentError, "lc_nav_list needs a block" unless block
 

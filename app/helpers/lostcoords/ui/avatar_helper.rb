@@ -1,34 +1,50 @@
 module Lostcoords::Ui
   module Avatar
-    SIZES = %i[xs sm md lg xl 2xl].freeze
-    STACK_SIZES = %i[xs sm md lg].freeze
-    # :sm tucks each avatar further under the one before and drops the row's padding, for a stack
-    # that sits in a line of text.
-    STACK_OVERLAPS = %i[md sm].freeze
-    BADGE_SIZES = %i[sm md].freeze
-    BADGE_ELEMENTS = %i[span button label].freeze
+    extend Component
+    component classes: %w[lc-avatar lc-avatar--2xl lc-avatar--color lc-avatar--lg lc-avatar--ring lc-avatar--sm lc-avatar--xl lc-avatar--xs], slots: %w[avatar avatar-image avatar-initials],
+      variables: %w[--lc-avatar-bg --lc-avatar-border --lc-avatar-color --lc-avatar-font-size --lc-avatar-ring-gap --lc-avatar-size --lc-avatar-tracking]
+    option :initials, "Sets the initials, which otherwise come from the name"
+    option :src, "A photo laid over the initials, which show while it loads and if it fails"
+    option :color, "A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color"
+    option :size, "A name, or any step of the spacing scale (7); it sets --lc-avatar-size", [ :xs, :sm, :md, :lg, :xl, :"2xl", Numeric ], default: :md
+    flag :ring, "A ring inside the avatar's own footprint, for the current person"
+    option :as, "button makes the avatar the control, such as a picker's trigger; it needs a name", %i[span button]
+    option :image_attributes, "Attributes for the photo, such as loading: \"lazy\"", default: {}
+    removed :alt, "the name is the first argument", "0.18.0"
+    removed :ink, "color:", "0.18.0"
+    removed :linked, "ring: true", "0.18.0"
+    removed :size, 'size: :"2xl"', "0.18.0", value: :xxl
     # Scripts written without spaces between words, where one character stands for the name.
     UNSPACED = /\p{Han}|\p{Hiragana}|\p{Katakana}|\p{Hangul}/
   end
 
+  module AvatarStack
+    extend Component
+    component classes: %w[lc-avatar-stack lc-avatar-stack--lg lc-avatar-stack--overlap-sm lc-avatar-stack--sm lc-avatar-stack--xs], slots: %w[avatar-stack avatar-stack-row],
+      variables: %w[--lc-avatar-stack-overlap --lc-avatar-stack-padding]
+    option :size, "Pins its avatars to one size: a name or any step of the spacing scale", [ :xs, :sm, :md, :lg, Numeric ], default: :md
+    option :overlap, "sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text", %i[md sm]
+    option :label, "Names the group (\"Alex, Sam and Jamie\")"
+    option :row_attributes, "Attributes for the inner row that overlaps the avatars, such as a controller target", default: {}
+    removed :compact, "size: :sm", "0.18.0"
+  end
+
+  module AvatarBadge
+    extend Component
+    component classes: %w[lc-avatar-badge lc-avatar-badge--control lc-avatar-badge--md lc-avatar-badge--sm], slots: %w[avatar-badge]
+    option :label, "Names it; a control needs one, and a mark without one is hidden"
+    option :as, "span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus", %i[span button label]
+    option :size, "sm for a mark, md for a control", %i[sm md], default: nil
+  end
+
   module AvatarHelper
     # A person's mark. name is the accessible name and gives the initials: the first letters of its
-    # first two words, or the first character of a Chinese, Japanese or Korean name. initials: sets
-    # them, and a block renders anything else, such as an emoji. src: lays a photo over the
-    # initials, which show while it loads and if it fails. color: is a fixed CSS colour for the
-    # fill, such as a person's own colour, with white initials; set --lc-avatar-color for a light
-    # one. A theme colour that flips in dark mode needs its own --lc-avatar-color too. Without
-    # color: the fill is --lc-avatar-bg (--primary-soft by default) with its own ink.
-    # size: is a name or any step of the spacing scale (size: 7); it sets --lc-avatar-size.
-    # ring: true draws a ring inside the avatar's own footprint, for the current person.
-    # image_attributes: go to the photo, such as loading: "lazy" or referrerpolicy:.
-    # as: :button makes the avatar the control, such as a picker's trigger; it needs a name.
-    def lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: false, as: :span, image_attributes: {}, **attributes, &block)
-      raise ArgumentError, "alt: was removed in 0.18.0; the name is the first argument" if attributes.key?(:alt) || attributes.key?("alt")
-      raise ArgumentError, 'size: :xxl was removed in 0.18.0; use size: :"2xl"' if size.to_s == "xxl"
-
-      as = lc_option!(:as, as, %i[span button])
-      size, style = lc_size("--lc-avatar-size", size, Avatar::SIZES)
+    # first two words, or the first character of a Chinese, Japanese or Korean name. A block renders
+    # anything else, such as an emoji. Without color: the fill is --lc-avatar-bg (--primary-soft by
+    # default) with its own ink.
+    def lc_avatar(name = nil, **options, &block)
+      Avatar.parse(options) => [ { initials:, src:, color:, size:, ring:, as:, image_attributes: }, attributes ]
+      size, style = lc_size("--lc-avatar-size", size)
       style = [ style, ("--lc-avatar-bg: #{color}" if color) ].compact.join("; ").presence
       defaults = { class: lc_class("lc-avatar", (size unless size == :md), (:color if color), (:ring if ring)), style: style, data: { slot: "avatar" } }
       named = lc_attributes(defaults, attributes).dig(:aria, :label).present? || name.present?
@@ -45,13 +61,10 @@ module Lostcoords::Ui
       tag.span(content, **lc_attributes(defaults.merge(role: ("img" if named), aria: { label: name.presence }), attributes))
     end
 
-    # Overlapping avatars. The stack pins its avatars to one size, so avatars rendered at another size
-    # still line up; size: is an lc_avatar_stack size name or any step of the spacing scale.
-    # label: names the group ("Alex, Sam and Jamie"). row_attributes: go to the inner row that
-    # overlaps the avatars, such as a controller target.
-    def lc_avatar_stack(size: :md, overlap: :md, label: nil, row_attributes: {}, **attributes, &block)
-      size, style = lc_size("--lc-avatar-size", size, Avatar::STACK_SIZES)
-      overlap = lc_option!(:overlap, overlap, Avatar::STACK_OVERLAPS)
+    # Overlapping avatars, pinned to one size, so avatars rendered at another size still line up.
+    def lc_avatar_stack(**options, &block)
+      AvatarStack.parse(options) => [ { size:, overlap:, label:, row_attributes: }, attributes ]
+      size, style = lc_size("--lc-avatar-size", size)
       defaults = { class: lc_class("lc-avatar-stack", (size unless size == :md), (:"overlap-sm" if overlap == :sm)), style: style, data: { slot: "avatar-stack" } }
       attributes = lc_attributes(defaults.merge(aria: { label: label }), attributes)
       attributes[:role] ||= "group" if attributes.dig(:aria, :label).present?
@@ -61,14 +74,11 @@ module Lostcoords::Ui
     end
 
     # A round badge on an avatar's bottom corner. Render it after the avatar inside a `relative` wrapper.
-    # as: :span is a mark (size :sm by default), named by label: or hidden without one; :button and
-    # :label are 44px controls that need label:. A :label needs for:, and shows the focus ring while
-    # the visually hidden input after it has focus. Inside menu.trigger, splat the yielded attributes
-    # into an as: :button badge.
-    def lc_avatar_badge(icon, label: nil, as: :span, size: nil, **attributes)
-      as = lc_option!(:as, as, Avatar::BADGE_ELEMENTS)
+    # Inside menu.trigger, splat the yielded attributes into an as: :button badge.
+    def lc_avatar_badge(icon, **options)
+      AvatarBadge.parse(options) => [ { label:, as:, size: }, attributes ]
       control = as != :span
-      size = lc_option!(:size, size || (control ? :md : :sm), Avatar::BADGE_SIZES)
+      size ||= control ? :md : :sm
       raise ArgumentError, "a #{as} badge is a 44px control; use size: :md" if control && size != :md
       lc_label!(label, :label) if control
       raise ArgumentError, "as: :label needs for:" if as == :label && attributes[:for].blank?

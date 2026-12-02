@@ -1,10 +1,25 @@
+require_relative "button_helper"
+
 module Lostcoords::Ui
   module Panel
-    # Where the panel opens: from which edge of its trigger, and how it lines up along that edge
-    # (start and end follow the writing direction). A panel that doesn't fit flips to the other side.
-    SIDES = %i[bottom top].freeze
-    ALIGNS = %i[start center end].freeze
-    TRIGGERS = %i[button icon].freeze
+    extend Component
+    component helpers: [], classes: %w[lc-panel lc-panel-host], events: %w[lc:before-open]
+
+    # The trigger and placement options lc_menu, lc_popover and lc_split_button share.
+    def self.trigger_options(component, trigger: true)
+      component.option :id, "The panel's id", required: true
+      component.option :align, "How the panel lines up along its trigger's edge; start and end follow the writing direction", %i[end start center]
+      return unless trigger
+
+      component.option :side, "The edge of its trigger it opens from; a panel that doesn't fit flips", %i[bottom top]
+      component.option :trigger, "button (the label), icon (an icon button named by the label), rendered HTML for its content, or false for the panel alone, in a host that wires its own triggers",
+        [ :button, :icon, false, ActiveSupport::SafeBuffer ]
+      component.option :trigger_variant, "The button trigger's lc_button variant", Button.values(:variant), default: :secondary
+      component.option :trigger_size, "The trigger's size", Button.values(:size), default: :md
+      component.option :icon, "The icon trigger's Heroicon", default: "ellipsis-vertical"
+      component.option :trigger_attributes, "Attributes for the default trigger", default: {}
+      component.option :wrapper_attributes, "Attributes for the wrapper that hosts the controller", default: {}
+    end
   end
 
   # What lc_menu, lc_popover and lc_split_button share: a trigger and the panel it opens in the top
@@ -15,8 +30,8 @@ module Lostcoords::Ui
       def lc_panel_trigger(label, trigger, icon, variant, size, chevron: false, button_icon: nil)
         return if trigger == false
 
-        custom = trigger.is_a?(String) && trigger.html_safe?
-        kind = custom ? :custom : lc_option!(:trigger, trigger, Panel::TRIGGERS)
+        custom = trigger.is_a?(ActiveSupport::SafeBuffer)
+        kind = custom ? :custom : trigger
         lambda do |wiring|
           next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **wiring) if kind == :button && chevron
           next lc_button(label, variant: variant, size: size, icon: button_icon, **wiring) if kind == :button
@@ -32,8 +47,6 @@ module Lostcoords::Ui
       def lc_panel(id:, label:, controller:, role:, classes:, side:, align:, attributes:, default_trigger:, title: nil, trigger_attributes: {}, wrapper_attributes: {}, &block)
         lc_label!(id, :id)
         lc_label!(label, :label)
-        side = lc_option!(:side, side, Panel::SIDES)
-        align = lc_option!(:align, align, Panel::ALIGNS)
         standalone = default_trigger.nil?
         raise ArgumentError, "trigger: false renders no trigger or wrapper" if standalone && (trigger_attributes.present? || wrapper_attributes.present?)
 

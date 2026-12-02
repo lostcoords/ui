@@ -1,18 +1,30 @@
+require_relative "button_helper"
+
 module Lostcoords::Ui
+  module CopyButton
+    extend Component
+    component classes: %w[lc-copy], slots: %w[copy-button copy-content], controllers: %w[lc-copy], events: %w[lc-copy:copied lc-copy:error]
+    option :value, "The text it copies"
+    option :source, "The id of the element whose text it copies, instead of value:"
+    option :copied_label, "What it says once copied", default: -> { Support.t("lostcoords.ui.copy_button.copied") }
+    option :error_label, "What it says when copying failed", default: -> { Support.t("lostcoords.ui.copy_button.retry") }
+    option :reset_after, "Milliseconds before it reads as before", default: 2000
+    flag :icon_only, "An icon button, ghost unless variant: says otherwise; the label stays its name"
+    option :variant, "As on lc_button; secondary, or ghost with icon_only:", Button.values(:variant), default: nil
+    option :size, "As on lc_button", Button.values(:size), default: :md
+  end
+
   module CopyButtonHelper
-    # Copies value:, or the text of the element whose id is source:, and says so for two seconds.
-    # icon_only: true renders an icon button, ghost unless variant: says otherwise; label stays its
-    # accessible name.
-    def lc_copy_button(label = nil, value: nil, source: nil, copied_label: nil, error_label: nil, reset_after: 2000, icon_only: false, variant: nil, size: :md, **attributes)
+    # Copies a value or an element's text, and says so for two seconds.
+    def lc_copy_button(label = nil, **options)
+      CopyButton.parse(options) => [ { value:, source:, copied_label:, error_label:, reset_after:, icon_only:, variant:, size: }, attributes ]
       raise ArgumentError, "Provide either value: or source:" unless value.nil? != source.nil?
       raise ArgumentError, "source: must be a nonblank element ID" if !source.nil? && source.blank?
       raise ArgumentError, "reset_after: must be a positive number of milliseconds" unless reset_after.is_a?(Numeric) && reset_after.finite? && reset_after.positive?
 
       label ||= lc_t("lostcoords.ui.copy_button.label")
-      copied_label ||= lc_t("lostcoords.ui.copy_button.copied")
-      error_label ||= lc_t("lostcoords.ui.copy_button.retry")
       variant ||= icon_only ? :ghost : :secondary
-      look = icon_only ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root(variant, :default, size, false)
+      look = icon_only ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root(variant: variant, tone: :default, size: size, block: false)
       wiring = { type: "button", aria: { label: label }, data: { action: "lc-copy#copy", lc_copy_target: "button" } }
       button = lc_attributes(lc_attributes(look, wiring), attributes, { type: "button" })
       raise ArgumentError, "A copy button requires a nonblank accessible label" if button.dig(:aria, :label).blank?

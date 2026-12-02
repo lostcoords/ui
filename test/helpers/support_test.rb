@@ -58,19 +58,13 @@ module Lostcoords::Ui
       refute merged.key?(:"aria-label")
     end
 
-    test "an option 0.18.0 removed raises with its replacement" do
-      error = assert_raises(ArgumentError) { view.send(:lc_attributes, {}, { ghost: true }) }
-      assert_equal "ghost: was removed in 0.18.0; use variant: :dashed", error.message
+    test "a part's attributes are never a bare hash" do
       error = assert_raises(ArgumentError) { view.send(:lc_attributes, {}, { input: { class: "peer" } }) }
       assert_equal "input: takes no hash; a part's attributes are input_attributes:", error.message
       assert_equal({ data: { a: 1 }, aria: { b: 2 }, class: { "x" => true } }, view.send(:lc_attributes, {}, { data: { a: 1 }, aria: { b: 2 }, class: { "x" => true } }))
     end
 
-    test "options and labels are checked where the helper is called" do
-      assert_equal :sm, view.send(:lc_option!, :size, "sm", %i[sm md])
-      assert_equal 2, view.send(:lc_option!, :count, 2, [ 2, 3 ])
-      error = assert_raises(ArgumentError) { view.send(:lc_option!, :size, :xl, %i[sm md]) }
-      assert_equal "Invalid size: :xl. Expected one of: :sm, :md", error.message
+    test "labels are checked where the helper is called" do
       assert_raises(ArgumentError) { view.send(:lc_label!, " ", :label) }
     end
 

@@ -1,15 +1,23 @@
 module Lostcoords::Ui
+  module Select
+    extend Component
+    component classes: %w[lc-select lc-select--lg lc-select--list lc-select--sm lc-select-group], slots: %w[select select-group select-wrapper]
+    option :name, "The form field's name"
+    option :selected, "The chosen value, among choices"
+    option :prompt, "A first option with no value, such as \"Choose a plan\""
+    option :include_blank, "true adds an empty first option; a string names it", default: false
+    option :size, "The control's size; an integer is the number of rows, which makes a list", [ :sm, :md, :lg, Integer ], default: :md
+    option :wrapper_attributes, "Attributes for the span that draws the chevron; hidden: moves to it", default: {}
+  end
+
   module SelectHelper
-    # A native select, outlined like lc_input, in a span that draws its chevron. options is what
-    # options_for_select takes, or a block renders the <option>s. prompt: is a first option with no
-    # value ("Choose a plan"); include_blank: true adds an empty one, or a string names it. A
-    # multiple or sized select is a list: no chevron and no fixed height (an integer size: is the
-    # number of rows, a name the control's size). class: and the other
-    # attributes reach the <select>; wrapper_attributes: go to the span, and hidden: moves to it.
-    def lc_select(options = nil, name: nil, selected: nil, prompt: nil, include_blank: false, size: :md, wrapper_attributes: {}, **attributes, &block)
+    # A native select, outlined like lc_input, in a span that draws its chevron. choices are what
+    # options_for_select takes, or a block renders the <option>s. A multiple or sized select is a
+    # list: no chevron and no fixed height. class: and the other attributes reach the <select>.
+    def lc_select(choices = nil, **options, &block)
+      Select.parse(options) => [ { name:, selected:, prompt:, include_blank:, size:, wrapper_attributes: }, attributes ]
       attributes[:size], size = size, :md if size.is_a?(Integer)
-      size = lc_option!(:size, size, Button::SIZES)
-      content = block ? capture(&block) : options_for_select(options || [], selected)
+      content = block ? capture(&block) : options_for_select(choices || [], selected)
       blank = tag.option((include_blank unless include_blank == true), value: "", label: (" " if include_blank == true)) if include_blank
       content = safe_join([ (tag.option(prompt, value: "") if prompt.present?), blank, content ].compact)
       attributes = lc_attributes({ name: name, data: { slot: "select" } }, attributes)

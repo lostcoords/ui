@@ -1,10 +1,21 @@
 module Lostcoords::Ui
+  module Tabs
+    extend Component
+    component classes: %w[lc-tabs], slots: %w[tabs tabs-list tabs-panel tabs-trigger], controllers: %w[lc-tabs], events: %w[lc-tabs:change]
+    option :id, "The id each tab's and panel's id starts from", required: true
+    option :label, "Names the tab list", required: true
+    option :selected, "The value (or label) of the tab shown first; the first by default"
+    option :list_attributes, "Attributes for the tab list", default: {}
+    removed :orientation, "tabs are horizontal", "0.18.0"
+    removed :activation, "tabs activate on focus", "0.18.0"
+  end
+
   module TabsHelper
     # Panels of one view behind a row of tabs. It yields a builder; each `tabs.panel "Label" do … end`
     # adds a tab and its panel. Arrow keys move between tabs and select as they go; Home and End
-    # jump to the ends. selected: is the value (or label) of the tab shown first.
-    # list_attributes: go to the tab list. For pages with their own URLs, use lc_nav_list.
-    def lc_tabs(id:, label:, selected: nil, list_attributes: {}, **attributes, &block)
+    # jump to the ends. For pages with their own URLs, use lc_nav_list.
+    def lc_tabs(**options, &block)
+      Tabs.parse(options) => [ { id:, label:, selected:, list_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(label, :label)
       tabs = Parts::Tabs.new(self)

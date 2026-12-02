@@ -1,7 +1,44 @@
 module Lostcoords::Ui
   module Choice
-    # :round is a 22px circle, for rows you include or select (who splits a bill, which items to act on).
-    CHECKBOX_SHAPES = %i[square round].freeze
+    extend Component
+    component helpers: [], classes: %w[lc-choice lc-choice--bare lc-choice--card], slots: %w[choice-body choice-content choice-control choice-label]
+
+    # What a checkbox, a radio and a switch share.
+    def self.input_options(component, value:)
+      component.option :name, "The input's name", required: !value
+      component.option :value, "The input's value", default: value, required: !value
+      component.flag :checked, "Starts checked"
+      component.option :unchecked_value, "Submitted while unchecked, as Rails' check_box does; nil omits it", default: "0", allow_nil: true if value
+      component.option :hint, "A line under the label that describes the control"
+      component.option :error, "As hint:, and marks the control invalid"
+    end
+  end
+
+  module Checkbox
+    extend Component
+    component classes: %w[lc-checkbox lc-checkbox--round], slots: %w[checkbox-input]
+    Choice.input_options(self, value: "1")
+    flag :card, "Draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label"
+    option :shape, "round is a 22px circle, for rows you include or select", %i[square round]
+  end
+
+  module Radio
+    extend Component
+    component classes: %w[lc-radio], slots: %w[radio-input]
+    Choice.input_options(self, value: nil)
+    flag :card, "As on lc_checkbox"
+  end
+
+  module Switch
+    extend Component
+    component classes: %w[lc-switch], variables: %w[--lc-switch-thumb --lc-switch-track]
+    Choice.input_options(self, value: "1")
+  end
+
+  module ChoiceGroup
+    extend Component
+    component slots: %w[choice-group choice-group-items]
+    option :legend, "Names the group; the rest is lc_fieldset's", required: true
   end
 
   module ChoiceHelper
@@ -12,25 +49,28 @@ module Lostcoords::Ui
     # by the label's text alone when it has an id: or a name:.
     # A nil label renders the checkbox in a label that is only its hit area, for a row selector the
     # row labels, which then needs aria: { label: } or aria: { labelledby: }.
-    def lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, card: false, shape: :square, **attributes, &block)
-      shape = lc_option!(:shape, shape, Choice::CHECKBOX_SHAPES)
+    def lc_checkbox(label, **options, &block)
+      Checkbox.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, card:, shape: }, attributes ]
       input = { type: "checkbox", name: name, value: value, checked: checked, class: lc_class("lc-checkbox", (shape unless shape == :square)) }
       lc_choice("checkbox", label, input, attributes, hint: hint, error: error, card: card, unchecked_value: unchecked_value, &block)
     end
 
-    def lc_radio(label, name:, value:, checked: false, hint: nil, error: nil, card: false, **attributes, &block)
+    def lc_radio(label, **options, &block)
+      Radio.parse(options) => [ { name:, value:, checked:, hint:, error:, card: }, attributes ]
       lc_choice("radio", label, { type: "radio", name: name, value: value, checked: checked, class: "lc-radio" }, attributes, hint: hint, error: error, card: card, &block)
     end
 
     # A checkbox drawn as a switch. It submits with the form, like a checkbox.
-    def lc_switch(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, **attributes)
+    def lc_switch(label, **options)
+      Switch.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error: }, attributes ]
       input = { type: "checkbox", role: "switch", name: name, value: value, checked: checked, class: "lc-switch" }
       lc_choice("switch", label, input, attributes, hint: hint, error: error, unchecked_value: unchecked_value)
     end
 
     # lc_fieldset with its checkboxes, radios or switches stacked.
-    def lc_choice_group(legend:, **options, &block)
-      lc_fieldset(legend: legend, **lc_attributes({ data: { slot: "choice-group" } }, options)) do
+    def lc_choice_group(**options, &block)
+      ChoiceGroup.parse(options) => [ { legend: }, attributes ]
+      lc_fieldset(legend: legend, **lc_attributes({ data: { slot: "choice-group" } }, attributes)) do
         tag.div(data: { slot: "choice-group-items" }, &block)
       end
     end

@@ -1,20 +1,21 @@
 module Lostcoords::Ui
   module IconBadge
-    SIZES = %i[sm md lg xl].freeze
-    # :plain drops the tile: the emoji or icon is the badge, as at the start of a list row.
-    SHAPES = %i[square circle plain].freeze
+    extend Component
+    component classes: %w[lc-icon-badge lc-icon-badge--circle lc-icon-badge--destructive lc-icon-badge--lg lc-icon-badge--plain lc-icon-badge--primary lc-icon-badge--sm lc-icon-badge--success lc-icon-badge--warning lc-icon-badge--xl],
+      slots: %w[icon-badge], variables: %w[--lc-icon-badge-font-size --lc-icon-badge-size]
+    option :icon, "A Heroicon name; content or a block takes an emoji or a glyph of your own"
+    option :size, "A name, or any step of the spacing scale (7); it sets --lc-icon-badge-size and the glyph is a share of it", [ :sm, :md, :lg, :xl, Numeric ], default: :md
+    option :shape, "plain drops the tile, so the glyph is the badge, as at the start of a list row", %i[square circle plain]
+    option :tone, "Its colour role", %i[default primary success warning destructive]
   end
 
   module IconBadgeHelper
-    # A tile around an icon or an emoji. Pass icon: for a library icon, or content or a block for an
-    # emoji or a custom glyph. size: is a name or any step of the spacing scale (size: 7); it sets
-    # --lc-icon-badge-size, and the glyph is a fixed share of that.
-    def lc_icon_badge(content = nil, icon: nil, size: :md, shape: :square, tone: :default, **attributes, &block)
+    # A tile around an icon or an emoji.
+    def lc_icon_badge(content = nil, **options, &block)
+      IconBadge.parse(options) => [ { icon:, size:, shape:, tone: }, attributes ]
       raise ArgumentError, "Pass icon:, content or a block, not more than one" if [ icon, content, block ].compact.size > 1
 
-      size, style = lc_size("--lc-icon-badge-size", size, IconBadge::SIZES)
-      shape = lc_option!(:shape, shape, IconBadge::SHAPES)
-      tone = lc_option!(:tone, tone, Badge::TONES)
+      size, style = lc_size("--lc-icon-badge-size", size)
       defaults = { class: lc_class("lc-icon-badge", size, shape, tone), style: style, data: { slot: "icon-badge" } }
       tag.span(**lc_attributes(defaults, attributes)) do
         icon ? lc_icon(icon) : block ? capture(&block) : content

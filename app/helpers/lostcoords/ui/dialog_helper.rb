@@ -1,31 +1,48 @@
+require_relative "button_helper"
+
 module Lostcoords::Ui
   module Dialog
-    # A context dialog is compact and opens beside the control that opened it, as a menu's follow-up does.
-    KINDS = %i[modal context].freeze
-    # Widths from sm up. Below sm every dialog is a sheet as wide as the screen.
-    SIZES = %i[sm md lg xl].freeze
+    extend Component
+    component classes: %w[lc-dialog lc-dialog--anchored lc-dialog--context lc-dialog--lg lc-dialog--md lc-dialog--sm lc-dialog--xl lc-dialog-host],
+      slots: %w[dialog dialog-body dialog-close dialog-content dialog-description dialog-dismiss dialog-footer dialog-header dialog-title dialog-trigger],
+      variables: %w[--lc-dialog-origin --lc-dialog-width], attributes: %w[data-lc-dialog data-lc-dialog-context data-lc-dialog-open],
+      controllers: %w[lc-dialog], events: %w[lc-dialog:close lc-dialog:open]
+    option :id, "The dialog's id", required: true
+    option :title, "The heading that names it", required: true
+    option :description, "A line under the title that describes it"
+    option :label, "Names the trigger; needed unless trigger: false or a trigger part renders your own"
+    option :trigger, "button (the label), icon (an icon button named by the label), or false for the dialog alone, which openDialog or data-lc-dialog-open opens", [ :button, :icon, false ]
+    option :trigger_variant, "The button trigger's lc_button variant", Button.values(:variant), default: :secondary
+    option :trigger_size, "The trigger's size", Button.values(:size), default: :md
+    option :icon, "The trigger's Heroicon: the icon trigger's glyph, or beside the button trigger's label"
+    option :kind, "context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does", %i[modal context]
+    flag :anchored, "Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does"
+    option :size, "Its width from sm up; below sm every dialog is a sheet as wide as the screen. A modal is md by default", %i[sm md lg xl], default: nil
+    option :detents, "As on lc_sheet", [ :fit, :large, %i[medium large] ]
+    option :close_action, "The Stimulus action its close buttons run; point it at your controller with trigger: false", default: "lc-dialog#close"
+    option :close_label, "Names the ✕", default: nil
+    option :trigger_attributes, "Attributes for the default trigger", default: {}
+    option :wrapper_attributes, "Attributes for the lc-dialog host, which has display: contents", default: {}
     CONFIRM_ID = "lc-confirm"
+  end
+
+  module ConfirmDialog
+    extend Component
+    component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message]
   end
 
   module DialogHelper
     # A modal dialog with a title, a close button and the button that opens it. On phones it is a
-    # sheet. label: names the trigger: trigger: :button is a button with that text, :icon an icon
-    # button (icon:) named by it, and false renders the dialog alone, for a controller of your own
-    # to open with openDialog; point close_action at it. A block yields a builder:
-    # dialog.trigger { |attrs| … } renders your own element as the trigger, dialog.footer the row
-    # of actions and dialog.close a button that closes. size: is :sm, :md, :lg or :xl; a modal
-    # defaults to :md and a context dialog keeps its compact width. anchored: true opens a dialog of
-    # any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel
-    # opens; kind: :context is the compact one over a light scrim. detents: are lc_sheet's. Any
-    # element with data-lc-dialog-open="<id>" opens the dialog too, from wherever it is on the page,
-    # while the dialog sits in an lc-dialog host (its own wrapper, or yours with trigger: false).
-    def lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: :secondary, trigger_size: :md, icon: nil, kind: :modal, anchored: false, size: nil, detents: :fit,
-      close_action: "lc-dialog#close", close_label: nil, trigger_attributes: {}, wrapper_attributes: {}, **attributes, &block)
+    # sheet. A block yields a builder: dialog.trigger { |attrs| … } renders your own element as the
+    # trigger, dialog.footer the row of actions and dialog.close a button that closes. Any element
+    # with data-lc-dialog-open="<id>" opens the dialog too, from wherever it is on the page, while
+    # the dialog sits in an lc-dialog host (its own wrapper, or yours with trigger: false).
+    def lc_dialog(**options, &block)
+      Dialog.parse(options) => [ { id:, title:, description:, label:, trigger:, trigger_variant:, trigger_size:, icon:, kind:, anchored:, size:, detents:,
+        close_action:, close_label:, trigger_attributes:, wrapper_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(title, :title)
       lc_label!(close_action, :close_action)
-      kind = lc_option!(:kind, kind, Dialog::KINDS)
-      raise ArgumentError, "Invalid anchored: #{anchored.inspect}. Expected true or false" unless [ true, false ].include?(anchored)
       raise ArgumentError, "a context dialog is anchored already; drop anchored:" if anchored && kind == :context
       size ||= :md if kind == :modal
       parts = Parts::Dialog.new(self, id, close_action)
@@ -64,7 +81,8 @@ module Lostcoords::Ui
     # The dialog Turbo's confirm opens. Render it once in the layout and set
     # Turbo.config.forms.confirm to `confirm` from lostcoords/ui/helpers/confirm (importing
     # lostcoords/ui does it). The cross on phones and Cancel both cancel.
-    def lc_confirm_dialog(**attributes)
+    def lc_confirm_dialog(**options)
+      ConfirmDialog.parse(options) => [ _, attributes ]
       id = Dialog::CONFIRM_ID
       defaults = { class: "lc-dialog lc-dialog--context", data: { slot: "confirm-dialog", turbo_permanent: true } }
       required = { id: id, role: "alertdialog", tabindex: -1, aria: { labelledby: "#{id}-message", describedby: "#{id}-description" } }

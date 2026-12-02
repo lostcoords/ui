@@ -30,7 +30,7 @@ module Lostcoords::Ui
 
       note = fragment(view.lc_text("Overdue", size: :small, tone: :destructive, class: "text-pretty")).at_css("p")
       assert_equal %w[lc-text lc-text--small lc-text--destructive text-pretty], note["class"].split
-      Typography::TEXT_TONES.each { |tone| assert view.lc_text("x", tone: tone).present? }
+      Text.values(:tone).each { |tone| assert view.lc_text("x", tone: tone).present? }
       assert_equal %w[lc-text lc-text--eyebrow lc-text--muted], fragment(view.lc_text("New", size: :eyebrow, tone: :muted)).at_css("p")["class"].split
     end
 
