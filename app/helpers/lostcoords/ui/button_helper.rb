@@ -4,6 +4,8 @@ module Lostcoords::Ui
     component helpers: %i[lc_button lc_button_link_to lc_button_to],
       classes: %w[lc-button lc-button--block lc-button--destructive lc-button--ghost lc-button--glass lc-button--inset lc-button--lg lc-button--outline lc-button--primary lc-button--secondary lc-button--sm lc-button-form],
       slots: %w[button], variables: %w[--lc-button-bg --lc-button-hover-bg --lc-button-hover-ink --lc-button-ink]
+    argument :content, "Its text; or pass a block"
+    argument :url, "Where it goes, as for link_to and button_to; with a block it is the first argument", only: %i[lc_button_link_to lc_button_to]
     option :variant, "How much it stands out", %i[primary secondary outline ghost glass inset]
     option :tone, "A colour role that keeps the variant's emphasis, so a destructive action can stay quiet", %i[default destructive]
     option :size, "Height and padding", %i[sm md lg], default: :md
@@ -12,7 +14,7 @@ module Lostcoords::Ui
     option :icon_position, "Which side of the content the icon sits on", %i[start end]
     flag :loading, "Disables it and marks it busy, with a spinner; it keeps its enabled look, so it does not flash grey", only: :lc_button
     option :form_attributes, "Attributes for button_to's form, which the kit gives display: contents", default: {}, only: :lc_button_to
-    removed :variant, "tone: :destructive", "0.18.0", value: :destructive
+    removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
     removed :expanded_icon, "render the icon in the block", "0.18.0"
   end
 

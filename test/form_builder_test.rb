@@ -170,6 +170,15 @@ module Lostcoords::Ui
       assert_equal "input", input["data-slot"]
     end
 
+    test "a file drop takes the zone's options with the zone's defaults, and the rest go to the input" do
+      html = form { |f| f.file_drop(:name, title: "Add a receipt", accept: ".pdf") }
+
+      assert_equal "Add a receipt", html.at_css("[data-slot=file-drop-title]").text
+      assert html.at_css("[data-slot=file-drop] svg"), "the zone's own default icon"
+      assert_equal [ ".pdf", "lc-sr-only" ], %w[accept class].map { |name| html.at_css("input[type=file]")[name] }
+      assert_equal "missing keyword: :title", assert_raises(ArgumentError) { form { |f| f.file_drop(:name) } }.message
+    end
+
     test "compact fields shrink the label and the control" do
       html = form { |f| f.field(:email, as: :email_field, size: :sm) }
 

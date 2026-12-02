@@ -59,6 +59,7 @@ module Lostcoords::Ui
       end
       assert_raises(ActionView::Template::Error, ArgumentError) { view.render(inline: '<%= lc_toggle_group(label: "Period", as: :nav) do %><%= lc_toggle_group_item "Week" %><% end %>') }
       assert_raises(ActionView::Template::Error, ArgumentError) { view.render(inline: '<%= lc_toggle_group(label: "Period", name: "p") do %><%= lc_toggle_group_item "Week", selected: true %><% end %>') }
+      assert_match(/active: was removed in 0\.18\.0; use selected:/, assert_raises(ArgumentError) { view.lc_toggle_group_item("Week", active: true) }.message)
     end
 
     test "pills are toggle chips, sized by the group" do

@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module SkipLink
     extend Component
     component classes: %w[lc-skip-link], slots: %w[skip-link]
+    argument :target, "The id it skips to; \"#main\" by default"
     option :label, "Its text", default: -> { Support.t("lostcoords.ui.skip_link.label") }
   end
 

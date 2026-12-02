@@ -26,6 +26,7 @@ module Lostcoords::Ui
     # Rails' own options for a select, as form.field passes them on.
     SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
     BUTTON_OPTIONS = %i[variant tone size block].freeze
+    FILE_DROP_OPTIONS = %i[title hint button icon].freeze
 
     INPUTS.each do |helper, type|
       define_method(helper) do |method, options = {}|
@@ -123,11 +124,11 @@ module Lostcoords::Ui
 
     # lc_file_drop around this attribute's file_field, with the attribute's errors. Options other
     # than the drop zone's go to the input.
-    def file_drop(method, title:, hint: nil, button: nil, icon: "arrow-up-tray", **options)
+    def file_drop(method, **options)
       errors = errors_for(method)
-      zone = @template.lc_file_drop(title: title, hint: hint, button: button, icon: icon, data: { invalid: (true if errors.any?) }) do
+      zone = @template.lc_file_drop(**options.slice(*FILE_DROP_OPTIONS), data: { invalid: (true if errors.any?) }) do
         described = "#{field_id(method)}-error" if errors.any?
-        file_field(method, @template.send(:lc_attributes, { class: "lc-sr-only", aria: { describedby: described } }, options))
+        file_field(method, @template.send(:lc_attributes, { class: "lc-sr-only", aria: { describedby: described } }, options.except(*FILE_DROP_OPTIONS)))
       end
       @template.safe_join([ zone, *@template.send(:lc_field_messages, field_id(method), nil, errors) ])
     end
@@ -160,8 +161,8 @@ module Lostcoords::Ui
     # label, hint and error follow. required: and optional: work as on lc_field, and size: :sm
     # compacts the label and the control. A block renders a custom control and receives its
     # attributes to splat with `**control`.
-    def field(method, label: nil, hint: nil, as: :text_field, id: nil, required: false, optional: false, choices: nil, **options, &block)
-      size = options[:size].to_s == "sm" ? :sm : :md
+    def field(method, label: nil, hint: nil, as: :text_field, id: nil, required: nil, optional: nil, choices: nil, **options, &block)
+      size = :sm if options[:size].to_s == "sm"
       @template.lc_field(label: label || label_text(method), id: id || field_id(method), hint: hint, error: errors_for(method), required: required, optional: optional, size: size) do |control|
         next @template.capture(control, &block) if block
 

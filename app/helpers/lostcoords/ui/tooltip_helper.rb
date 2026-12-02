@@ -2,6 +2,8 @@ module Lostcoords::Ui
   module Tooltip
     extend Component
     component classes: %w[lc-tooltip], slots: %w[tooltip tooltip-content], controllers: %w[lc-tooltip]
+    argument :text, "The hint"
+    argument :block, "Renders the trigger with the attributes it yields"
     flag :describes, "Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name"
     option :id, "The tooltip's id; a random one by default, unique across Turbo renders"
     option :side, "Which side of the trigger it shows on", %i[top bottom]

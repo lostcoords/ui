@@ -4,6 +4,7 @@ module Lostcoords::Ui
     component classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
       controllers: %w[lc-toggle], events: %w[lc-toggle:change],
       variables: %w[--lc-toggle-edge --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
+    argument :label, "Its text; or pass a block"
     flag :pressed, "Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller"
     option :variant, "filled, or dashed with no fill, for an optional choice among chips", %i[filled dashed]
     option :size, "Height and padding", %i[md sm lg]
@@ -12,8 +13,8 @@ module Lostcoords::Ui
     option :icon, "A leading icon: a Heroicon name, or your own markup such as an emoji"
     flag :icon_only, "A square of just the icon; the label stays its accessible name"
     option :tooltip, "Text that describes it, or true to echo the label, as on lc_icon_button"
-    removed :ghost, "variant: :dashed", "0.18.0"
-    removed :active, "pressed: on a toggle, current: on a link", "0.18.0"
+    removed :ghost, "use variant: :dashed", "0.18.0"
+    removed :active, "use pressed: on a toggle, current: on a link", "0.18.0"
     removed :name, "a chip that submits is an lc_toggle_group(variant: :pills, name:) item", "0.18.0"
   end
 

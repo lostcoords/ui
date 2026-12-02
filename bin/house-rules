@@ -200,7 +200,7 @@ end
 
 # One API vocabulary. A look is variant:, a colour role tone:, a scale size:, a state is named after
 # its ARIA attribute, a part's attributes are <part>_attributes:, and the resting tone is :default.
-# A component's options are its declaration; a part's are its builder method's keywords.
+# A component's options and its parts' are its declaration; a form builder's are its method's keywords.
 BANNED_KEYWORDS = %w[ghost plain thick compact interactive surface active picked].freeze
 def vocabulary_message(keyword, helper)
   return if keyword == "active" && helper == :lc_select_trigger
@@ -213,7 +213,7 @@ def vocabulary_violations
   require_relative "../test/dummy/config/environment"
   declared = Lostcoords::Ui::Component.all.flat_map do |component|
     path, line = Object.const_source_location(component.name)
-    component.options.each_value.filter_map do |option|
+    component.options.filter_map do |option|
       message = vocabulary_message(option.name.to_s, component.helpers.first)
       Violation.new(Pathname(path).relative_path_from(Dir.pwd).to_s, line, "#{component.name.demodulize}: #{message}") if message
     end

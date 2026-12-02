@@ -18,6 +18,7 @@ module Lostcoords::Ui
   module ToggleGroupItem
     extend Component
     component slots: %w[toggle-group-item]
+    argument :label, "Its text; or pass a block"
     option :value, "In a named or button group: its value; the label by default"
     option :selected, "In a button group: starts selected; by default it is selected when its value is the group's"
     option :checked, "In a named group: starts checked; by default it is checked when its value is the group's"
@@ -26,6 +27,7 @@ module Lostcoords::Ui
     option :icon, "As on lc_toggle"
     flag :icon_only, "As on lc_toggle"
     option :input_attributes, "In a named group: attributes for the radio", default: {}
+    removed :active, "use selected: in a button group, checked: in a named one, current: in a nav", "0.18.0"
   end
 
   module ToggleGroupHelper

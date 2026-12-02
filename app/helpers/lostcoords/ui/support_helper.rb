@@ -43,10 +43,10 @@ module Lostcoords::Ui
   end
 
   # What belongs to no one component: the theme's tokens, the kit's utilities and variants, the
-  # classes and hooks every component shares, and the document-wide events.
+  # classes and hooks every component shares, the document-wide events and the class merger.
   module Foundations
     extend Component
-    component helpers: [], classes: %w[lc-sr-only],
+    component helpers: %i[lc_tw], classes: %w[lc-sr-only],
       utilities: %w[lc-focus-ring lc-focus-ring-inset lc-hairline lc-hairline-b lc-hairline-e lc-hairline-s lc-hairline-sides lc-hairline-t lc-inline-code lc-press lc-press-fill lc-row-press lc-scroll-fade-x lc-selected-fill lc-selected-mark lc-squircle],
       variants: %w[lc-disabled lc-enabled lc-pending lc-selected],
       variables: %w[--lc-ease-out --lc-ease-out-expo --lc-ease-sheet --lc-gray-1 --lc-gray-2 --lc-gray-3 --lc-gray-4 --lc-gray-5 --lc-gray-6 --lc-gray-7 --lc-gray-9 --lc-gray-10 --lc-gray-11 --lc-gray-12
@@ -54,6 +54,7 @@ module Lostcoords::Ui
         --lc-shadow --lc-shadow-lg --lc-shadow-sheet --lc-shadow-sm --lc-surface --lc-tile-bg],
       attributes: %w[data-lc-focus-quiet data-lc-keyboard-open data-lc-scroll-lock data-lc-top-layer-floor],
       controllers: %w[lc-selection], events: %w[lc-selection:change lc:modalchange]
+    argument :classes, "Class lists to merge, later ones winning"
   end
 
   module SupportHelper

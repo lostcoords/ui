@@ -6,6 +6,14 @@ module Lostcoords::Ui
       variables: %w[--lc-dock-bottom --lc-dock-edge --lc-dock-room --lc-dock-size]
     option :until, "The breakpoint from which it hides, or false for a dock at every width", [ :sm, :md, :lg, false ]
     option :transition_name, "Names it for a view transition while one runs (see lc_app_header)"
+    argument :attributes, "lc_nav_list's options; label: names the navigation", only: :nav
+    option :label, "Names the button and its menu", required: true, only: :menu
+    option :icon, "The button's Heroicon", default: "plus", only: :menu
+    option :id, "The menu's id; made from the label by default", only: :menu
+    argument :label, "Names the button, or the action", only: %i[action menu_action]
+    option :icon, "Its Heroicon", required: true, only: %i[action menu_action]
+    option :href, "Makes it a link", only: %i[action menu_action]
+    flag :primary, "Fills the main action", only: :menu_action
   end
 
   module DockHelper

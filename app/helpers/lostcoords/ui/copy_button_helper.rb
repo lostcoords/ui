@@ -4,6 +4,7 @@ module Lostcoords::Ui
   module CopyButton
     extend Component
     component classes: %w[lc-copy], slots: %w[copy-button copy-content], controllers: %w[lc-copy], events: %w[lc-copy:copied lc-copy:error]
+    argument :label, "Its text; \"Copy\" by default"
     option :value, "The text it copies"
     option :source, "The id of the element whose text it copies, instead of value:"
     option :copied_label, "What it says once copied", default: -> { Support.t("lostcoords.ui.copy_button.copied") }

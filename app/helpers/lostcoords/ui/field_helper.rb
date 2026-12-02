@@ -24,6 +24,7 @@ module Lostcoords::Ui
   module ErrorSummary
     extend Component
     component slots: %w[error-summary error-summary-list]
+    argument :errors, "A list of [message, control_id], a model's errors, or plain messages"
     option :title, "The alert's title", default: -> { Support.t("lostcoords.ui.error_summary.title") }
   end
 

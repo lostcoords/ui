@@ -6,16 +6,19 @@ module DocsParts
   PATH = File.expand_path("../../../../lib/lostcoords/ui/parts.rb", __dir__)
   # Builder class => [ helper that yields it, block variable the examples use ]
   OWNERS = {
-    "Card" => [ :lc_card, "card" ], "Dialog" => [ :lc_dialog, "dialog" ], "Alert" => [ :lc_alert, "alert" ],
+    "Dialog" => [ :lc_dialog, "dialog" ], "Alert" => [ :lc_alert, "alert" ],
     "Tabs" => [ :lc_tabs, "tabs" ], "NavList" => [ :lc_nav_list, "nav" ], "DescriptionList" => [ :lc_description_list, "list" ],
     "Toc" => [ :lc_toc, "toc" ], "AppHeader" => [ :lc_app_header, "header" ], "Dock" => [ :lc_dock, "dock" ], "DockMenu" => [ :lc_dock, "menu" ],
     "Panel" => [ :lc_popover, "popover" ]
   }.freeze
 
-  Part = Data.define(:receiver, :name, :parameters) do
-    def signature = "#{receiver}.#{name}(#{parameters})"
-    # The bare method signature, which ShowcaseHelper#showcase_parameters parses.
-    def definition = "#{name}(#{parameters})"
+  Part = Data.define(:owner, :builder, :receiver, :name, :parameters) do
+    def signature = KitBuilders.signature("#{receiver}.#{name}", parameters, component, taker)
+    def inputs = KitBuilders.inputs(Lostcoords::Ui::Parts.const_get(builder).instance_method(name), component, taker)
+    def component = Lostcoords::Ui::Component.for(owner)
+    # The name its component declares its options under: the method's, or menu_action for the
+    # dock menu's action beside the dock's own.
+    def taker = builder == "DockMenu" ? :"menu_#{name}" : name
   end
 
   def self.for(component) = all.fetch(component, [])
@@ -25,7 +28,7 @@ module DocsParts
       owner, receiver = OWNERS[node.constant_path.slice]
       next unless owner
 
-      (parts[owner] ||= []).concat public_methods_in(node).map { |method| Part.new(receiver, method.name, method.parameters&.slice) }
+      (parts[owner] ||= []).concat public_methods_in(node).map { |method| Part.new(owner, node.constant_path.slice, receiver, method.name, method.parameters&.slice) }
     end
   end
 

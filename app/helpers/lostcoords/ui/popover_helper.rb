@@ -4,6 +4,7 @@ module Lostcoords::Ui
   module Popover
     extend Component
     component classes: %w[lc-popover], slots: %w[popover], controllers: %w[lc-popover], events: %w[lc-popover:before-open lc-popover:close lc-popover:open]
+    argument :block, "Renders your own trigger with the attributes it yields", only: :trigger
     option :label, "Names the trigger, and the panel unless title: does", required: true
     option :title, "A heading that names the panel"
     Panel.trigger_options(self)

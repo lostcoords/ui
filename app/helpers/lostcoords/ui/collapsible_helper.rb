@@ -8,7 +8,7 @@ module Lostcoords::Ui
     option :card, "false drops the card surface", [ true, false ]
     option :indicator, "marker is the browser's triangle; chevron a chevron that turns, at the row's end with a title; none, for a summary that shows its state itself", %i[marker chevron none]
     option :summary_attributes, "Attributes for the <summary>, such as a class that lays it out", default: {}
-    removed :summary_class, "summary_attributes: { class: }", "0.18.0"
+    removed :summary_class, "use summary_attributes: { class: }", "0.18.0"
     removed :button, "style the summary with summary_attributes: { class: }", "0.18.0"
   end
 

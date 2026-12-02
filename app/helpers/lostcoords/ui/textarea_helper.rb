@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Textarea
     extend Component
     component classes: %w[lc-textarea lc-textarea--autogrow], slots: %w[textarea]
+    argument :content, "Its text; or pass value: or a block"
     option :name, "The form field's name"
     option :value, "The text, instead of content or a block"
     flag :autogrow, "Grows with its text"

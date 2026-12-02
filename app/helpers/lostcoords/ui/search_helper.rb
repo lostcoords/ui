@@ -13,7 +13,7 @@ module Lostcoords::Ui
     option :shortcut, "The page-wide key that opens it: a letter or digit with a modifier, mod being ⌘ on Apple platforms and Ctrl elsewhere; nil drops it", default: "mod+k", allow_nil: true
     option :id, "The dialog's id, for a page with two searches", default: "lc-search"
     removed :prompt, "render the note in the block", "0.18.0"
-    removed :trigger, "trigger_label:", "0.18.0"
+    removed :trigger, "use trigger_label:", "0.18.0"
     # The names a shortcut's modifiers take in the hint a server renders.
     MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
   end
@@ -21,11 +21,14 @@ module Lostcoords::Ui
   module SearchGroup
     extend Component
     component slots: %w[search-group search-group-title]
+    argument :title, "The heading over its results"
   end
 
   module SearchResult
     extend Component
     component classes: %w[lc-search-result], slots: %w[search-result search-result-detail search-result-enter search-result-text search-result-title]
+    argument :title, "The result's main line"
+    argument :url, "Where it goes"
     option :detail, "A line of detail under the title"
     option :icon, "A Heroicon in a badge before it"
     option :keywords, "Words the browser filter matches without showing them"

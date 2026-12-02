@@ -1,14 +1,13 @@
-<%# locals: (id:, name:, title:, signature:, definition:, level: 3) %>
+<%# locals: (id:, title:, signature:, inputs:, level: 3) %>
 <div class="lc-stack">
   <%= lc_heading title, level:, size: :subheading, id:, anchor: true, class: "font-mono text-sm font-medium" %>
   <%= render "showcase/source_code", source: signature, id: "#{id}-signature", language: :ruby, label: "#{title} signature" %>
-  <% parameters = showcase_parameters(definition) %>
-  <% if parameters.any? %>
+  <% if inputs.any? %>
     <%= lc_table label: "#{title} inputs", class: "min-w-80" do %>
         <thead><tr><th scope="col">Input</th><th scope="col">Default</th><th scope="col">Values</th><th scope="col">Description</th></tr></thead>
         <tbody>
-          <% parameters.each do |parameter, default| %>
-            <tr><td class="align-top font-mono text-xs"><%= parameter %></td><td class="align-top font-mono text-xs"><%= default %></td><td class="align-top text-xs text-muted-foreground"><%= showcase_choices(name, definition, parameter) %></td><td class="align-top text-xs text-muted-foreground"><%= showcase_description(name, parameter) %></td></tr>
+          <% inputs.each do |input| %>
+            <tr><td class="align-top font-mono text-xs"><%= input.name %></td><td class="align-top font-mono text-xs"><%= input.default %></td><td class="align-top text-xs text-muted-foreground"><%= input.values || "—" %></td><td class="align-top text-xs text-muted-foreground"><%= input.doc %></td></tr>
           <% end %>
         </tbody>
     <% end %>

@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Breadcrumb
     extend Component
     component classes: %w[lc-breadcrumb], slots: %w[breadcrumb breadcrumb-item]
+    argument :items, "The trail, as [label, url] pairs; the last is the current page and needs no URL"
     option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.breadcrumb.label") }
   end
 

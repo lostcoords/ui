@@ -6,6 +6,9 @@ module Lostcoords::Ui
     component helpers: %i[lc_icon_button lc_icon_button_link_to lc_icon_button_to],
       classes: %w[lc-icon-button lc-icon-button--destructive lc-icon-button--ghost lc-icon-button--glass lc-icon-button--icon-lg lc-icon-button--icon-md lc-icon-button--icon-sm lc-icon-button--inset lc-icon-button--lg lc-icon-button--outline lc-icon-button--primary lc-icon-button--quiet lc-icon-button--secondary lc-icon-button--sm lc-icon-button--square],
       slots: %w[icon-button]
+    argument :label, "Its accessible name"
+    argument :url, "Where it goes, as for link_to and button_to", only: %i[lc_icon_button_link_to lc_icon_button_to]
+    argument :content, "Its content in place of icon:"
     option :icon, "A Heroicon name; a block renders other content instead, such as an avatar"
     option :size, "The button's size", Button.values(:size), default: :md
     option :icon_size, "The icon's size; size: by default", Button.values(:size), default: nil
@@ -14,7 +17,7 @@ module Lostcoords::Ui
     option :tone, "As on lc_button", Button.values(:tone)
     option :tooltip, "true shows the label on hover and keyboard focus; text shows that text and describes the button with it"
     option :form_attributes, "Attributes for button_to's form", default: {}, only: :lc_icon_button_to
-    removed :variant, "tone: :destructive", "0.18.0", value: :destructive
+    removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
   end
 
   module IconButtonHelper

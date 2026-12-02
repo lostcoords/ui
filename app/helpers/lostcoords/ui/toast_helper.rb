@@ -6,6 +6,7 @@ module Lostcoords::Ui
     component classes: %w[lc-toast lc-toast--destructive lc-toast--primary lc-toast--success lc-toast--warning],
       slots: %w[toast toast-action toast-close toast-message], controllers: %w[lc-toast],
       attributes: %w[data-lc-toast-announced data-lc-toast-remaining]
+    argument :message, "What it says; or pass a block"
     # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
     READING_TIME = { base: 2000, per_character: 70, min: 5000, max: 10_000 }.freeze
     option :tone, "Its colour role and icon", Alert::ICONS.keys, default: :success

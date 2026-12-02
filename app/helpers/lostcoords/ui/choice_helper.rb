@@ -17,6 +17,8 @@ module Lostcoords::Ui
   module Checkbox
     extend Component
     component classes: %w[lc-checkbox lc-checkbox--round], slots: %w[checkbox-input]
+    argument :label, "The label's text; nil renders the control in a label that is only its hit area, which then needs aria: { label: }"
+    argument :block, "Content under the label of a card, such as a preview"
     Choice.input_options(self, value: "1")
     flag :card, "Draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label"
     option :shape, "round is a 22px circle, for rows you include or select", %i[square round]
@@ -25,6 +27,8 @@ module Lostcoords::Ui
   module Radio
     extend Component
     component classes: %w[lc-radio], slots: %w[radio-input]
+    argument :label, "As on lc_checkbox"
+    argument :block, "As on lc_checkbox"
     Choice.input_options(self, value: nil)
     flag :card, "As on lc_checkbox"
   end
@@ -32,6 +36,7 @@ module Lostcoords::Ui
   module Switch
     extend Component
     component classes: %w[lc-switch], variables: %w[--lc-switch-thumb --lc-switch-track]
+    argument :label, "The label's text"
     Choice.input_options(self, value: "1")
   end
 
@@ -42,13 +47,8 @@ module Lostcoords::Ui
   end
 
   module ChoiceHelper
-    # A native checkbox with its label. unchecked_value: submits a value when unchecked, like Rails'
-    # check_box; pass nil to omit it. hint: sits under the label and describes the control; error: does
-    # too and marks it invalid. card: true draws the whole label as a selectable tile, for plan or
-    # theme pickers, and a block adds content under the label, such as a preview. The control is named
-    # by the label's text alone when it has an id: or a name:.
-    # A nil label renders the checkbox in a label that is only its hit area, for a row selector the
-    # row labels, which then needs aria: { label: } or aria: { labelledby: }.
+    # A native checkbox with its label. The control is named by the label's text alone when it has
+    # an id: or a name:. A nil label is for a row selector the row labels.
     def lc_checkbox(label, **options, &block)
       Checkbox.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, card:, shape: }, attributes ]
       input = { type: "checkbox", name: name, value: value, checked: checked, class: lc_class("lc-checkbox", (shape unless shape == :square)) }

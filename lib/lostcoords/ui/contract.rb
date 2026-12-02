@@ -3,9 +3,9 @@ require "json"
 module Lostcoords::Ui
   # What an app may hook into from its own markup, CSS and JavaScript: the kit's classes and
   # utilities, part slots, --lc-* variables, data-lc-* attributes, controllers and events. It is the
-  # surface every component declares (Lostcoords::Ui::Component), pinned by test/contract.json and
-  # published at /contract.json, so a change to any of it is a visible diff. An app checks itself
-  # against it with assert_lc_contract (lostcoords/ui/test/contract_assertions).
+  # surface every component declares (Lostcoords::Ui::Component), which a test holds to the names
+  # the source uses, and the docs publish it at /contract.json. An app checks itself against it
+  # with assert_lc_contract (lostcoords/ui/test/contract_assertions).
   module Contract
     extend self
 

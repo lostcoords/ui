@@ -5,6 +5,9 @@ module Lostcoords::Ui
     option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.toc.label") }
     option :headings, "Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block"
     option :levels, "The heading levels headings: lists, the deeper ones nested", default: 2..3
+    argument :label, "The entry's text", only: :link
+    argument :url, "An in-page anchor, such as \"#usage\"", only: :link
+    flag :indent, "Nests the entry under the one above it", only: :link
   end
 
   module TocHelper

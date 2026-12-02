@@ -6,6 +6,7 @@ module Lostcoords::Ui
     option :glass, "The scrolled bar's glass: thick for a bar as wide as the page, bar for one narrower, which reads as a floating pill", %i[thick bar]
     option :bar_attributes, "Attributes for the bar, such as a max width", default: {}
     option :transition_name, "Names it for a view transition while one runs, so it stays put as the page changes; a named element is a backdrop root, so the name applies only then"
+    argument :attributes, "lc_nav_list's options; the label is \"Main\" unless given", only: :nav
   end
 
   module AppHeaderHelper

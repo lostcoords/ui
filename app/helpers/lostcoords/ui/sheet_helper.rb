@@ -9,8 +9,8 @@ module Lostcoords::Ui
     option :detents, "Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it",
       [ :fit, :large, %i[medium large] ]
     option :size, "Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours", Dialog.values(:size), default: nil
-    removed :anchored, "lc_picker_panel", "0.18.0"
-    removed :surface, "the sheet's own surface", "0.18.0"
+    removed :anchored, "use lc_picker_panel", "0.18.0"
+    removed :surface, "a sheet has one surface", "0.18.0"
   end
 
   module SheetHelper

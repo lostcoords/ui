@@ -31,7 +31,7 @@ module Lostcoords::Ui
     end
 
     test "tabs are horizontal and activate on focus; the removed options say so" do
-      assert_match(/orientation: was removed in 0\.18\.0; use tabs are horizontal/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", orientation: :vertical) { |tabs| tabs.panel("A") { "1" } } }.message)
+      assert_match(/orientation: was removed in 0\.18\.0; tabs are horizontal/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", orientation: :vertical) { |tabs| tabs.panel("A") { "1" } } }.message)
       assert_match(/activation: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", activation: :manual) { |tabs| tabs.panel("A") { "1" } } }.message)
     end
 

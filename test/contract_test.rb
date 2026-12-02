@@ -5,23 +5,9 @@ module Lostcoords::Ui
   class ContractTest < ActiveSupport::TestCase
     include Test::ContractAssertions
 
-    PINNED = Engine.root.join("test/contract.json")
-
-    # A change here is a change to what apps hook into: say so in CHANGELOG.md, then run
-    # UPDATE_CONTRACT=1 bin/rails test test/contract_test.rb.
-    test "the published contract is the pinned one" do
-      PINNED.write(Contract.to_json) if ENV["UPDATE_CONTRACT"]
-      pinned = JSON.parse(PINNED.read)
-      current = JSON.parse(Contract.to_json)
-
-      current.each_key do |kind|
-        assert_equal [], current[kind] - pinned[kind], "#{kind} added without updating test/contract.json"
-        assert_equal [], pinned[kind] - current[kind], "#{kind} removed: a breaking change, list it in CHANGELOG.md and update test/contract.json"
-      end
-    end
-
     # The components' declarations are the contract, so the source must use what they list and
-    # nothing else: a new slot, variable or event needs its line in its component's declaration.
+    # nothing else. A new class, slot, variable or event needs its name in its component's
+    # declaration, and that line's diff is the change to say in CHANGELOG.md.
     test "the source uses exactly the names the components declare" do
       Component::KINDS.each do |kind|
         found = Source.public_send(kind)

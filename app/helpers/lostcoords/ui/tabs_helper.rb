@@ -6,6 +6,8 @@ module Lostcoords::Ui
     option :label, "Names the tab list", required: true
     option :selected, "The value (or label) of the tab shown first; the first by default"
     option :list_attributes, "Attributes for the tab list", default: {}
+    argument :label, "The tab's text", only: :panel
+    option :value, "What selected: and lc-tabs:change call it; its label by default", only: :panel
     removed :orientation, "tabs are horizontal", "0.18.0"
     removed :activation, "tabs activate on focus", "0.18.0"
   end

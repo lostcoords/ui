@@ -14,8 +14,10 @@ module Lostcoords::Ui
         option :hint, "nil means none", default: "Hint", allow_nil: true
         flag :block, "Fills its row"
         option :form_attributes, "Only the form helper's", default: {}, only: :lc_sample_to
-        removed :ghost, "variant: :dashed", "0.18.0"
-        removed :size, "size: :md", "0.18.5", value: :xxl
+        argument :label, "A part's argument", only: :item
+        option :size, "A part's own size", %i[lg xl], only: :item
+        removed :ghost, "use variant: :dashed", "0.18.0"
+        removed :size, "sizes stop at lg", "0.18.5", value: :xxl
       end
     end
     teardown { Component.all.delete(@sample) }
@@ -44,15 +46,28 @@ module Lostcoords::Ui
 
     test "a removed option or value raises with its replacement" do
       assert_equal "ghost: was removed in 0.18.0; use variant: :dashed", assert_raises(ArgumentError) { @sample.parse(label: "A", ghost: true) }.message
-      assert_equal "size: :xxl was removed in 0.18.5; use size: :md", assert_raises(ArgumentError) { @sample.parse(label: "A", size: :xxl) }.message
-      assert_match "| `lc_sample(size: :xxl)` | `size: :md` |", Component.migration_table("0.18.5")
+      assert_equal "size: :xxl was removed in 0.18.5; sizes stop at lg", assert_raises(ArgumentError) { @sample.parse(label: "A", size: :xxl) }.message
     end
 
-    test "every helper belongs to one component, and every component's options have a line of docs" do
-      helpers = Helpers.ancestors.grep(Module).select { |helper| helper.name&.end_with?("Helper") }.flat_map(&:public_instance_methods).grep(/\Alc_/) - %i[lc_tw]
-      helpers.each { |helper| assert Component.for(helper), "#{helper} has no component" }
+    test "a part's options are its own, parsed under its name" do
+      assert_equal [ { size: :lg }, { id: "x" } ], @sample.parse({ id: "x" }, :item)
+      assert_equal "ghost: was removed in 0.18.0; use variant: :dashed", assert_raises(ArgumentError) { @sample.parse({ ghost: true }, :item) }.message
+      assert_equal %i[label], @sample.arguments_for(:item).map(&:name)
+      assert_empty @sample.arguments_for(:lc_sample)
+    end
+
+    test "every helper belongs to one component, which documents each option and each positional argument" do
+      helpers = Helpers.ancestors.grep(Module).select { |helper| helper.name&.end_with?("Helper") }.flat_map(&:public_instance_methods).grep(/\Alc_/)
+      helpers.each do |helper|
+        owners = Component.all.select { |component| component.helpers.include?(helper) }
+        assert_equal 1, owners.size, "#{helper} belongs to #{owners.size} components"
+        parameters = Helpers.instance_method(helper).parameters
+        positional = parameters.filter_map { |kind, name| name if %i[req opt rest].include?(kind) }
+        described = owners.first.arguments_for(helper).map(&:name) - [ :attributes, :block, parameters.assoc(:block)&.last ]
+        assert_equal positional, described, "#{helper}'s positional arguments and its component's argument lines"
+      end
       (Component.all - [ @sample ]).each do |component|
-        component.options.each_value { |option| assert option.doc.present?, "#{component}##{option.name} has no doc" }
+        (component.options + component.arguments_for).each { |declared| assert declared.doc.present?, "#{component}##{declared.name} has no doc" }
       end
     end
   end

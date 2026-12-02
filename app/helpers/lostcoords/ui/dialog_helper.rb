@@ -7,6 +7,8 @@ module Lostcoords::Ui
       slots: %w[dialog dialog-body dialog-close dialog-content dialog-description dialog-dismiss dialog-footer dialog-header dialog-title dialog-trigger],
       variables: %w[--lc-dialog-origin --lc-dialog-width], attributes: %w[data-lc-dialog data-lc-dialog-context data-lc-dialog-open],
       controllers: %w[lc-dialog], events: %w[lc-dialog:close lc-dialog:open]
+    argument :label, "The button's text; \"Cancel\" by default", only: :close
+    argument :attributes, "lc_button's options; the variant is secondary unless given", only: :close
     option :id, "The dialog's id", required: true
     option :title, "The heading that names it", required: true
     option :description, "A line under the title that describes it"

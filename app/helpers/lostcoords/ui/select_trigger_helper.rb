@@ -5,6 +5,8 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-select-trigger lc-select-trigger--block lc-select-trigger--field lc-select-trigger--ghost lc-select-trigger--lg lc-select-trigger--sm],
       slots: %w[select-trigger select-trigger-content select-trigger-label select-trigger-value]
+    argument :value, "The value it shows, which truncates"
+    argument :content, "Its content in place of the value, such as a flag and a code"
     option :label, "What the value is (\"Currency\"), so the name reads \"Currency: EUR\"; inside lc_field the field's label names it instead"
     option :popup, "What opens: menu for a short list that applies at once (aria-expanded), dialog for a long or searchable one", %i[menu dialog], required: true
     option :variant, "filled is the picker pill, for a toolbar, header or sheet; field reads as a form field; ghost has no fill until hovered or open, for a title or nav label", %i[filled field ghost]

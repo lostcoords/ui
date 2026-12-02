@@ -3,6 +3,8 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-avatar lc-avatar--2xl lc-avatar--color lc-avatar--lg lc-avatar--ring lc-avatar--sm lc-avatar--xl lc-avatar--xs], slots: %w[avatar avatar-image avatar-initials],
       variables: %w[--lc-avatar-bg --lc-avatar-border --lc-avatar-color --lc-avatar-font-size --lc-avatar-ring-gap --lc-avatar-size --lc-avatar-tracking]
+    argument :name, "The person's name: the accessible name, and where the initials come from"
+    argument :block, "Its content in place of the initials, such as an emoji"
     option :initials, "Sets the initials, which otherwise come from the name"
     option :src, "A photo laid over the initials, which show while it loads and if it fails"
     option :color, "A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color"
@@ -11,9 +13,9 @@ module Lostcoords::Ui
     option :as, "button makes the avatar the control, such as a picker's trigger; it needs a name", %i[span button]
     option :image_attributes, "Attributes for the photo, such as loading: \"lazy\"", default: {}
     removed :alt, "the name is the first argument", "0.18.0"
-    removed :ink, "color:", "0.18.0"
-    removed :linked, "ring: true", "0.18.0"
-    removed :size, 'size: :"2xl"', "0.18.0", value: :xxl
+    removed :ink, "use color:", "0.18.0"
+    removed :linked, "use ring: true", "0.18.0"
+    removed :size, 'use size: :"2xl"', "0.18.0", value: :xxl
     # Scripts written without spaces between words, where one character stands for the name.
     UNSPACED = /\p{Han}|\p{Hiragana}|\p{Katakana}|\p{Hangul}/
   end
@@ -26,12 +28,13 @@ module Lostcoords::Ui
     option :overlap, "sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text", %i[md sm]
     option :label, "Names the group (\"Alex, Sam and Jamie\")"
     option :row_attributes, "Attributes for the inner row that overlaps the avatars, such as a controller target", default: {}
-    removed :compact, "size: :sm", "0.18.0"
+    removed :compact, "use size: :sm", "0.18.0"
   end
 
   module AvatarBadge
     extend Component
     component classes: %w[lc-avatar-badge lc-avatar-badge--control lc-avatar-badge--md lc-avatar-badge--sm], slots: %w[avatar-badge]
+    argument :icon, "A Heroicon name"
     option :label, "Names it; a control needs one, and a mark without one is hidden"
     option :as, "span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus", %i[span button label]
     option :size, "sm for a mark, md for a control", %i[sm md], default: nil

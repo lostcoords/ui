@@ -13,6 +13,7 @@ module Lostcoords::Ui
     extend Component
     component helpers: %i[lc_menu_option lc_menu_radio lc_menu_checkbox], classes: %w[lc-menu-item lc-menu-item--destructive],
       slots: %w[menu-item menu-item-check menu-item-hint menu-item-label menu-item-leading]
+    argument :label, "Its text; or pass a block"
     option :checked, "Whether it is chosen", [ true, false ], required: true, only: %i[lc_menu_radio lc_menu_checkbox]
     option :value, "Sent with lc-menu:choose", only: :lc_menu_radio
     option :href, "Makes it a link, or with method: a form's button", only: %i[lc_menu_option lc_menu_radio]
@@ -24,22 +25,21 @@ module Lostcoords::Ui
     option :method, "Submits with this HTTP method, as button_to does", only: %i[lc_menu_option lc_menu_radio]
     option :params, "button_to's params", default: {}, only: %i[lc_menu_option lc_menu_radio]
     option :form_attributes, "Attributes for button_to's form", default: {}, only: %i[lc_menu_option lc_menu_radio]
-    removed :checkbox, "lc_menu_checkbox", "0.18.0"
+    removed :checkbox, "use lc_menu_checkbox", "0.18.0"
   end
 
   module MenuGroup
     extend Component
     component slots: %w[menu-group menu-group-label]
+    argument :label, "The heading over its options"
     option :id, "The group's id, which its label's id starts from", required: true
   end
 
   module MenuHelper
     # A button that opens a menu of actions: the block's lc_menu_option, lc_menu_radio,
-    # lc_menu_checkbox and lc_menu_group. trigger: :icon renders a quiet icon button named by label;
-    # rendered HTML becomes the content of a custom trigger, also named by label; trigger: false
-    # renders the panel alone, for a host that wires its own triggers. The default :button trigger
-    # is the label, then a chevron that turns while open. It names an action menu; a trigger that
-    # shows a value is lc_select_trigger in a trigger part: `menu.trigger { |attrs| … }`.
+    # lc_menu_checkbox and lc_menu_group. The default trigger is the label, then a chevron that
+    # turns while open. It names an action menu; a trigger that shows a value is lc_select_trigger
+    # in a trigger part: `menu.trigger { |attrs| … }`.
     # lc-menu:before-open fires on the host before the menu opens, with { panel, opener }: a
     # listener can fill the panel then, or cancel the event to keep it shut.
     def lc_menu(**options, &block)

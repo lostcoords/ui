@@ -5,6 +5,7 @@ module Lostcoords::Ui
   module Form
     extend Component
     component helpers: %i[lc_form_with], classes: %w[lc-form]
+    argument :attributes, "form_with's own options, such as model: and url:"
     flag :card, "Makes the form the card, so it needs no wrapper element"
     option :padding, "The card's padding, as on lc_card", Card.values(:padding)
     option :gap, "Makes the form a stack with this gap, as on lc_stack; inset on a card by default", Stack::GAPS, default: nil

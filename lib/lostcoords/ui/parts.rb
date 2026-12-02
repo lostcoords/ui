@@ -82,9 +82,9 @@ module Lostcoords::Ui
       end
 
       # A button that closes the dialog: "Cancel" unless given a label.
-      def close(label = nil, variant: :secondary, **attributes)
+      def close(label = nil, **options)
         label ||= view.send(:lc_t, "lostcoords.ui.dialog.cancel")
-        view.lc_button(label, variant: variant, **attrs({ data: { action: @close_action, slot: "dialog-close" } }, attributes))
+        view.lc_button(label, **attrs({ variant: :secondary, data: { action: @close_action, slot: "dialog-close" } }, options))
       end
     end
 
@@ -124,7 +124,8 @@ module Lostcoords::Ui
       end
 
       # Records a panel; lc_tabs renders the tab list and panels after the block.
-      def panel(label, value: nil, **attributes, &block)
+      def panel(label, **options, &block)
+        Lostcoords::Ui::Tabs.parse(options, :panel) => [ { value: }, attributes ]
         value = (value || label).to_s
         raise ArgumentError, "tab label must not be blank" if label.blank?
         raise ArgumentError, "duplicate tab value: #{value}" if @panels.any? { |panel| panel.value == value }
@@ -151,12 +152,10 @@ module Lostcoords::Ui
     end
 
     class NavList < Base
-      # current: marks the page the reader is on with aria-current="page"; left out, the link is
-      # current when its URL is the page's. A current link's icon turns solid, so the page reads by
-      # shape as well as by fill and weight. icon: names an icon before the label and count: shows a
-      # muted number after it; a block replaces them, as in `nav.link(url) { … }`.
-      def link(label = nil, url = nil, icon: nil, current: :auto, count: nil, **attributes, &block)
-        Lostcoords::Ui::NavList.refuse_removed!(attributes)
+      # A current link's icon turns solid, so the page reads by shape as well as by fill and weight.
+      # A block replaces the icon, label and count, as in `nav.link(url) { … }`.
+      def link(label = nil, url = nil, **options, &block)
+        Lostcoords::Ui::NavList.parse(options, :link) => [ { icon:, current:, count: }, attributes ]
         url = label if block
         raise ArgumentError, "nav link needs a URL" if url.blank?
 
@@ -188,8 +187,8 @@ module Lostcoords::Ui
     end
 
     class Toc < Base
-      # url: an in-page anchor such as "#usage". indent: true nests the entry under the one above it.
-      def link(label, url, indent: false, **attributes)
+      def link(label, url, **options)
+        Lostcoords::Ui::Toc.parse(options, :link) => [ { indent: }, attributes ]
         view.send(:lc_label!, label, :label)
         raise ArgumentError, "toc link needs an anchor URL, such as \"#usage\"" unless url.to_s.match?(/#./)
 
@@ -206,8 +205,8 @@ module Lostcoords::Ui
 
       # A row of links with a sliding indicator; yields the lc_nav_list builder. Hide it on phones
       # with class: "max-sm:hidden" when a dock or menu carries the same links.
-      def nav(label: view.send(:lc_t, "lostcoords.ui.app_header.navigation"), **attributes, &block)
-        view.lc_nav_list(label: label, layout: :row, **attributes, &block)
+      def nav(**options, &block)
+        view.lc_nav_list(label: view.send(:lc_t, "lostcoords.ui.app_header.navigation"), layout: :row, **options, &block)
       end
 
       # Controls at the end of the bar, such as search, a theme switch or an account menu.
@@ -218,13 +217,14 @@ module Lostcoords::Ui
 
     class Dock < Base
       # The primary destinations, each icon above its label; yields the lc_nav_list builder.
-      def nav(label:, **attributes, &block)
-        view.lc_nav_list(label: label, layout: :row, dock: true, **attributes, &block)
+      def nav(**options, &block)
+        view.lc_nav_list(layout: :row, dock: true, **options, &block)
       end
 
       # A round button at the end of the dock whose actions fan out above it. It yields a builder:
       # `menu.action "New note", icon: "pencil-square"`.
-      def menu(label:, icon: "plus", id: nil, **attributes, &block)
+      def menu(**options, &block)
+        Lostcoords::Ui::Dock.parse(options, :menu) => [ { label:, icon:, id: }, attributes ]
         view.send(:lc_label!, label, :label)
         raise ArgumentError, "dock menu needs a block" unless block
 
@@ -243,7 +243,8 @@ module Lostcoords::Ui
       end
 
       # A round button at the end of the dock that does one thing: a link with href:, or a button.
-      def action(label, icon:, href: nil, **attributes)
+      def action(label, **options)
+        Lostcoords::Ui::Dock.parse(options, :action) => [ { icon:, href: }, attributes ]
         view.send(:lc_label!, label, :label)
         defaults = { class: view.send(:lc_glass_classes, :disc, :thick), aria: { label: label }, data: { slot: "dock-button" } }
         content = view.lc_icon(icon)
@@ -257,10 +258,10 @@ module Lostcoords::Ui
         @count = 0
       end
 
-      # An action that fans out above the dock's button: a link with href:, or a button; pass
-      # data: { action: "…" } for your controller. primary: true fills the main one. The menu closes
-      # after it runs.
-      def action(label, icon:, href: nil, primary: false, **attributes)
+      # An action that fans out above the dock's button; pass data: { action: "…" } for your
+      # controller. The menu closes after it runs.
+      def action(label, **options)
+        Lostcoords::Ui::Dock.parse(options, :menu_action) => [ { icon:, href:, primary: }, attributes ]
         view.send(:lc_label!, label, :label)
         @count += 1
         defaults = { role: "menuitem", tabindex: -1, style: "--_lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary), action: "click->lc-menu#close" } }

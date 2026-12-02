@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-icon-badge lc-icon-badge--circle lc-icon-badge--destructive lc-icon-badge--lg lc-icon-badge--plain lc-icon-badge--primary lc-icon-badge--sm lc-icon-badge--success lc-icon-badge--warning lc-icon-badge--xl],
       slots: %w[icon-badge], variables: %w[--lc-icon-badge-font-size --lc-icon-badge-size]
+    argument :content, "An emoji or a short text; or pass icon:, or a block"
     option :icon, "A Heroicon name; content or a block takes an emoji or a glyph of your own"
     option :size, "A name, or any step of the spacing scale (7); it sets --lc-icon-badge-size and the glyph is a share of it", [ :sm, :md, :lg, :xl, Numeric ], default: :md
     option :shape, "plain drops the tile, so the glyph is the badge, as at the start of a list row", %i[square circle plain]

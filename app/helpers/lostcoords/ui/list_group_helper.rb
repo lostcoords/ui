@@ -4,6 +4,7 @@ module Lostcoords::Ui
   module ListSection
     extend Component
     component classes: %w[lc-list-section], slots: %w[list-section list-heading list-footnote]
+    argument :heading, "The heading over the group"
     option :footnote, "A note under the group"
     option :level, "The heading's level", Heading.values(:level)
   end
@@ -18,6 +19,8 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-list-row lc-list-row--destructive lc-list-row--padding-none],
       slots: %w[list-row list-icon list-text list-title list-subtitle list-link]
+    argument :title, "The row's main line; without one the block is the whole row"
+    argument :block, "The row's trailing content, or all of it without a title"
     option :subtitle, "A second line under the title"
     option :icon, "A Heroicon name, or your own markup such as a logo"
     option :href, "Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a>"
@@ -26,13 +29,14 @@ module Lostcoords::Ui
     flag :collapsible, "Makes a titled row a disclosure: the row is its summary with a chevron that turns, and the block opens below it"
     flag :open, "Starts a collapsible row open"
     option :as, "The row's element otherwise, such as :label around a switch or :button for a row that is one action", default: :div
-    removed :choice, "lc_list_choice", "0.18.0"
-    removed :padded, "padding: :none", "0.18.0"
+    removed :choice, "use lc_list_choice", "0.18.0"
+    removed :padded, "use padding: :none", "0.18.0"
   end
 
   module ListChoice
     extend Component
     component classes: %w[lc-list-choice], slots: %w[list-check]
+    argument :title, "The row's main line; or pass a block"
     option :name, "The input's name", required: true
     option :value, "The input's value", required: true
     flag :checked, "Starts chosen"
@@ -45,16 +49,20 @@ module Lostcoords::Ui
   module ListField
     extend Component
     component classes: %w[lc-list-field], slots: %w[list-field list-field-grid list-field-label list-field-text]
+    argument :label, "The label column's text, which names the control"
+    argument :block, "The control"
     option :icon, "Stands for the label in a narrow row; the label stays the accessible name"
     option :id, "Makes the label a <label> for the control with this id"
     option :variant, "plain drops the row's panel, for a field drawn inside another element, such as a collapsible's summary", %i[surface plain]
     option :as, "fieldset names a group of controls with a legend; span sits inside phrasing content", %i[div fieldset span]
-    removed :surface, "variant: :plain", "0.18.0"
+    removed :surface, "use variant: :plain", "0.18.0"
   end
 
   module ListItem
     extend Component
     component classes: %w[lc-list-item lc-list-item--destructive], slots: %w[list-item]
+    argument :title, "Its main line"
+    argument :block, "Its trailing content"
     option :subtitle, "As on lc_list_row"
     option :icon, "As on lc_list_row"
     option :link, "Links the title to this URL and stretches the link over the row it sits in"

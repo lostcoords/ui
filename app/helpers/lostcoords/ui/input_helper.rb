@@ -15,7 +15,7 @@ module Lostcoords::Ui
     option :leading, "Text or markup inside the field's start, such as a currency symbol"
     option :trailing, "Text or markup inside the field's end, such as a unit or a clear button"
     option :wrapper_attributes, "With icon:, leading: or trailing: the field is a span around the input: these go to it, and hidden: moves to it", default: {}
-    removed :plain, "variant: :plain", "0.18.0"
+    removed :plain, "use variant: :plain", "0.18.0"
     # What each type means for the keyboard and for autofill; a caller's attributes win.
     TYPE_DEFAULTS = {
       email: { autocapitalize: "none", spellcheck: false, autocomplete: "email" },

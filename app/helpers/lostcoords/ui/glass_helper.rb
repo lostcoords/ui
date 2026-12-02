@@ -6,7 +6,7 @@ module Lostcoords::Ui
     option :shape, "Its form; menu and picker lift further and go solid on phones, hud is the inverted glass of a toast", %i[bar panel disc menu picker hud]
     option :variant, "thick is nearly opaque on phones, for a bar that text scrolls under", %i[regular thick]
     option :as, "The element", default: :div
-    removed :thick, "variant: :thick", "0.18.0"
+    removed :thick, "use variant: :thick", "0.18.0"
   end
 
   module GlassHelper
