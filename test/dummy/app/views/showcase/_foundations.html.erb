@@ -57,6 +57,25 @@
       </tbody>
     <% end %>
   <% end %>
+  <%= lc_section title: "Lay out phone first", id: "breakpoints", anchor: true do %>
+    <%= lc_text tone: :muted do %>
+      Base styles are the phone layout, and Tailwind's named breakpoints add to it. Each one means one thing.
+      A component whose layout follows its own width, such as a list row, asks its container instead, so a list in a desktop sheet lays out as it does on a phone.
+    <% end %>
+    <%= lc_table label: "Breakpoints" do %>
+      <thead><tr><th scope="col">Width</th><th scope="col">What changes</th></tr></thead>
+      <tbody>
+        <% [ ["Below sm (40rem)", "The phone layout: dialogs and pickers are sheets, a dock holds the navigation, pickers fill the width."],
+             ["sm and up", "The wide layout: dialogs and pickers open beside what opened them, and the header holds the navigation."],
+             ["md (48rem) and lg (64rem)", "Page layout only, such as columns and an aside. No component changes its behaviour here."] ].each do |width, text| %>
+          <tr><td class="align-top whitespace-nowrap"><%= width %></td><td class="text-sm text-muted-foreground"><%= text %></td></tr>
+        <% end %>
+      </tbody>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Use the variants (<code>sm:</code>, <code>@variant sm</code>), never a number. JavaScript reads the same <code>--breakpoint-sm</code>.
+    <% end %>
+  <% end %>
   <%= lc_section title: "Theme colors", id: "tokens", anchor: true do %>
     <%= lc_text tone: :muted do %>
       These eleven colors are the everyday theme settings. Defaults work without overrides.

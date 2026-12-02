@@ -1,5 +1,9 @@
-// Below the sm breakpoint a dialog is a sheet, as the phone variant in utilities.css says.
-export const PHONE_QUERY = "(width < 40rem)"
+// The phone layout: below the sm breakpoint, where a dialog is a sheet. The width is the
+// --breakpoint-sm token the CSS's sm: and max-sm: variants use (theme.css), so the two agree.
+const sm =
+  globalThis.document &&
+  getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-sm").trim()
+export const PHONE_QUERY = `(width < ${sm || "40rem"})`
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
 
 export function isSheetViewport() {

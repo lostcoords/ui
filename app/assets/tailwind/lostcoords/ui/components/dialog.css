@@ -24,7 +24,7 @@
       display 200ms allow-discrete,
       overlay 200ms allow-discrete;
 
-    @media (width >= 40rem) {
+    @variant sm {
       inline-size: min(var(--lc-dialog-width), calc(100vw - --spacing(8)));
       max-block-size: calc(100dvh - --spacing(8));
 
@@ -87,7 +87,7 @@
   .lc-dialog--context, .lc-dialog--anchored {
     --_lc-dialog-from: scale(0.96);
 
-    @media (width >= 40rem) {
+    @variant sm {
       transform-origin: var(--lc-dialog-origin, center);
 
       /* Held by its top edge, or by its bottom edge when it opened from low on the screen. */
@@ -108,7 +108,7 @@
     }
   }
 
-  @media (width >= 40rem) {
+  @variant sm {
     .lc-dialog--anchored[data-anchored][open]:not([data-closing])::backdrop {
       background: transparent;
       backdrop-filter: none;
@@ -131,14 +131,13 @@
     flex-direction: column;
     gap: var(--spacing-inset);
     min-block-size: 0;
-    padding: var(--spacing-inset);
+    padding: 0 var(--spacing-inset) var(--spacing-inset);
 
-    @media (width >= 40rem) {
+    @variant sm {
       block-size: 100%;
       max-block-size: inherit;
+      padding-block-start: var(--spacing-inset);
     }
-
-    @media (width < 40rem) { padding-block-start: 0; }
   }
 
   [data-slot="dialog-header"] {
@@ -155,11 +154,12 @@
       min-inline-size: 0;
     }
 
-    @media (width >= 40rem) {
+    @variant sm {
       & > .lc-sheet-close { margin: calc(--theme(--spacing-tight inline) * -1) calc(--theme(--spacing-related inline) * -1) 0 0; }
     }
 
-    @media (width < 40rem) {
+    /* exception: the phone sheet's header re-lays the dialog's own, which a host restyles. */
+    @variant max-sm {
       position: sticky;
       inset-block-start: 0;
       z-index: var(--z-index-sticky);
@@ -188,7 +188,7 @@
 
     & > * { flex-shrink: 0; }
 
-    @media (width >= 40rem) {
+    @variant sm {
       overflow-y: auto;
       overscroll-behavior: contain;
     }
@@ -222,11 +222,12 @@
       gap: --theme(--spacing-related inline);
     }
 
-    @media (width >= 40rem) {
+    @variant sm {
       & > .lc-sheet-close { display: none; }
     }
 
-    @media (width < 40rem) {
+    /* exception: the phone sheet's header re-lays the confirm dialog's own, which a host restyles. */
+    @variant max-sm {
       padding-block-start: 0;
 
       & > [data-slot="confirm-dialog-header"] {

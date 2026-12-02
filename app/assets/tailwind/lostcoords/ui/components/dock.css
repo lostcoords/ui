@@ -18,15 +18,18 @@
   /* Not while the on-screen keyboard is open (helpers/keyboard): the dock has gone. */
   :root:not([data-lc-keyboard-open]):has(.lc-dock:not([hidden], [class*="lc-dock--until"]), .lc-nav-list--dock:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
 
-  @media (width < 40rem) {
+  /* exception: lc_dock(until:) and a docked nav list show below their breakpoint. */
+  @variant max-sm {
     :root:not([data-lc-keyboard-open]):has(.lc-dock--until-sm:not([hidden]), .lc-nav-list--dock-sm:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
   }
 
-  @media (width < 48rem) {
+  /* exception: as above, below md. */
+  @variant max-md {
     :root:not([data-lc-keyboard-open]):has(.lc-dock--until-md:not([hidden]), .lc-nav-list--dock-md:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
   }
 
-  @media (width < 64rem) {
+  /* exception: as above, below lg. */
+  @variant max-lg {
     :root:not([data-lc-keyboard-open]):has(.lc-dock--until-lg:not([hidden]), .lc-nav-list--dock-lg:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
   }
 }
@@ -100,9 +103,9 @@
   }
 
   /* The dock leaves the layout from its breakpoint up, and while the keyboard is open. */
-  @media (width >= 40rem) { .lc-dock--until-sm { display: none; } }
-  @media (width >= 48rem) { .lc-dock--until-md { display: none; } }
-  @media (width >= 64rem) { .lc-dock--until-lg { display: none; } }
+  @variant sm { .lc-dock--until-sm { display: none; } }
+  @variant md { .lc-dock--until-md { display: none; } }
+  @variant lg { .lc-dock--until-lg { display: none; } }
   :root[data-lc-keyboard-open] .lc-dock { display: none; }
 
   /* The menu's actions, in the top layer above its button (place() puts them there): a column that

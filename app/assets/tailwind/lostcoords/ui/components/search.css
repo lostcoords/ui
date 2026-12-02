@@ -40,14 +40,16 @@
 
       @apply text-caption;
 
-      @media (any-pointer: fine) and (width >= 40rem) { display: inline; }
+      @media (any-pointer: fine) { @variant sm { display: inline; } }
     }
 
     /* The bar grows out of the trigger, so the trigger steps aside while search is open. */
     [data-slot="search"][data-open] & { opacity: 0; }
 
-    /* On phones it is a plain icon button, like the ones beside it in a bar. */
-    @media (width < 40rem) {
+    /* On phones it is a plain icon button, like the ones beside it in a bar.
+       exception: the pill is the trigger's own look, which a host restyles; the phone's icon button
+       sets the pill aside. */
+    @variant max-sm {
       justify-content: center;
       inline-size: var(--spacing-control-sm);
       padding-inline: 0;
@@ -62,8 +64,7 @@
       & > span { @apply sr-only; }
     }
 
-    @media (width >= 40rem) { inline-size: calc(var(--spacing) * 64); }
-    @media (width >= 80rem) { inline-size: calc(var(--spacing) * 84); }
+    @variant sm { inline-size: calc(var(--spacing) * 64); }
   }
 
   .lc-search {
@@ -105,7 +106,7 @@
     gap: --theme(--spacing-heading inline);
     margin: 0;
 
-    @media (width >= 40rem) {
+    @variant sm {
       & > [data-slot="search-cancel"] { display: none; }
     }
   }
@@ -120,7 +121,7 @@
     padding-inline: --spacing(5) --spacing(2);
     cursor: text;
 
-    @media (width >= 40rem) { min-block-size: --spacing(16); }
+    @variant sm { min-block-size: --spacing(16); }
 
     & > svg {
       flex-shrink: 0;
@@ -154,7 +155,7 @@
       max(--theme(--spacing-heading inline), env(safe-area-inset-top))
       max(--theme(--spacing-heading inline), env(safe-area-inset-bottom));
 
-    @media (width >= 40rem) { padding-block-start: 14vh; }
+    @variant sm { padding-block-start: 14vh; }
   }
 
   .lc-search-input::-webkit-search-cancel-button {
@@ -170,7 +171,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
 
-    @media (width >= 40rem) { max-block-size: min(60dvh, calc(var(--spacing) * 136)); }
+    @variant sm { max-block-size: min(60dvh, calc(var(--spacing) * 136)); }
   }
 
   [data-slot="search-empty"] {

@@ -313,8 +313,55 @@ def unlayered_rule_violations(files)
   end
 end
 
+# Breakpoints (utilities.css): Tailwind's named ones only, mobile-first, and container queries for
+# the components whose layout follows their own width.
+# - A width media query names its breakpoint (@variant sm, sm:), never a number.
+# - A max-* or `width <` query, viewport or container, says why it isn't mobile-first in an
+#   `exception:` comment on its line or just above, or follows one that does.
+# - The container-query components ask their container; a viewport query there is an exception too.
+CONTAINER_QUERY_COMPONENTS = %w[card list-group row-link description-list field picker-panel feedback].
+  map { |name| "app/assets/tailwind/lostcoords/ui/components/#{name}.css" }.freeze
+RAW_WIDTH_MEDIA = /@media[^{]*\((?:min-|max-)?width\b[^)]*\d/
+MAX_QUERY = /@media[^{]*\((?:max-width|width\s*<)|@container[^{]*\(width\s*<|@variant\s+@?max-|(?<![\w-])@?max-(?:sm|md|lg|xl):/
+VIEWPORT_QUERY = /@media[^{]*\bwidth\b|@variant\s+(?:max-)?(?:sm|md|lg|xl)\b|(?<![\w@-])(?:max-)?(?:sm|md|lg|xl):/
+
+# Whether the line, or the comment just above it, says `exception:`.
+def exception_noted?(lines, index)
+  return true if lines[index].include?("exception:")
+
+  last = index - 1
+  last -= 1 while last >= 0 && lines[last].strip.empty?
+  return false unless last >= 0 && lines[last].include?("*/")
+
+  first = last
+  first -= 1 until first.zero? || lines[first].include?("/*")
+  lines[first..last].join(" ").include?("exception:")
+end
+
+def breakpoint_violations(files)
+  files.grep(%r{\Aapp/assets/tailwind/lostcoords/ui/.*\.css\z}).flat_map do |path|
+    lines = File.readlines(path, chomp: true)
+    container_component = CONTAINER_QUERY_COMPONENTS.include?(path)
+    excepted = false
+    lines.each_with_index.filter_map do |line, index|
+      next if line.strip.empty?
+
+      code = line.sub(%r{/\*.*?(\*/|$)}, "").gsub(/"[^"]*"/, '""')
+      query = code.match?(MAX_QUERY) || (container_component && code.match?(VIEWPORT_QUERY))
+      noted = query && (excepted || exception_noted?(lines, index))
+      excepted = noted
+      if code.match?(RAW_WIDTH_MEDIA)
+        Violation.new(path, index + 1, "a width query names its breakpoint: @variant sm, md or lg, not a number")
+      elsif query && !noted
+        what = code.match?(MAX_QUERY) ? "a max-* or `width <` query" : "a viewport query in a component that asks its container"
+        Violation.new(path, index + 1, "#{what} needs an `exception:` comment saying why")
+      end
+    end
+  end
+end
+
 files = tracked_files
-violations = stylesheet_import_violations(files) + authored_state_class_violations(files) +
+violations = breakpoint_violations(files) + stylesheet_import_violations(files) + authored_state_class_violations(files) +
   js_state_class_violations(files) + css_literal_violations(files) +
   showcase_coverage_violations + theming_table_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +
   unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)

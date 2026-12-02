@@ -44,7 +44,7 @@
     gap: --theme(--spacing-section inline);
     min-inline-size: 0;
 
-    @media (width >= 64rem) { grid-template-columns: minmax(0, 1fr) var(--_lc-split-aside, 20rem); }
+    @variant lg { grid-template-columns: minmax(0, 1fr) var(--_lc-split-aside, 20rem); }
   }
 
   .lc-split--aside-sm { --_lc-split-aside: 16rem; }
@@ -58,12 +58,12 @@
     & > * { break-inside: avoid; }
     & > :not(:last-child) { margin-block-end: --theme(--spacing-section inline); }
 
-    @media (width >= 64rem) { columns: 2; }
+    @variant lg { columns: 2; }
   }
 
   .lc-columns--3 {
-    @media (width >= 48rem) { columns: 2; }
-    @media (width >= 80rem) { columns: 3; }
+    @variant md { columns: 2; }
+    @variant xl { columns: 3; }
   }
 
   .lc-section {
@@ -87,7 +87,8 @@
   /* On a phone the heading stays for screen readers only, out of the section's gap, and the
      actions go. */
   .lc-section--header-from-sm > .lc-section-header {
-    @variant lc-phone {
+    /* exception: header: :from_sm means hidden below sm. */
+    @variant max-sm {
       position: absolute;
       inline-size: calc(var(--spacing) * 0.25);
       block-size: calc(var(--spacing) * 0.25);

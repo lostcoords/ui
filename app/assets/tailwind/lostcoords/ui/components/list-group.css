@@ -1,9 +1,16 @@
 /* lc_list_group and its rows, as in iOS settings: each row is its own card-coloured panel, a
    hairline apart, and the group rounds and clips its corners, so a row's hover fill rounds with
-   it. A row is a card surface: muted fills inside it switch to the page background. */
+   it. A row is a card surface: muted fills inside it switch to the page background. The section and
+   the group are containers: a row is padded for the room it has (wide from 36rem, @xl), so a
+   group in a desktop sheet lays out as it does on a phone. A container takes no width from its
+   content, so in a parent that sizes to its content (a flex row item, a popover, w-fit) it is
+   20rem wide; give it a width there. */
 @layer components.lc {
   .lc-list-section {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 20rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: --theme(--spacing-related inline);
     min-inline-size: 0;
 
@@ -12,7 +19,7 @@
       padding-inline: --theme(--spacing-content inline);
       color: var(--muted-foreground);
 
-      @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+      @variant @xl { padding-inline: var(--spacing-inset); }
     }
 
     & > [data-slot="list-heading"] {
@@ -34,7 +41,10 @@
   }
 
   .lc-list-group {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 20rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--spacing) * 0.5);
     min-inline-size: 0;
     margin: 0;
@@ -68,7 +78,7 @@
     text-decoration: none;
     transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
 
-    @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+    @variant @xl { padding-inline: var(--spacing-inset); }
   }
 
   .lc-list-row--padding-none { padding: 0; }
@@ -110,7 +120,7 @@
     & > [data-slot="collapsible-content"] {
       padding: 0 --theme(--spacing-content inline) --theme(--spacing-content inline);
 
-      @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+      @variant @xl { padding-inline: var(--spacing-inset); }
     }
   }
 
@@ -142,7 +152,7 @@
     padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
     text-align: start;
 
-    @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+    @variant @xl { padding-inline: var(--spacing-inset); }
   }
 
   [data-slot="list-icon"] {
@@ -211,6 +221,7 @@
   /* A form row: the label column, then the control. In a narrow row the label is its icon alone. */
   .lc-list-field {
     container-type: inline-size;
+    contain-intrinsic-inline-size: 20rem;
     display: block;
     min-inline-size: 0;
     margin: 0;
@@ -218,7 +229,7 @@
     border: 0;
     transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
 
-    @media (width >= 40rem) { padding-inline: var(--spacing-inset); }
+    @variant @xl { padding-inline: var(--spacing-inset); }
 
     /* Text fields always show focus, so the row answers :focus: WebKit's date field holds focus on
        an inner segment and never matches :focus-visible. */
@@ -235,7 +246,7 @@
       gap: --theme(--spacing-related inline) --theme(--spacing-heading inline);
       min-block-size: --spacing(9);
 
-      @container (width >= 28rem) { grid-template-columns: 8rem minmax(0, 1fr); }
+      @variant @md { grid-template-columns: 8rem minmax(0, 1fr); }
     }
 
     & [data-slot="list-field-label"] {
@@ -255,12 +266,13 @@
         block-size: --spacing(5);
       }
 
-      @container (width >= 28rem) {
+      @variant @md {
         & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
       }
 
-      /* The label's text stays its accessible name while only the icon shows. */
-      @container (width < 28rem) {
+      /* The label's text stays its accessible name while only the icon shows.
+         exception: the text shows by default; only a narrow row hides it to its icon. */
+      @variant @max-md {
         & > [data-slot="list-field-text"] {
           position: absolute;
           inline-size: calc(var(--spacing) * 0.25);

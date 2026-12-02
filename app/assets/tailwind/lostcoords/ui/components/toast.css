@@ -34,7 +34,8 @@
       align-items: center;
     }
 
-    @media (width < 40rem) {
+    /* exception: data-mobile-placement is the placement below sm. */
+    @variant max-sm {
       &[data-mobile-placement^="top"] { inset-block: var(--_lc-toast-top) auto; }
       &[data-mobile-placement^="bottom"] { inset-block: auto var(--_lc-toast-bottom); }
 

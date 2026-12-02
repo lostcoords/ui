@@ -29,7 +29,7 @@
       margin-inline: auto;
       padding: --spacing(2) --spacing(3);
 
-      @media (width >= 40rem) {
+      @variant sm {
         gap: --theme(--spacing-content inline);
         padding-inline: --spacing(5);
       }

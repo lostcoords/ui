@@ -41,7 +41,8 @@
 
 /* In the context layer, so the sheet out-ranks a dialog's own frame. */
 @layer components.lc-context {
-  @media (width < 40rem) {
+  /* exception: a dialog is a sheet below sm; its own frame, the wide one, is what a host restyles. */
+  @variant max-sm {
     .lc-sheet {
       --lc-sheet-radius: 2.25rem;
       --lc-sheet-bg: var(--background);

@@ -140,6 +140,7 @@
     display: flex;
     inline-size: 100%;
 
+    /* exception: the row of segments is the group; only a narrow one stacks them. */
     @container lc-toggle (width < 24rem) {
       & :is([data-slot="toggle-group-item"], [role="tab"]) {
         flex-direction: column;
@@ -201,6 +202,7 @@
 
     @variant motion-safe { scroll-behavior: smooth; }
 
+    /* exception: wrapping pills are the group; only a narrow container scrolls them. */
     @container (width < 28rem) {
       flex-wrap: nowrap;
       margin: calc(var(--spacing) * -1);

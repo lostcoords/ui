@@ -279,7 +279,6 @@
     "lc-disabled",
     "lc-enabled",
     "lc-pending",
-    "lc-phone",
     "lc-selected"
   ],
   "slots": [

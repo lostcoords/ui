@@ -17,7 +17,7 @@
     transition-duration: var(--lc-motion-quick);
     transition-timing-function: var(--lc-ease-out);
 
-    @media (width >= 40rem) { padding: --spacing(6); }
+    @variant sm { padding: --spacing(6); }
 
     & > [data-slot="icon-badge"] { margin-block-end: --theme(--spacing-related inline); }
 

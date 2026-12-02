@@ -13,7 +13,9 @@
 
     &[open] { display: flex; }
 
-    @media (width >= 40rem) {
+    /* exception: the frame is a dialog's, which is a sheet below sm; what is inside it asks nothing
+       of the viewport. */
+    @variant sm {
       --_lc-picker-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
 
       inline-size: min(var(--lc-picker-panel-width), calc(100vw - --spacing(8)));
@@ -130,7 +132,8 @@
 }
 
 @layer components.lc-context {
-  @media (width < 40rem) {
+  /* exception: the panel is a sheet below sm, as sheet.css makes it. */
+  @variant max-sm {
     .lc-picker-panel.lc-sheet {
       block-size: min(calc(var(--_lc-sheet-floor, 100svh) * 0.72), 34rem);
       overflow: hidden;

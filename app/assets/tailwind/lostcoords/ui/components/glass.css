@@ -13,15 +13,16 @@
     background: var(--_lc-glass-fill);
     border: 1px solid var(--lc-glass-edge);
     box-shadow: var(--lc-glass-shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    backdrop-filter: blur(24px) saturate(160%);
 
     /* Phones take a tighter blur and richer saturation, as iOS materials do. At 3x density
        Chromium renders a wide blur over a short bar as the sharp backdrop faded out, so 24px let
        nav text read straight through. */
-    @media (width < 48rem) {
-      -webkit-backdrop-filter: blur(12px) saturate(180%);
-      backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+
+    @variant sm {
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(160%);
     }
 
     /* Solid for a reader who asked for less transparency or more contrast. --lc-glass-solid lets
@@ -48,7 +49,8 @@
   .lc-glass--menu, .lc-glass--picker {
     --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
 
-    @media (width < 48rem) {
+    /* exception: only phones set the fill; from sm up a host's --lc-glass-fill shows through. */
+    @variant max-sm {
       --lc-glass-fill: var(--background);
 
       @variant dark { --lc-glass-fill: var(--accent); }
@@ -66,7 +68,8 @@
   }
 
   .lc-glass--thick {
-    @media (width < 48rem) {
+    /* exception: only phones set the fill; from sm up a host's --lc-glass-fill shows through. */
+    @variant max-sm {
       --lc-glass-fill: color-mix(in oklab, var(--background) 90%, transparent);
 
       @variant dark { --lc-glass-fill: color-mix(in oklab, var(--muted) 92%, transparent); }

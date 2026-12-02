@@ -17,7 +17,7 @@
 
       & + [data-slot="description-item"] { @apply lc-hairline-t; }
 
-      @container (width >= 24rem) {
+      @variant @sm {
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
         gap: --theme(--spacing-content inline);
       }

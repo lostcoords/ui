@@ -68,6 +68,14 @@
 
 }
 
+/* Tailwind's own breakpoints, written out so the page carries them: helpers/viewport.js reads
+   --breakpoint-sm, so JS and CSS agree on where the phone layout ends. */
+@theme static {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
 @theme {
   /* Set where they are used, not inlined: a card that sets --spacing-inset pads and gaps its
      content with it, and a host overrides a control height in one place. */

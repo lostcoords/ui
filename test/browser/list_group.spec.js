@@ -31,6 +31,37 @@ test.describe("list group rows", () => {
     await visit(page, "components/list_group")
   })
 
+  // The group is a container: its rows pad by its own width, not the screen's, and in a parent
+  // that sizes to its content it falls back to 20rem instead of collapsing.
+  test("rows pad by the group's width, and a content-sized parent gets a 20rem group", async ({
+    page,
+  }) => {
+    const sizes = await page.evaluate(() => {
+      const group = document.querySelector("[data-slot=list-group]")
+      const place = (style) => {
+        const host = document.createElement("div")
+        host.style.cssText = style
+        host.append(group.cloneNode(true))
+        document.querySelector("main").prepend(host)
+        const clone = host.firstElementChild
+        const row = clone.querySelector("[data-slot=list-row]")
+        return {
+          width: clone.getBoundingClientRect().width,
+          padding: Number.parseFloat(getComputedStyle(row).paddingInlineStart),
+        }
+      }
+      return {
+        narrow: place("inline-size: 30rem"),
+        wide: place("inline-size: 40rem"),
+        flexItem: place("display: flex"),
+        fit: place("inline-size: fit-content"),
+      }
+    })
+    expect(sizes.wide.padding, JSON.stringify(sizes)).toBeGreaterThan(sizes.narrow.padding)
+    expect(sizes.flexItem.width, JSON.stringify(sizes)).toBeCloseTo(320, 0)
+    expect(sizes.fit.width, JSON.stringify(sizes)).toBeCloseTo(320, 0)
+  })
+
   test("rows sit 2px apart", async ({ page }) => {
     const { gaps } = await rows(page)
     expect(gaps.length).toBeGreaterThan(0)

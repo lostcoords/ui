@@ -12,9 +12,11 @@
    checked or selected item, the current link, a label around a checked input. */
 @custom-variant lc-selected (&:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), :has(:checked)));
 
-/* lc-phone: below the sm breakpoint, where a dialog is a sheet. A media query can't read a
-   variable, so the width is spelled out here and once in JS (PHONE_QUERY in helpers/viewport.js). */
-@custom-variant lc-phone (@media (width < 40rem));
+/* Breakpoints: Tailwind's sm (40rem), md (48rem) and lg (64rem), through its variants and nothing
+   else. Base styles are the phone layout and sm: adds the wide one; md and lg are for page layout,
+   never a component's behaviour. A max-* query carries an exception comment saying why it can't be
+   written the other way round (bin/house-rules). JS reads the same --breakpoint-sm
+   (helpers/viewport.js). Components whose layout depends on their width ask their container. */
 
 /* The interaction states, named once; a component @applies the one it needs.
 
@@ -183,7 +185,7 @@
       corner-shape: squircle;
     }
 
-    @media (width >= 40rem) {
+    @variant sm {
       &:is([class~="max-sm:rounded-pill"], [class~="max-sm:rounded-full"]):not([class~="rounded-pill"], [class~="rounded-full"]) {
         --_lc-squircle: 1.333;
         corner-shape: squircle;

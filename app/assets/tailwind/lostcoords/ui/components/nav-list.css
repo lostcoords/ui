@@ -294,6 +294,8 @@
   }
 
   .lc-nav-list--dock { @apply lc-nav-dock; }
+
+  /* exception: dock: names the breakpoint the nav list is a dock below. */
   .lc-nav-list--dock-sm { @apply max-sm:lc-nav-dock; }
   .lc-nav-list--dock-md { @apply max-md:lc-nav-dock; }
   .lc-nav-list--dock-lg { @apply max-lg:lc-nav-dock; }
