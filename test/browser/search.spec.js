@@ -45,13 +45,16 @@ test.describe("search", () => {
     test("A query with no results says so", async ({ page }) => {
       await open(page)
       await input(page).fill("zzzz nothing")
-      await expect(page.getByText("No results", { exact: true })).toBeVisible()
+      await expect(dialog(page).locator("[data-slot=search-empty]")).toHaveText("No results")
     })
 
+    // The status says how many results there are, or the empty note when there are none.
     test("The result count is announced", async ({ page }) => {
       await open(page)
+      await input(page).fill("switch themes")
+      await expect(dialog(page).getByRole("status")).toHaveText(/^\d+ results?$/)
       await input(page).fill("zzzz nothing")
-      await expect(page.getByRole("status").filter({ hasText: "0 results" })).toHaveCount(1)
+      await expect(dialog(page).getByRole("status")).toHaveText("No results")
     })
 
     test("Arrow Down moves to the first result", async ({ page }) => {
@@ -111,12 +114,21 @@ test.describe("search", () => {
       await expect(dialog(page).locator("[data-slot=search-result]:visible")).toHaveCount(4)
     })
 
-    test("Filtering shows the empty note with the query", async ({ page }) => {
+    test("The note and the query event keep the query as typed, full-width folded", async ({
+      page,
+    }) => {
       await open(page)
-      await field(page).fill("no-such-workspace-item")
-      await expect(
-        dialog(page).getByText("Nothing matches no-such-workspace-item", { exact: true }),
-      ).toBeVisible()
+      const asked = page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            document.addEventListener("lc-search:query", (event) => resolve(event.detail.query)),
+          ),
+      )
+      await field(page).fill("No-Such ＩＴＥＭ")
+      expect(await asked).toBe("No-Such ITEM")
+      await expect(dialog(page).locator("[data-slot=search-empty]")).toHaveText(
+        "Nothing matches No-Such ITEM",
+      )
     })
 
     test("Keywords match, and groups without a match hide", async ({ page }) => {
@@ -221,11 +233,11 @@ test.describe("search", () => {
       test("An empty answer shows the empty note", async ({ page }) => {
         const remote = await server(page)
         await open(page)
-        await field(page).fill("nothing-here")
-        await remote.answer("nothing-here")
-        await expect(
-          dialog(page).getByText("Nothing matches nothing-here", { exact: true }),
-        ).toBeVisible()
+        await field(page).fill("Nothing-Here")
+        await remote.answer("Nothing-Here")
+        await expect(dialog(page).locator("[data-slot=search-empty]")).toHaveText(
+          "Nothing matches Nothing-Here",
+        )
       })
 
       test("Results from the server replace the note", async ({ page }) => {

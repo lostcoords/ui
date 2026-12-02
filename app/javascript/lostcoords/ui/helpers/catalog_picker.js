@@ -1,8 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
+import {
+  entry,
+  fieldKeydown,
+  keepStop,
+  optionKeydown,
+  rank,
+  showMatches,
+} from "lostcoords/ui/helpers/listbox"
 import { place } from "lostcoords/ui/helpers/place"
-import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_focus"
+import { navigableItems, rove } from "lostcoords/ui/helpers/roving_focus"
 import { isSheetViewport, PHONE_QUERY } from "lostcoords/ui/helpers/viewport"
 
 const catalogs = new Map()
@@ -102,43 +110,24 @@ export class CatalogPicker extends Controller {
     this.applyFilter(this.searchQuery)
   }
 
-  // Arrow Down leaves the search for the first option in view; Enter picks
-  // the best match.
+  // The search field and the options are one list (helpers/listbox): Arrow Down leaves the field
+  // for the first option in view, Enter picks the best match. The options flow in rows across
+  // section breaks; choosing one (click, Enter, Space) picks it, so arrows move without choosing.
   onSearchKeydown(event) {
-    if (event.isComposing || event.keyCode === 229) return
-
-    if (event.key === "ArrowDown") {
-      const top = this.bodyTarget.getBoundingClientRect().top
-      const option = this.gridOptions().find((item) => item.getBoundingClientRect().bottom > top)
-      if (!option) return
-      event.preventDefault()
-      rove(this.allOptions(), option)
-      option.focus()
-    } else if (event.key === "Enter" && this.searchQuery) {
-      const first = this.gridOptions()[0]
-      if (!first) return
-      event.preventDefault()
-      first.click()
-    }
+    const top = this.bodyTarget.getBoundingClientRect().top
+    const options = this.gridOptions()
+    fieldKeydown(event, this.allOptions(), {
+      first:
+        event.key === "Enter"
+          ? options[0]
+          : options.find((item) => item.getBoundingClientRect().bottom > top),
+    })
   }
 
-  // The options are one listbox and one Tab stop, each an option marked aria-selected when it is the
-  // value. Choosing one (click, Enter, Space) picks it, so arrows move without choosing: through a
-  // grid that flows in rows, across section breaks. Arrow Up from the top row returns to the search
-  // field.
   navigateGrid(event) {
     if (!event.target.matches(this.optionSelector)) return
-
-    const options = this.gridOptions()
-    const option = navigate(event, options, { orientation: "grid", flow: "row" })
-    if (option) {
-      rove(this.allOptions(), option)
-      return
-    }
-    if (event.key === "ArrowUp" && this.hasSearchInputTarget && !event.defaultPrevented) {
-      event.preventDefault()
-      this.searchInputTarget.focus()
-    }
+    const field = this.hasSearchInputTarget ? this.searchInputTarget : null
+    optionKeydown(event, this.allOptions(), field, { orientation: "grid", flow: "row" })
   }
 
   // Keeps the Tab stop on the option focus last landed on.
@@ -147,21 +136,7 @@ export class CatalogPicker extends Controller {
   }
 
   syncGridStop() {
-    const options = this.allOptions()
-    const stop = this.gridStop(options)
-    rove(options, stop)
-  }
-
-  gridStop(options = this.allOptions()) {
-    const visible = (option) => option.getClientRects().length > 0
-    return (
-      options.find((option) => option.getAttribute("tabindex") === "0" && visible(option)) ||
-      options.find(
-        (option) => option.getAttribute("aria-selected") === "true" && visible(option),
-      ) ||
-      options.find(visible) ||
-      null
-    )
+    keepStop(this.allOptions())
   }
 
   gridOptions() {
@@ -173,64 +148,28 @@ export class CatalogPicker extends Controller {
   }
 
   applyFilter(query) {
-    const normalizedQuery = query.toString().trim().toLocaleLowerCase()
-    this.panelTarget.toggleAttribute("data-searching", !!normalizedQuery)
-
-    if (!normalizedQuery) {
-      if (this.hasResultsTarget) this.resultsTarget.hidden = true
-      if (this.hasEmptyTarget) this.emptyTarget.hidden = true
-      this.announce("")
-      this.syncGridStop()
-      return
+    const searching = Boolean(query.trim())
+    this.panelTarget.toggleAttribute("data-searching", searching)
+    const found = rank(this.entries, query)
+    if (searching) {
+      const buttons = found.slice(0, MAX_RESULTS).map((option) => this.resultButton(option))
+      this.resultsGridTarget.replaceChildren(...buttons)
+      this.resultsCountTarget.textContent = found.length
+      this.bodyTarget.scrollTop = 0
     }
-
-    const matches = []
-    for (const entry of this.entries) {
-      const score = this.score(entry, normalizedQuery)
-      if (score > 0) matches.push({ entry, score })
-    }
-    matches.sort(
-      (a, b) =>
-        b.score - a.score ||
-        Number(b.entry.popular) - Number(a.entry.popular) ||
-        a.entry.name.length - b.entry.name.length,
+    if (this.hasResultsTarget) this.resultsTarget.hidden = found.length === 0
+    const status = this.hasStatusTarget ? this.statusTarget : null
+    showMatches(
+      { status, empty: this.hasEmptyTarget ? this.emptyTarget : null },
+      { count: found.length, searching, one: status?.dataset.one, other: status?.dataset.template },
     )
-
-    const buttons = matches.slice(0, MAX_RESULTS).map(({ entry }) => this.resultButton(entry))
-    this.resultsGridTarget.replaceChildren(...buttons)
-    this.resultsCountTarget.textContent = matches.length
-    this.resultsTarget.hidden = matches.length === 0
-    if (this.hasEmptyTarget) this.emptyTarget.hidden = matches.length > 0
-    const found = this.hasStatusTarget ? this.statusTarget.dataset.template : ""
-    const none = this.hasEmptyTarget ? this.emptyTarget.textContent.trim() : ""
-    this.announce(matches.length ? found.replace("%{count}", matches.length) : none)
-    this.bodyTarget.scrollTop = 0
     this.syncGridStop()
-  }
-
-  // Says how many options a search found, for someone who can't see the grid change.
-  announce(text) {
-    if (this.hasStatusTarget) this.statusTarget.textContent = text
-  }
-
-  score(entry, query) {
-    let score = 0
-    if (entry.name === query || entry.labels.includes(query)) score = 100
-    else if (entry.name.startsWith(query)) score = 80
-    else if (entry.labels.some((label) => label.startsWith(query))) score = 65
-    else if (entry.words.some((word) => word.startsWith(query))) score = 50
-    else if (entry.search.includes(query)) score = 20
-
-    if (score > 0 && entry.popular) score += 30
-    return score
   }
 
   resetSearch() {
     if (this.hasSearchInputTarget) this.searchInputTarget.value = ""
     this.panelTarget.removeAttribute("data-searching")
-    if (this.hasResultsTarget) this.resultsTarget.hidden = true
-    if (this.hasEmptyTarget) this.emptyTarget.hidden = true
-    this.announce("")
+    this.applyFilter("")
   }
 
   // The catalog is fetched once and cloned into each picker that opens. While it loads the body
@@ -279,18 +218,18 @@ export class CatalogPicker extends Controller {
 
   indexCatalog(catalog) {
     const buttons = catalog.querySelectorAll(this.optionSelector)
-    this.entries = this.catalogIndex.map((row, i) => ({ ...row, button: buttons[i] }))
+    this.entries = this.catalogIndex.map((row, i) => entry({ ...row, button: buttons[i] }))
   }
 
+  // What an option is found by (helpers/listbox entry()): its key, the |-separated
+  // data-search-labels and the words of data-search.
   indexOption(button) {
     const key = button.dataset[this.constructor.optionKey]
-    const search = (button.dataset.search || key).toLocaleLowerCase()
     return {
       key,
-      name: key.toLocaleLowerCase(),
-      labels: (button.dataset.searchLabels || "").toLocaleLowerCase().split("|").filter(Boolean),
-      search,
-      words: search.split(/\s+/).filter(Boolean),
+      name: key,
+      labels: (button.dataset.searchLabels || "").split("|"),
+      search: button.dataset.search || key,
       popular: button.dataset.popular === "true",
     }
   }

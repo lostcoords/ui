@@ -1,0 +1,58 @@
+// The matching and ranking in helpers/listbox.js, run by node's own test runner. The keys and the
+// announcement are DOM work; the browser specs for search and the emoji picker cover them.
+import assert from "node:assert/strict"
+import { register } from "node:module"
+import { describe, test } from "node:test"
+
+register("./kit_imports.mjs", import.meta.url)
+const { entry, matches, normalize, rank } = await import(
+  "../../app/javascript/lostcoords/ui/helpers/listbox.js"
+)
+
+describe("normalize", () => {
+  test("folds full-width Latin and half-width kana into the forms people type", () => {
+    assert.equal(normalize("ＵＳＤ"), "usd")
+    assert.equal(normalize("ｾﾝ"), "セン")
+    assert.equal(normalize("  Ｃａｆé "), "café")
+  })
+
+  test("lower-cases in the given language", () => {
+    assert.equal(normalize("I", "tr"), "ı")
+    assert.equal(normalize("I", "en"), "i")
+  })
+})
+
+describe("matches", () => {
+  test("every word of the query is somewhere in the text", () => {
+    assert.ok(matches("Settings · Members", "mem set"))
+    assert.ok(matches("センター", "ｾﾝ"))
+    assert.ok(!matches("Settings", "mem"))
+    assert.ok(matches("anything", ""))
+  })
+})
+
+describe("rank", () => {
+  const options = [
+    { key: "USD", name: "USD", labels: ["US dollar", "$"], search: "USD US dollar united states" },
+    { key: "AUD", name: "AUD", labels: ["Australian dollar"], search: "AUD Australian dollar" },
+    { key: "SEK", name: "SEK", labels: ["スウェーデン・クローナ"], search: "SEK スウェーデン", popular: false },
+    { key: "JPY", name: "JPY", labels: ["円"], search: "JPY 円 えん セン", popular: true },
+  ].map(entry)
+
+  test("a whole name first, then the start of a name, a label, a word, then anywhere", () => {
+    assert.deepEqual(rank(options, "usd").map((option) => option.key), ["USD"])
+    assert.deepEqual(rank(options, "dollar").map((option) => option.key), ["USD", "AUD"])
+    assert.equal(rank(options, "ＵＳＤ")[0].key, "USD")
+  })
+
+  test("the popular rank first among equals", () => {
+    assert.deepEqual(rank(options, "ｾﾝ").map((option) => option.key), ["JPY"])
+    assert.deepEqual(rank(options, "").map((option) => option.key), [])
+  })
+
+  test("an entry keeps what it was given beside what it is matched by", () => {
+    const [usd] = options
+    assert.equal(usd.key, "USD")
+    assert.deepEqual(usd.words, ["usd", "us", "dollar", "united", "states"])
+  })
+})

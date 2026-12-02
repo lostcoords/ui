@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
+import { fieldKeydown, matches, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 const APPLE = /mac|iphone|ipad|ipod/i.test(
@@ -180,14 +181,11 @@ export default class extends Controller {
     this.openFirst()
   }
 
+  // The field and the results are one list (helpers/listbox). Enter is the form's: openFirst().
   navigate(event) {
-    if (event.isComposing || event.keyCode === 229) return
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
-    event.preventDefault()
-    const items = [this.inputTarget, ...this.visibleResults()]
-    const index = items.indexOf(document.activeElement)
-    const step = event.key === "ArrowDown" ? 1 : -1
-    items[Math.min(Math.max(index + step, 0), items.length - 1)].focus()
+    const results = this.visibleResults()
+    if (event.target === this.inputTarget) fieldKeydown(event, results, { enter: false })
+    else if (results.includes(event.target)) optionKeydown(event, results, this.inputTarget)
   }
 
   get query() {
@@ -246,12 +244,11 @@ export default class extends Controller {
   }
 
   filter(query) {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
     for (const result of this.resultTargets) {
-      const text = `${result.dataset.lcSearchKeywords ?? ""} ${result.textContent}`
-        .normalize("NFKC")
-        .toLowerCase()
-      result.hidden = !words.every((word) => text.includes(word))
+      result.hidden = !matches(
+        `${result.dataset.lcSearchKeywords ?? ""} ${result.textContent}`,
+        query,
+      )
     }
     this.refresh()
   }
@@ -284,16 +281,17 @@ export default class extends Controller {
     const count = this.resultTargets.filter(
       (result) => !result.hidden && !result.closest("[hidden]"),
     ).length
-    const query = this.query
-    const note = !this.pending && count === 0 && (this.failed || Boolean(query))
-    this.emptyTarget.hidden = !note
-    if (note)
-      this.emptyTarget.textContent = this.failed
-        ? this.errorValue
-        : this.emptyValue.replace("%{query}", query)
-    this.panelTarget.hidden = count === 0 && !note
-    const found = (count === 1 ? this.oneValue : this.otherValue).replace("%{count}", count)
-    this.statusTarget.textContent = this.failed ? this.errorValue : query ? found : ""
+    const none = showMatches(
+      { status: this.statusTarget, empty: this.emptyTarget },
+      {
+        count,
+        searching: !this.pending && (this.failed || Boolean(this.query)),
+        one: this.oneValue,
+        other: this.otherValue,
+        note: this.failed ? this.errorValue : this.emptyValue.replace("%{query}", this.query),
+      },
+    )
+    this.panelTarget.hidden = count === 0 && !none
   }
 
   // The bar grows out of the trigger and the glyph slides from the trigger's icon to its

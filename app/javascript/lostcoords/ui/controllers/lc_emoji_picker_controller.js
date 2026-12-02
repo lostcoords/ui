@@ -129,7 +129,7 @@ export default class extends CatalogPicker {
   indexOption(button) {
     return {
       ...super.indexOption(button),
-      name: (button.dataset.searchName || "").toLocaleLowerCase(),
+      name: button.dataset.searchName || "",
       label: button.dataset.searchName || button.dataset.emoji,
       tone: button.dataset.tone === "true",
     }
