@@ -15,8 +15,10 @@ module Lostcoords::Ui
     # A person's mark. name is the accessible name and gives the initials: the first letters of its
     # first two words, or the first character of a Chinese, Japanese or Korean name. initials: sets
     # them, and a block renders anything else, such as an emoji. src: lays a photo over the
-    # initials, which show while it loads and if it fails. color: is a CSS colour for the fill;
-    # without it the fill is --lc-avatar-bg (--primary-soft by default) with its own ink.
+    # initials, which show while it loads and if it fails. color: is a fixed CSS colour for the
+    # fill, such as a person's own colour, with white initials; set --lc-avatar-color for a light
+    # one. A theme colour that flips in dark mode needs its own --lc-avatar-color too. Without
+    # color: the fill is --lc-avatar-bg (--primary-soft by default) with its own ink.
     # size: is a name or any step of the spacing scale (size: 7); it sets --lc-avatar-size.
     # ring: true draws a ring inside the avatar's own footprint, for the current person.
     # image_attributes: go to the photo, such as loading: "lazy" or referrerpolicy:.

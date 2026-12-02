@@ -42,9 +42,9 @@
 
   button.lc-avatar { cursor: pointer; }
 
-  /* A caller's colour is any colour, so its ink is the one for solid fills unless
-     --lc-avatar-color says otherwise. */
-  .lc-avatar--color { color: var(--lc-avatar-color, var(--primary-foreground)); }
+  /* A caller's colour is the same in both themes, so its ink is too: white, unless
+     --lc-avatar-color gives a light colour a dark ink. */
+  .lc-avatar--color { color: var(--lc-avatar-color, white); }
 
   .lc-avatar--xs { --lc-avatar-size: --spacing(5); }
   .lc-avatar--sm { --lc-avatar-size: --spacing(6.5); }

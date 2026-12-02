@@ -75,6 +75,9 @@
       &[data-icon-only] {
         aspect-ratio: 1;
         padding-inline: 0;
+
+        /* An emoji in place of an icon, at the size an icon reads. */
+        & > span[data-icon] { font-size: var(--text-lg); line-height: 1; }
       }
     }
   }

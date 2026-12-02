@@ -49,6 +49,10 @@ module Lostcoords::Ui
       assert_equal "inline-start", fragment(view.lc_toggle("Bold", icon: "bold")).at_css("svg")["data-icon"]
       assert_raises(ArgumentError) { view.lc_toggle("Bold", icon_only: true) }
       assert_raises(ArgumentError) { view.lc_toggle(icon: "bold", icon_only: true) }
+
+      emoji = fragment(view.lc_toggle("Asia", icon: view.tag.span("🌏"), icon_only: true)).at_css("button")
+      assert_equal "🌏", emoji.at_css("> span[data-icon][aria-hidden=true]").text
+      assert_equal "Asia", emoji.at_css("> .lc-sr-only").text
     end
 
     test "a toggle never opens anything, and the removed options say what replaced them" do

@@ -11,8 +11,8 @@ module Lostcoords::Ui
     # reader is on). A toggle never opens anything: a control that shows a value and opens a chooser
     # is lc_select_trigger, an action that opens one is lc_button. A chip that submits with a form is
     # an lc_toggle_group(variant: :pills, name:) item.
-    # icon: adds a leading icon; with icon_only: true the toggle is a square of just the icon and the
-    # label stays as its accessible name. tooltip: works as on lc_icon_button.
+    # icon: adds a leading icon (a name, or your own markup such as an emoji); with icon_only: true
+    # the toggle is a square of just the icon and the label stays as its accessible name. tooltip: works as on lc_icon_button.
     def lc_toggle(label = nil, pressed: false, variant: :filled, size: :md, href: nil, current: nil, icon: nil, icon_only: false, tooltip: nil, **attributes, &block)
       variant = lc_option!(:variant, variant, Toggle::VARIANTS)
       size = lc_option!(:size, size, Button::SIZES)
@@ -47,7 +47,9 @@ module Lostcoords::Ui
         content = block ? capture(&block) : label
         return content unless icon
 
-        glyph = lc_icon(icon, data: { icon: ("inline-start" unless icon_only) })
+        # Your own markup, such as an emoji, stands where an icon would, hidden from assistive technology.
+        data = { icon: ("inline-start" unless icon_only) }
+        glyph = icon.is_a?(ActiveSupport::SafeBuffer) ? tag.span(icon, aria: { hidden: true }, data: { icon: data[:icon] || "only" }) : lc_icon(icon, data: data)
         safe_join([ glyph, (icon_only ? tag.span(label, class: "lc-sr-only") : content) ])
       end
 

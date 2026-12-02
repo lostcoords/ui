@@ -73,6 +73,23 @@ that need no patches. Some markup changed; the table says what to do.
 - **Date and time fields keep WebKit's value box inside the field.**
 - **`lc_input(type: :otp)`** is centred, in even, spaced digits (`.lc-input--otp`).
 
+### Base and small parts
+
+- **No double-tap delay and no tap highlight** on links and controls (`touch-action:
+  manipulation`, a transparent tap highlight), in the base layer beside the focus ring.
+- **Japanese line breaking for plain elements**: `p`, `li` and headings break strictly, a
+  paragraph doesn't end on a line of one or two characters, and (in Chrome) headings break between
+  phrases. `--tracking-tight` is none in Japanese.
+- **An alert's title and description keep the alert's ink**, whatever a host sets on `p`.
+- **A colour avatar's initials are white in both themes**; `--lc-avatar-color` gives a light colour
+  a dark ink. `color:` is meant for a fixed colour: a theme colour such as `var(--primary)`, which
+  turns light in dark mode, needs its own `--lc-avatar-color`.
+- **A file drop in a submitting form** (`form[aria-busy="true"]`) is dimmed and takes no files.
+- **`.lc-picker-option`** is an option row for a picker's listbox: your layout inside, the kit's
+  hover, focus and `aria-selected` fill around it. A picker's body fades where it scrolls.
+- **A toggle's `icon:` takes your own markup**, such as an emoji: with `icon_only: true` a toggle
+  group item is a square emoji tab named by its label.
+
 | before | after |
 | --- | --- |
 | `<div data-slot="dock-space">` after `lc_dock`, and CSS that sized it | removed; the body's end keeps `var(--lc-dock-room, 0px)`. Drop your own copies of the dock's height (`padding-bottom: calc(...)`) |
@@ -90,6 +107,13 @@ that need no patches. Some markup changed; the table says what to do.
 | `max-sm:min-h-11 max-sm:-my-1` on a `:plain` input | nothing |
 | `w-auto [field-sizing:content] hover:bg-… [&::-webkit-calendar-picker-indicator]:hidden` on a plain date or time, and `showPicker()` on click | nothing |
 | `text-center tabular-nums tracking-[…]` on a code field | `type: :otp` |
+| `touch-action` and `-webkit-tap-highlight-color` rules of your own | nothing |
+| `line-break`, `text-wrap-style` and `word-break: auto-phrase` rules for Japanese `p`, `li` and headings | nothing |
+| `--lc-avatar-color: white` at the root, and resetting it on plain avatars | nothing |
+| `aria-busy:[&_[data-slot=file-drop]]:…` on a form | nothing |
+| A listbox option styled with utilities | `class="lc-picker-option"` |
+| `mask-image` fades on a picker's body | nothing |
+| `aspect-square px-0 text-lg` on an emoji toggle group item | `icon: tag.span(emoji), icon_only: true` with the label as its name |
 | `.lc-menu`'s `max-block-size: min(24rem, 70vh)` | the panel's room on its side; set `max-block-size` on your menu if you want it shorter |
 
 ## 0.18.3

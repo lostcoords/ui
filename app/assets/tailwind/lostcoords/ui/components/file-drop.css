@@ -41,5 +41,11 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
+
+    /* While its form submits, the drop waits: dimmed, and taking no more files. */
+    form[aria-busy="true"] & {
+      opacity: 0.6;
+      pointer-events: none;
+    }
   }
 }

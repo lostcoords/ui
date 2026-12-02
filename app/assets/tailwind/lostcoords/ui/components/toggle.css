@@ -37,6 +37,8 @@
       block-size: 1.1em;
     }
 
+    & > span[data-icon] { font-size: 1.1em; line-height: 1; }
+
     @variant lc-enabled {
       &:hover { color: var(--foreground); }
       &:is(:hover, :active) { background: color-mix(in oklab, var(--lc-button-bg) 94%, var(--foreground)); }
