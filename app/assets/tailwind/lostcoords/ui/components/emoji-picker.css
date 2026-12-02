@@ -92,10 +92,7 @@
       font-size: var(--text-xl);
       line-height: 1;
       cursor: pointer;
-
-      @media (hover: hover) {
-        &:hover { background: var(--accent); }
-      }
+      @apply lc-row-press;
 
       &:focus-visible { @apply lc-focus-ring-inset; }
 

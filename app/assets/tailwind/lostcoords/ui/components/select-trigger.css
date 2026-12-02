@@ -17,7 +17,7 @@
     padding-inline: --spacing(4) --spacing(3);
     border: thin solid transparent;
     border-radius: --theme(--radius-pill inline);
-    color: var(--lc-button-ink);
+    color: var(--_lc-press-ink, var(--lc-button-ink));
     font-family: var(--font-sans);
     text-align: start;
     text-decoration: none;
@@ -45,7 +45,7 @@
       block-size: --spacing(4);
       margin-inline-start: auto;
 
-      transition: rotate var(--lc-motion-quick);
+      @variant motion-safe { transition: rotate var(--lc-motion-quick); }
     }
 
     &[aria-expanded="true"] > [data-icon="inline-end"] { rotate: 180deg; }

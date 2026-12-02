@@ -185,6 +185,52 @@ test.describe("rows that open, delete and object", () => {
     expect(result.width).toBe(result.row)
   })
 
+  // One press rule (lc-row-press) for every row: --accent under the pointer, the chosen row's own
+  // fill above it, nothing on a disabled row, and a destructive item's tint without touching --accent.
+  test("A choice hovers in --accent, a chosen one keeps its fill and a disabled one stays as it is", async ({
+    page,
+  }) => {
+    const choices = page.locator(".lc-list-choice")
+    const fill = (choice) =>
+      choice.evaluate((element) => {
+        for (const animation of element.getAnimations()) animation.finish()
+        return getComputedStyle(element).backgroundColor
+      })
+    const accent = await page.evaluate(() => {
+      const probe = document.createElement("span")
+      probe.style.backgroundColor = "var(--accent)"
+      document.body.append(probe)
+      return getComputedStyle(probe).backgroundColor
+    })
+    const [chosen, plain] = [
+      choices.filter({ has: page.locator(":checked") }).first(),
+      choices.nth(1),
+    ]
+    const resting = { chosen: await fill(chosen), plain: await fill(plain) }
+
+    await plain.hover()
+    expect(await fill(plain)).toBe(accent)
+    await chosen.hover()
+    expect(resting.chosen).not.toBe(accent)
+    expect(await fill(chosen)).toBe(resting.chosen)
+    await plain.locator("input").evaluate((input) => {
+      input.disabled = true
+    })
+    await plain.hover({ force: true })
+    expect(await fill(plain)).toBe(resting.plain)
+
+    const destructive = page.locator("button.lc-list-item--destructive")
+    await destructive.hover()
+    expect(
+      await destructive.evaluate((element) => {
+        const probe = document.createElement("span")
+        probe.style.backgroundColor = "var(--accent)"
+        element.append(probe)
+        return getComputedStyle(probe).backgroundColor
+      }),
+    ).toBe(accent)
+  })
+
   test("A bled row link's text lines up with the card's heading", async ({ page }) => {
     const card = page.locator(".lc-card:has(.lc-row-link--bleed)")
     const [heading, link] = await Promise.all([

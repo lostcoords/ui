@@ -20,29 +20,53 @@
 
 /* The interaction states, named once; a component @applies the one it needs.
 
+   Both answer a press everywhere and a hover only where the pointer can hover (Tailwind's hover
+   variant): a tapped control on a phone would otherwise stay filled. Neither answers while the
+   control is disabled.
+
    lc-press-fill: a filled control paints --lc-button-bg and darkens it by 6% of its ink
-   (--lc-button-ink, else --foreground) while hovered, pressed or open (aria-expanded), unless it is
-   disabled. A control with no fill to darken names its hover fill in --lc-button-hover-bg, and an
-   ink that changes on hover in --lc-button-hover-ink. */
+   (--lc-button-ink, else its text colour) while hovered, pressed or open (aria-expanded). A control
+   with no fill to darken names its hover fill in --lc-button-hover-bg. One whose ink changes then
+   names it in --lc-button-hover-ink and paints color: var(--_lc-press-ink, var(--lc-button-ink)),
+   so the rule never touches the text colour of a control that names no ink. */
 @utility lc-press-fill {
   background: var(--lc-button-bg);
 
-  &[aria-expanded="true"], &:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
-    background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, var(--foreground))));
-    color: var(--lc-button-hover-ink, var(--lc-button-ink, var(--foreground)));
+  &[aria-expanded="true"], &:not(:disabled, [aria-disabled="true"]):active {
+    --_lc-press-ink: var(--lc-button-hover-ink);
+
+    background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor)));
+  }
+
+  @variant hover {
+    &:not(:disabled, [aria-disabled="true"]) {
+      --_lc-press-ink: var(--lc-button-hover-ink);
+
+      background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor)));
+    }
   }
 }
 
 /* lc-row-press: a row, a chip or a menu item takes --accent, the hover fill of everything that
-   isn't a filled control, while hovered or pressed, unless it is disabled. --lc-surface follows, so
-   what sits on it (an avatar's cutout, a field's fill) matches. */
+   isn't a filled control, while hovered or pressed; a row that answers in another colour names it
+   in --lc-row-hover-bg. --lc-surface follows, so what sits on it (an avatar's cutout, a field's
+   fill) matches. A label around a disabled control is disabled too. The rule weighs no more than a
+   class and a state, so the chosen item's fill, written after it, still wins. */
 @utility lc-row-press {
   transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
 
-  &:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
-    --lc-surface: var(--accent);
+  &:where(:not(:disabled, [aria-disabled="true"], label:has(:disabled))):active {
+    --lc-surface: var(--lc-row-hover-bg, var(--accent));
 
-    background: var(--accent);
+    background: var(--lc-surface);
+  }
+
+  @variant hover {
+    &:where(:not(:disabled, [aria-disabled="true"], label:has(:disabled))) {
+      --lc-surface: var(--lc-row-hover-bg, var(--accent));
+
+      background: var(--lc-surface);
+    }
   }
 }
 
@@ -75,10 +99,12 @@
 }
 /* stylelint-enable no-invalid-position-declaration */
 
-/* Motion: the kit's own movement stops under reduced motion even where a host leaves out the reset
-   in base.css. A movement added on top, such as a lift on hover or smooth scrolling, goes under
-   Tailwind's motion-safe variant; a movement built in, such as a panel's entrance pose, is undone
-   under motion-reduce. Both are the one media query, so no component spells it out. */
+/* Motion: the kit's own movement (a change of place, size or angle) stops under reduced motion even
+   where a host leaves out the reset in base.css. A movement added on top, such as a lift on hover,
+   a chevron's turn or smooth scrolling, goes under Tailwind's motion-safe variant; a movement
+   built in, such as a panel's entrance pose, is undone under motion-reduce. Both are the one media
+   query, so no component spells it out. A fade of colour or opacity is no movement and needs
+   neither. */
 
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
    focus; a component whose ring belongs on another element, such as a row around its link,
@@ -144,10 +170,8 @@
 
 /* A control gives a little as it is pressed, unless it is disabled. */
 @utility lc-press {
-  @media (prefers-reduced-motion: no-preference) {
-    &:not([disabled], :disabled, [aria-disabled="true"]):active {
-      transform: scale(var(--lc-press-scale));
-    }
+  @variant motion-safe {
+    &:not(:disabled, [aria-disabled="true"]):active { transform: scale(var(--lc-press-scale)); }
   }
 }
 

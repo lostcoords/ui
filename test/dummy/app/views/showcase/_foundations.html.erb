@@ -45,8 +45,8 @@
     <%= lc_table label: "Interaction states" do %>
       <thead><tr><th scope="col">Rule</th><th scope="col">What it does</th></tr></thead>
       <tbody>
-        <% [ ["lc-press-fill", "A filled control paints --lc-button-bg and darkens it by 6% of --lc-button-ink while hovered, pressed or open. --lc-button-hover-bg and --lc-button-hover-ink name another hover fill and ink."],
-             ["lc-row-press", "A row, chip or menu item takes --accent while hovered or pressed, and so does its --lc-surface."],
+        <% [ ["lc-press-fill", "A filled control paints --lc-button-bg and darkens it by 6% of --lc-button-ink, or of its own text colour, while hovered, pressed or open. --lc-button-hover-bg names another hover fill."],
+             ["lc-row-press", "A row, chip or menu item takes --accent while hovered or pressed, and so does its --lc-surface. --lc-row-hover-bg names another fill. Both rules answer a hover only where the pointer can hover, so a tapped control doesn't stay filled."],
              ["lc-selected-fill", "In forced colors, the chosen item is filled Highlight with HighlightText, as the system marks a chosen item; its focus ring shows inside the fill."],
              ["lc-selected-mark", "In forced colors, a bar or dot that marks the current item is painted Highlight."],
              ["lc-disabled, lc-pending, lc-enabled", "Variants for an unavailable control, one waiting on its form, and one that is neither."],

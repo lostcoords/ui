@@ -15,9 +15,11 @@
     color: var(--muted-foreground);
     font-size: var(--text-label);
     cursor: pointer;
+    @apply lc-row-press;
+
     transition: background-color var(--lc-motion-control), color var(--lc-motion-control);
 
-    &:hover { background: var(--accent); color: var(--foreground); }
+    &:is(:hover, :active) { color: var(--foreground); }
 
     & > svg {
       flex-shrink: 0;

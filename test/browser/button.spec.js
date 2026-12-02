@@ -14,6 +14,24 @@ test.describe("buttons", () => {
     await visit(page, "components/button")
   })
 
+  // lc-press-fill on a host's own control: with no ink named, the hover leaves its text colour alone.
+  test("a control of your own with lc-press-fill keeps its text colour while hovered", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML(
+        "afterbegin",
+        '<button id="own" class="lc-press-fill" style="color: rgb(1, 2, 3); --lc-button-bg: rgb(250, 250, 250)">Own</button>',
+      )
+    })
+    const own = page.locator("#own")
+    await own.hover()
+    expect(await own.evaluate((element) => getComputedStyle(element).color)).toBe("rgb(1, 2, 3)")
+    expect(await own.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
+      "rgb(250, 250, 250)",
+    )
+  })
+
   test.describe("destructive tones", () => {
     // The four destructive buttons on the page background: the ghost's resting fill and each ink's contrast.
     const tones = async (page, theme) => {

@@ -111,7 +111,7 @@
 
     --lc-press-scale: 0.98;
 
-    &:focus-visible { background: var(--accent); @apply lc-focus-ring-inset; }
+    &:focus-visible { background: var(--lc-row-hover-bg, var(--accent)); @apply lc-focus-ring-inset; }
 
     &[aria-disabled="true"] {
       color: var(--muted-foreground);
@@ -171,9 +171,9 @@
   }
 
   .lc-menu-item--destructive {
-    color: var(--destructive);
+    --lc-row-hover-bg: var(--color-destructive-soft);
 
-    &:is(:hover, :focus-visible) { @apply bg-destructive-soft; }
+    color: var(--destructive);
     & > [data-slot="menu-item-leading"] > svg { color: currentcolor; }
   }
 }

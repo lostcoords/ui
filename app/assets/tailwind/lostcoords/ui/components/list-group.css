@@ -83,8 +83,8 @@
 
   .lc-list-row--padding-none { padding: 0; }
 
-  /* A row that is a link, or that holds a stretched link, hovers like a menu item. */
-  a.lc-list-row:hover, .lc-list-choice:hover, .lc-list-row:has(.lc-link--stretch):hover { --lc-surface: var(--accent); }
+  /* A row that is a link, or that holds a stretched link, presses like a menu item. */
+  a.lc-list-row, .lc-list-row:has(.lc-link--stretch) { @apply lc-row-press; }
   a.lc-list-row:focus-visible, .lc-list-row:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring-inset; }
 
   /* A row that deletes or leaves. */
@@ -137,7 +137,7 @@
 
   /* It presses in the destructive tint. */
   button.lc-list-item--destructive {
-    --accent: var(--color-destructive-soft);
+    --lc-row-hover-bg: var(--color-destructive-soft);
 
     color: var(--destructive);
   }
@@ -183,13 +183,14 @@
     @apply text-small;
   }
 
-  /* A label around a hidden radio or checkbox: the chosen row fills, bolds and shows a trailing
-     check, as a menuitemradio does. The row shows the focus ring while its input has focus. */
+  /* A label around a hidden radio or checkbox: it presses like a link row, and the chosen row
+     fills, bolds and shows a trailing check, as a menuitemradio does. The row shows the focus ring while its input has focus. */
   .lc-list-choice {
     display: flex;
     align-items: center;
     gap: --theme(--spacing-heading inline);
     cursor: pointer;
+    @apply lc-row-press;
 
     & > [data-slot="list-check"] {
       flex-shrink: 0;

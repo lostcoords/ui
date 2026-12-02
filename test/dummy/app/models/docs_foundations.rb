@@ -33,6 +33,7 @@ module DocsFoundations
     Token.new("Surfaces", "--lc-hairline-color", "var(--border)", "Color of the lc-hairline utilities on an element and its children"),
     Token.new("Surfaces", "--lc-surface", "var(--background)", "Fill of the surface underneath, set by cards, list groups, row links and glass; avatar cutouts and filled fields read it"),
     Token.new("Surfaces", "--lc-tile-bg", "var(--muted)", "Fill of badges, alerts, icon badges and filled fields; a card sets it to --background so they stand off it"),
+    Token.new("Surfaces", "--lc-row-hover-bg", "var(--accent)", "Fill of a row, chip or menu item while hovered or pressed; a destructive item sets it to the destructive tint"),
     Token.new("Glass", "--lc-glass-fill", nil, "Translucent panel fill"),
     Token.new("Glass", "--lc-glass-edge", nil, "Translucent panel border"),
     Token.new("Glass", "--lc-glass-bar-edge", nil, "Border of a glass bar and a glass button"),
