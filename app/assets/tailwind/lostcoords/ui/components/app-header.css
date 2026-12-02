@@ -45,7 +45,6 @@
       pointer-events: none;
       transition: opacity 300ms var(--lc-ease-out);
 
-      @media (prefers-reduced-motion: reduce) { transition: none; }
     }
 
     &[data-scrolled] [data-slot="app-header-glass"] { opacity: 1; }

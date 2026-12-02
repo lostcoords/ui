@@ -16,6 +16,68 @@
    variable, so the width is spelled out here and once in JS (PHONE_QUERY in helpers/viewport.js). */
 @custom-variant lc-phone (@media (width < 40rem));
 
+/* The interaction states, named once; a component @applies the one it needs.
+
+   lc-press-fill: a filled control paints --lc-button-bg and darkens it by 6% of its ink
+   (--lc-button-ink, else --foreground) while hovered, pressed or open (aria-expanded), unless it is
+   disabled. A control with no fill to darken names its hover fill in --lc-button-hover-bg, and an
+   ink that changes on hover in --lc-button-hover-ink. */
+@utility lc-press-fill {
+  background: var(--lc-button-bg);
+
+  &[aria-expanded="true"], &:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+    background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, var(--foreground))));
+    color: var(--lc-button-hover-ink, var(--lc-button-ink, var(--foreground)));
+  }
+}
+
+/* lc-row-press: a row, a chip or a menu item takes --accent, the hover fill of everything that
+   isn't a filled control, while hovered or pressed, unless it is disabled. --lc-surface follows, so
+   what sits on it (an avatar's cutout, a field's fill) matches. */
+@utility lc-row-press {
+  transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+  &:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+    --lc-surface: var(--accent);
+
+    background: var(--accent);
+  }
+}
+
+/* Forced-colors mode drops fills, so what a fill alone marks as chosen needs another sign.
+   lc-selected-fill: the chosen item is filled Highlight with HighlightText, as the system marks a
+   chosen list item. The focus ring stays an outline: on a chosen item it is drawn in HighlightText
+   4px inside the fill, so it shows on every theme and the fill can't cover it.
+   lc-selected-mark: a bar or dot that marks the current item is painted Highlight. */
+/* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
+@utility lc-selected-fill {
+  @media (forced-colors: active) {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+
+    & * { forced-color-adjust: auto; }
+
+    &:is(:focus-visible, :has(:focus-visible)) {
+      outline: calc(var(--spacing) * 0.5) solid HighlightText;
+      outline-offset: calc(var(--spacing) * -1);
+    }
+  }
+}
+@utility lc-selected-mark {
+  @media (forced-colors: active) {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+/* stylelint-enable no-invalid-position-declaration */
+
+/* Motion: the kit's own movement stops under reduced motion even where a host leaves out the reset
+   in base.css. A movement added on top, such as a lift on hover or smooth scrolling, goes under
+   Tailwind's motion-safe variant; a movement built in, such as a panel's entrance pose, is undone
+   under motion-reduce. Both are the one media query, so no component spells it out. */
+
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
    focus; a component whose ring belongs on another element, such as a row around its link,
    applies it through a variant. It is full --primary, 2px, set 2px off the control, so it sits on

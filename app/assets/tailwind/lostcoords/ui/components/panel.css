@@ -48,7 +48,7 @@
     }
 
     /* The panel still fades; it no longer moves or grows. */
-    @media (prefers-reduced-motion: reduce) { --_lc-panel-from: none; }
+    @variant motion-reduce { --_lc-panel-from: none; }
 
     & form { margin: 0; }
   }
@@ -106,20 +106,16 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
 
-    @apply text-label lc-press;
+    @apply text-label lc-press lc-row-press;
 
     --lc-press-scale: 0.98;
 
-    &:is(:hover, :focus-visible) { background: var(--accent); }
-    &:focus-visible { @apply lc-focus-ring-inset; }
+    &:focus-visible { background: var(--accent); @apply lc-focus-ring-inset; }
 
     &[aria-disabled="true"] {
       color: var(--muted-foreground);
       cursor: not-allowed;
-
-      &:hover { background: transparent; }
     }
 
     & > [data-slot="menu-item-leading"] {

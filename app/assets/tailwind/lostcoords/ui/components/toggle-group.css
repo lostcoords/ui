@@ -56,8 +56,7 @@
         box-shadow: var(--lc-toggle-selected-shadow, 0 0 0 --spacing(0.25) var(--lc-toggle-edge), var(--lc-shadow-sm));
         color: var(--foreground);
 
-        /* Forced-colors mode drops fills and shadows, so the chosen segment draws a highlight border. */
-        @media (forced-colors: active) { border: --spacing(0.5) solid Highlight; }
+        @apply lc-selected-fill;
       }
 
       @variant lc-disabled {
@@ -109,7 +108,7 @@
         box-shadow: 0 0 0 --spacing(0.25) var(--lc-toggle-edge), var(--lc-shadow-sm);
         pointer-events: none;
 
-        @media (prefers-reduced-motion: no-preference) {
+        @variant motion-safe {
           transition: inset var(--lc-motion-control) var(--lc-ease-out);
         }
 
@@ -193,14 +192,14 @@
 
     & > * { flex-shrink: 0; }
 
-    @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+    @variant motion-safe { scroll-behavior: smooth; }
   }
 
   /* The same, only while the nearest container is narrow; above that the pills wrap. */
   .lc-toggle-group--pills.lc-toggle-group--scroll-narrow {
     @apply lc-scroll-fade-x;
 
-    @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+    @variant motion-safe { scroll-behavior: smooth; }
 
     @container (width < 28rem) {
       flex-wrap: nowrap;

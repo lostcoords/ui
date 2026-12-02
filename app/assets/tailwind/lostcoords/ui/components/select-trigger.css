@@ -5,6 +5,7 @@
 @layer components.lc {
   .lc-select-trigger {
     --lc-button-bg: var(--secondary);
+    --lc-button-ink: var(--foreground);
 
     display: inline-flex;
     align-items: center;
@@ -16,8 +17,7 @@
     padding-inline: --spacing(4) --spacing(3);
     border: thin solid transparent;
     border-radius: --theme(--radius-pill inline);
-    background: var(--lc-button-bg);
-    color: var(--foreground);
+    color: var(--lc-button-ink);
     font-family: var(--font-sans);
     text-align: start;
     text-decoration: none;
@@ -27,7 +27,7 @@
     transition-duration: var(--lc-motion-quick);
     transition-timing-function: var(--lc-ease-out);
 
-    @apply text-label;
+    @apply text-label lc-press-fill;
 
     /* The chevron side is a step tighter than the label side, as on a button with a trailing icon. */
     &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(3.5); }
@@ -45,9 +45,7 @@
       block-size: --spacing(4);
       margin-inline-start: auto;
 
-      @media (prefers-reduced-motion: no-preference) {
-        transition: rotate var(--lc-motion-quick);
-      }
+      transition: rotate var(--lc-motion-quick);
     }
 
     &[aria-expanded="true"] > [data-icon="inline-end"] { rotate: 180deg; }
@@ -60,21 +58,13 @@
 
     & > [data-slot="select-trigger-content"] { display: contents; }
 
-    &[aria-expanded="true"] { background: color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, var(--foreground))); }
-
-    @variant lc-enabled {
-      &:is(:hover, :active) { background: color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, var(--foreground))); }
-    }
-
     &[data-active] {
       --lc-button-bg: color-mix(in oklab, var(--primary) 12%, var(--background));
+      --lc-button-ink: color-mix(in oklab, var(--primary) 72%, var(--foreground));
 
-      color: color-mix(in oklab, var(--primary) 72%, var(--foreground));
+      @apply lc-selected-fill;
 
       & > [data-icon] { color: currentcolor; }
-
-      /* Forced-colors mode drops fills, so an applied filter takes a highlight edge. */
-      @media (forced-colors: active) { border-color: Highlight; }
     }
 
     @variant lc-disabled {
@@ -106,14 +96,9 @@
   /* No fill until hovered or open, when it takes --accent. */
   .lc-select-trigger--ghost {
     --lc-button-bg: transparent;
+    --lc-button-hover-bg: var(--accent);
 
-    &[aria-expanded="true"] { background: var(--accent); }
-
-    @variant lc-enabled {
-      &:is(:hover, :active):not([data-active]) { background: var(--accent); }
-    }
-
-    &[data-active] { background: color-mix(in oklab, var(--primary) 12%, var(--background)); }
+    &[data-active] { --lc-button-hover-bg: initial; }
 
     @variant lc-disabled { --lc-button-bg: transparent; }
   }
@@ -130,14 +115,10 @@
 
     & > [data-icon="inline-end"] { inline-size: --spacing(5); block-size: --spacing(5); }
 
-    &[aria-expanded="true"] { background: transparent; }
+    --lc-button-hover-bg: transparent;
 
     &:not([aria-invalid="true"]) {
       &[aria-expanded="true"], &:enabled:hover { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
-    }
-
-    @variant lc-enabled {
-      &:is(:hover, :active) { background: transparent; }
     }
 
     &[aria-invalid="true"] {

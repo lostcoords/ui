@@ -58,7 +58,7 @@
       background: var(--accent);
       box-shadow: var(--lc-shadow);
 
-      @media (prefers-reduced-motion: no-preference) { translate: 0 calc(var(--spacing) * -0.5); }
+      @variant motion-safe { translate: 0 calc(var(--spacing) * -0.5); }
     }
   }
 }

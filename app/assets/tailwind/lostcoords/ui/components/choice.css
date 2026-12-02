@@ -179,13 +179,14 @@
     border: thin solid transparent;
     border-radius: --theme(--radius-2xl inline);
     background: var(--lc-tile-bg, var(--muted));
+
+    @apply lc-row-press;
+
     transition-property: background-color, border-color;
     transition-duration: var(--lc-motion-quick);
     transition-timing-function: var(--lc-ease-out);
 
     & [data-slot="choice-label"] { @apply text-label; }
-
-    &:hover { background: var(--accent); }
 
     &:has(:checked) {
       border-color: var(--primary);

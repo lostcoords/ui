@@ -54,7 +54,7 @@
       &::backdrop { background: transparent; }
 
       /* The panel still fades; it no longer moves or grows. */
-      @media (prefers-reduced-motion: reduce) { --_lc-picker-panel-from: none; }
+      @variant motion-reduce { --_lc-picker-panel-from: none; }
     }
 
     & > [data-slot="picker-search"] {
@@ -78,10 +78,9 @@
       padding: 0 --spacing(3) --spacing(3);
       overflow-y: auto;
       overscroll-behavior: contain;
-      scroll-behavior: smooth;
       mask-image: linear-gradient(to bottom, transparent, black --spacing(2), black calc(100% - --spacing(5)), transparent);
 
-      @media (prefers-reduced-motion: reduce) { scroll-behavior: auto; }
+      @variant motion-safe { scroll-behavior: smooth; }
     }
 
     & > [data-slot="picker-footer"] {
@@ -117,21 +116,15 @@
     font-size: var(--text-sm);
     text-align: start;
     cursor: pointer;
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out), color var(--lc-motion-quick) var(--lc-ease-out);
+    @apply lc-row-press;
 
-    &:is(:hover, :focus-visible) {
-      background: var(--accent);
-      color: var(--foreground);
-    }
-
-    &:focus-visible { @apply lc-focus-ring-inset; }
+    &:is(:hover, :active, :focus-visible) { color: var(--foreground); }
+    &:focus-visible { background: var(--accent); @apply lc-focus-ring-inset; }
 
     &[aria-selected="true"] {
       color: var(--foreground);
 
-      @apply bg-primary-soft;
-
-      @media (forced-colors: active) { outline: medium solid Highlight; }
+      @apply bg-primary-soft lc-selected-fill;
     }
   }
 }

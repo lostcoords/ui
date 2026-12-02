@@ -18,6 +18,7 @@ test.describe("forced colors", () => {
           active: trigger.hasAttribute("data-active"),
           width: Number.parseFloat(style.borderTopWidth),
           color: style.borderTopColor,
+          fill: style.backgroundColor,
         }
       }),
     )
@@ -41,12 +42,16 @@ test.describe("forced colors", () => {
     }
   })
 
-  test("a picked filter trigger (data-active) takes a Highlight edge", async ({ page }) => {
+  test("a picked filter trigger (data-active) is filled and edged in Highlight", async ({
+    page,
+  }) => {
     await visit(page, "components/button")
     const highlight = await resolveColor(page, "Highlight")
     const active = (await triggers(page)).filter((trigger) => trigger.active)
     expect(active.length).toBeGreaterThan(0)
-    for (const trigger of active) expect(trigger.color, JSON.stringify(active)).toBe(highlight)
+    for (const trigger of active) {
+      expect([trigger.color, trigger.fill], JSON.stringify(active)).toEqual([highlight, highlight])
+    }
   })
 
   test("the keyboard focus ring is drawn in Highlight", async ({ page }) => {
@@ -73,21 +78,64 @@ test.describe("forced colors", () => {
     )
   })
 
-  test("the selected segment draws a Highlight border", async ({ page }) => {
-    await visit(page, "components/toggle_group")
-    const highlight = await resolveColor(page, "Highlight")
-    const segment = await page
-      .locator(
-        "main .lc-toggle-group--segmented [data-slot=toggle-group-item]:is([aria-checked=true],[aria-pressed=true],[aria-selected=true],:has(input:checked))",
-      )
-      .first()
-      .evaluate((item) => {
-        const style = getComputedStyle(item)
-        return { width: Number.parseFloat(style.borderTopWidth), color: style.borderTopColor }
+  // A chosen item is filled Highlight. Tab often lands on it (a radio group's checked radio), so
+  // its focus ring must still show: an outline in HighlightText inside the fill.
+  const chosen = [
+    ["components/toggle", "main [data-slot=toggle][aria-pressed=true]", (item) => item],
+    [
+      "components/list_group",
+      "main .lc-list-choice:has(input:checked)",
+      (item) => item.locator("input"),
+    ],
+  ]
+  for (const [path, selector, focusable] of chosen) {
+    test(`${path}: a chosen item is filled Highlight and still shows its focus ring`, async ({
+      page,
+    }) => {
+      await visit(page, path)
+      const [highlight, highlightText] = [
+        await resolveColor(page, "Highlight"),
+        await resolveColor(page, "HighlightText"),
+      ]
+      const item = page.locator(selector).first()
+      const look = () =>
+        item.evaluate((element) => {
+          const style = getComputedStyle(element)
+          return {
+            fill: style.backgroundColor,
+            ring: style.outlineStyle === "none" ? "none" : style.outlineColor,
+            width: Number.parseFloat(style.outlineWidth),
+            text: [
+              ...new Set(
+                [element, ...element.querySelectorAll("*")]
+                  .filter((part) =>
+                    [...part.childNodes].some(
+                      (node) => node.nodeType === 3 && node.textContent.trim(),
+                    ),
+                  )
+                  .map((part) => getComputedStyle(part).color),
+              ),
+            ],
+          }
+        })
+      expect((await look()).fill).toBe(highlight)
+      expect((await look()).text, "its text is HighlightText").toEqual([highlightText])
+      expect((await look()).ring).toBe("none")
+
+      const target = focusable(item)
+      await target.focus()
+      await tab(page, { shift: true })
+      await tab(page)
+      await expect(target).toBeFocused()
+      const focused = await look()
+      expect(focused, JSON.stringify(focused)).toEqual({
+        ...focused,
+        fill: highlight,
+        ring: highlightText,
       })
-    expect(segment.width, JSON.stringify(segment)).toBeGreaterThan(0)
-    expect(segment.color, JSON.stringify(segment)).toBe(highlight)
-  })
+      expect(focused.width).toBeGreaterThan(0)
+    })
+  }
 })
 
 test.describe("forced colors", () => {
@@ -148,21 +196,29 @@ test.describe("forced colors", () => {
     expect(round.filter((input) => input.appearance !== "auto")).toEqual([])
   })
 
-  test("the selected segment has a visible edge", async ({ page }) => {
-    knownTo("the selected segment has a visible edge")
+  test("the selected segment is filled Highlight", async ({ page }) => {
+    knownTo("the selected segment is filled Highlight")
     await forced(page, "components/toggle_group")
     // Every group on the page, whichever attribute marks its selected item: the selected segment
-    // has a border on all four sides and no other segment has one.
+    // is filled Highlight and no other segment is.
+    const highlight = await resolveColor(page, "Highlight")
     const current =
       ':is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], :has(input:checked))'
     const item = "[data-example-preview] .lc-toggle-group--segmented [data-slot=toggle-group-item]"
-    const selected = await edges(page, `${item}${current}`)
-    const others = await edges(page, `${item}:not(${current})`)
-    const boxed = (segment) => segment.top && segment.right && segment.bottom && segment.left
+    const fills = (selector) =>
+      page.evaluate(
+        (selector) =>
+          [...document.querySelectorAll(selector)]
+            .filter((element) => element.checkVisibility({ visibilityProperty: true }))
+            .map((element) => getComputedStyle(element).backgroundColor),
+        selector,
+      )
+    const selected = await fills(`${item}${current}`)
+    const others = await fills(`${item}:not(${current})`)
     expect(selected.length).toBeGreaterThan(0)
     expect(others.length).toBeGreaterThan(0)
-    expect(selected.filter((segment) => !boxed(segment))).toEqual([])
-    expect(others.filter((segment) => segment.top || segment.bottom)).toEqual([])
+    expect(selected.filter((fill) => fill !== highlight)).toEqual([])
+    expect(others.filter((fill) => fill === highlight)).toEqual([])
   })
 
   test("a card keeps a border", async ({ page }) => {

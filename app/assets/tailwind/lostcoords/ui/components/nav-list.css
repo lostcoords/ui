@@ -167,6 +167,8 @@
       transition:
         translate 400ms var(--lc-ease-out-expo), inline-size 400ms var(--lc-ease-out-expo),
         block-size 400ms var(--lc-ease-out-expo), opacity 400ms var(--lc-ease-out-expo);
+
+      @variant motion-reduce { transition: none; }
     }
 
     &[data-indicator] {
@@ -287,10 +289,7 @@
     @media (forced-colors: active) {
       & [data-slot="nav-link"][aria-current="page"] { text-decoration: none; }
 
-      & [data-slot="nav-link"][aria-current="page"]::after, & > [data-slot="nav-indicator"]::after {
-        background: Highlight;
-        forced-color-adjust: none;
-      }
+      & [data-slot="nav-link"][aria-current="page"]::after, & > [data-slot="nav-indicator"]::after { @apply lc-selected-mark; }
     }
   }
 
@@ -298,8 +297,4 @@
   .lc-nav-list--dock-sm { @apply max-sm:lc-nav-dock; }
   .lc-nav-list--dock-md { @apply max-md:lc-nav-dock; }
   .lc-nav-list--dock-lg { @apply max-lg:lc-nav-dock; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lc-nav-list > [data-slot="nav-indicator"] { transition: none; }
-  }
 }

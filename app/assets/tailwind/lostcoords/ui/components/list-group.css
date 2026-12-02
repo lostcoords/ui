@@ -120,14 +120,17 @@
     border-radius: inherit;
     color: inherit;
     cursor: pointer;
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+    @apply lc-row-press;
 
-    &:hover { background: var(--accent); }
     &:focus-visible { @apply lc-focus-ring-inset; }
   }
 
-  button.lc-list-item--destructive { color: var(--destructive); }
-  button.lc-list-item--destructive:hover { background: var(--color-destructive-soft); }
+  /* It presses in the destructive tint. */
+  button.lc-list-item--destructive {
+    --accent: var(--color-destructive-soft);
+
+    color: var(--destructive);
+  }
 
   /* The row layout: an icon, the title over its subtitle, then whatever trails. */
   .lc-list-item {
@@ -194,8 +197,7 @@
 
       & > [data-slot="list-check"] { visibility: visible; }
 
-      /* Forced-colors mode drops the fill; the check stays, and the row takes an edge. */
-      @media (forced-colors: active) { outline: thin solid Highlight; outline-offset: calc(var(--spacing) * -0.5); }
+      @apply lc-selected-fill;
     }
 
     &:has(:focus-visible) { @apply lc-focus-ring-inset; }

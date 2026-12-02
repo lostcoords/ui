@@ -44,11 +44,7 @@
 
     &:has(:focus-visible) { @apply lc-focus-ring; }
 
-    /* A tint alone disappears in forced colours. */
-    @media (forced-colors: active) {
-      &:has(:checked),
-      &[aria-pressed="true"] { border: medium solid Highlight; }
-    }
+    &:is(:has(:checked), [aria-pressed="true"]) { @apply lc-selected-fill; }
   }
 
   button.lc-emoji-picker-choice { color: var(--muted-foreground); }
@@ -104,9 +100,7 @@
       &:focus-visible { @apply lc-focus-ring-inset; }
 
       &[aria-selected="true"] {
-        @apply bg-primary-soft;
-
-        @media (forced-colors: active) { outline: medium solid Highlight; }
+        @apply bg-primary-soft lc-selected-fill;
       }
     }
   }

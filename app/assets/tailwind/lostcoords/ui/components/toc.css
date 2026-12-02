@@ -46,13 +46,9 @@
       pointer-events: none;
       transition: translate 300ms var(--lc-ease-out-expo), block-size 300ms var(--lc-ease-out-expo), opacity 300ms var(--lc-ease-out-expo);
 
-      /* Forced-colors mode drops backgrounds, so the bar is drawn in the highlight colour. */
-      @media (forced-colors: active) {
-        background: Highlight;
-        forced-color-adjust: none;
-      }
+      @apply lc-selected-mark;
 
-      @media (prefers-reduced-motion: reduce) { transition: none; }
+      @variant motion-reduce { transition: none; }
     }
   }
 }

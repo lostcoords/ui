@@ -9,7 +9,6 @@
 @layer components.lc {
   :is(.lc-button, .lc-icon-button) {
     border: thin solid transparent;
-    background: var(--lc-button-bg);
     color: var(--lc-button-ink);
     font-family: var(--font-sans);
     text-decoration: none;
@@ -20,17 +19,7 @@
       flex-shrink: 0;
     }
 
-    &[aria-expanded="true"] {
-      background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink)));
-      color: var(--lc-button-hover-ink, var(--lc-button-ink));
-    }
-
-    @variant lc-enabled {
-      &:is(:hover, :active) {
-        background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink)));
-        color: var(--lc-button-hover-ink, var(--lc-button-ink));
-      }
-    }
+    @apply lc-press-fill;
 
     @variant lc-disabled {
       --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
@@ -71,7 +60,7 @@
     &:active { box-shadow: none; }
 
     /* A button lifts a pixel under the pointer and sinks one as it is pressed. */
-    @media (prefers-reduced-motion: no-preference) {
+    @variant motion-safe {
       @variant lc-enabled {
         &:hover { translate: 0 calc(var(--spacing) * -0.25); }
         &:active { translate: 0 calc(var(--spacing) * 0.25); }
@@ -205,7 +194,7 @@
   .lc-button[aria-expanded] > [data-icon="inline-end"] {
     opacity: 0.7;
 
-    @media (prefers-reduced-motion: no-preference) { transition: rotate var(--lc-motion-quick); }
+    transition: rotate var(--lc-motion-quick);
   }
 
   .lc-button[aria-expanded="true"] > [data-icon="inline-end"] { rotate: 180deg; }

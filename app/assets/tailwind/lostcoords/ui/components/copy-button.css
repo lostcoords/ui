@@ -18,7 +18,7 @@
       transform var(--lc-motion-feedback) var(--lc-ease-out),
       visibility var(--lc-motion-feedback);
 
-    @media (prefers-reduced-motion: reduce) {
+    @variant motion-reduce {
       transform: none;
       transition: none;
     }

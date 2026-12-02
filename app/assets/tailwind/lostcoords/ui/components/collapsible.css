@@ -52,7 +52,7 @@
     &[open]:not([data-closing]) > summary > [data-slot="collapsible-indicator"] { rotate: 180deg; }
 
     /* The global reduced-motion reset's *::after does not reach this pseudo. */
-    @media (prefers-reduced-motion: reduce) {
+    @variant motion-reduce {
       &::details-content { transition-duration: 0.01ms; }
     }
   }

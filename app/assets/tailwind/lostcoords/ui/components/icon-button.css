@@ -51,7 +51,7 @@
   .lc-icon-button--quiet {
     &:is(:focus-visible, [aria-expanded="true"]) { color: var(--foreground); }
 
-    @media (prefers-reduced-motion: no-preference) {
+    @variant motion-safe {
       & svg {
         transition: scale var(--lc-motion-control) var(--lc-ease-out-expo);
       }

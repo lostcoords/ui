@@ -13,19 +13,10 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
-
-    &:is(:hover, :active) {
-      --lc-surface: var(--accent);
-
-      background: var(--accent);
-    }
+    @apply lc-row-press;
 
     &:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"]) {
-      @apply bg-primary-soft;
-
-      /* Forced-colors mode drops the fill, so the chosen row takes a highlight edge. */
-      @media (forced-colors: active) { outline: calc(var(--spacing) * 0.5) solid Highlight; outline-offset: calc(var(--spacing) * -0.5); }
+      @apply bg-primary-soft lc-selected-fill;
     }
 
     &:focus-visible, &:has(:focus-visible) { @apply lc-focus-ring-inset; }

@@ -145,6 +145,11 @@
     transform-origin: right center;
     transition: translate 300ms var(--lc-ease-out), scale 300ms var(--lc-ease-out), opacity 150ms var(--lc-ease-out);
 
+    @variant motion-reduce {
+      translate: none;
+      scale: 1;
+    }
+
     &:dir(rtl) { transform-origin: left center; }
 
     :popover-open:not([data-closing]) > & {
@@ -201,10 +206,4 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    [data-slot="dock-action"] {
-      translate: none;
-      scale: 1;
-    }
-  }
 }

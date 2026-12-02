@@ -72,7 +72,7 @@
     }
 
     /* The dialog still fades; it no longer moves or grows. */
-    @media (prefers-reduced-motion: reduce) {
+    @variant motion-reduce {
       --_lc-dialog-from: none;
 
       transition-property: opacity, display, overlay;

@@ -268,7 +268,11 @@
     "lc-inline-code",
     "lc-nav-dock",
     "lc-press",
+    "lc-press-fill",
+    "lc-row-press",
     "lc-scroll-fade-x",
+    "lc-selected-fill",
+    "lc-selected-mark",
     "lc-squircle"
   ],
   "variants": [
