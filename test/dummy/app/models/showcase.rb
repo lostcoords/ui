@@ -99,7 +99,8 @@ module Showcase
         Example.new(:card_inset, "Custom spacing", :bare),
         Example.new(:card_unpadded, "Edge-to-edge content", :bare),
         Example.new(:card_form, "With form controls", :bare),
-        Example.new(:card_validation, "Validation feedback", :bare)
+        Example.new(:card_validation, "Validation feedback", :bare),
+        Example.new(:card_page, "In the page's colour, on a muted band", :bare)
       ]),
       Section.new(:glass, "Glass", "A translucent surface for controls floating over content.", [
         Example.new(:glass, "Search bar", :bare)

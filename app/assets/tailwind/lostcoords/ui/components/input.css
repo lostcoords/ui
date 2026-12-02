@@ -1,5 +1,7 @@
-/* lc_input, lc_textarea and lc_select: the kit's text fields. They are outlined: transparent, so they
-   show the surface they sit on, with an --input edge that darkens on hover. An input with an icon,
+/* lc_input, lc_textarea and lc_select: the kit's text fields. They are outlined, with an --input edge
+   that darkens on hover, and filled like the tiles beside them: on the page they are clear, and on a
+   card or list (which set --lc-tile-bg) they take the tiles' fill, so a field and a choice tile in
+   one card match. An input with an icon,
    leading: or trailing: is a span (lc-input-group) that draws the field around a bare input. */
 @layer components.lc {
   /* A :plain input is left out of the field's rules altogether; it has its own below. */
@@ -10,7 +12,7 @@
     padding-inline: --spacing(3);
     border: thin solid var(--input);
     border-radius: --theme(--radius-xl inline);
-    background: transparent;
+    background: var(--lc-tile-bg, transparent);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -32,12 +34,12 @@
 
     /* Read-only text can be selected and copied but not edited: the disabled fill with normal ink. */
     &[readonly] {
-      background: color-mix(in oklab, var(--foreground) 4%, transparent);
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent));
       cursor: default;
     }
 
     @variant lc-disabled {
-      background: color-mix(in oklab, var(--foreground) 4%, transparent);
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent));
       color: color-mix(in oklab, var(--foreground) 38%, transparent);
       cursor: not-allowed;
     }
@@ -45,7 +47,7 @@
     /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
        and says it was filled with a tint. */
     &:autofill {
-      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-surface, var(--background)));
+      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
       -webkit-text-fill-color: var(--foreground);
     }
   }
@@ -93,10 +95,10 @@
       box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
     }
 
-    &:has([data-slot="input"][readonly]) { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+    &:has([data-slot="input"][readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent)); }
 
     &:has([data-slot="input"]:disabled) {
-      background: color-mix(in oklab, var(--foreground) 4%, transparent);
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent));
       color: color-mix(in oklab, var(--foreground) 38%, transparent);
       cursor: not-allowed;
     }

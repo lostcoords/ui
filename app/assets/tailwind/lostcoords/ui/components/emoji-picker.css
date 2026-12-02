@@ -13,7 +13,7 @@
   }
 
   /* A quick choice is a label around its radio; the trigger is a button of the same shape. Both
-     are outlined like a field, which they often sit beside, so they show the surface they're on. */
+     are outlined and filled like a field, which they often sit beside. */
   .lc-emoji-picker-choice {
     position: relative;
     display: inline-grid;
@@ -22,7 +22,7 @@
     block-size: --spacing(11);
     border: thin solid var(--input);
     border-radius: --theme(--radius-2xl inline);
-    background: transparent;
+    background: var(--lc-tile-bg, transparent);
     color: var(--foreground);
     font-size: var(--text-xl);
     line-height: 1;

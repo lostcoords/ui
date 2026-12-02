@@ -48,6 +48,7 @@
     "lc-card--destructive",
     "lc-card--padding-none",
     "lc-card--padding-sm",
+    "lc-card--page",
     "lc-checkbox",
     "lc-checkbox--round",
     "lc-choice",

@@ -7,7 +7,7 @@
     --lc-surface: var(--card);
 
     /* Fills that are muted on the page (choice tiles, alerts, default badges, skeletons) switch to
-       the page background, so they stay visible on the card. */
+       the page background, so they stay visible on the card, and outlined fields take the same fill. */
     --lc-tile-bg: var(--background);
 
     position: relative;
@@ -32,6 +32,12 @@
     transition:
       background-color var(--lc-motion-control) var(--lc-ease-out),
       box-shadow var(--lc-motion-control) var(--lc-ease-out);
+  }
+
+  /* A card in the page's colour, on a muted band: its tiles and fields take the page's fills. */
+  .lc-card--page {
+    --lc-surface: var(--background);
+    --lc-tile-bg: initial;
   }
 
   .lc-card--padding-sm { --spacing-inset: --theme(--spacing-content inline); }

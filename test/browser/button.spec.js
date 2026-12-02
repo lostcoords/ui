@@ -695,9 +695,8 @@ test.describe("button surfaces", () => {
                       )
                     : 0
                 if (control.tagName === "INPUT") {
-                  // Fields are outlined: they show their surface and carry a visible border.
-                  if (color(css.backgroundColor)[3] !== 0)
-                    failures.push(`${theme} ${surface}: field is filled`)
+                  // Fields are outlined and take their surface's tile fill (--lc-tile-bg), so they
+                  // stand apart by their border, and by their fill where the surface has one.
                   if (edge < 24)
                     failures.push(`${theme} ${surface}: field border blends into its surface`)
                 } else if (control === ghost) {
