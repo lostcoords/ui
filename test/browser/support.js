@@ -1,9 +1,24 @@
 // What every spec shares. Import test and expect from here, never from @playwright/test.
 import { readdirSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test } from "@playwright/test"
+import { test as base, expect } from "@playwright/test"
 
-export { expect, test }
+export { expect }
+
+// A spec never reaches the network. The export is the published site's own bytes, analytics
+// script included, and that script is deferred: while its host is slow to answer, no page fires
+// load, and a test times out before it starts. Any host but the docs server's answers at once
+// with nothing, which is an empty script and no error in the console.
+export const test = base.extend({
+  context: async ({ context, baseURL }, use) => {
+    const docs = new URL(baseURL).host
+    await context.route(
+      (url) => url.protocol.startsWith("http") && url.host !== docs,
+      (route) => route.fulfill({ contentType: "text/javascript", body: "" }),
+    )
+    await use(context)
+  },
+})
 
 // Every component page in the docs export on disk ("components/<id>"), for specs that declare one
 // test per page: tests are declared synchronously, before any request can ask the server.
