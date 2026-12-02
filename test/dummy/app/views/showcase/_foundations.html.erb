@@ -67,7 +67,8 @@
       <tbody>
         <% [ ["Below sm (40rem)", "The phone layout: dialogs and pickers are sheets, a dock holds the navigation, pickers fill the width."],
              ["sm and up", "The wide layout: dialogs and pickers open beside what opened them, and the header holds the navigation."],
-             ["md (48rem) and lg (64rem)", "Page layout only, such as columns and an aside. No component changes its behaviour here."] ].each do |width, text| %>
+             ["md (48rem) and lg (64rem)", "Page layout only, such as columns and an aside. No component changes its behaviour here."],
+             ["xl (80rem)", "The third column of lc_columns(count: 3), and nothing else."] ].each do |width, text| %>
           <tr><td class="align-top whitespace-nowrap"><%= width %></td><td class="text-sm text-muted-foreground"><%= text %></td></tr>
         <% end %>
       </tbody>

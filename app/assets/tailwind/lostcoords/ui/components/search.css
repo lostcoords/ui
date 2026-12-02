@@ -1,4 +1,4 @@
-/* lc_search: a trigger, a pill from sm up, that opens a full-screen search over a
+/* lc_search: a trigger, an icon button on phones and a pill from sm up, that opens a full-screen search over a
    blurred page. The controller animates it open and closed. */
 @layer components.lc {
   .lc-search-host { display: contents; }
@@ -6,12 +6,13 @@
   .lc-search-trigger {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: --theme(--spacing-related inline);
+    inline-size: var(--spacing-control-sm);
     min-block-size: var(--spacing-control-sm);
-    padding-inline: --theme(--spacing-heading inline);
     border: 0;
     border-radius: --theme(--radius-pill inline);
-    background: var(--muted);
+    background: transparent;
     color: var(--muted-foreground);
     font-size: var(--text-label);
     cursor: pointer;
@@ -23,17 +24,12 @@
 
     & > svg {
       flex-shrink: 0;
-      inline-size: --spacing(4);
-      block-size: --spacing(4);
+      inline-size: --spacing(4.5);
+      block-size: --spacing(4.5);
     }
 
-    & > span {
-      flex: 1;
-      overflow: hidden;
-      text-align: start;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    /* Its text still names it. */
+    & > span { @apply sr-only; }
 
     & > kbd {
       display: none;
@@ -48,25 +44,28 @@
     /* The bar grows out of the trigger, so the trigger steps aside while search is open. */
     [data-slot="search"][data-open] & { opacity: 0; }
 
-    /* On phones it is a plain icon button, like the ones beside it in a bar.
-       exception: the pill is the trigger's own look, which a host restyles; the phone's icon button
-       sets the pill aside. */
-    @variant max-sm {
-      justify-content: center;
-      inline-size: var(--spacing-control-sm);
-      padding-inline: 0;
-      background: transparent;
+    /* From sm up it is a pill that shows its text. */
+    @variant sm {
+      justify-content: normal;
+      inline-size: calc(var(--spacing) * 64);
+      padding-inline: --theme(--spacing-heading inline);
+      background: var(--muted);
 
       & > svg {
-        inline-size: --spacing(4.5);
-        block-size: --spacing(4.5);
+        inline-size: --spacing(4);
+        block-size: --spacing(4);
       }
 
-      /* Its text still names it. */
-      & > span { @apply sr-only; }
-    }
+      & > span {
+        flex: 1;
+        overflow: hidden;
+        text-align: start;
+        text-overflow: ellipsis;
+        white-space: nowrap;
 
-    @variant sm { inline-size: calc(var(--spacing) * 64); }
+        @apply not-sr-only;
+      }
+    }
   }
 
   .lc-search {

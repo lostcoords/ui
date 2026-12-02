@@ -14,8 +14,9 @@
 
 /* Breakpoints: Tailwind's sm (40rem), md (48rem) and lg (64rem), through its variants and nothing
    else. Base styles are the phone layout and sm: adds the wide one; md and lg are for page layout,
-   never a component's behaviour. A max-* query carries an exception comment saying why it can't be
-   written the other way round (bin/house-rules). JS reads the same --breakpoint-sm
+   never a component's behaviour, and xl (80rem) is lc_columns' third column alone. A max-* query,
+   of the viewport or of a container, carries an exception comment saying why it can't be written
+   the other way round (bin/house-rules). JS reads the same --breakpoint-sm
    (helpers/viewport.js). Components whose layout depends on their width ask their container. */
 
 /* The interaction states, named once; a component @applies the one it needs.

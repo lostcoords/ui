@@ -1,7 +1,8 @@
 import { expect, settled, test, visit } from "./support.js"
 
 // The layout at the sizes the component specs don't use: a phone on its side, a tablet, and a
-// desktop with text at 200% (WCAG 1.4.4); then the same pages with WCAG 1.4.12's text spacing on a
+// 1280px desktop zoomed to 200% (WCAG 1.4.4), which is 640 by 400 and so the wide layout at its
+// narrowest and shortest; then the same pages with WCAG 1.4.12's text spacing on a
 // phone. Cheap checks only, in Chromium: nothing scrolls sideways, no button is cut off or lies on
 // another, and an open surface's close button and primary action can be reached. No screenshots:
 // bin/visual-diff and the release screenshots look at the pixels.
@@ -41,10 +42,7 @@ const PAGES = {
 const SIZES = {
   "a phone on its side": { viewport: { width: 568, height: 320 } },
   "a tablet": { viewport: { width: 768, height: 1024 } },
-  "a desktop at 200% text": {
-    viewport: { width: 1280, height: 800 },
-    css: "html { font-size: 200% !important; }",
-  },
+  "a desktop zoomed to 200%": { viewport: { width: 640, height: 400 } },
 }
 
 // WCAG 1.4.12: the spacing a reader may set, which the layout must take without losing anything.
@@ -134,13 +132,13 @@ const problems = (page, surface) =>
     return found
   }, surface)
 
-for (const [size, { viewport, css }] of Object.entries(SIZES)) {
+for (const [size, { viewport }] of Object.entries(SIZES)) {
   test.describe(size, () => {
     test.use({ viewport })
 
     for (const [name, setup] of Object.entries(PAGES)) {
       test(`the ${name} lays out`, async ({ page }) => {
-        await load(page, setup, css)
+        await load(page, setup)
         expect(await problems(page, setup.surface)).toEqual([])
       })
     }

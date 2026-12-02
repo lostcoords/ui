@@ -158,7 +158,8 @@
       & > .lc-sheet-close { margin: calc(--theme(--spacing-tight inline) * -1) calc(--theme(--spacing-related inline) * -1) 0 0; }
     }
 
-    /* exception: the phone sheet's header re-lays the dialog's own, which a host restyles. */
+    /* exception: the phone sheet's title bar adds ten declarations to the header, and the other
+       way round each would need its reset from sm up, which a host's header styles would fight. */
     @variant max-sm {
       position: sticky;
       inset-block-start: 0;

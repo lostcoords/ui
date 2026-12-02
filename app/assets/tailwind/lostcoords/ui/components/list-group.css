@@ -267,21 +267,12 @@
         block-size: --spacing(5);
       }
 
+      /* In a narrow row only the icon shows, and the text stays the label's accessible name. */
+      & > [data-slot="list-field-text"] { @apply sr-only; }
+
       @variant @md {
         & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
-      }
-
-      /* The label's text stays its accessible name while only the icon shows.
-         exception: the text shows by default; only a narrow row hides it to its icon. */
-      @variant @max-md {
-        & > [data-slot="list-field-text"] {
-          position: absolute;
-          inline-size: calc(var(--spacing) * 0.25);
-          block-size: calc(var(--spacing) * 0.25);
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-        }
+        & > [data-slot="list-field-text"] { @apply not-sr-only; }
       }
     }
   }

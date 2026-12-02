@@ -315,13 +315,14 @@ end
 
 # Breakpoints (utilities.css): Tailwind's named ones only, mobile-first, and container queries for
 # the components whose layout follows their own width.
-# - A width media query names its breakpoint (@variant sm, sm:), never a number.
+# - A width query, of the viewport or of a container, names its breakpoint (@variant sm, sm:,
+#   @variant @md), never a number.
 # - A max-* or `width <` query, viewport or container, says why it isn't mobile-first in an
 #   `exception:` comment on its line or just above, or follows one that does.
 # - The container-query components ask their container; a viewport query there is an exception too.
 CONTAINER_QUERY_COMPONENTS = %w[card list-group row-link description-list field picker-panel feedback].
   map { |name| "app/assets/tailwind/lostcoords/ui/components/#{name}.css" }.freeze
-RAW_WIDTH_MEDIA = /@media[^{]*\((?:min-|max-)?width\b[^)]*\d/
+RAW_WIDTH_QUERY = /@(?:media|container)[^{]*\((?:min-|max-)?width\b[^)]*\d/
 MAX_QUERY = /@media[^{]*\((?:max-width|width\s*<)|@container[^{]*\(width\s*<|@variant\s+@?max-|(?<![\w-])@?max-(?:sm|md|lg|xl):/
 VIEWPORT_QUERY = /@media[^{]*\bwidth\b|@variant\s+(?:max-)?(?:sm|md|lg|xl)\b|(?<![\w@-])(?:max-)?(?:sm|md|lg|xl):/
 
@@ -350,8 +351,8 @@ def breakpoint_violations(files)
       query = code.match?(MAX_QUERY) || (container_component && code.match?(VIEWPORT_QUERY))
       noted = query && (excepted || exception_noted?(lines, index))
       excepted = noted
-      if code.match?(RAW_WIDTH_MEDIA)
-        Violation.new(path, index + 1, "a width query names its breakpoint: @variant sm, md or lg, not a number")
+      if code.match?(RAW_WIDTH_QUERY)
+        Violation.new(path, index + 1, "a width query names its breakpoint: @variant sm, md or lg, or @variant @md for a container, not a number")
       elsif query && !noted
         what = code.match?(MAX_QUERY) ? "a max-* or `width <` query" : "a viewport query in a component that asks its container"
         Violation.new(path, index + 1, "#{what} needs an `exception:` comment saying why")
