@@ -8,17 +8,14 @@
 }
 
 @layer components.lc {
-  /* The header keeps clear of the notch and of the screen's rounded corners in landscape. */
+  /* The header keeps clear of the notch and of the screen's rounded corners in landscape, and its
+     sides are the page's gutter, as lc_container's are, so the bar lines up with the content. */
   .lc-app-header {
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-index-sticky);
     padding-block: max(--spacing(3), env(safe-area-inset-top)) --spacing(4);
-    padding-inline: max(--spacing(3), env(safe-area-inset-left)) max(--spacing(3), env(safe-area-inset-right));
-
-    @media (width >= 40rem) {
-      padding-inline: max(--spacing(6), env(safe-area-inset-left)) max(--spacing(6), env(safe-area-inset-right));
-    }
+    padding-inline: max(var(--spacing-gutter), env(safe-area-inset-left)) max(var(--spacing-gutter), env(safe-area-inset-right));
 
     & > [data-slot="app-header-bar"] {
       position: relative;

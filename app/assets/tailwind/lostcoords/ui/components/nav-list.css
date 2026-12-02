@@ -20,7 +20,9 @@
   border-radius: --theme(--radius-pill inline);
   mask-image: none;
 
-  :root:has(.lc-dock:not([hidden]) [data-slot="dock-button"]) &:not(.lc-dock > *) {
+  /* Room for an lc_dock's button while an lc_dock is on the page, shown or not, so the tabs keep one
+     width as the button comes and goes. */
+  :root:has(.lc-dock) &:not(.lc-dock > *) {
     inset-inline-end: calc(var(--lc-dock-edge) + var(--lc-dock-size) + --spacing(3));
   }
 

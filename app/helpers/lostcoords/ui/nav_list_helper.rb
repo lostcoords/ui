@@ -18,7 +18,8 @@ module Lostcoords::Ui
     # dock: :sm makes a row the phone's dock below that breakpoint (true: at every width), wherever
     # it is rendered: equal cells in a glass pill fixed at the bottom of the screen, each icon above
     # its label (up to five links). It keeps clear of the home indicator and the screen's corners,
-    # leaves room for an lc_dock's button when one is on the page, reserves its room at the end of
+    # leaves room for an lc_dock's button while an lc_dock is on the page (hidden or not, so it keeps
+    # one width as the button comes and goes), reserves its room at the end of
     # the page (--lc-dock-room) and hides while the on-screen keyboard is open. From the breakpoint
     # up it is an ordinary row. transition_name: names it for a view transition (see lc_app_header).
     def lc_nav_list(label:, layout: :column, indicator: :fill, dock: nil, transition_name: nil, **attributes, &block)
