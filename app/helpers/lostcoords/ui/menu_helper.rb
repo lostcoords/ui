@@ -11,13 +11,14 @@ module Lostcoords::Ui
 
   module MenuItem
     extend Component
-    component helpers: %i[lc_menu_option lc_menu_radio lc_menu_checkbox], classes: %w[lc-menu-item lc-menu-item--destructive],
+    component helpers: %i[lc_menu_option lc_menu_radio lc_menu_checkbox], classes: %w[lc-menu-item lc-menu-item--destructive lc-menu-item--switch],
       slots: %w[menu-item menu-item-check menu-item-hint menu-item-label menu-item-leading]
     argument :label, "Its text; or pass a block"
     option :checked, "Whether it is chosen", [ true, false ], required: true, only: %i[lc_menu_radio lc_menu_checkbox]
     option :value, "Sent with lc-menu:choose", only: :lc_menu_radio
     option :href, "Makes it a link, or with method: a form's button", only: %i[lc_menu_option lc_menu_radio]
     option :tone, "destructive for an action that deletes or leaves", %i[default destructive]
+    option :look, "switch draws a switch where the check would be, for a setting that turns on and off", %i[check switch], default: :check, only: :lc_menu_checkbox
     flag :current, "Marks a link to the page the reader is on (aria-current=\"page\"), in the primary colour", only: :lc_menu_option
     option :icon, "A leading Heroicon"
     option :leading, "Other leading content, such as an avatar, hidden from assistive technology so the label stays the name"
@@ -72,10 +73,10 @@ module Lostcoords::Ui
     end
 
     # A setting that flips on click and leaves the menu open; it dispatches lc-menu:check with
-    # { checked }.
+    # { checked }. look: :switch draws it as a settings row, a switch in place of the check.
     def lc_menu_checkbox(label = nil, **options, &block)
-      MenuItem.parse(options, :lc_menu_checkbox) => [ { checked:, tone:, icon:, leading:, hint: }, attributes ]
-      state = { aria: { checked: checked }, data: { action: "click->lc-menu#check" } }
+      MenuItem.parse(options, :lc_menu_checkbox) => [ { checked:, tone:, icon:, leading:, hint:, look: }, attributes ]
+      state = { class: ("lc-menu-item--switch" if look == :switch), aria: { checked: checked }, data: { action: "click->lc-menu#check" } }
       lc_menu_item("menuitemcheckbox", label, nil, tone, icon, leading, hint, nil, {}, {}, state, attributes, &block)
     end
 

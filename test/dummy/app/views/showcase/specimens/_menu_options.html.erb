@@ -20,5 +20,7 @@
   <%= lc_menu id: "EXAMPLE_ID-site-menu", label: "Menu", trigger: :icon, icon: "bars-3" do %>
     <%= lc_menu_option "Components", icon: "squares-2x2", href: "/components/menu.html", current: true %>
     <%= lc_menu_option "Blocks", icon: "rectangle-stack", href: "/blocks.html" %>
+    <%# look: :switch draws a setting that turns on and off as a switch. %>
+    <%= lc_menu_checkbox "Dark", icon: "moon", checked: false, look: :switch %>
   <% end %>
 </div>

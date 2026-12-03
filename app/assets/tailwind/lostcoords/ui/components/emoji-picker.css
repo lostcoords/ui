@@ -13,16 +13,16 @@
   }
 
   /* A quick choice is a label around its radio; the trigger is a button of the same shape. Both
-     are outlined and filled like a field, which they often sit beside. */
+     are drawn like a field, which they often sit beside: filled, with the edge on hover. */
   .lc-emoji-picker-choice {
     position: relative;
     display: inline-grid;
     place-items: center;
     inline-size: --spacing(11);
     block-size: --spacing(11);
-    border: thin solid var(--input);
+    border: thin solid transparent;
     border-radius: --theme(--radius-2xl inline);
-    background: var(--lc-tile-bg, transparent);
+    background: var(--lc-tile-bg, var(--lc-field-fill));
     color: var(--foreground);
     font-size: var(--text-xl);
     line-height: 1;
@@ -32,7 +32,7 @@
       background-color var(--lc-motion-feedback) var(--lc-ease-out);
 
     @media (hover: hover) {
-      &:hover { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
+      &:hover:not(:has(:checked), [aria-pressed="true"]) { border-color: var(--input); }
     }
 
     &:has(:checked),
@@ -48,6 +48,14 @@
   }
 
   button.lc-emoji-picker-choice { color: var(--muted-foreground); }
+
+  /* Without quick choices the trigger is never pressed: it is the field itself, as tall as the
+     fields beside it and with their corners. */
+  button.lc-emoji-picker-choice:not([aria-pressed]) {
+    inline-size: var(--spacing-control-md);
+    block-size: var(--spacing-control-md);
+    border-radius: --theme(--radius-xl inline);
+  }
 
   .lc-emoji-picker-search { flex: 1; }
 

@@ -3,10 +3,16 @@
    it is a plain modal <dialog>, framed by lc-dialog when it has a size. */
 @layer components.lc {
   /* A surface of its own, wherever it was rendered: the top layer shows it apart from the card or
-     list it sits in, so it takes neither their --lc-surface nor their tile fill (--lc-tile-bg). */
+     list it sits in, so it takes neither their --lc-surface nor their tile fill (--lc-tile-bg).
+     A modal is a page over a dimmed page, so it takes the page's fill and its cards stand off it as
+     they do on the page. An anchored or context dialog floats beside what opened it with the page
+     still showing, so it is --popover, as menus and popovers are. */
   .lc-sheet {
-    --lc-surface: var(--lc-sheet-bg, var(--popover));
+    --_lc-modal-bg: var(--lc-sheet-bg, var(--background));
+    --lc-surface: var(--_lc-modal-bg);
     --lc-tile-bg: initial;
+
+    &:is(.lc-dialog--anchored, .lc-dialog--context) { --_lc-modal-bg: var(--lc-sheet-bg, var(--popover)); }
   }
 
   /* Parts that stay put while the sheet's content scrolls under them, painted with its surface. */
@@ -18,7 +24,7 @@
     flex-shrink: 0;
     align-items: center;
     min-block-size: --spacing(14);
-    background: var(--lc-sheet-bg, var(--popover));
+    background: var(--_lc-modal-bg);
   }
 
   [data-slot="sheet-footer"] {
@@ -32,7 +38,7 @@
     gap: --theme(--spacing-related inline);
     margin-inline: calc(var(--spacing-inset) * -1);
     padding: --spacing(3) var(--spacing-inset) max(env(safe-area-inset-bottom), --spacing(3));
-    background: var(--lc-sheet-bg, var(--popover));
+    background: var(--_lc-modal-bg);
   }
 
   /* The grabber is a phone sheet's. */

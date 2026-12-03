@@ -53,24 +53,26 @@
   .lc-avatar--2xl { --lc-avatar-size: --spacing(28); }
 
   /* The ring draws inside the avatar's own footprint, so a ringed avatar takes exactly the room of
-     a plain one: the outline sits on the edge and a gap in the surface's colour separates it from
-     the photo. --lc-avatar-ring-gap is how far the photo starts from the edge, in ring widths. */
+     a plain one: the outline sits on the edge and the fill stops short of it, so the surface shows
+     between them. The fill and the photo sit inside a transparent border as wide as the ring and
+     the gap: painting the gap over the fill instead left the fill's antialiased edge showing as a
+     sliver outside it. --lc-avatar-ring-gap is how far the photo starts from the edge, in ring
+     widths. */
   .lc-avatar--ring {
     --_lc-avatar-ring: clamp(calc(var(--spacing) * 0.375), calc(var(--lc-avatar-size, --spacing(8)) * 0.06), calc(var(--spacing) * 0.75));
 
+    /* A whole pixel, so every engine draws the same ring: Chromium rounds an outline down and
+       WebKit up. */
+    @supports (inline-size: round(nearest, 1rem, 1rem)) {
+      --_lc-avatar-ring: round(nearest, clamp(calc(var(--spacing) * 0.375), calc(var(--lc-avatar-size, --spacing(8)) * 0.06), calc(var(--spacing) * 0.75)), calc(var(--spacing) * 0.25));
+    }
+
+    border: calc(var(--_lc-avatar-ring) * var(--lc-avatar-ring-gap, 2)) solid transparent;
+    background-clip: padding-box;
     outline: var(--_lc-avatar-ring) solid color-mix(in oklab, var(--primary) 74%, var(--background));
     outline-offset: calc(var(--_lc-avatar-ring) * -1);
 
-    /* The gap starts where the ring ends: this paints over the avatar's own outline, so it stays
-       clear of it. */
-    &::after {
-      content: "";
-      position: absolute;
-      inset: var(--_lc-avatar-ring);
-      border-radius: inherit;
-      box-shadow: inset 0 0 0 calc(var(--_lc-avatar-ring) * (var(--lc-avatar-ring-gap, 2) - 1)) var(--lc-surface, var(--background));
-      pointer-events: none;
-    }
+    @media (forced-colors: active) { border: thin solid CanvasText; }
   }
 
   /* Overlapping avatars. The stack pins the size of every avatar in it, whatever size each was
@@ -88,6 +90,12 @@
 
     & .lc-avatar { --lc-avatar-size: inherit; }
     & .lc-avatar:not(:focus-visible) { outline: none; }
+
+    /* Its border is the cutout, in the surface's colour, so a ringed avatar's is too. */
+    & .lc-avatar--ring {
+      border: var(--lc-avatar-border, 0) solid var(--lc-surface, var(--background));
+      background-clip: border-box;
+    }
 
     & > [data-slot="avatar-stack-row"] {
       display: flex;

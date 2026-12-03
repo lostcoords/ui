@@ -83,7 +83,9 @@ test.describe("a field in a card", () => {
     expect((await field(page)).fill).toBe("rgb(7, 8, 9)")
   })
 
-  test("a field's border is --input", async ({ page }) => {
+  test("a field rests without an edge and shows --input on hover", async ({ page }) => {
+    expect((await field(page)).edge).toBe("rgba(0, 0, 0, 0)")
+    await page.locator(".lc-card input").first().hover()
     expect((await field(page)).edge).toBe("rgb(4, 5, 6)")
   })
 })

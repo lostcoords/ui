@@ -40,6 +40,8 @@ module Lostcoords::Ui
       assert_equal %w[false click->lc-menu#check], [ option["aria-checked"], option["data-action"] ]
       assert option.at_css("svg[data-slot=menu-item-check]")
       assert_equal "true", fragment(view.lc_menu_checkbox("Pinned", checked: true)).at_css("[role=menuitemcheckbox]")["aria-checked"]
+      assert_equal %w[lc-menu-item lc-menu-item--switch], fragment(view.lc_menu_checkbox("Dark", checked: false, look: :switch)).at_css("[role=menuitemcheckbox]")["class"].split
+      assert_equal %w[lc-menu-item], fragment(view.lc_menu_checkbox("Dark", checked: false)).at_css("[role=menuitemcheckbox]")["class"].split
       assert_match(/checkbox: was removed in 0\.18\.0; use lc_menu_checkbox/, assert_raises(ArgumentError) { view.lc_menu_option("Pinned", checkbox: true) }.message)
     end
 

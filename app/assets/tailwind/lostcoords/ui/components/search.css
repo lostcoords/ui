@@ -44,10 +44,11 @@
     /* The bar grows out of the trigger, so the trigger steps aside while search is open. */
     [data-slot="search"][data-open] & { opacity: 0; }
 
-    /* From sm up it is a pill that shows its text. */
+    /* From sm up it is a pill that shows its text, as tall as the controls beside it. */
     @variant sm {
       justify-content: normal;
       inline-size: calc(var(--spacing) * 64);
+      min-block-size: var(--spacing-control-md);
       padding-inline: --theme(--spacing-heading inline);
       background: var(--muted);
 

@@ -40,27 +40,45 @@ test.describe("contrast floors", () => {
       }
       return results
     }
+    // A field rests on its fill alone; the edge it shows on hover is --input.
     if (kind === "field") {
       return [...stage.querySelectorAll("input")].map((input) => ({
         control: input.getAttribute("placeholder") || input.name,
-        ratio: contrast(paint(behind, getComputedStyle(input).borderTopColor), behind),
+        // Resolved beside the field: a field can't hold the probe.
+        ratio: contrast(paint(behind, resolve("var(--input)", input.parentElement)), behind),
       }))
     }
+    // The chosen segment is marked by its fill and its primary ink, which must read on that fill.
     if (kind === "segment") {
       const group = stage.querySelector(".lc-toggle-group")
       const track = paint(behind, getComputedStyle(group).backgroundColor)
-      const edge = paint(track, resolve("var(--lc-toggle-edge)", group))
-      const selected = group.querySelector("[aria-checked=true]")
+      const selected = group.querySelector(
+        "[aria-checked=true], [aria-current]:not([aria-current=false])",
+      )
       const indicator = CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all")
-      const shadow = getComputedStyle(
-        indicator ? group : selected,
-        indicator ? "::after" : null,
-      ).boxShadow
+      const fill = paint(
+        track,
+        getComputedStyle(indicator ? group : selected, indicator ? "::after" : null)
+          .backgroundColor,
+      )
       return [
         {
           control: "selected segment",
-          ratio: contrast(edge, track),
-          edged: shadow.includes("1px"),
+          ratio: contrast(paint(fill, getComputedStyle(selected).color), fill),
+        },
+      ]
+    }
+    // A nav list's current link is marked by its fill and its primary ink, as a segment is.
+    if (kind === "nav") {
+      const nav = stage.querySelector(".lc-nav-list")
+      const current = nav.querySelector('[aria-current="page"]')
+      const indicator = nav.querySelector('[data-slot="nav-indicator"]')
+      const placed = getComputedStyle(indicator).display !== "none"
+      const fill = paint(behind, getComputedStyle(placed ? indicator : current).backgroundColor)
+      return [
+        {
+          control: "current link",
+          ratio: contrast(paint(fill, getComputedStyle(current).color), fill),
         },
       ]
     }
@@ -100,7 +118,6 @@ test.describe("contrast floors", () => {
             if (result.ratio < floor) failures.push(`${where} ${result.ratio.toFixed(2)}:1`)
             if (kind === "ring" && !(result.visible && result.width >= 2 && result.offset >= 2))
               failures.push(`${where} ring ${result.width}px at ${result.offset}px`)
-            if (kind === "segment" && !result.edged) failures.push(`${where} has no edge`)
           }
         }
       }
@@ -116,8 +133,9 @@ test.describe("contrast floors", () => {
       "The focus ring is 2px, 2px off the control and 3:1 against the page and a card",
     ],
     ["input", "ring", 3, "A focused field's ring is 3:1 against the page and a card"],
-    ["input", "field", 3, "A field's edge is 3:1 against the page and a card"],
-    ["toggle_group", "segment", 3, "The selected segment's edge is 3:1 against its track"],
+    ["input", "field", 3, "A hovered field's edge is 3:1 against the page and a card"],
+    ["toggle_group", "segment", 4.5, "The chosen segment's ink is 4.5:1 on its fill"],
+    ["nav_list", "nav", 4.5, "A nav list's current link ink is 4.5:1 on its fill"],
     ["badge", "badge", 4.5, "Primary badge ink is 4.5:1 on its soft fill"],
   ]
 

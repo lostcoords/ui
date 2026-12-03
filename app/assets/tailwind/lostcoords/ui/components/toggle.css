@@ -1,10 +1,14 @@
-/* lc_toggle and the pills of lc_toggle_group: a choice chip. It rests on the secondary fill with
-   muted ink and hovers like a button; chosen (lc-selected: pressed, checked, current, or a label
-   around a checked radio) it is a solid primary fill with a semibold label. The border stays
-   transparent, so choosing never shifts the chip's edge. An avatar at the start tucks in. */
+/* lc_toggle and the pills of lc_toggle_group: a choice chip. It rests on --lc-pill-bg with muted
+   ink and hovers like a button. On the page that fill is --accent, the fill of a nav list's current
+   link, so a row of filters and the tabs above it read as one set; a card, a list group, a dialog
+   or a popover sets it to --secondary, one step darker, so a chip stands off the surface
+   (context.css), and a host does the same on a filled surface of its own. Chosen (lc-selected:
+   pressed, checked, current, or a label around a checked radio) it is a solid primary fill with a
+   semibold label. The border stays transparent, so choosing never shifts the chip's edge. An
+   avatar at the start tucks in. */
 @layer components.lc {
   .lc-toggle {
-    --lc-button-bg: var(--secondary);
+    --lc-button-bg: var(--lc-pill-bg, var(--accent));
     --lc-button-ink: var(--muted-foreground);
     --lc-button-hover-bg: color-mix(in oklab, var(--lc-button-bg) 94%, var(--foreground));
     --lc-button-hover-ink: var(--foreground);

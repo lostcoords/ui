@@ -14,6 +14,11 @@
     border-width: 0;
   }
 
+  /* Chips and filled select triggers rest on --accent on the page (toggle.css). A filled surface
+     takes them one step darker, so they stand off it; a page-coloured card is the page. */
+  :where(dialog, [popover], .lc-card, .lc-list-group, .lc-list-row) { --lc-pill-bg: var(--secondary); }
+  :where(.lc-card--page) { --lc-pill-bg: initial; }
+
   /* The kit's squircles. Component files write a radius or a named space as
      --theme(--radius-xl inline): the token's formula lands in the rule, so it follows a --radius
      or --spacing set on any ancestor and grows with --_lc-squircle here. */

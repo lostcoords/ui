@@ -1,6 +1,7 @@
 /* lc_nav_list: links to the pages of a section. The current link is marked by a fill (or, with
-   --underline, a bar under it); once lc-nav has measured the links, one indicator carries that
-   mark and slides between them. --lc-nav-indicator colours the mark. */
+   --underline, a bar under it) and its text in the primary colour, never an edge; once lc-nav has
+   measured the links, one indicator carries that mark and slides between them.
+   --lc-nav-indicator colours the mark. */
 
 /* A phone's dock: fixed at the bottom, equal cells in a glass pill, each icon over its label. Cells share the
    width (minmax(0, 1fr)), so the dock always fits: a label too long for its cell wraps between
@@ -82,23 +83,26 @@
       block-size: --spacing(6);
     }
 
-    /* Every label is already semibold, so the current link takes an edge as well as its fill. */
-    &[aria-current="page"] { box-shadow: 0 0 0 calc(var(--spacing) * 0.25) var(--lc-toggle-edge); }
   }
 
   & > [data-slot="nav-indicator"] {
     border-radius: --theme(--radius-pill inline);
     corner-shape: round;
     background: var(--lc-nav-dock-indicator, var(--lc-nav-indicator, var(--accent)));
-    box-shadow: 0 0 0 calc(var(--spacing) * 0.25) var(--lc-toggle-edge);
   }
   /* stylelint-enable no-invalid-position-declaration */
 }
 
 @layer components.lc {
   .lc-nav-list {
+    /* The current link's ink: on --accent, a mid-tone brand primary is pulled a little toward the
+       text to keep 4.5:1 in light mode; dark mode's --accent leaves it room. */
+    --_lc-nav-current-ink: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+
     position: relative;
     min-inline-size: 0;
+
+    @variant dark { --_lc-nav-current-ink: var(--primary); }
 
     /* A docked list's glass shows only while it is the dock. */
     & > [data-slot="nav-glass"] { display: none; }
@@ -140,7 +144,7 @@
 
       &[aria-current="page"] {
         background: var(--lc-nav-indicator, var(--accent));
-        color: var(--foreground);
+        color: var(--_lc-nav-current-ink);
         font-weight: 600;
 
         /* Forced-colors mode drops the fill, so the current link is underlined. */

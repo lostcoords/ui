@@ -3,7 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
       controllers: %w[lc-toggle], events: %w[lc-toggle:change],
-      variables: %w[--lc-toggle-edge --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
+      variables: %w[--lc-pill-bg --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
     argument :label, "Its text; or pass a block"
     flag :pressed, "Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller"
     option :variant, "filled, or dashed with no fill, for an optional choice among chips", %i[filled dashed]

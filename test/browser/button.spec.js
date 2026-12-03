@@ -121,6 +121,7 @@ test.describe("buttons", () => {
           edge: style.borderTopColor,
           secondary: resolve("var(--secondary)", trigger.parentElement),
           accent: resolve("var(--accent)", trigger.parentElement),
+          pill: resolve("var(--lc-pill-bg, var(--accent))", trigger.parentElement),
           primary: resolve("var(--primary)", trigger.parentElement),
         }
       })
@@ -195,15 +196,16 @@ test.describe("buttons", () => {
       await expect(currency(page)).toHaveAttribute("aria-expanded", "false")
     })
 
-    // Looks: filled is the secondary fill with no edge, darker on hover and while open, never primary;
+    // Looks: filled rests on --lc-pill-bg (--accent on the page, --secondary on a surface) with no
+    // edge, darker on hover and while open, never primary;
     // a picked filter fills with primary-soft; ghost hovers --accent.
     for (const theme of ["light", "dark"]) {
-      test(`${theme}: a filled select trigger has the secondary fill and no outline`, async ({
+      test(`${theme}: a filled select trigger rests on the pill fill with no outline`, async ({
         page,
       }) => {
         const rest = await atRest(page, theme)
         expect([rest.fill, rest.edge], JSON.stringify(rest)).toEqual([
-          rest.secondary,
+          rest.pill,
           "rgba(0, 0, 0, 0)",
         ])
       })
@@ -697,13 +699,17 @@ test.describe("button surfaces", () => {
               const backdrop = getComputedStyle(stage).backgroundColor
               const background = color(backdrop)
               for (const control of stage.querySelectorAll("button,input")) {
+                // The stage gives tiles the page's colour; a field is measured at its own fill,
+                // which is what tells it apart on any surface.
+                if (control.tagName === "INPUT")
+                  control.style.setProperty("--lc-tile-bg", "initial")
                 for (const animation of control.getAnimations()) animation.finish()
                 const css = getComputedStyle(control)
                 const fill = color(css.backgroundColor, backdrop, Number(css.opacity))
                 const difference = Math.max(
                   ...fill.slice(0, 3).map((n, i) => Math.abs(n - background[i])),
                 )
-                // An edge counts when it is drawn: fields always, secondary buttons on a canvas page.
+                // An edge counts when it is drawn: secondary buttons on a canvas page.
                 const edge =
                   Number.parseFloat(css.borderTopWidth) > 0
                     ? Math.max(
@@ -713,10 +719,9 @@ test.describe("button surfaces", () => {
                       )
                     : 0
                 if (control.tagName === "INPUT") {
-                  // Fields are outlined and take their surface's tile fill (--lc-tile-bg), so they
-                  // stand apart by their border, and by their fill where the surface has one.
-                  if (edge < 24)
-                    failures.push(`${theme} ${surface}: field border blends into its surface`)
+                  // Fields rest without an edge, filled with a tint of the ink (--lc-field-fill).
+                  if (difference < 8)
+                    failures.push(`${theme} ${surface}: field fill blends into its surface`)
                 } else if (control === ghost) {
                   if (color(css.backgroundColor)[3] !== 0)
                     failures.push(`${theme} ${surface}: ghost is filled`)

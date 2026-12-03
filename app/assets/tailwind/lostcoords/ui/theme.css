@@ -188,22 +188,24 @@
     --popover-foreground: var(--foreground);
     --accent-foreground: var(--foreground);
 
-    /* Controls. Fields are outlined: --input is their border, as in shadcn, and they show the
-       surface they sit on. It is step 9, which keeps 3:1 against the page and a card (WCAG
-       1.4.11): the edge is what tells an empty field apart. Secondary buttons, chips and select
-       triggers fill with --secondary, one step above --accent, so a resting chip never matches
-       a hovered row; it shows on the page and on a card alike. */
+    /* Controls. Fields are filled, not outlined: the tiles' fill on a card, --lc-field-fill
+       elsewhere, and --input (step 9, 3:1 against the page and a card) is the edge a hovered
+       field shows. Secondary buttons, chips and select triggers fill with --secondary, one step
+       above --accent, so a resting chip never matches a hovered row. */
     --primary: var(--lc-gray-12);
     --primary-foreground: var(--lc-gray-1);
     --secondary: var(--lc-gray-4);
     --secondary-foreground: var(--foreground);
     --input: var(--lc-gray-9);
 
+    /* A field's fill where no card gives one (--lc-tile-bg): a wash of the ink, so a field with no
+       outline still shows on the page, in a dialog or on a sheet. */
+    --lc-field-fill: color-mix(in oklab, var(--foreground) 6%, transparent);
+
     /* The segmented control's track is a tint of the text color rather than a gray, so it is
        one step darker (lighter in dark) than whatever it sits on: the page, a card or a sheet.
-       Its selected item takes the page fill and an edge in --lc-toggle-edge, 3:1 against the track. */
+       Its selected item is raised on it and takes the primary colour (toggle-group.css). */
     --lc-toggle-track: color-mix(in oklab, var(--foreground) 6%, transparent);
-    --lc-toggle-edge: color-mix(in oklab, var(--foreground) 56%, transparent);
 
 
     /* Lines, drawn as hairlines (--lc-hairline). */
@@ -304,7 +306,6 @@
     --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
     --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
     --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
-    --lc-toggle-edge: color-mix(in oklab, var(--foreground) 50%, transparent);
     --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
     --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
     --destructive: oklch(78% 0.120 41.4deg);

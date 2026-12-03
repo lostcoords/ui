@@ -19,7 +19,11 @@
       @apply bg-primary-soft lc-selected-fill;
     }
 
-    &:focus-visible, &:has(:focus-visible) { @apply lc-focus-ring-inset; }
+    /* A control inside without a ring of its own rings the row; a text field draws its own. */
+    &:focus-visible,
+    &:has(:focus-visible):not(:has(:is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus-visible)) {
+      @apply lc-focus-ring-inset;
+    }
   }
 
   /* Out by its own padding: its text lines up with the text around it. */

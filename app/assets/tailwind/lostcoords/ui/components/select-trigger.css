@@ -1,10 +1,10 @@
 /* lc_select_trigger: a button that shows a value and opens a menu or a dialog to change it. Its
    content is the current value, then a chevron that turns while the popup is open (aria-expanded).
-   It never takes aria-pressed and never turns primary while open. An applied filter (data-active)
-   fills with primary-soft. */
+   It never takes aria-pressed and never turns primary while open. At rest it fills like a chip
+   (--lc-pill-bg, toggle.css); an applied filter (data-active) fills with primary-soft. */
 @layer components.lc {
   .lc-select-trigger {
-    --lc-button-bg: var(--secondary);
+    --lc-button-bg: var(--lc-pill-bg, var(--accent));
     --lc-button-ink: var(--foreground);
 
     display: inline-flex;
@@ -103,11 +103,11 @@
     @variant lc-disabled { --lc-button-bg: transparent; }
   }
 
-  /* A form field: lc_input's edge, its hover, its invalid edge and halo, and its disabled fill. */
+  /* A form field: lc_input's fill, its edge on hover, its invalid edge and halo, and its disabled
+     fill. */
   .lc-select-trigger--field {
-    --lc-button-bg: transparent;
+    --lc-button-bg: var(--lc-tile-bg, var(--lc-field-fill));
 
-    border-color: var(--input);
     border-radius: --theme(--radius-xl inline);
     font-size: 1rem;
     line-height: 1.5;
@@ -115,10 +115,10 @@
 
     & > [data-icon="inline-end"] { inline-size: --spacing(5); block-size: --spacing(5); }
 
-    --lc-button-hover-bg: transparent;
+    --lc-button-hover-bg: var(--lc-button-bg);
 
     &:not([aria-invalid="true"]) {
-      &[aria-expanded="true"], &:enabled:hover { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
+      &[aria-expanded="true"], &:enabled:hover { border-color: var(--input); }
     }
 
     &[aria-invalid="true"] {
@@ -126,6 +126,6 @@
       box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
     }
 
-    @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 4%, transparent); }
+    @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill))); }
   }
 }

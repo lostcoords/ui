@@ -32,7 +32,9 @@
          --lc-dialog-width wide and a column pinned to that width fits. */
       border: 0;
       border-radius: --theme(--radius-3xl inline);
-      background: var(--popover);
+
+      /* A sheet's fill (sheet.css): the page's for a modal, --popover for one that floats. */
+      background: var(--_lc-modal-bg, var(--popover));
       box-shadow: 0 0 0 --spacing(0.25) var(--lc-glass-edge), var(--lc-glass-rim), var(--lc-shadow-lg);
 
       /* Forced-colors mode drops shadows, so the frame returns as a border. */

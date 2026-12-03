@@ -1,8 +1,9 @@
-/* lc_input, lc_textarea and lc_select: the kit's text fields. They are outlined, with an --input edge
-   that darkens on hover, and filled like the tiles beside them: on the page they are clear, and on a
-   card or list (which set --lc-tile-bg) they take the tiles' fill, so a field and a choice tile in
-   one card match. An input with an icon,
-   leading: or trailing: is a span (lc-input-group) that draws the field around a bare input. */
+/* lc_input, lc_textarea and lc_select: the kit's text fields. Their fill marks them, not an
+   outline: on a card or list (which set --lc-tile-bg) the tiles' fill, so a field and a choice tile
+   in one card match, and elsewhere --lc-field-fill, a wash of the ink that shows on the page, in a
+   dialog and on a sheet. The --input edge comes back on hover; an invalid field keeps a red one. An
+   input with an icon, leading: or trailing: is a span (lc-input-group) that draws the field around
+   a bare input. */
 @layer components.lc {
   /* A :plain input is left out of the field's rules altogether; it has its own below. */
   .lc-input:where(:not(.lc-input--plain)), .lc-input-group, .lc-textarea, .lc-select select, .lc-select-group select {
@@ -10,9 +11,9 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     padding-inline: --spacing(3);
-    border: thin solid var(--input);
+    border: thin solid transparent;
     border-radius: --theme(--radius-xl inline);
-    background: var(--lc-tile-bg, transparent);
+    background: var(--lc-tile-bg, var(--lc-field-fill));
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -25,7 +26,8 @@
   }
 
   .lc-input:where(:not(.lc-input--plain)), .lc-textarea, .lc-select select, .lc-select-group select {
-    &:enabled:hover:not([aria-invalid="true"]) { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
+    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
 
     &[aria-invalid="true"] {
       border-color: var(--destructive);
@@ -34,12 +36,12 @@
 
     /* Read-only text can be selected and copied but not edited: the disabled fill with normal ink. */
     &[readonly] {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent));
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
       cursor: default;
     }
 
     @variant lc-disabled {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent));
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
       color: color-mix(in oklab, var(--foreground) 38%, transparent);
       cursor: not-allowed;
     }
@@ -88,17 +90,17 @@
     }
 
     &:has([data-slot="input"]:focus-visible) { @apply lc-focus-ring; }
-    &:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: color-mix(in oklab, var(--input), var(--foreground) 22%); }
+    &:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"], [readonly])) { border-color: var(--input); }
 
     &:has([aria-invalid="true"]) {
       border-color: var(--destructive);
       box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
     }
 
-    &:has([data-slot="input"][readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent)); }
+    &:has([data-slot="input"][readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill))); }
 
     &:has([data-slot="input"]:disabled) {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, transparent));
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
       color: color-mix(in oklab, var(--foreground) 38%, transparent);
       cursor: not-allowed;
     }

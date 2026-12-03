@@ -170,6 +170,56 @@
     }
   }
 
+  /* look: :switch. A setting that turns on and off is drawn as an iOS settings row: lc_switch's
+     track and thumb where the check would be. The switch shows the state, so the label and icon
+     stay as they are; forced-colors mode drops the fills, so the check comes back there. */
+  .lc-menu-item--switch {
+    --_lc-menu-switch-thumb: var(--background);
+
+    & > [data-slot="menu-item-check"] { display: none; }
+
+    &::after {
+      content: "";
+      grid-column: 3;
+      inline-size: --spacing(9);
+      block-size: --spacing(5.5);
+      margin-inline-start: --spacing(3);
+      border-radius: --theme(--radius-pill inline);
+      background-color: var(--lc-switch-track);
+      background-image: radial-gradient(circle closest-side, var(--_lc-menu-switch-thumb) calc(100% - var(--spacing) * 0.375), transparent 100%);
+      background-size: --spacing(5.5) --spacing(5.5);
+      background-repeat: no-repeat;
+      background-position: left center;
+
+      @variant motion-safe {
+        transition:
+          background-color var(--lc-motion-control) var(--lc-ease-out),
+          background-position var(--lc-motion-control) var(--lc-ease-out);
+      }
+    }
+
+    &:dir(rtl)::after { background-position: right center; }
+
+    &[aria-checked="true"] {
+      --_lc-menu-switch-thumb: var(--primary-foreground);
+
+      & > [data-slot="menu-item-label"] { font-weight: inherit; }
+      & > [data-slot="menu-item-leading"] > svg { color: var(--muted-foreground); }
+
+      &::after {
+        background-color: var(--primary);
+        background-position: right center;
+      }
+
+      &:dir(rtl)::after { background-position: left center; }
+    }
+
+    @media (forced-colors: active) {
+      &::after { content: none; }
+      & > [data-slot="menu-item-check"] { display: revert-layer; }
+    }
+  }
+
   .lc-menu-item--destructive {
     --lc-row-hover-bg: var(--color-destructive-soft);
 

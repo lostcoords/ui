@@ -35,13 +35,12 @@ test.describe("cards holding forms", () => {
   })
 
   for (const theme of ["light", "dark"]) {
-    test(`${theme}: inputs on a card take the tiles' fill, inside a visible border`, async ({
+    test(`${theme}: inputs on a card take the tiles' fill and rest without an edge`, async ({
       page,
     }) => {
       const result = await card(page, theme)
       expect(result.input, JSON.stringify(result)).toBe(result.page)
-      expect(result.inputEdge, JSON.stringify(result)).not.toBe(result.fill)
-      expect(result.inputEdge, JSON.stringify(result)).not.toBe(result.page)
+      expect(result.inputEdge, JSON.stringify(result)).toBe("rgba(0, 0, 0, 0)")
     })
 
     test(`${theme}: validation feedback marks the containing card`, async ({ page }) => {
@@ -138,8 +137,8 @@ test.describe("a card's edge", () => {
       })
 })
 
-// Outlined fields and tiles derive their fill from the surface: on a card both take the page's
-// colour; on a page-coloured card (variant: :page) tiles are muted and fields clear, as on the page.
+// Fields and tiles derive their fill from the surface: on a card both take the page's colour; on a
+// page-coloured card (variant: :page) tiles are muted and fields take --lc-field-fill, as on the page.
 test.describe("fills that follow the surface", () => {
   const fills = (page, theme) =>
     page.evaluate((theme) => {
@@ -162,6 +161,7 @@ test.describe("fills that follow the surface", () => {
         page: read(pageCard),
         background: probe("var(--background)"),
         muted: probe("var(--muted)"),
+        field: probe("var(--lc-field-fill)"),
       }
     }, theme)
 
@@ -178,20 +178,28 @@ test.describe("fills that follow the surface", () => {
       expect(result.card.fill).not.toBe(result.background)
     })
 
-    test(`${theme}: on a page-coloured card tiles are muted and fields clear`, async ({ page }) => {
+    test(`${theme}: on a page-coloured card tiles are muted and fields take the field fill`, async ({
+      page,
+    }) => {
       const result = await fills(page, theme)
       expect(result.page.fill, JSON.stringify(result)).toBe(result.background)
       expect(result.page.badge, JSON.stringify(result)).toBe(result.muted)
-      expect(result.page.input, JSON.stringify(result)).toBe("rgba(0, 0, 0, 0)")
+      expect(result.page.input, JSON.stringify(result)).toBe(result.field)
     })
   }
 
-  test("a field on the page stays clear", async ({ page }) => {
-    const fill = await page.evaluate(() => {
+  test("a field on the page takes the field fill, a faint tint of the ink", async ({ page }) => {
+    const { fill, field } = await page.evaluate(() => {
       const input = Object.assign(document.createElement("input"), { className: "lc-input" })
-      document.body.append(input)
-      return getComputedStyle(input).backgroundColor
+      const probe = document.createElement("span")
+      probe.style.backgroundColor = "var(--lc-field-fill)"
+      document.body.append(input, probe)
+      return {
+        fill: getComputedStyle(input).backgroundColor,
+        field: getComputedStyle(probe).backgroundColor,
+      }
     })
-    expect(fill).toBe("rgba(0, 0, 0, 0)")
+    expect(fill).toBe(field)
+    expect(fill).not.toBe("rgba(0, 0, 0, 0)")
   })
 })

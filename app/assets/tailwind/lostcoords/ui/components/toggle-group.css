@@ -1,12 +1,21 @@
-/* lc_toggle_group. Segmented, it is one track: the chosen item takes the page fill and an edge
-   (--lc-toggle-edge, 3:1 against the track), so it reads by more than a faint shadow. Where anchor
-   positioning works, that look is one indicator on the track that slides from item to item,
-   whichever state marks the item chosen; elsewhere each chosen item paints its own. As pills, the
-   group only lays out lc-toggle chips. */
+/* lc_toggle_group. Segmented, it is one track: the chosen item is marked as iOS marks it, by a
+   raised fill and its text and icon in the primary colour, never an edge, so it reads by more than
+   its fill. In dark mode the page fill is the darkest there is and would look cut into the track,
+   so the chosen item is lifted above it instead, and its primary lightened to keep 4.5:1 on that
+   fill. Where anchor positioning works, the fill is one indicator on the track that slides from
+   item to item, whichever state marks the item chosen; elsewhere each chosen item paints its own.
+   As pills, the group only lays out lc-toggle chips. */
 @layer components.lc {
   .lc-toggle-group--segmented {
     /* Concentric with the track: its radius less its padding. */
     --_lc-toggle-item-radius: calc(--theme(--radius-2xl inline) - var(--spacing));
+    --_lc-toggle-thumb: var(--background);
+    --_lc-toggle-selected-ink: var(--primary);
+
+    @variant dark {
+      --_lc-toggle-thumb: color-mix(in oklab, var(--foreground) 27%, var(--background));
+      --_lc-toggle-selected-ink: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+    }
 
     position: relative;
     isolation: isolate;
@@ -52,9 +61,9 @@
       }
 
       @variant lc-selected {
-        background: var(--lc-toggle-selected-bg, var(--background));
-        box-shadow: var(--lc-toggle-selected-shadow, 0 0 0 --spacing(0.25) var(--lc-toggle-edge), var(--lc-shadow-sm));
-        color: var(--foreground);
+        background: var(--lc-toggle-selected-bg, var(--_lc-toggle-thumb));
+        box-shadow: var(--lc-toggle-selected-shadow, var(--lc-shadow-sm));
+        color: var(--_lc-toggle-selected-ink);
 
         @apply lc-selected-fill;
       }
@@ -104,8 +113,8 @@
         inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
         border-radius: var(--_lc-toggle-item-radius);
         corner-shape: inherit;
-        background-color: var(--background);
-        box-shadow: 0 0 0 --spacing(0.25) var(--lc-toggle-edge), var(--lc-shadow-sm);
+        background-color: var(--_lc-toggle-thumb);
+        box-shadow: var(--lc-shadow-sm);
         pointer-events: none;
 
         @variant motion-safe {
