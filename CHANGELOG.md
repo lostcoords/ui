@@ -2,6 +2,16 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.7
+
+- **`lc_app_header`'s glass fades in over 300ms again, both ways.** In 0.18.6 it followed the
+  scroll over its first 24px, so one wheel tick or trackpad flick finished it in a frame. The scroll
+  now switches `--lc-app-header-scrolled` from 0 to 1 at 8px, as the old controller did, and the
+  glass eases over its own transition. A host that moves its header content by the variable eases
+  too when it puts a transition on what reads it. The variable starts at 0, since the scroll
+  timeline resolves a frame after the first paint and a header that started at 1 faded out on every
+  load; where scroll-driven animation is missing it is still 1.
+
 ## 0.18.6
 
 Nothing follows the scroll in a script any more, and a quieter look: fields are filled, chips sit on
