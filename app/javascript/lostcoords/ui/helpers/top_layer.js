@@ -8,9 +8,17 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // the moment it closes. There it stays open in its closed pose ([data-closing]) until that ends.
 const EXITS_NATIVELY = CSS.supports("overlay", "auto")
 
-// Settles once every transition and animation running on element now has ended.
+// Settles once every transition and animation running on element now has ended. One driven by the
+// scroll never ends, so it is left out.
 export const finished = (element) =>
-  Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(() => {})
+  Promise.allSettled(
+    element
+      .getAnimations()
+      .filter(
+        (animation) => !(window.ScrollTimeline && animation.timeline instanceof ScrollTimeline),
+      )
+      .map((animation) => animation.finished),
+  ).then(() => {})
 
 // Plays element's exit and settles once it has left the top layer. leave takes it out: hidePopover
 // or close. An overlay opened again meanwhile removes [data-closing], which calls the exit off.

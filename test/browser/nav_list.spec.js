@@ -83,23 +83,26 @@ test.describe("nav list layouts", () => {
   const row = "main nav.lc-nav-list--row.lc-nav-list--fill:not(.lc-nav-list--dock)"
   const tabs = "main nav.lc-nav-list--underline"
   const dock = "main nav.lc-nav-list--dock"
-  // The indicator is placed and its box is the current link's box.
+  // Where anchor positioning works, the indicator's box is the current link's box; elsewhere the
+  // current link paints its own mark and the indicator is hidden.
   const indicatorOnCurrent = (page, selector) =>
     expect
       .poll(() =>
         page.evaluate((selector) => {
           const nav = document.querySelector(selector)
-          const indicator = nav.querySelector("[data-slot=nav-indicator]").getBoundingClientRect()
+          const mark = nav.querySelector("[data-slot=nav-indicator]")
           const current = nav.querySelector("[aria-current=page]").getBoundingClientRect()
-          return (
-            nav.hasAttribute("data-indicator") &&
-            ["left", "top", "width", "height"].every(
-              (side) => Math.abs(indicator[side] - current[side]) < 1,
-            )
+          if (!(CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all")))
+            return getComputedStyle(mark).display === "none"
+          const indicator = mark.getBoundingClientRect()
+          return ["left", "top", "width", "height"].every(
+            (side) => Math.abs(indicator[side] - current[side]) < 1,
           )
         }, selector),
       )
       .toBe(true)
+  const anchored = (page) =>
+    page.evaluate(() => CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all"))
   const dockLayout = (page) =>
     page.evaluate((selector) => {
       const link = document.querySelector(`${selector} a`)
@@ -125,6 +128,7 @@ test.describe("nav list layouts", () => {
   })
 
   test("with the indicator placed the current link drops its own fill", async ({ page }) => {
+    test.skip(!(await anchored(page)), "the current link keeps its own fill")
     await indicatorOnCurrent(page, row)
     await expect(page.locator(`${row} [aria-current=page]`)).toHaveCSS(
       "background-color",
@@ -195,12 +199,12 @@ test.describe("nav list layouts", () => {
   })
 })
 
-// LAYOUT-5: a row too long for its place scrolls to its current link and marks the edges that
-// have more to show.
+// LAYOUT-5: a row too long for its place scrolls to its current link and fades the edges that
+// have more to show, by its own scroll.
 test.describe("a row that overflows", () => {
   test.use({ viewport: { width: 320, height: 700 } })
 
-  test("the current link is in view and the edges are marked", async ({ page }) => {
+  test("the current link is in view and the edges fade", async ({ page }) => {
     await visit(page, "components/nav_list")
     const nav = page.locator("main nav.lc-nav-list--underline").last()
     await nav.evaluate((nav) => {
@@ -222,7 +226,17 @@ test.describe("a row that overflows", () => {
         }),
       )
       .toBe(true)
-    await expect(copy).toHaveAttribute("data-overflow-start", "")
-    await expect(copy).not.toHaveAttribute("data-overflow-end", "")
+    const fades = () =>
+      copy.evaluate((nav) => {
+        const style = getComputedStyle(nav)
+        // The link is revealed to within a pixel of the end, so the end fade may be a pixel wide.
+        return CSS.supports("animation-timeline: scroll()")
+          ? [
+              style.getPropertyValue("--_lc-nav-fade-start"),
+              Number.parseFloat(style.getPropertyValue("--_lc-nav-fade-end")) < 2,
+            ]
+          : ["32px", true]
+      })
+    await expect.poll(fades).toEqual(["32px", true])
   })
 })

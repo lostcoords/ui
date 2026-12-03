@@ -2,6 +2,60 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.18.6
+
+Nothing follows the scroll in a script any more, and a quieter look: fields are filled, chips sit on
+the hover fill, and a switcher marks its choice in the primary colour.
+
+### Nothing follows the scroll in a script
+
+- **A floating panel is tied to its trigger with CSS anchor positioning** (menus, popovers, split
+  button menus, tooltips, picker panels), so it scrolls with the page and never trails it by a
+  frame. `place()` chooses the side, height and place along the trigger as the panel opens and again
+  only when the panel or the window changes size; it has no scroll listener. A panel on the page
+  passes under the sticky header and the dock as page content does, cut by a scroll-driven
+  `clip-path`. Without anchor positioning a panel is placed once and the page holds still while it
+  is open.
+- **The page scrolls behind a picker panel from sm up** (`data-lc-page-scrolls`), as it does behind a
+  menu. Below sm a picker is a sheet and still holds the page.
+- **A closing panel fades out where it is.** A picker cleared its place on `close` while its exit
+  was still running, and a closed dialog is placed from the top of the page, so it jumped by however
+  far the page was scrolled.
+- **`lc_app_header`'s glass comes in by a scroll-driven animation**, read as the public
+  `--lc-app-header-scrolled` (0 at the top, 1 a little way down; 1 where scroll-driven animation is
+  missing). **Removed:** the `lc-app-header` controller and `data-scrolled`. Migration: replace
+  `in-data-scrolled:` variants and `[data-scrolled]` selectors with a calc on
+  `--lc-app-header-scrolled`, and drop any pin or reference to `controllers/lc_app_header_controller`.
+- **`lc_nav_list`'s indicator sits on the current link by anchor positioning**, and a row's edge fades
+  are scroll-driven. The controller only keeps the dock's keyboard watch and scrolls the current link
+  into view once. **Removed:** `data-indicator` and `data-overflow-start/end`. The indicator slides
+  between pages in a view transition when the nav has a `transition_name:`.
+- **Waiting for a panel's exit leaves out scroll-driven animations** (`finished()` in
+  `helpers/top_layer.js`), which never end.
+
+### Look
+
+- **Text fields rest without an edge**, filled with `--lc-tile-bg` on a card or the new
+  `--lc-field-fill` (a 6% wash of the ink) elsewhere; the `--input` edge shows on hover. Read-only
+  and disabled fields are a shade darker, an invalid one keeps its red edge. The emoji picker's
+  choices and `lc_select_trigger(variant: :field)` follow. A field at rest has no 3:1 edge
+  (WCAG 1.4.11); the hovered edge is held to 3:1 instead.
+- **Chips (`lc_toggle`) and filled select triggers rest on the new `--lc-pill-bg`**: `--accent` on the
+  page, the fill of a nav list's current tab, and `--secondary` inside a card, list group, dialog or
+  popover. **Removed:** `--lc-toggle-edge`. Migration: set `--lc-pill-bg` where you set it.
+- **A switcher marks its chosen item in the primary colour, never an edge**: `lc_toggle_group`'s
+  chosen segment sits on the page fill with a small shadow (a raised fill in dark mode), and a nav
+  list's current link takes a primary ink held to 4.5:1 on its fill. The dock's edge shadows are gone.
+- **Modal dialogs and sheets take the page fill** (`--background`), so cards stand off them as on the
+  page; menus, popovers, picker panels and anchored or context dialogs keep `--popover`.
+- **`lc_menu_checkbox(look: :switch)`** draws a switch in place of the check; forced colours show the
+  check.
+- **The avatar ring's fill stops at its gap.** It painted the gap over the fill, whose antialiased
+  edge showed as a sliver; the gap is now a transparent border, and the ring width is a whole pixel.
+- **A row with a focused text field, select or textarea inside leaves the field to ring itself.**
+- **The search trigger is a default-height control** from sm up.
+- **An emoji picker with no quick choices is never pressed**: its trigger is the field itself.
+
 ## 0.18.5
 
 Architecture, and one breakpoint standard. Each component declares its surface once, the three

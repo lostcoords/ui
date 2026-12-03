@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module AppHeader
     extend Component
     component classes: %w[lc-app-header], slots: %w[app-header app-header-actions app-header-bar app-header-glass app-header-start],
-      controllers: %w[lc-app-header], variables: %w[--lc-sticky-offset]
+      variables: %w[--lc-app-header-scrolled --lc-sticky-offset]
     option :glass, "The scrolled bar's glass: thick for a bar as wide as the page, bar for one narrower, which reads as a floating pill", %i[thick bar]
     option :bar_attributes, "Attributes for the bar, such as a max width", default: {}
     option :transition_name, "Names it for a view transition while one runs, so it stays put as the page changes; a named element is a backdrop root, so the name applies only then"
@@ -21,7 +21,7 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_app_header needs a block" unless block
 
       content = capture(Parts::AppHeader.new(self), &block)
-      data = { slot: "app-header", controller: "lc-app-header", action: "scroll@window->lc-app-header#scroll:passive" }
+      data = { slot: "app-header" }
       defaults = lc_attributes({ class: "lc-app-header", data: data }, lc_transition_name(transition_name) || {})
       tag.header(**lc_attributes(defaults, attributes)) do
         tag.div(**lc_attributes({ data: { slot: "app-header-bar" } }, bar_attributes)) do

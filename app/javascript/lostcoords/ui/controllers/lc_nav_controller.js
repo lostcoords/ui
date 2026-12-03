@@ -2,28 +2,17 @@ import { Controller } from "@hotwired/stimulus"
 import { watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
-// Each visit renders a new nav, so the indicator's last spot is kept per nav label and the new one
-// slides from there to its current link.
-const spots = new Map()
-
-// One indicator slides to the current link, and a row that scrolls keeps that link in view and
-// marks which of its edges have more to show.
+// Marks the link pressed current at once, before its page arrives, and keeps a row's current link
+// in view. The indicator is tied to the current link in CSS (anchor positioning), so it slides to
+// whichever link is marked, and a row's edges fade by its own scroll (nav-list.css): nothing here
+// measures the links or follows a scroll.
 export default class extends Controller {
-  static targets = ["indicator", "link"]
+  static targets = ["link"]
 
   connect() {
-    this.key = this.element.getAttribute("aria-label")
-    // A refresh morphs against server HTML, which carries neither the indicator's place nor these
-    // marks.
     this.releases = [
       // A docked nav list hides with the dock while the on-screen keyboard is open.
       this.element.matches("[class*='lc-nav-list--dock']") ? watchKeyboard() : () => {},
-      keepThroughMorph(this.element, [
-        "data-indicator",
-        "data-overflow-start",
-        "data-overflow-end",
-      ]),
-      keepThroughMorph(this.indicatorTarget, ["style"]),
       ...this.linkTargets.map((link) => keepThroughMorph(link, ["data-lc-nav-initial"])),
     ]
     // The link the server marked keeps a data attribute, so a page restored from Turbo's cache
@@ -32,27 +21,10 @@ export default class extends Controller {
     const initial = this.linkTargets.find((link) => link.hasAttribute("data-lc-nav-initial"))
     if (initial) this.mark(initial)
     else this.currentLink?.setAttribute("data-lc-nav-initial", "")
-
-    // The observer reports once on observe, after the first placement below.
-    let observed = false
-    this.observer = new ResizeObserver(() => {
-      if (observed) this.place({ animate: false })
-      observed = true
-    })
-    this.observer.observe(this.element)
-    this.edges = () => this.markEdges()
-    this.element.addEventListener("scroll", this.edges, { passive: true })
-
-    const previous = spots.get(this.key)
-    if (previous) this.move(previous, { animate: false })
     this.reveal()
-    this.frame = requestAnimationFrame(() => this.place({ animate: Boolean(previous) }))
   }
 
   disconnect() {
-    cancelAnimationFrame(this.frame)
-    this.observer.disconnect()
-    this.element.removeEventListener("scroll", this.edges)
     for (const release of this.releases) release()
   }
 
@@ -64,7 +36,6 @@ export default class extends Controller {
     if (link.origin !== location.origin) return
 
     this.mark(link)
-    this.place({ animate: true })
   }
 
   mark(current) {
@@ -82,66 +53,10 @@ export default class extends Controller {
   reveal() {
     const link = this.currentLink
     const row = this.element
-    if (link?.offsetParent && row.scrollWidth > row.clientWidth) {
-      const [box, frame] = [link.getBoundingClientRect(), row.getBoundingClientRect()]
-      if (box.left < frame.left) row.scrollLeft -= frame.left - box.left
-      else if (box.right > frame.right) row.scrollLeft += box.right - frame.right
-    }
-    this.markEdges()
-  }
+    if (!link?.offsetParent || row.scrollWidth <= row.clientWidth) return
 
-  markEdges() {
-    const row = this.element
-    const before = Math.abs(row.scrollLeft)
-    row.toggleAttribute("data-overflow-start", before > 1)
-    row.toggleAttribute("data-overflow-end", row.scrollWidth - row.clientWidth - before > 1)
-  }
-
-  place({ animate }) {
-    this.markEdges()
-    const link = this.currentLink
-    if (!link?.offsetParent) {
-      this.element.removeAttribute("data-indicator")
-      return
-    }
-
-    const spot = this.spotOf(link)
-    spots.set(this.key, spot)
-    this.move(spot, { animate })
-  }
-
-  // The link's box in the indicator's frame: from the row's padding box at its inline start, in
-  // layout pixels. Read from the boxes on screen, since offsetLeft and offsetWidth round to whole
-  // pixels and links that share a row's width (a dock's cells) are rarely whole, then scaled back,
-  // so a row that is still zooming in (a dialog opening) measures as it will rest.
-  spotOf(link) {
-    const row = this.element
-    const style = getComputedStyle(row)
-    const frame = row.getBoundingClientRect()
-    const box = link.getBoundingClientRect()
-    const scale = frame.width / Number.parseFloat(style.width) || 1
-    const x =
-      style.direction === "rtl"
-        ? (box.right - frame.right) / scale + Number.parseFloat(style.borderRightWidth)
-        : (box.left - frame.left) / scale - row.clientLeft
-    return {
-      x: x + row.scrollLeft,
-      y: (box.top - frame.top) / scale - row.clientTop + row.scrollTop,
-      width: box.width / scale,
-      height: box.height / scale,
-    }
-  }
-
-  move({ x, y, width, height }, { animate }) {
-    const style = this.indicatorTarget.style
-    style.transition = animate ? "" : "none"
-    style.translate = `${x}px ${y}px`
-    style.width = `${width}px`
-    style.height = `${height}px`
-    this.element.toggleAttribute("data-indicator", true)
-    if (!animate) {
-      this.indicatorTarget.offsetWidth
-      style.transition = ""
-    }
+    const [box, frame] = [link.getBoundingClientRect(), row.getBoundingClientRect()]
+    if (box.left < frame.left) row.scrollLeft -= frame.left - box.left
+    else if (box.right > frame.right) row.scrollLeft += box.right - frame.right
   }
 }

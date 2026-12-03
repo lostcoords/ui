@@ -7,10 +7,31 @@
   :root:has(.lc-app-header) { --lc-sticky-offset: calc(max(--spacing(3), env(safe-area-inset-top)) + --spacing(17)); }
 }
 
+/* How far the header has moved from rest to scrolled, 0 to 1 over the page's first few pixels of
+   scroll, driven by the scroll itself: the glass fades in by it, and a host can move the bar's own
+   parts by it (a padding of calc(… * var(--lc-app-header-scrolled))). A browser without
+   scroll-driven animations holds it at 1, the scrolled look. */
+@property --lc-app-header-scrolled {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes lc-app-header-scrolled {
+  from { --lc-app-header-scrolled: 0; }
+  to { --lc-app-header-scrolled: 1; }
+}
+
 @layer components.lc {
   /* The header keeps clear of the notch and of the screen's rounded corners in landscape, and its
      sides are the page's gutter, as lc_container's are, so the bar lines up with the content. */
   .lc-app-header {
+    @supports (animation-timeline: scroll()) {
+      animation: lc-app-header-scrolled linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 --spacing(6);
+    }
+
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-index-sticky);
@@ -36,18 +57,14 @@
     }
 
     /* The glass is a layer beside the bar's content, not the bar itself: a backdrop filter on the
-       bar would make a menu inside it blur only the bar. It shows once the page has scrolled. */
+       bar would make a menu inside it blur only the bar. It fades in as the page scrolls. */
     & [data-slot="app-header-glass"] {
       position: absolute;
       inset: 0;
       z-index: -1;
-      opacity: 0;
+      opacity: var(--lc-app-header-scrolled);
       pointer-events: none;
-      transition: opacity 300ms var(--lc-ease-out);
-
     }
-
-    &[data-scrolled] [data-slot="app-header-glass"] { opacity: 1; }
 
     & [data-slot="app-header-start"] {
       display: flex;

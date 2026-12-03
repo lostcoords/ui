@@ -38,11 +38,13 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_nav_list needs a block" unless block
 
       classes = lc_class("lc-nav-list", layout, indicator, (dock == true ? :dock : :"dock-#{dock}" if dock))
-      defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav" } }, lc_transition_name(transition_name) || {})
+      # Named, its indicator is named too, so a view transition slides it from the last page's link.
+      named = lc_transition_name(transition_name)&.then { |style| { style: "#{style[:style]}; --_lc-nav-indicator-transition-name: #{transition_name}-indicator" } }
+      defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav" } }, named || {})
       tag.nav(**lc_attributes(defaults, attributes)) do
         safe_join([
           (tag.span(class: lc_glass_classes(:panel, :thick), aria: { hidden: true }, data: { slot: "nav-glass" }) if dock),
-          tag.span(aria: { hidden: true }, data: { slot: "nav-indicator", lc_nav_target: "indicator" }),
+          tag.span(aria: { hidden: true }, data: { slot: "nav-indicator" }),
           tag.ul(capture(Parts::NavList.new(self), &block), role: "list")
         ].compact)
       end

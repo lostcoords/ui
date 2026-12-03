@@ -9,7 +9,7 @@ import {
   rank,
   showMatches,
 } from "lostcoords/ui/helpers/listbox"
-import { place } from "lostcoords/ui/helpers/place"
+import { anchorsWork, place } from "lostcoords/ui/helpers/place"
 import { navigableItems, rove } from "lostcoords/ui/helpers/roving_focus"
 import { isSheetViewport, PHONE_QUERY } from "lostcoords/ui/helpers/viewport"
 
@@ -67,12 +67,16 @@ export class CatalogPicker extends Controller {
     const panel = this.panelTarget
     this.panel = panel
     const anchor = opener instanceof Element ? opener : this.triggerTarget
+    // From sm up the panel is tied to its trigger in CSS where it can be, and the page scrolls
+    // behind it as it would behind a menu; a sheet, or a panel placed once, holds the page still.
+    const beside = !isSheetViewport()
+    panel.toggleAttribute("data-lc-page-scrolls", beside && anchorsWork())
     openDialog(panel, { close: () => this.close() })
     panel.addEventListener("close", this.onClose)
     // Across the breakpoint the panel is another thing in another place, so it closes.
     this.breakpoint = window.matchMedia(PHONE_QUERY)
     this.breakpoint.addEventListener("change", this.onClose)
-    if (!isSheetViewport()) this.stopPlacing = place(panel, anchor)
+    if (beside) this.stopPlacing = place(panel, anchor)
 
     this.syncOptions()
     this.resetPreview()
@@ -96,11 +100,10 @@ export class CatalogPicker extends Controller {
     panel.removeEventListener("close", this.onClose)
     this.breakpoint.removeEventListener("change", this.onClose)
     if (panel.open) panel.close()
+    // place() clears the panel's place once its exit has run, so it leaves from where it was.
     this.stopPlacing?.()
     this.stopPlacing = null
-    panel.style.left = ""
-    panel.style.top = ""
-    delete panel.dataset.placed
+    panel.removeAttribute("data-lc-page-scrolls")
     this.unobserveSections()
     this.resetSearch()
     this.resetPreview()

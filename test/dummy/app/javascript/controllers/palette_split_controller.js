@@ -285,8 +285,5 @@ export default class extends Controller {
 
   syncScroll() {
     if (!SCROLL_TIMELINE) this.dialogTarget.style.setProperty("--split-y", `${-scrollY}px`)
-    const scrolled = document.querySelector("body > header")?.hasAttribute("data-scrolled")
-    for (const header of this.dialogTarget.querySelectorAll(".palette-split-header"))
-      header.toggleAttribute("data-scrolled", Boolean(scrolled))
   }
 }

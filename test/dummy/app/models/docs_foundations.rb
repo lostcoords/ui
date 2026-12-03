@@ -93,6 +93,7 @@ module DocsFoundations
     Token.new("Layout and reading", "--lc-reading-flow", "1.25em", "Space between reading blocks"),
     Token.new("Layout and reading", "--lc-reading-heading-leading", "1.25", "Reading heading line height. Japanese headings use 1.4."),
     Token.new("Layout and reading", "--lc-reading-measure", "65ch", "Maximum line length of lc_prose"),
+    Token.new("Layout and reading", "--lc-app-header-scrolled", "1", "How far lc_app_header's glass has come in, 0 at the top of the page to 1 a little way down, driven by the scroll. Read it to move your own header content with it; where scroll-driven animation is missing it stays 1"),
     Token.new("Layout and reading", "--lc-sticky-offset", "0", "Room a sticky header takes at the top: the page's scroll padding clears it and sticky columns start below it. lc_app_header sets it"),
     Token.new("Layout and reading", "--lc-anchor-gap", "1.5rem", "Space kept above an anchored heading scrolled to by a link")
   ].freeze

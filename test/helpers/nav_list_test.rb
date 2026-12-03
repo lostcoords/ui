@@ -15,7 +15,7 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-nav-list lc-nav-list--column lc-nav-list--fill w-60], nav["class"].split
       assert_equal %w[Settings lc-nav], [ nav["aria-label"], nav["data-controller"] ]
-      assert_equal %w[true indicator], nav.at_css("> span[data-slot=nav-indicator]").then { |mark| [ mark["aria-hidden"], mark["data-lc-nav-target"] ] }
+      assert_equal [ "true", nil ], nav.at_css("> span[data-slot=nav-indicator]").then { |mark| [ mark["aria-hidden"], mark["data-lc-nav-target"] ] }
       assert_equal %w[/general page link lc-nav#select], [ general["href"], general["aria-current"], general["data-lc-nav-target"], general["data-action"] ]
       assert_equal "General", general.at_css("svg[aria-hidden=true] + span[data-slot=nav-label]").text
       assert_nil members["aria-current"]
@@ -55,7 +55,7 @@ module Lostcoords::Ui
       plain = fragment(view.lc_nav_list(label: "Group", layout: :row) { |nav| nav.link("All", "/all") }).at_css("nav")
 
       assert_equal "lc-glass lc-glass--panel lc-glass--thick", docked.at_css("> span[data-slot=nav-glass][aria-hidden=true]")["class"]
-      assert_equal "--_lc-transition-name: group-tabs", docked["style"]
+      assert_equal "--_lc-transition-name: group-tabs; --_lc-nav-indicator-transition-name: group-tabs-indicator", docked["style"]
       assert_nil plain.at_css("[data-slot=nav-glass]")
       assert_nil plain["style"]
     end

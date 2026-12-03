@@ -87,9 +87,10 @@
   }
 
   /* The page doesn't scroll behind a modal dialog: it stays where it is, so window.scrollY stays
-     true. The gutter keeps the page's width when the scrollbar goes. */
+     true. A panel tied to its trigger in CSS (data-lc-page-scrolls) scrolls with the page, so the
+     page goes on scrolling behind it. The gutter keeps the page's width when the scrollbar goes. */
   html { scrollbar-gutter: stable; }
-  html:has(dialog:modal), html[data-lc-scroll-lock] { overflow: hidden; }
+  html:has(dialog:modal:not([data-lc-page-scrolls])), html[data-lc-scroll-lock] { overflow: hidden; }
 
   /* Fixed boxes are placed in the viewport less that gutter, and where a scrollbar takes room
      (Windows, Linux) a backdrop would leave it an undimmed strip. The backdrop reaches past it to

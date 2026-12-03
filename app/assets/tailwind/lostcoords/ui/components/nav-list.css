@@ -1,7 +1,8 @@
 /* lc_nav_list: links to the pages of a section. The current link is marked by a fill (or, with
-   --underline, a bar under it) and its text in the primary colour, never an edge; once lc-nav has
-   measured the links, one indicator carries that mark and slides between them.
-   --lc-nav-indicator colours the mark. */
+   --underline, a bar under it) and its text in the primary colour, never an edge. Where anchor
+   positioning works, one indicator tied to the current link carries that mark and slides to
+   whichever link becomes current; elsewhere the current link paints its own. --lc-nav-indicator
+   colours the mark. */
 
 /* A phone's dock: fixed at the bottom, equal cells in a glass pill, each icon over its label. Cells share the
    width (minmax(0, 1fr)), so the dock always fits: a label too long for its cell wraps between
@@ -93,6 +94,26 @@
   /* stylelint-enable no-invalid-position-declaration */
 }
 
+@property --_lc-nav-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_lc-nav-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes lc-nav-fade-start {
+  to { --_lc-nav-fade-start: 2rem; }
+}
+
+@keyframes lc-nav-fade-end {
+  from { --_lc-nav-fade-end: 2rem; }
+}
+
 @layer components.lc {
   .lc-nav-list {
     /* The current link's ink: on --accent, a mid-tone brand primary is pulled a little toward the
@@ -158,30 +179,15 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* One mark for the whole list. It sits under the links and takes over from the current link's
-       own fill once it has been placed. */
+    /* One mark for the whole list, under the links (anchor positioning, below). */
     & > [data-slot="nav-indicator"] {
+      display: none;
       position: absolute;
-      inset-block-start: 0;
-      inset-inline-start: 0;
       border-radius: --theme(--radius-xl inline);
       background: var(--lc-nav-indicator, var(--accent));
-      opacity: 0;
       pointer-events: none;
-      transition:
-        translate 400ms var(--lc-ease-out-expo), inline-size 400ms var(--lc-ease-out-expo),
-        block-size 400ms var(--lc-ease-out-expo), opacity 400ms var(--lc-ease-out-expo);
 
-      @variant motion-reduce { transition: none; }
-    }
-
-    &[data-indicator] {
-      & > [data-slot="nav-indicator"] { opacity: 1; }
-
-      & [data-slot="nav-link"][aria-current="page"] {
-        background: transparent;
-        box-shadow: none;
-      }
+      @variant motion-safe { transition: inset 400ms var(--lc-ease-out-expo); }
     }
 
     /* Squircles, except in a dock, whose links are pills. */
@@ -215,15 +221,17 @@
   /* One line of links. A row too long for its place scrolls sideways and fades at whichever edge
      has more to show (lc-nav marks the edges); a scroller clips, so the focus ring is drawn inside. */
   .lc-nav-list--row {
-    --_lc-nav-fade-start: 0rem;
-    --_lc-nav-fade-end: 0rem;
-
     overflow-x: auto;
     scrollbar-width: none;
     mask-image: linear-gradient(to right, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);
 
-    &[data-overflow-start] { --_lc-nav-fade-start: 2rem; }
-    &[data-overflow-end] { --_lc-nav-fade-end: 2rem; }
+    /* The fades follow the row's own scroll: the start one grows over its first 2rem and the end
+       one shrinks over its last. A row that doesn't scroll has no timeline, so no fade. */
+    @supports (animation-timeline: scroll()) {
+      animation: lc-nav-fade-start linear both, lc-nav-fade-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range: 0 2rem, calc(100% - 2rem) 100%;
+    }
 
     &:dir(rtl) {
       mask-image: linear-gradient(to left, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);
@@ -287,7 +295,6 @@
       }
     }
 
-    &[data-indicator] [data-slot="nav-link"][aria-current="page"]::after { content: none; }
 
     /* Forced-colors mode drops backgrounds, so the bar is drawn in the highlight colour. */
     @media (forced-colors: active) {
@@ -295,6 +302,29 @@
 
       & [data-slot="nav-link"][aria-current="page"]::after, & > [data-slot="nav-indicator"]::after { @apply lc-selected-mark; }
     }
+  }
+
+  /* The indicator is tied to the current link and slides when another becomes current; the link
+     gives up its own mark to it. Named (transition_name:), a view transition carries it from the
+     last page's current link to this one's. */
+  @supports (anchor-name: --a) and (anchor-scope: all) {
+    .lc-nav-list {
+      anchor-scope: --_lc-nav-current;
+
+      & [data-slot="nav-link"][aria-current="page"] {
+        anchor-name: --_lc-nav-current;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      &:has([data-slot="nav-link"][aria-current="page"]) > [data-slot="nav-indicator"] {
+        display: block;
+        position-anchor: --_lc-nav-current;
+        inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+      }
+    }
+
+    .lc-nav-list--underline [data-slot="nav-link"][aria-current="page"]::after { content: none; }
   }
 
   .lc-nav-list--dock { @apply lc-nav-dock; }

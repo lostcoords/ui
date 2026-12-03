@@ -28,27 +28,16 @@ test.describe("the app header behind a phone sheet", () => {
   })
 })
 
-// LAYOUT-10: the glass shows only once the page has scrolled, and a refresh keeps it.
+// LAYOUT-10: the glass shows only once the page has scrolled, driven by the scroll, with no script.
 test.describe("the app header's glass", () => {
-  test("is clear at the top of the page and shows after a scroll, through a morph", async ({
-    page,
-  }) => {
+  test("is clear at the top of the page and shows after a scroll", async ({ page }) => {
     await visit(page, "components/button")
     const glass = page.locator("body > header [data-slot=app-header-glass]")
-    await expect(glass).toHaveCSS("opacity", "0")
+    const driven = await page.evaluate(() => CSS.supports("animation-timeline: scroll()"))
+    await expect(glass).toHaveCSS("opacity", driven ? "0" : "1")
     await page.evaluate(() => window.scrollTo(0, 400))
-    await expect(page.locator("body > header")).toHaveAttribute("data-scrolled", "")
     await expect(glass).toHaveCSS("opacity", "1")
-    const kept = await page.locator("body > header").evaluate((header) => {
-      const event = new CustomEvent("turbo:before-morph-attribute", {
-        bubbles: true,
-        cancelable: true,
-        detail: { attributeName: "data-scrolled", mutationType: "removed" },
-      })
-      header.dispatchEvent(event)
-      return event.defaultPrevented
-    })
-    expect(kept).toBe(true)
+    await expect(page.locator("body > header")).not.toHaveAttribute("data-controller")
   })
 
   // LAYOUT-2: an anchor lands below the header.

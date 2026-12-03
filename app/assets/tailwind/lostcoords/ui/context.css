@@ -27,6 +27,7 @@
         .lc-icon-button--square, .lc-select-trigger--field, .lc-card, .lc-alert, .lc-badge:not(.lc-badge--pill),
         .lc-icon-badge:not(.lc-icon-badge--circle, .lc-icon-badge--plain),
         .lc-input:not(.lc-input--filled, .lc-input--plain), .lc-input-group:not(.lc-input-group--filled), .lc-textarea, .lc-select select,
+        button.lc-emoji-picker-choice:not([aria-pressed]),
         .lc-choice--card, .lc-list-group, .lc-row-link, .lc-panel, .lc-menu-item,
         .lc-toggle-group--segmented, .lc-toggle-group--segmented :is([data-slot="toggle-group-item"], [role="tab"])
       ) {
@@ -47,4 +48,43 @@
 
 @layer components.lc-context {
   :root:active-view-transition :is(.lc-app-header, .lc-dock, .lc-nav-list) { view-transition-name: var(--_lc-transition-name, none); }
+  :root:active-view-transition .lc-nav-list > [data-slot="nav-indicator"] { view-transition-name: var(--_lc-nav-indicator-transition-name, none); }
+}
+
+/* A panel tied to a trigger on the page (helpers/place) scrolls with the page but stays in the top
+   layer, above the sticky header and the dock. This cuts it at their edges as it passes them, so it
+   slides under them like the rest of the page. How far the cut has moved grows one pixel per pixel
+   scrolled: place() sets where it starts and the page's scroll range when the panel opens, and the
+   scroll drives the rest. The sides reach past the panel so its shadow stays.
+
+   The scroll-driven animation runs on the panel's parent, which the panel inherits from: a closing
+   panel waits for its own animations to finish before it leaves, and one driven by the scroll never
+   does. */
+@property --_lc-anchor-scroll-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes lc-anchor-scroll-progress {
+  from { --_lc-anchor-scroll-progress: 0; }
+  to { --_lc-anchor-scroll-progress: 1; }
+}
+
+@layer components.lc-context {
+  @supports (animation-timeline: scroll()) {
+    :has(> [data-lc-anchor-clipped]) {
+      animation: lc-anchor-scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    [data-lc-anchor-clipped] {
+      --_lc-anchor-scrolled: calc(var(--_lc-anchor-scroll-progress) * var(--_lc-anchor-scroll-range));
+
+      clip-path: inset(
+        calc(var(--_lc-anchor-clip-top) + var(--_lc-anchor-scrolled)) --spacing(-8)
+        calc(var(--_lc-anchor-clip-bottom) - var(--_lc-anchor-scrolled)) --spacing(-8)
+      );
+    }
+  }
 }

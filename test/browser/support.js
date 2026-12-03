@@ -56,11 +56,19 @@ export async function settled(page, selector = "html") {
   await page.waitForFunction((selector) => {
     const root = document.querySelector(selector)
     if (!root) return false
-    return document
-      .getAnimations()
-      .filter((animation) => root.contains(animation.effect?.target))
-      .filter((animation) => animation.effect.target.checkVisibility())
-      .every((animation) => animation.playState !== "running" && animation.playState !== "pending")
+    return (
+      document
+        .getAnimations()
+        .filter((animation) => root.contains(animation.effect?.target))
+        .filter((animation) => animation.effect.target.checkVisibility())
+        // A scroll-driven animation runs for as long as the page can scroll.
+        .filter(
+          (animation) => !(window.ScrollTimeline && animation.timeline instanceof ScrollTimeline),
+        )
+        .every(
+          (animation) => animation.playState !== "running" && animation.playState !== "pending",
+        )
+    )
   }, selector)
 }
 

@@ -15,7 +15,7 @@ module Lostcoords::Ui
       bar = header.at_css("> div[data-slot=app-header-bar]")
 
       assert_equal %w[lc-app-header print:hidden], header["class"].split
-      assert_equal %w[lc-app-header scroll@window->lc-app-header#scroll:passive], [ header["data-controller"], header["data-action"] ]
+      assert_equal [ nil, nil ], [ header["data-controller"], header["data-action"] ], "the glass follows the scroll in CSS"
       assert_equal "max-w-5xl", bar["class"]
       assert_equal %w[span div b nav div], bar.element_children.map(&:name)
       assert_equal %w[lc-glass\ lc-glass--thick true], bar.at_css("> span[data-slot=app-header-glass]").then { |glass| [ glass["class"], glass["aria-hidden"] ] }

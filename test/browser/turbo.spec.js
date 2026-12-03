@@ -173,28 +173,25 @@ test.describe("Turbo morphs", () => {
     })
   })
 
-  // A nav's indicator is placed by its controller; the server's HTML has neither its place nor
-  // the mark of the link first rendered as current.
+  // A nav's indicator is tied to its current link in CSS, so the server's HTML places it too; the
+  // server's HTML lacks only the mark of the link first rendered as current.
   test("A morph against server HTML keeps a nav's indicator where it is and its first link marked", async ({
     page,
   }) => {
     await visit(page, "components/nav_list")
     const nav = page.locator('main [data-example-preview] [data-controller~="lc-nav"]').first()
-    await expect(nav).toHaveAttribute("data-indicator")
     const placed = () =>
-      nav.evaluate((element) => ({
-        shown: element.hasAttribute("data-indicator"),
-        at: element.querySelector('[data-lc-nav-target~="indicator"]').style.translate,
-        initial: element.querySelectorAll("[data-lc-nav-initial]").length,
-      }))
+      nav.evaluate((element) => {
+        const box = element.querySelector("[data-slot=nav-indicator]").getBoundingClientRect()
+        return {
+          at: [box.left, box.top, box.width, box.height].map(Math.round),
+          initial: element.querySelectorAll("[data-lc-nav-initial]").length,
+        }
+      })
     const before = await placed()
-    expect(before.shown).toBe(true)
-    expect(before.at).toBeTruthy()
     expect(before.initial).toBe(1)
     await nav.evaluate((element) => {
       const server = element.cloneNode(true)
-      server.removeAttribute("data-indicator")
-      server.querySelector('[data-lc-nav-target~="indicator"]').removeAttribute("style")
       for (const link of server.querySelectorAll("[data-lc-nav-initial]"))
         link.removeAttribute("data-lc-nav-initial")
       window.Turbo.morphElements(element, server)

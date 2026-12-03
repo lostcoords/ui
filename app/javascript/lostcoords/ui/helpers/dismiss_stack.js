@@ -35,7 +35,8 @@ export function registerDismissable({
       closeEntry(stack.at(-1))
     }
     element.addEventListener("cancel", entry.cancel)
-    entry.releaseScroll = holdScroll()
+    // A panel tied to its trigger in CSS scrolls with the page (data-lc-page-scrolls).
+    entry.releaseScroll = element.hasAttribute("data-lc-page-scrolls") ? () => {} : holdScroll()
     document.dispatchEvent(new CustomEvent("lc:modalchange"))
   } else if ("CloseWatcher" in window) {
     // A manual popover gets no close watcher of its own, so Back would leave the page.

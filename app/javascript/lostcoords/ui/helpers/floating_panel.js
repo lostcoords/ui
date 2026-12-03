@@ -1,18 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
-import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
+import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { settleFocus } from "lostcoords/ui/helpers/focus"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
-import { place } from "lostcoords/ui/helpers/place"
+import { anchorsWork, place } from "lostcoords/ui/helpers/place"
 import { afterExit, hidePopover, isPopoverOpen, showPopover } from "lostcoords/ui/helpers/top_layer"
 
 const BEFORE_OPEN = "lc:before-open"
 
 // A panel beside its trigger: a menu, a popover. The panel is a popover="manual" element, open
-// while :popover-open, and place() keeps it beside what opened it. Escape, Back, a press outside
-// and focus moving elsewhere close it, and so does another panel opening. The host dispatches
-// <identifier>:before-open first, with { panel, opener }, which a listener may cancel or use to
-// fill the panel, then <identifier>:open and <identifier>:close after the change.
+// while :popover-open, and place() ties it to what opened it: in CSS where the browser can, so it
+// scrolls with the page, and elsewhere once, with the page held still while it is open. Escape,
+// Back, a press outside and focus moving elsewhere close it, and so does another panel opening.
+// The host dispatches <identifier>:before-open first, with { panel, opener }, which a listener may
+// cancel or use to fill the panel, then <identifier>:open and <identifier>:close after the change.
 //
 // Any button in the host whose aria-controls names the panel is a trigger too, so one panel can
 // have several: the one pressed is the opener, the panel opens beside it and focus returns to it.
@@ -109,6 +110,7 @@ export class FloatingPanel extends Controller {
     document.dispatchEvent(new CustomEvent(BEFORE_OPEN, { detail: { source: this } }))
     showPopover(this.panel)
     const stopPlacing = this.constructor.places ? place(this.panel, this.opener) : () => {}
+    const releaseScroll = this.constructor.places && !anchorsWork() ? holdScroll() : () => {}
     this.setExpanded(true)
 
     document.addEventListener(BEFORE_OPEN, this.closeForOther)
@@ -125,6 +127,7 @@ export class FloatingPanel extends Controller {
         leave: () => this.closeNow({ immediate: true }),
       }),
       stopPlacing,
+      releaseScroll,
     ]
     this.release = () => {
       this.release = null
