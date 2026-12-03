@@ -35,7 +35,17 @@ test.describe("the app header's glass", () => {
     const glass = page.locator("body > header [data-slot=app-header-glass]")
     const driven = await page.evaluate(() => CSS.supports("animation-timeline: scroll()"))
     await expect(glass).toHaveCSS("opacity", driven ? "0" : "1")
-    await page.evaluate(() => window.scrollTo(0, 400))
+    // The scroll switches it, and the glass eases in over its own transition rather than finishing
+    // with the scroll.
+    const eased = await page.evaluate(async () => {
+      window.scrollTo(0, 400)
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return document
+        .querySelector("body > header [data-slot=app-header-glass]")
+        .getAnimations()
+        .some((animation) => animation.transitionProperty === "opacity")
+    })
+    if (driven) expect(eased).toBe(true)
     await expect(glass).toHaveCSS("opacity", "1")
     await expect(page.locator("body > header")).not.toHaveAttribute("data-controller")
   })
