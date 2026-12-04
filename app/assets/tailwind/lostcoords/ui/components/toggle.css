@@ -31,7 +31,7 @@
     transition-duration: var(--lc-motion-quick);
     transition-timing-function: var(--lc-ease-out);
 
-    @apply text-label lc-press lc-press-fill;
+    @apply text-label lc-press lc-press-fill lc-target;
 
     &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(3.5); }
     &:has(> [data-slot="avatar"]) { padding-inline-start: --spacing(1.5); }

@@ -98,6 +98,8 @@
     inline-size: 100%;
     min-block-size: var(--spacing-control-md);
     padding: --spacing(1.5) --spacing(3);
+
+    @media (pointer: coarse) { min-block-size: var(--spacing-target); }
     border: 0;
     border-radius: --theme(--radius-2xl inline);
     background: transparent;

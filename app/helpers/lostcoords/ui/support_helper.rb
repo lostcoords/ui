@@ -47,7 +47,7 @@ module Lostcoords::Ui
   module Foundations
     extend Component
     component helpers: %i[lc_tw], classes: %w[lc-sr-only],
-      utilities: %w[lc-focus-ring lc-focus-ring-inset lc-hairline lc-hairline-b lc-hairline-e lc-hairline-s lc-hairline-sides lc-hairline-t lc-inline-code lc-press lc-press-fill lc-row-press lc-scroll-fade-x lc-selected-fill lc-selected-mark lc-squircle],
+      utilities: %w[lc-focus-ring lc-focus-ring-inset lc-hairline lc-hairline-b lc-hairline-e lc-hairline-s lc-hairline-sides lc-hairline-t lc-inline-code lc-press lc-press-fill lc-row-press lc-scroll-fade-x lc-selected-fill lc-selected-mark lc-squircle lc-target lc-target-room],
       variants: %w[lc-disabled lc-enabled lc-pending lc-selected],
       variables: %w[--lc-ease-out --lc-ease-out-expo --lc-ease-sheet --lc-field-fill --lc-gray-1 --lc-gray-2 --lc-gray-3 --lc-gray-4 --lc-gray-5 --lc-gray-6 --lc-gray-7 --lc-gray-9 --lc-gray-10 --lc-gray-11 --lc-gray-12
         --lc-hairline --lc-hairline-color --lc-motion-control --lc-motion-feedback --lc-motion-quick --lc-press-scale --lc-row-hover-bg --lc-scrim --lc-scrim-sheet --lc-scrim-soft --lc-scrim-veil

@@ -20,7 +20,9 @@ test.describe("touch targets", () => {
   ].join(", ")
 
   // Every control that misses WCAG 2.5.8 as the kit reads it: 44×44, or 24×24 with no other control
-  // within 24px. Each comes back as `tag[slot] "name" width×height`.
+  // within 24px. A control is hit over its own box, its label's and its lc-target layer's, the
+  // ::before that reaches past a small control on touch. Each comes back as
+  // `tag[slot] "name" width×height`.
   const undersized = (page) =>
     page.evaluate((selector) => {
       const round = (n) => Math.round(n * 10) / 10
@@ -28,7 +30,20 @@ test.describe("touch targets", () => {
         const label = element.matches("input")
           ? (element.closest("label") ?? element.labels?.[0])
           : null
-        const boxes = [element, label].filter(Boolean).map((part) => part.getBoundingClientRect())
+        const parts = [element, label].filter(Boolean)
+        const boxes = parts.map((part) => part.getBoundingClientRect())
+        for (const part of parts) {
+          const layer = getComputedStyle(part, "::before")
+          if (layer.content === "none" || layer.position !== "absolute") continue
+          const own = part.getBoundingClientRect()
+          const edges = getComputedStyle(part)
+          boxes.push({
+            left: own.left + parseFloat(edges.borderLeftWidth) + parseFloat(layer.left),
+            top: own.top + parseFloat(edges.borderTopWidth) + parseFloat(layer.top),
+            right: own.right - parseFloat(edges.borderRightWidth) - parseFloat(layer.right),
+            bottom: own.bottom - parseFloat(edges.borderBottomWidth) - parseFloat(layer.bottom),
+          })
+        }
         const left = Math.min(...boxes.map((b) => b.left))
         const top = Math.min(...boxes.map((b) => b.top))
         const right = Math.max(...boxes.map((b) => b.right))

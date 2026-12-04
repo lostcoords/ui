@@ -156,7 +156,7 @@
     &:has([aria-busy="true"]) { cursor: progress; }
 
     /* On touch the row is a 44px target: its padding is the label's hit area. */
-    @media (pointer: coarse) { padding-block: calc((var(--spacing-control-sm) - 1lh) / 2); }
+    @media (pointer: coarse) { padding-block: calc((var(--spacing-target) - 1lh) / 2); }
   }
 
   /* A checkbox with no label of its own, such as a row selector: the label is its hit area, a
@@ -167,6 +167,12 @@
     padding-block: 0;
     inline-size: var(--spacing-control-sm);
     block-size: var(--spacing-control-sm);
+
+    /* Nothing of the label is drawn, so on touch it is simply a target's size. */
+    @media (pointer: coarse) {
+      inline-size: var(--spacing-target);
+      block-size: var(--spacing-target);
+    }
 
     & > [data-slot="choice-control"] { block-size: auto; }
   }

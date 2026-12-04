@@ -36,7 +36,7 @@
       @media (pointer: coarse) {
         display: inline-flex;
         align-items: center;
-        min-block-size: var(--spacing-control-sm);
+        min-block-size: var(--spacing-target);
       }
     }
 

@@ -19,7 +19,7 @@
       flex-shrink: 0;
     }
 
-    @apply lc-press-fill;
+    @apply lc-press-fill lc-target;
 
     @variant lc-disabled {
       --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent);

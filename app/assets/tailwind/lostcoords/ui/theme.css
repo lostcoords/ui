@@ -82,11 +82,15 @@
   --spacing-inset: calc(var(--spacing) * 5);
   --spacing-gutter: clamp(1rem, 3vw, 1.5rem);
 
-  /* Buttons, inputs, selects and icon buttons share these heights. On a touch screen they are at
-     least 44, 48 and 56px (the theme layer below). */
+  /* Buttons, inputs, selects and icon buttons share these heights, on every pointer. */
   --spacing-control-sm: calc(var(--spacing) * 8);
   --spacing-control-md: calc(var(--spacing) * 10);
   --spacing-control-lg: calc(var(--spacing) * 12);
+
+  /* The smallest thing a finger hits: Apple's 44pt. On a touch screen a smaller control keeps its
+     drawn size and is hit over an invisible layer this size (lc-target), as a Material chip is
+     drawn 32dp and hit at 48dp; rows and fields grow to it. */
+  --spacing-target: 2.75rem;
 
   /* In-page layers: z-raised lifts content over its neighbours, z-sticky keeps app chrome above
      content. Overlays open in the browser's top layer and need no z-index. */
@@ -270,13 +274,6 @@
       inset 0 0 0 1px rgb(0 0 0 / 0.08),
       0 1px 2px rgb(0 0 0 / 0.06),
       0 6px 16px -6px rgb(0 0 0 / 0.16);
-
-    /* Touch targets are at least 44, 48 and 56px: Apple's 44pt minimum, Android's 48dp. */
-    @media (pointer: coarse) {
-      --spacing-control-sm: max(2.75rem, calc(var(--spacing) * 8));
-      --spacing-control-md: max(3rem, calc(var(--spacing) * 10));
-      --spacing-control-lg: max(3.5rem, calc(var(--spacing) * 12));
-    }
   }
 
   html[data-theme="dark"] {

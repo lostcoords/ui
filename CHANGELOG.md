@@ -2,6 +2,31 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.19.0
+
+Controls look the same on a phone as with a mouse, and a finger still hits 44px. Nothing needs an
+edit; phones look different:
+
+- **Controls are 32, 40 and 48px on every pointer** (`sm`, `md`, `lg`). Since 0.16.0 a touch
+  screen drew them at 44, 48 and 56px, which made a phone's chips, bars and map buttons a size
+  bigger than the same app on a laptop and than the maps and mail apps people compare it with.
+  Apple's 44pt and Android's 48dp measure the target, not the drawing: a Material chip is drawn 32dp
+  and hit at 48dp.
+- **A small control is hit over an invisible 44px layer on a touch screen.** Buttons, icon
+  buttons, chips, segment items, select triggers and the search trigger take `lc-target`, a
+  transparent `::before` centred on the control that reaches to `--spacing-target` (2.75rem) and
+  never shrinks a larger one. Icon buttons, select triggers and the search trigger are
+  `position: relative` now, to hold it. A host control of its own takes it with
+  `@apply lc-target` and a non-static position.
+- **Rows and fields grow to a target instead.** On a touch screen menu items, picker options, nav
+  links, chevron collapsibles, breadcrumb links, choice rows, bare checkboxes, emoji cells and plain
+  fields are at least `--spacing-target` tall. A row of pills that scrolls sideways pads its top and
+  bottom by as far as a small pill's layer reaches (`lc-target-room`), so its scroller doesn't clip
+  it.
+- **Upgrading:** a host that read `--spacing-control-sm` as "44px on touch" reads
+  `--spacing-target` instead. A host that wants the old phone sizes sets `--spacing-control-sm`,
+  `-md` and `-lg` to 2.75rem, 3rem and 3.5rem under `@media (pointer: coarse)` in its own theme.
+
 ## 0.18.8
 
 - **A button no longer flickers when the pointer rests on its bottom edge.** The hover lift moved

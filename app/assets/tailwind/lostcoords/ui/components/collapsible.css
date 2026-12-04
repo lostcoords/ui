@@ -70,6 +70,8 @@
     gap: --theme(--spacing-related inline);
     min-block-size: var(--spacing-control-md);
 
+    @media (pointer: coarse) { min-block-size: var(--spacing-target); }
+
     & > [data-slot="collapsible-title"] { margin-inline-end: auto; }
   }
 
@@ -78,7 +80,7 @@
     cursor: pointer;
 
     /* On touch the summary is a 44px target. */
-    @media (pointer: coarse) { min-block-size: var(--spacing-control-sm); }
+    @media (pointer: coarse) { min-block-size: var(--spacing-target); }
 
     @apply text-label;
 

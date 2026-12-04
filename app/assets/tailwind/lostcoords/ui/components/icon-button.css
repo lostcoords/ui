@@ -2,6 +2,7 @@
    button's, in button.css, where ghost is its default. */
 @layer components.lc {
   .lc-icon-button {
+    position: relative;
     display: inline-grid;
     place-items: center;
     flex-shrink: 0;

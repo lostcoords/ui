@@ -48,7 +48,7 @@
       transition-duration: var(--lc-motion-quick);
       transition-timing-function: var(--lc-ease-out);
 
-      @apply text-label lc-press;
+      @apply text-label lc-press lc-target;
 
       & svg {
         flex-shrink: 0;
@@ -198,7 +198,7 @@
 
     &::-webkit-scrollbar { display: none; }
 
-    @apply lc-scroll-fade-x;
+    @apply lc-scroll-fade-x lc-target-room;
 
     & > * { flex-shrink: 0; }
 
@@ -221,6 +221,8 @@
       scrollbar-width: none;
 
       &::-webkit-scrollbar { display: none; }
+
+      @apply lc-target-room;
 
       & > * { flex-shrink: 0; }
     }

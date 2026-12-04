@@ -9,7 +9,7 @@
     align-items: center;
     gap: --theme(--spacing-related inline);
 
-    @media (pointer: coarse) { --lc-emoji-cell: --theme(--spacing-control-sm inline); }
+    @media (pointer: coarse) { --lc-emoji-cell: --theme(--spacing-target inline); }
   }
 
   /* A quick choice is a label around its radio; the trigger is a button of the same shape. Both

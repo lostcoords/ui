@@ -7,6 +7,7 @@
     --lc-button-bg: var(--lc-pill-bg, var(--accent));
     --lc-button-ink: var(--foreground);
 
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
@@ -27,7 +28,7 @@
     transition-duration: var(--lc-motion-quick);
     transition-timing-function: var(--lc-ease-out);
 
-    @apply text-label lc-press-fill;
+    @apply text-label lc-press-fill lc-target;
 
     /* The chevron side is a step tighter than the label side, as on a button with a trailing icon. */
     &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(3.5); }

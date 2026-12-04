@@ -55,7 +55,7 @@ module DocsTheming
     Setting.new("Dock", "--lc-dock-bottom", "0.75rem or the safe area", "Distance from the bottom of the screen"),
     Setting.new("Dock", "--lc-dock-edge", "1rem or the safe area", "Distance from the sides of the screen"),
     Setting.new("Dock", "--lc-dock-room", "the dock's height and gaps", "Room the dock takes at the bottom, for the page's own bottom padding to read"),
-    Setting.new("Emoji picker", "--lc-emoji-cell", "2.25rem; a small control on touch screens", "Smallest cell in the emoji grid"),
+    Setting.new("Emoji picker", "--lc-emoji-cell", "2.25rem; a touch target (2.75rem) on touch screens", "Smallest cell in the emoji grid"),
     Setting.new("Icon badge", "--lc-icon-badge-size", "2.5rem", "Size of an icon badge; size: sets it"),
     Setting.new("Icon badge", "--lc-icon-badge-font-size", "half the size", "Size of the icon or emoji inside"),
     Setting.new("Navigation", "--lc-nav-indicator", "var(--accent)", "Fill that marks the current link and slides between links"),

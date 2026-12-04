@@ -176,6 +176,33 @@
   }
 }
 
+/* lc-target: on a touch screen a control drawn smaller than --spacing-target is hit over an
+   invisible ::before that size, centred on it, so it keeps its drawn size on every pointer. The
+   layer never shrinks a larger control. The control is its containing block (position: relative or
+   any other non-static position). */
+@utility lc-target {
+  @media (pointer: coarse) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: min(0rem, calc((100% - var(--spacing-target)) / 2));
+      inset-inline: min(0rem, calc((100% - var(--spacing-target)) / 2));
+    }
+  }
+}
+
+/* lc-target-room: a scroller clips what overflows it, so on a touch screen one holding small
+   controls pads its block sides by as far as a small control's tap layer reaches past it, and takes
+   that back in its margins so the row doesn't move. */
+/* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
+@utility lc-target-room {
+  @media (pointer: coarse) {
+    margin-block: calc((var(--spacing-control-sm) - var(--spacing-target)) / 2);
+    padding-block: calc((var(--spacing-target) - var(--spacing-control-sm)) / 2);
+  }
+}
+/* stylelint-enable no-invalid-position-declaration */
+
 @property --_lc-scroll-fade-start { syntax: "<length>"; inherits: false; initial-value: 0; }
 @property --_lc-scroll-fade-end { syntax: "<length>"; inherits: false; initial-value: 0; }
 

@@ -23,7 +23,7 @@ release and how to upgrade.
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.18.0"
+gem "lostcoords-ui", "~> 0.19.0"
 ```
 
 ```css
@@ -118,8 +118,9 @@ The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12`
 | `--font-eyebrow` | `var(--font-mono)` | eyebrow text; Japanese eyebrows use `--font-sans` |
 
 Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` and `gutter`
-(`gap-related`, `p-inset`), and controls come in three heights, `control-sm`, `-md` and `-lg`,
-which grow to 44, 48 and 56px on touch screens. A surface that holds kit components sets
+(`gap-related`, `p-inset`), and controls come in three heights, `control-sm`, `-md` and `-lg`
+(32, 40 and 48px), the same on every pointer. On a touch screen a control smaller than `target`
+(44px) is hit over an invisible layer that size, and rows and fields grow to it. A surface that holds kit components sets
 `--lc-surface` to its own colour, so cutouts and sticky parts match it. The
 [theming guide](https://ui.lostcoords.com/theming) lists every setting.
 

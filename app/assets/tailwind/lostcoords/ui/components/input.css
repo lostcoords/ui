@@ -151,8 +151,8 @@
   /* A :plain field on a touch screen is a 44px target that doesn't make its row taller. */
   @media (pointer: coarse) {
     .lc-input--plain {
-      min-block-size: var(--spacing-control-sm);
-      margin-block: calc((--spacing(9) - var(--spacing-control-sm)) / 2);
+      min-block-size: var(--spacing-target);
+      margin-block: calc((--spacing(9) - var(--spacing-target)) / 2);
     }
   }
 

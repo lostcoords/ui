@@ -145,6 +145,8 @@
       min-inline-size: 0;
       min-block-size: var(--spacing-control-md);
       padding: --spacing(1.5) --spacing(3);
+
+      @media (pointer: coarse) { min-block-size: var(--spacing-target); }
       border-radius: --theme(--radius-xl inline);
       color: var(--muted-foreground);
       text-decoration: none;

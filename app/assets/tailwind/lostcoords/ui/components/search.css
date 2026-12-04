@@ -4,6 +4,7 @@
   .lc-search-host { display: contents; }
 
   .lc-search-trigger {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -16,7 +17,7 @@
     color: var(--muted-foreground);
     font-size: var(--text-label);
     cursor: pointer;
-    @apply lc-row-press;
+    @apply lc-row-press lc-target;
 
     transition: background-color var(--lc-motion-control), color var(--lc-motion-control);
 

@@ -134,19 +134,19 @@ test.describe("foundations page", () => {
   test.describe("on a touch screen", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-    test("Touch screens size controls 44, 48 and 56px", async ({ page }) => {
+    test("Controls keep their 32, 40 and 48px, and a target is 44px", async ({ page }) => {
       await visit(page, "components/foundations")
-      const controls = await page.evaluate(() =>
-        ["sm", "md", "lg"].map((size) => {
+      const heights = await page.evaluate(() =>
+        ["control-sm", "control-md", "control-lg", "target"].map((token) => {
           const probe = document.createElement("div")
-          probe.style.height = `var(--spacing-control-${size})`
+          probe.style.height = `var(--spacing-${token})`
           document.body.append(probe)
           const height = probe.getBoundingClientRect().height
           probe.remove()
           return height
         }),
       )
-      expect(controls.join()).toBe("44,48,56")
+      expect(heights.join()).toBe("32,40,48,44")
     })
   })
 })

@@ -8,9 +8,10 @@ module DocsFoundations
   APPEARANCE = [
     Token.new("Shape and density", "--radius", "0.5rem", "Every corner radius; rounded-sm to rounded-3xl and rounded-pill scale from it"),
     Token.new("Shape and density", "--spacing-inset", "1.25rem", "Card, dialog and popover padding"),
-    Token.new("Controls", "--spacing-control-sm", "2rem", "Small control height (h-control-sm); at least 2.75rem on touch screens"),
-    Token.new("Controls", "--spacing-control-md", "2.5rem", "Default control height (h-control-md); at least 3rem on touch screens"),
-    Token.new("Controls", "--spacing-control-lg", "3rem", "Large control height (h-control-lg); at least 3.5rem on touch screens"),
+    Token.new("Controls", "--spacing-control-sm", "2rem", "Small control height (h-control-sm), on every pointer"),
+    Token.new("Controls", "--spacing-control-md", "2.5rem", "Default control height (h-control-md), on every pointer"),
+    Token.new("Controls", "--spacing-control-lg", "3rem", "Large control height (h-control-lg), on every pointer"),
+    Token.new("Controls", "--spacing-target", "2.75rem", "Smallest touch target: a smaller control is hit over an invisible layer this size on touch screens (lc-target)"),
     Token.new("Controls", "--lc-switch-track", nil, "Unchecked switch track; a translucent tint that shows on any surface"),
     Token.new("Controls", "--lc-toggle-track", nil, "Track of a segmented control: a tint of the text color, one step off whatever it sits on"),
     Token.new("Controls", "--lc-field-fill", nil, "Fill of a text field where no card gives one (--lc-tile-bg): a wash of the text color"),
