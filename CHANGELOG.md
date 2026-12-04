@@ -2,6 +2,14 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## Unreleased
+
+- **A button no longer flickers when the pointer rests on its bottom edge.** The hover lift moved
+  the button, and with it the place that counts as hovered, so the pointer fell off, the button
+  dropped back, and the hover began again every frame. `.lc-button` now has an invisible `::after`
+  over its resting box that moves the opposite way, so the hovered area stays where the button sits.
+  The button is `position: relative` now.
+
 ## 0.18.7
 
 - **`lc_app_header`'s glass fades in over 300ms again, both ways.** In 0.18.6 it followed the

@@ -32,6 +32,36 @@ test.describe("buttons", () => {
     )
   })
 
+  // The lift moves the button, so a pointer resting on its bottom edge would lift it away, end the
+  // hover, drop it back, and flicker for as long as it rested there.
+  test("a pointer resting on the bottom edge keeps the button hovered and steady", async ({
+    page,
+  }) => {
+    const button = preview(page, "Remove member").getByRole("button").first()
+    await button.scrollIntoViewIfNeeded()
+    const rest = await button.boundingBox()
+    await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height / 2)
+    await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height - 0.5)
+    await button.evaluate((node) => {
+      node.dataset.leaves = "0"
+      node.addEventListener("mouseout", () => {
+        node.dataset.leaves = String(Number(node.dataset.leaves) + 1)
+      })
+    })
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          let frames = 0
+          const tick = () => (++frames < 40 ? requestAnimationFrame(tick) : resolve())
+          requestAnimationFrame(tick)
+        }),
+    )
+    expect(await button.evaluate((node) => node.matches(":hover"))).toBe(true)
+    expect(await button.evaluate((node) => node.dataset.leaves)).toBe("0")
+    const lifted = await button.boundingBox()
+    expect(lifted.y).toBeLessThan(rest.y)
+  })
+
   test.describe("destructive tones", () => {
     // The four destructive buttons on the page background: the ghost's resting fill and each ink's contrast.
     const tones = async (page, theme) => {

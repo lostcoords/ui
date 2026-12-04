@@ -7,6 +7,7 @@
 
     /* Neither half lifts on its own. */
     & > .lc-button:is(:hover, :active) { translate: none; }
+    & > .lc-button:is(:hover, :active)::after { translate: none; }
 
     & > [data-slot="split-button-action"] {
       flex: 1;

@@ -59,14 +59,27 @@
     & svg { inline-size: 1.1em; block-size: 1.1em; }
     &:active { box-shadow: none; }
 
-    /* A button lifts a pixel under the pointer and sinks one as it is pressed. */
+    /* A button lifts a pixel under the pointer and sinks one as it is pressed. The lift moves the
+       element, so its ::after pays it back: an invisible layer over the button's resting box that
+       translates the other way and stays put. Without it the pointer resting on the bottom edge
+       would lift the button out from under itself, end the hover, and drop it back, every frame. */
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      transition: translate var(--lc-motion-control) var(--lc-ease-out);
+    }
+
     @variant motion-safe {
       @variant lc-enabled {
         &:hover { translate: 0 calc(var(--spacing) * -0.25); }
+        &:hover::after { translate: 0 calc(var(--spacing) * 0.25); }
         &:active { translate: 0 calc(var(--spacing) * 0.25); }
+        &:active::after { translate: 0 calc(var(--spacing) * -0.25); }
       }
     }
-
   }
 
   .lc-icon-button {
