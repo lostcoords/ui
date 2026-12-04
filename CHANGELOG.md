@@ -2,7 +2,7 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
-## Unreleased
+## 0.18.8
 
 - **A button no longer flickers when the pointer rests on its bottom edge.** The hover lift moved
   the button, and with it the place that counts as hovered, so the pointer fell off, the button
