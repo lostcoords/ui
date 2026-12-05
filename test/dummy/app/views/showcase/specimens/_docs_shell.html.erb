@@ -1,0 +1,22 @@
+<% navigation = lc_nav_list label: "Guides" do |nav| %>
+  <%= nav.link "Introduction", "#", current: true %>
+  <%= nav.link "Install", "#" %>
+  <%= nav.link "Upgrading", "#" %>
+<% end %>
+<%# The contents column stacks what it is given: here a toc above a list of related pages. %>
+<% contents = capture do %>
+  <%= lc_toc { |toc| toc.link "Requirements", "#requirements" } %>
+  <%= lc_stack gap: :tight do %>
+    <%= lc_text "Related", size: :small, tone: :muted %>
+    <%= lc_text(size: :small) { lc_link "Billing", "#" } %>
+  <% end %>
+<% end %>
+<%# main_attributes: { id: nil } only because this page has a main of its own. %>
+<%= lc_docs_shell navigation:, contents:, menu_label: "Guides", class: "px-0 sm:px-0 lg:px-0", main_attributes: { id: nil } do %>
+  <%= lc_stack gap: :section do %>
+    <%= lc_section title: "Requirements", id: "requirements", anchor: true do %>
+      <%= lc_text "An account with owner access.", size: :small, tone: :muted %>
+    <% end %>
+    <%= lc_pager previous: [ "Introduction", "#" ], next: [ "Upgrading", "#" ] %>
+  <% end %>
+<% end %>

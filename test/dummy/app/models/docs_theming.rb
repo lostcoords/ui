@@ -48,6 +48,8 @@ module DocsTheming
     Setting.new("Card", "--lc-card-shadow", "none", "Shadow under a card"),
     Setting.new("Dialog", "--lc-dialog-width", "32rem", "Width of a dialog from sm up; size: sets it, and a context dialog is 22rem"),
     Setting.new("Dialog", "--lc-dialog-origin", "center", "Where a context dialog grows from as it opens"),
+    Setting.new("Docs shell", "--lc-docs-shell-sidebar-width", "13rem", "Width of the sidebar, from lg"),
+    Setting.new("Docs shell", "--lc-docs-shell-contents-width", "11rem", "Width of the contents column, from xl"),
     Setting.new("Sheet", "--lc-sheet-bg", "var(--popover)", "Fill of a sheet; on a phone, --background"),
     Setting.new("Sheet", "--lc-sheet-radius", "2.25rem", "Top corners of a sheet on a phone"),
     Setting.new("Sheet", "--lc-snap-sheet-*", nil, "Visible height of a snap sheet at each rest: --lc-snap-sheet-peek for data-snap=\"peek\""),

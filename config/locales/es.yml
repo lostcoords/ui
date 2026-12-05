@@ -28,6 +28,13 @@ es:
         dismiss: "Cerrar"
       toc:
         label: "En esta página"
+      docs_shell:
+        menu: "Menú"
+        sidebar: "Barra lateral de la documentación"
+      pager:
+        label: "Páginas"
+        previous: "Anterior"
+        next: "Siguiente"
       app_header:
         navigation: "Principal"
       dock:

@@ -21,7 +21,7 @@
   <header class="lc-stack lc-stack--heading">
     <div class="flex items-center justify-between gap-4">
       <%= lc_breadcrumb [ [ "Components", "/" ], @section.title ] %>
-      <%= lc_pager **pages, label: "Previous and next component", compact: true %>
+      <%= lc_pager **pages, label: "Previous and next component", variant: :icons %>
     </div>
     <%= lc_heading @section.title, level: 1, size: :title %>
     <p class="lc-text lc-text--muted text-pretty"><%= Showcase.description(@section.id) %></p>

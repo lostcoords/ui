@@ -166,6 +166,13 @@ module Showcase
         Example.new(:toc, "Links you list", :panel),
         Example.new(:toc_headings, "From rendered headings", :bare)
       ]),
+      Section.new(:docs_shell, "Docs shell", "A documentation page: a sidebar of pages, the page and a contents column, with a menu on phones.", [
+        Example.new(:docs_shell, "Sidebar, page and contents", :bare)
+      ]),
+      Section.new(:pager, "Pager", "Links to the previous and next pages of a sequence.", [
+        Example.new(:pager, "Cards", :panel),
+        Example.new(:pager_icons, "Arrow buttons for a page header", :panel)
+      ]),
       Section.new(:app_header, "App header", "A sticky glass header with your brand, navigation and actions.", [
         Example.new(:app_header, "Header", :bare)
       ]),

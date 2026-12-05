@@ -84,6 +84,6 @@ module Lostcoords::Ui
     end
 
     # The docs' own names that share the kit's prefix.
-    DOCS_OWN = %w[lc-code-block lc-code-block-copy lc-docs-shell lc-docs-shell__sidebar lc-scroll-keeper --lc-code-block-padding --lc-code-block-lines].freeze
+    DOCS_OWN = %w[lc-code-block lc-code-block-copy --lc-code-block-padding --lc-code-block-lines].freeze
   end
 end

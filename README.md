@@ -131,7 +131,7 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
 | Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker` |
 | Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group` with `lc_list_row`, `lc_list_choice` and `lc_list_field`, `lc_row_link` |
-| Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search` |
+| Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager` |
 | Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
 
@@ -244,6 +244,16 @@ opens it from anywhere. With `src:` the server answers each query with `lc_searc
 figures. `anchors: true` links each heading that has an id to itself, and `lc_toc(headings:)` builds
 the "On this page" list from the same HTML. A `.not-prose` element inside opts out. Tune it with
 `--lc-reading-size`, `--lc-reading-leading`, `--lc-reading-measure` and `--lc-reading-flow`.
+
+A documentation site lays its pages out with `lc_docs_shell` and links them in order with
+`lc_pager`:
+
+```erb
+<%= lc_docs_shell navigation: render("navigation"), contents: lc_toc(headings: body) do %>
+  <%= lc_prose(anchors: true) { body } %>
+  <%= lc_pager previous: [ "Install", install_path ], next: [ "Theming", theming_path ] %>
+<% end %>
+```
 
 ## The contract
 

@@ -28,6 +28,13 @@ ja:
         dismiss: "閉じる"
       toc:
         label: "このページの内容"
+      docs_shell:
+        menu: "メニュー"
+        sidebar: "ドキュメントのサイドバー"
+      pager:
+        label: "ページ"
+        previous: "前へ"
+        next: "次へ"
       app_header:
         navigation: "メイン"
       dock:

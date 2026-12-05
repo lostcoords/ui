@@ -1,9 +1,9 @@
 import { expect, test, visit } from "../../browser/support.js"
 
 test.describe("the catalog after simplification", () => {
-  test("The sidebar groups the catalog into 40 component and foundation pages", async ({ page }) => {
+  test("The sidebar groups the catalog into 42 component and foundation pages", async ({ page }) => {
     await visit(page, "components/card")
-    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(40)
+    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(42)
   })
 
   test("The homepage collapsible fits its card without spilling into adjacent content", async ({ page }) => {

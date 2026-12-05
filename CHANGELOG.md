@@ -2,6 +2,18 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## Unreleased
+
+- **`lc_docs_shell` and `lc_pager` are kit components again**, after 0.18.0 moved them into the
+  docs app. The shell lays out a sidebar, the page and a contents column; below lg the sidebar's
+  navigation is a menu above the page, and the contents column shows from xl. The contents column
+  stacks whatever it is given, such as a toc above a list of related pages, and
+  `--lc-docs-shell-sidebar-width` and `--lc-docs-shell-contents-width` widen either column. The
+  sidebar keeps its scroll position from page to page with the `lc-scroll-keeper` controller,
+  which is the kit's again too. If you copied either helper from `test/dummy`, delete the copy and
+  its locale keys. Two options take the kit's names: `main:` is `main_attributes:`, and the
+  pager's `compact: true` is `variant: :icons`.
+
 ## 0.19.0
 
 Controls look the same on a phone as with a mouse, and a finger still hits 44px. Nothing needs an

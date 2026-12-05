@@ -5,7 +5,7 @@
   <%= toc.link "Fonts, corners and shadows", "#advanced" %>
   <%= toc.link "Component settings", "#component-settings" %>
 <% end %>
-<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main: { class: "max-w-4xl" } do %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
   <header class="lc-stack lc-stack--heading">
     <%= lc_heading "Theming", level: 1, size: :title %>

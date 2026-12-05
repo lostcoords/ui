@@ -19,6 +19,7 @@ test.describe("axe", () => {
   // on the page is the specimen itself. The landmark rules skip them; every other rule judges them.
   const SHELLS = {
     "components/app_header": `${EXAMPLES} [data-slot=app-header]`,
+    "components/docs_shell": `${EXAMPLES} [data-slot=docs-shell]`,
   }
   const LANDMARK_RULES = [
     "landmark-banner-is-top-level",

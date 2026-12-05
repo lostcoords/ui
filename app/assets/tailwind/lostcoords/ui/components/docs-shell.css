@@ -1,0 +1,87 @@
+/* lc_docs_shell: a sidebar, the page and a contents column in one centred row. The sidebar shows
+   from lg and the contents from xl; both stay in view below the sticky chrome
+   (--lc-sticky-offset) and scroll on their own when they are taller than the screen. Below lg the
+   sidebar's navigation sits in a menu above the page. */
+@layer components.lc {
+  .lc-docs-shell {
+    --_lc-docs-shell-top: var(--lc-sticky-offset, 0rem);
+
+    display: flex;
+    gap: --spacing(10);
+    inline-size: 100%;
+    max-inline-size: --spacing(360);
+    margin-inline: auto;
+    padding-inline: --spacing(5);
+
+    @variant sm { padding-inline: --spacing(8); }
+    @variant lg { padding-inline: --spacing(10); }
+
+    & > :is([data-slot="docs-shell-sidebar"], [data-slot="docs-shell-contents"]) {
+      position: sticky;
+      inset-block-start: var(--_lc-docs-shell-top);
+      display: none;
+      flex-shrink: 0;
+      block-size: calc(100dvh - var(--_lc-docs-shell-top));
+      overflow-y: auto;
+    }
+
+    & > [data-slot="docs-shell-sidebar"] {
+      inline-size: var(--lc-docs-shell-sidebar-width, --spacing(52));
+      padding-block: --spacing(8);
+      padding-inline-end: --spacing(4);
+
+      @variant lg { display: block; }
+    }
+
+    /* A column of what it holds, such as a toc above a list of related pages. */
+    & > [data-slot="docs-shell-contents"] {
+      flex-direction: column;
+      gap: var(--spacing-section);
+      inline-size: var(--lc-docs-shell-contents-width, --spacing(44));
+      padding-block: --spacing(12);
+      padding-inline-start: --spacing(4);
+
+      @variant xl { display: flex; }
+    }
+
+    & > [data-slot="docs-shell-main"] {
+      isolation: isolate;
+      flex: 1;
+      min-inline-size: 0;
+      padding-block: --spacing(5);
+      outline: none;
+
+      @variant lg { padding-block: --spacing(10); }
+    }
+
+    & [data-slot="docs-shell-menu"] {
+      position: relative;
+      z-index: var(--z-index-raised);
+
+      @variant lg { display: none; }
+
+      & > .lc-collapsible {
+        border-radius: --theme(--radius-2xl inline);
+        background: var(--muted);
+      }
+
+      & [data-slot="collapsible-summary"] {
+        min-block-size: var(--spacing-control-lg);
+        padding-inline: --spacing(4);
+      }
+
+      /* The navigation scrolls inside the open menu, so a long one never pushes the page away. */
+      & [data-slot="collapsible-content"] {
+        max-block-size: 60dvh;
+        padding: 0 --spacing(3) --spacing(3);
+        overflow-y: auto;
+      }
+    }
+
+    & [data-slot="docs-shell-page"] {
+      padding-block-start: --spacing(6);
+
+      @variant lg { padding-block-start: 0; }
+    }
+  }
+}

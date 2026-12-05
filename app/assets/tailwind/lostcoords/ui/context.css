@@ -29,6 +29,7 @@
         .lc-input:not(.lc-input--filled, .lc-input--plain), .lc-input-group:not(.lc-input-group--filled), .lc-textarea, .lc-select select,
         button.lc-emoji-picker-choice:not([aria-pressed]),
         .lc-choice--card, .lc-list-group, .lc-row-link, .lc-panel, .lc-menu-item,
+        .lc-pager:not(.lc-pager--icons) > a, [data-slot="docs-shell-menu"] > .lc-collapsible,
         .lc-toggle-group--segmented, .lc-toggle-group--segmented :is([data-slot="toggle-group-item"], [role="tab"])
       ) {
       --_lc-squircle: 1.333;

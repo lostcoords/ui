@@ -13,7 +13,9 @@ test.describe("a disclosure on a phone", () => {
 
 test.describe("collapsible summaries", () => {
   const chevron = (page) =>
-    page.locator("details[data-slot=collapsible]:has([data-slot=collapsible-indicator])")
+    page.locator(
+      "[data-example-preview] details[data-slot=collapsible]:has([data-slot=collapsible-indicator])",
+    )
   const rotation = (page) =>
     chevron(page)
       .locator("[data-slot=collapsible-indicator]")
