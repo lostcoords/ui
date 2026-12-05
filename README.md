@@ -23,7 +23,7 @@ release and how to upgrade.
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.19.0"
+gem "lostcoords-ui", "~> 0.20.0"
 ```
 
 ```css

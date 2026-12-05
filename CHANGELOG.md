@@ -2,7 +2,7 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
-## Unreleased
+## 0.20.0
 
 - **`lc_docs_shell` and `lc_pager` are kit components again**, after 0.18.0 moved them into the
   docs app. The shell lays out a sidebar, the page and a contents column; below lg the sidebar's
