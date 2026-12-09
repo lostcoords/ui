@@ -100,40 +100,52 @@ let anchors = 0
 // which side it took. The side, the height and the place along that side are chosen as it opens,
 // and again only when it or the window changes size. Returns the function that lets it go: the
 // panel then leaves from where it is, and its place is cleared once its exit has run.
+//
+// Each placing reads everything it needs (the anchor, the chrome, the panel's size, the page's
+// scroll) before it writes anything, so the page is laid out once for it, not again after each
+// write. The anchor's writing direction is read once per opening.
 export function place(panel, anchor, options = {}) {
   const opening = (openings.get(panel) ?? 0) + 1
   openings.set(panel, opening)
-  markClipped(panel, false)
   const tied = anchorsWork()
   const name = `--_lc-anchor-${++anchors}`
   const anchorName = anchor.style.anchorName
-  if (tied) {
-    anchor.style.anchorName = name
-    panel.style.positionAnchor = name
-  }
   const gap = options.offset ?? 4
+  let rtl = null
+  // The panel's own size the last placing was worked out from.
+  let measured = null
 
   const update = () => {
     if (!panel.isConnected || !anchor.isConnected) return
-    const edges = chrome(anchor)
     // Measured at its own height, then capped at the room on the side it takes.
-    panel.style.maxBlockSize = ""
+    if (panel.style.maxBlockSize) panel.style.maxBlockSize = ""
+    rtl ??= getComputedStyle(anchor).direction === "rtl"
+    const edges = chrome(anchor)
     const rect = anchor.getBoundingClientRect()
+    const right = document.documentElement.clientWidth
+    measured = { width: panel.offsetWidth, height: panel.scrollHeight }
+    const natural = tied && edges.clips ? naturalBox(panel) : null
+    const scroller = document.scrollingElement
+    const scroll = tied &&
+      edges.clips && {
+        top: scroller.scrollTop,
+        range: scroller.scrollHeight - scroller.clientHeight,
+      }
     const placed = position({
       anchor: rect,
-      width: panel.offsetWidth,
-      height: panel.scrollHeight,
-      bounds: {
-        top: edges.top,
-        left: 0,
-        right: document.documentElement.clientWidth,
-        bottom: edges.bottom,
-      },
+      width: measured.width,
+      height: measured.height,
+      bounds: { top: edges.top, left: 0, right, bottom: edges.bottom },
       side: options.side ?? panel.dataset.side,
       align: options.align ?? panel.dataset.align,
       offset: gap,
-      rtl: getComputedStyle(anchor).direction === "rtl",
+      rtl,
     })
+
+    if (tied) {
+      anchor.style.anchorName = name
+      panel.style.positionAnchor = name
+    }
     panel.style.inset = "auto"
     panel.style.left = `${placed.left}px`
     if (!tied) panel.style.top = `${placed.top}px`
@@ -142,14 +154,25 @@ export function place(panel, anchor, options = {}) {
     else panel.style.top = `calc(anchor(${name} top) + ${placed.top - rect.top}px)`
     if (placed.maxHeight !== null) panel.style.maxBlockSize = `${placed.maxHeight}px`
     panel.dataset.placed = placed.side
-    // Where it sits once open: measured, the panel would still be in its entry pose.
-    if (tied) clip(panel, edges, placed.top, placed.top + panel.offsetHeight)
+    if (!scroll) {
+      markClipped(panel, false)
+      return
+    }
+    // Where it sits once open: measured, the panel would still be in its entry pose. Its height
+    // follows from the numbers above, unless its own stylesheet caps it too.
+    const height = cappedHeight(natural, placed.maxHeight) ?? panel.offsetHeight
+    clip(panel, edges, placed.top, placed.top + height, scroll)
   }
 
   update()
   // A resize is delivered before the frame paints, so a panel that grows as its content loads is
-  // never painted at its old spot.
-  const resizes = new ResizeObserver(update)
+  // never painted at its old spot. Its first delivery, as it starts to watch, reports the size the
+  // panel was just placed at: placed again only when that size isn't the one it was placed from.
+  // The panel is laid out when a resize is delivered, so reading its size there costs nothing.
+  const resizes = new ResizeObserver(() => {
+    if (measured?.width === panel.offsetWidth && measured.height === panel.scrollHeight) return
+    update()
+  })
   resizes.observe(panel)
   window.addEventListener("resize", update, { passive: true })
 
@@ -190,21 +213,31 @@ export function place(panel, anchor, options = {}) {
 // content does. It stays in the top layer, so instead a scroll-driven animation cuts it at their
 // edges (context.css): how far its top runs past the header's edge grows one pixel per pixel
 // scrolled, so this works out where the cut is with the page scrolled to its top, once, and the
-// scroll moves it from there.
-function clip(panel, edges, panelTop, panelBottom) {
-  if (!edges.clips) {
-    markClipped(panel, false)
-    return
-  }
-  const scroller = document.scrollingElement
-  const scrolled = scroller.scrollTop
-  panel.style.setProperty("--_lc-anchor-clip-top", `${edges.top - panelTop - scrolled}px`)
-  panel.style.setProperty("--_lc-anchor-clip-bottom", `${panelBottom + scrolled - edges.bottom}px`)
+// scroll moves it from there. scroll is the page's scroll position and range, read before placing.
+function clip(panel, edges, panelTop, panelBottom, scroll) {
+  panel.style.setProperty("--_lc-anchor-clip-top", `${edges.top - panelTop - scroll.top}px`)
   panel.style.setProperty(
-    "--_lc-anchor-scroll-range",
-    `${scroller.scrollHeight - scroller.clientHeight}px`,
+    "--_lc-anchor-clip-bottom",
+    `${panelBottom + scroll.top - edges.bottom}px`,
   )
+  panel.style.setProperty("--_lc-anchor-scroll-range", `${scroll.range}px`)
   markClipped(panel, true)
+}
+
+// The panel's border-box height as it lays out by itself, with no max-block-size of place()'s, and
+// its min-block-size; null when its own stylesheet caps it or it isn't sized by its border box, as
+// then only measuring it once placed tells how tall it is.
+function naturalBox(panel) {
+  const style = getComputedStyle(panel)
+  if (style.boxSizing !== "border-box" || panel.scrollHeight > panel.clientHeight) return null
+  return { height: panel.offsetHeight, min: Number.parseFloat(style.minBlockSize) || 0 }
+}
+
+// Its height once place() caps it at maxHeight (null: not capped), rounded as offsetHeight is.
+function cappedHeight(natural, maxHeight) {
+  if (!natural) return null
+  if (maxHeight === null) return natural.height
+  return Math.round(Math.max(natural.min, Math.min(natural.height, maxHeight)))
 }
 
 // The animation that moves the cut runs on the panel's parent, which is marked too
