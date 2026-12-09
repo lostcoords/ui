@@ -2,7 +2,10 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
-## 0.21.1 (unreleased)
+## 0.21.1
+
+0.21.0 was tagged but never published: its release stopped at these checks. This is the first
+release with its changes, below, and needs no edit beyond them.
 
 - **A closing overlay leaves on time when the browser draws no frames.** In Safari and Firefox a
   dialog, sheet, menu, popover or tooltip stays open in its closed pose while its exit plays, and it
