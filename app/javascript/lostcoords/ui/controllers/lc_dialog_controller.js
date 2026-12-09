@@ -7,22 +7,33 @@ import { isDisabled } from "lostcoords/ui/helpers/disabled"
 // or an anchored one (data-lc-dialog-context) opens beside the control that opened it.
 //
 // Any element on the page with data-lc-dialog-open="<the dialog's id>" opens it too, as
-// popovertarget opens a popover: a menu option, a button far away, a link in a toast.
+// popovertarget opens a popover: a menu option, a button far away, a link in a toast. One click
+// listener on the document serves every dialog on the page, however many there are.
+const dialogs = new Set()
+
+function openFromElsewhere(event) {
+  const opener = event.target.closest?.("[data-lc-dialog-open]")
+  if (!opener) return
+  const id = opener.getAttribute("data-lc-dialog-open")
+  // The first dialog connected with that id opens, as when each had a listener of its own.
+  for (const controller of [...dialogs]) {
+    if (event.defaultPrevented) return
+    if (!controller.hasDialogTarget || controller.dialogTarget.id !== id) continue
+    controller.open({ currentTarget: opener, preventDefault: () => event.preventDefault() })
+  }
+}
+
 export default class extends Controller {
   static targets = ["dialog", "frame"]
 
   connect() {
-    this.openFromElsewhere = (event) => {
-      const opener = event.target.closest?.("[data-lc-dialog-open]")
-      if (!opener || event.defaultPrevented || !this.hasDialogTarget) return
-      if (opener.getAttribute("data-lc-dialog-open") !== this.dialogTarget.id) return
-      this.open({ currentTarget: opener, preventDefault: () => event.preventDefault() })
-    }
-    document.addEventListener("click", this.openFromElsewhere)
+    if (!dialogs.size) document.addEventListener("click", openFromElsewhere)
+    dialogs.add(this)
   }
 
   disconnect() {
-    document.removeEventListener("click", this.openFromElsewhere)
+    dialogs.delete(this)
+    if (!dialogs.size) document.removeEventListener("click", openFromElsewhere)
     this.unregister?.()
   }
 
