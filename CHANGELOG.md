@@ -2,7 +2,7 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
-## Unreleased
+## 0.20.1
 
 - **An icon trigger takes `trigger_variant:`.** `lc_menu`, `lc_popover` and `lc_dialog` with
   `trigger: :icon` drew a quiet ghost icon button whatever variant was asked for, so a menu given
