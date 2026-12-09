@@ -50,6 +50,30 @@ test.describe("toggle group selection", () => {
     expect(await page.evaluate(() => window.selectionChanges)).toBe(0)
   })
 
+  // The group says an item is chosen (data-lc-selected), and its track draws the sliding fill by
+  // that, from the first choice on; with nothing chosen there is no fill.
+  test("a group's fill appears with its first choice", async ({ page }) => {
+    await page.evaluate(() => {
+      const group = document.querySelector("[data-controller~=lc-selection]").cloneNode(true)
+      group.id = "unselected"
+      group.removeAttribute("data-lc-selection-value-value")
+      group.removeAttribute("data-lc-selected")
+      for (const option of group.querySelectorAll("[role=radio]"))
+        option.setAttribute("aria-checked", "false")
+      document.querySelector("main").append(group)
+    })
+    const group = page.locator("#unselected")
+    const fill = () => group.evaluate((group) => getComputedStyle(group, "::after").content)
+    const anchored = await page.evaluate(
+      () => CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all"),
+    )
+    await expect(group).not.toHaveAttribute("data-lc-selected")
+    if (anchored) expect(await fill()).toBe("none")
+    await group.locator("[role=radio]").nth(1).click()
+    await expect(group).toHaveAttribute("data-lc-selected", "")
+    if (anchored) await expect.poll(fill).toBe('""')
+  })
+
   test("Keyboard selection moves the selected option", async ({ page }) => {
     await selected(page).focus()
     await page.keyboard.press("ArrowRight")

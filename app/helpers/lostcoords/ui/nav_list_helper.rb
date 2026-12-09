@@ -3,7 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-lg lc-nav-list--dock-md lc-nav-list--dock-sm lc-nav-list--row lc-nav-list--underline],
       slots: %w[nav-list nav-count nav-glass nav-group nav-group-title nav-indicator nav-item nav-label nav-link],
-      utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-nav-initial], controllers: %w[lc-nav]
+      utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-current data-lc-nav-initial], controllers: %w[lc-nav]
     option :label, "Names the navigation", required: true
     option :layout, "row lays the links in one line that scrolls sideways and keeps the current link in view", %i[column row]
     option :indicator, "How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs", %i[fill underline]
@@ -40,12 +40,17 @@ module Lostcoords::Ui
       classes = lc_class("lc-nav-list", layout, indicator, (dock == true ? :dock : :"dock-#{dock}" if dock))
       # Named, its indicator is named too, so a view transition slides it from the last page's link.
       named = lc_transition_name(transition_name)&.then { |style| { style: "#{style[:style]}; --_lc-nav-indicator-transition-name: #{transition_name}-indicator" } }
-      defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav" } }, named || {})
+      links = Parts::NavList.new(self)
+      list = tag.ul(capture(links, &block), role: "list")
+      # data-lc-current: a link is the current page, so the indicator shows. lc-nav keeps it as the
+      # current link changes; a stylesheet rule that looked inside the list for it was tried on every
+      # list in every restyle.
+      defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav", lc_current: ("" if links.current?) } }, named || {})
       tag.nav(**lc_attributes(defaults, attributes)) do
         safe_join([
           (tag.span(class: lc_glass_classes(:panel, :thick), aria: { hidden: true }, data: { slot: "nav-glass" }) if dock),
           tag.span(aria: { hidden: true }, data: { slot: "nav-indicator" }),
-          tag.ul(capture(Parts::NavList.new(self), &block), role: "list")
+          list
         ].compact)
       end
     end

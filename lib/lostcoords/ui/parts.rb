@@ -152,6 +152,9 @@ module Lostcoords::Ui
     end
 
     class NavList < Base
+      # Whether a link it has rendered is the current page.
+      def current? = @current.present?
+
       # A current link's icon turns solid, so the page reads by shape as well as by fill and weight.
       # A block replaces the icon, label and count, as in `nav.link(url) { … }`.
       def link(label = nil, url = nil, **options, &block)
@@ -160,6 +163,7 @@ module Lostcoords::Ui
         raise ArgumentError, "nav link needs a URL" if url.blank?
 
         current = view.request.present? && view.current_page?(url) if current == :auto
+        @current ||= current
         content = if block
           view.capture(&block)
         else

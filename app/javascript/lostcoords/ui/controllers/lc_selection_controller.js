@@ -4,7 +4,8 @@ import { navigate } from "lostcoords/ui/helpers/roving_focus"
 
 // A group of radio buttons: one selected at most. With no value nothing is selected, and the
 // first option is the Tab stop. Setting the value from outside (data-lc-selection-value-value)
-// moves the selection; a choice by the person dispatches lc-selection:change with { value }.
+// moves the selection; a choice by the person dispatches lc-selection:change with { value }. The
+// group has data-lc-selected while an option is selected, which a segmented track draws its fill by.
 export default class extends Controller {
   static targets = ["option"]
   static values = { value: String }
@@ -32,6 +33,8 @@ export default class extends Controller {
   valueValueChanged() {
     const selected = this.optionTargets.find((option) => option.dataset.value === this.valueValue)
     const stop = selected ?? this.options[0]
+    if (this.element.hasAttribute("data-lc-selected") !== Boolean(selected))
+      this.element.toggleAttribute("data-lc-selected", Boolean(selected))
     for (const option of this.optionTargets) {
       option.setAttribute("aria-checked", String(option === selected))
       option.tabIndex = option === stop ? 0 : -1

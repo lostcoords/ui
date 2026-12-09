@@ -34,6 +34,10 @@ export default class extends Controller {
       candidate.setAttribute("aria-selected", String(selected))
       candidate.tabIndex = selected ? 0 : -1
     }
+    // A tab is selected, so the tab list draws its sliding fill (lc_tabs renders it so too).
+    const list = tab.closest('[role="tablist"]')
+    if (list && !list.hasAttribute("data-lc-selected"))
+      list.toggleAttribute("data-lc-selected", true)
     const panelId = tab.getAttribute("aria-controls")
     for (const panel of this.panelTargets) panel.hidden = panel.id !== panelId
     this.dispatch("change", { detail: { value: tab.dataset.value } })

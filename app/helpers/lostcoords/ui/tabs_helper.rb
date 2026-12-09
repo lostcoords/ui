@@ -28,8 +28,9 @@ module Lostcoords::Ui
       raise ArgumentError, "selected tab #{selected.inspect} has no panel" unless tabs.panels.any? { |panel| panel.value == selected }
 
       # Ids come from each panel's place, so any label works (Japanese, emoji, punctuation); the value
-      # stays in data-value.
-      list = tag.div(**lc_attributes({ class: "lc-toggle-group lc-toggle-group--segmented", data: { slot: "tabs-list" } }, list_attributes, { role: "tablist", aria: { label: label } })) do
+      # stays in data-value. One tab is always selected, so the list draws its sliding fill
+      # (data-lc-selected, as on lc_toggle_group).
+      list = tag.div(**lc_attributes({ class: "lc-toggle-group lc-toggle-group--segmented", data: { slot: "tabs-list", lc_selected: "" } }, list_attributes, { role: "tablist", aria: { label: label } })) do
         safe_join(tabs.panels.each_with_index.map do |panel, index|
           active = panel.value == selected
           tag.button(panel.label, type: "button", role: "tab", id: "#{id}-#{index}-tab", tabindex: (active ? 0 : -1),

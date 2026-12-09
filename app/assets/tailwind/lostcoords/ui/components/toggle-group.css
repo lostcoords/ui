@@ -94,21 +94,26 @@
   }
 
   /* One indicator slides between the items. They give up their own fill through the variables, so a
-     host can still set either on an item. With nothing chosen there is no anchor and no indicator. */
+     host can still set either on an item. The group says an item is chosen with data-lc-selected,
+     which lc_toggle_group and lc_tabs render and lc-selection and lc-tabs keep. A choice something
+     else makes (a native radio, the emoji picker's current section, a host's own script) is found
+     among the group's children, or a label's checked radio one level below them: :has() that only
+     looks that deep stays cheap, where one that searched the group's whole subtree was the costliest
+     rule on a page of groups. An item wrapped in another element marks its group itself. */
   @supports (anchor-name: --a) and (anchor-scope: all) {
     .lc-toggle-group--segmented {
-      --lc-toggle-selected-bg: transparent;
-      --lc-toggle-selected-shadow: none;
-
       anchor-scope: --_lc-toggle-current;
 
       & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
         @variant lc-selected { anchor-name: --_lc-toggle-current; }
       }
+    }
 
-      /* :has() can't nest, so a label's checked radio is matched as its child. */
-      &:has(:is([data-slot="toggle-group-item"], [role="tab"]):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])))::after,
-      &:has([data-slot="toggle-group-item"] > :checked)::after {
+    .lc-toggle-group--segmented:is([data-lc-selected], :has(> :where([data-slot="toggle-group-item"], [role="tab"]):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])), > [data-slot="toggle-group-item"] > :checked)) {
+      --lc-toggle-selected-bg: transparent;
+      --lc-toggle-selected-shadow: none;
+
+      &::after {
         content: "";
         position: absolute;
         z-index: -1;

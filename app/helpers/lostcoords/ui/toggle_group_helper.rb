@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module ToggleGroup
     extend Component
     component classes: %w[lc-toggle-group--adaptive lc-toggle-group--pills lc-toggle-group--scroll lc-toggle-group--scroll-narrow lc-toggle-group--segmented lc-toggle-group--stacked],
-      slots: %w[toggle-group]
+      slots: %w[toggle-group], attributes: %w[data-lc-selected]
     option :label, "Names the group", required: true
     option :name, "Makes its items native radios inside labels, which bring their own arrows, form value and reset"
     option :value, "The selected item's value; a button group without one starts with nothing selected"
@@ -43,9 +43,13 @@ module Lostcoords::Ui
       raise ArgumentError, "a nav toggle group marks its current link; it takes no name: or value:" if as == :nav && (name || value)
 
       mode = as == :nav ? :links : (name ? :radios : :buttons)
-      content = lc_toggle_group_within({ mode: mode, name: name, value: value&.to_s, variant: variant, size: size }) { capture(&block) if block }
+      group = { mode: mode, name: name, value: value&.to_s, variant: variant, size: size, selected: false }
+      content = lc_toggle_group_within(group) { capture(&block) if block }
       classes = lc_class("lc-toggle-group", variant, (layout unless layout == :inline), (scroll == :narrow ? :scroll_narrow : (:scroll if scroll)))
-      defaults = { class: classes, data: { slot: "toggle-group" } }
+      # data-lc-selected: an item is chosen, so a segmented track draws its sliding fill. lc-selection
+      # keeps it as the choice changes; a stylesheet rule that looked inside every group for a chosen
+      # item was the costliest on a page of them.
+      defaults = { class: classes, data: { slot: "toggle-group", lc_selected: ("" if group[:selected]) } }
       return tag.nav(content, **lc_attributes(defaults, attributes, { aria: { label: label } })) if mode == :links
 
       defaults[:data].merge!(controller: "lc-selection", action: "click->lc-selection#select keydown->lc-selection#navigate", lc_selection_value_value: value) if mode == :buttons
@@ -63,17 +67,22 @@ module Lostcoords::Ui
       content = lc_toggle_content(label, icon, icon_only, &block)
       look = lc_class("lc-toggle", :filled, group[:size], (:icon_only if icon_only)) if group[:variant] == :pills
       defaults = { class: look, data: { slot: "toggle-group-item", icon_only: (true if icon_only && !look) } }
-      return lc_toggle_link(content, href, current, defaults, attributes) if group[:mode] == :links
+      if group[:mode] == :links
+        group[:selected] ||= current.present?
+        return lc_toggle_link(content, href, current, defaults, attributes)
+      end
 
       value ||= label
       raise ArgumentError, "a toggle group item needs a value: or a label" if value.nil?
       if group[:mode] == :radios
         checked = group[:value] == value.to_s if checked.nil?
+        group[:selected] ||= checked
         input_attributes = input_attributes.merge(disabled: attributes.delete(:disabled)) if attributes.key?(:disabled)
         return tag.label(safe_join([ radio_button_tag(group[:name], value, checked, **lc_attributes({ class: "lc-sr-only" }, input_attributes)), content ]), **lc_attributes(defaults, attributes))
       end
 
       selected = group[:value] == value.to_s if selected.nil?
+      group[:selected] ||= selected
       required = { type: "button", role: "radio", data: { lc_selection_target: "option", value: value } }
       tag.button(content, **lc_attributes(defaults.merge(aria: { checked: selected || false }), attributes, required))
     end

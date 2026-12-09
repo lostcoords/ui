@@ -159,6 +159,31 @@ test.describe("nav list layouts", () => {
     await indicatorOnCurrent(page, row)
   })
 
+  // The list says it has a current link (data-lc-current): a list rendered with none shows no
+  // indicator until a link becomes current.
+  test("a list with no current link shows its indicator once one is clicked", async ({ page }) => {
+    await page.evaluate((row) => {
+      const nav = document.querySelector(row).cloneNode(true)
+      nav.id = "no-current"
+      nav.removeAttribute("data-lc-current")
+      for (const link of nav.querySelectorAll("a")) {
+        link.removeAttribute("aria-current")
+        link.removeAttribute("data-lc-nav-initial")
+      }
+      document.querySelector("main").append(nav)
+    }, row)
+    const nav = page.locator("#no-current")
+    const shown = () =>
+      nav.evaluate(
+        (nav) => getComputedStyle(nav.querySelector("[data-slot=nav-indicator]")).display,
+      )
+    await expect(nav).not.toHaveAttribute("data-lc-current")
+    expect(await shown()).toBe("none")
+    await nav.locator('a[href="#activity"]').click()
+    await expect(nav).toHaveAttribute("data-lc-current", "")
+    await indicatorOnCurrent(page, "#no-current")
+  })
+
   test("the dock stacks each icon above its label", async ({ page }) => {
     const layout = await dockLayout(page)
     expect(layout.iconBottom, JSON.stringify(layout)).toBeLessThanOrEqual(layout.labelTop + 1)

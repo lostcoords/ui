@@ -307,26 +307,30 @@
   }
 
   /* The indicator is tied to the current link and slides when another becomes current; the link
-     gives up its own mark to it. Named (transition_name:), a view transition carries it from the
-     last page's current link to this one's. */
+     gives up its own mark to it. The list says it has a current link (data-lc-current, from
+     lc_nav_list and lc-nav), rather than a :has() that searched the list for it in every restyle;
+     a list without it leaves the current link its own mark. Named (transition_name:), a view
+     transition carries it from the last page's current link to this one's. */
   @supports (anchor-name: --a) and (anchor-scope: all) {
     .lc-nav-list {
       anchor-scope: --_lc-nav-current;
 
-      & [data-slot="nav-link"][aria-current="page"] {
-        anchor-name: --_lc-nav-current;
-        background: transparent;
-        box-shadow: none;
-      }
-
-      &:has([data-slot="nav-link"][aria-current="page"]) > [data-slot="nav-indicator"] {
-        display: block;
-        position-anchor: --_lc-nav-current;
-        inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
-      }
+      & [data-slot="nav-link"][aria-current="page"] { anchor-name: --_lc-nav-current; }
     }
 
-    .lc-nav-list--underline [data-slot="nav-link"][aria-current="page"]::after { content: none; }
+    /* :where() keeps each rule as specific as it was before the list said so. */
+    .lc-nav-list:where([data-lc-current]) [data-slot="nav-link"][aria-current="page"] {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .lc-nav-list[data-lc-current] > [data-slot="nav-indicator"] {
+      display: block;
+      position-anchor: --_lc-nav-current;
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    }
+
+    .lc-nav-list--underline:where([data-lc-current]) [data-slot="nav-link"][aria-current="page"]::after { content: none; }
   }
 
   .lc-nav-list--dock { @apply lc-nav-dock; }

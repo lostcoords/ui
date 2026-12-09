@@ -6,7 +6,8 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // Marks the link pressed current at once, before its page arrives, and keeps a row's current link
 // in view. The indicator is tied to the current link in CSS (anchor positioning), so it slides to
 // whichever link is marked, and a row's edges fade by its own scroll (nav-list.css): nothing here
-// measures the links or follows a scroll.
+// measures the links or follows a scroll. The list has data-lc-current while a link is current,
+// which the indicator shows by.
 export default class extends Controller {
   static targets = ["link"]
 
@@ -25,7 +26,10 @@ export default class extends Controller {
     // page, such as an anchor, keeps the clicked link current.
     const initial = this.linkTargets.find((link) => link.hasAttribute("data-lc-nav-initial"))
     if (initial) this.mark(initial)
-    else this.currentLink?.setAttribute("data-lc-nav-initial", "")
+    else {
+      this.currentLink?.setAttribute("data-lc-nav-initial", "")
+      this.markList(Boolean(this.currentLink))
+    }
     this.reveal()
   }
 
@@ -48,6 +52,12 @@ export default class extends Controller {
       if (link === current) link.setAttribute("aria-current", "page")
       else link.removeAttribute("aria-current")
     }
+    this.markList(true)
+  }
+
+  markList(current) {
+    if (this.element.hasAttribute("data-lc-current") !== current)
+      this.element.toggleAttribute("data-lc-current", current)
   }
 
   get currentLink() {
