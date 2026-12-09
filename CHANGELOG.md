@@ -2,6 +2,15 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.21.1 (unreleased)
+
+- **A closing overlay leaves on time when the browser draws no frames.** In Safari and Firefox a
+  dialog, sheet, menu, popover or tooltip stays open in its closed pose while its exit plays, and it
+  waited for frames to play that exit. While the browser drew none (a page it isn't showing, or
+  WebKit on Linux, which at times draws none for seconds), the overlay stayed open over the page,
+  with `closeDialog()`, `lc-dialog:close` and the return of focus waiting on it. It now leaves once
+  its exit has had its time, whether or not a frame drew it.
+
 ## 0.21.0
 
 Pages restyle, open and load faster, most of all with many components on them. Every rule

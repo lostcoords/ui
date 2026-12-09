@@ -8,30 +8,50 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // the moment it closes. There it stays open in its closed pose ([data-closing]) until that ends.
 const EXITS_NATIVELY = CSS.supports("overlay", "auto")
 
-// Settles once every transition and animation running on element now has ended. One driven by the
-// scroll never ends, so it is left out.
+// The transitions and animations running on element now. One driven by the scroll never ends, so
+// it is left out.
+const running = (element) =>
+  element
+    .getAnimations()
+    .filter((animation) => !(window.ScrollTimeline && animation.timeline instanceof ScrollTimeline))
+
+// Settles once every transition and animation running on element now has ended.
 export const finished = (element) =>
-  Promise.allSettled(
-    element
-      .getAnimations()
-      .filter(
-        (animation) => !(window.ScrollTimeline && animation.timeline instanceof ScrollTimeline),
-      )
-      .map((animation) => animation.finished),
-  ).then(() => {})
+  Promise.allSettled(running(element).map((animation) => animation.finished)).then(() => {})
+
+// An exit's end can come a little after its time on the clock, in the frame that draws it.
+const EXIT_SLACK = 50
+
+// How long an animation has left to play, by the clock.
+function timeLeft(animation) {
+  const { endTime } = animation.effect.getComputedTiming()
+  return (endTime - (animation.currentTime ?? 0)) / Math.abs(animation.playbackRate || 1)
+}
+
+// Settles once element's exit has ended, or once its time has passed if it hasn't. A transition
+// starts and ends only in a frame, and a browser can go seconds without one (a tab in the
+// background, Linux WebKit at times): an overlay waiting on that would stay open over the page.
+function exited(element) {
+  const animations = running(element)
+  const ended = Promise.allSettled(animations.map((animation) => animation.finished))
+  const left = Math.max(0, ...animations.map(timeLeft))
+  if (!Number.isFinite(left)) return ended.then(() => {})
+  const timeUp = new Promise((resolve) => setTimeout(resolve, left + EXIT_SLACK))
+  return Promise.race([ended, timeUp]).then(() => {})
+}
 
 // Plays element's exit and settles once it has left the top layer. leave takes it out: hidePopover
 // or close. An overlay opened again meanwhile removes [data-closing], which calls the exit off.
 export function afterExit(element, leave) {
   if (EXITS_NATIVELY) {
     leave()
-    return finished(element)
+    return exited(element)
   }
 
   element.setAttribute("data-closing", "")
   // A refresh that morphs the page mid-exit would take the mark away, and the overlay would stay.
   const release = keepThroughMorph(element, ["data-closing"])
-  return finished(element).then(() => {
+  return exited(element).then(() => {
     release()
     if (!element.hasAttribute("data-closing")) return
     element.removeAttribute("data-closing")

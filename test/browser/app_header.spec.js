@@ -36,15 +36,21 @@ test.describe("the app header's glass", () => {
     const driven = await page.evaluate(() => CSS.supports("animation-timeline: scroll()"))
     await expect(glass).toHaveCSS("opacity", driven ? "0" : "1")
     // The scroll switches it, and the glass eases in over its own transition rather than finishing
-    // with the scroll.
-    const eased = await page.evaluate(async () => {
-      window.scrollTo(0, 400)
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      return document
-        .querySelector("body > header [data-slot=app-header-glass]")
-        .getAnimations()
-        .some((animation) => animation.transitionProperty === "opacity")
-    })
+    // with the scroll. The test hears the transition begin: looked for a frame or two later, it can
+    // already be over, as a frame can come after its 300ms (Linux WebKit at times draws none for a
+    // second).
+    const eased = await page.evaluate(
+      (driven) =>
+        new Promise((resolve) => {
+          const glass = document.querySelector("body > header [data-slot=app-header-glass]")
+          glass.addEventListener("transitionrun", (event) => {
+            if (event.target === glass && event.propertyName === "opacity") resolve(true)
+          })
+          window.scrollTo(0, 400)
+          setTimeout(() => resolve(false), driven ? 5_000 : 0)
+        }),
+      driven,
+    )
     if (driven) expect(eased).toBe(true)
     await expect(glass).toHaveCSS("opacity", "1")
     await expect(page.locator("body > header")).not.toHaveAttribute("data-controller")
