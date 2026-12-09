@@ -1,9 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
+// How far above the screen the observed regions reach: a section above it all is still above.
+const FAR = 1_000_000
+// Less than a layout unit (1/64px in Chromium and WebKit, 1/60px in Firefox): a region that ends this
+// short of a line takes in what is strictly above the line.
+const NUDGE = 0.01
+
+const targetOf = (link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))
+
 // Marks the link to the section the reader has scrolled to with aria-current="location" and slides
 // the indicator to it. A section is current once its top passes its own scroll margin, which is
 // where a click on its link puts it.
+//
+// Nothing is measured as the page scrolls. IntersectionObservers say when the answer can change: a
+// section's top passing its line (an observer per line, whose root is everything above it), a
+// section's top passing the bottom of the screen, and the page reaching its end. Only then are the
+// sections measured, when the layout is already done.
 export default class extends Controller {
   static targets = ["link", "indicator"]
 
@@ -12,22 +25,32 @@ export default class extends Controller {
     this.releases = this.linkTargets.map((link) => keepThroughMorph(link, ["aria-current"]))
     if (this.hasIndicatorTarget)
       this.releases.push(keepThroughMorph(this.indicatorTarget, ["style"]))
-    this.schedule = () => {
+    this.changed = () => {
+      if (this.pending) return
+      this.pending = true
+      queueMicrotask(() => {
+        this.pending = false
+        if (this.observers) this.update()
+      })
+    }
+    // A resize moves the lines: the screen's height and the scroll padding may change with it.
+    this.resized = () => {
       this.frame ||= requestAnimationFrame(() => {
         this.frame = null
+        this.observe()
         this.update()
       })
     }
-    addEventListener("scroll", this.schedule, { passive: true })
-    addEventListener("resize", this.schedule, { passive: true })
+    addEventListener("resize", this.resized, { passive: true })
+    this.observe()
     this.update({ animate: false })
   }
 
   disconnect() {
-    removeEventListener("scroll", this.schedule)
-    removeEventListener("resize", this.schedule)
+    removeEventListener("resize", this.resized)
     cancelAnimationFrame(this.frame)
     this.frame = null
+    this.unobserve()
     for (const release of this.releases) release()
   }
 
@@ -36,24 +59,67 @@ export default class extends Controller {
     this.chosen = event.currentTarget
   }
 
-  update({ animate = true } = {}) {
-    const sections = this.linkTargets.flatMap((link) => {
-      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)))
-      return target ? [{ link, target, top: target.getBoundingClientRect().top }] : []
+  // A section is current from where a click on its link puts it: under the page's scroll padding
+  // (the sticky header) and its own scroll margin.
+  observe() {
+    this.unobserve()
+    const root = document.documentElement
+    const padding = Number.parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
+    // The regions are the screen's box (root.clientHeight tall) with its edges moved.
+    const height = root.clientHeight
+    const region = (bottom) => ({ rootMargin: `${FAR}px 0px ${bottom - height}px 0px` })
+
+    this.sections = this.linkTargets.flatMap((link) => {
+      const target = targetOf(link)
+      if (!target) return []
+      const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0
+      return [{ link, target, line: padding + margin + 4 }]
     })
-    // A section is current from where a click on its link puts it: under the page's scroll padding
-    // (the sticky header) and its own scroll margin.
-    const padding =
-      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const lines = Map.groupBy(this.sections, (section) => section.line)
+    this.observers = [...lines].map(([line, sections]) =>
+      this.watch(
+        region(line),
+        sections.map((section) => section.target),
+      ),
+    )
+    // Above the bottom of the screen; and the page's end, a line 2px under it that the page's box
+    // stops reaching.
+    this.observers.push(
+      this.watch(
+        region(innerHeight - NUDGE),
+        this.sections.map((section) => section.target),
+      ),
+    )
+    const end = innerHeight + 2 + NUDGE
+    this.observers.push(this.watch({ rootMargin: `${-end}px 0px ${end - height}px 0px` }, [root]))
+  }
+
+  watch(options, targets) {
+    const observer = new IntersectionObserver(this.changed, options)
+    for (const target of targets) observer.observe(target)
+    return observer
+  }
+
+  unobserve() {
+    for (const observer of this.observers ?? []) observer.disconnect()
+    this.observers = null
+  }
+
+  update({ animate = true } = {}) {
+    // A section rendered after the toc, or replaced, is looked for whenever the answer is.
+    const targets = this.linkTargets.map(targetOf).filter(Boolean)
+    const moved = targets.some((target, i) => target !== this.sections[i]?.target)
+    if (moved || targets.length !== this.sections.length) this.observe()
+
     let current = null
-    for (const section of sections) {
-      const margin = Number.parseFloat(getComputedStyle(section.target).scrollMarginTop) || 0
-      if (section.top <= padding + margin + 4) current = section.link
-    }
+    const tops = this.sections.map((section) => section.target.getBoundingClientRect().top)
+    this.sections.forEach((section, i) => {
+      if (tops[i] <= section.line) current = section.link
+    })
 
     const root = document.scrollingElement ?? document.documentElement
     if (root.scrollTop > 0 && root.scrollTop + innerHeight >= root.scrollHeight - 2) {
-      const visible = sections.filter((section) => section.top < innerHeight)
+      const visible = this.sections.filter((_, i) => tops[i] < innerHeight)
       const chosen = visible.find((section) => section.link === this.chosen)
       current = (chosen ?? visible.at(-1))?.link ?? current
     }

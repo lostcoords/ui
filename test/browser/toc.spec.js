@@ -52,6 +52,55 @@ test.describe("table of contents", () => {
     })
   })
 
+  // The mark changes exactly where a click would put the section: under the scroll padding and its
+  // scroll margin, 4px of slack. A pixel short of that line the section before is still current.
+  test("A section becomes current as its top reaches its line, not a pixel before", async ({
+    page,
+  }) => {
+    await visit(page, "components/avatar")
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto"
+    })
+    const hashes = await page
+      .locator(`${toc} a`)
+      .evaluateAll((links) => links.map((link) => link.hash))
+    for (const [index, hash] of hashes.slice(1, 3).entries()) {
+      for (const [nudge, want] of [
+        [1, hashes[index]],
+        [0, hash],
+      ]) {
+        await page.evaluate(
+          ([hash, nudge]) => {
+            const target = document.querySelector(hash)
+            const line =
+              (Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+                0) +
+              (Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0) +
+              4
+            scrollBy(0, Math.round(target.getBoundingClientRect().top - line - nudge))
+          },
+          [hash, nudge],
+        )
+        await expect.poll(() => current(page)).toEqual([want])
+      }
+    }
+  })
+
+  test("A section that appears after the toc is followed too", async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelector("#examples").id = "examples-later"
+      })
+    })
+    await visit(page, "components/avatar")
+    await page.evaluate(() => {
+      document.querySelector("#examples-later").id = "examples"
+    })
+    await page.locator("#examples").evaluate((section) => section.scrollIntoView())
+    await page.mouse.wheel(0, 20)
+    await expect.poll(() => current(page)).toEqual(["#examples"])
+  })
+
   test("A section near the end stays current once clicked", async ({ page }) => {
     await visit(page, "components/avatar")
     await contentsLink(page, "#api").click()
