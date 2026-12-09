@@ -23,7 +23,7 @@ module Lostcoords::Ui
 
     test "the trigger is named by the label and the picked emoji, and opens the panel" do
       plain = picker(quick: %w[✨ 🍣]).at_css("button[data-slot=emoji-picker-trigger]")
-      assert_equal [ "＋", "Icon", "false", "dialog", "project-emoji-picker-panel", "lc-emoji-picker#toggle" ],
+      assert_equal [ "＋", "Icon", "false", "dialog", "project-emoji-picker-panel", nil ],
         [ plain.text, plain["aria-label"], plain["aria-pressed"], plain["aria-haspopup"], plain["aria-controls"], plain["data-action"] ]
 
       html = picker(quick: %w[✨ 🍣], value: "🐱", trigger_attributes: { class: "size-12" })
@@ -50,7 +50,7 @@ module Lostcoords::Ui
       assert_equal 10, tabs.size
       assert_equal [ "Recently used", "recent" ], [ tabs.first["aria-label"], tabs.first["data-target-section"] ]
       recent = panel.at_css("[role=listbox][aria-label=Icon] > section[data-section=recent]")
-      assert_equal [ [ "🐱", "cat face" ], [ "🍣", "sushi" ] ], recent.css("button[role=option]").map { |option| [ option["data-emoji"], option["aria-label"] ] }
+      assert_equal [ [ "🐱", "cat face", "-1" ], [ "🍣", "sushi", "-1" ] ], recent.css("button[role=option]").map { |option| [ option["data-emoji"], option["aria-label"], option["tabindex"] ] }
       assert panel.at_css("section[data-lc-emoji-picker-target=results][hidden] [data-lc-emoji-picker-target=resultsGrid]")
       assert_equal "%{count} emoji found", panel.at_css("p[role=status]")["data-template"]
       assert panel.at_css("[data-slot=emoji-picker-loading][hidden] [role=status]")
@@ -103,6 +103,8 @@ module Lostcoords::Ui
       assert_response :success
       assert_match(/immutable/, response.headers["Cache-Control"])
       assert_select "section[role=group][aria-label='表情と感情'] button[role=option][data-emoji][data-search-name]"
+      # Out of the Tab order as they arrive, so the picker's one Tab stop is a single write.
+      assert_select "button[role=option]:not([tabindex='-1'])", count: 0
       get "/lostcoords/ui/emoji/ja/old"
       assert_response :not_found
     end

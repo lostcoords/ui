@@ -13,7 +13,7 @@ module Lostcoords::Ui
     # Names a catalog: a new Unicode version, another locale or a change to the search index is
     # another URL, so the response can be cached for good.
     def version(locale = I18n.locale)
-      "#{Unicode::Emoji::EMOJI_VERSION}-#{locale}-search-v4"
+      "#{Unicode::Emoji::EMOJI_VERSION}-#{locale}-search-v5"
     end
 
     # Where the engine serves the catalog.

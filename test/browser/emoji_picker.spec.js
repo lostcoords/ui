@@ -159,6 +159,56 @@ test.describe("emoji picker focus", () => {
     await expect(error).toBeHidden()
   })
 
+  // The emoji far down the catalog are laid out only once they near the screen, and stand in at
+  // their height until then; a wrong height would leave a jump beside its section.
+  test("a category link scrolls its section to the top and marks it, however far", async ({
+    page,
+  }) => {
+    await openByMouse(page)
+    const body = openPanel(page).locator("[data-slot=picker-body]")
+    await expect(body.locator("[data-picker-catalog] button").first()).toBeVisible()
+    for (const key of ["flags", "people_body", "symbols", "smileys_emotion"]) {
+      await openPanel(page).locator(`nav a[data-target-section=${key}]`).click()
+      await expect(openPanel(page).locator(`nav a[data-target-section=${key}]`)).toHaveAttribute(
+        "aria-current",
+        "location",
+      )
+      await expect
+        .poll(() =>
+          body.evaluate(
+            (body, key) =>
+              body.querySelector(`[data-section=${key}]`).getBoundingClientRect().top -
+              body.getBoundingClientRect().top,
+            key,
+          ),
+        )
+        .toBeCloseTo(0, 0)
+      await expect(openPanel(page).locator("nav a[aria-current]")).toHaveCount(1)
+    }
+  })
+
+  test("a skin tone tones the catalog and the search results, and is remembered", async ({
+    page,
+  }) => {
+    await openByMouse(page)
+    const thumbs = openPanel(page).locator('[data-picker-catalog] button[data-emoji="👍"]')
+    await expect(thumbs).toHaveText("👍")
+    await openPanel(page).getByRole("button", { name: "Skin tone", exact: true }).click()
+    await page.getByRole("menuitemradio", { name: "Medium", exact: true }).click()
+    await expect(thumbs).toHaveText("👍🏽")
+    await openPanel(page).locator("input[type=search]").fill("thumbs up")
+    await expect(
+      openPanel(page).locator('[data-lc-emoji-picker-target=resultsGrid] button[data-emoji="👍"]'),
+    ).toHaveText("👍🏽")
+
+    await visit(page, "components/emoji")
+    await openByMouse(page)
+    await expect(thumbs).toHaveText("👍🏽")
+    await expect(
+      openPanel(page).getByRole("button", { name: "Skin tone", exact: true }),
+    ).toHaveText("✋🏽")
+  })
+
   // On a phone the picker is a modal sheet: focus moves into it, the page behind is inert, and
   // Escape closes it and hands focus back to the trigger.
   test.describe("on a phone", () => {
@@ -286,6 +336,20 @@ test.describe("emoji picker keyboard", () => {
       .locator("[data-slot=picker-body] button[data-emoji]")
       .evaluateAll((buttons) => buttons.filter((button) => button.tabIndex === 0).length)
     expect(stops).toBe(1)
+  })
+
+  // Each tabindex write restyles its option, so a move writes the one it leaves and the one it reaches.
+  test("A move in the emoji grid writes two tabindexes", async ({ page }) => {
+    await intoGrid(page)
+    await page.evaluate(() => {
+      window.tabindexWrites = []
+      new MutationObserver((records) => window.tabindexWrites.push(...records)).observe(
+        document.querySelector("[data-slot=picker-body]"),
+        { attributeFilter: ["tabindex"], subtree: true },
+      )
+    })
+    await move(page, "ArrowRight")
+    await expect.poll(() => page.evaluate(() => window.tabindexWrites.length)).toBe(2)
   })
 
   test("Arrow Up from the top row returns to the search", async ({ page }) => {

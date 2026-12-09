@@ -110,6 +110,13 @@
     }
   }
 
+  /* The catalog's emoji are styled and laid out only near the screen: a grid further off stands in
+     at its height (lc-emoji-picker works it out from the first grid shown) and keeps it once shown. */
+  [data-picker-catalog] [data-slot="emoji-picker-grid"] {
+    content-visibility: auto; /* browser-compat: enhancement */
+    contain-intrinsic-block-size: auto var(--_lc-emoji-grid-size, calc(var(--lc-emoji-cell) * 8));
+  }
+
   /* While searching, the results stand in for the catalog and the recent emoji. */
   .lc-picker-panel[data-searching] {
     & [data-picker-catalog],

@@ -3,6 +3,13 @@ import { CatalogPicker } from "lostcoords/ui/helpers/catalog_picker"
 const TONE_MODIFIERS = ["", "\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"]
 const TONE_STORAGE_KEY = "lostcoords_ui:lc-emoji-picker:tone"
 const REACH = ["pointerenter", "touchstart", "focusin"]
+// The events the picker's parts answer, each heard once on the picker (see heard()).
+const HEARD = ["click", "change", "input", "keydown", "focusin", "pointerover", "lc-menu:choose"]
+// One reset listener for every picker on the page.
+const connected = new Set()
+document.addEventListener("reset", (event) => {
+  for (const picker of connected) picker.formReset(event)
+})
 
 function option(emoji, name, selected) {
   const button = document.createElement("button")
@@ -12,6 +19,7 @@ function option(emoji, name, selected) {
   button.title = name
   button.textContent = emoji
   button.setAttribute("role", "option")
+  button.tabIndex = -1
   button.setAttribute("aria-label", name)
   button.setAttribute("aria-selected", String(selected))
   return button
@@ -47,23 +55,63 @@ export default class extends CatalogPicker {
     this.reach = () => this.fetchCatalog()
     for (const type of REACH)
       this.element.addEventListener(type, this.reach, { once: true, passive: true })
-    // A reset restores which radio is checked, not the emoji this one was given since; the
-    // trigger follows once it has.
-    const initial = this.customTarget.value
-    this.onReset = (event) => {
-      if (event.target !== this.customTarget.form) return
-      setTimeout(() => {
-        this.customTarget.value = initial
-        this.syncOptions()
-      })
-    }
-    document.addEventListener("reset", this.onReset)
+    this.hear = (event) => this.heard(event)
+    for (const type of HEARD) this.element.addEventListener(type, this.hear)
+    this.initialCustom = this.customTarget.value
+    connected.add(this)
   }
 
   disconnect() {
     for (const type of REACH) this.element.removeEventListener(type, this.reach)
-    document.removeEventListener("reset", this.onReset)
+    for (const type of HEARD) this.element.removeEventListener(type, this.hear)
+    connected.delete(this)
     super.disconnect()
+  }
+
+  // The picker's parts carry no actions: each event is heard once here and handed to the part it
+  // came from, which is what an action on that part did.
+  heard(event) {
+    const { target } = event
+    const inPanel = this.panelTarget.contains(target)
+    switch (event.type) {
+      case "click": {
+        if (this.triggerTarget.contains(target)) return this.toggle(event, this.triggerTarget)
+        if (!inPanel) return
+        const tab = target.closest("[data-lc-emoji-picker-target~=tab]")
+        if (tab) this.jumpTo(event, tab)
+        else if (target.closest("[data-slot=emoji-picker-error] button")) this.retry()
+        return this.select(event)
+      }
+      case "change":
+        if (this.radios.includes(target)) this.choose()
+        return
+      case "input":
+        if (target === this.searchInputTarget) this.filter()
+        return
+      case "keydown":
+        if (target === this.searchInputTarget) this.onSearchKeydown(event)
+        else if (this.bodyTarget.contains(target)) this.navigateGrid(event)
+        return
+      case "focusin":
+        if (this.bodyTarget.contains(target)) this.trackGridFocus(event)
+        if (inPanel) this.preview(event)
+        return
+      case "pointerover":
+        if (inPanel) this.preview(event)
+        return
+      case "lc-menu:choose":
+        if (inPanel) this.selectTone(event)
+    }
+  }
+
+  // A reset restores which radio is checked, not the emoji this one was given since; the trigger
+  // follows once it has.
+  formReset(event) {
+    if (event.target !== this.customTarget.form) return
+    setTimeout(() => {
+      this.customTarget.value = this.initialCustom
+      this.syncOptions()
+    })
   }
 
   open(opener) {
@@ -96,8 +144,12 @@ export default class extends CatalogPicker {
 
   syncOptions() {
     const value = this.value
-    for (const button of this.bodyTarget.querySelectorAll("button[data-emoji]"))
-      button.setAttribute("aria-selected", String(this.tonedValue(button) === value))
+    // Only the options that change are written: each write restyles its option.
+    for (const button of this.bodyTarget.querySelectorAll("button[data-emoji]")) {
+      const selected = String(this.tonedValue(button) === value)
+      if (button.getAttribute("aria-selected") !== selected)
+        button.setAttribute("aria-selected", selected)
+    }
 
     const trigger = this.triggerTarget
     const picked = this.customTarget.checked && value !== ""
@@ -118,6 +170,54 @@ export default class extends CatalogPicker {
   activateCatalog(catalog) {
     super.activateCatalog(catalog)
     this.renderRecent()
+    this.observeGrids(catalog)
+  }
+
+  closed() {
+    this.gridResize?.disconnect()
+    this.gridResize = null
+    super.closed()
+  }
+
+  // The catalog's grids are laid out only near the screen (content-visibility in the CSS); one
+  // further off stands in at --_lc-emoji-grid-size, which has to be its height to the pixel, or a
+  // jump to a section would land beside it as the grids it scrolls past take their real height.
+  // Every cell is the same size, so a grid's height follows from its count: a grid that is shown
+  // says how many cells fit in a row and how far apart the rows are. A ResizeObserver reports the
+  // heights once layout is done, so nothing here makes the browser lay out.
+  observeGrids(catalog) {
+    this.gridResize?.disconnect()
+    this.gridHeights = new Map()
+    this.gridResize = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries)
+        this.gridHeights.set(target, contentRect.height)
+      this.sizeGrids()
+    })
+    for (const grid of this.catalogGrids(catalog)) this.gridResize.observe(grid)
+  }
+
+  sizeGrids() {
+    const grids = [...this.gridHeights.keys()]
+    const shown = grids.find((grid) =>
+      grid.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
+    )
+    if (!shown) return
+
+    const cells = shown.children
+    let columns = 1
+    while (columns < cells.length && cells[columns].offsetTop === cells[0].offsetTop) columns++
+    const gap = Number.parseFloat(getComputedStyle(shown).rowGap) || 0
+    const rows = (grid) => Math.ceil(grid.childElementCount / columns)
+    const pitch = (this.gridHeights.get(shown) + gap) / rows(shown)
+    for (const grid of grids) {
+      const size = `${rows(grid) * pitch - gap}px`
+      if (grid.style.getPropertyValue("--_lc-emoji-grid-size") !== size)
+        grid.style.setProperty("--_lc-emoji-grid-size", size)
+    }
+  }
+
+  catalogGrids(catalog) {
+    return catalog.querySelectorAll("[data-slot=emoji-picker-grid]")
   }
 
   indexCatalog(catalog) {
@@ -147,15 +247,22 @@ export default class extends CatalogPicker {
   }
 
   syncTones() {
-    if (this.hasToneGlyphTarget) this.toneGlyphTarget.textContent = `✋${TONE_MODIFIERS[this.tone]}`
+    const glyph = `✋${TONE_MODIFIERS[this.tone]}`
+    if (this.hasToneGlyphTarget && this.toneGlyphTarget.textContent !== glyph)
+      this.toneGlyphTarget.textContent = glyph
     this.toneTargets.forEach((tone, index) => {
-      tone.setAttribute("aria-checked", String(index === this.tone))
+      const checked = String(index === this.tone)
+      if (tone.getAttribute("aria-checked") !== checked) tone.setAttribute("aria-checked", checked)
     })
   }
 
+  // The catalog arrives untoned, so with the default tone nothing is written.
   applyToneToCatalog() {
-    for (const entry of this.entries)
-      if (entry.tone) entry.button.textContent = this.applyTone(entry.key, this.tone)
+    for (const entry of this.entries) {
+      if (!entry.tone) continue
+      const emoji = this.applyTone(entry.key, this.tone)
+      if (entry.button.textContent !== emoji) entry.button.textContent = emoji
+    }
   }
 
   tonedValue(button) {

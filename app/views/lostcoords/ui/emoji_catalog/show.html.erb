@@ -5,7 +5,7 @@
     <div data-slot="emoji-picker-grid">
       <% group[:emojis].each do |emoji| %>
         <% name = catalog.search_name_for(emoji, locale: I18n.locale) %>
-        <%= tag.button emoji, type: "button", role: "option", title: name, aria: { selected: false, label: name },
+        <%= tag.button emoji, type: "button", role: "option", tabindex: -1, title: name, aria: { selected: false, label: name },
               data: { emoji: emoji, tone: (true if catalog.toneable?(emoji)), search: catalog.search_text_for(emoji), search_name: name, search_labels: catalog.search_labels_for(emoji).join("|") } %>
       <% end %>
     </div>

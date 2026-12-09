@@ -15,6 +15,8 @@ import { isSheetViewport, PHONE_QUERY } from "lostcoords/ui/helpers/viewport"
 
 const catalogs = new Map()
 const MAX_RESULTS = 250
+// A section is current once its top is this far under the top of the body.
+const SECTION_LINE = 8
 let pickers = 0
 
 // A picker over a catalog too long to render with the page: a trigger opens lc_picker_panel, a
@@ -45,7 +47,6 @@ export class CatalogPicker extends Controller {
 
   connect() {
     this.entries = []
-    this.onBodyScroll = this.onBodyScroll.bind(this)
     this.onClose = () => this.closed()
     this.defaultPreview = this.previewFields.map((field) => field?.textContent.trim() ?? "")
   }
@@ -54,10 +55,11 @@ export class CatalogPicker extends Controller {
     this.closed()
   }
 
-  toggle(event) {
-    if (isDisabled(event?.currentTarget)) return
+  // control: the button pressed, when the event was heard above it.
+  toggle(event, control = event?.currentTarget) {
+    if (isDisabled(control)) return
     event?.preventDefault()
-    this.isOpen ? this.close() : this.open(event?.currentTarget)
+    this.isOpen ? this.close() : this.open(control)
   }
 
   // opener: what the panel opens beside, the trigger unless another control asks.
@@ -219,9 +221,10 @@ export class CatalogPicker extends Controller {
     this.applyFilter(this.searchQuery)
   }
 
+  // The index is built once per catalog as it arrives; each picker adds its own buttons.
   indexCatalog(catalog) {
     const buttons = catalog.querySelectorAll(this.optionSelector)
-    this.entries = this.catalogIndex.map((row, i) => entry({ ...row, button: buttons[i] }))
+    this.entries = this.catalogIndex.map((row, i) => ({ ...row, button: buttons[i] }))
   }
 
   // What an option is found by (helpers/listbox entry()): its key, the |-separated
@@ -251,7 +254,7 @@ export class CatalogPicker extends Controller {
         template.innerHTML = html
         catalog.index = Array.from(
           template.content.querySelectorAll(this.optionSelector),
-          (button) => this.indexOption(button),
+          (button) => entry(this.indexOption(button)),
         )
         return template
       })
@@ -275,9 +278,9 @@ export class CatalogPicker extends Controller {
   }
 
   // A tab may be a link to its section (a nav toggle group): the body scrolls, the page does not.
-  jumpTo(event) {
+  jumpTo(event, tab = event.currentTarget) {
     event.preventDefault()
-    const key = event.currentTarget.dataset.targetSection
+    const key = tab.dataset.targetSection
     const section = this.bodyTarget.querySelector(`[data-section="${key}"]`)
     if (!section) return
 
@@ -285,39 +288,47 @@ export class CatalogPicker extends Controller {
     this.setActiveTab(key)
   }
 
+  // The current section is the one across a line SECTION_LINE under the top of the body; at the
+  // seam of two, the lower. The sections follow on from each other, so that is the last whose top
+  // has passed the line. The browser says when a section crosses it: an IntersectionObserver whose
+  // root is the line, which a ResizeObserver keeps at the body's height. So neither opening nor
+  // scrolling measures the sections.
   observeSections() {
     this.unobserveSections()
-    this.bodyTarget.addEventListener("scroll", this.onBodyScroll, { passive: true })
-    this.updateActiveSectionFromScroll()
+    this.crossing = new Set()
+    this.bodyResize = new ResizeObserver(() => this.watchSections())
+    this.bodyResize.observe(this.bodyTarget)
   }
 
   unobserveSections() {
-    if (this.hasBodyTarget) this.bodyTarget.removeEventListener("scroll", this.onBodyScroll)
-    if (this.scrollFrame) window.cancelAnimationFrame(this.scrollFrame)
-    this.scrollFrame = null
+    this.bodyResize?.disconnect()
+    this.sectionWatch?.disconnect()
+    this.bodyResize = this.sectionWatch = null
+    this.watchedHeight = null
   }
 
-  onBodyScroll() {
-    if (this.scrollFrame) return
+  // From the ResizeObserver, once layout is done, so the height costs nothing to read.
+  watchSections() {
+    const height = this.bodyTarget.clientHeight
+    if (height === this.watchedHeight) return
 
-    this.scrollFrame = window.requestAnimationFrame(() => {
-      this.scrollFrame = null
-      this.updateActiveSectionFromScroll()
+    this.watchedHeight = height
+    this.sectionWatch?.disconnect()
+    this.crossing.clear()
+    this.sectionWatch = new IntersectionObserver((entries) => this.sectionsCrossed(entries), {
+      root: this.bodyTarget,
+      rootMargin: `-${SECTION_LINE}px 0px ${SECTION_LINE - height}px 0px`,
     })
+    for (const section of this.sections) this.sectionWatch.observe(section)
   }
 
-  updateActiveSectionFromScroll() {
-    if (!this.hasBodyTarget || this.panelTarget.hasAttribute("data-searching")) return
+  sectionsCrossed(entries) {
+    for (const { target, isIntersecting } of entries)
+      isIntersecting ? this.crossing.add(target) : this.crossing.delete(target)
+    if (this.panelTarget.hasAttribute("data-searching")) return
 
-    const scrollTop = this.bodyTarget.scrollTop
-    const sections = Array.from(this.bodyTarget.querySelectorAll("[data-section]")).filter(
-      (section) => section.offsetParent !== null,
-    )
-    if (sections.length === 0) return
-
-    const current =
-      sections.findLast((section) => section.offsetTop <= scrollTop + 8) || sections[0]
-    this.setActiveTab(current.dataset.section)
+    const current = this.sections.findLast((section) => this.crossing.has(section))
+    if (current) this.setActiveTab(current.dataset.section)
   }
 
   setActiveTab(key) {
@@ -383,6 +394,10 @@ export class CatalogPicker extends Controller {
   // The options are one listbox (role="listbox" in the body); its sections are groups.
   get listbox() {
     return this.bodyTarget.querySelector("[role=listbox]") ?? this.bodyTarget
+  }
+
+  get sections() {
+    return [...this.bodyTarget.querySelectorAll("[data-section]")]
   }
 
   get catalogElement() {
