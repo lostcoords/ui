@@ -1,7 +1,7 @@
 module Lostcoords::Ui
   module Collapsible
     extend Component
-    component classes: %w[lc-collapsible lc-collapsible--chevron lc-collapsible--none], controllers: %w[lc-collapsible],
+    component classes: %w[lc-collapsible lc-collapsible--chevron lc-collapsible--none],
       slots: %w[collapsible collapsible-content collapsible-indicator collapsible-summary collapsible-title]
     option :title, "The summary; or a summary part renders your own"
     flag :open, "Starts open"
@@ -14,7 +14,9 @@ module Lostcoords::Ui
 
   module CollapsibleHelper
     # A <details> that eases open and shut. A block yields a builder, and
-    # `collapsible.summary do … end` renders your own summary content instead.
+    # `collapsible.summary do … end` renders your own summary content instead. It carries no
+    # controller: `import "lostcoords/ui"` animates every details.lc-collapsible from one click
+    # listener on the document.
     def lc_collapsible(**options, &block)
       Collapsible.parse(options) => [ { title:, open:, card:, indicator:, summary_attributes: }, attributes ]
 
@@ -25,7 +27,7 @@ module Lostcoords::Ui
 
       chevron = lc_icon("chevron-down", variant: :mini, data: { slot: "collapsible-indicator" }) if indicator == :chevron
       classes = [ ("lc-card" if card), lc_class("lc-collapsible", (indicator unless indicator == :marker)) ]
-      defaults = { class: classes, open: open, data: { slot: "collapsible", controller: "lc-collapsible", action: "click->lc-collapsible#toggle" } }
+      defaults = { class: classes, open: open, data: { slot: "collapsible" } }
       tag.details(**lc_attributes(defaults, attributes)) do
         safe_join([
           tag.summary(safe_join([ summary, chevron ].compact), **lc_attributes(lc_attributes({ data: { slot: "collapsible-summary" } }, summary_attributes), parts.summary_attributes)),

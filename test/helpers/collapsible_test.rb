@@ -19,7 +19,7 @@ module Lostcoords::Ui
       details = html.at_css("details")
       summary = details.at_css("> summary")
       assert_equal %w[lc-collapsible lc-collapsible--chevron], details["class"].split
-      assert_equal "lc-collapsible", details["data-controller"]
+      assert_nil details["data-controller"]
       assert_equal "split", details["data-form-target"]
       assert_equal "summary", summary["data-form-target"]
       assert_equal %w[Language English], summary.css("span").map(&:text)
@@ -44,7 +44,7 @@ module Lostcoords::Ui
       assert disclosure.at_css("details[open]")
       assert_equal "Details", disclosure.at_css("summary").text
       assert_equal "Body", disclosure.at_css("details > div p").text
-      assert_equal "click->lc-collapsible#toggle", disclosure.at_css("details")["data-action"]
+      assert_nil disclosure.at_css("details")["data-action"]
     end
   end
 end

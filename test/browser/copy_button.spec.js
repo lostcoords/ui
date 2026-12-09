@@ -14,10 +14,7 @@ test.describe("copying a field", () => {
       stage.querySelector("input").value = "https://example.test/edited"
     })
     await stage.locator("button").first().click()
-    await expect(stage.locator('[data-controller~="lc-copy"]')).toHaveAttribute(
-      "data-state",
-      "copied",
-    )
+    await expect(stage.locator(".lc-copy")).toHaveAttribute("data-state", "copied")
     expect(await page.evaluate(() => window.copiedValues)).toEqual(["https://example.test/edited"])
   })
 })
@@ -49,11 +46,11 @@ test.describe("copy button feedback", () => {
     await visit(page, "components/copy_button")
     if (!resets)
       await page
-        .locator('[data-controller~="lc-copy"]')
+        .locator(".lc-copy")
         .evaluateAll((roots) =>
-          roots.forEach((root) => root.setAttribute("data-lc-copy-reset-after-value", "600000")),
+          roots.forEach((root) => root.setAttribute("data-lc-copy-reset-after", "600000")),
         )
-    const root = page.locator('#example-0 [data-controller="lc-copy"]').first()
+    const root = page.locator("#example-0 .lc-copy").first()
     return { root, button: root.getByRole("button"), status: root.getByRole("status") }
   }
   const setMode = (page, mode) =>
@@ -133,10 +130,39 @@ test.describe("copy button feedback", () => {
 
   test("The check and label share an animated confirmation state", async ({ page }) => {
     const { root } = await copied(page)
-    const confirmation = root.locator('[data-copy-state="copied"]')
-    // A visibility transition reads hidden on its first frame.
-    await expect(confirmation).toHaveCSS("visibility", "visible")
-    await expect(confirmation).toHaveCSS("transition-property", /opacity/)
+    const content = root.locator('[data-slot="copy-content"]')
+    await expect(content).toHaveText("Copied")
+    await expect(root.locator('path[data-copy-state="copied"]')).toHaveCSS("display", "inline")
+    await expect(root.locator('path[data-copy-state="idle"]')).toHaveCSS("display", "none")
+    await expect(content).toHaveCSS("animation-name", /lc-copy-swap/)
+  })
+
+  // One content per button: its label and icon follow the state, and come back once it resets.
+  test("The one content takes each state's label and icon", async ({ page }) => {
+    const { root, button } = await open(page, "error", { resets: true })
+    const content = root.locator('[data-slot="copy-content"]')
+    await expect(button.locator('[data-slot="copy-content"]')).toHaveCount(1)
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "error")
+    await expect(content).toHaveText("Retry")
+    await expect(root.locator('path[data-copy-state="error"]')).toHaveCSS("display", "inline")
+    await expect(root).toHaveAttribute("data-state", "idle")
+    await expect(content).toHaveText("Copy")
+    await expect(root.locator('path[data-copy-state="idle"]')).toHaveCSS("display", "inline")
+  })
+
+  test("A copy button that arrives after load copies, with no controller", async ({ page }) => {
+    const { root } = await open(page)
+    await root.evaluate((root) => {
+      const copy = root.cloneNode(true)
+      copy.id = "copy-added"
+      document.querySelector("main").append(copy)
+    })
+    const added = page.locator("#copy-added")
+    expect(await page.locator(".lc-copy[data-controller], .lc-copy [data-action]").count()).toBe(0)
+    await added.getByRole("button").click()
+    await expect(added).toHaveAttribute("data-state", "copied")
+    await expect(added.getByRole("status")).toHaveText("Copied")
   })
 
   test("Confirmation resets automatically", async ({ page }) => {
@@ -183,15 +209,13 @@ test.describe("copy button feedback", () => {
 
   test("Icon-only controls provide named actions and announced confirmation", async ({ page }) => {
     await open(page)
-    const iconRoot = page.locator('#example-0 [data-controller="lc-copy"]').nth(2)
+    const iconRoot = page.locator("#example-0 .lc-copy").nth(2)
     await iconRoot.getByRole("button", { name: "Copy link", exact: true }).click()
     await expect(iconRoot.getByRole("status")).toHaveText("Copied")
   })
 
   test("Disabled copy controls remain native disabled buttons", async ({ page }) => {
     await open(page)
-    await expect(
-      page.locator('#example-0 [data-controller="lc-copy"]').nth(3).getByRole("button"),
-    ).toBeDisabled()
+    await expect(page.locator("#example-0 .lc-copy").nth(3).getByRole("button")).toBeDisabled()
   })
 })

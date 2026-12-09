@@ -63,16 +63,18 @@ test.describe("control motion", () => {
       expect(scale).toBe("none")
     })
 
+    // A copy button's content rises into place as its state changes: not here.
     test("Reduced motion removes label and icon movement", async ({ page }) => {
       const style = await page
-        .locator("#example-8 [data-copy-state='copied']")
+        .locator("#example-8 [data-slot='copy-content']")
         .first()
         .evaluate((node) => {
-          const { transform, transitionDuration } = getComputedStyle(node)
-          return { transform, transitionDuration }
+          node.dataset.lcCopySwap = "a"
+          const { transform, animationName } = getComputedStyle(node)
+          return { transform, animationName }
         })
       expect(style.transform).toBe("none")
-      expect(Number.parseFloat(style.transitionDuration)).toBeLessThan(0.001)
+      expect(style.animationName).toBe("none")
     })
   })
 

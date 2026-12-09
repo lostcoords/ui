@@ -170,7 +170,7 @@ module Lostcoords::Ui
       # A row that opens: a <details> on the row's surface whose summary is the row's item.
       def lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block)
         chevron = lc_icon("chevron-down", variant: :mini, data: { slot: "collapsible-indicator" })
-        defaults = { class: "lc-list-row lc-list-row--padding-none lc-collapsible", open: open, data: { slot: "list-row", controller: "lc-collapsible", action: "click->lc-collapsible#toggle" } }
+        defaults = { class: "lc-list-row lc-list-row--padding-none lc-collapsible", open: open, data: { slot: "list-row" } }
         lc_list_li(attributes) do |row|
           tag.details(**lc_attributes(defaults, row)) do
             safe_join([

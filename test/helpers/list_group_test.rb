@@ -122,7 +122,7 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-list-row lc-list-row--padding-none lc-collapsible], row["class"].split
       assert row.key?("open")
-      assert_equal "lc-collapsible", row["data-controller"]
+      assert_nil row["data-controller"]
       summary = row.at_css("> summary.lc-list-item")
       assert_equal "Other devices", summary.at_css("[data-slot=list-title]").text
       assert summary.at_css("> svg[data-slot=collapsible-indicator]")

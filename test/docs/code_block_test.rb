@@ -11,7 +11,7 @@ module Lostcoords::Ui
       assert_equal "lc-code-block analytics", html.at_css("[data-controller]")["data-controller"]
       assert_includes html.at_css("[data-controller]")["data-action"], "lc-copy:error->lc-code-block#copyFailed"
       assert_includes html.at_css("[data-controller]")["class"].split, "w-full"
-      assert_equal "example-content", html.at_css("[data-lc-copy-source-value]")["data-lc-copy-source-value"]
+      assert_equal "example-content", html.at_css("[data-lc-copy-source]")["data-lc-copy-source"]
       assert_equal "HTML example", html.at_css("pre")["aria-label"]
       assert_equal "Copy HTML example", html.at_css("button")["aria-label"]
       assert_empty html.at_css("button").text.strip

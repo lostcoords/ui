@@ -1,34 +1,56 @@
-/* lc_copy_button. Its three contents (idle, copied, error) share one grid cell, so the button keeps
-   the width of the widest and the label swaps in place. */
+/* lc_copy_button. One content shows the state (data-state: idle, copied, error): its <svg> holds
+   each state's icon and shows the state's, and its label is the state's, which helpers/copy.js
+   writes. The other two labels are laid out unseen in the same grid cell, as wide as the label
+   with the icon before it, so the button keeps the width of the widest state and its label swaps in
+   place. Each new state rises and fades in (data-lc-copy-swap, which alternates to restart it). */
 @layer components.lc {
   .lc-copy { display: inline-grid; }
   .lc-copy > .lc-button { display: inline-grid; }
 
   .lc-copy [data-slot="copy-content"] {
-    grid-area: 1 / 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-items: center;
     gap: inherit;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(0.2rem) scale(0.96);
-    transition:
-      opacity var(--lc-motion-feedback) var(--lc-ease-out),
-      transform var(--lc-motion-feedback) var(--lc-ease-out),
-      visibility var(--lc-motion-feedback);
 
-    @variant motion-reduce {
-      transform: none;
-      transition: none;
+    /* The other states' labels, with room for the icon (an lc-button's: 1.1em, then its gap). */
+    &::before, &::after {
+      grid-area: 1 / 1;
+      block-size: 0;
+      padding-inline-start: calc(1.1em + --theme(--spacing-related inline));
+      overflow: hidden;
+      visibility: hidden;
+      white-space: nowrap;
+    }
+
+    &[data-copied]::before { content: attr(data-copied); }
+    &[data-error]::after { content: attr(data-error); }
+
+    @variant motion-safe {
+      &[data-lc-copy-swap="a"] { animation: lc-copy-swap-a var(--lc-motion-feedback) var(--lc-ease-out); }
+      &[data-lc-copy-swap="b"] { animation: lc-copy-swap-b var(--lc-motion-feedback) var(--lc-ease-out); }
     }
   }
 
-  .lc-copy[data-state="idle"] [data-copy-state="idle"],
-  .lc-copy[data-state="copied"] [data-copy-state="copied"],
-  .lc-copy[data-state="error"] [data-copy-state="error"] {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
+  .lc-copy[data-state="copied"] [data-slot="copy-content"][data-idle]::before { content: attr(data-idle); }
+  .lc-copy[data-state="error"] [data-slot="copy-content"][data-idle]::after { content: attr(data-idle); }
+
+  .lc-copy [data-slot="copy-label"] {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
   }
+
+  .lc-copy path[data-copy-state] { display: none; }
+  .lc-copy[data-state="idle"] path[data-copy-state="idle"],
+  .lc-copy[data-state="copied"] path[data-copy-state="copied"],
+  .lc-copy[data-state="error"] path[data-copy-state="error"] { display: inline; }
+}
+
+@keyframes lc-copy-swap-a {
+  from { opacity: 0; transform: translateY(0.2rem) scale(0.96); }
+}
+
+@keyframes lc-copy-swap-b {
+  from { opacity: 0; transform: translateY(0.2rem) scale(0.96); }
 }

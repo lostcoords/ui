@@ -2,31 +2,42 @@ require "test_helper"
 
 module Lostcoords::Ui
   class CopyButtonTest < HelperTest
-    test "a copy button carries its value, its three contents and a status region" do
+    test "a copy button carries its value, one content and a status region" do
       root = fragment(view.lc_copy_button("Copy link", value: "https://example.com/a?b=<c>", copied_label: "Copied", error_label: "Try again", reset_after: 1500)).at_css("[data-slot=copy-button]")
       button = root.at_css("button")
+      content = button.at_css("> [data-slot=copy-content]")
 
       assert_equal "lc-copy", root["class"]
-      assert_equal "lc-copy", root["data-controller"]
       assert_equal "idle", root["data-state"]
-      assert_equal "https://example.com/a?b=<c>", root["data-lc-copy-value-value"]
-      assert_equal "1500", root["data-lc-copy-reset-after-value"]
+      assert_equal "https://example.com/a?b=<c>", root["data-lc-copy-value"]
+      assert_equal "1500", root["data-lc-copy-reset-after"]
       assert_equal "button", button["type"]
       assert_equal "Copy link", button["aria-label"]
-      assert_equal "lc-copy#copy", button["data-action"]
       assert_equal %w[lc-button lc-button--secondary lc-button--md], button["class"].split
-      assert_equal %w[idle copied error], button.css("[data-slot=copy-content]").map { |content| content["data-copy-state"] }
-      assert_equal [ "Copy link", "Copied", "Try again" ], button.css("[data-slot=copy-content]").map { |content| content.text.strip }
-      assert_equal %w[true] * 3, button.css("[data-slot=copy-content]").map { |content| content["aria-hidden"] }
-      assert_equal "status", root.at_css("[data-lc-copy-target=status]")["role"]
+      assert_equal 1, button.css("[data-slot=copy-content]").size
+      assert_equal "true", content["aria-hidden"]
+      assert_equal "Copy link", content.text.strip
+      assert_equal [ "Copy link", "Copied", "Try again" ], %w[data-idle data-copied data-error].map { |name| content[name] }
+      assert_equal %w[idle copied error], content.css("svg path").map { |path| path["data-copy-state"] }
+      assert_equal 1, content.css("svg").size
+      assert_equal "status", root.at_css("[data-lc-copy-status]")["role"]
+    end
+
+    # The document's listener copies from every copy button, so a button carries no Stimulus wiring
+    # for Stimulus to connect.
+    test "a copy button carries no controller or actions" do
+      html = fragment(view.lc_copy_button("Copy", value: "a"))
+
+      assert_empty html.css("[data-controller], [data-action]")
+      assert_empty html.css("*").flat_map { |node| node.attributes.keys.grep(/\Adata-lc-copy-.*-(value|target)\z/) }
     end
 
     test "icon_only: is an icon button, ghost by default, that keeps its name and state" do
       root = fragment(view.lc_copy_button(source: "snippet", icon_only: true, size: :sm, disabled: true, aria: { label: "Copy snippet" })).at_css("[data-slot=copy-button]")
       button = root.at_css("button")
 
-      assert_equal "snippet", root["data-lc-copy-source-value"]
-      assert_nil root["data-lc-copy-value-value"]
+      assert_equal "snippet", root["data-lc-copy-source"]
+      assert_nil root["data-lc-copy-value"]
       assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--sm], button["class"].split
       assert_equal "Copy snippet", button["aria-label"]
       assert button.key?("disabled")
