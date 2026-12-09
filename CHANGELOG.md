@@ -2,8 +2,36 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
-## Unreleased
+## 0.21.0
 
+Pages restyle, open and load faster, most of all with many components on them. Every rule
+names something Chromium can file it under, no `:has()` on the root searches the page, and
+tooltips, copy buttons and collapsibles carry no controller each. Most hosts need no edit. A
+host that replaced or selected the `lc-tooltip`, `lc-copy` or `lc-collapsible` controllers, opens
+a `<dialog>` with its own `showModal()`, or extends `CatalogPicker` reads its entry below.
+
+- **Restyles cost less.** Every kit rule now names a class, id, attribute or element in the part it
+  styles, so Chromium tries it only on elements that have one; 150 rules (`:is()` and `:where()`
+  lists, `> *`, `:first-child`) were tried on every element in every restyle. A stylesheet test
+  holds this. Nothing looks different and no specificity a host can see changed.
+- **No `:has()` on the root searches the whole page.** Chromium checked those again across the page
+  whenever almost anything changed or entered it, whether the page had a dock or header or not.
+  - The dock's room (`--lc-dock-room`) comes from `html[data-lc-dock]`, which the `lc-dock` and
+    `lc-nav` controllers set while a dock or a docked nav list shows, so it applies once the
+    controller connects rather than at first paint.
+  - The modal scroll lock is `html[data-lc-scroll-lock]`, which every kit modal already sets. **A
+    `<dialog>` you open with `showModal()` yourself no longer locks the page:** open it with
+    `openDialog()`, register it with `registerDialog()`, or call `holdScroll()`
+    (`lostcoords/ui/helpers/dismiss_stack`) while it is open.
+  - `lc_app_header` sets `--lc-sticky-offset` when it is a child or grandchild of `<body>`. **A header
+    deeper in the page** sets `--lc-sticky-offset` on `:root` itself, as a taller header does.
+  - A panel clipped under the header (`data-lc-anchor-clipped`) marks its parent
+    `data-lc-anchor-clip-host`, which carries the scroll-driven animation.
+- **Segmented toggle groups and tabs:** an item is matched by its `data-slot` (`toggle-group-item`
+  or `tabs-trigger`). An element of your own inside `lc-toggle-group--segmented` without a
+  `data-slot` is no longer styled or sized as an item; give it `data-slot="toggle-group-item"`.
+- `lc_section(header: :from_sm)` hides its actions on a phone with `visibility: hidden` instead of
+  `display: none`; they are still unfocusable and out of the accessibility tree.
 - **A tooltip costs nothing until it is hovered or focused.** Every `lc_tooltip` carried its own
   `lc-tooltip` Stimulus controller and four actions, so a list of 60 cards with three tooltips each
   connected 180 controllers and bound 720 actions on every render, visit and Back. One set of
@@ -15,6 +43,104 @@ Every release, newest first. A breaking change is listed with its migration.
   `data-lc-tooltip-target` attribute are gone, and the contract lists no `lc-tooltip` controller: a
   host that replaced it with its own `app/javascript/controllers/lc_tooltip_controller.js`, or
   selected `[data-controller~="lc-tooltip"]`, selects `.lc-tooltip` instead, and drops the file.
+- **Opening a menu, popover or split button lays the page out once.** `place()` read the anchor,
+  the panel's size, the writing direction and the page's scroll between its own writes, so each
+  open ran about eleven style recalcs and eight layouts, and the panel's ResizeObserver placed it a
+  second time before the first frame. It now reads everything before it writes anything, works out
+  the clip at the header's and the dock's edges from those numbers, reads the anchor's direction
+  once per opening, and places the panel again only when its size isn't the one it was placed from.
+  Where a panel opens, how tall it is, how it flips and clamps at the window's edges, in right to
+  left and under the header and the dock are as before. Nothing needs an edit.
+- **A segmented toggle group and a tab list say which item is chosen on the group.**
+  `lc_toggle_group` and `lc_tabs` render `data-lc-selected` on the group while an item is selected,
+  checked or current, `lc-selection` and `lc-tabs` keep it as the choice changes, and the sliding
+  fill is drawn by it. It was drawn by a `:has()` that searched every group's subtree in every
+  restyle, the costliest rule on a page of groups. A choice something else makes (a native radio in
+  a named group, the emoji picker's current section, a script of yours setting `aria-pressed`,
+  `aria-checked`, `aria-selected` or `aria-current` on an item) is still found among the group's
+  own children, which stays cheap. Upgrading: in a segmented track of your own whose items are
+  wrapped in another element, such as an `lc_tooltip`, the chosen item now paints its own fill,
+  without the slide; set `data-lc-selected` on the group while an item is chosen to keep the slide.
+- **A nav list says it has a current link on the list.** `lc_nav_list` renders `data-lc-current`
+  while a link is the current page and `lc-nav` keeps it as links are pressed; the sliding indicator
+  shows by it, not by a `:has()` that searched the list in every restyle. Upgrading: a script of
+  yours that marks a nav list's link `aria-current="page"` itself, in a list rendered with none
+  current, sets `data-lc-current` on the list too, or the indicator stays hidden (the link still
+  paints its own mark); one that unmarks every link removes it.
+- **A copy button holds one content, and costs nothing until it is pressed.** `lc_copy_button`
+  rendered its idle, copied and error contents, each with its own icon and label, and carried an
+  `lc-copy` controller and action: 720 buttons were 10,800 elements and 720 controllers. It now
+  renders one content whose icon (one `<svg>` with each state's path) and label follow
+  `data-state`, and one click listener on the document copies for every copy button, started by
+  `import "lostcoords/ui"`, which a host already makes. The button keeps the width of the widest
+  label, its status region announces as before, and `lc-copy:copied` and `lc-copy:error` still
+  bubble from its root. The new state now rises and fades in where the old one crossfaded out.
+  Upgrading:
+  - The `lc-copy` controller, its `data-action` and the `data-lc-copy-target` attributes are gone,
+    and the contract lists no `lc-copy` controller. A host that replaced it with its own
+    `app/javascript/controllers/lc_copy_controller.js`, or selected
+    `[data-controller~="lc-copy"]`, selects `.lc-copy` instead, and drops the file.
+  - The values are `data-lc-copy-value`, `data-lc-copy-source` and `data-lc-copy-reset-after`
+    (they were `data-lc-copy-value-value`, `data-lc-copy-source-value` and
+    `data-lc-copy-reset-after-value`), and the status region is `[data-lc-copy-status]` (it was
+    `[data-lc-copy-target="status"]`). Rename them where your markup or tests set or read them.
+  - There is one `[data-slot="copy-content"]`, with a `[data-slot="copy-label"]` inside it when
+    the button has a label. A selector for `[data-copy-state="copied"]` and the like matches the
+    icon's path for that state now; read the root's `data-state` instead.
+- **A collapsible carries no controller.** One click listener on the document, started by
+  `import "lostcoords/ui"`, eases every `details.lc-collapsible` (`lc_collapsible` and
+  `lc_list_row(collapsible: true)`) open and shut and keeps what it reveals on screen, as the
+  `lc-collapsible` controller did for each one. The controller and its `data-action` are gone, and
+  the contract lists no `lc-collapsible` controller: a host that replaced it with its own
+  `app/javascript/controllers/lc_collapsible_controller.js` drops the file, and a `<details>` of
+  your own that took the controller by hand takes the `lc-collapsible` class instead.
+- **One click listener opens every dialog from elsewhere.** Each `lc_dialog` added its own click
+  listener on the document for `data-lc-dialog-open`, so a page of 60 dialogs ran 60 handlers on
+  every click. One listener now serves them all; the first dialog connected with the named id
+  opens, as before. Nothing needs an edit.
+- **Opening and closing the emoji picker takes about 40% less work.** Opening it styled and laid out
+  all of its 1923 emoji, measured every category, and wrote a tabindex and an aria-selected on each
+  emoji; closing it restyled them all. Now only the emoji near the screen are styled and laid out
+  (`content-visibility: auto` on the catalog's grids). A grid further off stands in at its exact
+  height, which the picker works out from the grid on screen, so a category link still lands on
+  its section. The current category comes from an IntersectionObserver, the catalog's emoji arrive
+  with `tabindex="-1"`, the search index is built once per catalog and page, and only the emoji
+  whose selection or tone changes are written. On a phone (4x CPU) closing it takes 48ms to the
+  next frame instead of 112, it restyles 2986 elements as it opens instead of 5002, and a page of 180
+  pickers runs 315ms of script as it loads instead of 517. Nothing needs an edit; what a host can
+  see:
+  - The picker's parts carry no `data-action`: the trigger, the quick choices, the panel, the
+    search field, the tone menu, the category links, the body and the Try again button. The picker
+    hears their events on its root (`div.lc-emoji-picker`) instead of through 25 actions. Find the
+    parts by `data-slot` or `data-lc-emoji-picker-target` rather than by
+    `[data-action~="lc-emoji-picker#…"]`. Actions you add with `trigger_attributes:` or
+    `panel_attributes:` still run, now before the picker's own handling.
+  - The catalog's URL has a new version (`…-search-v5`), so browsers fetch it once more. A copy of
+    your own (`catalog_url:`) keeps working; copy the new one to get `tabindex="-1"` on its emoji,
+    which makes the first open cheaper.
+  - The skin-tone menu renders Default as checked, which is what the picker shows until a tone is
+    chosen.
+  - A picker of your own that extends `CatalogPicker` gets the faster category tracking with no
+    edit. Its sections must follow on from each other, as `lc_picker_panel`'s do: the current one
+    is the one across a line 8px under the top of the body. `onBodyScroll` and
+    `updateActiveSectionFromScroll` are gone; `observeSections()` starts the tracking.
+    `toggle(event, control)` and `jumpTo(event, tab)` take the pressed control when the event is
+    heard above it. The current category now follows a section that moves without a scroll, and is
+    right again as soon as a search is cleared; it changes at the section's exact top, which can be
+    a pixel before or after the whole pixel the old measure rounded to.
+- **A move in a list writes two tabindexes.** `rove` (`lostcoords/ui/helpers/roving_focus`) set the
+  tabindex of every item on every move, and each write restyles its item: a move in the emoji grid
+  wrote 3846 of them, now 2. Tabs and toggle groups rove through it too. It writes the `tabindex`
+  attribute, as before, and only where it changes.
+- **The table of contents measures nothing as the page scrolls.** `lc_toc` read the position of
+  every section, and the scroll margin of each, on every scroll frame, which made the browser
+  finish any pending style first. Now IntersectionObservers say when the current section can
+  change (a section's top reaching its line, a section's top reaching the bottom of the screen, the
+  page reaching its end), and only then is it worked out, the same way as before: the same link is
+  marked at every scroll position. The mark arrives a frame after the scroll that moves it, where it
+  used to arrive in the same frame. It also follows sections that move without a scroll, such as
+  content loading above them. It finds its sections when it connects and on a resize; a section
+  added to the page later is followed once the toc reconnects or the window resizes.
 
 ## 0.20.1
 
