@@ -39,6 +39,13 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { build.(side: :left) }
     end
 
+    test "a popover's icon trigger takes trigger_variant: and is quiet only without one" do
+      trigger = ->(**options) { fragment(view.lc_popover(id: "info", label: "Info", trigger: :icon, **options) { "" }).at_css("#info-trigger")["class"].split }
+      assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--md lc-icon-button--quiet], trigger.()
+      assert_equal %w[lc-icon-button lc-icon-button--secondary lc-icon-button--md], trigger.(trigger_variant: :secondary)
+      assert_equal %w[lc-button lc-button--secondary lc-button--md], fragment(view.lc_popover(id: "info", label: "Info") { "" }).at_css("#info-trigger")["class"].split
+    end
+
     test "a popover's trigger part renders its own element with the panel's wiring" do
       popover = fragment(view.lc_popover(id: "total", label: "Total") do |panel|
         panel.trigger { |attrs| view.tag.button(type: "button", title: "Paid so far", **attrs) { "Total ¥3,000" } }

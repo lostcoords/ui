@@ -2,6 +2,16 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## Unreleased
+
+- **An icon trigger takes `trigger_variant:`.** `lc_menu`, `lc_popover` and `lc_dialog` with
+  `trigger: :icon` drew a quiet ghost icon button whatever variant was asked for, so a menu given
+  `trigger_variant: :secondary` sat unfilled beside filled secondary icon buttons. The icon trigger
+  now takes the variant's fill, and is quiet (a ghost whose icon grows when it is hovered, focused
+  or open) only when no variant is given. The button trigger is still secondary without one, so
+  `trigger_variant:` defaults to `nil` in the docs. An icon trigger that passed
+  `trigger_variant: :ghost` is no longer quiet; drop the option to keep it quiet.
+
 ## 0.20.0
 
 - **`lc_docs_shell` and `lc_pager` are kit components again**, after 0.18.0 moved them into the

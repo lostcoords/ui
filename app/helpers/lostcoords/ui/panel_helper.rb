@@ -4,6 +4,9 @@ module Lostcoords::Ui
   module Panel
     extend Component
     component helpers: [], classes: %w[lc-panel lc-panel-host], events: %w[lc:before-open]
+    # lc_dialog's trigger_variant: too, which lc_panel_trigger draws the same way.
+    TRIGGER_VARIANT_DOC = "The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger " \
+      "is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill"
 
     # The trigger and placement options lc_menu, lc_popover and lc_split_button share.
     def self.trigger_options(component, trigger: true)
@@ -14,7 +17,7 @@ module Lostcoords::Ui
       component.option :side, "The edge of its trigger it opens from; a panel that doesn't fit flips", %i[bottom top]
       component.option :trigger, "button (the label), icon (an icon button named by the label), rendered HTML for its content, or false for the panel alone, in a host that wires its own triggers",
         [ :button, :icon, false, ActiveSupport::SafeBuffer ]
-      component.option :trigger_variant, "The button trigger's lc_button variant", Button.values(:variant), default: :secondary
+      component.option :trigger_variant, TRIGGER_VARIANT_DOC, Button.values(:variant), default: nil
       component.option :trigger_size, "The trigger's size", Button.values(:size), default: :md
       component.option :icon, "The icon trigger's Heroicon", default: "ellipsis-vertical"
       component.option :trigger_attributes, "Attributes for the default trigger", default: {}
@@ -27,16 +30,17 @@ module Lostcoords::Ui
   module PanelHelper
     private
       # The default trigger as a callable that takes the panel's wiring, or nil for trigger: false.
+      # variant: nil, when the caller asked for none, is a secondary button or a quiet ghost icon.
       def lc_panel_trigger(label, trigger, icon, variant, size, chevron: false, button_icon: nil)
         return if trigger == false
 
         custom = trigger.is_a?(ActiveSupport::SafeBuffer)
         kind = custom ? :custom : trigger
         lambda do |wiring|
-          next lc_button(label, variant: variant, size: size, icon: "chevron-down", icon_position: :end, **wiring) if kind == :button && chevron
-          next lc_button(label, variant: variant, size: size, icon: button_icon, **wiring) if kind == :button
+          next lc_button(label, variant: variant || :secondary, size: size, icon: "chevron-down", icon_position: :end, **wiring) if kind == :button && chevron
+          next lc_button(label, variant: variant || :secondary, size: size, icon: button_icon, **wiring) if kind == :button
 
-          classes = lc_icon_button_classes(size: size, quiet: true)
+          classes = lc_icon_button_classes(size: size, variant: variant, quiet: variant.nil?)
           tag.button(custom ? trigger : lc_icon(icon), **lc_attributes({ type: "button", class: classes, aria: { label: label }, data: { slot: "icon-button" } }, wiring))
         end
       end

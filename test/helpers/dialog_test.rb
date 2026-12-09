@@ -38,6 +38,13 @@ module Lostcoords::Ui
       assert_match(/trigger_variant|variant/, assert_raises(ArgumentError) { view.lc_dialog(id: "edit", title: "Edit", label: "Edit", trigger_variant: :loud) { "Body" } }.message)
     end
 
+    test "a dialog's icon trigger takes trigger_variant: and is quiet only without one" do
+      trigger = ->(**options) { fragment(view.lc_dialog(id: "edit", title: "Edit", label: "Edit", icon: "pencil", **options) { "" }).at_css("[data-slot=dialog-trigger]")["class"].split }
+      assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--md lc-icon-button--quiet], trigger.(trigger: :icon)
+      assert_equal %w[lc-icon-button lc-icon-button--secondary lc-icon-button--md], trigger.(trigger: :icon, trigger_variant: :secondary)
+      assert_equal %w[lc-button lc-button--secondary lc-button--md], trigger.()
+    end
+
     test "a dialog without a trigger is opened and closed by the caller's controller" do
       html = render(<<~ERB)
         <%= lc_dialog id: "import", title: "Import", trigger: false, size: :lg, close_action: "import#close", close_label: "Discard import",

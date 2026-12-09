@@ -131,6 +131,14 @@ module Lostcoords::Ui
       assert_equal "row-trigger", html.at_css("#row")["aria-labelledby"]
     end
 
+    test "an icon trigger takes trigger_variant: and is quiet only without one" do
+      trigger = ->(**options) { fragment(view.lc_menu(id: "more", label: "More", trigger: :icon, **options) { "" }).at_css("#more-trigger")["class"].split }
+      assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--md lc-icon-button--quiet], trigger.()
+      assert_equal %w[lc-icon-button lc-icon-button--secondary lc-icon-button--md], trigger.(trigger_variant: :secondary)
+      assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--sm], trigger.(trigger_variant: :ghost, trigger_size: :sm)
+      assert_equal %w[lc-button lc-button--secondary lc-button--md], fragment(view.lc_menu(id: "more", label: "More") { "" }).at_css("#more-trigger")["class"].split
+    end
+
     test "trigger attributes reach the trigger without overriding its wiring" do
       trigger = fragment(view.lc_menu(id: "acct", label: "Account", trigger: :icon, trigger_attributes: { title: "ada@example.com", data: { action: "other#thing" } }) { "Body" }).at_css("#acct-trigger")
       assert_equal "ada@example.com", trigger["title"]

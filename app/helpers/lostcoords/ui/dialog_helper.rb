@@ -1,4 +1,4 @@
-require_relative "button_helper"
+require_relative "panel_helper"
 
 module Lostcoords::Ui
   module Dialog
@@ -14,7 +14,7 @@ module Lostcoords::Ui
     option :description, "A line under the title that describes it"
     option :label, "Names the trigger; needed unless trigger: false or a trigger part renders your own"
     option :trigger, "button (the label), icon (an icon button named by the label), or false for the dialog alone, which openDialog or data-lc-dialog-open opens", [ :button, :icon, false ]
-    option :trigger_variant, "The button trigger's lc_button variant", Button.values(:variant), default: :secondary
+    option :trigger_variant, Panel::TRIGGER_VARIANT_DOC, Button.values(:variant), default: nil
     option :trigger_size, "The trigger's size", Button.values(:size), default: :md
     option :icon, "The trigger's Heroicon: the icon trigger's glyph, or beside the button trigger's label"
     option :kind, "context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does", %i[modal context]
