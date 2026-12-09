@@ -15,22 +15,23 @@
     scroll-padding-block-end: var(--lc-dock-room, 0);
   }
 
-  /* Not while the on-screen keyboard is open (helpers/keyboard): the dock has gone. */
-  :root:not([data-lc-keyboard-open]):has(.lc-dock:not([hidden], [class*="lc-dock--until"]), .lc-nav-list--dock:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
+  /* While a dock or a docked nav list shows (html[data-lc-dock], helpers/dock_room), and not while
+     the on-screen keyboard is open (helpers/keyboard): the dock has gone. */
+  :root[data-lc-dock~="all"]:not([data-lc-keyboard-open]) { --lc-dock-room: var(--_lc-dock-room); }
 
   /* exception: lc_dock(until:) and a docked nav list show below their breakpoint. */
   @variant max-sm {
-    :root:not([data-lc-keyboard-open]):has(.lc-dock--until-sm:not([hidden]), .lc-nav-list--dock-sm:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
+    :root[data-lc-dock~="sm"]:not([data-lc-keyboard-open]) { --lc-dock-room: var(--_lc-dock-room); }
   }
 
   /* exception: as above, below md. */
   @variant max-md {
-    :root:not([data-lc-keyboard-open]):has(.lc-dock--until-md:not([hidden]), .lc-nav-list--dock-md:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
+    :root[data-lc-dock~="md"]:not([data-lc-keyboard-open]) { --lc-dock-room: var(--_lc-dock-room); }
   }
 
   /* exception: as above, below lg. */
   @variant max-lg {
-    :root:not([data-lc-keyboard-open]):has(.lc-dock--until-lg:not([hidden]), .lc-nav-list--dock-lg:not(.lc-dock *)) { --lc-dock-room: var(--_lc-dock-room); }
+    :root[data-lc-dock~="lg"]:not([data-lc-keyboard-open]) { --lc-dock-room: var(--_lc-dock-room); }
   }
 }
 

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { dockWidth, holdDockRoom } from "lostcoords/ui/helpers/dock_room"
 import { watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
@@ -11,8 +12,12 @@ export default class extends Controller {
 
   connect() {
     this.releases = [
-      // A docked nav list hides with the dock while the on-screen keyboard is open.
+      // A docked nav list hides with the dock while the on-screen keyboard is open, and one that
+      // isn't an lc_dock's own keeps the page's room for itself (helpers/dock_room).
       this.element.matches("[class*='lc-nav-list--dock']") ? watchKeyboard() : () => {},
+      this.element.matches("[class*='lc-nav-list--dock']:not(.lc-dock *)")
+        ? holdDockRoom(this.element, dockWidth(this.element))
+        : () => {},
       ...this.linkTargets.map((link) => keepThroughMorph(link, ["data-lc-nav-initial"])),
     ]
     // The link the server marked keeps a data attribute, so a page restored from Turbo's cache

@@ -129,12 +129,12 @@
   }
 
   .lc-emoji-picker-preview {
-    & > :first-child {
+    & > :where(span):first-child {
       font-size: var(--text-2xl);
       line-height: 1;
     }
 
-    & > :last-child {
+    & > :where(span):last-child {
       overflow: hidden;
       color: var(--muted-foreground);
       text-overflow: ellipsis;

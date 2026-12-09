@@ -7,7 +7,10 @@
    aria-disabled="true") drops its colours for a faint tint and dim ink, so it reads as unavailable on
    any surface; a pending one (aria-busy) keeps its look and only its cursor tells. */
 @layer components.lc {
-  :is(.lc-button, .lc-icon-button) {
+  /* A plain list, and each class's states in its own block below: Chromium files a selector under
+     its class, but tries an :is() list (which nesting under a list becomes) on every element. No
+     element is both, so the cascade is the same. */
+  .lc-button, .lc-icon-button {
     border: thin solid transparent;
     color: var(--_lc-press-ink, var(--lc-button-ink));
     font-family: var(--font-sans);
@@ -18,6 +21,14 @@
       display: block;
       flex-shrink: 0;
     }
+  }
+
+  /* The root class alone is the default variant: primary for a button, ghost for an icon button,
+     which has no fill until hovered or open, when it takes --accent, the hover fill of rows and
+     menu items. These two rules come before every variant, so a variant always wins. */
+  .lc-button {
+    --lc-button-bg: var(--primary);
+    --lc-button-ink: var(--primary-foreground);
 
     @apply lc-press-fill lc-target;
 
@@ -30,14 +41,6 @@
     }
 
     @variant lc-pending { cursor: progress; }
-  }
-
-  /* The root class alone is the default variant: primary for a button, ghost for an icon button,
-     which has no fill until hovered or open, when it takes --accent, the hover fill of rows and
-     menu items. These two rules come before every variant, so a variant always wins. */
-  .lc-button {
-    --lc-button-bg: var(--primary);
-    --lc-button-ink: var(--primary-foreground);
 
     /* Height comes from the shared control sizes; an icon trims the padding on its side. */
     display: inline-flex;
@@ -87,23 +90,36 @@
     --lc-button-ink: var(--muted-foreground);
     --lc-button-hover-bg: var(--accent);
     --lc-button-hover-ink: var(--foreground);
+
+    @apply lc-press-fill lc-target;
+
+    /* No fill while disabled; the filled variants below take the faint tint back. */
+    @variant lc-disabled {
+      --lc-button-bg: transparent;
+
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    @variant lc-pending { cursor: progress; }
   }
 
-  :is(.lc-button--primary, .lc-icon-button--primary) {
+  .lc-button--primary, .lc-icon-button--primary {
     --lc-button-bg: var(--primary);
     --lc-button-ink: var(--primary-foreground);
     --lc-button-hover-bg: initial;
     --lc-button-hover-ink: initial;
   }
 
-  :is(.lc-button--secondary, .lc-icon-button--secondary) {
+  .lc-button--secondary, .lc-icon-button--secondary {
     --lc-button-bg: var(--secondary);
     --lc-button-ink: var(--secondary-foreground);
     --lc-button-hover-bg: initial;
     --lc-button-hover-ink: initial;
   }
 
-  :is(.lc-button--outline, .lc-icon-button--outline) {
+  .lc-button--outline, .lc-icon-button--outline {
     --lc-button-bg: transparent;
     --lc-button-ink: var(--foreground);
     --lc-button-hover-bg: color-mix(in oklab, var(--secondary) 94%, var(--lc-button-ink));
@@ -111,7 +127,7 @@
     border-color: var(--border);
   }
 
-  :is(.lc-button--ghost, .lc-icon-button--ghost) {
+  .lc-button--ghost, .lc-icon-button--ghost {
     --lc-button-bg: transparent;
     --lc-button-ink: var(--muted-foreground);
     --lc-button-hover-bg: var(--accent);
@@ -119,7 +135,7 @@
   }
 
   /* The fill, edge and shadow are lc-glass's; the edge is restated here so this file's own border wins. */
-  :is(.lc-button--glass, .lc-icon-button--glass) {
+  .lc-button--glass, .lc-icon-button--glass {
     --lc-button-bg: var(--_lc-glass-fill);
     --lc-button-ink: var(--foreground);
     --lc-button-hover-bg: initial;
@@ -129,56 +145,56 @@
   }
 
   /* The page's own fill, for a quiet control sitting on a card. */
-  :is(.lc-button--inset, .lc-icon-button--inset) {
+  .lc-button--inset, .lc-icon-button--inset {
     --lc-button-bg: var(--background);
     --lc-button-ink: var(--muted-foreground);
     --lc-button-hover-bg: color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-hover-ink));
     --lc-button-hover-ink: var(--foreground);
   }
 
-  .lc-icon-button, :is(.lc-button--outline, .lc-button--ghost, .lc-icon-button--outline, .lc-icon-button--ghost) {
-    @variant lc-disabled { --lc-button-bg: transparent; }
-  }
+  .lc-button--outline { @variant lc-disabled { --lc-button-bg: transparent; } }
+  .lc-button--ghost { @variant lc-disabled { --lc-button-bg: transparent; } }
+  .lc-icon-button--outline { @variant lc-disabled { --lc-button-bg: transparent; } }
+  .lc-icon-button--ghost { @variant lc-disabled { --lc-button-bg: transparent; } }
 
-  :is(.lc-icon-button--primary, .lc-icon-button--secondary, .lc-icon-button--glass, .lc-icon-button--inset) {
-    @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent); }
-  }
+  .lc-icon-button--primary { @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent); } }
+  .lc-icon-button--secondary { @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent); } }
+  .lc-icon-button--glass { @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent); } }
+  .lc-icon-button--inset { @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 10%, transparent); } }
 
   /* tone: :destructive. A solid button turns solid red; the quieter variants keep their weight and
      take destructive ink, on a soft red fill where they have one. */
-  :is(.lc-button--destructive, .lc-icon-button--destructive) {
+  .lc-button--destructive, .lc-icon-button--destructive {
     --lc-button-bg: var(--destructive-solid);
     --lc-button-ink: var(--destructive-foreground);
   }
 
-  :is(.lc-button--destructive, .lc-icon-button--destructive):is(
-      .lc-button--secondary, .lc-button--outline, .lc-button--ghost, .lc-button--glass, .lc-button--inset,
-      .lc-icon-button--secondary, .lc-icon-button--outline, .lc-icon-button--ghost, .lc-icon-button--glass, .lc-icon-button--inset
-    ) {
+  .lc-button--destructive:is(.lc-button--secondary, .lc-button--outline, .lc-button--ghost, .lc-button--glass, .lc-button--inset),
+  .lc-icon-button--destructive:is(.lc-icon-button--secondary, .lc-icon-button--outline, .lc-icon-button--ghost, .lc-icon-button--glass, .lc-icon-button--inset) {
     --lc-button-ink: var(--destructive);
     --lc-button-hover-ink: var(--destructive);
   }
 
-  :is(.lc-button--destructive.lc-button--secondary, .lc-icon-button--destructive.lc-icon-button--secondary) {
+  .lc-button--destructive.lc-button--secondary, .lc-icon-button--destructive.lc-icon-button--secondary {
     --lc-button-bg: color-mix(in oklab, var(--destructive) 12%, var(--background));
   }
 
-  :is(.lc-button--destructive.lc-button--outline, .lc-icon-button--destructive.lc-icon-button--outline) {
+  .lc-button--destructive.lc-button--outline, .lc-icon-button--destructive.lc-icon-button--outline {
     --lc-button-bg: transparent;
 
     border-color: color-mix(in oklab, var(--destructive) 32%, var(--border));
   }
 
-  :is(.lc-button--destructive.lc-button--ghost, .lc-icon-button--destructive.lc-icon-button--ghost) {
+  .lc-button--destructive.lc-button--ghost, .lc-icon-button--destructive.lc-icon-button--ghost {
     --lc-button-bg: transparent;
     --lc-button-hover-bg: color-mix(in oklab, var(--destructive) 12%, var(--background));
   }
 
-  :is(.lc-button--destructive.lc-button--glass, .lc-icon-button--destructive.lc-icon-button--glass) {
+  .lc-button--destructive.lc-button--glass, .lc-icon-button--destructive.lc-icon-button--glass {
     --lc-button-bg: var(--_lc-glass-fill);
   }
 
-  :is(.lc-button--destructive.lc-button--inset, .lc-icon-button--destructive.lc-icon-button--inset) {
+  .lc-button--destructive.lc-button--inset, .lc-icon-button--destructive.lc-icon-button--inset {
     --lc-button-bg: var(--background);
   }
 

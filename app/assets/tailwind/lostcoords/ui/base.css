@@ -11,7 +11,7 @@
     line-height: 1.5;
   }
 
-  :is(h1, h2, h3, h4, h5) {
+  h1, h2, h3, h4, h5 {
     font-family: var(--font-display);
     line-height: 1.2;
     color: var(--foreground);
@@ -24,24 +24,24 @@
   /* Japanese (W3C JLReq, the Digital Agency's DADS), in a Japanese page or a lang="ja" passage:
      text tracks 0.02em, paragraphs run at 1.7 and headings at 1.4. One-line UI keeps body's 1.5 or
      its role's leading. */
-  :where(body, [lang]:not(html)):lang(ja) { letter-spacing: 0.02em; }
+  :where(body):lang(ja), :where([lang]:not(html)):lang(ja) { letter-spacing: 0.02em; }
   :where(p):lang(ja) { line-height: 1.7; }
-  :where(h1, h2, h3, h4, h5):lang(ja) { line-height: 1.4; letter-spacing: 0; }
+  :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja) { line-height: 1.4; letter-spacing: 0; }
 
   /* Japanese line breaking: no line starts with a small kana or closing punctuation, a paragraph
      doesn't end on a line of one or two characters, and (in Chrome) a heading breaks between
      phrases. keep-all is no stand-in: it breaks only at spaces and 、。, so a sentence with no 、
      runs out of its box. */
-  :where(p, li, h1, h2, h3, h4, h5):lang(ja) { line-break: strict; }
-  :where(p, li, dd, figcaption):lang(ja) { text-wrap-style: pretty; }
+  :where(p):lang(ja), :where(li):lang(ja), :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja) { line-break: strict; }
+  :where(p):lang(ja), :where(li):lang(ja), :where(dd):lang(ja), :where(figcaption):lang(ja) { text-wrap-style: pretty; }
 
   @supports (word-break: auto-phrase) {
-    :where(h1, h2, h3, h4, h5):lang(ja) { word-break: auto-phrase; }
+    :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja) { word-break: auto-phrase; }
   }
 
   /* No double-tap zoom delay on controls, and no grey flash on a tap: controls draw their own
      press state. */
-  :is(a, button, input, textarea, select, summary, [tabindex]) {
+  a, button, input, textarea, select, summary, [tabindex] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
@@ -87,13 +87,16 @@
   }
 
   /* The page doesn't scroll behind a modal dialog: it stays where it is, so window.scrollY stays
-     true. A panel tied to its trigger in CSS (data-lc-page-scrolls) scrolls with the page, so the
-     page goes on scrolling behind it. The gutter keeps the page's width when the scrollbar goes. */
+     true. The dismiss stack sets data-lc-scroll-lock while a modal is open, except for a panel tied
+     to its trigger in CSS (data-lc-page-scrolls), which scrolls with the page. An html:has(dialog:modal)
+     would re-check the whole document whenever a dialog opens or enters the page. The gutter keeps
+     the page's width when the scrollbar goes. */
   html { scrollbar-gutter: stable; }
-  html:has(dialog:modal:not([data-lc-page-scrolls])), html[data-lc-scroll-lock] { overflow: hidden; }
+  html[data-lc-scroll-lock] { overflow: hidden; }
 
   /* Fixed boxes are placed in the viewport less that gutter, and where a scrollbar takes room
      (Windows, Linux) a backdrop would leave it an undimmed strip. The backdrop reaches past it to
-     the window's edges: 100vw is the whole window. */
-  ::backdrop { inset-inline: calc(100% - 100vw); }
+     the window's edges: 100vw is the whole window. A dialog's and a popover's: a bare ::backdrop
+     would be tried on every element. */
+  :where(dialog)::backdrop, :where([popover])::backdrop { inset-inline: calc(100% - 100vw); }
 }

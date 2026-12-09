@@ -120,7 +120,11 @@ html[data-theme="dark"] {
 /* Palette picker: one diagonal band per palette, fixed to the viewport. Each
    band spans --a to --b across and --t0 to --t1 down, as fractions of the
    height, so a band can grow along its own diagonal or slide sideways. */
+
+/* It opens with showModal() of its own, outside the kit's dismiss stack, so it locks the page's
+   scroll itself, as the kit does for its modals (html[data-lc-scroll-lock]). */
 html[data-palette-split-open] {
+  overflow: hidden;
   overscroll-behavior: none;
 }
 

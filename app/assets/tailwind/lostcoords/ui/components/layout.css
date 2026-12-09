@@ -98,7 +98,11 @@
       clip-path: inset(50%);
       white-space: nowrap;
 
-      & > :not(.lc-heading) { display: none; }
+      /* The actions are hidden, so they take no focus; the heading alone is visible to a screen
+         reader. A rule on every child but the heading would be tried on every element. */
+      visibility: hidden;
+
+      & > .lc-heading { visibility: visible; }
     }
   }
 }

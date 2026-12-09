@@ -3,7 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-dock lc-dock--until-lg lc-dock--until-md lc-dock--until-sm], controllers: %w[lc-dock],
       slots: %w[dock dock-action dock-action-icon dock-action-label dock-actions dock-button dock-menu dock-scrim],
-      variables: %w[--lc-dock-bottom --lc-dock-edge --lc-dock-room --lc-dock-size]
+      variables: %w[--lc-dock-bottom --lc-dock-edge --lc-dock-room --lc-dock-size], attributes: %w[data-lc-dock]
     option :until, "The breakpoint from which it hides, or false for a dock at every width", [ :sm, :md, :lg, false ]
     option :transition_name, "Names it for a view transition while one runs (see lc_app_header)"
     argument :attributes, "lc_nav_list's options; label: names the navigation", only: :nav

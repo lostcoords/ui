@@ -26,9 +26,6 @@
   }
 
   .lc-input:where(:not(.lc-input--plain)), .lc-textarea, .lc-select select, .lc-select-group select {
-    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
-
     &[aria-invalid="true"] {
       border-color: var(--destructive);
       box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
@@ -39,6 +36,50 @@
       background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
       cursor: default;
     }
+  }
+
+  /* The states with no attribute of their own, once per kind of field: nested under the list above
+     they would be an :is() list, which Chromium tries on every element. Each selector weighs a class
+     and an element, as the list did, so the filled variants below still lose to them. */
+  input.lc-input:where(:not(.lc-input--plain)) {
+    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+
+    @variant lc-disabled {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
+       and says it was filled with a tint. */
+    &:autofill {
+      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
+      -webkit-text-fill-color: var(--foreground);
+    }
+  }
+
+  textarea.lc-textarea {
+    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+
+    @variant lc-disabled {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
+       and says it was filled with a tint. */
+    &:autofill {
+      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
+      -webkit-text-fill-color: var(--foreground);
+    }
+  }
+
+  :is(.lc-select, .lc-select-group) select {
+    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
 
     @variant lc-disabled {
       background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
@@ -78,14 +119,14 @@
       &:autofill { -webkit-text-fill-color: var(--foreground); }
     }
 
-    & :is([data-slot="input-leading"], [data-slot="input-trailing"]) {
+    & [data-slot="input-leading"], & [data-slot="input-trailing"] {
       display: inline-flex;
       flex-shrink: 0;
       align-items: center;
       color: var(--muted-foreground);
       pointer-events: none;
 
-      & :is(a, button, input, select, label) { pointer-events: auto; }
+      & a, & button, & input, & select, & label { pointer-events: auto; }
       & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
     }
 
@@ -112,10 +153,23 @@
 
   /* The filled pill: a search field inside a picker or a sheet. It takes the tile fill, so it shows
      on a card too. */
-  :is(.lc-input--filled, .lc-input-group--filled) {
+  .lc-input--filled, .lc-input-group--filled {
     border-color: transparent;
     border-radius: --theme(--radius-pill inline);
     background: var(--lc-tile-bg, var(--muted));
+  }
+
+  .lc-input--filled {
+    @variant lc-enabled {
+      &:hover:not([aria-invalid="true"]) {
+        border-color: transparent;
+        background: var(--accent);
+      }
+    }
+  }
+
+  .lc-input-group--filled {
+    padding-inline-end: --spacing(4);
 
     @variant lc-enabled {
       &:hover:not([aria-invalid="true"]) {
@@ -126,7 +180,6 @@
   }
 
   .lc-input-group:has([data-slot="input-leading"]) { padding-inline-start: --spacing(3.5); }
-  .lc-input-group--filled { padding-inline-end: --spacing(4); }
   .lc-input-group--filled:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: transparent; background: var(--accent); }
 
   /* Text and nothing else, for a control in a row that draws the focus ring itself. */

@@ -16,22 +16,22 @@
 
   /* Chips and filled select triggers rest on --accent on the page (toggle.css). A filled surface
      takes them one step darker, so they stand off it; a page-coloured card is the page. */
-  :where(dialog, [popover], .lc-card, .lc-list-group, .lc-list-row) { --lc-pill-bg: var(--secondary); }
+  :where(dialog), :where([popover]), :where(.lc-card), :where(.lc-list-group), :where(.lc-list-row) { --lc-pill-bg: var(--secondary); }
   :where(.lc-card--page) { --lc-pill-bg: initial; }
 
   /* The kit's squircles. Component files write a radius or a named space as
      --theme(--radius-xl inline): the token's formula lands in the rule, so it follows a --radius
      or --spacing set on any ancestor and grows with --_lc-squircle here. */
   @supports (corner-shape: squircle) {
-    :is(
-        .lc-icon-button--square, .lc-select-trigger--field, .lc-card, .lc-alert, .lc-badge:not(.lc-badge--pill),
-        .lc-icon-badge:not(.lc-icon-badge--circle, .lc-icon-badge--plain),
-        .lc-input:not(.lc-input--filled, .lc-input--plain), .lc-input-group:not(.lc-input-group--filled), .lc-textarea, .lc-select select,
-        button.lc-emoji-picker-choice:not([aria-pressed]),
-        .lc-choice--card, .lc-list-group, .lc-row-link, .lc-panel, .lc-menu-item,
-        .lc-pager:not(.lc-pager--icons) > a, [data-slot="docs-shell-menu"] > .lc-collapsible,
-        .lc-toggle-group--segmented, .lc-toggle-group--segmented :is([data-slot="toggle-group-item"], [role="tab"])
-      ) {
+    /* A plain list, not :is(): Chromium files each selector under its class, and nothing else in this
+       layer sets these, so the lower specificity changes nothing. */
+    .lc-icon-button--square, .lc-select-trigger--field, .lc-card, .lc-alert, .lc-badge:not(.lc-badge--pill),
+    .lc-icon-badge:not(.lc-icon-badge--circle, .lc-icon-badge--plain),
+    .lc-input:not(.lc-input--filled, .lc-input--plain), .lc-input-group:not(.lc-input-group--filled), .lc-textarea, .lc-select select,
+    button.lc-emoji-picker-choice:not([aria-pressed]),
+    .lc-choice--card, .lc-list-group, .lc-row-link, .lc-panel, .lc-menu-item,
+    .lc-pager:not(.lc-pager--icons) > a, [data-slot="docs-shell-menu"] > .lc-collapsible,
+    .lc-toggle-group--segmented, .lc-toggle-group--segmented [data-slot="toggle-group-item"], .lc-toggle-group--segmented [role="tab"] {
       --_lc-squircle: 1.333;
       corner-shape: squircle;
     }
@@ -48,7 +48,11 @@
 }
 
 @layer components.lc-context {
-  :root:active-view-transition :is(.lc-app-header, .lc-dock, .lc-nav-list) { view-transition-name: var(--_lc-transition-name, none); }
+  /* One rule each: Lightning CSS wraps a list holding a pseudo-class it doesn't know in :is(), which
+     Chromium can't file under a class. */
+  :root:active-view-transition .lc-app-header { view-transition-name: var(--_lc-transition-name, none); }
+  :root:active-view-transition .lc-dock { view-transition-name: var(--_lc-transition-name, none); }
+  :root:active-view-transition .lc-nav-list { view-transition-name: var(--_lc-transition-name, none); }
   :root:active-view-transition .lc-nav-list > [data-slot="nav-indicator"] { view-transition-name: var(--_lc-nav-indicator-transition-name, none); }
 }
 
@@ -58,9 +62,9 @@
    scrolled: place() sets where it starts and the page's scroll range when the panel opens, and the
    scroll drives the rest. The sides reach past the panel so its shadow stays.
 
-   The scroll-driven animation runs on the panel's parent, which the panel inherits from: a closing
-   panel waits for its own animations to finish before it leaves, and one driven by the scroll never
-   does. */
+   The scroll-driven animation runs on the panel's parent (data-lc-anchor-clip-host), which the
+   panel inherits from: a closing panel waits for its own animations to finish before it leaves, and
+   one driven by the scroll never does. */
 @property --_lc-anchor-scroll-progress {
   syntax: "<number>";
   inherits: true;
@@ -74,7 +78,7 @@
 
 @layer components.lc-context {
   @supports (animation-timeline: scroll()) {
-    :has(> [data-lc-anchor-clipped]) {
+    [data-lc-anchor-clip-host]:has(> [data-lc-anchor-clipped]) {
       animation: lc-anchor-scroll-progress linear both;
       animation-timeline: scroll(root block);
     }

@@ -1,10 +1,11 @@
-/* lc_app_header: the page's sticky header. While one is on the page, --lc-sticky-offset is the
-   room it takes (sticky columns start below it) and the page's scroll padding clears it, so an
-   anchor or a focused control never lands under the bar. A taller header sets --lc-sticky-offset
-   itself. */
+/* lc_app_header: the page's sticky header. While one is in the body, or in an element directly in
+   it, --lc-sticky-offset is the room it takes (sticky columns start below it) and the page's scroll
+   padding clears it, so an anchor or a focused control never lands under the bar. A taller header,
+   or one deeper in the page, sets --lc-sticky-offset itself. The depth is fixed so the root's :has()
+   checks two levels: one that searched the whole page would run again on almost any change to it. */
 @layer theme {
   :root { scroll-padding-block-start: var(--lc-sticky-offset, 0); }
-  :root:has(.lc-app-header) { --lc-sticky-offset: calc(max(--spacing(3), env(safe-area-inset-top)) + --spacing(17)); }
+  :root:has(> body > .lc-app-header, > body > * > .lc-app-header) { --lc-sticky-offset: calc(max(--spacing(3), env(safe-area-inset-top)) + --spacing(17)); }
 }
 
 /* Whether the page has scrolled: 0 at its top, 1 once it has scrolled 8px, switched by a

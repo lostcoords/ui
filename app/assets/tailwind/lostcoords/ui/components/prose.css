@@ -23,9 +23,17 @@
 
   /* At no specificity, so a class on an element in prose wins whatever the order. */
   :where(.lc-prose) {
-    & :where(p, ul, ol, dl, blockquote, pre, table, figure, hr, img, picture, video):not(:where(.not-prose, .not-prose *)) { margin-block: var(--_lc-prose-flow) 0; }
+    /* One :where() per element: Chromium files each selector under its element, where a :where()
+       list would be tried on every element of the page. */
+    & :where(p):not(:where(.not-prose, .not-prose *)), & :where(ul):not(:where(.not-prose, .not-prose *)), & :where(ol):not(:where(.not-prose, .not-prose *)),
+    & :where(dl):not(:where(.not-prose, .not-prose *)), & :where(blockquote):not(:where(.not-prose, .not-prose *)), & :where(pre):not(:where(.not-prose, .not-prose *)),
+    & :where(table):not(:where(.not-prose, .not-prose *)), & :where(figure):not(:where(.not-prose, .not-prose *)), & :where(hr):not(:where(.not-prose, .not-prose *)),
+    & :where(img):not(:where(.not-prose, .not-prose *)), & :where(picture):not(:where(.not-prose, .not-prose *)), & :where(video):not(:where(.not-prose, .not-prose *)) {
+      margin-block: var(--_lc-prose-flow) 0;
+    }
 
-    & :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
+    & :where(h1):not(:where(.not-prose, .not-prose *)), & :where(h2):not(:where(.not-prose, .not-prose *)),
+    & :where(h3):not(:where(.not-prose, .not-prose *)), & :where(h4):not(:where(.not-prose, .not-prose *)) {
       margin-block: calc(var(--_lc-prose-flow) * 1.6) 0;
       color: var(--foreground);
       font-family: var(--font-display, inherit);
@@ -33,13 +41,14 @@
       line-height: var(--lc-reading-heading-leading, 1.25);
       text-wrap: balance;
 
-      &:lang(ja) {
-        line-height: var(--lc-reading-heading-leading, 1.4);
-        letter-spacing: normal;
-        word-break: auto-phrase;
-      }
+      & + p, & + ul, & + ol { margin-block-start: calc(var(--_lc-prose-flow) * 0.5); }
+    }
 
-      & + :is(p, ul, ol) { margin-block-start: calc(var(--_lc-prose-flow) * 0.5); }
+    & :where(h1):not(:where(.not-prose, .not-prose *)):lang(ja), & :where(h2):not(:where(.not-prose, .not-prose *)):lang(ja),
+    & :where(h3):not(:where(.not-prose, .not-prose *)):lang(ja), & :where(h4):not(:where(.not-prose, .not-prose *)):lang(ja) {
+      line-height: var(--lc-reading-heading-leading, 1.4);
+      letter-spacing: normal;
+      word-break: auto-phrase;
     }
 
     & :where(h1):not(:where(.not-prose, .not-prose *)) {
@@ -54,7 +63,16 @@
 
     & :where(h3):not(:where(.not-prose, .not-prose *)) { font-size: 1.25em; }
 
-    & > :where(:first-child):not(:where(.not-prose, .not-prose *)) { margin-block-start: 0; }
+    /* The first block has no space above it. The elements named are the ones these rules give a top
+       margin; a :first-child of any element would be tried on every element of the page. */
+    & > :where(p:first-child):not(:where(.not-prose, .not-prose *)), & > :where(ul:first-child):not(:where(.not-prose, .not-prose *)), & > :where(ol:first-child):not(:where(.not-prose, .not-prose *)),
+    & > :where(dl:first-child):not(:where(.not-prose, .not-prose *)), & > :where(blockquote:first-child):not(:where(.not-prose, .not-prose *)), & > :where(pre:first-child):not(:where(.not-prose, .not-prose *)),
+    & > :where(table:first-child):not(:where(.not-prose, .not-prose *)), & > :where(figure:first-child):not(:where(.not-prose, .not-prose *)), & > :where(hr:first-child):not(:where(.not-prose, .not-prose *)),
+    & > :where(img:first-child):not(:where(.not-prose, .not-prose *)), & > :where(picture:first-child):not(:where(.not-prose, .not-prose *)), & > :where(video:first-child):not(:where(.not-prose, .not-prose *)),
+    & > :where(h1:first-child):not(:where(.not-prose, .not-prose *)), & > :where(h2:first-child):not(:where(.not-prose, .not-prose *)), & > :where(h3:first-child):not(:where(.not-prose, .not-prose *)),
+    & > :where(h4:first-child):not(:where(.not-prose, .not-prose *)) {
+      margin-block-start: 0;
+    }
 
     & :where(a):not(:where(.not-prose, .not-prose *)) {
       color: var(--primary);
@@ -69,7 +87,7 @@
       text-decoration: none;
     }
 
-    & :where(strong, dt, th):not(:where(.not-prose, .not-prose *)) {
+    & :where(strong):not(:where(.not-prose, .not-prose *)), & :where(dt):not(:where(.not-prose, .not-prose *)), & :where(th):not(:where(.not-prose, .not-prose *)) {
       color: var(--foreground);
       font-weight: 600;
     }
@@ -89,7 +107,7 @@
       padding-inline-start: 0.375em;
 
       &::marker { color: var(--muted-foreground); }
-      & > :is(p, ul, ol) { margin-block-start: calc(var(--_lc-prose-flow) * 0.5); }
+      & > p, & > ul, & > ol { margin-block-start: calc(var(--_lc-prose-flow) * 0.5); }
     }
 
     & :where(dd):not(:where(.not-prose, .not-prose *)) {
@@ -113,10 +131,24 @@
 
       & > p:first-of-type::before { content: open-quote; }
       & > p:last-of-type::after { content: close-quote; }
-      & > :first-child { margin-block-start: 0; }
+      & > :where(p):first-child, & > :where(ul):first-child, & > :where(ol):first-child,
+      & > :where(dl):first-child, & > :where(blockquote):first-child, & > :where(pre):first-child,
+      & > :where(table):first-child, & > :where(figure):first-child, & > :where(hr):first-child,
+      & > :where(img):first-child, & > :where(picture):first-child, & > :where(video):first-child,
+      & > :where(h1):first-child, & > :where(h2):first-child, & > :where(h3):first-child,
+      & > :where(h4):first-child {
+        margin-block-start: 0;
+      }
     }
 
-    & :where(figure > *):not(:where(.not-prose, .not-prose *)) { margin-block: 0; }
+    & :where(figure > p):not(:where(.not-prose, .not-prose *)), & :where(figure > ul):not(:where(.not-prose, .not-prose *)), & :where(figure > ol):not(:where(.not-prose, .not-prose *)),
+    & :where(figure > dl):not(:where(.not-prose, .not-prose *)), & :where(figure > blockquote):not(:where(.not-prose, .not-prose *)), & :where(figure > pre):not(:where(.not-prose, .not-prose *)),
+    & :where(figure > table):not(:where(.not-prose, .not-prose *)), & :where(figure > figure):not(:where(.not-prose, .not-prose *)), & :where(figure > hr):not(:where(.not-prose, .not-prose *)),
+    & :where(figure > img):not(:where(.not-prose, .not-prose *)), & :where(figure > picture):not(:where(.not-prose, .not-prose *)), & :where(figure > video):not(:where(.not-prose, .not-prose *)),
+    & :where(figure > h1):not(:where(.not-prose, .not-prose *)), & :where(figure > h2):not(:where(.not-prose, .not-prose *)), & :where(figure > h3):not(:where(.not-prose, .not-prose *)),
+    & :where(figure > h4):not(:where(.not-prose, .not-prose *)), & :where(figure > figcaption):not(:where(.not-prose, .not-prose *)) {
+      margin-block: 0;
+    }
 
     & :where(figcaption):not(:where(.not-prose, .not-prose *)) {
       margin-block-start: 0.857em;
@@ -170,7 +202,7 @@
       vertical-align: baseline;
     }
 
-    & :where(:is(th, td):first-child):not(:where(.not-prose, .not-prose *)) { padding-inline-start: 0; }
-    & :where(:is(th, td):last-child):not(:where(.not-prose, .not-prose *)) { padding-inline-end: 0; }
+    & :where(th:first-child):not(:where(.not-prose, .not-prose *)), & :where(td:first-child):not(:where(.not-prose, .not-prose *)) { padding-inline-start: 0; }
+    & :where(th:last-child):not(:where(.not-prose, .not-prose *)), & :where(td:last-child):not(:where(.not-prose, .not-prose *)) { padding-inline-end: 0; }
   }
 }

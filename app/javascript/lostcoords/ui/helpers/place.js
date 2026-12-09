@@ -103,7 +103,7 @@ let anchors = 0
 export function place(panel, anchor, options = {}) {
   const opening = (openings.get(panel) ?? 0) + 1
   openings.set(panel, opening)
-  delete panel.dataset.lcAnchorClipped
+  markClipped(panel, false)
   const tied = anchorsWork()
   const name = `--_lc-anchor-${++anchors}`
   const anchorName = anchor.style.anchorName
@@ -179,7 +179,7 @@ export function place(panel, anchor, options = {}) {
       Promise.allSettled(exits.map((animation) => animation.finished)).then(() => {
         if (openings.get(panel) !== opening || panel.matches(":popover-open, [open]")) return
         for (const property of [...PLACE, ...CLIP]) panel.style.removeProperty(property)
-        delete panel.dataset.lcAnchorClipped
+        markClipped(panel, false)
         if (panel.matches("dialog")) delete panel.dataset.placed
       })
     })
@@ -193,7 +193,7 @@ export function place(panel, anchor, options = {}) {
 // scroll moves it from there.
 function clip(panel, edges, panelTop, panelBottom) {
   if (!edges.clips) {
-    delete panel.dataset.lcAnchorClipped
+    markClipped(panel, false)
     return
   }
   const scroller = document.scrollingElement
@@ -204,5 +204,20 @@ function clip(panel, edges, panelTop, panelBottom) {
     "--_lc-anchor-scroll-range",
     `${scroller.scrollHeight - scroller.clientHeight}px`,
   )
-  panel.dataset.lcAnchorClipped = ""
+  markClipped(panel, true)
+}
+
+// The animation that moves the cut runs on the panel's parent, which is marked too
+// (data-lc-anchor-clip-host): a rule matched by what an element contains and nothing else would be
+// tried on every element of the page.
+function markClipped(panel, clipped) {
+  const host = panel.parentElement
+  if (clipped) {
+    panel.dataset.lcAnchorClipped = ""
+    if (host) host.dataset.lcAnchorClipHost = ""
+    return
+  }
+  delete panel.dataset.lcAnchorClipped
+  if (host && !host.querySelector(":scope > [data-lc-anchor-clipped]"))
+    delete host.dataset.lcAnchorClipHost
 }

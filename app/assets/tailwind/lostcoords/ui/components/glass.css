@@ -50,11 +50,17 @@
     --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
 
     /* exception: only phones set the fill; from sm up a host's --lc-glass-fill shows through. */
-    @variant max-sm {
-      --lc-glass-fill: var(--background);
+    @variant max-sm { --lc-glass-fill: var(--background); }
+  }
 
-      @variant dark { --lc-glass-fill: var(--accent); }
-    }
+  /* Dark lifts to --accent, once per class: nested under the list, the dark variant would make the
+     selector an :is() list, which Chromium tries on every element. */
+  .lc-glass--menu {
+    @variant max-sm { @variant dark { --lc-glass-fill: var(--accent); } } /* exception: as above */
+  }
+
+  .lc-glass--picker {
+    @variant max-sm { @variant dark { --lc-glass-fill: var(--accent); } } /* exception: as above */
   }
 
   .lc-glass--hud {

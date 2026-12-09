@@ -22,9 +22,9 @@
   border-radius: --theme(--radius-pill inline);
   mask-image: none;
 
-  /* Room for an lc_dock's button while an lc_dock is on the page, shown or not, so the tabs keep one
-     width as the button comes and goes. */
-  :root:has(.lc-dock) &:not(.lc-dock > *) {
+  /* Room for an lc_dock's button while an lc_dock is on the page, shown or not (html[data-lc-dock],
+     helpers/dock_room), so the tabs keep one width as the button comes and goes. */
+  :root[data-lc-dock~="button"] &:not(.lc-dock > *) {
     inset-inline-end: calc(var(--lc-dock-edge) + var(--lc-dock-size) + --spacing(3));
   }
 
@@ -194,7 +194,7 @@
 
     /* Squircles, except in a dock, whose links are pills. */
     @supports (corner-shape: squircle) {
-      & :is([data-slot="nav-link"], [data-slot="nav-indicator"]) {
+      & [data-slot="nav-link"], & [data-slot="nav-indicator"] {
         --_lc-squircle: 1.333;
 
         corner-shape: squircle;

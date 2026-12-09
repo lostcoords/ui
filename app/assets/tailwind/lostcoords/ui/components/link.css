@@ -38,16 +38,20 @@
 /* A card or list row with a stretched link is that link's target: it shows the focus ring and the
    hover, and its other links and controls stay above the link. */
 @layer components.lc-context {
-  :is(.lc-card, .lc-list-row):has(.lc-link--stretch) {
+  /* Plain lists, so Chromium files each selector under its class or element. */
+  .lc-card:has(.lc-link--stretch), .lc-list-row:has(.lc-link--stretch) {
     position: relative;
 
-    &:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring; }
-
-    & :is(a, button, input, select, textarea, label, summary):not(.lc-link--stretch) {
+    & a:not(.lc-link--stretch), & button:not(.lc-link--stretch), & input:not(.lc-link--stretch),
+    & select:not(.lc-link--stretch), & textarea:not(.lc-link--stretch), & label:not(.lc-link--stretch),
+    & summary:not(.lc-link--stretch) {
       position: relative;
       z-index: 1;
     }
   }
+
+  .lc-card:has(.lc-link--stretch):has(.lc-link--stretch:focus-visible),
+  .lc-list-row:has(.lc-link--stretch):has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring; }
 
   .lc-card:has(.lc-link--stretch) {
     transition-property: background-color, box-shadow, translate;

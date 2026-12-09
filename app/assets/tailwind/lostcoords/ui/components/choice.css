@@ -3,7 +3,9 @@
    --primary-foreground. The mark is a mask, so it takes its colour from the theme. Forced-colors
    mode shows the browser's own controls. */
 @layer components.lc {
-  :is(.lc-checkbox, .lc-radio) {
+  /* :where(input) costs no specificity and is what Chromium files these rules under; an :is() list
+     alone, and every state nested in one, is tried on every element of the page. */
+  :where(input):is(.lc-checkbox, .lc-radio) {
     appearance: none;
     display: inline-grid;
     flex: none;
@@ -108,7 +110,7 @@
   }
 
   /* A control with no label around it dims itself; inside lc-choice the label dims once for both. */
-  :is(.lc-checkbox, .lc-radio, .lc-switch) {
+  :where(input):is(.lc-checkbox, .lc-radio, .lc-switch) {
     @variant lc-disabled { cursor: not-allowed; }
     @variant lc-pending { cursor: progress; }
 

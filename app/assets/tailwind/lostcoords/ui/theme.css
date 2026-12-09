@@ -338,7 +338,7 @@
     /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
        card or list group in a dialog still shows, and so do hover and pills on it. Each role is
        set here, since a role that points at another is resolved where it's set. */
-    & :where(dialog, [popover]) {
+    & :where(dialog), & :where([popover]) {
       --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
       --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
       --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
@@ -350,7 +350,7 @@
      headings take the Japanese stack. --font-display is set here too: it points at --font-sans,
      and a variable that points at another is resolved where it's set, so a passage would keep
      the page's display stack. */
-  :where(html, [lang]):lang(ja) {
+  :where(html):lang(ja), :where([lang]):lang(ja) {
     --font-sans: var(--font-japanese);
     --font-display: var(--font-japanese);
   }

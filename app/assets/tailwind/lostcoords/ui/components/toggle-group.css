@@ -26,9 +26,12 @@
     border-radius: --theme(--radius-2xl inline);
     background: var(--lc-toggle-track);
 
-    & > * { flex-grow: 1; }
+    /* Items are matched as :where([data-slot]) as well as by their slot or role: every item the kit
+       renders has a data-slot, and that attribute is something Chromium can file the rule under, where
+       a bare :is() list or * is tried on every element of the page. */
+    & > :where([data-slot]) { flex-grow: 1; }
 
-    & :is([data-slot="toggle-group-item"], [role="tab"]) {
+    & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
       position: relative;
       display: inline-flex;
       align-items: center;
@@ -99,7 +102,7 @@
 
       anchor-scope: --_lc-toggle-current;
 
-      & :is([data-slot="toggle-group-item"], [role="tab"]) {
+      & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
         @variant lc-selected { anchor-name: --_lc-toggle-current; }
       }
 
@@ -127,7 +130,7 @@
   }
 
   /* Each item's icon sits over its label. */
-  .lc-toggle-group--stacked :is([data-slot="toggle-group-item"], [role="tab"]) {
+  .lc-toggle-group--stacked :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
     flex-direction: column;
     gap: --spacing(0.5);
     block-size: auto;
@@ -151,7 +154,7 @@
 
     /* exception: the row of segments is the group; only a narrow one stacks them. */
     @variant @max-sm/lc-toggle {
-      & :is([data-slot="toggle-group-item"], [role="tab"]) {
+      & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
         flex-direction: column;
         gap: --spacing(0.5);
         block-size: auto;
@@ -175,7 +178,7 @@
 
     @apply lc-scroll-fade-x;
 
-    & > * { flex-shrink: 0; }
+    & > :where([data-slot]) { flex-shrink: 0; }
   }
 
   .lc-toggle-group--pills {
@@ -200,7 +203,7 @@
 
     @apply lc-scroll-fade-x lc-target-room;
 
-    & > * { flex-shrink: 0; }
+    & > :where([data-slot]) { flex-shrink: 0; }
 
     @variant motion-safe { scroll-behavior: smooth; }
   }
@@ -224,7 +227,7 @@
 
       @apply lc-target-room;
 
-      & > * { flex-shrink: 0; }
+      & > :where([data-slot]) { flex-shrink: 0; }
     }
   }
 }

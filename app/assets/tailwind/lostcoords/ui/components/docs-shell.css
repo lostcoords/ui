@@ -16,7 +16,7 @@
     @variant sm { padding-inline: --spacing(8); }
     @variant lg { padding-inline: --spacing(10); }
 
-    & > :is([data-slot="docs-shell-sidebar"], [data-slot="docs-shell-contents"]) {
+    & > [data-slot="docs-shell-sidebar"], & > [data-slot="docs-shell-contents"] {
       position: sticky;
       inset-block-start: var(--_lc-docs-shell-top);
       display: none;

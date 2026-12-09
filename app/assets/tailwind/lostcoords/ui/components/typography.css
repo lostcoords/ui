@@ -81,7 +81,7 @@
   /* The type roles read --tw-tracking first, so this wins over their tracking. Japanese headings
      take none; text tracks 0.02em, and its body and small roles run at 1.7 as DADS sets running
      text, while labels and captions keep their one-line leading. */
-  :is(.lc-heading, .lc-text):lang(ja) { line-break: strict; }
+  .lc-heading:lang(ja), .lc-text:lang(ja) { line-break: strict; }
 
   .lc-heading:lang(ja) {
     --tw-tracking: 0;

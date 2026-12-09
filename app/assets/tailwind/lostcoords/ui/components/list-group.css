@@ -14,7 +14,7 @@
     gap: --theme(--spacing-related inline);
     min-inline-size: 0;
 
-    & > :is([data-slot="list-heading"], [data-slot="list-footnote"]) {
+    & > [data-slot="list-heading"], & > [data-slot="list-footnote"] {
       margin: 0;
       padding-inline: --theme(--spacing-content inline);
       color: var(--muted-foreground);
@@ -84,7 +84,9 @@
   .lc-list-row--padding-none { padding: 0; }
 
   /* A row that is a link, or that holds a stretched link, presses like a menu item. */
-  a.lc-list-row, .lc-list-row:has(.lc-link--stretch) { @apply lc-row-press; }
+
+  /* The class is outside the :is(), so Chromium files the rule under it; the weight is the same. */
+  .lc-list-row:is(a, :has(.lc-link--stretch)) { @apply lc-row-press; }
   a.lc-list-row:focus-visible, .lc-list-row:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring-inset; }
 
   /* A row that deletes or leaves. */
@@ -205,11 +207,12 @@
       font-weight: 600;
 
       @apply bg-primary-soft;
-
-      & > [data-slot="list-check"] { visibility: visible; }
-
       @apply lc-selected-fill;
     }
+
+    /* The check follows the row's own input, so it is matched from that input: under :has() it would
+       put data-slot into what Chromium restyles whenever any :has() on the page changes. */
+    & > :checked ~ [data-slot="list-check"] { visibility: visible; }
 
     &:has(:focus-visible) { @apply lc-focus-ring-inset; }
 
