@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
-import { navigate } from "lostcoords/ui/helpers/roving_focus"
+import { navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 
 // The ARIA tabs pattern. Arrow keys move along the tab list and select as they go; Home and End
 // jump to the ends. The server renders its own selected tab, so a refresh's morph leaves the
@@ -29,11 +29,9 @@ export default class extends Controller {
   }
 
   show(tab) {
-    for (const candidate of this.tabTargets) {
-      const selected = candidate === tab
-      candidate.setAttribute("aria-selected", String(selected))
-      candidate.tabIndex = selected ? 0 : -1
-    }
+    for (const candidate of this.tabTargets)
+      candidate.setAttribute("aria-selected", String(candidate === tab))
+    rove(this.tabTargets, tab)
     // A tab is selected, so the tab list draws its sliding fill (lc_tabs renders it so too).
     const list = tab.closest('[role="tablist"]')
     if (list && !list.hasAttribute("data-lc-selected"))

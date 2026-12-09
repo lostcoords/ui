@@ -26,8 +26,13 @@ export function navigableItems(items) {
   )
 }
 
+// Writes only the tabindex that changes, so a move in a long list touches the old and the new stop:
+// each write restyles its item.
 export function rove(items, current) {
-  for (const item of items) item.tabIndex = item === current ? 0 : -1
+  for (const item of items) {
+    const tabindex = item === current ? "0" : "-1"
+    if (item.getAttribute("tabindex") !== tabindex) item.setAttribute("tabindex", tabindex)
+  }
 }
 
 export function navigate(

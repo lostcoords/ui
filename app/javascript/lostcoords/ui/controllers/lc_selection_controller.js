@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
-import { navigate } from "lostcoords/ui/helpers/roving_focus"
+import { navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 
 // A group of radio buttons: one selected at most. With no value nothing is selected, and the
 // first option is the Tab stop. Setting the value from outside (data-lc-selection-value-value)
@@ -35,10 +35,9 @@ export default class extends Controller {
     const stop = selected ?? this.options[0]
     if (this.element.hasAttribute("data-lc-selected") !== Boolean(selected))
       this.element.toggleAttribute("data-lc-selected", Boolean(selected))
-    for (const option of this.optionTargets) {
+    for (const option of this.optionTargets)
       option.setAttribute("aria-checked", String(option === selected))
-      option.tabIndex = option === stop ? 0 : -1
-    }
+    rove(this.optionTargets, stop)
   }
 
   select(event) {

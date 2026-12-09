@@ -29,16 +29,30 @@ class FakeElement {
   } = {}) {
     Object.assign(this, { tagName, type, disabled, inert, rendered, box, direction })
     this.textContent = label
-    this.attributes = { "aria-label": ariaLabel, "aria-disabled": ariaDisabled }
+    this.attributes = { "aria-label": ariaLabel, "aria-disabled": ariaDisabled, tabindex: null }
     this.parentElement = parent
     this.isContentEditable = false
-    this.tabIndex = 0
     this.focused = 0
+    this.writes = 0
   }
 
   getAttribute(name) {
     if (!(name in this.attributes)) throw new Error(`the stand-in has no attribute ${name}`)
     return this.attributes[name]
+  }
+
+  setAttribute(name, value) {
+    if (name !== "tabindex") throw new Error(`the stand-in cannot set ${name}`)
+    this.attributes[name] = String(value)
+    this.writes += 1
+  }
+
+  get tabIndex() {
+    return Number(this.attributes.tabindex ?? 0)
+  }
+
+  set tabIndex(value) {
+    this.setAttribute("tabindex", value)
   }
 
   closest(selector) {
@@ -595,6 +609,35 @@ describe("rove", () => {
     assert.deepEqual(
       items.map((item) => item.tabIndex),
       [-1, 0, -1],
+    )
+  })
+
+  // Each tabindex write restyles its item, which in a catalog of two thousand options was most of a
+  // move's cost.
+  test("a move writes the tabindex of the old and the new stop only", () => {
+    const items = Array.from({ length: 6 }, () => new FakeElement())
+    rove(items, items[1])
+    for (const item of items) item.writes = 0
+    rove(items, items[4])
+    assert.deepEqual(
+      items.map((item) => item.writes),
+      [0, 1, 0, 0, 1, 0],
+    )
+    rove(items, items[4])
+    assert.equal(
+      items.reduce((sum, item) => sum + item.writes, 0),
+      2,
+    )
+  })
+
+  // A button reads tabIndex 0 without the attribute; the stop is still written, since keepStop finds
+  // it by its attribute.
+  test("the stop is marked even where tabIndex already reads 0", () => {
+    const items = [new FakeElement(), new FakeElement()]
+    rove(items, items[0])
+    assert.deepEqual(
+      items.map((item) => item.getAttribute("tabindex")),
+      ["0", "-1"],
     )
   })
 })
