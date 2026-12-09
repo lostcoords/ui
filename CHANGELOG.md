@@ -2,6 +2,20 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## Unreleased
+
+- **A tooltip costs nothing until it is hovered or focused.** Every `lc_tooltip` carried its own
+  `lc-tooltip` Stimulus controller and four actions, so a list of 60 cards with three tooltips each
+  connected 180 controllers and bound 720 actions on every render, visit and Back. One set of
+  listeners on the document now shows every `.lc-tooltip`, whenever it was added, and the
+  tooltip's place is worked out only as it opens. Hover, keyboard focus, Escape, the pointer
+  crossing onto the tooltip, touch, the top layer and its placing are as before, and the block's
+  attributes are still only the trigger's `aria-describedby`. `import "lostcoords/ui"`, which a host
+  already makes, starts the listeners. The `lc-tooltip` controller, its actions and the
+  `data-lc-tooltip-target` attribute are gone, and the contract lists no `lc-tooltip` controller: a
+  host that replaced it with its own `app/javascript/controllers/lc_tooltip_controller.js`, or
+  selected `[data-controller~="lc-tooltip"]`, selects `.lc-tooltip` instead, and drops the file.
+
 ## 0.20.1
 
 - **An icon trigger takes `trigger_variant:`.** `lc_menu`, `lc_popover` and `lc_dialog` with

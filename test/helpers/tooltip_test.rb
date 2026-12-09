@@ -8,8 +8,6 @@ module Lostcoords::Ui
       content = tooltip.at_css("[data-slot=tooltip-content]")
 
       assert_equal "lc-tooltip", tooltip["class"]
-      assert_equal "lc-tooltip", tooltip["data-controller"]
-      assert_includes tooltip["data-action"], "focusin->lc-tooltip#show"
       assert_equal "true", content["aria-hidden"]
       assert_nil content["role"]
       assert_nil content["id"]
@@ -29,6 +27,25 @@ module Lostcoords::Ui
 
       named = render('<%= lc_tooltip("Hint", describes: true, id: "share-tip") do |tip| %><%= tag.button "Share", **tip %><% end %>')
       assert_equal "share-tip", named.at_css("button")["aria-describedby"]
+    end
+
+    # The document's listeners show every .lc-tooltip, so a tooltip carries no Stimulus wiring for
+    # Stimulus to connect, and a host's own controller on it is kept.
+    test "a tooltip carries no controller or actions of its own" do
+      html = render('<%= lc_tooltip("Copy link", data: { controller: "clipboard" }) do |tip| %><%= tag.button "Copy link", **tip %><% end %>')
+      tooltip = html.at_css("[data-slot=tooltip]")
+
+      assert_equal "clipboard", tooltip["data-controller"]
+      assert_nil tooltip["data-action"]
+      assert_empty html.css("*").flat_map { |node| node.attributes.keys.grep(/\Adata-lc-tooltip/) }
+    end
+
+    test "the block's attributes are the trigger's aria-describedby and nothing else" do
+      yielded = []
+      view.lc_tooltip("Hint") { |tip| yielded << tip; "" }
+      view.lc_tooltip("Hint", describes: true, id: "tip") { |tip| yielded << tip; "" }
+
+      assert_equal [ {}, { aria: { describedby: "tip" } } ], yielded
     end
 
     test "text and side are checked" do

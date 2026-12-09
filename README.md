@@ -45,10 +45,11 @@ lazyLoadControllersFrom("controllers", application)
 ```
 
 That is the whole install. `tailwindcss-rails` writes the stylesheet's path from the installed gem
-on every build. `import "lostcoords/ui"` makes `aria-disabled` controls ignore a click and routes
-Turbo's `data-turbo-confirm` through `lc_confirm_dialog`. The engine pins its controllers under your
-`controllers/*` key, so the loader registers them as `lc-dialog`, `lc-menu` and so on, each fetched
-the first time its `data-controller` appears. A file of yours with the same name, such as
+on every build. `import "lostcoords/ui"` makes `aria-disabled` controls ignore a click, shows every
+`lc_tooltip` from listeners on the document, and routes Turbo's `data-turbo-confirm` through
+`lc_confirm_dialog`. The engine pins its controllers under your `controllers/*` key, so the loader
+registers them as `lc-dialog`, `lc-menu` and so on, each fetched the first time its
+`data-controller` appears. A file of yours with the same name, such as
 `app/javascript/controllers/lc_dialog_controller.js`, replaces the kit's.
 
 Render two things once in the layout, before `</body>`:

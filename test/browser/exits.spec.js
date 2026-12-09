@@ -195,23 +195,43 @@ test.describe("exits", () => {
       expect(await exitsInPlace(page, open, "lc-menu")).toEqual({ shown: true, exiting: true })
     })
 
+    // The pointer enters and leaves through synthetic events, and the tooltip is read in the task
+    // right after the one its close delay ends in.
     test("a tooltip fades out when it closes", async ({ page }) => {
       await visit(page, "components/tooltip")
       await page.mouse.move(2, 2)
+      const content = ".lc-tooltip > [data-slot=tooltip-content]"
       await page.evaluate(() => {
-        const host = document.querySelector('[data-controller~="lc-tooltip"]')
-        window.Stimulus.getControllerForElementAndIdentifier(host, "lc-tooltip").show({
-          type: "mouseenter",
-          target: host,
-        })
+        const trigger = document.querySelector(".lc-tooltip > *")
+        trigger.dispatchEvent(
+          new MouseEvent("mouseover", { bubbles: true, relatedTarget: document.body }),
+        )
       })
-      const content = '[data-controller~="lc-tooltip"] [data-slot=tooltip-content]'
       await expect(page.locator(content).first()).toBeVisible()
       await settled(page)
-      expect(await exitsInPlace(page, content, "lc-tooltip")).toEqual({
-        shown: true,
-        exiting: true,
-      })
+      const exit = await page.evaluate(
+        (content) =>
+          new Promise((resolve) => {
+            const element = document.querySelector(content)
+            const trigger = element.parentElement.firstElementChild
+            trigger.dispatchEvent(
+              new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }),
+            )
+            setTimeout(() => {
+              const style = getComputedStyle(element)
+              resolve({
+                shown: style.display !== "none" && style.visibility !== "hidden",
+                exiting: element
+                  .getAnimations()
+                  .some((animation) =>
+                    ["opacity", "transform"].includes(animation.transitionProperty),
+                  ),
+              })
+            }, 100)
+          }),
+        content,
+      )
+      expect(exit).toEqual({ shown: true, exiting: true })
     })
   })
 })
