@@ -1,0 +1,8 @@
+<%# history: remembers the query of each result opened, on this device, and offers the recent ones while the field is empty. %>
+<%= lc_search label: "Search the team", placeholder: "Search people…", trigger_label: "Search people…", id: "EXAMPLE_ID-search", shortcut: nil, history: true, history_limit: 3 do %>
+  <%= lc_search_group "People" do %>
+    <%= lc_search_result "Alex Lee", "#alex-lee", detail: "Designer", icon: "user", keywords: "design" %>
+    <%= lc_search_result "Sam Kim", "#sam-kim", detail: "Developer", icon: "user", keywords: "engineering" %>
+    <%= lc_search_result "Rin Sato", "#rin-sato", detail: "Researcher", icon: "user", keywords: "research" %>
+  <% end %>
+<% end %>

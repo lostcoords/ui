@@ -156,7 +156,7 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | --- | --- |
 | Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
 | Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps`, `lc_avatar_upload`, `lc_rating`, `lc_tag_input`, `lc_combobox` |
-| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder`, `lc_kbd`, `lc_separator`, `lc_carousel`, `lc_progress`, `lc_meter` |
+| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder`, `lc_kbd`, `lc_separator`, `lc_carousel`, `lc_progress`, `lc_meter`, `lc_reveal` |
 | Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag`, `lc_stepper`, `lc_pagination` |
 | Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
@@ -534,7 +534,30 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
 A trigger, named by its text (`trigger_label:`), opens a full-screen search; `shortcut: "mod+k"`
 opens it from anywhere. With `src:` the server answers each query with `lc_search_group` and
 `lc_search_result` rows. With a block, the rows in it are filtered in the browser. Or handle
-`lc-search:query` yourself. A search that fails says so.
+`lc-search:query` yourself. A search that fails says so. `history: true` (or a localStorage key of
+your own) remembers the query of each result a person opens, on their device, and lists the last
+`history_limit:` (5) while the field is empty, ahead of the results: the arrows reach them, Enter
+searches one again, and Clear forgets them.
+
+### Share, resend and reveal
+
+```erb
+<%= lc_copy_button share: { title: @trip.name, url: trip_url(@trip) } %>
+<%= lc_button_to "Resend code", resend_code_path, available_at: @code.sent_at + 30.seconds %>
+<%= lc_reveal do %>…<% end %>
+```
+
+- `lc_copy_button share:` opens the device's share sheet where the browser has one and copies the
+  URL where it doesn't. Sharing dispatches `lc-copy:shared`; closing the sheet is no error.
+- `available_at:` on `lc_button` and `lc_button_to` holds the button back until that moment, which
+  the server gives so a reload keeps the wait. It is `aria-disabled` and reads "Resend code in
+  30 s" (`waiting_label:`, with `%{seconds}`); when the time runs out it enables itself and a
+  screen reader hears so. Without JavaScript it stays pressable, so keep the server's rate limit.
+- `lc_reveal` rises in as it scrolls into view, and under reduced motion is simply there. Behind it
+  is the in-view marker: `import "lostcoords/ui"` sets `data-lc-in-view` on any element with
+  `data-lc-in-view-watch` while it is on screen (`data-lc-in-view-threshold`, `-margin`, `-once`),
+  from one shared IntersectionObserver, and dispatches `lc-in-view:enter` and `:leave`. Style it with
+  `motion-safe:in-data-lc-in-view:…`, or play a clip on enter after checking reduced motion.
 
 ### Tables
 

@@ -3,7 +3,8 @@ module Lostcoords::Ui
     extend Component
     component helpers: %i[lc_button lc_button_link_to lc_button_to],
       classes: %w[lc-button lc-button--block lc-button--destructive lc-button--ghost lc-button--glass lc-button--inset lc-button--lg lc-button--outline lc-button--primary lc-button--secondary lc-button--sm lc-button-form],
-      slots: %w[button], variables: %w[--lc-button-bg --lc-button-hover-bg --lc-button-hover-ink --lc-button-ink]
+      slots: %w[button button-ready button-wait], variables: %w[--lc-button-bg --lc-button-hover-bg --lc-button-hover-ink --lc-button-ink],
+      attributes: %w[data-lc-available-at data-lc-available-label data-lc-available-status data-lc-waiting-label]
     argument :content, "Its text; or pass a block"
     argument :url, "Where it goes, as for link_to and button_to; with a block it is the first argument", only: %i[lc_button_link_to lc_button_to]
     option :variant, "How much it stands out", %i[primary secondary outline ghost glass inset]
@@ -14,15 +15,19 @@ module Lostcoords::Ui
     option :icon_position, "Which side of the content the icon sits on", %i[start end]
     flag :loading, "Disables it and marks it busy, with a spinner; it keeps its enabled look, so it does not flash grey", only: :lc_button
     option :form_attributes, "Attributes for button_to's form, which the kit gives display: contents", default: {}, only: :lc_button_to
+    option :available_at, "The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so", only: %i[lc_button lc_button_to]
+    option :waiting_label, "What it says while it waits, %{seconds} standing for the seconds left; \"<content> in %{seconds} s\" by default", only: %i[lc_button lc_button_to]
     removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
     removed :expanded_icon, "render the icon in the block", "0.18.0"
   end
 
   module ButtonHelper
     def lc_button(content = nil, **options, &content_block)
-      Button.parse(options) => [ { icon:, icon_position:, loading: } => look, attributes ]
+      Button.parse(options) => [ { icon:, icon_position:, loading:, available_at:, waiting_label: } => look, attributes ]
       root = lc_button_root(**look).merge(type: "button", disabled: (true if loading), aria: { busy: (true if loading) })
-      tag.button(lc_button_content(content, icon, icon_position, loading, &content_block), **lc_attributes(root, attributes))
+      content = lc_button_content(content, icon, icon_position, loading, &content_block)
+      root, content = lc_button_wait(root, content, available_at, waiting_label) if available_at
+      tag.button(content, **lc_attributes(root, attributes))
     end
 
     def lc_button_link_to(content = nil, url = nil, **options, &content_block)
@@ -35,10 +40,12 @@ module Lostcoords::Ui
     end
 
     def lc_button_to(content = nil, url = nil, **options, &content_block)
-      Button.parse(options, :lc_button_to) => [ { icon:, icon_position:, form_attributes: } => look, attributes ]
+      Button.parse(options, :lc_button_to) => [ { icon:, icon_position:, form_attributes:, available_at:, waiting_label: } => look, attributes ]
       url ||= content if content_block
-      attributes = lc_attributes(lc_button_root(**look), attributes)
-      button_to(lc_button_content((content unless content_block), icon, icon_position, &content_block), url, attributes.merge(form: lc_button_form(form_attributes)))
+      root = lc_button_root(**look)
+      content = lc_button_content((content unless content_block), icon, icon_position, &content_block)
+      root, content = lc_button_wait(root, content, available_at, waiting_label) if available_at
+      button_to(content, url, lc_attributes(root, attributes).merge(form: lc_button_form(form_attributes)))
     end
 
     private
@@ -55,6 +62,28 @@ module Lostcoords::Ui
         end
         content = capture(&content_block) if content_block
         safe_join((icon_position == :end && !loading ? [ content, glyph ] : [ glyph, content ]).compact)
+      end
+
+      # A button that can't be pressed until available_at. While it waits it is aria-disabled, so it
+      # stays focusable and its click does nothing, and it shows the waiting label in place of its
+      # content, which waits in a <template> (helpers/cooldown.js counts down and puts it back). The
+      # server renders the moment and the state at that moment, so a reload keeps the wait; without
+      # JavaScript the button still submits, and the server's rate limit is what holds it back.
+      def lc_button_wait(root, content, available_at, waiting_label)
+        at = available_at.to_time if available_at.is_a?(Time) || available_at.is_a?(DateTime)
+        raise ArgumentError, "available_at: must be a Time" unless at
+
+        label = strip_tags(content.to_s).squish
+        raise ArgumentError, "A button with available_at: needs a text content or waiting_label:" if label.empty? && waiting_label.blank?
+
+        waiting_label ||= lc_t("lostcoords.ui.button.waiting", label: label, seconds: "%{seconds}")
+        available = lc_t("lostcoords.ui.button.available", label: label.presence || waiting_label.gsub("%{seconds}", "").squish)
+        seconds = (at - Time.current).ceil
+        root = lc_attributes(root, { data: { lc_available_at: (at.to_r * 1000).round, lc_waiting_label: waiting_label, lc_available_label: available } })
+        return [ root, content ] unless seconds.positive?
+
+        waiting = tag.span(waiting_label.gsub("%{seconds}", seconds.to_s), data: { slot: "button-wait" })
+        [ lc_attributes(root, { aria: { disabled: true } }), waiting + tag.template(content, data: { slot: "button-ready" }) ]
       end
 
       def lc_button_form(form_attributes)

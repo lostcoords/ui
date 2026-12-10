@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module Search
     extend Component
     component classes: %w[lc-search lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger],
-      slots: %w[search search-cancel search-empty search-form search-panel search-results search-shortcut search-trigger],
+      slots: %w[search search-cancel search-empty search-form search-history search-history-clear search-history-header search-history-list search-panel search-recent search-results search-shortcut search-trigger],
       attributes: %w[data-lc-search-dismiss data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:query]
     option :label, "Names the dialog and the field", required: true
     option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"
@@ -12,6 +12,8 @@ module Lostcoords::Ui
     option :empty, "The note for a query with no results; %{query} stands for the query", default: -> { Support.t("lostcoords.ui.search.empty") }
     option :shortcut, "The page-wide key that opens it: a letter or digit with a modifier, mod being ⌘ on Apple platforms and Ctrl elsewhere; nil drops it", default: "mod+k", allow_nil: true
     option :id, "The dialog's id, for a page with two searches", default: "lc-search"
+    option :history, "Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under (\"lc-search:<id>\" for true)", [ false, true, String ]
+    option :history_limit, "How many recent queries history: keeps", [ Integer ], default: 5
     removed :prompt, "render the note in the block", "0.18.0"
     removed :trigger, "use trigger_label:", "0.18.0"
     # The names a shortcut's modifiers take in the hint a server renders.
@@ -46,8 +48,11 @@ module Lostcoords::Ui
     #
     # The block also renders what shows before anything is typed.
     def lc_search(**options, &block)
-      Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id: }, attributes ]
+      Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id:, history:, history_limit: }, attributes ]
       { label: label, trigger_label: trigger_label, param: param, id: id, empty: empty }.each { |name, value| lc_label!(value, name) }
+      raise ArgumentError, "history_limit: must be a positive number" unless history_limit.positive?
+      lc_label!(history, :history) if history.is_a?(String)
+      history = "lc-search:#{id}" if history == true
       placeholder ||= label
       lc_search_shortcut!(shortcut) if shortcut
 
@@ -56,8 +61,10 @@ module Lostcoords::Ui
       trigger = tag.button(safe_join([ lc_icon("magnifying-glass"), tag.span(trigger_label), hint ]), **lc_attributes({ class: "lc-search-trigger" }, attributes, required))
       root = { slot: "search", controller: "lc-search", action: "turbo:before-cache@document->lc-search#reset", lc_search_src_value: src, lc_search_param_value: param, lc_search_shortcut_value: shortcut,
         lc_search_empty_value: empty, lc_search_error_value: lc_t("lostcoords.ui.search.error"),
-        lc_search_one_value: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other_value: lc_t("lostcoords.ui.search.results.other", count: "%{count}") }
-      tag.div(trigger + lc_search_dialog(id, label, src, param, placeholder, (capture(&block) if block)), class: "lc-search-host", data: root)
+        lc_search_one_value: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other_value: lc_t("lostcoords.ui.search.results.other", count: "%{count}"),
+        lc_search_history_value: (history if history), lc_search_history_limit_value: (history_limit if history) }
+      history = lc_search_history(id) if history
+      tag.div(trigger + lc_search_dialog(id, label, src, param, placeholder, (capture(&block) if block), history), class: "lc-search-host", data: root)
     end
 
     # A titled group of results.
@@ -87,7 +94,7 @@ module Lostcoords::Ui
     private
       # The bar is a div, not a label: a label may hold only its own control, and this holds the
       # field and its clear button. A click on it focuses the field.
-      def lc_search_dialog(id, label, src, param, placeholder, content)
+      def lc_search_dialog(id, label, src, param, placeholder, content, history = nil)
         field = tag.input(type: "search", name: param, class: "lc-search-input", placeholder: placeholder, autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "search",
           aria: { label: label }, data: { lc_search_target: "input", action: "input->lc-search#input compositionend->lc-search#input" })
         clear = lc_icon_button(lc_t("lostcoords.ui.search.clear"), icon: "x-circle", size: :sm, shape: :circle, hidden: true, data: { lc_search_target: "clear", action: "lc-search#clear" })
@@ -95,12 +102,29 @@ module Lostcoords::Ui
           data: { lc_search_target: "bar", action: "click->lc-search#focusInput" })
         cancel = lc_button(lc_t("lostcoords.ui.search.cancel"), variant: :ghost, size: :sm, data: { slot: "search-cancel", lc_search_target: "cancel", action: "lc-search#close" })
         panel = tag.div(class: "lc-search-panel #{lc_glass_classes(:panel)}", data: { lc_search_target: "panel", slot: "search-panel" }) do
-          tag.div(content, data: { lc_search_target: "results", slot: "search-results" }) + tag.p(hidden: true, data: { lc_search_target: "empty", slot: "search-empty" })
+          safe_join([ history, tag.div(content, data: { lc_search_target: "results", slot: "search-results" }), tag.p(hidden: true, data: { lc_search_target: "empty", slot: "search-empty" }) ].compact)
         end
         status = tag.p(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_search_target: "status" })
         form = tag.form(bar + cancel, action: src, method: :get, role: "search", data: { slot: "search-form", action: "submit->lc-search#submit" })
         tag.dialog(tag.div(form + panel + status, class: "lc-search-stack", data: { lc_search_target: "stack", lc_search_dismiss: "" }), id: id, class: "lc-search", aria: { label: label },
           data: { lc_search_target: "dialog", action: "close->lc-search#closed keydown->lc-search#navigate click->lc-search#dismiss" })
+      end
+
+      # The recent queries, which lc-search fills from the device while the field is empty: a titled
+      # group with a button that forgets them, and a row to copy for each, in the field's list.
+      def lc_search_history(id)
+        title_id = "#{id}-history-title"
+        title = tag.h2(lc_t("lostcoords.ui.search.recent"), id: title_id, data: { slot: "search-group-title" })
+        clear = lc_button(lc_t("lostcoords.ui.search.forget"), variant: :ghost, size: :sm,
+          data: { slot: "search-history-clear", lc_search_target: "forget", action: "lc-search#forget" })
+        row = tag.button(type: "button", class: "lc-search-result", data: { slot: "search-recent", lc_search_target: "recent", action: "lc-search#recall" }) do
+          safe_join([ lc_icon("clock"), tag.span(tag.span(data: { slot: "search-result-title" }), data: { slot: "search-result-text" }),
+            lc_icon("arrow-turn-down-left", data: { slot: "search-result-enter" }) ])
+        end
+        tag.section(hidden: true, aria: { labelledby: title_id }, data: { slot: "search-history", lc_search_target: "history" }) do
+          safe_join([ tag.div(title + clear, data: { slot: "search-history-header" }), tag.div(data: { slot: "search-history-list", lc_search_target: "historyList" }),
+            tag.template(row, data: { lc_search_target: "historyRow" }) ])
+        end
       end
 
       # "mod+k" as a server can spell it, "Ctrl K"; lc-search rewrites it for the reader's platform.

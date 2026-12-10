@@ -65,8 +65,12 @@ en:
         close: "Close %{label}"
       breadcrumb:
         label: "Breadcrumb"
+      button:
+        waiting: "%{label} in %{seconds} s"
+        available: "%{label} is available"
       copy_button:
         label: "Copy"
+        share: "Share"
         copied: "Copied"
         retry: "Retry"
         error: "Could not copy. Select the text and copy it manually."
@@ -100,6 +104,8 @@ en:
           symbols: "Symbols"
           flags: "Flags"
       search:
+        recent: "Recent searches"
+        forget: "Clear"
         trigger: "Search…"
         clear: "Clear search"
         cancel: "Cancel"

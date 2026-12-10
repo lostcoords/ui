@@ -4,6 +4,12 @@
 // textarea's value), shows copied or error (data-state) with the state's icon and label, says so in
 // its status region, and reads as before once data-lc-copy-reset-after milliseconds have passed.
 // The root dispatches lc-copy:copied with { text } or lc-copy:error with { error }.
+//
+// A share button (data-lc-copy-share, { title, text, url }) opens the device's share sheet where the
+// browser has one and can share that data, and copies where it can't. The sheet is its own
+// confirmation: once something was shared the button stays idle and the root dispatches
+// lc-copy:shared with { data }. Closing the sheet without sharing (AbortError) is no failure and
+// does nothing; any other refusal falls back to copying.
 // `import "lostcoords/ui"` calls delegateCopy; calling it again does nothing.
 
 const ROOT = '[data-slot="copy-button"]'
@@ -38,6 +44,16 @@ async function copy(root, button) {
   button.setAttribute("aria-busy", "true")
 
   try {
+    // The share sheet needs the click's activation, so it opens before anything is awaited.
+    const data = shareData(root)
+    if (data) {
+      const shared = await share(data)
+      if (state.request !== request) return
+      if (shared) {
+        if (shared === "shared") dispatch(root, "lc-copy:shared", { data })
+        return
+      }
+    }
     let text = root.dataset.lcCopyValue ?? ""
     if (root.hasAttribute("data-lc-copy-source")) {
       const source = document.getElementById(root.dataset.lcCopySource)
@@ -60,6 +76,30 @@ async function copy(root, button) {
       button.removeAttribute("aria-busy")
       state.resetting = setTimeout(() => reset(root), Number(root.dataset.lcCopyResetAfter) || 0)
     }
+  }
+}
+
+// What the button shares, or null for a copy button or a page without the share sheet.
+function shareData(root) {
+  if (!root.hasAttribute("data-lc-copy-share") || typeof navigator.share !== "function") return null
+  let data
+  try {
+    data = JSON.parse(root.dataset.lcCopyShare)
+  } catch {
+    return null
+  }
+  if (!data || typeof data !== "object") return null
+  return navigator.canShare && !navigator.canShare(data) ? null : data
+}
+
+// "shared", "dismissed" when the person closed the sheet, or null when the browser refused and the
+// button copies instead. It never rejects.
+async function share(data) {
+  try {
+    await navigator.share(data)
+    return "shared"
+  } catch (error) {
+    return error?.name === "AbortError" ? "dismissed" : null
   }
 }
 

@@ -232,6 +232,7 @@ test.describe("Turbo morphs", () => {
       "pager",
       "popover",
       "radio",
+      "reveal",
       "search",
       "skeleton",
       "skip_link",

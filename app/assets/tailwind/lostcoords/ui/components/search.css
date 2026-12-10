@@ -198,6 +198,34 @@
     }
   }
 
+  /* history: the recent queries, a titled group with Clear beside its title, ahead of the results. */
+  [data-slot="search-history"] {
+    display: flex;
+    flex-direction: column;
+    padding-block: --theme(--spacing-related inline);
+
+    & > [data-slot="search-history-header"] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: --theme(--spacing-related inline);
+      padding-inline-start: --theme(--spacing-heading inline);
+    }
+
+    & [data-slot="search-group-title"] {
+      color: var(--muted-foreground);
+
+      @apply text-eyebrow;
+    }
+  }
+
+  [data-slot="search-recent"] > svg:first-child {
+    flex-shrink: 0;
+    inline-size: --spacing(5);
+    block-size: --spacing(5);
+    color: var(--muted-foreground);
+  }
+
   .lc-search-result {
     display: flex;
     align-items: center;

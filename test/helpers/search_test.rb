@@ -86,5 +86,34 @@ module Lostcoords::Ui
       assert_match(/trigger_label:/, assert_raises(ArgumentError) { view.lc_search(label: "Search", trigger: "Find") }.message)
       assert_match(/prompt: was removed/, assert_raises(ArgumentError) { view.lc_search(label: "Search", prompt: "Type") }.message)
     end
+
+    test "history: renders a hidden recent group ahead of the results, with its key and limit" do
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", id: "people", history: true))
+      root = fragment.at_css("[data-slot=search]")
+      history = fragment.at_css("[data-slot=search-panel] > [data-slot=search-history]")
+
+      assert_equal "lc-search:people", root["data-lc-search-history-value"]
+      assert_equal "5", root["data-lc-search-history-limit-value"]
+      assert history.key?("hidden")
+      assert_equal "search-results", history.next_element["data-slot"]
+      assert_equal "Recent searches", fragment.at_css("##{history['aria-labelledby']}").text
+      assert_equal "lc-search#forget", history.at_css("[data-slot=search-history-clear]")["data-action"]
+      row = Nokogiri::HTML.fragment(history.at_css("template[data-lc-search-target=historyRow]").inner_html).at_css("button")
+      assert_equal "search-recent", row["data-slot"]
+      assert_equal "lc-search#recall", row["data-action"]
+
+      custom = Nokogiri::HTML.fragment(view.lc_search(label: "Search", history: "app:recent", history_limit: 8)).at_css("[data-slot=search]")
+      assert_equal [ "app:recent", "8" ], [ custom["data-lc-search-history-value"], custom["data-lc-search-history-limit-value"] ]
+    end
+
+    test "without history: there is no recent group, and the limit must be positive" do
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search"))
+
+      assert_nil fragment.at_css("[data-slot=search-history]")
+      assert_nil fragment.at_css("[data-slot=search]")["data-lc-search-history-value"]
+      assert_raises(ArgumentError) { view.lc_search(label: "Search", history: true, history_limit: 0) }
+      assert_raises(ArgumentError) { view.lc_search(label: "Search", history: "") }
+      assert_raises(ArgumentError) { view.lc_search(label: "Search", history: :yes) }
+    end
   end
 end

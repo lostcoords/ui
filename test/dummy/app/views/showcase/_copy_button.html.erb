@@ -16,4 +16,9 @@
     The button keeps focus and reserves room for every label. Reduced motion changes feedback immediately.
     See <a href="<%= component_path(:foundations, anchor: "motion") %>" class="lc-link">Motion</a> to tune the transition.
   <% end %>
+  <%= lc_text tone: :muted do %>
+    <code>share: { title:, text:, url: }</code> opens the device's share sheet where the browser has one, and copies the URL (or <code>value:</code>) where it doesn't.
+    Sharing dispatches <code>lc-copy:shared</code> (<code>event.detail.data</code>) and leaves the button as it was: the sheet was the confirmation.
+    Closing the sheet is not an error, and a browser that refuses to share copies instead.
+  <% end %>
 <% end %>

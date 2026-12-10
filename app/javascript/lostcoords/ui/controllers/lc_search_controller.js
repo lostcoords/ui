@@ -3,6 +3,7 @@ import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
 import { fieldKeydown, matches, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
+import { forgetQueries, recentQueries, rememberQuery } from "lostcoords/ui/helpers/recent_queries"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 const APPLE = /mac|iphone|ipad|ipod/i.test(
@@ -28,6 +29,10 @@ function parseShortcut(text) {
 // Full-screen search. Each query dispatches lc-search:query with { query, results }; a listener
 // that calls preventDefault fills results itself. Otherwise the controller asks the server
 // (src) for the results HTML, or filters the rows already rendered by their text.
+//
+// With history (the localStorage key), the query of each result a person opens is remembered, and
+// while the field is empty the recent queries lead the list: the arrows reach them as they reach
+// the results, a press puts one back in the field, and Clear forgets them all.
 export default class extends Controller {
   static targets = [
     "trigger",
@@ -44,6 +49,11 @@ export default class extends Controller {
     "empty",
     "status",
     "hint",
+    "history",
+    "historyList",
+    "historyRow",
+    "recent",
+    "forget",
   ]
   static values = {
     src: String,
@@ -53,6 +63,8 @@ export default class extends Controller {
     one: String,
     other: String,
     shortcut: String,
+    history: String,
+    historyLimit: { type: Number, default: 5 },
   }
 
   connect() {
@@ -114,6 +126,7 @@ export default class extends Controller {
     this.inputTarget.focus({ preventScroll: true })
     this.inputTarget.select()
     if (this.searched !== this.query) this.search()
+    this.showHistory()
     this.refresh()
     this.grow()
   }
@@ -151,7 +164,10 @@ export default class extends Controller {
   dismiss(event) {
     const { target } = event
     if (target === this.dialogTarget || target.hasAttribute("data-lc-search-dismiss")) this.close()
-    else if (target.closest("[data-slot=search-result]")) this.close()
+    else if (target.closest("[data-slot=search-result]")) {
+      if (this.historyValue) rememberQuery(this.historyValue, this.query, this.historyLimitValue)
+      this.close()
+    }
   }
 
   // The bar around the field is the field's to click.
@@ -170,6 +186,7 @@ export default class extends Controller {
   input(event) {
     if (event?.isComposing) return
     this.clearTarget.hidden = !this.inputTarget.value
+    this.showHistory()
     clearTimeout(this.timeout)
     // The server answers each query, so it waits for a pause in typing.
     if (this.srcValue) this.timeout = setTimeout(() => this.search(), 150)
@@ -181,11 +198,54 @@ export default class extends Controller {
     this.openFirst()
   }
 
-  // The field and the results are one list (helpers/listbox). Enter is the form's: openFirst().
+  // The field, the recent queries and the results are one list (helpers/listbox). Enter is the
+  // form's: openFirst().
   navigate(event) {
-    const results = this.visibleResults()
-    if (event.target === this.inputTarget) fieldKeydown(event, results, { enter: false })
-    else if (results.includes(event.target)) optionKeydown(event, results, this.inputTarget)
+    const options = [...this.visibleRecent(), ...this.visibleResults()]
+    if (event.target === this.inputTarget) fieldKeydown(event, options, { enter: false })
+    else if (options.includes(event.target)) optionKeydown(event, options, this.inputTarget)
+  }
+
+  // A recent query goes back in the field and is searched again.
+  recall(event) {
+    const query = event.currentTarget.querySelector("[data-slot=search-result-title]").textContent
+    this.inputTarget.value = query
+    this.inputTarget.focus()
+    this.inputTarget.setSelectionRange(query.length, query.length)
+    this.input()
+  }
+
+  forget() {
+    forgetQueries(this.historyValue)
+    this.inputTarget.focus()
+    this.showHistory()
+  }
+
+  // The recent queries show while the field is empty, and only then.
+  showHistory() {
+    if (!this.historyValue || !this.hasHistoryTarget) return
+    const queries = this.inputTarget.value.trim() ? [] : recentQueries(this.historyValue)
+    const shown = this.recentTargets.map(
+      (row) => row.querySelector("[data-slot=search-result-title]").textContent,
+    )
+    if (queries.join("\n") !== shown.join("\n")) {
+      this.historyListTarget.replaceChildren(
+        ...queries.slice(0, this.historyLimitValue).map((query) => {
+          const row = this.historyRowTarget.content.firstElementChild.cloneNode(true)
+          row.querySelector("[data-slot=search-result-title]").textContent = query
+          return row
+        }),
+      )
+    }
+    if (this.historyTarget.hidden === queries.length > 0) {
+      this.historyTarget.hidden = queries.length === 0
+      this.refresh()
+    }
+  }
+
+  visibleRecent() {
+    if (!this.hasHistoryTarget || this.historyTarget.hidden) return []
+    return this.recentTargets
   }
 
   get query() {
@@ -291,7 +351,8 @@ export default class extends Controller {
         note: this.failed ? this.errorValue : this.emptyValue.replace("%{query}", this.query),
       },
     )
-    this.panelTarget.hidden = count === 0 && !none
+    const recent = this.hasHistoryTarget && !this.historyTarget.hidden
+    this.panelTarget.hidden = count === 0 && !none && !recent
   }
 
   // The bar grows out of the trigger and the glyph slides from the trigger's icon to its

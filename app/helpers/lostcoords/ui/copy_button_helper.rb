@@ -3,13 +3,16 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module CopyButton
     extend Component
-    component classes: %w[lc-copy], slots: %w[copy-button copy-content copy-label], events: %w[lc-copy:copied lc-copy:error],
-      attributes: %w[data-lc-copy-reset-after data-lc-copy-source data-lc-copy-status data-lc-copy-swap data-lc-copy-value]
+    component classes: %w[lc-copy], slots: %w[copy-button copy-content copy-label], events: %w[lc-copy:copied lc-copy:error lc-copy:shared],
+      attributes: %w[data-lc-copy-reset-after data-lc-copy-share data-lc-copy-source data-lc-copy-status data-lc-copy-swap data-lc-copy-value]
     # Its icons, one per state, drawn in one <svg>: the stylesheet shows the state's.
     ICONS = { idle: "document-duplicate", copied: "check", error: "arrow-path" }.freeze
-    argument :label, "Its text; \"Copy\" by default"
+    SHARE_ICON = "arrow-up-on-square"
+    SHARE_KEYS = %i[title text url].freeze
+    argument :label, "Its text; \"Copy\" by default, \"Share\" with share:"
     option :value, "The text it copies"
     option :source, "The id of the element whose text it copies, instead of value:"
+    option :share, "{ title:, text:, url: } for the device's share sheet, where the browser has one; elsewhere it copies value:, which is url: or text: by default", allow_nil: true
     option :copied_label, "What it says once copied", default: -> { Support.t("lostcoords.ui.copy_button.copied") }
     option :error_label, "What it says when copying failed", default: -> { Support.t("lostcoords.ui.copy_button.retry") }
     option :reset_after, "Milliseconds before it reads as before", default: 2000
@@ -23,12 +26,14 @@ module Lostcoords::Ui
     # `import "lostcoords/ui"` copies from one click listener on the document, and the button holds
     # one content, whose icon and label follow its data-state.
     def lc_copy_button(label = nil, **options)
-      CopyButton.parse(options) => [ { value:, source:, copied_label:, error_label:, reset_after:, icon_only:, variant:, size: }, attributes ]
+      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, error_label:, reset_after:, icon_only:, variant:, size: }, attributes ]
+      share = lc_copy_share!(share) unless share.nil?
+      value = share[:url] || share[:text] if share && value.nil? && source.nil?
       raise ArgumentError, "Provide either value: or source:" unless value.nil? != source.nil?
       raise ArgumentError, "source: must be a nonblank element ID" if !source.nil? && source.blank?
       raise ArgumentError, "reset_after: must be a positive number of milliseconds" unless reset_after.is_a?(Numeric) && reset_after.finite? && reset_after.positive?
 
-      label ||= lc_t("lostcoords.ui.copy_button.label")
+      label ||= lc_t(share ? "lostcoords.ui.copy_button.share" : "lostcoords.ui.copy_button.label")
       variant ||= icon_only ? :ghost : :secondary
       look = icon_only ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root(variant: variant, tone: :default, size: size, block: false)
       button = lc_attributes(lc_attributes(look, { type: "button", aria: { label: label } }), attributes, { type: "button" })
@@ -37,22 +42,38 @@ module Lostcoords::Ui
       # One content: the state's icon and, with a label, the state's label beside it. The labels of
       # the other two states hold the button at the widest of the three (copy-button.css).
       content = if icon_only
-        tag.span(lc_copy_icon, aria: { hidden: true }, data: { slot: "copy-content" })
+        tag.span(lc_copy_icon(share), aria: { hidden: true }, data: { slot: "copy-content" })
       else
-        tag.span(tag.span(safe_join([ lc_copy_icon, label ]), data: { slot: "copy-label" }), aria: { hidden: true },
+        tag.span(tag.span(safe_join([ lc_copy_icon(share), label ]), data: { slot: "copy-label" }), aria: { hidden: true },
           data: { slot: "copy-content", icon: "inline-start", idle: label, copied: copied_label, error: error_label })
       end
       status = tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_copy_status: "", copied: copied_label, error: lc_t("lostcoords.ui.copy_button.error") })
-      root = { class: "lc-copy", data: { slot: "copy-button", state: "idle", lc_copy_value: value, lc_copy_source: source, lc_copy_reset_after: reset_after } }
+      root = { class: "lc-copy", data: { slot: "copy-button", state: "idle", lc_copy_value: value, lc_copy_source: source, lc_copy_share: share, lc_copy_reset_after: reset_after } }
       tag.span(safe_join([ tag.button(content, **button), status ]), **root)
     end
 
     private
-      # One <svg> with each state's icon in it, its paths marked with their state.
-      def lc_copy_icon
-        icons = CopyButton::ICONS.map { |state, name| [ state, Icons.fetch(name, :outline) ] }
+      # One <svg> with each state's icon in it, its paths marked with their state. A share button's
+      # resting icon is the share sheet's.
+      def lc_copy_icon(share = nil)
+        names = share ? CopyButton::ICONS.merge(idle: CopyButton::SHARE_ICON) : CopyButton::ICONS
+        icons = names.map { |state, name| [ state, Icons.fetch(name, :outline) ] }
         body = icons.map { |state, icon| icon.fetch("body").gsub("<path ", %(<path data-copy-state="#{state}" )) }.join
         tag.svg(body.html_safe, **icons.first.last.fetch("attributes").merge("class" => "lc-icon"))
+      end
+
+      # What navigator.share takes: a title, a text and a URL, at least a text or a URL.
+      def lc_copy_share!(share)
+        raise ArgumentError, "share: must be a Hash of title:, text: and url:" unless share.is_a?(Hash)
+
+        share = share.transform_keys(&:to_sym)
+        unknown = share.keys - CopyButton::SHARE_KEYS
+        raise ArgumentError, "Unknown share: keys #{unknown.map(&:inspect).join(', ')}; share: takes title:, text: and url:" if unknown.any?
+
+        share = share.transform_values { |part| part.to_s.presence }.compact
+        raise ArgumentError, "share: needs a nonblank url: or text:" unless share[:url] || share[:text]
+
+        share
       end
   end
 end

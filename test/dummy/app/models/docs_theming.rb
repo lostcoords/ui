@@ -97,6 +97,8 @@ module DocsTheming
     Setting.new("Progress and meter", "--lc-meter-suboptimum", "var(--warning)", "Fill of a graded meter in the range beside its best"),
     Setting.new("Progress and meter", "--lc-meter-even-less-good", "var(--destructive)", "Fill of a graded meter in its worst range"),
     Setting.new("Picker panel", "--lc-picker-panel-width", "22rem", "Width of a picker panel from sm up; size: :lg makes it 28rem"),
+    Setting.new("Reveal", "--lc-reveal-duration", "600ms", "How long lc_reveal takes to rise and fade in"),
+    Setting.new("Reveal", "--lc-reveal-distance", "1rem", "How far below its place lc_reveal starts"),
     Setting.new("Switch", "--lc-switch-thumb", "var(--background)", "Switch thumb; checked, --primary-foreground"),
     Setting.new("Table", "--lc-table-rule", "var(--border)", "Color of the rules between rows"),
     Setting.new("Table", "--lc-table-selected", "a faint primary", "Fill of a selected row"),

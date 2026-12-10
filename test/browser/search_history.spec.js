@@ -1,0 +1,115 @@
+import { expect, test, visit } from "./support.js"
+
+// lc_search with history: true, history_limit: 3 (the Search page's "Recent searches" example).
+test.describe("recent searches", () => {
+  const KEY = "lc-search:example-1-search"
+  const dialog = (page) => page.getByRole("dialog", { name: "Search the team", exact: true })
+  const field = (page) => dialog(page).getByRole("searchbox")
+  const history = (page) => dialog(page).getByRole("region", { name: "Recent searches" })
+  const recent = (page) => dialog(page).locator("[data-slot=search-recent]")
+  const stored = (page) => page.evaluate((key) => localStorage.getItem(key), KEY)
+  const open = async (page) => {
+    await page.getByRole("button", { name: "Search people…" }).click()
+    await expect(field(page)).toBeFocused()
+  }
+  // Starts with queries already kept on the device, newest first.
+  const keep = (page, queries) =>
+    page.addInitScript(({ key, queries }) => localStorage.setItem(key, JSON.stringify(queries)), {
+      key: KEY,
+      queries,
+    })
+
+  test("With nothing kept there is no recent group", async ({ page }) => {
+    await visit(page, "components/search")
+    await open(page)
+    await expect(history(page)).toBeHidden()
+    await expect(dialog(page).locator("[data-slot=search-result]:visible")).toHaveCount(3)
+  })
+
+  test("Opening a result keeps its query, offered once the field is empty", async ({ page }) => {
+    await visit(page, "components/search")
+    await open(page)
+    await field(page).fill("sam")
+    await page.keyboard.press("Enter")
+    await expect(dialog(page)).toBeHidden()
+    expect(JSON.parse(await stored(page))).toEqual(["sam"])
+
+    await open(page)
+    await expect(history(page)).toBeHidden()
+    await field(page).fill("")
+    await expect(history(page)).toBeVisible()
+    await expect(recent(page)).toHaveText(["sam"])
+    await field(page).fill("a")
+    await expect(history(page)).toBeHidden()
+  })
+
+  test("It keeps the newest queries, each once, up to the limit", async ({ page }) => {
+    await keep(page, ["sam", "rin", "alex"])
+    await visit(page, "components/search")
+    await open(page)
+    await field(page).fill("RIN ")
+    await page.keyboard.press("Enter")
+    await expect(dialog(page)).toBeHidden()
+    await open(page)
+    await field(page).fill("design")
+    await page.keyboard.press("Enter")
+    await expect(dialog(page)).toBeHidden()
+    expect(JSON.parse(await stored(page))).toEqual(["design", "RIN", "sam"])
+  })
+
+  test("The arrows reach the recent queries ahead of the results, and Enter searches one again", async ({
+    page,
+  }) => {
+    await keep(page, ["rin", "sam"])
+    await visit(page, "components/search")
+    await open(page)
+    await expect(recent(page)).toHaveText(["rin", "sam"])
+    await page.keyboard.press("ArrowDown")
+    await expect(recent(page).first()).toBeFocused()
+    await page.keyboard.press("ArrowDown")
+    await expect(recent(page).nth(1)).toBeFocused()
+    await page.keyboard.press("ArrowDown")
+    await expect(dialog(page).locator("[data-slot=search-result]").first()).toBeFocused()
+    await page.keyboard.press("ArrowUp")
+    await page.keyboard.press("Enter")
+    await expect(field(page)).toBeFocused()
+    await expect(field(page)).toHaveValue("sam")
+    await expect(history(page)).toBeHidden()
+    await expect(dialog(page).locator("[data-slot=search-result]:visible")).toHaveText(/Sam Kim/)
+    await expect(dialog(page).getByRole("status")).toHaveText("1 result")
+  })
+
+  test("Clear forgets them and hands focus to the field", async ({ page }) => {
+    await keep(page, ["rin", "sam"])
+    await visit(page, "components/search")
+    await open(page)
+    await history(page).getByRole("button", { name: "Clear", exact: true }).click()
+    await expect(history(page)).toBeHidden()
+    await expect(field(page)).toBeFocused()
+    expect(await stored(page)).toBeNull()
+    await page.keyboard.press("ArrowDown")
+    await expect(dialog(page).locator("[data-slot=search-result]").first()).toBeFocused()
+  })
+
+  test("A browser that refuses storage still searches, and keeps nothing", async ({ page }) => {
+    // Only for the search's key: the docs site keeps settings of its own.
+    await page.addInitScript((key) => {
+      for (const method of ["getItem", "setItem", "removeItem"]) {
+        const original = Storage.prototype[method]
+        Storage.prototype[method] = function (name, ...rest) {
+          if (name === key) throw new DOMException("Denied", "SecurityError")
+          return original.call(this, name, ...rest)
+        }
+      }
+    }, KEY)
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await visit(page, "components/search")
+    await open(page)
+    await expect(history(page)).toBeHidden()
+    await field(page).fill("sam")
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL(/#sam-kim$/)
+    expect(errors).toEqual([])
+  })
+})

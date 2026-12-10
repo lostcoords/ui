@@ -219,3 +219,121 @@ test.describe("copy button feedback", () => {
     await expect(page.locator("#example-0 .lc-copy").nth(3).getByRole("button")).toBeDisabled()
   })
 })
+
+test.describe("sharing", () => {
+  // Replaces the share sheet and the clipboard with ones that record what they are given. share is
+  // "shared", "dismissed" (AbortError), "refused" (NotAllowedError) or null for a browser without
+  // the sheet; canShare: false says it can't share this data. Rejections the page leaves unhandled
+  // and its errors are kept too.
+  const open = async (page, share, { canShare = true } = {}) => {
+    await page.addInitScript(
+      ({ share, canShare }) => {
+        window.shareTest = { shared: [], copied: [], events: [], unhandled: [] }
+        window.addEventListener("unhandledrejection", (event) =>
+          window.shareTest.unhandled.push(String(event.reason)),
+        )
+        const errors = { dismissed: "AbortError", refused: "NotAllowedError" }
+        Object.defineProperty(navigator, "share", {
+          configurable: true,
+          value: share
+            ? async (data) => {
+                window.shareTest.shared.push(data)
+                if (errors[share]) throw new DOMException("No", errors[share])
+              }
+            : undefined,
+        })
+        Object.defineProperty(navigator, "canShare", {
+          configurable: true,
+          value: share ? () => canShare : undefined,
+        })
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: { writeText: async (text) => window.shareTest.copied.push(text) },
+        })
+        for (const type of ["lc-copy:shared", "lc-copy:copied", "lc-copy:error"])
+          document.addEventListener(type, () => window.shareTest.events.push(type))
+      },
+      { share, canShare },
+    )
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await visit(page, "components/copy_button")
+    await page
+      .locator(".lc-copy")
+      .evaluateAll((roots) =>
+        roots.forEach((root) => root.setAttribute("data-lc-copy-reset-after", "600000")),
+      )
+    const root = page.locator("#example-3 .lc-copy").first()
+    const button = root.getByRole("button", { name: "Share", exact: true })
+    const record = () => page.evaluate(() => window.shareTest)
+    return { root, button, record, errors }
+  }
+
+  test("The share sheet gets the title, text and URL, and the button stays as it was", async ({
+    page,
+  }) => {
+    const { root, button, record } = await open(page, "shared")
+    await button.click()
+    await expect.poll(async () => (await record()).events).toEqual(["lc-copy:shared"])
+    const { shared, copied } = await record()
+    expect(shared).toEqual([
+      { title: "lostcoords-ui", text: "A Rails UI kit", url: "https://ui.lostcoords.com" },
+    ])
+    expect(copied).toEqual([])
+    await expect(root).toHaveAttribute("data-state", "idle")
+    await expect(button).not.toHaveAttribute("aria-busy")
+  })
+
+  test("Closing the share sheet is no error and leaves nothing unhandled", async ({ page }) => {
+    const { root, button, record, errors } = await open(page, "dismissed")
+    await button.click()
+    await expect.poll(async () => (await record()).shared.length).toBe(1)
+    await expect(button).not.toHaveAttribute("aria-busy")
+    await expect(root).toHaveAttribute("data-state", "idle")
+    await expect(root.getByRole("status")).toHaveText("")
+    const { copied, events, unhandled } = await record()
+    expect({ copied, events, unhandled, errors }).toEqual({
+      copied: [],
+      events: [],
+      unhandled: [],
+      errors: [],
+    })
+  })
+
+  test("A browser that refuses to share copies the link instead", async ({ page }) => {
+    const { root, button, record } = await open(page, "refused")
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "copied")
+    await expect(root.getByRole("status")).toHaveText("Copied")
+    const { copied, unhandled } = await record()
+    expect({ copied, unhandled }).toEqual({ copied: ["https://ui.lostcoords.com"], unhandled: [] })
+  })
+
+  test("Without a share sheet the button copies the link and says so", async ({ page }) => {
+    const { root, button, record } = await open(page, null)
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "copied")
+    await expect(root.getByRole("status")).toHaveText("Copied")
+    expect((await record()).copied).toEqual(["https://ui.lostcoords.com"])
+  })
+
+  test("Data the browser can't share is copied", async ({ page }) => {
+    const { root, button, record } = await open(page, "shared", { canShare: false })
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "copied")
+    const { shared, copied } = await record()
+    expect({ shared, copied }).toEqual({ shared: [], copied: ["https://ui.lostcoords.com"] })
+  })
+
+  test("A failed copy after a refused share shows the retry state", async ({ page }) => {
+    const { root, button, record } = await open(page, "refused")
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => {
+        throw new DOMException("Denied", "NotAllowedError")
+      }
+    })
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "error")
+    expect((await record()).unhandled).toEqual([])
+  })
+})

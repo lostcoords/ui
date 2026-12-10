@@ -45,6 +45,25 @@ module Lostcoords::Ui
       assert_includes fragment(view.lc_copy_button(value: "x", icon_only: true, variant: :secondary)).at_css("button")["class"].split, "lc-icon-button--secondary"
     end
 
+    test "share: carries what the share sheet takes, copies its URL, and is named Share" do
+      root = fragment(view.lc_copy_button(share: { title: "Fieldwork", text: "", url: "https://example.com/p/1" })).at_css("[data-slot=copy-button]")
+
+      assert_equal({ "title" => "Fieldwork", "url" => "https://example.com/p/1" }, JSON.parse(root["data-lc-copy-share"]))
+      assert_equal "https://example.com/p/1", root["data-lc-copy-value"]
+      assert_equal "Share", root.at_css("button")["aria-label"]
+      assert_equal "Share", root.at_css("[data-slot=copy-content]")["data-idle"]
+      assert_equal "https://example.com/a", fragment(view.lc_copy_button(share: { url: "https://example.com/b" }, value: "https://example.com/a")).at_css("[data-slot=copy-button]")["data-lc-copy-value"]
+      assert_equal "Hello", fragment(view.lc_copy_button(share: { "text" => "Hello" })).at_css("[data-slot=copy-button]")["data-lc-copy-value"]
+      assert_nil fragment(view.lc_copy_button(value: "a")).at_css("[data-slot=copy-button]")["data-lc-copy-share"]
+    end
+
+    test "share: takes a title, a text and a URL, with a text or a URL" do
+      assert_raises(ArgumentError) { view.lc_copy_button(share: "https://example.com") }
+      assert_raises(ArgumentError) { view.lc_copy_button(share: { title: "Only a title" }) }
+      assert_raises(ArgumentError) { view.lc_copy_button(share: { url: "https://example.com", files: [] }) }
+      assert_raises(ArgumentError) { view.lc_copy_button(share: { url: "https://example.com" }, source: "a", value: "b") }
+    end
+
     test "it needs exactly one source, a label and a positive reset" do
       assert_raises(ArgumentError) { view.lc_copy_button("Copy") }
       assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", source: "b") }

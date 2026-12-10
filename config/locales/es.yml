@@ -65,8 +65,12 @@ es:
         close: "Cerrar %{label}"
       breadcrumb:
         label: "Ruta de navegación"
+      button:
+        waiting: "%{label} en %{seconds} s"
+        available: "%{label} ya está disponible"
       copy_button:
         label: "Copiar"
+        share: "Compartir"
         copied: "Copiado"
         retry: "Reintentar"
         error: "No se pudo copiar. Selecciona el texto y cópialo manualmente."
@@ -100,6 +104,8 @@ es:
           symbols: "Símbolos"
           flags: "Banderas"
       search:
+        recent: "Búsquedas recientes"
+        forget: "Borrar"
         trigger: "Buscar…"
         clear: "Borrar búsqueda"
         cancel: "Cancelar"

@@ -69,12 +69,14 @@ module Showcase
         Example.new(:select_trigger, "Select trigger", :panel),
         Example.new(:split_button, "Split button", :panel),
         Example.new(:split_button_variants, "Split button variants and sizes", :panel),
-        Example.new(:button_pending, "Pending links, forms and frames", :panel)
+        Example.new(:button_pending, "Pending links, forms and frames", :panel),
+        Example.new(:button_cooldown, "Resend cooldown", :panel)
       ], %i[lc_button lc_button_link_to lc_button_to lc_icon_button lc_icon_button_link_to lc_icon_button_to lc_icon lc_select_trigger lc_split_button]),
       Section.new(:copy_button, "Copy button", "Copy text or a live field value with animated confirmation and accessible feedback.", [
         Example.new(:copy_button, "Labels, icons and disabled controls", :panel),
         Example.new(:copy_button_source, "Copy from an element", :panel),
-        Example.new(:copy_button_localized, "Translated labels", :panel)
+        Example.new(:copy_button_localized, "Translated labels", :panel),
+        Example.new(:copy_button_share, "Share, or copy where the browser has no share sheet", :panel)
       ]),
       Section.new(:badge, "Badge", "Labels, counts and status.", [
         Example.new(:badge, "Tones", :panel),
@@ -268,7 +270,8 @@ module Showcase
         Example.new(:hotkeys_fields, "A shortcut that works while typing", :panel)
       ], %i[lc_hotkeys_dialog]),
       Section.new(:search, "Search", "A full-screen search with grouped results.", [
-        Example.new(:search, "Filtered in the browser", :panel)
+        Example.new(:search, "Filtered in the browser", :panel),
+        Example.new(:search_history, "Recent searches", :panel)
       ], %i[lc_search lc_search_group lc_search_result]),
       Section.new(:combobox, "Combobox", "A field that suggests options as you type, from a list or from your server.", [
         Example.new(:combobox, "Who paid", :panel),
@@ -276,6 +279,10 @@ module Showcase
         Example.new(:combobox_multiple, "Several choices and free text", :panel),
         Example.new(:combobox_results, "The server's answer", :panel)
       ], %i[lc_combobox lc_combobox_option lc_combobox_results]),
+      Section.new(:reveal, "Reveal", "Content that rises in as it scrolls into view, and the in-view marker behind it for elements of your own.", [
+        Example.new(:reveal, "Cards that rise in", :bare),
+        Example.new(:in_view, "The in-view marker on your own element", :panel)
+      ]),
       Section.new(:collapsible, "Collapsible", "Content that expands in place.", [
         Example.new(:collapsible, "Expandable content", :bare),
         Example.new(:collapsible_summary, "Row summary with a chevron", :panel),

@@ -65,8 +65,12 @@ ja:
         close: "%{label}を閉じる"
       breadcrumb:
         label: "パンくずリスト"
+      button:
+        waiting: "%{label}（あと%{seconds}秒）"
+        available: "「%{label}」を押せるようになりました"
       copy_button:
         label: "コピー"
+        share: "共有"
         copied: "コピー済み"
         retry: "再試行"
         error: "コピーできませんでした。テキストを選択して手動でコピーしてください。"
@@ -100,6 +104,8 @@ ja:
           symbols: "記号"
           flags: "旗"
       search:
+        recent: "最近の検索"
+        forget: "消去"
         trigger: "検索…"
         clear: "検索をクリア"
         cancel: "キャンセル"

@@ -1,0 +1,11 @@
+<%# Each card rises in as it scrolls into view. Under reduced motion, or without JavaScript, it is simply there. %>
+<%= lc_stack class: "w-full" do %>
+  <% [ [ "Plan", "Agree on the scope." ], [ "Build", "Ship it in small steps." ], [ "Launch", "Tell the people who asked." ] ].each do |title, text| %>
+    <%= lc_reveal do %>
+      <%= lc_card do %>
+        <%= lc_heading title, level: 3, size: :subheading %>
+        <%= lc_text text, tone: :muted %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

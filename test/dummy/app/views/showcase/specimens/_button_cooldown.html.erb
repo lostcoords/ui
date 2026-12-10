@@ -1,0 +1,2 @@
+<%# available_at: is the moment your server lets it be pressed again, such as code.sent_at + 30.seconds, so a reload keeps the wait. These docs are static, so their moment is long past and cooldown-demo starts a 30-second wait each time you press it. %>
+<%= lc_button "Resend code", available_at: Time.utc(2026, 1, 1, 9), variant: :secondary, data: { controller: "cooldown-demo", action: "cooldown-demo#restart" } %>
