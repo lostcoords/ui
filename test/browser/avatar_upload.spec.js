@@ -1,11 +1,14 @@
 import { expect, test, visit } from "./support.js"
 
-// The "Pick, crop and preview" example (#example-0, no photo yet) and "A photo to change or remove"
-// (#example-1, a photo and a remove checkbox).
+// The examples: "Pick, crop and preview" (#example-0, no photo yet), "A photo to change or remove"
+// (#example-1, a photo and a remove checkbox), "A camera badge and a menu" (#example-2, a photo),
+// "Colour and initials until there is a photo" (#example-3) and "Rotate and straighten, with your
+// own trigger" (#example-4).
 const upload = (page, example = 0) => page.locator(`#example-${example} .lc-avatar-upload`)
 const input = (page, example = 0) => upload(page, example).locator("input[type=file]")
-const dialog = (page) => page.locator("#example-0 dialog")
-const stage = (page) => dialog(page).getByRole("application", { name: "Photo position" })
+const dialog = (page, example = 0) => page.locator(`#example-${example} dialog[id$=-crop]`)
+const stage = (page, example = 0) =>
+  dialog(page, example).getByRole("application", { name: "Photo position" })
 
 // An 800 × 600 PNG, red on its left half and blue on its right, drawn by the browser.
 async function photo(page) {
@@ -23,7 +26,8 @@ async function photo(page) {
   return { name: "holiday.png", mimeType: "image/png", buffer: Buffer.from(data, "base64") }
 }
 
-// The file in the input: its name, type and size, and the colour of a few of its pixels.
+// The file in the input: its name, type and size, and the colour of a few of its pixels: red, blue,
+// or clear where the upload shows no photo.
 const uploaded = (page, example = 0) =>
   input(page, example).evaluate(async (element) => {
     const file = element.files[0]
@@ -35,7 +39,8 @@ const uploaded = (page, example = 0) =>
     const context = canvas.getContext("2d")
     context.drawImage(bitmap, 0, 0)
     const at = (x, y) => {
-      const [r, , b] = context.getImageData(Math.round(x), Math.round(y), 1, 1).data
+      const [r, , b, a] = context.getImageData(Math.round(x), Math.round(y), 1, 1).data
+      if (a < 250) return "clear"
       return r > b ? "red" : "blue"
     }
     const middle = bitmap.height / 2
@@ -47,6 +52,14 @@ const uploaded = (page, example = 0) =>
       left: at(2, middle),
       centre: at(bitmap.width / 2, middle),
       right: at(bitmap.width - 3, middle),
+      top: at(bitmap.width / 2, 2),
+      bottom: at(bitmap.width / 2, bitmap.height - 3),
+      corners: [
+        at(1, 1),
+        at(bitmap.width - 2, 1),
+        at(1, bitmap.height - 2),
+        at(bitmap.width - 2, bitmap.height - 2),
+      ],
     }
   })
 
@@ -202,5 +215,138 @@ test.describe("avatar upload", () => {
     await button.click()
     await expect(remove).not.toBeChecked()
     await expect(image).toBeVisible()
+  })
+
+  test("the form hears the pick only once the crop is in the input", async ({ page }) => {
+    await page.evaluate(() => {
+      window.heard = []
+      for (const type of ["input", "change"])
+        document.addEventListener(type, ({ target }) => {
+          if (target.type === "file") window.heard.push(type)
+        })
+    })
+    await input(page).setInputFiles(await photo(page))
+    await expect(dialog(page)).toBeVisible()
+    await dialog(page).getByRole("slider", { name: "Zoom" }).fill("2")
+    await page.keyboard.press("Escape")
+    await expect(dialog(page)).toBeHidden()
+    expect(await page.evaluate(() => window.heard)).toEqual([])
+
+    await input(page).setInputFiles(await photo(page))
+    await dialog(page).getByRole("button", { name: "Zoom in" }).click()
+    await dialog(page).getByRole("button", { name: "Use photo" }).click()
+    await expect(dialog(page)).toBeHidden()
+    expect(await page.evaluate(() => window.heard)).toEqual(["input", "change"])
+    // Zoomed in once, the crop is 600 / 1.1 photo pixels.
+    expect((await uploaded(page)).width).toBe(512)
+  })
+
+  test("the camera badge opens a menu that changes the photo, and removes it after asking", async ({
+    page,
+  }) => {
+    const badge = upload(page, 2).getByRole("button", { name: "Profile photo" })
+    await badge.click()
+    const menu = page.getByRole("menu", { name: "Profile photo" })
+    await expect(menu).toBeVisible()
+    const chooser = page.waitForEvent("filechooser")
+    await menu.getByRole("menuitem", { name: "Change photo" }).click()
+    await chooser
+
+    await badge.click()
+    await menu.getByRole("menuitem", { name: "Remove photo" }).click()
+    const confirm = page.getByRole("alertdialog")
+    await expect(confirm).toContainText("Remove your photo?")
+    await confirm.getByRole("button", { name: "Remove photo" }).click()
+
+    const remove = upload(page, 2).locator("input[type=checkbox]")
+    await expect(remove).toBeChecked()
+    await expect(upload(page, 2)).toHaveAttribute("data-state", "empty")
+    await expect(upload(page, 2).locator("[data-slot=avatar-image]")).toBeHidden()
+    await expect(badge).toBeHidden()
+    // The label badge takes the menu's place, and focus goes to the input it names.
+    await expect(upload(page, 2).locator("label[data-slot=avatar-upload-badge]")).toBeVisible()
+    await expect(input(page, 2)).toBeFocused()
+
+    // A new photo through the label badge brings the menu back, and focus with it.
+    await input(page, 2).setInputFiles(await photo(page))
+    await dialog(page, 2).getByRole("button", { name: "Use photo" }).click()
+    await expect(dialog(page, 2)).toBeHidden()
+    await expect(remove).not.toBeChecked()
+    await expect(upload(page, 2)).toHaveAttribute("data-state", "photo")
+    await expect(badge).toBeFocused()
+  })
+
+  test("without a photo the swatches colour the avatar and the initials follow the name", async ({
+    page,
+  }) => {
+    const avatar = upload(page, 3).locator("[data-slot=avatar]")
+    await avatar.click()
+    await page.getByTitle("Teal").click()
+    await expect(page.getByRole("radio", { name: "Teal" })).toBeChecked()
+    await expect(avatar).toHaveCSS("background-color", "rgb(79, 127, 120)")
+    await page.getByTitle("Sand").click()
+    await expect(avatar).toHaveCSS("color", "rgb(59, 42, 26)")
+    await page.keyboard.press("Escape")
+
+    const name = page.locator("#example-3").getByLabel("Name")
+    await name.fill("zoe park")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("ZP")
+    await expect(avatar).toHaveAccessibleName("ZP, avatar colour")
+    await name.fill("春子")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("春")
+    // A blank name brings back the initials the avatar was rendered with.
+    await name.fill("")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("AR")
+    await expect(avatar).toHaveAccessibleName("AR, avatar colour")
+
+    // An app with its own rule sets detail.initials.
+    await page.evaluate(() =>
+      document.addEventListener("lc-avatar-upload:initials", ({ detail }) => {
+        detail.initials = detail.name.slice(0, 2).toUpperCase()
+      }),
+    )
+    await name.fill("zoe park")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("ZO")
+
+    // A photo covers the colour.
+    await input(page, 3).setInputFiles(await photo(page))
+    await dialog(page, 3).getByRole("button", { name: "Use photo" }).click()
+    await expect(avatar.locator("[data-slot=avatar-image]")).toHaveAttribute("src", /^blob:/)
+  })
+
+  test("a caller's trigger picks, and the photo turns and straightens", async ({ page }) => {
+    const chooser = page.waitForEvent("filechooser")
+    await upload(page, 4).getByRole("button", { name: "Change photo" }).click()
+    await (await chooser).setFiles(await photo(page))
+    await expect(stage(page, 4)).toBeFocused()
+
+    // A quarter turn clockwise puts the photo's red left half at the top.
+    await dialog(page, 4).getByRole("button", { name: "Rotate right" }).click()
+    await dialog(page, 4).getByRole("button", { name: "Use photo" }).click()
+    await expect(dialog(page, 4)).toBeHidden()
+    let file = await uploaded(page, 4)
+    expect([file.width, file.top, file.bottom]).toEqual([512, "red", "blue"])
+
+    // Straightened, the square still lies wholly inside the photo.
+    await input(page, 4).setInputFiles(await photo(page))
+    const image = dialog(page, 4).locator("[data-slot=avatar-upload-image]")
+    await dialog(page, 4).getByRole("slider", { name: "Straighten" }).fill("12")
+    await expect(image).toHaveAttribute("style", /rotate\(12deg\)/)
+    await dialog(page, 4).getByRole("button", { name: "Rotate left" }).click()
+    await expect(image).toHaveAttribute("style", /rotate\(282deg\)/)
+    await dialog(page, 4).getByRole("button", { name: "Use photo" }).click()
+    await expect(dialog(page, 4)).toBeHidden()
+    file = await uploaded(page, 4)
+    expect(file.corners).not.toContain("clear")
+    // Turned left, the photo's blue right half is at the top.
+    expect([file.top, file.bottom]).toEqual(["blue", "red"])
+
+    // 0 shows the whole photo upright again.
+    await input(page, 4).setInputFiles(await photo(page))
+    await dialog(page, 4).getByRole("button", { name: "Rotate right" }).click()
+    await stage(page, 4).focus()
+    await page.keyboard.press("0")
+    await expect(image).not.toHaveAttribute("style", /rotate/)
+    await expect(dialog(page, 4).getByRole("slider", { name: "Straighten" })).toHaveValue("0")
   })
 })

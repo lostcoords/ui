@@ -1,5 +1,6 @@
-/* lc_avatar_upload: the avatar, a button that picks a photo and one that removes it, and the crop
-   dialog. data-state (photo or empty) says whether there is a photo to remove; a checked Remove
+/* lc_avatar_upload: the avatar, a button that picks a photo and one that removes it (or a camera
+   badge on the avatar, and a menu of Change and Remove in its place while there is a photo), and the
+   crop dialog. data-state (photo or empty) says whether there is a photo to remove; a checked Remove
    hides it. A file dragged over (data-dragging) outlines the whole control. The dialog is in the top
    layer but still inside the control, so these rules reach it. */
 @layer components.lc {
@@ -14,6 +15,23 @@
     &[data-dragging] {
       outline: calc(var(--spacing) * 0.5) dashed var(--primary);
       outline-offset: calc(var(--spacing) * 2);
+    }
+
+    /* The avatar and its badge, which sits on the avatar's corner. */
+    & > [data-slot="avatar-upload-avatar"] {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    /* The menu's host steps aside, so its badge sits on the avatar like the label badge. */
+    & [data-slot="avatar-upload-menu"] { display: contents; }
+    &[data-state="empty"] [data-slot="avatar-upload-menu"] { display: none; }
+    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ [data-slot="avatar-upload-badge"] { display: none; }
+
+    & [data-slot="avatar-upload-badge"]:has(+ :disabled) {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     & > [data-slot="avatar-upload-actions"] {
@@ -95,20 +113,15 @@
       text-align: center;
     }
 
-    & [data-slot="avatar-upload-zoom"] {
+    /* Zoom, and rotate:'s turns and straighten: a slider between two icon buttons. */
+    & [data-slot="avatar-upload-zoom"], & [data-slot="avatar-upload-rotate"] {
       display: flex;
       align-items: center;
-      gap: --theme(--spacing-related inline);
+      gap: --theme(--spacing-tight inline);
       inline-size: 100%;
       max-inline-size: --spacing(72);
       margin-inline: auto;
       color: var(--muted-foreground);
-
-      & > svg {
-        flex-shrink: 0;
-        inline-size: --spacing(5);
-        block-size: --spacing(5);
-      }
 
       & > input {
         flex: 1;

@@ -639,6 +639,24 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 50,
   },
+  // A quarter turn is a transform as well.
+  {
+    name: "The avatar crop turns its photo",
+    path: "components/avatar_upload",
+    prepare: (page) => pickPhoto(page, 4),
+    target: (page) =>
+      cropStage(page, 4)
+        .locator("xpath=ancestor::dialog")
+        .getByRole("button", { name: "Rotate right" }),
+    act: async (page) => {
+      await page.mouse.down()
+      await page.mouse.up()
+      await expect(cropStage(page, 4).locator("img")).toHaveAttribute("style", /rotate\(90deg\)/)
+    },
+    via: "pointer",
+    layouts: 0,
+    restyled: 50,
+  },
   // Next shows the next step and focuses it: the focus lays out the step it just showed.
   {
     name: "Form steps go to the next step",
@@ -760,14 +778,15 @@ const carouselStatus = (page, text) =>
   page.locator("#example-0 [data-slot=carousel-status]").getByText(text)
 const formStep = (page, index) =>
   page.locator("#example-1 .lc-form-steps > fieldset[data-slot=form-step]").nth(index)
-const cropStage = (page) => page.locator("#example-0 dialog").getByRole("application")
+const cropStage = (page, example = 0) =>
+  page.locator(`#example-${example} dialog`).getByRole("application")
 const recentSearch = (page) => page.getByRole("dialog", { name: "Search the team", exact: true })
 
 // Past the app header's scroll threshold, whose flip restyles the header once.
 const scrollPast = (page) => page.evaluate(() => window.scrollTo({ top: 40, behavior: "instant" }))
 
 // Opens the avatar upload's crop on an 800 × 600 photo the browser draws.
-async function pickPhoto(page) {
+async function pickPhoto(page, example = 0) {
   const data = await page.evaluate(() => {
     const canvas = document.createElement("canvas")
     canvas.width = 800
@@ -777,12 +796,12 @@ async function pickPhoto(page) {
     context.fillRect(0, 0, 800, 600)
     return canvas.toDataURL("image/png").split(",")[1]
   })
-  await page.locator("#example-0 input[type=file]").setInputFiles({
+  await page.locator(`#example-${example} input[type=file]`).setInputFiles({
     name: "photo.png",
     mimeType: "image/png",
     buffer: Buffer.from(data, "base64"),
   })
-  await expect(cropStage(page)).toBeFocused()
+  await expect(cropStage(page, example)).toBeFocused()
 }
 
 // Fills the row selection example's table to count rows, each with its own value, and resolves

@@ -28,7 +28,7 @@ module Lostcoords::Ui
     SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
     BUTTON_OPTIONS = %i[variant tone size block].freeze
     FILE_DROP_OPTIONS = %i[title hint button icon].freeze
-    AVATAR_UPLOAD_OPTIONS = %i[person src label accept crop_size size disabled].freeze
+    AVATAR_UPLOAD_OPTIONS = %i[person src initials color avatar_attributes trigger label remove_confirm initials_from accept crop_size rotate size disabled].freeze
 
     INPUTS.each do |helper, type|
       define_method(helper) do |method, options = {}|
@@ -138,12 +138,12 @@ module Lostcoords::Ui
     # lc_avatar_upload for the attribute, with its errors. remove: names the attribute of the remove
     # checkbox, such as :remove_avatar. The photo is the attribute's Active Storage attachment, once
     # saved, unless src: gives one (a variant's URL, say). Options other than the upload's, such as
-    # direct_upload: true, go to the file input.
-    def avatar_upload(method, remove: nil, **options)
+    # direct_upload: true, go to the file input. A block renders the avatar, as on lc_avatar_upload.
+    def avatar_upload(method, remove: nil, **options, &block)
       kit = options.slice(*AVATAR_UPLOAD_OPTIONS)
       kit[:src] = attached_url(method) unless kit.key?(:src)
       input = { id: field_id(method) }.merge(options.except(*AVATAR_UPLOAD_OPTIONS))
-      @template.lc_avatar_upload(name: field_name(method), remove: (field_name(remove) if remove), error: errors_for(method), input_attributes: input, **kit)
+      @template.lc_avatar_upload(name: field_name(method), remove: (field_name(remove) if remove), error: errors_for(method), input_attributes: input, **kit, &block)
     end
 
     def label(method, text = nil, options = {}, &block)

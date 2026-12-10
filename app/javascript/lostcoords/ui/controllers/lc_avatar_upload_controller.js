@@ -1,11 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
+import { ask } from "lostcoords/ui/helpers/confirm"
 import {
   centred,
   clamp,
+  matrix,
   outputSize,
   pan,
   placement,
-  source,
+  rotate,
+  side,
   zoomAt,
 } from "lostcoords/ui/helpers/crop"
 import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
@@ -14,23 +17,69 @@ import { accepts, carriesFiles } from "lostcoords/ui/helpers/files"
 // A press of an arrow key moves the photo by this share of what shows; with Shift, five times as far.
 const NUDGE = 0.02
 const ZOOM_STEP = 1.1
+// Scripts written without spaces between words, where one character stands for the name, as
+// lc_avatar reads them.
+const UNSPACED = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Hangul}/u
 
 // lc_avatar_upload. A picked or dropped image opens the crop dialog; Use photo draws the crop to a
 // canvas and puts that image in the file input in place of the picked file, so the form, and Active
 // Storage's direct upload, send a small square image. The browser draws the photo with its EXIF
 // orientation applied, and the canvas writes none of the EXIF data back, a place included. Cancel
 // puts back the file the input held before. The photo on the stage moves by transform only.
+//
+// The pick's own input and change events stop at the input, and so do the sliders': the form hears
+// a change only when the input holds a crop, so a form that saves on change saves the crop.
 export default class extends Controller {
-  static targets = ["input", "avatar", "remove", "dialog", "stage", "image", "zoom", "message"]
-  static values = { cropSize: { type: Number, default: 512 }, original: String }
+  static targets = [
+    "input",
+    "avatar",
+    "remove",
+    "dialog",
+    "stage",
+    "image",
+    "zoom",
+    "straighten",
+    "message",
+  ]
+  static values = {
+    cropSize: { type: Number, default: 512 },
+    original: String,
+    initialsFrom: String,
+    removeConfirm: String,
+  }
+
+  connect() {
+    if (!this.initialsFromValue) return
+    // What a blank name field goes back to: the initials and name the avatar was rendered with.
+    const avatar = this.avatarElement
+    this.rendered = {
+      initials: avatar?.querySelector("[data-slot=avatar-initials]")?.textContent ?? "",
+      label: avatar?.getAttribute("aria-label"),
+    }
+    this.onType = ({ target }) => {
+      if (target.id === this.initialsFromValue) this.follow(target.value)
+    }
+    document.addEventListener("input", this.onType)
+  }
 
   disconnect() {
     this.stopPress()
     this.unregister?.()
+    if (this.onType) document.removeEventListener("input", this.onType)
     for (const url of [this.pickedUrl, this.previewUrl]) if (url) URL.revokeObjectURL(url)
   }
 
   // ── Picking ──────────────────────────────────────────────────────────────
+
+  // The button, menu item or link that opens the file picker.
+  choose() {
+    if (!this.inputTarget.disabled) this.inputTarget.click()
+  }
+
+  // Keeps an event of the crop's own controls from the form.
+  hold(event) {
+    if (!this.announcing) event.stopPropagation()
+  }
 
   over(event) {
     if (this.inputTarget.disabled || !carriesFiles(event)) return
@@ -52,7 +101,9 @@ export default class extends Controller {
     if (file) this.load(file)
   }
 
-  pick() {
+  pick(event) {
+    if (this.announcing) return
+    event.stopPropagation()
     const file = this.inputTarget.files[0]
     if (file) this.load(file)
     else this.setFile(this.applied)
@@ -72,6 +123,7 @@ export default class extends Controller {
       this.setFile(file)
       this.applied = file
       this.messageTarget.textContent = this.messageTarget.dataset.unreadable
+      this.announce()
       return
     }
     if (!this.element.isConnected) return URL.revokeObjectURL(url)
@@ -80,6 +132,8 @@ export default class extends Controller {
     this.pickedUrl = url
     this.picked = { image, name: file.name }
     this.photo = { width: image.naturalWidth, height: image.naturalHeight }
+    this.turns = 0
+    if (this.hasStraightenTarget) this.straightenTarget.value = "0"
     this.crop = centred(this.photo)
     const { width, height } = placement(this.photo, this.crop)
     Object.assign(this.imageTarget.style, { width, height })
@@ -187,7 +241,7 @@ export default class extends Controller {
     this.render()
   }
 
-  // The arrow keys move the photo as a drag would, + and − zoom, 0 shows the whole photo again.
+  // The arrow keys move the photo as a drag would, + and − zoom, 0 shows the whole photo upright.
   nudge(event) {
     if (!this.photo || event.altKey || event.ctrlKey || event.metaKey) return
     const step = NUDGE * (event.shiftKey ? 5 : 1)
@@ -206,6 +260,8 @@ export default class extends Controller {
       this.crop = zoomAt(this.photo, this.crop, this.crop.zoom / ZOOM_STEP)
     } else if (event.key === "0") {
       this.crop = centred(this.photo)
+      this.turns = 0
+      if (this.hasStraightenTarget) this.straightenTarget.value = "0"
     } else {
       return
     }
@@ -213,9 +269,43 @@ export default class extends Controller {
     this.render()
   }
 
-  zoom() {
+  zoom(event) {
+    this.hold(event)
     if (this.photo) this.crop = zoomAt(this.photo, this.crop, Number(this.zoomTarget.value))
     this.render({ slider: false })
+  }
+
+  zoomIn() {
+    if (this.photo) this.crop = zoomAt(this.photo, this.crop, this.crop.zoom * ZOOM_STEP)
+    this.render()
+  }
+
+  zoomOut() {
+    if (this.photo) this.crop = zoomAt(this.photo, this.crop, this.crop.zoom / ZOOM_STEP)
+    this.render()
+  }
+
+  // A quarter turn either way, for a photo taken sideways; the slider straightens a crooked one.
+  // The two add up.
+  turnLeft() {
+    this.turn(-1)
+  }
+
+  turnRight() {
+    this.turn(1)
+  }
+
+  turn(by) {
+    this.turns = ((((this.turns ?? 0) + by) % 4) + 4) % 4
+    this.straighten()
+  }
+
+  straighten(event) {
+    if (event) this.hold(event)
+    if (!this.photo) return
+    const tilt = this.hasStraightenTarget ? Number(this.straightenTarget.value) : 0
+    this.crop = rotate(this.photo, this.crop, (this.turns ?? 0) * 90 + tilt)
+    this.render()
   }
 
   render({ slider = true } = {}) {
@@ -229,13 +319,17 @@ export default class extends Controller {
 
   async apply() {
     if (!this.photo) return
-    const { sx, sy, side } = source(this.photo, this.crop)
-    const edge = outputSize(side, this.cropSizeValue)
+    const edge = outputSize(
+      side(this.photo, this.crop.zoom, this.crop.rotation),
+      this.cropSizeValue,
+    )
     const canvas = document.createElement("canvas")
     canvas.width = canvas.height = edge
     const context = canvas.getContext("2d")
     context.imageSmoothingQuality = "high"
-    context.drawImage(this.picked.image, sx, sy, side, side, 0, 0, edge, edge)
+    context.setTransform(...matrix(this.photo, this.crop, edge))
+    context.drawImage(this.picked.image, 0, 0)
+    context.resetTransform()
     let blob = await encode(canvas, "image/webp")
     // Safari encodes no WebP and hands back a PNG; a JPEG is a tenth of its size. A JPEG has no
     // transparency, so a transparent photo gets the page's white behind it, as most apps show it.
@@ -258,6 +352,7 @@ export default class extends Controller {
     if (this.hasRemoveTarget) this.removeTarget.checked = false
     this.close()
     this.dispatch("change", { detail: { file } })
+    this.announce()
   }
 
   // Cancel, the ✕, Escape and Back: the input holds what it held before the pick.
@@ -270,6 +365,7 @@ export default class extends Controller {
     this.stopPress()
     this.photo = null
     closeDialog(this.dialogTarget).then(() => {
+      this.refocus()
       if (this.photo) return
       this.imageTarget.removeAttribute("src")
       if (this.pickedUrl) URL.revokeObjectURL(this.pickedUrl)
@@ -285,23 +381,117 @@ export default class extends Controller {
     this.setFile(null)
     if (this.originalValue) this.showPhoto(this.originalValue)
     else {
-      this.avatarTarget.querySelector('[data-slot="avatar-image"]')?.remove()
+      this.photoElement?.remove()
       this.element.dataset.state = "empty"
       this.removeTarget.checked = false
     }
     this.dispatch("change", { detail: { file: null } })
   }
 
+  // The badge menu's Remove: after remove_confirm:'s question, if any, the photo goes and the badge
+  // picks a new one. The checkbox's change tells the form.
+  async discard({ currentTarget }) {
+    if (this.removeConfirmValue) {
+      const accept = currentTarget.textContent.trim()
+      const options = { destructive: true, accept, anchor: this.avatarTarget }
+      if (!(await ask(this.removeConfirmValue, options))) return
+    }
+    this.applied = null
+    this.setFile(null)
+    this.removeTarget.checked = Boolean(this.originalValue)
+    if (!this.originalValue) this.photoElement?.remove()
+    this.element.dataset.state = "empty"
+    // A confirm dialog still sliding out hands focus back as it closes: move it after that.
+    const leaving = document.querySelector("dialog[open][role=alertdialog]")
+    if (leaving) leaving.addEventListener("close", () => this.refocus(), { once: true })
+    else this.refocus()
+    this.removeTarget.dispatchEvent(new Event("input", { bubbles: true }))
+    this.removeTarget.dispatchEvent(new Event("change", { bubbles: true }))
+    this.dispatch("change", { detail: { file: null } })
+  }
+
+  // ── Without a photo ──────────────────────────────────────────────────────
+
+  // A swatch's colour fills the avatar: its data-lc-avatar-color, or its value, with the ink of its
+  // data-lc-avatar-ink.
+  color({ target }) {
+    const avatar = this.avatarElement
+    if (!avatar || (target.type === "radio" && !target.checked)) return
+    const option = target.selectedOptions?.[0] ?? target
+    avatar.style.setProperty("--lc-avatar-bg", option.dataset.lcAvatarColor || target.value)
+    const ink = option.dataset.lcAvatarInk
+    if (ink) avatar.style.setProperty("--lc-avatar-color", ink)
+    else avatar.style.removeProperty("--lc-avatar-color")
+  }
+
+  // The initials follow the name as it is typed; a listener to lc-avatar-upload:initials may set
+  // detail.initials to the app's own. The avatar's name follows too: the person's name on an image,
+  // and on a control named after its initials ("AR, avatar colour"), the new initials. A blank
+  // field gives back the initials and name it was rendered with.
+  follow(value) {
+    const avatar = this.avatarElement
+    if (!avatar) return
+    const name = value.trim()
+    const start = name ? initials(name) : this.rendered.initials
+    const { detail } = this.dispatch("initials", { detail: { name, initials: start } })
+    let mark = avatar.querySelector("[data-slot=avatar-initials]")
+    if (!mark) {
+      mark = document.createElement("span")
+      mark.dataset.slot = "avatar-initials"
+      if (avatar.hasAttribute("aria-label")) mark.setAttribute("aria-hidden", "true")
+      avatar.prepend(mark)
+    }
+    const before = mark.textContent
+    mark.textContent = detail.initials ?? ""
+    const label = avatar.getAttribute("aria-label")
+    if (avatar.getAttribute("role") === "img") {
+      const named = name || this.rendered.label
+      if (named) avatar.setAttribute("aria-label", named)
+    } else if (label && before && label.includes(before)) {
+      avatar.setAttribute("aria-label", label.replace(before, mark.textContent))
+    }
+  }
+
+  // ── The avatar ───────────────────────────────────────────────────────────
+
+  get avatarElement() {
+    return this.avatarTarget.querySelector("[data-slot=avatar]")
+  }
+
+  get photoElement() {
+    return this.avatarElement?.querySelector("[data-slot=avatar-image]")
+  }
+
   showPhoto(url) {
-    let photo = this.avatarTarget.querySelector('[data-slot="avatar-image"]')
+    let photo = this.photoElement
     if (!photo) {
       photo = document.createElement("img")
       Object.assign(photo, { alt: "", decoding: "async" })
       photo.dataset.slot = "avatar-image"
-      this.avatarTarget.append(photo)
+      this.avatarElement.append(photo)
     }
     photo.src = url
     this.element.dataset.state = "photo"
+  }
+
+  // Focus that came back to a control the new state hides goes to the one that took its place:
+  // the badge menu's button once there is a photo, the file input (its badge shows the ring) once
+  // there isn't.
+  refocus() {
+    const active = document.activeElement
+    const shown = (element) => element?.getClientRects().length > 0
+    const badge = this.avatarTarget.querySelector("[data-slot=avatar-upload-badge]")
+    const stranded =
+      !active ||
+      active === document.body ||
+      !shown(active) ||
+      (active === this.inputTarget && badge && !shown(badge))
+    if (!stranded) return
+    const next = [
+      this.avatarTarget.querySelector("[data-slot=avatar-upload-menu] [aria-haspopup]"),
+      this.inputTarget,
+    ].find((control) => shown(control) && control !== active)
+    next?.focus({ preventScroll: true })
   }
 
   setFile(file) {
@@ -309,6 +499,30 @@ export default class extends Controller {
     if (file) transfer.items.add(file)
     this.inputTarget.files = transfer.files
   }
+
+  // The input and change a pick would fire, now that the input holds what goes with the form.
+  announce() {
+    this.announcing = true
+    try {
+      this.inputTarget.dispatchEvent(new Event("input", { bubbles: true }))
+      this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
+    } finally {
+      this.announcing = false
+    }
+  }
+}
+
+// The initials lc_avatar gives a name: the first letters of its first two words, or the first
+// character of a Chinese, Japanese or Korean name.
+function initials(name) {
+  if (!name) return ""
+  if (UNSPACED.test(name)) return Array.from(name)[0]
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0])
+    .join("")
+    .toUpperCase()
 }
 
 const encode = (canvas, type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.9))

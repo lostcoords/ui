@@ -67,6 +67,75 @@ module Lostcoords::Ui
       assert html.at_css("#docs_project_name-error")
     end
 
+    test "trigger: :badge puts a label badge for the input on the avatar, and with remove: a menu of Change and Remove" do
+      root = fragment(view.lc_avatar_upload(name: "user[avatar]", person: "Mia", src: "/mia.webp", trigger: :badge, remove: "user[remove_avatar]", remove_confirm: "Remove it?")).at_css(".lc-avatar-upload")
+      avatar = root.at_css("[data-slot=avatar-upload-avatar][data-lc-avatar-upload-target=avatar]")
+      menu = avatar.at_css("[data-slot=avatar-upload-menu]")
+      badge = avatar.at_css("label[data-slot=avatar-upload-badge]")
+
+      assert_nil root.at_css("[data-slot=avatar-upload-actions]")
+      assert_equal "Remove it?", root["data-lc-avatar-upload-remove-confirm-value"]
+      assert_equal %w[user_avatar Choose\ a\ photo], [ badge["for"], badge.text ]
+      # The input follows its badge, so the badge shows the input's focus, and is named without it.
+      assert_equal "user_avatar", badge.next_element["id"]
+      assert_equal "Choose a photo", badge.next_element["aria-label"]
+      assert_equal "Profile photo", menu.at_css("button.lc-avatar-badge[aria-haspopup=menu]")["aria-label"]
+      items = menu.css("[role=menuitem]")
+      assert_equal [ "Change photo", "Remove photo" ], items.map { |item| item.text.strip }
+      assert_includes items.first["data-action"], "lc-avatar-upload#choose"
+      assert_includes items.last["data-action"], "lc-avatar-upload#discard"
+      remove = avatar.at_css("[data-slot=avatar-upload-remove][hidden] > input[type=checkbox][name='user[remove_avatar]']")
+      assert_nil remove["data-action"]
+    end
+
+    test "without remove: the badge only picks, and trigger: false leaves the picking to the caller" do
+      badge = fragment(view.lc_avatar_upload(name: "photo", trigger: :badge)).at_css(".lc-avatar-upload")
+      assert badge.at_css("label[data-slot=avatar-upload-badge]")
+      assert_nil badge.at_css("[data-slot=avatar-upload-menu]")
+
+      bare = fragment(view.lc_avatar_upload(name: "photo", label: "New photo", trigger: false)).at_css(".lc-avatar-upload")
+      assert_nil bare.at_css("label")
+      assert_equal "New photo", bare.at_css("input[type=file]")["aria-label"]
+    end
+
+    test "without a photo the avatar takes initials: and color:, a block replaces it, and initials_from: wires the field" do
+      root = fragment(view.lc_avatar_upload(name: "photo", person: "Ana Ruiz", initials: "AN", color: "#1f3a5f", initials_from: "user_name",
+        avatar_attributes: { style: "--lc-avatar-color: black" })).at_css(".lc-avatar-upload")
+      avatar = root.at_css("[data-slot=avatar]")
+
+      assert_equal "AN", avatar.at_css("[data-slot=avatar-initials]").text
+      assert_includes avatar["class"].split, "lc-avatar--color"
+      assert_includes avatar["style"], "--lc-avatar-bg: #1f3a5f"
+      assert_includes avatar["style"], "--lc-avatar-color: black"
+      assert_equal "user_name", root["data-lc-avatar-upload-initials-from-value"]
+
+      own = fragment(view.lc_avatar_upload(name: "photo", person: "Ana") { view.lc_avatar("Pick a colour", as: :button) }).at_css(".lc-avatar-upload")
+      assert_equal "Pick a colour", own.at_css("[data-slot=avatar-upload-avatar] > button[data-slot=avatar]")["aria-label"]
+      assert_equal 1, own.css("[data-slot=avatar]").size
+    end
+
+    test "rotate: adds the turns and the straighten slider, and every crop has zoom buttons" do
+      plain = fragment(view.lc_avatar_upload(name: "photo")).at_css("dialog")
+      assert_equal [ "Zoom out", "Zoom in" ], plain.css("[data-slot=avatar-upload-zoom] button").map { |button| button["aria-label"] }
+      assert_nil plain.at_css("[data-slot=avatar-upload-rotate]")
+
+      turns = fragment(view.lc_avatar_upload(name: "photo", rotate: true)).at_css("[data-slot=avatar-upload-rotate]")
+      slider = turns.at_css("input[type=range]")
+      assert_equal [ "Rotate left", "Rotate right" ], turns.css("button").map { |button| button["aria-label"] }
+      assert_equal %w[-45 45 0 Straighten], [ slider["min"], slider["max"], slider["value"], slider["aria-label"] ]
+    end
+
+    test "form.avatar_upload keeps the upload's options and its block from the input" do
+      html = fragment(view.lc_form_with(model: DocsProject.invalid_example, url: "/x") do |f|
+        f.avatar_upload(:name, trigger: :badge, color: "teal", initials_from: "x", rotate: true) { view.lc_avatar("Own") }
+      end)
+      input = html.at_css("input[type=file]")
+
+      assert_equal [ nil, nil, nil ], [ input["trigger"], input["color"], input["rotate"] ]
+      assert html.at_css("label[data-slot=avatar-upload-badge]")
+      assert_equal "Own", html.at_css("[data-slot=avatar]")["aria-label"]
+    end
+
     Attachment = Struct.new(:key, :saved) do
       def attached? = true
       def attachment = Struct.new(:persisted?).new(saved)

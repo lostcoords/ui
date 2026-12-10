@@ -324,7 +324,42 @@ end
 ```
 
 Without JavaScript the input uploads the photo as picked. A crop dispatches
-`lc-avatar-upload:change` with `{ file }`.
+`lc-avatar-upload:change` with `{ file }`. The input's own `input` and `change` fire when Use photo
+puts the crop in it, not when the photo is picked, and the crop's sliders keep theirs to
+themselves, so a form that saves on change (`data-lc-autosubmit`) saves the crop and nothing before
+it.
+
+A profile page usually wants the camera on the avatar, the member's colour until there is a photo,
+and a save as soon as the photo changes:
+
+```erb
+<%= lc_form_with model: @user, auto_submit: true do |form| %>
+  <%= form.avatar_upload :avatar, person: @user.name, color: @user.avatar_color, size: :"2xl",
+        trigger: :badge, remove: :remove_avatar, remove_confirm: "Remove your photo?",
+        initials_from: "user_name", rotate: true %>
+  <%= form.field :name, id: "user_name" %>
+<% end %>
+```
+
+- `trigger: :badge` puts a camera badge on the avatar that picks a photo. With a photo and
+  `remove:`, it opens a menu of Change photo and Remove photo instead; `remove_confirm:` asks first,
+  in `lc_confirm_dialog`. `trigger: false` renders no trigger: a `<label for>` the input (its id is
+  `input_attributes[:id]`, or the attribute's field id), or any element inside the control with
+  `data-action="lc-avatar-upload#choose"`, opens the file picker.
+- Without a photo the avatar shows `initials:` (or `person:`'s) on `color:`, and
+  `avatar_attributes:` reach `lc_avatar`. A block renders the avatar in place of the kit's, such as
+  a colour picker's button around an `lc_avatar`; the photo goes inside the first
+  `[data-slot=avatar]`.
+- Colour swatches: a radio (or a select) inside the control with
+  `data-action="lc-avatar-upload#color"` fills the avatar with its `data-lc-avatar-color`, or its
+  value, and gives it the ink in `data-lc-avatar-ink`, for a light colour.
+- `initials_from:` names a text field whose value the initials follow as it is typed, by
+  `lc_avatar`'s rule; a blank field brings back the initials the avatar was rendered with.
+  `lc-avatar-upload:initials` fires first with `{ name, initials }`; set `event.detail.initials`
+  for the app's own rule. An image avatar takes the name as its accessible
+  name; a control named after its initials ("AR, avatar colour") gets the new ones.
+- `rotate: true` adds Rotate left, Rotate right and a straighten slider (±45°) to the crop. The
+  square shrinks as the photo straightens, so it never shows past the photo's edge.
 
 ### A form in steps
 

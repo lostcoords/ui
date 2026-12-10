@@ -320,7 +320,10 @@ module Showcase
       ]),
       Section.new(:avatar_upload, "Avatar upload", "A person's photo: pick or drop one, crop it in the avatar's shape, and upload the crop.", [
         Example.new(:avatar_upload, "Pick, crop and preview", :panel),
-        Example.new(:avatar_upload_photo, "A photo to change or remove", :panel)
+        Example.new(:avatar_upload_photo, "A photo to change or remove", :panel),
+        Example.new(:avatar_upload_badge, "A camera badge and a menu", :panel),
+        Example.new(:avatar_upload_color, "Colour and initials until there is a photo", :panel),
+        Example.new(:avatar_upload_rotate, "Rotate and straighten, with your own trigger", :panel)
       ]),
       Section.new(:rating, "Rating", "Stars to choose a rating with, or to show one.", [
         Example.new(:rating, "Choose a rating", :panel),

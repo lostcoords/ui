@@ -1,0 +1,5 @@
+<%# rotate: adds quarter turns and a straighten slider to the crop, for a photo taken sideways or crooked. trigger: false leaves the trigger to you: here a pencil badge passed in the block with the avatar, whose data-action="lc-avatar-upload#choose" opens the file picker. %>
+<%= lc_avatar_upload name: "user[avatar]", person: "Kai Mori", trigger: false, rotate: true, input_attributes: { id: "EXAMPLE_ID-avatar" } do %>
+  <%= lc_avatar "Kai Mori", size: :"2xl" %>
+  <%= lc_avatar_badge "pencil", label: "Change photo", as: :button, data: { action: "lc-avatar-upload#choose" } %>
+<% end %>

@@ -136,6 +136,13 @@ es:
         zoom: "Zoom"
         apply: "Usar la foto"
         unreadable: "Esta foto no se puede previsualizar aquí. Se subirá tal cual."
+        menu: "Foto de perfil"
+        change: "Cambiar la foto"
+        zoom_out: "Alejar"
+        zoom_in: "Acercar"
+        rotate_left: "Girar a la izquierda"
+        rotate_right: "Girar a la derecha"
+        straighten: "Enderezar"
       lazy_frame:
         loading: "Cargando…"
         error: "No se ha podido cargar."

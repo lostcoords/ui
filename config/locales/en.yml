@@ -136,6 +136,13 @@ en:
         zoom: "Zoom"
         apply: "Use photo"
         unreadable: "This photo can't be previewed here. It will upload as it is."
+        menu: "Profile photo"
+        change: "Change photo"
+        zoom_out: "Zoom out"
+        zoom_in: "Zoom in"
+        rotate_left: "Rotate left"
+        rotate_right: "Rotate right"
+        straighten: "Straighten"
       lazy_frame:
         loading: "Loading…"
         error: "This couldn't load."
