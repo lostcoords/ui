@@ -20,6 +20,17 @@ module Lostcoords::Ui
       app.config.importmap.cache_sweepers << root.join("app/javascript")
     end
 
+    # The kit pins its modules one by one (config/importmap.rb), so a module added while the server
+    # runs needs the map drawn again: a change to the kit's scripts reloads the app, and importmap
+    # draws every map again on each reload.
+    initializer "lostcoords.ui.importmap_reloader" do |app|
+      next unless app.config.respond_to?(:importmap) && app.config.enable_reloading
+
+      scripts = app.config.file_watcher.new([], root.join("app/javascript/lostcoords/ui").to_s => %w[js]) { }
+      app.reloaders << scripts
+      app.reloader.to_run { scripts.execute_if_updated }
+    end
+
     # The emoji picker's catalog. The route is prepended, so a host's catch-all can't shadow it.
     initializer "lostcoords.ui.routes" do |app|
       app.routes.prepend do

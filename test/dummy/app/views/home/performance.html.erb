@@ -3,6 +3,7 @@
   <%= toc.link "Animate without layout", "#animation" %>
   <%= toc.link "Read, then write", "#scripts" %>
   <%= toc.link "One listener for many components", "#wiring" %>
+  <%= toc.link "Load modules at once", "#modules" %>
   <%= toc.link "How the kit checks itself", "#checks" %>
   <%= toc.link "Check your app", "#check-your-app" %>
   <%= toc.link "Measure your own pages", "#measure" %>
@@ -70,6 +71,16 @@
     <% end %>
   <% end %>
 
+  <%= lc_section title: "Load modules at once", id: "modules", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A browser learns of a module's imports only once the module has arrived, so a page whose modules import others fetches them one round trip after another: a phone waited about three extra round trips before a tap worked. <code>lc_module_preload_tags</code> asks for everything <code>application.js</code> imports, however deep, and <code>lc_controller_preload_tags</code>, last in <code>&lt;body&gt;</code>, for the controllers the page names, which the lazy loader imports by a name it builds at runtime. Both read the sources, so the list can't drift.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::MODULE_PRELOADS, id: "performance-modules", label: "Preloads in the layout" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Put them after the stylesheets. Each adds its links from a small script, which waits for the stylesheets above it, so the modules don't share the network with the CSS the first paint needs. As plain <code>&lt;link rel="modulepreload"&gt;</code> tags the browser fetches them at once: with the network slowed to a phone's, a docs page painted 650 ms later. This way it paints as early as with no preloads and is ready about half a second sooner.
+    <% end %>
+  <% end %>
+
   <%= lc_section title: "How the kit checks itself", id: "checks", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       These checks run on every change to the kit, so a release can't make your pages slower without a failing test.
@@ -77,6 +88,7 @@
     <%= lc_description_list do |list| %>
       <%= list.item "Stylesheet test" do %>Every rule in the built stylesheet has a key, no <code>:has()</code> on the root searches the page, and no rule styles every element inside a <code>:has()</code> or an <code>aria-busy</code> element.<% end %>
       <%= list.item "Work budgets" do %>In Chromium, on every component page, an added element restyles at most 10 elements and a page at rest restyles only what it animates. Opening a menu, popover, dialog or toast forces at most one layout, a tooltip three and the emoji picker ten; choosing a tab, pressing a toggle, copying or opening a collapsible forces none. The budgets count work, not time, so they give the same answer on any machine.<% end %>
+      <%= list.item "Module preloads" do %>With every module held back as on a slow network, each docs page asks for all the modules it loads before the first one arrives, in Chromium, WebKit and Firefox, and on a Turbo visit too. A module that no page preloads fails the docs export.<% end %>
       <%= list.item "House rules" do %>A kit transition or animation of a size, an offset or a spacing states its reason, and kit scripts don't listen to scroll.<% end %>
     <% end %>
   <% end %>

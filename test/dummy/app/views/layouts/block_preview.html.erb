@@ -7,9 +7,12 @@
     <title><%= @block.title %> · Block preview</title>
     <%= showcase_favicon_tag %>
     <%= stylesheet_link_tag "tailwind", *("blocks/#{@block.id}" if @block.stylesheet?) %>
-    <%= javascript_importmap_tags %>
+    <%= javascript_inline_importmap_tag %>
+    <%= lc_module_preload_tags %>
+    <%= javascript_import_module_tag "application" %>
   </head>
   <body class="antialiased" data-controller="block-preview">
     <%= yield %>
+    <%= lc_controller_preload_tags %>
   </body>
 </html>

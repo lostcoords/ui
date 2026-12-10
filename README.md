@@ -54,7 +54,9 @@ hold the values they have already (Chrome restyles the whole page for each), thr
 on that one element. The engine pins its controllers under your `controllers/*` key, so the loader
 registers them as `lc-dialog`, `lc-menu` and so on, each fetched the first time its
 `data-controller` appears. A file of yours with the same name, such as
-`app/javascript/controllers/lc_dialog_controller.js`, replaces the kit's.
+`app/javascript/controllers/lc_dialog_controller.js`, replaces the kit's, and so does a `pin` of
+yours. To fetch a page's modules in one round trip, see
+[Load a page's modules at once](#load-a-pages-modules-at-once).
 
 Render two things once in the layout, before `</body>`:
 
@@ -781,6 +783,45 @@ end
 each with its reason, from `config.lostcoords_ui.stylesheet_allow = { "::selection" => "why" }`;
 `assert_lc_stylesheet(allow:)` replaces them. The [Performance guide](https://ui.lostcoords.com/performance#check-your-app)
 explains each finding.
+
+## Load a page's modules at once
+
+A browser learns of a module's imports only once the module has arrived, and the kit's helpers
+and controllers sit two or three imports deep, so a phone fetches a page's modules in several
+round trips before a tap works. Ask for all of them at once instead of `javascript_importmap_tags`:
+
+```erb
+<head>
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= javascript_inline_importmap_tag %>
+  <%= lc_module_preload_tags %>
+  <%= javascript_import_module_tag "application" %>
+</head>
+<body>
+  <%= yield %>
+  <%= lc_controller_preload_tags %>
+</body>
+```
+
+- `lc_module_preload_tags` preloads `application` and every module it imports, however deep
+  (`lc_module_preload_tags "application", "admin"` for more entry points; `dynamic: true` follows
+  `import("…")` too). It reads the sources, so the list can't drift from them, and ignores the
+  importmap's `preload:` flags.
+- `lc_controller_preload_tags` preloads the controllers the page's `data-controller` attributes
+  name, which `lazyLoadControllersFrom` imports by a name it builds at runtime, with their imports.
+  It reads the page rendered before it, so it goes last in `<body>`, outside other helpers' blocks;
+  `under:` names your loader's prefix if it isn't `"controllers"`.
+- Each renders a small script, with the request's CSP nonce, that adds the `modulepreload` links.
+  After the stylesheets it runs once they have loaded, so the modules don't share the network with
+  the CSS the first paint waits for. As `<link>` tags the browser fetched them at once, and on a
+  throttled phone connection a docs page painted 650 ms later; this way it paints as early as with
+  no preloads and is ready 450 to 500 ms sooner.
+- On a Turbo visit the new page's body script runs too and preloads that page's controllers. The
+  scripts don't touch the importmap, so a visit never reloads the page.
+
+A module's imports are read once per process and digest: a megabyte of minified library takes
+about half a second the first time a page reaches it. The kit pins each of its modules by name, so
+a `pin` of yours for one of them wins.
 
 ## Development
 

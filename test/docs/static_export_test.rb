@@ -6,6 +6,11 @@ require "kiln/test_helper"
 class StaticExportTest < ActiveSupport::TestCase
   include Kiln::TestHelper
 
+  # Modules no docs page loads, each with the reason.
+  UNPRELOADED_MODULES = {
+    "controllers/lc_snap_sheet_controller" => "no docs page renders a snap sheet"
+  }.freeze
+
   test "the docs export is complete and repeatable" do
     kiln_build(repeatable: true) do |directory|
       reference = JSON.parse(directory.join("api.json").read)
@@ -33,12 +38,21 @@ class StaticExportTest < ActiveSupport::TestCase
       end
 
       # Root-absolute, digested module URLs keep every page's tracked importmap identical, so Turbo visits never reload.
+      modules = {}
+      preloaded = Set.new
       Dir[directory.join("**/*.html")].each do |page|
-        importmap = Nokogiri::HTML(File.read(page)).at_css('script[type="importmap"]') or next
-        JSON.parse(importmap.content).fetch("imports").each_value do |url|
+        html = Nokogiri::HTML(File.read(page))
+        importmap = html.at_css('script[type="importmap"]') or next
+        JSON.parse(importmap.content).fetch("imports").each do |name, url|
           assert_match %r{\A/assets/.+-\h{8}\.js\z}, url, "#{page} has an invalid importmap URL"
+          modules[url] = name
         end
+        html.css("script[data-modules]").each { |script| preloaded.merge(script["data-modules"].split) }
       end
+
+      # A module no page preloads arrives one round trip after the module that imports it: the
+      # module graph can't read its import, or it is a controller no page renders.
+      assert_equal UNPRELOADED_MODULES.keys.sort, modules.except(*preloaded).values.sort, "Modules no docs page preloads (lc_module_preload_tags, lc_controller_preload_tags)"
     end
   end
 end

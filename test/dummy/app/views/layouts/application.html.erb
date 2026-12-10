@@ -19,7 +19,11 @@
     <meta name="turbo-prefetch" content="true">
     <meta name="turbo-refresh-method" content="morph">
     <meta name="turbo-refresh-scroll" content="preserve">
-    <%= javascript_importmap_tags %>
+    <%# Every module the page loads, in one round trip: application.js and all it imports here, the
+        controllers the page names last in <body> (Performance guide, "Load modules at once"). %>
+    <%= javascript_inline_importmap_tag %>
+    <%= lc_module_preload_tags %>
+    <%= javascript_import_module_tag "application" %>
     <%# Umami page views on the published export only. data-domains ignores local previews of the export. %>
     <% if Kiln.building? %>
       <script defer src="https://t.lostcoords.com/lc.js" data-website-id="50278ae6-be08-43dc-9b09-32975d533c8d" data-domains="ui.lostcoords.com"></script>
@@ -50,5 +54,6 @@
       <span>LOST COORDS UI</span><%= lc_link "Source on GitHub ↗", "https://github.com/lostcoords/ui", tone: :muted, class: "no-underline hover:underline", data: { umami_event: "github", umami_event_place: "footer" } %>
     </footer>
     <%= render "showcase/palette_split" %>
+    <%= lc_controller_preload_tags %>
   </body>
 </html>

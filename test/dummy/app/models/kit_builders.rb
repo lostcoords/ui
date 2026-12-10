@@ -12,12 +12,14 @@ module KitBuilders
     def inputs = KitBuilders.inputs(Lostcoords::Ui::Helpers.instance_method(name), component, name)
     def component = Lostcoords::Ui::Component.for(name)
 
-    # Every public helper renders a component, except the class merger for a host's own elements.
-    def component? = name != :lc_tw
+    # Every public helper renders a component, except the class merger for a host's own elements
+    # and the layout's module preloads, which the Performance guide documents.
+    def component? = !%i[lc_tw lc_module_preload_tags lc_controller_preload_tags].include?(name)
   end
 
+  # The helpers for a host's own elements.
   def self.all
-    definitions.reject(&:component?)
+    definitions.select { |builder| builder.name == :lc_tw }
   end
 
   def self.definitions

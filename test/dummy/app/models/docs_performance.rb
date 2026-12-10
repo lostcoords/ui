@@ -106,6 +106,20 @@ module DocsPerformance
     }
   RUBY
 
+  MODULE_PRELOADS = <<~ERB.strip.freeze
+    <%# app/views/layouts/application.html.erb, instead of javascript_importmap_tags %>
+    <head>
+      <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+      <%= javascript_inline_importmap_tag %>
+      <%= lc_module_preload_tags %>
+      <%= javascript_import_module_tag "application" %>
+    </head>
+    <body>
+      <%= yield %>
+      <%= lc_controller_preload_tags %>
+    </body>
+  ERB
+
   DELEGATION = <<~JS.strip.freeze
     // One listener on the document serves every favourite button, however many the page renders.
     document.addEventListener("click", (event) => {
