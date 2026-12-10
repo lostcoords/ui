@@ -7,6 +7,7 @@ import { hidePopover, showPopover } from "lostcoords/ui/helpers/top_layer"
 const homes = new WeakMap()
 // The region's toasts. A region that reports requests also holds their toasts' <template>.
 const TOASTS = ":scope > :not(template)"
+const LEAVING = ':scope > [data-slot="toast"][data-leaving]'
 
 // Shows the region in the top layer while it holds toasts, so no sticky header, sheet or dialog
 // paints over them; each new toast, and each dialog that opens, raises it again. A modal dialog
@@ -32,6 +33,14 @@ export default class extends Controller {
       if (this.hasToasts) this.raise()
     }
     document.addEventListener("lc:modalchange", this.raiseAgain)
+    // A morph (a refresh after a redirect to the same page) would match a toast that is fading out
+    // to the page's new one, alike and without an id, and the new one would leave with it. The
+    // morph reaches the region before its toasts, so those leaving go at once.
+    this.dropLeaving = ({ target }) => {
+      if (target !== this.element) return
+      for (const toast of this.element.querySelectorAll(LEAVING)) toast.remove()
+    }
+    this.element.addEventListener("turbo:before-morph-element", this.dropLeaving)
     if (this.hasToasts) this.raise()
     // Toasts in the page's first HTML, such as a flash.
     for (const toast of this.element.querySelectorAll(TOASTS)) this.announce(toast)
@@ -46,6 +55,7 @@ export default class extends Controller {
   disconnect() {
     this.observer?.disconnect()
     document.removeEventListener("lc:modalchange", this.raiseAgain)
+    this.element.removeEventListener("turbo:before-morph-element", this.dropLeaving)
     hidePopover(this.element)
     if (!this.element.isConnected) this.goHome()
   }

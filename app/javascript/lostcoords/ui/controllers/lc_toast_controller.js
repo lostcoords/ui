@@ -56,15 +56,15 @@ export default class extends Controller {
     )
   }
 
-  // Removes the toast once it has faded out.
+  // Removes the toast once it has faded out, unless a morph has made it another toast meanwhile.
   dismiss() {
     const toast = this.element
     if (toast.hasAttribute("data-leaving")) return
 
     this.stop()
     toast.setAttribute("data-leaving", "")
-    Promise.allSettled(toast.getAnimations().map((animation) => animation.finished)).then(() =>
-      toast.remove(),
-    )
+    Promise.allSettled(toast.getAnimations().map((animation) => animation.finished)).then(() => {
+      if (toast.hasAttribute("data-leaving")) toast.remove()
+    })
   }
 }

@@ -328,6 +328,67 @@ test.describe("an undo toast", () => {
     await expect(page.locator("#lc-toast-live-polite")).toHaveText("Expense restored.")
   })
 
+  // The app's Undo redirects back to the same page, whose refresh morph brings a new flash toast
+  // while the undo toast fades out. Morphed into the leaving toast, the notice would be removed
+  // with it, or stay without its clock. Playwright can't answer a redirect's second request, so a
+  // refresh stream stands in for the redirect: the same visit, rendered by the same morph.
+  test("an Undo that refreshes the page shows the page's new toast", async ({ page }) => {
+    await page.route("**/expenses/42/restoration", (route) =>
+      route.fulfill({
+        contentType: "text/vnd.turbo-stream.html",
+        body: '<turbo-stream action="refresh"></turbo-stream>',
+      }),
+    )
+    await page.route(page.url(), async (route) => {
+      const response = await route.fetch()
+      const body = await page.evaluate(
+        (html) => {
+          const parsed = new DOMParser().parseFromString(html, "text/html")
+          const region = parsed.getElementById("example-3-toasts")
+          parsed.body.append(region)
+          const notice = parsed
+            .getElementById("example-3-toast")
+            .content.querySelector("[data-slot=toast]")
+            .cloneNode(true)
+          notice.querySelector("[data-slot=toast-message]").textContent = "Expense restored."
+          notice.querySelector("[data-slot=toast-action]").remove()
+          notice.removeAttribute("data-lc-toast-hint")
+          notice.dataset.lcToastTimeoutValue = "3000"
+          region.append(notice)
+          return `<!DOCTYPE html>${parsed.documentElement.outerHTML}`
+        },
+        await response.text(),
+      )
+      await route.fulfill({ response, body })
+    })
+    await page.getByRole("button", { name: "Delete expense" }).click()
+    await expect(toast(page)).toBeVisible()
+    // A fade long enough that the morph arrives while it runs.
+    await toast(page).evaluate((toast) => {
+      toast.style.transitionDuration = "5s"
+    })
+    const morphed = page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          document.addEventListener(
+            "turbo:morph",
+            () => requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            { once: true },
+          )
+        }),
+    )
+    await toast(page).getByRole("button", { name: "Undo" }).click()
+    await morphed
+
+    const restored = page.locator("[data-slot=toast]", { hasText: "Expense restored." })
+    await expect(restored).toBeVisible()
+    await expect(page.locator("#example-3-toasts > [data-slot=toast]")).toHaveCount(1)
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Expense restored.")
+    // Its own clock runs once the pointer leaves it (it is where Undo was): it goes after 3 seconds.
+    await page.mouse.move(0, 0)
+    await expect(restored).toHaveCount(0, { timeout: 10_000 })
+  })
+
   test("its close button closes it", async ({ page }) => {
     await page.getByRole("button", { name: "Delete expense" }).click()
     await toast(page).getByRole("button", { name: "Dismiss" }).click()
