@@ -19,7 +19,7 @@ module Lostcoords::Ui
 
     # The modules `import "lostcoords/ui"` starts at once, outside helpers/features.js, by the name
     # their markup carries.
-    CORE = %w[lc-copy lc-lazy-frame].freeze
+    CORE = %w[lc-copy].freeze
 
     # A component's own spec is named for its module, or for the docs page that shows it.
     SPECS = { "HotkeysDialog" => %w[hotkeys], "FormSteps" => %w[stepper], "Theme" => %w[theme_switcher], "ToggleGroup" => %w[toggle_group],

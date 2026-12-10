@@ -178,3 +178,36 @@ test("a copy button a stream appends copies on its first click, whatever else is
     "copied",
   )
 })
+
+// A page that leaves while a helper is on its way cancels its import, and WebKit rejects it
+// ("Importing a module script failed."): that is no failure to report, since the helper loads
+// again when its markup next arrives.
+test("leaving the page while a helper is on its way reports nothing", async ({ page }) => {
+  const errors = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await visitButtonPage(page)
+  await page.route(/\/lostcoords\/ui\/helpers\/tooltip-\w+\.js$/, () => {})
+  const requested = page.waitForRequest(/\/helpers\/tooltip-\w+\.js$/)
+  await append(page, '<span class="lc-tooltip"><button type="button">Tip</button></span>')
+  await requested
+  await visit(page, "components/badge")
+  await ready(page)
+
+  expect(errors).toEqual([])
+})
+
+test("a helper that fails to load on a page that stays is reported, and loads when its markup comes back", async ({
+  page,
+}) => {
+  const errors = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await visitButtonPage(page)
+  await page.route(/\/lostcoords\/ui\/helpers\/in_view-\w+\.js$/, (route) => route.abort())
+  await append(page, '<p id="first" data-lc-in-view-watch>Seen</p>')
+  await expect.poll(() => errors.length).toBe(1)
+
+  await page.unrouteAll()
+  await append(page, '<p id="again" data-lc-in-view-watch>Seen</p>')
+  await page.locator("#again").scrollIntoViewIfNeeded()
+  await expect(page.locator("#again")).toHaveAttribute("data-lc-in-view", "")
+})

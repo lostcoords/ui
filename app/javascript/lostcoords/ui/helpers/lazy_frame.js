@@ -18,7 +18,8 @@
 // - A list that has grown (data-lc-infinite-scroll-pages counts its pages) takes a Turbo refresh's
 //   first page, with what changed on it, and keeps the pages it loaded after it, without the items
 //   the new first page already holds (by id). It keeps its pages through Back from Turbo's cache.
-// `import "lostcoords/ui"` calls delegateLazyFrames; calling it again does nothing.
+// `import "lostcoords/ui"` calls delegateLazyFrames once lazy frame or infinite scroll markup is on
+// the page (helpers/features); calling it again does nothing.
 
 const LAZY = ".lc-lazy-frame"
 const ROOT = '[data-slot="infinite-scroll"]'

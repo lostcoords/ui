@@ -69,14 +69,15 @@ marks Apple platforms for `lc_kbd`. It also skips Turbo's writes of `<html lang>
 hold the values they have already (Chrome restyles the whole page for each), through `setAttribute`
 on that one element.
 
-It is a small core (about 14 KB gzipped): the guards, the request layer, lazy frames, the platform
-mark and copy buttons, whose click has to reach the clipboard while it still counts as the
-person's. Every other behaviour (tooltips, collapsibles, live validation, unsaved changes, polling,
-the theme, view transitions, autosubmit, optimistic forms, tag inputs, resend buttons, the in-view
-marker, hotkeys, the confirm dialog) loads the first time its markup is on the page, on the first
-load or from a Turbo visit, frame, stream or script, as controllers do. A press or keystroke on that
-markup while its module is still on the way is held and dispatched once it has started. A system
-test can wait for what the page has asked for:
+It is a small core (about 13 KB gzipped): the guards, the request layer, the platform mark and copy
+buttons, whose click has to reach the clipboard while it still counts as the person's. Every other
+behaviour (tooltips, collapsibles, live validation, unsaved changes, polling, the theme, view
+transitions, autosubmit, optimistic forms, tag inputs, resend buttons, the in-view marker, hotkeys,
+the confirm dialog, lazy frames and infinite scroll) loads the first time its markup is on the
+page, on the first load or from a Turbo visit, frame, stream or script, as controllers do. A press
+or keystroke on that markup while its module is still on the way is held and dispatched once it has
+started, and a lazy frame's request waits for it. A system test can wait for what the page has
+asked for:
 `await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))`.
 
 The engine pins its controllers under your `controllers/*` key, so the loader

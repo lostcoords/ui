@@ -13,6 +13,11 @@
 // with requestSubmit. A copy button isn't one of these: its click must reach the clipboard while it
 // still counts as the person's, so `import "lostcoords/ui"` starts it at once.
 //
+// A held turbo:before-fetch-request pauses Turbo's request (Turbo waits for detail.resume), and it
+// goes on once the feature has started: a lazy frame's answer, or its failure, never arrives before
+// the module that handles it. Both lazy frames load as they come into view, an IntersectionObserver
+// task after their markup is on the page, so their requests always start after this is listening.
+//
 // lc_controller_preload_tags reads FEATURES too (Lostcoords::Ui::Features), so the modules the
 // rendered page needs are preloaded with its controllers. Keep the list strict JSON, and each
 // selector one element with a class, an attribute or an id: the server matches it tag by tag.
@@ -31,7 +36,8 @@ export const FEATURES = [
   { "selector": "[data-lc-available-at]", "module": "lostcoords/ui/helpers/cooldown", "start": "delegateCooldowns" },
   { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
   { "selector": "[data-lc-hotkey], [data-lc-hotkeys-open], #lc-hotkeys", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
-  { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" }
+  { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
+  { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["turbo:before-fetch-request", "click"] }
 ]
 
 const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
@@ -45,6 +51,7 @@ const selectorOf = (features) => [...features].map(({ selector }) => selector).j
 let pendingSelector = selectorOf(pending)
 let observer = null
 let replaying = false
+let leaving = false
 let arrival = performance.getEntriesByType?.("navigation")[0]?.type ?? "navigate"
 
 export function startFeatures() {
@@ -88,26 +95,43 @@ function find(root) {
 }
 
 // A module that fails to load (the network dropped) is tried again when its markup next arrives;
-// what it held goes on to the page as it would have without it.
+// what it held goes on to the page as it would have without it. One the page cancelled as it left
+// isn't reported: WebKit and Firefox reject the import ("Importing a module script failed.") as the
+// next page starts loading, after beforeunload and before pagehide. beforeunload is listened to
+// only while a module loads, since a listener for it can keep a page out of the back-forward
+// cache. A page that stays after all (a download, or a leave the person refused) is in use again
+// at its next press or key.
 function load(feature) {
   pending.delete(feature)
   pendingSelector = selectorOf(pending)
   if (!pending.size) observer.disconnect()
   for (const type of feature.hold ?? []) hold(type, 1)
+  if (!loading.size) addEventListener("beforeunload", leave)
   const loaded = import(feature.module)
     .then((module) => module[feature.start]?.())
     .catch((error) => {
       pending.add(feature)
       pendingSelector = selectorOf(pending)
       observer.observe(document.documentElement, OBSERVED)
-      reportError(error)
+      if (!leaving) reportError(error)
     })
     .finally(() => {
       loading.delete(feature)
+      if (!loading.size) removeEventListener("beforeunload", leave)
       for (const type of feature.hold ?? []) hold(type, -1)
       replay(feature)
     })
   loading.set(feature, loaded)
+}
+
+function leave() {
+  leaving = true
+  for (const type of ["pageshow", "pointerdown", "keydown"])
+    addEventListener(type, stay, { capture: true, once: true })
+}
+
+function stay() {
+  leaving = false
 }
 
 // --- Held events --------------------------------------------------------------------------------
@@ -145,9 +169,17 @@ function replay(feature) {
   replaying = true
   try {
     for (const event of events) {
-      if (!event.target.isConnected) continue
-      if (event.type === "submit") event.target.requestSubmit(event.submitter)
-      else event.target.dispatchEvent(new event.constructor(event.type, event))
+      const { target } = event
+      let prevented = false
+      if (target.isConnected && event.type === "submit") target.requestSubmit(event.submitter)
+      else if (target.isConnected) {
+        const again = new event.constructor(event.type, event)
+        target.dispatchEvent(again)
+        prevented = again.defaultPrevented
+      }
+      // A paused request goes on unless a listener paused it again; Turbo aborts one whose frame
+      // has left the page.
+      if (event.type === "turbo:before-fetch-request" && !prevented) event.detail.resume()
     }
   } finally {
     replaying = false

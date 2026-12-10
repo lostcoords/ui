@@ -15,6 +15,8 @@ module Lostcoords::Ui
     # The turbo-frame the next page arrives in, which names the request (Turbo-Frame) for the
     # controller: lc_infinite_scroll_page?(id).
     def self.next_frame(id) = "#{id}-next"
+    aria "role=status", "Reads out how many items arrived, or that the next page failed to load"
+    aria "aria-busy", "true on the next page's frame while it loads"
   end
 
   module InfiniteScrollHelper

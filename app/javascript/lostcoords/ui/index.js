@@ -2,7 +2,6 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { delegateCopy } from "lostcoords/ui/helpers/copy"
 import { guardDisabled } from "lostcoords/ui/helpers/disabled"
 import { startFeatures } from "lostcoords/ui/helpers/features"
-import { delegateLazyFrames } from "lostcoords/ui/helpers/lazy_frame"
 import { preloadModules } from "lostcoords/ui/helpers/module_preload"
 import { markPlatform } from "lostcoords/ui/helpers/platform"
 import { delegateRequests } from "lostcoords/ui/helpers/requests"
@@ -17,15 +16,14 @@ export { started } from "lostcoords/ui/helpers/features"
 //
 // This core runs on every page, so it holds only what can't wait for a page's markup: the module
 // preloads each Turbo visit brings, the guards on aria-disabled clicks and on <html lang>, which
-// Turbo writes before any event, the request layer and lazy frames, which follow a request from
-// its start (a frame's begins as Turbo connects it), the platform mark, and copy buttons, whose
-// click must reach the clipboard or the share sheet while it still counts as the person's. Turbo's
-// confirm and the lc_announce stream action load their modules when first used. Every other
-// helper loads once its markup is on the page (helpers/features).
+// Turbo writes before any event, the request layer, which follows every request from its start,
+// the platform mark, and copy buttons, whose click must reach the clipboard or the share sheet
+// while it still counts as the person's. Turbo's confirm and the lc_announce stream action load
+// their modules when first used. Every other helper loads once its markup is on the page
+// (helpers/features); a lazy frame's request waits for its helper there.
 preloadModules()
 guardDisabled()
 delegateCopy()
-delegateLazyFrames()
 guardRootLanguage()
 delegateRequests()
 markPlatform()
