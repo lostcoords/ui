@@ -40,6 +40,34 @@
 
   .lc-icon-button--square { border-radius: --theme(--radius-xl inline); }
 
+  /* count: a number on the top corner at the end, cut out of the surface it sits on. It is for the
+     eye, drawn from data-count so the button holds no text its name leaves out: the button's
+     description says it. */
+  .lc-icon-button > [data-slot="icon-button-count"] {
+    position: absolute;
+    inset-block-start: calc(var(--spacing) * -0.5);
+    inset-inline-end: calc(var(--spacing) * -0.5);
+    display: grid;
+    place-items: center;
+    min-inline-size: --spacing(5);
+    block-size: --spacing(5);
+    padding-inline: var(--spacing);
+    border-radius: --theme(--radius-pill inline);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 0 0 calc(var(--spacing) * 0.5) var(--lc-surface, var(--background));
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+
+    @apply text-caption;
+
+    @media (forced-colors: active) { border: thin solid CanvasText; }
+
+    &::before { content: attr(data-count); }
+  }
+
   /* A glass icon button is the floating action button: it lifts off the page with the large shadow.
      The app positions it. */
   .lc-icon-button--glass {

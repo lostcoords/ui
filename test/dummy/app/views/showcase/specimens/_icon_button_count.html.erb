@@ -1,0 +1,6 @@
+<%# The count describes the button, so a screen reader says "Filters, 3 on". 0 draws no badge. %>
+<%= lc_inline gap: :content do %>
+  <%= lc_icon_button "Filters", icon: "adjustments-horizontal", count: 3, count_label: "%{count} on", variant: :secondary, id: "EXAMPLE_ID-filters" %>
+  <%= lc_icon_button_link_to "Inbox", "#inbox", icon: "inbox", count: 128, count_label: "%{count} unread", id: "EXAMPLE_ID-inbox" %>
+  <%= lc_icon_button "Requests", icon: "user-plus", count: 0 %>
+<% end %>
