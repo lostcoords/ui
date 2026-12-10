@@ -1,0 +1,84 @@
+require "test_helper"
+
+module Lostcoords::Ui
+  class StepperTest < HelperTest
+    def stepper(**options)
+      fragment(view.lc_stepper(label: "Progress", **options) do |stepper|
+        view.safe_join([ stepper.step("Cart", href: "/cart"), stepper.step("Shipping", value: "ship"), stepper.step("Payment") ])
+      end)
+    end
+
+    test "a stepper is an ordered list: the steps before current are done, current is aria-current=step" do
+      list = stepper(current: 1).at_css("ol.lc-stepper[data-slot=stepper]")
+      steps = list.css("> li[data-slot=stepper-step]")
+
+      assert_equal "Progress", list["aria-label"]
+      assert_equal %w[done current upcoming], steps.map { |step| step["data-state"] }
+      assert_equal [ nil, "step", nil ], steps.map { |step| step.at_css("[data-slot=stepper-link]")["aria-current"] }
+      assert_equal "/cart", steps[0].at_css("a[data-slot=stepper-link]")["href"]
+      assert_equal "span", steps[1].at_css("[data-slot=stepper-link]").name
+      assert_equal %w[1 2 3], list.css("[data-slot=stepper-number]").map(&:text)
+      assert_equal "true", steps[0].at_css("[data-slot=stepper-marker]")["aria-hidden"]
+      assert_equal "Cart (completed)", steps[0].at_css("a").text.delete_prefix("1").strip
+    end
+
+    test "current: is an index, a step's value or its title" do
+      assert_equal "current", stepper(current: "ship").css("li")[1]["data-state"]
+      assert_equal "current", stepper(current: "Payment").css("li")[2]["data-state"]
+      assert_equal "current", stepper(current: 0).css("li")[0]["data-state"]
+      assert_raises(ArgumentError) { stepper(current: "Review") }
+      assert_raises(ArgumentError) { stepper(current: 3) }
+      assert_raises(ArgumentError) { view.lc_stepper(label: "Progress", current: 0) }
+      assert_raises(ArgumentError) { view.lc_stepper(current: 0) { |s| s.step("A") } }
+    end
+
+    def form_steps(**options)
+      fragment(view.lc_form_steps(id: "signup", label: "Sign-up progress", **options) do |steps|
+        view.safe_join([
+          steps.step("Account", hint: "Your login") { view.lc_input(name: "email", required: true) },
+          steps.step("Profile") { view.lc_input(name: "name") },
+          steps.step("Confirm") { "Check it" }
+        ])
+      end)
+    end
+
+    test "form steps are fieldsets under a stepper whose links name them, all shown until the controller connects" do
+      html = form_steps(submit: "Create account")
+      root = html.at_css("div#signup.lc-form-steps[data-controller=lc-form-steps]")
+      fieldsets = root.css("> fieldset[data-slot=form-step]")
+
+      assert_includes root["data-action"], "invalid->lc-form-steps#reveal:capture"
+      assert_equal %w[signup-1 signup-2 signup-3], fieldsets.map { |fieldset| fieldset["id"] }
+      assert_equal [ nil, nil, nil ], fieldsets.map { |fieldset| fieldset["hidden"] }
+      assert_equal %w[Account Profile Confirm], fieldsets.map { |fieldset| fieldset.at_css("> legend").text }
+      assert_equal "signup-1-hint", fieldsets[0]["aria-describedby"]
+      assert_equal %w[#signup-1 #signup-2 #signup-3], root.css("ol.lc-stepper a[data-slot=stepper-link]").map { |link| link["href"] }
+      assert_equal "Sign-up progress", root.at_css("ol.lc-stepper")["aria-label"]
+      assert_equal %w[current upcoming upcoming], root.css("ol.lc-stepper > li").map { |step| step["data-state"] }
+      assert_nil root["data-lc-form-steps-current-value"]
+    end
+
+    test "Back and Next wait hidden for the controller; the last step's submit works without it" do
+      fieldsets = form_steps(submit: "Create account").css("fieldset")
+      nav = fieldsets.map { |fieldset| fieldset.at_css("[data-slot=form-steps-nav]") }
+
+      assert_equal [ "hidden", "hidden", nil ], nav.map { |row| row["hidden"] }
+      assert_nil fieldsets[0].at_css("[data-slot=form-steps-back]")
+      assert_equal %w[Back Next], fieldsets[1].css("button[type=button]").map(&:text)
+      assert fieldsets[1].css("button[type=button]").all? { |button| button.key?("hidden") }
+      assert_nil fieldsets[2].at_css("[data-slot=form-steps-next]")
+      assert_equal "Create account", fieldsets[2].at_css("button[type=submit][data-slot=form-steps-submit]").text
+      assert_equal "hidden", form_steps.css("fieldset").last.at_css("[data-slot=form-steps-nav]")["hidden"]
+    end
+
+    test "current: opens a later step, and the labels translate" do
+      html = I18n.with_locale(:ja) { form_steps(current: 1) }
+
+      assert_equal "1", html.at_css(".lc-form-steps")["data-lc-form-steps-current-value"]
+      assert_equal %w[done current upcoming], html.css("ol.lc-stepper > li").map { |step| step["data-state"] }
+      assert_equal %w[戻る 次へ], html.css("#signup-2 button").map(&:text)
+      assert_raises(ArgumentError) { form_steps(current: 3) }
+      assert_raises(ArgumentError) { view.lc_form_steps(id: "x", label: "Steps") { "" } }
+    end
+  end
+end

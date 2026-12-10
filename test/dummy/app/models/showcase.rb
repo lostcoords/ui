@@ -276,7 +276,11 @@ module Showcase
       ]),
       Section.new(:infinite_scroll, "Infinite scroll", "A list that adds its next page as the reader reaches its end.", [
         Example.new(:infinite_scroll, "Pages of release notes", :bare)
-      ])
+      ]),
+      Section.new(:stepper, "Stepper", "Where a person is in a sequence of steps, and a form split into steps that checks each one before the next.", [
+        Example.new(:stepper, "Steps done, current and upcoming", :panel),
+        Example.new(:form_steps, "A form in steps", :panel)
+      ], %i[lc_stepper lc_form_steps])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end
 

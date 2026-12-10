@@ -374,5 +374,43 @@ module Lostcoords::Ui
         end
       end
     end
+
+    class Stepper < Base
+      Step = Data.define(:title, :value, :href, :attributes)
+
+      attr_reader :steps
+
+      def initialize(view)
+        super
+        @steps = []
+      end
+
+      # Records a step; lc_stepper renders the list after the block.
+      def step(title, **options)
+        Lostcoords::Ui::Stepper.parse(options, :step) => [ { value:, href: }, attributes ]
+        view.send(:lc_label!, title, :title)
+        @steps << Step.new(title, (value || title).to_s, href, attributes)
+        nil
+      end
+    end
+
+    class FormSteps < Base
+      Step = Data.define(:title, :hint, :content, :attributes)
+
+      attr_reader :steps
+
+      def initialize(view)
+        super
+        @steps = []
+      end
+
+      # Records a step and its fields; lc_form_steps renders the fieldsets after the block.
+      def step(title, **options, &block)
+        Lostcoords::Ui::FormSteps.parse(options, :step) => [ { hint: }, attributes ]
+        view.send(:lc_label!, title, :title)
+        @steps << Step.new(title, hint, (view.capture(&block) if block), attributes)
+        nil
+      end
+    end
   end
 end

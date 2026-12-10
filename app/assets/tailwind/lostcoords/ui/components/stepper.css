@@ -1,0 +1,145 @@
+/* lc_stepper and lc_form_steps. A step's data-state (done, current or upcoming) draws its marker:
+   a number in a ring, the current one in the primary colour, a done one a filled disc with a check.
+   A line joins each marker to the next, filled once the step before it is done. */
+@layer components.lc {
+  .lc-stepper {
+    --_lc-stepper-marker: --spacing(7);
+    --_lc-stepper-line: calc(var(--spacing) * 0.5);
+
+    display: flex;
+    align-items: flex-start;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > [data-slot="stepper-step"] {
+      position: relative;
+      flex: 1 1 0;
+      min-inline-size: 0;
+
+      /* The line to the next step's marker, from the edge of this one's. */
+      &::after {
+        position: absolute;
+        inset-block-start: calc((var(--_lc-stepper-marker) - var(--_lc-stepper-line)) / 2);
+        inset-inline-start: calc(50% + var(--_lc-stepper-marker) / 2 + var(--spacing));
+        inline-size: calc(100% - var(--_lc-stepper-marker) - var(--spacing) * 2);
+        block-size: var(--_lc-stepper-line);
+        border-radius: --theme(--radius-pill inline);
+        background: var(--border);
+        content: "";
+        transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+      }
+
+      &:last-child::after { content: none; }
+      &[data-state="done"]::after { background: var(--primary); }
+    }
+
+    & [data-slot="stepper-link"] {
+      display: grid;
+      justify-items: center;
+      gap: --theme(--spacing-tight inline);
+      min-block-size: --spacing(11);
+      padding-inline: var(--spacing);
+      border-radius: --theme(--radius-lg inline);
+      color: var(--muted-foreground);
+      text-align: center;
+      text-decoration: none;
+
+      &:focus-visible { @apply lc-focus-ring; }
+    }
+
+    & a[data-slot="stepper-link"]:hover > [data-slot="stepper-title"] {
+      text-decoration: underline;
+      text-underline-offset: var(--spacing);
+    }
+
+    & [data-slot="stepper-marker"] {
+      display: grid;
+      place-items: center;
+      inline-size: var(--_lc-stepper-marker);
+      block-size: var(--_lc-stepper-marker);
+      border: var(--_lc-stepper-line) solid var(--border);
+      border-radius: --theme(--radius-pill inline);
+      background: var(--lc-surface, var(--background));
+      font-variant-numeric: tabular-nums;
+      transition-property: background-color, border-color, color;
+      transition-duration: var(--lc-motion-quick);
+      transition-timing-function: var(--lc-ease-out);
+
+      @apply text-small;
+
+      font-weight: 600;
+
+      & > svg {
+        display: none;
+        inline-size: --spacing(4);
+        block-size: --spacing(4);
+      }
+    }
+
+    & [data-slot="stepper-title"] {
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+
+      @apply text-small;
+    }
+
+    /* "(completed)" is read only for a done step. */
+    & [data-slot="stepper-status"] { display: none; }
+
+    & [data-state="current"] {
+      & [data-slot="stepper-link"] { color: var(--foreground); }
+      & [data-slot="stepper-title"] { font-weight: 600; }
+
+      & [data-slot="stepper-marker"] {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+    }
+
+    & [data-state="done"] {
+      & [data-slot="stepper-link"] { color: var(--foreground); }
+      & [data-slot="stepper-status"] { display: inline; }
+
+      & [data-slot="stepper-marker"] {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--primary-foreground);
+
+        & > [data-slot="stepper-number"] { display: none; }
+        & > svg { display: block; }
+      }
+    }
+
+    @media (forced-colors: active) {
+      & > [data-slot="stepper-step"]::after { background: CanvasText; }
+      & [data-slot="stepper-marker"] { border-color: CanvasText; }
+      & [data-state="current"] [data-slot="stepper-marker"] { border-color: Highlight; }
+    }
+  }
+
+  /* lc_form_steps: the stepper, then one step's fieldset at a time. The fieldset takes focus when
+     its step is shown, so a screen reader reads its legend; it draws no ring, as a dialog doesn't. */
+  .lc-form-steps {
+    display: grid;
+    gap: --theme(--spacing-content inline);
+    min-inline-size: 0;
+
+    & > [data-slot="form-step"] {
+      &:focus { outline: none; }
+      &[hidden] { display: none; }
+    }
+
+    & [data-slot="form-steps-nav"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: --theme(--spacing-related inline);
+      margin-block-start: --theme(--spacing-related inline);
+
+      &[hidden] { display: none; }
+    }
+
+    & [data-slot="form-steps-next"], & [data-slot="form-steps-submit"] { margin-inline-start: auto; }
+  }
+}

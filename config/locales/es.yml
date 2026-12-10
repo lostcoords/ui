@@ -89,6 +89,27 @@ es:
         results:
           one: "%{count} resultado"
           other: "%{count} resultados"
+      stepper:
+        done: "(completado)"
+      form_steps:
+        back: "Atrás"
+        next: "Siguiente"
+      reorder:
+        handle: "Mover %{item}"
+        instructions: "Pulsa Espacio para coger un elemento. Usa las flechas para moverlo, Espacio para soltarlo y Escape para cancelar."
+        picked: "%{item} cogido. Posición %{position} de %{count}."
+        moved: "%{item} movido a la posición %{position} de %{count}."
+        dropped: "%{item} soltado en la posición %{position} de %{count}."
+        cancelled: "Movimiento cancelado. %{item} vuelve a la posición %{position} de %{count}."
+      avatar_upload:
+        choose: "Elegir una foto"
+        remove: "Quitar la foto"
+        crop: "Recortar la foto"
+        stage: "Posición de la foto"
+        hint: "Arrastra para mover la foto, y pellizca o desplaza para hacer zoom. Con el teclado, las flechas la mueven y + y − hacen zoom."
+        zoom: "Zoom"
+        apply: "Usar la foto"
+        unreadable: "Esta foto no se puede previsualizar aquí. Se subirá tal cual."
       lazy_frame:
         loading: "Cargando…"
         error: "No se ha podido cargar."

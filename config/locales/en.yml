@@ -89,6 +89,27 @@ en:
         results:
           one: "%{count} result"
           other: "%{count} results"
+      stepper:
+        done: "(completed)"
+      form_steps:
+        back: "Back"
+        next: "Next"
+      reorder:
+        handle: "Move %{item}"
+        instructions: "Press Space to pick an item up. Use the arrow keys to move it, Space to drop it and Escape to cancel."
+        picked: "%{item} picked up. Position %{position} of %{count}."
+        moved: "%{item} moved to position %{position} of %{count}."
+        dropped: "%{item} dropped at position %{position} of %{count}."
+        cancelled: "Move cancelled. %{item} is back at position %{position} of %{count}."
+      avatar_upload:
+        choose: "Choose a photo"
+        remove: "Remove photo"
+        crop: "Crop photo"
+        stage: "Photo position"
+        hint: "Drag to move the photo, and pinch or scroll to zoom. With the keyboard, the arrow keys move it and + and − zoom."
+        zoom: "Zoom"
+        apply: "Use photo"
+        unreadable: "This photo can't be previewed here. It will upload as it is."
       lazy_frame:
         loading: "Loading…"
         error: "This couldn't load."

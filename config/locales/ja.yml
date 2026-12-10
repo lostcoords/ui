@@ -89,6 +89,27 @@ ja:
         results:
           one: "%{count}件"
           other: "%{count}件"
+      stepper:
+        done: "（完了）"
+      form_steps:
+        back: "戻る"
+        next: "次へ"
+      reorder:
+        handle: "%{item}を移動"
+        instructions: "スペースキーで項目を持ち上げ、矢印キーで移動し、スペースキーで置きます。Escキーで取り消します。"
+        picked: "%{item}を持ち上げました。%{count}件中%{position}番目です。"
+        moved: "%{item}を%{count}件中%{position}番目に移動しました。"
+        dropped: "%{item}を%{count}件中%{position}番目に置きました。"
+        cancelled: "移動を取り消しました。%{item}は%{count}件中%{position}番目に戻りました。"
+      avatar_upload:
+        choose: "写真を選ぶ"
+        remove: "写真を削除"
+        crop: "写真を切り抜く"
+        stage: "写真の位置"
+        hint: "ドラッグで写真を動かし、ピンチまたはスクロールで拡大・縮小します。キーボードでは矢印キーで動かし、+と−で拡大・縮小します。"
+        zoom: "拡大"
+        apply: "この写真を使う"
+        unreadable: "この写真はここでプレビューできません。そのままアップロードされます。"
       lazy_frame:
         loading: "読み込み中…"
         error: "読み込めませんでした。"

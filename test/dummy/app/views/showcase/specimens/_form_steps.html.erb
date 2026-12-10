@@ -1,0 +1,23 @@
+<%= lc_form_with url: "#", class: "w-full max-w-md" do |form| %>
+  <%= lc_form_steps id: "EXAMPLE_ID-signup", label: "Sign-up progress", submit: "Create account" do |steps| %>
+    <%= steps.step "Account" do %>
+      <%= lc_field label: "Email", id: "EXAMPLE_ID-email", required: true do |field| %>
+        <%= lc_input type: :email, name: "signup[email]", **field %>
+      <% end %>
+      <%= lc_field label: "Password", id: "EXAMPLE_ID-password", hint: "At least 8 characters.", required: true do |field| %>
+        <%= lc_input type: :password, name: "signup[password]", minlength: 8, autocomplete: "new-password", **field %>
+      <% end %>
+    <% end %>
+    <%= steps.step "Profile" do %>
+      <%= lc_field label: "Display name", id: "EXAMPLE_ID-name", required: true do |field| %>
+        <%= lc_input name: "signup[name]", **field %>
+      <% end %>
+      <%= lc_field label: "About you", id: "EXAMPLE_ID-bio", optional: true do |field| %>
+        <%= lc_textarea name: "signup[bio]", rows: 3, **field %>
+      <% end %>
+    <% end %>
+    <%= steps.step "Confirm" do %>
+      <%= lc_checkbox "I agree to the terms", name: "signup[terms]", id: "EXAMPLE_ID-terms", required: true %>
+    <% end %>
+  <% end %>
+<% end %>

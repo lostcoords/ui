@@ -1,0 +1,6 @@
+<%= lc_stepper label: "Order progress", current: 2, class: "w-full max-w-lg" do |stepper| %>
+  <%= stepper.step "Cart", href: "#EXAMPLE_ID" %>
+  <%= stepper.step "Shipping", href: "#EXAMPLE_ID" %>
+  <%= stepper.step "Payment" %>
+  <%= stepper.step "Review" %>
+<% end %>
