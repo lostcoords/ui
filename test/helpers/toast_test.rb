@@ -69,6 +69,10 @@ module Lostcoords::Ui
       form = fragment(view.lc_toast("Expense deleted.", undo: "/expenses/42", undo_method: :delete)).at_css("form[data-slot=toast-undo]")
       assert_equal "delete", form.at_css("input[name=_method]")["value"]
       assert_equal "元に戻す", I18n.with_locale(:ja) { fragment(view.lc_toast("削除しました", undo: "/x")).at_css("[data-slot=toast-undo] button").text }
+      assert_equal "Undo is available.", fragment(view.lc_toast("Expense deleted.", undo: "/x")).at_css("[data-slot=toast]")["data-lc-toast-hint"]
+      assert_equal "元に戻せます。", I18n.with_locale(:ja) { fragment(view.lc_toast("削除しました", undo: "/x")).at_css("[data-slot=toast]")["data-lc-toast-hint"] }
+      assert_equal "Se puede deshacer.", I18n.with_locale(:es) { fragment(view.lc_toast("Eliminado", undo: "/x")).at_css("[data-slot=toast]")["data-lc-toast-hint"] }
+      assert_nil fragment(view.lc_toast("Saved")).at_css("[data-slot=toast]")["data-lc-toast-hint"]
       assert_raises(ArgumentError) { view.lc_toast("Deleted", undo: "/x", undo_method: :get) }
     end
 

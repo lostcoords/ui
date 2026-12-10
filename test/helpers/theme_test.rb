@@ -59,6 +59,21 @@ module Lostcoords::Ui
       assert_equal "theme", fragment(view.lc_theme_switcher(name: "theme")).at_css("input")["name"]
     end
 
+    test "a menu switcher is an icon button holding each choice's icon, opening three menu radios" do
+      html = render("<%= lc_theme_switcher variant: :menu, value: :light %>")
+      wrapper = html.at_css("[data-lc-theme-switcher]")
+      trigger = wrapper.at_css("button[aria-haspopup=menu]")
+
+      assert_equal "Theme", trigger["aria-label"]
+      assert_equal %w[system light dark], trigger.css("svg.lc-theme-icon").map { |icon| icon["data-lc-theme-icon"] }
+      radios = wrapper.css("[role=menu] [role=menuitemradio]")
+      assert_equal %w[system light dark], radios.map { |radio| radio["value"] }
+      assert_equal %w[false true false], radios.map { |radio| radio["aria-checked"] }
+      assert_equal %w[System Light Dark], radios.map { |radio| radio.text.strip }
+      assert_equal "lc-theme-1-menu", wrapper.at_css("[role=menu]")["id"]
+      assert_equal %w[false false false], fragment(view.lc_theme_switcher(variant: :menu, name: "theme")).css("[role=menuitemradio]").map { |radio| radio["aria-checked"] }
+    end
+
     test "the view transition meta asks Turbo for a transition on same-origin visits" do
       meta = fragment(view.lc_view_transition_meta_tag).at_css("meta")
 

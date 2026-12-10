@@ -38,6 +38,7 @@ en:
       toast:
         dismiss: "Dismiss"
         undo: "Undo"
+        undo_available: "Undo is available."
       request:
         server: "Something went wrong on the server."
         network: "Couldn't connect to the server."
@@ -139,6 +140,7 @@ en:
         loading: "Loading…"
         error: "This couldn't load."
         retry: "Try again"
+        open: "Open this section"
       infinite_scroll:
         more: "Load more"
         loaded:

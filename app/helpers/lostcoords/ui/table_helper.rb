@@ -14,6 +14,7 @@ module Lostcoords::Ui
     argument :label, "The column's heading", only: :sort
     argument :key, "What the sort parameter says for this column", only: :sort
     option :default, "Marks the column the page is sorted by when the request names no sort, in this direction", %i[asc desc], default: nil, only: :sort
+    option :first, "The order a press on the column asks for while it isn't the sort: desc for dates and amounts, newest or largest first", %i[asc desc], default: :asc, only: :sort
     argument :value, "What the row's checkbox submits, such as the record's id", only: :select
     option :label, "Names the row's checkbox: \"Select <label>\"", required: true, only: :select
     flag :checked, "Starts selected", only: :select

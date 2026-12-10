@@ -1,4 +1,12 @@
-import { axe, expect, test, visit } from "./support.js"
+import {
+  axe,
+  expect,
+  reportRequests,
+  requestFailures,
+  requestToasts,
+  test,
+  visit,
+} from "./support.js"
 
 // The cafes the docs' static results page lists, and the frame a response must carry.
 const CAFES = [
@@ -265,9 +273,11 @@ test.describe("combobox", () => {
       await page.route("**/combobox/cafes.html?*", (route) => {
         const query = new URL(route.request().url()).searchParams.get("q")
         if (query === "boom") return route.fulfill({ status: 500, body: "Server error" })
+        if (query === "gone") return route.abort("internetdisconnected")
         return route.fulfill({ contentType: "text/html", body: frame([]) })
       })
       await visit(page, "components/combobox")
+      await reportRequests(page)
       const note = page.locator("#cafe-panel [data-slot=combobox-empty]")
       await cafe(page).fill("zzz")
       await expect(note).toHaveText("No matches")
@@ -276,6 +286,11 @@ test.describe("combobox", () => {
       await expect(note).toHaveText("Couldn't load options. Try again.")
       await expect(options(page, "Cafe")).toHaveCount(0)
       expect(page.url()).toContain("/components/combobox")
+      await cafe(page).fill("gone")
+      await expect(note).toHaveText("Couldn't load options. Try again.")
+      // The popup says so, and the layout's request toast stays away.
+      await expect.poll(() => requestFailures(page)).toEqual([true, true])
+      await expect(requestToasts(page)).toHaveCount(0)
     })
 
     test("Clearing the text cancels the request and closes the list", async ({ page }) => {

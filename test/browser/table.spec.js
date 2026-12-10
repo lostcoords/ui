@@ -20,6 +20,11 @@ test.describe("sort links", () => {
     expect(new URL(await due.getAttribute("href"), page.url()).search).toBe(
       "?direction=desc&sort=due",
     )
+    // Ease asks for the easiest cards first (first: :desc).
+    const ease = headers(page).nth(2).getByRole("link", { name: "Ease" })
+    expect(new URL(await ease.getAttribute("href"), page.url()).search).toBe(
+      "?direction=desc&sort=ease",
+    )
 
     await due.focus()
     await expect(due).toBeFocused()

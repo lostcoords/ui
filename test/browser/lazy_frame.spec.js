@@ -1,4 +1,12 @@
-import { expect, ready, test, visit } from "./support.js"
+import {
+  expect,
+  ready,
+  reportRequests,
+  requestFailures,
+  requestToasts,
+  test,
+  visit,
+} from "./support.js"
 
 // lc_lazy_frame, lc_infinite_scroll and data-lc-poll, against the docs' own static pages: the
 // lazy frame's content at /examples/lazy-frame, the polled frame's at /examples/build-status and
@@ -110,6 +118,48 @@ test.describe("lazy frame", () => {
     await expect(frame(page).getByRole("alert")).toHaveText("This couldn't load.")
     await expect(frame(page).getByRole("button", { name: "Try again" })).toBeVisible()
   })
+
+  test("A failed load shows its own message and keeps the request toast away", async ({ page }) => {
+    let answer = (route) => route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
+    await page.route("**/examples/lazy-frame", (route) => answer(route))
+    await visit(page, "components/lazy_frame")
+    await reportRequests(page)
+    await frame(page).scrollIntoViewIfNeeded()
+    await expect(frame(page)).toHaveAttribute("data-state", "error")
+
+    // The frame may have failed before the region was there: a retry fails with it.
+    const before = (await requestFailures(page)).length
+    await frame(page).getByRole("button", { name: "Try again" }).click()
+    await expect.poll(async () => (await requestFailures(page)).length).toBe(before + 1)
+    answer = (route) => route.abort("internetdisconnected")
+    await frame(page).getByRole("button", { name: "Try again" }).click()
+    await expect.poll(async () => (await requestFailures(page)).length).toBe(before + 2)
+
+    expect(await requestFailures(page)).not.toContain(false)
+    await expect(frame(page)).toHaveAttribute("data-state", "error")
+    await expect(frame(page).getByRole("alert")).toHaveText("This couldn't load.")
+    await expect(requestToasts(page)).toHaveCount(0)
+  })
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false })
+
+    test("It shows a link to its page instead of the skeleton", async ({ page }) => {
+      await page.goto("/components/lazy_frame.html")
+      await expect(frame(page).locator("[data-slot=skeleton]").first()).toBeHidden()
+      const link = frame(page).getByRole("link", { name: "Open this section" })
+      await link.click()
+      await page.waitForURL(/\/examples\/lazy-frame$/)
+      await expect(page.getByText("added 3 photos to Kyoto")).toBeVisible()
+    })
+  })
+
+  test("With JavaScript its link stays hidden", async ({ page }) => {
+    await visit(page, "components/lazy_frame")
+    await expect(
+      page.locator("turbo-frame#team-activity [data-slot=lazy-frame-fallback]"),
+    ).toBeHidden()
+  })
 })
 
 test.describe("infinite scroll", () => {
@@ -173,6 +223,27 @@ test.describe("infinite scroll", () => {
     expect(page.url()).toBe(url)
   })
 
+  test("A failed page says so in the list and keeps the request toast away", async ({ page }) => {
+    let answer = (route) => route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
+    await page.route("**/examples/changelog/2", (route) => answer(route))
+    await visit(page, "components/infinite_scroll")
+    await reportRequests(page)
+    await toEnd(page)
+    await expect(status(page)).toHaveText("More items couldn't load. Try again.")
+    await expect.poll(() => requestFailures(page)).toEqual([true])
+
+    answer = (route) => route.abort("internetdisconnected")
+    await more(page).click()
+    await expect.poll(() => requestFailures(page)).toEqual([true, true])
+    await expect(requestToasts(page)).toHaveCount(0)
+    await expect(items(page)).toHaveCount(8)
+
+    // A failed answer marked the frame complete; the link still loads the page.
+    answer = (route) => route.continue()
+    await more(page).click()
+    await expect(items(page)).toHaveCount(16)
+  })
+
   test("Back from another page brings back every page loaded", async ({ page }) => {
     await visit(page, "components/infinite_scroll")
     await toEnd(page)
@@ -201,6 +272,76 @@ test.describe("infinite scroll", () => {
     )
     await expect(items(page)).toHaveCount(16)
     await expect(more(page)).toHaveAttribute("href", "/examples/changelog/3")
+  })
+
+  // Answers the next refresh of the docs page with a new item, title, leading the first page, its
+  // last item pushed onto the second, as the server would after a write, and waits for the morph.
+  async function refreshWith(page, id, title) {
+    await page.route("**/components/infinite_scroll*", async (route) => {
+      const response = await route.fetch()
+      const body = await page.evaluate(
+        ([html, id, title]) => {
+          const parsed = new DOMParser().parseFromString(html, "text/html")
+          const list = parsed.querySelector("#changelog > [data-slot=infinite-scroll-items]")
+          const added = list.firstElementChild.cloneNode(true)
+          added.id = id
+          added.firstElementChild.textContent = title
+          list.prepend(added)
+          list.lastElementChild.remove()
+          return `<!DOCTYPE html>${parsed.documentElement.outerHTML}`
+        },
+        [await response.text(), id, title],
+      )
+      await route.fulfill({ response, body })
+    })
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          document.addEventListener("turbo:morph", resolve, { once: true })
+          window.Turbo.session.refresh(location.href)
+        }),
+    )
+  }
+
+  test("A refresh after an item is added shows it first and keeps the pages loaded", async ({
+    page,
+  }) => {
+    await visit(page, "components/infinite_scroll")
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(16)
+    const kept = await items(page).nth(12).elementHandle()
+
+    await refreshWith(page, "entry-pack-list-for-each-trip", "Pack list for each trip")
+
+    await expect(items(page)).toHaveCount(17)
+    await expect(items(page).first()).toHaveText(/Pack list for each trip/)
+    // The item pushed off the first page stays where it was, before the second page's.
+    await expect(items(page).nth(8)).toHaveText(/Export a trip as a PDF/)
+    await expect(items(page).nth(9)).toHaveText(/Photos keep their place on the map/)
+    await expect(items(page).last()).toHaveText(/Archive past trips/)
+    expect(await kept.evaluate((element) => element.isConnected)).toBe(true)
+    await expect(more(page)).toHaveAttribute("href", "/examples/changelog/3")
+    await expect(list(page)).toHaveAttribute("data-lc-infinite-scroll-pages", "1")
+
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(21)
+    await expect(items(page).last()).toHaveText(/The first release/)
+  })
+
+  test("A refresh that moves a loaded item onto the first page shows it once", async ({ page }) => {
+    await visit(page, "components/infinite_scroll")
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(16)
+
+    // "Notes on any stop", on the second page, was edited and sorts first now.
+    await refreshWith(page, "entry-notes-on-any-stop", "Notes on any stop")
+
+    await expect(items(page)).toHaveCount(16)
+    await expect(items(page).first()).toHaveText(/Notes on any stop/)
+    await expect(items(page).filter({ hasText: "Notes on any stop" })).toHaveCount(1)
+    await expect(items(page).filter({ hasText: "Export a trip as a PDF" })).toHaveCount(1)
+    const ids = await items(page).evaluateAll((all) => all.map((item) => item.id))
+    expect(new Set(ids).size).toBe(16)
   })
 
   test.describe("without JavaScript", () => {
@@ -258,6 +399,19 @@ test.describe("polling", () => {
     await reloaded(page, 3)
     // refresh="morph" kept the element rather than replacing it.
     expect(await badge.evaluate((element) => element.isConnected)).toBe(true)
+  })
+
+  test("A failed reload keeps what it showed and raises no request toast", async ({ page }) => {
+    await open(page)
+    await reportRequests(page)
+    await page.route("**/examples/build-status", (route) =>
+      route.fulfill({ status: 503, contentType: "text/html", body: "Down" }),
+    )
+
+    await page.clock.runFor(POLL)
+    await expect.poll(() => requestFailures(page)).toEqual([true])
+    await expect(status(page).getByText("Build #128 on main")).toBeVisible()
+    await expect(requestToasts(page)).toHaveCount(0)
   })
 
   test("A hidden tab doesn't reload it, and showing the tab catches up once", async ({ page }) => {

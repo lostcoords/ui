@@ -184,7 +184,7 @@ module Lostcoords::Ui
           safe_join(options.map { |label, value, extra| lc_combobox_option(label, value, **extra.symbolize_keys, selected: values.include?(value)) })
         else
           content_tag("turbo-frame", nil, id: "#{id}-results", data: { slot: "combobox-results", lc_combobox_target: "results",
-            action: "turbo:before-fetch-response->lc-combobox#response turbo:fetch-request-error->lc-combobox#requestFailed turbo:frame-missing->lc-combobox#missing turbo:frame-load->lc-combobox#arrived" })
+            action: "turbo:before-fetch-response->lc-combobox#response turbo:fetch-request-error->lc-combobox#requestFailed turbo:frame-missing->lc-combobox#missing turbo:frame-load->lc-combobox#arrived lc-request:failed->lc-combobox#keepToastAway" })
         end
         listbox = tag.div(rows, id: "#{id}-listbox", role: "listbox", aria: named.merge(multiselectable: (true if multiple)),
           data: { slot: "combobox-listbox", lc_combobox_target: "listbox", action: "click->lc-combobox#choose" })

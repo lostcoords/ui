@@ -1,12 +1,14 @@
 import { expect, ready, test, visit } from "./support.js"
 
-// The docs layout applies the theme with lc_theme_script(storage_key: "lostcoords-ui:theme"), and
-// the theme page shows two lc_theme_switchers: one with labels, one with icons.
+// The docs layout applies the theme with lc_theme_script(storage_key: "lostcoords-ui:theme") and
+// colours the browser's bars with a theme-color pair for light and dark; the theme page shows two
+// segmented lc_theme_switchers, one with labels, one with icons, and one in a menu.
 const KEY = "lostcoords-ui:theme"
 const PAGE = "components/theme"
 
 const html = (page) => page.locator("html")
-const switchers = (page) => page.locator("main [data-example-preview] [data-lc-theme-switcher]")
+const switchers = (page) =>
+  page.locator("main [data-example-preview] [data-slot=toggle-group][data-lc-theme-switcher]")
 const choose = (page, label, nth = 0) =>
   switchers(page).nth(nth).locator("label").filter({ hasText: label })
 const checked = (page) =>
@@ -165,6 +167,136 @@ test.describe("a switcher", () => {
     const icons = switchers(page).nth(1)
     for (const name of ["System", "Light", "Dark"])
       await expect(icons.getByRole("radio", { name, exact: true })).toHaveCount(1)
+  })
+})
+
+test.describe("in a menu", () => {
+  const trigger = (page) =>
+    page.locator("main [data-example-preview] [data-lc-theme-switcher]").getByRole("button", {
+      name: "Theme",
+    })
+  const shownIcon = (page) =>
+    trigger(page).evaluate((button) =>
+      [...button.querySelectorAll("[data-lc-theme-icon]")]
+        .filter((icon) => icon.checkVisibility())
+        .map((icon) => icon.dataset.lcThemeIcon),
+    )
+
+  test("Its button shows the choice's icon and opens the choices, checked", async ({ page }) => {
+    await store(page, "dark")
+    await visit(page, PAGE)
+    expect(await shownIcon(page)).toEqual(["dark"])
+
+    await trigger(page).click()
+    const menu = page.getByRole("menu", { name: "Theme" })
+    await expect(menu.getByRole("menuitemradio")).toHaveText(["System", "Light", "Dark"])
+    await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    await expect(menu.getByRole("menuitemradio", { name: "Light" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    )
+  })
+
+  test("Choosing in it applies and stores the theme, and the other switchers follow", async ({
+    page,
+  }) => {
+    await visit(page, PAGE)
+    expect(await shownIcon(page)).toEqual(["system"])
+    await page.evaluate(() => {
+      window.themeChanges = []
+      document.addEventListener("lc-theme:change", (event) =>
+        window.themeChanges.push(event.target.matches?.("[data-lc-theme-switcher]") ?? false),
+      )
+    })
+    await trigger(page).focus()
+    await page.keyboard.press("Enter")
+    const menu = page.getByRole("menu", { name: "Theme" })
+    await menu.getByRole("menuitemradio", { name: "Dark" }).click()
+
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "dark")
+    expect(await stored(page)).toBe("dark")
+    expect(await checked(page)).toEqual(["dark", "dark"])
+    expect(await shownIcon(page)).toEqual(["dark"])
+    expect(await page.evaluate(() => window.themeChanges)).toEqual([true])
+
+    // A segmented switcher's pick checks the menu's radio too, while the menu is closed.
+    await choose(page, "Light").click()
+    const radio = (value) =>
+      page.locator(`main [data-lc-theme-switcher] [role=menuitemradio][value=${value}]`)
+    await expect(radio("light")).toHaveAttribute("aria-checked", "true")
+    await expect(radio("dark")).toHaveAttribute("aria-checked", "false")
+    expect(await shownIcon(page)).toEqual(["light"])
+  })
+})
+
+test.describe("theme-color", () => {
+  const media = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => [
+        meta.content,
+        meta.media,
+      ]),
+    )
+  const LIGHT = "(prefers-color-scheme: light)"
+  const DARK = "(prefers-color-scheme: dark)"
+
+  test("The browser's bars take the chosen theme's colour, and the device's for system", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await visit(page, PAGE)
+    expect(await media(page)).toEqual([
+      ["#ffffff", LIGHT],
+      ["#151515", DARK],
+    ])
+
+    await choose(page, "Dark").click()
+    await expect
+      .poll(() => media(page))
+      .toEqual([
+        ["#ffffff", "not all"],
+        ["#151515", "all"],
+      ])
+    await choose(page, "Light").click()
+    await expect
+      .poll(() => media(page))
+      .toEqual([
+        ["#ffffff", "all"],
+        ["#151515", "not all"],
+      ])
+    await choose(page, "System").click()
+    await expect
+      .poll(() => media(page))
+      .toEqual([
+        ["#ffffff", LIGHT],
+        ["#151515", DARK],
+      ])
+  })
+
+  test("A stored choice holds through a Turbo visit, which renders the server's pair", async ({
+    page,
+  }) => {
+    await store(page, "dark")
+    await visit(page, PAGE)
+    await expect
+      .poll(() => media(page))
+      .toEqual([
+        ["#ffffff", "not all"],
+        ["#151515", "all"],
+      ])
+    await page.locator('aside a[href="/components/toggle_group"]').first().click()
+    await page.waitForFunction(() => document.title.startsWith("Toggle group"))
+    await ready(page)
+    await expect
+      .poll(() => media(page))
+      .toEqual([
+        ["#ffffff", "not all"],
+        ["#151515", "all"],
+      ])
   })
 })
 

@@ -3,12 +3,9 @@ import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
 import { fieldKeydown, matches, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
+import { APPLE } from "lostcoords/ui/helpers/platform"
 import { forgetQueries, recentQueries, rememberQuery } from "lostcoords/ui/helpers/recent_queries"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
-
-const APPLE = /mac|iphone|ipad|ipod/i.test(
-  navigator.userAgentData?.platform || navigator.platform || navigator.userAgent,
-)
 
 // The shortcut's modifiers: the key event's flag, the hint a person reads and the
 // aria-keyshortcuts name. "mod" is ⌘ on Apple platforms and Ctrl elsewhere.

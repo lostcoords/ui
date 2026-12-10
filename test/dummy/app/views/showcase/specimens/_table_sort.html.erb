@@ -3,7 +3,7 @@
     <tr>
       <%= table.sort "Card", :front %>
       <%= table.sort "Due", :due, default: :asc %>
-      <%= table.sort "Ease", :ease, class: "text-end" %>
+      <%= table.sort "Ease", :ease, first: :desc, class: "text-end" %>
     </tr>
   </thead>
   <tbody>

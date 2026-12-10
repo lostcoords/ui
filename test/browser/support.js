@@ -195,3 +195,28 @@ export async function componentPages(request) {
   )
   return [...new Set(paths)].sort()
 }
+
+// Gives the open page the toast region of a layout that renders lc_toast_region(requests: true),
+// taken from the toast docs page, and counts each lc-request:failed as [cancelled, ...]. Read the
+// count with requestFailures(page). Call after visit.
+export async function reportRequests(page) {
+  await page.evaluate(async () => {
+    const html = await (await fetch("/components/toast.html")).text()
+    const template = new DOMParser()
+      .parseFromString(html, "text/html")
+      .querySelector('[data-slot="toast-region"] > template[data-lc-request-toasts]')
+    const region = document.importNode(template.parentElement, true)
+    region.id = "request-toasts"
+    document.body.append(region)
+    window.lcRequestFailures = []
+    addEventListener("lc-request:failed", (event) =>
+      window.lcRequestFailures.push(event.defaultPrevented),
+    )
+  })
+  await ready(page)
+}
+
+export const requestFailures = (page) => page.evaluate(() => window.lcRequestFailures)
+
+// The request-failure toasts showing.
+export const requestToasts = (page) => page.locator("[data-lc-request-toast]:not([data-leaving])")

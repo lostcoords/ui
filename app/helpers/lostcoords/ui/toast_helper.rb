@@ -5,7 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-toast lc-toast--destructive lc-toast--primary lc-toast--success lc-toast--warning],
       slots: %w[toast toast-action toast-close toast-message toast-undo], controllers: %w[lc-toast],
-      attributes: %w[data-lc-toast-announced data-lc-toast-remaining]
+      attributes: %w[data-lc-toast-announced data-lc-toast-hint data-lc-toast-remaining]
     argument :message, "What it says; or pass a block"
     # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
     READING_TIME = { base: 2000, per_character: 70, min: 5000, max: 10_000 }.freeze
@@ -57,7 +57,9 @@ module Lostcoords::Ui
       # A press anywhere closes a toast, but not one with an undo, which a stray press would lose;
       # it closes by its close button, or as its undo submits.
       dismiss = undo ? "turbo:submit-start->lc-toast#dismiss" : "click->lc-toast#dismiss"
-      data = { slot: "toast", controller: "lc-toast", action: dismiss, lc_toast_timeout_value: timeout, turbo_temporary: true }
+      # The region reads the hint out after the message, so a person who hears it knows to undo.
+      data = { slot: "toast", controller: "lc-toast", action: dismiss, lc_toast_timeout_value: timeout, turbo_temporary: true,
+        lc_toast_hint: (lc_t("lostcoords.ui.toast.undo_available") if undo) }
       close = lc_icon_button(lc_t("lostcoords.ui.toast.dismiss"), icon: "x-mark", size: :sm, data: { slot: "toast-close", action: ("lc-toast#dismiss" if undo) }) if dismissible
       undo_button = lc_button_to(lc_t("lostcoords.ui.toast.undo"), undo, method: undo_method, variant: :secondary, size: :sm, form_attributes: { data: { slot: "toast-undo" } }) if undo
       action = undo_button ? tag.span(undo_button, data: { slot: "toast-action" }) : parts.rendered_action

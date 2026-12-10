@@ -64,6 +64,17 @@ module Lostcoords::Ui
       assert_equal "asc", query(headers.first.at_css("a")["href"])["direction"]
     end
 
+    test "first: desc asks for descending first, and the other way while it is the sort" do
+      erb = '<%= lc_table(label: "Expenses") do |table| %><tr><%= table.sort "Amount", :amount, first: :desc %></tr><% end %>'
+      direction = ->(query_string) { query(render_with_request("/expenses", query_string, erb).at_css("th a")["href"])["direction"] }
+
+      assert_equal "desc", direction.("")
+      assert_equal "desc", direction.("sort=date&direction=desc")
+      assert_equal "asc", direction.("sort=amount&direction=desc")
+      assert_equal "desc", direction.("sort=amount&direction=asc")
+      assert_raises(ActionView::Template::Error) { render_with_request("/expenses", "", erb.sub(":desc", ":down")) }
+    end
+
     test "the parameter names are the table's to choose, and page_param: nil keeps the page" do
       erb = '<%= lc_table(label: "Cards", sort_param: :order, direction_param: :dir, page_param: nil) do |table| %><tr><%= table.sort "Due", :due %></tr><% end %>'
       link = render_with_request("/cards", "order=due&dir=asc&page=2", erb).at_css("th")

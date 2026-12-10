@@ -115,7 +115,9 @@ People choose light, dark or system (the device's appearance) with `lc_theme_swi
 <%= lc_theme_switcher %>
 ```
 
-The switcher is a segmented `lc_toggle_group` of native radios (`icon_only: true` for a header).
+The switcher is a segmented `lc_toggle_group` of native radios (`icon_only: true` for a header),
+or with `variant: :menu` one icon button that shows the choice's icon and opens the three as an
+`lc_menu` of radios.
 A choice applies with no transition running while the colours change, is stored in
 `localStorage` (`storage_key:`, `"lostcoords_ui:theme"` by default) and dispatches
 `lc-theme:change` with `{ choice, theme }` from the switcher, for an app that also saves it on
@@ -124,6 +126,14 @@ back. While the choice is system the page follows the device. `<html>` keeps `da
 (`light` or `dark`) and `data-lc-theme-choice` through Turbo visits and morphs, and the kit
 writes either only when it changes. A control of your own calls `setTheme("dark")` from
 `lostcoords/ui/helpers/theme`. The script takes the request's CSP nonce.
+
+A page that colours the browser's bars with a pair of `theme-color` metas gets the chosen theme's
+colour; while the choice is system each meta keeps its own `media`:
+
+```erb
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+```
 
 The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12`
 ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps.
@@ -359,6 +369,11 @@ moves through the options.
   <%= lc_tag_input name: "place[tags]", value: @place.tags, suggestions: Tag.names, max: 5, **field %>
 <% end %>
 
+<%= lc_form_with model: @review do |form| %>
+  <%= form.rating :stars, clearable: true %>
+  <%= form.field :tags, as: :tag_input, suggestions: Tag.names %>
+<% end %>
+
 <%= lc_kbd "mod+k" %>   <%# ⌘ K on a Mac or an iPhone, Ctrl K elsewhere %>
 <%= lc_separator "or" %>
 ```
@@ -372,6 +387,9 @@ moves through the options.
   `place[tags][]`. Without JavaScript it is one text field of the tags separated by commas, which
   submits as one value, so split what arrives:
   `params[:place][:tags].flat_map { it.split(",") }.map(&:strip).compact_blank.uniq`.
+- **`form.rating`** and **`form.tag_input`** take the name, value and errors from the model, the
+  rating's legend from the attribute's label; `form.field(:tags, as: :tag_input)` adds the label,
+  hint and errors around the tags. The model's tags can be an array or a comma-separated string.
 - **`lc_kbd`** renders both names of a modifier; `html[data-lc-platform="apple"]` shows the Apple
   one. Render that attribute yourself from the request to have it before the first paint.
 - **`lc_separator`** is an `<hr>`, or `role="separator"` when vertical (`orientation: :vertical`)
@@ -585,7 +603,8 @@ searches one again, and Clear forgets them.
 - **Sorting is the server's.** `table.sort` renders a header that links to the page with the
   request's own query plus `sort=amount&direction=asc`, or `desc` while that column is the sort. The
   sorted column has `aria-sort` and an arrow. `default:` marks the column the page is sorted by when
-  the request names none. The link drops `page`, so a new order starts on its first page.
+  the request names none, and `first: :desc` has a column ask for descending first, for dates and
+  amounts. The link drops `page`, so a new order starts on its first page.
   `sort_param:`, `direction_param:` and `page_param:` rename the parameters.
 - **Selection is the browser's.** `table.select_all` and `table.select` put a checkbox in the header
   and in each row. A selected row has `data-lc-selected`. The header checkbox selects every row that
@@ -633,10 +652,10 @@ with `data-lc-hotkeys-open` opens it too.
 
 `undo:` renders an Undo button that posts to the path through Turbo (`undo_method:` picks another
 verb); the toast closes as it submits. It stays 10 seconds, paused while the pointer or focus is on
-it, and only its own buttons close it. `turbo_stream.lc_announce(message, politeness: :polite)`
-has screen readers read a message out without showing anything; `:assertive` interrupts. It writes
-to the kit's live region, the toast region's or one it adds, and the same message twice is read
-twice.
+it, and only its own buttons close it. Screen readers hear "Expense deleted. Undo is available."
+`turbo_stream.lc_announce(message, politeness: :polite)` has screen readers read a message out
+without showing anything; `:assertive` interrupts. It writes to the kit's live region, the toast
+region's or one it adds, and the same message twice is read twice.
 
 ### Reading content
 
@@ -664,8 +683,9 @@ A documentation site lays its pages out with `lc_docs_shell` and links them in o
 The frame loads `src:` once it reaches the screen. Until then it shows three skeleton lines
 (`skeleton: 1`, or a block of your own) and is `aria-busy`. The page at `src:` answers with a
 `turbo_frame_tag` of the same id. A request that fails shows a message and a Try again button, not
-Turbo's "Content missing". The kit gives the frame `display: block`: a frame at `display: contents`
-has no box, so it never reaches the screen and never loads.
+Turbo's "Content missing". Without JavaScript the frame shows a link to `src:` instead of the
+skeleton ("Open this section", or `link_label:`). The kit gives the frame `display: block`: a frame
+at `display: contents` has no box, so it never reaches the screen and never loads.
 
 ```erb
 <%= lc_infinite_scroll "places", next: @pagy, items_attributes: { class: "grid gap-content" } do %>
@@ -683,7 +703,10 @@ page in place, and after a failure it tries again.
 
 The address stays on the first page. Back to the list from a page the reader opened brings back
 every page loaded and the scroll position, from Turbo's cache; a reload, or a page Turbo no longer
-keeps, starts again at the first page. A Turbo refresh's morph leaves a list that has grown as it is.
+keeps, starts again at the first page. A Turbo refresh (a broadcast after a record is added, say)
+takes the new first page and keeps the pages loaded after it, so an item added at the top shows
+without losing the reader's place. Give each item an id, such as `dom_id(place)`: an item the new
+first page already holds is not shown twice.
 
 ```erb
 <%= turbo_frame_tag "build", src: build_path, refresh: :morph, data: { lc_poll: "15s" } %>

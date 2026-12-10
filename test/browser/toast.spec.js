@@ -312,6 +312,9 @@ test.describe("an undo toast", () => {
     })
     await page.getByRole("button", { name: "Delete expense" }).click()
     await expect(toast(page)).toBeVisible()
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText(
+      "Expense deleted. Undo is available.",
+    )
 
     // A press on the message would lose the undo; only the toast's buttons close it.
     await toast(page).locator("[data-slot=toast-message]").click()

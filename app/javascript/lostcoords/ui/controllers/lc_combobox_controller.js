@@ -366,6 +366,11 @@ export default class extends Controller {
     this.refresh({ searching: true })
   }
 
+  // The popup says a load failed, so the layout's request-failure toast stays away.
+  keepToastAway(event) {
+    event.preventDefault()
+  }
+
   // A failed load shows no stale options under the new text: the popup says so.
   fail() {
     this.loadedQuery = this.requested

@@ -5,6 +5,12 @@
 // and every switcher is set to the choice again after Turbo renders. An attribute is written only
 // when its value changes.
 //
+// A page that colours the browser's bars with a pair of <meta name="theme-color"> for
+// (prefers-color-scheme: light) and (prefers-color-scheme: dark) gets the chosen theme's: the kit
+// points the other's media at nothing while light or dark is chosen, and gives both their own
+// media back for system. A menu switcher (lc_theme_switcher variant: :menu) chooses with
+// lc-menu:choose and shows the choice with aria-checked.
+//
 // A change dispatches lc-theme:change with { choice, theme }: from the switcher a person used, so
 // an app can also save the choice on the server, or from the document when the device, another
 // tab or setTheme() changed it.
@@ -16,6 +22,8 @@
 export const CHOICES = ["system", "light", "dark"]
 
 const SWITCHER = "[data-lc-theme-switcher]"
+const THEME_COLOR = 'meta[name="theme-color"][media]'
+const SCHEME = /prefers-color-scheme:\s*(light|dark)/
 const CHOICE = "data-lc-theme-choice"
 const DEFAULT_KEY = "lostcoords_ui:theme"
 
@@ -41,6 +49,11 @@ export function delegateTheme() {
     const switcher = input.closest(SWITCHER)
     if (switcher) setTheme(input.value, { from: switcher })
   })
+  document.addEventListener("lc-menu:choose", (event) => {
+    const switcher = event.target.closest?.(SWITCHER)
+    if (switcher && CHOICES.includes(event.detail.value))
+      setTheme(event.detail.value, { from: switcher })
+  })
   appearance.addEventListener("change", () => {
     if (root.getAttribute(CHOICE) === "system") apply("system", document)
   })
@@ -48,13 +61,13 @@ export function delegateTheme() {
     if (root.hasAttribute(CHOICE) && (event.key === null || event.key === storageKey()))
       apply(storedChoice(), document)
   })
-  // A visit renders new switchers, a morph sets their radios back to the server's HTML, a frame
-  // brings its own: each is set to the choice before the page paints.
+  // A visit renders new switchers and the server's theme-color, a morph sets their radios back to
+  // the server's HTML, a frame brings its own: each is set to the choice before the page paints.
   for (const name of ["turbo:render", "turbo:frame-render", "turbo:morph-element"])
-    document.addEventListener(name, syncSwitchers)
+    document.addEventListener(name, sync)
   if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", syncSwitchers, { once: true })
-  else syncSwitchers()
+    document.addEventListener("DOMContentLoaded", sync, { once: true })
+  else sync()
 }
 
 // The choice on the page: system, light or dark. "system" when nothing applied one.
@@ -84,7 +97,7 @@ function apply(choice, from) {
   const themeChanged = root.getAttribute("data-theme") !== theme
   if (choiceChanged) root.setAttribute(CHOICE, choice)
   if (themeChanged) withoutTransitions(() => root.setAttribute("data-theme", theme))
-  syncSwitchers()
+  sync()
   if (choiceChanged || themeChanged)
     from.dispatchEvent(
       new CustomEvent("lc-theme:change", { bubbles: true, detail: { choice, theme } }),
@@ -112,13 +125,32 @@ function withoutTransitions(write) {
 }
 
 // Every switcher's radio for the choice is checked; the rest are left as they are, since checking
-// one unchecks the others of its group. Before any choice is applied a switcher keeps what the
-// server rendered.
-function syncSwitchers() {
+// one unchecks the others of its group. A menu's radios are checked by aria-checked. The
+// theme-color pair follows the theme. Before any choice is applied the page keeps what the server
+// rendered.
+function sync() {
   if (!root.hasAttribute(CHOICE)) return
   const choice = themeChoice()
   for (const input of document.querySelectorAll(`${SWITCHER} input[type="radio"]`)) {
     if (input.value === choice && !input.checked) input.checked = true
+  }
+  for (const item of document.querySelectorAll(`${SWITCHER} [role="menuitemradio"]`)) {
+    const checked = String(item.value === choice)
+    if (item.getAttribute("aria-checked") !== checked) item.setAttribute("aria-checked", checked)
+  }
+  syncThemeColor(choice)
+}
+
+// A meta keeps its own media in data-lc-theme-media, to give back for system.
+function syncThemeColor(choice) {
+  const theme = resolveTheme(choice)
+  for (const meta of document.querySelectorAll(THEME_COLOR)) {
+    const own = meta.dataset.lcThemeMedia ?? meta.getAttribute("media")
+    const scheme = own.match(SCHEME)?.[1]
+    if (!scheme) continue
+    const media = choice === "system" ? own : scheme === theme ? "all" : "not all"
+    if (meta.dataset.lcThemeMedia === undefined) meta.dataset.lcThemeMedia = own
+    if (meta.getAttribute("media") !== media) meta.setAttribute("media", media)
   }
 }
 

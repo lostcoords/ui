@@ -14,6 +14,9 @@ module Lostcoords::Ui
       assert_equal [ "alert", "", "This couldn't load." ], [ message["role"], message.text, message["data-message"] ]
       assert_equal "Try again", frame.at_css("[data-lc-lazy-frame-retry]").text
       assert_nil frame["data-lc-poll"]
+      link = frame.at_css("> [data-slot=lazy-frame-fallback] > a")
+      assert_equal [ "/activity", "Open this section" ], [ link["href"], link.text ]
+      assert_equal "Recent activity", fragment(view.lc_lazy_frame("activity", src: "/activity", link_label: "Recent activity")).at_css("[data-slot=lazy-frame-fallback] a").text
     end
 
     test "a lazy frame takes its own placeholder, a number of lines, and an interval to poll at" do
@@ -40,7 +43,7 @@ module Lostcoords::Ui
       frame = root.at_css("> turbo-frame")
       assert_equal({ "id" => "places-next", "src" => "/places?page=2", "loading" => "lazy", "target" => "_top" }, frame.to_h.slice("id", "src", "loading", "target"))
       link = frame.at_css("> a")
-      assert_equal [ "/places?page=2", "next", "Load more" ], [ link["href"], link["rel"], link.text ]
+      assert_equal [ "/places?page=2", "next", "Load more", "false" ], [ link["href"], link["rel"], link.text, link["data-turbo-prefetch"] ]
       status = root.at_css("> [role=status]")
       assert_equal [ "%{count} more item loaded", "%{count} more items loaded" ], [ status["data-one"], status["data-other"] ]
 

@@ -41,8 +41,10 @@ module Lostcoords::Ui
         "#{request.path}?#{request.query_parameters.merge('page' => following.next.to_s).to_query}"
       end
 
+      # The link loads its page in place, so Turbo doesn't prefetch it on hover: a prefetch that
+      # failed would answer the next press from Turbo's cache.
       def lc_infinite_scroll_next(id, url, label)
-        more = lc_button_link_to(url, variant: :outline, rel: "next") do
+        more = lc_button_link_to(url, variant: :outline, rel: "next", data: { turbo_prefetch: false }) do
           lc_spinner(size: :sm, label: nil, data: { icon: "inline-start" }) + label
         end
         content_tag("turbo-frame", more, id: "#{id}-next", src: url, loading: "lazy", target: "_top", data: { slot: "infinite-scroll-next" })

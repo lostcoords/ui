@@ -38,6 +38,7 @@ ja:
       toast:
         dismiss: "閉じる"
         undo: "元に戻す"
+        undo_available: "元に戻せます。"
       request:
         server: "サーバーでエラーが発生しました。"
         network: "サーバーに接続できませんでした。"
@@ -139,6 +140,7 @@ ja:
         loading: "読み込み中…"
         error: "読み込めませんでした。"
         retry: "再試行"
+        open: "この内容を開く"
       infinite_scroll:
         more: "さらに読み込む"
         loaded:

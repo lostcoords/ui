@@ -17,6 +17,22 @@
     inline-size: 60%;
   }
 
+  /* Turbo loads the frame only with scripting: without it the skeleton would wait forever, so a
+     link to the frame's page stands in for it. */
+  .lc-lazy-frame > [data-slot="lazy-frame-fallback"] {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .lc-lazy-frame > [data-slot="lazy-frame-placeholder"] {
+      display: none;
+    }
+
+    .lc-lazy-frame > [data-slot="lazy-frame-fallback"] {
+      display: block;
+    }
+  }
+
   .lc-lazy-frame > [data-slot="lazy-frame-error"] {
     display: none;
     flex-wrap: wrap;

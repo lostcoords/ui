@@ -320,14 +320,15 @@ module Lostcoords::Ui
         @selectable = false
       end
 
-      # A column header that links to the page sorted by key: ascending first, and the other way
-      # while it is the sort. The sorted column has aria-sort and an arrow.
+      # A column header that links to the page sorted by key: in first: order (ascending unless
+      # given), and the other way while it is the sort. The sorted column has aria-sort and an arrow.
       def sort(label, key, **options)
-        Lostcoords::Ui::Table.parse(options, :sort) => [ { default: }, attributes ]
+        Lostcoords::Ui::Table.parse(options, :sort) => [ { default:, first: }, attributes ]
         view.send(:lc_label!, label, :label)
         direction = current_direction(key.to_s, default)
+        following = { asc: :desc, desc: :asc }.fetch(direction, first)
         query = view.request&.query_parameters.to_h.except(*[ @page_param ].compact)
-        query = query.merge(@sort_param => key.to_s, @direction_param => (direction == :asc ? "desc" : "asc"))
+        query = query.merge(@sort_param => key.to_s, @direction_param => following.to_s)
         icon = { asc: "arrow-up", desc: "arrow-down" }.fetch(direction, "chevron-up-down")
         link = view.link_to("#{view.request&.path}?#{query.to_query}", data: { slot: "table-sort" }) do
           view.safe_join([ view.tag.span(label), view.lc_icon(icon, variant: :micro) ])

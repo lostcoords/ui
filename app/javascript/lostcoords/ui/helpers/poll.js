@@ -11,6 +11,9 @@ import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 // - a modal dialog is open and the frame is behind it;
 // - the frame holds an open dialog or popover, or the focused form field (the person is typing).
 //
+// A reload that fails leaves the frame as it was and raises no request-failure toast: the next one
+// tries again.
+//
 // A frame's first reload is one interval after it appears. A frame still loading counts as
 // reloaded. Frames are found when Turbo renders: a visit, a frame load, a morph or a stream.
 // `import "lostcoords/ui"` calls startPolling; calling it again does nothing.
@@ -44,6 +47,9 @@ export function startPolling() {
   document.addEventListener("focusout", soon)
   document.addEventListener("close", soon, true)
   document.addEventListener("toggle", soon, true)
+  document.addEventListener("lc-request:failed", (event) => {
+    if (event.target.matches?.(POLLED)) event.preventDefault()
+  })
   document.addEventListener("turbo:before-stream-render", (event) => {
     const render = event.detail.render
     event.detail.render = async (stream) => {

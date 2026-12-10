@@ -38,6 +38,7 @@ es:
       toast:
         dismiss: "Cerrar"
         undo: "Deshacer"
+        undo_available: "Se puede deshacer."
       request:
         server: "Algo ha fallado en el servidor."
         network: "No se ha podido conectar con el servidor."
@@ -139,6 +140,7 @@ es:
         loading: "Cargando…"
         error: "No se ha podido cargar."
         retry: "Reintentar"
+        open: "Abrir esta sección"
       infinite_scroll:
         more: "Cargar más"
         loaded:

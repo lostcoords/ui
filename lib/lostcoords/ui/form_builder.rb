@@ -176,6 +176,24 @@ module Lostcoords::Ui
       @template.lc_combobox(**invalid(method, { id: field_id(method), name: field_name(method), value: value }.merge(options)))
     end
 
+    # lc_rating as an input for the attribute: its name, value and errors come from the model, and
+    # its legend is the attribute's label unless label: gives one. The rest are lc_rating's and its
+    # fieldset's (clearable:, max:, hint:).
+    def rating(method, label: nil, **options)
+      value = object.public_send(method) if object.respond_to?(method)
+      @template.lc_rating(name: field_name(method), value: value, label: label || label_text(method), id: field_id(method), error: errors_for(method), **options)
+    end
+
+    # lc_tag_input for the attribute: its id and name come from the model, and so do its tags, from
+    # an array or a comma-separated string. form.field(:tags, as: :tag_input) adds the label, hint
+    # and errors.
+    def tag_input(method, options = {})
+      options = options.to_h.symbolize_keys
+      value = object.public_send(method) if !options.key?(:value) && object.respond_to?(method)
+      value = value.split(",") if value.is_a?(String)
+      @template.lc_tag_input(**invalid(method, { id: field_id(method), name: field_name(method), value: value || [] }.merge(options)))
+    end
+
     # Label, control, hint and the attribute's errors in one field. The label is the attribute's
     # helpers.label translation or its human name. as: names the control helper; as: :select takes
     # choices: and Rails' select options such as include_blank:, and as: :combobox takes choices: or

@@ -5,6 +5,9 @@
     <meta name="darkreader-lock">
     <title><%= @section ? "#{@section.title} · " : (@block ? "#{@block.title} · " : (controller_name == "blocks" ? "Blocks · " : "")) %>LOST COORDS UI</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%# The browser's bars take the page's background; the kit points them at the chosen theme's. %>
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
     <meta name="description" content="A Rails component library. Examples, ERB and API reference.">
     <%= showcase_favicon_tag %>
     <script>

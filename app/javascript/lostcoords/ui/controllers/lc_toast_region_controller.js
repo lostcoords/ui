@@ -51,14 +51,15 @@ export default class extends Controller {
   }
 
   // A destructive toast interrupts; the rest wait their turn. A toast is announced once, however
-  // often its region moves.
+  // often its region moves, with its hint after the message ("Undo is available.").
   announce(toast) {
     if (toast.hasAttribute("data-lc-toast-announced")) return
 
     toast.setAttribute("data-lc-toast-announced", "")
-    const text =
+    const message =
       toast.querySelector("[data-slot=toast-message]")?.textContent.trim() ??
       toast.textContent.trim()
+    const text = [message, toast.dataset.lcToastHint].filter(Boolean).join(" ")
     announce(text, toast.classList.contains("lc-toast--destructive") ? "assertive" : "polite")
   }
 

@@ -84,6 +84,30 @@ test.describe("search", () => {
       await expect.poll(() => isOpen(page)).toBe(true)
     })
 
+    // The platform the page reports, as helpers/platform reads it before any module runs.
+    for (const [platform, apple, keys, hint, aria] of [
+      ["MacIntel", true, "Meta+k", "⌘ K", "Meta+K"],
+      ["Win32", false, "Control+k", "Ctrl K", "Control+K"],
+    ]) {
+      test(`On ${platform} the shortcut and its hint follow the kit's platform mark`, async ({
+        page,
+      }) => {
+        await page.addInitScript((platform) => {
+          Object.defineProperty(Navigator.prototype, "platform", { get: () => platform })
+          Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => undefined })
+        }, platform)
+        await visit(page, "installation")
+        const trigger = page.getByRole("button", { name: "Search docs…" })
+        await expect(trigger).toHaveAttribute("aria-keyshortcuts", aria)
+        await expect(trigger.locator("[data-slot=search-shortcut]")).toHaveText(hint)
+        expect(await page.evaluate(() => document.documentElement.dataset.lcPlatform)).toBe(
+          apple ? "apple" : undefined,
+        )
+        await page.keyboard.press(keys)
+        await expect.poll(() => isOpen(page)).toBe(true)
+      })
+    }
+
     test("Escape closes search", async ({ page }) => {
       await pressShortcut(page)
       await expect.poll(() => isOpen(page)).toBe(true)

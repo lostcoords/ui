@@ -8,8 +8,10 @@
 //   frame is replaced by the next page's frame (or removed on the last page), the status region says
 //   how many arrived, and the root dispatches lc-infinite-scroll:load with { count, items }. The
 //   frame's link loads the page in place when pressed, and tries again after a failure.
-// - A list that has grown keeps its pages through a Turbo refresh's morph
-//   (data-lc-infinite-scroll-pages counts them), and through Back from Turbo's cache.
+// - Both show their own failure, so they keep the request-failure toast away (lc-request:failed).
+// - A list that has grown (data-lc-infinite-scroll-pages counts its pages) takes a Turbo refresh's
+//   first page, with what changed on it, and keeps the pages it loaded after it, without the items
+//   the new first page already holds (by id). It keeps its pages through Back from Turbo's cache.
 // `import "lostcoords/ui"` calls delegateLazyFrames; calling it again does nothing.
 
 const LAZY = ".lc-lazy-frame"
@@ -63,10 +65,13 @@ export function delegateLazyFrames() {
     target.tabIndex = -1
     target.focus({ preventScroll: true })
   })
+  document.addEventListener("lc-request:failed", (event) => {
+    if (event.target.matches?.(`${LAZY}, ${NEXT}`)) event.preventDefault()
+  })
   document.addEventListener("click", clicked)
-  document.addEventListener("turbo:before-morph-element", (event) => {
-    if (event.target.matches?.(ROOT) && event.target.hasAttribute("data-lc-infinite-scroll-pages"))
-      event.preventDefault()
+  document.addEventListener("turbo:before-morph-element", ({ target, detail }) => {
+    if (target.matches?.(ROOT) && target.hasAttribute("data-lc-infinite-scroll-pages"))
+      keepPages(target, detail.newElement)
   })
   // A page Turbo keeps for Back doesn't announce again when it comes back.
   document.addEventListener("turbo:before-cache", () => {
@@ -97,9 +102,12 @@ function clicked(event) {
   if (!loader.closest(ROOT)) return
   event.preventDefault()
   if (loader.hasAttribute("busy")) return
-  // A lazy frame loads once it is eager; one that loaded and failed loads again.
-  if (loader.loading === "lazy") loader.loading = "eager"
-  else loader.reload()
+  // A lazy frame loads once it is eager, unless a failed answer marked it complete (helpers/requests
+  // does, so it doesn't load by itself again); an eager one that failed loads again.
+  if (loader.loading === "lazy") {
+    loader.removeAttribute("complete")
+    loader.loading = "eager"
+  } else loader.reload()
 }
 
 async function append(root, loader, fetchResponse) {
@@ -136,6 +144,43 @@ async function append(root, loader, fetchResponse) {
       bubbles: true,
       detail: { count: added.length, items: added },
     }),
+  )
+}
+
+// Gives the refreshed list, before the morph reads it, the pages this one loaded and its link to the
+// page after them. The loaded items go on after the last item of the new first page that this list
+// also holds, so an item added at the top doesn't push one out of sight; items without ids go on
+// after as many as the new first page has.
+function keepPages(root, incoming) {
+  const items = root.querySelector(`:scope > ${ITEMS}`)
+  const fresh = incoming?.querySelector(`:scope > ${ITEMS}`)
+  if (!items || !fresh) return
+
+  const first = [...fresh.children]
+  const ids = new Set(first.map((item) => item.id).filter(Boolean))
+  const held = [...items.children]
+  let from = first.length
+  if (ids.size) {
+    from = 0
+    for (const item of first.toReversed()) {
+      const at = item.id ? held.findIndex((old) => old.id === item.id) : -1
+      if (at >= 0) {
+        from = at + 1
+        break
+      }
+    }
+  }
+  for (const item of held.slice(from))
+    if (!item.id || !ids.has(item.id)) fresh.append(item.cloneNode(true))
+
+  const loader = root.querySelector(`:scope > ${NEXT}`)
+  const next = incoming.querySelector(`:scope > ${NEXT}`)
+  if (loader && next) next.replaceWith(loader.cloneNode(true))
+  else if (loader) fresh.after(loader.cloneNode(true))
+  else next?.remove()
+  incoming.setAttribute(
+    "data-lc-infinite-scroll-pages",
+    root.getAttribute("data-lc-infinite-scroll-pages"),
   )
 }
 

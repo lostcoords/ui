@@ -214,6 +214,52 @@ module Lostcoords::Ui
       assert_equal "sam", remote.at_css("input[type=hidden][name='docs_project[name]']")["value"]
     end
 
+    class Review
+      include ActiveModel::Model
+      include ActiveModel::Attributes
+      attribute :stars
+      attribute :tags
+      def self.model_name = ActiveModel::Name.new(self, nil, "Review")
+    end
+
+    def review(**attributes) = Review.new(**attributes)
+
+    test "rating is the attribute's stars, named and checked from the model, with its errors" do
+      model = review(stars: 4)
+      model.errors.add(:stars, "is too low")
+      html = fragment(view.lc_form_with(model: model, url: "/reviews") { |f| f.rating(:stars, clearable: true, hint: "Be kind") })
+      fieldset = html.at_css("fieldset[data-slot=rating]")
+
+      assert_equal "Stars", fieldset.at_css("legend").text
+      assert_equal "review_stars", fieldset["id"]
+      assert_equal %w[review[stars]], fieldset.css("input[type=radio]").map { |radio| radio["name"] }.uniq
+      assert_equal "4", fieldset.at_css("input[checked]")["value"]
+      assert_equal "true", fieldset["data-invalid"]
+      assert_equal "review_stars-hint review_stars-error", fieldset["aria-describedby"]
+      assert_equal "Error: Stars is too low", html.at_css("[data-slot=field-error]").text
+      assert_equal "Your rating", fragment(view.lc_form_with(model: review, url: "/reviews") { |f| f.rating(:stars, label: "Your rating") }).at_css("legend").text
+    end
+
+    test "tag_input takes its id, name and tags from the model, and form.field wires its label and errors" do
+      model = review(tags: %w[Quiet Wi-Fi])
+      html = fragment(view.lc_form_with(model: model, url: "/reviews") { |f| f.tag_input(:tags, max: 5, aria: { label: "Tags" }) })
+
+      assert_equal "review_tags", html.at_css("input[data-slot=tag-input-field]")["id"]
+      assert_equal [ "review[tags][]" ], html.css("[data-slot=tag-input-tags] input").map { |input| input["name"] }.uniq
+      assert_equal %w[Quiet Wi-Fi], html.css("[data-slot=tag-input-tags] [data-slot=tag-input-text]").map(&:text)
+      assert_equal "Quiet, Wi-Fi", html.at_css("[data-slot=tag-input-fallback]")["value"]
+
+      listed = review(tags: "Terrace, Open late")
+      listed.errors.add(:tags, "are too many")
+      field = fragment(view.lc_form_with(model: listed, url: "/reviews") { |f| f.field(:tags, as: :tag_input) })
+      input = field.at_css("input[data-slot=tag-input-field]")
+      assert_equal [ "Terrace", "Open late" ], field.css("[data-slot=tag-input-tags] [data-slot=tag-input-text]").map(&:text)
+      assert_equal [ "true", "review_tags-error" ], [ input["aria-invalid"], input["aria-describedby"] ]
+      assert_equal "Tags", field.at_css("label[for=review_tags]").text
+      assert_equal "Error: Tags are too many", field.at_css("[data-slot=field-error]").text
+      assert_empty fragment(view.lc_form_with(model: review, url: "/reviews") { |f| f.tag_input(:tags, aria: { label: "Tags" }) }).css("[data-slot=tag-input-tags] > li")
+    end
+
     test "no Rails internals are patched: other builders keep the error wrapper as it is" do
       html = fragment(view.form_with(model: DocsProject.invalid_example, url: "/projects") { |f| f.text_field(:name) })
       assert html.at_css(".field_with_errors input#docs_project_name")

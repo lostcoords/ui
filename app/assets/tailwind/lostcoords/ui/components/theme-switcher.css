@@ -1,0 +1,19 @@
+/* lc_theme_switcher(variant: :menu): its trigger holds the three choices' icons and shows the one
+   <html> names in data-lc-theme-choice, system until a choice applies, so it is right from the
+   first paint and through every change with no script of its own. The icon button shows the
+   system icon as it shows any; these rules hide the others, above its specificity. */
+@layer components.lc {
+  .lc-theme-icon:not([data-lc-theme-icon="system"]) {
+    display: none;
+  }
+
+  html[data-lc-theme-choice="light"] .lc-theme-icon[data-lc-theme-icon="light"],
+  html[data-lc-theme-choice="dark"] .lc-theme-icon[data-lc-theme-icon="dark"] {
+    display: block;
+  }
+
+  html[data-lc-theme-choice="light"] .lc-theme-icon[data-lc-theme-icon="system"],
+  html[data-lc-theme-choice="dark"] .lc-theme-icon[data-lc-theme-icon="system"] {
+    display: none;
+  }
+}
