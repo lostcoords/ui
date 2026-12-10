@@ -717,7 +717,10 @@ The same view answers every page. The block renders this page's items, each a ch
 next page's items are appended to the list, the link moves on to the page after, and a status region
 says "8 more items loaded". The root dispatches `lc-infinite-scroll:load` with `{ count, items }`.
 Without JavaScript, "Load more" is a link to the next page; with it, pressing the link loads the
-page in place, and after a failure it tries again.
+page in place, and after a failure it tries again. Pressing it moves focus to the first new item. A
+page that loads while the link has focus, because Tab brought it onto the screen, leaves focus on the
+link, which now loads the page after (on the last page, on the first new item), so the next Tab goes
+on past the list.
 
 The address stays on the first page. Back to the list from a page the reader opened brings back
 every page loaded and the scroll position, from Turbo's cache; a reload, or a page Turbo no longer

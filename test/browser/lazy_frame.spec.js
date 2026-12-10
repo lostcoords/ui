@@ -4,6 +4,7 @@ import {
   reportRequests,
   requestFailures,
   requestToasts,
+  tab,
   test,
   visit,
 } from "./support.js"
@@ -221,6 +222,70 @@ test.describe("infinite scroll", () => {
     await expect(items(page).nth(8)).toBeFocused()
     await expect(items(page).nth(8)).toHaveText(/Photos keep their place on the map/)
     expect(page.url()).toBe(url)
+  })
+
+  // Counts the times focus drops to nothing, as when the element holding it is removed.
+  const watchFocus = (page) =>
+    page.evaluate(() => {
+      window.focusLost = 0
+      document.addEventListener(
+        "focusout",
+        ({ relatedTarget }) => {
+          if (!relatedTarget) window.focusLost++
+        },
+        true,
+      )
+    })
+
+  test("A page that loads under the focused link keeps focus on the link, now to the page after", async ({
+    page,
+  }) => {
+    const release = await hold(page, "**/examples/changelog/2")
+    await visit(page, "components/infinite_scroll")
+    await watchFocus(page)
+    // Focus scrolls the link onto the screen, which loads the next page.
+    await more(page).focus()
+    await expect(page.locator("#changelog-next")).toHaveAttribute("busy", "")
+    const scroll = await page.evaluate(() => window.scrollY)
+
+    release()
+    await expect(items(page)).toHaveCount(16)
+    await expect(more(page)).toBeFocused()
+    await expect(more(page)).toHaveAttribute("href", "/examples/changelog/3")
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
+    expect(await page.evaluate(() => window.focusLost)).toBe(0)
+    // The link stays below the screen, so the page after waits for the reader.
+    await frames(page, 3)
+    await expect(items(page)).toHaveCount(16)
+
+    // The next Tab goes on past the list.
+    await tab(page)
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const active = document.activeElement
+          return active !== document.body && !document.getElementById("changelog").contains(active)
+        }),
+      )
+      .toBe(true)
+    expect(await page.evaluate(() => window.focusLost)).toBe(0)
+  })
+
+  test("The last page loading under the focused link moves focus to its first item", async ({
+    page,
+  }) => {
+    await visit(page, "components/infinite_scroll")
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(16)
+    const release = await hold(page, "**/examples/changelog/3")
+    await watchFocus(page)
+    await more(page).focus()
+    await expect(page.locator("#changelog-next")).toHaveAttribute("busy", "")
+
+    release()
+    await expect(items(page)).toHaveCount(20)
+    await expect(items(page).nth(16)).toBeFocused()
+    expect(await page.evaluate(() => window.focusLost)).toBe(0)
   })
 
   test("A failed page says so in the list and keeps the request toast away", async ({ page }) => {

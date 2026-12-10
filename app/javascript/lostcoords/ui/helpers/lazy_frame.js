@@ -7,7 +7,9 @@
 // - An infinite list's next page arrives in its lazy frame. Its items are appended to the list, the
 //   frame is replaced by the next page's frame (or removed on the last page), the status region says
 //   how many arrived, and the root dispatches lc-infinite-scroll:load with { count, items }. The
-//   frame's link loads the page in place when pressed, and tries again after a failure.
+//   frame's link loads the page in place when pressed, and tries again after a failure. Focus on the
+//   link stays on the page: a press moves it to the first new item, a page that loaded as the link
+//   came into view keeps it on the link, now to the page after.
 // - Both show their own failure, so they keep the request-failure toast away (lc-request:failed).
 // - A list that has grown (data-lc-infinite-scroll-pages counts its pages) takes a Turbo refresh's
 //   first page, with what changed on it, and keeps the pages it loaded after it, without the items
@@ -24,6 +26,8 @@ const MESSAGE = ':scope > [data-slot="lazy-frame-error"] > [data-slot="lazy-fram
 // Frames whose retry was pressed, to take focus back once they load: the button goes with the
 // placeholder.
 const retried = new WeakSet()
+// Next-page frames whose link was pressed, rather than reached by scrolling or Tab.
+const pressed = new WeakSet()
 let delegated = false
 
 export function delegateLazyFrames() {
@@ -101,6 +105,7 @@ function clicked(event) {
   const loader = link.parentElement
   if (!loader.closest(ROOT)) return
   event.preventDefault()
+  pressed.add(loader)
   if (loader.hasAttribute("busy")) return
   // A lazy frame loads once it is eager, unless a failed answer marked it complete (helpers/requests
   // does, so it doesn't load by itself again); an eager one that failed loads again.
@@ -119,11 +124,26 @@ async function append(root, loader, fetchResponse) {
   if (!incoming || !items) return failNext(root, loader)
 
   const focused = loader.contains(document.activeElement)
+  const press = pressed.has(loader)
+  pressed.delete(loader)
   const added = [...incoming.children].map((item) => document.adoptNode(item))
   items.append(...added)
   const following = page.querySelector(`:scope > ${NEXT}`)
-  if (following) loader.replaceWith(document.adoptNode(following))
-  else loader.remove()
+  if (following) loader.after(document.adoptNode(following))
+  // The link that had focus is about to go. Focus moves on before it does, never through the body
+  // (Chrome reports that as focus leaving the page). A press goes on to the first new item; a page
+  // that arrived as the link came into view, by scrolling or Tab, keeps the reader on the link,
+  // which has moved on to the page after (or the first new item on the last page), without
+  // scrolling it into view and so loading that page too.
+  if (focused) {
+    const link = !press && following?.querySelector(":scope > a[href]")
+    if (link) link.focus({ preventScroll: true })
+    else if (added[0]) {
+      if (!added[0].hasAttribute("tabindex")) added[0].tabIndex = -1
+      added[0].focus({ preventScroll: !press })
+    }
+  }
+  loader.remove()
   root.setAttribute(
     "data-lc-infinite-scroll-pages",
     String((Number(root.getAttribute("data-lc-infinite-scroll-pages")) || 0) + 1),
@@ -133,11 +153,6 @@ async function append(root, loader, fetchResponse) {
   if (status) {
     const count = added.length
     announce(status, (count === 1 ? status.dataset.one : status.dataset.other) ?? "", count)
-  }
-  // The link that had focus is gone: the first new item takes it, so the next Tab is in the page.
-  if (focused && added[0]) {
-    if (!added[0].hasAttribute("tabindex")) added[0].tabIndex = -1
-    added[0].focus()
   }
   root.dispatchEvent(
     new CustomEvent("lc-infinite-scroll:load", {
@@ -191,6 +206,7 @@ function fail(frame) {
 }
 
 function failNext(root, loader) {
+  pressed.delete(loader)
   loader.setAttribute("data-state", "error")
   const status = root.querySelector(`:scope > ${STATUS}`)
   if (status) announce(status, status.dataset.failed ?? "")
