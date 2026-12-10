@@ -80,6 +80,13 @@ module Lostcoords::Ui
       assert_equal %w[lc-toggle-group lc-toggle-group--pills lc-toggle-group--scroll], classes.(variant: :pills, scroll: true)
       assert_equal %w[lc-toggle-group lc-toggle-group--pills lc-toggle-group--scroll-narrow], classes.(variant: :pills, scroll: "narrow")
       assert_raises(ArgumentError) { classes.(scroll: :narrow) }
+      assert_equal %w[lc-toggle-group lc-toggle-group--segmented lc-toggle-group--grid], classes.(layout: :grid, columns: 3)
+      assert_equal "--_lc-toggle-columns: 3", fragment(view.lc_toggle_group(label: "View", layout: :grid, columns: 3)).at_css("[data-slot=toggle-group]")["style"]
+      assert_raises(ArgumentError) { classes.(layout: :grid) }
+      assert_raises(ArgumentError) { classes.(columns: 2) }
+      assert_raises(ArgumentError) { classes.(layout: :grid, columns: 7) }
+      assert_raises(ArgumentError) { classes.(layout: :grid, columns: 2, scroll: true) }
+      assert_raises(ArgumentError) { classes.(variant: :pills, layout: :grid, columns: 2) }
       assert_raises(ArgumentError) { classes.(size: :sm) }
       assert_raises(ArgumentError) { classes.(variant: :pills, layout: :stacked) }
       assert_raises(ArgumentError) { classes.(label: "") }

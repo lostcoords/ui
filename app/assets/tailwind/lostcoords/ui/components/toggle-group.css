@@ -175,6 +175,27 @@
     }
   }
 
+  /* layout: :grid. The track fills the width in rows of columns: items (--_lc-toggle-columns, which
+     the helper writes), each label wrapping onto a second line rather than pushing the track wider,
+     and the items of a row as tall as its tallest.
+     A grid-cols-* utility, such as sm:grid-cols-4, changes the count at a breakpoint, and sm:flex
+     puts the items back in one row. */
+  .lc-toggle-group--grid {
+    display: grid;
+    grid-template-columns: repeat(var(--_lc-toggle-columns, 2), minmax(0, 1fr));
+    align-items: stretch;
+    inline-size: 100%;
+
+    & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
+      block-size: auto;
+      min-block-size: var(--spacing-control-sm);
+      padding-block: --spacing(1.5);
+      text-align: center;
+      text-wrap: balance;
+      white-space: normal;
+    }
+  }
+
   /* A track wider than its container scrolls sideways, its edges fading while there is more to see. */
   .lc-toggle-group--segmented.lc-toggle-group--scroll {
     max-inline-size: 100%;

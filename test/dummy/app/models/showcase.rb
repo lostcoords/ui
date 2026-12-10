@@ -225,7 +225,8 @@ module Showcase
         Example.new(:toggle_group_pills, "Pills, wrapping or in one scrolling row", :panel),
         Example.new(:toggle_group_form, "Form values, native radios and reset", :panel),
         Example.new(:toggle_group_icons, "Icons, stacked and adaptive layouts", :panel),
-        Example.new(:toggle_group_scroll, "A scrolling track", :panel)
+        Example.new(:toggle_group_scroll, "A scrolling track", :panel),
+        Example.new(:toggle_group_grid, "A grid of choices whose labels wrap", :panel)
       ], %i[lc_toggle_group lc_toggle_group_item]),
       Section.new(:theme, "Theme switcher", "Light, dark or the device's own appearance, applied before the first paint.", [
         Example.new(:theme_switcher, "Light, dark and system", :panel),

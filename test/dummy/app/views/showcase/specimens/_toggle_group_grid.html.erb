@@ -1,0 +1,7 @@
+<%# Two columns on a phone; sm:grid-cols-4 lays the four out in one row from the sm breakpoint. %>
+<%= lc_toggle_group label: "Furigana", name: "EXAMPLE_ID-furigana", value: "unknown", layout: :grid, columns: 2, class: "max-w-md sm:grid-cols-4" do %>
+  <%= lc_toggle_group_item "Always", value: "show" %>
+  <%= lc_toggle_group_item "Unknown words", value: "unknown" %>
+  <%= lc_toggle_group_item "On hover", value: "hover" %>
+  <%= lc_toggle_group_item "Never", value: "off" %>
+<% end %>
