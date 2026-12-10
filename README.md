@@ -152,7 +152,7 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | | helpers |
 | --- | --- |
 | Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
-| Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps` |
+| Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps`, `lc_avatar_upload` |
 | Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder` |
 | Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag`, `lc_stepper` |
 | Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
@@ -240,6 +240,34 @@ are never kept.
 
 Known limits: a link that navigates a Turbo frame doesn't ask, and after Leave the visit runs again
 as an advance, even when the link asked to replace.
+
+### Avatar upload
+
+```erb
+<%= lc_form_with model: @user do |form| %>
+  <%= form.avatar_upload :avatar, person: @user.name, remove: :remove_avatar, direct_upload: true %>
+<% end %>
+```
+
+The avatar, a button that picks a photo, and the whole control a drop target for one. A photo
+opens a crop dialog in the avatar's round shape: drag, pinch or scroll to fit it, or use the arrow
+keys, `+` and `−`, and the zoom slider. Use photo draws the crop to a canvas (`crop_size:`, 512
+pixels square by default, never scaled up) and puts that image in the file input in place of the
+picked file, so the server gets a small square WebP (a JPEG where the browser writes no WebP) with no EXIF data and
+needs no image processing to crop it. Active Storage's direct upload sends whatever file the input
+holds when the form submits, so it uploads the crop. The photo is the attachment once saved, or
+`src:`. `remove:` is a checkbox that hides the photo and asks the server to purge it:
+
+```ruby
+class User < ApplicationRecord
+  has_one_attached :avatar
+  attribute :remove_avatar, :boolean
+  after_save { avatar.purge_later if remove_avatar }
+end
+```
+
+Without JavaScript the input uploads the photo as picked. A crop dispatches
+`lc-avatar-upload:change` with `{ file }`.
 
 ### A form in steps
 

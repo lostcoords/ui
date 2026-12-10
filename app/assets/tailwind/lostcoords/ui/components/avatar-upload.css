@@ -1,0 +1,122 @@
+/* lc_avatar_upload: the avatar, a button that picks a photo and one that removes it, and the crop
+   dialog. data-state (photo or empty) says whether there is a photo to remove; a checked Remove
+   hides it. A file dragged over (data-dragging) outlines the whole control. The dialog is in the top
+   layer but still inside the control, so these rules reach it. */
+@layer components.lc {
+  .lc-avatar-upload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --theme(--spacing-content inline);
+    min-inline-size: 0;
+    border-radius: --theme(--radius-2xl inline);
+
+    &[data-dragging] {
+      outline: calc(var(--spacing) * 0.5) dashed var(--primary);
+      outline-offset: calc(var(--spacing) * 2);
+    }
+
+    & > [data-slot="avatar-upload-actions"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: --theme(--spacing-related inline);
+    }
+
+    & > [data-slot="avatar-upload-message"] {
+      flex-basis: 100%;
+      margin: 0;
+
+      &:empty { display: none; }
+    }
+
+    &[data-state="empty"] [data-slot="avatar-upload-remove"] { display: none; }
+    &:has([data-slot="avatar-upload-remove"] > :checked) [data-slot="avatar-image"] { display: none; }
+
+    & [data-slot="avatar-upload-choose"], & [data-slot="avatar-upload-remove"] { cursor: pointer; }
+
+    & [data-slot="avatar-upload-choose"]:has(:disabled), & [data-slot="avatar-upload-remove"]:has(:disabled) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Checked, Remove reads as pressed. */
+    & [data-slot="avatar-upload-remove"]:has(> :checked) {
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    /* The crop: the photo in a square stage, with everything outside the avatar's circle dimmed. */
+    & [data-slot="avatar-upload-stage"] {
+      position: relative;
+      inline-size: 100%;
+      max-inline-size: --spacing(72);
+      aspect-ratio: 1;
+      margin-inline: auto;
+      overflow: hidden;
+      border-radius: --theme(--radius-2xl inline);
+      background: var(--muted);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+
+      &:focus-visible { @apply lc-focus-ring; }
+      &[data-panning] { cursor: grabbing; }
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: --theme(--radius-pill inline);
+        box-shadow: 0 0 0 100vmax color-mix(in oklab, var(--background) 62%, transparent);
+        outline: calc(var(--spacing) * 0.5) solid color-mix(in oklab, var(--background) 85%, transparent);
+        content: "";
+        pointer-events: none;
+      }
+
+      @media (forced-colors: active) {
+        &::after { outline-color: CanvasText; }
+      }
+    }
+
+    /* A photo is not read in a direction: it sits at the stage's top left in every script, and the
+       transform from crop.js places it. */
+    & [data-slot="avatar-upload-image"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-inline-size: none;
+      transform-origin: 0 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    & [data-slot="avatar-upload-hint"] {
+      max-inline-size: --spacing(72);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    & [data-slot="avatar-upload-zoom"] {
+      display: flex;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      inline-size: 100%;
+      max-inline-size: --spacing(72);
+      margin-inline: auto;
+      color: var(--muted-foreground);
+
+      & > svg {
+        flex-shrink: 0;
+        inline-size: --spacing(5);
+        block-size: --spacing(5);
+      }
+
+      & > input {
+        flex: 1;
+        min-inline-size: 0;
+        min-block-size: --spacing(11);
+        margin: 0;
+        accent-color: var(--primary);
+      }
+    }
+  }
+}

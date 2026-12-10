@@ -28,6 +28,7 @@ module Lostcoords::Ui
     SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
     BUTTON_OPTIONS = %i[variant tone size block].freeze
     FILE_DROP_OPTIONS = %i[title hint button icon].freeze
+    AVATAR_UPLOAD_OPTIONS = %i[person src label accept crop_size size disabled].freeze
 
     INPUTS.each do |helper, type|
       define_method(helper) do |method, options = {}|
@@ -134,6 +135,17 @@ module Lostcoords::Ui
       @template.safe_join([ zone, *@template.send(:lc_field_messages, field_id(method), nil, errors) ])
     end
 
+    # lc_avatar_upload for the attribute, with its errors. remove: names the attribute of the remove
+    # checkbox, such as :remove_avatar. The photo is the attribute's Active Storage attachment, once
+    # saved, unless src: gives one (a variant's URL, say). Options other than the upload's, such as
+    # direct_upload: true, go to the file input.
+    def avatar_upload(method, remove: nil, **options)
+      kit = options.slice(*AVATAR_UPLOAD_OPTIONS)
+      kit[:src] = attached_url(method) unless kit.key?(:src)
+      input = { id: field_id(method) }.merge(options.except(*AVATAR_UPLOAD_OPTIONS))
+      @template.lc_avatar_upload(name: field_name(method), remove: (field_name(remove) if remove), error: errors_for(method), input_attributes: input, **kit)
+    end
+
     def label(method, text = nil, options = {}, &block)
       text, options = nil, text if text.is_a?(Hash)
       super(method, text, @template.send(:lc_attributes, { class: "lc-label", data: { slot: "field-label" } }, options), &block)
@@ -219,6 +231,16 @@ module Lostcoords::Ui
 
       def choice_label(slot, method, text, hint, &input)
         @template.send(:lc_choice_label, slot, text || label_text(method), {}, field_id(method), hint: hint, errors: errors_for(method), &input)
+      end
+
+      # The URL of an Active Storage attachment the record has saved; a file a failed save attached
+      # has no URL yet.
+      def attached_url(method)
+        attachment = object.public_send(method) if object.respond_to?(method)
+        return unless attachment.respond_to?(:attached?) && attachment.attached?
+        return if attachment.respond_to?(:attachment) && !attachment.attachment&.persisted?
+
+        @template.url_for(attachment)
       end
 
       def errors_for(method)

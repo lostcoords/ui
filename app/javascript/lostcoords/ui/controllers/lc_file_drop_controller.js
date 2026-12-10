@@ -1,22 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-
-// Whether the input's accept list takes the file: an extension, a type or a type family.
-function accepts(accept, file) {
-  const tokens = accept
-    .split(",")
-    .map((token) => token.trim().toLowerCase())
-    .filter(Boolean)
-  if (!tokens.length) return true
-  const name = file.name.toLowerCase()
-  const type = file.type.toLowerCase()
-  return tokens.some((token) =>
-    token.startsWith(".")
-      ? name.endsWith(token)
-      : token.endsWith("/*")
-        ? type.startsWith(token.slice(0, -1))
-        : type === token,
-  )
-}
+import { accepts } from "lostcoords/ui/helpers/files"
 
 // A drop zone around a file input. A dropped file goes to the input, which then fires input and
 // change as if the file had been picked, so a form and other controllers need no drop code.

@@ -42,6 +42,6 @@ js:
     lc-tabs: { bytes: 11600, gzip: 4700 }
     lc-toc: { bytes: 8700, gzip: 3300 }
     lc-toast: { bytes: 2900, gzip: 1100 }
-    lc-file-drop: { bytes: 2400, gzip: 1000 }
+    lc-file-drop: { bytes: 2800, gzip: 1150 }
     lc-scroll-keeper: { bytes: 2100, gzip: 1000 }
     lc-toggle: { bytes: 1400, gzip: 800 }
