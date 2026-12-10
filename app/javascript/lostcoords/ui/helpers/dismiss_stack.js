@@ -119,11 +119,13 @@ function dismissOnEscape(event) {
 }
 
 // Escape in a search field that has text clears it, as a native search field does, and only the
-// next Escape closes the overlay around it.
+// next Escape closes the overlay around it. So does Escape in a combobox whose popup is closed.
 function clearSearchField(event) {
   const field = event.target
-  if (!(field instanceof HTMLInputElement) || field.type !== "search" || field.value === "")
-    return false
+  if (!(field instanceof HTMLInputElement) || field.value === "") return false
+  const combobox =
+    field.getAttribute("role") === "combobox" && field.getAttribute("aria-expanded") !== "true"
+  if (field.type !== "search" && !combobox) return false
   if (!stack.at(-1).element.contains(field)) return false
 
   event.preventDefault()

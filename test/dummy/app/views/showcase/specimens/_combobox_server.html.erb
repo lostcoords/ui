@@ -1,0 +1,4 @@
+<%# The field loads src: into a Turbo frame with the text in q. Your server answers with the cafes that match; these docs serve one static page of them, so every query lists the same few. %>
+<%= lc_field label: "Cafe", id: "cafe", hint: "Search by name.", class: "w-80" do |field| %>
+  <%= lc_combobox name: "visit[cafe_id]", src: "/combobox/cafes.html", icon: "magnifying-glass", placeholder: "Cafe name", **field %>
+<% end %>

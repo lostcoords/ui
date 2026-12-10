@@ -72,3 +72,33 @@ class RailsIntegrationTest < ActiveSupport::TestCase
     assert status.success?, "#{output}\n#{error}"
   end
 end
+
+# The server's half of lc_combobox: the field loads src: into its Turbo frame with the text in q,
+# and the response renders lc_combobox_results with the options that match.
+class ComboboxResultsIntegrationTest < ActionDispatch::IntegrationTest
+  test "the server answers a combobox's frame request with the options that match" do
+    get "/combobox/cafes", params: { q: "ko" }, headers: { "Turbo-Frame" => "cafe-results" }
+
+    assert_response :success
+    assert_select "turbo-frame#cafe-results[data-slot=combobox-results]", 1
+    assert_equal [ "Kohi Kobo", "Komorebi Coffee", "Koffee Mameya" ], css_select("[role=option] [data-slot=combobox-option-label]").map(&:text)
+    assert_select "[role=option][data-value=kohi-kobo] [data-slot=combobox-option-label]", "Kohi Kobo"
+    assert_select "[role=option][data-value=komorebi-coffee] [data-slot=combobox-option-detail]", "Kichijoji"
+  end
+
+  test "a query that matches nothing answers an empty frame, which the field reads as no results" do
+    get "/combobox/cafes", params: { q: "zzz" }, headers: { "Turbo-Frame" => "cafe-results" }
+
+    assert_response :success
+    assert_select "turbo-frame#cafe-results", 1
+    assert_select "[role=option]", 0
+  end
+
+  test "the docs page renders a combobox whose frame the response matches" do
+    get "/components/combobox"
+
+    assert_response :success
+    assert_select "input[role=combobox]#cafe[name='visit[cafe_id]'][aria-controls=cafe-listbox]"
+    assert_select "[data-lc-combobox-src-value='/combobox/cafes.html'] #cafe-listbox > turbo-frame#cafe-results:not([src])"
+  end
+end

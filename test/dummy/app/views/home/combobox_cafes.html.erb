@@ -1,0 +1,5 @@
+<%= lc_combobox_results id: "cafe" do %>
+  <% @cafes.each do |name, area| %>
+    <%= lc_combobox_option name, name.parameterize, detail: area %>
+  <% end %>
+<% end %>

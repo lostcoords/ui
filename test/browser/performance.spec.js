@@ -315,6 +315,15 @@ const INTERACTIONS = [
     shown: (page) => page.locator("html[data-theme=dark]"),
     layouts: 0,
   },
+  {
+    name: "A combobox opens on its chosen option",
+    path: "components/combobox",
+    target: (page) => page.locator("input[role=combobox]").first(),
+    act: "ArrowDown",
+    shown: (page) => page.locator(".lc-combobox-panel:popover-open [data-highlighted]"),
+    layouts: 1,
+    restyled: 50,
+  },
   // Opening the picker lays out its catalog's first sections to place the panel and the current
   // tab; ten is what it costs today, and a lower count is a welcome change to this number.
   {

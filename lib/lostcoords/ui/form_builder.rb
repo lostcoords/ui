@@ -168,12 +168,20 @@ module Lostcoords::Ui
       @template.lc_emoji_picker(name: field_name(method), label: label, **{ id: "#{field_id(method)}_picker", value: value }.merge(options))
     end
 
+    # lc_combobox for the attribute: its id and name come from the model, and so does its value with
+    # choices:. With src: the field can't look the value's label up: pass value: [label, value].
+    def combobox(method, options = {})
+      options = options.to_h.symbolize_keys
+      value = object.public_send(method) if options[:choices] && !options.key?(:value) && object.respond_to?(method)
+      @template.lc_combobox(**invalid(method, { id: field_id(method), name: field_name(method), value: value }.merge(options)))
+    end
+
     # Label, control, hint and the attribute's errors in one field. The label is the attribute's
     # helpers.label translation or its human name. as: names the control helper; as: :select takes
-    # choices: and Rails' select options such as include_blank:. id: is the control's id, which the
-    # label, hint and error follow. required: and optional: work as on lc_field, and size: :sm
-    # compacts the label and the control. A block renders a custom control and receives its
-    # attributes to splat with `**control`.
+    # choices: and Rails' select options such as include_blank:, and as: :combobox takes choices: or
+    # src:. id: is the control's id, which the label, hint and error follow. required: and
+    # optional: work as on lc_field, and size: :sm compacts the label and the control. A block
+    # renders a custom control and receives its attributes to splat with `**control`.
     def field(method, label: nil, hint: nil, as: :text_field, id: nil, required: nil, optional: nil, choices: nil, **options, &block)
       size = :sm if options[:size].to_s == "sm"
       @template.lc_field(label: label || label_text(method), id: id || field_id(method), hint: hint, error: errors_for(method), required: required, optional: optional, size: size) do |control|
@@ -183,6 +191,8 @@ module Lostcoords::Ui
         attributes = @template.send(:lc_attributes, options.except(*SELECT_OPTIONS), control.to_hash).merge(namespace: nil)
         if as.to_sym == :select
           select(method, choices, options.slice(*SELECT_OPTIONS), attributes)
+        elsif as.to_sym == :combobox
+          combobox(method, attributes.merge(choices: choices))
         else
           public_send(as, method, attributes.merge(options.slice(*SELECT_OPTIONS)))
         end

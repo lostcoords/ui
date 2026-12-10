@@ -56,6 +56,17 @@ class HomeController < ApplicationController
     render plain: DocsSearch.json, content_type: "application/json"
   end
 
+  CAFES = [ [ "Kohi Kobo", "Kanda" ], [ "Komorebi Coffee", "Kichijoji" ], [ "Glitch Coffee", "Jimbocho" ], [ "Onibus Coffee", "Nakameguro" ],
+    [ "Fuglen", "Tomigaya" ], [ "Koffee Mameya", "Omotesando" ], [ "Little Nap", "Yoyogi" ] ].freeze
+
+  # The combobox example's server: the cafes whose name has the text in q. The static export has no
+  # q, so it lists them all.
+  def combobox_cafes
+    query = params[:q].to_s.strip.downcase
+    @cafes = CAFES.select { |name, _| name.downcase.include?(query) }
+    render layout: false
+  end
+
   def emoji_catalog
     render template: "lostcoords/ui/emoji_catalog/show", layout: false
   end

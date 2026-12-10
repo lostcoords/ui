@@ -192,6 +192,28 @@ module Lostcoords::Ui
       assert_equal "Project name", select["aria-label"]
     end
 
+    test "combobox takes its id, name and value from the model, and form.field wires its label and errors" do
+      project = DocsProject.new(name: "Sam").tap { |p| p.errors.add(:name, "is taken") }
+      html = form(project) { |f| f.combobox(:name, choices: %w[Alex Sam], label: "Name") }
+      input = html.at_css("input[role=combobox]")
+
+      assert_equal "docs_project_name", input["id"]
+      assert_equal "Sam", input["value"]
+      assert_equal "true", input["aria-invalid"]
+      assert_equal "docs_project[name]", html.at_css("select")["name"]
+      assert_equal "Sam", html.at_css("input[type=hidden][name='docs_project[name]']")["value"]
+
+      field = form(project) { |f| f.field(:name, as: :combobox, choices: %w[Alex Sam]) }
+      input = field.at_css("input[role=combobox]")
+      assert_equal "docs_project_name-error", input["aria-describedby"]
+      assert_equal "docs_project_name-label", field.at_css("[role=listbox]")["aria-labelledby"]
+      assert_nil input["aria-label"]
+
+      remote = form(project) { |f| f.field(:name, as: :combobox, src: "/names", value: %w[Sam sam]) }
+      assert_equal "docs_project[name]", remote.at_css("input[role=combobox]")["name"]
+      assert_equal "sam", remote.at_css("input[type=hidden][name='docs_project[name]']")["value"]
+    end
+
     test "no Rails internals are patched: other builders keep the error wrapper as it is" do
       html = fragment(view.form_with(model: DocsProject.invalid_example, url: "/projects") { |f| f.text_field(:name) })
       assert html.at_css(".field_with_errors input#docs_project_name")

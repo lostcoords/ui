@@ -1,0 +1,7 @@
+<%# What the server renders for /combobox/cafes?q=ko: the options, in the frame the request names (here id: names it). %>
+<div role="listbox" aria-label="Cafes" data-slot="combobox-listbox" class="w-72">
+  <%= lc_combobox_results id: "EXAMPLE_ID" do %>
+    <%= lc_combobox_option "Kohi Kobo", "kohi-kobo", detail: "Kanda" %>
+    <%= lc_combobox_option "Komorebi Coffee", "komorebi-coffee", detail: "Kichijoji" %>
+  <% end %>
+</div>

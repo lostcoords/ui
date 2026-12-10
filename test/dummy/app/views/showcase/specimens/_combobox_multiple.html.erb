@@ -1,0 +1,6 @@
+<%= lc_field label: "Split between", id: "EXAMPLE_ID-split", class: "w-80" do |field| %>
+  <%= lc_combobox name: "expense[member_ids]", multiple: true, value: [ 1, 2 ], **field,
+        choices: [ [ "Alex Lee", 1 ], [ "Sam Kim", 2 ], [ "Yuki Tanaka", 3 ], [ "María García", 4 ] ] %>
+<% end %>
+<%= lc_combobox id: "EXAMPLE_ID-category", name: "expense[category]", label: "Category", free_text: true, placeholder: "Category, or a new one", wrapper_attributes: { class: "w-64" },
+      choices: %w[Food Travel Rent Utilities] %>

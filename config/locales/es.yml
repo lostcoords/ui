@@ -14,6 +14,13 @@ es:
         accept: "Confirmar"
       menu:
         label: "Acciones"
+      combobox:
+        empty: "Sin coincidencias"
+        error: "No se pudieron cargar las opciones. Inténtalo de nuevo."
+        remove: "Quitar %{label}"
+        results:
+          one: "%{count} opción"
+          other: "%{count} opciones"
       field:
         optional: "(opcional)"
         error_prefix: "Error: "

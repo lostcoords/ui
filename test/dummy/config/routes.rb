@@ -22,4 +22,5 @@ Rails.application.routes.draw do
   # The live validation example's server: a POST, so the static export has no page for it.
   post "projects", to: "docs_projects#create", as: :docs_projects
   get "examples/project", to: "home#example_project", as: :example_project
+  get "combobox/cafes", to: "home#combobox_cafes"
 end

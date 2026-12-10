@@ -1,0 +1,206 @@
+/* lc_combobox: a text field (lc-input-group) whose listbox opens under it in the top layer, in a
+   panel that panel.css animates. The marked option is [data-highlighted], the chosen ones
+   [aria-selected="true"]; the host is [data-busy] while the server answers. Chips are the chosen
+   values of a multiple combobox, inside the field before the text. */
+@layer components.lc {
+  .lc-combobox {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .lc-combobox-field {
+    & > [data-slot="combobox-toggle"], & > [data-slot="combobox-spinner"] {
+      flex-shrink: 0;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+
+    /* The spinner turns only while it shows, so a field at rest animates nothing. */
+    & > [data-slot="combobox-spinner"] { display: none; }
+
+    & > [data-slot="input-leading"] {
+      flex-shrink: 0;
+      inline-size: --spacing(4.5);
+      block-size: --spacing(4.5);
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+  }
+
+  .lc-combobox[data-busy] [data-slot="combobox-spinner"] { display: inline-block; }
+
+  /* Chips wrap above the text, so the field grows to hold them. */
+  .lc-combobox-field:has([data-slot="combobox-chip"]) {
+    flex-wrap: wrap;
+    block-size: auto;
+    min-block-size: var(--spacing-control-md);
+    padding-block: --spacing(1);
+
+    & > [data-slot="input"] {
+      flex-basis: --spacing(24);
+      min-block-size: --spacing(8);
+    }
+  }
+
+  .lc-combobox-field--sm { block-size: var(--spacing-control-sm); }
+  .lc-combobox-field--lg { block-size: var(--spacing-control-lg); }
+
+  [data-slot="combobox-chips"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:empty { display: none; }
+  }
+
+  .lc-combobox-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(0.5);
+    max-inline-size: 100%;
+    min-block-size: --spacing(7);
+    padding-inline: --spacing(2.5) --spacing(0.5);
+    border-radius: --theme(--radius-pill inline);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+
+    @apply text-label;
+
+    & > [data-slot="combobox-chip-label"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & > [data-slot="combobox-chip-remove"] {
+      display: inline-grid;
+      flex-shrink: 0;
+      place-items: center;
+      inline-size: --spacing(6);
+      block-size: --spacing(6);
+      padding: 0;
+      border: 0;
+      border-radius: --theme(--radius-pill inline);
+      background: transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+
+      @apply lc-target;
+
+      &:hover { background: var(--accent); color: var(--foreground); }
+      &:focus-visible { @apply lc-focus-ring; }
+
+      & > svg { inline-size: --spacing(4); block-size: --spacing(4); }
+    }
+  }
+
+  /* As wide as the field, and no narrower than a short option needs. */
+  .lc-combobox-panel {
+    inline-size: var(--_lc-combobox-width, max-content);
+    min-inline-size: --spacing(48);
+    max-block-size: --spacing(80);
+    padding: --theme(--spacing-related inline);
+
+    &:popover-open { display: block; }
+
+    & [data-slot="combobox-empty"] {
+      margin: 0;
+      padding: --spacing(3);
+      color: var(--muted-foreground);
+      text-align: center;
+
+      @apply text-label;
+    }
+  }
+
+  [data-slot="combobox-listbox"] {
+    display: grid;
+    row-gap: calc(var(--spacing) * 0.25);
+
+    &:empty { display: none; }
+  }
+
+  [data-slot="combobox-results"] { display: contents; }
+
+  .lc-combobox-option {
+    --lc-avatar-size: --spacing(7);
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: var(--spacing-control-md);
+    padding: --spacing(1.5) --spacing(3);
+    border-radius: --theme(--radius-2xl inline);
+    color: var(--foreground);
+    cursor: pointer;
+
+    @apply text-label;
+
+    @media (pointer: coarse) { min-block-size: var(--spacing-target); }
+
+    &[hidden] { display: none; }
+
+    &:hover, &[data-highlighted] { background: var(--lc-row-hover-bg, var(--accent)); }
+
+    &[aria-disabled="true"] {
+      color: var(--muted-foreground);
+      cursor: not-allowed;
+    }
+
+    & > [data-slot="combobox-option-leading"] {
+      display: grid;
+      grid-column: 1;
+      place-items: center;
+      margin-inline-end: --spacing(3);
+    }
+
+    & > [data-slot="combobox-option-text"] {
+      display: grid;
+      grid-column: 2;
+      min-inline-size: 0;
+    }
+
+    & [data-slot="combobox-option-label"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & [data-slot="combobox-option-detail"] {
+      color: var(--muted-foreground);
+      font-weight: 400;
+
+      @apply text-caption;
+    }
+
+    & > [data-slot="combobox-option-check"] {
+      grid-column: 3;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+      margin-inline-start: --spacing(3);
+      color: var(--primary);
+      visibility: hidden;
+    }
+
+    &[aria-selected="true"] {
+      & [data-slot="combobox-option-label"] { font-weight: 600; }
+      & > [data-slot="combobox-option-check"] { visibility: visible; }
+    }
+
+    /* The marked option keeps a mark of its own where fills are dropped. */
+    @media (forced-colors: active) {
+      &[data-highlighted] {
+        outline: calc(var(--spacing) * 0.5) solid Highlight;
+        outline-offset: calc(var(--spacing) * -0.5);
+      }
+    }
+  }
+}

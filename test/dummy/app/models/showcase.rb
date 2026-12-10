@@ -257,6 +257,12 @@ module Showcase
       Section.new(:search, "Search", "A full-screen search with grouped results.", [
         Example.new(:search, "Filtered in the browser", :panel)
       ], %i[lc_search lc_search_group lc_search_result]),
+      Section.new(:combobox, "Combobox", "A field that suggests options as you type, from a list or from your server.", [
+        Example.new(:combobox, "Who paid", :panel),
+        Example.new(:combobox_server, "Cafes from the server", :panel),
+        Example.new(:combobox_multiple, "Several choices and free text", :panel),
+        Example.new(:combobox_results, "The server's answer", :panel)
+      ], %i[lc_combobox lc_combobox_option lc_combobox_results]),
       Section.new(:collapsible, "Collapsible", "Content that expands in place.", [
         Example.new(:collapsible, "Expandable content", :bare),
         Example.new(:collapsible_summary, "Row summary with a chevron", :panel),

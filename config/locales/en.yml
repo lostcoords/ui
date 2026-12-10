@@ -14,6 +14,13 @@ en:
         accept: "Confirm"
       menu:
         label: "Actions"
+      combobox:
+        empty: "No matches"
+        error: "Couldn't load options. Try again."
+        remove: "Remove %{label}"
+        results:
+          one: "%{count} option"
+          other: "%{count} options"
       field:
         optional: "(optional)"
         error_prefix: "Error: "
