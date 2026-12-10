@@ -51,6 +51,27 @@ module Lostcoords::Ui
       assert_match(/put role: on an element around it/, assert_raises(ArgumentError) { view.lc_list_group(role: "radiogroup") { "" } }.message)
     end
 
+    test "variant: :plain drops the rows' panels" do
+      group = render('<%= lc_list_group variant: :plain do %><%= lc_list_row "Wants to go" %><% end %>').at_css("ul")
+
+      assert_equal %w[lc-list-group lc-list-group--plain], group["class"].split
+      assert_equal %w[lc-list-group], render("<%= lc_list_group do %><% end %>").at_css("ul")["class"].split
+      assert_raises(ArgumentError) { view.lc_list_group(variant: :inset) { "" } }
+    end
+
+    test "link_attributes: reach a titled row's link" do
+      row = render('<%= lc_list_row("Lists", href: "/lists", link_attributes: { data: { turbo_frame: "_top" }, class: "font-bold" }) %>').at_css("[data-slot=list-row]")
+      link = row.at_css("a[data-slot=list-link]")
+
+      assert_equal "_top", link["data-turbo-frame"]
+      assert_equal %w[lc-link lc-link--stretch font-bold], link["class"].split
+      assert_nil row["data-turbo-frame"]
+      assert_equal "_top", fragment(view.lc_list_item("Lists", link: "/lists", link_attributes: { data: { turbo_frame: "_top" } })).at_css("a")["data-turbo-frame"]
+      assert_raises(ArgumentError) { view.lc_list_row("Lists", link_attributes: { data: { turbo_frame: "_top" } }) }
+      assert_raises(ArgumentError) { view.lc_list_row(href: "/lists", link_attributes: { data: { turbo_frame: "_top" } }) { "Lists" } }
+      assert_raises(ArgumentError) { view.lc_list_item("Lists", link_attributes: { rel: "nofollow" }) }
+    end
+
     test "a row outside a group is not a list item, and neither is a row inside a row" do
       assert_equal "div", fragment(view.lc_list_row("Passkey")).children.first.name
       nested = render('<%= lc_list_group do %><%= lc_list_row do %><%= lc_list_row "Inner" %><% end %><% end %>')

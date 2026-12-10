@@ -11,7 +11,8 @@ module Lostcoords::Ui
 
   module ListGroup
     extend Component
-    component classes: %w[lc-list-group], slots: %w[list-group]
+    component classes: %w[lc-list-group lc-list-group--plain], slots: %w[list-group]
+    option :variant, "plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card", %i[grouped plain]
     removed :as, "a list group is always a list", "0.18.0"
   end
 
@@ -24,6 +25,7 @@ module Lostcoords::Ui
     option :subtitle, "A second line under the title"
     option :icon, "A Heroicon name, or your own markup such as a logo"
     option :href, "Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a>"
+    option :link_attributes, "With a title and href:, attributes for the title's link, such as data: { turbo_frame: \"_top\" }", default: {}
     option :padding, "none drops the row's padding, for content that pads itself", %i[md none]
     option :tone, "destructive is the row that deletes or leaves: destructive ink, and a destructive hover on a link or button", %i[default destructive]
     flag :collapsible, "Makes a titled row a disclosure: the row is its summary with a chevron that turns, and the block opens below it"
@@ -66,6 +68,7 @@ module Lostcoords::Ui
     option :subtitle, "As on lc_list_row"
     option :icon, "As on lc_list_row"
     option :link, "Links the title to this URL and stretches the link over the row it sits in"
+    option :link_attributes, "Attributes for the title's link", default: {}
     option :tone, "As on lc_list_row", %i[default destructive]
     option :as, "The element; :button makes it one action filling its row", default: :div
   end
@@ -94,21 +97,22 @@ module Lostcoords::Ui
     # Stream that appends a row from outside the group appends the <li> too. A set of lc_list_choice
     # rows that needs a name sits in an element with role="radiogroup" around the group.
     def lc_list_group(**options, &block)
-      ListGroup.parse(options) => [ _, attributes ]
+      ListGroup.parse(options) => [ { variant: }, attributes ]
       raise ArgumentError, "a list group is a list; put role: on an element around it, such as a radiogroup" if attributes.key?(:role)
 
       rows = lc_list_within(true) { capture(&block) if block }
-      tag.ul(rows, **lc_attributes({ class: "lc-list-group", role: "list", data: { slot: "list-group" } }, attributes))
+      tag.ul(rows, **lc_attributes({ class: lc_class("lc-list-group", (variant unless variant == :grouped)), role: "list", data: { slot: "list-group" } }, attributes))
     end
 
     # With a title, the row lays out icon:, the title and subtitle, then the block as its trailing
     # content. Without one, the block is the whole row.
     def lc_list_row(title = nil, **options, &block)
-      ListRow.parse(options) => [ { subtitle:, icon:, href:, padding:, tone:, collapsible:, open:, as: }, attributes ]
+      ListRow.parse(options) => [ { subtitle:, icon:, href:, link_attributes:, padding:, tone:, collapsible:, open:, as: }, attributes ]
       raise ArgumentError, "collapsible: is a titled row's disclosure; give it a title, and no href: or as:" if collapsible && (title.blank? || href || as != :div)
       raise ArgumentError, "open: is for a collapsible row" if open && !collapsible
+      raise ArgumentError, "link_attributes: are for a titled row's link; a row with no title is the link, so pass them on the row" if link_attributes.present? && (title.blank? || !href)
       return lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block) if collapsible
-      return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, tone: tone, as: as, **lc_attributes({ class: "lc-list-row", data: { slot: "list-row" } }, row), &block) } if title.present?
+      return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, link_attributes: link_attributes, tone: tone, as: as, **lc_attributes({ class: "lc-list-row", data: { slot: "list-row" } }, row), &block) } if title.present?
       raise ArgumentError, "a row with no title is the link itself; drop as:" if href && as != :div
 
       classes = lc_class("lc-list-row", (:"padding-none" if padding == :none), (tone unless tone == :default))
@@ -157,9 +161,10 @@ module Lostcoords::Ui
     # The row layout without the row's surface, for an element inside a free-form row: a summary, a
     # button that opens an editor.
     def lc_list_item(title, **options, &block)
-      ListItem.parse(options) => [ { subtitle:, icon:, link:, tone:, as: }, attributes ]
+      ListItem.parse(options) => [ { subtitle:, icon:, link:, link_attributes:, tone:, as: }, attributes ]
       lc_label!(title, :title)
-      title = link_to(title, link, class: "lc-link lc-link--stretch", data: { slot: "list-link" }) if link
+      raise ArgumentError, "link_attributes: are for the title's link; give the item a link:" if link_attributes.present? && !link
+      title = link_to(title, link, lc_attributes({ class: "lc-link lc-link--stretch", data: { slot: "list-link" } }, link_attributes)) if link
       defaults = { class: lc_class("lc-list-item", (tone unless tone == :default)), type: ("button" if as.to_s == "button"), data: { slot: "list-item" } }
       content_tag(as, **lc_attributes(defaults, attributes)) do
         safe_join([ lc_list_item_content(title, subtitle, icon), (lc_list_within(false) { capture(&block) } if block) ].compact)

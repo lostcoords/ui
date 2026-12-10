@@ -66,6 +66,28 @@
     }
   }
 
+  /* variant: :plain. The rows lie on the surface around the group, a hairline apart, with no panel of
+     their own: a list in a popover, a dialog or a card. A row that presses fills with rounded corners,
+     as a menu item does. */
+  .lc-list-group--plain {
+    gap: 0;
+    overflow: visible;
+    border-radius: 0;
+
+    & > li + li { @apply lc-hairline-t; }
+
+    & > li > .lc-list-row {
+      --lc-surface: inherit;
+      --lc-tile-bg: inherit;
+
+      border-radius: --theme(--radius-xl inline);
+      background: transparent;
+      color: inherit;
+    }
+
+    @media (forced-colors: active) { border: 0; }
+  }
+
   .lc-list-row {
     --lc-surface: var(--card);
     --lc-tile-bg: var(--background);

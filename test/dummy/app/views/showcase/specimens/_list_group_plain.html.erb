@@ -1,0 +1,8 @@
+<%# variant: :plain lays rows on the popover's own surface. link_attributes: reach each title's link. %>
+<%= lc_popover id: "EXAMPLE_ID-lists", label: "Save to a list", title: "Save to a list", trigger: :icon, icon: "bookmark", class: "w-80" do %>
+  <%= lc_list_group variant: :plain do %>
+    <%= lc_list_row "Wants to go", subtitle: "12 places", icon: "bookmark", href: "#wants-to-go", link_attributes: { data: { turbo_frame: "_top" } } %>
+    <%= lc_list_row "Quiet mornings", subtitle: "4 places", icon: "sun", href: "#quiet-mornings", link_attributes: { data: { turbo_frame: "_top" } } %>
+    <%= lc_list_row "Late nights", subtitle: "7 places", icon: "moon", href: "#late-nights", link_attributes: { data: { turbo_frame: "_top" } } %>
+  <% end %>
+<% end %>
