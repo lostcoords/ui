@@ -48,6 +48,7 @@ class StaticExportTest < ActiveSupport::TestCase
           modules[url] = name
         end
         html.css("script[data-modules]").each { |script| preloaded.merge(script["data-modules"].split) }
+        html.css("template[data-lc-preload-modules]").each { |list| preloaded.merge(list["data-lc-preload-modules"].split) }
       end
 
       # A module no page preloads arrives one round trip after the module that imports it: the

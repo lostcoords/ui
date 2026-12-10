@@ -13,25 +13,27 @@ module Lostcoords::Ui
       assert_not_includes modules, "controllers/lc_dialog_controller"
     end
 
-    test "the body's script preloads the controllers the page names and their imports, less what the head asked for" do
+    test "the body's list preloads the controllers the page names and their imports, less what the head asked for" do
       html = render(<<~ERB)
         <%= lc_module_preload_tags %>
         <div data-controller="lc-dialog docs-search"><span data-controller='lc-menu'></span><template><i data-controller=lc-toast></i></template></div>
         <div data-controller="host-only another--nested"></div>
         <%= lc_controller_preload_tags %>
       ERB
-      head, body = html.css("script").map { |script| preloaded(script) }
+      head = preloaded(html.at_css("script"))
+      body = preloaded(html.at_css("template[data-lc-preload-modules]"))
 
       assert_equal %w[controllers/lc_dialog_controller controllers/docs_search_controller controllers/lc_menu_controller controllers/lc_toast_controller], body.first(4)
       assert_includes body, "lostcoords/ui/helpers/floating_panel", "imported by the menu controller"
       assert_includes body, "minisearch", "imported by the docs search controller"
       assert_empty head & body, "nothing is asked for twice"
       assert_not_includes body, "controllers/lc_snap_sheet_controller"
+      assert_equal 1, html.css("script").size, "the body's list is data, not a script Turbo would run on each visit"
     end
 
-    test "a page with no controllers, or only those already preloaded, gets no body script" do
-      assert_empty render("<%= lc_controller_preload_tags %>").css("script")
-      assert_equal 1, render(%(<%= lc_module_preload_tags %><div data-controller="lc-scroll-keeper"></div><%= lc_controller_preload_tags %>)).css("script").size
+    test "a page with no controllers, or only those already preloaded, gets no body list" do
+      assert_empty render("<%= lc_controller_preload_tags %>").css("template, script")
+      assert_empty render(%(<%= lc_module_preload_tags %><div data-controller="lc-scroll-keeper"></div><%= lc_controller_preload_tags %>)).css("template")
     end
 
     test "the script adds a modulepreload link for each URL, with its own nonce" do
@@ -55,10 +57,10 @@ module Lostcoords::Ui
     end
 
     private
-      # The importmap names of the modules a script preloads.
-      def preloaded(script)
+      # The importmap names of the modules a head script or a body list preloads.
+      def preloaded(element)
         names = JSON.parse(Rails.application.importmap.to_json(resolver: view)).fetch("imports").invert
-        script["data-modules"].split.map { |url| names.fetch(url) }
+        (element["data-modules"] || element["data-lc-preload-modules"]).split.map { |url| names.fetch(url) }
       end
   end
 
@@ -68,11 +70,12 @@ module Lostcoords::Ui
     test "a page's layout preloads the controllers its view uses, after the stylesheets" do
       get "/components/tabs"
       head = css_select("head").first
-      body_script = css_select("body > script[data-modules]").last
+      body_list = css_select("body > template[data-lc-preload-modules]").last
 
       assert_operator head.children.index(css_select("head link[rel=stylesheet]").last), :<, head.children.index(css_select("head script[data-modules]").first)
-      assert_includes body_script["data-modules"], "/assets/lostcoords/ui/controllers/lc_tabs_controller-"
-      assert_equal css_select("body > *").last, body_script
+      assert_includes body_list["data-lc-preload-modules"], "/assets/lostcoords/ui/controllers/lc_tabs_controller-"
+      assert_equal css_select("body > *").last, body_list
+      assert_empty css_select("body script"), "Turbo runs a body script again on each visit, with the new response's nonce"
     end
   end
 end

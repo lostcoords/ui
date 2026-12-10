@@ -77,7 +77,7 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::MODULE_PRELOADS, id: "performance-modules", label: "Preloads in the layout" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Put them after the stylesheets. Each adds its links from a small script, which waits for the stylesheets above it, so the modules don't share the network with the CSS the first paint needs. As plain <code>&lt;link rel="modulepreload"&gt;</code> tags the browser fetches them at once: with the network slowed to a phone's, a docs page painted 650 ms later. This way it paints as early as with no preloads and is ready about half a second sooner.
+      Put them after the stylesheets. The head's adds the links from a small script, which waits for the stylesheets above it, so the modules don't share the network with the CSS the first paint needs. As plain <code>&lt;link rel="modulepreload"&gt;</code> tags the browser fetches them at once: with the network slowed to a phone's, a docs page painted 650 ms later. This way it paints as early as with no preloads and is ready about half a second sooner. The body's list is data, not a script: Turbo would run a body script again on every visit with the new response's nonce, which a per-request Content Security Policy refuses. The head's script reads the list on the first load, and <code>import "lostcoords/ui"</code> after each Turbo visit.
     <% end %>
   <% end %>
 

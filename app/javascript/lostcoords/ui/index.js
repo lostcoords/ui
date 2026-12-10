@@ -9,6 +9,7 @@ import { guardDisabled } from "lostcoords/ui/helpers/disabled"
 import { delegateHotkeys } from "lostcoords/ui/helpers/hotkeys"
 import { delegateInView } from "lostcoords/ui/helpers/in_view"
 import { delegateLazyFrames } from "lostcoords/ui/helpers/lazy_frame"
+import { preloadModules } from "lostcoords/ui/helpers/module_preload"
 import { delegateOptimistic } from "lostcoords/ui/helpers/optimistic"
 import { markPlatform } from "lostcoords/ui/helpers/platform"
 import { startPolling } from "lostcoords/ui/helpers/poll"
@@ -25,6 +26,7 @@ import { delegateViewTransitions } from "lostcoords/ui/helpers/view_transition"
 // listeners on the document that serve each component wherever it is on the page, so a component
 // repeated many times costs no controller each. Each helper says what it does. Controllers load
 // through the host's own loader: lazyLoadControllersFrom("controllers", application).
+preloadModules()
 guardDisabled()
 delegateTooltips()
 delegateCollapsibles()

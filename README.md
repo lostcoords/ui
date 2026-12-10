@@ -834,13 +834,19 @@ round trips before a tap works. Ask for all of them at once instead of `javascri
   name, which `lazyLoadControllersFrom` imports by a name it builds at runtime, with their imports.
   It reads the page rendered before it, so it goes last in `<body>`, outside other helpers' blocks;
   `under:` names your loader's prefix if it isn't `"controllers"`.
-- Each renders a small script, with the request's CSP nonce, that adds the `modulepreload` links.
-  After the stylesheets it runs once they have loaded, so the modules don't share the network with
-  the CSS the first paint waits for. As `<link>` tags the browser fetched them at once, and on a
-  throttled phone connection a docs page painted 650 ms later; this way it paints as early as with
-  no preloads and is ready 450 to 500 ms sooner.
-- On a Turbo visit the new page's body script runs too and preloads that page's controllers. The
-  scripts don't touch the importmap, so a visit never reloads the page.
+- `lc_module_preload_tags` renders a small script, with the request's CSP nonce, that adds the
+  `modulepreload` links. After the stylesheets it runs once they have loaded, so the modules don't
+  share the network with the CSS the first paint waits for. As `<link>` tags the browser fetched
+  them at once, and on a throttled phone connection a docs page painted 650 ms later; this way it
+  paints as early as with no preloads and is ready 450 to 500 ms sooner.
+- `lc_controller_preload_tags` renders no script: its list is data, a
+  `<template data-lc-preload-modules>`. Turbo runs a new page's `<body>` scripts again on every
+  visit, Back and refresh with the new response's nonce, while the document keeps the first
+  response's Content Security Policy, so with a nonce per request a script there would be refused
+  on every visit. On the first load the head's script adds the list's links as the page is parsed;
+  after each Turbo visit, Back, refresh or frame `import "lostcoords/ui"` adds the new page's,
+  with the nonce of the page's first scripts. Nothing touches the importmap, so a visit never
+  reloads the page.
 
 A module's imports are read once per process and digest: a megabyte of minified library takes
 about half a second the first time a page reaches it. The kit pins each of its modules by name, so
