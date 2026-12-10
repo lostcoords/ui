@@ -85,6 +85,27 @@ module DocsPerformance
     for (const section of sections) observer.observe(section)
   JS
 
+  CHECK_TEST = <<~RUBY.strip.freeze
+    # test/lib/ui_stylesheet_test.rb
+    require "test_helper"
+    require "lostcoords/ui/test/stylesheet_assertions"
+
+    class UiStylesheetTest < ActiveSupport::TestCase
+      include Lostcoords::Ui::Test::StylesheetAssertions
+
+      test "no rule in the app's stylesheet restyles the whole page" do
+        assert_lc_stylesheet(root: Rails.root)
+      end
+    end
+  RUBY
+
+  CHECK_ALLOW = <<~RUBY.strip.freeze
+    # config/application.rb: each selector, as it reads in the built stylesheet, with why it stays.
+    config.lostcoords_ui.stylesheet_allow = {
+      "::selection" => "the selection colour has to name every element"
+    }
+  RUBY
+
   DELEGATION = <<~JS.strip.freeze
     // One listener on the document serves every favourite button, however many the page renders.
     document.addEventListener("click", (event) => {

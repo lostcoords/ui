@@ -4,6 +4,7 @@
   <%= toc.link "Read, then write", "#scripts" %>
   <%= toc.link "One listener for many components", "#wiring" %>
   <%= toc.link "How the kit checks itself", "#checks" %>
+  <%= toc.link "Check your app", "#check-your-app" %>
   <%= toc.link "Measure your own pages", "#measure" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -74,9 +75,29 @@
       These checks run on every change to the kit, so a release can't make your pages slower without a failing test.
     <% end %>
     <%= lc_description_list do |list| %>
-      <%= list.item "Stylesheet test" do %>Every rule in the built stylesheet has a key, and no <code>:has()</code> on the root searches the page.<% end %>
+      <%= list.item "Stylesheet test" do %>Every rule in the built stylesheet has a key, no <code>:has()</code> on the root searches the page, and no rule styles every element inside a <code>:has()</code> or an <code>aria-busy</code> element.<% end %>
       <%= list.item "Work budgets" do %>In Chromium, on every component page, an added element restyles at most 10 elements and a page at rest restyles only what it animates. Opening a menu, popover, dialog or toast forces at most one layout, a tooltip three and the emoji picker ten; choosing a tab, pressing a toggle, copying or opening a collapsible forces none. The budgets count work, not time, so they give the same answer on any machine.<% end %>
       <%= list.item "House rules" do %>A kit transition or animation of a size, an offset or a spacing states its reason, and kit scripts don't listen to scroll.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Check your app", id: "check-your-app", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit's stylesheet test ships with the gem. Add it to your app's tests, and it builds <code>app/assets/tailwind/application.css</code> as <code>bin/rails tailwindcss:build</code> does and fails with one line for each rule that makes Chromium restyle the page, with its fix. It leaves out the kit's own layers and Tailwind's preflight. Pass <code>path:</code> to read a stylesheet you have already built.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::CHECK_TEST, language: :ruby, id: "performance-check-test", label: "Stylesheet test" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>bin/rails lostcoords_ui:check_stylesheet</code> prints the same findings and exits with an error when there are any, for a script or a CI step. Set <code>STYLESHEET=app/assets/builds/tailwind.css</code> to read a built stylesheet. A rule that has to stay goes in the allowlist with its reason; the test and the task both read it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::CHECK_ALLOW, language: :ruby, id: "performance-check-allow", label: "Allowed rules" %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "No key" do %>The last part of the rule names no class, id, attribute or element, so Chromium tries it on every element in every restyle. Write a plain selector list, put a class on the element, or use <code>gap</code> instead of <code>space-*</code> and <code>divide-*</code>.<% end %>
+      <%= list.item "A :has() on the root" do %>Chromium checks it again across the page whenever an element it names changes anywhere. Set an attribute on <code>&lt;html&gt;</code> from the script, or keep the argument to a fixed depth, such as <code>html:has(&gt; body &gt; dialog[open])</code>.<% end %>
+      <%= list.item "Everything under a :has()" do %>Tailwind's <code>group-has-*</code> and <code>peer-has-*</code> style every element inside or after the group, and Chromium restyles the whole page after any change to the DOM. Name the state as a variant of the element you style: <code>@custom-variant checked-row (.row:has(:checked) &amp;);</code>.<% end %>
+      <%= list.item "Everything inside aria-busy" do %>Tailwind's <code>group-aria-busy-*</code> styles every element inside a busy element. Turbo marks <code>&lt;html&gt;</code> busy twice a visit, so each visit restyles the whole page. Use the <code>in-aria-busy</code> variant on the element itself.<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Chromium's own notes explain how it <%= lc_link "matches rules to elements", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-calculation.md" %> and <%= lc_link "decides what a change restyles", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-invalidation.md" %>.
     <% end %>
   <% end %>
 

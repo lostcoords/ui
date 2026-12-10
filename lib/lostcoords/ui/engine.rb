@@ -2,6 +2,11 @@ module Lostcoords::Ui
   class Engine < ::Rails::Engine
     isolate_namespace Lostcoords::Ui
 
+    # The selectors an app's stylesheet may keep, each with the reason, for assert_lc_stylesheet and
+    # bin/rails lostcoords_ui:check_stylesheet: { "::selection" => "why it names every element" }.
+    config.lostcoords_ui = ActiveSupport::OrderedOptions.new
+    config.lostcoords_ui.stylesheet_allow = {}
+
     initializer "lostcoords.ui.assets" do |app|
       next unless app.config.respond_to?(:assets)
 

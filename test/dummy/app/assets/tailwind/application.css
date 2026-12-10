@@ -10,6 +10,9 @@
 @source "../../helpers/**/*.rb";
 @source "../../javascript/**/*.js";
 
+/* The Performance guide's example of what to avoid names these; no element carries them. */
+@source not inline("divide-y space-y-2");
+
 @custom-variant jp (&:where(html:lang(ja), html:lang(ja) *));
 
 :root {
@@ -326,8 +329,8 @@ html[data-palette-split-open] {
   navigation: auto;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+:root::view-transition-old(root),
+:root::view-transition-new(root) {
   animation-duration: 150ms;
   animation-timing-function: ease-out;
 }

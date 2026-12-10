@@ -280,6 +280,38 @@ class UiContractTest < ActiveSupport::TestCase
 end
 ```
 
+## Check your stylesheet
+
+The test that keeps the kit's own rules cheap to restyle also checks an app's. It builds
+`app/assets/tailwind/application.css` (or reads the stylesheet at `path:`), leaves out the kit's
+layers and Tailwind's preflight, and fails with one line for each rule, with its fix:
+
+- the rule's last part names no class, id, attribute or element, so Chromium tries it on every element
+  (`:is()` lists, `*`, `space-*`, `divide-*`);
+- a `:has()` on `html`, `:root` or `body` searches the page;
+- `group-has-*` or `peer-has-*` styles every element inside a `:has()`;
+- `group-aria-busy-*` styles every element inside `<html>` while Turbo marks it busy.
+
+```ruby
+# test/lib/ui_stylesheet_test.rb
+require "test_helper"
+require "lostcoords/ui/test/stylesheet_assertions"
+
+class UiStylesheetTest < ActiveSupport::TestCase
+  include Lostcoords::Ui::Test::StylesheetAssertions
+
+  test "no rule in the app's stylesheet restyles the whole page" do
+    assert_lc_stylesheet(root: Rails.root)
+  end
+end
+```
+
+`bin/rails lostcoords_ui:check_stylesheet` prints the same findings and exits non-zero
+(`STYLESHEET=app/assets/builds/tailwind.css` reads a built one). Both read the rules an app keeps,
+each with its reason, from `config.lostcoords_ui.stylesheet_allow = { "::selection" => "why" }`;
+`assert_lc_stylesheet(allow:)` replaces them. The [Performance guide](https://ui.lostcoords.com/performance#check-your-app)
+explains each finding.
+
 ## Development
 
 ```sh

@@ -1,7 +1,7 @@
 <%= lc_card padding: :none, class: "w-full" do %>
-  <ul class="m-0 list-none divide-y divide-border p-0">
+  <ul class="m-0 list-none p-0">
     <% [ [ "Design system", "Active" ], [ "Marketing site", "Draft" ] ].each do |name, status| %>
-      <li class="flex items-center justify-between gap-content p-inset">
+      <li class="flex items-center justify-between gap-content border-border p-inset not-last:border-b">
         <%= lc_text name %>
         <%= lc_text status, size: :small, tone: :muted %>
       </li>
