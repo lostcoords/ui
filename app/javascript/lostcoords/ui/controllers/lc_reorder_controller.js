@@ -143,8 +143,7 @@ export default class extends Controller {
       this.begin()
     }
     drag.y = event.clientY
-    this.layout()
-    this.autoScroll()
+    this.render()
   }
 
   // Every read happens here, before the first write: the rows' boxes, and what scrolls the list.
@@ -201,23 +200,30 @@ export default class extends Controller {
     })
   }
 
-  // Scrolls while the pointer is held near the top or bottom of what scrolls the list. The loop
-  // tracks the scroll position it set, so it never reads one back.
-  autoScroll() {
+  // Every write of a drag happens in one frame: the scroll first, while the layout is still the one
+  // the browser drew, then the rows' transforms. A pointer move only records where the pointer is, so
+  // a scroll never follows a transform written in the same frame, which would make the browser lay
+  // the list out again before it can scroll. Near the top or bottom of what scrolls the list, the
+  // frame asks for the next one; it tracks the scroll position it set, so it never reads one back.
+  // Browsers deliver pointer moves once a frame, before its animation frames, so the row still
+  // follows the pointer in the same frame.
+  render() {
     const drag = this.drag
     if (drag.frame) return
-    const step = () => {
+    const frame = () => {
       drag.frame = null
       if (this.drag !== drag) return
       const speed = edgeSpeed(drag.y, drag.view.top, drag.view.bottom)
       const next = Math.max(0, Math.min(drag.maxScroll, drag.scrollTop + speed))
-      if (!speed || next === drag.scrollTop) return
-      drag.scrollTop = next
-      drag.scroller.scrollTop = next
+      const scrolls = speed !== 0 && next !== drag.scrollTop
+      if (scrolls) {
+        drag.scrollTop = next
+        drag.scroller.scrollTop = next
+      }
       this.layout()
-      drag.frame = requestAnimationFrame(step)
+      if (scrolls) drag.frame = requestAnimationFrame(frame)
     }
-    drag.frame = requestAnimationFrame(step)
+    drag.frame = requestAnimationFrame(frame)
   }
 
   finish(event) {

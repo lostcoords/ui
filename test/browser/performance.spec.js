@@ -964,6 +964,8 @@ test.describe("Turbo writing the root's lang and dir", () => {
   const WHOLE_PAGE = { visit: 1, back: 1, morph: 0 }
 
   test("restyles nothing when they hold the new page's values", async ({ page }) => {
+    // Several Turbo visits, each traced: under a full suite's load it needs more than 30 seconds.
+    test.slow()
     await visit(page, "components/dialog")
     await page.evaluate(() => document.documentElement.setAttribute("dir", "ltr"))
     await settled(page)
