@@ -69,6 +69,10 @@ module Lostcoords::Ui
       assert_equal [], kit_findings(:universal_has, :busy_ancestor)
     end
 
+    test "every selector UNKEYED_ALLOWED keeps is still in the stylesheet and still needs it" do
+      assert_equal [], kit_findings(:stale_allow)
+    end
+
     KIT_ONLY = %(@import "tailwindcss/theme.css" layer(theme);\n@import "#{ENTRY}";)
 
     private

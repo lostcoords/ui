@@ -39,6 +39,16 @@ module Lostcoords::Ui
       assert_match(/::selection/, error.message)
     end
 
+    test "an allowed selector that no rule needs any more fails, so the allowlist only shrinks" do
+      css = %(.list>*{margin:0}.card>h2{margin:0}@media (forced-colors:active){.panel>*{outline:0}})
+      allow = { ".list > *" => "the host's own children", ".gone > *" => "a component the app removed", ".card>h2" => "keyed already", ".panel>*" => "only under forced colours" }
+
+      findings = check(css, allow:)
+      assert_equal %i[stale_allow stale_allow stale_allow], findings.map(&:kind)
+      assert_equal %w[.gone>* .card>h2 .panel>*], findings.map(&:selector)
+      assert_match(/\A`\.gone>\*` is allowed, but no rule in the stylesheet needs it any more; delete it from the allowlist\z/, findings.first.message)
+    end
+
     test "rules Chromium collects only when the visitor asks for the mode are skipped" do
       assert_equal [], kinds(%(@media (forced-colors:active){*{forced-color-adjust:auto}}@media (prefers-reduced-motion:reduce){*{animation:none}}@layer properties{@supports (x:y){*,:before,:after{--tw-x:0}}}))
     end

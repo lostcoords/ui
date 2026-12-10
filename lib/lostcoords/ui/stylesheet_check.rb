@@ -20,6 +20,9 @@ module Lostcoords::Ui
   # Rules Chromium only collects when the visitor asks for the mode (forced colours, reduced motion)
   # and Tailwind's @property stand-ins in @layer properties are skipped.
   #
+  # An allowed selector that no finding needs any more is a finding itself (stale_allow), so an
+  # allowlist can only shrink: a rule the app deleted or fixed takes its entry with it.
+  #
   #   StylesheetCheck.new(css, allow: { "::selection" => "why it has to name every element" }).findings
   #
   # An app checks its own stylesheet with assert_lc_stylesheet (lostcoords/ui/test/stylesheet_assertions)
@@ -32,7 +35,8 @@ module Lostcoords::Ui
       unkeyed: "names no class, id, attribute or element in the part it styles, so Chromium tries it on every element in every restyle",
       root_has: "is a :has() on the root, checked again across the page whenever what it names changes anywhere",
       universal_has: "styles every element under or beside a :has() (Tailwind's group-has-* or peer-has-*), so Chromium restyles the whole page after any change to the DOM",
-      busy_ancestor: "styles every element inside an element with aria-busy (Tailwind's group-aria-busy-*), and Turbo marks <html> busy twice a visit, so every visit restyles the whole page"
+      busy_ancestor: "styles every element inside an element with aria-busy (Tailwind's group-aria-busy-*), and Turbo marks <html> busy twice a visit, so every visit restyles the whole page",
+      stale_allow: "is allowed, but no rule in the stylesheet needs it any more"
     }.freeze
 
     Finding = Data.define(:kind, :selector, :at_rules) do
@@ -48,6 +52,7 @@ module Lostcoords::Ui
         when :root_has then "set an attribute on <html> from the script that changes the state, or keep the argument to a fixed depth (> body > …)"
         when :universal_has then "name the state as a variant of the element it styles: @custom-variant name (.ancestor:has(state) &)"
         when :busy_ancestor then "use in-aria-busy:, which styles the element itself"
+        when :stale_allow then "delete it from the allowlist"
         else
           if selector.include?(">:not(:last-child)") then "use gap, or a border on each item, instead of space-* and divide-*"
           elsif selector.start_with?("::view-transition") then "write :root#{selector}"
@@ -200,17 +205,23 @@ module Lostcoords::Ui
 
     def findings
       expected = @baseline ? self.class.new(@baseline).rules.tally : {}
-      rules.filter_map do |selector, at_rules|
+      needed = Set.new
+      found = rules.filter_map do |selector, at_rules|
         next if @skip_kit && kit?(at_rules)
         if expected.fetch([ selector, at_rules ], 0).positive?
           expected[[ selector, at_rules ]] -= 1
           next
         end
-        next if @allow.key?(selector) || at_rules.any? { |rule| NEVER_COLLECTED.any? { |pattern| rule.match?(pattern) } }
+        next if at_rules.any? { |rule| NEVER_COLLECTED.any? { |pattern| rule.match?(pattern) } }
         next unless (kind = kind(selector))
+        if @allow.key?(selector)
+          needed << selector
+          next
+        end
 
         Finding.new(kind:, selector:, at_rules:)
       end.uniq
+      found + (@allow.keys - needed.to_a).map { |selector| Finding.new(kind: :stale_allow, selector:, at_rules: []) }
     end
 
     private
