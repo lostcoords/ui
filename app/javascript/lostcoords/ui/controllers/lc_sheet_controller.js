@@ -66,6 +66,10 @@ export default class extends Controller {
 
     const frame = dialog.closest("turbo-frame")
     if (!frame) return
+    // Turbo marks the frame complete a few repaints after it put the dialog in. A visit in between
+    // copies the page for Back without the mark, and on Back the copy loads the frame again, which
+    // delivers the dialog open again.
+    frame.setAttribute("complete", "")
     const leave = () => {
       if (dialog.open) return
       dialog.removeEventListener("close", leave)
