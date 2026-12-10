@@ -38,7 +38,10 @@
   }
 
   .lc-tag-input-field {
+    /* Its width comes from the row, never from the input's own (about 20 characters in Firefox), so a
+       narrow field keeps the box inside it. */
     flex: 1;
+    inline-size: 0;
     min-inline-size: --spacing(24);
     block-size: var(--spacing-control-sm);
     padding: 0;
