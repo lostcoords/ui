@@ -31,7 +31,9 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: ruby -r ./lib/lostcoords/ui/version -e 'abort "Tag does not match gem version" unless ENV.fetch("RELEASE_TAG") == "v#{Lostcoords::Ui::VERSION}"'
       - name: Check the release's contract
-        run: ruby -r ./lib/lostcoords/ui/version -e 'file = "test/contracts/#{Lostcoords::Ui::VERSION}.json"; abort "No #{file}: run bin/contract-check --write" unless File.exist?(file)'
+        # A block, so YAML never reads " #{" as the start of a comment.
+        run: |
+          ruby -r ./lib/lostcoords/ui/version -e 'file = "test/contracts/#{Lostcoords::Ui::VERSION}.json"; abort "No #{file}: run bin/contract-check --write" unless File.exist?(file)'
       - run: gem build lostcoords-ui.gemspec --output lostcoords-ui.gem
       - name: Authenticate with RubyGems
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
