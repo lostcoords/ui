@@ -431,3 +431,50 @@ test.describe("Turbo navigation in the docs shell", () => {
     )
   })
 })
+
+// The kit skips Turbo's lang and dir writes that hold the value the root has already
+// (helpers/root_language); a page in another language still takes its own.
+test.describe("The root's lang and dir across Turbo visits", () => {
+  const watchRoot = (page) =>
+    page.evaluate(() => {
+      window.rootWrites = []
+      new MutationObserver((records) =>
+        window.rootWrites.push(...records.map((record) => record.attributeName)),
+      ).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] })
+    })
+  const turboVisit = (page, path) =>
+    page.evaluate(
+      (path) =>
+        new Promise((done) => {
+          document.addEventListener("turbo:load", done, { once: true })
+          window.Turbo.visit(path)
+        }),
+      path,
+    )
+
+  test("A visit to a page in the same language leaves them as they are", async ({ page }) => {
+    await visit(page, "components/tooltip")
+    await watchRoot(page)
+    await turboVisit(page, "/components/button.html")
+    await expect(page).toHaveTitle(/^Button/)
+    expect(await page.evaluate(() => window.rootWrites)).toEqual([])
+  })
+
+  test("A visit to a page in another language takes its lang and dir, and the next gives them back", async ({
+    page,
+  }) => {
+    await page.route("**/components/button.html", async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replace('<html lang="en">', '<html lang="ar" dir="rtl">')
+      await route.fulfill({ response, body })
+    })
+    await visit(page, "components/tooltip")
+    const root = page.locator("html")
+    await turboVisit(page, "/components/button.html")
+    await expect(root).toHaveAttribute("lang", "ar")
+    await expect(root).toHaveAttribute("dir", "rtl")
+    await turboVisit(page, "/components/tooltip.html")
+    await expect(root).toHaveAttribute("lang", "en")
+    await expect(root).not.toHaveAttribute("dir")
+  })
+})

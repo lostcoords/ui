@@ -47,8 +47,9 @@ lazyLoadControllersFrom("controllers", application)
 That is the whole install. `tailwindcss-rails` writes the stylesheet's path from the installed gem
 on every build. `import "lostcoords/ui"` makes `aria-disabled` controls ignore a click, shows every
 `lc_tooltip`, animates every `lc_collapsible` and copies from every `lc_copy_button` through
-listeners on the document, and routes Turbo's `data-turbo-confirm` through `lc_confirm_dialog`. The
-engine pins its controllers under your `controllers/*` key, so the loader registers them as
+listeners on the document, and routes Turbo's `data-turbo-confirm` through `lc_confirm_dialog`. It
+also skips Turbo's writes of `<html lang>` and `dir` that hold the values they have already (Chrome
+restyles the whole page for each), through `setAttribute` on that one element. The engine pins its controllers under your `controllers/*` key, so the loader registers them as
 `lc-dialog`, `lc-menu` and so on, each fetched the first time its `data-controller` appears. A file
 of yours with the same name, such as `app/javascript/controllers/lc_dialog_controller.js`, replaces
 the kit's.

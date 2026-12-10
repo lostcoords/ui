@@ -478,3 +478,58 @@ test.describe("a Turbo visit to a page with a dock", () => {
     expect(await page.evaluate(() => window.dockRoomChanges.length)).toBe(0)
   })
 })
+
+// Turbo writes the new page's lang and dir on <html> at every page render: a visit, Back from its
+// cache and a page-refresh morph. Chromium restyles every element for a lang or dir write, even of
+// the value the root has, and the next read or frame pays: as Turbo is about to swap the body,
+// lc-scroll-keeper's read restyled the whole outgoing page once more on every visit and Back
+// (0.21), and a morph of an unchanged page restyled all of it for nothing. The kit skips a write of
+// the same value (helpers/root_language): a visit and Back restyle the whole page once, the new
+// one, and a morph doesn't. Any restyle counts here, forced or in a frame: which one pays depends
+// on whether a frame runs before the next read.
+test.describe("Turbo writing the root's lang and dir", () => {
+  const WHOLE_PAGE = { visit: 1, back: 1, morph: 0 }
+
+  test("restyles nothing when they hold the new page's values", async ({ page }) => {
+    await visit(page, "components/dialog")
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "ltr"))
+    await settled(page)
+    // More than half the page's elements is the page restyled whole.
+    const half = (await page.evaluate(() => document.getElementsByTagName("*").length)) / 2
+    const whole = (restyles) => restyles.filter((entry) => entry.elements > half)
+
+    const same = await work(page, () =>
+      page.evaluate(() => {
+        const root = document.documentElement
+        root.setAttribute("lang", root.lang)
+        root.setAttribute("dir", root.dir)
+        getComputedStyle(document.body).color
+      }),
+    )
+    expect(whole(same.restyles), "the same lang and dir restyled the page").toEqual([])
+    await page.evaluate(() => document.documentElement.removeAttribute("dir"))
+
+    for (const go of Object.keys(WHOLE_PAGE)) {
+      const { restyles } = await work(page, async () => {
+        await page.evaluate(
+          (go) =>
+            new Promise((done) => {
+              document.addEventListener(go === "morph" ? "turbo:morph" : "turbo:load", done, {
+                once: true,
+              })
+              if (go === "back") history.back()
+              else if (go === "morph") window.Turbo.session.refresh(location.href)
+              else window.Turbo.visit(`${location.pathname}?again`)
+            }),
+          go,
+        )
+        await ready(page)
+        await frames(page, 2)
+      })
+      expect(
+        whole(restyles).length,
+        `${go} restyled the whole page in ${describe(whole(restyles))}`,
+      ).toBeLessThanOrEqual(WHOLE_PAGE[go])
+    }
+  })
+})
