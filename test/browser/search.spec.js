@@ -204,7 +204,7 @@ test.describe("search", () => {
             await route.fulfill({
               contentType: "text/html",
               body:
-                query === "field"
+                query === "field" || query === ""
                   ? '<a data-slot="search-result" data-lc-search-target="result" href="#fieldwork">Fieldwork</a>'
                   : "",
             })
@@ -252,6 +252,22 @@ test.describe("search", () => {
         await expect(dialog(page).locator("[role=status]")).toHaveText(
           "Search is unavailable. Try again.",
         )
+      })
+
+      // Search opens with the panel hidden, as nothing has arrived for the empty query yet; the
+      // answer still shows. The docs search, filled once its index loads, met this 1 run in 40.
+      test("What the empty query finds shows when it arrives after search opens", async ({
+        page,
+      }) => {
+        const remote = await server(page)
+        await page
+          .locator("dialog[aria-label='Search the workspace'] [data-slot=search-results]")
+          .evaluate((results) => results.replaceChildren())
+        await open(page)
+        await remote.arrived("")
+        await expect(dialog(page).locator("[data-slot=search-panel]")).toBeHidden()
+        await remote.answer("")
+        await expect(dialog(page).locator("a[href='#fieldwork']")).toBeVisible()
       })
 
       test("An empty answer shows the empty note", async ({ page }) => {

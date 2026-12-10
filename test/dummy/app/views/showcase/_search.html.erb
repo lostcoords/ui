@@ -1,5 +1,5 @@
-<%# lc_search with results from MiniSearch: docs-search answers lc-search:query and renders rows from the templates. %>
-<div class="contents" data-controller="docs-search" data-docs-search-url-value="/search.json" data-action="lc-search:query->docs-search#query">
+<%# lc_search with results from MiniSearch: docs-search answers lc-search:query and renders rows from the templates. Pointing at or focusing the trigger starts building the index. %>
+<div class="contents" data-controller="docs-search" data-docs-search-url-value="/search.json" data-action="lc-search:query->docs-search#query pointerover->docs-search#warm:once focusin->docs-search#warm:once">
   <%= lc_search label: "Search documentation", placeholder: "Search components, helpers, guides…", trigger_label: "Search docs…", class: "lg:max-xl:w-48" %>
   <template data-docs-search-target="group"><%= lc_search_group "Group" %></template>
   <% DocsSearch::GROUPS.each do |group, icon| %>

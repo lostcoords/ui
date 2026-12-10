@@ -233,6 +233,22 @@ test.describe("docs page layout", () => {
   }
 })
 
+// The index is the heaviest work a docs page could do (a 250 KB download and about 100 ms of
+// indexing on a phone), so a page load leaves it until the person reaches for search.
+test("The docs search index downloads once the trigger is pointed at, not on page load", async ({
+  page,
+}) => {
+  const asked = []
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/search.json") asked.push(request.url())
+  })
+  await visit(page, "installation")
+  await page.evaluate(() => new Promise((resolve) => requestIdleCallback(resolve)))
+  expect(asked).toEqual([])
+  await page.getByRole("button", { name: "Search docs…" }).hover()
+  await expect.poll(() => asked.length).toBe(1)
+})
+
 test.describe("what the docs search finds", () => {
   const input = (page) => page.getByRole("searchbox", { name: "Search documentation" })
   // The hrefs of the results on screen, best first.

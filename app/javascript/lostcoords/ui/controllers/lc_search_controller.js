@@ -335,8 +335,11 @@ export default class extends Controller {
         (result) => !result.hidden,
       )
     }
+    // A result counts unless it, or something between it and the results, is hidden. The panel
+    // is outside them: it hides while there is nothing to show, and results that arrive later
+    // must still count to show it again.
     const count = this.resultTargets.filter(
-      (result) => !result.hidden && !result.closest("[hidden]"),
+      (result) => !this.resultsTarget.contains(result.closest("[hidden]")),
     ).length
     const none = showMatches(
       { status: this.statusTarget, empty: this.emptyTarget },

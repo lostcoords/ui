@@ -2,6 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 import MiniSearch from "minisearch"
 
 const PER_GROUP = 6
+// Documents indexed per task: about 10 ms on a phone, so a click or a key waits for one chunk at
+// most while the index builds.
+const CHUNK = 50
 const SEARCH = {
   boost: { title: 4, keywords: 2, detail: 1.5 },
   combineWith: "AND",
@@ -10,46 +13,50 @@ const SEARCH = {
   fuzzy: (term) => (term.length > 3 ? 0.2 : false),
 }
 
-// Answers lc-search:query for the docs: /search.json downloads and MiniSearch indexes it while
-// the page is idle, and each query renders its best matches, grouped, from the templates.
+// Each index URL's download and build, shared by every page of the visit: a Turbo visit renders a
+// new controller, which finds the index already built. A failed one is tried again.
+const indexes = new Map()
+
+function loadIndex(url) {
+  if (!indexes.has(url)) {
+    const loading = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`${url} answered ${response.status}`)
+        return response.json()
+      })
+      .then(async ({ icons, documents }) => {
+        const index = new MiniSearch({ fields: ["title", "keywords", "detail", "text"] })
+        const entries = documents.map((document, id) => ({ ...document, id }))
+        await index.addAllAsync(entries, { chunkSize: CHUNK })
+        return { groups: Object.keys(icons), documents: entries, index }
+      })
+    loading.catch(() => indexes.delete(url))
+    indexes.set(url, loading)
+  }
+  return indexes.get(url)
+}
+
+// Answers lc-search:query for the docs, and each query renders its best matches, grouped, from the
+// templates. A page load does none of the index's work: /search.json downloads and MiniSearch
+// indexes it, in chunks, once the person points at or focuses the trigger, or searches.
 export default class extends Controller {
   static targets = ["group", "result"]
   static values = { url: String }
 
-  connect() {
-    this.idle = (window.requestIdleCallback ?? setTimeout)(() => this.prepare().catch(() => {}))
-  }
-
-  disconnect() {
-    ;(window.cancelIdleCallback ?? clearTimeout)(this.idle)
+  warm() {
+    loadIndex(this.urlValue).catch(() => {})
   }
 
   query(event) {
     event.preventDefault()
     this.latest = event.detail
     if (this.index) return this.render()
-    this.prepare()
-      .then(() => this.render())
+    loadIndex(this.urlValue)
+      .then(({ groups, documents, index }) => {
+        Object.assign(this, { groups, documents, index })
+        this.render()
+      })
       .catch((error) => console.error(error))
-  }
-
-  prepare() {
-    this.preparing ??= fetch(this.urlValue)
-      .then((response) => {
-        if (!response.ok) throw new Error(`${this.urlValue} answered ${response.status}`)
-        return response.json()
-      })
-      .then(({ icons, documents }) => {
-        this.groups = Object.keys(icons)
-        this.documents = documents.map((document, id) => ({ ...document, id }))
-        this.index = new MiniSearch({ fields: ["title", "keywords", "detail", "text"] })
-        this.index.addAll(this.documents)
-      })
-      .catch((error) => {
-        this.preparing = null
-        throw error
-      })
-    return this.preparing
   }
 
   render() {
