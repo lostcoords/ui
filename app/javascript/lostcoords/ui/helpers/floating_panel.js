@@ -56,11 +56,21 @@ export class FloatingPanel extends Controller {
     this.closeNow({ immediate: true })
   }
 
+  // A press on another trigger of an open panel that several share moves the panel to it, as a
+  // fresh open that lc-popover:before-open fills for it, rather than closing it.
   toggle(event) {
     if (isDisabled(event?.currentTarget)) return
     event?.preventDefault()
     const trigger = event?.currentTarget
-    this.isOpen ? this.close() : this.open(this.isTrigger(trigger) ? trigger : undefined)
+    const opener = this.isTrigger(trigger) ? trigger : undefined
+    if (this.isOpen && opener && opener !== this.opener) {
+      this.closeNow({ immediate: true })
+      this.open(opener)
+    } else if (this.isOpen) {
+      this.close()
+    } else {
+      this.open(opener)
+    }
   }
 
   // Whether element opens this panel: a trigger target, or a button in the host that names it.

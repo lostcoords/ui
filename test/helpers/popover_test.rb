@@ -70,5 +70,27 @@ module Lostcoords::Ui
       assert_equal "dialog", trigger["aria-haspopup"]
       assert_equal "lc-popover#toggle", trigger["data-action"]
     end
+
+    test "lc_popover_trigger_attributes wires an element of yours to a panel-only popover" do
+      button = fragment(view.tag.button("Credit", **view.lc_popover_trigger_attributes("credit", class: "card-button", data: { credit: "Aiko", action: "click->card#track" }, aria: { describedby: "hint" }))).at_css("button")
+
+      assert_equal "dialog", button["aria-haspopup"]
+      assert_equal "false", button["aria-expanded"]
+      assert_equal "credit", button["aria-controls"]
+      assert_equal "hint", button["aria-describedby"]
+      assert_equal "trigger", button["data-lc-popover-target"]
+      assert_equal "click->card#track lc-popover#toggle", button["data-action"]
+      assert_equal "Aiko", button["data-credit"]
+      assert_equal "card-button", button["class"]
+      assert_nil button["id"], "many triggers can share one panel"
+      assert_raises(ArgumentError) { view.lc_popover_trigger_attributes("") }
+    end
+
+    test "lc_menu_trigger_attributes wires an element of yours to a panel-only menu" do
+      attributes = view.lc_menu_trigger_attributes("row-menu", aria: { controls: "other" })
+
+      assert_equal({ haspopup: "menu", expanded: false, controls: "row-menu" }, attributes[:aria])
+      assert_equal({ lc_menu_target: "trigger", action: "lc-menu#toggle" }, attributes[:data])
+    end
   end
 end

@@ -25,8 +25,9 @@ export default class extends FloatingPanel {
       // Closing hands focus back to the trigger, and the browser's Tab goes on from there.
       if (event.key === "Tab") this.close()
       else navigateMenu(event, this.popoverTarget)
-    } else if (this.triggerTargets.some((trigger) => trigger.contains(event.target))) {
-      this.openFromTrigger(event)
+    } else {
+      const trigger = this.triggerTargets.find((trigger) => trigger.contains(event.target))
+      if (trigger) this.openFromTrigger(event, trigger)
     }
   }
 
@@ -38,13 +39,14 @@ export default class extends FloatingPanel {
     event.stopImmediatePropagation()
   }
 
-  // Arrow Down opens the menu on its first item, Arrow Up on its last.
-  openFromTrigger(event) {
+  // Arrow Down opens the menu on its first item, Arrow Up on its last, beside the trigger it was
+  // pressed on: a menu that several triggers share opens by the one that has focus.
+  openFromTrigger(event, trigger) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
     if (event.altKey || event.ctrlKey || event.metaKey) return
 
     event.preventDefault()
-    this.open()
+    this.open(trigger)
     menuItems(this.popoverTarget)
       .at(event.key === "ArrowDown" ? 0 : -1)
       ?.focus()

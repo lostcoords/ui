@@ -1,0 +1,15 @@
+<%# One menu serves every row: each row's button takes lc_menu_trigger_attributes, inside a host with data-controller="lc-menu". lc-menu:before-open names the opener, to act on its row. %>
+<div class="w-full max-w-sm" data-controller="lc-menu">
+  <ul class="m-0 grid list-none gap-related p-0">
+    <% %w[Alex Hana Sam].each do |name| %>
+      <li class="flex min-h-control-md items-center justify-between gap-related rounded-2xl bg-muted px-3">
+        <span class="font-semibold"><%= name %></span>
+        <%= lc_icon_button "Actions for #{name}", icon: "ellipsis-horizontal", size: :sm, **lc_menu_trigger_attributes("EXAMPLE_ID-member-menu", data: { member: name }) %>
+      </li>
+    <% end %>
+  </ul>
+  <%= lc_menu id: "EXAMPLE_ID-member-menu", label: "Member actions", trigger: false, align: :end do %>
+    <%= lc_menu_option "Rename", icon: "pencil" %>
+    <%= lc_menu_option "Remove", icon: "trash", tone: :destructive %>
+  <% end %>
+</div>

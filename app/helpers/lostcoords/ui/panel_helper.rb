@@ -25,10 +25,41 @@ module Lostcoords::Ui
     end
   end
 
+  # The wiring of a trigger of your own for a panel rendered with trigger: false.
+  module PanelTrigger
+    extend Component
+    component helpers: %i[lc_menu_trigger_attributes lc_popover_trigger_attributes]
+    argument :id, "The id of the panel it opens, an lc_menu or lc_popover rendered with trigger: false"
+    argument :attributes, "Your element's own attributes, merged with the wiring as a component merges them: class:, data: actions and aria-describedby add up"
+    aria "aria-haspopup", "menu or dialog, with aria-expanded and aria-controls naming the panel"
+  end
+
   # What lc_menu, lc_popover and lc_split_button share: a trigger and the panel it opens in the top
   # layer (popover="manual"), in a wrapper that hosts the controller.
   module PanelHelper
+    # The attributes that make an element of yours a trigger of a menu rendered with trigger: false,
+    # the same wiring the menu's own trigger gets, without an id, so any number of triggers can share
+    # one menu: `tag.button "Actions", **lc_menu_trigger_attributes("card-actions")`. The host around
+    # them carries data-controller="lc-menu"; the menu opens beside the one pressed (or reached with
+    # the arrow keys), and lc-menu:before-open names it as opener, to fill the menu for it.
+    def lc_menu_trigger_attributes(id, **attributes)
+      PanelTrigger.parse(attributes, :lc_menu_trigger_attributes) => [ _, attributes ]
+      lc_panel_trigger_wiring(id, "lc-menu", "menu", attributes)
+    end
+
+    # The same for a popover rendered with trigger: false, such as one host="lc-popover" around a
+    # list of result cards whose buttons share one panel that lc-popover:before-open fills.
+    def lc_popover_trigger_attributes(id, **attributes)
+      PanelTrigger.parse(attributes, :lc_popover_trigger_attributes) => [ _, attributes ]
+      lc_panel_trigger_wiring(id, "lc-popover", "dialog", attributes)
+    end
+
     private
+      def lc_panel_trigger_wiring(id, controller, role, attributes)
+        lc_label!(id, :id)
+        lc_attributes({}, attributes, { aria: { haspopup: role, expanded: false, controls: id }, data: { "#{controller}_target" => "trigger", action: "#{controller}#toggle" } })
+      end
+
       # The default trigger as a callable that takes the panel's wiring, or nil for trigger: false.
       # variant: nil, when the caller asked for none, is a secondary button or a quiet ghost icon.
       def lc_panel_trigger(label, trigger, icon, variant, size, chevron: false, button_icon: nil)
