@@ -32,6 +32,9 @@ new guides (Forms, Requests, Turbo, Testing your app) and a Browser support page
   `lc_controller_preload_tags` at the end of the body). Optional: without them the page loads as
   before.
 - `lc_theme_script` writes `data-theme="light"` rather than removing the attribute.
+- **A focused button that sends a form is `aria-disabled` while it sends, not `disabled`**, so it keeps
+  focus. A style of yours on `disabled:` for a sending button no longer shows: style it with
+  `lc-pending:`, which matches both.
 - Nothing is removed. `bin/contract-check` now holds every name 0.21.1 published, the JavaScript an
   app may import included.
 
