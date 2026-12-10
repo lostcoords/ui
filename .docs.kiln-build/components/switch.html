@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="darkreader-lock">
+    <title>Switch · LOST COORDS UI</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="A Rails component library. Examples, ERB and API reference.">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%3E%20%3Cstyle%3Epath%7Bstroke%3A%23111%7D%40media%20%28prefers-color-scheme%3Adark%29%7Bpath%7Bstroke%3A%23fff%7D%7D%3C%2Fstyle%3E%20%3Cpath%20d%3D%22M7%203v18h18M3%207h18v18M14%209v10M9%2014h10%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>
+      const palette = localStorage.getItem("lostcoords-ui:palette")
+      if (["ivory-blue","coral-green","rose","earth","olive"].includes(palette)) document.documentElement.dataset.palette = palette
+    </script>
+    <script data-lc-theme-key="lostcoords-ui:theme">(function () { var root = document.documentElement, script = document.currentScript, choice = null; try { choice = choice || localStorage.getItem(script.dataset.lcThemeKey) } catch (error) {} if (choice !== "light" && choice !== "dark") choice = "system"; var theme = choice === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : choice; if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme); if (root.getAttribute("data-lc-theme-choice") !== choice) root.setAttribute("data-lc-theme-choice", choice); })();</script>
+    <link rel="stylesheet" href="/assets/tailwind-97921cdc.css" data-turbo-track="reload" />
+    
+    <meta name="view-transition" content="same-origin">
+    <meta name="turbo-prefetch" content="true">
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+    <script type="importmap" data-turbo-track="reload">{
+  "imports": {
+    "lostcoords/ui": "/assets/lostcoords/ui/index-773b8f5b.js",
+    "controllers/lc_avatar_upload_controller": "/assets/lostcoords/ui/controllers/lc_avatar_upload_controller-32a22b0d.js",
+    "controllers/lc_carousel_controller": "/assets/lostcoords/ui/controllers/lc_carousel_controller-953cc991.js",
+    "controllers/lc_combobox_controller": "/assets/lostcoords/ui/controllers/lc_combobox_controller-1d9e5217.js",
+    "controllers/lc_date_format_controller": "/assets/lostcoords/ui/controllers/lc_date_format_controller-8ea33eb1.js",
+    "controllers/lc_dialog_controller": "/assets/lostcoords/ui/controllers/lc_dialog_controller-faea2bc1.js",
+    "controllers/lc_dock_controller": "/assets/lostcoords/ui/controllers/lc_dock_controller-4ea6717b.js",
+    "controllers/lc_emoji_picker_controller": "/assets/lostcoords/ui/controllers/lc_emoji_picker_controller-8f21a303.js",
+    "controllers/lc_file_drop_controller": "/assets/lostcoords/ui/controllers/lc_file_drop_controller-74f76536.js",
+    "controllers/lc_form_steps_controller": "/assets/lostcoords/ui/controllers/lc_form_steps_controller-5ee586ea.js",
+    "controllers/lc_menu_controller": "/assets/lostcoords/ui/controllers/lc_menu_controller-15fc2069.js",
+    "controllers/lc_nav_controller": "/assets/lostcoords/ui/controllers/lc_nav_controller-de6cfddc.js",
+    "controllers/lc_popover_controller": "/assets/lostcoords/ui/controllers/lc_popover_controller-b6196500.js",
+    "controllers/lc_reorder_controller": "/assets/lostcoords/ui/controllers/lc_reorder_controller-f427a7a3.js",
+    "controllers/lc_scroll_keeper_controller": "/assets/lostcoords/ui/controllers/lc_scroll_keeper_controller-0123c529.js",
+    "controllers/lc_search_controller": "/assets/lostcoords/ui/controllers/lc_search_controller-703d21fd.js",
+    "controllers/lc_selection_controller": "/assets/lostcoords/ui/controllers/lc_selection_controller-16377d19.js",
+    "controllers/lc_sheet_controller": "/assets/lostcoords/ui/controllers/lc_sheet_controller-8a4dc6b8.js",
+    "controllers/lc_snap_sheet_controller": "/assets/lostcoords/ui/controllers/lc_snap_sheet_controller-6e2ec803.js",
+    "controllers/lc_table_controller": "/assets/lostcoords/ui/controllers/lc_table_controller-e18af56e.js",
+    "controllers/lc_tabs_controller": "/assets/lostcoords/ui/controllers/lc_tabs_controller-31ea4a34.js",
+    "controllers/lc_toast_controller": "/assets/lostcoords/ui/controllers/lc_toast_controller-c4b9b214.js",
+    "controllers/lc_toast_region_controller": "/assets/lostcoords/ui/controllers/lc_toast_region_controller-d9b9bb00.js",
+    "controllers/lc_toc_controller": "/assets/lostcoords/ui/controllers/lc_toc_controller-64875527.js",
+    "controllers/lc_toggle_controller": "/assets/lostcoords/ui/controllers/lc_toggle_controller-d8e0fb84.js",
+    "lostcoords/ui/helpers/announce": "/assets/lostcoords/ui/helpers/announce-9f7f1895.js",
+    "lostcoords/ui/helpers/arrival": "/assets/lostcoords/ui/helpers/arrival-9f6ce1de.js",
+    "lostcoords/ui/helpers/autosubmit": "/assets/lostcoords/ui/helpers/autosubmit-8d43a52a.js",
+    "lostcoords/ui/helpers/catalog_picker": "/assets/lostcoords/ui/helpers/catalog_picker-6c877aa2.js",
+    "lostcoords/ui/helpers/collapsible": "/assets/lostcoords/ui/helpers/collapsible-005cf2d4.js",
+    "lostcoords/ui/helpers/confirm": "/assets/lostcoords/ui/helpers/confirm-859c1743.js",
+    "lostcoords/ui/helpers/cooldown": "/assets/lostcoords/ui/helpers/cooldown-fed4cfc3.js",
+    "lostcoords/ui/helpers/copy": "/assets/lostcoords/ui/helpers/copy-b029b919.js",
+    "lostcoords/ui/helpers/crop": "/assets/lostcoords/ui/helpers/crop-53432ad2.js",
+    "lostcoords/ui/helpers/date_format": "/assets/lostcoords/ui/helpers/date_format-cebf6d34.js",
+    "lostcoords/ui/helpers/dialog": "/assets/lostcoords/ui/helpers/dialog-3f71dc97.js",
+    "lostcoords/ui/helpers/disabled": "/assets/lostcoords/ui/helpers/disabled-ed21150a.js",
+    "lostcoords/ui/helpers/dismiss_stack": "/assets/lostcoords/ui/helpers/dismiss_stack-d65760a7.js",
+    "lostcoords/ui/helpers/dock_room": "/assets/lostcoords/ui/helpers/dock_room-135e10f4.js",
+    "lostcoords/ui/helpers/drag": "/assets/lostcoords/ui/helpers/drag-347955f4.js",
+    "lostcoords/ui/helpers/files": "/assets/lostcoords/ui/helpers/files-c6b7c7c9.js",
+    "lostcoords/ui/helpers/floating_panel": "/assets/lostcoords/ui/helpers/floating_panel-c9f0cbfc.js",
+    "lostcoords/ui/helpers/focus": "/assets/lostcoords/ui/helpers/focus-9a789c44.js",
+    "lostcoords/ui/helpers/hotkey_syntax": "/assets/lostcoords/ui/helpers/hotkey_syntax-d49d6dc1.js",
+    "lostcoords/ui/helpers/hotkeys": "/assets/lostcoords/ui/helpers/hotkeys-dda7d93e.js",
+    "lostcoords/ui/helpers/in_view": "/assets/lostcoords/ui/helpers/in_view-0acb0a4f.js",
+    "lostcoords/ui/helpers/keyboard": "/assets/lostcoords/ui/helpers/keyboard-a01fcb1e.js",
+    "lostcoords/ui/helpers/lazy_frame": "/assets/lostcoords/ui/helpers/lazy_frame-6c31d400.js",
+    "lostcoords/ui/helpers/listbox": "/assets/lostcoords/ui/helpers/listbox-32747ea9.js",
+    "lostcoords/ui/helpers/morph": "/assets/lostcoords/ui/helpers/morph-d97edff7.js",
+    "lostcoords/ui/helpers/optimistic": "/assets/lostcoords/ui/helpers/optimistic-2190ffbb.js",
+    "lostcoords/ui/helpers/place": "/assets/lostcoords/ui/helpers/place-3170d88c.js",
+    "lostcoords/ui/helpers/platform": "/assets/lostcoords/ui/helpers/platform-5c174adc.js",
+    "lostcoords/ui/helpers/poll": "/assets/lostcoords/ui/helpers/poll-913f4d44.js",
+    "lostcoords/ui/helpers/recent_queries": "/assets/lostcoords/ui/helpers/recent_queries-fd55a596.js",
+    "lostcoords/ui/helpers/reorder": "/assets/lostcoords/ui/helpers/reorder-cbb57f35.js",
+    "lostcoords/ui/helpers/requests": "/assets/lostcoords/ui/helpers/requests-3df9e64d.js",
+    "lostcoords/ui/helpers/root_language": "/assets/lostcoords/ui/helpers/root_language-21445a35.js",
+    "lostcoords/ui/helpers/roving_focus": "/assets/lostcoords/ui/helpers/roving_focus-71a99665.js",
+    "lostcoords/ui/helpers/tag_input": "/assets/lostcoords/ui/helpers/tag_input-d689862b.js",
+    "lostcoords/ui/helpers/theme": "/assets/lostcoords/ui/helpers/theme-181651ce.js",
+    "lostcoords/ui/helpers/tooltip": "/assets/lostcoords/ui/helpers/tooltip-f40829fe.js",
+    "lostcoords/ui/helpers/top_layer": "/assets/lostcoords/ui/helpers/top_layer-8ee8ec79.js",
+    "lostcoords/ui/helpers/unsaved": "/assets/lostcoords/ui/helpers/unsaved-eafdf77a.js",
+    "lostcoords/ui/helpers/validate": "/assets/lostcoords/ui/helpers/validate-99540d86.js",
+    "lostcoords/ui/helpers/view_transition": "/assets/lostcoords/ui/helpers/view_transition-a2a133ea.js",
+    "lostcoords/ui/helpers/viewport": "/assets/lostcoords/ui/helpers/viewport-6f5e65d1.js",
+    "application": "/assets/application-c52bfc13.js",
+    "@hotwired/turbo-rails": "/assets/turbo.min-86bf8853.js",
+    "@hotwired/stimulus": "/assets/stimulus.min-7ea3d58b.js",
+    "@hotwired/stimulus-loading": "/assets/stimulus-loading-25917588.js",
+    "minisearch": "/assets/minisearch-4b8cd157.js",
+    "controllers/application": "/assets/controllers/application-f811edf3.js",
+    "controllers/block_preview_controller": "/assets/controllers/block_preview_controller-53c37654.js",
+    "controllers/block_stage_controller": "/assets/controllers/block_stage_controller-828c99a5.js",
+    "controllers/blocks_mobile_navigation_controller": "/assets/controllers/blocks_mobile_navigation_controller-3a916d70.js",
+    "controllers/component_picker_controller": "/assets/controllers/component_picker_controller-73ac8278.js",
+    "controllers/confirm_demo_controller": "/assets/controllers/confirm_demo_controller-94f72afd.js",
+    "controllers/cooldown_demo_controller": "/assets/controllers/cooldown_demo_controller-fc301b77.js",
+    "controllers/docs_search_controller": "/assets/controllers/docs_search_controller-0b42ad02.js",
+    "controllers": "/assets/controllers/index-0f4f7204.js",
+    "controllers/lc_code_block_controller": "/assets/controllers/lc_code_block_controller-0a27362b.js",
+    "controllers/palette_split_controller": "/assets/controllers/palette_split_controller-dd323f91.js",
+    "controllers/request_demo_controller": "/assets/controllers/request_demo_controller-43fabdb3.js",
+    "controllers/showcase_controller": "/assets/controllers/showcase_controller-21ac0be2.js",
+    "controllers/toast_demo_controller": "/assets/controllers/toast_demo_controller-3d20af24.js"
+  }
+}</script>
+    <script data-modules="/assets/application-c52bfc13.js /assets/turbo.min-86bf8853.js /assets/controllers/index-0f4f7204.js /assets/lostcoords/ui/index-773b8f5b.js /assets/stimulus-loading-25917588.js /assets/controllers/application-f811edf3.js /assets/lostcoords/ui/controllers/lc_scroll_keeper_controller-0123c529.js /assets/lostcoords/ui/helpers/announce-9f7f1895.js /assets/lostcoords/ui/helpers/autosubmit-8d43a52a.js /assets/lostcoords/ui/helpers/collapsible-005cf2d4.js /assets/lostcoords/ui/helpers/confirm-859c1743.js /assets/lostcoords/ui/helpers/cooldown-fed4cfc3.js /assets/lostcoords/ui/helpers/copy-b029b919.js /assets/lostcoords/ui/helpers/disabled-ed21150a.js /assets/lostcoords/ui/helpers/hotkeys-dda7d93e.js /assets/lostcoords/ui/helpers/in_view-0acb0a4f.js /assets/lostcoords/ui/helpers/lazy_frame-6c31d400.js /assets/lostcoords/ui/helpers/optimistic-2190ffbb.js /assets/lostcoords/ui/helpers/platform-5c174adc.js /assets/lostcoords/ui/helpers/poll-913f4d44.js /assets/lostcoords/ui/helpers/requests-3df9e64d.js /assets/lostcoords/ui/helpers/root_language-21445a35.js /assets/lostcoords/ui/helpers/tag_input-d689862b.js /assets/lostcoords/ui/helpers/theme-181651ce.js /assets/lostcoords/ui/helpers/tooltip-f40829fe.js /assets/lostcoords/ui/helpers/unsaved-eafdf77a.js /assets/lostcoords/ui/helpers/validate-99540d86.js /assets/lostcoords/ui/helpers/view_transition-a2a133ea.js /assets/stimulus.min-7ea3d58b.js /assets/lostcoords/ui/helpers/dismiss_stack-d65760a7.js /assets/lostcoords/ui/helpers/morph-d97edff7.js /assets/lostcoords/ui/helpers/viewport-6f5e65d1.js /assets/lostcoords/ui/helpers/dialog-3f71dc97.js /assets/lostcoords/ui/helpers/arrival-9f6ce1de.js /assets/lostcoords/ui/helpers/hotkey_syntax-d49d6dc1.js /assets/lostcoords/ui/helpers/roving_focus-71a99665.js /assets/lostcoords/ui/helpers/place-3170d88c.js /assets/lostcoords/ui/helpers/top_layer-8ee8ec79.js /assets/lostcoords/ui/helpers/focus-9a789c44.js">for (const href of document.currentScript.dataset.modules.split(" ")) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href, nonce: document.currentScript.nonce }))</script>
+    <script type="module">import "application"</script>
+      <script defer src="https://t.lostcoords.com/lc.js" data-website-id="50278ae6-be08-43dc-9b09-32975d533c8d" data-domains="ui.lostcoords.com"></script>
+  </head>
+  <body class="antialiased" data-controller="showcase palette-split" data-action="submit->showcase#preventExampleSubmit palette-split:choose->showcase#choosePalette">
+    <a class="lc-skip-link" data-slot="skip-link" href="#main">Skip to content</a>
+    <header class="lc-app-header" data-slot="app-header"><div data-slot="app-header-bar" class="max-w-330"><span class="lc-glass lc-glass--thick" aria-hidden="true" data-slot="app-header-glass"></span>
+      <div data-slot="app-header-start">
+        <a aria-label="lostcoords / ui home" href="/">
+          <svg class="size-7" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M7 3v18h18M3 7h18v18M14 9v10M9 14h10" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="text-sm">lostcoords<span class="text-muted-foreground"> / </span>ui</span>
+</a></div>      <nav class="lc-nav-list lc-nav-list--row lc-nav-list--fill max-lg:hidden" aria-label="Main" data-slot="nav-list" data-controller="lc-nav" data-lc-current=""><span aria-hidden="true" data-slot="nav-indicator"></span><ul role="list">
+        <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/installation"><span data-slot="nav-label">Docs</span></a></li><li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/foundations"><span data-slot="nav-label">Foundations</span></a></li><li data-slot="nav-item"><a aria-current="page" data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components"><span data-slot="nav-label">Components</span></a></li><li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/blocks"><span data-slot="nav-label">Blocks</span></a></li><li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/theming"><span data-slot="nav-label">Theming</span></a></li>
+</ul></nav>      <div data-slot="app-header-actions">
+        <div class="contents" data-controller="docs-search" data-docs-search-url-value="/search.json" data-action="lc-search:query->docs-search#query">
+  <div class="lc-search-host" data-slot="search" data-controller="lc-search" data-action="turbo:before-cache@document-&gt;lc-search#reset" data-lc-search-param-value="q" data-lc-search-shortcut-value="mod+k" data-lc-search-empty-value="No results" data-lc-search-error-value="Search is unavailable. Try again." data-lc-search-one-value="%{count} result" data-lc-search-other-value="%{count} results"><button class="lc-search-trigger lg:max-xl:w-48" type="button" aria-haspopup="dialog" aria-controls="lc-search" data-lc-search-target="trigger" data-action="lc-search#open" data-slot="search-trigger"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span>Search docs…</span><kbd aria-hidden="true" data-slot="search-shortcut" data-lc-search-target="hint">Ctrl K</kbd></button><dialog id="lc-search" class="lc-search" aria-label="Search documentation" data-lc-search-target="dialog" data-action="close-&gt;lc-search#closed keydown-&gt;lc-search#navigate click-&gt;lc-search#dismiss"><div class="lc-search-stack" data-lc-search-target="stack" data-lc-search-dismiss=""><form method="get" role="search" data-slot="search-form" data-action="submit-&gt;lc-search#submit"><div class="lc-search-bar lc-glass lc-glass--bar" data-lc-search-target="bar" data-action="click-&gt;lc-search#focusInput"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" data-lc-search-target="glyph" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><input type="search" name="q" class="lc-search-input" placeholder="Search components, helpers, guides…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search documentation" data-lc-search-target="input" data-action="input-&gt;lc-search#input compositionend-&gt;lc-search#input"><button type="button" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" aria-label="Clear search" data-slot="icon-button" data-lc-search-target="clear" data-action="lc-search#clear" hidden="hidden"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></button></div><button class="lc-button lc-button--ghost lc-button--sm" data-slot="search-cancel" data-lc-search-target="cancel" data-action="lc-search#close" type="button">Cancel</button></form><div class="lc-search-panel lc-glass lc-glass--panel" data-lc-search-target="panel" data-slot="search-panel">false<div data-lc-search-target="results" data-slot="search-results"></div><p hidden="hidden" data-lc-search-target="empty" data-slot="search-empty"></p></div><p class="lc-sr-only" role="status" aria-atomic="true" data-lc-search-target="status"></p></div></dialog></div>
+  <template data-docs-search-target="group"><section aria-label="Group" data-slot="search-group"><h2 data-slot="search-group-title">Group</h2></section></template>
+    <template data-docs-search-target="result" data-group="Guides"><a class="lc-search-result" data-slot="search-result" data-lc-search-target="result" href="#"><span class="lc-icon-badge lc-icon-badge--md lc-icon-badge--square lc-icon-badge--default" data-slot="icon-badge"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg></span><span data-slot="search-result-text"><span data-slot="search-result-title">Title</span><span data-slot="search-result-detail"></span></span><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="search-result-enter" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499"/></svg></a></template>
+    <template data-docs-search-target="result" data-group="Components"><a class="lc-search-result" data-slot="search-result" data-lc-search-target="result" href="#"><span class="lc-icon-badge lc-icon-badge--md lc-icon-badge--square lc-icon-badge--default" data-slot="icon-badge"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span><span data-slot="search-result-text"><span data-slot="search-result-title">Title</span><span data-slot="search-result-detail"></span></span><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="search-result-enter" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499"/></svg></a></template>
+    <template data-docs-search-target="result" data-group="Helpers"><a class="lc-search-result" data-slot="search-result" data-lc-search-target="result" href="#"><span class="lc-icon-badge lc-icon-badge--md lc-icon-badge--square lc-icon-badge--default" data-slot="icon-badge"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"/></svg></span><span data-slot="search-result-text"><span data-slot="search-result-title">Title</span><span data-slot="search-result-detail"></span></span><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="search-result-enter" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499"/></svg></a></template>
+    <template data-docs-search-target="result" data-group="Examples"><a class="lc-search-result" data-slot="search-result" data-lc-search-target="result" href="#"><span class="lc-icon-badge lc-icon-badge--md lc-icon-badge--square lc-icon-badge--default" data-slot="icon-badge"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></span><span data-slot="search-result-text"><span data-slot="search-result-title">Title</span><span data-slot="search-result-detail"></span></span><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="search-result-enter" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499"/></svg></a></template>
+    <template data-docs-search-target="result" data-group="Blocks"><a class="lc-search-result" data-slot="search-result" data-lc-search-target="result" href="#"><span class="lc-icon-badge lc-icon-badge--md lc-icon-badge--square lc-icon-badge--default" data-slot="icon-badge"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6a1.125 1.125 0 0 1-1.125-1.125v-3.75ZM14.25 8.625c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v8.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-8.25ZM3.75 16.125c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-2.25Z"/></svg></span><span data-slot="search-result-text"><span data-slot="search-result-title">Title</span><span data-slot="search-result-detail"></span></span><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="search-result-enter" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499"/></svg></a></template>
+    <template data-docs-search-target="result" data-group="Color roles"><a class="lc-search-result" data-slot="search-result" data-lc-search-target="result" href="#"><span class="lc-icon-badge lc-icon-badge--md lc-icon-badge--square lc-icon-badge--default" data-slot="icon-badge"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z"/></svg></span><span data-slot="search-result-text"><span data-slot="search-result-title">Title</span><span data-slot="search-result-detail"></span></span><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="search-result-enter" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499"/></svg></a></template>
+</div>
+
+        <button type="button" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" aria-label="Switch color theme" aria-pressed="false" data-slot="icon-button" data-action="showcase#toggleTheme" data-showcase-target="theme"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg></button>
+        <button type="button" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" aria-label="Color palette" aria-haspopup="dialog" aria-expanded="false" data-slot="icon-button" data-action="palette-split#open" data-palette-split-target="trigger" id="palette-picker-trigger"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z"/></svg></button>
+
+        <a class="lc-button lc-button--ghost lc-button--sm max-sm:hidden" data-slot="button" data-umami-event="github" data-umami-event-place="header" aria-label="Source on GitHub" href="https://github.com/lostcoords/ui"><svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="currentColor" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg>
+</a>
+</div></div></header>    <div class="lc-docs-shell" data-slot="docs-shell"><aside tabindex="0" aria-label="Documentation sidebar" data-slot="docs-shell-sidebar" data-controller="lc-scroll-keeper" data-lc-scroll-keeper-key-value="lc-docs-shell"><nav class="lc-nav-list lc-nav-list--column lc-nav-list--fill" aria-label="Documentation" data-slot="nav-list" data-controller="lc-nav" data-lc-current=""><span aria-hidden="true" data-slot="nav-indicator"></span><ul role="list">
+  <li data-slot="nav-group"><span aria-hidden="true" data-slot="nav-group-title">Library</span><ul role="list" aria-label="Library">
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/installation"><span data-slot="nav-label">Installation</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/foundations"><span data-slot="nav-label">Foundations</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components"><span data-slot="nav-label">Components</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/blocks"><span data-slot="nav-label">Blocks</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/theming"><span data-slot="nav-label">Theming</span></a></li>
+</ul></li>  <li data-slot="nav-group"><span aria-hidden="true" data-slot="nav-group-title">Guides</span><ul role="list" aria-label="Guides">
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/performance"><span data-slot="nav-label">Performance</span></a></li>
+</ul></li>  <li data-slot="nav-group"><span aria-hidden="true" data-slot="nav-group-title">Components</span><ul role="list" aria-label="Components">
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/alert"><span data-slot="nav-label">Alert</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/app_header"><span data-slot="nav-label">App header</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/avatar"><span data-slot="nav-label">Avatar</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/avatar_upload"><span data-slot="nav-label">Avatar upload</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/badge"><span data-slot="nav-label">Badge</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/breadcrumb"><span data-slot="nav-label">Breadcrumb</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/button"><span data-slot="nav-label">Button</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/card"><span data-slot="nav-label">Card</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/carousel"><span data-slot="nav-label">Carousel</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/checkbox"><span data-slot="nav-label">Checkbox</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/collapsible"><span data-slot="nav-label">Collapsible</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/combobox"><span data-slot="nav-label">Combobox</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/copy_button"><span data-slot="nav-label">Copy button</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/description_list"><span data-slot="nav-label">Description list</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/dialog"><span data-slot="nav-label">Dialog</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/dock"><span data-slot="nav-label">Dock</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/docs_shell"><span data-slot="nav-label">Docs shell</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/emoji"><span data-slot="nav-label">Emoji picker</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/empty_state"><span data-slot="nav-label">Empty state</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/field"><span data-slot="nav-label">Field</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/glass"><span data-slot="nav-label">Glass</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/hotkeys"><span data-slot="nav-label">Hotkeys</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/icon_badge"><span data-slot="nav-label">Icon badge</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/infinite_scroll"><span data-slot="nav-label">Infinite scroll</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/input"><span data-slot="nav-label">Input</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/kbd"><span data-slot="nav-label">Keyboard key</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/lazy_frame"><span data-slot="nav-label">Lazy frame</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/link"><span data-slot="nav-label">Link</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/list_group"><span data-slot="nav-label">List group</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/menu"><span data-slot="nav-label">Menu</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/select"><span data-slot="nav-label">Native select</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/nav_list"><span data-slot="nav-label">Nav list</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/pager"><span data-slot="nav-label">Pager</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/pagination"><span data-slot="nav-label">Pagination</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/popover"><span data-slot="nav-label">Popover</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/progress"><span data-slot="nav-label">Progress and meter</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/radio"><span data-slot="nav-label">Radio</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/rating"><span data-slot="nav-label">Rating</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/reorder"><span data-slot="nav-label">Reorder</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/reveal"><span data-slot="nav-label">Reveal</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/search"><span data-slot="nav-label">Search</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/separator"><span data-slot="nav-label">Separator</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/skeleton"><span data-slot="nav-label">Skeleton</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/skip_link"><span data-slot="nav-label">Skip link</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/spinner"><span data-slot="nav-label">Spinner</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/stepper"><span data-slot="nav-label">Stepper</span></a></li>
+      <li data-slot="nav-item"><a aria-current="page" data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/switch"><span data-slot="nav-label">Switch</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/table"><span data-slot="nav-label">Table</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toc"><span data-slot="nav-label">Table of contents</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/tabs"><span data-slot="nav-label">Tabs</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/tag_input"><span data-slot="nav-label">Tag input</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/textarea"><span data-slot="nav-label">Textarea</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/theme"><span data-slot="nav-label">Theme switcher</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toast"><span data-slot="nav-label">Toast</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toggle"><span data-slot="nav-label">Toggle</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toggle_group"><span data-slot="nav-label">Toggle group</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/tooltip"><span data-slot="nav-label">Tooltip</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/view_transition"><span data-slot="nav-label">View transitions</span></a></li>
+</ul></li></ul></nav></aside><main id="main" tabindex="-1" data-slot="docs-shell-main"><div data-slot="docs-shell-menu"><details class="lc-collapsible lc-collapsible--chevron" data-slot="collapsible"><summary data-slot="collapsible-summary"><span data-slot="collapsible-title">Components</span><svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="collapsible-indicator" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></summary><div data-slot="collapsible-content"><nav class="lc-nav-list lc-nav-list--column lc-nav-list--fill" aria-label="Documentation" data-slot="nav-list" data-controller="lc-nav" data-lc-current=""><span aria-hidden="true" data-slot="nav-indicator"></span><ul role="list">
+  <li data-slot="nav-group"><span aria-hidden="true" data-slot="nav-group-title">Library</span><ul role="list" aria-label="Library">
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/installation"><span data-slot="nav-label">Installation</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/foundations"><span data-slot="nav-label">Foundations</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components"><span data-slot="nav-label">Components</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/blocks"><span data-slot="nav-label">Blocks</span></a></li>
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/theming"><span data-slot="nav-label">Theming</span></a></li>
+</ul></li>  <li data-slot="nav-group"><span aria-hidden="true" data-slot="nav-group-title">Guides</span><ul role="list" aria-label="Guides">
+    <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/performance"><span data-slot="nav-label">Performance</span></a></li>
+</ul></li>  <li data-slot="nav-group"><span aria-hidden="true" data-slot="nav-group-title">Components</span><ul role="list" aria-label="Components">
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/alert"><span data-slot="nav-label">Alert</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/app_header"><span data-slot="nav-label">App header</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/avatar"><span data-slot="nav-label">Avatar</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/avatar_upload"><span data-slot="nav-label">Avatar upload</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/badge"><span data-slot="nav-label">Badge</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/breadcrumb"><span data-slot="nav-label">Breadcrumb</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/button"><span data-slot="nav-label">Button</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/card"><span data-slot="nav-label">Card</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/carousel"><span data-slot="nav-label">Carousel</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/checkbox"><span data-slot="nav-label">Checkbox</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/collapsible"><span data-slot="nav-label">Collapsible</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/combobox"><span data-slot="nav-label">Combobox</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/copy_button"><span data-slot="nav-label">Copy button</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/description_list"><span data-slot="nav-label">Description list</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/dialog"><span data-slot="nav-label">Dialog</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/dock"><span data-slot="nav-label">Dock</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/docs_shell"><span data-slot="nav-label">Docs shell</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/emoji"><span data-slot="nav-label">Emoji picker</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/empty_state"><span data-slot="nav-label">Empty state</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/field"><span data-slot="nav-label">Field</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/glass"><span data-slot="nav-label">Glass</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/hotkeys"><span data-slot="nav-label">Hotkeys</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/icon_badge"><span data-slot="nav-label">Icon badge</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/infinite_scroll"><span data-slot="nav-label">Infinite scroll</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/input"><span data-slot="nav-label">Input</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/kbd"><span data-slot="nav-label">Keyboard key</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/lazy_frame"><span data-slot="nav-label">Lazy frame</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/link"><span data-slot="nav-label">Link</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/list_group"><span data-slot="nav-label">List group</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/menu"><span data-slot="nav-label">Menu</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/select"><span data-slot="nav-label">Native select</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/nav_list"><span data-slot="nav-label">Nav list</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/pager"><span data-slot="nav-label">Pager</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/pagination"><span data-slot="nav-label">Pagination</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/popover"><span data-slot="nav-label">Popover</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/progress"><span data-slot="nav-label">Progress and meter</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/radio"><span data-slot="nav-label">Radio</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/rating"><span data-slot="nav-label">Rating</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/reorder"><span data-slot="nav-label">Reorder</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/reveal"><span data-slot="nav-label">Reveal</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/search"><span data-slot="nav-label">Search</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/separator"><span data-slot="nav-label">Separator</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/skeleton"><span data-slot="nav-label">Skeleton</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/skip_link"><span data-slot="nav-label">Skip link</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/spinner"><span data-slot="nav-label">Spinner</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/stepper"><span data-slot="nav-label">Stepper</span></a></li>
+      <li data-slot="nav-item"><a aria-current="page" data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/switch"><span data-slot="nav-label">Switch</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/table"><span data-slot="nav-label">Table</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toc"><span data-slot="nav-label">Table of contents</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/tabs"><span data-slot="nav-label">Tabs</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/tag_input"><span data-slot="nav-label">Tag input</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/textarea"><span data-slot="nav-label">Textarea</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/theme"><span data-slot="nav-label">Theme switcher</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toast"><span data-slot="nav-label">Toast</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toggle"><span data-slot="nav-label">Toggle</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/toggle_group"><span data-slot="nav-label">Toggle group</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/tooltip"><span data-slot="nav-label">Tooltip</span></a></li>
+      <li data-slot="nav-item"><a data-slot="nav-link" data-lc-nav-target="link" data-action="lc-nav#select" href="/components/view_transition"><span data-slot="nav-label">View transitions</span></a></li>
+</ul></li></ul></nav></div></details></div><div data-slot="docs-shell-page">
+<div class="lc-stack lc-stack--section">
+  <header class="lc-stack lc-stack--heading">
+    <div class="flex items-center justify-between gap-4">
+      <nav class="lc-breadcrumb" aria-label="Breadcrumb" data-slot="breadcrumb"><ol><li data-slot="breadcrumb-item"><a href="/">Components</a><svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></li><li data-slot="breadcrumb-item"><span aria-current="page">Switch</span></li></ol></nav>
+      <nav class="lc-pager lc-pager--icons" aria-label="Previous and next component" data-slot="pager"><a class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" aria-label="Previous: Stepper" data-slot="pager-previous" rel="prev" href="/components/stepper"><svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd"/></svg></a><a class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" aria-label="Next: Table" data-slot="pager-next" rel="next" href="/components/table"><svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg></a></nav>
+    </div>
+    <h1 class="lc-heading lc-heading--title">Switch</h1>
+    <p class="lc-text lc-text--muted text-pretty">An on or off setting that submits like a checkbox.</p>
+  </header>
+  
+  
+  
+  <section class="lc-section lc-anchor-target" id="usage"><header class="lc-section-header"><h2 class="lc-heading"><a href="#usage" class="lc-anchor" data-slot="heading-anchor">Usage</a></h2></header><div class="lc-stack">
+    <p class="lc-text lc-text--small lc-text--muted text-pretty">After the <a href="/installation" class="lc-link">one-time setup</a>, call the helper directly from ERB. No component import is needed.</p>
+    <div id="usage-code" class="lc-code-block group/code-block relative min-h-15 overflow-hidden rounded-2xl lc-squircle bg-tile" data-controller="lc-code-block" data-action="lc-copy:error-&gt;lc-code-block#copyFailed">
+  <div class="lc-code-block-copy absolute end-2 top-2 z-raised rounded-full bg-tile">
+    <span class="lc-copy" data-slot="copy-button" data-state="idle" data-lc-copy-source="usage-code-content" data-lc-copy-reset-after="2000"><button class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="icon-button" type="button" aria-label="Copy Switch usage"><span aria-hidden="true" data-slot="copy-content"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" xmlns="http://www.w3.org/2000/svg" class="lc-icon"><path data-copy-state="idle" stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"/><path data-copy-state="copied" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/><path data-copy-state="error" stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg></span></button><span class="lc-sr-only" role="status" aria-atomic="true" data-lc-copy-status="" data-copied="Copied" data-error="Could not copy. Select the text and copy it manually."></span></span>
+  </div>
+  <div class="relative">
+    <pre id="usage-code-content" class="m-0 overflow-x-auto ps-inset pe-16 pb-inset font-mono text-[0.8125rem] text-muted-foreground [tab-size:2] pt-inset [--lc-code-block-padding:--spacing(10)] " style="" tabindex="0" role="region" aria-label="Switch usage"><code data-language="erb"><span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%=</span> <span class="text-(--syntax-call)" data-syntax="call">lc_stack</span> <span class="text-(--syntax-symbol)" data-syntax="symbol">gap:</span> <span class="text-(--syntax-symbol)" data-syntax="symbol">:</span><span class="text-(--syntax-call)" data-syntax="call">related</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">do</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span>
+  <span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%=</span> <span class="text-(--syntax-call)" data-syntax="call">lc_switch</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">Public project</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">name:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">project[public]</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">checked:</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">true</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span>
+  <span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%=</span> <span class="text-(--syntax-call)" data-syntax="call">lc_switch</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">Allow comments</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">name:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">project[comments]</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">hint:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">Members can comment on pages.</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span>
+<span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">end</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span></code></pre>
+    
+  </div>
+</div>
+
+</div></section>  <section class="lc-section lc-anchor-target" id="examples"><header class="lc-section-header"><h2 class="lc-heading"><a href="#examples" class="lc-anchor" data-slot="heading-anchor">Examples</a></h2></header><div class="lc-stack">
+    <div class="lc-stack lc-stack--section">
+        <section id="example-0" class="lc-stack lc-stack--heading lc-anchor-target">
+  <header class="lc-section-header"><h3 class="lc-heading lc-heading--subheading"><a href="#example-0" class="lc-anchor" data-slot="heading-anchor">Switches</a></h3></header>
+  <div class="lc-stack">
+    
+    <div class="flex min-h-48 flex-wrap items-center justify-center gap-4 rounded-2xl bg-muted p-6 sm:p-10 [--lc-tile-bg:var(--background)] [--lc-surface:var(--muted)]" data-example-preview data-stage="panel">
+      <div class="lc-stack lc-stack--related">
+  <label class="lc-choice" data-slot="switch"><span data-slot="choice-control"><input type="hidden" name="project[public]" value="0" /><input type="checkbox" role="switch" name="project[public]" value="1" checked="checked" class="lc-switch" data-slot="switch-input" aria-labelledby="project_public__1-label"></span><span data-slot="choice-body"><span id="project_public__1-label" data-slot="choice-label">Public project</span></span></label>
+  <label class="lc-choice" data-slot="switch"><span data-slot="choice-control"><input type="hidden" name="project[comments]" value="0" /><input type="checkbox" role="switch" name="project[comments]" value="1" class="lc-switch" data-slot="switch-input" aria-labelledby="project_comments__1-label" aria-describedby="project_comments__1-hint"></span><span data-slot="choice-body"><span id="project_comments__1-label" data-slot="choice-label">Allow comments</span><span id="project_comments__1-hint" data-slot="field-description">Members can comment on pages.</span></span></label>
+</div>
+    </div>
+    <div id="example-0-code" class="lc-code-block group/code-block relative min-h-15 overflow-hidden rounded-2xl lc-squircle bg-tile" data-controller="lc-code-block" data-action="lc-copy:error-&gt;lc-code-block#copyFailed">
+  <div class="lc-code-block-copy absolute end-2 top-2 z-raised rounded-full bg-tile">
+    <span class="lc-copy" data-slot="copy-button" data-state="idle" data-lc-copy-source="example-0-code-content" data-lc-copy-reset-after="2000"><button class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="icon-button" type="button" aria-label="Copy Switches code"><span aria-hidden="true" data-slot="copy-content"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" xmlns="http://www.w3.org/2000/svg" class="lc-icon"><path data-copy-state="idle" stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"/><path data-copy-state="copied" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/><path data-copy-state="error" stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg></span></button><span class="lc-sr-only" role="status" aria-atomic="true" data-lc-copy-status="" data-copied="Copied" data-error="Could not copy. Select the text and copy it manually."></span></span>
+  </div>
+  <div class="relative">
+    <pre id="example-0-code-content" class="m-0 overflow-x-auto ps-inset pe-16 pb-inset font-mono text-[0.8125rem] text-muted-foreground [tab-size:2] pt-inset [--lc-code-block-padding:--spacing(10)] " style="" tabindex="0" role="region" aria-label="Switches code"><code data-language="erb"><span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%=</span> <span class="text-(--syntax-call)" data-syntax="call">lc_stack</span> <span class="text-(--syntax-symbol)" data-syntax="symbol">gap:</span> <span class="text-(--syntax-symbol)" data-syntax="symbol">:</span><span class="text-(--syntax-call)" data-syntax="call">related</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">do</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span>
+  <span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%=</span> <span class="text-(--syntax-call)" data-syntax="call">lc_switch</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">Public project</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">name:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">project[public]</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">checked:</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">true</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span>
+  <span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%=</span> <span class="text-(--syntax-call)" data-syntax="call">lc_switch</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">Allow comments</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">name:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">project[comments]</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">hint:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">Members can comment on pages.</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span>
+<span class="text-(--syntax-keyword)" data-syntax="keyword">&lt;%</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">end</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">%&gt;</span></code></pre>
+    
+  </div>
+</div>
+
+</div></section>
+
+</div></div></section>  <section class="lc-section lc-anchor-target" id="api"><header class="lc-section-header"><h2 class="lc-heading"><a href="#api" class="lc-anchor" data-slot="heading-anchor">API reference</a></h2></header><div class="lc-stack">
+  <p class="text-sm text-muted-foreground">Helpers render semantic HTML and include their interaction wiring. Pass native attributes through <code>class:</code>, <code>data:</code>, <code>aria:</code> and the usual Rails options. Blocks use captured ERB content.</p>
+  <div class="lc-stack lc-stack--section">
+      <div class="lc-stack">
+  <h3 class="lc-heading lc-heading--subheading lc-anchor-target font-mono text-sm font-medium" id="lc_switch"><a href="#lc_switch" class="lc-anchor" data-slot="heading-anchor">lc_switch</a></h3>
+  <div id="lc_switch-signature" class="lc-code-block group/code-block relative min-h-15 overflow-hidden rounded-2xl lc-squircle bg-tile" data-controller="lc-code-block" data-action="lc-copy:error-&gt;lc-code-block#copyFailed">
+  <div class="lc-code-block-copy absolute end-2 top-2 z-raised rounded-full bg-tile">
+    <span class="lc-copy" data-slot="copy-button" data-state="idle" data-lc-copy-source="lc_switch-signature-content" data-lc-copy-reset-after="2000"><button class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="icon-button" type="button" aria-label="Copy lc_switch signature"><span aria-hidden="true" data-slot="copy-content"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" xmlns="http://www.w3.org/2000/svg" class="lc-icon"><path data-copy-state="idle" stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"/><path data-copy-state="copied" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/><path data-copy-state="error" stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg></span></button><span class="lc-sr-only" role="status" aria-atomic="true" data-lc-copy-status="" data-copied="Copied" data-error="Could not copy. Select the text and copy it manually."></span></span>
+  </div>
+  <div class="relative">
+    <pre id="lc_switch-signature-content" class="m-0 overflow-x-auto ps-inset pe-16 pb-inset font-mono text-[0.8125rem] text-muted-foreground [tab-size:2] pt-inset [--lc-code-block-padding:--spacing(10)] " style="" tabindex="0" role="region" aria-label="lc_switch signature"><code data-language="ruby"><span class="text-(--syntax-call)" data-syntax="call">lc_switch</span>(<span class="text-(--syntax-call)" data-syntax="call">label</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">name:</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">nil</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">value:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">1</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">checked:</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">false</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">unchecked_value:</span> <span class="text-(--syntax-string)" data-syntax="string">&quot;</span><span class="text-(--syntax-string)" data-syntax="string">0</span><span class="text-(--syntax-string)" data-syntax="string">&quot;</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">hint:</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">nil</span>, <span class="text-(--syntax-symbol)" data-syntax="symbol">error:</span> <span class="text-(--syntax-keyword)" data-syntax="keyword">nil</span>, **<span class="text-(--syntax-call)" data-syntax="call">attributes</span>)</code></pre>
+    
+  </div>
+</div>
+
+    <div class="lc-table-scroll" role="region" tabindex="0" aria-label="lc_switch inputs" data-slot="table-scroll"><table class="lc-table min-w-80" data-slot="table">
+        <thead><tr><th scope="col">Input</th><th scope="col">Default</th><th scope="col">Values</th><th scope="col">Description</th></tr></thead>
+        <tbody>
+            <tr><td class="align-top font-mono text-xs">label</td><td class="align-top font-mono text-xs">Required</td><td class="align-top text-xs text-muted-foreground">—</td><td class="align-top text-xs text-muted-foreground">The label&#39;s text</td></tr>
+            <tr><td class="align-top font-mono text-xs">name</td><td class="align-top font-mono text-xs">nil</td><td class="align-top text-xs text-muted-foreground">—</td><td class="align-top text-xs text-muted-foreground">The input&#39;s name</td></tr>
+            <tr><td class="align-top font-mono text-xs">value</td><td class="align-top font-mono text-xs">&quot;1&quot;</td><td class="align-top text-xs text-muted-foreground">—</td><td class="align-top text-xs text-muted-foreground">The input&#39;s value</td></tr>
+            <tr><td class="align-top font-mono text-xs">checked</td><td class="align-top font-mono text-xs">false</td><td class="align-top text-xs text-muted-foreground">false · true</td><td class="align-top text-xs text-muted-foreground">Starts checked</td></tr>
+            <tr><td class="align-top font-mono text-xs">unchecked_value</td><td class="align-top font-mono text-xs">&quot;0&quot;</td><td class="align-top text-xs text-muted-foreground">—</td><td class="align-top text-xs text-muted-foreground">Submitted while unchecked, as Rails&#39; check_box does; nil omits it</td></tr>
+            <tr><td class="align-top font-mono text-xs">hint</td><td class="align-top font-mono text-xs">nil</td><td class="align-top text-xs text-muted-foreground">—</td><td class="align-top text-xs text-muted-foreground">A line under the label that describes the control</td></tr>
+            <tr><td class="align-top font-mono text-xs">error</td><td class="align-top font-mono text-xs">nil</td><td class="align-top text-xs text-muted-foreground">—</td><td class="align-top text-xs text-muted-foreground">As hint:, and marks the control invalid</td></tr>
+            <tr><td class="align-top font-mono text-xs">attributes</td><td class="align-top font-mono text-xs">{}</td><td class="align-top text-xs text-muted-foreground">—</td><td class="align-top text-xs text-muted-foreground">HTML attributes for its root element; class:, data: and aria: add to its own</td></tr>
+        </tbody>
+</table></div></div>
+
+</div>    <p class="text-sm text-muted-foreground">The examples also use <a class="lc-link" href="/components/foundations#lc_stack"><code>lc_stack</code></a>. Each is documented on its own page.</p>
+  <div class="lc-card" data-slot="card">
+    <h3 class="lc-heading lc-heading--subheading">Styling and extension</h3>
+    <div class="flex flex-col gap-content text-small text-muted-foreground">
+    <p>Use <code>class:</code> to merge utilities, native attributes for application behavior, and the <a href="/theming" class="lc-link">theming guide</a> for the shared palette and each component's <code>--lc-*</code> settings. For your own markup, the <code>lc-*</code> classes give the same look: a root class alone is the helper's defaults, as in <code>class="lc-button lc-button--secondary"</code>.</p>
+    <p><a href="/api.json" class="lc-link">API JSON</a> · <a href="/llms.txt" class="lc-link">LLM reference</a></p>
+    </div>
+</div></div></section>
+  <nav class="lc-pager" aria-label="Previous and next component, end of page" data-slot="pager"><a rel="prev" data-slot="pager-previous" href="/components/stepper"><span data-slot="pager-direction"><svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd"/></svg>Previous</span><span data-slot="pager-title">Stepper</span></a><a rel="next" data-slot="pager-next" href="/components/table"><span data-slot="pager-direction">Next<svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg></span><span data-slot="pager-title">Table</span></a></nav>
+</div>
+</div></main><aside data-slot="docs-shell-contents"><nav class="lc-toc" aria-label="On this page" data-slot="toc" data-controller="lc-toc"><span aria-hidden="true" data-slot="toc-indicator" data-lc-toc-target="indicator"></span><ul role="list">  <li data-slot="toc-item"><a data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#usage">Usage</a></li>
+  <li data-slot="toc-item"><a data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#examples">Examples</a></li>
+    <li data-slot="toc-item"><a data-slot="toc-link" data-indent="true" data-lc-toc-target="link" data-action="lc-toc#select" href="#example-0">Switches</a></li>
+  <li data-slot="toc-item"><a data-slot="toc-link" data-lc-toc-target="link" data-action="lc-toc#select" href="#api">API reference</a></li>
+</ul></nav></aside></div>
+    <footer class="mx-auto flex max-w-360 flex-wrap items-center justify-between gap-4 px-5 py-10 text-xs text-muted-foreground sm:px-8 lg:px-10">
+      <span>LOST COORDS UI</span><a class="lc-link lc-link--muted no-underline hover:underline" data-slot="link" data-umami-event="github" data-umami-event-place="footer" href="https://github.com/lostcoords/ui">Source on GitHub ↗</a>
+    </footer>
+    <dialog class="palette-split" aria-label="Choose a color palette" style="--palette-count: 6"
+        data-palette-split-target="dialog" data-action="cancel->palette-split#cancel pointermove->palette-split#point pointerleave->palette-split#unhover">
+    <div class="palette-split-band" style="--slot: 0" data-palette-split-target="band">
+      <div class="palette-split-copy" aria-hidden="true" inert data-palette-split-target="copy"></div>
+      <button type="button" class="palette-split-choice" name="palette" value="original" data-palette-name="Default"
+              data-showcase-target="palette" data-action="palette-split#choose keydown->palette-split#navigate focus->palette-split#focus">
+        <span class="palette-split-label">Default</span>
+      </button>
+    </div>
+    <div class="palette-split-band" style="--slot: 1" data-palette-split-target="band">
+      <div class="palette-split-copy" aria-hidden="true" inert data-palette-split-target="copy"></div>
+      <button type="button" class="palette-split-choice" name="palette" value="ivory-blue" data-palette-name="Ivory &amp; blue"
+              data-showcase-target="palette" data-action="palette-split#choose keydown->palette-split#navigate focus->palette-split#focus">
+        <span class="palette-split-label">Ivory &amp; blue</span>
+      </button>
+    </div>
+    <div class="palette-split-band" style="--slot: 2" data-palette-split-target="band">
+      <div class="palette-split-copy" aria-hidden="true" inert data-palette-split-target="copy"></div>
+      <button type="button" class="palette-split-choice" name="palette" value="coral-green" data-palette-name="Coral &amp; green"
+              data-showcase-target="palette" data-action="palette-split#choose keydown->palette-split#navigate focus->palette-split#focus">
+        <span class="palette-split-label">Coral &amp; green</span>
+      </button>
+    </div>
+    <div class="palette-split-band" style="--slot: 3" data-palette-split-target="band">
+      <div class="palette-split-copy" aria-hidden="true" inert data-palette-split-target="copy"></div>
+      <button type="button" class="palette-split-choice" name="palette" value="rose" data-palette-name="Rose &amp; garnet"
+              data-showcase-target="palette" data-action="palette-split#choose keydown->palette-split#navigate focus->palette-split#focus">
+        <span class="palette-split-label">Rose &amp; garnet</span>
+      </button>
+    </div>
+    <div class="palette-split-band" style="--slot: 4" data-palette-split-target="band">
+      <div class="palette-split-copy" aria-hidden="true" inert data-palette-split-target="copy"></div>
+      <button type="button" class="palette-split-choice" name="palette" value="earth" data-palette-name="Earth &amp; ink"
+              data-showcase-target="palette" data-action="palette-split#choose keydown->palette-split#navigate focus->palette-split#focus">
+        <span class="palette-split-label">Earth &amp; ink</span>
+      </button>
+    </div>
+    <div class="palette-split-band" style="--slot: 5" data-palette-split-target="band">
+      <div class="palette-split-copy" aria-hidden="true" inert data-palette-split-target="copy"></div>
+      <button type="button" class="palette-split-choice" name="palette" value="olive" data-palette-name="Olive &amp; violet"
+              data-showcase-target="palette" data-action="palette-split#choose keydown->palette-split#navigate focus->palette-split#focus">
+        <span class="palette-split-label">Olive &amp; violet</span>
+      </button>
+    </div>
+</dialog>
+<span role="status" class="sr-only" data-showcase-target="paletteStatus"></span>
+
+    <script data-modules="/assets/lostcoords/ui/controllers/lc_nav_controller-de6cfddc.js /assets/controllers/lc_code_block_controller-0a27362b.js /assets/lostcoords/ui/controllers/lc_toc_controller-64875527.js /assets/controllers/showcase_controller-21ac0be2.js /assets/controllers/palette_split_controller-dd323f91.js /assets/controllers/docs_search_controller-0b42ad02.js /assets/lostcoords/ui/controllers/lc_search_controller-703d21fd.js /assets/lostcoords/ui/helpers/dock_room-135e10f4.js /assets/lostcoords/ui/helpers/keyboard-a01fcb1e.js /assets/minisearch-4b8cd157.js /assets/lostcoords/ui/helpers/listbox-32747ea9.js /assets/lostcoords/ui/helpers/recent_queries-fd55a596.js">for (const href of document.currentScript.dataset.modules.split(" ")) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href, nonce: document.currentScript.nonce }))</script>
+  </body>
+</html>
