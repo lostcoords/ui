@@ -5,5 +5,6 @@
 /test/dummy/app/assets/builds/*
 !/test/dummy/app/assets/builds/.keep
 /docs/
+/.docs.kiln-build/
 /test-results/
 /playwright-report/
