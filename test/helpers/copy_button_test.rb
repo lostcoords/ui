@@ -64,6 +64,30 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_copy_button(share: { url: "https://example.com" }, source: "a", value: "b") }
     end
 
+    test "block: fills the row with the button itself" do
+      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, block: true, variant: :primary)).at_css("[data-slot=copy-button]")
+
+      assert_equal %w[lc-copy lc-copy--block], root["class"].split
+      assert_equal %w[lc-button lc-button--primary lc-button--md lc-button--block], root.at_css("button")["class"].split
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", block: true, icon_only: true) }
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", block: true, icon_only: :narrow) }
+    end
+
+    test "icon: picks the resting icon, and icon_only: :narrow keeps the label for wider screens" do
+      root = fragment(view.lc_copy_button("Invite", share: { url: "https://example.com/join" }, icon: "user-plus", icon_only: :narrow)).at_css("[data-slot=copy-button]")
+      button = root.at_css("button")
+      idle = root.at_css("path[data-copy-state=idle]")
+
+      assert_equal %w[lc-copy lc-copy--narrow], root["class"].split
+      assert_equal %w[lc-button lc-button--secondary lc-button--md], button["class"].split
+      assert_equal "Invite", button["aria-label"]
+      assert_equal "Invite", root.at_css("[data-slot=copy-text]").text
+      assert_equal Icons.fetch("user-plus", :outline).fetch("body")[/ d="([^"]+)"/, 1], idle["d"]
+      assert_equal 1, root.css("path[data-copy-state=copied]").size
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", icon: "not-an-icon") }
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", icon_only: :wide) }
+    end
+
     test "it needs exactly one source, a label and a positive reset" do
       assert_raises(ArgumentError) { view.lc_copy_button("Copy") }
       assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", source: "b") }

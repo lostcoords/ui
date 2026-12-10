@@ -3,7 +3,7 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module CopyButton
     extend Component
-    component classes: %w[lc-copy], slots: %w[copy-button copy-content copy-label], events: %w[lc-copy:copied lc-copy:error lc-copy:shared],
+    component classes: %w[lc-copy lc-copy--block lc-copy--narrow], slots: %w[copy-button copy-content copy-label copy-text], events: %w[lc-copy:before-share lc-copy:copied lc-copy:error lc-copy:shared],
       attributes: %w[data-lc-copy-reset-after data-lc-copy-share data-lc-copy-source data-lc-copy-status data-lc-copy-swap data-lc-copy-value]
     # Its icons, one per state, drawn in one <svg>: the stylesheet shows the state's.
     ICONS = { idle: "document-duplicate", copied: "check", error: "arrow-path" }.freeze
@@ -16,7 +16,9 @@ module Lostcoords::Ui
     option :copied_label, "What it says once copied", default: -> { Support.t("lostcoords.ui.copy_button.copied") }
     option :error_label, "What it says when copying failed", default: -> { Support.t("lostcoords.ui.copy_button.retry") }
     option :reset_after, "Milliseconds before it reads as before", default: 2000
-    flag :icon_only, "An icon button, ghost unless variant: says otherwise; the label stays its name"
+    option :icon_only, "true for an icon button, ghost unless variant: says otherwise; :narrow shows only the icon below the sm breakpoint, as a square button; the label stays its name", [ false, true, :narrow ]
+    option :icon, "The Heroicon it rests on; document-duplicate to copy, arrow-up-on-square to share"
+    flag :block, "Fills the width of its row"
     option :variant, "As on lc_button; secondary, or ghost with icon_only:", Button.values(:variant), default: nil
     option :size, "As on lc_button", Button.values(:size), default: :md
     aria "role=status", "Reads out that the text was copied, or that copying failed"
@@ -28,37 +30,41 @@ module Lostcoords::Ui
     # `import "lostcoords/ui"` copies from one click listener on the document, and the button holds
     # one content, whose icon and label follow its data-state.
     def lc_copy_button(label = nil, **options)
-      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, error_label:, reset_after:, icon_only:, variant:, size: }, attributes ]
+      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, error_label:, reset_after:, icon_only:, icon:, block:, variant:, size: }, attributes ]
       share = lc_copy_share!(share) unless share.nil?
       value = share[:url] || share[:text] if share && value.nil? && source.nil?
       raise ArgumentError, "Provide either value: or source:" unless value.nil? != source.nil?
       raise ArgumentError, "source: must be a nonblank element ID" if !source.nil? && source.blank?
       raise ArgumentError, "reset_after: must be a positive number of milliseconds" unless reset_after.is_a?(Numeric) && reset_after.finite? && reset_after.positive?
+      raise ArgumentError, "block: fills the row with a labelled button; an icon_only: button keeps its size" if block && icon_only
 
       label ||= lc_t(share ? "lostcoords.ui.copy_button.share" : "lostcoords.ui.copy_button.label")
-      variant ||= icon_only ? :ghost : :secondary
-      look = icon_only ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root(variant: variant, tone: :default, size: size, block: false)
+      only_icon = icon_only == true
+      variant ||= only_icon ? :ghost : :secondary
+      look = only_icon ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root(variant: variant, tone: :default, size: size, block: block)
       button = lc_attributes(lc_attributes(look, { type: "button", aria: { label: label } }), attributes, { type: "button" })
       raise ArgumentError, "A copy button requires a nonblank accessible label" if button.dig(:aria, :label).blank?
 
       # One content: the state's icon and, with a label, the state's label beside it. The labels of
       # the other two states hold the button at the widest of the three (copy-button.css).
-      content = if icon_only
-        tag.span(lc_copy_icon(share), aria: { hidden: true }, data: { slot: "copy-content" })
+      content = if only_icon
+        tag.span(lc_copy_icon(share, icon), aria: { hidden: true }, data: { slot: "copy-content" })
       else
-        tag.span(tag.span(safe_join([ lc_copy_icon(share), label ]), data: { slot: "copy-label" }), aria: { hidden: true },
+        text = tag.span(label, data: { slot: "copy-text" })
+        tag.span(tag.span(safe_join([ lc_copy_icon(share, icon), text ]), data: { slot: "copy-label" }), aria: { hidden: true },
           data: { slot: "copy-content", icon: "inline-start", idle: label, copied: copied_label, error: error_label })
       end
       status = tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_copy_status: "", copied: copied_label, error: lc_t("lostcoords.ui.copy_button.error") })
-      root = { class: "lc-copy", data: { slot: "copy-button", state: "idle", lc_copy_value: value, lc_copy_source: source, lc_copy_share: share, lc_copy_reset_after: reset_after } }
+      root = { class: lc_class("lc-copy", (:block if block), (:narrow if icon_only == :narrow)),
+        data: { slot: "copy-button", state: "idle", lc_copy_value: value, lc_copy_source: source, lc_copy_share: share, lc_copy_reset_after: reset_after } }
       tag.span(safe_join([ tag.button(content, **button), status ]), **root)
     end
 
     private
       # One <svg> with each state's icon in it, its paths marked with their state. A share button's
-      # resting icon is the share sheet's.
-      def lc_copy_icon(share = nil)
-        names = share ? CopyButton::ICONS.merge(idle: CopyButton::SHARE_ICON) : CopyButton::ICONS
+      # resting icon is the share sheet's, unless icon: names another.
+      def lc_copy_icon(share = nil, icon = nil)
+        names = CopyButton::ICONS.merge(idle: icon.presence || (share ? CopyButton::SHARE_ICON : CopyButton::ICONS[:idle]))
         icons = names.map { |state, name| [ state, Icons.fetch(name, :outline) ] }
         body = icons.map { |state, icon| icon.fetch("body").gsub("<path ", %(<path data-copy-state="#{state}" )) }.join
         tag.svg(body.html_safe, **icons.first.last.fetch("attributes").merge("class" => "lc-icon"))

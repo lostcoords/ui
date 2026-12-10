@@ -77,7 +77,9 @@ module Showcase
         Example.new(:copy_button, "Labels, icons and disabled controls", :panel),
         Example.new(:copy_button_source, "Copy from an element", :panel),
         Example.new(:copy_button_localized, "Translated labels", :panel),
-        Example.new(:copy_button_share, "Share, or copy where the browser has no share sheet", :panel)
+        Example.new(:copy_button_share, "Share, or copy where the browser has no share sheet", :panel),
+        Example.new(:copy_button_layout, "A full-width button, another icon, and only the icon on a phone", :panel),
+        Example.new(:copy_button_files, "Share a picture made on the page", :panel)
       ]),
       Section.new(:badge, "Badge", "Labels, counts and status.", [
         Example.new(:badge, "Tones", :panel),

@@ -1,0 +1,4 @@
+<%# A picture drawn on the page goes with the text and link where the share sheet takes files (lc-copy:before-share). %>
+<div data-controller="share-picture" data-share-picture-text-value="Hana pays this time" data-action="lc-copy:before-share->share-picture#attach">
+  <%= lc_copy_button "Share the result", share: { text: "Hana pays this time", url: "https://ui.lostcoords.com/components/copy_button" }, icon: "photo" %>
+</div>

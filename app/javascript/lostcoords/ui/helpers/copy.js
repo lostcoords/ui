@@ -6,10 +6,12 @@
 // The root dispatches lc-copy:copied with { text } or lc-copy:error with { error }.
 //
 // A share button (data-lc-copy-share, { title, text, url }) opens the device's share sheet where the
-// browser has one and can share that data, and copies where it can't. The sheet is its own
-// confirmation: once something was shared the button stays idle and the root dispatches
-// lc-copy:shared with { data }. Closing the sheet without sharing (AbortError) is no failure and
-// does nothing; any other refusal falls back to copying.
+// browser has one and can share that data, and copies where it can't. Just before the sheet opens
+// the root dispatches lc-copy:before-share with { data }: a listener may add files to data, such as
+// a picture made on the page, which go only where the browser can share them; one that cancels it
+// shares (or doesn't) itself. The sheet is its own confirmation: once something was shared the
+// button stays idle and the root dispatches lc-copy:shared with { data }. Closing the sheet without
+// sharing (AbortError) is no failure and does nothing; any other refusal falls back to copying.
 // `import "lostcoords/ui"` calls delegateCopy; calling it again does nothing.
 
 const ROOT = '[data-slot="copy-button"]'
@@ -45,7 +47,10 @@ async function copy(root, button) {
 
   try {
     // The share sheet needs the click's activation, so it opens before anything is awaited.
-    const data = shareData(root)
+    const offered = shareData(root)
+    if (offered && dispatch(root, "lc-copy:before-share", { data: offered }).defaultPrevented)
+      return
+    const data = offered && sharable(offered)
     if (data) {
       const shared = await share(data)
       if (state.request !== request) return
@@ -79,7 +84,7 @@ async function copy(root, button) {
   }
 }
 
-// What the button shares, or null for a copy button or a page without the share sheet.
+// What the button offers to share, or null for a copy button or a page without the share sheet.
 function shareData(root) {
   if (!root.hasAttribute("data-lc-copy-share") || typeof navigator.share !== "function") return null
   let data
@@ -88,8 +93,16 @@ function shareData(root) {
   } catch {
     return null
   }
-  if (!data || typeof data !== "object") return null
-  return navigator.canShare && !navigator.canShare(data) ? null : data
+  return data && typeof data === "object" ? data : null
+}
+
+// The data the browser can share: all of it, or without the files where it takes no files, or null.
+function sharable(data) {
+  if (!navigator.canShare || navigator.canShare(data)) return data
+  if (!data.files) return null
+  const rest = { ...data }
+  delete rest.files
+  return navigator.canShare(rest) ? rest : null
 }
 
 // "shared", "dismissed" when the person closed the sheet, or null when the browser refused and the
@@ -115,13 +128,8 @@ function show(root, name) {
   root.dataset.state = name
   const content = root.querySelector('[data-slot="copy-content"]')
   if (!content) return
-  const label = content.querySelector('[data-slot="copy-label"]')
-  if (label && content.dataset[name] !== undefined) {
-    // The label is the icon, then its text.
-    const text = label.lastChild
-    if (text?.nodeType === Node.TEXT_NODE) text.data = content.dataset[name]
-    else label.append(content.dataset[name])
-  }
+  const text = content.querySelector('[data-slot="copy-text"]')
+  if (text && content.dataset[name] !== undefined) text.textContent = content.dataset[name]
   content.dataset.lcCopySwap = content.dataset.lcCopySwap === "a" ? "b" : "a"
 }
 
@@ -132,5 +140,7 @@ function announce(root, name) {
 
 // As the lc-copy controller did: bubbling and cancelable, from the copy button's root.
 function dispatch(root, type, detail) {
-  root.dispatchEvent(new CustomEvent(type, { bubbles: true, cancelable: true, detail }))
+  const event = new CustomEvent(type, { bubbles: true, cancelable: true, detail })
+  root.dispatchEvent(event)
+  return event
 }

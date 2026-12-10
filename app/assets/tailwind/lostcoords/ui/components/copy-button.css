@@ -7,6 +7,13 @@
   .lc-copy { display: inline-grid; }
   .lc-copy > .lc-button { display: inline-grid; }
 
+  /* block: the root and its button fill the row, even in a flex or grid row that aligns its items to
+     the start. */
+  .lc-copy--block {
+    display: grid;
+    inline-size: 100%;
+  }
+
   .lc-copy [data-slot="copy-content"] {
     display: inline-grid;
     place-items: center;
@@ -39,6 +46,25 @@
     display: inline-flex;
     align-items: center;
     gap: inherit;
+  }
+
+  /* icon_only: :narrow. Below sm the button is a square of its icon; the label stays its name. */
+  .lc-copy.lc-copy--narrow {
+    /* exception: the label shows by default; only a narrow screen leaves the icon alone. */
+    @variant max-sm {
+      /* Above an icon's trimmed padding, which has the weight of two classes. */
+      & > .lc-button {
+        aspect-ratio: 1;
+        padding-inline: 0;
+      }
+
+      & [data-slot="copy-text"] { display: none; }
+
+      /* The other states' labels hold the width of a label that isn't there. */
+      & [data-slot="copy-content"] {
+        &::before, &::after { display: none; }
+      }
+    }
   }
 
   .lc-copy path[data-copy-state] { display: none; }

@@ -1,0 +1,5 @@
+<%# block: fills the row. icon_only: :narrow shows only the icon below the sm breakpoint; the label stays its name. %>
+<%= lc_stack gap: :content, class: "w-full max-w-sm items-start" do %>
+  <%= lc_copy_button "Share the invite", share: { title: "Join Trip to Kyoto", url: "https://ui.lostcoords.com/join/kyoto" }, block: true, variant: :primary %>
+  <%= lc_copy_button "Invite", share: { title: "Join Trip to Kyoto", url: "https://ui.lostcoords.com/join/kyoto" }, icon: "user-plus", icon_only: :narrow %>
+<% end %>
