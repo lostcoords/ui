@@ -13,10 +13,14 @@ const targetOf = (link) => document.getElementById(decodeURIComponent(link.hash.
 // the indicator to it. A section is current once its top passes its own scroll margin, which is
 // where a click on its link puts it.
 //
-// Nothing is measured as the page scrolls. IntersectionObservers say when the answer can change: a
-// section's top passing its line (an observer per line, whose root is everything above it), a
-// section's top passing the bottom of the screen, and the page reaching its end. Only then are the
-// sections measured, when the layout is already done.
+// Nothing is measured as the page scrolls, or when the sections move. IntersectionObservers answer
+// every question, as part of the browser's own layout: a section's top past its line (an observer
+// per line, whose root is everything above it), a section's top above the bottom of the screen,
+// and the page at its end. Their callbacks run after other scripts may have changed the page (a
+// list that grew, a frame marked busy), so a measurement there would lay the page out again; the
+// controller keeps what each entry says instead. The links are measured, for the indicator and a
+// scrolling sidebar, when the toc's own size changes: a ResizeObserver's callback, right after the
+// browser has laid the page out.
 export default class extends Controller {
   static targets = ["link", "indicator"]
 
@@ -25,28 +29,33 @@ export default class extends Controller {
     this.releases = this.linkTargets.map((link) => keepThroughMorph(link, ["aria-current"]))
     if (this.hasIndicatorTarget)
       this.releases.push(keepThroughMorph(this.indicatorTarget, ["style"]))
+    // The first answer places the bar where it belongs, without sliding it there.
+    this.animate = false
     this.changed = () => {
-      if (this.pending) return
+      if (this.pending || this.waiting.size) return
       this.pending = true
       queueMicrotask(() => {
         this.pending = false
         if (this.observers) this.update()
       })
     }
-    // A resize moves the lines: the screen's height and the scroll padding may change with it.
+    // A resize moves the lines: the screen's height and the scroll padding may change with it, and
+    // whether the sidebar scrolls.
     this.resized = () => {
       this.frame ||= requestAnimationFrame(() => {
         this.frame = null
+        this.measure()
         this.observe()
-        this.update()
       })
     }
     addEventListener("resize", this.resized, { passive: true })
+    this.sizes = new ResizeObserver(() => this.measure())
+    this.sizes.observe(this.element)
     this.observe()
-    this.update({ animate: false })
   }
 
   disconnect() {
+    this.sizes.disconnect()
     removeEventListener("resize", this.resized)
     cancelAnimationFrame(this.frame)
     this.frame = null
@@ -75,27 +84,43 @@ export default class extends Controller {
       const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0
       return [{ link, target, line: padding + margin + 4 }]
     })
+    const targets = this.sections.map((section) => section.target)
+    // What each observer last said: the sections past their line, the sections above the bottom of
+    // the screen, and whether the page is scrolled to its end.
+    this.past = new Set()
+    this.onScreen = new Set()
+    this.atEnd = false
     const lines = Map.groupBy(this.sections, (section) => section.line)
     this.observers = [...lines].map(([line, sections]) =>
       this.watch(
         region(line),
         sections.map((section) => section.target),
+        this.past,
       ),
     )
-    // Above the bottom of the screen; and the page's end, a line 2px under it that the page's box
-    // stops reaching.
-    this.observers.push(
-      this.watch(
-        region(innerHeight - NUDGE),
-        this.sections.map((section) => section.target),
-      ),
-    )
+    this.observers.push(this.watch(region(innerHeight - NUDGE), targets, this.onScreen))
+    // The page's end: a line 2px under the screen that the page's box stops reaching, once it has
+    // scrolled at all.
     const end = innerHeight + 2 + NUDGE
-    this.observers.push(this.watch({ rootMargin: `${-end}px 0px ${end - height}px 0px` }, [root]))
+    this.observers.push(
+      this.watch({ rootMargin: `${-end}px 0px ${end - height}px 0px` }, [root], null, (entry) => {
+        this.atEnd = !entry.isIntersecting && entry.boundingClientRect.top < 0
+      }),
+    )
+    // Each observer says where all its elements are once; the first answer waits for all of them.
+    this.waiting = new Set(this.observers)
   }
 
-  watch(options, targets) {
-    const observer = new IntersectionObserver(this.changed, options)
+  watch(options, targets, inside, note) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (note) note(entry)
+        else if (entry.isIntersecting) inside.add(entry.target)
+        else inside.delete(entry.target)
+      }
+      this.waiting.delete(observer)
+      this.changed()
+    }, options)
     for (const target of targets) observer.observe(target)
     return observer
   }
@@ -105,44 +130,63 @@ export default class extends Controller {
     this.observers = null
   }
 
-  update({ animate = true } = {}) {
-    // A section rendered after the toc, or replaced, is looked for whenever the answer is.
+  update() {
+    // A section rendered after the toc, or replaced, is looked for whenever the answer is; the new
+    // observers answer for it.
     const targets = this.linkTargets.map(targetOf).filter(Boolean)
     const moved = targets.some((target, i) => target !== this.sections[i]?.target)
-    if (moved || targets.length !== this.sections.length) this.observe()
+    if (moved || targets.length !== this.sections.length) return this.observe()
 
     let current = null
-    const tops = this.sections.map((section) => section.target.getBoundingClientRect().top)
-    this.sections.forEach((section, i) => {
-      if (tops[i] <= section.line) current = section.link
-    })
-
-    const root = document.scrollingElement ?? document.documentElement
-    if (root.scrollTop > 0 && root.scrollTop + innerHeight >= root.scrollHeight - 2) {
-      const visible = this.sections.filter((_, i) => tops[i] < innerHeight)
+    for (const section of this.sections) if (this.past.has(section.target)) current = section.link
+    if (this.atEnd) {
+      const visible = this.sections.filter((section) => this.onScreen.has(section.target))
       const chosen = visible.find((section) => section.link === this.chosen)
       current = (chosen ?? visible.at(-1))?.link ?? current
     }
-    if (current === this.current && !animate) return this.place(current, { animate })
-    if (current === this.current) return
+    const animate = this.animate
+    this.animate = true
+    if (current === this.current && animate) return
 
-    this.current = current
-    for (const link of this.linkTargets) {
-      if (link === current) link.setAttribute("aria-current", "location")
-      else link.removeAttribute("aria-current")
+    // Every read before the first write: where the bar goes, and how far a scrolling sidebar moves.
+    if (current && !this.bars?.has(current)) this.measure({ place: false })
+    const bar = current ? this.bars.get(current) : null
+    const scroll = current === this.current ? 0 : this.revealing(current)
+
+    if (current !== this.current) {
+      this.current = current
+      for (const link of this.linkTargets) {
+        if (link === current) link.setAttribute("aria-current", "location")
+        else link.removeAttribute("aria-current")
+      }
     }
-    this.place(current, { animate })
-    this.reveal(current)
+    this.place(current, bar, { animate })
+    if (scroll) scroll.box.scrollTop += scroll.by
   }
 
-  place(link, { animate }) {
+  // Where each link sits in the toc, and what scrolls it, if anything does.
+  measure({ place = true } = {}) {
+    this.bars = new Map(this.linkTargets.map((link) => [link, [link.offsetTop, link.offsetHeight]]))
+    let box = this.element.parentElement
+    while (box && box !== document.body) {
+      const { overflowY } = getComputedStyle(box)
+      if ((overflowY === "auto" || overflowY === "scroll") && box.scrollHeight > box.clientHeight)
+        break
+      box = box.parentElement
+    }
+    this.scroller = box && box !== document.body ? box : null
+    if (place && this.current)
+      this.place(this.current, this.bars.get(this.current), { animate: true })
+  }
+
+  place(link, bar, { animate }) {
     if (!this.hasIndicatorTarget) return
 
     const style = this.indicatorTarget.style
     style.transition = animate ? "" : "none"
-    if (link) {
-      style.translate = `0 ${link.offsetTop}px`
-      style.height = `${link.offsetHeight}px`
+    if (bar) {
+      style.translate = `0 ${bar[0]}px`
+      style.height = `${bar[1]}px`
     }
     style.opacity = link ? "1" : "0"
     if (!animate) {
@@ -151,22 +195,16 @@ export default class extends Controller {
     }
   }
 
-  // Keeps the current link inside a scrolling sidebar without scrolling the page.
-  reveal(link) {
-    if (!link) return
-
-    let box = this.element.parentElement
-    while (box && box !== document.body) {
-      const { overflowY } = getComputedStyle(box)
-      if ((overflowY === "auto" || overflowY === "scroll") && box.scrollHeight > box.clientHeight)
-        break
-      box = box.parentElement
-    }
-    if (!box || box === document.body) return
+  // How far to scroll a scrolling sidebar to keep the current link inside it, without scrolling
+  // the page.
+  revealing(link) {
+    const box = this.scroller
+    if (!link || !box) return 0
 
     const linkBox = link.getBoundingClientRect()
     const frame = box.getBoundingClientRect()
-    if (linkBox.top < frame.top) box.scrollTop -= frame.top - linkBox.top
-    else if (linkBox.bottom > frame.bottom) box.scrollTop += linkBox.bottom - frame.bottom
+    if (linkBox.top < frame.top) return { box, by: linkBox.top - frame.top }
+    if (linkBox.bottom > frame.bottom) return { box, by: linkBox.bottom - frame.bottom }
+    return 0
   }
 }

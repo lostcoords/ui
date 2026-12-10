@@ -42,7 +42,7 @@ js:
     lc-dock: { bytes: 14400, gzip: 5900 }
     lc-selection: { bytes: 12500, gzip: 4900 }
     lc-tabs: { bytes: 11600, gzip: 4700 }
-    lc-toc: { bytes: 8700, gzip: 3300 }
+    lc-toc: { bytes: 10000, gzip: 3800 }
     lc-toast: { bytes: 2900, gzip: 1100 }
     lc-combobox: { bytes: 60000, gzip: 21500 }
     lc-file-drop: { bytes: 2800, gzip: 1150 }
