@@ -20,8 +20,10 @@ css:
 
 # The modules as importmap serves them, one file each, unminified.
 js:
-  # Every module together (0.21.1: 176228 B, 65774 B gzip).
-  modules: { bytes: 255000, gzip: 95500 }
+  # Every module together (0.21.1: 176228 B, 65774 B gzip; 0.22: 360918 B, 132098 B gzip). No page
+  # loads them all: the core and each controller have their own lines. 0.22 adds about thirty
+  # features, each loaded only where its markup is.
+  modules: { bytes: 375000, gzip: 137000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
