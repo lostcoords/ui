@@ -270,6 +270,30 @@ test("A combobox that starts after its draft came back takes it then", async ({
   await expect(form).toHaveAttribute("data-lc-dirty")
 })
 
+// A lookup button (formmethod="get" into a frame) sends the form without saving it.
+test("A GET submit into a frame isn't a save: the changes still count", async ({ page }) => {
+  await page.route("**/lc-test/lookup**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<html><body><turbo-frame id="fixture-lookup">Found</turbo-frame></body></html>',
+    }),
+  )
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await form.evaluate((element) => {
+    element.closest("[data-example-preview]").removeAttribute("data-example-preview")
+    element.insertAdjacentHTML(
+      "beforeend",
+      '<button formaction="/lc-test/lookup" formmethod="get" data-turbo-frame="fixture-lookup">Look up</button><turbo-frame id="fixture-lookup"></turbo-frame>',
+    )
+  })
+  await form.getByLabel("Name").fill("Atlas")
+  await form.getByRole("button", { name: "Look up" }).click()
+  await expect(form.locator("#fixture-lookup")).toHaveText("Found")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  expect(await drafts(page)).toEqual([{ "docs_project[name]\u00000": "Atlas" }])
+})
+
 test("Hidden fields of the page's own, such as the CSRF token, are no change", async ({ page }) => {
   await visit(page, "components/field")
   const form = page.locator(FORM)

@@ -66,7 +66,9 @@ export default class extends Controller {
   // Enter in a field submits its form; on a middle step it presses Next instead. An IME's Enter
   // confirms the text and is left alone.
   enter(event) {
+    // Safari sends the IME's confirming Enter with isComposing false, and keyCode 229.
     if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return
+    if (event.keyCode === 229) return
     if (!(event.target instanceof HTMLInputElement) || !isTextEntry(event.target)) return
     if (this.index === this.stepTargets.length - 1) return
     event.preventDefault()

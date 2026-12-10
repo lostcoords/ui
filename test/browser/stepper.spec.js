@@ -67,6 +67,19 @@ test.describe("form steps", () => {
     await expect(page.getByLabel("Display name")).toHaveValue("Ana")
   })
 
+  // Safari sends the Enter that confirms an IME's text with isComposing false and keyCode 229.
+  test("an IME's confirming Enter stays on the step", async ({ page }) => {
+    await fillAccount(page)
+    await page.getByLabel("Email").evaluate((input) => {
+      const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+      Object.defineProperty(enter, "keyCode", { value: 229 })
+      input.dispatchEvent(enter)
+    })
+    await expect(step(page, 1)).toBeVisible()
+    await page.getByLabel("Email").press("Enter")
+    await expect(step(page, 2)).toBeVisible()
+  })
+
   test("the stepper goes back at once and forward only past valid steps", async ({ page }) => {
     await form(page).getByRole("link", { name: "Confirm" }).click()
     await expect(step(page, 1)).toBeVisible()

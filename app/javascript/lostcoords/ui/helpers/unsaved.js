@@ -57,21 +57,23 @@ export function guardUnsaved() {
     if (target.matches?.(TRACKED)) setTimeout(() => track(target))
   })
 
-  document.addEventListener("turbo:submit-start", ({ target }) => {
-    if (target.matches(TRACKED)) submitting.add(target)
+  // A GET submit, such as a lookup button with formmethod="get" into a frame, saves nothing.
+  document.addEventListener("turbo:submit-start", ({ target, detail: { formSubmission } }) => {
+    if (target.matches(TRACKED) && !formSubmission.isSafe) submitting.add(target)
     guardUnload()
   })
-  document.addEventListener("turbo:submit-end", ({ target, detail: { success } }) => {
-    if (!target.matches(TRACKED)) return
+  document.addEventListener("turbo:submit-end", ({ target, detail }) => {
+    if (!target.matches(TRACKED) || detail.formSubmission.isSafe) return
     submitting.delete(target)
-    if (success) saved(target)
+    if (detail.success) saved(target)
     guardUnload()
   })
   // A submit Turbo doesn't handle leaves the page with the values: the next page is the answer.
-  window.addEventListener("submit", ({ target, defaultPrevented }) => {
+  window.addEventListener("submit", ({ target, submitter, defaultPrevented }) => {
     if (defaultPrevented || !target.matches(TRACKED)) return
     submitting.add(target)
-    forget(target)
+    const method = submitter?.hasAttribute("formmethod") ? submitter.formMethod : target.method
+    if (method !== "get") forget(target)
     guardUnload()
   })
 
