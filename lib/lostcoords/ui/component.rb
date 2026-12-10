@@ -8,6 +8,7 @@ module Lostcoords::Ui
   #     option :size, "Height and padding", %i[md sm lg]
   #     flag :block, "Fills the width of its row"
   #     removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
+  #     deprecated :size, "use size: :sm", "0.23.0", value: :xs   # warns until 0.23.0 removes it
   #   end
   #
   #   options, attributes = Button.parse(options)   # options checked and defaulted; the rest are HTML
@@ -23,6 +24,7 @@ module Lostcoords::Ui
     Option = Data.define(:name, :doc, :values, :default, :required, :only, :allow_nil)
     Argument = Data.define(:name, :doc, :only)
     Removed = Data.define(:name, :value, :instead, :version)
+    Deprecated = Data.define(:name, :value, :instead, :version)
     KINDS = %i[classes utilities variants slots variables attributes controllers events].freeze
 
     def self.all = @all ||= []
@@ -32,6 +34,7 @@ module Lostcoords::Ui
       component.instance_variable_set(:@options, [])
       component.instance_variable_set(:@arguments, [])
       component.instance_variable_set(:@removals, [])
+      component.instance_variable_set(:@deprecations, [])
       component.component
     end
 
@@ -41,7 +44,16 @@ module Lostcoords::Ui
     # Every component's names of one kind, as Contract publishes them.
     def self.surface(kind) = all.flat_map { |component| component.surface.fetch(kind) }.uniq.sort
 
-    attr_reader :helpers, :surface, :options
+    # Every deprecated option, as Contract publishes them.
+    def self.deprecations
+      all.flat_map do |component|
+        component.deprecations.map do |old|
+          { helpers: component.helpers.map(&:to_s), option: old.name.to_s, value: old.value&.to_s, instead: old.instead, removed_in: old.version }.compact
+        end
+      end
+    end
+
+    attr_reader :helpers, :surface, :options, :deprecations
 
     def component(helpers: [ :"lc_#{name.demodulize.underscore}" ], **surface)
       unknown = surface.keys - KINDS
@@ -64,6 +76,10 @@ module Lostcoords::Ui
     # instead: the rest of the error, as in "use size: :sm" or "tabs are horizontal".
     def removed(name, instead, version, value: nil) = @removals << Removed.new(name, value, instead, version)
 
+    # An option, or one value of it, that still works and warns through Lostcoords::Ui.deprecate,
+    # naming version, the release that removes it. Declare the option itself as before.
+    def deprecated(name, instead, version, value: nil) = @deprecations << Deprecated.new(name, value, instead, version)
+
     def options_for(taker = helpers.first)
       (@options_for ||= {})[taker.to_sym] ||= @options.select { |option| takes?(option, taker.to_sym) }
     end
@@ -76,6 +92,7 @@ module Lostcoords::Ui
     # which goes on the component's root element.
     def parse(given, taker = helpers.first)
       given = refuse_removed!(given.to_h.transform_keys(&:to_sym))
+      warn_deprecated(given, taker)
       declared = options_for(taker)
       options = declared.to_h do |option|
         raise ArgumentError, "missing keyword: :#{option.name}" if option.required && !given.key?(option.name)
@@ -90,14 +107,20 @@ module Lostcoords::Ui
     # Raises with what to write instead when given holds a removed option.
     def refuse_removed!(given)
       @removals.each do |gone|
-        next unless given.key?(gone.name) && (gone.value.nil? || given[gone.name].to_s == gone.value.to_s)
-
-        raise ArgumentError, "#{gone.name}: #{gone.value.inspect if gone.value}".strip + " was removed in #{gone.version}; #{gone.instead}"
+        raise ArgumentError, "#{written(gone)} was removed in #{gone.version}; #{gone.instead}" if given?(gone, given)
       end
       given
     end
 
     private
+      def warn_deprecated(given, taker)
+        @deprecations.each { |old| Lostcoords::Ui.deprecate("#{taker} #{written(old)}", old.version, old.instead) if given?(old, given) }
+      end
+
+      def given?(retired, given) = given.key?(retired.name) && (retired.value.nil? || given[retired.name].to_s == retired.value.to_s)
+
+      def written(retired) = "#{retired.name}: #{retired.value.inspect if retired.value}".strip
+
       # What every helper takes, or what one helper or part does.
       def takes?(declared, taker) = declared.only.include?(taker) || (declared.only.empty? && helpers.include?(taker))
 

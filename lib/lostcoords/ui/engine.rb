@@ -27,6 +27,10 @@ module Lostcoords::Ui
       end
     end
 
+    initializer "lostcoords.ui.deprecator" do |app|
+      app.deprecators[:lostcoords_ui] = Deprecation.deprecator
+    end
+
     initializer "lostcoords.ui.helpers" do
       ActiveSupport.on_load(:action_view) { include Lostcoords::Ui::Helpers }
     end

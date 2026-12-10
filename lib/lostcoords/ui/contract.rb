@@ -9,7 +9,9 @@ module Lostcoords::Ui
   module Contract
     extend self
 
-    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }
+    # The names of each kind, and the options that still work but warn, each with the release that
+    # removes it.
+    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(deprecations: Component.deprecations)
 
     def to_json(*) = JSON.pretty_generate(to_h) + "\n"
 
