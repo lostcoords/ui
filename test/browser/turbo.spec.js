@@ -204,10 +204,6 @@ test.describe("Turbo morphs", () => {
   test.describe("hosts emptied before they are removed", () => {
     // Every component page in the export, so a new component is walked without editing this list.
     const pages = COMPONENT_PAGES.map((path) => `/${path}`)
-    // Pages of components 0.18.0 deletes, which an older export still lists.
-    const deleted = ["char_counter", "hovercard", "kbd", "sidebar", "stats", "tab_bar", "time"].map(
-      (name) => `/components/${name}`,
-    )
     const hosts = 'main [data-controller*="lc-"]'
 
     for (const path of pages) {
@@ -228,9 +224,8 @@ test.describe("Turbo morphs", () => {
 
     // The old sentence carried its numbers: "695 emptied hosts on 50 pages disconnected".
     test("emptied hosts on the component pages disconnected", async ({ page, request }) => {
-      const listed = (await componentPages(request))
-        .map((path) => `/${path}`)
-        .filter((path) => !deleted.includes(path))
+      // kiln:build empties docs/ first, so the files and /api.json describe the same build.
+      const listed = (await componentPages(request)).map((path) => `/${path}`)
       expect([...pages].sort(), "the pages walked above are the export's component pages").toEqual(
         listed,
       )
