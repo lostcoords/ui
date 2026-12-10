@@ -1,0 +1,109 @@
+/* lc_snap_sheet: a sheet on the bottom edge that stays on the screen and rests at three heights,
+   named by data-snap: peek, half and full. It suits content that lives beside a full-screen view,
+   such as a map's results. Each rest's visible height is --lc-snap-sheet-peek, -half and -full,
+   given in lengths (rem, dvh, calc()); lc-snap-sheet drags it between them. From its breakpoint up
+   (lc-snap-sheet--until-sm, -md or -lg) the element keeps the caller's own frame and its scrolling;
+   without one it is a sheet at every width. It shares lc_sheet's beat and curve. */
+
+/* lc-as-sheet: the element while it is drawn as a sheet, for a host's own utilities on it, as in
+   lc-as-sheet:shadow-none. */
+@custom-variant lc-as-sheet {
+  &.lc-snap-sheet:not([class*="lc-snap-sheet--until-"]) { @slot; }
+
+  /* exception: lc_snap_sheet(until:) is a sheet below its breakpoint and the caller's frame above. */
+  @variant max-sm { &.lc-snap-sheet--until-sm { @slot; } }
+
+  /* exception: as above, below md. */
+  @variant max-md { &.lc-snap-sheet--until-md { @slot; } }
+
+  /* exception: as above, below lg. */
+  @variant max-lg { &.lc-snap-sheet--until-lg { @slot; } }
+}
+
+/* The rest is the sheet's own: it doesn't inherit, so a snap restyles the sheet and not every
+   element in it (an inherited custom property that changes restyles the whole subtree). */
+@property --_lc-snap-sheet-rest {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer components.lc {
+  /* The handle is a sheet's. */
+  [data-slot="snap-sheet-handle"] { display: none; }
+
+  .lc-snap-sheet {
+    @variant lc-as-sheet {
+      --_lc-snap-sheet-peek: var(--lc-snap-sheet-peek, --spacing(24));
+      --_lc-snap-sheet-half: var(--lc-snap-sheet-half, 50dvh);
+      --_lc-snap-sheet-full: var(--lc-snap-sheet-full, calc(100dvh - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5)));
+      --_lc-snap-sheet-rest: var(--_lc-snap-sheet-peek);
+      --lc-surface: var(--lc-sheet-bg, var(--background));
+
+      position: fixed;
+      inset: auto 0 0;
+      z-index: var(--z-index-sticky);
+      display: flex;
+      flex-direction: column;
+      block-size: var(--_lc-snap-sheet-full);
+      padding-block-end: env(safe-area-inset-bottom);
+      border: thin solid var(--lc-glass-edge);
+      border-block-end: 0;
+      border-radius: var(--lc-sheet-radius, --spacing(9)) var(--lc-sheet-radius, --spacing(9)) 0 0;
+      background: var(--lc-sheet-bg, var(--background));
+      box-shadow: var(--lc-glass-rim), var(--lc-shadow-sheet);
+      transform: translateY(calc(100% - var(--_lc-snap-sheet-rest)));
+      transition: transform var(--lc-sheet-duration) var(--lc-ease-sheet);
+
+      &[data-snap="half"] { --_lc-snap-sheet-rest: var(--_lc-snap-sheet-half); }
+      &[data-snap="full"] { --_lc-snap-sheet-rest: var(--_lc-snap-sheet-full); }
+
+      /* A sheet a visit drew in place of another starts where that one was
+         (--_lc-snap-sheet-from, lc-snap-sheet) and slides to its own rest. */
+      @starting-style {
+        transform: translateY(calc(100% - var(--_lc-snap-sheet-from, var(--_lc-snap-sheet-rest))));
+      }
+
+      @variant motion-reduce { transition: none; }
+
+      /* The handle: a bar at the top centre, in a 44px target, that steps through the rests. */
+      & > [data-slot="snap-sheet-handle"] {
+        display: grid;
+        flex-shrink: 0;
+        place-items: start center;
+        align-self: center;
+        inline-size: --spacing(16);
+        block-size: --spacing(11);
+        margin-block-end: calc(var(--spacing) * -3);
+        padding: --spacing(1.5) 0 0;
+        border: 0;
+        background: none;
+        cursor: grab;
+        touch-action: none;
+
+        &::before {
+          content: "";
+          inline-size: --spacing(9);
+          block-size: calc(var(--spacing) * 1.25);
+          border-radius: --theme(--radius-pill inline);
+          background: color-mix(in oklab, var(--foreground) 22%, transparent);
+        }
+
+        @media (forced-colors: active) {
+          &::before { background: CanvasText; }
+        }
+      }
+
+      /* The body scrolls at full, and below full a drag on it moves the sheet instead. It is
+         named by its class: a snap names the sheet's descendants to restyle by what the selector
+         holds, and a data-slot would name every part in the body. */
+      & .lc-snap-sheet-body {
+        flex: 1;
+        min-block-size: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      &:not([data-snap="full"]) .lc-snap-sheet-body { overflow: hidden; }
+    }
+  }
+}

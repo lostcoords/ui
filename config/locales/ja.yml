@@ -37,6 +37,8 @@ ja:
       sheet:
         expand: "広げる"
         collapse: "縮める"
+      snap_sheet:
+        resize: "シートの高さを変える"
       toast:
         dismiss: "閉じる"
         undo: "元に戻す"

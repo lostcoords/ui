@@ -1,0 +1,16 @@
+<%# The transformed frame holds the sheet's fixed position for this preview, and until: false makes it a sheet at every width; in an app it sits on the screen's bottom edge below until: (sm by default) and is your own panel from there up. Drag it, or press its handle. %>
+<div class="relative h-96 w-full max-w-sm overflow-hidden rounded-3xl bg-muted transform-gpu">
+  <%= lc_snap_sheet id: "EXAMPLE_ID-sheet", until: false, style: "--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem" do |sheet| %>
+    <div class="flex shrink-0 items-center justify-between gap-related px-inset pb-related">
+      <%= lc_heading "12 cafés nearby", size: :title, level: 3 %>
+      <%= lc_button "Show all", variant: :secondary, size: :sm, data: { action: "lc-snap-sheet#settle", lc_snap_sheet_snap_param: "full" } %>
+    </div>
+    <%= sheet.body class: "px-inset pb-inset" do %>
+      <%= lc_list_group do %>
+        <% [ "Sagyo Cafe Shibuya", "Komorebi Coffee", "Late Desk Ebisu", "Paper Moon Roasters", "Quiet Corner Daikanyama", "Window Seat Harajuku" ].each do |name| %>
+          <%= lc_list_row name, subtitle: "Power outlets, Wi-Fi", icon: "map-pin", href: "##{name.parameterize}" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

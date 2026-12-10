@@ -43,7 +43,7 @@ js:
     lc-dialog: { bytes: 34900, gzip: 14100 }
     lc-toast-region: { bytes: 31500, gzip: 12400 }
     lc-sheet: { bytes: 28500, gzip: 10500 }
-    lc-snap-sheet: { bytes: 19000, gzip: 7700 }
+    lc-snap-sheet: { bytes: 22500, gzip: 9000 }
     lc-nav: { bytes: 18400, gzip: 7600 }
     lc-dock: { bytes: 14400, gzip: 5900 }
     lc-selection: { bytes: 12500, gzip: 4900 }

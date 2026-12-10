@@ -507,6 +507,33 @@ const INTERACTIONS = [
     layouts: 1,
     restyled: 120,
   },
+  // A snap sheet's rest is its own (an uninherited custom property), so a step restyles the
+  // sheet and its body, not the rows in it. The press is a drag that measures only once it moves.
+  {
+    name: "A snap sheet steps to its next rest from its handle",
+    path: "components/snap_sheet",
+    target: (page) => page.locator("#example-0-sheet [data-slot=snap-sheet-handle]"),
+    act: "click",
+    shown: (page) => page.locator("#example-0-sheet[data-snap=half]"),
+    layouts: 0,
+    restyled: 50,
+  },
+  // The drag reads every rest and where the sheet is in one layout on its first move, then only
+  // writes a transform a move.
+  {
+    name: "A snap sheet is dragged to its next rest",
+    path: "components/snap_sheet",
+    target: (page) => page.locator("#example-0-sheet [data-slot=snap-sheet-handle]"),
+    via: "pointer",
+    act: async (page, { x, y }) => {
+      await page.mouse.down()
+      await page.mouse.move(x, y - 280, { steps: 10 })
+      await page.mouse.up()
+    },
+    shown: (page) => page.locator("#example-0-sheet[data-snap=full]"),
+    layouts: 1,
+    restyled: 50,
+  },
   // Along a line the drag reads every chip's box and the line's gap once, as it starts, and then
   // only writes transforms; it never scrolls.
   {

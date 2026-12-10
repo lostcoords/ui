@@ -23,7 +23,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/dialog" => %w[anchorDialog closeDialog openDialog registerDialog showDialog],
       "lostcoords/ui/helpers/disabled" => %w[guardDisabled],
       "lostcoords/ui/helpers/dismiss_stack" => %w[registerDismissable],
-      "lostcoords/ui/helpers/drag" => %w[sheetDuration],
+      "lostcoords/ui/helpers/drag" => %w[nearest pace project rubberBand sheetDuration trackDrag],
       "lostcoords/ui/helpers/floating_panel" => %w[FloatingPanel],
       "lostcoords/ui/helpers/focus" => %w[currentOpener returnFocus settleFocus],
       "lostcoords/ui/helpers/modal_frame" => %w[showAddress],
@@ -32,6 +32,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/requests" => %w[delegateRequests],
       "lostcoords/ui/helpers/root_language" => %w[guardRootLanguage],
       "lostcoords/ui/helpers/requests" => %w[reportRequestFailure],
+      "lostcoords/ui/helpers/snap_sheet" => %w[isDrawnAsSheet restingHeight],
       "lostcoords/ui/helpers/theme" => %w[resolveTheme setTheme themeChoice],
       "lostcoords/ui/helpers/tooltip" => %w[delegateTooltips],
       "lostcoords/ui/helpers/top_layer" => %w[hidePopover showPopover],
@@ -69,7 +70,7 @@ module Lostcoords::Ui
 
     # Whether a data-lc-* attribute is Stimulus wiring for one of the kit's controllers.
     def wiring?(attribute)
-      controllers.any? { |identifier| attribute.match?(/\Adata-#{identifier}-(?:target|outlet|[\w-]+-(?:value|class))\z/) }
+      controllers.any? { |identifier| attribute.match?(/\Adata-#{identifier}-(?:target|outlet|[\w-]+-(?:value|class|param))\z/) }
     end
   end
 end

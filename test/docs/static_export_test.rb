@@ -7,9 +7,7 @@ class StaticExportTest < ActiveSupport::TestCase
   include Kiln::TestHelper
 
   # Modules no docs page loads, each with the reason.
-  UNPRELOADED_MODULES = {
-    "controllers/lc_snap_sheet_controller" => "no docs page renders a snap sheet"
-  }.freeze
+  UNPRELOADED_MODULES = {}.freeze
 
   test "the docs export is complete and repeatable" do
     kiln_build(repeatable: true) do |directory|

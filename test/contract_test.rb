@@ -12,7 +12,9 @@ module Lostcoords::Ui
       Component::KINDS.each do |kind|
         found = Source.public_send(kind)
         declared = Contract.public_send(kind)
-        assert_equal [], found - declared, "#{kind} the source uses that no component declares"
+        # A family declared as --lc-snap-sheet-* covers --lc-snap-sheet-peek.
+        undeclared = kind == :variables ? found.reject { Contract.variable?(it) } : found - declared
+        assert_equal [], undeclared, "#{kind} the source uses that no component declares"
         assert_equal [], declared - found, "#{kind} a component declares that the source never uses"
       end
     end

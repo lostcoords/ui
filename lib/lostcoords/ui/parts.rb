@@ -488,5 +488,12 @@ module Lostcoords::Ui
         view.tag.span(**attrs({ data: { slot: "form-steps-echo", lc_echo: name, lc_echo_blank: blank, lc_echo_filled: filled } }, attributes))
       end
     end
+
+    class SnapSheet < Base
+      # The part that scrolls once the sheet is open fully; below that a drag on it moves the sheet.
+      def body(**attributes, &block)
+        view.tag.div(**attrs({ class: "lc-snap-sheet-body", data: { slot: "snap-sheet-body", lc_snap_sheet_target: "body" } }, attributes), &block)
+      end
+    end
   end
 end

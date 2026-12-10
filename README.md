@@ -270,7 +270,7 @@ A spinner keeps turning everywhere: a still one reads as a page that has hung.
 | Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps`, `lc_avatar_upload`, `lc_rating`, `lc_tag_input`, `lc_combobox` |
 | Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder`, `lc_kbd`, `lc_separator`, `lc_carousel`, `lc_progress`, `lc_meter`, `lc_reveal` |
 | Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag`, `lc_stepper`, `lc_pagination` |
-| Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_modal_frame`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
+| Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_modal_frame`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog`, `lc_snap_sheet` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
 
 A compound helper yields a builder for its parts:
@@ -722,6 +722,40 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
 `lc-dialog:open` and `:close`, `lc-menu:open`, `:close` and `:choose`, and `lc-popover:open` and
 `:close` bubble from the element; `lc:modalchange` fires on the document when the top modal changes.
 
+### Snap sheet
+
+`lc_snap_sheet` is a sheet that stays on the bottom edge of a phone's screen over a full-screen
+view, such as a map's results, and rests at `peek`, `half` or `full` (`data-snap`). A drag moves it
+with the finger and lands on the nearest rest, carrying the finger's speed; at `full` its body
+scrolls, and a pull down from the body's top takes the sheet down again. Its handle steps through
+the rests from a tap, Enter or Space, and a Tab into its body opens it fully. From `until:` up
+(`:sm` by default, `:md`, `:lg`) it is a plain element in your own frame; `until: false` keeps it a
+sheet at every width. Give each rest's height in a length: `--lc-snap-sheet-peek`, `-half` and
+`-full` (`6rem`, `50dvh` and the screen less its top edge by default). `lc-as-sheet:` styles the
+element only while it is a sheet.
+
+```erb
+<%= lc_snap_sheet id: "results", until: :lg, snap: :half,
+      class: "lg:h-full lg:overflow-y-auto [--lc-snap-sheet-peek:7rem] lc-as-sheet:shadow-none",
+      handle_attributes: { aria: { label: "Resize the list" } },
+      data: { action: "map:moved@window->lc-snap-sheet#settle", lc_snap_sheet_snap_param: "peek", lc_snap_sheet_from_param: "half" } do |sheet| %>
+  <h2>12 cafés nearby</h2>
+  <%= sheet.body do %>…<% end %>
+<% end %>
+```
+
+Any element inside it moves it with `data-action="click->lc-snap-sheet#settle"` and
+`data-lc-snap-sheet-snap-param="full"`; a `from` param (one rest or several) moves it only from
+those, and no action moves it from `until:` up. `lc-snap-sheet:snap` bubbles with `{ snap }` on
+each move. A Turbo refresh keeps the visitor's rest, and a visit that draws a sheet with the same
+`id` starts the new one where this one was and slides it to its own rest. From your own code:
+
+```javascript
+import { isDrawnAsSheet, restingHeight } from "lostcoords/ui/helpers/snap_sheet"
+
+if (isDrawnAsSheet(sheet)) map.setPadding({ bottom: restingHeight(sheet) })
+```
+
 ### Requests
 
 `import "lostcoords/ui"` follows every Turbo request through listeners on the document:
@@ -1109,7 +1143,7 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/dialog` | `openDialog(dialog, { anchor })`, `closeDialog(dialog, returnValue)`, `showDialog(dialog)`, `registerDialog(dialog, { close, restoreFocus })` for a dialog something else shows (called again, its close replaces the one the dialog has), and `anchorDialog(dialog, anchor)` |
 | `lostcoords/ui/helpers/disabled` | `guardDisabled()`: a click on an `aria-disabled` control does nothing, for an app that doesn't `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/dismiss_stack` | `registerDismissable({ element, close, ... })`: Escape, Back and a press outside close it, topmost first |
-| `lostcoords/ui/helpers/drag` | `sheetDuration(element)`: the sheet beat in milliseconds, 0 under reduced motion |
+| `lostcoords/ui/helpers/drag` | `trackDrag(element, { enabled, claims, grip, start, move, end, tap })`: follows vertical drags by touch, and by mouse from a grip, and returns the stop; `project(visible, velocity)`, `nearest(rests, height)` and `rubberBand(wanted, { min, max, room })` for where a release lands; `pace(element, distance, velocity)` carries a fling into the sheet beat; `sheetDuration(element)`: the sheet beat in milliseconds, 0 under reduced motion |
 | `lostcoords/ui/helpers/floating_panel` | `FloatingPanel`: a Stimulus controller to extend for a trigger and a popover panel placed beside it |
 | `lostcoords/ui/helpers/focus` | `currentOpener(overlay)`, `returnFocus(opener, overlay)` and `settleFocus()`, for focus around an overlay of an app's own |
 | `lostcoords/ui/helpers/modal_frame` | `showAddress(url)`: the address bar and Turbo take url as the page shown, so the next refresh morphs it |
@@ -1118,6 +1152,7 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/requests` | `delegateRequests()`, `import "lostcoords/ui"`, `reportRequestFailure(element, { kind, status, url, retry })`, `lc-request:failed`, `kind`, `"server"`, `"network"`, `"throttled"`, `retry` |
 | `lostcoords/ui/helpers/root_language` | `guardRootLanguage()`, `<html lang>`, `dir`, `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()`, `resolveTheme(choice)`, `setTheme` |
+| `lostcoords/ui/helpers/snap_sheet` | `isDrawnAsSheet(element)`: whether an `lc_snap_sheet` is a sheet at this width; `restingHeight(element)`: the pixels it covers at its rest |
 | `lostcoords/ui/helpers/tooltip` | `delegateTooltips()`: starts tooltips, for an app that doesn't `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/top_layer` | `showPopover(element)` and `hidePopover(element)`, which do nothing when it is already so or off the page |
 | `lostcoords/ui/helpers/viewport` | `isSheetViewport()`: below the `sm` breakpoint, where a dialog is a sheet; `prefersReducedMotion()`: the device's request or `<html data-motion="reduced">` or `"none"` |

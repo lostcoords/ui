@@ -37,6 +37,8 @@ es:
       sheet:
         expand: "Ampliar"
         collapse: "Reducir"
+      snap_sheet:
+        resize: "Cambiar el tamaño de la hoja"
       toast:
         dismiss: "Cerrar"
         undo: "Deshacer"

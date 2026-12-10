@@ -4,8 +4,8 @@ module Lostcoords::Ui
   module Sheet
     extend Component
     component classes: %w[lc-sheet lc-sheet--end lc-sheet--start lc-sheet-close], slots: %w[sheet sheet-close sheet-footer sheet-grabber sheet-header],
-      variables: %w[--lc-sheet-bg --lc-sheet-duration --lc-sheet-exit-duration --lc-sheet-radius --lc-snap-sheet-*],
-      attributes: %w[data-lc-sheet-no-drag], controllers: %w[lc-sheet lc-snap-sheet], events: %w[lc-sheet:beforeclose lc-sheet:exit lc-snap-sheet:snap]
+      variables: %w[--lc-sheet-bg --lc-sheet-duration --lc-sheet-exit-duration --lc-sheet-radius],
+      attributes: %w[data-lc-sheet-no-drag], controllers: %w[lc-sheet], events: %w[lc-sheet:beforeclose lc-sheet:exit]
     option :detents, "Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it",
       [ :fit, :large, %i[medium large] ]
     option :size, "Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours", Dialog.values(:size), default: nil

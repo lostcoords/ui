@@ -80,7 +80,7 @@ module DocsTheming
     Setting.new("Docs shell", "--lc-docs-shell-contents-width", "11rem", "Width of the contents column, from xl"),
     Setting.new("Sheet", "--lc-sheet-bg", "var(--popover)", "Fill of a sheet; on a phone, --background"),
     Setting.new("Sheet", "--lc-sheet-radius", "2.25rem", "Top corners of a sheet on a phone"),
-    Setting.new("Sheet", "--lc-snap-sheet-*", nil, "Visible height of a snap sheet at each rest: --lc-snap-sheet-peek for data-snap=\"peek\""),
+    Setting.new("Snap sheet", "--lc-snap-sheet-*", "6rem, 50dvh, the screen less its top edge", "Visible height at each rest, in a length: --lc-snap-sheet-peek, --lc-snap-sheet-half and --lc-snap-sheet-full"),
     Setting.new("Dock", "--lc-dock-size", "4rem", "Height of the dock and its action"),
     Setting.new("Dock", "--lc-dock-bottom", "0.75rem or the safe area", "Distance from the bottom of the screen"),
     Setting.new("Dock", "--lc-dock-edge", "1rem or the safe area", "Distance from the sides of the screen"),

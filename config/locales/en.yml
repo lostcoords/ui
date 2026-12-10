@@ -37,6 +37,8 @@ en:
       sheet:
         expand: "Expand"
         collapse: "Collapse"
+      snap_sheet:
+        resize: "Resize the sheet"
       toast:
         dismiss: "Dismiss"
         undo: "Undo"
