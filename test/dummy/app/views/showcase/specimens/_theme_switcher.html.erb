@@ -1,0 +1,6 @@
+<%# In the layout's <head>, before the stylesheet: the stored choice applies before the first paint. %>
+<%= lc_theme_script storage_key: "lostcoords-ui:theme" %>
+<%= lc_stack gap: :inset, class: "items-center" do %>
+  <%= lc_theme_switcher data: { lc_transition_name: "theme-switcher" } %>
+  <%= lc_theme_switcher icon_only: true %>
+<% end %>

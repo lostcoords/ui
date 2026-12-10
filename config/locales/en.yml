@@ -110,3 +110,8 @@ en:
         selected:
           one: "%{count} selected"
           other: "%{count} selected"
+      theme:
+        label: "Theme"
+        system: "System"
+        light: "Light"
+        dark: "Dark"

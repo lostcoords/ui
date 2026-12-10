@@ -30,8 +30,20 @@
   <% end %>
   <%= lc_section title: "Switch themes", id: "dark-mode", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Set <code>data-theme="dark"</code> on <code>&lt;html&gt;</code> for dark mode and Tailwind's <code>dark:</code> variant. Remove it for light mode. Your app controls the switch and saved preference.
+      The dark theme and Tailwind's <code>dark:</code> variant follow <code>data-theme="dark"</code> on <code>&lt;html&gt;</code>. People choose light, dark or system, which follows the device's appearance. Put <code>lc_theme_script</code> in the layout's head, before the stylesheet: it applies the stored choice before the page first paints, so a dark page never flashes white. <code>lc_theme_switcher</code> renders the choice as three radios.
     <% end %>
+    <%= render "showcase/source_code", source: DocsTheming::SWITCH, id: "theme-switch", label: "Theme script and switcher" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A choice applies at once, with no transitions running while the page changes color, and is saved in the browser under <code>storage_key:</code> (<code>"lostcoords_ui:theme"</code> by default). <code>&lt;html&gt;</code> keeps <code>data-theme</code> (<code>light</code> or <code>dark</code>) and <code>data-lc-theme-choice</code> through Turbo visits and morphs, and every switcher on the page shows the current choice. While the choice is system, the page follows the device's appearance as it changes. Another tab's choice applies too. The kit writes an attribute only when its value changes, so a <code>data-theme</code> your server renders costs nothing.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      To keep the choice on your server, listen for <code>lc-theme:change</code>, which has <code>{ choice, theme }</code>. Pass the saved choice back to <code>lc_theme_script(choice:)</code> and <code>lc_theme_switcher(value:)</code>, and it wins over the browser's. The script takes the request's Content Security Policy nonce.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTheming::SAVE, language: :javascript, id: "theme-save", label: "Save the choice on the server" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      For a control of your own, such as a menu item or one button, call <code>setTheme</code>.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTheming::OWN_SWITCH, language: :javascript, id: "theme-own-switch", label: "A switch of your own" %>
   <% end %>
   <%= lc_section title: "Stack surfaces", id: "surfaces", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>

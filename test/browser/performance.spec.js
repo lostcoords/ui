@@ -305,6 +305,16 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 4100,
   },
+  // A new theme restyles every element by design; what it costs past that is a layout.
+  {
+    name: "The theme switches",
+    path: "components/theme",
+    target: (page) =>
+      page.locator("main [data-lc-theme-switcher] label").filter({ hasText: "Dark" }).first(),
+    act: "click",
+    shown: (page) => page.locator("html[data-theme=dark]"),
+    layouts: 0,
+  },
   // Opening the picker lays out its catalog's first sections to place the panel and the current
   // tab; ten is what it costs today, and a lower count is a welcome change to this number.
   {

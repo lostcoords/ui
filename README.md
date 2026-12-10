@@ -87,8 +87,7 @@ that 0.18.0 renamed raises with its replacement.
 ### Theming
 
 Colours use [shadcn/ui](https://ui.shadcn.com/docs/theming) names, so a shadcn or tweakcn theme
-drops in. Set `data-theme="dark"` on `<html>` for dark mode; your app owns the switch and the saved
-preference. Override any of these after the import:
+drops in. Dark mode is `data-theme="dark"` on `<html>`. Override any of these after the import:
 
 ```css
 :root {
@@ -100,6 +99,26 @@ html[data-theme="dark"] {
   --primary: oklch(75% 0.14 155);
 }
 ```
+
+People choose light, dark or system (the device's appearance) with `lc_theme_switcher`, and
+`lc_theme_script` applies the stored choice before the first paint:
+
+```erb
+<%# in <head>, before the stylesheet %>
+<%= lc_theme_script %>
+
+<%= lc_theme_switcher %>
+```
+
+The switcher is a segmented `lc_toggle_group` of native radios (`icon_only: true` for a header).
+A choice applies with no transition running while the colours change, is stored in
+`localStorage` (`storage_key:`, `"lostcoords_ui:theme"` by default) and dispatches
+`lc-theme:change` with `{ choice, theme }` from the switcher, for an app that also saves it on
+the server; `lc_theme_script(choice:)` and `lc_theme_switcher(value:)` take the saved choice
+back. While the choice is system the page follows the device. `<html>` keeps `data-theme`
+(`light` or `dark`) and `data-lc-theme-choice` through Turbo visits and morphs, and the kit
+writes either only when it changes. A control of your own calls `setTheme("dark")` from
+`lostcoords/ui/helpers/theme`. The script takes the request's CSP nonce.
 
 The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12`
 ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps.
@@ -133,9 +152,9 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | | helpers |
 | --- | --- |
 | Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
-| Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker` |
-| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group` with `lc_list_row`, `lc_list_choice` and `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll` |
-| Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager` |
+| Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher` |
+| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll` |
+| Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag` |
 | Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
 
@@ -419,6 +438,23 @@ reloads that often, all from one timer. It waits while the tab is hidden, the br
 modal dialog is open over it, or it holds an open dialog, an open popover or the field the person
 is typing in, and reloads once when that ends. With `refresh: :morph`, what it holds keeps its focus
 and state.
+
+### View transitions
+
+```erb
+<%# in <head> %>
+<%= lc_view_transition_meta_tag %>
+
+<%= link_to project_path(project) do %>
+  <h3 data-lc-transition-name="project-<%= project.id %>"><%= project.name %></h3>
+<% end %>
+```
+
+Turbo runs each visit in a view transition, and the page crossfades; under reduced motion it cuts.
+An element with `data-lc-transition-name` moves into the element of the same name on the next
+page. The kit names it only while Turbo captures a page, only while it is on screen (on the new
+page, where Turbo is about to scroll it) and only the first of each name, and takes the names away
+once the visit ends. Nothing patches the DOM.
 
 ## The contract
 

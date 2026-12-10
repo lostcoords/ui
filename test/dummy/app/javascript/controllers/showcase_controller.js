@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
+import { resolveTheme, setTheme } from "lostcoords/ui/helpers/theme"
 
 const PALETTE_KEY = "lostcoords-ui:palette"
-const THEME_KEY = "lostcoords-ui:theme"
 
 export default class extends Controller {
   static targets = [
@@ -16,20 +16,19 @@ export default class extends Controller {
 
   connect() {
     this.onStorage = (event) => {
-      if (event.key === THEME_KEY || event.key === null) this.applyTheme(event.newValue)
       if (event.key === PALETTE_KEY || event.key === null) this.applyPalette(event.newValue)
     }
     window.addEventListener("storage", this.onStorage)
-    this.media = matchMedia("(prefers-color-scheme: dark)")
-    this.onSystemTheme = () => this.applyTheme(localStorage.getItem(THEME_KEY))
-    this.media.addEventListener("change", this.onSystemTheme)
+    // The kit keeps the theme (lc_theme_script in the layout); the header's button follows it.
+    this.onTheme = () => this.showTheme()
+    document.addEventListener("lc-theme:change", this.onTheme)
     this.applyPalette(localStorage.getItem(PALETTE_KEY))
-    this.onSystemTheme()
+    this.showTheme()
   }
 
   disconnect() {
     window.removeEventListener("storage", this.onStorage)
-    this.media.removeEventListener("change", this.onSystemTheme)
+    document.removeEventListener("lc-theme:change", this.onTheme)
   }
 
   preventExampleSubmit(event) {
@@ -38,9 +37,7 @@ export default class extends Controller {
   }
 
   toggleTheme() {
-    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"
-    localStorage.setItem(THEME_KEY, theme)
-    this.applyTheme(theme)
+    setTheme(resolveTheme() === "dark" ? "light" : "dark")
   }
 
   choosePalette({ detail: { id } }) {
@@ -68,10 +65,8 @@ export default class extends Controller {
     event.currentTarget.querySelector("[data-save-status]").hidden = false
   }
 
-  applyTheme(theme) {
-    const dark = theme === "dark" || (!theme && this.media.matches)
-    if (dark) document.documentElement.dataset.theme = "dark"
-    else delete document.documentElement.dataset.theme
+  showTheme() {
+    const dark = document.documentElement.dataset.theme === "dark"
     for (const button of this.themeTargets) {
       button.setAttribute("aria-pressed", String(dark))
       button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme")

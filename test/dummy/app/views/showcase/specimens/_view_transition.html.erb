@@ -1,0 +1,9 @@
+<%# In the layout's <head>: Turbo runs each visit in a view transition. %>
+<%= lc_view_transition_meta_tag %>
+<%= lc_card class: "max-w-xs" do %>
+  <%= lc_stack gap: :related do %>
+    <%= lc_heading "Theme switcher", level: 3, size: :subheading, data: { lc_transition_name: "theme-switcher" } %>
+    <%= lc_text "This heading moves into the switcher of the same name on the next page.", size: :small, tone: :muted %>
+    <%= lc_link "Open the theme switcher", "/components/theme" %>
+  <% end %>
+<% end %>

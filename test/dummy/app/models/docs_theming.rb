@@ -24,6 +24,34 @@ module DocsTheming
     }
   CSS
 
+  SWITCH = <<~ERB.strip.freeze
+    <%# app/views/layouts/application.html.erb, in <head> before the stylesheet %>
+    <%= lc_theme_script %>
+
+    <%# where people choose %>
+    <%= lc_theme_switcher %>
+  ERB
+  SAVE = <<~JS.strip.freeze
+    // A choice made in a switcher comes from the switcher; the device's appearance and other tabs
+    // change the theme from the document.
+    document.addEventListener("lc-theme:change", ({ target, detail: { choice } }) => {
+      if (target === document) return
+      const body = new FormData()
+      body.append("theme", choice)
+      fetch("/settings/theme", {
+        method: "PATCH",
+        body,
+        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content },
+      })
+    })
+  JS
+  OWN_SWITCH = <<~JS.strip.freeze
+    import { resolveTheme, setTheme } from "lostcoords/ui/helpers/theme"
+
+    // One button that flips between light and dark
+    setTheme(resolveTheme() === "dark" ? "light" : "dark")
+  JS
+
   Setting = DocsFoundations::Token
 
   # Every component's own --lc-* setting. Theme-wide ones are on the foundations page
