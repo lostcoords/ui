@@ -2,6 +2,151 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.22.0
+
+Forms that check themselves on the server, requests that say when they fail, a page's modules in
+one round trip, about thirty new components and behaviours, and a small core: `import
+"lostcoords/ui"` is 14.8 KB gzipped, from 23.8 KB in 0.21.1, and loads each feature the first time
+its markup is on the page. Every new interaction has a work budget in the performance spec, and four
+new guides (Forms, Requests, Turbo, Testing your app) and a Browser support page explain them.
+
+### Upgrade
+
+- **The floor for Firefox rises from 121 to 128.** Tailwind v4, which every kit app is built with,
+  supports Firefox 128 and later, and the kit's popovers and `@property` rules never worked before
+  that. Safari stays at 17.5 and Chrome at 122. The floor is now data,
+  `Lostcoords::Ui::BROWSERS` (`{ safari: 17.5, chrome: 122, firefox: 128, opera: 108, ie: false }`),
+  published in `contract.json` and `api.json`: pass it to Rails with
+  `allow_browser versions: Lostcoords::Ui::BROWSERS`. Rails' `:modern` also lets in Safari 17.2 to
+  17.4, Chrome 120 and 121, Firefox 121 to 127 and Opera 106 and 107, which the kit doesn't support.
+- **The kit pins its modules by name**, so a `pin` of yours for a kit module now wins, with its own
+  `preload:` and `to:`; importmap-rails 2.2 laid every `pin_all_from` over it.
+- **A system test that uses a lazily loaded feature waits for it**:
+  `await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))`, or Capybara's
+  `evaluate_async_script` with the same call. Tooltips, collapsibles, validation, unsaved changes,
+  polling, theme, view transitions, autosubmit, optimistic forms, tag inputs, resend buttons, in-view
+  marks, hotkeys and the confirm dialog load the first time their markup is on the page; a press on it
+  while its module loads is held, not lost.
+- **To load a page's modules at once**, replace `javascript_importmap_tags` with the four lines in the
+  README's "Load a page's modules at once" (`lc_module_preload_tags` in the head,
+  `lc_controller_preload_tags` at the end of the body). Optional: without them the page loads as
+  before.
+- `lc_theme_script` writes `data-theme="light"` rather than removing the attribute.
+- Nothing is removed. `bin/contract-check` now holds every name 0.21.1 published, the JavaScript an
+  app may import included.
+
+### Requests and forms
+
+- **Requests.** The link, form or frame whose Turbo request is in flight carries `data-lc-pending`,
+  which `lc-pending:` styles. `lc_toast_region(requests: true)` answers a failed form, frame or visit
+  (a 5xx or no answer) with one toast with Retry, keeps the screen and what was typed, says when the
+  browser is offline, and dispatches a cancelable `lc-request:failed`. Kit frames that show their own
+  failure (lazy frames, polled frames, combobox results) don't raise it too.
+- **`lc_form_with auto_submit:`** sends a form through Turbo as it changes, one request at a time,
+  keeping the focused field through the morph. **`optimistic:`** sets attributes as a form submits and
+  puts them back, with a toast, if it fails.
+- **Live validation.** `lc_form_with(validate: true)` checks a field on the server as a person leaves
+  it (or as they type, `validate: :input`) and morphs in only that field, keeping its value, focus and
+  caret; the action returns early with `lc_validating?(@record)`, errors show only for fields the
+  person changed, a new error is said once politely, and the error summary drops what is fixed. Needs
+  Turbo 8.0.18 or later.
+- **Unsaved changes and drafts.** `warn_unsaved:` asks before a page with unsaved changes unloads or
+  makes a Turbo visit; `draft:` brings the changes back after Back or a reload, never a password or a
+  file. A combobox's choice and a tag input's tags count as changes and come back with their label
+  and chips.
+- **`lc_combobox`** suggests options as the person types, filtered in the browser from `choices:` (a
+  native select without JavaScript) or loaded from `src:` into a Turbo frame the server answers with
+  `lc_combobox_results` and `lc_combobox_option`: the ARIA combobox, Japanese IME aware, with
+  `free_text:`, `multiple:` chips and `form.combobox`.
+- **`lc_form_steps` and `lc_stepper`**: one fieldset at a time, each checked with the browser's
+  validation before the next; without JavaScript it is one long form.
+- **`lc_avatar_upload` and `form.avatar_upload`** crop a picked or dropped photo in the avatar's shape
+  and upload the crop, through Active Storage's direct upload too.
+- **`lc_tag_input`** (and `form.tag_input`) turns Enter, a comma or a pasted list into chips that each
+  submit `name[]`, over a comma-separated field that works without JavaScript.
+- **`lc_rating`** (and `form.rating`) chooses stars with native radios, or shows "4.5 out of 5".
+- **Date inputs.** `lc_input`'s date and time fields take a `Date` or `Time`, mark a value outside
+  `min:` and `max:`, show their focus ring in Safari, and `format: :long` writes the value out in the
+  page's locale (2026年12月10日). `form.field` names its control once inside a `namespace:`.
+
+### Loading, lists and tables
+
+- **`lc_lazy_frame`** loads a turbo-frame as it reaches the screen behind skeleton lines, offers Try
+  again when it fails, and links to its `src:` without JavaScript. **`lc_infinite_scroll`** adds each
+  next page as the reader reaches the end, with a Load more link without JavaScript and Pagy's next
+  page taken as it is; it reads the count out, keeps its pages through Back and a refresh (taking a
+  refresh's new first page), and keeps keyboard focus on the page when a page loads under it.
+- **Polling.** A turbo-frame with `data-lc-poll="15s"` reloads from one shared timer that waits while
+  the tab is hidden, the browser is offline, a dialog is open or the person is typing in it.
+- **`lc_pagination`** numbers a list's pages from a Pagy object or `page:` and `pages:`, with previous
+  and next, gaps, `aria-current` and a short form in a narrow container.
+- **Tables.** `lc_table` yields a builder: `table.sort` headers link to the page sorted by their
+  column (`first: :desc` too), with `aria-sort` and an arrow; `table.select_all`, `table.select` and
+  `table.actions` add row checkboxes, Shift-click ranges, Escape to clear and a sticky bar that
+  announces the count and submits the selected ids. Selecting a row among 500 restyles only that row
+  and the bar.
+- **`lc_reorder`** puts a list in order by dragging a handle or from the keyboard, with
+  announcements, and sends the order as hidden fields or a Turbo submit.
+- **`lc_progress` and `lc_meter`** look the same in Chromium, WebKit and Firefox; a meter's fill
+  follows `low:`, `high:` and `optimum:`.
+- **`lc_carousel`** snaps through photos with previous, next and dots, and never moves on its own.
+
+### Navigation, Turbo and the page
+
+- **Theme.** `lc_theme_script` applies a stored light, dark or system choice before the first paint,
+  and `lc_theme_switcher` (also `variant: :menu`) switches it with no transition running; the choice
+  holds through Turbo visits and morphs, `lc-theme:change` lets the server save it, and a pair of
+  `theme-color` metas follows it.
+- **View transitions.** `lc_view_transition_meta_tag` and `data-lc-transition-name` move elements on
+  screen into elements of the same name on the next page.
+- **Dialogs and sheets** take `open:`, so one a Turbo frame delivers opens itself, closes cleanly and
+  comes back from Back closed, in Safari too.
+- **Hotkeys.** `data-lc-hotkey` presses a link or button from a key, a sequence or `Mod+k`, with
+  `aria-keyshortcuts`, and `?` opens `lc_hotkeys_dialog`, which lists them by group.
+- **`turbo_stream.lc_announce`** reads a stream update out to screen readers, and `lc_toast(undo:)`
+  renders an Undo button that submits through Turbo and says undo is available.
+- **Share, resend, recent searches and reveals.** `lc_copy_button share:` opens the share sheet and
+  copies where there is none; `available_at:` on `lc_button`/`lc_button_to` counts a resend down;
+  `lc_search history:` offers recent queries; `lc_reveal` and `data-lc-in-view-watch` mark what is on
+  screen from one shared IntersectionObserver.
+- **Small components.** `lc_kbd` shows ⌘ K on Apple platforms and Ctrl K elsewhere, `lc_separator`
+  draws a line across or down with an optional label, and `lc_collapsible group:` makes an accordion
+  from `<details name>`.
+- **`<html lang>` and `dir`.** A Turbo visit, Back or page-refresh morph no longer rewrites them with
+  the values they hold, which made Chrome restyle the whole page each time.
+
+### Faster
+
+- **Module preloads.** `lc_module_preload_tags` and `lc_controller_preload_tags` load a page's
+  modules in one round trip, everything `application.js` imports and the controllers the page names,
+  as data the kit's script reads, so they work under a per-request CSP nonce.
+- **Sheets and docks.** A phone sheet opens and follows a resize without restyling every element in
+  it, and a Turbo visit between pages with an `lc_dock` or a docked `lc_nav_list` leaves
+  `html[data-lc-dock]` as it was; 0.21 removed it and set it again twice, restyling the whole page each
+  time.
+- **The table of contents** no longer lays the page out when something else changes it as a section
+  crosses a line, such as an infinite list loading its next page.
+- **Work budgets.** The performance spec now holds every 0.22 interaction and pages of 60 copies of
+  each repeated component, which take no Stimulus controller per copy except carousels and comboboxes.
+
+### For apps and the kit's own checks
+
+- **Stylesheet check.** `assert_lc_stylesheet` (`require "lostcoords/ui/test/stylesheet_assertions"`)
+  and `bin/rails lostcoords_ui:check_stylesheet` hold an app's built stylesheet to the kit's rules: a
+  rule with no key, a `:has()` on the root that searches the page, and Tailwind's `group-has-*`,
+  `peer-has-*` and `group-aria-busy-*`, each with its fix. A rule an app keeps carries its reason in
+  `config.lostcoords_ui.stylesheet_allow`.
+- **JavaScript API.** The modules and exports an app may import are in the contract (`javascript` in
+  `/contract.json`, the README's JavaScript API section).
+- **Deprecations.** An option can be `deprecated` and warn, naming the release that removes it,
+  through `Rails.application.deprecators[:lostcoords_ui]`.
+- **Accessibility tables.** Each interactive component's page has a Keyboard and ARIA table, declared
+  on its module and published in `/api.json` as `accessibility`.
+- **Kit gates:** `bin/contract-check` against each release's stored contract, `bin/size-budget` for
+  the built CSS and JavaScript, `bin/host-check` to run the apps' tests against a checkout, house rules
+  that ask a reason for animating a size and refuse scroll listeners, and work budgets in Chromium's
+  trace for every component page.
+
 ## 0.21.1
 
 0.21.0 was tagged but never published: its release stopped at these checks. This is the first
