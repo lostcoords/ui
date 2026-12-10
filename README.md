@@ -766,11 +766,12 @@ once the visit ends. Nothing patches the DOM.
 ## The contract
 
 `Lostcoords::Ui::Contract.to_h` lists what an app may hook into: the classes and utilities, part
-slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events. Each component declares
-its own, a test holds the declarations to the names the source uses, and the list is published at
-[ui.lostcoords.com/contract.json](https://ui.lostcoords.com/contract.json). Every `--lc-*`
-variable in it has a row in the theming guide; the kit's own working values are named `--_lc-*`
-and stay out of it. An app checks itself against the version it has installed:
+slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events, and the JavaScript
+modules and exports an app may import (see [JavaScript API](#javascript-api)). Each component
+declares its own, a test holds the declarations to the names the source uses, and the list is
+published at [ui.lostcoords.com/contract.json](https://ui.lostcoords.com/contract.json). Every
+`--lc-*` variable in it has a row in the theming guide; the kit's own working values are named
+`--_lc-*` and stay out of it. An app checks itself against the version it has installed:
 
 ```ruby
 # test/lib/ui_contract_test.rb
@@ -802,6 +803,40 @@ deprecated and will be removed in lostcoords-ui 0.23.0; use size: :sm" through
 setting (`:raise` in tests, say) applies to it. The contract lists each one under `deprecations`
 (none yet). In the release it names, the line becomes `removed :size, "use size: :sm", "0.23.0",
 value: :xs`, and the option raises with that message.
+
+## JavaScript API
+
+`import "lostcoords/ui"` is all most apps need. An app's own controllers may also import the
+modules below, by these names. They are in the contract (`javascript` in `/contract.json`), so a
+release keeps each until a breaking release removes it. Every other module under
+`lostcoords/ui/helpers`, and every other export of these, is the kit's own and may change in any
+release.
+
+```js
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
+```
+
+| Module | Exports |
+| --- | --- |
+| `lostcoords/ui` | `started()`: resolves once every behaviour the page has asked for has started, which a system test waits for |
+| `lostcoords/ui/helpers/announce` | `announce(text, politeness = "polite")`: says text to screen readers |
+| `lostcoords/ui/helpers/catalog_picker` | `CatalogPicker`: a Stimulus controller to extend for a picker over a catalog too long to render with the page |
+| `lostcoords/ui/helpers/collapsible` | `delegateCollapsibles()`: starts collapsibles, for an app that doesn't `import "lostcoords/ui"` |
+| `lostcoords/ui/helpers/confirm` | `confirm(message, element, submitter)` for `Turbo.config.forms.confirm`, and `ask(message, { description, accept, destructive, anchor })`, which resolves to whether the person accepted |
+| `lostcoords/ui/helpers/copy` | `delegateCopy()`: starts copy buttons, for an app that doesn't `import "lostcoords/ui"` |
+| `lostcoords/ui/helpers/dialog` | `openDialog(dialog, { anchor })`, `closeDialog(dialog, returnValue)`, `showDialog(dialog)`, `registerDialog(dialog, { close, restoreFocus })` for a dialog something else shows, and `anchorDialog(dialog, anchor)` |
+| `lostcoords/ui/helpers/disabled` | `guardDisabled()`: a click on an `aria-disabled` control does nothing, for an app that doesn't `import "lostcoords/ui"` |
+| `lostcoords/ui/helpers/dismiss_stack` | `registerDismissable({ element, close, ... })`: Escape, Back and a press outside close it, topmost first |
+| `lostcoords/ui/helpers/drag` | `sheetDuration(element)`: the sheet beat in milliseconds, 0 under reduced motion |
+| `lostcoords/ui/helpers/floating_panel` | `FloatingPanel`: a Stimulus controller to extend for a trigger and a popover panel placed beside it |
+| `lostcoords/ui/helpers/focus` | `currentOpener(overlay)`, `returnFocus(opener, overlay)` and `settleFocus()`, for focus around an overlay of an app's own |
+| `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)`: keeps attributes through a Turbo morph; returns the release |
+| `lostcoords/ui/helpers/place` | `place(panel, anchor, options)`: places a popover beside its anchor; returns the release |
+| `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()` and `resolveTheme(choice)`: the theme switcher's choice, applied and read |
+| `lostcoords/ui/helpers/tooltip` | `delegateTooltips()`: starts tooltips, for an app that doesn't `import "lostcoords/ui"` |
+| `lostcoords/ui/helpers/top_layer` | `showPopover(element)` and `hidePopover(element)`, which do nothing when it is already so or off the page |
+| `lostcoords/ui/helpers/viewport` | `isSheetViewport()`: below the `sm` breakpoint, where a dialog is a sheet; `prefersReducedMotion()` |
 
 ## Check your stylesheet
 

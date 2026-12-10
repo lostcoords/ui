@@ -45,9 +45,10 @@ module ContractCheck
     def path(release) = "#{DIRECTORY}/#{release}.json"
     def read(release) = JSON.parse(File.read(snapshots.fetch(release)))
 
+    # Each list's names, the JavaScript exports among them (Lostcoords::Ui::Contract.names).
     def gone(release)
-      published = read(release)
-      Ui::Component::KINDS.flat_map { |kind| (published.fetch(kind.to_s, []) - current.fetch(kind.to_s)).map { |name| "  #{kind}: #{name}" } }
+      now = Ui::Contract.names(current)
+      Ui::Contract.names(read(release)).flat_map { |kind, names| (names - now.fetch(kind)).map { |name| "  #{kind}: #{name}" } }
     end
 
     # Against the last release before this version, a breaking version may remove names; against this

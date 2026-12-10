@@ -3,6 +3,16 @@ require "test_helper"
 class ReadmeTest < ActiveSupport::TestCase
   README = File.read(File.expand_path("../README.md", __dir__))
 
+  test "the README's JavaScript API lists each module and name the contract does" do
+    section = README[/^## JavaScript API\n(.*?)^## /m, 1]
+    assert section, "the README has a JavaScript API section"
+    rows = section.scan(/^\| `([^`]+)` \| (.*) \|$/).to_h
+    assert_equal Lostcoords::Ui::Contract.javascript.keys.sort, rows.keys.sort
+    Lostcoords::Ui::Contract.javascript.each do |path, names|
+      assert_equal [], names.reject { |name| rows[path].include?("`#{name}") }, "#{path}'s row names each export"
+    end
+  end
+
   test "the README install line names the current minor version" do
     line = README[/^gem "lostcoords-ui", "(~> [\d.]+)"$/, 1]
     assert line, "the README's Install section has a gem line with a ~> constraint"

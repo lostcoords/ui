@@ -17,7 +17,7 @@
 
   <%= lc_section title: "Check what you use from the kit", id: "contract", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      The kit's contract lists every name an app may hook into: classes, variants, part slots, <code>--lc-*</code> variables, <code>data-lc-*</code> attributes, controllers and events. It is published at <%= lc_link "/contract.json", contract_path(format: :json) %>. <code>assert_lc_contract</code> reads your <code>app/</code> folder and fails on each <code>lc-*</code> class, variable, attribute or event that the installed version doesn't list, with the file and line.
+      The kit's contract lists every name an app may hook into: classes, variants, part slots, <code>--lc-*</code> variables, <code>data-lc-*</code> attributes, controllers and events, and the JavaScript modules an app may import with the names each exports. It is published at <%= lc_link "/contract.json", contract_path(format: :json) %>. <code>assert_lc_contract</code> reads your <code>app/</code> folder and fails on each <code>lc-*</code> class, variable, attribute or event that the installed version doesn't list, with the file and line.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::CONTRACT, language: :ruby, id: "testing-contract", label: "Contract test" %>
     <%= lc_text size: :small, tone: :muted do %>

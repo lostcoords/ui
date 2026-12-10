@@ -26,6 +26,21 @@ module Lostcoords::Ui
       assert_equal [], unstyled.sort
     end
 
+    # An app imports these by name, from the path the engine's importmap pins.
+    test "each JavaScript name the contract lists is what its module exports" do
+      Contract.javascript.each do |path, names|
+        file = Engine.root.join("app/javascript", path == "lostcoords/ui" ? "lostcoords/ui/index.js" : "#{path}.js")
+        assert file.exist?, "#{path} is no module of the kit's"
+        assert_equal [], names - Source.exports(File.read(file)), "names #{path} doesn't export"
+      end
+    end
+
+    test "a module's exports are names bin/contract-check holds to, and an older contract has none" do
+      assert_includes Contract.names["javascript"], "keepThroughMorph from lostcoords/ui/helpers/morph"
+      assert_includes Contract.names(JSON.parse(Contract.to_json))["javascript"], "started from lostcoords/ui"
+      assert_equal [], Contract.names("classes" => %w[lc-button])["javascript"]
+    end
+
     test "the docs app uses only what the kit publishes" do
       assert_lc_contract(root: Rails.root, allow: DOCS_OWN)
     end
@@ -70,6 +85,13 @@ module Lostcoords::Ui
           names.map { |name| "#{identifier}:#{name}" }
         end
         (own + javascript.scan(/"(lc(?:-[a-z-]+)?:[a-z-]+)"/).flatten).uniq.sort
+      end
+
+      # The names a module exports: its declarations and its export lists, `a as b` as b.
+      def exports(source)
+        declared = source.scan(/^export (?:async )?(?:function\*?|class|const|let|var) (\w+)/).flatten
+        listed = source.scan(/^export \{([^}]*)\}/).flatten.flat_map { |list| list.split(",").map { |name| name.split(/\s+as\s+/).last.strip } }
+        (declared + listed).reject(&:empty?)
       end
 
       # Ruby without the components' declared lists, so a declaration never counts as a use.

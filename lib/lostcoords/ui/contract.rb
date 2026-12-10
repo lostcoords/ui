@@ -2,16 +2,51 @@ require "json"
 
 module Lostcoords::Ui
   # What an app may hook into from its own markup, CSS and JavaScript: the kit's classes and
-  # utilities, part slots, --lc-* variables, data-lc-* attributes, controllers and events. It is the
-  # surface every component declares (Lostcoords::Ui::Component), which a test holds to the names
-  # the source uses, and the docs publish it at /contract.json. An app checks itself against it
-  # with assert_lc_contract (lostcoords/ui/test/contract_assertions).
+  # utilities, part slots, --lc-* variables, data-lc-* attributes, controllers and events, and the
+  # JavaScript modules it may import. It is the surface every component declares
+  # (Lostcoords::Ui::Component), which a test holds to the names the source uses, and the docs
+  # publish it at /contract.json. An app checks itself against it with assert_lc_contract
+  # (lostcoords/ui/test/contract_assertions).
   module Contract
     extend self
 
+    # The modules an app may import and the names each exports for it: what the docs and the README
+    # tell apps to use, and what the apps import today. A test holds each name to its module's
+    # exports. Every other module and export is the kit's own, and may change in any release.
+    JAVASCRIPT = {
+      "lostcoords/ui" => %w[started],
+      "lostcoords/ui/helpers/announce" => %w[announce],
+      "lostcoords/ui/helpers/catalog_picker" => %w[CatalogPicker],
+      "lostcoords/ui/helpers/collapsible" => %w[delegateCollapsibles],
+      "lostcoords/ui/helpers/confirm" => %w[ask confirm],
+      "lostcoords/ui/helpers/copy" => %w[delegateCopy],
+      "lostcoords/ui/helpers/dialog" => %w[anchorDialog closeDialog openDialog registerDialog showDialog],
+      "lostcoords/ui/helpers/disabled" => %w[guardDisabled],
+      "lostcoords/ui/helpers/dismiss_stack" => %w[registerDismissable],
+      "lostcoords/ui/helpers/drag" => %w[sheetDuration],
+      "lostcoords/ui/helpers/floating_panel" => %w[FloatingPanel],
+      "lostcoords/ui/helpers/focus" => %w[currentOpener returnFocus settleFocus],
+      "lostcoords/ui/helpers/morph" => %w[keepThroughMorph],
+      "lostcoords/ui/helpers/place" => %w[place],
+      "lostcoords/ui/helpers/theme" => %w[resolveTheme setTheme themeChoice],
+      "lostcoords/ui/helpers/tooltip" => %w[delegateTooltips],
+      "lostcoords/ui/helpers/top_layer" => %w[hidePopover showPopover],
+      "lostcoords/ui/helpers/viewport" => %w[isSheetViewport prefersReducedMotion]
+    }.transform_values(&:freeze).freeze
+
     # The names of each kind, and the options that still work but warn, each with the release that
     # removes it.
-    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(deprecations: Component.deprecations)
+    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, deprecations: Component.deprecations)
+
+    def javascript = JAVASCRIPT
+
+    # Every name a contract publishes, by list: to_h, or a release's contract.json as JSON reads it.
+    # A module's export is "openDialog from lostcoords/ui/helpers/dialog".
+    def names(contract = to_h)
+      contract = contract.transform_keys(&:to_s)
+      exports = contract.fetch("javascript", {}).flat_map { |path, names| names.map { |name| "#{name} from #{path}" } }
+      Component::KINDS.to_h { |kind| [ kind.to_s, contract.fetch(kind.to_s, []) ] }.merge("javascript" => exports)
+    end
 
     def to_json(*) = JSON.pretty_generate(to_h) + "\n"
 
