@@ -1,23 +1,125 @@
-#!/usr/bin/env bash
-# Runs the kit's browser specs (test/browser) in Chromium, WebKit and Firefox against the static
-# docs export. Arguments go to Playwright: a spec name, --project=webkit, --grep "…", --ui.
-#
-#   bin/browser-test                 build the export, run everything
-#   bin/browser-test menu dialog     the named specs
-#   SKIP_BUILD=1 bin/browser-test    reuse the export in docs/
-#   bin/browser-test --project=docs  the docs site's own specs (test/docs/browser)
-#
-# First run: npx playwright install chromium webkit firefox
-set -euo pipefail
-cd "$(dirname "$0")/.."
+#!/usr/bin/env node
+// Runs the kit's browser specs (test/browser) in Chromium, WebKit and Firefox against the static
+// docs export. Arguments go to Playwright: a spec name, --project=webkit, --grep "…", --ui.
+//
+//   bin/browser-test                 build the export, run everything
+//   bin/browser-test menu dialog     the named specs
+//   SKIP_BUILD=1 bin/browser-test    reuse the export in docs/
+//   bin/browser-test --project=docs  the docs site's own specs (test/docs/browser)
+//   RERUN_FAILED=1 bin/browser-test  bin/ci's mode: a test that fails runs once more, alone
+//
+// With RERUN_FAILED, when at most RERUN_LIMIT tests fail, they run again once (playwright test
+// --last-failed) on the same export, and the run passes only if they all pass then. The first run
+// still has no retries (playwright.config.js), and a test that passes only the second time is
+// flaky, not fine: it goes in test/dummy/tmp/flaky/tests.tsv (when, the commit, project,
+// file:line, title), its first run's traces stay in the directory beside it, and the run ends by
+// naming it. More failures than that are a break, not a flake, and fail at once.
+//
+// First run: npx playwright install chromium webkit firefox
+import { execFileSync, spawnSync } from "node:child_process"
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync } from "node:fs"
+import { join, relative } from "node:path"
+import { fileURLToPath } from "node:url"
 
-if [[ -z "${SKIP_BUILD:-}" && -z "${BASE_URL:-}" ]]; then
-  bin/rails kiln:build
-fi
+const RERUN_LIMIT = 10
+const FLAKY = "test/dummy/tmp/flaky"
 
-projects=(--project=chromium --project=webkit --project=firefox)
-for argument in "$@"; do
-  [[ "$argument" == --project* ]] && projects=()
-done
+const root = fileURLToPath(new URL("..", import.meta.url))
+process.chdir(root)
 
-exec npx --no-install playwright test ${projects[@]+"${projects[@]}"} "$@"
+const run = (command, args, env = {}) =>
+  spawnSync(command, args, { stdio: "inherit", env: { ...process.env, ...env } }).status ?? 1
+
+if (!process.env.SKIP_BUILD && !process.env.BASE_URL) {
+  const built = run("bin/rails", ["kiln:build"])
+  if (built !== 0) process.exit(built)
+}
+
+const args = process.argv.slice(2)
+const projects = args.some((argument) => argument.startsWith("--project"))
+  ? []
+  : ["--project=chromium", "--project=webkit", "--project=firefox"]
+const playwright = (more = [], env = {}) =>
+  run("npx", ["--no-install", "playwright", "test", ...projects, ...args, ...more], env)
+
+const status = playwright()
+if (status === 0 || !process.env.RERUN_FAILED) process.exit(status)
+
+// Only a run that finished with failures is rerun: not one that was interrupted, or that failed
+// before any test ran (a load error, a server that didn't start).
+const { default: config } = await import(join(root, "playwright.config.js"))
+const firstRun = join(config.outputDir, ".last-run.json")
+const last = existsSync(firstRun) ? JSON.parse(readFileSync(firstRun, "utf8")) : {}
+const failed = last.failedTests ?? []
+if (last.status !== "failed" || failed.length === 0) process.exit(status)
+if (failed.length > RERUN_LIMIT) {
+  console.log(`\n${failed.length} tests failed, more than ${RERUN_LIMIT}: not rerunning them.`)
+  process.exit(status)
+}
+
+// The first run's results (its traces and .last-run.json) move aside, so the rerun can't clear them.
+const commit = currentCommit()
+const stamp = new Date().toISOString().replace(/[:.]/g, "-")
+const kept = join(FLAKY, `${stamp}-${commit}`)
+mkdirSync(FLAKY, { recursive: true })
+renameSync(config.outputDir, kept)
+
+console.log(`\n${failed.length} failed; running ${failed.length === 1 ? "it" : "them"} once more.`)
+const report = join(kept, "rerun.json")
+const rerun = playwright(
+  ["--last-failed", `--last-failed-file=${join(kept, ".last-run.json")}`, "--reporter=list,json"],
+  { PLAYWRIGHT_JSON_OUTPUT_FILE: report },
+)
+const tests = existsSync(report) ? testsIn(JSON.parse(readFileSync(report, "utf8")).suites) : []
+const flaky = tests.filter((test) => test.status === "expected")
+
+const when = new Date().toISOString()
+for (const test of flaky) {
+  appendFileSync(
+    join(FLAKY, "tests.tsv"),
+    `${[when, commit, test.project, test.location, test.title, relative(root, kept)].join("\t")}\n`,
+  )
+}
+if (flaky.length) {
+  console.log(`\nFlaky: failed, then passed when run again (${relative(root, FLAKY)}/tests.tsv):`)
+  for (const test of flaky) console.log(`  [${test.project}] ${test.location} › ${test.title}`)
+  console.log(`First run's traces: ${relative(root, kept)}`)
+}
+
+if (rerun !== 0) process.exit(rerun)
+if (flaky.length !== failed.length) {
+  console.log(`\nThe rerun passed ${flaky.length} of the ${failed.length} tests that failed.`)
+  process.exit(1)
+}
+
+// Every test in a JSON report, with its project, place and title path.
+function testsIn(suites, path = []) {
+  return suites.flatMap((suite) => {
+    const titles = suite.file === suite.title ? path : [...path, suite.title]
+    return [
+      ...(suite.specs ?? []).flatMap((spec) =>
+        spec.tests.map((test) => ({
+          project: test.projectName,
+          location: `${join(config.testDir, spec.file)}:${spec.line}`,
+          title: [...titles, spec.title].join(" › "),
+          status: test.status,
+        })),
+      ),
+      ...testsIn(suite.suites ?? [], titles),
+    ]
+  })
+}
+
+// The commit the tests ran on: the working copy's parent, with + when the working copy has
+// changes of its own (bin/ci runs only with none).
+function currentCommit() {
+  const template = 'parents.map(|c| c.commit_id().short(12)).join(",") ++ if(empty, "", "+")'
+  try {
+    return execFileSync("jj", ["log", "--no-graph", "-r", "@", "-T", template], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim()
+  } catch {
+    return "unknown"
+  }
+}

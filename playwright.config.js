@@ -16,7 +16,8 @@ export default defineConfig({
   outputDir: "test/dummy/tmp/browser-test",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  // No retries: a retry hides the race it was added for.
+  // No retries: a retry hides the race it was added for. bin/ci reruns a failure once
+  // (RERUN_FAILED=1 bin/browser-test), and a test that then passes is named as flaky, to fix.
   retries: 0,
   // WORKERS sets the count. Locally it is 4 by default, so a run leaves a shared machine room to
   // work; CI keeps Playwright's own default.

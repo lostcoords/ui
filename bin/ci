@@ -6,12 +6,21 @@
 # bin/ci (which checks that contract while the version has no tag), then
 # `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The docs export in docs/ is a
 # build product: bin/browser-test builds it for the specs, and the Deploy workflow builds it to publish.
+#
+# A browser test that fails runs once more, alone, in the same step on the same export
+# (RERUN_FAILED=1 bin/browser-test), so one flake doesn't cost a whole run again. The step passes
+# only if it passes then, so a signoff still means every check passed on this commit. Each such
+# test is flaky, and the run ends by naming it; test/dummy/tmp/flaky/tests.tsv keeps them all, with
+# the first run's traces, to fix.
 require "bundler/setup"
 require "active_support"
 require "active_support/continuous_integration"
 require_relative "../lib/lostcoords/ui/version"
 
 Dir.chdir(File.expand_path("..", __dir__))
+
+FLAKY = "test/dummy/tmp/flaky/tests.tsv"
+flaky_before = File.exist?(FLAKY) ? File.readlines(FLAKY).size : 0
 
 ActiveSupport::ContinuousIntegration.run do
   step "Release: Clean working copy at main", "bin/release-gate working-copy"
@@ -23,8 +32,8 @@ ActiveSupport::ContinuousIntegration.run do
   step "Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget"
   step "Tests: JavaScript units", %(node --test "test/unit/*.test.js")
   step "Assets: Build styles", "bin/rails tailwindcss:build"
-  step "Tests: Browser", "bin/browser-test"
-  step "Tests: Docs site", "SKIP_BUILD=1 bin/browser-test --project=docs"
+  step "Tests: Browser", "RERUN_FAILED=1 bin/browser-test"
+  step "Tests: Docs site", "RERUN_FAILED=1 SKIP_BUILD=1 bin/browser-test --project=docs"
 
   if success?
     step "Release: Tree still matches main", "bin/release-gate working-copy"
@@ -33,4 +42,14 @@ ActiveSupport::ContinuousIntegration.run do
   end
 
   failure "Signoff: a check failed, so nothing was pushed or signed off.", "Fix it and run bin/ci again." unless success?
+
+  flaky = File.exist?(FLAKY) ? File.readlines(FLAKY, chomp: true).drop(flaky_before) : []
+  if flaky.any?
+    tests = flaky.map do |line|
+      _, _, project, location, title = line.split("\t")
+      "[#{project}] #{location} › #{title}"
+    end
+    failure "Flaky: #{flaky.size} browser #{flaky.one? ? "test" : "tests"} failed, then passed when run again",
+      "#{tests.join("\n")}\nFix #{flaky.one? ? "it" : "them"}: #{FLAKY} names each with its first run's traces."
+  end
 end

@@ -981,7 +981,11 @@ bin/size-budget --verbose     # the built kit CSS and each module's JS against t
 bin/host-check --dry-run      # sagyocafe, wariwari and shirabe's lint and tests against this checkout
 ```
 
-`bin/ci` runs `bin/contract-check` and `bin/size-budget`. A release also writes its contract
+`bin/ci` runs `bin/contract-check` and `bin/size-budget`. Its browser steps run
+`RERUN_FAILED=1 bin/browser-test`: when at most ten tests fail, they run once more on the same commit,
+and the step passes only if they pass then. A test that passes only the second time is flaky. The run
+ends by naming it, and `test/dummy/tmp/flaky/tests.tsv` keeps it with its first run's traces, to fix.
+A release also writes its contract
 (`bin/contract-check --write`) and runs `bin/host-check`, which runs each app's `bin/lint` and tests
 (and with `--browser`, its system tests) against this checkout through a temporary Gemfile outside the app, so the app's files
 stay as they were. A size past its budget fails with the line to raise; raise it on purpose, in a
