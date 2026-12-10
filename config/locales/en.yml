@@ -81,6 +81,7 @@ en:
         copied: "Copied"
         retry: "Retry"
         error: "Could not copy. Select the text and copy it manually."
+        fallback: "Text to copy"
       emoji_picker:
         results: "%{count} emoji found"
         loading: "Loading emoji"

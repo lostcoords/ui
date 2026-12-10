@@ -81,6 +81,7 @@ ja:
         copied: "コピー済み"
         retry: "再試行"
         error: "コピーできませんでした。テキストを選択して手動でコピーしてください。"
+        fallback: "コピーするテキスト"
       emoji_picker:
         results: "%{count}件の絵文字"
         loading: "絵文字を読み込み中"

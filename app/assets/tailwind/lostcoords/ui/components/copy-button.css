@@ -4,15 +4,31 @@
    with the icon before it, so the button keeps the width of the widest state and its label swaps in
    place. Each new state rises and fades in (data-lc-copy-swap, which alternates to restart it). */
 @layer components.lc {
-  .lc-copy { display: inline-grid; }
+  /* One row: the button, and before it the fallback field once the clipboard has refused. */
+  .lc-copy {
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-items: center;
+    column-gap: --theme(--spacing-related inline);
+  }
+
   .lc-copy > .lc-button { display: inline-grid; }
 
   /* block: the root and its button fill the row, even in a flex or grid row that aligns its items to
-     the start. */
+     the start; the fallback field takes the row and leaves the button its own width. */
   .lc-copy--block {
     display: grid;
     inline-size: 100%;
+    grid-auto-columns: minmax(0, 1fr) auto;
   }
+
+  /* The text the clipboard refused, to copy by hand: as wide as a link needs, short of the screen. */
+  .lc-copy > [data-slot="copy-fallback"] {
+    inline-size: min(--spacing(64), 60vw);
+    text-overflow: ellipsis;
+  }
+
+  .lc-copy--block > [data-slot="copy-fallback"] { inline-size: 100%; }
 
   .lc-copy [data-slot="copy-content"] {
     display: inline-grid;

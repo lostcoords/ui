@@ -73,6 +73,17 @@ module Lostcoords::Ui
       assert_equal "Done", plain["data-copied"]
     end
 
+    test "a value has a hidden read-only field for the text the clipboard refuses, and a source none" do
+      root = fragment(view.lc_copy_button("Copy", value: "a", size: :sm)).at_css("[data-slot=copy-button]")
+      field = root.at_css("input[data-slot=copy-fallback]")
+
+      assert_equal %w[readonly hidden], %w[readonly hidden].select { |name| field.key?(name) }
+      assert_equal %w[lc-input lc-input--sm], field["class"].split
+      assert_equal "Text to copy", field["aria-label"]
+      assert_nil field["name"]
+      assert_nil fragment(view.lc_copy_button("Copy", source: "link")).at_css("[data-slot=copy-fallback]")
+    end
+
     test "block: fills the row with the button itself" do
       root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, block: true, variant: :primary)).at_css("[data-slot=copy-button]")
 

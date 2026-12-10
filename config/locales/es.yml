@@ -81,6 +81,7 @@ es:
         copied: "Copiado"
         retry: "Reintentar"
         error: "No se pudo copiar. Selecciona el texto y cópialo manualmente."
+        fallback: "Texto para copiar"
       emoji_picker:
         results: "%{count} emojis encontrados"
         loading: "Cargando emojis"

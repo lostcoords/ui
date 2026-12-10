@@ -12,9 +12,14 @@
 // shares (or doesn't) itself. The sheet is its own confirmation: once something was shared the
 // button stays idle and the root dispatches lc-copy:shared with { data }. Closing the sheet without
 // sharing (AbortError) is no failure and does nothing; any other refusal falls back to copying.
+//
+// Where the clipboard refuses, the text is left to copy by hand, as window.prompt once offered it:
+// the root's read-only field (data-slot="copy-fallback") shows it, focused and selected, until the
+// next press; a source: field is focused and selected instead, and other source text selected.
 // `import "lostcoords/ui"` calls delegateCopy; calling it again does nothing.
 
 const ROOT = '[data-slot="copy-button"]'
+const FALLBACK = '[data-slot="copy-fallback"]'
 
 // Per copy button, only once it has been pressed: the write in flight and the pending reset.
 const copies = new WeakMap()
@@ -28,9 +33,17 @@ export function delegateCopy() {
     const button = event.target.closest?.(`${ROOT} > button`)
     if (button) copy(button.parentElement, button)
   })
+  // The fallback field selects its text as it takes focus, and Enter in it submits no form.
+  document.addEventListener("focusin", ({ target }) => {
+    if (target.matches?.(FALLBACK)) target.select()
+  })
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target.matches?.(FALLBACK)) event.preventDefault()
+  })
   // A page Turbo kept for Back comes back as it was first shown, not mid-confirmation.
   document.addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
     for (const root of newBody.querySelectorAll(`${ROOT}:not([data-state="idle"])`)) reset(root)
+    for (const field of newBody.querySelectorAll(`${ROOT} > ${FALLBACK}`)) field.hidden = true
   })
 }
 
@@ -41,9 +54,12 @@ async function copy(root, button) {
 
   clearTimeout(state.resetting)
   reset(root)
+  const field = root.querySelector(`:scope > ${FALLBACK}`)
+  if (field) field.hidden = true
   const request = Symbol()
   state.request = request
   button.setAttribute("aria-busy", "true")
+  let text = null
 
   try {
     // The share sheet needs the click's activation, so it opens before anything is awaited.
@@ -59,12 +75,16 @@ async function copy(root, button) {
         return
       }
     }
-    let text = root.dataset.lcCopyValue ?? ""
-    if (root.hasAttribute("data-lc-copy-source")) {
-      const source = document.getElementById(root.dataset.lcCopySource)
-      if (!source) throw new Error("Copy source not found")
-      text = source.matches("input, textarea") ? source.value : source.textContent
-    }
+    const source = root.hasAttribute("data-lc-copy-source")
+      ? document.getElementById(root.dataset.lcCopySource)
+      : null
+    if (root.hasAttribute("data-lc-copy-source") && !source)
+      throw new Error("Copy source not found")
+    text = !source
+      ? (root.dataset.lcCopyValue ?? "")
+      : source.matches("input, textarea")
+        ? source.value
+        : source.textContent
     await navigator.clipboard.writeText(text)
     if (state.request !== request) return
     show(root, "copied")
@@ -74,6 +94,7 @@ async function copy(root, button) {
     if (state.request !== request) return
     show(root, "error")
     announce(root, "error")
+    if (text !== null) offer(root, text)
     dispatch(root, "lc-copy:error", { error })
   } finally {
     if (state.request === request) {
@@ -113,6 +134,27 @@ async function share(data) {
     return "shared"
   } catch (error) {
     return error?.name === "AbortError" ? "dismissed" : null
+  }
+}
+
+// Leaves the text the clipboard refused where the person can copy it: selected in its source, or in
+// the root's own field.
+function offer(root, text) {
+  const source = root.hasAttribute("data-lc-copy-source")
+    ? document.getElementById(root.dataset.lcCopySource)
+    : null
+  if (source?.matches("input, textarea")) {
+    source.focus()
+    source.select()
+  } else if (source) {
+    getSelection()?.selectAllChildren(source)
+  } else {
+    const field = root.querySelector(`:scope > ${FALLBACK}`)
+    if (!field) return
+    field.value = text
+    field.hidden = false
+    field.focus()
+    field.select()
   }
 }
 
