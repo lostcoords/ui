@@ -36,3 +36,26 @@ test.describe("a toggle button", () => {
     expect(outcome).toEqual({ submitted: false, hash: "" })
   })
 })
+
+test.describe("a toggle the server keeps", () => {
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/toggle")
+  })
+
+  test("It flips as its form submits and stays once saved", async ({ page }) => {
+    const chip = page.locator("#example-4").getByRole("button", { name: "Wants to go" })
+    await expect(chip).toHaveAttribute("aria-pressed", "false")
+    await chip.click()
+    await expect(chip).toHaveAttribute("aria-pressed", "true")
+    await expect(chip.locator("xpath=ancestor::form")).not.toHaveAttribute("aria-busy", "true")
+    await expect(chip).toHaveAttribute("aria-pressed", "true")
+  })
+
+  test("It flips back when the request fails, and a toast says so", async ({ page }) => {
+    const chip = page.locator("#example-4").getByRole("button", { name: "Notify me" })
+    await chip.click()
+    await expect(chip).toHaveAttribute("aria-pressed", "false")
+    await expect(page.locator("#example-4 [data-lc-request-toast]")).toBeVisible()
+    await expect(chip).toHaveAttribute("aria-pressed", "true")
+  })
+})

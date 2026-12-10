@@ -134,3 +134,45 @@ test.describe("a popover with several triggers", () => {
     await expect(panel(page)).toBeVisible()
   })
 })
+
+test.describe("one popover a list of cards shares", () => {
+  const panel = (page) => page.getByRole("dialog", { name: "Photo credit" })
+  const credit = (page, name) =>
+    page.getByRole("button", { name: `Photo credit for ${name}`, exact: true })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/popover")
+  })
+
+  test("It opens beside the card pressed, filled for it", async ({ page }) => {
+    await credit(page, "Glitch Coffee").click()
+    await expect(panel(page)).toHaveText("Photo by Ken Mori, CC BY-SA 4.0")
+    await expect(credit(page, "Glitch Coffee")).toHaveAttribute("aria-controls", /-credit$/)
+    const [box, trigger] = await Promise.all([
+      panel(page).boundingBox(),
+      credit(page, "Glitch Coffee").boundingBox(),
+    ])
+    expect(Math.abs(box.y - (trigger.y + trigger.height))).toBeLessThan(16)
+  })
+
+  test("Another card's button moves it there, and Escape hands focus back to that one", async ({
+    page,
+  }) => {
+    await credit(page, "Koffee Mameya").click()
+    await expect(panel(page)).toHaveText("Photo by Aiko Sato, CC BY 4.0")
+    await credit(page, "Bear Pond").click()
+    await expect(panel(page)).toHaveText("Photo by the café")
+    const [box, trigger] = await Promise.all([
+      panel(page).boundingBox(),
+      credit(page, "Bear Pond").boundingBox(),
+    ])
+    expect(Math.abs(box.y - (trigger.y + trigger.height))).toBeLessThan(16)
+    await page.keyboard.press("Escape")
+    await expect(panel(page)).toBeHidden()
+    await expect(credit(page, "Bear Pond")).toBeFocused()
+    await credit(page, "Bear Pond").click()
+    await expect(panel(page)).toBeVisible()
+    await credit(page, "Bear Pond").click()
+    await expect(panel(page)).toBeHidden()
+  })
+})

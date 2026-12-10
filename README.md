@@ -601,7 +601,8 @@ moves through the options.
 - **`lc_separator`** is an `<hr>`, or `role="separator"` when vertical (`orientation: :vertical`)
   or labelled; `decorative: true` draws the same line for the eye only.
 - **`lc_collapsible group: "faq"`** on several makes an accordion (`<details name>`): opening one
-  eases the open one shut.
+  eases the open one shut. `indicator: :chevron, indicator_position: :start` puts the chevron
+  before the title, pointing along the line while shut and down while open.
 - **`lc_carousel`** is a row that scrolls and snaps to each `carousel.slide`, with previous, next
   and a dot per slide, in the reading direction. It never moves on its own. A slide is
   `--lc-carousel-slide-size` of the row (100%), with `--lc-carousel-gap` between; each change
@@ -684,8 +685,9 @@ The browser's own `<progress>` and `<meter>`, named by the label above them, wit
 A progress bar takes `tone:` (`:success`, `:warning`, `:destructive`) and `size:`; without `value:` a
 stretch of fill sweeps across it, and holds still under reduced motion. A meter's `low:`, `high:`
 and `optimum:` are the browser's, and they colour the fill: success in the best range, warning
-beside it, destructive beyond. In forced colours every fill is Highlight. Hide the label with
-`label_attributes: { class: "lc-sr-only" }`.
+beside it, destructive beyond. In forced colours every fill is Highlight. `hide_label: true` leaves
+the label off the line, for a bar whose name its row already shows; a screen reader still names the
+bar by it.
 
 ### Overlays
 
@@ -760,6 +762,25 @@ import { isDrawnAsSheet, restingHeight } from "lostcoords/ui/helpers/snap_sheet"
 
 if (isDrawnAsSheet(sheet)) map.setPadding({ bottom: restingHeight(sheet) })
 ```
+
+`lc_menu` and `lc_popover` with `trigger: false` render only the panel, inside a host of yours
+that carries `data-controller="lc-menu"` (or `lc-popover`). `lc_menu_trigger_attributes(id)` and
+`lc_popover_trigger_attributes(id)` give any element the wiring the kit's own trigger gets, without
+an id, so one host and one panel serve a whole list. The panel opens beside the trigger pressed, or
+reached with Arrow Down, and moves to another trigger pressed while it is open;
+`lc-popover:before-open` (`lc-menu:before-open`) names it as `opener`, to fill the panel for it:
+
+```erb
+<div data-controller="lc-popover credits" data-action="lc-popover:before-open->credits#fill">
+  <% @places.each do |place| %>
+    <%= lc_icon_button "Photo credit", icon: "camera", **lc_popover_trigger_attributes("credit", data: { credit: place.credit }) %>
+  <% end %>
+  <%= lc_popover id: "credit", label: "Photo credit", trigger: false do %><p data-credits-target="text"></p><% end %>
+</div>
+```
+
+In a menu, `lc_menu_option shortcut: "s"` shows the key your page binds to the same action at the
+item's end, as `lc_kbd` draws it, and says it through `aria-keyshortcuts`; the kit doesn't bind it.
 
 ### Requests
 
@@ -871,7 +892,21 @@ box's top.
 ```
 
 - `lc_copy_button share:` opens the device's share sheet where the browser has one and copies the
-  URL where it doesn't. Sharing dispatches `lc-copy:shared`; closing the sheet is no error.
+  URL where it doesn't. Sharing dispatches `lc-copy:shared`; closing the sheet is no error. Just
+  before the sheet opens the button dispatches `lc-copy:before-share` with `{ data }`: add
+  `data.files`, such as a picture of a result your page has already drawn, and they go where the
+  browser can share files (elsewhere the text and link go alone); cancel it to share yourself.
+  `block: true` makes the button fill its row, `icon:` names the Heroicon it rests on, and
+  `icon_only: :narrow` shows only the icon below the `sm` breakpoint, its label still its name.
+  A labelled button holds the width of its longest label (idle, `copied_label:`, `error_label:`),
+  so keep those short; `copied_status:` is what a screen reader hears once it has copied, such as
+  "Link copied to the clipboard", and leaves the button's width alone (`copied_label:` by default).
+  `keep_label: true` keeps the label as it is in every state, so the button is as wide as its label
+  alone: the icon says copied or failed, and the status says it in words (`copied_label:`, or
+  `copied_status:`, and the failure).
+  Where the browser refuses the clipboard, the text is left to copy by hand, as `window.prompt`
+  once offered it: a read-only field beside Retry shows it, focused and selected, until the next
+  press; a `source:` field is selected in place.
 - `available_at:` on `lc_button` and `lc_button_to` holds the button back until that moment, which
   the server gives so a reload keeps the wait. It is `aria-disabled` and reads "Resend code in
   30 s" (`waiting_label:`, with `%{seconds}`, or `%{time}` for m:ss); a wait of a minute or more
@@ -882,6 +917,29 @@ box's top.
   `data-lc-in-view-watch` while it is on screen (`data-lc-in-view-threshold`, `-margin`, `-once`),
   from one shared IntersectionObserver, and dispatches `lc-in-view:enter` and `:leave`. Style it with
   `motion-safe:in-data-lc-in-view:…`, or play a clip on enter after checking reduced motion.
+
+### Toggles, counts, lists and empty states
+
+```erb
+<%= lc_toggle_to "Wants to go", saved ? place_save_path(place) : place_saves_path(place), pressed: saved, method: saved ? :delete : :post %>
+<%= lc_icon_button "Filters", icon: "adjustments-horizontal", count: @filters.size, count_label: "%{count} on" %>
+<%= lc_toggle_group label: "Furigana", name: "furigana", value: "show", layout: :grid, columns: 2 do %>…<% end %>
+<%= lc_list_group variant: :plain do %>…<% end %>
+<%= lc_empty_state title: "Nothing fits", media: image_tag("mascot.svg", alt: "") %>
+```
+
+- `lc_toggle_to` is a chip whose press submits a `button_to` form, for a state the server keeps.
+  `pressed:` is that state; the chip flips as the form submits (`data-lc-optimistic`) and flips
+  back, with the request toast, if it fails. The server's answer renders it again with its new
+  state, URL and method.
+- `count:` on `lc_icon_button` (and `_link_to`, `_to`) draws the number on the button's corner, 99+
+  past 99 and nothing at 0; it describes the button, as the number or as `count_label:`.
+- `lc_toggle_group layout: :grid, columns: 2` fills the width in rows of that many items, each label
+  wrapping; a `grid-cols-*` utility such as `sm:grid-cols-4` changes the count at a breakpoint.
+- `lc_list_group variant: :plain` lays rows on the surface around them, a hairline apart, for a
+  list in a popover, dialog or card. A titled `lc_list_row` with `href:` takes `link_attributes:`
+  for its title's link, such as `data: { turbo_frame: "_top" }`.
+- `lc_empty_state media:` puts your own markup, such as an illustration, where `icon:` would be.
 
 ### Tables
 

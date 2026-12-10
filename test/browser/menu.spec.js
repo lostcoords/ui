@@ -341,3 +341,37 @@ test.describe("a site menu", () => {
     await expect(page.getByRole("menuitem", { name: "Components" })).toBeVisible()
   })
 })
+
+test.describe("menu shortcuts and a menu every row shares", () => {
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/menu")
+  })
+
+  test("A shortcut sits at the item's end and is said as aria-keyshortcuts", async ({ page }) => {
+    await page.getByRole("button", { name: "Card actions", exact: true }).click()
+    const item = page.getByRole("menuitem", { name: "Suspend" })
+    await expect(item).toHaveAttribute("aria-keyshortcuts", "S")
+    const [label, key] = await Promise.all([
+      item.locator("[data-slot=menu-item-label]").boundingBox(),
+      item.locator("[data-slot=menu-item-shortcut]").boundingBox(),
+    ])
+    expect(key.x).toBeGreaterThan(label.x + label.width)
+    await expect(item).toHaveAccessibleName("Suspend")
+  })
+
+  test("Arrow Down on one row's button opens the shared menu beside it", async ({ page }) => {
+    const hana = page.getByRole("button", { name: "Actions for Hana", exact: true })
+    await hana.focus()
+    await page.keyboard.press("ArrowDown")
+    const menu = page.getByRole("menu", { name: "Member actions" })
+    await expect(menu).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "Rename" })).toBeFocused()
+    await expect(hana).toHaveAttribute("aria-expanded", "true")
+    const [box, trigger] = await Promise.all([menu.boundingBox(), hana.boundingBox()])
+    expect(Math.abs(box.y - (trigger.y + trigger.height))).toBeLessThan(16)
+    await page.keyboard.press("Escape")
+    await expect(menu).toBeHidden()
+    await expect(hana).toBeFocused()
+    await expect(hana).toHaveAttribute("aria-expanded", "false")
+  })
+})

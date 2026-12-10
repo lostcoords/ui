@@ -76,7 +76,7 @@ test.describe("progress and meter", () => {
     const selector = "#example-0 progress, #example-2 meter, #example-3 meter"
     const expected = await bars(page, selector)
     expect(expected.map((bar) => bar.region)).toEqual([
-      ...Array(4).fill("progress"),
+      ...Array(5).fill("progress"),
       "optimum",
       "suboptimum",
       "worst",
@@ -127,6 +127,15 @@ test.describe("progress and meter", () => {
       "aria-hidden",
       "true",
     )
+    // hide_label: shows the value at the line's end and no label, and the bar keeps its name.
+    const hidden = page.getByRole("progressbar", { name: "Uploading kyoto.jpg" })
+    const root = page.locator("#example-0 [data-slot=progress]").filter({ has: hidden })
+    await expect(root.locator("[data-slot=progress-label]")).toHaveCount(0)
+    const [value, bar] = await Promise.all([
+      root.locator("[data-slot=progress-value]").boundingBox(),
+      hidden.boundingBox(),
+    ])
+    expect(Math.abs(value.x + value.width - (bar.x + bar.width))).toBeLessThan(1)
   })
 
   test("under reduced motion the indeterminate bar holds a stretch of fill in the middle", async ({

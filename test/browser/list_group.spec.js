@@ -270,3 +270,22 @@ test.describe("plain fields on a touch screen", () => {
     expect(grid).toBeLessThan(44)
   })
 })
+
+test.describe("plain rows", () => {
+  test("They lie on the popover's surface, and their links carry link_attributes:", async ({
+    page,
+  }) => {
+    await visit(page, "components/list_group")
+    await page.locator("#example-5").getByRole("button", { name: "Save to a list" }).click()
+    const panel = page.getByRole("dialog", { name: "Save to a list" })
+    const row = panel.locator(".lc-list-row").first()
+    await expect(row).toBeVisible()
+    expect(await row.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+      "rgba(0, 0, 0, 0)",
+    )
+    await expect(panel.getByRole("link", { name: "Wants to go" })).toHaveAttribute(
+      "data-turbo-frame",
+      "_top",
+    )
+  })
+})

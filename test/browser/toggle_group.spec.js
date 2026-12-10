@@ -139,3 +139,25 @@ test.describe("toggle group keyboard", () => {
     await expect(options.first()).toHaveAttribute("aria-checked", "true")
   })
 })
+
+test.describe("a grid of choices", () => {
+  const tops = (page) =>
+    page
+      .locator("#example-6 [data-slot=toggle-group-item]")
+      .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)))
+
+  test("Two columns on a phone, one row from sm, the chosen one filled", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await visit(page, "components/toggle_group")
+    const [first, second, third, fourth] = await tops(page)
+    expect(first).toBe(second)
+    expect(third).toBeGreaterThan(first)
+    expect(fourth).toBe(third)
+    await expect(
+      page.locator("#example-6").getByRole("radio", { name: "Unknown words" }),
+    ).toBeChecked()
+
+    await page.setViewportSize({ width: 1024, height: 800 })
+    await expect.poll(async () => new Set(await tops(page)).size).toBe(1)
+  })
+})

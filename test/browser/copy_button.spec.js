@@ -190,6 +190,71 @@ test.describe("copy button feedback", () => {
     ).toBeLessThan(1)
   })
 
+  // As window.prompt once did: the text the clipboard refused, selected, to copy by hand.
+  const selected = (field) =>
+    field.evaluate(
+      (field) =>
+        document.activeElement === field &&
+        field.selectionStart === 0 &&
+        field.selectionEnd === field.value.length,
+    )
+
+  test("A refused copy leaves the text in a field beside Retry, selected, until the next press", async ({
+    page,
+  }) => {
+    const { root, button } = await open(page, "error", { resets: true })
+    const field = root.getByRole("textbox", { name: "Text to copy" })
+    await expect(field).toBeHidden()
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "error")
+    await expect(field).toBeVisible()
+    await expect(field).toHaveValue("https://ui.lostcoords.com")
+    await expect(field).toHaveJSProperty("readOnly", true)
+    expect(await selected(field)).toBe(true)
+    const [fieldBox, buttonBox] = await Promise.all([field.boundingBox(), button.boundingBox()])
+    expect(fieldBox.x + fieldBox.width).toBeLessThanOrEqual(buttonBox.x)
+
+    // The button reads Copy again after a moment; the text stays, and selects itself on focus.
+    await expect(root).toHaveAttribute("data-state", "idle")
+    await expect(field).toBeVisible()
+    await button.focus()
+    await field.focus()
+    expect(await selected(field)).toBe(true)
+
+    await setMode(page, "success")
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "copied")
+    await expect(field).toBeHidden()
+  })
+
+  test("Enter in the fallback field submits no form around it", async ({ page }) => {
+    const { root, button } = await open(page, "error")
+    await root.evaluate((root) => {
+      const form = document.createElement("form")
+      form.addEventListener("submit", (event) => {
+        event.preventDefault()
+        window.submitted = true
+      })
+      root.before(form)
+      form.append(root)
+    })
+    await button.click()
+    const field = root.getByRole("textbox", { name: "Text to copy" })
+    await expect(field).toBeFocused()
+    await page.keyboard.press("Enter")
+    await button.focus()
+    expect(await page.evaluate(() => window.submitted ?? false)).toBe(false)
+  })
+
+  test("A refused copy from a field selects the field", async ({ page }) => {
+    await open(page, "error")
+    const stage = page.locator("#example-1 [data-example-preview]")
+    await stage.getByRole("button").click()
+    await expect(stage.locator(".lc-copy")).toHaveAttribute("data-state", "error")
+    expect(await selected(stage.getByRole("textbox", { name: "Share link" }))).toBe(true)
+    await expect(stage.locator("[data-slot=copy-fallback]")).toHaveCount(0)
+  })
+
   test("A failed copy can be retried immediately", async ({ page }) => {
     const { root, button } = await denied(page)
     await setMode(page, "success")
@@ -335,5 +400,171 @@ test.describe("sharing", () => {
     await button.click()
     await expect(root).toHaveAttribute("data-state", "error")
     expect((await record()).unhandled).toEqual([])
+  })
+})
+
+test.describe("sharing files and laying the button out", () => {
+  // A share sheet that records the names of the files it is given, and that takes files only when
+  // files is true.
+  const open = async (page, { files = true } = {}) => {
+    await page.addInitScript((files) => {
+      window.shareTest = { shared: [] }
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: async (data) => {
+          window.shareTest.shared.push({ ...data, files: data.files?.map((file) => file.name) })
+        },
+      })
+      Object.defineProperty(navigator, "canShare", {
+        configurable: true,
+        value: (data) => files || !data.files,
+      })
+    }, files)
+    await visit(page, "components/copy_button")
+    const host = page.locator("#example-5 [data-controller~=share-picture]")
+    // The page draws its picture as it connects, before anyone presses Share.
+    await expect
+      .poll(() =>
+        host.evaluate(
+          (element) =>
+            window.Stimulus.getControllerForElementAndIdentifier(element, "share-picture")?.picture
+              ?.name,
+        ),
+      )
+      .toBe("result.png")
+    return host.getByRole("button", { name: "Share the result" })
+  }
+  const shared = (page) => page.evaluate(() => window.shareTest.shared)
+
+  test("lc-copy:before-share adds a picture to what the share sheet gets", async ({ page }) => {
+    const button = await open(page)
+    await button.click()
+    await expect
+      .poll(() => shared(page))
+      .toEqual([
+        {
+          text: "Hana pays this time",
+          url: "https://ui.lostcoords.com/components/copy_button",
+          files: ["result.png"],
+        },
+      ])
+  })
+
+  test("Where the share sheet takes no files, it gets the text and link alone", async ({
+    page,
+  }) => {
+    const button = await open(page, { files: false })
+    await button.click()
+    await expect
+      .poll(() => shared(page))
+      .toEqual([
+        { text: "Hana pays this time", url: "https://ui.lostcoords.com/components/copy_button" },
+      ])
+  })
+
+  test("block: makes the button itself as wide as its row", async ({ page }) => {
+    await visit(page, "components/copy_button")
+    const root = page.locator("#example-4 .lc-copy").first()
+    const row = await root.evaluate((element) => element.parentElement.clientWidth)
+    const button = await root.getByRole("button").boundingBox()
+    expect(Math.abs(button.width - row)).toBeLessThan(1)
+  })
+
+  test("icon_only: :narrow is a square of its icon on a phone, and keeps its name", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await visit(page, "components/copy_button")
+    const root = page.locator("#example-4 .lc-copy").nth(1)
+    const button = root.getByRole("button", { name: "Invite", exact: true })
+    await expect(root.locator("[data-slot=copy-text]")).toBeHidden()
+    const box = await button.boundingBox()
+    expect(Math.abs(box.width - box.height)).toBeLessThan(1)
+
+    await page.setViewportSize({ width: 1024, height: 800 })
+    await expect(root.locator("[data-slot=copy-text]")).toBeVisible()
+    expect((await button.boundingBox()).width).toBeGreaterThan(box.width)
+  })
+})
+
+test.describe("a status apart from the label", () => {
+  test("keep_label: holds the idle label's width in every state, and the status says each in words", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.refuse = false
+      Object.defineProperty(navigator, "share", { configurable: true, value: undefined })
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async () => {
+            if (window.refuse) throw new DOMException("Denied", "NotAllowedError")
+          },
+        },
+      })
+    })
+    await visit(page, "components/copy_button")
+    const button = page.locator("#example-2").getByRole("button", { name: "送る", exact: true })
+    const root = page.locator("#example-2 .lc-copy").nth(2)
+    await root.evaluate((root) => root.setAttribute("data-lc-copy-reset-after", "600000"))
+    const text = root.locator("[data-slot=copy-text]")
+    // As wide as 送る alone: the content is the icon, its gap and the label.
+    const fits = () =>
+      root
+        .locator("[data-slot=copy-content]")
+        .evaluate(
+          (content) =>
+            Math.abs(
+              content.getBoundingClientRect().width -
+                content.querySelector("[data-slot=copy-label]").getBoundingClientRect().width,
+            ) < 1,
+        )
+    const { width } = await button.boundingBox()
+    expect(await fits()).toBe(true)
+
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "copied")
+    await expect(root.getByRole("status")).toHaveText("リンクをコピーしました")
+    await expect(text).toHaveText("送る")
+    await expect(root.locator('path[data-copy-state="copied"]')).toHaveCSS("display", "inline")
+    expect((await button.boundingBox()).width).toBeCloseTo(width, 0)
+
+    await page.evaluate(() => {
+      window.refuse = true
+    })
+    await button.click()
+    await expect(root).toHaveAttribute("data-state", "error")
+    await expect(root.getByRole("status")).toContainText("コピーできませんでした")
+    await expect(text).toHaveText("送る")
+    expect((await button.boundingBox()).width).toBeCloseTo(width, 0)
+    expect(await fits()).toBe(true)
+  })
+
+  test("copied_status: is what the status reads, and the button stays as narrow as its labels", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.copied = []
+      Object.defineProperty(navigator, "share", { configurable: true, value: undefined })
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async (text) => window.copied.push(text) },
+      })
+    })
+    await visit(page, "components/copy_button")
+    const stage = page.locator("#example-2")
+    const copy = stage.getByRole("button", { name: "コピー", exact: true })
+    const share = stage.getByRole("button", { name: "共有", exact: true })
+    // Both are held by コピー済み, the widest of their labels: the long status adds nothing.
+    const [copyBox, shareBox] = await Promise.all([copy.boundingBox(), share.boundingBox()])
+    expect(Math.abs(shareBox.width - copyBox.width)).toBeLessThan(1)
+
+    const root = stage.locator(".lc-copy").nth(1)
+    await share.click()
+    await expect(root).toHaveAttribute("data-state", "copied")
+    await expect(root.getByRole("status")).toHaveText("リンクをコピーしました")
+    await expect(root.locator("[data-slot=copy-text]")).toHaveText("コピー済み")
+    expect(await page.evaluate(() => window.copied)).toEqual(["https://ui.lostcoords.com"])
+    expect((await share.boundingBox()).width).toBeCloseTo(shareBox.width, 0)
   })
 })

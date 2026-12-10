@@ -292,6 +292,29 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 50,
   },
+  // One panel for a list of cards (lc_popover_trigger_attributes): it opens beside the card pressed,
+  // filled for it in lc-popover:before-open, for the one layout of any popover.
+  {
+    name: "A popover a list of cards shares opens",
+    path: "components/popover",
+    target: (page) =>
+      page.getByRole("button", { name: "Photo credit for Glitch Coffee", exact: true }),
+    act: "click",
+    shown: (page) => page.getByRole("dialog", { name: "Photo credit" }),
+    layouts: 1,
+    restyled: 50,
+  },
+  // lc_toggle_to flips its chip as its form submits; the stand-in saves it.
+  {
+    name: "A toggle the server keeps flips as it submits",
+    path: "components/toggle",
+    target: (page) => page.locator("#example-4").getByRole("button", { name: "Wants to go" }),
+    act: "click",
+    shown: (page) =>
+      page.locator("#example-4").getByRole("button", { name: "Wants to go", pressed: true }),
+    layouts: 0,
+    restyled: 50,
+  },
   {
     name: "A toggle is pressed",
     path: "components/toggle",

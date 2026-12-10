@@ -14,7 +14,7 @@ test.describe("a disclosure on a phone", () => {
 test.describe("collapsible summaries", () => {
   const chevron = (page) =>
     page.locator(
-      "[data-example-preview] details[data-slot=collapsible]:has([data-slot=collapsible-indicator])",
+      "#example-1 [data-example-preview] details[data-slot=collapsible]:has([data-slot=collapsible-indicator])",
     )
   const rotation = (page) =>
     chevron(page)
@@ -111,5 +111,32 @@ test.describe("an accordion", () => {
     })
     await expect(item(page, "Can I book a seat?")).not.toHaveAttribute("open")
     await expect(open(page)).toHaveCount(1)
+  })
+})
+
+test.describe("a chevron at the start", () => {
+  const rotation = (details) =>
+    details
+      .locator("[data-slot=collapsible-indicator]")
+      .evaluate((icon) => getComputedStyle(icon).rotate)
+
+  test("It points along the line while shut, down while open, and the other way in RTL", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "components/collapsible")
+    const details = page.locator("#example-4 details.lc-collapsible")
+    const summary = details.locator("summary")
+    const [chevron, title] = await Promise.all([
+      summary.locator("[data-slot=collapsible-indicator]").boundingBox(),
+      summary.locator("[data-slot=collapsible-title]").boundingBox(),
+    ])
+    expect(chevron.x).toBeLessThan(title.x)
+    await expect.poll(() => rotation(details)).toBe("0deg")
+    await summary.click()
+    await expect(details).not.toHaveAttribute("open")
+    await expect.poll(() => rotation(details)).toBe("-90deg")
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"))
+    await expect.poll(() => rotation(details)).toBe("90deg")
   })
 })

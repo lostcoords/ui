@@ -789,3 +789,33 @@ test.describe("button surfaces", () => {
     })
   })
 })
+
+test.describe("an icon button with a count", () => {
+  test("The count sits on its top corner, keeps the button's size and describes it", async ({
+    page,
+  }) => {
+    await visit(page, "components/button")
+    const button = page.locator("#example-17").getByRole("button", { name: "Filters" })
+    const badge = button.locator("[data-slot=icon-button-count]")
+    // Drawn from data-count, so the button holds no text its name, "Filters", leaves out.
+    const drawn = (locator) =>
+      locator.evaluate((element) => getComputedStyle(element, "::before").content)
+    expect(await drawn(badge)).toBe('"3"')
+    expect((await button.innerText()).trim()).toBe("")
+    await expect(button).toHaveAccessibleDescription("3 on")
+    const [box, count] = await Promise.all([button.boundingBox(), badge.boundingBox()])
+    expect(Math.round(box.width)).toBe(40)
+    expect(Math.round(box.height)).toBe(40)
+    expect(count.y).toBeLessThan(box.y + 2)
+    expect(count.x + count.width).toBeGreaterThan(box.x + box.width - 2)
+    const inbox = page.locator("#example-17").getByRole("link", { name: "Inbox" })
+    expect(await drawn(inbox.locator("[data-slot=icon-button-count]"))).toBe('"99+"')
+    await expect(inbox).toHaveAccessibleDescription("128 unread")
+    await expect(
+      page
+        .locator("#example-17")
+        .getByRole("button", { name: "Requests" })
+        .locator("[data-slot=icon-button-count]"),
+    ).toHaveCount(0)
+  })
+})
