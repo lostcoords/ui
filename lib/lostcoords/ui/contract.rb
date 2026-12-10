@@ -28,6 +28,8 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/focus" => %w[currentOpener returnFocus settleFocus],
       "lostcoords/ui/helpers/morph" => %w[keepThroughMorph],
       "lostcoords/ui/helpers/place" => %w[place],
+      "lostcoords/ui/helpers/requests" => %w[delegateRequests],
+      "lostcoords/ui/helpers/root_language" => %w[guardRootLanguage],
       "lostcoords/ui/helpers/requests" => %w[reportRequestFailure],
       "lostcoords/ui/helpers/theme" => %w[resolveTheme setTheme themeChoice],
       "lostcoords/ui/helpers/tooltip" => %w[delegateTooltips],
