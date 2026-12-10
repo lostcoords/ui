@@ -64,6 +64,15 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_copy_button(share: { url: "https://example.com" }, source: "a", value: "b") }
     end
 
+    test "copied_status: is what the status reads, and the visible labels stay as they were" do
+      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, copied_status: "Link copied")).at_css("[data-slot=copy-button]")
+
+      assert_equal "Link copied", root.at_css("[role=status]")["data-copied"]
+      assert_equal "Copied", root.at_css("[data-slot=copy-content]")["data-copied"]
+      plain = fragment(view.lc_copy_button("Copy", value: "a", copied_label: "Done")).at_css("[role=status]")
+      assert_equal "Done", plain["data-copied"]
+    end
+
     test "block: fills the row with the button itself" do
       root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, block: true, variant: :primary)).at_css("[data-slot=copy-button]")
 

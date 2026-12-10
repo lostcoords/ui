@@ -14,6 +14,7 @@ module Lostcoords::Ui
     option :source, "The id of the element whose text it copies, instead of value:"
     option :share, "{ title:, text:, url: } for the device's share sheet, where the browser has one; elsewhere it copies value:, which is url: or text: by default", allow_nil: true
     option :copied_label, "What it says once copied", default: -> { Support.t("lostcoords.ui.copy_button.copied") }
+    option :copied_status, "What a screen reader hears once copied, such as \"Link copied\"; copied_label: by default. The button holds the width of its longest label, so a long status here keeps it narrow", default: nil
     option :error_label, "What it says when copying failed", default: -> { Support.t("lostcoords.ui.copy_button.retry") }
     option :reset_after, "Milliseconds before it reads as before", default: 2000
     option :icon_only, "true for an icon button, ghost unless variant: says otherwise; :narrow shows only the icon below the sm breakpoint, as a square button; the label stays its name", [ false, true, :narrow ]
@@ -30,7 +31,7 @@ module Lostcoords::Ui
     # `import "lostcoords/ui"` copies from one click listener on the document, and the button holds
     # one content, whose icon and label follow its data-state.
     def lc_copy_button(label = nil, **options)
-      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, error_label:, reset_after:, icon_only:, icon:, block:, variant:, size: }, attributes ]
+      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, copied_status:, error_label:, reset_after:, icon_only:, icon:, block:, variant:, size: }, attributes ]
       share = lc_copy_share!(share) unless share.nil?
       value = share[:url] || share[:text] if share && value.nil? && source.nil?
       raise ArgumentError, "Provide either value: or source:" unless value.nil? != source.nil?
@@ -54,7 +55,7 @@ module Lostcoords::Ui
         tag.span(tag.span(safe_join([ lc_copy_icon(share, icon), text ]), data: { slot: "copy-label" }), aria: { hidden: true },
           data: { slot: "copy-content", icon: "inline-start", idle: label, copied: copied_label, error: error_label })
       end
-      status = tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_copy_status: "", copied: copied_label, error: lc_t("lostcoords.ui.copy_button.error") })
+      status = tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_copy_status: "", copied: copied_status.presence || copied_label, error: lc_t("lostcoords.ui.copy_button.error") })
       root = { class: lc_class("lc-copy", (:block if block), (:narrow if icon_only == :narrow)),
         data: { slot: "copy-button", state: "idle", lc_copy_value: value, lc_copy_source: source, lc_copy_share: share, lc_copy_reset_after: reset_after } }
       tag.span(safe_join([ tag.button(content, **button), status ]), **root)
