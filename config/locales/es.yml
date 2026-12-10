@@ -112,6 +112,7 @@ es:
           flags: "Banderas"
       search:
         recent: "Búsquedas recientes"
+        recent_results: "Abiertos recientemente"
         forget: "Borrar"
         trigger: "Buscar…"
         clear: "Borrar búsqueda"
@@ -207,3 +208,4 @@ es:
         previous: "Diapositiva anterior"
         next: "Diapositiva siguiente"
         go_to: "Diapositiva %{index}"
+        counter: "%{index} / %{count}"

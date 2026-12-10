@@ -112,6 +112,7 @@ ja:
           flags: "旗"
       search:
         recent: "最近の検索"
+        recent_results: "最近開いたもの"
         forget: "消去"
         trigger: "検索…"
         clear: "検索をクリア"
@@ -207,3 +208,4 @@ ja:
         previous: "前のスライド"
         next: "次のスライド"
         go_to: "スライド%{index}"
+        counter: "%{index} / %{count}"

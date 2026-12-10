@@ -106,6 +106,30 @@ module Lostcoords::Ui
       assert_equal [ "app:recent", "8" ], [ custom["data-lc-search-history-value"], custom["data-lc-search-history-limit-value"] ]
     end
 
+    test "history_items: :results keeps the results opened, each row a link" do
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", id: "places", history: true, history_items: :results))
+      root = fragment.at_css("[data-slot=search]")
+      assert_equal "results", root["data-lc-search-history-items-value"]
+      history = fragment.at_css("[data-slot=search-history]")
+      assert_equal "Recently opened", fragment.at_css("##{history['aria-labelledby']}").text
+      row = Nokogiri::HTML.fragment(history.at_css("template[data-lc-search-target=historyRow]").inner_html).at_css("a")
+      assert_equal %w[search-recent recent lc-search-result], [ row["data-slot"], row["data-lc-search-target"], row["class"] ]
+      assert_nil row["data-action"]
+      assert row.at_css("[data-slot=search-result-title]") && row.at_css("[data-slot=search-result-detail]")
+      assert_nil Nokogiri::HTML.fragment(view.lc_search(label: "Search", history: true)).at_css("[data-slot=search]")["data-lc-search-history-items-value"]
+      assert_raises(ArgumentError) { view.lc_search(label: "Search", history_items: :results) }
+      assert_raises(ArgumentError) { view.lc_search(label: "Search", history: true, history_items: :pages) }
+    end
+
+    test "anchored: is a dropdown from its box" do
+      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", anchored: true))
+      assert_equal "true", fragment.at_css("[data-slot=search]")["data-lc-search-anchored-value"]
+      assert_equal "lc-search lc-search--anchored", fragment.at_css("dialog")["class"]
+      plain = Nokogiri::HTML.fragment(view.lc_search(label: "Search"))
+      assert_equal "lc-search", plain.at_css("dialog")["class"]
+      assert_nil plain.at_css("[data-slot=search]")["data-lc-search-anchored-value"]
+    end
+
     test "without history: there is no recent group, and the limit must be positive" do
       fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search"))
 

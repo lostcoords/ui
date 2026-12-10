@@ -1,4 +1,4 @@
-import { expect, near, test, visit } from "./support.js"
+import { expect, near, settled, test, visit } from "./support.js"
 
 test.describe("search", () => {
   test.describe("the docs search", () => {
@@ -280,6 +280,35 @@ test.describe("search", () => {
         )
       })
 
+      // A reader who arrowed into the rows before the answer came keeps a place in the list: the
+      // answer's first row, as the row they were on is gone (sagyocafe's search_dropdown_controller).
+      test("An answer that replaces the row in focus moves focus to its first row", async ({
+        page,
+      }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("field")
+        await remote.arrived("field")
+        await page.keyboard.press("ArrowDown")
+        await expect(dialog(page).locator("[data-slot=search-result]").first()).toBeFocused()
+        await remote.answer("field")
+        await expect(dialog(page).locator("a[href='#fieldwork']")).toHaveCount(1)
+        await expect(dialog(page).locator("[data-slot=search-result]")).toHaveCount(1)
+        await expect(dialog(page).locator("a[href='#fieldwork']")).toBeFocused()
+      })
+
+      test("An answer with no rows puts focus back in the field", async ({ page }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("Nothing-Here")
+        await remote.arrived("Nothing-Here")
+        await page.keyboard.press("ArrowDown")
+        await expect(dialog(page).locator("[data-slot=search-result]").first()).toBeFocused()
+        await remote.answer("Nothing-Here")
+        await expect(note(page)).toBeVisible()
+        await expect(field(page)).toBeFocused()
+      })
+
       test("Results from the server replace the note", async ({ page }) => {
         const remote = await server(page)
         await open(page)
@@ -290,6 +319,76 @@ test.describe("search", () => {
         await remote.answer("field")
         await expect(dialog(page).locator("a[href='#fieldwork']")).toBeVisible()
         await expect(note(page)).toBeHidden()
+      })
+    })
+  })
+
+  // lc_search anchored: on its docs page, a dropdown from the box marked data-lc-search-anchor.
+  test.describe("a dropdown from its box", () => {
+    const anchor = (page) => page.locator("#example-2 [data-lc-search-anchor]")
+    const dialog = (page) => page.getByRole("dialog", { name: "Search cafes", exact: true })
+    const box = (locator) => locator.evaluate((element) => element.getBoundingClientRect().toJSON())
+    const open = async (page) => {
+      await page.getByRole("button", { name: "Station, area or cafe…" }).click()
+      await expect(dialog(page).getByRole("searchbox")).toBeFocused()
+      await settled(page)
+    }
+
+    test("The field lands on the box, the results hang under it, and the page stays clear", async ({
+      page,
+    }) => {
+      await visit(page, "components/search")
+      await open(page)
+      const from = await box(anchor(page))
+      const bar = await box(dialog(page).locator(".lc-search-bar"))
+      const panel = await box(dialog(page).locator("[data-slot=search-panel]"))
+      expect(Math.abs(bar.top - from.top), JSON.stringify({ bar, from })).toBeLessThan(1)
+      expect(Math.abs(bar.left - from.left), JSON.stringify({ bar, from })).toBeLessThan(1)
+      expect(Math.abs(bar.width - from.width), JSON.stringify({ bar, from })).toBeLessThan(1)
+      expect(Math.abs(bar.height - from.height), JSON.stringify({ bar, from })).toBeLessThan(1)
+      expect(panel.top).toBeGreaterThanOrEqual(bar.bottom)
+      expect(Math.abs(panel.left - bar.left)).toBeLessThan(1)
+      expect(
+        await dialog(page).evaluate(
+          (element) => getComputedStyle(element, "::backdrop").backdropFilter,
+        ),
+      ).toBe("none")
+    })
+
+    test("A click on the page beside it closes it", async ({ page }) => {
+      await visit(page, "components/search")
+      await open(page)
+      const panel = await box(dialog(page).locator("[data-slot=search-panel]"))
+      await page.mouse.click(panel.right + 20, panel.bottom - 10)
+      await expect(dialog(page)).toBeHidden()
+    })
+
+    test("In right-to-left text it lands on the box too", async ({ page }) => {
+      await page.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => {
+          document.documentElement.dir = "rtl"
+        })
+      })
+      await visit(page, "components/search")
+      await open(page)
+      const from = await box(anchor(page))
+      const bar = await box(dialog(page).locator(".lc-search-bar"))
+      expect(Math.abs(bar.right - from.right), JSON.stringify({ bar, from })).toBeLessThan(1)
+      expect(Math.abs(bar.width - from.width), JSON.stringify({ bar, from })).toBeLessThan(1)
+    })
+
+    test.describe("on a phone", () => {
+      test.use({ viewport: { width: 390, height: 844 } })
+
+      test("it spans the screen at the box's top", async ({ page }) => {
+        await visit(page, "components/search")
+        await open(page)
+        const from = await box(anchor(page))
+        const form = await box(dialog(page).locator("[data-slot=search-form]"))
+        expect(Math.abs(form.top - from.top)).toBeLessThan(1)
+        expect(form.left).toBeGreaterThan(8)
+        expect(form.left).toBeLessThan(32)
+        expect(Math.abs(390 - form.right - form.left)).toBeLessThan(1)
       })
     })
   })

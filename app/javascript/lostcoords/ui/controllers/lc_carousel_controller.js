@@ -2,30 +2,63 @@ import { Controller } from "@hotwired/stimulus"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
-// lc_carousel. The viewport is a scroll-snap row, so a swipe, a trackpad or the arrow keys in it
-// are the browser's own; previous, next and the dots scroll it by a slide. The current slide is
-// the one most in view, which an IntersectionObserver on the viewport reports as slides cross it:
-// nothing runs while it scrolls between them. The current dot is aria-current, previous and next
-// are aria-disabled at the ends, and each change dispatches lc-carousel:change with { index }.
-// A change the reader asked for with a button is read out ("2 of 5"); a swipe isn't.
+// Any element with data-lc-carousel-show="<a carousel's id>" shows the slide its
+// data-lc-carousel-index names (from 0) when pressed: a thumbnail that opens a photo viewer at its
+// photo. One click listener on the document serves every carousel on the page.
+const carousels = new Set()
+
+function showFromElsewhere(event) {
+  const opener = event.target.closest?.("[data-lc-carousel-show]")
+  if (!opener) return
+  const id = opener.getAttribute("data-lc-carousel-show")
+  const index = Number.parseInt(opener.getAttribute("data-lc-carousel-index") ?? "0", 10) || 0
+  for (const carousel of carousels) if (carousel.element.id === id) return carousel.jump(index)
+}
+
+// Arrows move inside these, so the carousel leaves them alone.
+const typing = (element) =>
+  element.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(element.tagName)
+
+// lc_carousel. The viewport is a scroll-snap row, so a swipe or a trackpad is the browser's own;
+// previous, next, the dots and the arrow keys scroll it by a slide. The current slide is the one
+// most in view, which an IntersectionObserver on the viewport reports as slides cross it: nothing
+// runs while it scrolls between them. The current dot is aria-current, previous and next are
+// aria-disabled at the ends, the counter follows, a slide wholly out of view is inert, and each
+// change dispatches lc-carousel:change with { index }. A change the reader asked for with a button
+// or a key is read out ("2 of 5"); a swipe isn't.
+//
+// It opens at start, and jump() goes to a slide at once: in a dialog the same press opens, the row
+// isn't laid out yet, so the slide waits for the observer's first answer once it is.
 export default class extends Controller {
-  static targets = ["viewport", "slide", "previous", "next", "dot", "status"]
+  static targets = ["viewport", "slide", "previous", "next", "dot", "counter", "status"]
+  static values = { start: Number, counter: String }
 
   connect() {
-    this.index = 0
+    if (!carousels.size) document.addEventListener("click", showFromElsewhere)
+    carousels.add(this)
+    this.index = this.startValue
     this.ratios = new Map()
-    // The server renders the first slide as current; a refresh's morph keeps where the reader is.
-    this.releases = [...this.dotTargets, ...this.stepTargets].map((element) =>
-      keepThroughMorph(element, ["aria-current", "aria-disabled"]),
-    )
+    // The server renders the start slide as current; a refresh's morph keeps where the reader is.
+    this.releases = [
+      ...[...this.dotTargets, ...this.stepTargets].map((element) =>
+        keepThroughMorph(element, ["aria-current", "aria-disabled"]),
+      ),
+      ...this.slideTargets.map((slide) => keepThroughMorph(slide, ["inert"])),
+    ]
     this.observer = new IntersectionObserver((entries) => this.observed(entries), {
       root: this.viewportTarget,
       threshold: [0, 0.25, 0.5, 0.75, 1],
     })
     for (const slide of this.slideTargets) this.observer.observe(slide)
+    if (this.index) {
+      this.pending = this.index
+      this.scrollPending()
+    }
   }
 
   disconnect() {
+    carousels.delete(this)
+    if (!carousels.size) document.removeEventListener("click", showFromElsewhere)
     this.observer.disconnect()
     for (const release of this.releases) release()
   }
@@ -49,29 +82,78 @@ export default class extends Controller {
     this.show(this.dotTargets.indexOf(event.currentTarget))
   }
 
+  // Left and right in the reading direction, anywhere in the carousel but a field. On a dot, focus
+  // goes along to the next one.
+  key(event) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return
+    if ((event.key !== "ArrowLeft" && event.key !== "ArrowRight") || typing(event.target)) return
+    event.preventDefault()
+    const forward = (event.key === "ArrowRight") !== this.element.matches(":dir(rtl)")
+    const target = this.show(this.index + (forward ? 1 : -1))
+    if (this.dotTargets.includes(event.target)) this.dotTargets[target]?.focus()
+  }
+
+  // A refresh's morph leaves the counter as the reader has it.
+  keep(event) {
+    if (event.target === event.currentTarget) event.preventDefault()
+  }
+
+  clamp(index) {
+    return Math.max(0, Math.min(index, this.slideTargets.length - 1))
+  }
+
   // Scrolls the row so the slide starts at the viewport's start. Offsets are read in one go and
   // nothing is written before them. In right-to-left text the row scrolls to negative offsets,
-  // which the slide's offset from the first slide already is.
+  // which the slide's offset from the first slide already is. Returns the slide it goes to.
   show(index) {
     const slides = this.slideTargets
-    const target = Math.max(0, Math.min(index, slides.length - 1))
-    if (target === this.index) return
+    const target = this.clamp(index)
+    if (target === this.index) return target
     const left = slides[target].offsetLeft - slides[0].offsetLeft
     this.asked = target
     this.viewportTarget.scrollTo({ left, behavior: prefersReducedMotion() ? "instant" : "smooth" })
+    return target
+  }
+
+  // Goes to a slide at once, without a word: the reader asked for that slide by opening it.
+  jump(index) {
+    this.pending = this.clamp(index)
+    this.mark(this.pending)
+    this.scrollPending()
+  }
+
+  // A row that isn't laid out (in a closed dialog) has no width to scroll yet.
+  scrollPending() {
+    if (this.pending == null || !this.viewportTarget.clientWidth) return false
+    const slides = this.slideTargets
+    const left = slides[this.pending].offsetLeft - slides[0].offsetLeft
+    this.pending = null
+    this.viewportTarget.scrollTo({ left, behavior: "instant" })
+    return true
   }
 
   observed(entries) {
-    for (const entry of entries) this.ratios.set(entry.target, entry.intersectionRatio)
+    for (const entry of entries)
+      this.ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0)
+    // The answers before a pending jump describe the row it leaves; the scroll brings new ones.
+    if (this.pending != null && this.scrollPending()) return
     let best = this.index
     let most = -1
+    let lost = false
     this.slideTargets.forEach((slide, index) => {
       const ratio = this.ratios.get(slide) ?? 0
       if (ratio > most + 0.001) {
         best = index
         most = ratio
       }
+      const out = !(ratio > 0)
+      if (out === slide.inert) return
+      if (out && slide.contains(document.activeElement)) lost = true
+      slide.inert = out
     })
+    // Focus in a slide that left the view stays in the carousel, on the row.
+    if (lost) this.viewportTarget.focus({ preventScroll: true })
     if (most > 0) this.mark(best)
   }
 
@@ -85,6 +167,8 @@ export default class extends Controller {
     const last = this.slideTargets.length - 1
     this.toggleDisabled(this.hasPreviousTarget && this.previousTarget, index === 0)
     this.toggleDisabled(this.hasNextTarget && this.nextTarget, index === last)
+    if (this.hasCounterTarget)
+      this.counterTarget.textContent = this.counterValue.replace("%{index}", index + 1)
     // A smooth scroll passes the slides between: only the one asked for is read out.
     if (index === this.asked && this.hasStatusTarget) {
       this.statusTarget.textContent = this.slideTargets[index].getAttribute("aria-label")

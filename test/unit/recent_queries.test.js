@@ -6,7 +6,9 @@ import {
   cleanQuery,
   forgetQueries,
   recentQueries,
+  recentResults,
   rememberQuery,
+  rememberResult,
 } from "../../app/javascript/lostcoords/ui/helpers/recent_queries.js"
 
 function memory(initial = {}) {
@@ -79,5 +81,48 @@ describe("forgetQueries", () => {
     forgetQueries("k", storage)
     assert.deepEqual(recentQueries("k", storage), [])
     assert.deepEqual(recentQueries("other", storage), ["b"])
+  })
+})
+
+describe("rememberResult", () => {
+  const result = (url, title, detail = "") => ({ url, title, detail })
+
+  test("puts the newest first, once by its URL, and keeps the limit", () => {
+    const storage = memory()
+    rememberResult("k", result("/places/1", "Sagyo Cafe", "Shibuya"), 2, storage)
+    rememberResult("k", result("/places/2", "Komorebi"), 2, storage)
+    rememberResult("k", result("/places/1", "Sagyo Cafe ", " Shibuya  station"), 2, storage)
+    rememberResult("k", result("/places/3", "Night Owl"), 2, storage)
+    assert.deepEqual(recentResults("k", storage), [
+      result("/places/3", "Night Owl"),
+      result("/places/1", "Sagyo Cafe", "Shibuya station"),
+    ])
+  })
+
+  test("keeps no result without a title, or with a link to another site", () => {
+    const storage = memory()
+    rememberResult("k", result("/places/1", "  "), 5, storage)
+    rememberResult("k", result("https://example.com/", "Elsewhere"), 5, storage)
+    rememberResult("k", result("javascript:alert(1)", "Script"), 5, storage)
+    assert.deepEqual(recentResults("k", storage), [])
+  })
+
+  test("reads back only well-formed entries on this site", () => {
+    const storage = memory({
+      k: JSON.stringify([
+        result("/a", "A", "first"),
+        { url: "/b", title: "B", detail: 3 },
+        { url: "/c" },
+        "a query",
+        result("//example.com/x", "Elsewhere"),
+      ]),
+    })
+    assert.deepEqual(recentResults("k", storage), [result("/a", "A", "first"), result("/b", "B")])
+    assert.deepEqual(recentResults("k", memory({ k: "{oops" })), [])
+  })
+
+  test("a storage that refuses keeps nothing and throws nothing", () => {
+    assert.deepEqual(rememberResult("k", result("/a", "A"), 5, refusing), [result("/a", "A")])
+    assert.deepEqual(recentResults("k", refusing), [])
   })
 })

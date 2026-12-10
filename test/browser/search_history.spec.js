@@ -113,3 +113,82 @@ test.describe("recent searches", () => {
     expect(errors).toEqual([])
   })
 })
+
+// lc_search history_items: :results on the Search page's dropdown example: the results opened, kept.
+test.describe("recently opened results", () => {
+  const KEY = "lc-search:example-2-search"
+  const dialog = (page) => page.getByRole("dialog", { name: "Search cafes", exact: true })
+  const history = (page) => dialog(page).getByRole("region", { name: "Recently opened" })
+  const recent = (page) => dialog(page).locator("[data-slot=search-recent]")
+  const stored = (page) =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), KEY)
+  const open = async (page) => {
+    await page.getByRole("button", { name: "Station, area or cafe…" }).click()
+    await expect(dialog(page).getByRole("searchbox")).toBeFocused()
+  }
+  const keep = (page, entries) =>
+    page.addInitScript(({ key, entries }) => localStorage.setItem(key, JSON.stringify(entries)), {
+      key: KEY,
+      entries,
+    })
+
+  test("Opening a result keeps it, and it comes back with its title and detail", async ({
+    page,
+  }) => {
+    await visit(page, "components/search")
+    await open(page)
+    await expect(history(page)).toBeHidden()
+    await dialog(page)
+      .getByRole("link", { name: /Komorebi Coffee/ })
+      .click()
+    await expect(dialog(page)).toBeHidden()
+    expect(await stored(page)).toEqual([
+      { url: "#komorebi-coffee", title: "Komorebi Coffee", detail: "Ebisu · 9 min" },
+    ])
+    await open(page)
+    await expect(history(page)).toBeVisible()
+    await expect(recent(page)).toHaveCount(1)
+    await expect(recent(page)).toHaveAttribute("href", "#komorebi-coffee")
+    await expect(recent(page).locator("[data-slot=search-result-title]")).toHaveText(
+      "Komorebi Coffee",
+    )
+    await expect(recent(page).locator("[data-slot=search-result-detail]")).toHaveText(
+      "Ebisu · 9 min",
+    )
+    await dialog(page).getByRole("searchbox").fill("s")
+    await expect(history(page)).toBeHidden()
+  })
+
+  test("The arrows reach a recent result, and Enter opens it and puts it first", async ({
+    page,
+  }) => {
+    await keep(page, [
+      { url: "#sagyo-cafe", title: "Sagyo Cafe", detail: "Shibuya · 4 min" },
+      { url: "#library-lounge", title: "Library Lounge", detail: "" },
+    ])
+    await visit(page, "components/search")
+    await open(page)
+    await expect(recent(page)).toHaveCount(2)
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("ArrowDown")
+    await expect(recent(page).nth(1)).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(dialog(page)).toBeHidden()
+    await expect(page).toHaveURL(/#library-lounge$/)
+    expect((await stored(page)).map((entry) => entry.url)).toEqual([
+      "#library-lounge",
+      "#sagyo-cafe",
+    ])
+  })
+
+  test("A kept link to another site never shows", async ({ page }) => {
+    await keep(page, [
+      { url: "https://example.com/", title: "Elsewhere", detail: "" },
+      { url: "#sagyo-cafe", title: "Sagyo Cafe", detail: "" },
+    ])
+    await visit(page, "components/search")
+    await open(page)
+    await expect(recent(page)).toHaveCount(1)
+    await expect(recent(page)).toHaveAttribute("href", "#sagyo-cafe")
+  })
+})

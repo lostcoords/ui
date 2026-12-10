@@ -112,6 +112,7 @@ en:
           flags: "Flags"
       search:
         recent: "Recent searches"
+        recent_results: "Recently opened"
         forget: "Clear"
         trigger: "Search…"
         clear: "Clear search"
@@ -207,3 +208,4 @@ en:
         previous: "Previous slide"
         next: "Next slide"
         go_to: "Slide %{index}"
+        counter: "%{index} / %{count}"

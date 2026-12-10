@@ -1,23 +1,27 @@
 module Lostcoords::Ui
   module Toc
     extend Component
-    component classes: %w[lc-toc], slots: %w[toc toc-indicator toc-item toc-link], controllers: %w[lc-toc]
+    component classes: %w[lc-toc], slots: %w[toc toc-indicator toc-item toc-link], attributes: %w[data-lc-stuck], controllers: %w[lc-toc]
     option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.toc.label") }
     option :headings, "Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block"
     option :levels, "The heading levels headings: lists, the deeper ones nested", default: 2..3
+    option :root, "A CSS selector for the element that scrolls the sections, when the page doesn't: the nearest element around them that matches it and scrolls, so \"#sheet-body, #panel\" follows whichever scrolls at the reader's width"
+    option :list_attributes, "Attributes for the list, such as an id a Turbo stream appends links to", default: {}
     argument :label, "The entry's text", only: :link
     argument :url, "An in-page anchor, such as \"#usage\"", only: :link
     flag :indent, "Nests the entry under the one above it", only: :link
     aria "<nav>", "Named by label:"
     aria "aria-current", "location, on the link to the section the reader has scrolled to"
+    key "Enter", "On a link, goes to its section and moves focus there, as a skip link does, so reading and Tab go on from there"
   end
 
   module TocHelper
     # An "On this page" list that marks the section the reader has scrolled to with
     # aria-current="location". It yields a builder: `toc.link "Usage", "#usage"`, with indent: true
-    # for a subsection.
+    # for a subsection. The sections scroll with the page, or with the element root: names. A sticky
+    # toc (or one in a sticky element) is data-lc-stuck while it is stuck at its edge, for a shadow.
     def lc_toc(**options, &block)
-      Toc.parse(options) => [ { label:, headings:, levels: }, attributes ]
+      Toc.parse(options) => [ { label:, headings:, levels:, root:, list_attributes: }, attributes ]
       lc_label!(label, :label)
       raise ArgumentError, "lc_toc takes headings: or a block, not both" if headings && block
       raise ArgumentError, "lc_toc needs headings: or a block" unless headings || block
@@ -32,8 +36,9 @@ module Lostcoords::Ui
         safe_join(found.map { |heading| toc.link(heading.text.strip, "##{heading['id']}", indent: heading.name.delete("h").to_i > levels.min) })
       end
 
-      tag.nav(**lc_attributes({ class: "lc-toc", aria: { label: label }, data: { slot: "toc", controller: "lc-toc" } }, attributes)) do
-        safe_join([ tag.span(aria: { hidden: true }, data: { slot: "toc-indicator", lc_toc_target: "indicator" }), tag.ul(links, role: "list") ])
+      lc_label!(root, :root) unless root.nil?
+      tag.nav(**lc_attributes({ class: "lc-toc", aria: { label: label }, data: { slot: "toc", controller: "lc-toc", lc_toc_root_value: root } }, attributes)) do
+        safe_join([ tag.span(aria: { hidden: true }, data: { slot: "toc-indicator", lc_toc_target: "indicator" }), tag.ul(links, **lc_attributes({ role: "list" }, list_attributes)) ])
       end
     end
   end

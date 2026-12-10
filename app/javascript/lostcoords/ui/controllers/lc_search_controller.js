@@ -4,7 +4,13 @@ import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
 import { fieldKeydown, matches, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
 import { APPLE } from "lostcoords/ui/helpers/platform"
-import { forgetQueries, recentQueries, rememberQuery } from "lostcoords/ui/helpers/recent_queries"
+import {
+  forgetQueries,
+  recentQueries,
+  recentResults,
+  rememberQuery,
+  rememberResult,
+} from "lostcoords/ui/helpers/recent_queries"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // The shortcut's modifiers: the key event's flag, the hint a person reads and the
@@ -29,7 +35,12 @@ function parseShortcut(text) {
 //
 // With history (the localStorage key), the query of each result a person opens is remembered, and
 // while the field is empty the recent queries lead the list: the arrows reach them as they reach
-// the results, a press puts one back in the field, and Clear forgets them all.
+// the results, a press puts one back in the field, and Clear forgets them all. With historyItems
+// "results" it is the result itself, its link, title and detail, and a press opens it again.
+//
+// Anchored, it opens as a dropdown from its trigger's box, or the box around it marked
+// data-lc-search-anchor: the stylesheet places the stack from the box, which open() measures
+// before it shows anything and a resize measures again.
 export default class extends Controller {
   static targets = [
     "trigger",
@@ -62,11 +73,17 @@ export default class extends Controller {
     shortcut: String,
     history: String,
     historyLimit: { type: Number, default: 5 },
+    historyItems: { type: String, default: "queries" },
+    anchored: Boolean,
   }
 
   connect() {
     this.animations = []
-    this.observer = new MutationObserver(() => this.refresh())
+    this.placed = () => this.place()
+    this.observer = new MutationObserver(() => {
+      this.refresh()
+      this.keepFocus()
+    })
     this.observer.observe(this.resultsTarget, { childList: true, subtree: true })
     this.bindShortcut()
   }
@@ -117,6 +134,10 @@ export default class extends Controller {
     if (this.closing) return
     if (this.dialogTarget.open) return this.inputTarget.focus()
     this.returnFocus = currentOpener(this.dialogTarget) ?? this.triggerTarget
+    if (this.anchoredValue) {
+      this.place()
+      addEventListener("resize", this.placed, { passive: true })
+    }
     this.element.dataset.open = ""
     this.dialogTarget.showModal()
     this.unregisterDialog = registerDialog(this.dialogTarget, { close: () => this.close() })
@@ -145,7 +166,21 @@ export default class extends Controller {
     this.unregisterDialog?.()
     this.unregisterDialog = null
     this.closing = false
+    removeEventListener("resize", this.placed)
     delete this.element.dataset.open
+  }
+
+  // Where the anchored stack goes: the box's top, inline start, width and height, the start
+  // counted from the right in right-to-left text.
+  place() {
+    const anchor = this.triggerTarget.closest("[data-lc-search-anchor]") ?? this.triggerTarget
+    const box = anchor.getBoundingClientRect()
+    const rtl = getComputedStyle(anchor).direction === "rtl"
+    const style = this.dialogTarget.style
+    style.setProperty("--_lc-search-top", `${box.top}px`)
+    style.setProperty("--_lc-search-start", rtl ? `calc(100% - ${box.right}px)` : `${box.left}px`)
+    style.setProperty("--_lc-search-width", `${box.width}px`)
+    style.setProperty("--_lc-search-height", `${box.height}px`)
   }
 
   closed() {
@@ -161,10 +196,43 @@ export default class extends Controller {
   dismiss(event) {
     const { target } = event
     if (target === this.dialogTarget || target.hasAttribute("data-lc-search-dismiss")) this.close()
-    else if (target.closest("[data-slot=search-result]")) {
-      if (this.historyValue) rememberQuery(this.historyValue, this.query, this.historyLimitValue)
+    else {
+      const chosen = target.closest("[data-slot=search-result], a[data-slot=search-recent]")
+      if (!chosen) return
+      this.remember(chosen)
       this.close()
     }
+  }
+
+  // The query searched with, or the result opened, by historyItems.
+  remember(row) {
+    if (!this.historyValue) return
+    if (this.historyItemsValue !== "results")
+      return rememberQuery(this.historyValue, this.query, this.historyLimitValue)
+    const text = (slot) => row.querySelector(`[data-slot=${slot}]`)?.textContent ?? ""
+    rememberResult(
+      this.historyValue,
+      {
+        url: row.getAttribute("href") ?? "",
+        title: text("search-result-title") || row.textContent,
+        detail: text("search-result-detail"),
+      },
+      this.historyLimitValue,
+    )
+  }
+
+  // Where focus is in the dialog, so a swap of the results knows whether it took it.
+  track(event) {
+    this.inResults = this.resultsTarget.contains(event.target)
+  }
+
+  // New results replaced the row a reader had arrowed to: focus goes to the first new row, or back
+  // to the field when the answer has none, instead of falling to the page.
+  keepFocus() {
+    if (!this.inResults || !this.dialogTarget.open) return
+    if (this.resultsTarget.contains(document.activeElement)) return
+    const first = this.visibleResults()[0] ?? this.inputTarget
+    first.focus({ preventScroll: true })
   }
 
   // The bar around the field is the field's to click.
@@ -203,7 +271,7 @@ export default class extends Controller {
     else if (options.includes(event.target)) optionKeydown(event, options, this.inputTarget)
   }
 
-  // A recent query goes back in the field and is searched again.
+  // A recent query goes back in the field and is searched again. A recent result is a link.
   recall(event) {
     const query = event.currentTarget.querySelector("[data-slot=search-result-title]").textContent
     this.inputTarget.value = query
@@ -218,24 +286,40 @@ export default class extends Controller {
     this.showHistory()
   }
 
-  // The recent queries show while the field is empty, and only then.
+  // The recent queries or results show while the field is empty, and only then.
   showHistory() {
     if (!this.historyValue || !this.hasHistoryTarget) return
-    const queries = this.inputTarget.value.trim() ? [] : recentQueries(this.historyValue)
-    const shown = this.recentTargets.map(
-      (row) => row.querySelector("[data-slot=search-result-title]").textContent,
+    const results = this.historyItemsValue === "results"
+    const recent = this.inputTarget.value.trim()
+      ? []
+      : results
+        ? recentResults(this.historyValue)
+        : recentQueries(this.historyValue).map((query) => ({ title: query }))
+    const entries = recent.slice(0, this.historyLimitValue)
+    const key = ({ url, title, detail }) => [url, title, detail].join("\t")
+    const text = (row, slot) => row.querySelector(`[data-slot=${slot}]`)?.textContent
+    const shown = this.recentTargets.map((row) =>
+      key({
+        url: results ? row.getAttribute("href") : null,
+        title: text(row, "search-result-title"),
+        detail: results ? text(row, "search-result-detail") : null,
+      }),
     )
-    if (queries.join("\n") !== shown.join("\n")) {
+    if (entries.map(key).join("\n") !== shown.join("\n")) {
       this.historyListTarget.replaceChildren(
-        ...queries.slice(0, this.historyLimitValue).map((query) => {
+        ...entries.map(({ url, title, detail }) => {
           const row = this.historyRowTarget.content.firstElementChild.cloneNode(true)
-          row.querySelector("[data-slot=search-result-title]").textContent = query
+          row.querySelector("[data-slot=search-result-title]").textContent = title
+          if (results) {
+            row.setAttribute("href", url)
+            row.querySelector("[data-slot=search-result-detail]").textContent = detail
+          }
           return row
         }),
       )
     }
-    if (this.historyTarget.hidden === queries.length > 0) {
-      this.historyTarget.hidden = queries.length === 0
+    if (this.historyTarget.hidden === entries.length > 0) {
+      this.historyTarget.hidden = entries.length === 0
       this.refresh()
     }
   }
@@ -361,17 +445,23 @@ export default class extends Controller {
     this.animations.forEach((animation) => animation.cancel())
     this.animations = []
     if (prefersReducedMotion()) return
+    const timing = { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" }
+    const fade = [
+      { opacity: 0, translate: "0 -0.5rem" },
+      { opacity: 1, translate: "0 0" },
+    ]
+    // Anchored, the field is already where the box was: only the results drop in under it, and
+    // nothing is measured once the dialog shows.
+    if (this.anchoredValue) {
+      this.animations = [this.panelTarget.animate(fade, { ...timing, delay: 60 })]
+      return
+    }
     const from = this.triggerTarget.getBoundingClientRect()
     const to = this.barTarget.getBoundingClientRect()
     const glyph = this.glyphTarget.getBoundingClientRect()
     const icon = this.triggerTarget.querySelector("svg").getBoundingClientRect()
     const insetY = Math.max((to.height - from.height) / 2, 0)
     const shiftY = from.top + from.height / 2 - (to.top + to.height / 2)
-    const timing = { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" }
-    const fade = [
-      { opacity: 0, translate: "0 -0.5rem" },
-      { opacity: 1, translate: "0 0" },
-    ]
     this.animations = [
       this.barTarget.animate(
         [

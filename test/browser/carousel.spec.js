@@ -99,3 +99,136 @@ test.describe("a carousel without JavaScript", () => {
     )
   })
 })
+
+test.describe("a carousel's keys, counter and slides out of view", () => {
+  test.use({ reducedMotion: "reduce" })
+
+  const slides = (page) => carousel(page).locator("[data-slot=carousel-slide]")
+  const inert = (locator) => locator.evaluateAll((slides) => slides.map((slide) => slide.inert))
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/carousel")
+  })
+
+  test("The arrow keys step through the slides and read each out", async ({ page }) => {
+    await viewport(page).focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(current(page)).toHaveAccessibleName("Slide 2")
+    await expect.poll(() => shown(page)).toBe(1)
+    await expect(carousel(page).locator("[data-slot=carousel-status]")).toHaveText("2 of 5")
+    await page.keyboard.press("ArrowLeft")
+    await expect(current(page)).toHaveAccessibleName("Slide 1")
+    await expect.poll(() => shown(page)).toBe(0)
+  })
+
+  test("On a dot, an arrow key takes focus to the next dot", async ({ page }) => {
+    await dots(page).first().focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(current(page)).toHaveAccessibleName("Slide 2")
+    await expect(dots(page).nth(1)).toBeFocused()
+  })
+
+  test("Only the slides in view are reachable", async ({ page }) => {
+    await expect.poll(() => inert(slides(page))).toEqual([false, true, true, true, true])
+    await carousel(page).getByRole("button", { name: "Next slide" }).click()
+    await expect.poll(() => inert(slides(page))).toEqual([true, false, true, true, true])
+    // Cards with the next one's edge showing: that edge is in view, so it can be reached.
+    const peek = page.getByRole("region", { name: "Cafes nearby" })
+    await expect
+      .poll(() => inert(peek.locator("[data-slot=carousel-slide]")))
+      .toEqual([false, false, true, true])
+  })
+
+  test("start: opens at its slide", async ({ page }) => {
+    await page.evaluate(() => {
+      const copy = document.querySelector("#example-0 .lc-carousel").cloneNode(true)
+      copy.setAttribute("aria-label", "Started")
+      copy.dataset.lcCarouselStartValue = "3"
+      document.querySelector("#example-0").append(copy)
+    })
+    const started = page.getByRole("region", { name: "Started" })
+    await expect
+      .poll(() =>
+        started.locator("[data-slot=carousel-viewport]").evaluate((row) => {
+          const slide = row.querySelectorAll("[data-slot=carousel-slide]")[3]
+          return Math.abs(slide.getBoundingClientRect().left - row.getBoundingClientRect().left)
+        }),
+      )
+      .toBeLessThan(2)
+    await expect(started.locator("[data-slot=carousel-status]")).toHaveText("")
+  })
+})
+
+test.describe("a photo viewer opened at a photo", () => {
+  test.use({ reducedMotion: "reduce" })
+
+  const viewer = (page) => page.getByRole("dialog", { name: "Photos of Sagyo Cafe" })
+  const photos = (page) => viewer(page).getByRole("region", { name: "Photos of Sagyo Cafe" })
+  const counter = (page) => photos(page).locator("[data-slot=carousel-counter]")
+  const inView = (page) =>
+    photos(page)
+      .locator("[data-slot=carousel-viewport]")
+      .evaluate((row) => {
+        const edge = row.getBoundingClientRect().left
+        return [...row.querySelectorAll("[data-slot=carousel-slide]")].findIndex(
+          (slide) => Math.abs(slide.getBoundingClientRect().left - edge) < 2,
+        )
+      })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/carousel")
+  })
+
+  test("A thumbnail opens the viewer at its photo, with a counter and no dots", async ({
+    page,
+  }) => {
+    await page
+      .locator("#example-2")
+      .getByRole("button", { name: "The quiet room upstairs" })
+      .click()
+    await expect(viewer(page)).toBeVisible()
+    await expect(counter(page)).toHaveText("4 / 5")
+    await expect.poll(() => inView(page)).toBe(3)
+    await expect(photos(page).locator("[data-slot=carousel-dot]")).toHaveCount(0)
+    await expect(photos(page).locator("[data-slot=carousel-slide]").nth(3)).not.toHaveAttribute(
+      "inert",
+    )
+    await expect(photos(page).locator("[data-slot=carousel-slide]").nth(0)).toHaveAttribute(
+      "inert",
+      "",
+    )
+    await photos(page).getByRole("button", { name: "Next slide" }).click()
+    await expect(counter(page)).toHaveText("5 / 5")
+    await expect(photos(page).getByRole("button", { name: "Next slide" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+  })
+
+  test("Focus on a photo that leaves the view stays in the carousel", async ({ page }) => {
+    await page.locator("#example-2").getByRole("button", { name: "Pour-over at the bar" }).click()
+    await expect(counter(page)).toHaveText("3 / 5")
+    const report = photos(page).locator("[data-slot=carousel-slide]").nth(2).getByRole("link")
+    await report.focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(counter(page)).toHaveText("4 / 5")
+    await expect(photos(page).locator("[data-slot=carousel-viewport]")).toBeFocused()
+  })
+})
+
+test.describe("a carousel's arrow keys in right-to-left text", () => {
+  test.use({ reducedMotion: "reduce" })
+
+  test("ArrowLeft moves to the next slide", async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        document.documentElement.dir = "rtl"
+      })
+    })
+    await visit(page, "components/carousel")
+    await viewport(page).focus()
+    await page.keyboard.press("ArrowLeft")
+    await expect(current(page)).toHaveAccessibleName("Slide 2")
+    await expect.poll(() => shown(page)).toBe(1)
+  })
+})

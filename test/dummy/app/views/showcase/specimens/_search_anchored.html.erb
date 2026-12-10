@@ -1,0 +1,11 @@
+<%# anchored: opens as a dropdown from the box marked data-lc-search-anchor, the page left clear. history_items: :results keeps the results opened on this device and lists them while the field is empty. %>
+<div class="w-full max-w-sm" data-lc-search-anchor>
+  <%= lc_search label: "Search cafes", placeholder: "Station, area or cafe…", trigger_label: "Station, area or cafe…", id: "EXAMPLE_ID-search", shortcut: nil,
+    anchored: true, history: true, history_items: :results, class: "w-full" do %>
+    <%= lc_search_group "Cafes" do %>
+      <%= lc_search_result "Sagyo Cafe", "#sagyo-cafe", detail: "Shibuya · 4 min", icon: "building-storefront" %>
+      <%= lc_search_result "Komorebi Coffee", "#komorebi-coffee", detail: "Ebisu · 9 min", icon: "building-storefront" %>
+      <%= lc_search_result "Library Lounge", "#library-lounge", detail: "Daikanyama · 12 min", icon: "building-storefront" %>
+    <% end %>
+  <% end %>
+</div>

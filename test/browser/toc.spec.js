@@ -101,6 +101,26 @@ test.describe("table of contents", () => {
     await expect.poll(() => current(page)).toEqual(["#examples"])
   })
 
+  // A list that grows later (shirabe streams index links into its word page): a link added while
+  // the page stands still is marked as soon as it arrives, with nothing scrolling to say so.
+  test("A link added after the toc connects is followed at once", async ({ page }) => {
+    await visit(page, "components/avatar")
+    await contentsLink(page, "#examples").evaluate((link) => {
+      const item = link.closest("li")
+      window.removedItem = { item, parent: item.parentElement, next: item.nextElementSibling }
+      item.remove()
+    })
+    await page.locator("#examples").evaluate((section) => section.scrollIntoView())
+    await page.mouse.wheel(0, 20)
+    await expect.poll(() => current(page)).not.toEqual([])
+    expect(await current(page)).not.toContain("#examples")
+    await page.evaluate(() => {
+      const { item, parent, next } = window.removedItem
+      parent.insertBefore(item, next)
+    })
+    await expect.poll(() => current(page)).toEqual(["#examples"])
+  })
+
   test("A section near the end stays current once clicked", async ({ page }) => {
     await visit(page, "components/avatar")
     await contentsLink(page, "#api").click()
@@ -134,5 +154,81 @@ test.describe("table of contents", () => {
       )
       .toBe(true)
     await expect(page.locator(`${toc} [aria-current=location]`)).toHaveCount(1)
+  })
+})
+
+// lc_toc root: on its docs page: sections that scroll in a panel, the toc sticky beside them.
+test.describe("a table of contents for a scrolling panel", () => {
+  const panel = (page) => page.locator("#example-2-panel")
+  const nav = (page) => page.getByRole("navigation", { name: "In this panel" })
+  const current = (page) =>
+    nav(page)
+      .locator("[aria-current=location]")
+      .evaluateAll((links) => links.map((link) => link.hash))
+  // Scrolls the panel so the section's top sits by pixels above the panel's top edge.
+  const scrollTo = (page, id, by) =>
+    panel(page).evaluate(
+      (box, [id, by]) => {
+        const top = box.querySelector(id).getBoundingClientRect().top
+        box.scrollTop += top - (box.getBoundingClientRect().top + box.clientTop) + by
+      },
+      [id, by],
+    )
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/toc")
+    await panel(page).evaluate((box) => {
+      box.style.scrollBehavior = "auto"
+    })
+  })
+
+  test("Scrolling the panel marks the section at its top", async ({ page }) => {
+    expect(await current(page)).toEqual([])
+    await scrollTo(page, "#example-2-lunch", 10)
+    await expect.poll(() => current(page)).toEqual(["#example-2-lunch"])
+    await scrollTo(page, "#example-2-lunch", -10)
+    await expect.poll(() => current(page)).toEqual(["#example-2-morning"])
+  })
+
+  test("The page's own scroll leaves the mark where the panel has it", async ({ page }) => {
+    await scrollTo(page, "#example-2-lunch", 10)
+    await expect.poll(() => current(page)).toEqual(["#example-2-lunch"])
+    await panel(page).evaluate((box) => scrollBy(0, box.getBoundingClientRect().top - 10))
+    await panel(page).evaluate((box) => scrollBy(0, box.getBoundingClientRect().bottom))
+    await expect.poll(() => current(page)).toEqual(["#example-2-lunch"])
+  })
+
+  test("At the panel's end its last section is current", async ({ page }) => {
+    await panel(page).evaluate((box) => {
+      box.scrollTop = box.scrollHeight
+    })
+    await expect.poll(() => current(page)).toEqual(["#example-2-evening"])
+  })
+
+  test("The toc is stuck while the panel has scrolled it to its top", async ({ page }) => {
+    await expect(nav(page)).not.toHaveAttribute("data-lc-stuck")
+    await scrollTo(page, "#example-2-lunch", 10)
+    await expect(nav(page)).toHaveAttribute("data-lc-stuck", "")
+    await panel(page).evaluate((box) => {
+      box.scrollTop = 0
+    })
+    await expect(nav(page)).not.toHaveAttribute("data-lc-stuck")
+  })
+
+  test("A link moves focus to its section and the panel scrolls to it", async ({ page }) => {
+    await nav(page).getByRole("link", { name: "Afternoon" }).click()
+    await expect(page.locator("#example-2-afternoon")).toBeFocused()
+    await expect.poll(() => current(page)).toEqual(["#example-2-afternoon"])
+    // The page's toc keeps its own mark: the click scrolled the panel, not past the page's sections.
+    await expect(page.locator("#example-2-afternoon")).toHaveAttribute("tabindex", "-1")
+  })
+
+  test("Enter on a link moves focus to its section, so Tab goes on from there", async ({
+    page,
+  }) => {
+    await nav(page).getByRole("link", { name: "Lunch" }).focus()
+    await page.keyboard.press("Enter")
+    await expect(page.locator("#example-2-lunch")).toBeFocused()
+    await expect.poll(() => current(page)).toEqual(["#example-2-lunch"])
   })
 })

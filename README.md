@@ -605,7 +605,12 @@ moves through the options.
 - **`lc_carousel`** is a row that scrolls and snaps to each `carousel.slide`, with previous, next
   and a dot per slide, in the reading direction. It never moves on its own. A slide is
   `--lc-carousel-slide-size` of the row (100%), with `--lc-carousel-gap` between; each change
-  dispatches `lc-carousel:change` with `{ index }`.
+  dispatches `lc-carousel:change` with `{ index }`. The arrow keys move it anywhere in the carousel
+  but a field, and a slide wholly out of view is `inert`, so Tab reaches only what the reader sees.
+  `start: 2` opens at the third slide, `dots: false` leaves the dots out and `counter: true` shows
+  "3 / 12". A thumbnail with `data-lc-carousel-show="<the carousel's id>"` and
+  `data-lc-carousel-index="3"` shows that slide when pressed, even in a dialog the same press opens
+  with `data-lc-dialog-open`.
 
 ### The combobox
 
@@ -848,7 +853,14 @@ opens it from anywhere. With `src:` the server answers each query with `lc_searc
 `lc-search:query` yourself. A search that fails says so. `history: true` (or a localStorage key of
 your own) remembers the query of each result a person opens, on their device, and lists the last
 `history_limit:` (5) while the field is empty, ahead of the results: the arrows reach them, Enter
-searches one again, and Clear forgets them.
+searches one again, and Clear forgets them. `history_items: :results` keeps the results opened
+instead (link, title and detail, links on your own site only), and Enter opens one again. When an
+answer replaces the row in focus, focus goes to the first new row, or back to the field.
+
+`anchored: true` opens it as a dropdown instead of over the whole page: the field lands on the
+trigger, or on the nearest element around it marked `data-lc-search-anchor` (a header's search
+box), the results hang under it and the page stays clear. Below `sm` it spans the screen at that
+box's top.
 
 ### Share, resend and reveal
 
@@ -962,7 +974,13 @@ region's or one it adds, and the same message twice is read twice.
 
 `lc_prose` styles what rendered Markdown produces: headings, lists, quotes, code, tables and
 figures. `anchors: true` links each heading that has an id to itself, and `lc_toc(headings:)` builds
-the "On this page" list from the same HTML. A `.not-prose` element inside opts out. Tune it with
+the "On this page" list from the same HTML. A `.not-prose` element inside opts out.
+`lc_toc` marks the link to the section the reader has scrolled to with `aria-current="location"`,
+and a link pressed moves focus to its section, as a skip link does. Sections that scroll in an
+element rather than the page take `root:`, a selector for it (`root: "#sheet-body, #panel"` follows
+whichever scrolls at the reader's width). A sticky toc is `data-lc-stuck` while it is stuck, for a
+shadow. Links added later, by a Turbo stream into the list (`list_attributes: { id: … }`) or a
+script, are followed as they arrive. Tune it with
 `--lc-reading-size`, `--lc-reading-leading`, `--lc-reading-measure` and `--lc-reading-flow`.
 
 A documentation site lays its pages out with `lc_docs_shell` and links them in order with

@@ -568,6 +568,30 @@ const INTERACTIONS = [
     layouts: 1,
     restyled: 50,
   },
+  // An arrow key in the row: the same read before the scroll, and the slides that leave the view
+  // turn inert as the observer says so.
+  {
+    name: "An arrow key moves a carousel to its next slide",
+    path: "components/carousel",
+    target: (page) => page.locator("#example-0 [data-slot=carousel-viewport]"),
+    act: "ArrowRight",
+    shown: (page) => carouselStatus(page, "2 of 5"),
+    layouts: 1,
+    restyled: 50,
+  },
+  // A thumbnail opens the dialog and its carousel at that photo. The row isn't laid out when the
+  // press asks for the photo, so the carousel waits for its observer instead of measuring: the one
+  // forced layout is the dialog's own, as for any dialog. The modal makes the page behind it inert.
+  {
+    name: "A thumbnail opens a photo viewer at its photo",
+    path: "components/carousel",
+    target: (page) =>
+      page.locator("#example-2").getByRole("button", { name: "The quiet room upstairs" }),
+    act: "click",
+    shown: (page) =>
+      page.locator("#example-2-photos [data-slot=carousel-counter]").getByText("4 / 5"),
+    layouts: 1,
+  },
   {
     name: "A carousel moves to its previous slide",
     path: "components/carousel",
@@ -861,6 +885,45 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 50,
   },
+  // The anchored search reads its box before it shows the dialog and measures nothing after: the
+  // one forced layout is the field's focus in the dialog just shown. (The full-screen search forces
+  // a second, measuring the trigger and the bar for its morph.)
+  {
+    name: "An anchored search opens from its box",
+    path: "components/search",
+    target: (page) => page.getByRole("button", { name: "Station, area or cafe…" }),
+    act: "click",
+    shown: (page) => page.getByRole("dialog", { name: "Search cafes", exact: true }),
+    layouts: 1,
+  },
+  // A toc with root: follows a panel's sections from its observers: the panel's scroll measures
+  // nothing, and the mark and its bar move as they do on the page.
+  {
+    name: "A toc in a panel marks the section the panel scrolls to",
+    path: "components/toc",
+    act: (page) =>
+      tocPanel(page).evaluate((box) => {
+        box.style.scrollBehavior = "auto"
+        const top = box.querySelector("#example-2-lunch").getBoundingClientRect().top
+        box.scrollTop += top - box.getBoundingClientRect().top + 10
+      }),
+    shown: (page) => tocPanel(page).locator("a[aria-current=location][href$='-lunch']"),
+    settle: "#example-2",
+    layouts: 0,
+    restyled: 50,
+  },
+  // A link moves focus to its section without a scroll of its own: the browser's scroll to the
+  // anchor is the only one.
+  {
+    name: "A toc link moves focus to its section",
+    path: "components/toc",
+    target: (page) => tocPanel(page).getByRole("link", { name: "Afternoon" }),
+    act: "click",
+    shown: (page) => page.locator("#example-2-afternoon:focus"),
+    settle: "#example-2",
+    layouts: 0,
+    restyled: 50,
+  },
   {
     name: "A search shows its recent queries",
     path: "components/search",
@@ -935,6 +998,7 @@ const renameDialog = (page) => page.getByRole("dialog", { name: "Rename project"
 const cropStage = (page, example = 0) =>
   page.locator(`#example-${example} dialog`).getByRole("application")
 const recentSearch = (page) => page.getByRole("dialog", { name: "Search the team", exact: true })
+const tocPanel = (page) => page.locator("#example-2-panel")
 
 // Past the app header's scroll threshold, whose flip restyles the header once.
 const scrollPast = (page) => page.evaluate(() => window.scrollTo({ top: 40, behavior: "instant" }))

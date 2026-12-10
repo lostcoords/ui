@@ -1,8 +1,7 @@
 /* lc_carousel: a row of slides that scrolls and snaps to each one, and the controls under it. A
    slide is the row's width, or --lc-carousel-slide-size of it to show the next one's edge, with
-   --lc-carousel-gap between. Every scroll is the browser's: a swipe, a trackpad, the arrow keys in
-   the focused row, and lc-carousel's buttons. The controls need the script, so without scripting
-   they are not shown. */
+   --lc-carousel-gap between. Every scroll is the browser's: a swipe, a trackpad, and lc-carousel's
+   buttons and arrow keys. The controls need the script, so without scripting they are not shown. */
 @layer components.lc {
   .lc-carousel {
     display: flex;
@@ -45,9 +44,25 @@
 
   [data-slot="carousel-dots"] {
     display: flex;
+    flex: 1;
     flex-wrap: wrap;
     justify-content: center;
     min-inline-size: 0;
+  }
+
+  /* counter: where the reader is, "2 / 5", for the eye; the slides' names say it to a screen reader. */
+  [data-slot="carousel-counter"] {
+    flex: 1;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+
+    @apply text-caption;
+  }
+
+  /* With the dots, the counter sits at their end. */
+  [data-slot="carousel-dots"] + [data-slot="carousel-counter"] {
+    flex: none;
   }
 
   /* A dot is drawn small and hit over a 24px button, and a touch target on a touch screen. */

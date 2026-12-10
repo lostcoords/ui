@@ -1,0 +1,23 @@
+<%# A thumbnail opens the viewer at its photo: data-lc-dialog-open opens the dialog and data-lc-carousel-show with data-lc-carousel-index shows that slide. counter: true and dots: false suit a long run of photos; the arrow keys step through them, and only the photo in view takes part in Tab. %>
+<% photos = [ [ "Counter seats by the window", "bg-warning-soft" ], [ "Long table with power outlets", "bg-primary-soft" ], [ "Pour-over at the bar", "bg-success-soft" ],
+              [ "The quiet room upstairs", "bg-accent" ], [ "Terrace in the afternoon", "bg-destructive-soft" ] ] %>
+<div class="flex w-full max-w-md flex-col gap-related">
+  <div class="grid grid-cols-5 gap-tight">
+    <% photos.each_with_index do |(caption, fill), index| %>
+      <%= tag.button "☕", type: "button", class: "grid aspect-square place-items-center rounded-xl #{fill}", aria: { label: caption, haspopup: "dialog" },
+        data: { lc_dialog_open: "EXAMPLE_ID-viewer", lc_carousel_show: "EXAMPLE_ID-photos", lc_carousel_index: index } %>
+    <% end %>
+  </div>
+  <%= lc_dialog id: "EXAMPLE_ID-viewer", title: "Photos of Sagyo Cafe", label: "All photos", trigger_variant: :secondary, size: :lg do %>
+    <%= lc_carousel label: "Photos of Sagyo Cafe", id: "EXAMPLE_ID-photos", dots: false, counter: true do |carousel| %>
+      <% photos.each do |caption, fill| %>
+        <%= carousel.slide do %>
+          <figure class="flex flex-col gap-tight">
+            <div class="grid aspect-4/3 place-items-center rounded-2xl text-display <%= fill %>" role="img" aria-label="<%= caption %>">☕</div>
+            <figcaption class="text-caption text-muted-foreground"><%= caption %> · <a href="#EXAMPLE_ID-report" class="underline">Report</a></figcaption>
+          </figure>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

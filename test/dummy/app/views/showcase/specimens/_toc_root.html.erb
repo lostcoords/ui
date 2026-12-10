@@ -1,0 +1,23 @@
+<%# root: follows sections that scroll inside an element, here the panel, instead of the page. The toc sticks to the panel's top beside them and is data-lc-stuck while it stays there; a link moves focus to its section. %>
+<div id="EXAMPLE_ID-panel" class="h-72 w-full overflow-y-auto rounded-2xl border border-border bg-background p-content">
+  <p class="pb-content text-label">A day at Sagyo Cafe</p>
+  <div class="grid grid-cols-[8rem_1fr] gap-content">
+    <%= lc_toc label: "In this panel", root: "#EXAMPLE_ID-panel", class: "sticky top-0 self-start" do |toc| %>
+      <%= toc.link "Morning", "#EXAMPLE_ID-morning" %>
+      <%= toc.link "Lunch", "#EXAMPLE_ID-lunch" %>
+      <%= toc.link "Afternoon", "#EXAMPLE_ID-afternoon" %>
+      <%= toc.link "Evening", "#EXAMPLE_ID-evening" %>
+    <% end %>
+    <div class="flex flex-col gap-section">
+      <% [ [ "morning", "Morning", "The counter opens at eight. The window seats fill first, so come early for the light and the outlets under the sill." ],
+           [ "lunch", "Lunch", "From noon the long table turns into a lunch spot. Calls move to the booths at the back, where the walls are padded." ],
+           [ "afternoon", "Afternoon", "The quiet room upstairs keeps its no-talking rule all afternoon. Pour-over is served at the bar until four." ],
+           [ "evening", "Evening", "After six the lights dim and the music comes up a little. The terrace stays open while the weather holds." ] ].each do |id, title, body| %>
+        <section class="flex flex-col gap-tight">
+          <h3 id="EXAMPLE_ID-<%= id %>" class="text-subheading"><%= title %></h3>
+          <% 4.times do %><p class="text-small text-muted-foreground"><%= body %></p><% end %>
+        </section>
+      <% end %>
+    </div>
+  </div>
+</div>

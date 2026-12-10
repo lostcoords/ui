@@ -17,6 +17,12 @@ module Lostcoords::Ui
       assert_equal [ nil, "true" ], links.map { |link| link["data-indent"] }
       assert_equal "lc-toc", headings.at_css("nav")["class"]
 
+      assert_nil toc["data-lc-toc-root-value"]
+      rooted = fragment(view.lc_toc(root: "#sheet-body, #panel", list_attributes: { id: "index-links" }) { "" })
+      assert_equal "#sheet-body, #panel", rooted.at_css("nav")["data-lc-toc-root-value"]
+      assert_equal "list", rooted.at_css("ul#index-links")["role"]
+      assert_raises(ArgumentError) { view.lc_toc(root: " ") { "" } }
+
       assert_raises(ArgumentError) { view.lc_toc }
       assert_raises(ArgumentError) { view.lc_toc(headings: "<h2 id=a>A</h2>") { "" } }
       assert_raises(ActionView::Template::Error) { render('<%= lc_toc do |toc| %><%= toc.link "Usage", "/usage" %><% end %>') }

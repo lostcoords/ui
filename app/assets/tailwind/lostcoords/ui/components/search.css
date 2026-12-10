@@ -102,6 +102,70 @@
     & [hidden] { display: none; }
   }
 
+  /* anchored: a dropdown from its trigger's box, or the box around it marked data-lc-search-anchor.
+     The field lands on the box and the results hang under it, both solid, over a clear page;
+     lc-search places the stack from the box (--_lc-search-top, -start, -width, -height). Below sm
+     it spans the screen at the box's top, and the form is the one surface the field and Cancel
+     share. */
+  .lc-search--anchored {
+    &::backdrop {
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    & > .lc-search-stack {
+      position: absolute;
+      inset-block-start: var(--_lc-search-top, 0);
+      inset-inline: var(--spacing-gutter);
+      inline-size: auto;
+      block-size: auto;
+      max-block-size: calc(100dvh - var(--_lc-search-top, 0rem) - var(--spacing-gutter));
+      margin: 0;
+      padding: 0;
+      gap: --theme(--spacing-related inline);
+
+      @variant sm {
+        inset-inline: var(--_lc-search-start, 0) auto;
+        inline-size: var(--_lc-search-width, 100%);
+      }
+    }
+
+    & .lc-search-bar {
+      --_lc-glass-fill: var(--background);
+
+      min-block-size: var(--_lc-search-height, --spacing(14));
+      box-shadow: var(--lc-shadow-lg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    & .lc-search-panel {
+      --_lc-glass-fill: var(--background);
+
+      box-shadow: var(--lc-shadow-lg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    /* exception: only a phone's anchored search makes the form one surface; from sm up the form
+       keeps the full-screen search's own look, which a min-width rule would have to restate. */
+    @variant max-sm {
+      & [data-slot="search-form"] {
+        gap: 0;
+        padding-inline-end: --theme(--spacing-related inline);
+        border-radius: --theme(--radius-pill inline);
+        background: var(--background);
+        box-shadow: var(--lc-shadow-lg);
+      }
+
+      & [data-slot="search-form"] > .lc-search-bar {
+        border-color: transparent;
+        box-shadow: none;
+      }
+    }
+  }
+
   [data-slot="search-form"] {
     display: flex;
     flex-shrink: 0;

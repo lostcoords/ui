@@ -38,7 +38,9 @@ js:
   controllers:
     lc-emoji-picker: { bytes: 84400, gzip: 30800 }
     lc-menu: { bytes: 52600, gzip: 20100 }
-    lc-search: { bytes: 52100, gzip: 19700 }
+    # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
+    # through a results swap (55376 B, 20406 B gzip).
+    lc-search: { bytes: 56500, gzip: 20900 }
     lc-popover: { bytes: 50300, gzip: 19300 }
     lc-dialog: { bytes: 34900, gzip: 14100 }
     lc-toast-region: { bytes: 31500, gzip: 12400 }
@@ -48,7 +50,9 @@ js:
     lc-dock: { bytes: 14400, gzip: 5900 }
     lc-selection: { bytes: 12500, gzip: 4900 }
     lc-tabs: { bytes: 11600, gzip: 4700 }
-    lc-toc: { bytes: 10000, gzip: 3800 }
+    # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
+    # added later and focus on a link's section (15576 B, 5257 B gzip).
+    lc-toc: { bytes: 16000, gzip: 5400 }
     lc-toast: { bytes: 2900, gzip: 1100 }
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.

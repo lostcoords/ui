@@ -181,7 +181,8 @@ module Showcase
       ]),
       Section.new(:toc, "Table of contents", "An \"On this page\" list that marks the section the reader has scrolled to.", [
         Example.new(:toc, "Links you list", :panel),
-        Example.new(:toc_headings, "From rendered headings", :bare)
+        Example.new(:toc_headings, "From rendered headings", :bare),
+        Example.new(:toc_root, "Sections that scroll in a panel", :bare)
       ]),
       Section.new(:docs_shell, "Docs shell", "A documentation page: a sidebar of pages, the page and a contents column, with a menu on phones.", [
         Example.new(:docs_shell, "Sidebar, page and contents", :bare)
@@ -281,7 +282,8 @@ module Showcase
       ], %i[lc_hotkeys_dialog]),
       Section.new(:search, "Search", "A full-screen search with grouped results.", [
         Example.new(:search, "Filtered in the browser", :panel),
-        Example.new(:search_history, "Recent searches", :panel)
+        Example.new(:search_history, "Recent searches", :panel),
+        Example.new(:search_anchored, "A dropdown from its box", :panel)
       ], %i[lc_search lc_search_group lc_search_result]),
       Section.new(:combobox, "Combobox", "A field that suggests options as you type, from a list or from your server.", [
         Example.new(:combobox, "Who paid", :panel),
@@ -358,7 +360,8 @@ module Showcase
         Example.new(:carousel_peek, "Cards with the next one showing", :panel)
       ]),
       Section.new(:snap_sheet, "Snap sheet", "A sheet that stays on a phone's screen over a full-screen view, such as a map's results, and rests at peek, half or full.", [
-        Example.new(:snap_sheet, "Results over a map", :panel)
+        Example.new(:snap_sheet, "Results over a map", :panel),
+        Example.new(:carousel_viewer, "A photo viewer opened at a photo", :panel)
       ])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end
