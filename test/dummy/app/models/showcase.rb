@@ -146,7 +146,9 @@ module Showcase
         Example.new(:input, "Sizes", :panel),
         Example.new(:input_states, "Disabled and read-only", :panel),
         Example.new(:input_icon, "Leading icon", :panel),
-        Example.new(:input_otp, "One-time code", :panel)
+        Example.new(:input_otp, "One-time code", :panel),
+        Example.new(:input_date, "Dates and times, with min and max", :panel),
+        Example.new(:input_date_japanese, "A date written out in Japanese", :panel)
       ]),
       Section.new(:select, "Native select", "Native options with consistent sizing.", [
         Example.new(:select, "Native select", :panel)
@@ -183,6 +185,17 @@ module Showcase
         Example.new(:pager, "Cards", :panel),
         Example.new(:pager_icons, "Arrow buttons for a page header", :panel)
       ]),
+      Section.new(:pagination, "Pagination", "Numbered pages of a list, with previous and next, from Pagy or a page and a count.", [
+        Example.new(:pagination, "Numbered pages", :panel),
+        Example.new(:pagination_many, "Many pages, with gaps", :panel),
+        Example.new(:pagination_narrow, "In a narrow column", :panel)
+      ]),
+      Section.new(:progress, "Progress and meter", "How far a task has got, and a measurement within a range, on the browser's own elements.", [
+        Example.new(:progress, "Progress and tones", :panel),
+        Example.new(:progress_indeterminate, "Indeterminate", :panel),
+        Example.new(:meter_budget, "A budget, where less is better", :panel),
+        Example.new(:meter_study, "Study progress, where more is better", :panel)
+      ], %i[lc_progress lc_meter]),
       Section.new(:app_header, "App header", "A sticky glass header with your brand, navigation and actions.", [
         Example.new(:app_header, "Header", :bare)
       ]),

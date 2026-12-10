@@ -209,10 +209,16 @@
     }
   }
 
-  /* Native date and time fields: WebKit's value box and picker indicator keep inside the field. */
+  /* Native date and time fields. The browser writes the value in the person's own regional format
+     (Chrome and Safari the system's, Firefox its own language's), whatever the page's lang, and
+     opens its own calendar; the kit lines the text up with the other fields, keeps WebKit's value
+     box and the picker indicator inside the field, draws the indicator in the muted ink (it
+     follows color-scheme, so it shows in dark mode) and marks a value outside min: and max: once
+     the person has changed it. */
   .lc-input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
     appearance: none;
     overflow: hidden;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
 
     &::-webkit-date-and-time-value {
@@ -224,10 +230,48 @@
       text-overflow: ellipsis;
     }
 
+    &::-webkit-datetime-edit, &::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+
     &::-webkit-calendar-picker-indicator {
       flex: 0 0 auto;
-      margin-inline-start: --spacing(0.5);
+      margin-inline-start: --spacing(1);
       padding: 0;
+      border-radius: --theme(--radius-sm inline);
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity var(--lc-motion-quick) var(--lc-ease-out);
+    }
+
+    &::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+    /* WebKit focuses a part of the field (the month, the day) and never matches :focus-visible on
+       the field itself; a text field shows its ring on any focus, so this one does too. */
+    &:focus:not([data-lc-focus-quiet]) {
+      @apply lc-focus-ring;
+
+      @media (forced-colors: active) { outline-color: Highlight; }
+    }
+
+    &:user-invalid:not([aria-invalid="false"]) {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
+    }
+  }
+
+  /* lc_input(format:): the value written out in the page's locale, under the field. */
+  .lc-input-format {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-tight inline);
+    min-inline-size: 0;
+
+    & > [data-slot="input-format-output"] {
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+
+      @apply text-caption;
+
+      &:empty { display: none; }
     }
   }
 

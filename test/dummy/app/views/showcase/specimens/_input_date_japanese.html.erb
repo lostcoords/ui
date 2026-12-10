@@ -1,0 +1,11 @@
+<%# format: writes the value out in the page's locale as it changes, whatever format the browser shows. A calendar popover of the kit's own is planned. %>
+<div class="grid w-full max-w-sm gap-4" lang="ja">
+  <% I18n.with_locale(:ja) do %>
+    <%= lc_field label: "予約日", id: "EXAMPLE_ID-date" do |field| %>
+      <%= lc_input type: :date, name: "reserved_on", value: "2026-12-10", format: :full, **field %>
+    <% end %>
+    <%= lc_field label: "請求月", id: "EXAMPLE_ID-month" do |field| %>
+      <%= lc_input type: :month, name: "billing_month", value: "2026-12", format: :long, **field %>
+    <% end %>
+  <% end %>
+</div>

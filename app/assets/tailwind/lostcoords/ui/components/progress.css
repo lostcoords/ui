@@ -1,0 +1,185 @@
+/* lc_progress and lc_meter: a native <progress> or <meter> under its label, drawn alike in
+   Chromium, WebKit and Firefox. Each engine paints the bar through its own pseudo-elements, and a
+   selector list with one it doesn't know is dropped whole, so every engine's rule stands alone.
+   The track is a tint of the text, so it shows on the page, a card and a dialog. A meter's fill
+   follows low:, high: and optimum:; in forced colours every fill is Highlight on a Canvas track. */
+@layer components.lc {
+  .lc-progress, .lc-meter {
+    --_lc-gauge-size: --spacing(2);
+    --_lc-gauge-track: var(--lc-progress-track, color-mix(in oklab, var(--foreground) 12%, transparent));
+
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-tight inline);
+    min-inline-size: 0;
+  }
+
+  .lc-progress { --_lc-gauge-fill: var(--lc-progress-fill, var(--primary)); }
+  .lc-progress--success { --_lc-gauge-fill: var(--success); }
+  .lc-progress--warning { --_lc-gauge-fill: var(--warning); }
+  .lc-progress--destructive { --_lc-gauge-fill: var(--destructive); }
+
+  /* An ungraded meter is one colour; a graded one is success in the best range, warning beside
+     it and destructive beyond. */
+  .lc-meter {
+    --_lc-meter-optimum: var(--lc-meter-fill, var(--primary));
+    --_lc-meter-suboptimum: var(--lc-meter-fill, var(--primary));
+    --_lc-meter-worst: var(--lc-meter-fill, var(--primary));
+  }
+
+  .lc-meter--graded {
+    --_lc-meter-optimum: var(--lc-meter-optimum, var(--success));
+    --_lc-meter-suboptimum: var(--lc-meter-suboptimum, var(--warning));
+    --_lc-meter-worst: var(--lc-meter-even-less-good, var(--destructive));
+  }
+
+  /* After the tones, and of the same weight, so it wins over them. */
+  [data-slot="progress"], [data-slot="meter"] {
+    @media (forced-colors: active) {
+      --_lc-gauge-track: Canvas;
+      --_lc-gauge-fill: Highlight;
+      --_lc-meter-optimum: Highlight;
+      --_lc-meter-suboptimum: Highlight;
+      --_lc-meter-worst: Highlight;
+    }
+  }
+
+  .lc-progress--sm, .lc-meter--sm { --_lc-gauge-size: --spacing(1); }
+  .lc-progress--lg, .lc-meter--lg { --_lc-gauge-size: --spacing(3); }
+
+  [data-slot="progress-header"], [data-slot="meter-header"] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+  }
+
+  [data-slot="progress-label"], [data-slot="meter-label"] {
+    min-inline-size: 0;
+    color: var(--foreground);
+
+    @apply text-label;
+  }
+
+  [data-slot="progress-value"], [data-slot="meter-value"] {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+
+    @apply text-label;
+  }
+
+  progress[data-slot="progress-bar"], meter[data-slot="meter-bar"] {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--_lc-gauge-size);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: --theme(--radius-pill inline);
+    background: var(--_lc-gauge-track);
+    appearance: none;
+
+    @media (forced-colors: active) {
+      outline: thin solid CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+
+  /* Chromium and WebKit. */
+  progress[data-slot="progress-bar"]::-webkit-progress-bar {
+    border-radius: inherit;
+    background: transparent;
+  }
+
+  progress[data-slot="progress-bar"]::-webkit-progress-value {
+    border-radius: inherit;
+    background: var(--_lc-gauge-fill);
+  }
+
+  /* Chromium draws the value half as tall unless the bar has a height of its own; 100% doesn't
+     resolve there. */
+  meter[data-slot="meter-bar"]::-webkit-meter-bar {
+    block-size: var(--_lc-gauge-size);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+  }
+
+  meter[data-slot="meter-bar"]::-webkit-meter-optimum-value {
+    border-radius: inherit;
+    background: var(--_lc-meter-optimum);
+  }
+
+  meter[data-slot="meter-bar"]::-webkit-meter-suboptimum-value {
+    border-radius: inherit;
+    background: var(--_lc-meter-suboptimum);
+  }
+
+  meter[data-slot="meter-bar"]::-webkit-meter-even-less-good-value {
+    border-radius: inherit;
+    background: var(--_lc-meter-worst);
+  }
+
+  /* Firefox. */
+  progress[data-slot="progress-bar"]::-moz-progress-bar {
+    border-radius: inherit;
+    background: var(--_lc-gauge-fill);
+  }
+
+  meter[data-slot="meter-bar"]::-moz-meter-bar {
+    border-radius: inherit;
+    background: var(--_lc-meter-optimum);
+  }
+
+  meter[data-slot="meter-bar"]:-moz-meter-sub-optimum::-moz-meter-bar { background: var(--_lc-meter-suboptimum); }
+  meter[data-slot="meter-bar"]:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--_lc-meter-worst); }
+
+  /* Indeterminate: a <progress> draws no child to move, so a stretch of fill beside it in the
+     track sweeps across, moved by the compositor. Under reduced motion it holds still in the
+     middle. It runs the reading direction's way. */
+  [data-slot="progress-track"] {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: --theme(--radius-pill inline);
+  }
+
+  [data-slot="progress-sweep"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 40%;
+    border-radius: inherit;
+    background: var(--_lc-gauge-fill);
+    pointer-events: none;
+    animation: lc-progress-sweep 1.5s var(--lc-ease-out) infinite;
+
+    &:dir(rtl) { animation-name: lc-progress-sweep-rtl; }
+
+    @variant motion-reduce {
+      translate: 75% 0;
+      animation: none;
+
+      &:dir(rtl) { translate: -75% 0; }
+    }
+
+    @media (forced-colors: active) { forced-color-adjust: none; }
+  }
+
+  progress[data-slot="progress-bar"]:indeterminate::-webkit-progress-bar { background: transparent; }
+  progress[data-slot="progress-bar"]:indeterminate::-webkit-progress-value { background: transparent; }
+  progress[data-slot="progress-bar"]:indeterminate::-moz-progress-bar { background: transparent; }
+}
+
+@keyframes lc-progress-sweep {
+  from { translate: -100% 0; }
+  to { translate: 250% 0; }
+}
+
+@keyframes lc-progress-sweep-rtl {
+  from { translate: 100% 0; }
+  to { translate: -250% 0; }
+}

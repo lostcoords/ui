@@ -82,6 +82,13 @@ test.describe("contrast floors", () => {
         },
       ]
     }
+    // The current page is marked by its fill, and its number must read on it.
+    if (kind === "current") {
+      const current = stage.querySelector(".lc-pagination [aria-current=page]")
+      const css = getComputedStyle(current)
+      const fill = paint(behind, css.backgroundColor)
+      return [{ control: "current page", ratio: contrast(paint(fill, css.color), fill) }]
+    }
     if (kind === "badge") {
       const badge = stage.querySelector(".lc-badge--primary")
       const css = getComputedStyle(badge)
@@ -137,6 +144,7 @@ test.describe("contrast floors", () => {
     ["toggle_group", "segment", 4.5, "The chosen segment's ink is 4.5:1 on its fill"],
     ["nav_list", "nav", 4.5, "A nav list's current link ink is 4.5:1 on its fill"],
     ["badge", "badge", 4.5, "Primary badge ink is 4.5:1 on its soft fill"],
+    ["pagination", "current", 4.5, "The current page's number is 4.5:1 on its fill"],
   ]
 
   test.beforeEach(async ({ page }) => {

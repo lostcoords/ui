@@ -53,6 +53,12 @@ ja:
         label: "ページ"
         previous: "前へ"
         next: "次へ"
+      pagination:
+        label: "ページ送り"
+        previous: "前へ"
+        next: "次へ"
+        page: "%{page}ページ"
+        status: "%{page} / %{pages}ページ"
       app_header:
         navigation: "メイン"
       dock:

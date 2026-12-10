@@ -87,6 +87,11 @@ test.describe("forced colors", () => {
       "main .lc-list-choice:has(input:checked)",
       (item) => item.locator("input"),
     ],
+    [
+      "components/pagination",
+      "main [data-slot=pagination-link][aria-current=page]",
+      (item) => item,
+    ],
   ]
   for (const [path, selector, focusable] of chosen) {
     test(`${path}: a chosen item is filled Highlight and still shows its focus ring`, async ({

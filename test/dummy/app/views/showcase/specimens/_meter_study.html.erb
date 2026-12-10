@@ -1,0 +1,8 @@
+<%# optimum: at the top says more is better. Without low:, high: or optimum: a meter is one colour. %>
+<div class="flex w-full max-w-sm flex-col gap-5" lang="ja">
+  <% I18n.with_locale(:ja) do %>
+    <%= lc_meter label: "常用漢字", value: 1_640, max: 2_136, low: 700, high: 1_500, optimum: 2_136, value_text: "1,640 / 2,136字" %>
+    <%= lc_meter label: "今週の学習時間", value: 2.5, max: 7, low: 3, high: 5, optimum: 7, value_text: "2.5 / 7時間" %>
+    <%= lc_meter label: "ディスク使用量", value: 0.38, max: 1, size: :sm %>
+  <% end %>
+</div>

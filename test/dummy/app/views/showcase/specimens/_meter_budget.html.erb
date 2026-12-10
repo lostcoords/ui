@@ -1,0 +1,6 @@
+<%# optimum: 0 says less is better: under low: it is success, up to high: warning, past it destructive. %>
+<div class="flex w-full max-w-sm flex-col gap-5">
+  <%= lc_meter label: "Food", value: 42_000, max: 60_000, low: 45_000, high: 55_000, optimum: 0, value_text: "¥42,000 of ¥60,000" %>
+  <%= lc_meter label: "Travel", value: 51_000, max: 60_000, low: 45_000, high: 55_000, optimum: 0, value_text: "¥51,000 of ¥60,000" %>
+  <%= lc_meter label: "Eating out", value: 58_500, max: 60_000, low: 45_000, high: 55_000, optimum: 0, value_text: "¥58,500 of ¥60,000" %>
+</div>

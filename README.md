@@ -156,8 +156,8 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | --- | --- |
 | Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
 | Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps`, `lc_avatar_upload`, `lc_rating`, `lc_tag_input`, `lc_combobox` |
-| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder`, `lc_kbd`, `lc_separator`, `lc_carousel` |
-| Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag`, `lc_stepper` |
+| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder`, `lc_kbd`, `lc_separator`, `lc_carousel`, `lc_progress`, `lc_meter` |
+| Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag`, `lc_stepper`, `lc_pagination` |
 | Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
 
@@ -197,6 +197,13 @@ attribute's errors around one:
 - **Inputs.** `lc_input(type:)` sets the keyboard, autocomplete and spelling defaults a type wants;
   `numeric: :integer` or `:decimal` types a number as text. `icon:`, `leading:` and `trailing:` sit
   inside the field, whose wrapper takes `wrapper_attributes:`.
+- **Dates and times.** `type: :date`, `:time`, `:"datetime-local"` and `:month` take a `Date` or
+  `Time` for `value:`, `min:` and `max:`, and a value outside them is marked once the person has
+  changed it. The browser shows the value in the person's own regional format and opens its own
+  calendar (Firefox and Safari show a month field as text). `format: :long` writes the value out
+  under the field in `I18n.locale` as it changes, such as 2026年12月10日 (`:short`, `:medium`,
+  `:long` or `:full`, as `Intl.DateTimeFormat` names them). A calendar popover of the kit's own is
+  not built yet.
 - **A value that opens a chooser** is `lc_select_trigger`; in an `lc_field` it is named by the
   field's label and its own value.
 
@@ -408,6 +415,39 @@ it is a text field that sends what was typed. The server answers with the option
 shows each choice as a chip with a remove button (Backspace in an empty field removes the last) and
 sends them as `name[]`. A choice dispatches `lc-combobox:change` with `{ value, label }`, or
 `{ values }`, and a `change` event from the hidden input.
+
+### Pagination
+
+```erb
+<%= lc_pagination @pagy %>
+<%= lc_pagination(page: 3, pages: 12) { |page| projects_path(page:) } %>
+<%= lc_pagination page: 3, pages: 12, url: projects_path(page: "{page}") %>
+```
+
+A labelled `<nav>` of numbered links between previous and next, with gaps, the current page marked
+`aria-current="page"`. It reads a Pagy object without depending on Pagy: `page`, then `last` (or
+`pages`), its `slots:` option and, with no block or `url:`, `page_url(n)` (Pagy 43); give Pagy 9 a
+block. `slots:` (7) sets how many places the numbers and gaps take. While the nav is narrow it shows
+previous, "Page 3 of 12" and next; from the `@md` container width the numbers, and from `@xl` the
+words beside the arrows. One page renders nothing. `lc_pager` stays for a guide's previous and next
+chapters.
+
+### Progress and meter
+
+```erb
+<%= lc_progress label: "Uploading photos", value: 40 %>
+<%= lc_progress label: "Preparing your export" %>   <%# no value: indeterminate %>
+<%= lc_meter label: "Food", value: 42_000, max: 60_000, low: 45_000, high: 55_000, optimum: 0,
+      value_text: "¥42,000 of ¥60,000" %>
+```
+
+The browser's own `<progress>` and `<meter>`, named by the label above them, with the percentage (or
+`value_text:`) at the end of the label's line; they look the same in Chromium, Safari and Firefox.
+A progress bar takes `tone:` (`:success`, `:warning`, `:destructive`) and `size:`; without `value:` a
+stretch of fill sweeps across it, and holds still under reduced motion. A meter's `low:`, `high:`
+and `optimum:` are the browser's, and they colour the fill: success in the best range, warning
+beside it, destructive beyond. In forced colours every fill is Highlight. Hide the label with
+`label_attributes: { class: "lc-sr-only" }`.
 
 ### Overlays
 

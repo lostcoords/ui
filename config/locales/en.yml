@@ -53,6 +53,12 @@ en:
         label: "Pages"
         previous: "Previous"
         next: "Next"
+      pagination:
+        label: "Pagination"
+        previous: "Previous"
+        next: "Next"
+        page: "Page %{page}"
+        status: "Page %{page} of %{pages}"
       app_header:
         navigation: "Main"
       dock:

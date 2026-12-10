@@ -65,5 +65,42 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_input(variant: :plain, icon: "magnifying-glass") }
       assert_raises(ArgumentError) { view.lc_input(icon: "magnifying-glass", leading: "¥") }
     end
+
+    test "a date or time field writes a Date or Time the way its type reads it, min: and max: too" do
+      date = fragment(view.lc_input(type: :date, value: Date.new(2026, 12, 10), min: Date.new(2026, 1, 1), max: "2026-12-31")).at_css("input")
+      assert_equal %w[date 2026-12-10 2026-01-01 2026-12-31], [ date["type"], date["value"], date["min"], date["max"] ]
+
+      time = Time.utc(2026, 12, 10, 9, 30)
+      assert_equal "09:30", fragment(view.lc_input(type: :time, value: time)).at_css("input")["value"]
+      assert_equal "2026-12-10T09:30", fragment(view.lc_input(type: :"datetime-local", value: time)).at_css("input")["value"]
+      assert_equal "2026-12", fragment(view.lc_input(type: :month, value: time)).at_css("input")["value"]
+      assert_equal "2026-W50", fragment(view.lc_input(type: :week, value: time)).at_css("input")["value"]
+      assert_nil fragment(view.lc_input(type: :date)).at_css("input")["min"]
+    end
+
+    test "format: writes the value out under the field, which it describes" do
+      I18n.with_locale(:ja) do
+        root = fragment(view.lc_input(type: :date, name: "due", id: "due", value: "2026-12-10", format: :long, aria: { describedby: "due-hint" })).at_css("span.lc-input-format")
+        input = root.at_css("input")
+        output = root.at_css("output")
+
+        assert_equal "lc-date-format", root["data-controller"]
+        assert_equal %w[date long ja], %w[type style locale].map { |name| root["data-lc-date-format-#{name}-value"] }
+        assert_equal [ "due-format", "output" ], [ output["id"], output["data-lc-date-format-target"] ]
+        assert_equal "due-hint due-format", input["aria-describedby"]
+        assert_equal "input", input["data-lc-date-format-target"]
+        assert_includes input["class"].split, "lc-input"
+      end
+      assert_raises(ArgumentError) { view.lc_input(type: :text, format: :long) }
+      assert_raises(ArgumentError) { view.lc_input(type: :date, format: :huge) }
+    end
+
+    test "the form builder's date fields take format:" do
+      html = fragment(view.lc_form_with(scope: :project, url: "/projects") { |form| form.date_field(:due_on, value: Date.new(2026, 12, 10), format: :medium) })
+      input = html.at_css("span.lc-input-format input[type=date]")
+
+      assert_equal "2026-12-10", input["value"]
+      assert_equal html.at_css("output")["id"], input["aria-describedby"]
+    end
   end
 end

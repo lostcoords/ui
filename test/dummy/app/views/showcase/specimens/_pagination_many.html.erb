@@ -1,0 +1,2 @@
+<%# With a Pagy object, lc_pagination @pagy reads the page, the count, its slots: and page_url from it. label: tells two lists on a page apart. %>
+<%= lc_pagination(page: 9, pages: 36, label: "Search results") { |page| "?page=#{page}" } %>
