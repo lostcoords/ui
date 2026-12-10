@@ -9,7 +9,10 @@ import { expect, ready, test, visit } from "./support.js"
 
 let responses = 0
 
-async function servePerRequestNonce(page) {
+// headModule: { path, name } adds the module the importmap names to the head's list on that page,
+// so its head script differs from the last page's by more than its nonce, as a page with an entry
+// point of its own does.
+async function servePerRequestNonce(page, { headModule } = {}) {
   await page.route(
     (url) => url.pathname === "/" || url.pathname.startsWith("/components/"),
     async (route) => {
@@ -18,9 +21,14 @@ async function servePerRequestNonce(page) {
         return route.fulfill({ response })
 
       const nonce = `nonce${++responses}${Date.now()}`
-      const body = (await response.text())
+      let body = (await response.text())
         .replaceAll(/<script(?=[\s>])/g, `<script nonce="${nonce}"`)
         .replace("<head>", `<head><meta name="csp-nonce" content="${nonce}">`)
+      if (headModule?.path === new URL(route.request().url()).pathname) {
+        const importmap = body.match(/<script[^>]*type="importmap"[^>]*>([\s\S]*?)<\/script>/)[1]
+        const url = JSON.parse(importmap).imports[headModule.name]
+        body = body.replace(/(<script[^>]* data-(?:lc-preload-)?modules=")/, `$1${url} `)
+      }
       await route.fulfill({
         response,
         body,
@@ -91,4 +99,23 @@ test("a Turbo visit under a per-request nonce still preloads the next page's con
     [...document.querySelectorAll("link[rel=modulepreload]")].map(({ href }) => href),
   )
   expect(preloaded).toContainEqual(expect.stringMatching(/\/lc_dialog_controller-\w+\.js$/))
+})
+
+test("a visit to a page whose head list differs runs no script the policy refuses, and preloads that list", async ({
+  page,
+}) => {
+  const headModule = { path: "/components/dialog", name: "controllers/lc_emoji_picker_controller" }
+  await servePerRequestNonce(page, { headModule })
+  const violations = await recordViolations(page)
+  await visit(page, "components/tabs")
+  await turbo(page, headModule.path)
+  await expect(page.locator("h1")).toHaveText("Dialog")
+  await ready(page)
+
+  expect(await violations()).toEqual([])
+  expect(
+    await page.evaluate(
+      () => document.querySelectorAll('link[rel="modulepreload"][href*="lc_emoji_picker"]').length,
+    ),
+  ).toBe(1)
 })

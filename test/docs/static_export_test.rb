@@ -56,8 +56,7 @@ class StaticExportTest < ActiveSupport::TestCase
           assert_match %r{\A/assets/.+-\h{8}\.js\z}, url, "#{page} has an invalid importmap URL"
           modules[url] = name
         end
-        html.css("script[data-modules]").each { |script| preloaded.merge(script["data-modules"].split) }
-        html.css("template[data-lc-preload-modules]").each { |list| preloaded.merge(list["data-lc-preload-modules"].split) }
+        html.css("[data-lc-preload-modules]").each { |list| preloaded.merge(list["data-lc-preload-modules"].split) }
       end
 
       # A module no page preloads arrives one round trip after the module that imports it: the

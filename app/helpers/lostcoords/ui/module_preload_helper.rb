@@ -10,14 +10,21 @@ module Lostcoords::Ui
   # <template data-lc-preload-modules>, never a script: Turbo runs a new page's body scripts again
   # on every visit, Back and refresh with the new response's nonce, while the document keeps the
   # first response's policy, so a script there broke every visit in an app with a per-request
-  # nonce. The head's script adds the body's list as the parser reaches it on the first load, and
-  # `import "lostcoords/ui"` adds each new page's after Turbo renders it (helpers/module_preload).
+  # nonce. On the first load the head's script reads the body's list once the parser has finished
+  # (readystatechange to "interactive", before the deferred and module scripts run), when the
+  # parser has just reached it, last in <body>. It observes nothing while the page parses: a
+  # MutationObserver on the document checked every node the parser added, 30 ms of a phone's
+  # script on a page of 60 emoji pickers. `import "lostcoords/ui"` adds each new page's lists
+  # after Turbo renders it (helpers/module_preload), the head's among them: the head's script is
+  # data-turbo-eval="false", so a visit to a page whose head list differs never runs it again
+  # under the first response's policy.
   module ModulePreload
     extend Component
-    component helpers: %i[lc_module_preload_tags lc_controller_preload_tags], attributes: %w[data-lc-preload-modules]
+    component helpers: %i[lc_module_preload_tags lc_controller_preload_tags], attributes: %w[data-lc-preload-modules data-lc-preload-after]
     argument :entry_points, "The importmap names the page imports; \"application\" when none are given", only: :lc_module_preload_tags
 
     CONTROLLER_ATTRIBUTE = /\sdata-controller\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
+    AFTER = { first_paint: "first-paint" }.freeze
     SCRIPT = <<~JS.squish.html_safe
       {
         const script = document.currentScript;
@@ -25,13 +32,10 @@ module Lostcoords::Ui
           for (const href of modules.split(" "))
             document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href, nonce: script.nonce }));
         };
-        preload(script.dataset.modules);
-        const lists = new MutationObserver((records) => {
-          for (const { addedNodes } of records)
-            for (const node of addedNodes) if (node.dataset?.lcPreloadModules) preload(node.dataset.lcPreloadModules);
-        });
-        lists.observe(document, { childList: true, subtree: true });
-        addEventListener("DOMContentLoaded", () => lists.disconnect(), { once: true });
+        preload(script.dataset.lcPreloadModules);
+        document.addEventListener("readystatechange", () => {
+          for (const list of document.querySelectorAll("template[data-lc-preload-modules]:not([data-lc-preload-after])")) preload(list.dataset.lcPreloadModules);
+        }, { once: true });
       }
     JS
   end
@@ -40,10 +44,23 @@ module Lostcoords::Ui
     # In <head>, after the stylesheets and the importmap: the entry points and every module they
     # import, however deep. dynamic: true follows import("…") too, for modules the page will load
     # at once anyway.
-    def lc_module_preload_tags(*entry_points, dynamic: false)
+    #
+    # after: :first_paint asks for them once the page has painted, as a list rather than a script
+    # (`import "lostcoords/ui"` adds it), for a heavy module a page loads after its first paint on
+    # purpose, such as a map's library: lc_module_preload_tags "controllers/map_controller",
+    # dynamic: true, after: :first_paint. It can go anywhere in the page, and leaves out what an
+    # earlier preload helper of the page asked for.
+    def lc_module_preload_tags(*entry_points, dynamic: false, after: nil)
+      after = ModulePreload::AFTER.fetch(after) { raise ArgumentError, "after: takes :first_paint, not #{after.inspect}" } if after
       entry_points = [ "application" ] if entry_points.empty?
       urls = lc_unpreloaded_modules(lc_module_graph.walk(entry_points, dynamic: dynamic))
-      tag.script(ModulePreload::SCRIPT, nonce: (content_security_policy_nonce if request), data: { modules: urls.join(" ") }) if urls.any?
+      return if urls.empty?
+
+      if after
+        tag.template(data: { lc_preload_modules: urls.join(" "), lc_preload_after: after })
+      else
+        tag.script(ModulePreload::SCRIPT, nonce: (content_security_policy_nonce if request), data: { lc_preload_modules: urls.join(" "), turbo_eval: false })
+      end
     end
 
     # Last in <body>: the controllers the page's data-controller attributes name, which
@@ -52,11 +69,18 @@ module Lostcoords::Ui
     # markup (Features), and every module they import that lc_module_preload_tags has not already
     # asked for, as a list in a <template data-lc-preload-modules> (no script). It reads the page
     # rendered before it, so a controller rendered after it is not preloaded.
-    def lc_controller_preload_tags(under: "controllers")
+    #
+    # except: names identifiers to leave out, a controller the app loads later on purpose. An app
+    # with its own loader passes resolve:, which takes an identifier and returns the URL that
+    # loader imports, or nil for one it doesn't know; the importmap resolves what that module
+    # imports.
+    def lc_controller_preload_tags(under: "controllers", except: [], resolve: nil)
       html = [ view_flow.get(:layout), output_buffer ].join
       identifiers = html.scan(ModulePreload::CONTROLLER_ATTRIBUTE).flat_map { |values| values.compact.first.split }.uniq
-      names = identifiers.grep(/\A[a-z0-9][\w-]*\z/i).map { |identifier| "#{under}/#{identifier.gsub('--', '/').tr('-', '_')}_controller" }
-      urls = lc_unpreloaded_modules(lc_module_graph.walk(names + Features.modules(html)))
+      identifiers = identifiers.grep(/\A[a-z0-9][\w-]*\z/i) - Array(except).map(&:to_s)
+      names = resolve ? [] : identifiers.map { |identifier| "#{under}/#{identifier.gsub('--', '/').tr('-', '_')}_controller" }
+      resolved = resolve ? identifiers.filter_map { |identifier| resolve.call(identifier) } : []
+      urls = lc_unpreloaded_modules(lc_module_graph.walk(names + Features.modules(html), urls: resolved))
       tag.template(data: { lc_preload_modules: urls.join(" ") }) if urls.any?
     end
 

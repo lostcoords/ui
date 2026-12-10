@@ -30,10 +30,11 @@ module Lostcoords::Ui
     end
 
     # The URLs the names load, each name's own first, then breadth first: their static imports and,
-    # when dynamic, what they load with import("…") too.
-    def walk(names, dynamic: false)
+    # when dynamic, what they load with import("…") too. urls: starts from modules by their URL as
+    # well, after the names': ones an app's own loader imports without a name in the importmap.
+    def walk(names, dynamic: false, urls: [])
       found = {}
-      pending = names.filter_map { |name| @urls[name] }
+      pending = names.filter_map { |name| @urls[name] } + urls
       while (url = pending.shift)
         next if found.key?(url)
 

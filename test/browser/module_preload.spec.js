@@ -64,6 +64,65 @@ for (const path of [
   })
 }
 
+// A MutationObserver on the document while the parser builds the page checks every node it adds:
+// on a phone it cost 30 ms of script on a page of 60 emoji pickers. The body's list is read once,
+// when the parser has finished, which is when it would have reached the list, last in <body>.
+test("nothing observes the document while the page parses", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.observedWhileParsing = []
+    const observe = MutationObserver.prototype.observe
+    MutationObserver.prototype.observe = function (target, options) {
+      if (document.readyState === "loading")
+        window.observedWhileParsing.push(`${target.nodeName} ${JSON.stringify(options)}`)
+      return observe.call(this, target, options)
+    }
+  })
+  await visit(page, "components/emoji")
+
+  expect(await page.evaluate(() => window.observedWhileParsing)).toEqual([])
+  expect(
+    await page.evaluate(
+      () => document.querySelectorAll('link[rel="modulepreload"][href*="lc_emoji_picker"]').length,
+    ),
+  ).toBe(1)
+})
+
+// lc_module_preload_tags after: :first_paint renders its list with data-lc-preload-after: each page
+// is served with one, for a module nothing else on it preloads.
+test("a list for after the first paint is asked for once the page has painted, and after a visit", async ({
+  page,
+}) => {
+  const lists = {
+    "/components/tabs": "controllers/lc_emoji_picker_controller",
+    "/components/dialog": "lostcoords/ui/helpers/crop",
+  }
+  await recordPreloads(page)
+  await page.route(
+    (url) => url.pathname.replace(/\.html$/, "") in lists,
+    async (route) => {
+      const response = await route.fetch()
+      const body = await response.text()
+      const importmap = body.match(/<script[^>]*type="importmap"[^>]*>([\s\S]*?)<\/script>/)[1]
+      const path = new URL(route.request().url()).pathname.replace(/\.html$/, "")
+      const href = JSON.parse(importmap).imports[lists[path]]
+      const list = `<template data-lc-preload-modules="${href}" data-lc-preload-after="first-paint"></template>`
+      await route.fulfill({ response, body: body.replace("</body>", `${list}</body>`) })
+    },
+  )
+  await visit(page, "components/tabs")
+  const added = await page.evaluate(() => {
+    const path = Object.keys(window.preloadsAdded).find((path) => path.includes("emoji_picker"))
+    const paint = performance.getEntriesByName("first-contentful-paint")[0].startTime
+    return { path, afterPaint: window.preloadsAdded[path] >= paint }
+  })
+  expect(added).toEqual({ path: expect.stringContaining("lc_emoji_picker"), afterPaint: true })
+
+  await page.locator('a[href="/components/dialog"]').first().click()
+  await expect(page.locator("h1")).toHaveText("Dialog")
+  await ready(page)
+  await expect(page.locator('link[rel="modulepreload"][href*="/helpers/crop-"]')).toHaveCount(1)
+})
+
 test("the modules wait for the stylesheet, so the first paint doesn't share the network with them", async ({
   page,
 }) => {

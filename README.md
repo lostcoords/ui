@@ -1083,7 +1083,8 @@ end
 `bin/rails lostcoords_ui:check_stylesheet` prints the same findings and exits non-zero
 (`STYLESHEET=app/assets/builds/tailwind.css` reads a built one). Both read the rules an app keeps,
 each with its reason, from `config.lostcoords_ui.stylesheet_allow = { "::selection" => "why" }`;
-`assert_lc_stylesheet(allow:)` replaces them. The [Performance guide](https://ui.lostcoords.com/performance#check-your-app)
+`assert_lc_stylesheet(allow:)` replaces them. An allowed selector that no rule needs any more (the
+rule is gone, or it gives Chromium a key now) is a finding too, so the list can only shrink. The [Performance guide](https://ui.lostcoords.com/performance#check-your-app)
 explains each finding.
 
 ## Load a page's modules at once
@@ -1120,15 +1121,28 @@ round trips before a tap works. Ask for all of them at once instead of `javascri
   `modulepreload` links. After the stylesheets it runs once they have loaded, so the modules don't
   share the network with the CSS the first paint waits for. As `<link>` tags the browser fetched
   them at once, and on a throttled phone connection a docs page painted 650 ms later; this way it
-  paints as early as with no preloads and is ready 450 to 500 ms sooner.
+  paints as early as with no preloads and is ready 450 to 500 ms sooner. The script is
+  `data-turbo-eval="false"`: a visit to a page whose head list differs doesn't run it again under
+  the first response's policy, and `import "lostcoords/ui"` adds that list instead.
 - `lc_controller_preload_tags` renders no script: its list is data, a
   `<template data-lc-preload-modules>`. Turbo runs a new page's `<body>` scripts again on every
   visit, Back and refresh with the new response's nonce, while the document keeps the first
   response's Content Security Policy, so with a nonce per request a script there would be refused
-  on every visit. On the first load the head's script adds the list's links as the page is parsed;
-  after each Turbo visit, Back, refresh or frame `import "lostcoords/ui"` adds the new page's,
-  with the nonce of the page's first scripts. Nothing touches the importmap, so a visit never
-  reloads the page.
+  on every visit. On the first load the head's script adds the list's links once the parser has
+  finished, before the module scripts run, and it watches nothing while the page parses; after
+  each Turbo visit, Back, refresh or frame `import "lostcoords/ui"` adds the new page's, with the
+  nonce of the page's first scripts. Nothing touches the importmap, so a visit never reloads the
+  page.
+- `after: :first_paint` asks for a heavy module once the page has painted, such as a map's
+  library that its controller imports with `import()` once the map is on screen:
+  `lc_module_preload_tags "controllers/map_controller", dynamic: true, after: :first_paint`. It
+  renders a list, not a script, so it goes anywhere in the page and works after Turbo visits too,
+  through `import "lostcoords/ui"`. It leaves out what an earlier preload helper of the page asked
+  for.
+- `lc_controller_preload_tags except: %w[map]` leaves those controllers out, for one that loads
+  after the first paint on purpose. An app with its own controller loader passes
+  `resolve: ->(identifier) { url }`, which returns the URL its loader imports for an identifier
+  (nil for one it doesn't know); the importmap resolves that module's imports.
 
 A module's imports are read once per process and digest: a megabyte of minified library takes
 about half a second the first time a page reaches it. The kit pins each of its modules by name, so
