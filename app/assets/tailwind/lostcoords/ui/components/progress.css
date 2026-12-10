@@ -62,8 +62,10 @@
     @apply text-label;
   }
 
+  /* At the line's end, with or without a label before it (hide_label:). */
   [data-slot="progress-value"], [data-slot="meter-value"] {
     flex-shrink: 0;
+    margin-inline-start: auto;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
 

@@ -34,6 +34,17 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_progress(label: "x", tone: :primary) }
     end
 
+    test "hide_label: leaves the label off the line, and the bar keeps its name" do
+      root = fragment(view.lc_progress(label: "Uploading kyoto.jpg", value: 64, hide_label: true)).at_css(".lc-progress")
+      assert_nil root.at_css("[data-slot=progress-label]")
+      assert_equal "64%", root.at_css("[data-slot=progress-header] [data-slot=progress-value]").text
+      assert_equal "Uploading kyoto.jpg", root.at_css("progress")["aria-label"]
+
+      meter = fragment(view.lc_meter(label: "Disk", value: 3, max: 4, value_text: false, hide_label: true)).at_css(".lc-meter")
+      assert_nil meter.at_css("[data-slot=meter-header]"), "a line with nothing on it is left out"
+      assert_equal "Disk", meter.at_css("meter")["aria-label"]
+    end
+
     test "a meter carries the browser's thresholds and is graded when it has any" do
       root = fragment(view.lc_meter(label: "Budget", value: 82_000, max: 100_000, high: 90_000, low: 70_000, optimum: 0, value_text: "¥82,000 of ¥100,000")).at_css(".lc-meter")
       meter = root.at_css("meter")

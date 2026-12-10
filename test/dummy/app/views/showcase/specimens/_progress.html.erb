@@ -3,4 +3,9 @@
   <%= lc_progress label: "Backup", value: 100, tone: :success, value_text: "Done" %>
   <%= lc_progress label: "Storage", value: 92, tone: :warning, size: :sm %>
   <%= lc_progress label: "Import", value: 18, tone: :destructive, value_text: "Stopped at 18%" %>
+  <%# hide_label: a row that shows its own name; a screen reader still hears "Uploading kyoto.jpg". %>
+  <div class="flex flex-col gap-1">
+    <%= lc_text "kyoto.jpg", size: :small %>
+    <%= lc_progress label: "Uploading kyoto.jpg", value: 64, size: :sm, hide_label: true %>
+  </div>
 </div>
