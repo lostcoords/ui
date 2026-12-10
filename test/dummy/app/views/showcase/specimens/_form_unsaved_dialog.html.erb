@@ -1,0 +1,15 @@
+<%# A warn_unsaved: form in a dialog asks before the dialog closes with changes, by Cancel, ✕, Escape, the backdrop or a swipe: Discard puts the form back and closes it. A save closes it without asking; a stand-in answers here in place of a server. lc_confirm_dialog is on this page once, in "Unsaved changes and drafts". %>
+<div data-controller="request-demo">
+  <%= lc_dialog id: "EXAMPLE_ID-dialog", title: "Rename project", label: "Rename project" do |dialog| %>
+    <%= lc_form_with url: example_project_path, method: :patch, warn_unsaved: true, gap: :inset,
+          data: { request_demo_answer: "ok", action: "turbo:submit-end->lc-dialog#close" } do %>
+      <%= lc_field label: "Project name", id: "EXAMPLE_ID-name" do |field| %>
+        <%= lc_input name: "project[name]", value: "Atlas redesign", **field %>
+      <% end %>
+      <%= dialog.footer do %>
+        <%= dialog.close %>
+        <%= lc_button "Save", type: :submit %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -54,6 +54,16 @@ module Lostcoords::Ui
       assert_equal %w[second_docs_project_name second_docs_project_public], html.css("label").map { it["for"] }
     end
 
+    test "hidden_field track: true marks the value a custom control writes, and keeps Rails' own otherwise" do
+      html = form(DocsProject.new(name: "Atlas")) do |f|
+        view.safe_join([ f.hidden_field(:name, track: true), f.hidden_field(:email, track: true, value: "a@example.com", data: { x: "1" }), f.hidden_field(:owner_id, track: true), f.hidden_field(:public) ])
+      end
+
+      assert_equal [ '["Atlas"]', '["a@example.com"]', "[]", nil ], %w[name email owner_id public].map { html.at_css("input[name='docs_project[#{it}]'][type=hidden]")["data-lc-value"] }
+      assert_equal [ "Atlas", "a@example.com", "1" ], [ html.at_css("#docs_project_name")["value"], html.at_css("#docs_project_email")["value"], html.at_css("#docs_project_email")["data-x"] ]
+      assert_nil html.at_css("[track]")
+    end
+
     test "valid attributes are not marked invalid" do
       html = form { |f| f.field(:email, as: :email_field) }
       input = html.at_css("input[type=email]")

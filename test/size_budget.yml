@@ -23,8 +23,10 @@ js:
   # Every module together (0.21.1: 176228 B, 65774 B gzip; 0.22: 360918 B, 132098 B gzip). No page
   # loads them all: the core and each controller have their own lines. 0.22 adds about thirty
   # features, each loaded only where its markup is. 0.23's X8 adds 13 KB (reorder along a line and
-  # nested, polling's marker and backoff, the table's every matching row): 383493 B, 139196 B gzip.
-  modules: { bytes: 390000, gzip: 142000 }
+  # nested, polling's marker and backoff, the table's every matching row) and X6 about 29 KB
+  # (autosubmit's :change and :connect, unsaved changes in dialogs and for custom controls, form steps
+  # that skip and echo): 412039 B, 147918 B gzip.
+  modules: { bytes: 420000, gzip: 151000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
@@ -45,7 +47,9 @@ js:
     lc-tabs: { bytes: 11600, gzip: 4700 }
     lc-toc: { bytes: 10000, gzip: 3800 }
     lc-toast: { bytes: 2900, gzip: 1100 }
-    lc-combobox: { bytes: 60000, gzip: 21500 }
+    # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
+    # an app's own control.
+    lc-combobox: { bytes: 64500, gzip: 23300 }
     lc-file-drop: { bytes: 2800, gzip: 1150 }
     lc-scroll-keeper: { bytes: 2100, gzip: 1000 }
     lc-toggle: { bytes: 1400, gzip: 800 }

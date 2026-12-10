@@ -11,8 +11,9 @@ module Lostcoords::Ui
 
   module FormSteps
     extend Component
-    component classes: %w[lc-form-steps], slots: %w[form-step form-steps form-steps-back form-steps-nav form-steps-next form-steps-submit], controllers: %w[lc-form-steps],
-      events: %w[lc-form-steps:change]
+    component classes: %w[lc-form-steps], slots: %w[form-step form-steps form-steps-back form-steps-echo form-steps-nav form-steps-next form-steps-submit], controllers: %w[lc-form-steps],
+      attributes: %w[data-lc-skip-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled],
+      events: %w[lc-form-steps:change lc-form-steps:shown lc-form-steps:left]
     option :id, "The id each step's fieldset id starts from (\"<id>-1\"), which the URL's hash names", required: true
     option :label, "Names the stepper above the steps", required: true
     option :current, "The step the form opens on, from 0, such as the step a failed submit's errors are in; without one it opens on the step the URL's hash names, or on the first step with an invalid field, or the first"
@@ -22,7 +23,11 @@ module Lostcoords::Ui
     argument :title, "The step's name: its fieldset's legend and its entry in the stepper", only: :step
     argument :block, "The step's fields", only: :step
     option :hint, "As on lc_fieldset", only: :step
-    key "Enter", "In a field of a step before the last, goes to the next step instead of submitting the form"
+    option :skip_if, "A CSS selector: while it matches inside the form, the step is disabled, so its fields neither stop Next nor submit, and Next, Back and the stepper pass over it. Not on the last step", only: :step, default: nil
+    argument :name, "The name of the field whose answer it shows, such as \"signup[email]\"", only: :echo
+    option :blank, "What it shows while the field has no answer", only: :echo, default: nil
+    option :filled, "What it shows in place of the answer once there is one, such as \"Yes\"", only: :echo, default: nil
+    key "Enter", "In a field, presses the step's data-lc-step-enter button; without one, on a step before the last, goes to the next step instead of submitting the form"
     aria "aria-current", "step, on the step shown in the stepper"
   end
 
@@ -54,7 +59,12 @@ module Lostcoords::Ui
     # Back moves back with every value kept: the hidden steps stay in the form and submit with it. The
     # URL's hash names the step (#<id>-2), so a reload opens on it. Without JavaScript it is one long
     # form, every step showing, and the stepper's links jump to each. Enter in a field of a middle
-    # step presses Next. A step changing dispatches lc-form-steps:change with { index, id }.
+    # step presses Next, or the step's own button marked data-lc-step-enter. A step changing
+    # dispatches lc-form-steps:change with { index, id }; the step shown dispatches
+    # lc-form-steps:shown and the step left lc-form-steps:left, with the same detail.
+    #
+    # A disabled step is passed over, and skip_if: disables a step while its selector matches in
+    # the form. steps.echo shows what an earlier step's field holds, as on a confirm step.
     #
     #   <%= lc_form_with model: @signup do |form| %>
     #     <%= lc_form_steps id: "signup", label: "Sign-up progress", submit: "Create account" do |steps| %>
@@ -62,6 +72,9 @@ module Lostcoords::Ui
     #         <%= form.field :email, as: :email_field, required: true %>
     #       <% end %>
     #       <%= steps.step "Profile" do %>…<% end %>
+    #       <%= steps.step "Confirm" do %>
+    #         <%= steps.echo "signup[email]" %>
+    #       <% end %>
     #     <% end %>
     #   <% end %>
     def lc_form_steps(**options, &block)
@@ -72,6 +85,7 @@ module Lostcoords::Ui
       capture(steps, &block) if block
       raise ArgumentError, "lc_form_steps needs at least one step" if steps.steps.empty?
 
+      raise ArgumentError, "the last step of lc_form_steps can't have skip_if:" if steps.steps.last.skip_if
       count = steps.steps.size
       index = current.nil? ? 0 : Integer(current)
       raise ArgumentError, "current: #{current.inspect} is not a step" unless (0...count).cover?(index)
@@ -89,7 +103,7 @@ module Lostcoords::Ui
             (lc_button(submit, type: :submit, data: { slot: "form-steps-submit" }) if last && submit)
           ].compact)
         end
-        fieldset = lc_attributes({ id: "#{id}-#{n + 1}", tabindex: -1, data: { slot: "form-step", lc_form_steps_target: "step" } }, step.attributes)
+        fieldset = lc_attributes({ id: "#{id}-#{n + 1}", tabindex: -1, data: { slot: "form-step", lc_form_steps_target: "step", lc_skip_if: step.skip_if } }, step.attributes)
         lc_fieldset(legend: step.title, hint: step.hint, **fieldset) { safe_join([ step.content, nav ].compact) }
       end
       root = { id: id, class: "lc-form-steps", data: { slot: "form-steps", controller: "lc-form-steps", lc_form_steps_current_value: (index unless current.nil?),

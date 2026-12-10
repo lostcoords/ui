@@ -45,7 +45,9 @@ module Lostcoords::Ui
       warned = form.(warn_unsaved: true)
       assert_equal [ "Leave this page?", "Your changes haven't been saved.", "Leave" ],
         %w[data-lc-warn-unsaved data-lc-warn-unsaved-description data-lc-warn-unsaved-accept].map { warned[it] }
-      assert_equal "Discard this project?", form.(warn_unsaved: "Discard this project?")["data-lc-warn-unsaved"]
+      assert_equal [ "Discard your changes?", "Discard" ], %w[data-lc-warn-unsaved-discard data-lc-warn-unsaved-discard-accept].map { warned[it] }
+      own = form.(warn_unsaved: "Discard this project?")
+      assert_equal [ "Discard this project?" ] * 2, %w[data-lc-warn-unsaved data-lc-warn-unsaved-discard].map { own[it] }
       assert_equal "", form.(draft: true)["data-lc-draft"]
       plain = form.()
       assert_equal [ nil, nil, nil ], %w[data-lc-warn-unsaved data-lc-draft data-lc-dirty].map { plain[it] }
@@ -67,12 +69,15 @@ module Lostcoords::Ui
       assert_equal [ nil, nil, nil ], form.().then { [ it["data-lc-autosubmit"], it["data-lc-autosubmit-delay"], it["data-lc-optimistic"] ] }
       assert_equal [ "", nil ], form.(auto_submit: true).then { [ it["data-lc-autosubmit"], it["data-lc-autosubmit-delay"] ] }
       assert_equal [ "", "600" ], form.(auto_submit: 600).then { [ it["data-lc-autosubmit"], it["data-lc-autosubmit-delay"] ] }
+      assert_equal [ "change", nil ], form.(auto_submit: :change).then { [ it["data-lc-autosubmit"], it["data-lc-autosubmit-delay"] ] }
+      assert_equal "connect", form.(auto_submit: :connect)["data-lc-autosubmit"]
       optimistic = { "#note-3" => { "data-archived" => "" }, ":scope button" => { "aria-pressed" => true, "hidden" => nil } }
       assert_equal JSON.parse(optimistic.to_json), JSON.parse(form.(optimistic: optimistic)["data-lc-optimistic"])
       assert_equal "{}", form.(optimistic: {})["data-lc-optimistic"]
 
       assert_raises(ArgumentError) { form.(auto_submit: -1) }
       assert_raises(ArgumentError) { form.(auto_submit: "soon") }
+      assert_raises(ArgumentError) { form.(auto_submit: :blur) }
       assert_raises(ArgumentError) { form.(optimistic: { "#note" => "archived" }) }
     end
   end

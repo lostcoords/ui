@@ -30,6 +30,8 @@ ja:
         question: "このページから移動しますか？"
         description: "変更はまだ保存されていません。"
         accept: "移動する"
+        discard: "変更を破棄しますか？"
+        discard_accept: "破棄する"
       select_trigger:
         name: "%{label}："
       sheet:

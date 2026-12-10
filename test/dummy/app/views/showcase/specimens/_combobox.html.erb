@@ -1,10 +1,10 @@
-<%# Choices are filtered in the browser; without JavaScript they are a native select. %>
+<%# Choices are filtered in the browser; without JavaScript they are a native select. A choice's lc-combobox:change carries its option's own data-* as data, such as data-email, to fill another field with. %>
 <%= lc_field label: "Paid by", id: "EXAMPLE_ID-payer", class: "w-72" do |field| %>
   <%= lc_combobox name: "expense[payer_id]", value: 2, placeholder: "Who paid?", **field,
         choices: [
-          [ "Alex Lee", 1, { detail: "alex@example.com", leading: lc_avatar("Alex Lee", size: :xs) } ],
-          [ "Sam Kim", 2, { detail: "sam@example.com", leading: lc_avatar("Sam Kim", size: :xs) } ],
-          [ "Yuki Tanaka", 3, { detail: "yuki@example.com", keywords: "田中 ゆき", leading: lc_avatar("Yuki Tanaka", size: :xs) } ],
-          [ "María García", 4, { detail: "maria@example.com", keywords: "maria", leading: lc_avatar("María García", size: :xs) } ]
+          [ "Alex Lee", 1, { detail: "alex@example.com", data: { email: "alex@example.com" }, leading: lc_avatar("Alex Lee", size: :xs) } ],
+          [ "Sam Kim", 2, { detail: "sam@example.com", data: { email: "sam@example.com" }, leading: lc_avatar("Sam Kim", size: :xs) } ],
+          [ "Yuki Tanaka", 3, { detail: "yuki@example.com", data: { email: "yuki@example.com" }, keywords: "田中 ゆき", leading: lc_avatar("Yuki Tanaka", size: :xs) } ],
+          [ "María García", 4, { detail: "maria@example.com", data: { email: "maria@example.com" }, keywords: "maria", leading: lc_avatar("María García", size: :xs) } ]
         ] %>
 <% end %>

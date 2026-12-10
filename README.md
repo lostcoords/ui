@@ -280,7 +280,16 @@ while a request runs, and dispatches `lc-validate:start` (cancelable) and `lc-va
 the browser asks before the page unloads, and `lc_confirm_dialog` asks before a Turbo visit. A
 string is your own question. The form has `data-lc-dirty` while a value differs from its initial
 one, and from the start when it renders with the model's errors. It dispatches `lc-unsaved:change`
-with `{ dirty }`. It stops asking while it submits, and after Turbo says it saved.
+with `{ dirty }`. It stops asking while it submits, and after Turbo says it saved. A GET submit,
+such as a lookup button with `formmethod="get"` into a frame, saves nothing: the changes still
+count.
+
+In a dialog (`lc_dialog` or `lc_sheet`), the form also asks before the dialog closes with changes,
+by Cancel, the cross, Escape, the backdrop or a swipe: `lc_confirm_dialog` asks "Discard your
+changes?" (`data-lc-warn-unsaved-discard`, or your string), and Discard puts the form back as it
+rendered and closes the dialog. A submit that closes the dialog doesn't ask. The sheet dispatches
+a cancelable `lc-sheet:beforeclose` with `{ value }` before every close, which your own code can
+use the same way.
 
 `draft: true` keeps the changed values in the tab's `sessionStorage`, keyed by the page's URL and
 the form's id. It puts them back when the person comes back to the page: Back or Forward, a reload
@@ -288,12 +297,25 @@ or a Turbo restoration visit. A fresh visit drops the draft. It dispatches `lc-d
 `{ names }`. A save clears the draft, and so does confirming Leave. Password and file fields are
 never kept.
 
-A hidden field counts only when a kit component keeps its value there: a combobox's choice and a
-tag input's tags change the form, go into its draft and come back with their labels. Every other
-hidden field, such as the CSRF token or `_method`, is no change and never kept. Such a component
-marks its root with `data-lc-value`, the values it rendered as a JSON array, and each hidden input
-may carry `data-lc-label`, the text it shows; it dispatches `input` and `change` from a hidden input
-when its value changes.
+A hidden field counts only when a control keeps its value there: a combobox's choice and a tag
+input's tags change the form, go into its draft and come back with their labels. Every other hidden
+field, such as the CSRF token or `_method`, is no change and never kept. Such a control marks its
+root with `data-lc-value`, the values it rendered as a JSON array, and each hidden input may carry
+`data-lc-label`, the text it shows; it dispatches `input` and `change` from a hidden input when its
+value changes.
+
+A control of your own (a currency picker, an amount split) takes part the same way. Its root is a
+hidden input, or an element around several: `form.hidden_field :currency, track: true` renders one
+with its `data-lc-value`. Your script writes the inputs and dispatches `change` from one of them.
+A draft puts the values, names and labels back into the root's hidden inputs in order, adding
+inputs for more values and removing the rest, and dispatches `input` and `change`.
+
+```erb
+<%= form.hidden_field :currency, track: true, data: { currency_picker_target: "value" } %>
+<div data-lc-value="<%= @note.picks.map(&:id).to_json %>">
+  <% @note.picks.each do |pick| %><%= hidden_field_tag "picks[]", pick.id, data: { lc_label: pick.word } %><% end %>
+</div>
+```
 
 Known limits: a link that navigates a Turbo frame doesn't ask, and after Leave the visit runs again
 as an advance, even when the link asked to replace.
@@ -383,7 +405,25 @@ Enter in a field of a middle step presses Next. The URL's hash names the step (`
 reload opens on it, as far as the steps before it are valid. A response whose fields are
 `aria-invalid` opens on the first step that has one, or `current:` names the step. Without
 JavaScript the form is one long form with every step showing. A step change dispatches
-`lc-form-steps:change` with `{ index, id }`.
+`lc-form-steps:change` with `{ index, id }`, the step shown `lc-form-steps:shown` and the step
+left `lc-form-steps:left`, each from its fieldset with the same detail. An input method's Enter,
+which confirms Japanese or Chinese text, is left alone.
+
+A disabled step (`disabled: true` on `steps.step`) is passed over by Next, Back and the stepper,
+and leaves the stepper, whose numbers close up. `skip_if:` takes a CSS selector and disables the
+step while it matches inside the form, so a step that doesn't apply neither stops Next nor submits
+its fields. `steps.echo "order[address]"` shows what a field holds as a person reads it (a choice's
+label, an option's text, a combobox's label, the text typed), filled in as each step shows, for a
+confirm step; `blank:` is what it says with no answer, and `filled:` replaces the answer, as "Yes".
+A button marked `data-lc-step-enter` in a step is what Enter in its fields presses, such as a
+postcode lookup.
+
+```erb
+<%= steps.step "Address", skip_if: "#order_pickup:checked" do %>…<% end %>
+<%= steps.step "Confirm" do %>
+  <%= steps.echo "order[address]", blank: "None: you pick it up" %>
+<% end %>
+```
 
 `lc_stepper` on its own marks where a person is in a sequence: `current:` takes an index, a value or
 a title, the steps before it are done and the current one carries `aria-current="step"`.
@@ -528,7 +568,14 @@ it is a text field that sends what was typed. The server answers with the option
 `free_text: true` keeps text that matches no option and sends it as the value. `multiple: true`
 shows each choice as a chip with a remove button (Backspace in an empty field removes the last) and
 sends them as `name[]`. A choice dispatches `lc-combobox:change` with `{ value, label }`, or
-`{ values }`, and a `change` event from the hidden input.
+`{ values }`, and a `change` event from the hidden input. A change made by choosing an option also
+carries `option`, the element, and `data`, its own `data-*` attributes, so a choice can fill other
+fields without asking the server again; any other change has `option: null` and `data: {}`.
+
+```erb
+<%= lc_combobox_option card.front, card.id, data: { reading: card.reading } %>
+<%# lc-combobox:change → detail.data.reading %>
+```
 
 ### Pagination
 
@@ -621,7 +668,14 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
 - **Autosubmit.** `lc_form_with auto_submit: true` (`data-lc-autosubmit`) submits the form through
   Turbo as a field changes: 300 ms after the last key (`auto_submit: 500` waits longer), at once for
   a checkbox, radio or select. A change made while the form's request is in flight waits for its
-  answer. A morph leaves alone the focused field and any field changed since the last send.
+  answer. A morph leaves alone the focused field and any field changed since the last send. A field
+  outside the form that names it with `form=` counts, and so does a `change` event your script
+  dispatches from a field of the form, such as the hidden input a custom picker writes.
+  `auto_submit: :change` sends a text field only once it changed, when it loses focus or on Enter,
+  never while the person types, so a required field isn't saved half-typed or blank; a choice still
+  goes at once. `auto_submit: :connect` sends the form once as it arrives on a page, in a frame or
+  from a stream, as an action to resume after signing in; not when Back, Forward or a restoration
+  visit brings the page back.
 - **Optimistic.** `optimistic:` (`data-lc-optimistic`, JSON) names attributes to set as the form
   submits; `:scope` is the form, `":scope button"` is inside it, other selectors search the page,
   and `nil` removes. A morph keeps them while the request runs, and a second submit waits. If it

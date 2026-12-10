@@ -119,6 +119,92 @@ test.describe("form steps", () => {
   })
 })
 
+// The "A step passed over, and the answers echoed" example: Delivery (deliver or pick up), Address
+// (skipped while Pickup is chosen) and Confirm, which echoes both.
+test.describe("form steps that skip and echo", () => {
+  const order = (page) => page.locator("#example-2 .lc-form-steps")
+  const orderStep = (page, number) =>
+    order(page)
+      .locator("> fieldset[data-slot=form-step]")
+      .nth(number - 1)
+  const numbers = (page) =>
+    order(page).locator("ol.lc-stepper > li:visible [data-slot=stepper-number]").allTextContents()
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.steps = []
+      for (const type of ["shown", "left"])
+        document.addEventListener(`lc-form-steps:${type}`, ({ target, detail }) =>
+          window.steps.push([type, detail.index, target.id === detail.id, target.parentElement.id]),
+        )
+    })
+    await visit(page, "components/stepper")
+  })
+
+  test("Next and Back pass over a step while its skip_if: matches", async ({ page }) => {
+    await order(page).getByLabel("Pick up at the cafe").check()
+    await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
+    await expect(orderStep(page, 3)).toBeVisible()
+    await expect(orderStep(page, 2)).toHaveAttribute("disabled")
+    await expect(order(page).locator("ol.lc-stepper > li").nth(1)).toBeHidden()
+    expect(await numbers(page)).toEqual(["1", "2"])
+    await expect(orderStep(page, 3).locator("[data-lc-echo]")).toHaveText([
+      "Pick up at the cafe",
+      "None: you pick it up",
+    ])
+
+    await orderStep(page, 3).getByRole("button", { name: "Back" }).click()
+    await expect(orderStep(page, 1)).toBeVisible()
+    await order(page).getByLabel("Deliver to me").check()
+    await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
+    await expect(orderStep(page, 2)).toBeVisible()
+    await expect(orderStep(page, 2)).not.toHaveAttribute("disabled")
+    expect(await numbers(page)).toEqual(["1", "2", "3"])
+    await order(page).getByLabel("Address").fill("1-2-3 Kanda")
+    await order(page).getByLabel("Address").press("Enter")
+    await expect(orderStep(page, 3).locator("[data-lc-echo]")).toHaveText([
+      "Deliver to me",
+      "1-2-3 Kanda",
+    ])
+    const events = await page.evaluate(() => window.steps)
+    expect(events.every(([, , own]) => own)).toBe(true)
+    expect(
+      events
+        .filter(([, , , root]) => root === "example-2-order")
+        .map(([type, index]) => `${type} ${index}`),
+    ).toEqual([
+      "shown 0",
+      "left 0",
+      "shown 2",
+      "left 2",
+      "shown 0",
+      "left 0",
+      "shown 1",
+      "left 1",
+      "shown 2",
+    ])
+  })
+
+  test("Enter presses the step's own data-lc-step-enter button", async ({ page }) => {
+    await order(page).getByLabel("Deliver to me").check()
+    await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
+    await orderStep(page, 2).evaluate((step) => {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.dataset.lcStepEnter = ""
+      button.textContent = "Look up"
+      button.addEventListener("click", () => {
+        button.textContent = "Looked up"
+      })
+      step.append(button)
+    })
+    await order(page).getByLabel("Address").fill("100-0001")
+    await order(page).getByLabel("Address").press("Enter")
+    await expect(orderStep(page, 2).getByRole("button", { name: "Looked up" })).toBeVisible()
+    await expect(orderStep(page, 2)).toBeVisible()
+  })
+})
+
 test.describe("form steps on a URL with a step's hash", () => {
   test("opens on the first step before it that is not yet valid", async ({ page }) => {
     await page.goto("/components/stepper.html#example-1-signup-3")

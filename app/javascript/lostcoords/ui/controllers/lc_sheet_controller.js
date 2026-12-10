@@ -285,10 +285,13 @@ export default class extends Controller {
     this.exiting = null
   }
 
-  // close fires once the exit ends; lc-sheet:exit tells a caller waiting on the answer now.
+  // close fires once the exit ends; lc-sheet:exit tells a caller waiting on the answer now. First
+  // lc-sheet:beforeclose may keep it open, as a form with unsaved changes does while it asks.
   exit(value) {
     const dialog = this.element
     if (!dialog.open || this.exiting) return
+    if (this.dispatch("beforeclose", { cancelable: true, detail: { value } }).defaultPrevented)
+      return
 
     const exiting = (this.exiting = { value })
     if (value !== undefined) dialog.returnValue = value

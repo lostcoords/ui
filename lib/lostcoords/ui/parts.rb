@@ -463,7 +463,7 @@ module Lostcoords::Ui
     end
 
     class FormSteps < Base
-      Step = Data.define(:title, :hint, :content, :attributes)
+      Step = Data.define(:title, :hint, :skip_if, :content, :attributes)
 
       attr_reader :steps
 
@@ -474,10 +474,18 @@ module Lostcoords::Ui
 
       # Records a step and its fields; lc_form_steps renders the fieldsets after the block.
       def step(title, **options, &block)
-        Lostcoords::Ui::FormSteps.parse(options, :step) => [ { hint: }, attributes ]
+        Lostcoords::Ui::FormSteps.parse(options, :step) => [ { hint:, skip_if: }, attributes ]
         view.send(:lc_label!, title, :title)
-        @steps << Step.new(title, hint, (view.capture(&block) if block), attributes)
+        @steps << Step.new(title, hint, skip_if, (view.capture(&block) if block), attributes)
         nil
+      end
+
+      # What the field named name holds, as a person reads it, filled in as each step shows: a
+      # choice's label, an option's text, the text typed. Empty until then, and without JavaScript.
+      def echo(name, **options)
+        Lostcoords::Ui::FormSteps.parse(options, :echo) => [ { blank:, filled: }, attributes ]
+        view.send(:lc_label!, name, :name)
+        view.tag.span(**attrs({ data: { slot: "form-steps-echo", lc_echo: name, lc_echo_blank: blank, lc_echo_filled: filled } }, attributes))
       end
     end
   end

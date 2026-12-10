@@ -1,0 +1,20 @@
+<%# skip_if: passes over the Address step while Pickup is chosen, and the stepper leaves it out. steps.echo shows the earlier answers on the last step. %>
+<%= lc_form_with url: "#", class: "w-full max-w-md" do |form| %>
+  <%= lc_form_steps id: "EXAMPLE_ID-order", label: "Order progress", submit: "Place order" do |steps| %>
+    <%= steps.step "Delivery" do %>
+      <%= lc_radio "Deliver to me", name: "order[delivery]", value: "deliver", checked: true, id: "EXAMPLE_ID-deliver" %>
+      <%= lc_radio "Pick up at the cafe", name: "order[delivery]", value: "pickup", id: "EXAMPLE_ID-pickup" %>
+    <% end %>
+    <%= steps.step "Address", skip_if: "#EXAMPLE_ID-pickup:checked" do %>
+      <%= lc_field label: "Address", id: "EXAMPLE_ID-address", required: true do |field| %>
+        <%= lc_input name: "order[address]", autocomplete: "street-address", **field %>
+      <% end %>
+    <% end %>
+    <%= steps.step "Confirm" do %>
+      <%= lc_description_list do |list| %>
+        <%= list.item "Delivery" do %><%= steps.echo "order[delivery]" %><% end %>
+        <%= list.item "Address" do %><%= steps.echo "order[address]", blank: "None: you pick it up" %><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

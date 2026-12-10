@@ -53,9 +53,11 @@ test.describe("combobox", () => {
       const changes = page.evaluate(
         () =>
           new Promise((resolve) =>
-            document.addEventListener("lc-combobox:change", (event) => resolve(event.detail), {
-              once: true,
-            }),
+            document.addEventListener(
+              "lc-combobox:change",
+              ({ detail: { value, label } }) => resolve({ value, label }),
+              { once: true },
+            ),
           ),
       )
       await payer(page).pressSequentially("yu")
@@ -170,6 +172,42 @@ test.describe("combobox", () => {
       await expect(payer(page)).toHaveValue("Alex Lee")
       await expect(payerValue(page)).toHaveValue("1")
       await expect(payer(page)).toBeFocused()
+    })
+
+    test("A choice's change carries the option and its own data-*", async ({ page }) => {
+      const change = page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            document.addEventListener(
+              "lc-combobox:change",
+              ({ detail: { option, ...detail } }) =>
+                resolve({ ...detail, option: option?.getAttribute("role") }),
+              { once: true },
+            ),
+          ),
+      )
+      await payer(page).fill("yu")
+      await options(page, "Paid by").filter({ hasText: "Yuki Tanaka" }).click()
+      expect(await change).toEqual({
+        value: "3",
+        label: "Yuki Tanaka",
+        option: "option",
+        data: { email: "yuki@example.com" },
+      })
+
+      // Emptying the field is no option's doing.
+      const cleared = page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            document.addEventListener(
+              "lc-combobox:change",
+              ({ detail: { option, data } }) => resolve({ option, data }),
+              { once: true },
+            ),
+          ),
+      )
+      await payer(page).fill("")
+      expect(await cleared).toEqual({ option: null, data: {} })
     })
 
     test("A query that matches nothing says so", async ({ page }) => {

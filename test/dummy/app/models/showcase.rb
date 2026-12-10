@@ -133,7 +133,9 @@ module Showcase
         Example.new(:form_auto_submit, "Saved as you type", :panel),
         Example.new(:form_optimistic, "Optimistic changes", :panel),
         Example.new(:form_validate, "Live validation", :panel),
-        Example.new(:form_unsaved, "Unsaved changes and drafts", :panel)
+        Example.new(:form_unsaved, "Unsaved changes and drafts", :panel),
+        Example.new(:form_unsaved_dialog, "Unsaved changes in a dialog", :panel),
+        Example.new(:form_auto_submit_change, "Saved when a field is done", :panel)
       ], %i[lc_field lc_fieldset lc_error_summary lc_form_with lc_file_drop]),
       Section.new(:checkbox, "Checkbox", "Native checkboxes with labels and hints.", [
         Example.new(:checkbox, "Checkboxes", :panel)
@@ -315,7 +317,8 @@ module Showcase
       ]),
       Section.new(:stepper, "Stepper", "Where a person is in a sequence of steps, and a form split into steps that checks each one before the next.", [
         Example.new(:stepper, "Steps done, current and upcoming", :panel),
-        Example.new(:form_steps, "A form in steps", :panel)
+        Example.new(:form_steps, "A form in steps", :panel),
+        Example.new(:form_steps_skip, "A step passed over, and the answers echoed", :panel)
       ], %i[lc_stepper lc_form_steps]),
       Section.new(:reorder, "Reorder", "A list put in order by dragging a row's handle or from the keyboard, sent as the form's hidden fields.", [
         Example.new(:reorder, "Drag a handle, or move from the keyboard", :panel),

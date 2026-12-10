@@ -30,6 +30,8 @@ es:
         question: "¿Salir de esta página?"
         description: "Tus cambios no se han guardado."
         accept: "Salir"
+        discard: "¿Descartar los cambios?"
+        discard_accept: "Descartar"
       select_trigger:
         name: "%{label}: "
       sheet:

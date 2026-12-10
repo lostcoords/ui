@@ -1,0 +1,13 @@
+<%# auto_submit: :change sends a text field only once it is done: when it loses focus or on Enter, never while typing, so a required field isn't saved blank. A switch still goes at once. A stand-in answers here in place of a server. %>
+<div data-controller="request-demo" class="w-full max-w-sm">
+  <%= lc_form_with url: example_project_path, method: :patch, auto_submit: :change, gap: :content, data: { request_demo_answer: "ok" } do %>
+    <%= lc_field label: "Project name", id: "EXAMPLE_ID-name", required: true do |field| %>
+      <%= lc_input name: "project[name]", value: "Atlas redesign", required: true, **field %>
+    <% end %>
+    <%= lc_field label: "City", id: "EXAMPLE_ID-city" do |field| %>
+      <%= lc_input name: "project[city]", value: "Kyoto", **field %>
+    <% end %>
+    <%= lc_switch "Public project", name: "project[public]" %>
+    <%= lc_text "Saving…", size: :small, tone: :muted, class: "invisible in-lc-pending:visible", aria: { hidden: true } %>
+  <% end %>
+</div>

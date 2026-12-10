@@ -1,7 +1,7 @@
 import { expect, test, visit } from "./support.js"
 
 // lc_form_with(warn_unsaved: true, draft: true) on the Field page, with lc_confirm_dialog beside it.
-const FORM = "form[data-lc-warn-unsaved]"
+const FORM = "form[data-lc-warn-unsaved][data-lc-draft]"
 
 const drafts = (page) =>
   page.evaluate(() =>
@@ -311,4 +311,126 @@ test("Hidden fields of the page's own, such as the CSRF token, are no change", a
   await form.getByLabel("Name").fill("")
   await expect(form).not.toHaveAttribute("data-lc-dirty")
   expect(await page.evaluate(() => window.unsaved)).toEqual([true, false])
+})
+
+// A control of the app's own keeps its value in hidden inputs, marked with data-lc-value: a currency
+// in one input, and picks in as many inputs as there are, each named for its note, none at first.
+const CUSTOM = `<input type="hidden" name="docs_project[currency]" value="JPY" data-lc-value='["JPY"]' id="fixture-currency">
+  <div id="fixture-picks" data-lc-value="[]"></div>`
+
+async function withCustomControl(page) {
+  await page.route("**/components/field.html", async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace(
+      /(<form[^>]*data-lc-draft=""[^>]*>)/,
+      `$1${CUSTOM}`,
+    )
+    await route.fulfill({ response, body })
+  })
+  await visit(page, "components/field")
+}
+
+// What a custom control's script does: writes its inputs, then dispatches change.
+const write = (form, selector, entries) =>
+  form.evaluate(
+    (element, [selector, entries]) => {
+      const root = element.querySelector(selector)
+      const inputs = root.matches("input") ? [root] : [...root.querySelectorAll("input")]
+      for (const input of inputs.slice(1)) input.remove()
+      entries.forEach(([name, value, label], index) => {
+        const input = (!index && inputs[0]) || root.appendChild(document.createElement("input"))
+        input.type = "hidden"
+        input.name = name
+        input.value = value
+        if (label) input.dataset.lcLabel = label
+        else delete input.dataset.lcLabel
+      })
+      const first = root.matches("input") ? root : root.querySelector("input")
+      first.dispatchEvent(new Event("change", { bubbles: true }))
+    },
+    [selector, entries],
+  )
+
+test("A custom control's hidden value counts, and a draft brings it back", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept())
+  await withCustomControl(page)
+  const form = page.locator(FORM)
+
+  await write(form, "#fixture-currency", [["docs_project[currency]", "EUR"]])
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  await write(form, "#fixture-currency", [["docs_project[currency]", "JPY"]])
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+
+  await write(form, "#fixture-currency", [["docs_project[currency]", "USD"]])
+  await write(form, "#fixture-picks", [
+    ["picks[12]", "word:3", "読む"],
+    ["picks[40]", "word:9"],
+  ])
+  expect(await drafts(page)).toEqual([
+    {
+      "\u0001docs_project[currency]\u00000": [["USD", "USD", "docs_project[currency]"]],
+      // The picks rendered no input, so no name keys them.
+      "\u0001\u00000": [
+        ["word:3", "読む", "picks[12]"],
+        ["word:9", "word:9", "picks[40]"],
+      ],
+    },
+  ])
+
+  await page.reload()
+  await expect(form.locator("#fixture-currency")).toHaveValue("USD")
+  const picks = form.locator("#fixture-picks input")
+  await expect(picks).toHaveCount(2)
+  expect(
+    await picks.evaluateAll((inputs) =>
+      inputs.map((input) => [input.name, input.value, input.dataset.lcLabel ?? null]),
+    ),
+  ).toEqual([
+    ["picks[12]", "word:3", "読む"],
+    ["picks[40]", "word:9", null],
+  ])
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  // Firefox puts a hidden input's value back itself on a reload, so only the picks, which the kit
+  // created, are named in every browser.
+  expect((await page.evaluate(() => window.restored)).flat()).toEqual(
+    expect.arrayContaining(["picks[12]", "picks[40]"]),
+  )
+})
+
+test("A dialog with unsaved changes asks before it closes; Discard puts the form back", async ({
+  page,
+}) => {
+  await visit(page, "components/field")
+  const example = page.locator('[data-controller~="request-demo"]').filter({
+    has: page.getByRole("button", { name: "Rename project" }),
+  })
+  const dialog = example.getByRole("dialog", { name: "Rename project" })
+  const name = dialog.getByLabel("Project name")
+  const confirm = page.locator("#lc-confirm")
+
+  await example.getByRole("button", { name: "Rename project" }).click()
+  await expect(dialog).toBeVisible()
+  await name.fill("Atlas 2")
+  await dialog.getByRole("button", { name: "Cancel" }).click()
+  await expect(confirm).toBeVisible()
+  await expect(confirm.locator("[data-slot=confirm-dialog-message]")).toHaveText(
+    "Discard your changes?",
+  )
+  await confirm.locator("[data-slot=confirm-dialog-cancel]").click()
+  await expect(confirm).toBeHidden()
+  await expect(dialog).toBeVisible()
+  await expect(name).toHaveValue("Atlas 2")
+
+  await name.press("Escape")
+  await expect(confirm).toBeVisible()
+  await expect(confirm.locator("[data-slot=confirm-dialog-accept]:visible")).toHaveText("Discard")
+  await confirm.locator("[data-slot=confirm-dialog-accept]:visible").click()
+  await expect(dialog).toBeHidden()
+
+  await example.getByRole("button", { name: "Rename project" }).click()
+  await expect(name).toHaveValue("Atlas redesign")
+  await name.fill("Atlas 3")
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(dialog).toBeHidden()
+  await expect(confirm).toBeHidden()
 })

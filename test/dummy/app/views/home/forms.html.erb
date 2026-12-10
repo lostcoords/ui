@@ -60,6 +60,9 @@
     <%= lc_description_list do |list| %>
       <%= list.item "State" do %>The form has <code>data-lc-dirty</code> while a value differs from the one it rendered with, and dispatches <code>lc-unsaved:change</code> with <code>{ dirty }</code>. A restored draft dispatches <code>lc-draft:restore</code> with <code>{ names }</code>.<% end %>
       <%= list.item "Comboboxes and tags" do %>A combobox's choice and a tag input's tags live in hidden fields the kit owns, so they count: choosing or adding one marks the form dirty, and a draft puts the choice back with its label and the tags as chips.<% end %>
+      <%= list.item "Controls of your own" do %>A picker that keeps its value in hidden fields counts too when its root carries <code>data-lc-value</code>: <code>form.hidden_field :currency, track: true</code> renders one. Write the field, then dispatch <code>change</code> from it; a draft puts the values back and dispatches <code>change</code>.<% end %>
+      <%= list.item "In a dialog" do %>In <code>lc_dialog</code> or <code>lc_sheet</code> the form also asks before the dialog closes with changes, however it closes. Discard puts the form back and closes it; a submit that closes it doesn't ask.<% end %>
+      <%= list.item "A GET submit" do %>A lookup button with <code>formmethod="get"</code> into a frame saves nothing: the changes still count and the draft stays.<% end %>
       <%= list.item "Never kept" do %>Password and file fields are never kept in a draft. Other hidden fields, such as the CSRF token or <code>_method</code>, are never kept and don't count as changes.<% end %>
       <%= list.item "Known limits" do %>A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace.<% end %>
     <% end %>
@@ -74,6 +77,9 @@
       Redirect back to the same page after a save. With <code>turbo_refresh_method_tag :morph</code> and <code>turbo_refresh_scroll_tag :preserve</code> in the layout's <code>&lt;head&gt;</code>, Turbo morphs the page in place (see the <%= lc_link "Turbo guide", turbo_path(anchor: "morphs") %>). The morph leaves the focused field alone, and every field changed since the last send, so the person can keep typing.
     <% end %>
     <%= render "showcase/source_code", source: DocsForms::AUTO_SUBMIT_CONTROLLER, language: :ruby, id: "forms-auto-submit-controller", label: "Saving and coming back" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>auto_submit: :change</code> sends a text field only once it changed, when it loses focus or on Enter, never while the person types, so a required field isn't saved half-typed or blank. <code>auto_submit: :connect</code> sends the form once as it arrives, as an action to resume after signing in, and not when Back brings the page back. A <code>change</code> event your script dispatches from a field of the form, such as a picker's hidden field, sends it too.
+    <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       A POST, PATCH or DELETE form sends one request at a time: a change made while one is in flight waits for its answer, so answers can't arrive out of order. A GET form, such as a filter, sends at once, and Turbo drops the answer the next one replaces.
     <% end %>

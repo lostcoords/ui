@@ -1,0 +1,157 @@
+import { expect, ready, test, visit } from "./support.js"
+
+// lc_form_with(auto_submit: :change) and auto_submit: :connect (data-lc-autosubmit="change" and
+// "connect"), and the change events a custom control dispatches. The docs export has no server, so
+// each spec answers its fixture's requests with page.route.
+
+async function server(page, path) {
+  const bodies = []
+  await page.route(`**${path}`, (route) => {
+    bodies.push(route.request().postData() ?? route.request().url())
+    route.fulfill({ status: 200, contentType: "text/vnd.turbo-stream.html", body: "" })
+  })
+  return { count: () => bodies.length, body: (n) => bodies[n] }
+}
+
+async function withFixture(page, html) {
+  await visit(page, "components/toast")
+  await page.evaluate((html) => {
+    const box = document.createElement("div")
+    box.id = "fixture"
+    box.innerHTML = html
+    document.querySelector("main").append(box)
+  }, html)
+  await ready(page)
+}
+
+const form = (page) => page.locator("#fixture-form")
+
+test.describe("auto_submit: :change", () => {
+  const html = `<form id="fixture-form" action="/lc-test/save" method="post" data-lc-autosubmit="change">
+      <input name="name" aria-label="Name" value="Atlas" required>
+      <input name="place" aria-label="Place" value="Kyoto">
+      <input type="checkbox" name="public" value="1" aria-label="Public">
+    </form>`
+
+  test("Typing sends nothing; leaving the field sends it once", async ({ page }) => {
+    const save = await server(page, "/lc-test/save")
+    await withFixture(page, html)
+    const name = page.getByLabel("Name")
+    await name.fill("")
+    await name.pressSequentially("Atlas redesign")
+    // Sent while typing, the blank required field would have gone first.
+    await page.getByLabel("Place").focus()
+    await expect.poll(() => save.count()).toBe(1)
+    expect(save.body(0)).toContain("name=Atlas+redesign")
+    await expect(form(page)).not.toHaveAttribute("aria-busy")
+    await page.getByLabel("Name").focus()
+    await page.getByLabel("Place").focus()
+    expect(save.count()).toBe(1)
+  })
+
+  test("Enter sends it once, in a form with no submit button", async ({ page }) => {
+    const save = await server(page, "/lc-test/save")
+    await withFixture(page, html)
+    await page.getByLabel("Place").fill("Osaka")
+    expect(save.count()).toBe(0)
+    await page.getByLabel("Place").press("Enter")
+    await expect.poll(() => save.count()).toBe(1)
+    expect(save.body(0)).toContain("place=Osaka")
+    await expect(form(page)).not.toHaveAttribute("aria-busy")
+    await page.getByLabel("Place").blur()
+    expect(save.count()).toBe(1)
+  })
+
+  test("An IME's confirming Enter sends nothing", async ({ page }) => {
+    const save = await server(page, "/lc-test/save")
+    await withFixture(page, html)
+    await page.getByLabel("Place").evaluate((input) => {
+      input.value = "大阪"
+      const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+      Object.defineProperty(enter, "keyCode", { value: 229 })
+      input.dispatchEvent(enter)
+    })
+    await page.getByLabel("Public").check()
+    await expect.poll(() => save.count()).toBe(1)
+    expect(save.body(0)).toContain("public=1")
+  })
+
+  test("A file picked in a field outside the form sends it, into the form's frame", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/upload")
+    await withFixture(
+      page,
+      `<form id="fixture-form" action="/lc-test/upload" method="post" enctype="multipart/form-data" data-turbo-frame="_top" data-lc-autosubmit="change"></form>
+      <input type="file" name="photo" form="fixture-form" aria-label="Photo">`,
+    )
+    await page
+      .getByLabel("Photo")
+      .setInputFiles({ name: "cafe.png", mimeType: "image/png", buffer: Buffer.from("png") })
+    await expect.poll(() => save.count()).toBe(1)
+    expect(save.body(0)).toContain('filename="cafe.png"')
+  })
+})
+
+test.describe("A custom control", () => {
+  test("Its change event from the hidden field it writes sends the form", async ({ page }) => {
+    const save = await server(page, "/lc-test/save")
+    await withFixture(
+      page,
+      `<form id="fixture-form" action="/lc-test/save" method="post" data-lc-autosubmit>
+        <input type="hidden" name="currency" value="JPY">
+        <button type="button" id="fixture-picker">EUR</button>
+      </form>`,
+    )
+    await page.locator("#fixture-picker").evaluate((button) => {
+      const field = button.form.elements.currency
+      field.value = "EUR"
+      field.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+    await expect.poll(() => save.count()).toBe(1)
+    expect(save.body(0)).toContain("currency=EUR")
+  })
+})
+
+test.describe("auto_submit: :connect", () => {
+  const html = (path) =>
+    `<form id="fixture-form" action="${path}" method="post" data-lc-autosubmit="connect"><input type="hidden" name="note" value="resume"></form>`
+
+  test("A form a stream delivers sends itself once", async ({ page }) => {
+    const resume = await server(page, "/lc-test/resume")
+    await withFixture(page, "")
+    await page.evaluate((form) => {
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `<turbo-stream action="append" target="fixture"><template>${form}</template></turbo-stream>`,
+      )
+    }, html("/lc-test/resume"))
+    await expect.poll(() => resume.count()).toBe(1)
+    expect(resume.body(0)).toContain("note=resume")
+    await expect(form(page)).not.toHaveAttribute("aria-busy")
+    // A refresh that morphs the page keeps the form, which doesn't send again.
+    await page.evaluate(() => document.dispatchEvent(new Event("turbo:load")))
+    expect(resume.count()).toBe(1)
+  })
+
+  test("A page that has one sends it as it loads, and not when Back brings it back", async ({
+    page,
+  }) => {
+    const resume = await server(page, "/lc-test/resume")
+    await page.route("**/components/toast.html", async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replace("</main>", `${html("/lc-test/resume")}</main>`)
+      await route.fulfill({ response, body })
+    })
+    await visit(page, "components/toast")
+    await expect.poll(() => resume.count()).toBe(1)
+
+    await page.locator("header").getByRole("link", { name: "Theming" }).first().click()
+    await expect(page).toHaveURL(/\/theming/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/components\/toast/)
+    await expect(form(page)).toBeAttached()
+    await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))
+    expect(resume.count()).toBe(1)
+  })
+})

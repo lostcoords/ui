@@ -406,9 +406,9 @@ const INTERACTIONS = [
   {
     name: "A change marks a form with unsaved changes",
     path: "components/field",
-    target: (page) => page.locator("form[data-lc-warn-unsaved]").getByLabel("Name"),
+    target: (page) => page.locator("form[data-lc-warn-unsaved][data-lc-draft]").getByLabel("Name"),
     act: "a",
-    shown: (page) => page.locator("form[data-lc-warn-unsaved][data-lc-dirty]"),
+    shown: (page) => page.locator("form[data-lc-warn-unsaved][data-lc-draft][data-lc-dirty]"),
     layouts: 0,
     restyled: 50,
   },
@@ -647,6 +647,35 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 50,
   },
+  // Leaving the field sends it; typing sent nothing.
+  {
+    name: "A form saves itself as a field is left",
+    path: "components/field",
+    prepare: (page) => savedOnChange(page).getByLabel("City").fill("Osaka"),
+    target: (page) => savedOnChange(page).getByLabel("City"),
+    act: async (page) => {
+      await page.keyboard.press("Tab")
+      await expect(savedOnChange(page).and(page.locator("[data-lc-pending]"))).toBeVisible()
+      await expect(savedOnChange(page).and(page.locator("[data-lc-pending]"))).toHaveCount(0)
+    },
+    via: "keyboard",
+    layouts: 0,
+    restyled: 50,
+  },
+  // Cancel in a dialog whose form has changes opens lc_confirm_dialog over it, a modal, which
+  // restyles the page behind it by design.
+  {
+    name: "A dialog with unsaved changes asks before it closes",
+    path: "components/field",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Rename project" }).click()
+      await renameDialog(page).getByLabel("Project name").fill("Atlas 2")
+    },
+    target: (page) => renameDialog(page).getByRole("button", { name: "Cancel" }),
+    act: "click",
+    shown: (page) => page.locator("#lc-confirm"),
+    layouts: 1,
+  },
   // The stand-in answers with a 503: the note is put back, and the request toast that says so is
   // the one layout (A toast shows).
   {
@@ -723,6 +752,18 @@ const INTERACTIONS = [
     target: (page) => formStep(page, 0).getByRole("button", { name: "Next" }),
     act: "click",
     shown: (page) => formStep(page, 1),
+    layouts: 1,
+    restyled: 50,
+  },
+  // Next passes over the Address step while Pickup is chosen, and the Confirm step echoes the
+  // answers: the focus lays out the step it showed.
+  {
+    name: "Form steps pass over a skipped step and echo the answers",
+    path: "components/stepper",
+    prepare: (page) => page.locator("#example-2").getByLabel("Pick up at the cafe").check(),
+    target: (page) => orderStep(page, 0).getByRole("button", { name: "Next" }),
+    act: "click",
+    shown: (page) => orderStep(page, 2).getByText("None: you pick it up"),
     layouts: 1,
     restyled: 50,
   },
@@ -833,6 +874,10 @@ const carouselStatus = (page, text) =>
   page.locator("#example-0 [data-slot=carousel-status]").getByText(text)
 const formStep = (page, index) =>
   page.locator("#example-1 .lc-form-steps > fieldset[data-slot=form-step]").nth(index)
+const orderStep = (page, index) =>
+  page.locator("#example-2 .lc-form-steps > fieldset[data-slot=form-step]").nth(index)
+const savedOnChange = (page) => page.locator('form[data-lc-autosubmit="change"]')
+const renameDialog = (page) => page.getByRole("dialog", { name: "Rename project" })
 const cropStage = (page, example = 0) =>
   page.locator(`#example-${example} dialog`).getByRole("application")
 const recentSearch = (page) => page.getByRole("dialog", { name: "Search the team", exact: true })

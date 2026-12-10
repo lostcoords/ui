@@ -10,7 +10,7 @@ module Lostcoords::Ui
     option :id, "The text field's id; its listbox, panel and results frame take it as their prefix", required: true
     option :name, "The form field's name, which the chosen option's value is sent under; multiple: adds []"
     option :label, "Names the field and its options; inside lc_field, with the field's id, the field's label does"
-    option :choices, "Options filtered in the browser: strings, [label, value], or [label, value, { detail:, keywords:, leading: }]. Without JavaScript they are a native select"
+    option :choices, "Options filtered in the browser: strings, [label, value], or [label, value, { detail:, keywords:, leading:, data: }], where data: and other attributes reach the option. Without JavaScript they are a native select"
     option :src, "The URL the field loads its options from as the person types, with the text in param:, answered with lc_combobox_results"
     option :param, "The text's query parameter", default: "q"
     option :value, "The chosen value, or a list with multiple:. With src: the field can't look up its label: pass [label, value], or a list of them"

@@ -9,6 +9,8 @@ import { afterExit, hidePopover, isPopoverOpen, showPopover } from "lostcoords/u
 const OPTION = '[role="option"]'
 // The server answers each query, so the field waits for a pause in typing.
 const PAUSE = 200
+// The option's data-* attributes the kit writes, which an lc-combobox:change's data leaves out.
+const KIT_DATA = new Set(["slot", "value", "highlighted", "lcComboboxKeywords"])
 
 // The ARIA combobox: a text field that keeps focus while a listbox popup suggests options. The
 // arrows, Home and End move aria-activedescendant through the options, Enter chooses the one
@@ -17,7 +19,10 @@ const PAUSE = 200
 // the listbox with the text in param: (a newer query cancels the one in flight). The chosen value
 // goes into a hidden input; the field shows its label. Each change dispatches lc-combobox:change
 // with { value, label } (multiple: { values }) and input and change events from the hidden input,
-// which unsaved changes counts and a form's draft brings back (helpers/hidden_value).
+// which unsaved changes counts and a form's draft brings back (helpers/hidden_value). A change a
+// person made by choosing an option also carries the option and its own data-* attributes as data,
+// so a choice can fill other fields without asking the server again; any other change carries
+// option: null and data: {}.
 export default class extends Controller {
   static targets = [
     "input",
@@ -226,8 +231,8 @@ export default class extends Controller {
     const label = this.labelOf(option)
     if (this.multipleValue) {
       const chip = this.chips().find((chip) => chip.dataset.value === value)
-      if (chip) this.removeChip(chip)
-      else this.addChip(label, value)
+      if (chip) this.removeChip(chip, option)
+      else this.addChip(label, value, option)
       this.inputTarget.value = ""
       this.mark(option)
       if (this.srcValue) return
@@ -236,7 +241,7 @@ export default class extends Controller {
     }
     this.inputTarget.value = label
     this.typed = false
-    this.setValue(value, label)
+    this.setValue(value, label, option)
     this.close()
   }
 
@@ -246,7 +251,7 @@ export default class extends Controller {
     ).trim()
   }
 
-  setValue(value, label) {
+  setValue(value, label, option = null) {
     if (label !== null) this.chosenLabel = label
     if (value === this.chosenValue) return
     this.chosenValue = value
@@ -255,12 +260,15 @@ export default class extends Controller {
       this.valueTarget.dataset.lcLabel = label ?? value
     }
     this.markChosen()
-    this.changed({ value, label })
+    this.changed({ value, label }, option)
   }
 
-  changed(detail) {
+  changed(detail, option = null) {
     dispatchChange(this.element)
-    this.dispatch("change", { detail })
+    const data = {}
+    for (const [key, value] of Object.entries(option?.dataset ?? {}))
+      if (!KIT_DATA.has(key)) data[key] = value
+    this.dispatch("change", { detail: { ...detail, option, data } })
   }
 
   // A draft's [[value, label], …], put back as the person left them.
@@ -297,10 +305,10 @@ export default class extends Controller {
       : []
   }
 
-  addChip(label, value) {
+  addChip(label, value, option = null) {
     this.chipsTarget.append(this.chip(label, value))
     this.markChosen()
-    this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
+    this.changed({ values: this.chips().map((chip) => chip.dataset.value) }, option)
   }
 
   chip(label, value) {
@@ -322,11 +330,11 @@ export default class extends Controller {
     this.inputTarget.focus()
   }
 
-  removeChip(chip) {
+  removeChip(chip, option = null) {
     if (!chip) return
     chip.remove()
     this.markChosen()
-    this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
+    this.changed({ values: this.chips().map((chip) => chip.dataset.value) }, option)
   }
 
   // Shows the rendered options that match the text: all of them for no text.

@@ -30,6 +30,8 @@ en:
         question: "Leave this page?"
         description: "Your changes haven't been saved."
         accept: "Leave"
+        discard: "Discard your changes?"
+        discard_accept: "Discard"
       select_trigger:
         name: "%{label}: "
       sheet:

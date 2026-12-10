@@ -194,6 +194,18 @@ module Lostcoords::Ui
       @template.lc_tag_input(**invalid(method, { id: field_id(method), name: field_name(method), value: value || [] }.merge(options)))
     end
 
+    # Rails' hidden_field. track: true makes it the value of a control of yours, which your script
+    # writes and then dispatches change from: it counts as an unsaved change, and a draft keeps it
+    # and puts it back (data-lc-value, the value it renders with).
+    def hidden_field(method, options = {})
+      options = options.to_h.symbolize_keys
+      return super(method, options) unless options.delete(:track)
+
+      value = options.fetch(:value) { object.public_send(method) if object.respond_to?(method) }
+      data = { lc_value: [ value ].compact.map(&:to_s).reject(&:empty?).to_json }
+      super(method, @template.send(:lc_attributes, { data: data }, options))
+    end
+
     # Label, control, hint and the attribute's errors in one field. The label is the attribute's
     # helpers.label translation or its human name. as: names the control helper; as: :select takes
     # choices: and Rails' select options such as include_blank:, and as: :combobox takes choices: or

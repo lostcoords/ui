@@ -80,5 +80,24 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { form_steps(current: 3) }
       assert_raises(ArgumentError) { view.lc_form_steps(id: "x", label: "Steps") { "" } }
     end
+
+    test "skip_if: marks its step, and steps.echo names the field it shows" do
+      html = fragment(view.lc_form_steps(id: "order", label: "Order") do |steps|
+        view.safe_join([
+          steps.step("Delivery") { view.lc_input(name: "pickup") },
+          steps.step("Address", skip_if: "#pickup:checked") { view.lc_input(name: "address") },
+          steps.step("Gift", disabled: true) { view.lc_input(name: "gift") },
+          steps.step("Confirm") { steps.echo("address", blank: "None", class: "font-medium") }
+        ])
+      end)
+
+      assert_equal [ nil, "#pickup:checked", nil, nil ], html.css("fieldset").map { |step| step["data-lc-skip-if"] }
+      assert_equal [ false, false, true, false ], html.css("fieldset").map { |step| step.key?("disabled") }
+      echo = html.at_css("#order-4 span[data-slot=form-steps-echo]")
+      assert_equal [ "address", "None", nil, "font-medium", "" ], [ echo["data-lc-echo"], echo["data-lc-echo-blank"], echo["data-lc-echo-filled"], echo["class"], echo.text ]
+      assert_raises(ArgumentError) do
+        view.lc_form_steps(id: "x", label: "Steps") { |steps| steps.step("Only", skip_if: "#never") }
+      end
+    end
   end
 end

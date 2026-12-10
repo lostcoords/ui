@@ -1,9 +1,18 @@
+import { arrivedBy } from "lostcoords/ui/helpers/features"
+
 // Every form marked data-lc-autosubmit, now and later, through listeners on the document: it
 // submits itself as a field changes, with requestSubmit, so Turbo sends it and its failures reach
 // the request toasts. Typing waits data-lc-autosubmit-delay milliseconds (300 by default) after the
 // last key; a choice (a checkbox, a radio, a select) goes at once. A field outside the form that
-// names it with form= counts. `import "lostcoords/ui"` loads this and calls delegateAutosubmit;
-// calling it again does nothing.
+// names it with form= counts, and so does a change event a script dispatches from a field of the
+// form, such as the hidden input a custom control writes. `import "lostcoords/ui"` loads this and
+// calls delegateAutosubmit; calling it again does nothing.
+//
+// data-lc-autosubmit="change" sends a text field only when the browser says it changed (it lost
+// focus, or Enter), never while the person types, so a required field isn't saved half-typed or
+// blank. data-lc-autosubmit="connect" sends the form once as it arrives, as an action the server
+// filled in to resume after signing in; not on a page brought back by Back, Forward or Turbo's
+// restoration, nor on Turbo's preview of a cached page.
 //
 // One request at a time: a change made while a form's POST is in flight waits for its answer and
 // is sent after it, so answers can't arrive out of order. A GET form (a filter) sends at once and
@@ -13,6 +22,7 @@
 // leaves alone the focused field of such a form and every field changed since the last send.
 
 const ROOT = "data-lc-autosubmit"
+const ON_CONNECT = `form[${ROOT}="connect"]`
 const DELAY = 300
 const TYPED =
   "textarea, input:not([type]), input:is([type=text], [type=search], [type=email], [type=url], [type=tel], [type=password], [type=number], [type=range])"
@@ -35,6 +45,7 @@ export function delegateAutosubmit() {
   document.addEventListener("change", changed)
   // A key typed through an input method (Japanese, Chinese) is final only when composition ends.
   document.addEventListener("compositionend", changed)
+  document.addEventListener("keydown", entered)
   document.addEventListener("turbo:submit-start", ({ detail: { formSubmission } }) => {
     const form = formSubmission.formElement
     if (!form.hasAttribute(ROOT)) return
@@ -48,6 +59,17 @@ export function delegateAutosubmit() {
     if (waiting.has(form)) schedule(form, 0)
   })
   document.addEventListener("turbo:before-morph-attribute", keepEdits)
+
+  document.addEventListener("turbo:load", () => submitArrived(document, !returning()))
+  document.addEventListener("turbo:frame-load", ({ target }) => submitArrived(target, true))
+  document.addEventListener("turbo:before-stream-render", (event) => {
+    const render = event.detail.render
+    event.detail.render = async (stream) => {
+      await render(stream)
+      submitArrived(document, true)
+    }
+  })
+  submitArrived(document, !returning())
 }
 
 function changed(event) {
@@ -57,8 +79,36 @@ function changed(event) {
   if (!form?.hasAttribute(ROOT)) return
 
   editedAt.set(control, ++edits)
+  const mode = form.getAttribute(ROOT)
   const typed = control.matches(TYPED) && event.type !== "change"
+  if (mode === "connect" || (mode === "change" && typed)) return
   schedule(form, typed ? Number(form.getAttribute(`${ROOT}-delay`) || DELAY) : 0)
+}
+
+// Enter in a text field of a data-lc-autosubmit="change" form sends it, whether or not the form
+// would submit itself (a form of several fields without a submit button doesn't). An IME's Enter
+// confirms its text; Safari sends it with keyCode 229.
+function entered(event) {
+  if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return
+  if (event.keyCode === 229) return
+  const field = event.target
+  if (!(field instanceof HTMLInputElement) || !field.matches(TYPED)) return
+  if (field.form?.getAttribute(ROOT) !== "change") return
+  event.preventDefault()
+  schedule(field.form, 0)
+}
+
+// Pages brought back from history show what was already sent.
+const returning = () => ["back_forward", "restore"].includes(arrivedBy())
+const arrived = new WeakSet()
+
+function submitArrived(root, send) {
+  if (document.documentElement.hasAttribute("data-turbo-preview")) return
+  for (const form of root.querySelectorAll(ON_CONNECT)) {
+    if (arrived.has(form)) continue
+    arrived.add(form)
+    if (send) form.requestSubmit()
+  }
 }
 
 function schedule(form, delay) {

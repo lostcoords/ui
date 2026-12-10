@@ -11,18 +11,20 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 //   start when the server rendered it with errors, and dispatches lc-unsaved:change with { dirty }
 //   when that changes.
 // - A dirty data-lc-warn-unsaved form asks before the page goes: the browser's own question before
-//   it unloads, lc_confirm_dialog with the form's question before a Turbo visit. It stops asking
-//   while it submits, and for good once Turbo says it saved.
+//   it unloads, lc_confirm_dialog with the form's question before a Turbo visit. In a dialog, it
+//   asks lc_confirm_dialog's data-lc-warn-unsaved-discard question before the dialog closes, by any
+//   way (lc-sheet:beforeclose); Discard puts the form back as it was and closes it. It stops asking
+//   while it submits, and for good once Turbo says it saved. A GET submit saves nothing.
 // - A data-lc-draft form keeps its changed values in the tab's sessionStorage, keyed by the page's
 //   URL and the form's id (or action), and puts them back when the person comes back to the page:
 //   Back or Forward, a reload or a Turbo restoration visit, never a fresh visit, which drops it. It
 //   dispatches lc-draft:restore with { names }. A password, a file and a hidden field are never
 //   kept. Saving clears the draft, and so does saying Leave to the question.
-// - A hidden field counts only when a kit component keeps its value there (helpers/hidden_value):
-//   a combobox's choice or a tag input's tags change the form, go into its draft with their labels
-//   and come back through the component. Every other hidden field (the CSRF token, _method) is no
-//   change, and the fields inside such a component (its text field, the select or comma field
-//   that stands in without JavaScript) count through it alone.
+// - A hidden field counts only when a control marks it as its value with data-lc-value
+//   (helpers/hidden_value): a combobox's choice, a tag input's tags or a custom control's hidden
+//   inputs change the form, go into its draft with their labels and come back. Every other hidden
+//   field (the CSRF token, _method) is no change, and the fields inside such a control (its text
+//   field, the select or comma field that stands in without JavaScript) count through it alone.
 //
 // `import "lostcoords/ui"` loads this and calls guardUnsaved.
 
@@ -78,6 +80,20 @@ export function guardUnsaved() {
   })
 
   document.addEventListener("turbo:before-visit", beforeVisit)
+  document.addEventListener("lc-sheet:beforeclose", beforeClose)
+  // A method="dialog" form's own submit is what it does with its values, not a discard; a submit
+  // button with formmethod="dialog" is a Cancel.
+  document.addEventListener(
+    "submit",
+    ({ target, submitter }) => {
+      if (target.method !== "dialog" || submitter?.hasAttribute("formmethod")) return
+      closingBy = target
+      queueMicrotask(() => {
+        closingBy = null
+      })
+    },
+    { capture: true },
+  )
   document.addEventListener("turbo:load", () => {
     leaving = false
     restore(document)
@@ -124,17 +140,21 @@ function fields(form) {
   )
 }
 
-// Each component in the form that keeps its value in hidden inputs, keyed in a draft as a field
-// is, by its name and its place among those of that name, behind a mark no field name has.
+// Each control in the form that keeps its value in hidden inputs, keyed in a draft as a field is,
+// by its name and its place among those of that name, behind a mark no field name has. The key is
+// the one it had when first seen, as the server rendered it: a control may rename its inputs.
+const ownedKeys = new WeakMap()
 function ownedValues(form) {
   const seen = new Map()
   return [...form.querySelectorAll(OWNED)]
     .filter((root) => initialOf(root))
     .map((root) => {
-      const name = root.querySelector("input[name]")?.name ?? ""
+      const name =
+        (root.matches("input[name]") ? root : root.querySelector("input[name]"))?.name ?? ""
       const index = seen.get(name) ?? 0
       seen.set(name, index + 1)
-      return { root, name, key: `\u0001${name}\u0000${index}` }
+      if (!ownedKeys.has(root)) ownedKeys.set(root, { name, key: `\u0001${name}\u0000${index}` })
+      return { root, ...ownedKeys.get(root) }
     })
 }
 
@@ -225,6 +245,38 @@ function beforeVisit(event) {
   })
 }
 
+// A dialog closing with a dirty form in it asks first; Discard puts the form back and closes it.
+const discarding = new WeakSet()
+let closingBy = null
+function beforeClose(event) {
+  const dialog = event.target
+  if (leaving || discarding.has(dialog)) return
+  const form = [...dialog.querySelectorAll(WARNING)].find(
+    (form) => !submitting.has(form) && form !== closingBy,
+  )
+  if (!form) return
+  event.preventDefault()
+  const { value } = event.detail
+  ask(form.dataset.lcWarnUnsavedDiscard || form.dataset.lcWarnUnsaved || QUESTION, {
+    description: form.dataset.lcWarnUnsavedDescription || null,
+    accept: form.dataset.lcWarnUnsavedDiscardAccept || null,
+    destructive: true,
+  }).then((discard) => {
+    if (!discard || !dialog.open) return
+    for (const dirty of dialog.querySelectorAll(WARNING)) {
+      dirty.reset()
+      forget(dirty)
+      track(dirty)
+    }
+    discarding.add(dialog)
+    try {
+      dialog.close(value)
+    } finally {
+      discarding.delete(dialog)
+    }
+  })
+}
+
 // --- Drafts -----------------------------------------------------------------------------------
 
 function draftKey(form) {
@@ -309,7 +361,9 @@ function restore(root) {
       if (!(key in values) || JSON.stringify(values[key]) === JSON.stringify(entriesOf(root)))
         continue
       restoreDraft(root, values[key])
-      components.push(name)
+      // A root that rendered no input is named by the inputs the draft gave it.
+      if (name) components.push(name)
+      else components.push(...values[key].map(([, , named]) => named).filter(Boolean))
     }
     // Scripts that follow a field (a counter, an autogrow, live validation) hear what changed.
     for (const control of changed) {
