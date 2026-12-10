@@ -7,9 +7,67 @@ module Lostcoords::Ui
 
       assert_equal "lostcoords_ui:theme", script["data-lc-theme-key"]
       assert_nil script["nonce"]
-      assert_includes script.text, "localStorage.getItem(script.dataset.lcThemeKey)"
+      assert_includes script.text, "localStorage.getItem(data.lcThemeKey)"
       assert_includes script.text, "choice = null"
       assert_includes script.text, 'root.getAttribute("data-theme") !== theme'
+      assert_nil script["data-lc-theme-default"], "system needs no default of its own"
+      assert_not script.key?("data-lc-theme-dark-reader")
+      assert_empty fragment(view.lc_theme_script).css("meta")
+    end
+
+    test "default: light keeps a reader who never chose off the device's appearance" do
+      script = fragment(view.lc_theme_script(default: :light)).at_css("script")
+
+      assert_equal "light", script["data-lc-theme-default"]
+      assert_includes script.text, "choice = data.lcThemeDefault || \"system\""
+      assert_raises(ArgumentError) { view.lc_theme_script(default: :sepia) }
+    end
+
+    test "force: puts the page's own theme in a meta before the script, which reads it first" do
+      html = fragment(view.lc_theme_script(force: :light))
+      meta, script = html.element_children
+
+      assert_equal %w[meta script], [ meta.name, script.name ]
+      assert_equal %w[lc-theme light], [ meta["name"], meta["content"] ]
+      assert_includes script.text, "var theme = forced ? forced.content"
+      assert_raises(ArgumentError) { view.lc_theme_script(force: :system) }
+    end
+
+    test "dark_reader: lets Dark Reader's dark mode turn the dark theme on" do
+      script = fragment(view.lc_theme_script(dark_reader: true)).at_css("script")
+
+      assert script.key?("data-lc-theme-dark-reader")
+      assert_includes script.text, 'root.getAttribute("data-darkreader-scheme") === "dark"'
+    end
+
+    test "a toggle is one icon button named Dark theme, pressed while dark, holding a moon and a sun" do
+      button = fragment(view.lc_theme_switcher(variant: :toggle)).at_css("button")
+
+      assert_equal "toggle", button["data-lc-theme-switcher"]
+      assert_equal "Dark theme", button["aria-label"]
+      assert_equal "false", button["aria-pressed"]
+      assert_equal "button", button["type"]
+      assert_includes button["class"], "lc-icon-button"
+      assert_equal %w[moon sun], button.css("svg.lc-theme-icon").map { |icon| icon["data-lc-theme-icon"] }
+      assert_equal "true", fragment(view.lc_theme_switcher(variant: :toggle, value: :dark)).at_css("button")["aria-pressed"]
+      assert_equal "Night", fragment(view.lc_theme_switcher(variant: :toggle, label: "Night")).at_css("button")["aria-label"]
+    end
+
+    test "a switch is a menu checkbox drawn as a switch row, checked while dark" do
+      html = render("<%= lc_menu(id: 'settings', label: 'Settings') { lc_theme_switcher(variant: :switch, value: :dark) } %>")
+      item = html.at_css("[role=menu] [role=menuitemcheckbox]")
+
+      assert_equal "switch", item["data-lc-theme-switcher"]
+      assert_equal "true", item["aria-checked"]
+      assert_includes item["class"], "lc-menu-item--switch"
+      assert_equal "Dark theme", item.text.strip
+    end
+
+    test "the theme-color meta the kit keeps on the page's background" do
+      meta = fragment(view.lc_theme_color_meta_tag).at_css("meta")
+
+      assert_equal [ "theme-color", "#ffffff", "" ], [ meta["name"], meta["content"], meta["data-lc-theme-color"] ]
+      assert_equal "#f2f2f7", fragment(view.lc_theme_color_meta_tag(content: "#f2f2f7")).at_css("meta")["content"]
     end
 
     test "a saved choice wins over the browser's, and the key and nonce are the app's" do
@@ -78,6 +136,8 @@ module Lostcoords::Ui
       meta = fragment(view.lc_view_transition_meta_tag).at_css("meta")
 
       assert_equal %w[view-transition same-origin], [ meta["name"], meta["content"] ]
+      assert_equal "named", meta["data-lc-view-transition"]
+      assert_equal "crossfade", fragment(view.lc_view_transition_meta_tag(crossfade: true)).at_css("meta")["data-lc-view-transition"]
     end
   end
 end

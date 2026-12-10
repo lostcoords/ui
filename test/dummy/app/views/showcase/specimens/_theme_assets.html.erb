@@ -1,0 +1,9 @@
+<%# An image only one theme shows names it. The dark logo loads lazily, and a switch to dark waits
+    until it has decoded, a second at most, so the logo is never blank. %>
+<div class="flex items-center gap-content">
+  <%= tag.img src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Crect width='120' height='32' rx='8' fill='%23111'/%3E%3Ctext x='60' y='21' fill='%23fff' font-family='sans-serif' font-size='14' text-anchor='middle'%3EAcme%3C/text%3E%3C/svg%3E",
+        alt: "Acme", width: 120, height: 32, class: "dark:hidden", data: { lc_theme_asset: "light" } %>
+  <%= tag.img src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Crect width='120' height='32' rx='8' fill='%23eee'/%3E%3Ctext x='60' y='21' fill='%23111' font-family='sans-serif' font-size='14' text-anchor='middle'%3EAcme%3C/text%3E%3C/svg%3E",
+        alt: "Acme", width: 120, height: 32, loading: "lazy", class: "hidden dark:block", data: { lc_theme_asset: "dark" } %>
+  <%= lc_theme_switcher variant: :toggle %>
+</div>

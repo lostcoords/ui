@@ -176,6 +176,7 @@ ja:
         system: "システム"
         light: "ライト"
         dark: "ダーク"
+        dark_theme: "ダークテーマ"
       kbd:
         command: "コマンド"
         control: "コントロール"

@@ -32,9 +32,11 @@ async function watchTransitions(page) {
       }
     }
     addEventListener("turbo:before-render", () => {
-      window.namedBeforeRender = [...document.querySelectorAll("[data-lc-transition-name]")]
-        .map((element) => element.style.viewTransitionName)
-        .filter(Boolean)
+      const named = [...document.querySelectorAll("[data-lc-transition-name]")].filter(
+        (element) => element.style.viewTransitionName,
+      )
+      window.namedBeforeRender = named.map((element) => element.style.viewTransitionName)
+      window.namedTextBeforeRender = named.map((element) => element.textContent.trim())
     })
   })
 }
@@ -130,6 +132,113 @@ test.describe("view transitions across Turbo visits", () => {
       expect.arrayContaining(["::view-transition-new(theme-switcher)"]),
     )
     expect(await page.evaluate(() => scrollY)).toBe(0)
+  })
+
+  test("A visit from a page with nothing named on screen runs no transition", async ({ page }) => {
+    await watchTransitions(page)
+    await visit(page, FROM)
+    test.skip(!(await supported(page)), "no view transitions in this browser")
+    await page.evaluate(() => {
+      for (const element of document.querySelectorAll("[data-lc-transition-name]"))
+        element.removeAttribute("data-lc-transition-name")
+    })
+    await openTheme(page)
+    expect(await page.evaluate(() => window.transitions)).toEqual([])
+    // The meta asks for transitions again on the page Turbo rendered, and on the one it cached.
+    const meta = () =>
+      page.evaluate(() => document.head.querySelector('meta[name="view-transition"]').content)
+    expect(await meta()).toBe("same-origin")
+    await page.goBack()
+    await page.waitForFunction(() => document.title.startsWith("View transitions"))
+    expect(await meta()).toBe("same-origin")
+  })
+
+  test("crossfade: true runs one on every visit, with nothing named", async ({ page }) => {
+    await watchTransitions(page)
+    await visit(page, FROM)
+    test.skip(!(await supported(page)), "no view transitions in this browser")
+    await page.evaluate(() => {
+      for (const element of document.querySelectorAll("[data-lc-transition-name]"))
+        element.removeAttribute("data-lc-transition-name")
+      document.head.querySelector("meta[data-lc-view-transition]").dataset.lcViewTransition =
+        "crossfade"
+    })
+    await openTheme(page)
+    expect(await transition(page)).toEqual(expect.arrayContaining(["::view-transition-new(root)"]))
+  })
+
+  // sagyocafe's results panel: a card scrolled out of a panel would fly over the map beside it.
+  test("An element cut off by a scroller that holds it is not named", async ({ page }) => {
+    await watchTransitions(page)
+    await visit(page, FROM)
+    test.skip(!(await supported(page)), "no view transitions in this browser")
+    await page.evaluate(() => {
+      const heading = document.querySelector('main [data-lc-transition-name="theme-switcher"]')
+      const scroller = document.createElement("div")
+      scroller.style.cssText = "overflow: auto; block-size: 0.75lh"
+      heading.before(scroller)
+      scroller.append(heading)
+    })
+    await openTheme(page)
+    expect(await page.evaluate(() => window.namedBeforeRender)).toEqual([])
+    expect(await page.evaluate(() => window.transitions)).toEqual([])
+  })
+
+  test("An element wholly inside its scroller is named", async ({ page }) => {
+    await watchTransitions(page)
+    await visit(page, FROM)
+    test.skip(!(await supported(page)), "no view transitions in this browser")
+    await page.evaluate(() => {
+      const heading = document.querySelector('main [data-lc-transition-name="theme-switcher"]')
+      const scroller = document.createElement("div")
+      scroller.style.cssText = "overflow: auto; block-size: 10rem"
+      heading.before(scroller)
+      scroller.append(heading)
+    })
+    await openTheme(page)
+    expect(await page.evaluate(() => window.namedBeforeRender)).toEqual(["theme-switcher"])
+  })
+
+  // shirabe's results: of many named alike, only the one the reader pressed moves.
+  test("Pressed-only elements are named only when pressed, and win their name", async ({
+    page,
+  }) => {
+    await watchTransitions(page)
+    await visit(page, FROM)
+    test.skip(!(await supported(page)), "no view transitions in this browser")
+    const link = page.getByRole("link", { name: "Choose dark on the theme page" })
+    await link.scrollIntoViewIfNeeded()
+    await link.evaluate((link) => link.click())
+    await page.waitForFunction(() => document.title.startsWith("Theme switcher"))
+    await ready(page)
+    expect(await page.evaluate(() => window.namedTextBeforeRender)).toEqual([
+      "Choose dark on the theme page",
+    ])
+    expect(await transition(page)).toEqual(
+      expect.arrayContaining(["::view-transition-old(theme-switcher)"]),
+    )
+  })
+
+  test("Pressing another link leaves pressed-only elements unnamed", async ({ page }) => {
+    await watchTransitions(page)
+    await visit(page, FROM)
+    test.skip(!(await supported(page)), "no view transitions in this browser")
+    await openTheme(page)
+    expect(await page.evaluate(() => window.namedTextBeforeRender)).toEqual(["Theme switcher"])
+  })
+
+  test("The app's own reduced motion (html[data-motion]) names nothing and runs none", async ({
+    page,
+  }) => {
+    await watchTransitions(page)
+    await visit(page, FROM)
+    test.skip(!(await supported(page)), "no view transitions in this browser")
+    await page.evaluate(() => {
+      document.documentElement.dataset.motion = "reduced"
+    })
+    await openTheme(page)
+    expect(await page.evaluate(() => window.transitions)).toEqual([])
+    expect(await page.evaluate(() => window.namedBeforeRender)).toEqual([])
   })
 
   test.describe("under reduced motion", () => {

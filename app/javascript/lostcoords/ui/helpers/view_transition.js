@@ -2,33 +2,55 @@
 // data-lc-transition-name="<name>" moves into the element of the same name on the next page.
 //
 // A named element is drawn above the page, unclipped, while the transition runs, so one out of
-// view would fly in from off screen, and two with one name cancel the transition. So a name is
-// given only while Turbo captures a page, only to an element on screen, and only to the first of
-// each name. turbo:visit comes before Turbo captures the page it leaves; turbo:render before it
-// captures the page it renders, but before it scrolls that page too, so the new page is judged
-// where Turbo is about to scroll it: its top, or the anchor the address names. Back and Forward
-// restore a scroll position this can't know, and a refresh keeps it, so on those the new page
-// is judged where it is. turbo:load comes once the transition has finished and takes the names
-// away: a named element is a stacking context and a backdrop root, which would change how the
-// page draws between visits. Turbo starts no transition under reduced motion or without the meta
-// on both pages, and then nothing is named. Every box is read before the first name is written.
+// view would fly in from off screen, one cut off by a scrolling panel would fly over what is
+// beside it, and two with one name cancel the transition. So a name is given only while Turbo
+// captures a page, only to an element on screen and wholly inside each scroller that holds it, and
+// only to the first of each name. An element with data-lc-transition-pressed-only is named on the
+// page Turbo leaves only when the link pressed is it, holds it or sits inside it: one result of
+// many grows into the page it opens while the others leave with their page. turbo:visit comes
+// before Turbo captures the page it leaves; turbo:render before it captures the page it renders,
+// but before it scrolls that page too, so the new page is judged where Turbo is about to scroll
+// it: its top, or the anchor the address names. Back and Forward restore a scroll position this
+// can't know, and a refresh keeps it, so on those the new page is judged where it is. turbo:load
+// comes once the transition has finished and takes the names away: a named element is a stacking
+// context and a backdrop root, which would change how the page draws between visits. Every box is
+// read before the first name is written, and nothing inside a named element out of view is read.
+//
+// A transition snapshots both pages and holds turbo:load until it ends. When the page left has
+// nothing named, the visit swaps the page plainly: Turbo reads the leaving page's meta as it
+// renders, so the kit's meta reads "none" from turbo:visit until Turbo has decided, unless it asks
+// for a crossfade on every visit (crossfade: true). Under reduced motion, the device's or the
+// app's own (<html data-motion>), nothing is named and no transition runs.
 //
 // `import "lostcoords/ui"` loads this and calls delegateViewTransitions; calling it again does
 // nothing.
 
 const NAMED = "[data-lc-transition-name]"
+const PRESSED_ONLY = "data-lc-transition-pressed-only"
+const META = 'meta[name="view-transition"]'
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)")
 
 let delegated = false
 let named = []
 let visit = null
+let pressed = null
+let held = null
 
 export function delegateViewTransitions() {
   if (delegated || !document.startViewTransition) return
   delegated = true
 
+  addEventListener("turbo:click", ({ target }) => {
+    pressed = target.closest(NAMED) ?? target.querySelector(NAMED)
+  })
   addEventListener("turbo:visit", ({ detail: { url, action } }) => {
     visit = { url: new URL(url, location.href), action }
-    name(0)
+    decide(name(0, pressed))
+    pressed = null
+  })
+  addEventListener("turbo:before-render", () => {
+    if (held?.content === "none") held.content = "same-origin"
+    held = null
   })
   addEventListener("turbo:render", ({ detail: { renderMethod } }) => {
     name(renderMethod === "morph" ? 0 : scrollAhead())
@@ -37,21 +59,40 @@ export function delegateViewTransitions() {
   addEventListener("turbo:load", () => name(null))
 }
 
-// Names the elements on screen once the page has scrolled by `ahead`; null only takes names away.
-function name(ahead) {
+// Names the elements on screen once the page has scrolled by `ahead`, and returns how many; null
+// only takes names away. Leaving a page, `pressed` is the named element the reader pressed, which
+// takes its name before any other.
+function name(ahead, pressed = undefined) {
+  const leaving = pressed !== undefined
   const elements = ahead === null || !transitions() ? [] : [...document.querySelectorAll(NAMED)]
-  const shown = elements.map((element) => onScreen(element.getBoundingClientRect(), ahead))
+  const candidates = elements
+    .filter((element) => !leaving || !element.hasAttribute(PRESSED_ONLY) || element === pressed)
+    .sort((a, b) => (b === pressed) - (a === pressed))
+  const shown = placements(candidates, ahead)
 
   const chosen = new Map()
-  elements.forEach((element, index) => {
+  candidates.forEach((element, index) => {
     const name = element.getAttribute("data-lc-transition-name")
-    if (shown[index] && name && ![...chosen.values()].includes(name)) chosen.set(element, name)
+    if (shown[index] === "in" && name && ![...chosen.values()].includes(name))
+      chosen.set(element, name)
   })
   for (const element of named) if (!chosen.has(element)) element.style.viewTransitionName = ""
   for (const [element, name] of chosen) {
     if (element.style.viewTransitionName !== name) element.style.viewTransitionName = name
   }
   named = [...chosen.keys()]
+  return named.length
+}
+
+// The kit's meta reads "none" for this visit when nothing is named and it asks for no crossfade,
+// or under reduced motion; turbo:before-render gives it back.
+function decide(count) {
+  const meta = document.head.querySelector(`${META}[data-lc-view-transition]`)
+  if (!meta) return
+  const crossfade = meta.dataset.lcViewTransition === "crossfade"
+  const content = !reducedMotion() && (count > 0 || crossfade) ? "same-origin" : "none"
+  if (meta.content !== content) meta.content = content
+  held = meta
 }
 
 // How far Turbo will scroll the page it has just rendered: to its top, or to the anchor the
@@ -65,21 +106,68 @@ function scrollAhead() {
   return Math.max(0, Math.min(top, end)) - scrollY
 }
 
-// Turbo's own test: the meta on the page, and no request for reduced motion.
+// A meta that asks for transitions, the kit's whatever it reads during a visit, and motion allowed.
 function transitions() {
-  const meta = document.head.querySelector('meta[name="view-transition"]')
-  return meta?.content === "same-origin" && !matchMedia("(prefers-reduced-motion: reduce)").matches
+  const meta = document.head.querySelector(META)
+  const asks = meta?.content === "same-origin" || meta?.hasAttribute("data-lc-view-transition")
+  return Boolean(asks) && !reducedMotion()
 }
 
-// Any part of the box in the viewport, at a size, once the page has scrolled by `ahead`.
-function onScreen(box, ahead) {
+// Where each element sits once the page has scrolled by `ahead`: "in" view, "cut" by a scroller
+// that holds it, or "out" of view. A scroller's box is read once for all it holds; an element
+// inside a named element out of view is out, unread, since a box skipped for being off screen
+// (content-visibility: auto) would be laid out to be read.
+function placements(elements, ahead) {
+  const clips = new Map()
+  const out = new Set()
+  return elements.map((element) => {
+    const holder = element.parentElement?.closest(NAMED)
+    const place = holder && out.has(holder) ? "out" : placement(element, clips, ahead)
+    if (place === "out") out.add(element)
+    return place
+  })
+}
+
+// Any part of the box in the viewport, and all of it inside each scrolling or clipping ancestor
+// below <body>, which scroll with the page: only the viewport is judged `ahead`. <html> and <body>
+// clip to the viewport, which a tall element may run past.
+function placement(element, clips, ahead) {
+  const box = element.getBoundingClientRect()
   const top = box.top - ahead
-  return (
-    box.width > 0 &&
-    box.height > 0 &&
-    top + box.height > 0 &&
-    top < innerHeight &&
-    box.right > 0 &&
-    box.left < innerWidth
-  )
+  if (!box.width || !box.height) return "out"
+  if (top + box.height <= 0 || top >= innerHeight || box.right <= 0 || box.left >= innerWidth)
+    return "out"
+  let place = "in"
+  const body = document.body
+  for (
+    let parent = element.parentElement;
+    parent && parent !== body;
+    parent = parent.parentElement
+  ) {
+    if (!clips.has(parent)) clips.set(parent, clipOf(parent))
+    const clip = clips.get(parent)
+    if (!clip) continue
+    if (box.bottom <= clip.top || box.top >= clip.bottom) return "out"
+    if (box.right <= clip.left || box.left >= clip.right) return "out"
+    if (
+      box.top < clip.top ||
+      box.bottom > clip.bottom ||
+      box.left < clip.left ||
+      box.right > clip.right
+    )
+      place = "cut"
+  }
+  return place
+}
+
+// As helpers/viewport's prefersReducedMotion, which reads the page's style as it loads: this module
+// loads on every page with the meta.
+function reducedMotion() {
+  const motion = document.documentElement.dataset.motion
+  return motion === "none" || motion === "reduced" || REDUCED.matches
+}
+
+function clipOf(element) {
+  const { overflowX, overflowY } = getComputedStyle(element)
+  return overflowX === "visible" && overflowY === "visible" ? null : element.getBoundingClientRect()
 }

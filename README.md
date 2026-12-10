@@ -145,7 +145,9 @@ People choose light, dark or system (the device's appearance) with `lc_theme_swi
 
 The switcher is a segmented `lc_toggle_group` of native radios (`icon_only: true` for a header),
 or with `variant: :menu` one icon button that shows the choice's icon and opens the three as an
-`lc_menu` of radios.
+`lc_menu` of radios. `variant: :toggle` is one icon button, "Dark theme", that flips light and dark
+in a press: `aria-pressed` while the page is dark, a moon while it is light and a sun while it is
+dark. `variant: :switch` is the same choice as a switch row inside an `lc_menu` of yours.
 A choice applies with no transition running while the colours change, is stored in
 `localStorage` (`storage_key:`, `"lostcoords_ui:theme"` by default) and dispatches
 `lc-theme:change` with `{ choice, theme }` from the switcher, for an app that also saves it on
@@ -155,6 +157,29 @@ back. While the choice is system the page follows the device. `<html>` keeps `da
 writes either only when it changes. A control of your own calls `setTheme("dark")` from
 `lostcoords/ui/helpers/theme`. The script takes the request's CSP nonce.
 
+```erb
+<%= lc_theme_script default: :light, force: (:light if public_page?), dark_reader: true %>
+```
+
+`default: :light` (or `:dark`) is the theme of a person who has never chosen: the page doesn't
+follow the device until they choose system. `force:` is the page's own theme whatever the choice,
+a light-only public site: it renders `<meta name="lc-theme">`, which a Turbo visit brings and takes
+away with the page's `<head>`, so the choice comes back on the next page that has none.
+`dark_reader: true` turns the dark theme on while Dark Reader darkens the page
+(`data-darkreader-scheme="dark"` on `<html>`).
+
+An image only one theme shows, such as a dark logo hidden and lazy in the light theme, carries
+`data-lc-theme-asset="dark"` (or `"light"`). A pointer over a switcher, or focus in one, starts
+loading them, and a switch into their theme waits until they have decoded, a second at most, so
+the logo is never blank for a round trip.
+
+A server that keeps the choice itself and caches one page for every reader renders it with no
+script: `<html data-theme="system" data-lc-theme-choice="system">` (or `light`, `dark`). The kit's
+dark tokens and the `dark:` variant answer `data-theme="system"` on a dark device, and the
+switchers keep writing `system` for system, so the stylesheet follows the device. Your own dark
+tokens take the same selector with the `lc-dark-tokens` variant:
+`html { @variant lc-dark-tokens { --brand: …; } }`.
+
 A page that colours the browser's bars with a pair of `theme-color` metas gets the chosen theme's
 colour; while the choice is system each meta keeps its own `media`:
 
@@ -162,6 +187,9 @@ colour; while the choice is system each meta keeps its own `media`:
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
 ```
+
+Or one meta takes the page's own background in every theme, with no colour kept twice:
+`<%= lc_theme_color_meta_tag %>` (`content:` is what it shows before the script reads the page).
 
 The neutral roles come from one gray scale, `--lc-gray-1` to `--lc-gray-12`
 ([Radix gray](https://www.radix-ui.com/colors), in OKLCH), which dark mode swaps for its dark steps.
@@ -189,6 +217,13 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 (44px) is hit over an invisible layer that size, and rows and fields grow to it. A surface that holds kit components sets
 `--lc-surface` to its own colour, so cutouts and sticky parts match it. The
 [theming guide](https://ui.lostcoords.com/theming) lists every setting.
+
+Motion follows the device's reduced-motion setting, and an app's own: `<html data-motion="reduced">`
+stops the kit's movement (`motion-safe:` and `motion-reduce:`, the kit's and the app's, answer
+it), and `data-motion="none"` also sets the kit's timings (`--lc-motion-*`, the sheet's) to `0s`.
+Any other value, `system` say, leaves it to the device, and a device that asks for reduced motion
+keeps it whatever the app's setting. The kit's scripts read both through `prefersReducedMotion()`.
+A spinner keeps turning everywhere: a still one reads as a page that has hung.
 
 ## Components
 
@@ -925,11 +960,20 @@ the frame (a sign-in, a record that is gone) becomes a visit to that page.
 <% end %>
 ```
 
-Turbo runs each visit in a view transition, and the page crossfades; under reduced motion it cuts.
 An element with `data-lc-transition-name` moves into the element of the same name on the next
 page. The kit names it only while Turbo captures a page, only while it is on screen (on the new
-page, where Turbo is about to scroll it) and only the first of each name, and takes the names away
-once the visit ends. Nothing patches the DOM.
+page, where Turbo is about to scroll it) and wholly inside any scroller that holds it, so a card
+cut off by a scrolling panel never flies over what is beside it, and only the first of each name;
+it takes the names away once the visit ends. Nothing patches the DOM.
+
+With `data-lc-transition-pressed-only`, an element is named on the page left only when the reader
+pressed it (the link is it, holds it or sits inside it), and it takes its name before any other:
+of fifty results named alike, the one opened grows into the page and the rest leave with theirs.
+
+A visit from a page with nothing named on screen swaps the page plainly: a transition snapshots
+both pages and holds `turbo:load` until it ends, which costs a phone or a GPU-less browser for a
+fade that carries nothing. `lc_view_transition_meta_tag(crossfade: true)` crossfades every visit
+instead. Under reduced motion, the device's or the app's `data-motion`, no transition runs.
 
 ## The contract
 
@@ -1004,11 +1048,11 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/focus` | `currentOpener(overlay)`, `returnFocus(opener, overlay)` and `settleFocus()`, for focus around an overlay of an app's own |
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)`: keeps attributes through a Turbo morph; returns the release |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)`: places a popover beside its anchor; returns the release |
-| `lostcoords/ui/helpers/requests` | `reportRequestFailure(element, { kind, status, url, retry })`: reports a request of the app's own that failed as the kit reports Turbo's, through `lc-request:failed` and the region's toast (`kind` `"server"`, `"network"` or `"throttled"`; Retry only with a `retry` function); returns whether a toast shows |
-| `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()` and `resolveTheme(choice)`: the theme switcher's choice, applied and read |
+| `lostcoords/ui/helpers/requests` | `reportRequestFailure(element, { kind, status, url, retry })`, `lc-request:failed`, `kind`, `"server"`, `"network"`, `"throttled"`, `retry` |
+| `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()`, `resolveTheme(choice)`, `setTheme` |
 | `lostcoords/ui/helpers/tooltip` | `delegateTooltips()`: starts tooltips, for an app that doesn't `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/top_layer` | `showPopover(element)` and `hidePopover(element)`, which do nothing when it is already so or off the page |
-| `lostcoords/ui/helpers/viewport` | `isSheetViewport()`: below the `sm` breakpoint, where a dialog is a sheet; `prefersReducedMotion()` |
+| `lostcoords/ui/helpers/viewport` | `isSheetViewport()`: below the `sm` breakpoint, where a dialog is a sheet; `prefersReducedMotion()`: the device's request or `<html data-motion="reduced">` or `"none"` |
 
 ## Check your stylesheet
 

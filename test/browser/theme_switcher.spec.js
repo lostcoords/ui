@@ -239,7 +239,7 @@ test.describe("in a menu", () => {
 test.describe("theme-color", () => {
   const media = (page) =>
     page.evaluate(() =>
-      [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => [
+      [...document.head.querySelectorAll('meta[name="theme-color"]')].map((meta) => [
         meta.content,
         meta.media,
       ]),
@@ -368,5 +368,335 @@ test.describe("Turbo", () => {
     await ready(page)
     expect(await checked(page)).toEqual(["dark", "dark"])
     await expect(html(page)).toHaveAttribute("data-theme", "dark")
+  })
+})
+
+// A docs page's HTML as the server sends it, changed on the way: the head script given options
+// (data-lc-theme-default, data-lc-theme-dark-reader), a page's own theme, a server-rendered theme.
+const rewrite = (page, path, change) =>
+  page.route(`**/${path}{,.html}`, async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, body: change(await response.text()) })
+  })
+const withScript = (attributes) => (html) =>
+  html.replaceAll("<script data-lc-theme-key=", `<script ${attributes} data-lc-theme-key=`)
+const withForcedTheme = (theme) => (html) =>
+  html.replace("<head>", `<head><meta name="lc-theme" content="${theme}">`)
+const visitAside = async (page, path, title) => {
+  await page.locator(`aside a[href="/${path}"]`).first().click()
+  await page.waitForFunction((title) => document.title.startsWith(title), title)
+  await ready(page)
+}
+
+test.describe("a toggle", () => {
+  const toggle = (page) =>
+    page.locator("main [data-example-preview] button[data-lc-theme-switcher=toggle]").first()
+  const shownIcon = (button) =>
+    button.evaluate((node) =>
+      [...node.querySelectorAll("[data-lc-theme-icon]")]
+        .filter((icon) => icon.checkVisibility())
+        .map((icon) => icon.dataset.lcThemeIcon),
+    )
+
+  test("One press flips light and dark, stores it, and every toggle follows", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await visit(page, PAGE)
+    await expect(toggle(page)).toHaveAccessibleName("Dark theme")
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false")
+    expect(await shownIcon(toggle(page))).toEqual(["moon"])
+    await page.evaluate(() => {
+      window.themeChanges = []
+      document.addEventListener("lc-theme:change", (event) =>
+        window.themeChanges.push([event.detail.theme, event.target.dataset?.lcThemeSwitcher]),
+      )
+    })
+
+    await toggle(page).click()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "dark")
+    expect(await stored(page)).toBe("dark")
+    for (const button of await page.locator("button[data-lc-theme-switcher=toggle]").all())
+      await expect(button).toHaveAttribute("aria-pressed", "true")
+    expect(await shownIcon(toggle(page))).toEqual(["sun"])
+    expect(await checked(page)).toEqual(["dark", "dark"])
+
+    await toggle(page).press("Enter")
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false")
+    expect(await page.evaluate(() => window.themeChanges)).toEqual([
+      ["dark", "toggle"],
+      ["light", "toggle"],
+    ])
+  })
+
+  test("From system, a press turns away from the device's appearance", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" })
+    await visit(page, PAGE)
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true")
+    await toggle(page).click()
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+    await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "light")
+  })
+
+  test("A switch row in a menu chooses dark and light, checked while dark", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await visit(page, PAGE)
+    await page.getByRole("button", { name: "Account" }).click()
+    const row = page.getByRole("menu", { name: "Account" }).getByRole("menuitemcheckbox", {
+      name: "Dark theme",
+    })
+    await expect(row).toHaveAttribute("aria-checked", "false")
+    await row.click()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await expect(row).toHaveAttribute("aria-checked", "true")
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true")
+    await row.click()
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+    await expect(row).toHaveAttribute("aria-checked", "false")
+  })
+})
+
+test.describe("lc_theme_script options", () => {
+  test("default: light keeps a reader who never chose light on a dark device", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" })
+    await rewrite(page, PAGE, withScript('data-lc-theme-default="light"'))
+    await watchRoot(page)
+    await visit(page, PAGE)
+    expect(await page.evaluate(() => window.firstFrame)).toMatchObject({
+      theme: "light",
+      choice: "light",
+    })
+    await expect.poll(() => checked(page)).toEqual(["light", "light"])
+
+    // System is then a choice of its own, and stored; the default is no entry.
+    await choose(page, "System").click()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    expect(await stored(page)).toBe("system")
+    await choose(page, "Light").click()
+    expect(await stored(page)).toBeNull()
+  })
+
+  test("A page's own theme shows from its first frame and holds until a visit leaves it", async ({
+    page,
+  }) => {
+    await store(page, "dark")
+    await rewrite(page, "components/toggle_group", withForcedTheme("light"))
+    await watchRoot(page)
+    await visit(page, "components/toggle_group")
+    expect(await page.evaluate(() => window.firstFrame)).toMatchObject({
+      theme: "light",
+      choice: "dark",
+    })
+
+    await visitAside(page, "components/theme", "Theme switcher")
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await page.evaluate(() => {
+      window.themeChanges = []
+      document.addEventListener("lc-theme:change", (event) =>
+        window.themeChanges.push(event.detail),
+      )
+    })
+    await visitAside(page, "components/toggle_group", "Toggle group")
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+    await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "dark")
+    expect(await page.evaluate(() => window.themeChanges)).toEqual([
+      { choice: "dark", theme: "light" },
+    ])
+    await page.goBack()
+    await page.waitForFunction(() => document.title.startsWith("Theme switcher"))
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+  })
+
+  test("dark_reader: Dark Reader's dark mode turns the dark theme on, and off with it", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await store(page, "light")
+    await rewrite(page, PAGE, withScript("data-lc-theme-dark-reader"))
+    await visit(page, PAGE)
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("data-darkreader-scheme", "dark"),
+    )
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "light")
+    await page.evaluate(() => document.documentElement.removeAttribute("data-darkreader-scheme"))
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+  })
+
+  test("Without dark_reader:, Dark Reader's attribute changes nothing", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await visit(page, PAGE)
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("data-darkreader-scheme", "dark"),
+    )
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+  })
+})
+
+// shirabe's edge-cached pages: the server renders data-theme="system" and no script resolves it.
+test.describe("a server-rendered system theme", () => {
+  const serverSystem = (html) =>
+    html
+      .replace("<html", '<html data-theme="system" data-lc-theme-choice="system"')
+      .replaceAll(/<script[^>]*data-lc-theme-key[^>]*>[\s\S]*?<\/script>/g, "")
+  const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+  test("The stylesheet follows the device, and a choice keeps system for system", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    const light = await (async () => {
+      await visit(page, PAGE)
+      return background(page)
+    })()
+    await page.emulateMedia({ colorScheme: "dark" })
+    await visit(page, PAGE)
+    const dark = await background(page)
+    expect(dark).not.toBe(light)
+
+    await rewrite(page, PAGE, serverSystem)
+    await watchRoot(page)
+    await visit(page, PAGE)
+    expect(await page.evaluate(() => window.firstFrame)).toMatchObject({
+      theme: "system",
+      choice: "system",
+    })
+    expect(await background(page)).toBe(dark)
+    await expect(html(page)).toHaveAttribute("data-theme", "system")
+    await expect.poll(() => checked(page)).toEqual(["system", "system"])
+    await expect(
+      page.locator("main [data-example-preview] button[data-lc-theme-switcher=toggle]").first(),
+    ).toHaveAttribute("aria-pressed", "true")
+
+    await page.evaluate(() => {
+      window.themeChanges = []
+      document.addEventListener("lc-theme:change", (event) =>
+        window.themeChanges.push(event.detail),
+      )
+    })
+    await page.emulateMedia({ colorScheme: "light" })
+    await expect.poll(() => background(page)).toBe(light)
+    await expect(html(page)).toHaveAttribute("data-theme", "system")
+    await expect
+      .poll(() => page.evaluate(() => window.themeChanges))
+      .toEqual([{ choice: "system", theme: "light" }])
+
+    await choose(page, "Dark").click()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await choose(page, "System").click()
+    await expect(html(page)).toHaveAttribute("data-theme", "system")
+  })
+})
+
+test.describe("one theme-color", () => {
+  const withPageColor = (html) =>
+    html.replace(
+      "<head>",
+      '<head><meta name="theme-color" content="#ffffff" data-lc-theme-color="">',
+    )
+  const pageColor = (page) =>
+    page.evaluate(() => document.head.querySelector("meta[data-lc-theme-color]").content)
+  const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+  test("It takes the page's background in each theme, at once after a visit", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await rewrite(page, "components/*", withPageColor)
+    await store(page, "dark")
+    await visit(page, PAGE)
+    await expect.poll(() => pageColor(page)).toBe(await background(page))
+
+    await page.evaluate(() => {
+      window.pageColors = []
+      new MutationObserver(() =>
+        window.pageColors.push(document.head.querySelector("meta[data-lc-theme-color]")?.content),
+      ).observe(document.head, { attributes: true, childList: true, subtree: true })
+    })
+    await visitAside(page, "components/toggle_group", "Toggle group")
+    const dark = await background(page)
+    expect(await pageColor(page)).toBe(dark)
+    // The colour read on the first page is written as Turbo renders the next, over the server's.
+    expect(await page.evaluate(() => window.pageColors.at(-1))).toBe(dark)
+
+    await page.evaluate(() =>
+      import("lostcoords/ui/helpers/theme").then(({ setTheme }) => setTheme("light")),
+    )
+    await expect.poll(() => pageColor(page)).toBe(await background(page))
+    expect(await pageColor(page)).not.toBe(dark)
+  })
+})
+
+// wariwari's logo: the dark one is lazy and hidden in the light theme, so it loads only when the
+// switch shows it, a round trip with the logo blank. The theme assets example's dark image is
+// pointed at an address whose answer this test holds back, before anything loads it.
+test.describe("theme assets", () => {
+  const DARK = "/theme-asset-dark.svg"
+  const SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 32" width="120" height="32"><rect width="120" height="32"/></svg>'
+  const example = (page) => page.locator("main [data-example-preview]:has([data-lc-theme-asset])")
+  // The image is answered once the returned function is called, and never without it.
+  const holdImage = async (page) => {
+    let release
+    const released = new Promise((resolve) => {
+      release = resolve
+    })
+    await page.route(`**${DARK}`, async (route) => {
+      await released
+      await route.fulfill({ contentType: "image/svg+xml", body: SVG }).catch(() => {})
+    })
+    return release
+  }
+  const prepare = async (page) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await visit(page, PAGE)
+    await example(page).evaluate((preview, src) => {
+      const image = preview.querySelector('[data-lc-theme-asset="dark"]')
+      image.src = src
+      window.assetAtSwitch = null
+      new MutationObserver(() => {
+        if (document.documentElement.dataset.theme === "dark" && !window.assetAtSwitch)
+          window.assetAtSwitch = { complete: image.complete, width: image.naturalWidth }
+      }).observe(document.documentElement, { attributeFilter: ["data-theme"] })
+    }, DARK)
+    expect(
+      await example(page)
+        .locator('[data-lc-theme-asset="dark"]')
+        .evaluate((image) => image.complete),
+    ).toBe(false)
+  }
+  // Pressed from script, so no pointer passes over the switcher first.
+  const press = (page) =>
+    example(page)
+      .locator("button[data-lc-theme-switcher=toggle]")
+      .evaluate((button) => button.click())
+
+  test("A switch waits for the dark logo to decode, so it never shows blank", async ({ page }) => {
+    const release = await holdImage(page)
+    await prepare(page)
+    await press(page)
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
+    release()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    expect(await page.evaluate(() => window.assetAtSwitch)).toEqual({ complete: true, width: 120 })
+  })
+
+  test("A logo that never comes holds the switch back a second at most", async ({ page }) => {
+    await holdImage(page)
+    await prepare(page)
+    const started = Date.now()
+    await press(page)
+    await expect(html(page)).toHaveAttribute("data-theme", "dark", { timeout: 3000 })
+    expect(Date.now() - started).toBeGreaterThanOrEqual(900)
+    expect(await page.evaluate(() => window.assetAtSwitch.complete)).toBe(false)
+  })
+
+  test("A pointer over a switcher starts loading the other theme's images", async ({ page }) => {
+    ;(await holdImage(page))()
+    await prepare(page)
+    const requested = page.waitForRequest(`**${DARK}`)
+    await example(page).locator("button[data-lc-theme-switcher=toggle]").hover()
+    await requested
   })
 })

@@ -1,0 +1,9 @@
+<div class="flex flex-wrap items-center gap-content">
+  <%# One press between light and dark: a moon while the page is light, a sun while it is dark. %>
+  <%= lc_theme_switcher variant: :toggle, tooltip: true %>
+  <%# The same choice as a switch row in a menu of your own. %>
+  <%= lc_menu id: "EXAMPLE_ID-account-menu", label: "Account", trigger: :icon, icon: "user-circle" do %>
+    <%= lc_menu_option "Profile", icon: "user" %>
+    <%= lc_theme_switcher variant: :switch %>
+  <% end %>
+</div>

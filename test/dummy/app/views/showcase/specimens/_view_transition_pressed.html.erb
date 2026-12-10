@@ -1,0 +1,6 @@
+<%# Of several elements with one name, only the one pressed moves into the next page. %>
+<%= lc_stack gap: :related, class: "max-w-xs" do %>
+  <% %w[Light Dark System].each do |choice| %>
+    <%= lc_link "Choose #{choice.downcase} on the theme page", "/components/theme", data: { lc_transition_name: "theme-switcher", lc_transition_pressed_only: "" } %>
+  <% end %>
+<% end %>

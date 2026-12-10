@@ -152,3 +152,98 @@ test.describe("reduced motion", () => {
     expect(await translate(card(page))).toBe("none")
   })
 })
+
+// shirabe's motion setting: <html data-motion="reduced"> or "none", which the server renders from
+// the reader's choice, drives the kit's motion as the device's request does.
+test.describe("an app's motion setting", () => {
+  const motion = (page, value) =>
+    page.evaluate((value) => {
+      document.documentElement.dataset.motion = value
+    }, value)
+  const card = (page) => page.locator("main [data-slot=card]:has(.lc-link--stretch)").first()
+  const spin = (page) =>
+    page
+      .locator("main .lc-spinner")
+      .first()
+      .evaluate((node) => {
+        const { animationDuration, animationIterationCount } = getComputedStyle(node)
+        return [animationDuration, animationIterationCount]
+      })
+
+  for (const value of ["reduced", "none"]) {
+    test(`data-motion="${value}" keeps a hovered card where it is`, async ({ page }) => {
+      await visit(page, "components/card")
+      await motion(page, value)
+      await card(page).hover()
+      await settled(page, "main")
+      expect(await card(page).evaluate((node) => getComputedStyle(node).translate)).toBe("none")
+    })
+  }
+
+  test('data-motion="system" leaves the motion to the device', async ({ page }) => {
+    await visit(page, "components/card")
+    await motion(page, "system")
+    await card(page).hover()
+    await expect
+      .poll(() => card(page).evaluate((node) => getComputedStyle(node).translate))
+      .not.toBe("none")
+  })
+
+  test('data-motion="reduced" opens a collapsible without easing its height', async ({ page }) => {
+    await visit(page, "components/collapsible")
+    const duration = () =>
+      page
+        .locator("main details.lc-collapsible")
+        .first()
+        .evaluate((node) => getComputedStyle(node, "::details-content").transitionDuration)
+    expect(Number.parseFloat(await duration())).toBeGreaterThan(0.1)
+    await motion(page, "reduced")
+    expect(Number.parseFloat(await duration())).toBeLessThan(0.001)
+  })
+
+  test('data-motion="reduced" shows revealed content in place', async ({ page }) => {
+    await visit(page, "components/reveal")
+    const waiting = page.locator("main .lc-reveal:not([data-lc-in-view])").first()
+    await motion(page, "reduced")
+    const style = await waiting.evaluate((node) => {
+      const { opacity, translate } = getComputedStyle(node)
+      return { opacity, translate }
+    })
+    expect(style).toEqual({ opacity: "1", translate: "none" })
+  })
+
+  test('data-motion="none" sets the kit\'s timings to 0s', async ({ page }) => {
+    await visit(page, "components/foundations")
+    await motion(page, "none")
+    const timings = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement)
+      return ["--lc-motion-quick", "--lc-motion-control", "--lc-sheet-duration"].map((name) =>
+        style.getPropertyValue(name).trim(),
+      )
+    })
+    expect(timings).toEqual(["0s", "0s", "0s"])
+  })
+
+  test("The kit's scripts read it as reduced motion", async ({ page }) => {
+    await visit(page, "components/foundations")
+    const reduced = () =>
+      page.evaluate(() =>
+        import("lostcoords/ui/helpers/viewport").then((viewport) =>
+          viewport.prefersReducedMotion(),
+        ),
+      )
+    expect(await reduced()).toBe(false)
+    await motion(page, "none")
+    expect(await reduced()).toBe(true)
+  })
+
+  test("A spinner keeps turning under every setting and the device's reduced motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "components/spinner")
+    expect(await spin(page)).toEqual(["1s", "infinite"])
+    await motion(page, "none")
+    expect(await spin(page)).toEqual(["1s", "infinite"])
+  })
+})

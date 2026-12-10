@@ -137,7 +137,32 @@
   --container-form: 32rem;
 }
 
-@custom-variant dark (&:where(html[data-theme="dark"], html[data-theme="dark"] *));
+/* Dark: the page's dark theme, or the device's appearance where the server rendered
+   data-theme="system" and left the theme to the stylesheet (lc_theme_script isn't on the page). */
+@custom-variant dark {
+  &:where(html[data-theme="dark"], html[data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(html[data-theme="system"], html[data-theme="system"] *) {
+      @slot;
+    }
+  }
+}
+
+/* The dark token blocks' selector, on <html>: data-theme="dark", or "system" on a dark device. */
+@custom-variant lc-dark-tokens {
+  &[data-theme="dark"] {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &[data-theme="system"] {
+      @slot;
+    }
+  }
+}
 
 @layer theme {
   :root {
@@ -276,73 +301,88 @@
       0 6px 16px -6px rgb(0 0 0 / 0.16);
   }
 
-  html[data-theme="dark"] {
-    /* The dark scale. Every role follows it; the surfaces, text, status colors and what
-       isn't a plain color (scrims, shadows, glass) need their own dark value. */
-    --lc-gray-1: oklch(17.76% 0 0deg);
-    --lc-gray-2: oklch(21.34% 0 0deg);
-    --lc-gray-3: oklch(25.20% 0 0deg);
-    --lc-gray-4: oklch(28.50% 0 0deg);
-    --lc-gray-5: oklch(31.32% 0 0deg);
-    --lc-gray-6: oklch(34.85% 0 0deg);
-    --lc-gray-7: oklch(40.17% 0 0deg);
-    --lc-gray-9: oklch(53.82% 0 0deg);
-    --lc-gray-10: oklch(58.29% 0 0deg);
-    --lc-gray-11: oklch(76.99% 0 0deg);
-    --lc-gray-12: oklch(94.91% 0 0deg);
+  /* An app's "no motion" setting (<html data-motion="none">): the kit's timings are 0s, so what
+     they time happens at once; motion-reduce (utilities.css) undoes the movement. */
+  html[data-motion="none"] {
+    --lc-motion-quick: 0s;
+    --lc-motion-control: 0s;
+    --lc-motion-feedback: 0s;
+    --lc-sheet-duration: 0s;
+    --lc-sheet-exit-duration: 0s;
+    --lc-reveal-duration: 0s;
+  }
 
-    /* Dark surfaces sit halfway (in OKLab) between their step and the next one up, and text
-       eases off step 12, so the page is a softer near-black and its text doesn't glow: page
-       #151515, card #1d1d1d, border #414141, text #e5e5e5, secondary text #bcbdbd. Text keeps
-       APCA Lc 88 or more on the page, a card and a card in a sheet; secondary text Lc 60 or more. */
-    --background: color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2));
-    --muted: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-    --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-    --accent: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-    --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
-    --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
-    --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
-    --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
-    --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
-    --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
-    --destructive: oklch(78% 0.120 41.4deg);
-    --success: oklch(78% 0.089 144.3deg);
-    --warning: oklch(80% 0.110 86deg);
+  /* The dark theme: html[data-theme="dark"], and html[data-theme="system"] on a dark device for a
+     server that renders "system" and leaves it to the stylesheet (lc-dark-tokens). */
+  html {
+    @variant lc-dark-tokens {
+      /* The dark scale. Every role follows it; the surfaces, text, status colors and what
+         isn't a plain color (scrims, shadows, glass) need their own dark value. */
+      --lc-gray-1: oklch(17.76% 0 0deg);
+      --lc-gray-2: oklch(21.34% 0 0deg);
+      --lc-gray-3: oklch(25.20% 0 0deg);
+      --lc-gray-4: oklch(28.50% 0 0deg);
+      --lc-gray-5: oklch(31.32% 0 0deg);
+      --lc-gray-6: oklch(34.85% 0 0deg);
+      --lc-gray-7: oklch(40.17% 0 0deg);
+      --lc-gray-9: oklch(53.82% 0 0deg);
+      --lc-gray-10: oklch(58.29% 0 0deg);
+      --lc-gray-11: oklch(76.99% 0 0deg);
+      --lc-gray-12: oklch(94.91% 0 0deg);
 
-    --lc-scrim: rgb(0 0 0 / 0.6);
-    --lc-scrim-soft: rgb(0 0 0 / 0.32);
-    --lc-scrim-veil: rgb(0 0 0 / 0.4);
+      /* Dark surfaces sit halfway (in OKLab) between their step and the next one up, and text
+         eases off step 12, so the page is a softer near-black and its text doesn't glow: page
+         #151515, card #1d1d1d, border #414141, text #e5e5e5, secondary text #bcbdbd. Text keeps
+         APCA Lc 88 or more on the page, a card and a card in a sheet; secondary text Lc 60 or more. */
+      --background: color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2));
+      --muted: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
+      --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
+      --accent: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+      --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+      --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
+      --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
+      --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
+      --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
+      --destructive: oklch(78% 0.120 41.4deg);
+      --success: oklch(78% 0.089 144.3deg);
+      --warning: oklch(80% 0.110 86deg);
 
-    --lc-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
-    --lc-shadow:
-      0 1px 2px rgb(0 0 0 / 0.16),
-      0 8px 24px -8px rgb(0 0 0 / 0.32);
-    --lc-shadow-lg:
-      0 1px 3px rgb(0 0 0 / 0.2),
-      0 24px 48px -12px rgb(0 0 0 / 0.55);
+      --lc-scrim: rgb(0 0 0 / 0.6);
+      --lc-scrim-soft: rgb(0 0 0 / 0.32);
+      --lc-scrim-veil: rgb(0 0 0 / 0.4);
 
-    --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
-    --lc-glass-edge: transparent;
-    --lc-glass-rim: 0 0 #0000;
-    --lc-glass-bar-edge: rgb(255 255 255 / 0.06);
-    --lc-glass-shadow: 0 1px 3px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.03);
-    --lc-glass-hud-fill:
-      linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 60%),
-      color-mix(in oklab, var(--accent) 90%, transparent);
-    --lc-glass-hud-solid: var(--accent);
-    --lc-glass-hud-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      inset 0 0 0 1px rgb(255 255 255 / 0.1),
-      0 8px 20px -8px rgb(0 0 0 / 0.6);
+      --lc-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
+      --lc-shadow:
+        0 1px 2px rgb(0 0 0 / 0.16),
+        0 8px 24px -8px rgb(0 0 0 / 0.32);
+      --lc-shadow-lg:
+        0 1px 3px rgb(0 0 0 / 0.2),
+        0 24px 48px -12px rgb(0 0 0 / 0.55);
 
-    /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
-       card or list group in a dialog still shows, and so do hover and pills on it. Each role is
-       set here, since a role that points at another is resolved where it's set. */
-    & :where(dialog), & :where([popover]) {
-      --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-      --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-      --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
-      --secondary: color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6));
+      --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
+      --lc-glass-edge: transparent;
+      --lc-glass-rim: 0 0 #0000;
+      --lc-glass-bar-edge: rgb(255 255 255 / 0.06);
+      --lc-glass-shadow: 0 1px 3px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.03);
+      --lc-glass-hud-fill:
+        linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 60%),
+        color-mix(in oklab, var(--accent) 90%, transparent);
+      --lc-glass-hud-solid: var(--accent);
+      --lc-glass-hud-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.1),
+        inset 0 0 0 1px rgb(255 255 255 / 0.1),
+        0 8px 20px -8px rgb(0 0 0 / 0.6);
+
+      /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
+         card or list group in a dialog still shows, and so do hover and pills on it. Each role is
+         set here, since a role that points at another is resolved where it's set. */
+      & :where(dialog), & :where([popover]) {
+        --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+        --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+        --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+        --secondary: color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6));
+      }
     }
   }
 

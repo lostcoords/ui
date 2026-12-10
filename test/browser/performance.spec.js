@@ -368,6 +368,15 @@ const INTERACTIONS = [
     shown: (page) => page.locator("html[data-theme=dark]"),
     layouts: 0,
   },
+  // 0.23's toggle: one press, the same restyle, and its pressed state written with the theme.
+  {
+    name: "The theme toggles",
+    path: "components/theme",
+    target: (page) => page.locator("main button[data-lc-theme-switcher=toggle]").first(),
+    act: "click",
+    shown: (page) => page.locator("html[data-theme=dark]"),
+    layouts: 0,
+  },
   {
     name: "A combobox opens on its chosen option",
     path: "components/combobox",

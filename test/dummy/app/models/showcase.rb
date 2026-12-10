@@ -226,10 +226,14 @@ module Showcase
       ], %i[lc_toggle_group lc_toggle_group_item]),
       Section.new(:theme, "Theme switcher", "Light, dark or the device's own appearance, applied before the first paint.", [
         Example.new(:theme_switcher, "Light, dark and system", :panel),
-        Example.new(:theme_switcher_menu, "In a menu, for a header", :panel)
-      ], %i[lc_theme_switcher lc_theme_script]),
+        Example.new(:theme_switcher_menu, "In a menu, for a header", :panel),
+        Example.new(:theme_switcher_toggle, "One press, light or dark", :panel),
+        Example.new(:theme_assets, "Images for one theme", :panel),
+        Example.new(:theme_color, "The browser's bars", :panel)
+      ], %i[lc_theme_switcher lc_theme_script lc_theme_color_meta_tag]),
       Section.new(:view_transition, "View transitions", "Elements that move into their place on the next page as Turbo visits it.", [
-        Example.new(:view_transition, "Across Turbo visits", :panel)
+        Example.new(:view_transition, "Across Turbo visits", :panel),
+        Example.new(:view_transition_pressed, "Only the one pressed", :panel)
       ], %i[lc_view_transition_meta_tag]),
       Section.new(:spinner, "Spinner", "An action in progress.", [
         Example.new(:spinner, "Sizes and labels", :panel)

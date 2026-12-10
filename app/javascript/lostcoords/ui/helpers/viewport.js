@@ -10,6 +10,11 @@ export function isSheetViewport() {
   return window.matchMedia(PHONE_QUERY).matches
 }
 
+// The device's request, or the app's own setting on <html data-motion="reduced"> or "none", as
+// the stylesheet's motion-reduce variant reads them.
 export function prefersReducedMotion() {
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches
+  const motion = document.documentElement.dataset.motion
+  return (
+    motion === "none" || motion === "reduced" || window.matchMedia(REDUCED_MOTION_QUERY).matches
+  )
 }

@@ -176,6 +176,7 @@ es:
         system: "Sistema"
         light: "Claro"
         dark: "Oscuro"
+        dark_theme: "Tema oscuro"
       kbd:
         command: "Comando"
         control: "Control"

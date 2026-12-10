@@ -2,9 +2,9 @@
    helpers/in_view.js sets). It waits unseen only where it will move and a script will show it:
    under reduced motion, or without JavaScript, it is simply there. */
 @layer components.lc {
-  @variant motion-safe {
-    @media (scripting: enabled) {
-      .lc-reveal {
+  @media (scripting: enabled) {
+    .lc-reveal {
+      @variant motion-safe {
         transition:
           opacity var(--lc-reveal-duration, 600ms) var(--lc-ease-out-expo),
           translate var(--lc-reveal-duration, 600ms) var(--lc-ease-out-expo);

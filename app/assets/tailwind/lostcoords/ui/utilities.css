@@ -17,6 +17,20 @@
    checked or selected item, the current link, a label around a checked input. */
 @custom-variant lc-selected (&:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), :has(:checked)));
 
+/* Tailwind's motion-safe and motion-reduce, answering an app's own motion setting too: <html
+   data-motion="reduced"> or "none" (a reader's choice the server renders) is reduced motion,
+   whatever the device asks. A device that asks for reduced motion keeps it at every setting. */
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(html:not([data-motion="none"], [data-motion="reduced"]) *) { @slot; }
+  }
+}
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) { @slot; }
+  &:where(html[data-motion="reduced"] *) { @slot; }
+  &:where(html[data-motion="none"] *) { @slot; }
+}
+
 /* Breakpoints: Tailwind's sm (40rem), md (48rem) and lg (64rem), through its variants and nothing
    else. Base styles are the phone layout and sm: adds the wide one; md and lg are for page layout,
    never a component's behaviour, and xl (80rem) is lc_columns' third column alone. A max-* query,
@@ -108,9 +122,10 @@
 /* Motion: the kit's own movement (a change of place, size or angle) stops under reduced motion even
    where a host leaves out the reset in base.css. A movement added on top, such as a lift on hover,
    a chevron's turn or smooth scrolling, goes under Tailwind's motion-safe variant; a movement
-   built in, such as a panel's entrance pose, is undone under motion-reduce. Both are the one media
-   query, so no component spells it out. A fade of colour or opacity is no movement and needs
-   neither. */
+   built in, such as a panel's entrance pose, is undone under motion-reduce. Both are the one
+   definition above, the media query and html[data-motion], so no component spells either out. A
+   fade of colour or opacity is no movement and needs neither; under data-motion="none" the kit's
+   duration tokens are 0s too (theme.css), so its fades go as well. */
 
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
    focus; a component whose ring belongs on another element, such as a row around its link,
