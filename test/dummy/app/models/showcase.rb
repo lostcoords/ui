@@ -301,7 +301,8 @@ module Showcase
         Example.new(:collapsible, "Expandable content", :bare),
         Example.new(:collapsible_summary, "Row summary with a chevron", :panel),
         Example.new(:collapsible_button, "Button summary", :panel),
-        Example.new(:collapsible_group, "An accordion: one open at a time", :bare)
+        Example.new(:collapsible_group, "An accordion: one open at a time", :bare),
+        Example.new(:collapsible_start, "A chevron before the title", :panel)
       ]),
       Section.new(:list_group, "List group", "Grouped rows of settings, with a heading and footnote.", [
         Example.new(:list_group, "Settings", :bare),

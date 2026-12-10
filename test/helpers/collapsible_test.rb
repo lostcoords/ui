@@ -28,6 +28,16 @@ module Lostcoords::Ui
       assert_equal "Options", details.at_css("[data-slot=collapsible-content] p").text
     end
 
+    test "indicator_position: :start puts the chevron before the summary" do
+      details = render('<%= lc_collapsible title: "Meanings", indicator: :chevron, indicator_position: :start do %>Body<% end %>').at_css("details")
+
+      assert_equal %w[lc-card lc-collapsible lc-collapsible--chevron lc-collapsible--start], details["class"].split
+      assert_equal %w[collapsible-indicator collapsible-title], details.at_css("summary").element_children.map { |child| child["data-slot"] }
+      assert_equal %w[collapsible-title collapsible-indicator], render('<%= lc_collapsible title: "A", indicator: :chevron do %>B<% end %>').at_css("summary").element_children.map { |child| child["data-slot"] }
+      assert_raises(ArgumentError) { view.lc_collapsible(title: "A", indicator_position: :start) { "B" } }
+      assert_raises(ArgumentError) { view.lc_collapsible(title: "A", indicator: :chevron, indicator_position: :top) { "B" } }
+    end
+
     test "collapsibles need a title or a summary and a known indicator" do
       assert_raises(ArgumentError) { view.lc_collapsible { "Body" } }
       assert_raises(ArgumentError) { view.lc_collapsible(title: "Details", indicator: :arrow) }

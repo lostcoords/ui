@@ -78,6 +78,12 @@
     & > [data-slot="collapsible-title"] { margin-inline-end: auto; }
   }
 
+  /* indicator_position: :start. The chevron leads the summary and points along the line, to the end
+     of the reading direction, then turns down as it opens. */
+  .lc-collapsible--start > summary > [data-slot="collapsible-indicator"] { rotate: -90deg; }
+  .lc-collapsible--start:dir(rtl) > summary > [data-slot="collapsible-indicator"] { rotate: 90deg; }
+  .lc-collapsible--start[open]:not([data-closing]) > summary > [data-slot="collapsible-indicator"] { rotate: 0deg; }
+
   /* The summary's own text, at no specificity: a class on the summary, such as a button's, wins. */
   :where(.lc-collapsible > summary) {
     cursor: pointer;
