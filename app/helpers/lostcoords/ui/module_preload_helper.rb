@@ -47,15 +47,16 @@ module Lostcoords::Ui
     end
 
     # Last in <body>: the controllers the page's data-controller attributes name, which
-    # lazyLoadControllersFrom(under, application) imports by a name it builds at runtime, and every
-    # module they import that lc_module_preload_tags has not already asked for, as a list in a
-    # <template data-lc-preload-modules> (no script). It reads the page rendered before it, so a
-    # controller rendered after it is not preloaded.
+    # lazyLoadControllersFrom(under, application) imports by a name it builds at runtime, the kit's
+    # helpers whose markup the page has, which `import "lostcoords/ui"` imports once it sees that
+    # markup (Features), and every module they import that lc_module_preload_tags has not already
+    # asked for, as a list in a <template data-lc-preload-modules> (no script). It reads the page
+    # rendered before it, so a controller rendered after it is not preloaded.
     def lc_controller_preload_tags(under: "controllers")
       html = [ view_flow.get(:layout), output_buffer ].join
       identifiers = html.scan(ModulePreload::CONTROLLER_ATTRIBUTE).flat_map { |values| values.compact.first.split }.uniq
       names = identifiers.grep(/\A[a-z0-9][\w-]*\z/i).map { |identifier| "#{under}/#{identifier.gsub('--', '/').tr('-', '_')}_controller" }
-      urls = lc_unpreloaded_modules(lc_module_graph.walk(names))
+      urls = lc_unpreloaded_modules(lc_module_graph.walk(names + Features.modules(html)))
       tag.template(data: { lc_preload_modules: urls.join(" ") }) if urls.any?
     end
 

@@ -18,6 +18,7 @@ const SEQUENCE_TIMEOUT = 1500
 
 let typed = []
 let typedAt = 0
+let delegated = false
 
 // What a hotkey can press now: shown, enabled, not inert, and inside the top modal dialog while
 // one is open, since the page behind it is out of reach.
@@ -104,6 +105,8 @@ function relabel(records) {
 // One keydown listener on the document serves every data-lc-hotkey on the page. Keys typed in a
 // text field or an editable element are the field's, unless the hotkey has data-lc-hotkey-fields.
 export function delegateHotkeys() {
+  if (delegated) return
+  delegated = true
   document.addEventListener("keydown", pressed)
   document.addEventListener("click", clicked)
   labelWithin(document.documentElement)

@@ -51,7 +51,19 @@ listeners on the document, follows Turbo's requests (see Requests), and routes T
 `data-turbo-confirm` through `lc_confirm_dialog`. It edits every `lc_tag_input` the same way and
 marks Apple platforms for `lc_kbd`. It also skips Turbo's writes of `<html lang>` and `dir` that
 hold the values they have already (Chrome restyles the whole page for each), through `setAttribute`
-on that one element. The engine pins its controllers under your `controllers/*` key, so the loader
+on that one element.
+
+It is a small core (about 14 KB gzipped): the guards, the request layer, lazy frames, the platform
+mark and copy buttons, whose click has to reach the clipboard while it still counts as the
+person's. Every other behaviour (tooltips, collapsibles, live validation, unsaved changes, polling,
+the theme, view transitions, autosubmit, optimistic forms, tag inputs, resend buttons, the in-view
+marker, hotkeys, the confirm dialog) loads the first time its markup is on the page, on the first
+load or from a Turbo visit, frame, stream or script, as controllers do. A press or keystroke on that
+markup while its module is still on the way is held and dispatched once it has started. A system
+test can wait for what the page has asked for:
+`await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))`.
+
+The engine pins its controllers under your `controllers/*` key, so the loader
 registers them as `lc-dialog`, `lc-menu` and so on, each fetched the first time its
 `data-controller` appears. A file of yours with the same name, such as
 `app/javascript/controllers/lc_dialog_controller.js`, replaces the kit's, and so does a `pin` of
@@ -831,7 +843,10 @@ round trips before a tap works. Ask for all of them at once instead of `javascri
   `import("…")` too). It reads the sources, so the list can't drift from them, and ignores the
   importmap's `preload:` flags.
 - `lc_controller_preload_tags` preloads the controllers the page's `data-controller` attributes
-  name, which `lazyLoadControllersFrom` imports by a name it builds at runtime, with their imports.
+  name, which `lazyLoadControllersFrom` imports by a name it builds at runtime, and the kit's
+  helpers whose markup the page has (a tooltip, a validated form), which `import "lostcoords/ui"`
+  imports once it sees that markup, with their imports. It finds them with the selectors the
+  browser uses, read from the same list.
   It reads the page rendered before it, so it goes last in `<body>`, outside other helpers' blocks;
   `under:` names your loader's prefix if it isn't `"controllers"`.
 - `lc_module_preload_tags` renders a small script, with the request's CSP nonce, that adds the

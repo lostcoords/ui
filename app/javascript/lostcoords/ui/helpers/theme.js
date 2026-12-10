@@ -16,8 +16,8 @@
 // tab or setTheme() changed it.
 //
 // An app that runs its own theme switch is left alone: without lc_theme_script on the page and a
-// switcher, nothing here writes to <html>. `import "lostcoords/ui"` calls delegateTheme; calling
-// it again does nothing.
+// switcher, nothing here writes to <html>. `import "lostcoords/ui"` loads this and calls
+// delegateTheme; calling it again does nothing.
 
 export const CHOICES = ["system", "light", "dark"]
 

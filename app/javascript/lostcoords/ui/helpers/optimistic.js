@@ -6,7 +6,8 @@ import { showRequestToast } from "lostcoords/ui/helpers/requests"
 // JSON, { selector: { attribute: value } }: as Turbo starts the submission each attribute is set
 // (null removes it) on the elements the selector finds, :scope being the form and ":scope …" inside
 // it, any other selector in the document. A checkbox, radio or select the person changed shows the
-// change already. `import "lostcoords/ui"` calls delegateOptimistic; calling it again does nothing.
+// change already. `import "lostcoords/ui"` loads this and calls delegateOptimistic; calling it
+// again does nothing.
 //
 // While the request runs a morph leaves those attributes alone, and the form refuses a second
 // submit. If it fails (an error response, or no answer) each attribute that still holds the value

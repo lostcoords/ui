@@ -1,0 +1,155 @@
+// The document-level helpers `import "lostcoords/ui"` loads only once the page has their markup,
+// as Stimulus loads a controller the first time its data-controller appears: a page pays for the
+// features it shows. Each feature's selector finds its markup and its module's start function, if
+// it has one, begins listening on the document. The page is checked as this starts, and then each
+// element added later, by whatever means (a Turbo visit, a frame, a stream, a morph, a script),
+// through one MutationObserver, which lets go once every feature has loaded; a morph that only adds
+// an attribute is checked after it. A module is imported once and started once.
+//
+// Markup that arrives by a stream or a frame can be pressed before its module has arrived. While a
+// feature loads, the events its "hold" lists are held, on its markup (on any element outside a
+// field for keydown, which a hotkey anywhere can answer), and dispatched again at the same target
+// once it has started, so the first press, key or keystroke isn't lost. A held submit is sent again
+// with requestSubmit. A copy button isn't one of these: its click must reach the clipboard while it
+// still counts as the person's, so `import "lostcoords/ui"` starts it at once.
+//
+// lc_controller_preload_tags reads FEATURES too (Lostcoords::Ui::Features), so the modules the
+// rendered page needs are preloaded with its controllers. Keep the list strict JSON, and each
+// selector one element with a class, an attribute or an id: the server matches it tag by tag.
+// biome-ignore format: Lostcoords::Ui::Features reads this list as JSON
+export const FEATURES = [
+  { "selector": ".lc-tooltip", "module": "lostcoords/ui/helpers/tooltip", "start": "delegateTooltips" },
+  { "selector": "details.lc-collapsible", "module": "lostcoords/ui/helpers/collapsible", "start": "delegateCollapsibles", "hold": ["click"] },
+  { "selector": "form[data-lc-validate]", "module": "lostcoords/ui/helpers/validate", "start": "delegateValidation", "hold": ["input", "change"] },
+  { "selector": "form[data-lc-warn-unsaved], form[data-lc-draft]", "module": "lostcoords/ui/helpers/unsaved", "start": "guardUnsaved", "hold": ["input", "change"] },
+  { "selector": "turbo-frame[data-lc-poll]", "module": "lostcoords/ui/helpers/poll", "start": "startPolling" },
+  { "selector": "script[data-lc-theme-key], [data-lc-theme-switcher]", "module": "lostcoords/ui/helpers/theme", "start": "delegateTheme", "hold": ["change", "lc-menu:choose"] },
+  { "selector": "[data-lc-transition-name]", "module": "lostcoords/ui/helpers/view_transition", "start": "delegateViewTransitions" },
+  { "selector": "form[data-lc-autosubmit]", "module": "lostcoords/ui/helpers/autosubmit", "start": "delegateAutosubmit", "hold": ["input", "change"] },
+  { "selector": "form[data-lc-optimistic]", "module": "lostcoords/ui/helpers/optimistic", "start": "delegateOptimistic", "hold": ["submit"] },
+  { "selector": ".lc-tag-input", "module": "lostcoords/ui/helpers/tag_input", "start": "delegateTagInputs", "hold": ["focusin", "input", "click"] },
+  { "selector": "[data-lc-available-at]", "module": "lostcoords/ui/helpers/cooldown", "start": "delegateCooldowns" },
+  { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
+  { "selector": "[data-lc-hotkey], [data-lc-hotkeys-open], #lc-hotkeys", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
+  { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" }
+]
+
+const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
+const OBSERVED = { childList: true, subtree: true }
+
+const pending = new Set(FEATURES)
+const loading = new Map()
+const held = []
+const holding = new Map()
+const selectorOf = (features) => [...features].map(({ selector }) => selector).join(", ")
+let pendingSelector = selectorOf(pending)
+let observer = null
+let replaying = false
+let arrival = performance.getEntriesByType?.("navigation")[0]?.type ?? "navigate"
+
+export function startFeatures() {
+  if (observer) return
+  observer = new MutationObserver(added)
+  observer.observe(document.documentElement, OBSERVED)
+  addEventListener("turbo:morph", () => find(document.documentElement))
+  addEventListener("turbo:visit", ({ detail: { action } }) => {
+    arrival = action
+  })
+  find(document.documentElement)
+}
+
+// Resolves once every feature the page's markup has asked for so far has started; a system test
+// waits for it before it acts: `await import("lostcoords/ui").then((ui) => ui.started())`.
+export async function started() {
+  while (loading.size) await Promise.allSettled(loading.values())
+}
+
+// How the page shown arrived: the browser's navigation type ("navigate", "reload",
+// "back_forward") until the first Turbo visit, then that visit's action ("advance", "replace",
+// "restore"). A helper that starts after the page arrived reads it here.
+export function arrivedBy() {
+  return arrival
+}
+
+function added(records) {
+  for (const { addedNodes } of records) {
+    for (const node of addedNodes) {
+      if (node.nodeType === Node.ELEMENT_NODE && node.isConnected) find(node)
+    }
+  }
+}
+
+function find(root) {
+  if (!pendingSelector || !(root.matches(pendingSelector) || root.querySelector(pendingSelector)))
+    return
+  for (const feature of pending) {
+    if (root.matches(feature.selector) || root.querySelector(feature.selector)) load(feature)
+  }
+}
+
+// A module that fails to load (the network dropped) is tried again when its markup next arrives;
+// what it held goes on to the page as it would have without it.
+function load(feature) {
+  pending.delete(feature)
+  pendingSelector = selectorOf(pending)
+  if (!pending.size) observer.disconnect()
+  for (const type of feature.hold ?? []) hold(type, 1)
+  const loaded = import(feature.module)
+    .then((module) => module[feature.start]?.())
+    .catch((error) => {
+      pending.add(feature)
+      pendingSelector = selectorOf(pending)
+      observer.observe(document.documentElement, OBSERVED)
+      reportError(error)
+    })
+    .finally(() => {
+      loading.delete(feature)
+      for (const type of feature.hold ?? []) hold(type, -1)
+      replay(feature)
+    })
+  loading.set(feature, loaded)
+}
+
+// --- Held events --------------------------------------------------------------------------------
+
+function hold(type, change) {
+  const count = (holding.get(type) ?? 0) + change
+  holding.set(type, count)
+  if (count === 1 && change > 0) addEventListener(type, intercept, { capture: true })
+  if (count === 0) removeEventListener(type, intercept, { capture: true })
+}
+
+// Before any other listener: the window's capture phase.
+function intercept(event) {
+  if (replaying) return
+  const feature = [...loading.keys()].find(
+    (feature) => feature.hold?.includes(event.type) && claims(feature, event),
+  )
+  if (!feature) return
+  event.stopImmediatePropagation()
+  event.preventDefault()
+  held.push({ feature, event })
+}
+
+function claims(feature, event) {
+  const target = event.target
+  if (event.type === "keydown")
+    return event.key?.length === 1 && event.key !== " " && !target.closest?.(FIELD)
+  return Boolean(target.closest?.(feature.selector) || target.form?.matches(feature.selector))
+}
+
+function replay(feature) {
+  const events = held.filter((entry) => entry.feature === feature).map(({ event }) => event)
+  if (!events.length) return
+  held.splice(0, held.length, ...held.filter((entry) => entry.feature !== feature))
+  replaying = true
+  try {
+    for (const event of events) {
+      if (!event.target.isConnected) continue
+      if (event.type === "submit") event.target.requestSubmit(event.submitter)
+      else event.target.dispatchEvent(new event.constructor(event.type, event))
+    }
+  } finally {
+    replaying = false
+  }
+}

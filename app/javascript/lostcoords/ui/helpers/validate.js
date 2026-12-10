@@ -15,7 +15,8 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // One request at a time per form: what changes meanwhile goes in the next one. A real submit cancels
 // a validation. It needs Turbo 8.0.18 or newer, for Turbo.morphElements. The form carries data-lc-validating while one is in flight, and dispatches
 // lc-validate:start (cancelable) and lc-validate:end with { names, success, response, error }, as
-// Turbo's submit-start and submit-end do. `import "lostcoords/ui"` calls delegateValidation.
+// Turbo's submit-start and submit-end do. `import "lostcoords/ui"` loads this and calls
+// delegateValidation.
 
 const FORM = "form[data-lc-validate]"
 const GROUP = ".lc-field, .lc-fieldset"

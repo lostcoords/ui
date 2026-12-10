@@ -13,8 +13,8 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // The element dispatches lc-in-view:enter and lc-in-view:leave as the mark changes. The mark is a
 // fact about the screen, the same under reduced motion: what moves on it is for the stylesheet to
 // put behind motion-safe, as lc-reveal does, and a clip should check prefers-reduced-motion before
-// it plays. A Turbo morph keeps the mark. `import "lostcoords/ui"` calls delegateInView; calling it
-// again does nothing.
+// it plays. A Turbo morph keeps the mark. `import "lostcoords/ui"` loads this and calls
+// delegateInView; calling it again does nothing.
 
 const SELECTOR = "[data-lc-in-view-watch]"
 const OPTIONS = ["data-lc-in-view-threshold", "data-lc-in-view-margin", "data-lc-in-view-once"]

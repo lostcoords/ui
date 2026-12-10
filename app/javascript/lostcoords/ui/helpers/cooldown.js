@@ -8,7 +8,7 @@ import { whenPresent } from "lostcoords/ui/helpers/arrival"
 // (data-lc-available-label). Only a wait that ran out is announced: a button already available
 // when it arrives, or given an earlier moment, is enabled without a word. A later moment (a new
 // data-lc-available-at) starts the wait again.
-// `import "lostcoords/ui"` calls delegateCooldowns; calling it again does nothing.
+// `import "lostcoords/ui"` loads this and calls delegateCooldowns; calling it again does nothing.
 
 const SELECTOR = "[data-lc-available-at]"
 

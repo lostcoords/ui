@@ -7,8 +7,9 @@ module Lostcoords::Ui
 
       assert_equal "application", modules.first
       assert_includes modules, "@hotwired/turbo-rails"
-      assert_includes modules, "lostcoords/ui/helpers/tooltip", "imported by lostcoords/ui, which application.js imports"
-      assert_includes modules, "lostcoords/ui/helpers/place", "imported by the tooltip helper"
+      assert_includes modules, "lostcoords/ui/helpers/copy", "imported by lostcoords/ui, which application.js imports"
+      assert_includes modules, "lostcoords/ui/helpers/features", "imported by lostcoords/ui"
+      assert_not_includes modules, "lostcoords/ui/helpers/tooltip", "loaded by lostcoords/ui once the page has a tooltip"
       assert_includes modules, "controllers/lc_scroll_keeper_controller", "registered up front by controllers/index.js"
       assert_not_includes modules, "controllers/lc_dialog_controller"
     end
@@ -29,6 +30,24 @@ module Lostcoords::Ui
       assert_empty head & body, "nothing is asked for twice"
       assert_not_includes body, "controllers/lc_snap_sheet_controller"
       assert_equal 1, html.css("script").size, "the body's list is data, not a script Turbo would run on each visit"
+    end
+
+    test "the body's list preloads the helpers whose markup the page has, with their imports" do
+      html = render(<<~ERB)
+        <%= lc_module_preload_tags %>
+        <span class="lc-tooltip"><button>Save</button></span>
+        <form action="/" data-action="input->search#filter" data-lc-validate></form>
+        <pre>&lt;div data-lc-hotkey="k"&gt; .lc-tag-input</pre>
+        <div data-lc-autosubmit></div>
+        <%= lc_controller_preload_tags %>
+      ERB
+      body = preloaded(html.at_css("template[data-lc-preload-modules]"))
+
+      assert_equal %w[lostcoords/ui/helpers/tooltip lostcoords/ui/helpers/validate], body.first(2)
+      assert_includes body, "lostcoords/ui/helpers/place", "imported by the tooltip helper"
+      assert_not_includes body, "lostcoords/ui/helpers/hotkeys", "named only in the page's text"
+      assert_not_includes body, "lostcoords/ui/helpers/tag_input", "named only in the page's text"
+      assert_not_includes body, "lostcoords/ui/helpers/autosubmit", "on a div, not a form"
     end
 
     test "a page with no controllers, or only those already preloaded, gets no body list" do

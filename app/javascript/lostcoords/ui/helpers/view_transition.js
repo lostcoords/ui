@@ -13,7 +13,8 @@
 // page draws between visits. Turbo starts no transition under reduced motion or without the meta
 // on both pages, and then nothing is named. Every box is read before the first name is written.
 //
-// `import "lostcoords/ui"` calls delegateViewTransitions; calling it again does nothing.
+// `import "lostcoords/ui"` loads this and calls delegateViewTransitions; calling it again does
+// nothing.
 
 const NAMED = "[data-lc-transition-name]"
 

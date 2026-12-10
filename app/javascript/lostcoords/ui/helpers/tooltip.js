@@ -17,7 +17,7 @@ let hovers = null
 // the top layer, beside its trigger, on hover (where there is a pointer that hovers) and on
 // keyboard focus. The pointer can move onto the tooltip. Escape hides it before any menu or
 // dialog around it, and it then stays hidden until the pointer leaves and focus moves on.
-// `import "lostcoords/ui"` calls this; calling it again does nothing.
+// `import "lostcoords/ui"` loads this and calls this; calling it again does nothing.
 export function delegateTooltips() {
   if (hovers) return
   // Where the main pointer hovers. A tap makes a mouseover that no mouseout follows.

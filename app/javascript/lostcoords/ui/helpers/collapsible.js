@@ -5,7 +5,8 @@ import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 // collapsible carries no controller and costs nothing until its summary is pressed. It animates the
 // <details> both ways and keeps what it reveals on screen. Only the reader's toggles go through here:
 // programmatic opens (validation) already scroll to the field they care about. Durations live in
-// collapsible.css. `import "lostcoords/ui"` calls delegateCollapsibles; calling it again does nothing.
+// collapsible.css. `import "lostcoords/ui"` loads this and calls delegateCollapsibles; calling it
+// again does nothing.
 // lc_collapsible, and lc_list_row's collapsible: row.
 const COLLAPSIBLE = "details.lc-collapsible"
 

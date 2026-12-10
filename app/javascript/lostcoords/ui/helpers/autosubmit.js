@@ -2,8 +2,8 @@
 // submits itself as a field changes, with requestSubmit, so Turbo sends it and its failures reach
 // the request toasts. Typing waits data-lc-autosubmit-delay milliseconds (300 by default) after the
 // last key; a choice (a checkbox, a radio, a select) goes at once. A field outside the form that
-// names it with form= counts. `import "lostcoords/ui"` calls delegateAutosubmit; calling it again
-// does nothing.
+// names it with form= counts. `import "lostcoords/ui"` loads this and calls delegateAutosubmit;
+// calling it again does nothing.
 //
 // One request at a time: a change made while a form's POST is in flight waits for its answer and
 // is sent after it, so answers can't arrive out of order. A GET form (a filter) sends at once and

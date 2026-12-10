@@ -16,7 +16,7 @@ import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 //
 // A frame's first reload is one interval after it appears. A frame still loading counts as
 // reloaded. Frames are found when Turbo renders: a visit, a frame load, a morph or a stream.
-// `import "lostcoords/ui"` calls startPolling; calling it again does nothing.
+// `import "lostcoords/ui"` loads this and calls startPolling; calling it again does nothing.
 
 const POLLED = "turbo-frame[data-lc-poll]"
 // Reloading more often than this is a mistake in the interval.

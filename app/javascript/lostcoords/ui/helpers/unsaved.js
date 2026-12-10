@@ -1,5 +1,6 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { ask } from "lostcoords/ui/helpers/confirm"
+import { arrivedBy } from "lostcoords/ui/helpers/features"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
 // Unsaved changes, for every form with data-lc-warn-unsaved or data-lc-draft (lc_form_with
@@ -17,7 +18,7 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 //   dispatches lc-draft:restore with { names }. A password, a file and a hidden field are never
 //   kept. Saving clears the draft, and so does saying Leave to the question.
 //
-// `import "lostcoords/ui"` calls guardUnsaved.
+// `import "lostcoords/ui"` loads this and calls guardUnsaved.
 
 const TRACKED = "form[data-lc-warn-unsaved], form[data-lc-draft]"
 const WARNING = "form[data-lc-warn-unsaved][data-lc-dirty]"
@@ -33,9 +34,7 @@ const unsaved = new WeakMap()
 // The person said to leave: nothing asks again until the next page loads.
 let leaving = false
 // Whether the page shown is one the person came back to, where a draft comes back.
-let returning = ["reload", "back_forward"].includes(
-  performance.getEntriesByType?.("navigation")[0]?.type,
-)
+const returning = () => ["reload", "back_forward", "restore"].includes(arrivedBy())
 let delegated = false
 
 export function guardUnsaved() {
@@ -71,9 +70,6 @@ export function guardUnsaved() {
   })
 
   document.addEventListener("turbo:before-visit", beforeVisit)
-  document.addEventListener("turbo:visit", ({ detail: { action } }) => {
-    returning = action === "restore"
-  })
   document.addEventListener("turbo:load", () => {
     leaving = false
     restore(document)
@@ -253,7 +249,7 @@ function restore(root) {
   for (const form of root.querySelectorAll(DRAFT)) {
     if (restored.has(form)) continue
     restored.add(form)
-    if (!returning) {
+    if (!returning()) {
       if (form.hasAttribute("data-lc-dirty")) track(form)
       else forget(form)
       continue

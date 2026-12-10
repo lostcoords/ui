@@ -27,8 +27,9 @@ export const COMPONENT_PAGES = readdirSync(new URL("../../docs/components/", imp
   .map((file) => `components/${file.slice(0, -".html".length)}`)
   .sort()
 
-// Every [data-controller] on the page has its controller connected. Controllers load lazily, so a
-// page is not ready when it has loaded: it is ready when Stimulus says so.
+// Every [data-controller] on the page has its controller connected, and every kit helper whose
+// markup the page has has started. Both load lazily, so a page is not ready when it has loaded: it
+// is ready when Stimulus and lostcoords/ui say so.
 export async function ready(page) {
   await page.waitForFunction(() => {
     const application = window.Stimulus
@@ -40,6 +41,7 @@ export async function ready(page) {
         .every((name) => application.getControllerForElementAndIdentifier(element, name)),
     )
   })
+  await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))
 }
 
 // Opens a docs page ("components/menu", "blocks/app_shell/preview", "") and waits until it is ready.

@@ -7,8 +7,8 @@
 // Enter, or a comma typed or pasted, adds what was typed; a pasted list adds each item; picking a
 // suggestion adds it; Backspace in the empty field removes the last chip, and a chip's button
 // removes it. A tag already there, or one past data-lc-tag-input-max, is refused. The status
-// region reads out each change. `import "lostcoords/ui"` calls delegateTagInputs; calling it again
-// does nothing.
+// region reads out each change. `import "lostcoords/ui"` loads this and calls delegateTagInputs;
+// calling it again does nothing.
 const ROOT = ".lc-tag-input"
 const FIELD = '[data-slot="tag-input-field"]'
 // A comma, a Japanese or full-width comma, or a line break.
