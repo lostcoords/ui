@@ -1,0 +1,10 @@
+<%# shortcut: shows the key your page binds, here with data-lc-hotkey on the buttons beside the menu. %>
+<div class="flex flex-wrap items-center gap-content">
+  <%= lc_button "Suspend", variant: :ghost, data: { lc_hotkey: "s" } %>
+  <%= lc_button "Duplicate", variant: :ghost, data: { lc_hotkey: "Mod+Shift+d" } %>
+  <%= lc_menu id: "EXAMPLE_ID-card-menu", label: "Card actions", trigger: :icon, icon: "ellipsis-horizontal" do %>
+    <%= lc_menu_option "Suspend", icon: "pause", shortcut: "s" %>
+    <%= lc_menu_option "Duplicate", icon: "document-duplicate", shortcut: "mod+shift+d" %>
+    <%= lc_menu_option "Trash", icon: "trash", shortcut: "delete", tone: :destructive %>
+  <% end %>
+</div>

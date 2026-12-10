@@ -20,13 +20,14 @@ module Lostcoords::Ui
     aria "role=menuitem", "Each lc_menu_option; lc_menu_radio is a menuitemradio and lc_menu_checkbox a menuitemcheckbox, with aria-checked"
     aria "aria-disabled", "On an item that can't be chosen: it still takes focus, so it can be found"
     aria "aria-current", "page, on an item that links to the page the reader is on"
+    aria "aria-keyshortcuts", "On an option with shortcut:, its key; mod is said as both Control and Meta"
     aria "role=group", "lc_menu_group, named by its label"
   end
 
   module MenuItem
     extend Component
     component helpers: %i[lc_menu_option lc_menu_radio lc_menu_checkbox], classes: %w[lc-menu-item lc-menu-item--destructive lc-menu-item--switch],
-      slots: %w[menu-item menu-item-check menu-item-hint menu-item-label menu-item-leading]
+      slots: %w[menu-item menu-item-check menu-item-hint menu-item-label menu-item-leading menu-item-shortcut]
     argument :label, "Its text; or pass a block"
     option :checked, "Whether it is chosen", [ true, false ], required: true, only: %i[lc_menu_radio lc_menu_checkbox]
     option :value, "Sent with lc-menu:choose", only: :lc_menu_radio
@@ -37,10 +38,16 @@ module Lostcoords::Ui
     option :icon, "A leading Heroicon"
     option :leading, "Other leading content, such as an avatar, hidden from assistive technology so the label stays the name"
     option :hint, "A second line"
+    option :shortcut, "The key your page binds to the same action, shown at the item's end as lc_kbd shows it, such as \"s\" or \"mod+shift+d\", and said through aria-keyshortcuts; the kit doesn't press it", only: :lc_menu_option
     option :method, "Submits with this HTTP method, as button_to does", only: %i[lc_menu_option lc_menu_radio]
     option :params, "button_to's params", default: {}, only: %i[lc_menu_option lc_menu_radio]
     option :form_attributes, "Attributes for button_to's form", default: {}, only: %i[lc_menu_option lc_menu_radio]
     removed :checkbox, "use lc_menu_checkbox", "0.18.0"
+    # shortcut:'s modifiers and named keys, which lc_kbd draws, as aria-keyshortcuts spells them.
+    MODIFIERS = { "ctrl" => "Control", "alt" => "Alt", "option" => "Alt", "meta" => "Meta", "shift" => "Shift" }.freeze
+    KEYS = { "esc" => "Escape", "escape" => "Escape", "enter" => "Enter", "return" => "Enter", "tab" => "Tab", "space" => "Space", "backspace" => "Backspace",
+      "delete" => "Delete", "home" => "Home", "end" => "End", "pageup" => "PageUp", "pagedown" => "PageDown", "up" => "ArrowUp", "down" => "ArrowDown",
+      "left" => "ArrowLeft", "right" => "ArrowRight" }.freeze
   end
 
   module MenuGroup
@@ -68,12 +75,13 @@ module Lostcoords::Ui
     # disabled: true keeps the item reachable by the arrow keys and makes it do nothing. A block
     # replaces the label.
     def lc_menu_option(label = nil, **options, &block)
-      MenuItem.parse(options, :lc_menu_option) => [ { href:, tone:, current:, icon:, leading:, hint:, method:, params:, form_attributes: }, attributes ]
+      MenuItem.parse(options, :lc_menu_option) => [ { href:, tone:, current:, icon:, leading:, hint:, shortcut:, method:, params:, form_attributes: }, attributes ]
       raise ArgumentError, "checked: belongs to lc_menu_radio or lc_menu_checkbox" if attributes.key?(:checked)
       raise ArgumentError, "current: marks a link; give the option an href:" if current && (href.blank? || method)
 
-      state = { aria: { current: ("page" if current) }, data: { action: "click->lc-menu#close" } }
-      lc_menu_item("menuitem", label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, &block)
+      state = { aria: { current: ("page" if current), keyshortcuts: (lc_menu_keyshortcuts(shortcut) if shortcut.present?) }, data: { action: "click->lc-menu#close" } }
+      trailing = lc_kbd(shortcut, aria: { hidden: true }, data: { slot: "menu-item-shortcut" }) if shortcut.present?
+      lc_menu_item("menuitem", label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, trailing: trailing, &block)
     end
 
     # One choice of a set, with a check while it is chosen. With href: or method: choosing it
@@ -104,8 +112,24 @@ module Lostcoords::Ui
     end
 
     private
+      # "mod+shift+d" as aria-keyshortcuts spells it, "Control+Shift+D Meta+Shift+D": mod is ⌘ on
+      # Apple platforms and Ctrl elsewhere, and the server doesn't know which, so it says both.
+      def lc_menu_keyshortcuts(shortcut)
+        *held, key = shortcut.to_s.split(/\+(?!\z)/).map(&:strip)
+        held = held.map(&:downcase)
+        unknown = held - MenuItem::MODIFIERS.keys - %w[mod]
+        raise ArgumentError, "shortcut: #{shortcut.inspect} has no key, or a modifier the kit doesn't know (#{unknown.join(', ')})" if key.blank? || unknown.any?
+
+        key = MenuItem::KEYS.fetch(key.downcase) { key.length == 1 ? key.upcase : key }
+        variants = held.include?("mod") ? %w[Control Meta] : [ nil ]
+        variants.map do |mod|
+          names = (held - %w[mod]).map { |name| MenuItem::MODIFIERS.fetch(name) } + [ mod ].compact
+          [ *%w[Control Alt Meta Shift].select { |name| names.include?(name) }, key ].join("+")
+        end.join(" ")
+      end
+
       # Items leave the Tab order: the menu is one Tab stop, and the arrow keys move inside it.
-      def lc_menu_item(role, label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, &block)
+      def lc_menu_item(role, label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, trailing: nil, &block)
         raise ArgumentError, "Pass icon: or leading:, not both" if icon && leading
         raise ArgumentError, "method: needs an href:" if method && !href
 
@@ -118,7 +142,8 @@ module Lostcoords::Ui
         content = safe_join([
           (tag.span(leading, aria: { hidden: true }, data: { slot: "menu-item-leading" }) if leading),
           tag.span(safe_join([ tag.span(text), (tag.span(hint, data: { slot: "menu-item-hint" }) if hint) ].compact), data: { slot: "menu-item-label" }),
-          (lc_icon("check", variant: :mini, data: { slot: "menu-item-check" }) unless role == "menuitem")
+          (lc_icon("check", variant: :mini, data: { slot: "menu-item-check" }) unless role == "menuitem"),
+          trailing
         ].compact)
         defaults = { class: lc_class("lc-menu-item", (tone unless tone == :default)), role: role, tabindex: -1, aria: { disabled: (true if disabled) }, data: { slot: "menu-item" } }
         merged = lc_attributes(lc_attributes(defaults, state), attributes)

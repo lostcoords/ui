@@ -17,6 +17,21 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_menu_option("Both", icon: "pencil", leading: "x".html_safe) }
     end
 
+    test "shortcut: shows the key at the item's end and says it through aria-keyshortcuts" do
+      item = fragment(view.lc_menu_option("Suspend", icon: "pause", shortcut: "s")).at_css("[role=menuitem]")
+      kbd = item.at_css("> kbd[data-slot=menu-item-shortcut]")
+
+      assert_equal "S", item["aria-keyshortcuts"]
+      assert_equal "true", kbd["aria-hidden"]
+      assert_includes kbd["class"], "lc-kbd"
+      assert_equal "Suspend", item.at_css("[data-slot=menu-item-label]").text
+      assert_equal "Control+Shift+D Meta+Shift+D", fragment(view.lc_menu_option("Duplicate", shortcut: "mod+shift+d")).at_css("[role=menuitem]")["aria-keyshortcuts"]
+      assert_equal "Alt+ArrowUp", fragment(view.lc_menu_option("Move up", shortcut: "alt+up")).at_css("[role=menuitem]")["aria-keyshortcuts"]
+      assert_equal "Delete", fragment(view.lc_menu_option("Trash", href: "/t", method: :delete, shortcut: "delete")).at_css("[role=menuitem]")["aria-keyshortcuts"]
+      assert_nil fragment(view.lc_menu_option("Rename")).at_css("[role=menuitem]")["aria-keyshortcuts"]
+      assert_raises(ArgumentError) { view.lc_menu_option("Rename", shortcut: "hyper+r") }
+    end
+
     test "a hint adds a secondary line inside the accessible name" do
       option = fragment(view.lc_menu_option("Euro", hint: "EUR")).at_css("[role=menuitem]")
       assert_equal "EUR", option.at_css("[data-slot=menu-item-hint]").text

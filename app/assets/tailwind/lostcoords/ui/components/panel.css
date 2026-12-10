@@ -158,6 +158,15 @@
       visibility: hidden;
     }
 
+    /* shortcut: the key, where a radio or checkbox shows its check. */
+    & > [data-slot="menu-item-shortcut"] {
+      grid-column: 3;
+      margin-inline-start: --spacing(3);
+      color: var(--muted-foreground);
+
+      @apply text-caption;
+    }
+
     /* A link to the page the reader is on. */
     &[aria-current="page"] {
       color: var(--primary);

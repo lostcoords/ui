@@ -247,7 +247,8 @@ module Showcase
       ]),
       Section.new(:menu, "Menu", "Actions in a floating panel.", [
         Example.new(:row_menu, "Actions", :panel),
-        Example.new(:menu_options, "Icon trigger, hints, choices, groups and the current page", :panel)
+        Example.new(:menu_options, "Icon trigger, hints, choices, groups and the current page", :panel),
+        Example.new(:menu_shortcuts, "Keyboard shortcuts", :panel)
       ], %i[lc_menu lc_menu_option lc_menu_radio lc_menu_checkbox lc_menu_group]),
       Section.new(:popover, "Popover", "Content anchored to a trigger.", [
         Example.new(:open_popover, "Anchored content", :panel),
