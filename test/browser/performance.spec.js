@@ -12,7 +12,7 @@
 //
 // The docs' Performance guide (/performance) explains each rule these hold. To see where a cost comes from, run one test
 // with --trace on and open the trace, or use the perf-pass harness for times.
-import { COMPONENT_PAGES, expect, settled, test, visit } from "./support.js"
+import { COMPONENT_PAGES, expect, ready, settled, test, visit } from "./support.js"
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chromium's trace counts the work")
 
@@ -330,4 +330,96 @@ test.describe("an interaction", () => {
       }
     })
   }
+})
+
+// A phone sheet opens as a modal dialog, which restyles the whole page once: the browser makes
+// everything behind it inert. Then lc-sheet pins it to the screen's height and measures it for its
+// detent, and that read restyles the sheet alone. The height it pins is a variable on the sheet,
+// and an inherited one restyled every element in it (wariwari's form: 565). The same holds as the
+// sheet follows a resize.
+const SHEET_RESTYLED = 5
+test.describe("a sheet on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test(`opens and follows a resize with no restyle past ${SHEET_RESTYLED} elements after the page's`, async ({
+    page,
+  }) => {
+    await visit(page, "components/dialog")
+    const trigger = page.getByRole("button", { name: "Open notes" })
+    await trigger.scrollIntoViewIfNeeded()
+    await settled(page)
+    const box = await trigger.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await frames(page, 2)
+
+    const opening = await work(page, async () => {
+      await page.mouse.down()
+      await page.mouse.up()
+      await expect(page.getByRole("dialog", { name: "Notes" })).toBeVisible()
+      await settled(page)
+      await frames(page, 2)
+    })
+    // The first is showModal's.
+    const [, ...placing] = kitForced(opening.restyles)
+    const largest = Math.max(0, ...placing.map((entry) => entry.elements))
+    expect(largest, `placing the sheet restyled: ${describe(placing)}`).toBeLessThanOrEqual(
+      SHEET_RESTYLED,
+    )
+    // showModal's, and the one measuring the sheet's height.
+    const layouts = kitForced(opening.layouts)
+    expect(layouts.length, `forced layouts: ${describe(layouts)}`).toBeLessThanOrEqual(2)
+
+    const resizing = await work(page, async () => {
+      await page.setViewportSize({ width: 390, height: 700 })
+      await frames(page, 2)
+    })
+    const following = kitForced(resizing.restyles)
+    expect(
+      Math.max(0, ...following.map((entry) => entry.elements)),
+      `following the resize restyled: ${describe(following)}`,
+    ).toBeLessThanOrEqual(SHEET_RESTYLED)
+  })
+})
+
+// A Turbo visit replaces the body, and the new one is restyled whole once: the first read pays for
+// it. A docked nav list and an lc_dock keep the page's room in html[data-lc-dock], which sets an
+// inherited variable, so a change to it restyles the whole page again. The old page's docks let go
+// and the new page's take hold in one swap, so the root keeps its value: 0.21 removed it and set it
+// twice on every visit and Back, and lc-nav's next read restyled the whole page a second time
+// (wariwari: 908 elements).
+test.describe("a Turbo visit to a page with a dock", () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test(`restyles the page once, and leaves the root's dock room as it was`, async ({ page }) => {
+    await visit(page, "blocks/section_tabs/preview")
+    await page.evaluate(() => {
+      window.dockRoomChanges = []
+      new MutationObserver((records) => window.dockRoomChanges.push(...records)).observe(
+        document.documentElement,
+        { attributes: true, attributeFilter: ["data-lc-dock"] },
+      )
+    })
+    await settled(page)
+
+    const turbo = (go) =>
+      work(page, async () => {
+        await page.evaluate(
+          (go) =>
+            new Promise((done) => {
+              document.addEventListener("turbo:load", done, { once: true })
+              if (go === "back") history.back()
+              else window.Turbo.visit(`${location.pathname}?again`)
+            }),
+          go,
+        )
+        await ready(page)
+        await frames(page, 2)
+      })
+    for (const go of ["visit", "back"]) {
+      const { restyles } = await turbo(go)
+      const [, ...again] = kitForced(restyles).filter((entry) => entry.elements > NEW_NODE_BUDGET)
+      expect(again, `${go}: the page restyled whole again in ${describe(again)}`).toEqual([])
+    }
+    expect(await page.evaluate(() => window.dockRoomChanges.length)).toBe(0)
+  })
 })

@@ -67,7 +67,8 @@ export default class extends Controller {
     if (!this.isSheet) return
 
     this.pinFloor()
-    this.rest(this.detents()[0])
+    const detents = this.detents()
+    this.rest(detents[0], detents)
   }
 
   // The inline height stays while the sheet slides away.
@@ -95,12 +96,11 @@ export default class extends Controller {
     this.element.style.blockSize = ""
     this.pinFloor()
     const detents = this.detents()
-    this.rest(detents.find((detent) => detent.large === this.detent?.large) ?? detents[0])
+    this.rest(detents.find((detent) => detent.large === this.detent?.large) ?? detents[0], detents)
   }
 
   // Sits the sheet at a detent, with no motion.
-  rest(detent) {
-    const detents = this.detents()
+  rest(detent, detents) {
     this.detent = detent
     if (detents.length > 1 || detent.large) this.element.style.blockSize = `${detent.height}px`
     this.markGrabber(detents)
@@ -264,10 +264,11 @@ export default class extends Controller {
 
   detents() {
     const names = this.detentsValue.split(/\s+/)
-    const large =
-      Number.parseFloat(getComputedStyle(this.element).maxBlockSize) || window.innerHeight
+    // Read before fitHeight writes: a phone's innerHeight waits on a clean layout.
+    const screen = window.innerHeight
+    const large = Number.parseFloat(getComputedStyle(this.element).maxBlockSize) || screen
     const fit = Math.min(this.fitHeight(), large)
-    const medium = Math.round(window.innerHeight * MEDIUM_FRACTION)
+    const medium = Math.round(screen * MEDIUM_FRACTION)
 
     if (!names.includes("large")) return [{ height: fit, large: false }]
     if (!names.includes("medium")) return [{ height: large, large: true }]

@@ -45,6 +45,13 @@
   [data-slot="sheet-grabber"] { display: none; }
 }
 
+/* The screen's height when the sheet opened (lc-sheet sets it on the sheet, which alone uses it).
+   Not inherited, so setting it restyles the sheet and not every element in it. */
+@property --_lc-sheet-floor {
+  syntax: "*";
+  inherits: false;
+}
+
 /* In the context layer, so the sheet out-ranks a dialog's own frame. */
 @layer components.lc-context {
   /* exception: a dialog is a sheet below sm; its own frame, the wide one, is what a host restyles. */

@@ -8,7 +8,21 @@
 //
 // holdDockRoom(element, width, { button }) adds element's entry and returns the function that takes
 // it away. A dock with the hidden attribute takes no room while it has it.
+//
+// The root's value sets an inherited variable, so each change to it restyles the whole page. A
+// Turbo visit takes the old page's docks away and connects the new page's in one go: the entries
+// are settled once that is over, and a page with the same docks leaves the root as it was.
 const holds = new Map()
+let syncing = false
+
+function scheduleSync() {
+  if (syncing) return
+  syncing = true
+  queueMicrotask(() => {
+    syncing = false
+    sync()
+  })
+}
 
 function sync() {
   const tokens = new Set()
@@ -27,12 +41,12 @@ export function holdDockRoom(element, width, { button = false } = {}) {
   const watch = new MutationObserver(sync)
   watch.observe(element, { attributes: true, attributeFilter: ["hidden"] })
   holds.set(element, { width, button })
-  sync()
+  scheduleSync()
 
   return () => {
     watch.disconnect()
     holds.delete(element)
-    sync()
+    scheduleSync()
   }
 }
 
