@@ -1,4 +1,4 @@
-import { componentPages, expect, ready, test, visit } from "./support.js"
+import { COMPONENT_PAGES, componentPages, expect, ready, test, visit } from "./support.js"
 
 // A Turbo morph matches elements by id. When rows are reordered, it moves a row's id-carrying
 // children (a menu's trigger and panel) into the row that takes its place and removes the emptied
@@ -202,51 +202,8 @@ test.describe("Turbo morphs", () => {
 
   // The same teardown for every controller the docs show: a host emptied before it is removed.
   test.describe("hosts emptied before they are removed", () => {
-    const pages = [
-      "foundations",
-      "alert",
-      "app_header",
-      "avatar",
-      "badge",
-      "breadcrumb",
-      "button",
-      "card",
-      "checkbox",
-      "collapsible",
-      "copy_button",
-      "description_list",
-      "dialog",
-      "dock",
-      "docs_shell",
-      "emoji",
-      "empty_state",
-      "field",
-      "glass",
-      "icon_badge",
-      "input",
-      "link",
-      "list_group",
-      "menu",
-      "select",
-      "nav_list",
-      "pager",
-      "popover",
-      "radio",
-      "reveal",
-      "search",
-      "skeleton",
-      "skip_link",
-      "spinner",
-      "switch",
-      "table",
-      "toc",
-      "tabs",
-      "textarea",
-      "toast",
-      "toggle",
-      "toggle_group",
-      "tooltip",
-    ].map((name) => `/components/${name}`)
+    // Every component page in the export, so a new component is walked without editing this list.
+    const pages = COMPONENT_PAGES.map((path) => `/${path}`)
     // Pages of components 0.18.0 deletes, which an older export still lists.
     const deleted = ["char_counter", "hovercard", "kbd", "sidebar", "stats", "tab_bar", "time"].map(
       (name) => `/components/${name}`,

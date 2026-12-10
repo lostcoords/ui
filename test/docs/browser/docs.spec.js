@@ -1,9 +1,13 @@
-import { expect, test, visit } from "../../browser/support.js"
+import { COMPONENT_PAGES, expect, test, visit } from "../../browser/support.js"
+
+const COMPONENT_PAGE_COUNT = COMPONENT_PAGES.length
 
 test.describe("the catalog after simplification", () => {
-  test("The sidebar groups the catalog into 42 component and foundation pages", async ({ page }) => {
+  test("The sidebar links every component and foundation page", async ({ page }) => {
     await visit(page, "components/card")
-    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(42)
+    await expect(page.locator('aside nav[aria-label="Documentation"] a[href^="/components/"]')).toHaveCount(
+      COMPONENT_PAGE_COUNT,
+    )
   })
 
   test("The homepage collapsible fits its card without spilling into adjacent content", async ({ page }) => {
