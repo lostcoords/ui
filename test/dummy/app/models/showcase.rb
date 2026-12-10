@@ -119,7 +119,8 @@ module Showcase
       ]),
       Section.new(:empty_state, "Empty state", "A starting point when there is no content yet.", [
         Example.new(:empty_state, "Empty state", :panel),
-        Example.new(:empty_state_composed, "Title, text and icon on a card", :bare)
+        Example.new(:empty_state_composed, "Title, text and icon on a card", :bare),
+        Example.new(:empty_state_media, "An illustration of your own", :panel)
       ]),
       Section.new(:field, "Field", "Labels, controls and validation that stay connected.", [
         Example.new(:field, "Label and hint", :panel),

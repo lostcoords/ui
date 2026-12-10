@@ -40,6 +40,13 @@
     padding: --theme(--spacing-section inline) --theme(--spacing-content inline);
     text-align: center;
 
+    /* media: an illustration of the host's, centred and never wider than the state. */
+    & > [data-slot="empty-state-media"] {
+      display: grid;
+      place-items: center;
+      max-inline-size: 100%;
+    }
+
     & > [data-slot="empty-state-heading"] {
       display: flex;
       flex-direction: column;

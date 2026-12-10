@@ -59,6 +59,14 @@ module Lostcoords::Ui
       assert_equal "Drafts appear here.", state.at_css("p[data-slot=empty-state-description]").text
     end
 
+    test "media: stands above the title in place of the icon badge" do
+      state = render('<%= lc_empty_state(title: "Nothing fits", media: image_tag("/mascot.svg", alt: ""), id: "empty") %>').at_css("#empty")
+
+      assert_equal %w[empty-state-media empty-state-heading], state.element_children.map { |child| child["data-slot"] }
+      assert_equal "/mascot.svg", state.at_css("[data-slot=empty-state-media] > img")["src"]
+      assert_raises(ArgumentError) { view.lc_empty_state(title: "Nothing", icon: "inbox", media: view.tag.span("x")) }
+    end
+
     test "an empty state without a title is its block, and card: puts it on a card" do
       html = render("<%= lc_empty_state(card: true) do %><p>Nothing here</p><% end %>")
 
