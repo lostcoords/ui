@@ -1,0 +1,97 @@
+require "test_helper"
+require "open3"
+require "rubygems/package"
+require "tmpdir"
+load File.expand_path("../bin/build-gem", __dir__)
+
+# The gem's JavaScript has no comments (bin/build-gem); each module must still be the program its
+# source is.
+class BuildGemTest < ActiveSupport::TestCase
+  Strip = BuildGem::JavaScriptComments
+  ROOT = Pathname(BuildGem::ROOT)
+  # Parses each pair of files with acorn (prettier's copy, a dev dependency) and prints the pairs
+  # whose syntax trees differ once positions are set aside, and the files that still hold a comment.
+  COMPARE = <<~JS
+    import { readFileSync } from "node:fs"
+    import { parsers } from "prettier/plugins/acorn"
+    const POSITIONS = new Set(["start", "end", "range", "loc", "comments"])
+    const tree = (node) => JSON.stringify(node, (key, value) => (POSITIONS.has(key) ? undefined : value))
+    const problems = []
+    for (const [source, stripped] of JSON.parse(process.argv[1])) {
+      const before = await parsers.acorn.parse(readFileSync(source, "utf8"), {})
+      const after = await parsers.acorn.parse(readFileSync(stripped, "utf8"), {})
+      if (tree(before) !== tree(after)) problems.push(`${source}: another program once stripped`)
+      if (after.comments.length) problems.push(`${source}: ${after.comments.length} comments left`)
+    }
+    console.log(problems.join("\\n"))
+  JS
+
+  test "a comment leaves with its line, or its spaces, and a // in a string, template or regexp stays" do
+    source = <<~JS
+      // A module comment
+      /**
+       * Docs
+       */
+      const url = "https://example.com" // the host
+      const pattern = /\\/\\/[^/]*/g
+      const half = total / 2 /* rounded */ / 1
+      const label = `a // b ${ "/* c */" + `${ 1 /* d */ }` } e`
+      if (a) return /* why */ b
+      return/*
+      */value
+    JS
+    stripped = <<~JS
+      const url = "https://example.com"
+      const pattern = /\\/\\/[^/]*/g
+      const half = total / 2 / 1
+      const label = `a // b ${ "/* c */" + `${ 1 }` } e`
+      if (a) return b
+      return
+      value
+    JS
+
+    assert_equal stripped, Strip.strip(source)
+  end
+
+  test "every kit module stripped is the same program, with no comment left" do
+    sources = Dir[ROOT.join("app/javascript/**/*.js")].sort
+    assert_operator sources.size, :>, 50
+
+    Dir.mktmpdir do |directory|
+      pairs = sources.each_with_index.map do |source, index|
+        stripped = File.join(directory, "#{index}.js")
+        File.write(stripped, Strip.strip(File.read(source)))
+        [ source, stripped ]
+      end
+      output, error, status = Open3.capture3("node", "--input-type=module", "-e", COMPARE, pairs.to_json, chdir: ROOT.to_s)
+
+      assert status.success?, error
+      assert_empty output.strip
+    end
+  end
+
+  test "the stripped feature list is the one the server reads" do
+    source = File.read(Lostcoords::Ui::Features::SOURCE)
+
+    assert_equal Lostcoords::Ui::Features.parse(source), Lostcoords::Ui::Features.parse(Strip.strip(source))
+    assert_operator Strip.strip(source).bytesize, :<, source.bytesize * 0.8
+  end
+
+  test "the gem holds the gemspec's files, its JavaScript stripped" do
+    Dir.mktmpdir do |directory|
+      gem = Gem::DefaultUserInteraction.use_ui(Gem::SilentUI.new) { BuildGem.run([ "--output", File.join(directory, "kit.gem") ]) }
+      package = Gem::Package.new(gem)
+      spec = Gem::Specification.load(ROOT.join("lostcoords-ui.gemspec").to_s)
+      files = {}
+      package.extract_files(directory)
+
+      assert_equal spec.files.sort, package.spec.files.sort
+      Dir.chdir(directory) { Dir["app/javascript/**/*.js"] }.each do |file|
+        files[file] = File.read(File.join(directory, file)) == Strip.strip(ROOT.join(file).read)
+      end
+      assert_operator files.size, :>, 50
+      assert files.values.all?, "not stripped: #{files.reject { |_, same| same }.keys.join(', ')}"
+      assert_equal ROOT.join("config/importmap.rb").read, File.read(File.join(directory, "config/importmap.rb"))
+    end
+  end
+end

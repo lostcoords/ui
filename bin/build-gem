@@ -1,0 +1,119 @@
+#!/usr/bin/env ruby
+# Builds the gem the release publishes: the gemspec's files, with the comments taken out of every
+# JavaScript module under app/javascript. Comments were a third of the modules' bytes as a host's
+# importmap serves them (0.23, all 70 together: 115 to 76 KB brotli, 136 to 89 KB gzip). The
+# repository keeps them; test/build_gem_test.rb holds each stripped module to the same syntax tree
+# as its source.
+#
+#   bin/build-gem                              # pkg/lostcoords-ui-<version>.gem
+#   bin/build-gem --output tmp/release.gem
+require "fileutils"
+require "rubygems/package"
+require "strscan"
+require "tmpdir"
+
+module BuildGem
+  ROOT = File.expand_path("..", __dir__)
+
+  extend self
+
+  def run(arguments)
+    output = File.expand_path(arguments.fetch(arguments.index("--output") + 1), ROOT) if arguments.include?("--output")
+    spec = Gem::Specification.load(File.join(ROOT, "lostcoords-ui.gemspec"))
+    output ||= File.join(ROOT, "pkg", spec.file_name)
+    FileUtils.mkdir_p(File.dirname(output))
+
+    Dir.mktmpdir do |stage|
+      spec.files.reject { |file| File.directory?(File.join(ROOT, file)) }.each do |file|
+        FileUtils.mkdir_p(File.dirname(File.join(stage, file)))
+        FileUtils.cp(File.join(ROOT, file), File.join(stage, file))
+      end
+      Dir[File.join(stage, "app/javascript/**/*.js")].each { |path| File.write(path, JavaScriptComments.strip(File.read(path))) }
+      built = Dir.chdir(stage) { Gem::Package.build(spec) }
+      FileUtils.mv(File.join(stage, built), output)
+    end
+    output
+  end
+
+  # A module's source without its comments, every other character as it was. A comment on a line of
+  # its own leaves with that line; one after code leaves with the spaces before it; one between two
+  # tokens leaves a space, or a line break when it held one, which ends a statement as it did.
+  # Strings, template literals and regular expressions are copied whole, so a "//" in them stays.
+  module JavaScriptComments
+    # Words after which a "/" starts a regular expression rather than a division.
+    EXPRESSION_KEYWORDS = %w[return typeof instanceof in of new delete void throw case do else yield await].freeze
+    REGEXP = %r{/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/[a-z]*}
+    STRING = /"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'/
+    TEMPLATE_TEXT = /(?:\\[\s\S]|\$(?!\{)|[^`\\$])*/
+    WORD = /[\w$\u0080-\u{10FFFF}]+/
+
+    extend self
+
+    def strip(source)
+      scanner = StringScanner.new(source)
+      out = +""
+      braces = [] # each open "{": :block, or :template for a template literal's "${"
+      regexp_allowed = true
+
+      until scanner.eos?
+        if (space = scanner.scan(/\s+/))
+          out << space
+        elsif (comment = scanner.scan(%r{//[^\n\r\u2028\u2029]*}) || scanner.scan(%r{/\*[\s\S]*?\*/}))
+          drop(comment, out, scanner)
+        elsif regexp_allowed && scanner.check(%r{/}) && (regexp = scanner.scan(REGEXP))
+          out << regexp
+          regexp_allowed = false
+        elsif (string = scanner.scan(STRING))
+          out << string
+          regexp_allowed = false
+        elsif scanner.scan(/`/)
+          out << "`"
+          regexp_allowed = template(scanner, out, braces)
+        elsif (word = scanner.scan(WORD))
+          out << word
+          regexp_allowed = EXPRESSION_KEYWORDS.include?(word)
+        elsif scanner.scan(/\{/)
+          out << "{"
+          braces.push(:block)
+          regexp_allowed = true
+        elsif scanner.scan(/\}/)
+          out << "}"
+          regexp_allowed = braces.pop == :template ? template(scanner, out, braces) : true
+        else
+          character = scanner.getch
+          out << character
+          regexp_allowed = !")]".include?(character)
+        end
+      end
+      out
+    end
+
+    private
+      # The rest of a template literal: to its closing backtick, false after it, or to a "${", true
+      # inside it.
+      def template(scanner, out, braces)
+        out << scanner.scan(TEMPLATE_TEXT)
+        if scanner.scan(/\$\{/)
+          out << "${"
+          braces.push(:template)
+          true
+        else
+          out << (scanner.scan(/`/) or raise ArgumentError, "unterminated template literal at #{scanner.pos}")
+          false
+        end
+      end
+
+      def drop(comment, out, scanner)
+        out.sub!(/[ \t]+\z/, "")
+        if out.empty? || out.end_with?("\n")
+          scanner.skip(/[ \t]*(?:\r?\n|\z)/)
+        elsif comment.include?("\n")
+          out << "\n"
+        elsif !scanner.check(/\s|\z/)
+          out << " "
+        end
+      end
+  end
+end
+
+puts BuildGem.run(ARGV) if $PROGRAM_NAME == __FILE__

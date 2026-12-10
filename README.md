@@ -87,6 +87,10 @@ registers them as `lc-dialog`, `lc-menu` and so on, each fetched the first time 
 yours. To fetch a page's modules in one round trip, see
 [Load a page's modules at once](#load-a-pages-modules-at-once).
 
+The gem's modules have no comments, a third fewer bytes over the network; the
+[repository's](https://github.com/lostcoords/ui/tree/main/app/javascript/lostcoords/ui) have
+them, for reading one.
+
 Render two things once in the layout, before `</body>`:
 
 ```erb
