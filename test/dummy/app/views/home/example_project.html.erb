@@ -1,0 +1,20 @@
+<%# What the Turbo frame examples load: each frame here holds what one of their links asks for. %>
+<main id="main" class="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
+  <%= lc_heading "Atlas redesign", level: 1, size: :title %>
+  <turbo-frame id="project-details">
+    <%= lc_text "Twelve pages, four members. Updated today." %>
+  </turbo-frame>
+  <turbo-frame id="project-dialog">
+    <%= lc_dialog id: "project-settings", title: "Project settings", description: "Loaded into a Turbo frame.", trigger: false, open: true do |dialog| %>
+      <form method="dialog" class="flex flex-col gap-inset">
+        <%= lc_field label: "Project name", id: "project-settings-name" do |field| %>
+          <%= lc_input name: "project[name]", value: "Atlas redesign", **field %>
+        <% end %>
+        <%= dialog.footer do %>
+          <%= dialog.close %>
+          <%= lc_button "Save", type: :submit %>
+        <% end %>
+      </form>
+    <% end %>
+  </turbo-frame>
+</main>

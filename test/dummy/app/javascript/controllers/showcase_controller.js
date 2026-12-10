@@ -31,9 +31,11 @@ export default class extends Controller {
     document.removeEventListener("lc-theme:change", this.onTheme)
   }
 
+  // An example's form goes nowhere, unless a request-demo answers it in place of a server.
   preventExampleSubmit(event) {
-    if (event.target.closest("[data-example-preview]") && event.target.method !== "dialog")
-      event.preventDefault()
+    const form = event.target
+    if (!form.closest("[data-example-preview]") || form.method === "dialog") return
+    if (!form.closest('[data-controller~="request-demo"]')) event.preventDefault()
   }
 
   toggleTheme() {

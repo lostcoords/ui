@@ -1,0 +1,7 @@
+<%# The link, form or Turbo frame whose request is in flight carries data-lc-pending, which lc-pending: styles. A stand-in answers here after 1.5 seconds, in place of a server. %>
+<div data-controller="request-demo" data-request-demo-delay-value="1500" class="flex flex-col items-center gap-content">
+  <%= lc_button_link_to "Load details", example_project_path, variant: :secondary, class: "lc-pending:opacity-60", data: { turbo_frame: "project-details" } %>
+  <turbo-frame id="project-details" data-request-demo-answer="ok" class="transition-opacity lc-pending:opacity-50">
+    <%= lc_text "Details load here.", tone: :muted %>
+  </turbo-frame>
+</div>

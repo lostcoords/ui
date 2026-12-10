@@ -1,0 +1,441 @@
+import { expect, ready, settled, test, visit } from "./support.js"
+
+// The request layer `import "lostcoords/ui"` starts: data-lc-pending, the request toasts of
+// lc_toast_region(requests: true), data-lc-autosubmit, data-lc-optimistic and a dialog delivered
+// into a Turbo frame. The docs export has no server, so a spec answers its own fixtures' requests
+// with page.route, held open until the spec has seen the state it waits for.
+
+// A server for one path: each request waits for a release(), then gets answer(route, n). A
+// release before the request arrives lets it through at once.
+async function server(page, path, answer) {
+  const requests = []
+  const waiting = []
+  let credit = 0
+  await page.route(`**${path}`, async (route) => {
+    const n = requests.push(route.request()) - 1
+    if (credit > 0) credit -= 1
+    else await new Promise((resolve) => waiting.push(resolve))
+    await answer(route, n)
+  })
+  return {
+    count: () => requests.length,
+    body: (n) => requests[n].postData(),
+    release: () => {
+      const next = waiting.shift()
+      if (next) next()
+      else credit += 1
+    },
+  }
+}
+
+const stream = (body = "") => ({ status: 200, contentType: "text/vnd.turbo-stream.html", body })
+const failure = (status = 503) => ({ status, contentType: "text/html", body: "<p>Down</p>" })
+
+// A page with a region that reports requests, and the fixture in its main.
+async function withFixture(page, html) {
+  await visit(page, "components/toast")
+  await page.evaluate((html) => {
+    const box = document.createElement("div")
+    box.id = "fixture"
+    box.innerHTML = html
+    document.querySelector("main").append(box)
+  }, html)
+  await ready(page)
+}
+
+const requestToasts = (page, kind) =>
+  page.locator(`[data-lc-request-toast="${kind}"]:not([data-leaving])`)
+const region = (page) =>
+  page.locator('[data-slot="toast-region"]:has(> template[data-lc-request-toasts])')
+
+test.describe("Pending", () => {
+  test("A link into a frame and the frame are pending until it answers", async ({ page }) => {
+    await visit(page, "components/button")
+    const example = page.locator('[data-controller~="request-demo"]')
+    const link = example.getByRole("link", { name: "Load details" })
+    const frame = example.locator("turbo-frame#project-details")
+    await link.click()
+    await expect(link).toHaveAttribute("data-lc-pending", "")
+    await expect(frame).toHaveAttribute("data-lc-pending", "")
+    await expect(frame).toContainText("Twelve pages")
+    await expect(link).not.toHaveAttribute("data-lc-pending")
+    await expect(frame).not.toHaveAttribute("data-lc-pending")
+  })
+
+  test("A link Turbo visits is pending until the page changes", async ({ page }) => {
+    const target = await server(page, "/components/badge", (route) => route.continue())
+    await visit(page, "components/button")
+    const link = page.locator('aside a[href="/components/badge"]').first()
+    await link.evaluate((link) => link.click())
+    await expect.poll(() => target.count()).toBe(1)
+    await expect(link).toHaveAttribute("data-lc-pending", "")
+    target.release()
+    await page.waitForFunction(() => document.title.startsWith("Badge"))
+    await expect(page.locator("[data-lc-pending]")).toHaveCount(0)
+  })
+
+  test("A form is pending while it submits, and its focused button keeps the focus", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(stream()))
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post"><button>Save</button></form>',
+    )
+    const form = page.locator("#fixture-form")
+    const button = form.getByRole("button", { name: "Save" })
+    await button.focus()
+    await page.keyboard.press("Enter")
+    await expect(form).toHaveAttribute("data-lc-pending", "")
+    await expect(button).toHaveAttribute("aria-disabled", "true")
+    await expect(button).toBeFocused()
+    expect(await button.evaluate((button) => button.disabled)).toBe(false)
+    // A press on it now does nothing.
+    await page.keyboard.press("Enter")
+    save.release()
+    await expect(form).not.toHaveAttribute("data-lc-pending")
+    await expect(button).not.toHaveAttribute("aria-disabled")
+    await expect(button).toBeFocused()
+    expect(save.count()).toBe(1)
+  })
+})
+
+test.describe("Failed requests", () => {
+  test("A frame's 503 keeps the frame and shows one toast, whose Retry loads it again", async ({
+    page,
+  }) => {
+    const details = await server(page, "/lc-test/details", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old details</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    await page.locator("#fixture-link").click()
+    details.release()
+    const toast = requestToasts(page, "server")
+    await expect(toast).toHaveCount(1)
+    await expect(toast).toContainText("Something went wrong")
+    await expect(page.locator("#fixture-frame")).toContainText("Old details")
+    await expect(page.locator("#fixture-frame")).toHaveAttribute("complete", "")
+    await expect(page.locator("#fixture-frame")).not.toHaveAttribute("data-lc-pending")
+
+    await toast.getByRole("button", { name: "Retry" }).click()
+    await expect.poll(() => details.count()).toBe(2)
+    details.release()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    await expect(page.locator('[data-lc-request-toast="server"]')).toHaveCount(1)
+  })
+
+  test("A form with no answer keeps what was typed, and Retry sends it again", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      n === 0 ? route.abort("failed") : route.fulfill(stream()),
+    )
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post"><input name="note" aria-label="Note"><button>Save</button></form>',
+    )
+    await page.getByLabel("Note").fill("Half a thought")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "network")
+    await expect(toast).toContainText("Couldn't connect")
+    await expect(page.getByLabel("Note")).toHaveValue("Half a thought")
+
+    await toast.getByRole("button", { name: "Retry" }).click()
+    await expect.poll(() => save.count()).toBe(2)
+    expect(save.body(1)).toContain("note=Half+a+thought")
+    save.release()
+  })
+
+  test("A visit that gets a 500 leaves the page as it was", async ({ page }) => {
+    const broken = await server(page, "/lc-test/broken", (route) => route.fulfill(failure(500)))
+    await withFixture(
+      page,
+      '<input id="fixture-note" aria-label="Note"><a id="fixture-link" href="/lc-test/broken">Broken page</a>',
+    )
+    const url = page.url()
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-link").click()
+    await expect.poll(() => broken.count()).toBe(1)
+    await expect(page.locator("#fixture-link")).toHaveAttribute("data-lc-pending", "")
+    broken.release()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    expect(page.url()).toBe(url)
+    await expect(page.getByLabel("Note")).toHaveValue("Kept")
+    await expect(page.locator("html")).not.toHaveAttribute("aria-busy")
+    await expect(page.locator("#fixture-link")).not.toHaveAttribute("data-lc-pending")
+
+    await requestToasts(page, "server").getByRole("button", { name: "Retry" }).click()
+    await expect.poll(() => broken.count()).toBe(2)
+    broken.release()
+  })
+
+  test("A visit with no answer doesn't reload the page", async ({ page }) => {
+    const gone = await server(page, "/lc-test/gone", (route) => route.abort("failed"))
+    await withFixture(page, '<a id="fixture-link" href="/lc-test/gone">Gone</a>')
+    await page.evaluate(() => {
+      window.lcStillHere = true
+    })
+    await page.locator("#fixture-link").click()
+    gone.release()
+    await expect(requestToasts(page, "network")).toHaveCount(1)
+    expect(await page.evaluate(() => window.lcStillHere)).toBe(true)
+  })
+
+  test("lc-request:failed can keep the toast away", async ({ page }) => {
+    const details = await server(page, "/lc-test/details", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    await page.evaluate(() => {
+      document.addEventListener("lc-request:failed", (event) => {
+        window.lcFailure = { kind: event.detail.kind, status: event.detail.status }
+        event.preventDefault()
+      })
+    })
+    await page.locator("#fixture-link").click()
+    details.release()
+    await page.waitForFunction(() => window.lcFailure)
+    expect(await page.evaluate(() => window.lcFailure)).toEqual({ kind: "server", status: 503 })
+    await expect(page.locator("[data-lc-request-toast]")).toHaveCount(0)
+  })
+
+  test("Offline shows a toast; a failure meanwhile shows its Retry once back online", async ({
+    page,
+    context,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.abort("failed"))
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post"><button>Save</button></form>',
+    )
+    await context.setOffline(true)
+    await expect(requestToasts(page, "offline")).toHaveCount(1)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+    await expect(requestToasts(page, "offline")).toHaveCount(1)
+    await expect(requestToasts(page, "network")).toHaveCount(0)
+
+    await context.setOffline(false)
+    await expect(requestToasts(page, "offline")).toHaveCount(0)
+    await expect(requestToasts(page, "network")).toHaveCount(1)
+  })
+
+  test("A page without requests: true leaves failures to Turbo", async ({ page }) => {
+    const details = await server(page, "/lc-test/details", (route) => route.fulfill(failure()))
+    await visit(page, "components/badge")
+    await page.evaluate(() => {
+      document
+        .querySelector("main")
+        .insertAdjacentHTML(
+          "beforeend",
+          '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+        )
+    })
+    await page.locator("#fixture-link").click()
+    details.release()
+    await expect(page.locator("#fixture-frame")).not.toContainText("Old")
+  })
+
+  test("The docs example reports a frame's 503", async ({ page }) => {
+    await visit(page, "components/toast")
+    const example = page.locator('[data-controller~="request-demo"]')
+    await example.getByRole("link", { name: "Load details" }).click()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    await expect(region(page)).toBeVisible()
+  })
+})
+
+test.describe("Autosubmit", () => {
+  const form = `<form id="fixture-form" action="/lc-test/save" method="post" data-lc-autosubmit data-lc-autosubmit-delay="500">
+      <input name="name" aria-label="Name" value="Atlas">
+      <input type="checkbox" name="public" value="1" aria-label="Public">
+    </form>`
+
+  test("Typing sends once, after the last key", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(stream()))
+    await withFixture(page, form)
+    await page.getByLabel("Name").evaluate((field) => {
+      field.value = ""
+    })
+    await page.getByLabel("Name").pressSequentially("Atlas redesign")
+    await expect.poll(() => save.count()).toBe(1)
+    expect(save.body(0)).toContain("name=Atlas+redesign")
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+    // Leaving the field sends nothing new.
+    await page.getByLabel("Name").blur()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("aria-busy")
+    expect(save.count()).toBe(1)
+  })
+
+  test("A change while a save is in flight waits for it, then goes", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(stream()))
+    await withFixture(page, form)
+    await page.getByLabel("Public").check()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.getByLabel("Name").fill("Atlas 2")
+    await expect(page.locator("#fixture-form")).toHaveAttribute("data-lc-pending", "")
+    // The second save waits for the first answer.
+    await page.getByLabel("Name").blur()
+    expect(save.count()).toBe(1)
+    save.release()
+    await expect.poll(() => save.count()).toBe(2)
+    expect(save.body(1)).toContain("name=Atlas+2")
+    expect(save.body(1)).toContain("public=1")
+    save.release()
+  })
+
+  test("A morph keeps the focused field's value and the field changed since the save", async ({
+    page,
+  }) => {
+    // The answer morphs the form back to what the server had when the save started.
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(
+        stream(
+          `<turbo-stream action="replace" method="morph" target="fixture-form"><template>${form}</template></turbo-stream>`,
+        ),
+      ),
+    )
+    await withFixture(page, form)
+    const name = page.getByLabel("Name")
+    await name.fill("Atlas 2")
+    await expect.poll(() => save.count()).toBe(1)
+    await name.pressSequentially(" and more")
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+    await expect(name).toHaveValue("Atlas 2 and more")
+    await expect(name).toBeFocused()
+    save.release()
+  })
+})
+
+test.describe("Optimistic", () => {
+  const form = (answer) =>
+    `<p id="fixture-note">Notes</p>
+    <form id="fixture-form" action="/lc-test/${answer}" method="post" data-lc-autosubmit data-lc-optimistic='{"#fixture-note": {"data-archived": ""}, ":scope button": {"aria-pressed": "true"}}'>
+      <input type="checkbox" name="public" aria-label="Public">
+      <button aria-pressed="false">Archive</button>
+    </form>`
+
+  test("Sets the attributes as it submits, and keeps them through a morph", async ({ page }) => {
+    const save = await server(page, "/lc-test/ok", (route) => route.fulfill(stream()))
+    await withFixture(page, form("ok"))
+    const note = page.locator("#fixture-note")
+    await page.getByRole("button", { name: "Archive" }).click()
+    await expect(note).toHaveAttribute("data-archived", "")
+    await expect(page.getByRole("button", { name: "Archive" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+    await page.evaluate(() => {
+      const note = document.getElementById("fixture-note")
+      const server = note.cloneNode(true)
+      server.removeAttribute("data-archived")
+      window.Turbo.morphElements(note, server)
+    })
+    await expect(note).toHaveAttribute("data-archived", "")
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+    await expect(note).toHaveAttribute("data-archived", "")
+  })
+
+  test("Refuses a second submit while the first runs", async ({ page }) => {
+    const save = await server(page, "/lc-test/ok", (route) => route.fulfill(stream()))
+    await withFixture(page, form("ok"))
+    await page.getByRole("button", { name: "Archive" }).click()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.evaluate(() => document.getElementById("fixture-form").requestSubmit())
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+    expect(save.count()).toBe(1)
+  })
+
+  test("A 5xx puts everything back, with the server toast", async ({ page }) => {
+    const save = await server(page, "/lc-test/down", (route) => route.fulfill(failure()))
+    await withFixture(page, form("down"))
+    await page.evaluate(() => {
+      document.addEventListener("lc-optimistic:reverted", (event) => {
+        window.lcReverted = event.detail.status
+      })
+    })
+    await page.getByLabel("Public").check()
+    await expect(page.locator("#fixture-note")).toHaveAttribute("data-archived", "")
+    save.release()
+    await expect(page.locator("#fixture-note")).not.toHaveAttribute("data-archived")
+    await expect(page.getByRole("button", { name: "Archive" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    )
+    await expect(page.getByLabel("Public")).not.toBeChecked()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    await expect(requestToasts(page, "reverted")).toHaveCount(0)
+    expect(await page.evaluate(() => window.lcReverted)).toBe(503)
+  })
+
+  test("A refused change (422) is put back and announced", async ({ page }) => {
+    const save = await server(page, "/lc-test/refused", (route) =>
+      route.fulfill({ status: 422, contentType: "text/vnd.turbo-stream.html", body: "" }),
+    )
+    await withFixture(page, form("refused"))
+    await page.getByRole("button", { name: "Archive" }).click()
+    save.release()
+    await expect(page.locator("#fixture-note")).not.toHaveAttribute("data-archived")
+    await expect(requestToasts(page, "reverted")).toContainText("wasn't saved")
+  })
+})
+
+test.describe("A dialog delivered into a Turbo frame", () => {
+  const link = (page) => page.getByRole("link", { name: "Project settings" })
+  const dialog = (page) => page.locator("dialog#project-settings")
+
+  test("opens as it arrives and leaves the frame when closed", async ({ page }) => {
+    await visit(page, "components/dialog")
+    await link(page).click()
+    await expect(dialog(page)).toBeVisible()
+    expect(await dialog(page).evaluate((dialog) => dialog.matches(":modal"))).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(dialog(page)).toHaveCount(0)
+    await expect(page.locator("turbo-frame#project-dialog")).not.toHaveAttribute("src")
+
+    await link(page).click()
+    await expect(dialog(page)).toBeVisible()
+    await dialog(page).getByRole("button", { name: "Cancel" }).click()
+    await expect(dialog(page)).toHaveCount(0)
+  })
+
+  test("stays open and modal through a morph", async ({ page }) => {
+    await visit(page, "components/dialog")
+    await link(page).click()
+    await expect(dialog(page)).toBeVisible()
+    await page.evaluate(() => {
+      const dialog = document.getElementById("project-settings")
+      const server = dialog.cloneNode(true)
+      server.removeAttribute("open")
+      server.setAttribute("data-lc-sheet-open-value", "true")
+      window.Turbo.morphElements(dialog, server)
+    })
+    expect(await dialog(page).evaluate((dialog) => dialog.matches(":modal"))).toBe(true)
+    await expect(dialog(page)).not.toHaveAttribute("data-lc-sheet-open-value")
+  })
+
+  test("comes back from Back closed, and doesn't open itself again", async ({ page }) => {
+    await visit(page, "components/dialog")
+    await link(page).click()
+    await expect(dialog(page)).toBeVisible()
+    await page.evaluate(() => window.Turbo.visit("/components/badge"))
+    await page.waitForFunction(() => document.title.startsWith("Badge"))
+    await page.goBack()
+    await page.waitForFunction(() => document.title.startsWith("Dialog"))
+    await ready(page)
+    await settled(page)
+    await expect(page.locator("dialog[open]")).toHaveCount(0)
+  })
+
+  test("opens on a visit to its page", async ({ page }) => {
+    await visit(page, "examples/project")
+    await expect(dialog(page)).toBeVisible()
+    await expect(dialog(page).getByLabel("Project name")).toHaveValue("Atlas redesign")
+  })
+})

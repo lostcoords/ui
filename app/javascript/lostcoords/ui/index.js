@@ -1,12 +1,15 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { announceStream } from "lostcoords/ui/helpers/announce"
+import { delegateAutosubmit } from "lostcoords/ui/helpers/autosubmit"
 import { delegateCollapsibles } from "lostcoords/ui/helpers/collapsible"
 import { confirm } from "lostcoords/ui/helpers/confirm"
 import { delegateCopy } from "lostcoords/ui/helpers/copy"
 import { guardDisabled } from "lostcoords/ui/helpers/disabled"
 import { delegateHotkeys } from "lostcoords/ui/helpers/hotkeys"
 import { delegateLazyFrames } from "lostcoords/ui/helpers/lazy_frame"
+import { delegateOptimistic } from "lostcoords/ui/helpers/optimistic"
 import { startPolling } from "lostcoords/ui/helpers/poll"
+import { delegateRequests } from "lostcoords/ui/helpers/requests"
 import { guardRootLanguage } from "lostcoords/ui/helpers/root_language"
 import { delegateTheme } from "lostcoords/ui/helpers/theme"
 import { delegateTooltips } from "lostcoords/ui/helpers/tooltip"
@@ -29,6 +32,9 @@ startPolling()
 delegateTheme()
 delegateViewTransitions()
 guardRootLanguage()
+delegateRequests()
+delegateAutosubmit()
+delegateOptimistic()
 Turbo.config.forms.confirm = confirm
 delegateHotkeys()
 Turbo.StreamActions.lc_announce = announceStream

@@ -9,6 +9,7 @@ module Lostcoords::Ui
     option :detents, "Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it",
       [ :fit, :large, %i[medium large] ]
     option :size, "Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours", Dialog.values(:size), default: nil
+    flag :open, "Opens it as it arrives: a sheet in a Turbo frame's response or a stream opens by itself, and once closed leaves the frame"
     removed :anchored, "use lc_picker_panel", "0.18.0"
     removed :surface, "a sheet has one surface", "0.18.0"
   end
@@ -21,14 +22,14 @@ module Lostcoords::Ui
     # sheet.footer stay pinned while the content scrolls, and sheet.close is the ✕ at the header's
     # start. Open it with openDialog from lostcoords/ui/helpers/dialog, or from an lc-dialog host.
     def lc_sheet(**options, &block)
-      Sheet.parse(options) => [ { detents:, size: }, attributes ]
+      Sheet.parse(options) => [ { detents:, size:, open: }, attributes ]
       detents = Array(detents).join(" ")
       attributes = lc_normalize_attributes(attributes)
       raise ArgumentError, "a sheet needs a name: aria: { label: } or aria: { labelledby: }" if attributes.dig(:aria, :label).blank? && attributes.dig(:aria, :labelledby).blank?
 
       classes = [ "lc-sheet", (lc_class("lc-dialog", size) if size) ]
       content = capture(Parts::Sheet.new(self), &block) if block
-      defaults = { class: classes, data: { slot: "sheet", controller: "lc-sheet", lc_sheet_detents_value: detents } }
+      defaults = { class: classes, data: { slot: "sheet", controller: "lc-sheet", lc_sheet_detents_value: detents, lc_sheet_open_value: (true if open) } }
       tag.dialog(safe_join([ (lc_sheet_grabber if detents == "medium large"), content ].compact), **lc_attributes(defaults, attributes))
     end
 

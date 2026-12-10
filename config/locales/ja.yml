@@ -31,6 +31,12 @@ ja:
       toast:
         dismiss: "閉じる"
         undo: "元に戻す"
+      request:
+        server: "サーバーでエラーが発生しました。"
+        network: "サーバーに接続できませんでした。"
+        offline: "オフラインです。再接続するまで変更は送信できません。"
+        reverted: "変更は保存されませんでした。"
+        retry: "再試行"
       toc:
         label: "このページの内容"
       docs_shell:

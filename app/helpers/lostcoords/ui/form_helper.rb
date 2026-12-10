@@ -5,8 +5,12 @@ module Lostcoords::Ui
   module Form
     extend Component
     component helpers: %i[lc_form_with], classes: %w[lc-form],
-      attributes: %w[data-lc-validate data-lc-validate-delay data-lc-validating data-lc-warn-unsaved data-lc-warn-unsaved-description data-lc-warn-unsaved-accept data-lc-dirty data-lc-draft data-lc-validate-status],
-      events: %w[lc-validate:start lc-validate:end lc-unsaved:change lc-draft:restore]
+      attributes: %w[
+        data-lc-validate data-lc-validate-delay data-lc-validating data-lc-warn-unsaved data-lc-warn-unsaved-description
+        data-lc-warn-unsaved-accept data-lc-dirty data-lc-draft data-lc-validate-status
+        data-lc-autosubmit data-lc-autosubmit-delay data-lc-optimistic
+      ],
+      events: %w[lc-validate:start lc-validate:end lc-unsaved:change lc-draft:restore lc-optimistic:reverted]
     argument :attributes, "form_with's own options, such as model: and url:"
     flag :card, "Makes the form the card, so it needs no wrapper element"
     option :padding, "The card's padding, as on lc_card", Card.values(:padding)
@@ -15,15 +19,20 @@ module Lostcoords::Ui
     option :validate, "Validates on the server as a person leaves a field they changed (true) or as they type (:input), and updates only that field; the action renders the form again when lc_validating?", [ false, true, :input ]
     option :warn_unsaved, "Asks before a person leaves the page with changes the form hasn't saved; a string is the question", [ false, true, String ]
     flag :draft, "Keeps what a person types in the tab's session storage and puts it back after Back or a reload, until the form saves; never a password or a file"
+    option :auto_submit, "Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight", [ false, true, Integer ]
+    option :optimistic, "Attributes to set as it submits and put back if it fails, { selector => { attribute => value } }; :scope is the form, nil removes. A second submit waits", default: nil
   end
 
   module FormHelper
     # form_with with Lostcoords::Ui::FormBuilder, so form.text_field, form.field and form.submit
-    # render the kit's controls. Everything else is form_with's.
+    # render the kit's controls. Everything else is form_with's. auto_submit: and optimistic: mark
+    # it for `import "lostcoords/ui"` (data-lc-autosubmit, data-lc-optimistic).
     FORM_ATTRIBUTES = %i[class data aria id style].freeze
 
     def lc_form_with(**options, &block)
-      Form.parse(options) => [ { card:, padding:, gap:, html:, validate:, warn_unsaved:, draft: }, options ]
+      Form.parse(options) => [ { card:, padding:, gap:, html:, validate:, warn_unsaved:, draft:, auto_submit:, optimistic: }, options ]
+      raise ArgumentError, "auto_submit: takes true or a nonnegative number of milliseconds" if auto_submit.is_a?(Integer) && auto_submit.negative?
+      raise ArgumentError, "optimistic: takes { selector => { attribute => value } }" unless optimistic.nil? || (optimistic.is_a?(Hash) && optimistic.values.all?(Hash))
       gap ||= :inset if card
       classes = [
         "lc-form",
@@ -32,7 +41,10 @@ module Lostcoords::Ui
       ]
       # form_with's own options (model:, url:, scope:) pass through; the form's attributes, given
       # as html: or at the top level as form_with takes them, add to the kit's.
-      data = { slot: ("card" if card), **lc_form_behaviour(validate, warn_unsaved, draft, options[:model]) }
+      data = {
+        slot: ("card" if card), lc_autosubmit: ("" if auto_submit), lc_autosubmit_delay: (auto_submit if auto_submit.is_a?(Integer)),
+        lc_optimistic: optimistic&.to_json, **lc_form_behaviour(validate, warn_unsaved, draft, options[:model])
+      }
       attributes = lc_attributes(lc_attributes({ class: classes, data: data }, html), options.slice(*FORM_ATTRIBUTES))
       form_with(**options.except(*FORM_ATTRIBUTES), html: attributes, builder: Lostcoords::Ui::FormBuilder, &block)
     end

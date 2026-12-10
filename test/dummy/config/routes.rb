@@ -21,4 +21,5 @@ Rails.application.routes.draw do
   get "examples/changelog/:page", to: "examples#changelog", as: :example_changelog
   # The live validation example's server: a POST, so the static export has no page for it.
   post "projects", to: "docs_projects#create", as: :docs_projects
+  get "examples/project", to: "home#example_project", as: :example_project
 end

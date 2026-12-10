@@ -21,7 +21,8 @@ module Lostcoords::Ui
     flag :anchored, "Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does"
     option :size, "Its width from sm up; below sm every dialog is a sheet as wide as the screen. A modal is md by default", %i[sm md lg xl], default: nil
     option :detents, "As on lc_sheet", [ :fit, :large, %i[medium large] ]
-    option :close_action, "The Stimulus action its close buttons run; point it at your controller with trigger: false", default: "lc-dialog#close"
+    flag :open, "Opens it as it arrives: a dialog in a Turbo frame's response or a stream opens by itself, and once closed leaves the frame. Pair it with trigger: false"
+    option :close_action, "The Stimulus action its close buttons run: lc-dialog#close, or lc-sheet#close with open:; point it at your controller with trigger: false", default: nil
     option :close_label, "Names the ✕", default: nil
     option :trigger_attributes, "Attributes for the default trigger", default: {}
     option :wrapper_attributes, "Attributes for the lc-dialog host, which has display: contents", default: {}
@@ -40,8 +41,9 @@ module Lostcoords::Ui
     # with data-lc-dialog-open="<id>" opens the dialog too, from wherever it is on the page, while
     # the dialog sits in an lc-dialog host (its own wrapper, or yours with trigger: false).
     def lc_dialog(**options, &block)
-      Dialog.parse(options) => [ { id:, title:, description:, label:, trigger:, trigger_variant:, trigger_size:, icon:, kind:, anchored:, size:, detents:,
+      Dialog.parse(options) => [ { id:, title:, description:, label:, trigger:, trigger_variant:, trigger_size:, icon:, kind:, anchored:, size:, detents:, open:,
         close_action:, close_label:, trigger_attributes:, wrapper_attributes: }, attributes ]
+      close_action ||= open ? "lc-sheet#close" : "lc-dialog#close"
       lc_label!(id, :id)
       lc_label!(title, :title)
       lc_label!(close_action, :close_action)
@@ -67,7 +69,7 @@ module Lostcoords::Ui
       defaults = { class: look, aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if placed) } }.compact
       required = { id: id, aria: { labelledby: "#{id}-title" } }
       required[:data] = { lc_dialog_target: "dialog" } if trigger
-      dialog = lc_sheet(detents: detents, size: size, **lc_attributes(defaults, attributes, required)) do
+      dialog = lc_sheet(detents: detents, size: size, open: open, **lc_attributes(defaults, attributes, required)) do
         tag.div(safe_join([ header, tag.div(content, data: { slot: "dialog-body" }) ]), data: { slot: "dialog-content" })
       end
       return dialog if trigger == false

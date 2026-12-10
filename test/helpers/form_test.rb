@@ -60,5 +60,20 @@ module Lostcoords::Ui
       assert_not form.(DocsProject.new, warn_unsaved: true).key?("data-lc-dirty")
       assert_not form.(DocsProject.invalid_example).key?("data-lc-dirty")
     end
+
+    test "auto_submit: and optimistic: mark the form for the request layer" do
+      form = ->(**options) { fragment(view.lc_form_with(url: "/notes", **options) { "" }).at_css("form") }
+
+      assert_equal [ nil, nil, nil ], form.().then { [ it["data-lc-autosubmit"], it["data-lc-autosubmit-delay"], it["data-lc-optimistic"] ] }
+      assert_equal [ "", nil ], form.(auto_submit: true).then { [ it["data-lc-autosubmit"], it["data-lc-autosubmit-delay"] ] }
+      assert_equal [ "", "600" ], form.(auto_submit: 600).then { [ it["data-lc-autosubmit"], it["data-lc-autosubmit-delay"] ] }
+      optimistic = { "#note-3" => { "data-archived" => "" }, ":scope button" => { "aria-pressed" => true, "hidden" => nil } }
+      assert_equal JSON.parse(optimistic.to_json), JSON.parse(form.(optimistic: optimistic)["data-lc-optimistic"])
+      assert_equal "{}", form.(optimistic: {})["data-lc-optimistic"]
+
+      assert_raises(ArgumentError) { form.(auto_submit: -1) }
+      assert_raises(ArgumentError) { form.(auto_submit: "soon") }
+      assert_raises(ArgumentError) { form.(optimistic: { "#note" => "archived" }) }
+    end
   end
 end

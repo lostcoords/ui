@@ -31,6 +31,12 @@ es:
       toast:
         dismiss: "Cerrar"
         undo: "Deshacer"
+      request:
+        server: "Algo ha fallado en el servidor."
+        network: "No se ha podido conectar con el servidor."
+        offline: "No tienes conexión. Los cambios no se enviarán hasta que vuelvas a conectarte."
+        reverted: "Tu cambio no se ha guardado."
+        retry: "Reintentar"
       toc:
         label: "En esta página"
       docs_shell:

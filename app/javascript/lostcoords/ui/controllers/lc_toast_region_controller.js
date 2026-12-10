@@ -5,6 +5,8 @@ import { hidePopover, showPopover } from "lostcoords/ui/helpers/top_layer"
 
 // Where each region lives in the page, while it sits in a modal dialog.
 const homes = new WeakMap()
+// The region's toasts. A region that reports requests also holds their toasts' <template>.
+const TOASTS = ":scope > :not(template)"
 
 // Shows the region in the top layer while it holds toasts, so no sticky header, sheet or dialog
 // paints over them; each new toast, and each dialog that opens, raises it again. A modal dialog
@@ -19,20 +21,24 @@ export default class extends Controller {
     this.observer = new MutationObserver((records) => {
       const added = records
         .flatMap((record) => [...record.addedNodes])
-        .filter((node) => node instanceof Element)
+        .filter((node) => node instanceof Element && node.localName !== "template")
       if (added.length > 0) this.raise()
-      else if (this.element.childElementCount === 0) this.lower()
+      else if (!this.hasToasts) this.lower()
       for (const toast of added) this.announce(toast)
     })
     this.observer.observe(this.element, { childList: true })
     this.raiseAgain = () => {
       for (const politeness of ["polite", "assertive"]) liveNode(politeness)
-      if (this.element.childElementCount > 0) this.raise()
+      if (this.hasToasts) this.raise()
     }
     document.addEventListener("lc:modalchange", this.raiseAgain)
-    if (this.element.childElementCount > 0) this.raise()
+    if (this.hasToasts) this.raise()
     // Toasts in the page's first HTML, such as a flash.
-    for (const toast of this.element.children) this.announce(toast)
+    for (const toast of this.element.querySelectorAll(TOASTS)) this.announce(toast)
+  }
+
+  get hasToasts() {
+    return this.element.querySelector(TOASTS) !== null
   }
 
   // A modal removed right after closing (before its close event) takes the region with it; put

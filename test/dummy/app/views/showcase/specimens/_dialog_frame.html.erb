@@ -1,0 +1,3 @@
+<%# The page this link loads has the dialog in its "project-dialog" frame, rendered with trigger: false and open: true. It opens as it arrives, and once closed leaves the frame, so the link loads it again and Back doesn't bring it back. %>
+<%= lc_button_link_to "Project settings", example_project_path, variant: :secondary, data: { turbo_frame: "project-dialog" } %>
+<turbo-frame id="project-dialog"></turbo-frame>

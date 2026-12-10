@@ -105,5 +105,18 @@ module Lostcoords::Ui
         assert view.lc_toast("Feedback", tone: tone).present?
       end
     end
+
+    test "requests: true puts the request toasts in a template inside the region" do
+      region = fragment(view.lc_toast_region(requests: true)).at_css("[data-slot=toast-region]")
+      template = region.at_css("template[data-lc-request-toasts]")
+      toasts = Nokogiri::HTML5.fragment(template.inner_html).css("[data-slot=toast]")
+
+      assert_equal %w[server network offline reverted], toasts.map { it["data-lc-request-toast"] }
+      assert_equal %w[0 0 0], toasts.first(3).map { it["data-lc-toast-timeout-value"] }, "a toast with Retry, or about being offline, stays"
+      assert_equal "Something went wrong on the server.", toasts.first.at_css("[data-slot=toast-message]").text
+      assert_equal [ "Retry", "Retry" ], toasts.filter_map { it.at_css("[data-lc-request-retry]")&.text&.strip }
+      assert_equal [ true, true, false, false ], toasts.map { it.at_css("[data-slot=toast-action] button[type=button]").present? }
+      assert_nil fragment(view.lc_toast_region).at_css("template"), "a region reports requests only when asked"
+    end
   end
 end

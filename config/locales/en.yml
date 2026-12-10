@@ -31,6 +31,12 @@ en:
       toast:
         dismiss: "Dismiss"
         undo: "Undo"
+      request:
+        server: "Something went wrong on the server."
+        network: "Couldn't connect to the server."
+        offline: "You're offline. Changes can't be sent until you reconnect."
+        reverted: "Your change wasn't saved."
+        retry: "Retry"
       toc:
         label: "On this page"
       docs_shell:

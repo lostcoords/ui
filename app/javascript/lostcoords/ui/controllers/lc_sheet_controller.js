@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { nearest, pace, project, rubberBand, trackDrag } from "lostcoords/ui/helpers/drag"
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { afterExit, finished } from "lostcoords/ui/helpers/top_layer"
 import { isSheetViewport, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
@@ -16,9 +17,10 @@ const TIMING = "var(--lc-sheet-duration) var(--lc-ease-sheet)"
 
 // A modal <dialog> that is a sheet on phones: it sits on the bottom edge at one of its detents,
 // follows a drag between them, and a swipe down dismisses it. At every width it holds a close for
-// its exit, so the dialog leaves the top layer only once it has slid or faded away.
+// its exit, so the dialog leaves the top layer only once it has slid or faded away. One rendered
+// with open: opens as it arrives (see arrive).
 export default class extends Controller {
-  static values = { detents: { type: String, default: "fit" } }
+  static values = { detents: { type: String, default: "fit" }, open: Boolean }
   static targets = ["grabber"]
 
   connect() {
@@ -44,6 +46,39 @@ export default class extends Controller {
     this.observer = new MutationObserver(() => this.sync())
     this.observer.observe(this.element, { attributes: true, attributeFilter: ["open"] })
     this.sync()
+    if (this.openValue) this.arrive()
+  }
+
+  // A dialog a Turbo frame's response or a stream delivers opens as it arrives, once: the value is
+  // spent, so neither Turbo's snapshot for Back nor a morph against the server's HTML opens it
+  // again. Closed, a dialog delivered into a frame leaves it, and the frame forgets its address, so
+  // the same link loads it again and Back restores the frame empty.
+  arrive() {
+    const dialog = this.element
+    dialog.removeAttribute("data-lc-sheet-open-value")
+    keepThroughMorph(dialog, ["data-lc-sheet-open-value"])
+    // Only a sheet that arrives open needs the dialog helpers, so the rest don't download them.
+    if (!dialog.open) {
+      import("lostcoords/ui/helpers/dialog").then(({ openDialog }) => {
+        if (dialog.isConnected && !dialog.open) openDialog(dialog)
+      })
+    }
+
+    const frame = dialog.closest("turbo-frame")
+    if (!frame) return
+    const leave = () => {
+      if (dialog.open) return
+      dialog.removeEventListener("close", leave)
+      if (!frame.contains(dialog)) return
+      frame.removeAttribute("src")
+      dialog.remove()
+    }
+    dialog.addEventListener("close", leave)
+  }
+
+  // The action of a close button inside the dialog, through its exit.
+  close() {
+    this.element.close()
   }
 
   disconnect() {

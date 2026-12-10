@@ -31,6 +31,10 @@ class HomeController < ApplicationController
     @sections = Showcase.sections
   end
 
+  # A page the request examples load into their Turbo frames: the static export has no server.
+  def example_project
+  end
+
   def palette_license
     render plain: Rails.root.join("vendor/wada/LICENSE.txt").read
   end

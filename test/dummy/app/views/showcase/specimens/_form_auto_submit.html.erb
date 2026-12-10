@@ -1,0 +1,10 @@
+<%# auto_submit: sends the form through Turbo as a field changes: typing waits 300 ms after the last key, a switch goes at once, and a change waits for the request in flight. A stand-in answers here in place of a server. %>
+<div data-controller="request-demo" class="w-full max-w-sm">
+  <%= lc_form_with url: example_project_path, method: :patch, auto_submit: true, gap: :content, data: { request_demo_answer: "ok" } do %>
+    <%= lc_field label: "Project name", id: "EXAMPLE_ID-name" do |field| %>
+      <%= lc_input name: "project[name]", value: "Atlas redesign", **field %>
+    <% end %>
+    <%= lc_switch "Public project", name: "project[public]" %>
+    <%= lc_text "Saving…", size: :small, tone: :muted, class: "invisible in-lc-pending:visible", aria: { hidden: true } %>
+  <% end %>
+</div>

@@ -47,12 +47,13 @@ lazyLoadControllersFrom("controllers", application)
 That is the whole install. `tailwindcss-rails` writes the stylesheet's path from the installed gem
 on every build. `import "lostcoords/ui"` makes `aria-disabled` controls ignore a click, shows every
 `lc_tooltip`, animates every `lc_collapsible` and copies from every `lc_copy_button` through
-listeners on the document, and routes Turbo's `data-turbo-confirm` through `lc_confirm_dialog`. It
-also skips Turbo's writes of `<html lang>` and `dir` that hold the values they have already (Chrome
-restyles the whole page for each), through `setAttribute` on that one element. The engine pins its controllers under your `controllers/*` key, so the loader registers them as
-`lc-dialog`, `lc-menu` and so on, each fetched the first time its `data-controller` appears. A file
-of yours with the same name, such as `app/javascript/controllers/lc_dialog_controller.js`, replaces
-the kit's.
+listeners on the document, follows Turbo's requests (see Requests), and routes Turbo's
+`data-turbo-confirm` through `lc_confirm_dialog`. It also skips Turbo's writes of `<html lang>` and
+`dir` that hold the values they have already (Chrome restyles the whole page for each), through
+`setAttribute` on that one element. The engine pins its controllers under your `controllers/*` key,
+so the loader registers them as `lc-dialog`, `lc-menu` and so on, each fetched the first time its
+`data-controller` appears. A file of yours with the same name, such as
+`app/javascript/controllers/lc_dialog_controller.js`, replaces the kit's.
 
 Render two things once in the layout, before `</body>`:
 
@@ -370,6 +371,49 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
 
 `lc-dialog:open` and `:close`, `lc-menu:open`, `:close` and `:choose`, and `lc-popover:open` and
 `:close` bubble from the element; `lc:modalchange` fires on the document when the top modal changes.
+
+### Requests
+
+`import "lostcoords/ui"` follows every Turbo request through listeners on the document:
+
+- **Pending.** The link, form or Turbo frame whose request is in flight carries `data-lc-pending`,
+  which `lc-pending:` styles, as in `lc-pending:opacity-60`. Turbo marks forms and frames
+  `aria-busy` and links nothing. The button that sent a form keeps its focus while Turbo holds it:
+  it is `aria-disabled`, not disabled.
+- **Failures.** With `lc_toast_region requests: true` in the layout, a form, frame or visit whose
+  request ends in a 5xx or gets no answer leaves the screen as it was, with what was typed, and the
+  region shows one toast with Retry. First the form, frame or `<html>` dispatches
+  `lc-request:failed` with `{ kind: "server" | "network", status, url, retry }`; `preventDefault()`
+  keeps the toast away. While the browser is offline the region says so. A 4xx is the app's answer,
+  and Turbo renders it.
+- **Autosubmit.** `lc_form_with auto_submit: true` (`data-lc-autosubmit`) submits the form through
+  Turbo as a field changes: 300 ms after the last key (`auto_submit: 500` waits longer), at once for
+  a checkbox, radio or select. A change made while the form's request is in flight waits for its
+  answer. A morph leaves alone the focused field and any field changed since the last send.
+- **Optimistic.** `optimistic:` (`data-lc-optimistic`, JSON) names attributes to set as the form
+  submits; `:scope` is the form, `":scope button"` is inside it, other selectors search the page,
+  and `nil` removes. A morph keeps them while the request runs, and a second submit waits. If it
+  fails, they and any checkbox, radio or select still as sent go back, the form dispatches
+  `lc-optimistic:reverted`, and the region says the change wasn't saved.
+- **A dialog in a Turbo frame.** `lc_dialog` or `lc_sheet` with `open: true` opens as it arrives.
+  Closed, it leaves its frame, which forgets its `src`, so the same link loads it again. A morph
+  keeps it open, and Back brings the page back with it closed.
+
+```erb
+<%= lc_form_with model: @settings, auto_submit: true do |form| %>
+  <%= form.field :name %>
+<% end %>
+
+<%= lc_form_with url: archive_note_path(note), method: :patch,
+      optimistic: { "#note-#{note.id}" => { "data-archived" => "" } } do %>
+  <%= lc_button "Archive", type: :submit %>
+<% end %>
+
+<%# A link with data-turbo-frame="modal" loads this into the layout's empty frame. %>
+<turbo-frame id="modal">
+  <%= lc_dialog id: "settings", title: "Settings", trigger: false, open: true do %>…<% end %>
+</turbo-frame>
+```
 
 ### Search
 

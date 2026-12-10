@@ -1,0 +1,9 @@
+<%# In an app, the layout's region takes requests: true. A stand-in answers here in place of a server: the frame's load gets a 503 and the form's save no answer at all. %>
+<div data-controller="request-demo" class="flex flex-wrap items-center justify-center gap-content">
+  <%= lc_toast_region id: "EXAMPLE_ID-toasts", requests: true %>
+  <%= lc_button_link_to "Load details", example_project_path, variant: :secondary, data: { turbo_frame: "project-details" } %>
+  <turbo-frame id="project-details" data-request-demo-answer="server"></turbo-frame>
+  <%= lc_form_with url: example_project_path, method: :patch, data: { request_demo_answer: "network" } do %>
+    <%= lc_button "Save", type: :submit %>
+  <% end %>
+</div>

@@ -1,0 +1,13 @@
+<%# optimistic: sets attributes as the form submits, and a switch shows its change at once. A stand-in answers here with a 503, so both go back and a toast says why. %>
+<div data-controller="request-demo" class="flex w-full max-w-sm flex-col gap-content">
+  <%= lc_toast_region id: "EXAMPLE_ID-toasts", requests: true %>
+  <div id="EXAMPLE_ID-note" class="flex items-center justify-between gap-content data-archived:opacity-50">
+    <%= lc_text "Q3 planning notes", class: "in-data-archived:line-through" %>
+    <%= lc_form_with url: example_project_path, method: :patch, optimistic: { "#EXAMPLE_ID-note" => { "data-archived" => "" } }, data: { request_demo_answer: "server" } do %>
+      <%= lc_button "Archive", variant: :secondary, size: :sm, type: :submit %>
+    <% end %>
+  </div>
+  <%= lc_form_with url: example_project_path, method: :patch, auto_submit: true, optimistic: {}, data: { request_demo_answer: "server" } do %>
+    <%= lc_switch "Public project", name: "project[public]" %>
+  <% end %>
+</div>

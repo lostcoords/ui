@@ -44,5 +44,17 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_sheet(detents: %i[large medium], aria: { label: "x" }) }
       assert_match(/anchored: was removed in 0\.18\.0; use lc_picker_panel/, assert_raises(ArgumentError) { view.lc_sheet(anchored: true, aria: { label: "x" }) }.message)
     end
+
+    test "open: opens a sheet or dialog as it arrives, and its close buttons close it from inside" do
+      sheet = fragment(view.lc_sheet(open: true, aria: { label: "Filters" }) { "Body" }).at_css("dialog")
+      assert_equal "true", sheet["data-lc-sheet-open-value"]
+      assert_nil sheet["open"], "it opens as a modal, which the open attribute is not"
+      assert_nil fragment(view.lc_sheet(aria: { label: "Filters" }) { "Body" }).at_css("dialog")["data-lc-sheet-open-value"]
+
+      html = render('<%= lc_dialog id: "settings", title: "Settings", trigger: false, open: true do |dialog| %><%= dialog.close %><% end %>')
+      assert_equal "true", html.at_css("dialog#settings")["data-lc-sheet-open-value"]
+      assert_equal [ "lc-sheet#close" ], html.css("[data-slot=dialog-dismiss], [data-slot=dialog-close]").map { it["data-action"] }.uniq
+      assert_equal "lc-dialog#close", render('<%= lc_dialog id: "s", title: "S", label: "Open" %>').at_css("[data-slot=dialog-dismiss]")["data-action"]
+    end
   end
 end

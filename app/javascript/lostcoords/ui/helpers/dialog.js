@@ -113,7 +113,9 @@ export function registerDialog(
   const unregister = () => {
     if (registrations.get(dialog) !== unregister) return
     registrations.delete(dialog)
-    delete dialog.dataset[MARK]
+    // Turbo clones the page for Back a tick after it has put the next page in, so a dialog the
+    // visit removed while open keeps its mark for the snapshot.
+    if (dialog.isConnected || !dialog.open) delete dialog.dataset[MARK]
     dialog.removeEventListener("close", unregisterOnClose)
     unregisterDismissable()
     releaseMorph()

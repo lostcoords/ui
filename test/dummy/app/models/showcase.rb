@@ -68,7 +68,8 @@ module Showcase
         Example.new(:icon_button, "Icon buttons", :panel),
         Example.new(:select_trigger, "Select trigger", :panel),
         Example.new(:split_button, "Split button", :panel),
-        Example.new(:split_button_variants, "Split button variants and sizes", :panel)
+        Example.new(:split_button_variants, "Split button variants and sizes", :panel),
+        Example.new(:button_pending, "Pending links, forms and frames", :panel)
       ], %i[lc_button lc_button_link_to lc_button_to lc_icon_button lc_icon_button_link_to lc_icon_button_to lc_icon lc_select_trigger lc_split_button]),
       Section.new(:copy_button, "Copy button", "Copy text or a live field value with animated confirmation and accessible feedback.", [
         Example.new(:copy_button, "Labels, icons and disabled controls", :panel),
@@ -126,6 +127,8 @@ module Showcase
         Example.new(:fieldset, "Grouped controls", :panel),
         Example.new(:file_drop, "File drop", :panel),
         Example.new(:error_summary, "Error summary, required and optional", :panel),
+        Example.new(:form_auto_submit, "Saved as you type", :panel),
+        Example.new(:form_optimistic, "Optimistic changes", :panel),
         Example.new(:form_validate, "Live validation", :panel),
         Example.new(:form_unsaved, "Unsaved changes and drafts", :panel)
       ], %i[lc_field lc_fieldset lc_error_summary lc_form_with lc_file_drop]),
@@ -235,14 +238,16 @@ module Showcase
         Example.new(:dialog_open_by_id, "Opened by id from anywhere", :panel),
         Example.new(:sheet, "Sheet with its own content", :panel),
         Example.new(:dialog_controlled, "Opened by your controller", :panel),
-        Example.new(:confirm_dialog, "Turbo confirm", :panel)
+        Example.new(:confirm_dialog, "Turbo confirm", :panel),
+        Example.new(:dialog_frame, "Loaded into a Turbo frame", :panel)
       ], %i[lc_dialog lc_confirm_dialog lc_sheet]),
       Section.new(:toast, "Toast", "Brief feedback after an action.", [
         Example.new(:toast, "Brief feedback", :panel),
         Example.new(:toast_region, "Over dialogs and sticky headers", :panel),
         Example.new(:toast_region_placement, "Centred, at the top on phones", :panel),
         Example.new(:toast_undo, "Undo", :panel),
-        Example.new(:toast_announce, "Read out a stream update", :panel)
+        Example.new(:toast_announce, "Read out a stream update", :panel),
+        Example.new(:toast_requests, "Failed requests and offline", :panel)
       ], %i[lc_toast lc_toast_region]),
       Section.new(:hotkeys, "Hotkeys", "Keyboard shortcuts on links and buttons, and a dialog that lists them.", [
         Example.new(:hotkeys, "Shortcuts, sequences and the ? dialog", :panel),
