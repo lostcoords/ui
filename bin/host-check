@@ -1,0 +1,143 @@
+#!/usr/bin/env ruby
+# Runs the apps that use the kit against this checkout before a release: each app's bin/lint, and
+# its unit and integration tests (bin/test unit and bin/test integration, or bin/rails test). With
+# --browser, its system tests too (bin/test system, or bin/rails test:system).
+#
+#   bin/host-check                       # ../sagyocafe ../wariwari ../shirabe
+#   bin/host-check sagyocafe ~/apps/x    # a name is a sibling of this checkout; a path is a path
+#   bin/host-check --dry-run             # print what it would run, and run nothing
+#   bin/host-check --browser shirabe
+#
+# The apps' Gemfiles take the kit from a path when Bundler's lostcoords_ui_path setting is set. This
+# never edits an app's files to set it: every command runs with BUNDLE_GEMFILE set to a Gemfile in a
+# temporary directory, which sets that setting to this checkout, evaluates the app's Gemfile (whose
+# paths stay relative to the app) and keeps the lockfile beside itself, seeded from the app's;
+# BUNDLE_APP_CONFIG keeps the app's own .bundle/config in force. Nothing is written inside the app,
+# where a script that runs jj would snapshot it into the app's working-copy commit. It still puts
+# back Gemfile.lock and .bundle/ if a step rewrote them, and fails if the app's working copy (git
+# status and diff) differs from before the run. What the app's own tests write to ignored paths
+# (logs, tmp, test databases) stays, as after any test run.
+require "digest"
+require "fileutils"
+require "open3"
+require "optparse"
+require "tmpdir"
+
+module HostCheck
+  extend self
+
+  ROOT = File.expand_path("..", __dir__)
+  APPS = %w[sagyocafe wariwari shirabe].freeze
+  KEPT = [ "Gemfile.lock", ".bundle/config", ".bundle/Gemfile.local.lock" ].freeze
+  Step = Data.define(:name, :command)
+
+  def run(argv)
+    options = { dry_run: false, browser: false }
+    OptionParser.new do |parser|
+      parser.banner = "Usage: bin/host-check [--dry-run] [--browser] [app...]"
+      parser.on("--dry-run", "Print the commands and run nothing") { options[:dry_run] = true }
+      parser.on("--browser", "Run each app's system tests too") { options[:browser] = true }
+    end.parse!(argv)
+
+    apps = (argv.empty? ? APPS : argv).map { |app| app.include?("/") ? File.expand_path(app) : File.expand_path("../#{app}", ROOT) }
+    results = apps.to_h { |app| [ app, check(app, **options) ] }
+    return if options[:dry_run]
+
+    puts "\n== Hosts against #{ROOT}"
+    results.each { |app, failures| puts "#{failures.empty? ? "ok  " : "FAIL"} #{File.basename(app)}#{": #{failures.join(", ")}" if failures.any?}" }
+    exit(1) if results.values.any?(&:any?)
+  end
+
+  private
+    # The steps that failed, or why the app could not be checked.
+    def check(app, dry_run:, browser:)
+      puts "\n== #{File.basename(app)} (#{app})"
+      unless File.file?("#{app}/Gemfile")
+        puts "No Gemfile in #{app}"
+        return [ "no Gemfile" ]
+      end
+
+      steps = steps(app, browser)
+      Dir.mktmpdir("lc-host-check") do |dir|
+        gemfile = "#{dir}/Gemfile"
+        lockfile = "#{gemfile}.lock"
+        env = env(app, gemfile)
+        if dry_run
+          puts "#{gemfile}, deleted after:\n#{gemfile_for(app, lockfile).gsub(/^/, "  ")}"
+          steps.each { |step| puts "would run: #{env.map { |key, value| "#{key}=#{value}" if value }.compact.join(" ")} #{step.command}" }
+          return []
+        end
+
+        before = state(app)
+        kept = KEPT.to_h { |path| [ path, (File.binread("#{app}/#{path}") if File.file?("#{app}/#{path}")) ] }
+        failures = []
+        begin
+          seed = [ ".bundle/Gemfile.local.lock", "Gemfile.lock" ].map { |path| "#{app}/#{path}" }.find { |path| File.file?(path) }
+          FileUtils.cp(seed, lockfile) if seed
+          File.write(gemfile, gemfile_for(app, lockfile))
+          steps.each do |step|
+            puts "-- #{step.name}: #{step.command}"
+            next if system(env, step.command, chdir: app)
+
+            failures << step.name
+            break if step.name == "bundle"
+          end
+          failures
+        ensure
+          restored = kept.filter_map { |path, bytes| path if restore(app, path, bytes) }
+          puts "Put back #{restored.join(", ")} in #{app}" if restored.any?
+          if (after = state(app)) != before
+            failures << "left the app's working copy changed"
+            warn "#{app}'s working copy changed during the run, by a step or by someone working in it:\n#{(after.lines - before.lines).join}"
+          end
+        end
+      end
+    end
+
+    def steps(app, browser)
+      tests = if File.executable?("#{app}/bin/test")
+        [ Step.new("unit tests", "bin/test unit"), Step.new("integration tests", "bin/test integration"), (Step.new("system tests", "bin/test system") if browser) ]
+      else
+        [ Step.new("tests", "bin/rails test"), (Step.new("system tests", "bin/rails test:system") if browser) ]
+      end
+      [ Step.new("bundle", "bundle install --quiet"), (Step.new("lint", "bin/lint") if File.executable?("#{app}/bin/lint")), *tests ].compact
+    end
+
+    def gemfile_for(app, lockfile)
+      <<~RUBY
+        # Written by lostcoords-ui's bin/host-check for one run.
+        Bundler.settings.temporary(lostcoords_ui_path: #{ROOT.dump})
+        eval_gemfile #{File.join(app, "Gemfile").dump}
+        lockfile #{lockfile.dump}
+      RUBY
+    end
+
+    # This checkout's own Bundler settings stay out of the app's commands.
+    def env(app, gemfile)
+      ENV.keys.grep(/\A(BUNDLE_|BUNDLER_)|\ARUBYOPT\z|\ARUBYLIB\z/).to_h { |key| [ key, nil ] }
+        .merge("BUNDLE_GEMFILE" => gemfile, "BUNDLE_APP_CONFIG" => "#{app}/.bundle")
+    end
+
+    # The app's working copy: git's status, the diff of its tracked files and every untracked file's
+    # digest. GIT_OPTIONAL_LOCKS=0 keeps git from refreshing its index, so reading it writes nothing.
+    def state(app)
+      git = ->(*args) { Open3.capture2({ "GIT_OPTIONAL_LOCKS" => "0" }, "git", "-C", app, *args).first }
+      return "" if git.call("rev-parse", "--git-dir").empty?
+
+      status = git.call("status", "--porcelain", "--untracked-files=all")
+      untracked = status.lines.grep(/\A\?\? /).map { |line| path = line[3..].chomp; "#{path} #{Digest::SHA256.file("#{app}/#{path}").hexdigest if File.file?("#{app}/#{path}")}\n" }
+      "#{status}the tracked files' diff #{Digest::SHA256.hexdigest(git.call("diff", "HEAD", "--binary"))}\n#{untracked.join}"
+    end
+
+    # Writes back a file a step rewrote, or deletes one a step made; whether it had to.
+    def restore(app, path, bytes)
+      file = "#{app}/#{path}"
+      now = File.binread(file) if File.file?(file)
+      return false if now == bytes
+
+      bytes ? File.binwrite(file, bytes) : FileUtils.rm_f(file)
+      true
+    end
+end
+
+HostCheck.run(ARGV)
