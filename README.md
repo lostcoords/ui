@@ -19,6 +19,12 @@ It needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. Every component, with li
 its options, is at [ui.lostcoords.com](https://ui.lostcoords.com). `CHANGELOG.md` lists every
 release and how to upgrade.
 
+It is built for Safari 17.5, Chrome 122, Firefox 121 and later. The
+[Browser support guide](https://ui.lostcoords.com/browser-support) lists each newer feature the kit
+uses and what a person sees in a browser without it, and each interactive component's page has a
+table of its keys and one of the roles and ARIA attributes it renders (also in `/api.json`, as
+`accessibility`).
+
 ## Install
 
 ```ruby

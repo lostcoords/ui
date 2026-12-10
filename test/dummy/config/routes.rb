@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   get "requests", to: "home#requests"
   get "turbo", to: "home#turbo"
   get "testing", to: "home#testing"
+  get "browser-support", to: "home#browser_support", as: :browser_support
   get "tokens", to: "home#theming"
   get "emoji-catalog", to: "home#emoji_catalog"
   get "examples/lazy-frame", to: "examples#lazy_frame", as: :example_lazy_frame

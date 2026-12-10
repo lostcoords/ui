@@ -47,6 +47,10 @@ class HomeController < ApplicationController
     @sections = Showcase.sections
   end
 
+  def browser_support
+    @sections = Showcase.sections
+  end
+
   # A page the request examples load into their Turbo frames: the static export has no server.
   def example_project
   end

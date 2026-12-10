@@ -12,6 +12,7 @@
     <%= nav.link "Requests", requests_path, current: action_name == "requests" %>
     <%= nav.link "Turbo", turbo_path, current: action_name == "turbo" %>
     <%= nav.link "Testing your app", testing_path, current: action_name == "testing" %>
+    <%= nav.link "Browser support", browser_support_path, current: action_name == "browser_support" %>
   <% end %>
   <%= nav.group "Components" do %>
     <% @sections.each do |section| %>

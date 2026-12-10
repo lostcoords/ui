@@ -1,0 +1,49 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "The floor", "#floor" %>
+  <%= toc.link "Above the floor", "#features" %>
+  <%= toc.link "How the kit keeps to it", "#checks" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <header class="lc-stack lc-stack--heading">
+    <%= lc_heading "Browser support", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      The kit is built for <%= to_sentence(DocsBrowserSupport::FLOOR.map { |browser, version| "#{browser} #{version}" }) %> and every later version: its floor. Where it uses something newer, a browser without it mostly gets a plainer version of the same component. Each feature below says what a person sees in a browser that lacks it.
+    <% end %>
+  </header>
+
+  <%= lc_section title: "The floor", id: "floor", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <% DocsBrowserSupport::FLOOR.each do |browser, version| %>
+        <%= list.item browser do %><%= browser %> <%= version %> and later<% end %>
+      <% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      These versions came out between December 2023 and May 2024. On an iPhone or an iPad almost every browser uses Safari's engine, so there the version of iOS is the one that counts.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Above the floor", id: "features", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The versions are the first of each browser with the feature, from MDN's browser compatibility data. A browser that isn't named doesn't have it yet.
+    <% end %>
+    <%= lc_stack gap: :content do %>
+      <% DocsBrowserSupport::FEATURES.each do |feature| %>
+        <div id="<%= feature.id %>" class="lc-stack">
+          <%= lc_heading feature.name, level: 3, size: :subheading %>
+          <%= lc_text size: :small do %><%= feature.since %><% end %>
+          <%= lc_text size: :small, tone: :muted do %><%= feature.without %><% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "How the kit keeps to it", id: "checks", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "House rules" do %><code>bin/house-rules</code> fails on a stylesheet that uses anchor positioning, a scroll-driven animation, <code>field-sizing</code>, <code>interpolate-size</code> or another feature above the floor outside an <code>@supports</code> block, unless a <code>browser-compat: enhancement</code> comment on its line says nothing depends on it.<% end %>
+      <%= list.item "This page" do %>A test reads every <code>@supports</code> condition, enhancement and feature check in the kit's stylesheets and scripts, and fails until this page lists the feature with what a person sees without it.<% end %>
+      <%= list.item "Three engines" do %>Every browser test runs in Chromium, WebKit and Firefox.<% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>
