@@ -1,0 +1,54 @@
+/* lc_lazy_frame and lc_infinite_scroll. */
+@layer components.lc {
+  /* A turbo-frame is an unknown element, inline unless styled. Turbo loads a lazy one when it
+     intersects the screen, and one at display: contents has no box, so it never would. */
+  .lc-lazy-frame {
+    display: block;
+  }
+
+  .lc-lazy-frame > [data-slot="lazy-frame-placeholder"] {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-related inline);
+  }
+
+  /* Lines of text: the last one stops short, as a paragraph's does. */
+  .lc-lazy-frame > [data-slot="lazy-frame-placeholder"] > .lc-skeleton:last-of-type:not(:first-of-type) {
+    inline-size: 60%;
+  }
+
+  .lc-lazy-frame > [data-slot="lazy-frame-error"] {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+  }
+
+  /* A failed request (data-state="error", set by the kit's script) swaps the placeholder for the
+     message and its retry button. */
+  .lc-lazy-frame[data-state="error"] > [data-slot="lazy-frame-placeholder"] {
+    display: none;
+  }
+
+  .lc-lazy-frame[data-state="error"] > [data-slot="lazy-frame-error"] {
+    display: flex;
+  }
+
+  .lc-infinite-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-content inline);
+  }
+
+  .lc-infinite-scroll > [data-slot="infinite-scroll-next"] {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* The link's spinner turns while the next page is on its way (Turbo marks the frame busy). */
+  .lc-infinite-scroll > [data-slot="infinite-scroll-next"]:not([busy]) .lc-spinner {
+    display: none;
+  }
+}

@@ -84,3 +84,13 @@ ja:
         results:
           one: "%{count}件"
           other: "%{count}件"
+      lazy_frame:
+        loading: "読み込み中…"
+        error: "読み込めませんでした。"
+        retry: "再試行"
+      infinite_scroll:
+        more: "さらに読み込む"
+        loaded:
+          one: "%{count}件を追加で読み込みました"
+          other: "%{count}件を追加で読み込みました"
+        failed: "続きを読み込めませんでした。もう一度お試しください。"

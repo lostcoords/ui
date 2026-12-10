@@ -84,3 +84,13 @@ es:
         results:
           one: "%{count} resultado"
           other: "%{count} resultados"
+      lazy_frame:
+        loading: "Cargando…"
+        error: "No se ha podido cargar."
+        retry: "Reintentar"
+      infinite_scroll:
+        more: "Cargar más"
+        loaded:
+          one: "%{count} elemento más cargado"
+          other: "%{count} elementos más cargados"
+        failed: "No se han podido cargar más elementos. Inténtalo de nuevo."

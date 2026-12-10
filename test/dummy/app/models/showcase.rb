@@ -248,7 +248,15 @@ module Showcase
         Example.new(:html, "Emoji picker", :panel),
         Example.new(:picker_panel, "Picker panel", :panel),
         Example.new(:picker_options, "Option rows and emoji tabs", :panel)
-      ], %i[lc_emoji_picker lc_picker_panel])
+      ], %i[lc_emoji_picker lc_picker_panel]),
+      Section.new(:lazy_frame, "Lazy frame", "A part of the page that loads as it reaches the screen, with a skeleton until then, and can reload on a timer.", [
+        Example.new(:lazy_frame, "Loads as it comes into view", :panel),
+        Example.new(:lazy_frame_error, "When it can't load", :panel),
+        Example.new(:poll, "Reloaded every 15 seconds", :panel)
+      ]),
+      Section.new(:infinite_scroll, "Infinite scroll", "A list that adds its next page as the reader reaches its end.", [
+        Example.new(:infinite_scroll, "Pages of release notes", :bare)
+      ])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end
 

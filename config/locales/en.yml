@@ -84,3 +84,13 @@ en:
         results:
           one: "%{count} result"
           other: "%{count} results"
+      lazy_frame:
+        loading: "Loading…"
+        error: "This couldn't load."
+        retry: "Try again"
+      infinite_scroll:
+        more: "Load more"
+        loaded:
+          one: "%{count} more item loaded"
+          other: "%{count} more items loaded"
+        failed: "More items couldn't load. Try again."

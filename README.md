@@ -132,7 +132,7 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | --- | --- |
 | Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
 | Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker` |
-| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group` with `lc_list_row`, `lc_list_choice` and `lc_list_field`, `lc_row_link` |
+| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group` with `lc_list_row`, `lc_list_choice` and `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll` |
 | Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager` |
 | Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
@@ -256,6 +256,46 @@ A documentation site lays its pages out with `lc_docs_shell` and links them in o
   <%= lc_pager previous: [ "Install", install_path ], next: [ "Theming", theming_path ] %>
 <% end %>
 ```
+
+### Loading in place
+
+```erb
+<%= lc_lazy_frame "activity", src: activity_path %>
+```
+
+The frame loads `src:` once it reaches the screen. Until then it shows three skeleton lines
+(`skeleton: 1`, or a block of your own) and is `aria-busy`. The page at `src:` answers with a
+`turbo_frame_tag` of the same id. A request that fails shows a message and a Try again button, not
+Turbo's "Content missing". The kit gives the frame `display: block`: a frame at `display: contents`
+has no box, so it never reaches the screen and never loads.
+
+```erb
+<%= lc_infinite_scroll "places", next: @pagy, items_attributes: { class: "grid gap-content" } do %>
+  <%= render @places %>
+<% end %>
+```
+
+The same view answers every page. The block renders this page's items, each a child of the list
+(`as: :ul`). `next:` is the next page's URL, `nil` on the last page, or a Pagy object: its
+`page_url(:next)`, or this URL with `page=` set to its `next`. As the reader reaches the end, the
+next page's items are appended to the list, the link moves on to the page after, and a status region
+says "8 more items loaded". The root dispatches `lc-infinite-scroll:load` with `{ count, items }`.
+Without JavaScript, "Load more" is a link to the next page; with it, pressing the link loads the
+page in place, and after a failure it tries again.
+
+The address stays on the first page. Back to the list from a page the reader opened brings back
+every page loaded and the scroll position, from Turbo's cache; a reload, or a page Turbo no longer
+keeps, starts again at the first page. A Turbo refresh's morph leaves a list that has grown as it is.
+
+```erb
+<%= turbo_frame_tag "build", src: build_path, refresh: :morph, data: { lc_poll: "15s" } %>
+```
+
+A turbo-frame with `data-lc-poll` (`"15s"`, `"500ms"`, `"2m"`; `lc_lazy_frame` takes `poll:`)
+reloads that often, all from one timer. It waits while the tab is hidden, the browser is offline, a
+modal dialog is open over it, or it holds an open dialog, an open popover or the field the person
+is typing in, and reloads once when that ends. With `refresh: :morph`, what it holds keeps its focus
+and state.
 
 ## The contract
 

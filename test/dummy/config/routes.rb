@@ -16,4 +16,7 @@ Rails.application.routes.draw do
   get "performance", to: "home#performance"
   get "tokens", to: "home#theming"
   get "emoji-catalog", to: "home#emoji_catalog"
+  get "examples/lazy-frame", to: "examples#lazy_frame", as: :example_lazy_frame
+  get "examples/build-status", to: "examples#build_status", as: :example_build_status
+  get "examples/changelog/:page", to: "examples#changelog", as: :example_changelog
 end

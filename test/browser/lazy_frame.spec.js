@@ -1,0 +1,331 @@
+import { expect, ready, test, visit } from "./support.js"
+
+// lc_lazy_frame, lc_infinite_scroll and data-lc-poll, against the docs' own static pages: the
+// lazy frame's content at /examples/lazy-frame, the polled frame's at /examples/build-status and
+// the changelog's pages at /examples/changelog/<n>.
+
+// Answers a request for url only once release() is called, so a test can look at the page while
+// the request is in flight.
+async function hold(page, url) {
+  let release
+  const released = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route(url, async (route) => {
+    await released
+    await route.continue()
+  })
+  return release
+}
+
+// Waits until the page has drawn count frames, so an IntersectionObserver has had its say.
+const frames = (page, count) =>
+  page.evaluate(
+    (count) =>
+      new Promise((done) => {
+        let left = count
+        const tick = () => (--left ? requestAnimationFrame(tick) : done())
+        requestAnimationFrame(tick)
+      }),
+    count,
+  )
+
+// How many requests for url the page has sent since this was called.
+function counter(page, pattern) {
+  const counted = { count: 0 }
+  page.on("request", (request) => {
+    if (pattern.test(new URL(request.url()).pathname)) counted.count++
+  })
+  return counted
+}
+
+test.describe("lazy frame", () => {
+  const frame = (page) => page.locator("turbo-frame#project-activity")
+
+  test("It shows a skeleton and is busy until its content arrives", async ({ page }) => {
+    const release = await hold(page, "**/examples/lazy-frame")
+    await visit(page, "components/lazy_frame")
+    await frame(page).scrollIntoViewIfNeeded()
+
+    await expect(frame(page)).toHaveAttribute("aria-busy", "true")
+    await expect(frame(page).locator("[data-slot=skeleton]").first()).toBeVisible()
+    expect(await frame(page).evaluate((element) => getComputedStyle(element).display)).toBe("block")
+
+    release()
+    await expect(frame(page).getByText("added 3 photos to Kyoto")).toBeVisible()
+    await expect(frame(page)).not.toHaveAttribute("aria-busy")
+    await expect(frame(page).locator("[data-slot=skeleton]")).toHaveCount(0)
+  })
+
+  test("It loads only once it reaches the screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 400 })
+    const requests = counter(page, /\/examples\/build-status$/)
+    await visit(page, "components/lazy_frame")
+    const status = page.locator("turbo-frame#build-status")
+
+    await frames(page, 3)
+    expect(requests.count).toBe(0)
+    await expect(status).toHaveAttribute("aria-busy", "true")
+
+    await status.scrollIntoViewIfNeeded()
+    await expect(status.getByText("Build #128 on main")).toBeVisible()
+    expect(requests.count).toBe(1)
+  })
+
+  test("A page without its frame shows the message and a retry, which loads it", async ({
+    page,
+  }) => {
+    await visit(page, "components/lazy_frame")
+    const failed = page.locator("turbo-frame#team-activity")
+    await failed.scrollIntoViewIfNeeded()
+
+    await expect(failed).toHaveAttribute("data-state", "error")
+    await expect(failed.getByRole("alert")).toHaveText("This couldn't load.")
+    await expect(failed.locator("[data-slot=skeleton]").first()).toBeHidden()
+    await expect(failed).not.toHaveAttribute("aria-busy")
+    await expect(failed).not.toContainText("Content missing")
+
+    await page.route("**/examples/team-activity", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: '<html><body><turbo-frame id="team-activity"><p>Ren joined the trip</p></turbo-frame></body></html>',
+      }),
+    )
+    const retry = failed.getByRole("button", { name: "Try again" })
+    await retry.focus()
+    await page.keyboard.press("Enter")
+
+    await expect(failed.getByText("Ren joined the trip")).toBeVisible()
+    await expect(failed).not.toHaveAttribute("data-state")
+    // The button left with the placeholder, so the frame holds focus instead of the body.
+    await expect(failed).toBeFocused()
+  })
+
+  test("A request that never reaches the server shows the message", async ({ page }) => {
+    await page.route("**/examples/lazy-frame", (route) => route.abort("internetdisconnected"))
+    await visit(page, "components/lazy_frame")
+    await frame(page).scrollIntoViewIfNeeded()
+
+    await expect(frame(page)).toHaveAttribute("data-state", "error")
+    await expect(frame(page).getByRole("alert")).toHaveText("This couldn't load.")
+    await expect(frame(page).getByRole("button", { name: "Try again" })).toBeVisible()
+  })
+})
+
+test.describe("infinite scroll", () => {
+  // Short enough that a page of items pushes the next page's frame off the screen.
+  test.use({ viewport: { width: 1024, height: 400 } })
+  const list = (page) => page.locator("#changelog")
+  const items = (page) => page.locator("#changelog > [data-slot=infinite-scroll-items] > li")
+  const status = (page) => page.locator("#changelog > [data-slot=infinite-scroll-status]")
+  const more = (page) => page.locator("#changelog [data-slot=infinite-scroll-next] > a")
+  // Scrolls the list's end, where the next page's frame is, onto the screen.
+  const toEnd = (page) =>
+    page.locator("#changelog > [data-slot=infinite-scroll-next]").scrollIntoViewIfNeeded()
+
+  test("Reaching the end appends the next pages in place, and says how many arrived", async ({
+    page,
+  }) => {
+    await visit(page, "components/infinite_scroll")
+    await page.evaluate(() => {
+      window.loads = []
+      document.addEventListener("lc-infinite-scroll:load", ({ detail }) =>
+        window.loads.push(detail.count),
+      )
+    })
+    await expect(items(page)).toHaveCount(8)
+    const url = page.url()
+
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(16)
+    await expect(status(page)).toHaveText("8 more items loaded")
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(20)
+    await expect(status(page)).toHaveText("4 more items loaded")
+
+    await expect(more(page)).toHaveCount(0)
+    await expect(items(page).last()).toHaveText(/The first release/)
+    expect(await page.evaluate(() => window.loads)).toEqual([8, 4])
+    expect(page.url()).toBe(url)
+    // One list, its items its own children, and one frame at most on the page.
+    await expect(list(page).locator("turbo-frame")).toHaveCount(0)
+    await expect(list(page).locator("ul")).toHaveCount(1)
+    await expect(list(page)).toHaveAttribute("data-lc-infinite-scroll-pages", "2")
+  })
+
+  test("A failed page says so, and its link loads it in place and moves focus to it", async ({
+    page,
+  }) => {
+    await page.route("**/examples/changelog/2", (route) => route.abort("internetdisconnected"))
+    await visit(page, "components/infinite_scroll")
+    await toEnd(page)
+    await expect(status(page)).toHaveText("More items couldn't load. Try again.")
+    await expect(items(page)).toHaveCount(8)
+
+    await page.unroute("**/examples/changelog/2")
+    const url = page.url()
+    await more(page).focus()
+    await page.keyboard.press("Enter")
+
+    await expect(items(page)).toHaveCount(16)
+    await expect(items(page).nth(8)).toBeFocused()
+    await expect(items(page).nth(8)).toHaveText(/Photos keep their place on the map/)
+    expect(page.url()).toBe(url)
+  })
+
+  test("Back from another page brings back every page loaded", async ({ page }) => {
+    await visit(page, "components/infinite_scroll")
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(16)
+
+    await page.locator('a[href="/components/button"]:visible').first().click()
+    await page.waitForURL(/\/components\/button$/)
+    await page.goBack()
+    await page.waitForURL(/\/components\/infinite_scroll$/)
+    await ready(page)
+    await expect(items(page)).toHaveCount(16)
+    await expect(status(page)).toHaveText("")
+  })
+
+  test("A refresh's morph keeps the pages loaded", async ({ page }) => {
+    await visit(page, "components/infinite_scroll")
+    await toEnd(page)
+    await expect(items(page)).toHaveCount(16)
+
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          document.addEventListener("turbo:morph", resolve, { once: true })
+          window.Turbo.session.refresh(location.href)
+        }),
+    )
+    await expect(items(page)).toHaveCount(16)
+    await expect(more(page)).toHaveAttribute("href", "/examples/changelog/3")
+  })
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false })
+
+    test("The link opens the next page", async ({ page }) => {
+      await page.goto("/components/infinite_scroll.html")
+      await more(page).click()
+      await page.waitForURL(/\/examples\/changelog\/2$/)
+      await expect(items(page)).toHaveCount(8)
+      await expect(items(page).first()).toHaveText(/Photos keep their place on the map/)
+      await expect(more(page)).toHaveAttribute("href", "/examples/changelog/3")
+    })
+  })
+})
+
+test.describe("polling", () => {
+  const POLL = 15_000
+  const status = (page) => page.locator("turbo-frame#build-status")
+
+  // Opens the page on a fake clock, with the polled frame loaded once. The count is of the frame's
+  // requests as Turbo starts them, in the page, so a reload a tick fires is counted before the next
+  // look at it.
+  async function open(page) {
+    await page.addInitScript(() => {
+      window.polls = 0
+      document.addEventListener("turbo:before-fetch-request", ({ target }) => {
+        if (target.id === "build-status") window.polls++
+      })
+    })
+    await page.clock.install()
+    await visit(page, "components/lazy_frame")
+    await status(page).scrollIntoViewIfNeeded()
+    await expect(status(page).getByText("Build #128 on main")).toBeVisible()
+    await expect(status(page)).not.toHaveAttribute("busy")
+    expect(await polls(page)).toBe(1)
+  }
+
+  const polls = (page) => page.evaluate(() => window.polls)
+
+  // The reload that follows, settled.
+  async function reloaded(page, count) {
+    await expect.poll(() => polls(page)).toBe(count)
+    await expect(status(page)).toHaveAttribute("complete")
+    await expect(status(page)).not.toHaveAttribute("busy")
+  }
+
+  test("A frame reloads every interval, and morphs what it holds", async ({ page }) => {
+    await open(page)
+    const badge = await status(page).locator("[data-slot=badge]").elementHandle()
+
+    await page.clock.runFor(POLL)
+    await reloaded(page, 2)
+    await page.clock.runFor(POLL)
+    await reloaded(page, 3)
+    // refresh="morph" kept the element rather than replacing it.
+    expect(await badge.evaluate((element) => element.isConnected)).toBe(true)
+  })
+
+  test("A hidden tab doesn't reload it, and showing the tab catches up once", async ({ page }) => {
+    await open(page)
+    const visibility = (hidden) =>
+      page.evaluate((hidden) => {
+        Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden })
+        document.dispatchEvent(new Event("visibilitychange"))
+      }, hidden)
+
+    await visibility(true)
+    await page.clock.runFor(POLL * 3)
+    expect(await polls(page)).toBe(1)
+
+    await visibility(false)
+    await page.clock.runFor(10)
+    await reloaded(page, 2)
+    await page.clock.runFor(POLL - 1000)
+    expect(await polls(page)).toBe(2)
+  })
+
+  test("Offline doesn't reload it, and coming back online catches up once", async ({
+    page,
+    context,
+  }) => {
+    await open(page)
+
+    await context.setOffline(true)
+    await page.clock.runFor(POLL * 2)
+    expect(await polls(page)).toBe(1)
+
+    await context.setOffline(false)
+    await page.clock.runFor(10)
+    await reloaded(page, 2)
+  })
+
+  test("An open modal dialog holds it until it closes", async ({ page }) => {
+    await open(page)
+    await page.evaluate(() => {
+      const dialog = document.createElement("dialog")
+      dialog.id = "poll-modal"
+      dialog.textContent = "Edit"
+      document.body.append(dialog)
+      dialog.showModal()
+    })
+
+    await page.clock.runFor(POLL * 2)
+    expect(await polls(page)).toBe(1)
+
+    await page.evaluate(() => document.getElementById("poll-modal").close())
+    await page.clock.runFor(10)
+    await reloaded(page, 2)
+  })
+
+  test("Typing in a field inside it holds it until focus leaves", async ({ page }) => {
+    await open(page)
+    await page.evaluate(() => {
+      const input = document.createElement("input")
+      input.setAttribute("aria-label", "Note")
+      document.getElementById("build-status").append(input)
+    })
+    await status(page).getByRole("textbox", { name: "Note" }).focus()
+
+    await page.clock.runFor(POLL * 2)
+    expect(await polls(page)).toBe(1)
+
+    await page.evaluate(() => document.activeElement.blur())
+    await page.clock.runFor(10)
+    await reloaded(page, 2)
+  })
+})
