@@ -21,6 +21,15 @@ module Lostcoords::Ui
       }
     CSS
 
+    test "the components an app names hold every stylesheet its source asks for" do
+      assert_lc_components(root: Rails.root)
+      assert_lc_components(root: Rails.root, components: Stylesheets.used_helpers(Rails.root))
+
+      failure = assert_raises(Minitest::Assertion) { assert_lc_components(root: Rails.root, components: %i[lc_button]) }
+      assert_match(/^components\/carousel\.css: add :lc_carousel$/, failure.message)
+      assert_no_match(/^components\/button\.css/, failure.message)
+    end
+
     test "the docs app's stylesheet gives every rule a key" do
       assert_lc_stylesheet(root: Rails.root)
     end

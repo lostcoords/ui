@@ -78,10 +78,14 @@ module Lostcoords::Ui
     class << self
       # The findings in an app's stylesheet, less the kit's layers and Tailwind's preflight, which
       # resets every box on purpose. With no path it builds app/assets/tailwind/application.css as
-      # bin/rails tailwindcss:build does, after tailwindcss-rails has written the file that imports
-      # the kit's stylesheet. A path names a stylesheet that build wrote, minified or not.
+      # bin/rails tailwindcss:build does, after tailwindcss-rails and the kit have written the files
+      # that import the kit's stylesheets. A path names a stylesheet that build wrote, minified or not.
       def for_app(root:, path: nil, allow: {})
-        Tailwindcss::Engines.bundle if path.nil? && defined?(Tailwindcss::Engines)
+        if path.nil?
+          Tailwindcss::Engines.bundle if defined?(Tailwindcss::Engines)
+          require "lostcoords/ui/stylesheets"
+          Stylesheets.write(root, Rails.application.config.lostcoords_ui.components)
+        end
         css = build(path || File.join(root, "app/assets/tailwind/application.css"), chdir: root)
         new(css, allow:, skip_kit: true, baseline: preflight)
       end

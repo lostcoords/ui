@@ -103,6 +103,38 @@ A page with keyboard shortcuts also renders `<%= lc_hotkeys_dialog %>` there (se
 Translations live under `lostcoords.ui.*` in English, Japanese and Spanish; a locale file of yours
 overrides any of them, and a locale the kit doesn't ship reads in English.
 
+### Only the components you render
+
+An app that renders only some components can import only their stylesheets. Name them by helper in
+`config/application.rb`, and import the file `bin/rails tailwindcss:build` writes from that list
+instead of `lostcoords_ui.css`:
+
+```ruby
+# config/application.rb
+config.lostcoords_ui.components = %i[lc_button lc_card lc_dialog lc_form_with lc_input]
+```
+
+```css
+/* app/assets/tailwind/application.css, in place of lostcoords_ui.css */
+@import "../builds/tailwind/lostcoords_ui_components.css";
+```
+
+It holds the theme, the base and the utilities, and the stylesheets of those components and of
+everything they render (`lc_dialog`'s close button, and its sheet below `sm`), in the full
+stylesheet's order. The default, `:all`, writes every one, and `lostcoords_ui.css` stays the whole
+stylesheet. `bin/rails lostcoords_ui:used_components` prints the list for the app's views, helpers,
+components and scripts: the helpers they call, the form builder's controls and the `lc-*` classes
+they write. A test keeps the list whole as the app grows:
+
+```ruby
+# test/lib/ui_stylesheet_test.rb, with Lostcoords::Ui::Test::StylesheetAssertions included
+test("the stylesheet holds every component the app renders") { assert_lc_components(root: Rails.root) }
+```
+
+It fails with each stylesheet the app's source asks for that the list leaves out, and the helper
+that brings it in. sagyocafe's source leaves out 23 of the 58 component stylesheets: 39 to 32 KB
+gzipped.
+
 ## How it is styled
 
 Every element the kit renders carries an `lc-*` class, such as `lc-button lc-button--secondary`,

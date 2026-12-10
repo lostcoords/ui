@@ -28,6 +28,7 @@
     <p class="lc-text lc-text--small lc-text--muted text-pretty">For an existing app, keep your Tailwind imports and add the engine import after them:</p>
     <%= render "showcase/source_code", source: '@import "../builds/tailwind/lostcoords_ui.css";', language: :css, id: "install-styles", label: "Engine stylesheet import" %>
     <p class="lc-text lc-text--small lc-text--muted text-pretty">Run <code>bin/rails tailwindcss:build</code>. The build generates that import path from the installed gem. Components work with the defaults immediately. To customize colors or fonts, add overrides after the import using the <a href="<%= theming_path %>" class="lc-link">theming guide</a>.</p>
+    <p class="lc-text lc-text--small lc-text--muted text-pretty">An app that renders only some components can import only their stylesheets: name them by helper in <code>config.lostcoords_ui.components</code> (<code>bin/rails lostcoords_ui:used_components</code> prints the list for your app's source) and import <code>../builds/tailwind/lostcoords_ui_components.css</code> instead. <code>assert_lc_components(root: Rails.root)</code> in a test keeps the list whole.</p>
   <% end %>
   <%= lc_section title: "3. Load the assets", id: "javascript", anchor: true do %>
     <p class="lc-text lc-text--small lc-text--muted text-pretty">Your layout needs the compiled Tailwind stylesheet and importmap tags. Keep your existing tags if they already load these assets.</p>

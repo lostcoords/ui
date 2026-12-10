@@ -1,8 +1,10 @@
 require "lostcoords/ui/stylesheet_check"
+require "lostcoords/ui/stylesheets"
 
 module Lostcoords::Ui
   module Test
-    # For an app's own test: no rule in the app's stylesheet makes Chromium restyle the page.
+    # For an app's own test: no rule in the app's stylesheet makes Chromium restyle the page, and the
+    # stylesheet holds every component the app renders.
     #
     #   class UiStylesheetTest < ActiveSupport::TestCase
     #     include Lostcoords::Ui::Test::StylesheetAssertions
@@ -18,6 +20,19 @@ module Lostcoords::Ui
       def assert_lc_stylesheet(root:, path: nil, allow: Rails.application.config.lostcoords_ui.stylesheet_allow)
         findings = StylesheetCheck.for_app(root:, path:, allow:).findings
         assert findings.empty?, "Rules that make Chromium restyle the page (allow: takes a selector with the reason it may stay):\n#{findings.join("\n")}"
+      end
+
+      # For an app that imports only its components' stylesheets: every stylesheet its source asks
+      # for (a helper it calls, a form builder control, an lc-* class it writes) is among those of
+      # config.lostcoords_ui.components. It fails with each one left out and the helper that brings
+      # it in, and passes for :all.
+      #
+      #   test("the stylesheet holds every component the app renders") { assert_lc_components(root: Rails.root) }
+      def assert_lc_components(root:, components: Rails.application.config.lostcoords_ui.components)
+        missing = Stylesheets.missing(root, components)
+        lines = missing.map { |file, helpers| "#{file}.css: add #{helpers.map(&:inspect).join(' or ').presence || 'nothing: no helper brings it in'}" }
+        assert missing.empty?, "config.lostcoords_ui.components leaves out stylesheets the app's source asks for:\n#{lines.join("\n")}\n" \
+          "bin/rails lostcoords_ui:used_components lists every helper it calls."
       end
     end
   end

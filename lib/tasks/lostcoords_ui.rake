@@ -1,4 +1,18 @@
 namespace :lostcoords_ui do
+  desc "Write app/assets/builds/tailwind/lostcoords_ui_components.css from config.lostcoords_ui.components"
+  task components: :environment do
+    require "lostcoords/ui/stylesheets"
+
+    Lostcoords::Ui::Stylesheets.write(Rails.root, Rails.application.config.lostcoords_ui.components)
+  end
+
+  desc "List the kit's helpers the app's source calls, for config.lostcoords_ui.components"
+  task used_components: :environment do
+    require "lostcoords/ui/stylesheets"
+
+    puts "config.lostcoords_ui.components = %i[#{Lostcoords::Ui::Stylesheets.used_helpers(Rails.root).join(' ')}]"
+  end
+
   desc "Find the rules in the app's stylesheet that make Chromium restyle the page (STYLESHEET=path reads a built one)"
   task check_stylesheet: :environment do
     require "lostcoords/ui/stylesheet_check"
@@ -11,3 +25,8 @@ namespace :lostcoords_ui do
     abort error.message
   end
 end
+
+# Before Tailwind builds or watches, in any order with tailwindcss-rails' own engines entry: an app
+# that imports only its components' stylesheets imports this file.
+task "tailwindcss:build" => "lostcoords_ui:components"
+task "tailwindcss:watch" => "lostcoords_ui:components"

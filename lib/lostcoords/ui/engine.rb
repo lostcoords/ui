@@ -6,6 +6,10 @@ module Lostcoords::Ui
     # bin/rails lostcoords_ui:check_stylesheet: { "::selection" => "why it names every element" }.
     config.lostcoords_ui = ActiveSupport::OrderedOptions.new
     config.lostcoords_ui.stylesheet_allow = {}
+    # The components an app renders, by helper (%i[lc_button lc_dialog]), for a stylesheet with only
+    # theirs: bin/rails tailwindcss:build writes app/assets/builds/tailwind/lostcoords_ui_components.css
+    # from it (Lostcoords::Ui::Stylesheets). :all writes every component's.
+    config.lostcoords_ui.components = :all
 
     initializer "lostcoords.ui.assets" do |app|
       next unless app.config.respond_to?(:assets)
