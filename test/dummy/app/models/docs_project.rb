@@ -5,6 +5,8 @@ class DocsProject
   attribute :name, :string
   attribute :email, :string
   attribute :public, :boolean, default: true
+  attribute :owner_id, :integer
+  attribute :tags, default: -> { %w[Design] }
 
   validates :name, presence: true
   validates :email, format: { with: /\A[^@\s]+@[^@\s]+\z/, message: "is not an email address" }, allow_blank: true

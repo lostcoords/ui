@@ -147,3 +147,144 @@ test("Saving stops the questions and clears the draft", async ({ page }) => {
   await expect(page).toHaveURL(/\/theming/)
   await expect(page.locator("#lc-confirm")).toBeHidden()
 })
+
+// A combobox keeps its choice, and a tag input its tags, in hidden fields the kit owns.
+const owner = (form) => form.getByRole("combobox", { name: "Owner" })
+const ownerValue = (form) => form.locator('input[type=hidden][name="docs_project[owner_id]"]')
+const tags = (form) => form.locator("[data-slot=tag-input-tags] [data-slot=tag-input-text]")
+const choose = async (form, label) => {
+  await owner(form).click()
+  await form.page().getByRole("option", { name: label }).click()
+}
+const tagField = (form) => form.locator("[data-slot=tag-input-field]")
+const addTag = async (form, text) => {
+  await tagField(form).fill(text)
+  await tagField(form).press("Enter")
+}
+const removeTag = (form, text) => form.getByRole("button", { name: `Remove ${text}` }).click()
+
+test("A combobox choice and a tag mark the form dirty, and undoing them makes it clean", async ({
+  page,
+}) => {
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+
+  await choose(form, "Sam Kim")
+  await expect(ownerValue(form)).toHaveValue("2")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  await owner(form).fill("")
+  await owner(form).blur()
+  await expect(ownerValue(form)).toHaveValue("")
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+
+  await addTag(form, "Research")
+  await expect(tags(form)).toHaveText(["Design", "Research"])
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  await removeTag(form, "Research")
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+  await removeTag(form, "Design")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  await addTag(form, "Design")
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+  expect(await page.evaluate(() => window.unsaved)).toEqual([true, false, true, false, true, false])
+})
+
+test("A draft brings back a combobox's choice and a tag input's tags", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept())
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await choose(form, "Yuki Tanaka")
+  await removeTag(form, "Design")
+  await addTag(form, "Research")
+  await addTag(form, "Field notes")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+
+  for (const leave of [
+    () => page.reload(),
+    () => page.goto("/theming.html").then(() => page.goBack()),
+  ]) {
+    await leave()
+    await expect(owner(form), String(leave)).toHaveValue("Yuki Tanaka")
+    await expect(ownerValue(form)).toHaveValue("3")
+    await expect(tags(form)).toHaveText(["Research", "Field notes"])
+    await expect(form).toHaveAttribute("data-lc-dirty")
+    // What the form sends is what it shows.
+    expect(
+      await form.evaluate((element) => {
+        const data = new FormData(element)
+        return [data.getAll("docs_project[owner_id]"), data.getAll("docs_project[tags][]")]
+      }),
+    ).toEqual([["3"], ["Research", "Field notes"]])
+  }
+
+  // Undone after the restore, the form is clean again.
+  await choose(form, "Sam Kim")
+  await owner(form).fill("")
+  await owner(form).blur()
+  await removeTag(form, "Field notes")
+  await removeTag(form, "Research")
+  await addTag(form, "Design")
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+
+  // A fresh visit starts them over.
+  await choose(form, "Alex Lee")
+  await page.goto("/theming.html")
+  await visit(page, "components/field")
+  await expect(owner(form)).toHaveValue("")
+  await expect(tags(form)).toHaveText(["Design"])
+})
+
+test("A combobox that starts after its draft came back takes it then", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === "webkit",
+    "WebKit takes a reloaded page's module from its memory cache, past page.route",
+  )
+  // Its controller's module is held back on the second load, until the draft has come back.
+  let loads = 0
+  let release
+  const held = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route("**/lc_combobox_controller-*.js", async (route) => {
+    if (++loads > 1) await held
+    await route.continue()
+  })
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await choose(form, "Sam Kim")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+
+  await page.reload()
+  await expect
+    .poll(() => page.evaluate(() => window.restored.flat()))
+    .toContain("docs_project[owner_id]")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  // Not yet started: the native select still stands in.
+  await expect(form.locator("select[name='docs_project[owner_id]']")).toBeVisible()
+  release()
+  await expect(owner(form)).toHaveValue("Sam Kim")
+  await expect(ownerValue(form)).toHaveValue("2")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+})
+
+test("Hidden fields of the page's own, such as the CSRF token, are no change", async ({ page }) => {
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await form.evaluate((element) => {
+    const token = document.createElement("input")
+    token.type = "hidden"
+    token.name = "authenticity_token"
+    token.value = "a"
+    element.append(token)
+    token.value = "b"
+    token.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await form.getByLabel("Name").fill("Atlas")
+  expect(await drafts(page)).toEqual([{ "docs_project[name]\u00000": "Atlas" }])
+  await form.getByLabel("Name").fill("")
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+  expect(await page.evaluate(() => window.unsaved)).toEqual([true, false])
+})

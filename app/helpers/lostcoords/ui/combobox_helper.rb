@@ -61,7 +61,8 @@ module Lostcoords::Ui
     # into a Turbo frame with the text in param: as the person pauses typing, and which answers with
     # lc_combobox_results. The chosen option's value goes into a hidden input under name:, and the
     # field shows its label. class: and the other attributes reach the text field, so lc_field's
-    # `**field` splats into it.
+    # `**field` splats into it. With name:, the root's data-lc-value lists the values it rendered,
+    # so unsaved changes counts a choice and a draft brings it back.
     #
     # Without JavaScript, choices: are a native select and src: is a text field that sends what is
     # typed under name:.
@@ -81,11 +82,12 @@ module Lostcoords::Ui
       root = { slot: "combobox", controller: "lc-combobox", action: "focusout->lc-combobox#leave turbo:before-cache@document->lc-combobox#reset",
         lc_combobox_src_value: src.presence, lc_combobox_param_value: param, lc_combobox_free_text_value: free_text, lc_combobox_multiple_value: multiple,
         lc_combobox_empty_value: empty, lc_combobox_error_value: lc_t("lostcoords.ui.combobox.error"),
-        lc_combobox_one_value: lc_t("lostcoords.ui.combobox.results.one", count: "%{count}"), lc_combobox_other_value: lc_t("lostcoords.ui.combobox.results.other", count: "%{count}") }
+        lc_combobox_one_value: lc_t("lostcoords.ui.combobox.results.one", count: "%{count}"), lc_combobox_other_value: lc_t("lostcoords.ui.combobox.results.other", count: "%{count}"),
+        lc_value: (chosen.map(&:last).to_json if name) }
       content = safe_join([
         (lc_combobox_fallback(id, name, options, chosen, multiple, named, attributes) if options),
         lc_combobox_field(id, name, src, chosen, placeholder, multiple, icon, size, attributes, (label unless field), hidden: !options.nil?),
-        (tag.input(type: "hidden", name: name, value: chosen.first&.last, disabled: true, data: { slot: "combobox-value", lc_combobox_target: "value" }) unless multiple),
+        (tag.input(type: "hidden", name: name, value: chosen.first&.last, disabled: true, data: { slot: "combobox-value", lc_combobox_target: "value", lc_label: chosen.first&.first }) unless multiple),
         (tag.input(type: "hidden", name: name, value: "", data: { slot: "combobox-value" }) if multiple && name),
         (lc_combobox_chip_template(name) if multiple),
         lc_combobox_panel(id, options, chosen, multiple, named),
@@ -180,7 +182,7 @@ module Lostcoords::Ui
       def lc_combobox_chip(name, label, value, disabled: false)
         remove = tag.button(lc_icon("x-mark", variant: :micro), type: "button", aria: { label: lc_t("lostcoords.ui.combobox.remove", label: label) },
           data: { slot: "combobox-chip-remove", action: "lc-combobox#remove" })
-        tag.li(safe_join([ tag.span(label, data: { slot: "combobox-chip-label" }), remove, tag.input(type: "hidden", name: name, value: value, disabled: (true if disabled)) ]),
+        tag.li(safe_join([ tag.span(label, data: { slot: "combobox-chip-label" }), remove, tag.input(type: "hidden", name: name, value: value, disabled: (true if disabled), data: { lc_label: label }) ]),
           class: "lc-combobox-chip", data: { slot: "combobox-chip", value: value })
       end
 

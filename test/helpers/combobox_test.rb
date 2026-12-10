@@ -34,6 +34,23 @@ module Lostcoords::Ui
       assert_equal "disabled", value["disabled"], "lc-combobox enables it once it has disabled the select"
     end
 
+    # Unsaved changes compares the hidden fields with what the root rendered, and a draft keeps the labels.
+    test "a named combobox lists the values it rendered, and each hidden field its label" do
+      single = fragment(view.lc_combobox(id: "payer", name: "expense[payer_id]", label: "Paid by", choices: CHOICES, value: 2))
+      assert_equal '["2"]', single.at_css("[data-slot=combobox]")["data-lc-value"]
+      assert_equal "Sam", single.at_css("input[data-slot=combobox-value]")["data-lc-label"]
+
+      none = fragment(view.lc_combobox(id: "payer", name: "expense[payer_id]", label: "Paid by", choices: CHOICES))
+      assert_equal "[]", none.at_css("[data-slot=combobox]")["data-lc-value"]
+
+      several = fragment(view.lc_combobox(id: "split", name: "members", label: "Split", src: "/people", value: [ [ "Alex", 1 ], [ "Sam", 2 ] ], multiple: true))
+      assert_equal '["1","2"]', several.at_css("[data-slot=combobox]")["data-lc-value"]
+      assert_equal %w[Alex Sam], several.css("[data-slot=combobox-chips] > [data-slot=combobox-chip] input").map { |input| input["data-lc-label"] }
+
+      unnamed = fragment(view.lc_combobox(id: "filter", label: "Filter", choices: CHOICES))
+      assert_nil unnamed.at_css("[data-slot=combobox]")["data-lc-value"], "a combobox without a name is no form field"
+    end
+
     test "the listbox holds an option per choice, the chosen one selected" do
       html = fragment(view.lc_combobox(id: "payer", name: "payer_id", label: "Paid by", choices: CHOICES, value: "2"))
       panel = html.at_css("#payer-panel")

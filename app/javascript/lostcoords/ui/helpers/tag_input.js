@@ -1,3 +1,5 @@
+import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
+
 // Every lc_tag_input on the page, now and later, through listeners on the document: a tag input
 // carries no controller and costs nothing until it is reached. The server renders the chips with
 // their hidden inputs disabled, and a field of the same tags separated by commas that submits in
@@ -7,8 +9,9 @@
 // Enter, or a comma typed or pasted, adds what was typed; a pasted list adds each item; picking a
 // suggestion adds it; Backspace in the empty field removes the last chip, and a chip's button
 // removes it. A tag already there, or one past data-lc-tag-input-max, is refused. The status
-// region reads out each change. `import "lostcoords/ui"` loads this and calls delegateTagInputs;
-// calling it again does nothing.
+// region reads out each change, and a hidden input dispatches input and change, which unsaved
+// changes counts; a form's draft puts the tags back (helpers/hidden_value). `import "lostcoords/ui"`
+// loads this and calls delegateTagInputs; calling it again does nothing.
 const ROOT = ".lc-tag-input"
 const FIELD = '[data-slot="tag-input-field"]'
 // A comma, a Japanese or full-width comma, or a line break.
@@ -31,6 +34,7 @@ export function delegateTagInputs() {
   document.addEventListener("click", clicked)
   // Before Turbo or the browser reads the form: what was typed and not yet added goes with it.
   document.addEventListener("submit", submitted, true)
+  takeDrafts(ROOT, restore)
 }
 
 function fieldOf(event) {
@@ -152,6 +156,7 @@ function add(root, texts) {
     }
   }
 
+  if (added.length) dispatchChange(root)
   announce(root, [
     added.length && message(root, "added", added.join(", ")),
     repeated.length && message(root, "duplicate", repeated.join(", ")),
@@ -162,7 +167,16 @@ function add(root, texts) {
 function remove(root, tag) {
   const text = tag.querySelector('input[type="hidden"]').value
   tag.remove()
+  dispatchChange(root)
   announce(root, [message(root, "removed", text)])
+}
+
+// A draft's tags, as the person left them.
+function restore(root, entries) {
+  takeOver(root)
+  const list = root.querySelector('[data-slot="tag-input-tags"]')
+  list.replaceChildren(...entries.map(([text]) => chip(root, text)))
+  dispatchChange(root)
 }
 
 // A chip from the server's own, rendered once into a <template>, so it reads in the page's language.

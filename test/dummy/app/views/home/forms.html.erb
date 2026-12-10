@@ -59,7 +59,8 @@
     <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "State" do %>The form has <code>data-lc-dirty</code> while a value differs from the one it rendered with, and dispatches <code>lc-unsaved:change</code> with <code>{ dirty }</code>. A restored draft dispatches <code>lc-draft:restore</code> with <code>{ names }</code>.<% end %>
-      <%= list.item "Never kept" do %>Password, file and hidden fields are never kept in a draft, and hidden fields don't count as changes.<% end %>
+      <%= list.item "Comboboxes and tags" do %>A combobox's choice and a tag input's tags live in hidden fields the kit owns, so they count: choosing or adding one marks the form dirty, and a draft puts the choice back with its label and the tags as chips.<% end %>
+      <%= list.item "Never kept" do %>Password and file fields are never kept in a draft. Other hidden fields, such as the CSRF token or <code>_method</code>, are never kept and don't count as changes.<% end %>
       <%= list.item "Known limits" do %>A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace.<% end %>
     <% end %>
   <% end %>

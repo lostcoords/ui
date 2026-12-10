@@ -84,6 +84,33 @@ test.describe("combobox", () => {
       )
     })
 
+    // A form's scripts (unsaved changes, autosubmit, live validation) hear the value change, and
+    // a draft keeps the label with it.
+    test("A choice dispatches input and change from the hidden field, which keeps its label", async ({
+      page,
+    }) => {
+      await page.evaluate(() => {
+        window.heard = []
+        for (const type of ["input", "change"])
+          document.addEventListener(type, ({ target }) => {
+            if (target.type === "hidden") window.heard.push(`${type} ${target.name}`)
+          })
+      })
+      await expect(page.locator("#example-0 .lc-combobox")).toHaveAttribute(
+        "data-lc-value",
+        '["2"]',
+      )
+      await expect(payerValue(page)).toHaveAttribute("data-lc-label", "Sam Kim")
+      await payer(page).click()
+      await options(page, "Paid by").filter({ hasText: "Alex Lee" }).click()
+      await expect(payerValue(page)).toHaveValue("1")
+      await expect(payerValue(page)).toHaveAttribute("data-lc-label", "Alex Lee")
+      expect(await page.evaluate(() => window.heard)).toEqual([
+        "input expense[payer_id]",
+        "change expense[payer_id]",
+      ])
+    })
+
     test("Japanese keywords and full-width text match", async ({ page }) => {
       await payer(page).fill("田中")
       await expect(options(page, "Paid by").filter({ visible: true })).toHaveText([/Yuki Tanaka/])

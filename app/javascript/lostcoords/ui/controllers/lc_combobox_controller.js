@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
+import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
 import { matches, showMatches } from "lostcoords/ui/helpers/listbox"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { anchorsWork, place } from "lostcoords/ui/helpers/place"
@@ -15,7 +16,8 @@ const PAUSE = 200
 // Typing filters the rendered options (choices:), or loads the src: page into the Turbo frame in
 // the listbox with the text in param: (a newer query cancels the one in flight). The chosen value
 // goes into a hidden input; the field shows its label. Each change dispatches lc-combobox:change
-// with { value, label } (multiple: { values }) and a change event from the hidden input.
+// with { value, label } (multiple: { values }) and input and change events from the hidden input,
+// which unsaved changes counts and a form's draft brings back (helpers/hidden_value).
 export default class extends Controller {
   static targets = [
     "input",
@@ -46,9 +48,11 @@ export default class extends Controller {
     // The label the chosen value shows, which the field returns to when the person leaves it.
     this.chosenLabel = this.multipleValue ? "" : this.inputTarget.value
     this.chosenValue = this.hasValueTarget ? this.valueTarget.value : ""
+    this.releaseDrafts = takeDrafts(this.element, (_root, entries) => this.restore(entries))
   }
 
   disconnect() {
+    this.releaseDrafts()
     clearTimeout(this.timeout)
     this.close({ immediate: true })
     for (const release of this.kept ?? []) release()
@@ -246,15 +250,34 @@ export default class extends Controller {
     if (label !== null) this.chosenLabel = label
     if (value === this.chosenValue) return
     this.chosenValue = value
-    if (this.hasValueTarget) this.valueTarget.value = value
+    if (this.hasValueTarget) {
+      this.valueTarget.value = value
+      this.valueTarget.dataset.lcLabel = label ?? value
+    }
     this.markChosen()
     this.changed({ value, label })
   }
 
   changed(detail) {
-    const input = this.element.querySelector("input[type=hidden][name]:not(:disabled)")
-    input?.dispatchEvent(new Event("change", { bubbles: true }))
+    dispatchChange(this.element)
     this.dispatch("change", { detail })
+  }
+
+  // A draft's [[value, label], …], put back as the person left them.
+  restore(entries) {
+    if (!this.multipleValue) {
+      const [value, label] = entries[0] ?? ["", ""]
+      this.inputTarget.value = label
+      this.typed = false
+      // Firefox and Safari put a reloaded page's hidden value back themselves, without its label.
+      this.chosenValue = null
+      return this.setValue(value, label)
+    }
+    if (!this.hasChipsTarget) return
+    for (const chip of this.chips()) chip.remove()
+    this.chipsTarget.append(...entries.map(([value, label]) => this.chip(label, value)))
+    this.markChosen()
+    this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
   }
 
   markChosen() {
@@ -275,6 +298,12 @@ export default class extends Controller {
   }
 
   addChip(label, value) {
+    this.chipsTarget.append(this.chip(label, value))
+    this.markChosen()
+    this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
+  }
+
+  chip(label, value) {
     const chip = this.chipTarget.content.firstElementChild.cloneNode(true)
     chip.dataset.value = value
     chip.querySelector("[data-slot=combobox-chip-label]").textContent = label
@@ -282,10 +311,9 @@ export default class extends Controller {
     remove.setAttribute("aria-label", remove.getAttribute("aria-label").replace("%{label}", label))
     const input = chip.querySelector("input")
     input.value = value
+    input.dataset.lcLabel = label
     input.disabled = false
-    this.chipsTarget.append(chip)
-    this.markChosen()
-    this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
+    return chip
   }
 
   // A chip's button removes it; focus goes to the field.

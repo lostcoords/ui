@@ -1,6 +1,7 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { ask } from "lostcoords/ui/helpers/confirm"
 import { arrivedBy } from "lostcoords/ui/helpers/features"
+import { entriesOf, initialOf, OWNED, restoreDraft } from "lostcoords/ui/helpers/hidden_value"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
 // Unsaved changes, for every form with data-lc-warn-unsaved or data-lc-draft (lc_form_with
@@ -17,6 +18,11 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 //   Back or Forward, a reload or a Turbo restoration visit, never a fresh visit, which drops it. It
 //   dispatches lc-draft:restore with { names }. A password, a file and a hidden field are never
 //   kept. Saving clears the draft, and so does saying Leave to the question.
+// - A hidden field counts only when a kit component keeps its value there (helpers/hidden_value):
+//   a combobox's choice or a tag input's tags change the form, go into its draft with their labels
+//   and come back through the component. Every other hidden field (the CSRF token, _method) is no
+//   change, and the fields inside such a component (its text field, the select or comma field
+//   that stands in without JavaScript) count through it alone.
 //
 // `import "lostcoords/ui"` loads this and calls guardUnsaved.
 
@@ -83,7 +89,10 @@ export function guardUnsaved() {
 
 function track(form) {
   if (!unsaved.has(form)) unsaved.set(form, form.hasAttribute("data-lc-dirty"))
-  const dirty = unsaved.get(form) || fields(form).some(changedFrom)
+  const dirty =
+    unsaved.get(form) ||
+    fields(form).some(changedFrom) ||
+    ownedValues(form).some(({ root }) => changedOwned(root))
   if (form.matches(DRAFT)) keep(form)
   if (dirty !== form.hasAttribute("data-lc-dirty")) {
     form.toggleAttribute("data-lc-dirty", dirty)
@@ -105,9 +114,30 @@ function holdDirty(form, dirty) {
 
 function fields(form) {
   return [...form.elements].filter(
-    (control) => FIELDS.has(control.tagName) && control.name && !SKIPPED.has(control.type),
+    (control) =>
+      FIELDS.has(control.tagName) &&
+      control.name &&
+      !SKIPPED.has(control.type) &&
+      !control.closest(OWNED),
   )
 }
+
+// Each component in the form that keeps its value in hidden inputs, keyed in a draft as a field
+// is, by its name and its place among those of that name, behind a mark no field name has.
+function ownedValues(form) {
+  const seen = new Map()
+  return [...form.querySelectorAll(OWNED)]
+    .filter((root) => initialOf(root))
+    .map((root) => {
+      const name = root.querySelector("input[name]")?.name ?? ""
+      const index = seen.get(name) ?? 0
+      seen.set(name, index + 1)
+      return { root, name, key: `\u0001${name}\u0000${index}` }
+    })
+}
+
+const valuesOf = (root) => JSON.stringify(entriesOf(root).map(([value]) => value))
+const changedOwned = (root) => valuesOf(root) !== JSON.stringify(initialOf(root))
 
 function changedFrom(control) {
   if (control.type === "checkbox" || control.type === "radio")
@@ -144,6 +174,7 @@ function saved(form) {
       for (const option of control.options) option.defaultSelected = option.selected
     else if (control.type !== "file") control.defaultValue = control.value
   }
+  for (const { root } of ownedValues(form)) root.dataset.lcValue = valuesOf(root)
   unsaved.set(form, false)
   forget(form)
   track(form)
@@ -224,6 +255,9 @@ function keep(form) {
         .map((option) => option.value)
     else values[key] = control.value
   }
+  for (const { root, key } of ownedValues(form)) {
+    if (all || changedOwned(root)) values[key] = entriesOf(root)
+  }
   try {
     if (Object.keys(values).length) sessionStorage.setItem(draftKey(form), JSON.stringify(values))
     else sessionStorage.removeItem(draftKey(form))
@@ -267,14 +301,22 @@ function restore(root) {
       if (!(key in values) || !put(control, values[key])) continue
       changed.push(control)
     }
+    // The component puts its own value back, now or once it starts, and says it changed.
+    const components = []
+    for (const { root, name, key } of ownedValues(form)) {
+      if (!(key in values) || JSON.stringify(values[key]) === JSON.stringify(entriesOf(root)))
+        continue
+      restoreDraft(root, values[key])
+      components.push(name)
+    }
     // Scripts that follow a field (a counter, an autogrow, live validation) hear what changed.
     for (const control of changed) {
       control.dispatchEvent(new Event("input", { bubbles: true }))
       control.dispatchEvent(new Event("change", { bubbles: true }))
     }
     track(form)
-    if (changed.length) {
-      const names = [...new Set(changed.map((control) => control.name))]
+    if (changed.length || components.length) {
+      const names = [...new Set([...changed.map((control) => control.name), ...components])]
       form.dispatchEvent(new CustomEvent("lc-draft:restore", { bubbles: true, detail: { names } }))
     }
   }

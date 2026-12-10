@@ -14,6 +14,11 @@ module Lostcoords::Ui
       assert hidden["disabled"], "a chip submits only once the page has taken over"
     end
 
+    test "the root lists the tags it rendered, which unsaved changes compares the chips with" do
+      assert_equal '["wifi","quiet"]', tag_input(name: "tags", value: %w[wifi quiet wifi])["data-lc-value"]
+      assert_equal "[]", tag_input(name: "tags")["data-lc-value"]
+    end
+
     test "without JavaScript one comma field submits the tags" do
       fallback = tag_input(name: "tags[]", value: %w[wifi quiet]).at_css("[data-slot=tag-input-fallback]")
       assert_equal [ "tags[]", "wifi, quiet" ], [ fallback["name"], fallback["value"] ]

@@ -275,8 +275,15 @@ with `{ dirty }`. It stops asking while it submits, and after Turbo says it save
 `draft: true` keeps the changed values in the tab's `sessionStorage`, keyed by the page's URL and
 the form's id. It puts them back when the person comes back to the page: Back or Forward, a reload
 or a Turbo restoration visit. A fresh visit drops the draft. It dispatches `lc-draft:restore` with
-`{ names }`. A save clears the draft, and so does confirming Leave. Password, file and hidden fields
-are never kept.
+`{ names }`. A save clears the draft, and so does confirming Leave. Password and file fields are
+never kept.
+
+A hidden field counts only when a kit component keeps its value there: a combobox's choice and a
+tag input's tags change the form, go into its draft and come back with their labels. Every other
+hidden field, such as the CSRF token or `_method`, is no change and never kept. Such a component
+marks its root with `data-lc-value`, the values it rendered as a JSON array, and each hidden input
+may carry `data-lc-label`, the text it shows; it dispatches `input` and `change` from a hidden input
+when its value changes.
 
 Known limits: a link that navigates a Turbo frame doesn't ask, and after Leave the visit runs again
 as an advance, even when the link asked to replace.

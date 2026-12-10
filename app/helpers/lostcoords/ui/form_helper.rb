@@ -8,7 +8,7 @@ module Lostcoords::Ui
       attributes: %w[
         data-lc-validate data-lc-validate-delay data-lc-validating data-lc-warn-unsaved data-lc-warn-unsaved-description
         data-lc-warn-unsaved-accept data-lc-dirty data-lc-draft data-lc-validate-status
-        data-lc-autosubmit data-lc-autosubmit-delay data-lc-optimistic
+        data-lc-autosubmit data-lc-autosubmit-delay data-lc-optimistic data-lc-value data-lc-label
       ],
       events: %w[lc-validate:start lc-validate:end lc-unsaved:change lc-draft:restore lc-optimistic:reverted]
     argument :attributes, "form_with's own options, such as model: and url:"

@@ -111,6 +111,33 @@ test.describe("a tag input", () => {
     expect(values).toEqual(["Wi-Fi", "Quiet", "Terrace"])
   })
 
+  // A form's scripts (unsaved changes, autosubmit, live validation) hear the tags change.
+  test("adding and removing a tag dispatch input and change from its hidden field", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      window.heard = []
+      for (const type of ["input", "change"])
+        document.addEventListener(type, ({ target }) => {
+          if (target.type === "hidden") window.heard.push(`${type} ${target.name}`)
+        })
+    })
+    await field(page).fill("Terrace")
+    await field(page).press("Enter")
+    await root(page).getByRole("button", { name: "Remove Quiet" }).click()
+    // A refused tag changes nothing.
+    await field(page).fill("wi-fi")
+    await field(page).press("Enter")
+    await expect(status(page)).toHaveText("wi-fi is already in the list")
+    expect(await page.evaluate(() => window.heard)).toEqual([
+      "input place[tags][]",
+      "change place[tags][]",
+      "input place[tags][]",
+      "change place[tags][]",
+    ])
+    await expect(root(page)).toHaveAttribute("data-lc-value", '["Wi-Fi","Quiet"]')
+  })
+
   test("a remove button is a touch-sized target on a touch screen", async ({ browser }) => {
     const context = await browser.newContext({
       hasTouch: true,

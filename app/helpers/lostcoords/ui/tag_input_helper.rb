@@ -48,7 +48,8 @@ module Lostcoords::Ui
       status = tag.span(class: "lc-sr-only", role: "status", data: { slot: "tag-input-status", added: lc_t("lostcoords.ui.tag_input.added", tag: "%{tag}"),
         removed: lc_t("lostcoords.ui.tag_input.removed", tag: "%{tag}"), duplicate: lc_t("lostcoords.ui.tag_input.duplicate", tag: "%{tag}"), full: lc_t("lostcoords.ui.tag_input.full", count: max || 0) })
 
-      defaults = { class: "lc-tag-input", data: { slot: "tag-input", lc_tag_input_max: max } }
+      # The tags it rendered, which unsaved changes compares the chips with.
+      defaults = { class: "lc-tag-input", data: { slot: "tag-input", lc_tag_input_max: max, lc_value: tags.to_json } }
       tag.div(**lc_attributes(defaults, wrapper_attributes)) do
         safe_join([
           fallback,
