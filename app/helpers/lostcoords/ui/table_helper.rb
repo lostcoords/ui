@@ -1,25 +1,75 @@
 module Lostcoords::Ui
   module Table
     extend Component
-    component classes: %w[lc-table lc-table-scroll], slots: %w[table table-scroll], variables: %w[--lc-table-rule]
+    component classes: %w[lc-table lc-table-bar lc-table-scroll],
+      slots: %w[table table-actions table-bar table-count table-scroll table-select table-selection table-sort table-status],
+      variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table], events: %w[lc-table:change]
+    argument :block, "The table's rows; it yields a builder for sort links, row selection and the actions bar"
     option :label, "Names the scrolling region; or pass aria: { labelledby: } for a heading on the page"
     option :scroll, "false renders the bare table, for one that always fits", [ true, false ]
+    option :sort_param, "The query parameter a sort link sets to its column's key", default: "sort"
+    option :direction_param, "The query parameter a sort link sets to asc or desc", default: "direction"
+    option :page_param, "The query parameter a sort link drops, so the new order starts on its first page; nil keeps it", default: "page", allow_nil: true
+    option :select_name, "The name each row's checkbox submits its value under", default: "ids[]"
+    argument :label, "The column's heading", only: :sort
+    argument :key, "What the sort parameter says for this column", only: :sort
+    option :default, "Marks the column the page is sorted by when the request names no sort, in this direction", %i[asc desc], default: nil, only: :sort
+    argument :value, "What the row's checkbox submits, such as the record's id", only: :select
+    option :label, "Names the row's checkbox: \"Select <label>\"", required: true, only: :select
+    flag :checked, "Starts selected", only: :select
+    argument :url, "Where the actions bar's form submits; a button's formaction: sends one elsewhere", only: :actions
+    argument :block, "The submit buttons, each sending the selected rows' values", only: :actions
+    argument :attributes, "form_with's options, such as method:", only: :actions
   end
 
   module TableHelper
     # A table in a region that scrolls sideways when the table is wider than its container, so a wide
     # table never scrolls the page. The region is focusable, so the keyboard can scroll it. class:
     # and the other attributes reach the <table>.
+    #
+    # The block gets a builder (Parts::Table): table.sort renders a header that links to the page
+    # sorted by its column, which the server does. table.select_all and table.select put a checkbox in
+    # the header and in each row, and table.actions fills the bar that shows while rows are selected.
+    # A selectable table sits in a wrapper with the lc-table controller, one per table, never per row.
     def lc_table(**options, &block)
-      Table.parse(options) => [ { label:, scroll: }, attributes ]
+      Table.parse(options) => [ { label:, scroll:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
       attributes = lc_attributes({ class: "lc-table", data: { slot: "table" } }, attributes)
-      return tag.table(**lc_attributes(attributes, { aria: { label: label } }), &block) unless scroll
+      labelledby = attributes[:aria]&.delete(:labelledby) if scroll
+      raise ArgumentError, "a scrolling table needs label: or aria: { labelledby: }" if scroll && label.blank? && labelledby.blank?
 
-      labelledby = attributes[:aria]&.delete(:labelledby)
-      raise ArgumentError, "a scrolling table needs label: or aria: { labelledby: }" if label.blank? && labelledby.blank?
+      id = (attributes[:id] || label&.parameterize.presence || labelledby).to_s
+      builder = Parts::Table.new(self, id, sort: [ sort_param.to_s, direction_param.to_s, page_param&.to_s ], select_name: select_name)
+      content = capture(builder, &block) if block
+      raise ArgumentError, "a table with row selection needs label: or id:, which its bar's ids start from" if builder.selectable && id.blank?
 
-      region = { class: "lc-table-scroll", role: "region", tabindex: 0, aria: { label: label, labelledby: labelledby }, data: { slot: "table-scroll" } }
-      tag.div(tag.table(**attributes, &block), **region)
+      table = scroll ? tag.table(content, **attributes) : tag.table(content, **lc_attributes(attributes, { aria: { label: label } }))
+      if scroll
+        region = { class: "lc-table-scroll", role: "region", tabindex: 0, aria: { label: label, labelledby: labelledby }, data: { slot: "table-scroll" } }
+        table = tag.div(table, **region)
+      end
+      builder.selectable ? lc_table_selection(table, builder) : table
     end
+
+    private
+      # The table with the bar its selection shows and the polite status that reads the count out.
+      # The count is the server's until the controller connects, so a page rendered with rows
+      # selected opens with its bar.
+      def lc_table_selection(table, builder)
+        one, other = %w[one other].map { |form| lc_t("lostcoords.ui.table.selected.#{form}", count: "%{count}") }
+        count = builder.checked
+        bar = tag.div(hidden: count.zero?, role: "group", class: "lc-table-bar #{lc_glass_classes(:bar)}", aria: { labelledby: "#{builder.id}-count" },
+          data: { slot: "table-bar", lc_table_target: "bar" }) do
+          safe_join([
+            tag.span(lc_t("lostcoords.ui.table.selected", count: count), id: "#{builder.id}-count", data: { slot: "table-count", lc_table_target: "count" }),
+            builder.rendered_actions,
+            lc_icon_button(lc_t("lostcoords.ui.table.clear"), icon: "x-mark", size: :sm, data: { action: "lc-table#clear" })
+          ].compact)
+        end
+        status = tag.span(class: "lc-sr-only", role: "status", data: { slot: "table-status", lc_table_target: "status" })
+        tag.div(safe_join([ table, bar, status ]), data: {
+          slot: "table-selection", controller: "lc-table", lc_table_one_value: one, lc_table_other_value: other,
+          action: "change->lc-table#change click->lc-table#pick keydown->lc-table#key"
+        })
+      end
   end
 end

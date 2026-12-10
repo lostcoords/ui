@@ -286,6 +286,45 @@ opens it from anywhere. With `src:` the server answers each query with `lc_searc
 `lc_search_result` rows. With a block, the rows in it are filtered in the browser. Or handle
 `lc-search:query` yourself. A search that fails says so.
 
+### Tables
+
+`lc_table` yields a builder for headers that sort and rows that can be selected:
+
+```erb
+<%= lc_table label: "Expenses" do |table| %>
+  <% table.actions bulk_expenses_path, method: :patch do %>
+    <%= lc_button "Mark as settled", type: :submit, name: "status", value: "settled" %>
+    <%= lc_button "Delete", type: :submit, tone: :destructive, name: "_method", value: "delete" %>
+  <% end %>
+  <thead>
+    <tr><%= table.select_all %><%= table.sort "Date", :date, default: :desc %><%= table.sort "Amount", :amount %></tr>
+  </thead>
+  <tbody>
+    <% @expenses.each do |expense| %>
+      <tr><%= table.select expense.id, label: expense.title %><td><%= l expense.date %></td><td><%= expense.amount %></td></tr>
+    <% end %>
+  </tbody>
+<% end %>
+```
+
+- **Sorting is the server's.** `table.sort` renders a header that links to the page with the
+  request's own query plus `sort=amount&direction=asc`, or `desc` while that column is the sort. The
+  sorted column has `aria-sort` and an arrow. `default:` marks the column the page is sorted by when
+  the request names none. The link drops `page`, so a new order starts on its first page.
+  `sort_param:`, `direction_param:` and `page_param:` rename the parameters.
+- **Selection is the browser's.** `table.select_all` and `table.select` put a checkbox in the header
+  and in each row. A selected row has `data-lc-selected`. The header checkbox selects every row that
+  isn't hidden and shows a mixed state while only some are selected. Shift-click or Shift+Space
+  selects the rows between the last one clicked and this one. Escape clears.
+- **The bar.** While rows are selected, a bar sticks to the bottom of the screen with the count,
+  which is read out politely, the buttons from `table.actions` and a clear button. Every row's
+  checkbox belongs to that form (`form=`) under `select_name:` (`ids[]`), so a submit button sends
+  the selected ids with its own name and value. Call `table.actions` before the rows. Without it,
+  the checkboxes belong to the form around the table.
+- One `lc-table` controller serves the whole table. It keeps the selection by value through a Turbo
+  morph or a stream that adds or replaces rows, and drops a row that leaves. A choice dispatches
+  `lc-table:change` with `{ values }`.
+
 ### Hotkeys
 
 ```erb

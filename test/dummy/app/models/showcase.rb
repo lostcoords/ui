@@ -108,8 +108,10 @@ module Showcase
       Section.new(:glass, "Glass", "A translucent surface for controls floating over content.", [
         Example.new(:glass, "Search bar", :bare)
       ]),
-      Section.new(:table, "Table", "Native tables with clear headers and subtle row dividers. Keep captions, headers and scroll containers in the view.", [
-        Example.new(:table, "Records", :bare)
+      Section.new(:table, "Table", "Native tables with clear headers and subtle row dividers, headers that link to the page sorted by their column, and rows to select for a bulk action.", [
+        Example.new(:table, "Records", :bare),
+        Example.new(:table_sort, "Sort links", :bare),
+        Example.new(:table_selection, "Row selection and bulk actions", :bare)
       ]),
       Section.new(:empty_state, "Empty state", "A starting point when there is no content yet.", [
         Example.new(:empty_state, "Empty state", :panel),

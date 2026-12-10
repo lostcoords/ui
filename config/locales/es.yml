@@ -103,3 +103,10 @@ es:
         title: "Atajos de teclado"
         then: "y luego"
         or: "o"
+      table:
+        select_all: "Seleccionar todas las filas"
+        select: "Seleccionar %{label}"
+        clear: "Quitar la selección"
+        selected:
+          one: "%{count} seleccionada"
+          other: "%{count} seleccionadas"

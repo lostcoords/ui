@@ -275,6 +275,36 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 50,
   },
+  // A selectable table of 500 rows: one row's checkbox restyles that row and the bar, never the
+  // table; the controller writes only what differs and reads no layout.
+  {
+    name: "A row of a 500-row table is selected",
+    path: "components/table",
+    prepare: (page) => page.evaluate(growSelectableTable, 500),
+    target: (page) =>
+      page.locator("#example-2 [data-example-preview] tbody tr").nth(250).getByRole("checkbox"),
+    act: "click",
+    shown: (page) => page.locator("#example-2 [data-slot=table-bar]:not([hidden])"),
+    layouts: 0,
+    restyled: 50,
+  },
+  // Selecting all restyles each row's own eight elements and nothing past them: Chromium
+  // restyles a row's cells whenever the row's style changes, even in a bare <table>. 4,100 is
+  // 500 rows of eight, the header and the bar; a rule that reached the table's other rows, or the
+  // page, would go past it.
+  {
+    name: "Every row of a 500-row table is selected",
+    path: "components/table",
+    prepare: (page) => page.evaluate(growSelectableTable, 500),
+    target: (page) =>
+      page.locator("#example-2 [data-example-preview]").getByRole("checkbox", {
+        name: "Select all rows",
+      }),
+    act: "click",
+    shown: (page) => page.locator("#example-2 [data-slot=table-bar]:not([hidden])"),
+    layouts: 0,
+    restyled: 4100,
+  },
   // Opening the picker lays out its catalog's first sections to place the panel and the current
   // tab; ten is what it costs today, and a lower count is a welcome change to this number.
   {
@@ -286,6 +316,21 @@ const INTERACTIONS = [
     layouts: 10,
   },
 ]
+
+// Fills the row selection example's table to count rows, each with its own value, and resolves
+// once the lc-table controller has counted them.
+function growSelectableTable(count) {
+  const body = document.querySelector("#example-2 [data-example-preview] tbody")
+  const template = body.firstElementChild
+  const rows = []
+  for (let index = body.children.length; index < count; index++) {
+    const row = template.cloneNode(true)
+    row.querySelector("input").value = `row-${index}`
+    rows.push(row)
+  }
+  body.append(...rows)
+  return new Promise(requestAnimationFrame)
+}
 
 test.describe("an interaction", () => {
   for (const { name, path, target, act, prepare, shown, layouts, restyled } of INTERACTIONS) {

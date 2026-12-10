@@ -103,3 +103,10 @@ ja:
         title: "キーボードショートカット"
         then: "続けて"
         or: "または"
+      table:
+        select_all: "すべての行を選択"
+        select: "%{label}を選択"
+        clear: "選択を解除"
+        selected:
+          one: "%{count}件を選択中"
+          other: "%{count}件を選択中"

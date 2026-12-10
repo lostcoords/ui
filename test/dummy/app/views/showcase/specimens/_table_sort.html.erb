@@ -1,0 +1,14 @@
+<%= lc_table label: "Study cards" do |table| %>
+  <thead>
+    <tr>
+      <%= table.sort "Card", :front %>
+      <%= table.sort "Due", :due, default: :asc %>
+      <%= table.sort "Ease", :ease, class: "text-end" %>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">猫 · cat</th><td>Today</td><td class="text-end tabular-nums">2.1</td></tr>
+    <tr><th scope="row">犬 · dog</th><td>Tomorrow</td><td class="text-end tabular-nums">2.6</td></tr>
+    <tr><th scope="row">鳥 · bird</th><td>In 4 days</td><td class="text-end tabular-nums">2.4</td></tr>
+  </tbody>
+<% end %>

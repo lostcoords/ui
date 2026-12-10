@@ -290,6 +290,80 @@ module Lostcoords::Ui
       def trigger(**attributes, &block) = super
     end
 
+    # The parts of lc_table. Sorting is the server's: a sort header links to the page with the
+    # request's own query and the column's sort. Selection is the browser's: each row's checkbox
+    # belongs to the actions bar's form (form=), so a submit button there sends the selected values.
+    class Table < Base
+      attr_reader :id, :checked, :selectable, :rendered_actions
+
+      def initialize(view, id, sort:, select_name:)
+        super(view)
+        @id = id
+        @sort_param, @direction_param, @page_param = sort
+        @select_name = select_name
+        @checked = 0
+        @selectable = false
+      end
+
+      # A column header that links to the page sorted by key: ascending first, and the other way
+      # while it is the sort. The sorted column has aria-sort and an arrow.
+      def sort(label, key, **options)
+        Lostcoords::Ui::Table.parse(options, :sort) => [ { default: }, attributes ]
+        view.send(:lc_label!, label, :label)
+        direction = current_direction(key.to_s, default)
+        query = view.request&.query_parameters.to_h.except(*[ @page_param ].compact)
+        query = query.merge(@sort_param => key.to_s, @direction_param => (direction == :asc ? "desc" : "asc"))
+        icon = { asc: "arrow-up", desc: "arrow-down" }.fetch(direction, "chevron-up-down")
+        link = view.link_to("#{view.request&.path}?#{query.to_query}", data: { slot: "table-sort" }) do
+          view.safe_join([ view.tag.span(label), view.lc_icon(icon, variant: :micro) ])
+        end
+        aria_sort = { asc: "ascending", desc: "descending" }[direction]
+        view.tag.th(link, **attrs({ scope: "col", aria: { sort: aria_sort } }, attributes))
+      end
+
+      # The header cell whose checkbox selects every row that shows, and clears them all once they
+      # are; it is mixed while some are.
+      def select_all(**attributes)
+        @selectable = true
+        box = { aria: { label: view.send(:lc_t, "lostcoords.ui.table.select_all") }, data: { lc_table_target: "all" } }
+        view.tag.th(view.lc_checkbox(nil, **box), **attrs({ scope: "col", data: { slot: "table-select" } }, attributes))
+      end
+
+      # The cell with a row's checkbox. Shift-click selects the rows between it and the last one.
+      def select(value, **options)
+        Lostcoords::Ui::Table.parse(options, :select) => [ { label:, checked: }, attributes ]
+        view.send(:lc_label!, label, :label)
+        @selectable = true
+        @rows = true
+        @checked += 1 if checked
+        box = { name: @select_name, value: value, checked: checked, unchecked_value: nil, form: ("#{@id}-actions" if @actions),
+          aria: { label: view.send(:lc_t, "lostcoords.ui.table.select", label: label) }, data: { lc_table_target: "row" } }
+        view.tag.td(view.lc_checkbox(nil, **box), **attrs({ data: { slot: "table-select" } }, attributes))
+      end
+
+      # The bar's form, which every row's checkbox belongs to. Call it before the rows: they name
+      # the form. Renders nothing where it is called; the bar follows the table.
+      def actions(url, **attributes, &block)
+        raise ArgumentError, "table actions need a block with the submit buttons" unless block
+        raise ArgumentError, "call table.actions before the rows: each row's checkbox names its form" if @rows
+
+        @selectable = true
+        @actions = true
+        form = attrs({ id: "#{@id}-actions", data: { slot: "table-actions" } }, attributes)
+        @rendered_actions = view.form_with(url: url, **form, &block)
+        nil
+      end
+
+      private
+        def current_direction(key, default)
+          params = view.request&.query_parameters.to_h
+          sorted = params[@sort_param].presence
+          return (default if sorted.nil?) unless sorted == key
+
+          params[@direction_param] == "desc" ? :desc : :asc
+        end
+    end
+
     class DescriptionList < Base
       def item(term, detail = nil, **attributes, &block)
         view.tag.div(**attrs({ data: { slot: "description-item" } }, attributes)) do

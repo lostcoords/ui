@@ -103,3 +103,10 @@ en:
         title: "Keyboard shortcuts"
         then: "then"
         or: "or"
+      table:
+        select_all: "Select all rows"
+        select: "Select %{label}"
+        clear: "Clear selection"
+        selected:
+          one: "%{count} selected"
+          other: "%{count} selected"

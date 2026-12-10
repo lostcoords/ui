@@ -65,6 +65,7 @@ module DocsTheming
     Setting.new("Picker panel", "--lc-picker-panel-width", "22rem", "Width of a picker panel from sm up; size: :lg makes it 28rem"),
     Setting.new("Switch", "--lc-switch-thumb", "var(--background)", "Switch thumb; checked, --primary-foreground"),
     Setting.new("Table", "--lc-table-rule", "var(--border)", "Color of the rules between rows"),
+    Setting.new("Table", "--lc-table-selected", "a faint primary", "Fill of a selected row"),
     Setting.new("Toggle group", "--lc-toggle-selected-bg", "var(--background)", "Fill of the selected segment"),
     Setting.new("Toggle group", "--lc-toggle-selected-shadow", "an edge and a small shadow", "Edge and shadow of the selected segment")
   ].freeze

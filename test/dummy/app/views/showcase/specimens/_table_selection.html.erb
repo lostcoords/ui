@@ -1,0 +1,25 @@
+<%= lc_table label: "Expenses" do |table| %>
+  <% table.actions "/expenses/bulk", method: :patch do %>
+    <%= lc_button "Mark as settled", type: :submit, size: :sm, name: "status", value: "settled" %>
+    <%= lc_button "Delete", type: :submit, size: :sm, variant: :secondary, tone: :destructive, name: "_method", value: "delete" %>
+  <% end %>
+  <thead>
+    <tr>
+      <%= table.select_all %>
+      <th scope="col">Expense</th>
+      <th scope="col">Paid by</th>
+      <th scope="col" class="text-end">Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% [ [ 101, "Groceries", "Aiko", "¥4,280" ], [ 102, "Train tickets", "Ben", "¥2,640" ], [ 103, "Dinner", "Aiko", "¥9,800" ],
+         [ 104, "Museum", "Chika", "¥3,000" ], [ 105, "Coffee", "Ben", "¥1,120" ] ].each do |id, title, payer, amount| %>
+      <tr>
+        <%= table.select id, label: title %>
+        <th scope="row"><%= title %></th>
+        <td><%= payer %></td>
+        <td class="text-end tabular-nums"><%= amount %></td>
+      </tr>
+    <% end %>
+  </tbody>
+<% end %>

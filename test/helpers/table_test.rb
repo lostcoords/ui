@@ -26,5 +26,134 @@ module Lostcoords::Ui
       assert_nil html.at_css("[role=region]")
       assert_equal %w[lc-table Totals], html.at_css("table").then { |table| [ table["class"], table["aria-label"] ] }
     end
+
+    test "a table without selection has no wrapper or controller" do
+      html = render('<%= lc_table(label: "Totals") do |table| %><thead><tr><%= table.sort "Name", :name %></tr></thead><% end %>')
+
+      assert_nil html.at_css("[data-controller]")
+      assert_equal "table-scroll", html.children.first["data-slot"]
+    end
+
+    SORTED = <<~ERB
+      <%= lc_table(label: "Expenses") do |table| %>
+        <thead><tr><%= table.sort "Date", :date, default: :desc %><%= table.sort "Amount", :amount, class: "text-end" %></tr></thead>
+      <% end %>
+    ERB
+
+    test "a sort header links to the page in its column's order, from the request's own query" do
+      headers = sorted("/expenses", "q=lunch&page=3&sort=amount&direction=asc").css("th")
+      date, amount = headers.map { |th| th.at_css("a[data-slot=table-sort]") }
+
+      assert_equal [ nil, "ascending" ], headers.map { |th| th["aria-sort"] }
+      assert_equal "col", headers.first["scope"]
+      assert_includes headers.last["class"], "text-end"
+      assert_equal({ "q" => "lunch", "sort" => "date", "direction" => "asc" }, query(date["href"]))
+      assert_equal({ "q" => "lunch", "sort" => "amount", "direction" => "desc" }, query(amount["href"]))
+      assert date["href"].start_with?("/expenses?"), "a sort link keeps the page's path"
+      assert_equal "Date", date.text.strip
+      assert date.at_css("svg[aria-hidden=true]"), "the arrow is decoration; aria-sort says the order"
+    end
+
+    test "the column sorted descending links to ascending, and default: marks the order the page has without a sort" do
+      headers = sorted("/expenses", "sort=amount&direction=desc").css("th")
+      assert_equal [ nil, "descending" ], headers.map { |th| th["aria-sort"] }
+      assert_equal "asc", query(headers.last.at_css("a")["href"])["direction"]
+
+      headers = sorted("/expenses", "").css("th")
+      assert_equal [ "descending", nil ], headers.map { |th| th["aria-sort"] }
+      assert_equal "asc", query(headers.first.at_css("a")["href"])["direction"]
+    end
+
+    test "the parameter names are the table's to choose, and page_param: nil keeps the page" do
+      erb = '<%= lc_table(label: "Cards", sort_param: :order, direction_param: :dir, page_param: nil) do |table| %><tr><%= table.sort "Due", :due %></tr><% end %>'
+      link = render_with_request("/cards", "order=due&dir=asc&page=2", erb).at_css("th")
+
+      assert_equal "ascending", link["aria-sort"]
+      assert_equal({ "order" => "due", "dir" => "desc", "page" => "2" }, query(link.at_css("a")["href"]))
+    end
+
+    SELECTABLE = <<~ERB
+      <%= lc_table(label: "Expenses") do |table| %>
+        <% table.actions "/expenses/bulk", method: :patch do %><%= lc_button "Mark paid", type: :submit %><% end %>
+        <thead><tr><%= table.select_all %><th scope="col">Title</th></tr></thead>
+        <tbody>
+          <tr><%= table.select 7, label: "Lunch" %><td>Lunch</td></tr>
+          <tr><%= table.select 8, label: "Train", checked: true %><td>Train</td></tr>
+        </tbody>
+      <% end %>
+    ERB
+
+    test "a selectable table sits with its bar in one lc-table controller, and each row's checkbox belongs to the bar's form" do
+      html = render(SELECTABLE)
+      root = html.children.first
+      boxes = html.css("td[data-slot=table-select] input[type=checkbox]")
+      form = html.at_css("form[data-slot=table-actions]")
+
+      assert_equal [ "table-selection", "lc-table" ], [ root["data-slot"], root["data-controller"] ]
+      assert_includes root["data-action"], "keydown->lc-table#key"
+      assert_equal "%{count} selected", root["data-lc-table-other-value"]
+      assert_equal [ "table-scroll", "table-bar", "table-status" ], root.element_children.map { |child| child["data-slot"] }
+      assert_equal 1, html.css("[data-controller]").size, "one controller, never one per row"
+      assert_equal %w[ids[] ids[]], boxes.map { |box| box["name"] }
+      assert_equal %w[7 8], boxes.map { |box| box["value"] }
+      assert_equal [ form["id"] ] * 2, boxes.map { |box| box["form"] }
+      assert_equal [ "Select Lunch", "Select Train" ], boxes.map { |box| box["aria-label"] }
+      assert_equal [ nil, "checked" ], boxes.map { |box| box["checked"] }
+      assert_nil html.at_css("input[type=hidden][name='ids[]']"), "an unchecked row sends nothing"
+      assert_equal [ "/expenses/bulk", "patch" ], [ form["action"], form.at_css("input[name=_method]")["value"] ]
+      assert form.at_css("button[type=submit]")
+    end
+
+    test "the header checkbox selects all, and the bar opens with the server's count" do
+      html = render(SELECTABLE)
+      all = html.at_css("th[data-slot=table-select] input[type=checkbox]")
+      bar = html.at_css("[data-slot=table-bar]")
+      status = html.at_css("[data-slot=table-status]")
+
+      assert_equal [ "Select all rows", "all", nil ], [ all["aria-label"], all["data-lc-table-target"], all["name"] ]
+      assert_nil bar["hidden"], "a row rendered selected shows the bar"
+      assert_equal [ "group", "1 selected" ], [ bar["role"], bar.at_css("##{bar['aria-labelledby']}").text ]
+      assert bar.at_css("button[aria-label='Clear selection'][data-action='lc-table#clear']")
+      assert_equal [ "status", "" ], [ status["role"], status.text ]
+
+      assert render(SELECTABLE.sub(", checked: true", "")).at_css("[data-slot=table-bar][hidden]"), "with nothing selected the bar waits hidden"
+    end
+
+    test "without actions the checkboxes belong to the form around the table, and select_name: names them" do
+      html = render('<%= lc_table(label: "Cards", select_name: "card_ids[]") do |table| %><tr><%= table.select 3, label: "犬" %></tr><% end %>')
+      box = html.at_css("input[type=checkbox]")
+
+      assert_equal [ "card_ids[]", nil ], [ box["name"], box["form"] ]
+      assert_nil html.at_css("form")
+      assert html.at_css("[data-slot=table-bar] [data-slot=table-count]")
+    end
+
+    test "actions come before the rows, a row needs a label, and a selectable table needs a name for its ids" do
+      assert_raises(ArgumentError) { view.lc_table(label: "X") { |table| table.select(1, label: "One") + table.actions("/x") { "" }.to_s } }
+      assert_raises(ArgumentError) { view.lc_table(label: "X") { |table| table.select(1) } }
+      assert_raises(ArgumentError) { view.lc_table(scroll: false) { |table| table.select(1, label: "One") } }
+
+      html = fragment(view.lc_table(scroll: false, id: "cards") { |table| table.select(1, label: "One") })
+      assert_equal "cards-count", html.at_css("[data-slot=table-count]")["id"]
+    end
+
+    test "labels and counts follow the locale" do
+      html = I18n.with_locale(:ja) { render(SELECTABLE) }
+
+      assert_equal "すべての行を選択", html.at_css("[data-lc-table-target=all]")["aria-label"]
+      assert_equal "Lunchを選択", html.at_css("[data-lc-table-target=row]")["aria-label"]
+      assert_equal "1件を選択中", html.at_css("[data-slot=table-count]").text
+    end
+
+    private
+      def sorted(path, query_string) = render_with_request(path, query_string, SORTED)
+
+      def render_with_request(path, query_string, erb)
+        controller = ApplicationController.new
+        controller.request = ActionDispatch::TestRequest.create("PATH_INFO" => path, "QUERY_STRING" => query_string)
+        fragment(controller.view_context.render(inline: erb))
+      end
+
+      def query(href) = Rack::Utils.parse_query(URI(href).query)
   end
 end

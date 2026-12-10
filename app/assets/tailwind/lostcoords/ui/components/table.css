@@ -14,6 +14,7 @@
 
   .lc-table {
     --lc-table-rule: var(--border);
+    --lc-table-selected: color-mix(in oklab, var(--primary) 8%, transparent);
 
     inline-size: 100%;
     border-collapse: collapse;
@@ -65,6 +66,98 @@
       padding: 0 --theme(--spacing-content inline) --theme(--spacing-heading inline);
       color: var(--muted-foreground);
       text-align: start;
+    }
+
+    /* A sort header is a link to the page in that order. The sorted column reads in full ink, its
+       arrow says which way; the others show a faint up-and-down mark. */
+    & th[aria-sort] { color: var(--foreground); }
+
+    & [data-slot="table-sort"] {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: --spacing(1);
+      border-radius: --theme(--radius-sm inline);
+      color: inherit;
+      font-weight: inherit;
+      text-decoration: none;
+      transition: color var(--lc-motion-quick) var(--lc-ease-out);
+
+      @apply lc-target;
+
+      &:hover { color: var(--foreground); }
+      &:focus-visible { @apply lc-focus-ring-inset; }
+
+      & > .lc-icon {
+        flex: none;
+        inline-size: --spacing(4);
+        block-size: --spacing(4);
+      }
+    }
+
+    & th:not([aria-sort]) > [data-slot="table-sort"] > .lc-icon { opacity: 0.5; }
+
+    /* The checkbox column takes only the checkbox's room; its label is the target. Shift-click
+       selects rows, not the text between them. */
+    & [data-slot="table-select"] {
+      inline-size: var(--spacing-control-sm);
+      padding-block: 0;
+      padding-inline-end: 0;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    /* data-lc-selected is set by the lc-table controller from the row's checkbox. */
+    & tbody tr[data-lc-selected] {
+      background: var(--lc-table-selected);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+
+  /* The bar floats at the bottom of the screen while the table is on it, above a dock and the
+     home indicator, and comes to rest under the table. */
+  .lc-table-bar {
+    position: sticky;
+    inset-block-end: max(--spacing(3), env(safe-area-inset-bottom), var(--lc-dock-room, 0rem));
+    z-index: var(--z-index-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --spacing(2);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-start: --spacing(3);
+    margin-inline: auto;
+    padding-block: --spacing(1);
+    padding-inline: --spacing(4) --spacing(1);
+    opacity: 1;
+    translate: none;
+    transition: opacity var(--lc-motion-quick) var(--lc-ease-out), translate var(--lc-motion-quick) var(--lc-ease-out);
+
+    @apply text-small;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 --spacing(2);
+    }
+
+    &[hidden] { display: none; }
+
+    & > [data-slot="table-count"] {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    & > [data-slot="table-actions"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: --spacing(2);
     }
   }
 }
