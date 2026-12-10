@@ -103,17 +103,22 @@ module SizeBudget
       { "modules" => modules.values.sum(Size.new(0, 0)), "index" => closure("lostcoords/ui/index", modules), "controllers" => controllers, "each" => modules }
     end
 
-    # A module and every kit module it imports, each served as its own file.
+    # A module and every kit module it imports statically, each served as its own file: what the
+    # browser downloads before the module runs. A module that import() loads is paid for only when
+    # that line runs, so it counts in its own entry and not in its importer's.
     def closure(name, modules) = reach(name, modules).sum(Size.new(0, 0)) { |reached| modules.fetch(reached) }
+
+    STATIC_IMPORT = %r{(?:\bfrom\s*|^\s*import\s+)"(lostcoords/ui/[^"]+)"}
+    DYNAMIC_IMPORT = %r{\bimport\(\s*"(lostcoords/ui/[^"]+)"}
 
     def reach(name, modules, seen = Set.new)
       return seen unless seen.add?(name)
 
-      File.read("#{JAVASCRIPT}/#{name}.js").scan(%r{(?:from|import)\s*\(?\s*"(lostcoords/ui/[^"]+)"}).flatten.each do |imported|
-        imported = imported.delete_suffix(".js")
+      source = File.read("#{JAVASCRIPT}/#{name}.js")
+      (source.scan(STATIC_IMPORT) + source.scan(DYNAMIC_IMPORT)).flatten.map { it.delete_suffix(".js") }.each do |imported|
         abort("#{name} imports #{imported}, which is no module in #{JAVASCRIPT}") unless modules.key?(imported)
-        reach(imported, modules, seen)
       end
+      source.scan(STATIC_IMPORT).flatten.each { |imported| reach(imported.delete_suffix(".js"), modules, seen) }
       seen
     end
 
