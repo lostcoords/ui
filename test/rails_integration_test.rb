@@ -137,3 +137,19 @@ class AllowBrowserIntegrationTest < ActiveSupport::TestCase
     assert_equal Lostcoords::Ui::BROWSERS, Lostcoords::Ui::Contract.to_h[:browsers]
   end
 end
+
+# lc_infinite_scroll's next page, asked for by the list's frame: the controller can tell
+# (lc_infinite_scroll_page?) and answer with only the list.
+class InfiniteScrollPageIntegrationTest < ActionDispatch::IntegrationTest
+  test "the list's own request gets only the list, and any other request the page" do
+    get "/examples/changelog/2", headers: { "Turbo-Frame" => "changelog-next" }
+
+    assert_response :success
+    assert_no_match(/<html/, response.body)
+    assert_select "#changelog > [data-slot=infinite-scroll-items] > li", 8
+    assert_select "#changelog > turbo-frame#changelog-next[src='/examples/changelog/3']", 1
+
+    get "/examples/changelog/2"
+    assert_match(/<html/, response.body)
+  end
+end

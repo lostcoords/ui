@@ -114,7 +114,8 @@ module Showcase
       Section.new(:table, "Table", "Native tables with clear headers and subtle row dividers, headers that link to the page sorted by their column, and rows to select for a bulk action.", [
         Example.new(:table, "Records", :bare),
         Example.new(:table_sort, "Sort links", :bare),
-        Example.new(:table_selection, "Row selection and bulk actions", :bare)
+        Example.new(:table_selection, "Row selection and bulk actions", :bare),
+        Example.new(:table_matching, "Every matching row, a one-way sort and the scroller's attributes", :bare)
       ]),
       Section.new(:empty_state, "Empty state", "A starting point when there is no content yet.", [
         Example.new(:empty_state, "Empty state", :panel),
@@ -305,10 +306,12 @@ module Showcase
       Section.new(:lazy_frame, "Lazy frame", "A part of the page that loads as it reaches the screen, with a skeleton until then, and can reload on a timer.", [
         Example.new(:lazy_frame, "Loads as it comes into view", :panel),
         Example.new(:lazy_frame_error, "When it can't load", :panel),
-        Example.new(:poll, "Reloaded every 15 seconds", :panel)
+        Example.new(:poll, "Reloaded every 15 seconds", :panel),
+        Example.new(:poll_until, "Polled until the answer is done", :panel)
       ]),
       Section.new(:infinite_scroll, "Infinite scroll", "A list that adds its next page as the reader reaches its end.", [
-        Example.new(:infinite_scroll, "Pages of release notes", :bare)
+        Example.new(:infinite_scroll, "Pages of release notes", :bare),
+        Example.new(:infinite_scroll_manual, "Loads when asked, then as the reader scrolls", :bare)
       ]),
       Section.new(:stepper, "Stepper", "Where a person is in a sequence of steps, and a form split into steps that checks each one before the next.", [
         Example.new(:stepper, "Steps done, current and upcoming", :panel),
@@ -316,7 +319,8 @@ module Showcase
       ], %i[lc_stepper lc_form_steps]),
       Section.new(:reorder, "Reorder", "A list put in order by dragging a row's handle or from the keyboard, sent as the form's hidden fields.", [
         Example.new(:reorder, "Drag a handle, or move from the keyboard", :panel),
-        Example.new(:reorder_scroll, "A long list that scrolls while a row is dragged", :panel)
+        Example.new(:reorder_scroll, "A long list that scrolls while a row is dragged", :panel),
+        Example.new(:reorder_rows, "Rows of your own with their own forms, and chips in a row", :panel)
       ]),
       Section.new(:avatar_upload, "Avatar upload", "A person's photo: pick or drop one, crop it in the avatar's shape, and upload the crop.", [
         Example.new(:avatar_upload, "Pick, crop and preview", :panel),

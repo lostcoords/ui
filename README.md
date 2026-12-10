@@ -409,6 +409,30 @@ position| … }`. `submit: true` submits that form through Turbo after each move
 order goes with the form's own submit. A move dispatches `lc-reorder:change` with `{ item, from,
 to, order }`.
 
+```erb
+<%= lc_reorder id: "dictionaries", label: "Dictionaries", name: "dictionary_ids[]", url: dictionary_order_path do |list| %>
+  <% @dictionaries.each do |dictionary| %>
+    <%= list.item dictionary.title, value: dictionary.id do %>
+      <div class="flex items-center gap-related">
+        <%= list.handle %> <%= dictionary.title %>
+        <%= lc_button_to "Remove", dictionary_path(dictionary), method: :delete, variant: :ghost, size: :sm %>
+      </div>
+      <%= lc_reorder id: "dictionary-#{dictionary.id}-languages", label: "Languages", name: "languages[]",
+            url: dictionary_languages_path(dictionary), orientation: :horizontal do |chips| %>
+        <% dictionary.languages.each { |language| chips.item language.name, value: language.code } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+```
+
+`url:` sends the order from a hidden form of the list's own after each move (`method:`, `:patch`
+unless given), so the list needs no form around it and its rows can hold forms of their own. An
+item whose block calls `list.handle` is a row of your own, with the handle where you put it.
+`orientation: :horizontal` lays the items along a line that wraps, as chips: the left and right
+arrows move them (flipped in right-to-left text), and a drag follows the pointer both ways. A list
+can sit in another's row; each moves and sends only its own items.
+
 ### The emoji picker
 
 ```erb
@@ -674,7 +698,8 @@ searches one again, and Clear forgets them.
   request's own query plus `sort=amount&direction=asc`, or `desc` while that column is the sort. The
   sorted column has `aria-sort` and an arrow. `default:` marks the column the page is sorted by when
   the request names none, and `first: :desc` has a column ask for descending first, for dates and
-  amounts. The link drops `page`, so a new order starts on its first page.
+  amounts. `direction: :desc` sorts a column one way only: every press asks for that order. The
+  link drops `page`, so a new order starts on its first page.
   `sort_param:`, `direction_param:` and `page_param:` rename the parameters.
 - **Selection is the browser's.** `table.select_all` and `table.select` put a checkbox in the header
   and in each row. A selected row has `data-lc-selected`. The header checkbox selects every row that
@@ -685,9 +710,16 @@ searches one again, and Clear forgets them.
   checkbox belongs to that form (`form=`) under `select_name:` (`ids[]`), so a submit button sends
   the selected ids with its own name and value. Call `table.actions` before the rows. Without it,
   the checkboxes belong to the form around the table.
+- **Every matching row.** `table.select_all matching: @pagy.count` says how many rows match across
+  every page. Once every row shown is selected and more match, the bar offers "Select all 248", a
+  toggle (`aria-pressed`) that enables a hidden field, `all_matching=true` (`matching_name:`), in the
+  actions form, and makes the count read "All 248 selected". Clearing a row turns it off. The
+  server reads `params[:all_matching]` and acts on the whole query, not only `ids[]`.
 - One `lc-table` controller serves the whole table. It keeps the selection by value through a Turbo
   morph or a stream that adds or replaces rows, and drops a row that leaves. A choice dispatches
-  `lc-table:change` with `{ values }`.
+  `lc-table:change` with `{ values, matching }`.
+- `scroll_attributes:` takes HTML attributes for the region that scrolls, such as a border or a
+  `max-height` class.
 
 ### Hotkeys
 
@@ -781,6 +813,21 @@ takes the new first page and keeps the pages loaded after it, so an item added a
 without losing the reader's place. Give each item an id, such as `dom_id(place)`: an item the new
 first page already holds is not shown twice.
 
+```ruby
+def index
+  @pagy, @places = pagy(Place.order(:name))
+  render partial: "places/list" if lc_infinite_scroll_page?("places")
+end
+```
+
+The next page arrives in a frame the kit names for the list, so a controller asks
+`lc_infinite_scroll_page?("places")` (in every controller and view) rather than matching that name.
+The page number is in `params[:page]`, or the parameter `page_param:` names. The answer can be the
+whole page or only the list, the same `lc_infinite_scroll` call with this page's items, plus any
+`<turbo-stream>` actions, which run once the items are in (a count above the list, say). An empty
+answer (`head :no_content`) ends the list. `start: :manual` waits for a press on "Load more" before
+the first page after this one; every page after that loads as the reader reaches it.
+
 ```erb
 <%= turbo_frame_tag "build", src: build_path, refresh: :morph, data: { lc_poll: "15s" } %>
 ```
@@ -790,6 +837,18 @@ reloads that often, all from one timer. It waits while the tab is hidden, the br
 modal dialog is open over it, or it holds an open dialog, an open popover or the field the person
 is typing in, and reloads once when that ends. With `refresh: :morph`, what it holds keeps its focus
 and state.
+
+```erb
+<%= turbo_frame_tag "import", src: import_path(@import), refresh: :morph do %>
+  <%= tag.p @import.status, data: { lc_poll: ("5s" unless @import.finished?) } %>
+<% end %>
+```
+
+`data-lc-poll` can also sit on an element inside the frame, where the answer renders it: the frame
+polls while its content holds one and stops once an answer leaves it out, as when an import has
+finished. A reload that fails raises no request-failure toast; each failure in a row doubles the wait,
+up to 16 times the interval, and an answer resets it. An answer that redirected to a page without
+the frame (a sign-in, a record that is gone) becomes a visit to that page.
 
 ### View transitions
 
@@ -812,8 +871,10 @@ once the visit ends. Nothing patches the DOM.
 
 `Lostcoords::Ui::Contract.to_h` lists what an app may hook into: the classes and utilities, part
 slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events, and the JavaScript
-modules and exports an app may import (see [JavaScript API](#javascript-api)), and under
-`browsers` the browsers the kit supports (`Lostcoords::Ui::BROWSERS`). Each component
+modules and exports an app may import (see [JavaScript API](#javascript-api)), under `requests`
+the methods every controller and view has for the kit's own requests (`lc_infinite_scroll_page?`,
+`lc_validating?`, `lc_touched_fields`), and under `browsers` the browsers the kit supports
+(`Lostcoords::Ui::BROWSERS`). Each component
 declares its own, a test holds the declarations to the names the source uses, and the list is
 published at [ui.lostcoords.com/contract.json](https://ui.lostcoords.com/contract.json). Every
 `--lc-*` variable in it has a row in the theming guide; the kit's own working values are named

@@ -198,3 +198,103 @@ test.describe("reorder by touch", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
   })
 })
+
+// The dictionaries example (#example-2): rows of the page's own, each with a Remove form, the
+// order sent from the list's own form (url:); Jitendex's and KANJIDIC's rows hold a line of
+// language chips that reorder on their own.
+test.describe("reorder rows of your own, and chips inside them", () => {
+  const dictionaries = (page) => page.locator("#example-2 .lc-reorder").first()
+  const languages = (page, slug) => page.locator(`#example-2 [id$="-${slug}-languages"]`)
+  // A list's own fields, not those of a list inside it.
+  const own = (list) =>
+    list.evaluate((root) =>
+      [...root.querySelectorAll("[data-slot=reorder-value]")]
+        .filter((input) => input.closest(".lc-reorder") === root)
+        .map((input) => input.value),
+    )
+  // What the list's own form sends when a move submits it; the docs page goes nowhere.
+  const sent = (page) =>
+    page.evaluate(() => {
+      window.sent = []
+      document.addEventListener(
+        "submit",
+        (event) => {
+          event.preventDefault()
+          window.sent.push({ form: event.target.id, data: [...new FormData(event.target)] })
+        },
+        true,
+      )
+    })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/reorder")
+    await dictionaries(page).scrollIntoViewIfNeeded()
+  })
+
+  test("a row moves from the keyboard and its list's own form sends the order, without the chips' fields", async ({
+    page,
+  }) => {
+    const list = dictionaries(page)
+    await sent(page)
+    await handle(list, "Jitendex").focus()
+    await page.keyboard.press("ArrowDown")
+    await expect(handle(list, "KANJIDIC")).toBeFocused()
+    await page.keyboard.press("ArrowUp")
+    await page.keyboard.press("Space")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Space")
+
+    await expect(status(list).last()).toHaveText("Jitendex dropped at position 2 of 3.")
+    expect(await own(list)).toEqual(["kanjidic", "jitendex", "jmnedict"])
+    await expect.poll(() => page.evaluate(() => window.sent.length)).toBe(1)
+    const [{ form, data }] = await page.evaluate(() => window.sent)
+    expect(form).toMatch(/-dictionaries-form$/)
+    const params = new URLSearchParams(data)
+    expect(params.getAll("dictionary_ids[]")).toEqual(["kanjidic", "jitendex", "jmnedict"])
+    expect(params.get("_method")).toBe("patch")
+    expect(params.has("languages[]")).toBe(false)
+    // Each row still holds its own form.
+    await expect(list.getByRole("button", { name: "Remove" })).toHaveCount(3)
+  })
+
+  test("the chips in a row move along their line with the left and right arrows, and only they move", async ({
+    page,
+  }) => {
+    const chips = languages(page, "jitendex")
+    await sent(page)
+    await handle(chips, "French").focus()
+    await page.keyboard.press("ArrowLeft")
+    await expect(handle(chips, "English")).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("Space")
+    await expect(status(chips)).toHaveText("French picked up. Position 2 of 3.")
+    await page.keyboard.press("ArrowRight")
+    await expect(status(chips)).toHaveText("French moved to position 3 of 3.")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Space")
+
+    expect(await own(chips)).toEqual(["english", "german", "french"])
+    expect(await own(dictionaries(page))).toEqual(["jitendex", "kanjidic", "jmnedict"])
+    await expect(dictionaries(page)).not.toHaveAttribute("data-holding")
+    await expect
+      .poll(() => page.evaluate(() => window.sent.map(({ form }) => form)))
+      .toEqual([expect.stringMatching(/-jitendex-languages-form$/)])
+  })
+
+  test("a chip dragged along its line lands where it is let go", async ({ page }) => {
+    const chips = languages(page, "jitendex")
+    const from = await handle(chips, "English").boundingBox()
+    const target = await chips.locator("[data-slot=reorder-item]").nth(2).boundingBox()
+    const y = from.y + from.height / 2
+    await page.mouse.move(from.x + from.width / 2, y)
+    await page.mouse.down()
+    await page.mouse.move(target.x + target.width * 0.7, y, { steps: 12 })
+    await expect(chips).toHaveAttribute("data-dragging", "")
+    await page.mouse.up()
+
+    expect(await own(chips)).toEqual(["french", "german", "english"])
+    await expect(status(chips)).toHaveText("English dropped at position 3 of 3.")
+    expect(await own(dictionaries(page))).toEqual(["jitendex", "kanjidic", "jmnedict"])
+    await expect(dictionaries(page)).not.toHaveAttribute("data-dragging")
+  })
+})

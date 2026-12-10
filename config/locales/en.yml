@@ -162,6 +162,8 @@ en:
         select_all: "Select all rows"
         select: "Select %{label}"
         clear: "Clear selection"
+        matching: "Select all %{count}"
+        all_selected: "All %{count} selected"
         selected:
           one: "%{count} selected"
           other: "%{count} selected"

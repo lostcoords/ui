@@ -5,27 +5,40 @@ import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 // between reloads. A frame with refresh="morph" morphs its new content in, so what it holds keeps
 // its focus and state.
 //
+// data-lc-poll can also sit on an element inside the frame, as part of what the frame's answer
+// renders: the frame polls while its content holds one, and stops when an answer leaves it out (an
+// import that has finished). A frame render replaces the frame's children and never its own
+// attributes, so only a marker inside it can come and go with the answer.
+//
 // A frame due while a reload would get in the way waits, and reloads once when the reason ends,
 // however many reloads it missed:
 // - the tab is hidden, or the browser is offline;
 // - a modal dialog is open and the frame is behind it;
 // - the frame holds an open dialog or popover, or the focused form field (the person is typing).
 //
-// A reload that fails leaves the frame as it was and raises no request-failure toast: the next one
-// tries again.
+// A reload that fails leaves the frame as it was and raises no request-failure toast. Each failure
+// in a row doubles the wait before the next, up to 16 times the interval; an answer resets it. An
+// answer that redirected to a page without the frame (a sign-in, or the record it showed is done)
+// becomes a visit to that page, as Turbo's own frame-missing does; any other answer without the
+// frame counts as a failure.
 //
 // A frame's first reload is one interval after it appears. A frame still loading counts as
 // reloaded. Frames are found when Turbo renders: a visit, a frame load, a morph or a stream.
 // `import "lostcoords/ui"` loads this and calls startPolling; calling it again does nothing.
 
-const POLLED = "turbo-frame[data-lc-poll]"
+const MARKER = "[data-lc-poll]"
 // Reloading more often than this is a mistake in the interval.
 const SHORTEST = 1000
 const UNITS = { ms: 1, s: 1000, m: 60_000 }
+// Failures in a row past this don't lengthen the wait: 2 ** 4 is 16 times the interval.
+const BACKOFF = 4
 const EDITING = "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
 
-// Per polled frame: its interval in milliseconds and when it is due, by performance.now().
+// Per polled frame: its interval in milliseconds, when it is due, by performance.now(), and its
+// failures in a row.
 const polls = new WeakMap()
+// The frames the last look found, so a frame that stops polling forgets when it was due.
+let polled = new Set()
 let timer = null
 let started = false
 
@@ -48,8 +61,24 @@ export function startPolling() {
   document.addEventListener("close", soon, true)
   document.addEventListener("toggle", soon, true)
   document.addEventListener("lc-request:failed", (event) => {
-    if (event.target.matches?.(POLLED)) event.preventDefault()
+    if (polls.has(event.target)) event.preventDefault()
   })
+  // Each request settles once: a failed answer or no answer at all, an answer without the frame,
+  // or the frame rendered. A successful answer can still lack the frame, so it settles on render.
+  document.addEventListener("turbo:before-fetch-request", ({ target }) => {
+    const poll = polls.get(target)
+    if (poll) poll.settled = false
+  })
+  document.addEventListener("turbo:before-fetch-response", ({ target, detail }) => {
+    if (polls.has(target) && !detail.fetchResponse.succeeded) settle(target, false)
+  })
+  document.addEventListener("turbo:fetch-request-error", ({ target }) => {
+    if (polls.has(target)) settle(target, false)
+  })
+  document.addEventListener("turbo:frame-load", ({ target }) => {
+    if (polls.has(target)) settle(target, true)
+  })
+  document.addEventListener("turbo:frame-missing", missing)
   document.addEventListener("turbo:before-stream-render", (event) => {
     const render = event.detail.render
     event.detail.render = async (stream) => {
@@ -70,30 +99,74 @@ function soon() {
 function tick() {
   clearTimeout(timer)
   timer = null
+  const frames = pollingFrames()
+  for (const frame of polled) if (!frames.has(frame)) polls.delete(frame)
+  polled = new Set(frames.keys())
   if (document.hidden || !navigator.onLine) return
 
   const now = performance.now()
   const modal = topModalElement()
   let next = Number.POSITIVE_INFINITY
-  for (const frame of document.querySelectorAll(POLLED)) {
-    const every = interval(frame.dataset.lcPoll)
-    if (!every) continue
+  for (const [frame, every] of frames) {
     let poll = polls.get(frame)
-    if (poll?.every !== every) polls.set(frame, (poll = { every, due: now + every }))
+    if (poll?.every !== every)
+      polls.set(frame, (poll = { every, due: now + every, failures: 0, settled: true }))
     if (poll.due <= now) {
       // It waits for the event that ends the pause, and isn't counted here.
       if (paused(frame, modal)) continue
       if (!frame.hasAttribute("busy")) reload(frame)
-      poll.due = now + every
+      poll.due = now + wait(poll)
     }
     next = Math.min(next, poll.due)
   }
   if (Number.isFinite(next)) timer = setTimeout(tick, next - now)
 }
 
+// Each polled frame and its interval: its own data-lc-poll, or else the first marker it holds that
+// is its own rather than a frame's inside it.
+function pollingFrames() {
+  const frames = new Map()
+  for (const element of document.querySelectorAll(MARKER)) {
+    const frame = element.localName === "turbo-frame" ? element : element.closest("turbo-frame")
+    if (!frame || (frames.has(frame) && frame !== element)) continue
+    const every = interval(element.dataset.lcPoll)
+    if (every) frames.set(frame, every)
+  }
+  return frames
+}
+
 function interval(value) {
   const match = value?.trim().match(/^(\d+(?:\.\d+)?)(ms|s|m)$/)
   return match ? Math.max(SHORTEST, Number(match[1]) * UNITS[match[2]]) : 0
+}
+
+function wait({ every, failures }) {
+  return every * 2 ** Math.min(failures, BACKOFF)
+}
+
+// How a reload went: the next is one wait from now.
+function settle(frame, succeeded) {
+  const poll = polls.get(frame)
+  if (poll.settled) return
+  poll.settled = true
+  poll.failures = succeeded ? 0 : poll.failures + 1
+  poll.due = performance.now() + wait(poll)
+  soon()
+}
+
+// A redirect to a page without the frame is where the server sends the reader now; the frame
+// can't show it, so the page goes there. Any other answer without the frame is a failure, and the
+// frame keeps what it showed.
+function missing(event) {
+  const frame = event.target
+  if (!polls.has(frame)) return
+  event.preventDefault()
+  const { response, visit } = event.detail
+  if (response.redirected && response.ok) {
+    polls.delete(frame)
+    polled.delete(frame)
+    visit(response)
+  } else settle(frame, false)
 }
 
 function paused(frame, modal) {

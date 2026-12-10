@@ -6,16 +6,23 @@ import { Controller } from "@hotwired/stimulus"
 // some rows are), and the bar with its count, which a polite status reads out. A morph that renders
 // the rows again, or a stream that adds or replaces one, keeps the selection by value; a row that
 // goes takes its value with it. Shift-click sets the rows between the last one clicked and this one
-// to its state, Escape clears. A choice by the person dispatches lc-table:change with { values }.
+// to its state, Escape clears. A choice by the person dispatches lc-table:change with { values,
+// matching }.
+//
+// A table that knows how many rows match on every page (table.select_all matching:) offers, once
+// every row shown is selected, to select them all: a toggle in the bar (aria-pressed) that turns
+// on a hidden field for the server and makes the count "All 1,234 selected". Clearing any row, the
+// header checkbox or the selection turns it off; a row that arrives meanwhile is selected too.
 const REFRESHES = ["turbo:morph", "turbo:morph-element", "turbo:frame-render"]
 
 export default class extends Controller {
-  static targets = ["row", "all", "bar", "count", "status"]
-  static values = { one: String, other: String }
+  static targets = ["row", "all", "bar", "count", "status", "matching", "matchingField"]
+  static values = { one: String, other: String, all: String, matching: Number }
 
   initialize() {
     this.selected = new Set()
     this.anchor = null
+    this.matchingAll = false
     // A morph or a frame render that reaches the table, from around it or inside it.
     this.refresh = ({ target }) => {
       if (target.contains(this.element) || this.element.contains(target)) this.schedule()
@@ -73,6 +80,7 @@ export default class extends Controller {
       this.mark(box.value, box.checked)
       this.anchor = box
     } else return
+    if (!box.checked) this.matchingAll = false
 
     this.update()
     this.changed()
@@ -89,9 +97,18 @@ export default class extends Controller {
       (this.hasBarTarget && this.barTarget.contains(document.activeElement))
     this.selected.clear()
     this.anchor = null
+    this.matchingAll = false
     this.update()
     this.changed()
     if (focused) (this.hasAllTarget ? this.allTarget : this.rowTargets[0])?.focus()
+  }
+
+  // The bar's "Select all 1,234": on, every matching row; pressed again, the rows shown. The
+  // toggle stays where it is, so focus stays on it.
+  matchAll() {
+    this.matchingAll = !this.matchingAll
+    this.update()
+    this.changed()
   }
 
   mark(value, on) {
@@ -115,6 +132,7 @@ export default class extends Controller {
     let shown = 0
     let shownSelected = 0
     for (const box of this.rowTargets) {
+      if (this.matchingAll && selectable(box)) this.selected.add(box.value)
       const on = this.selected.has(box.value)
       present.add(box.value)
       if (box.checked !== on) box.checked = on
@@ -128,27 +146,45 @@ export default class extends Controller {
     }
     for (const value of this.selected) if (!present.has(value)) this.selected.delete(value)
     const count = this.selected.size
+    const all = shown > 0 && shownSelected === shown
+    if (this.matchingAll && !all) this.matchingAll = false
+    this.updateMatching(all, shown)
 
     if (this.hasAllTarget) {
-      const all = shown > 0 && shownSelected === shown
       if (this.allTarget.checked !== all) this.allTarget.checked = all
       if (this.allTarget.indeterminate !== (count > 0 && !all))
         this.allTarget.indeterminate = count > 0 && !all
       if (this.allTarget.disabled !== (shown === 0)) this.allTarget.disabled = shown === 0
     }
-    const text = (count === 1 ? this.oneValue : this.otherValue).replace("%{count}", count)
+    const text = this.matchingAll
+      ? this.allValue
+      : (count === 1 ? this.oneValue : this.otherValue).replace("%{count}", count)
     if (this.hasCountTarget && this.countTarget.textContent !== text)
       this.countTarget.textContent = text
     if (this.hasBarTarget && this.barTarget.hidden !== (count === 0))
       this.barTarget.hidden = count === 0
-    if (this.hasStatusTarget && count !== this.announced) {
-      this.announced = count
+    const said = this.matchingAll ? -1 : count
+    if (this.hasStatusTarget && said !== this.announced) {
+      this.announced = said
       this.statusTarget.textContent = text
     }
   }
 
+  // The toggle shows while every row shown is selected and more rows match than show; its field
+  // goes with the form only while it is pressed.
+  updateMatching(all, shown) {
+    if (!this.hasMatchingTarget) return
+    const offered = this.matchingAll || (all && this.matchingValue > shown)
+    if (this.matchingTarget.hidden === offered) this.matchingTarget.hidden = !offered
+    const pressed = String(this.matchingAll)
+    if (this.matchingTarget.getAttribute("aria-pressed") !== pressed)
+      this.matchingTarget.setAttribute("aria-pressed", pressed)
+    if (this.hasMatchingFieldTarget && this.matchingFieldTarget.disabled === this.matchingAll)
+      this.matchingFieldTarget.disabled = !this.matchingAll
+  }
+
   changed() {
-    this.dispatch("change", { detail: { values: [...this.selected] } })
+    this.dispatch("change", { detail: { values: [...this.selected], matching: this.matchingAll } })
   }
 
   // The rows a range and the header checkbox reach: enabled, in a row that isn't hidden.

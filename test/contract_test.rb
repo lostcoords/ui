@@ -41,6 +41,17 @@ module Lostcoords::Ui
       assert_equal [], Contract.names("classes" => %w[lc-button])["javascript"]
     end
 
+    # A controller reads the kit's requests through these, and its views have them too.
+    test "each request method the contract lists is every controller's and a view helper" do
+      controller = ApplicationController.new
+      Contract.requests.each do |name|
+        assert controller.respond_to?(name, true), "controllers have no #{name}"
+        assert controller.view_context.respond_to?(name), "views have no #{name}"
+      end
+      assert_includes Contract.names(JSON.parse(Contract.to_json))["requests"], "lc_infinite_scroll_page?"
+      assert_equal [], Contract.names("classes" => %w[lc-button])["requests"]
+    end
+
     test "the docs app uses only what the kit publishes" do
       assert_lc_contract(root: Rails.root, allow: DOCS_OWN)
     end

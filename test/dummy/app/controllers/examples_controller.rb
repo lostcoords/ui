@@ -9,7 +9,11 @@ class ExamplesController < ApplicationController
   def build_status
   end
 
+  # A page of a list asked for by the list itself is only that list, with no layout; the static
+  # export has the whole page, which the list reads the same way.
   def changelog
     raise ActionController::RoutingError, "Not found" unless DocsChangelog.pages.include?(params[:page].to_i)
+
+    render partial: "showcase/specimens/infinite_scroll" if lc_infinite_scroll_page?("changelog")
   end
 end

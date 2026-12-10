@@ -409,6 +409,75 @@ test.describe("infinite scroll", () => {
     expect(new Set(ids).size).toBe(16)
   })
 
+  test("An answer of only the list, with stream actions, appends its items and runs the actions", async ({
+    page,
+  }) => {
+    await page.route("**/examples/changelog/2", async (route) => {
+      const response = await route.fetch()
+      const body = await page.evaluate(
+        (html) => {
+          const parsed = new DOMParser().parseFromString(html, "text/html")
+          return `${parsed.getElementById("changelog").outerHTML}<turbo-stream action="append" target="changelog-extra"><template><p>Loaded by a stream</p></template></turbo-stream>`
+        },
+        await response.text(),
+      )
+      await route.fulfill({ response, body })
+    })
+    await visit(page, "components/infinite_scroll")
+    await page.evaluate(() => {
+      const extra = document.createElement("div")
+      extra.id = "changelog-extra"
+      document.getElementById("changelog").after(extra)
+    })
+    await toEnd(page)
+
+    await expect(items(page)).toHaveCount(16)
+    await expect(page.locator("#changelog-extra")).toHaveText("Loaded by a stream")
+    await expect(more(page)).toHaveAttribute("href", "/examples/changelog/3")
+    await expect(page.locator("turbo-stream")).toHaveCount(0)
+  })
+
+  test("An answer with no content ends the list", async ({ page }) => {
+    await page.route("**/examples/changelog/2", (route) => route.fulfill({ status: 204 }))
+    await visit(page, "components/infinite_scroll")
+    await more(page).focus()
+
+    await expect(page.locator("#changelog-next")).toHaveCount(0)
+    await expect(items(page)).toHaveCount(8)
+    await expect(items(page).last()).toBeFocused()
+    await expect(status(page)).toHaveText("")
+  })
+
+  test.describe("start: :manual", () => {
+    const manual = (page) => page.locator("#release-notes > [data-slot=infinite-scroll-items] > li")
+    const link = (page) => page.locator("#release-notes [data-slot=infinite-scroll-next] > a")
+    const shown = (page) => page.locator("#release-notes-shown")
+
+    test("The first page after waits for a press; the pages after it load as they come into view", async ({
+      page,
+    }) => {
+      const requests = counter(page, /\/examples\/changelog\/\d$/)
+      await visit(page, "components/infinite_scroll")
+      await link(page).scrollIntoViewIfNeeded()
+      await frames(page, 3)
+      expect(requests.count).toBe(0)
+      await expect(manual(page)).toHaveCount(8)
+      await expect(shown(page)).toHaveText("Showing 8 of 20")
+
+      await link(page).focus()
+      await page.keyboard.press("Enter")
+      await expect(manual(page)).toHaveCount(16)
+      await expect(manual(page).nth(8)).toBeFocused()
+      await expect(shown(page)).toHaveText("Showing 16 of 20")
+      await expect(page.locator("#release-notes-next")).not.toHaveAttribute("disabled")
+
+      await page.locator("#release-notes-next").scrollIntoViewIfNeeded()
+      await expect(manual(page)).toHaveCount(20)
+      await expect(shown(page)).toHaveText("Showing 20 of 20")
+      expect(requests.count).toBe(2)
+    })
+  })
+
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false })
 
@@ -529,6 +598,85 @@ test.describe("polling", () => {
     await page.evaluate(() => document.getElementById("poll-modal").close())
     await page.clock.runFor(10)
     await reloaded(page, 2)
+  })
+
+  test("Failures in a row each double the wait, and an answer brings back the interval", async ({
+    page,
+  }) => {
+    await open(page)
+    await reportRequests(page)
+    let answer = (route) => route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
+    await page.route("**/examples/build-status", (route) => answer(route))
+
+    await page.clock.runFor(POLL)
+    await expect.poll(() => requestFailures(page)).toEqual([true])
+    await expect.poll(() => polls(page)).toBe(2)
+    // One failure: twice the interval.
+    await page.clock.runFor(POLL * 2 - 1000)
+    expect(await polls(page)).toBe(2)
+    await page.clock.runFor(1000)
+    await expect.poll(() => polls(page)).toBe(3)
+    await expect.poll(() => requestFailures(page)).toEqual([true, true])
+    // Two: four times.
+    await page.clock.runFor(POLL * 4 - 1000)
+    expect(await polls(page)).toBe(3)
+
+    answer = (route) => route.continue()
+    await page.clock.runFor(1000)
+    await reloaded(page, 4)
+    await page.clock.runFor(POLL)
+    await reloaded(page, 5)
+    await expect(status(page).getByText("Build #128 on main")).toBeVisible()
+  })
+
+  test("A reload redirected to a page without the frame visits that page", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "WebKit's routes can't answer with a redirect")
+    await open(page)
+    await page.route("**/examples/build-status", (route) =>
+      route.fulfill({ status: 303, headers: { location: "/components/button" } }),
+    )
+
+    await page.clock.runFor(POLL)
+    await page.waitForURL(/\/components\/button$/)
+    await expect(page.getByRole("heading", { name: "Button", level: 1 })).toBeVisible()
+  })
+
+  test("A marker inside the frame polls it until an answer leaves the marker out", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.importPolls = 0
+      document.addEventListener("turbo:before-fetch-request", ({ target }) => {
+        if (target.id === "import-status") window.importPolls++
+      })
+    })
+    await page.clock.install()
+    await visit(page, "components/lazy_frame")
+    const frame = page.locator("turbo-frame#import-status")
+    await frame.scrollIntoViewIfNeeded()
+    await expect(frame.getByRole("status")).toHaveText(/Importing Core 2k/)
+    const importPolls = () => page.evaluate(() => window.importPolls)
+    expect(await importPolls()).toBe(0)
+
+    // The frame reloads the page it is on, which now renders it done, without the marker.
+    await page.route("**/components/lazy_frame*", async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replace(
+        /<p([^>]*) role="status" data-lc-poll="30s">[\s\S]*?<\/p>/,
+        "<p$1>Imported 1,204 cards from Core 2k</p>",
+      )
+      await route.fulfill({ response, body })
+    })
+    await page.clock.runFor(30_000)
+    await expect(frame.getByText("Imported 1,204 cards from Core 2k")).toBeVisible()
+    await expect(frame).not.toHaveAttribute("busy")
+    expect(await importPolls()).toBe(1)
+
+    await page.clock.runFor(120_000)
+    expect(await importPolls()).toBe(1)
   })
 
   test("Typing in a field inside it holds it until focus leaves", async ({ page }) => {

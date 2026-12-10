@@ -3,7 +3,10 @@ import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 import {
   edgeSpeed,
+  landingAcross,
+  nearestIndex,
   placeAround,
+  shiftAcross,
   shiftFor,
   slotIndex,
 } from "../../app/javascript/lostcoords/ui/helpers/reorder.js"
@@ -72,5 +75,55 @@ describe("placeAround", () => {
 
   test("staying put moves nothing", () => {
     assert.deepEqual(placeAround(items, 2, 2), {})
+  })
+})
+
+// Chips along a line that wraps: 60px, 100px and 40px wide on the first line, 8px apart, and an
+// 80px one on the second, each 32px tall with 8px between the lines.
+const chips = [
+  { left: 0, top: 0, width: 60, height: 32 },
+  { left: 68, top: 0, width: 100, height: 32 },
+  { left: 176, top: 0, width: 40, height: 32 },
+  { left: 0, top: 40, width: 80, height: 32 },
+]
+
+describe("nearestIndex", () => {
+  test("the item whose centre is nearest, on its line or the next", () => {
+    assert.equal(nearestIndex(chips, 30, 16), 0)
+    assert.equal(nearestIndex(chips, 110, 10), 1)
+    assert.equal(nearestIndex(chips, 230, 16), 2)
+    assert.equal(nearestIndex(chips, 50, 60), 3)
+  })
+})
+
+describe("shiftAcross", () => {
+  test("on the line, the items passed step back by the held item's slot", () => {
+    assert.deepEqual(shiftAcross(1, 0, 2, chips, 68), { x: -68, y: 0 })
+    assert.deepEqual(shiftAcross(2, 0, 2, chips, 68), { x: -68, y: 0 })
+    assert.deepEqual(shiftAcross(0, 2, 0, chips, 48), { x: 48, y: 0 })
+    assert.deepEqual(shiftAcross(2, 0, 1, chips, 68), { x: 0, y: 0 })
+  })
+
+  test("right to left, they step the other way", () => {
+    assert.deepEqual(shiftAcross(1, 0, 2, chips, 68, true), { x: 68, y: 0 })
+    assert.deepEqual(shiftAcross(0, 2, 0, chips, 48, true), { x: -48, y: 0 })
+  })
+
+  test("an item at the start of a line steps onto the line before, into its neighbour's place", () => {
+    assert.deepEqual(shiftAcross(3, 0, 3, chips, 68), { x: 176, y: -40 })
+    assert.deepEqual(shiftAcross(2, 3, 2, chips, 88), { x: -176, y: 40 })
+  })
+})
+
+describe("landingAcross", () => {
+  test("moving on, the held item ends where the item it took the place of ended", () => {
+    assert.deepEqual(landingAcross(0, 2, chips), { left: 156, top: 0 })
+    assert.deepEqual(landingAcross(2, 0, chips), { left: 0, top: 0 })
+    assert.deepEqual(landingAcross(0, 3, chips), { left: 20, top: 40 })
+  })
+
+  test("right to left, it ends at the other side", () => {
+    assert.deepEqual(landingAcross(0, 2, chips, true), { left: 176, top: 0 })
+    assert.deepEqual(landingAcross(2, 0, chips, true), { left: 20, top: 0 })
   })
 })

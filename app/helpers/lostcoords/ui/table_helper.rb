@@ -2,11 +2,12 @@ module Lostcoords::Ui
   module Table
     extend Component
     component classes: %w[lc-table lc-table-bar lc-table-scroll],
-      slots: %w[table table-actions table-bar table-count table-scroll table-select table-selection table-sort table-status],
+      slots: %w[table table-actions table-bar table-count table-matching table-scroll table-select table-selection table-sort table-status],
       variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table], events: %w[lc-table:change]
     argument :block, "The table's rows; it yields a builder for sort links, row selection and the actions bar"
     option :label, "Names the scrolling region; or pass aria: { labelledby: } for a heading on the page"
     option :scroll, "false renders the bare table, for one that always fits", [ true, false ]
+    option :scroll_attributes, "HTML attributes for the region that scrolls, such as class:", default: {}
     option :sort_param, "The query parameter a sort link sets to its column's key", default: "sort"
     option :direction_param, "The query parameter a sort link sets to asc or desc", default: "direction"
     option :page_param, "The query parameter a sort link drops, so the new order starts on its first page; nil keeps it", default: "page", allow_nil: true
@@ -15,6 +16,9 @@ module Lostcoords::Ui
     argument :key, "What the sort parameter says for this column", only: :sort
     option :default, "Marks the column the page is sorted by when the request names no sort, in this direction", %i[asc desc], default: nil, only: :sort
     option :first, "The order a press on the column asks for while it isn't the sort: desc for dates and amounts, newest or largest first", %i[asc desc], default: :asc, only: :sort
+    option :direction, "Sorts the column one way only: every press asks for this order, never the reverse", %i[asc desc], default: nil, only: :sort
+    option :matching, "How many rows match across every page: once every row shown is selected, the bar offers to select them all", [ Integer ], default: nil, only: :select_all
+    option :matching_name, "The hidden field the actions form sends, with the value true, while every matching row is selected", default: "all_matching", only: :select_all
     argument :value, "What the row's checkbox submits, such as the record's id", only: :select
     option :label, "Names the row's checkbox: \"Select <label>\"", required: true, only: :select
     flag :checked, "Starts selected", only: :select
@@ -41,10 +45,11 @@ module Lostcoords::Ui
     # the header and in each row, and table.actions fills the bar that shows while rows are selected.
     # A selectable table sits in a wrapper with the lc-table controller, one per table, never per row.
     def lc_table(**options, &block)
-      Table.parse(options) => [ { label:, scroll:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
+      Table.parse(options) => [ { label:, scroll:, scroll_attributes:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
       attributes = lc_attributes({ class: "lc-table", data: { slot: "table" } }, attributes)
       labelledby = attributes[:aria]&.delete(:labelledby) if scroll
       raise ArgumentError, "a scrolling table needs label: or aria: { labelledby: }" if scroll && label.blank? && labelledby.blank?
+      raise ArgumentError, "scroll_attributes: needs the scrolling region; scroll: false has none" if !scroll && scroll_attributes.present?
 
       id = (attributes[:id] || label&.parameterize.presence || labelledby).to_s
       builder = Parts::Table.new(self, id, sort: [ sort_param.to_s, direction_param.to_s, page_param&.to_s ], select_name: select_name)
@@ -54,7 +59,7 @@ module Lostcoords::Ui
       table = scroll ? tag.table(content, **attributes) : tag.table(content, **lc_attributes(attributes, { aria: { label: label } }))
       if scroll
         region = { class: "lc-table-scroll", role: "region", tabindex: 0, aria: { label: label, labelledby: labelledby }, data: { slot: "table-scroll" } }
-        table = tag.div(table, **region)
+        table = tag.div(table, **lc_attributes(region, scroll_attributes))
       end
       builder.selectable ? lc_table_selection(table, builder) : table
     end
@@ -70,15 +75,29 @@ module Lostcoords::Ui
           data: { slot: "table-bar", lc_table_target: "bar" }) do
           safe_join([
             tag.span(lc_t("lostcoords.ui.table.selected", count: count), id: "#{builder.id}-count", data: { slot: "table-count", lc_table_target: "count" }),
+            lc_table_matching(builder),
             builder.rendered_actions,
             lc_icon_button(lc_t("lostcoords.ui.table.clear"), icon: "x-mark", size: :sm, data: { action: "lc-table#clear" })
           ].compact)
         end
         status = tag.span(class: "lc-sr-only", role: "status", data: { slot: "table-status", lc_table_target: "status" })
+        all = (lc_t("lostcoords.ui.table.all_selected", count: number_with_delimiter(builder.matching)) if builder.matching)
         tag.div(safe_join([ table, bar, status ]), data: {
-          slot: "table-selection", controller: "lc-table", lc_table_one_value: one, lc_table_other_value: other,
-          action: "change->lc-table#change click->lc-table#pick keydown->lc-table#key"
+          slot: "table-selection", controller: "lc-table", lc_table_one_value: one, lc_table_other_value: other, lc_table_all_value: all,
+          lc_table_matching_value: builder.matching, action: "change->lc-table#change click->lc-table#pick keydown->lc-table#key"
         })
+      end
+
+      # "Select all 1,234": a toggle the bar shows once every row on the page is selected and more
+      # rows match, with the hidden field it turns on. The field belongs to the actions form, or the
+      # form around the table.
+      def lc_table_matching(builder)
+        return unless builder.matching
+
+        toggle = lc_button(lc_t("lostcoords.ui.table.matching", count: number_with_delimiter(builder.matching)), variant: :ghost, size: :sm, hidden: true,
+          aria: { pressed: false }, data: { slot: "table-matching", lc_table_target: "matching", action: "lc-table#matchAll" })
+        field = hidden_field_tag(builder.matching_name, true, id: nil, disabled: true, form: builder.actions_form, data: { lc_table_target: "matchingField" })
+        toggle + field
       end
   end
 end

@@ -309,7 +309,7 @@ module Lostcoords::Ui
     # request's own query and the column's sort. Selection is the browser's: each row's checkbox
     # belongs to the actions bar's form (form=), so a submit button there sends the selected values.
     class Table < Base
-      attr_reader :id, :checked, :selectable, :rendered_actions
+      attr_reader :id, :checked, :selectable, :rendered_actions, :matching, :matching_name
 
       def initialize(view, id, sort:, select_name:)
         super(view)
@@ -321,12 +321,13 @@ module Lostcoords::Ui
       end
 
       # A column header that links to the page sorted by key: in first: order (ascending unless
-      # given), and the other way while it is the sort. The sorted column has aria-sort and an arrow.
+      # given), and the other way while it is the sort; with direction:, always in that order. The
+      # sorted column has aria-sort and an arrow.
       def sort(label, key, **options)
-        Lostcoords::Ui::Table.parse(options, :sort) => [ { default:, first: }, attributes ]
+        Lostcoords::Ui::Table.parse(options, :sort) => [ { default:, first:, direction: only }, attributes ]
         view.send(:lc_label!, label, :label)
-        direction = current_direction(key.to_s, default)
-        following = { asc: :desc, desc: :asc }.fetch(direction, first)
+        direction = current_direction(key.to_s, default, only)
+        following = only || { asc: :desc, desc: :asc }.fetch(direction, first)
         query = view.request&.query_parameters.to_h.except(*[ @page_param ].compact)
         query = query.merge(@sort_param => key.to_s, @direction_param => following.to_s)
         icon = { asc: "arrow-up", desc: "arrow-down" }.fetch(direction, "chevron-up-down")
@@ -338,8 +339,14 @@ module Lostcoords::Ui
       end
 
       # The header cell whose checkbox selects every row that shows, and clears them all once they
-      # are; it is mixed while some are.
-      def select_all(**attributes)
+      # are; it is mixed while some are. matching: is how many rows match on every page together:
+      # with every row shown selected, the bar offers to select them all.
+      def select_all(**options)
+        Lostcoords::Ui::Table.parse(options, :select_all) => [ { matching:, matching_name: }, attributes ]
+        raise ArgumentError, "matching: is a count of rows, 0 or more" if matching&.negative?
+
+        @matching = matching
+        @matching_name = matching_name
         @selectable = true
         box = { aria: { label: view.send(:lc_t, "lostcoords.ui.table.select_all") }, data: { lc_table_target: "all" } }
         view.tag.th(view.lc_checkbox(nil, **box), **attrs({ scope: "col", data: { slot: "table-select" } }, attributes))
@@ -352,7 +359,7 @@ module Lostcoords::Ui
         @selectable = true
         @rows = true
         @checked += 1 if checked
-        box = { name: @select_name, value: value, checked: checked, unchecked_value: nil, form: ("#{@id}-actions" if @actions),
+        box = { name: @select_name, value: value, checked: checked, unchecked_value: nil, form: actions_form,
           aria: { label: view.send(:lc_t, "lostcoords.ui.table.select", label: label) }, data: { lc_table_target: "row" } }
         view.tag.td(view.lc_checkbox(nil, **box), **attrs({ data: { slot: "table-select" } }, attributes))
       end
@@ -370,11 +377,16 @@ module Lostcoords::Ui
         nil
       end
 
+      # The id of the bar's form, which the rows' checkboxes name; nil without table.actions.
+      def actions_form = ("#{@id}-actions" if @actions)
+
       private
-        def current_direction(key, default)
+        # A one-way column is sorted its own way whatever the request says.
+        def current_direction(key, default, only)
           params = view.request&.query_parameters.to_h
           sorted = params[@sort_param].presence
           return (default if sorted.nil?) unless sorted == key
+          return only if only
 
           params[@direction_param] == "desc" ? :desc : :asc
         end
@@ -411,21 +423,42 @@ module Lostcoords::Ui
     end
 
     class Reorder < Base
-      Item = Data.define(:title, :value, :subtitle, :icon, :content, :attributes)
+      Item = Data.define(:title, :value, :subtitle, :icon, :content, :row, :attributes)
 
       attr_reader :items
 
-      def initialize(view)
-        super
+      def initialize(view, instructions)
+        super(view)
+        @instructions = instructions
         @items = []
       end
 
-      # Records an item; lc_reorder renders the list after the block.
+      # Records an item; lc_reorder renders the list after the block. A block that calls handle is
+      # the whole row.
       def item(title, **options, &block)
         Lostcoords::Ui::Reorder.parse(options, :item) => [ { value:, subtitle:, icon: }, attributes ]
         view.send(:lc_label!, title, :title)
-        @items << Item.new(title, value, subtitle, icon, (view.capture(&block) if block), attributes)
+        @title, @placed = title, false
+        content = view.capture(&block) if block
+        @items << Item.new(title, value, subtitle, icon, content, @placed, attributes)
         nil
+      ensure
+        @title = nil
+      end
+
+      # The item's handle, where a row of the caller's own puts it: call it inside list.item's block.
+      def handle(**attributes)
+        raise ArgumentError, "list.handle goes inside a list.item block, once" if @title.nil? || @placed
+
+        @placed = true
+        handle_for(@title, @items.size, attributes)
+      end
+
+      # The button that drags or picks up the item at index, named by its title. The first is the
+      # list's one Tab stop.
+      def handle_for(title, index, attributes = {})
+        view.lc_icon_button(view.send(:lc_t, "lostcoords.ui.reorder.handle", item: title), icon: "bars-2", size: :sm,
+          **attrs({ tabindex: (index.zero? ? 0 : -1), aria: { describedby: @instructions }, data: { slot: "reorder-handle", lc_reorder_target: "handle" } }, attributes))
       end
     end
 

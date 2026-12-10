@@ -9,7 +9,11 @@
 //   how many arrived, and the root dispatches lc-infinite-scroll:load with { count, items }. The
 //   frame's link loads the page in place when pressed, and tries again after a failure. Focus on the
 //   link stays on the page: a press moves it to the first new item, a page that loaded as the link
-//   came into view keeps it on the link, now to the page after.
+//   came into view keeps it on the link, now to the page after. The answer is a page with the list,
+//   or only the list (a frame request's partial); the <turbo-stream> actions it carries are
+//   performed once its items are in, and an answer with no content (204) ends the list.
+// - A list rendered with start: :manual has its first link's frame disabled: it loads when pressed,
+//   and every page after it loads as it comes into view.
 // - Both show their own failure, so they keep the request-failure toast away (lc-request:failed).
 // - A list that has grown (data-lc-infinite-scroll-pages counts its pages) takes a Turbo refresh's
 //   first page, with what changed on it, and keeps the pages it loaded after it, without the items
@@ -22,6 +26,7 @@ const ITEMS = '[data-slot="infinite-scroll-items"]'
 const NEXT = '[data-slot="infinite-scroll-next"]'
 const STATUS = '[data-slot="infinite-scroll-status"]'
 const MESSAGE = ':scope > [data-slot="lazy-frame-error"] > [data-slot="lazy-frame-message"]'
+const POLLED = "[data-lc-poll]"
 
 // Frames whose retry was pressed, to take focus back once they load: the button goes with the
 // placeholder.
@@ -51,12 +56,14 @@ export function delegateLazyFrames() {
     event.preventDefault()
     append(root, target, fetchResponse)
   })
-  // A page without the frame: an error page, or one the server no longer has. A polled frame keeps
-  // what it showed.
+  // A page without the frame: an error page, or one the server no longer has. A polled frame is
+  // helpers/poll's, which follows a redirect to its page.
   document.addEventListener("turbo:frame-missing", (event) => {
-    if (!event.target.matches(`${LAZY}, [data-lc-poll]`)) return
+    const { target } = event
+    if (!target.matches(LAZY)) return
+    if (event.detail.response.redirected && target.matches(`${POLLED}, :has(${POLLED})`)) return
     event.preventDefault()
-    if (event.target.matches(LAZY)) fail(event.target)
+    fail(target)
   })
   document.addEventListener("turbo:fetch-request-error", ({ target }) => {
     if (target.matches?.(LAZY)) fail(target)
@@ -107,6 +114,7 @@ function clicked(event) {
   event.preventDefault()
   pressed.add(loader)
   if (loader.hasAttribute("busy")) return
+  loader.disabled = false
   // A lazy frame loads once it is eager, unless a failed answer marked it complete (helpers/requests
   // does, so it doesn't load by itself again); an eager one that failed loads again.
   if (loader.loading === "lazy") {
@@ -117,11 +125,17 @@ function clicked(event) {
 
 async function append(root, loader, fetchResponse) {
   const html = fetchResponse.succeeded ? await fetchResponse.responseHTML : undefined
-  const page = html && new DOMParser().parseFromString(html, "text/html").getElementById(root.id)
+  const answer = html?.trim() && new DOMParser().parseFromString(html, "text/html")
+  const page = answer?.getElementById(root.id)
   const incoming = page?.querySelector(`:scope > ${ITEMS}`)
   const items = root.querySelector(`:scope > ${ITEMS}`)
   if (!loader.isConnected) return
+  if (fetchResponse.succeeded && !answer) return end(root, loader)
   if (!incoming || !items) return failNext(root, loader)
+  // Actions outside the items; any inside them run as the items arrive.
+  const streams = [...answer.querySelectorAll("turbo-stream")].filter(
+    (stream) => !incoming.contains(stream),
+  )
 
   const focused = loader.contains(document.activeElement)
   const press = pressed.has(loader)
@@ -129,6 +143,8 @@ async function append(root, loader, fetchResponse) {
   const added = [...incoming.children].map((item) => document.adoptNode(item))
   items.append(...added)
   const following = page.querySelector(`:scope > ${NEXT}`)
+  // Only the first page waits for a press.
+  following?.removeAttribute("disabled")
   if (following) loader.after(document.adoptNode(following))
   // The link that had focus is about to go. Focus moves on before it does, never through the body
   // (Chrome reports that as focus leaving the page). A press goes on to the first new item; a page
@@ -160,6 +176,20 @@ async function append(root, loader, fetchResponse) {
       detail: { count: added.length, items: added },
     }),
   )
+  document.body.append(...streams.map((stream) => document.adoptNode(stream)))
+}
+
+// An answer with nothing in it: the list has no page after. Focus on the link goes to the last item.
+function end(root, loader) {
+  pressed.delete(loader)
+  if (loader.contains(document.activeElement)) {
+    const last = root.querySelector(`:scope > ${ITEMS}`)?.lastElementChild
+    if (last) {
+      if (!last.hasAttribute("tabindex")) last.tabIndex = -1
+      last.focus({ preventScroll: true })
+    }
+  }
+  loader.remove()
 }
 
 // Gives the refreshed list, before the morph reads it, the pages this one loaded and its link to the

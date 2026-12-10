@@ -55,5 +55,10 @@ module Lostcoords::Ui
     initializer "lostcoords.ui.validation" do
       ActiveSupport.on_load(:action_controller) { include Lostcoords::Ui::Validation }
     end
+
+    # lc_infinite_scroll_page? in every controller and view.
+    initializer "lostcoords.ui.requests" do
+      ActiveSupport.on_load(:action_controller) { include Lostcoords::Ui::Requests }
+    end
   end
 end

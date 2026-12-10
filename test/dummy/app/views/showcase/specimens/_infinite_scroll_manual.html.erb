@@ -1,0 +1,13 @@
+<% page = params.fetch(:page, 1).to_i %>
+<% shown = "Showing #{[ page * DocsChangelog::PER_PAGE, DocsChangelog::ENTRIES.size ].min} of #{DocsChangelog::ENTRIES.size}" %>
+<p id="release-notes-shown" class="text-sm text-muted-foreground"><%= shown %></p>
+<%= lc_infinite_scroll "release-notes", start: :manual, next: (example_changelog_path(page: page + 1) if DocsChangelog.next_page(page)), items_attributes: { class: "grid" } do %>
+  <% DocsChangelog.page(page).each do |entry| %>
+    <li id="<%= "note-#{entry.title.parameterize}" %>" class="flex items-baseline justify-between gap-content border-b py-related">
+      <span><%= entry.title %></span>
+      <span class="shrink-0 text-sm text-muted-foreground"><%= entry.date %></span>
+    </li>
+  <% end %>
+<% end %>
+<%# A later page's answer also updates the count above the list. %>
+<%= turbo_stream.update("release-notes-shown", shown) if page > 1 %>

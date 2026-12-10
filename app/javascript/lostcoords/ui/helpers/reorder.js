@@ -35,3 +35,43 @@ export function placeAround(items, from, to) {
   if (to > from) return { before: items.slice(from + 1, to + 1) }
   return {}
 }
+
+// ── Along a line ─────────────────────────────────────────────────────────────
+// A list whose items run along a line, which may wrap onto more lines. boxes are every item's box
+// at rest ({ left, top, width, height }, from the list's corner), the dragged one's included.
+
+// Where the dragged item lands: the item whose centre is nearest the dragged item's centre (x, y).
+export function nearestIndex(boxes, x, y) {
+  let nearest = 0
+  let best = Number.POSITIVE_INFINITY
+  boxes.forEach((box, index) => {
+    const distance = (box.left + box.width / 2 - x) ** 2 + (box.top + box.height / 2 - y) ** 2
+    if (distance < best) {
+      best = distance
+      nearest = index
+    }
+  })
+  return nearest
+}
+
+// How far an item at rest moves, { x, y }, while the item from from is held over to: the items it
+// passes step towards where it came from. On the line of the item they give way to, by the held
+// item's width and the gap after it (slot), which is exact; onto another line, to that item's
+// place. rtl: the line runs right to left.
+export function shiftAcross(index, from, to, boxes, slot, rtl = false) {
+  const forward = from < to
+  if (!(forward ? index > from && index <= to : index >= to && index < from)) return { x: 0, y: 0 }
+  const box = boxes[index]
+  const neighbour = boxes[forward ? index - 1 : index + 1]
+  if (neighbour.top === box.top) return { x: (forward !== rtl ? -1 : 1) * slot, y: 0 }
+  return { x: neighbour.left - box.left, y: neighbour.top - box.top }
+}
+
+// Where the held item's box comes to rest when it moves from from to to, { left, top }: at the end
+// of the place it takes that faces where it came from, so it sits where to's item sat.
+export function landingAcross(from, to, boxes, rtl = false) {
+  const held = boxes[from]
+  const target = boxes[to]
+  const atEnd = from < to !== rtl
+  return { left: atEnd ? target.left + target.width - held.width : target.left, top: target.top }
+}

@@ -47,6 +47,66 @@ module Lostcoords::Ui
       assert_equal "Mover Aiko", I18n.with_locale(:es) { reorder }.at_css("[data-slot=reorder-handle]")["aria-label"]
     end
 
+    test "url: sends the order from the list's own form, which every hidden field names, so the list needs no form around it" do
+      root = reorder(url: "/groups/7/member_order").at_css(".lc-reorder")
+      form = root.at_css("> form#members-form[data-slot=reorder-form]")
+
+      assert_equal [ "/groups/7/member_order", "post", "patch", "hidden" ], [ form["action"], form["method"], form.at_css("input[name=_method]")["value"], form["hidden"] ]
+      assert_equal %w[members-form] * 3, root.css("input[data-slot=reorder-value]").map { |input| input["form"] }
+      assert_equal "true", root["data-lc-reorder-submit-value"]
+      assert_equal "put", reorder(url: "/x", method: :put).at_css("form input[name=_method]")["value"]
+      assert_nil reorder.at_css("form"), "without url: the form around the list sends the order"
+      assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X", url: "/x") { |list| list.item("A", value: 1) } }
+    end
+
+    test "an item whose block places list.handle is the caller's own row, which can hold a form" do
+      html = fragment(view.lc_reorder(id: "members", label: "Members", name: "ids[]", url: "/order") do |list|
+        list.item("Aiko", value: 1) { view.safe_join([ view.tag.span("Aiko"), view.form_with(url: "/members/1", method: :patch) { "" }, list.handle(class: "order-first") ]) }
+      end)
+      item = html.at_css("li[data-slot=reorder-item]")
+      row = item.at_css("> .lc-list-row")
+
+      assert_equal [ "Aiko", "Aiko" ], [ item["data-lc-reorder-title"], row.at_css("span").text ]
+      assert row.at_css("> form[action='/members/1']"), "a row's own form, not inside the order's"
+      handle = row.at_css("> button[data-slot=reorder-handle]")
+      assert_equal [ "Move Aiko", "0", "members-instructions" ], [ handle["aria-label"], handle["tabindex"], handle["aria-describedby"] ]
+      assert_includes handle["class"], "order-first"
+      assert_nil item.at_css("[data-slot=list-item]"), "the caller's row, not a list item"
+      assert_equal 1, item.css("[data-slot=reorder-handle]").size
+      assert_equal "1", item.at_css("> input[data-slot=reorder-value]")["value"]
+      assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X") { |list| list.handle } }
+    end
+
+    test "orientation: :horizontal lays chips along a line, each its handle and title" do
+      root = reorder(orientation: :horizontal).at_css(".lc-reorder")
+      chips = root.css("li > [data-slot=reorder-chip]")
+
+      assert_equal %w[lc-reorder lc-reorder--horizontal], root["class"].split
+      assert_equal "horizontal", root["data-lc-reorder-orientation-value"]
+      assert_nil root.at_css("ul")["class"], "a line of chips, not a list group"
+      assert_equal %w[Aiko Ben Chiara], chips.map { |chip| chip.at_css("[data-slot=list-title]").text }
+      assert chips.all? { |chip| chip.element_children.first["data-slot"] == "reorder-handle" }
+      assert_nil reorder.at_css(".lc-reorder")["data-lc-reorder-orientation-value"]
+    end
+
+    test "a list inside another's row keeps its own handles, fields and Tab stop" do
+      html = fragment(view.lc_reorder(id: "dictionaries", label: "Dictionaries", name: "sources[]") do |list|
+        list.item("Jitendex", value: "jitendex") do
+          view.lc_reorder(id: "jitendex-languages", label: "Languages", name: "languages[]", orientation: :horizontal) do |inner|
+            view.safe_join([ inner.item("English", value: "en"), inner.item("French", value: "fr") ])
+          end
+        end
+      end)
+      outer = html.at_css("#dictionaries")
+      inner = outer.at_css("#jitendex-languages")
+
+      assert_equal %w[0 -1], inner.css("[data-slot=reorder-handle]").map { |handle| handle["tabindex"] }
+      assert_equal "jitendex-languages-instructions", inner.at_css("[data-slot=reorder-handle]")["aria-describedby"]
+      own = outer.css("[data-slot=reorder-handle]") - inner.css("[data-slot=reorder-handle]")
+      assert_equal [ "Move Jitendex" ], own.map { |handle| handle["aria-label"] }
+      assert_equal %w[en fr], inner.css("input[name='languages[]']").map { |input| input["value"] }
+    end
+
     test "without name: the rows carry no field, and every item needs a value" do
       html = fragment(view.lc_reorder(id: "x", label: "X") { |list| list.item("A", value: 1) })
 

@@ -1,0 +1,20 @@
+<%= lc_reorder id: "EXAMPLE_ID-dictionaries", label: "Dictionaries", name: "dictionary_ids[]", url: "/settings/dictionaries/order", class: "w-full max-w-md" do |list| %>
+  <% [ [ "jitendex", "Jitendex", %w[English French German] ], [ "kanjidic", "KANJIDIC", %w[English Spanish] ], [ "jmnedict", "JMnedict", %w[English] ] ].each do |slug, title, languages| %>
+    <%= list.item title, value: slug do %>
+      <div class="grid gap-related">
+        <div class="flex items-center gap-related">
+          <%= list.handle %>
+          <span class="font-medium"><%= title %></span>
+          <%= lc_button_to "Remove", "/settings/dictionaries/#{slug}", method: :delete, variant: :ghost, size: :sm, class: "ms-auto" %>
+        </div>
+        <% if languages.many? %>
+          <%= lc_reorder id: "EXAMPLE_ID-#{slug}-languages", label: "#{title}'s languages", name: "languages[]", url: "/settings/dictionaries/#{slug}/languages", orientation: :horizontal do |pills| %>
+            <% languages.each do |language| %>
+              <%= pills.item language, value: language.downcase %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

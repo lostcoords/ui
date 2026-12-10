@@ -422,6 +422,24 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 50,
   },
+  // Selecting every matching row writes the toggle, the field and the count: no row changes.
+  {
+    name: "Every matching row is selected",
+    path: "components/table",
+    prepare: async (page) => {
+      const example = page.locator("#example-3 [data-example-preview]")
+      await example.getByRole("checkbox", { name: "Select all rows" }).click()
+      await expect(example.getByRole("button", { name: "Select all 248" })).toBeVisible()
+    },
+    target: (page) =>
+      page
+        .locator("#example-3 [data-example-preview]")
+        .getByRole("button", { name: "Select all 248" }),
+    act: "click",
+    shown: (page) => page.locator("#example-3 [data-slot=table-matching][aria-pressed=true]"),
+    layouts: 0,
+    restyled: 50,
+  },
   // A modal dialog: the page behind it is restyled whole by design.
   {
     name: "? opens the hotkeys dialog",
@@ -479,6 +497,29 @@ const INTERACTIONS = [
     },
     layouts: 1,
     restyled: 120,
+  },
+  // Along a line the drag reads every chip's box and the line's gap once, as it starts, and then
+  // only writes transforms; it never scrolls.
+  {
+    name: "A chip is dragged along its line",
+    path: "components/reorder",
+    target: (page) =>
+      page.locator('#example-2 [id$="-jitendex-languages"]').getByRole("button", {
+        name: "Move English",
+      }),
+    via: "pointer",
+    act: async (page, { y }) => {
+      const chip = await page
+        .locator('#example-2 [id$="-jitendex-languages"] [data-slot=reorder-item]')
+        .nth(2)
+        .boundingBox()
+      await page.mouse.down()
+      await page.mouse.move(chip.x + chip.width * 0.7, y, { steps: 12 })
+      await page.mouse.up()
+    },
+    shown: (page) => reorderStatus(page, "#example-2", "English dropped"),
+    layouts: 0,
+    restyled: 50,
   },
   // Next reads where the next slide starts (offsetLeft) before it scrolls: the press's own focus
   // and :active styles are what that read lays out.
@@ -546,6 +587,20 @@ const INTERACTIONS = [
       page.locator("#changelog > [data-slot=infinite-scroll-next]").scrollIntoViewIfNeeded(),
     shown: (page) => page.locator("#changelog > [data-slot=infinite-scroll-items] > li").nth(15),
     layouts: 0,
+    restyled: 50,
+  },
+  // start: :manual: the press loads the page, and focus moves to its first item. Focus scrolls that
+  // item into view, which reads its place once, after the items are in.
+  {
+    name: "A manual infinite list's link loads its next page",
+    path: "components/infinite_scroll",
+    before: (page) => page.setViewportSize({ width: 1024, height: 400 }),
+    prepare: (page) => page.locator("#release-notes-next").scrollIntoViewIfNeeded(),
+    target: (page) => page.locator("#release-notes-next > a"),
+    act: "click",
+    shown: (page) =>
+      page.locator("#release-notes > [data-slot=infinite-scroll-items] > li").nth(15),
+    layouts: 1,
     restyled: 50,
   },
   // Its interval made 1s for the test, and 15s again once it has reloaded.

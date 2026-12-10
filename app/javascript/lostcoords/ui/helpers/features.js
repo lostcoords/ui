@@ -22,7 +22,7 @@ export const FEATURES = [
   { "selector": "details.lc-collapsible", "module": "lostcoords/ui/helpers/collapsible", "start": "delegateCollapsibles", "hold": ["click"] },
   { "selector": "form[data-lc-validate]", "module": "lostcoords/ui/helpers/validate", "start": "delegateValidation", "hold": ["input", "change"] },
   { "selector": "form[data-lc-warn-unsaved], form[data-lc-draft]", "module": "lostcoords/ui/helpers/unsaved", "start": "guardUnsaved", "hold": ["input", "change"] },
-  { "selector": "turbo-frame[data-lc-poll]", "module": "lostcoords/ui/helpers/poll", "start": "startPolling" },
+  { "selector": "[data-lc-poll]", "module": "lostcoords/ui/helpers/poll", "start": "startPolling" },
   { "selector": "script[data-lc-theme-key], [data-lc-theme-switcher]", "module": "lostcoords/ui/helpers/theme", "start": "delegateTheme", "hold": ["change", "lc-menu:choose"] },
   { "selector": "[data-lc-transition-name]", "module": "lostcoords/ui/helpers/view_transition", "start": "delegateViewTransitions" },
   { "selector": "form[data-lc-autosubmit]", "module": "lostcoords/ui/helpers/autosubmit", "start": "delegateAutosubmit", "hold": ["input", "change"] },

@@ -224,3 +224,110 @@ test.describe("row selection", () => {
     expect(top).toBeGreaterThan(0)
   })
 })
+
+test.describe("every matching row", () => {
+  const example = (page) => page.locator("#example-3 [data-example-preview]")
+  const rows = (page) => example(page).locator("tbody tr")
+  const box = (page, index) => rows(page).nth(index).getByRole("checkbox")
+  const all = (page) => example(page).getByRole("checkbox", { name: "Select all rows" })
+  const bar = (page) => example(page).locator("[data-slot=table-bar]")
+  const status = (page) => example(page).getByRole("status")
+  const matching = (page) => bar(page).getByRole("button", { name: "Select all 248" })
+  const field = (page) => bar(page).locator("input[name=all_matching]")
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/table")
+    await example(page).scrollIntoViewIfNeeded()
+  })
+
+  test("with every row shown selected, the bar offers every matching row, and the form says so", async ({
+    page,
+  }) => {
+    await box(page, 0).check()
+    await expect(bar(page)).toBeVisible()
+    await expect(matching(page)).toBeHidden()
+
+    await all(page).click()
+    await expect(matching(page)).toBeVisible()
+    await expect(matching(page)).toHaveAttribute("aria-pressed", "false")
+    await expect(field(page)).toBeDisabled()
+
+    await matching(page).focus()
+    await page.keyboard.press("Enter")
+    await expect(matching(page)).toHaveAttribute("aria-pressed", "true")
+    await expect(matching(page)).toBeFocused()
+    await expect(bar(page)).toHaveAccessibleName("All 248 selected")
+    await expect(status(page)).toHaveText("All 248 selected")
+    await expect(field(page)).toBeEnabled()
+
+    await example(page).evaluate((stage) => {
+      stage.addEventListener(
+        "submit",
+        (event) => {
+          window.submitted = [...new FormData(event.target, event.submitter)]
+        },
+        true,
+      )
+    })
+    await bar(page).getByRole("button", { name: "Suspend" }).click()
+    await expect.poll(() => page.evaluate(() => window.submitted)).toBeTruthy()
+    const params = new URLSearchParams(await page.evaluate(() => window.submitted))
+    expect(params.get("all_matching")).toBe("true")
+    expect(params.getAll("ids[]")).toEqual(["301", "302", "303", "304"])
+  })
+
+  test("pressing it again, or clearing a row, goes back to the rows chosen", async ({ page }) => {
+    await example(page).evaluate((stage) => {
+      window.tableChanges = []
+      stage.addEventListener("lc-table:change", ({ detail }) =>
+        window.tableChanges.push(detail.matching),
+      )
+    })
+    await all(page).click()
+    await matching(page).click()
+    await matching(page).click()
+    await expect(matching(page)).toHaveAttribute("aria-pressed", "false")
+    await expect(status(page)).toHaveText("4 selected")
+    await expect(field(page)).toBeDisabled()
+
+    await matching(page).click()
+    await box(page, 2).uncheck()
+    await expect(matching(page)).toBeHidden()
+    await expect(status(page)).toHaveText("3 selected")
+    await expect(field(page)).toBeDisabled()
+    expect(await page.evaluate(() => window.tableChanges)).toEqual([
+      false,
+      true,
+      false,
+      true,
+      false,
+    ])
+  })
+
+  test("a row that arrives while every match is selected is selected too", async ({ page }) => {
+    await all(page).click()
+    await matching(page).click()
+    await example(page).evaluate((stage) => {
+      const row = stage.querySelector("tbody tr").cloneNode(true)
+      const input = row.querySelector("input")
+      input.value = "305"
+      input.checked = false
+      stage.querySelector("tbody").append(row)
+    })
+    await expect(rows(page).nth(4)).toHaveAttribute("data-lc-selected", "")
+    await expect(matching(page)).toHaveAttribute("aria-pressed", "true")
+    await expect(all(page)).toBeChecked()
+  })
+
+  test("a one-way column asks for its own order while it is the sort, and the scroller takes the caller's class", async ({
+    page,
+  }) => {
+    const added = example(page).locator("thead th").nth(2)
+    await expect(added).toHaveAttribute("aria-sort", "descending")
+    const link = added.getByRole("link", { name: "Added" })
+    expect(new URL(await link.getAttribute("href"), page.url()).search).toBe(
+      "?direction=desc&sort=created",
+    )
+    await expect(example(page).locator("[data-slot=table-scroll]")).toHaveClass(/\bborder\b/)
+  })
+})

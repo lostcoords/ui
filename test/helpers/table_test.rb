@@ -148,6 +148,45 @@ module Lostcoords::Ui
       assert_equal "cards-count", html.at_css("[data-slot=table-count]")["id"]
     end
 
+    test "scroll_attributes: reach the region that scrolls, which scroll: false doesn't have" do
+      html = fragment(view.lc_table(label: "History", scroll_attributes: { class: "border-t", data: { app: "history" } }) { "" })
+      region = html.at_css("[data-slot=table-scroll]")
+
+      assert_equal %w[lc-table-scroll border-t], region["class"].split
+      assert_equal [ "history", "region" ], [ region["data-app"], region["role"] ]
+      assert_nil html.at_css("table")["data-app"]
+      assert_raises(ArgumentError) { view.lc_table(scroll: false, scroll_attributes: { class: "border-t" }) { "" } }
+    end
+
+    test "direction: sorts a column one way: every press asks for that order, and the sorted column keeps it" do
+      erb = '<%= lc_table(label: "Cards") do |table| %><tr><%= table.sort "Newest", :created, direction: :desc %></tr><% end %>'
+      header = ->(query_string) { render_with_request("/cards", query_string, erb).at_css("th") }
+
+      assert_equal [ nil, "desc" ], header.("").then { |th| [ th["aria-sort"], query(th.at_css("a")["href"])["direction"] ] }
+      assert_equal [ "descending", "desc" ], header.("sort=created&direction=desc").then { |th| [ th["aria-sort"], query(th.at_css("a")["href"])["direction"] ] }
+      assert_equal "descending", header.("sort=created&direction=asc")["aria-sort"], "a one-way column reads in its own order whatever the request says"
+      assert_raises(ActionView::Template::Error) { render_with_request("/cards", "", erb.sub(":desc", ":down")) }
+    end
+
+    test "select_all matching: offers every matching row in the bar, with a hidden field that waits disabled" do
+      html = render(SELECTABLE.sub("table.select_all", "table.select_all(matching: 1234)"))
+      root = html.children.first
+      toggle = html.at_css("[data-slot=table-bar] button[data-slot=table-matching]")
+      field = html.at_css("[data-slot=table-bar] input[type=hidden][name=all_matching]")
+
+      assert_equal [ "1234", "All 1,234 selected" ], [ root["data-lc-table-matching-value"], root["data-lc-table-all-value"] ]
+      assert_equal [ "Select all 1,234", "false", "hidden", "lc-table#matchAll" ], [ toggle.text.strip, toggle["aria-pressed"], toggle["hidden"], toggle["data-action"] ]
+      assert_equal [ "true", "disabled", html.at_css("form[data-slot=table-actions]")["id"] ], [ field["value"], field["disabled"], field["form"] ]
+
+      plain = render(SELECTABLE)
+      assert_nil plain.at_css("[data-slot=table-matching]")
+      assert_nil plain.children.first["data-lc-table-matching-value"]
+
+      named = render('<%= lc_table(label: "Cards") do |table| %><tr><%= table.select_all matching: 40, matching_name: "every" %></tr><tr><%= table.select 1, label: "One" %></tr><% end %>')
+      assert_nil named.at_css("input[name=every]")["form"], "without actions the field belongs to the form around the table"
+      assert_raises(ArgumentError) { view.lc_table(label: "X") { |table| table.select_all(matching: -1) } }
+    end
+
     test "labels and counts follow the locale" do
       html = I18n.with_locale(:ja) { render(SELECTABLE) }
 

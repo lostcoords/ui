@@ -154,6 +154,9 @@
       white-space: nowrap;
     }
 
+    /* "Select all 1,234" shows only while every row on the page is selected (the controller). */
+    & > [data-slot="table-matching"][hidden] { display: none; }
+
     & > [data-slot="table-actions"] {
       display: flex;
       flex-wrap: wrap;

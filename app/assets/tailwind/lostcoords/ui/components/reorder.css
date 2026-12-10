@@ -1,7 +1,8 @@
 /* lc_reorder: an lc_list_group whose rows a handle moves. While a pointer drags (data-dragging on
    the root) the held row follows it and the rows it passes slide aside, all by transform; a row
    held from the keyboard (data-holding) is lifted where it is. data-grabbed marks the held row,
-   data-dropping the row sliding into its place after a drop. */
+   data-dropping the row sliding into its place after a drop. lc-reorder--horizontal lays the
+   items along a line that wraps: chips, each its handle and title, or the caller's own. */
 @layer components.lc {
   .lc-reorder {
     display: grid;
@@ -38,12 +39,41 @@
       transition: transform var(--lc-motion-quick) var(--lc-ease-out);
     }
 
+    & [data-slot="reorder-chip"] {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 0.5);
+      max-inline-size: 100%;
+      padding-inline: 0 --spacing(3);
+      border-radius: --theme(--radius-lg inline);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+
+      @apply text-label;
+    }
+
+    & [data-slot="reorder-item"][data-grabbed] > [data-slot="reorder-chip"] {
+      background: var(--accent);
+      box-shadow: var(--lc-shadow);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       &[data-dragging] [data-slot="reorder-item"], & [data-slot="reorder-item"][data-dropping] { transition: none; }
     }
 
     @media (forced-colors: active) {
       & [data-slot="reorder-item"][data-grabbed] > .lc-list-row { outline: thin solid Highlight; }
+      & [data-slot="reorder-chip"] { border: thin solid CanvasText; }
+      & [data-slot="reorder-item"][data-grabbed] > [data-slot="reorder-chip"] { outline: thin solid Highlight; }
     }
+  }
+
+  .lc-reorder--horizontal > [data-slot="reorder-list"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: --theme(--spacing-related inline);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 }

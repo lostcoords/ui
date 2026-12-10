@@ -1,0 +1,6 @@
+<%# The frame reloads the page it is on; once the import is done, the page renders it without data-lc-poll. %>
+<%= turbo_frame_tag "import-status", refresh: "morph", class: "block w-full max-w-sm" do %>
+  <p class="flex items-center gap-related text-sm" role="status" data-lc-poll="30s">
+    <%= lc_spinner size: :sm, label: nil %> Importing Core 2k…
+  </p>
+<% end %>

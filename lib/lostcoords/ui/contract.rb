@@ -34,18 +34,24 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/viewport" => %w[isSheetViewport prefersReducedMotion]
     }.transform_values(&:freeze).freeze
 
-    # The names of each kind, the JavaScript an app may import, the options that still work but warn,
-    # each with the release that removes it, and the browsers the kit supports (BROWSERS).
-    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, deprecations: Component.deprecations, browsers: BROWSERS)
+    # The methods every controller and view has for the kit's own requests (Validation, Requests). A
+    # test holds each to the controllers' methods and the view helpers.
+    REQUESTS = %w[lc_infinite_scroll_page? lc_touched_fields lc_validating?].freeze
+
+    # The names of each kind, the JavaScript an app may import, the request methods its controllers
+    # have, the options that still work but warn, each with the release that removes it, and the
+    # browsers the kit supports (BROWSERS).
+    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, requests: REQUESTS, deprecations: Component.deprecations, browsers: BROWSERS)
 
     def javascript = JAVASCRIPT
+    def requests = REQUESTS
 
     # Every name a contract publishes, by list: to_h, or a release's contract.json as JSON reads it.
     # A module's export is "openDialog from lostcoords/ui/helpers/dialog".
     def names(contract = to_h)
       contract = contract.transform_keys(&:to_s)
       exports = contract.fetch("javascript", {}).flat_map { |path, names| names.map { |name| "#{name} from #{path}" } }
-      Component::KINDS.to_h { |kind| [ kind.to_s, contract.fetch(kind.to_s, []) ] }.merge("javascript" => exports)
+      Component::KINDS.to_h { |kind| [ kind.to_s, contract.fetch(kind.to_s, []) ] }.merge("javascript" => exports, "requests" => contract.fetch("requests", []))
     end
 
     def to_json(*) = JSON.pretty_generate(to_h) + "\n"

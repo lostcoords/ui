@@ -162,6 +162,8 @@ es:
         select_all: "Seleccionar todas las filas"
         select: "Seleccionar %{label}"
         clear: "Quitar la selección"
+        matching: "Seleccionar las %{count}"
+        all_selected: "Las %{count} seleccionadas"
         selected:
           one: "%{count} seleccionada"
           other: "%{count} seleccionadas"

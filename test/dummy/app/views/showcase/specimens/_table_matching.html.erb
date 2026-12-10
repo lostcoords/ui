@@ -1,0 +1,21 @@
+<%= lc_table label: "Cards to review", scroll_attributes: { class: "rounded-lg border" } do |table| %>
+  <% table.actions "/cards/bulk", method: :patch do %>
+    <%= lc_button "Suspend", type: :submit, size: :sm, name: "status", value: "suspended" %>
+  <% end %>
+  <thead>
+    <tr>
+      <%= table.select_all matching: 248 %>
+      <th scope="col">Card</th>
+      <%= table.sort "Added", :created, direction: :desc, default: :desc %>
+    </tr>
+  </thead>
+  <tbody>
+    <% [ [ 301, "猫 · cat", "Today" ], [ 302, "犬 · dog", "Yesterday" ], [ 303, "鳥 · bird", "2 days ago" ], [ 304, "魚 · fish", "Last week" ] ].each do |id, card, added| %>
+      <tr>
+        <%= table.select id, label: card %>
+        <th scope="row"><%= card %></th>
+        <td><%= added %></td>
+      </tr>
+    <% end %>
+  </tbody>
+<% end %>

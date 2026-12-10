@@ -66,6 +66,26 @@ module Lostcoords::Ui
       assert_equal "/pagy/next/2", next_url(view, PagyWithUrls.new(1, 2))
       assert_nil next_url(view, PagyLike.new(3, nil))
       assert_raises(ArgumentError) { view.lc_infinite_scroll("places", next: 2) }
+      assert_equal "/places?p=2&page=1&q=tea", fragment(view.lc_infinite_scroll("places", next: PagyLike.new(1, 2), page_param: :p)).at_css("turbo-frame")["src"]
+    end
+
+    test "start: :manual disables the first link's frame, so it loads when pressed" do
+      frame = fragment(view.lc_infinite_scroll("places", next: "/places?page=2", start: :manual)).at_css("turbo-frame")
+
+      assert_equal [ "disabled", "lazy", "/places?page=2" ], [ frame["disabled"], frame["loading"], frame["src"] ]
+      assert_nil fragment(view.lc_infinite_scroll("places", next: "/places?page=2")).at_css("turbo-frame")["disabled"]
+      assert_raises(ArgumentError) { view.lc_infinite_scroll("places", next: "/x", start: :later) }
+    end
+
+    test "lc_infinite_scroll_page? says whether a request is the list's next page, by the frame it names" do
+      controller = ApplicationController.new
+      controller.request = ActionDispatch::TestRequest.create("HTTP_TURBO_FRAME" => "places-next")
+
+      assert controller.send(:lc_infinite_scroll_page?, "places")
+      assert_not controller.send(:lc_infinite_scroll_page?, "cafes")
+      assert controller.view_context.lc_infinite_scroll_page?("places")
+      controller.request = ActionDispatch::TestRequest.create
+      assert_not controller.send(:lc_infinite_scroll_page?, "places")
     end
 
     private
