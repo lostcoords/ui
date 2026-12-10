@@ -290,6 +290,7 @@ node --test test/unit/*.test.js
 bin/lint                      # rubocop, biome, stylelint and bin/house-rules
 npx playwright install        # once
 bin/browser-test --project=chromium test/browser/dialog.spec.js
+bin/browser-test --project=chromium performance   # work budgets: what a change restyles and lays out
 bin/visual-diff v0.17.1 dialog   # example panels against a ref, pixel by pixel
 ```
 

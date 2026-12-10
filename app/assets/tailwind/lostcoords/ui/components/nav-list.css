@@ -189,6 +189,8 @@
       background: var(--lc-nav-indicator, var(--accent));
       pointer-events: none;
 
+      /* exception: inset follows the current link through anchor positioning; the indicator is an
+         absolute box with no children, so a frame lays out little beyond it. */
       @variant motion-safe { transition: inset 400ms var(--lc-ease-out-expo); }
     }
 

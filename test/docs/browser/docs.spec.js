@@ -119,6 +119,7 @@ test.describe("docs page layout", () => {
   const pages = [
     { path: "/installation.html", sidebars: true, sections: true },
     { path: "/theming.html", sidebars: true, sections: true },
+    { path: "/performance.html", sidebars: true, sections: true },
     { path: "/components/button.html", sidebars: true, sections: true },
     { path: "/components/foundations.html", sidebars: true, sections: true },
     { path: "/blocks.html", sidebars: false, sections: false },

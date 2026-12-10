@@ -1,0 +1,89 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Keep restyles small", "#restyles" %>
+  <%= toc.link "Animate without layout", "#animation" %>
+  <%= toc.link "Read, then write", "#scripts" %>
+  <%= toc.link "One listener for many components", "#wiring" %>
+  <%= toc.link "How the kit checks itself", "#checks" %>
+  <%= toc.link "Measure your own pages", "#measure" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <header class="lc-stack lc-stack--heading">
+    <%= lc_heading "Performance", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      The kit's components restyle a few elements when something changes and lay the page out once when an overlay opens. Your app's own CSS and scripts can undo that for the whole page. Each rule below says what a pattern costs in Chromium and what to write instead.
+    <% end %>
+  </header>
+
+  <%= lc_section title: "Keep restyles small", id: "restyles", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Chromium files each rule under the class, id, attribute or element of the part it styles, and tries the rule only on elements that have one. A rule whose last part names none of these, such as <code>:is()</code> with several arguments, <code>*</code> or <code>:not(:last-child)</code>, is tried on every element in every restyle. The kit had 150 of them until 0.21.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::KEYED, language: :css, id: "performance-keyed", label: "Rules with a key" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A <code>:has()</code> on <code>html</code>, <code>:root</code> or <code>body</code> is checked again across the page whenever an element it names changes anywhere. Chromium keeps one set of the names in every <code>:has()</code> on the page, so a root <code>:has()</code> also runs when an element that any other <code>:has()</code> names changes. Set an attribute on <code>&lt;html&gt;</code> from the script that changes the state.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::ROOT_HAS, language: :css, id: "performance-root-has", label: "State on the root" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Some Tailwind utilities compile to these shapes. <code>space-y-*</code> and <code>divide-y</code> style <code>&gt; :not(:last-child)</code>, which has no key. <code>group-data-*</code> and <code>group-aria-*</code> style every element inside the group, so a change to the group restyles all of them; on a list of 2,600 elements that was every fold. <code>group-has-*</code> restyles every element on the page after any change. Use <code>gap</code>, a border on each item, and <code>in-data-*</code> or <code>in-aria-*</code> on the element itself.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::TAILWIND, id: "performance-tailwind", label: "Tailwind variants" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Chromium skips a write that leaves an attribute's value as it was, except for <code>lang</code> and <code>dir</code>: setting either restyles every element inside the element, even to its current value. Turbo sets <code>&lt;html lang&gt;</code> on every visit, so compare the value before you write it.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Custom properties inherit, so a script that changes one on a container at every step of a drag or a scroll restyles every element inside it. Register the property without inheritance and read it on the element it moves.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::INHERITED, language: :css, id: "performance-inherited", label: "A property that does not inherit" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      On a long list, most restyles are of cards nobody can see. Give each card <code>content-visibility: auto</code> and a size to stand in for it, at every width. The kit's emoji picker styles only the emoji near the screen this way.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::OFF_SCREEN, language: :css, id: "performance-off-screen", label: "Off-screen cards" %>
+  <% end %>
+
+  <%= lc_section title: "Animate without layout", id: "animation", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Opacity, <code>transform</code>, <code>translate</code>, <code>scale</code>, <code>rotate</code> and colours animate without laying the page out. A width, a height, an offset or a margin lays out the element and what follows it in every frame, and <code>transition: all</code> animates those too when they change. The kit animates a layout property in five places, each for a reason its stylesheet states: a collapsible opens to its content's height, a dialog slides to a new width, and three indicators follow their item.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::ANIMATION, language: :css, id: "performance-animation", label: "Animated properties" %>
+  <% end %>
+
+  <%= lc_section title: "Read, then write", id: "scripts", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Reading a size or a position (<code>getBoundingClientRect()</code>, <code>offsetHeight</code>, <code>getComputedStyle()</code>) after a write makes the browser lay the page out before it can answer. Do every read before the first write. Before 0.21, a menu forced eight layouts as it opened; it now forces one.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::READS_THEN_WRITES, language: :javascript, id: "performance-reads", label: "Reads before writes" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A scroll listener runs in every frame of a scroll. Follow the scroll with an <code>IntersectionObserver</code>, which tells you when an element crosses a line, or with a scroll-driven animation in CSS. The kit's table of contents reads the layout only when an observer fires. Don't measure what is off screen: a measurement inside a <code>content-visibility: auto</code> card lays that card out.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::SCROLL, language: :javascript, id: "performance-scroll", label: "Following the scroll" %>
+  <% end %>
+
+  <%= lc_section title: "One listener for many components", id: "wiring", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Every Stimulus controller costs its actions and three MutationObservers, and Turbo builds them again on every visit and every Back. A page of 60 cards with three tooltips each had 180 controllers. The kit's tooltips, copy buttons, collapsibles and dialog triggers now share one listener on the document. Do the same for a component your app repeats, and keep its state in an attribute on the element.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::DELEGATION, language: :javascript, id: "performance-delegation", label: "A delegated listener" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Render one copy of a control and change its look with <code>data-state</code>, rather than rendering every state and hiding all but one. The copy button rendered its idle, copied and error states with an icon each: 720 buttons were 10,800 elements. Render about 20 items of a long list and load the rest in a <code>turbo_frame_tag</code> with <code>loading: :lazy</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "How the kit checks itself", id: "checks", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      These checks run on every change to the kit, so a release can't make your pages slower without a failing test.
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Stylesheet test" do %>Every rule in the built stylesheet has a key, and no <code>:has()</code> on the root searches the page.<% end %>
+      <%= list.item "Work budgets" do %>In Chromium, on every component page, an added element restyles at most 10 elements and a page at rest restyles only what it animates. Opening a menu, popover, dialog or toast forces at most one layout, a tooltip three and the emoji picker ten; choosing a tab, pressing a toggle, copying or opening a collapsible forces none. The budgets count work, not time, so they give the same answer on any machine.<% end %>
+      <%= list.item "House rules" do %>A kit transition or animation of a size, an offset or a spacing states its reason, and kit scripts don't listen to scroll.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Measure your own pages", id: "measure", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Measure a production build, on a phone or with the CPU slowed four times in Chrome's DevTools. In the Performance panel, a Recalculate Style event lists the elements it affected, and a layout a script forced is marked as a forced reflow with the line that caused it. Time the interactions people use, such as opening a menu, going Back or filtering a list, as well as the first load. To count controllers, run <code>document.querySelectorAll("[data-controller]").length</code> on a long page.
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

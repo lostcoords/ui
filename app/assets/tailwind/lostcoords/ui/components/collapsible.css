@@ -13,6 +13,9 @@
       overflow-y: clip;
       opacity: 0;
       translate: 0 -0.375rem;
+
+      /* exception: block-size opens to the content's own height (auto), which only a size reaches; what
+         follows the collapsible moves down with it. */
       transition:
         block-size 420ms var(--lc-ease-out-expo),
         opacity 220ms var(--lc-ease-out),

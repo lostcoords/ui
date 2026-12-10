@@ -16,7 +16,8 @@
     opacity: 0;
     transform: var(--_lc-dialog-from);
 
-    /* inline-size: a dialog that widens, such as one opening a side panel, slides to its new width. */
+    /* exception: inline-size, so a dialog that widens, such as one opening a side panel, slides to its
+       new width. It plays only when the width changes, not as the dialog opens. */
     transition:
       opacity 200ms var(--lc-ease-out-expo),
       transform 200ms var(--lc-ease-out-expo),

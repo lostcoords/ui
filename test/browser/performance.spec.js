@@ -1,0 +1,333 @@
+// Work budgets: how much of the page the browser restyles and lays out when something happens on
+// it. A time depends on the machine and the run; these counts don't, so a change that makes a
+// component cost more fails here in CI, on the first run, wherever it runs. Each budget is the kit's
+// cost today, or a ceiling far under what the old cost was. Raise one only when the new cost buys
+// something, and say what in the commit.
+//
+// Chromium's trace counts the work: a restyle names how many elements it recomputed, and a restyle
+// or layout that a script forced by reading the page (getBoundingClientRect, offsetHeight,
+// getComputedStyle after a write) carries that script's stack. Only forced work whose stack passes
+// through a kit module counts against a component: Turbo and the docs site's own controllers force
+// some too.
+//
+// The docs' Performance guide (/performance) explains each rule these hold. To see where a cost comes from, run one test
+// with --trace on and open the trace, or use the perf-pass harness for times.
+import { COMPONENT_PAGES, expect, settled, test, visit } from "./support.js"
+
+test.skip(({ browserName }) => browserName !== "chromium", "Chromium's trace counts the work")
+
+const CATEGORIES = [
+  "devtools.timeline",
+  "disabled-by-default-devtools.timeline",
+  "disabled-by-default-devtools.timeline.stack",
+]
+const KIT_MODULE = /\/assets\/lostcoords\/ui\//
+
+// The restyles and layouts on the page's main thread while action runs.
+async function work(page, action) {
+  const browser = page.context().browser()
+  await browser.startTracing(page, { categories: CATEGORIES })
+  let trace
+  try {
+    await action()
+  } finally {
+    trace = await browser.stopTracing()
+  }
+  const events = JSON.parse(trace.toString()).traceEvents
+  const frames = events.find((event) => event.name === "TracingStartedInBrowser").args.data.frames
+  const pid = frames.find((frame) => frame.url === page.url())?.processId
+  const thread = events.find(
+    (event) =>
+      event.ph === "M" &&
+      event.name === "thread_name" &&
+      event.args.name === "CrRendererMain" &&
+      (pid === undefined || event.pid === pid),
+  )
+  const entry = (event) => {
+    const stack = event.args.beginData?.stackTrace ?? []
+    return {
+      elements: event.args.elementCount ?? 0,
+      forced: stack.length > 0,
+      kit: stack.some((frame) => KIT_MODULE.test(frame.url)),
+      where: stack.map(
+        (frame) => `${frame.functionName || "(anonymous)"} ${frame.url.split("/").pop()}`,
+      )[0],
+    }
+  }
+  const mine = events.filter((event) => event.pid === thread.pid && event.tid === thread.tid)
+  return {
+    restyles: mine.filter((event) => event.name === "UpdateLayoutTree").map(entry),
+    layouts: mine.filter((event) => event.name === "Layout").map(entry),
+  }
+}
+
+const kitForced = (entries) => entries.filter((entry) => entry.forced && entry.kit)
+const describe = (entries) =>
+  JSON.stringify(entries.map(({ elements, where }) => ({ elements, where })))
+
+// Waits until the page has drawn count frames.
+const frames = (page, count) =>
+  page.evaluate(
+    (count) =>
+      new Promise((done) => {
+        let left = count
+        const tick = () => (--left ? requestAnimationFrame(tick) : done())
+        requestAnimationFrame(tick)
+      }),
+    count,
+  )
+
+// A node added to a page is restyled with its parent, and nothing else. A :has() on the root, an
+// unkeyed rule over a sibling (#panel ~ *) or an inherited variable that a change resets reaches
+// hundreds of elements instead (0.20.1 restyled 439 on the nav list page, which has a dock).
+const NEW_NODE_BUDGET = 10
+// Each adds its node, reads a style from it (the restyle that counts), and takes it away again.
+const PROBES = {
+  "an empty div in main": () => {
+    const node = document.createElement("div")
+    document.querySelector("main").append(node)
+    getComputedStyle(node).color
+    node.remove()
+  },
+  // What a Turbo stream appends: an element with classes.
+  "a list item with classes in main": () => {
+    const node = document.createElement("div")
+    node.className = "probe-item flex gap-2"
+    node.textContent = "Probe"
+    document.querySelector("main").append(node)
+    getComputedStyle(node).color
+    node.remove()
+  },
+  "an element in main hidden and shown": () => {
+    const node = document.querySelector("main > *")
+    node.hidden = !node.hidden
+    getComputedStyle(node).color
+    node.hidden = !node.hidden
+    getComputedStyle(node).color
+  },
+  "an empty div at the end of the body": () => {
+    const node = document.createElement("div")
+    document.body.append(node)
+    getComputedStyle(node).color
+    node.remove()
+  },
+  // The attributes the kit's own :has() rules ask about.
+  "a current link and an open button in main": () => {
+    const node = document.createElement("div")
+    node.innerHTML =
+      '<a href="#probe" data-slot="nav-link" aria-current="page">Probe</a><button type="button" data-slot="button" aria-expanded="true">Probe</button>'
+    document.querySelector("main").append(node)
+    getComputedStyle(node.lastChild).color
+    node.remove()
+  },
+}
+
+// A page at rest restyles only what it animates (a spinner, a skeleton), and with nothing animating
+// it restyles in almost no frame. A requestAnimationFrame loop, a timer that writes a style or a
+// variable that an animation sets on a container restyles more, in every frame.
+const AT_REST_FRAMES = 30
+const AT_REST_BUDGET = 5
+
+test.describe("a component page", () => {
+  for (const path of COMPONENT_PAGES) {
+    test(`${path}: a node added restyles only itself, and the page at rest restyles nothing`, async ({
+      page,
+    }) => {
+      await visit(page, path)
+      // Spinners and skeletons never settle: their animations run as long as they're shown.
+      await frames(page, 10)
+
+      for (const [name, probe] of Object.entries(PROBES)) {
+        const { restyles } = await work(page, () => page.evaluate(probe))
+        const largest = Math.max(
+          0,
+          ...restyles.filter((entry) => entry.forced).map((entry) => entry.elements),
+        )
+        expect(largest, `${name} restyled ${largest} elements`).toBeLessThanOrEqual(NEW_NODE_BUDGET)
+      }
+
+      const animated = await page.evaluate(
+        () =>
+          new Set(
+            document
+              .getAnimations()
+              .filter((animation) => animation.playState === "running")
+              .filter(
+                (animation) =>
+                  !(window.ScrollTimeline && animation.timeline instanceof ScrollTimeline),
+              )
+              .map((animation) => animation.effect.target)
+              .filter((target) => target.checkVisibility()),
+          ).size,
+      )
+      const { restyles } = await work(page, () => frames(page, AT_REST_FRAMES))
+      const busy = restyles.filter((entry) => entry.elements > animated)
+      expect(
+        busy.length,
+        `${AT_REST_FRAMES} frames at rest, with ${animated} elements animating, restyled: ${describe(busy)}`,
+      ).toBeLessThanOrEqual(animated ? 0 : AT_REST_BUDGET)
+    })
+  }
+})
+
+// Each interaction's budget: layouts the kit forces while it runs, and the most elements any one
+// restyle reaches. A forced layout comes from a read after a write; reading everything first and
+// computing the rest keeps an open at the one layout that showing the panel costs (0.20's menus
+// forced eight). restyled is left out where the browser restyles the page by design: a modal dialog makes
+// everything behind it inert.
+const INTERACTIONS = [
+  {
+    name: "A menu opens",
+    path: "components/menu",
+    target: (page) => page.getByRole("button", { name: "Project actions", exact: true }),
+    act: "click",
+    shown: (page) => page.getByRole("menu"),
+    layouts: 1,
+    restyled: 50,
+  },
+  {
+    name: "A popover opens",
+    path: "components/popover",
+    target: (page) => page.getByRole("button", { name: "Project details", exact: true }),
+    act: "click",
+    shown: (page) => page.getByRole("dialog", { name: "Design system" }),
+    layouts: 1,
+    restyled: 50,
+  },
+  {
+    name: "A tooltip shows",
+    path: "components/tooltip",
+    target: (page) => page.locator("main .lc-tooltip").first(),
+    act: "hover",
+    shown: (page) => page.locator("main .lc-tooltip [popover]:popover-open").first(),
+    layouts: 3,
+    restyled: 50,
+  },
+  {
+    name: "A dialog opens",
+    path: "components/dialog",
+    target: (page) => page.getByRole("button", { name: "New project", exact: true }),
+    act: "click",
+    shown: (page) => page.getByRole("dialog", { name: "Create project" }),
+    layouts: 1,
+  },
+  {
+    name: "A toast shows",
+    path: "components/toast",
+    target: (page) => page.getByRole("button", { name: "Save project" }),
+    act: "click",
+    shown: (page) => page.locator("#lc-toast-live-polite"),
+    layouts: 1,
+    restyled: 50,
+  },
+  {
+    name: "A tab is chosen",
+    path: "components/tabs",
+    target: (page) => page.locator("#example-0 [role=tab]").nth(1),
+    act: "click",
+    shown: (page) =>
+      page.locator("#example-0 [role=tab]").nth(1).and(page.locator("[aria-selected=true]")),
+    layouts: 0,
+    restyled: 50,
+  },
+  {
+    name: "Arrow keys move between tabs",
+    path: "components/tabs",
+    target: (page) => page.locator("#example-0 [role=tab][aria-selected=true]"),
+    act: "ArrowRight",
+    shown: (page) => page.locator("#example-0 [role=tab]").nth(1).and(page.locator(":focus")),
+    layouts: 0,
+    restyled: 50,
+  },
+  {
+    name: "A toggle is pressed",
+    path: "components/toggle",
+    target: (page) => page.locator("main [aria-pressed=false]").first(),
+    act: "click",
+    layouts: 0,
+    restyled: 50,
+  },
+  {
+    name: "A copy button copies",
+    path: "components/copy_button",
+    target: (page) => page.locator("#example-1 [data-example-preview] .lc-copy").first(),
+    act: "click",
+    // Headless Chromium asks before a page writes to the clipboard.
+    prepare: (page) =>
+      page.evaluate(() =>
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: { writeText: async () => {} },
+        }),
+      ),
+    shown: (page) =>
+      page.locator("#example-1 [data-example-preview] .lc-copy[data-state=copied]").first(),
+    layouts: 0,
+    restyled: 50,
+  },
+  {
+    name: "A collapsible opens",
+    path: "components/collapsible",
+    target: (page) =>
+      page.locator("[data-example-preview] details.lc-collapsible:not([open]) > summary").first(),
+    act: "click",
+    shown: (page) => page.locator("[data-example-preview] details.lc-collapsible[open]").first(),
+    layouts: 0,
+    restyled: 50,
+  },
+  // Opening the picker lays out its catalog's first sections to place the panel and the current
+  // tab; ten is what it costs today, and a lower count is a welcome change to this number.
+  {
+    name: "The emoji picker opens",
+    path: "components/emoji",
+    target: (page) => page.locator("[data-slot=emoji-picker-trigger]").first(),
+    act: "click",
+    shown: (page) => page.locator("dialog.lc-picker-panel[open]:not([data-closing])"),
+    layouts: 10,
+  },
+]
+
+test.describe("an interaction", () => {
+  for (const { name, path, target, act, prepare, shown, layouts, restyled } of INTERACTIONS) {
+    test(`${name}: ${layouts} forced layout${layouts === 1 ? "" : "s"} at most${restyled ? `, no restyle past ${restyled} elements` : ""}`, async ({
+      page,
+    }) => {
+      await visit(page, path)
+      await prepare?.(page)
+      const element = target(page)
+      await element.scrollIntoViewIfNeeded()
+      await settled(page)
+      const box = await element.boundingBox()
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+      // The pointer arrives first, so its hover styles aren't counted as the interaction's.
+      if (act === "hover") await page.mouse.move(1, 1)
+      else if (act === "click") await page.mouse.move(x, y)
+      else await element.focus()
+      await settled(page)
+      await frames(page, 2)
+
+      const result = await work(page, async () => {
+        if (act === "click") {
+          await page.mouse.down()
+          await page.mouse.up()
+        } else if (act === "hover") {
+          await page.mouse.move(x, y, { steps: 2 })
+        } else {
+          await page.keyboard.press(act)
+        }
+        if (shown) await expect(shown(page)).toBeVisible()
+        await settled(page)
+        await frames(page, 2)
+      })
+
+      const forced = kitForced(result.layouts)
+      expect(forced.length, `forced layouts: ${describe(forced)}`).toBeLessThanOrEqual(layouts)
+      if (restyled) {
+        const largest = Math.max(0, ...result.restyles.map((entry) => entry.elements))
+        expect(largest, `the largest restyle reached ${largest} elements`).toBeLessThanOrEqual(
+          restyled,
+        )
+      }
+    })
+  }
+})

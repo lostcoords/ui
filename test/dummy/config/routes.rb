@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   get "starter", to: "home#starter"
   get "search", to: "home#search"
   get "theming", to: "home#theming"
+  get "performance", to: "home#performance"
   get "tokens", to: "home#theming"
   get "emoji-catalog", to: "home#emoji_catalog"
 end

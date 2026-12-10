@@ -126,6 +126,8 @@
         pointer-events: none;
 
         @variant motion-safe {
+          /* exception: inset follows the chosen item through anchor positioning; the thumb is an absolute
+             box with no children, so a frame lays out little beyond it. */
           transition: inset var(--lc-motion-control) var(--lc-ease-out);
         }
 

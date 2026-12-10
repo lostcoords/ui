@@ -48,7 +48,7 @@ module DocsSearch
       document.with(text: [ document.text, chunk[:text] ].compact_blank.join(" "))
     end
 
-    guides = [ installation_path, theming_path, component_path(:foundations) ].flat_map do |url|
+    guides = [ installation_path, theming_path, performance_path, component_path(:foundations) ].flat_map do |url|
       page_title = chunks[url][url][:title]
       chunks.delete(url).map do |anchor, chunk|
         top = anchor == url
@@ -105,7 +105,7 @@ module DocsSearch
 
   # Every page with prose: the guides, each component and each block.
   def self.pages(all)
-    [ installation_path, theming_path, *all.map { component_path(it.id) }, *DocsBlocks.all.map(&:url) ]
+    [ installation_path, theming_path, performance_path, *all.map { component_path(it.id) }, *DocsBlocks.all.map(&:url) ]
   end
 
   # { url => { title:, text: } } for the page itself and each section on it. Each piece of text

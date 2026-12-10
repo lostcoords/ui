@@ -44,6 +44,9 @@
       background: var(--primary);
       opacity: 0;
       pointer-events: none;
+
+      /* exception: block-size takes the current link's height; the indicator is an absolute box with no
+         children, so a frame lays out little beyond it. */
       transition: translate 300ms var(--lc-ease-out-expo), block-size 300ms var(--lc-ease-out-expo), opacity 300ms var(--lc-ease-out-expo);
 
       @apply lc-selected-mark;

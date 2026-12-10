@@ -6,6 +6,9 @@
     <%= nav.link "Blocks", blocks_path, current: controller_name == "blocks" %>
     <%= nav.link "Theming", theming_path, current: action_name == "theming" %>
   <% end %>
+  <%= nav.group "Guides" do %>
+    <%= nav.link "Performance", performance_path, current: action_name == "performance" %>
+  <% end %>
   <%= nav.group "Components" do %>
     <% @sections.each do |section| %>
       <% next if section.id == :foundations %>

@@ -361,8 +361,56 @@ def breakpoint_violations(files)
   end
 end
 
+# Opacity, transforms and colours animate without laying the page out; a size, an offset or a spacing
+# lays out the element and what follows it in every frame it plays. A transition or @keyframes in a kit
+# stylesheet that moves one says why in an `exception:` comment on its line or just above.
+LAYOUT_PROPERTY = /\A(?:all|(?:min-|max-)?(?:width|height|inline-size|block-size)|top|right|bottom|left|inset(?:-[\w-]+)?|
+  margin(?:-[\w-]+)?|padding(?:-[\w-]+)?|gap|row-gap|column-gap|font-size|line-height|letter-spacing|border(?:-[\w-]+)?-width|
+  flex(?:-basis|-grow|-shrink)?|grid-template-(?:columns|rows))\z/x
+
+def animated_layout_violations(files)
+  files.grep(%r{\Aapp/assets/tailwind/.*\.css\z}).flat_map do |path|
+    lines = File.readlines(path, chomp: true)
+    css = css_without_comments(File.read(path))
+    transitions = css.to_enum(:scan, /(?<![\w-])transition(?:-property)?\s*:\s*([^;{}]+)/m).flat_map do
+      offset = Regexp.last_match.begin(0)
+      Regexp.last_match[1].split(/,(?![^(]*\))/).map { |part| [ part.strip.split(/\s+/).first, offset ] }
+    end
+    keyframes = css.to_enum(:scan, /@keyframes[^{]*\{((?:[^{}]|\{[^{}]*\})*)\}/m).flat_map do
+      body, start = Regexp.last_match[1], Regexp.last_match.begin(1)
+      body.to_enum(:scan, /([\w-]+)\s*:/).map { [ Regexp.last_match[1], start + Regexp.last_match.begin(0) ] }
+    end
+    (transitions + keyframes).filter_map do |property, offset|
+      line = css_line(css, offset)
+      next unless property&.match?(LAYOUT_PROPERTY) && !exception_noted?(lines, line - 1)
+
+      Violation.new(path, line, "animating `#{property}` lays the page out in every frame; animate opacity, a transform or a colour, or say why in an `exception:` comment")
+    end
+  end
+end
+
+# A scroll listener runs on every frame of a scroll, and one that reads the layout forces it each time
+# (lc_toc measured every section per scroll frame until 0.21, the app header followed the scroll until
+# 0.18.6). Follow the scroll with an IntersectionObserver or a scroll-driven animation in CSS; a
+# listener that must stay says why in an `exception:` comment on its line or in the comment just above.
+SCROLL_LISTENER = /addEventListener\(\s*["']scroll["']|\bscroll@(?:window|document)\b/
+def scroll_listener_violations(files)
+  files.grep(%r{\A(?:app/(?:javascript|helpers|views)|lib)/.*\.(?:js|rb|erb)\z}).flat_map do |path|
+    lines = File.readlines(path, chomp: true)
+    lines.each_with_index.filter_map do |line, index|
+      next unless line.match?(SCROLL_LISTENER)
+
+      above = lines[0...index].reverse.take_while { |previous| previous.strip.start_with?("//", "#") }
+      next if [ line, *above ].any? { |text| text.include?("exception:") }
+
+      Violation.new(path, index + 1, "a scroll listener runs on every frame of a scroll; use an IntersectionObserver or a scroll-driven animation, or say why in an `exception:` comment")
+    end
+  end
+end
+
 files = tracked_files
-violations = breakpoint_violations(files) + stylesheet_import_violations(files) + authored_state_class_violations(files) +
+violations = breakpoint_violations(files) + animated_layout_violations(files) + scroll_listener_violations(files) +
+  stylesheet_import_violations(files) + authored_state_class_violations(files) +
   js_state_class_violations(files) + css_literal_violations(files) +
   showcase_coverage_violations + theming_table_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +
   unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
