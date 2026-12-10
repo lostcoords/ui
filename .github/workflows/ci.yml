@@ -49,6 +49,8 @@ jobs:
       - run: npm ci
       - run: bin/lint
       - run: bin/test
+      - run: bin/contract-check${{ github.ref_type == 'tag' && ' --release' || '' }}
+      - run: bin/size-budget
       - run: node --test "test/unit/*.test.js"
 
   browser:

@@ -1,0 +1,150 @@
+#!/usr/bin/env ruby
+# Holds what the kit costs a host page to the budgets in test/size_budget.yml: the kit-only
+# stylesheet (theme variables and the kit's layer, minified, as test/stylesheet_test.rb builds it)
+# in bytes, gzip bytes, style rules and selectors, and the JavaScript a host serves (importmap, one
+# file per module, unminified) in bytes and gzip bytes: every module together, `import
+# "lostcoords/ui"` with what it imports, and each controller with what it imports. A new controller
+# fits under js.controller until it is given a line of its own.
+#
+#   bin/size-budget             # bin/ci and CI: fails past a budget plus the tolerance
+#   bin/size-budget --verbose   # also every module's own size
+#
+# Sizes don't drift, so a failure is a change that made the kit heavier. Make it lighter, or raise
+# the budget on purpose: edit the line the failure names and say why in the commit.
+require "bundler/setup"
+require "open3"
+require "tailwindcss/ruby"
+require "tmpdir"
+require "yaml"
+require "zlib"
+
+Dir.chdir(File.expand_path("..", __dir__))
+
+module SizeBudget
+  extend self
+
+  FILE = "test/size_budget.yml"
+  ENTRY = File.expand_path("app/assets/tailwind/lostcoords_ui/engine.css")
+  JAVASCRIPT = "app/javascript"
+  Size = Data.define(:bytes, :gzip) do
+    def self.of(text) = new(text.bytesize, Zlib.gzip(text).bytesize)
+    def +(other) = Size.new(bytes + other.bytes, gzip + other.gzip)
+  end
+
+  def run(verbose: false)
+    budget = YAML.load_file(FILE)
+    tolerance = budget.fetch("tolerance")
+    measured = measure
+    report(measured, verbose)
+
+    over = limits(budget, measured).filter_map do |path, limit, line|
+      value = measured.dig(*path[0..-2])
+      next "  #{path[0..2].join(".")}: no such controller; delete its line" unless value
+
+      value = value.is_a?(Size) ? value.public_send(path.last) : value[path.last]
+      allowed = (limit * (1 + tolerance)).floor
+      "  #{path.join(".")}: #{value}, #{line} is #{limit} (#{(tolerance * 100).round}% over it is #{allowed})" if value > allowed
+    end.uniq
+    if over.any?
+      abort("Past the size budget:\n#{over.join("\n")}\n" \
+        "Make it lighter, or raise the budget on purpose: set each line in #{FILE} to the new size " \
+        "with some room, and say why in the commit.")
+    end
+    puts "Size: the kit is within #{FILE}"
+  end
+
+  private
+    def measure
+      { "css" => stylesheet, "js" => scripts }
+    end
+
+    def stylesheet
+      css = Dir.mktmpdir do |dir|
+        File.write("#{dir}/in.css", %(@import "tailwindcss/theme.css" layer(theme);\n@import "#{ENTRY}";))
+        _, error, status = Open3.capture3(Tailwindcss::Ruby.executable, "-i", "#{dir}/in.css", "-o", "#{dir}/out.css", "--minify")
+        abort(error) unless status.success?
+        File.read("#{dir}/out.css")
+      end
+      size = Size.of(css)
+      rules = style_rules(css)
+      { "bytes" => size.bytes, "gzip" => size.gzip, "rules" => rules.size, "selectors" => rules.sum { |prelude| selectors(prelude) } }
+    end
+
+    # Each style rule's selector list, outside @keyframes.
+    def style_rules(css)
+      stack = []
+      prelude = +""
+      css.gsub(%r{/\*.*?\*/}m, "").gsub(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/, '""').each_char.with_object([]) do |char, rules|
+        case char
+        when "{"
+          rules << prelude.strip unless prelude.strip.start_with?("@") || stack.any? { |outer| outer.start_with?("@keyframes") }
+          stack.push(prelude.strip)
+          prelude = +""
+        when "}" then stack.pop
+                      prelude = +""
+        when ";" then prelude = +""
+        else prelude << char
+        end
+      end
+    end
+
+    def selectors(prelude)
+      depth = 0
+      prelude.each_char.count do |char|
+        depth += 1 if "([".include?(char)
+        depth -= 1 if ")]".include?(char)
+        depth.zero? && char == ","
+      end + 1
+    end
+
+    def scripts
+      modules = Dir["#{JAVASCRIPT}/lostcoords/ui/**/*.js"].sort.to_h { |path| [ specifier(path), Size.of(File.read(path)) ] }
+      controllers = modules.keys.grep(%r{/controllers/}).to_h { |name| [ File.basename(name, "_controller").tr("_", "-"), closure(name, modules) ] }
+      { "modules" => modules.values.sum(Size.new(0, 0)), "index" => closure("lostcoords/ui/index", modules), "controllers" => controllers, "each" => modules }
+    end
+
+    # A module and every kit module it imports, each served as its own file.
+    def closure(name, modules) = reach(name, modules).sum(Size.new(0, 0)) { |reached| modules.fetch(reached) }
+
+    def reach(name, modules, seen = Set.new)
+      return seen unless seen.add?(name)
+
+      File.read("#{JAVASCRIPT}/#{name}.js").scan(%r{(?:from|import)\s*\(?\s*"(lostcoords/ui/[^"]+)"}).flatten.each do |imported|
+        imported = imported.delete_suffix(".js")
+        abort("#{name} imports #{imported}, which is no module in #{JAVASCRIPT}") unless modules.key?(imported)
+        reach(imported, modules, seen)
+      end
+      seen
+    end
+
+    def specifier(path) = path.delete_prefix("#{JAVASCRIPT}/").delete_suffix(".js")
+
+    # Each budget: its path in the measurements, its limit and the line of FILE that sets it.
+    # js.controller is the limit of every controller with no line of its own.
+    def limits(budget, measured)
+      lines = budget.fetch("css").map { |key, limit| [ [ "css", key ], limit ] }
+      budget.fetch("js").except("controller", "controllers").each { |group, sizes| sizes.each { |key, limit| lines << [ [ "js", group, key ], limit ] } }
+      own = budget.dig("js", "controllers")
+      own.each { |name, sizes| sizes.each { |key, limit| lines << [ [ "js", "controllers", name, key ], limit ] } }
+      limits = lines.map { |path, limit| [ path, limit, path.join(".") ] }
+      (measured.dig("js", "controllers").keys - own.keys).each do |name|
+        budget.dig("js", "controller").each { |key, limit| limits << [ [ "js", "controllers", name, key ], limit, "js.controller.#{key} (give #{name} a line under js.controllers)" ] }
+      end
+      limits
+    end
+
+    def report(measured, verbose)
+      css = measured["css"]
+      puts "CSS, kit-only build: #{css["bytes"]} B, #{css["gzip"]} B gzip, #{css["rules"]} rules, #{css["selectors"]} selectors"
+      js = measured["js"]
+      puts "JS, all modules: #{line(js["modules"])}"
+      puts "JS, lostcoords/ui and its imports: #{line(js["index"])}"
+      js["controllers"].sort_by { |_, size| -size.gzip }.each { |name, size| puts "  #{name} and its imports: #{line(size)}" }
+      js["each"].each { |name, size| puts "  #{name}: #{line(size)}" } if verbose
+    end
+
+    def line(size) = "#{size.bytes} B, #{size.gzip} B gzip"
+end
+
+abort("Usage: bin/size-budget [--verbose]") unless ARGV.empty? || ARGV == [ "--verbose" ]
+SizeBudget.run(verbose: ARGV.include?("--verbose"))

@@ -280,6 +280,23 @@ class UiContractTest < ActiveSupport::TestCase
 end
 ```
 
+A name a release publishes stays until a breaking release (the next minor while the version is
+0.x, as `~> 0.21.1` reads it; the next major from 1.0) removes it. Each release keeps its contract
+in `test/contracts/<version>.json`, and `bin/contract-check` fails, with the list, when a name one
+of them published is gone without that bump. Before a release removes an option, the option warns.
+A component declares
+
+```ruby
+deprecated :size, "use size: :sm", "0.23.0", value: :xs   # works, and warns
+```
+
+and, with that line in `lc_button`'s component, `size: :xs` warns "lc_button size: :xs is
+deprecated and will be removed in lostcoords-ui 0.23.0; use size: :sm" through
+`Rails.application.deprecators[:lostcoords_ui]`, so an app's `config.active_support.deprecation`
+setting (`:raise` in tests, say) applies to it. The contract lists each one under `deprecations`
+(none yet). In the release it names, the line becomes `removed :size, "use size: :sm", "0.23.0",
+value: :xs`, and the option raises with that message.
+
 ## Check your stylesheet
 
 The test that keeps the kit's own rules cheap to restyle also checks an app's. It builds
@@ -324,7 +341,16 @@ npx playwright install        # once
 bin/browser-test --project=chromium test/browser/dialog.spec.js
 bin/browser-test --project=chromium performance   # work budgets: what a change restyles and lays out
 bin/visual-diff v0.17.1 dialog   # example panels against a ref, pixel by pixel
+bin/contract-check            # nothing a release published is gone without a breaking version
+bin/size-budget --verbose     # the built kit CSS and each module's JS against test/size_budget.yml
+bin/host-check --dry-run      # sagyocafe, wariwari and shirabe's lint and tests against this checkout
 ```
+
+`bin/ci` runs `bin/contract-check` and `bin/size-budget`. A release also writes its contract
+(`bin/contract-check --write`) and runs `bin/host-check`, which runs each app's `bin/lint` and tests
+(and with `--browser`, its system tests) against this checkout through a temporary Gemfile outside the app, so the app's files
+stay as they were. A size past its budget fails with the line to raise; raise it on purpose, in a
+commit that says why.
 
 The icon catalog and its MIT license live in `vendor/heroicons`; regenerate them from the pinned
 upstream archive with `ruby bin/update-icons`.

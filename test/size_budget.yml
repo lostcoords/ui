@@ -1,0 +1,47 @@
+# What the kit may cost a host page; bin/size-budget measures it. Bytes and gzip bytes, gzip at
+# zlib's default level. A measure fails past its budget plus the tolerance, which absorbs a
+# Tailwind or zlib upgrade (zlib on macOS and on Linux differ by a few bytes).
+#
+# Set at 0.21.1 with room for 0.22's planned components (plans/0.22.md: about fifteen new
+# stylesheets and a dozen new behaviours): +40% on the stylesheet, +45% on the modules and on
+# lostcoords/ui (W1, W3, W4, W6 and W7 start document-wide behaviours there), and +15% on each
+# existing controller, which 0.22 changes in places (W1 dialogs in frames, W4 search history). A new
+# controller fits under js.controller, the size of the heaviest that pull in the floating panel.
+# Raise a line on purpose, in a commit that says why.
+tolerance: 0.02
+
+# The kit-only build: theme variables and the kit's layer, minified (0.21.1: 199166 B, 26057 B
+# gzip, 1249 rules, 1508 selectors).
+css:
+  bytes: 280000
+  gzip: 36500
+  rules: 1750
+  selectors: 2100
+
+# The modules as importmap serves them, one file each, unminified.
+js:
+  # Every module together (0.21.1: 176228 B, 65774 B gzip).
+  modules: { bytes: 255000, gzip: 95500 }
+  # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
+  index: { bytes: 89000, gzip: 34500 }
+  # Any controller without a line below, with what it imports.
+  controller: { bytes: 52000, gzip: 20000 }
+  # Each controller with what it imports (0.21.1 plus 15%).
+  controllers:
+    lc-emoji-picker: { bytes: 84400, gzip: 30800 }
+    lc-menu: { bytes: 52600, gzip: 20100 }
+    lc-search: { bytes: 52100, gzip: 19700 }
+    lc-popover: { bytes: 50300, gzip: 19300 }
+    lc-dialog: { bytes: 34900, gzip: 14100 }
+    lc-toast-region: { bytes: 31500, gzip: 12400 }
+    lc-sheet: { bytes: 28500, gzip: 10500 }
+    lc-snap-sheet: { bytes: 19000, gzip: 7700 }
+    lc-nav: { bytes: 18400, gzip: 7600 }
+    lc-dock: { bytes: 14400, gzip: 5900 }
+    lc-selection: { bytes: 12500, gzip: 4900 }
+    lc-tabs: { bytes: 11600, gzip: 4700 }
+    lc-toc: { bytes: 8700, gzip: 3300 }
+    lc-toast: { bytes: 2900, gzip: 1100 }
+    lc-file-drop: { bytes: 2400, gzip: 1000 }
+    lc-scroll-keeper: { bytes: 2100, gzip: 1000 }
+    lc-toggle: { bytes: 1400, gzip: 800 }

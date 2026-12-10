@@ -1,0 +1,87 @@
+#!/usr/bin/env ruby
+# Holds the contract (Lostcoords::Ui::Contract.to_h) to the released ones in test/contracts, one file
+# per release. A name a release published stays until a breaking release removes it: 0.22.0 after
+# 0.21.x, 2.0.0 after 1.x (Lostcoords::Ui::Deprecation.breaking). Additions always pass.
+#
+#   bin/contract-check            # bin/ci and CI: nothing published is gone without a breaking version
+#   bin/contract-check --write    # a release: checks, then writes test/contracts/<VERSION>.json
+#   bin/contract-check --release  # bin/ci before the tag: that file is the contract, no deprecation is due
+#
+# Each release keeps a snapshot, rather than this building the last tag's contract from `jj file
+# show`: the contract is what that tag's Ruby declares, so building it means booting the old tree on
+# today's gems, and CI's checkout has neither jj nor the tags. A snapshot reads in milliseconds
+# anywhere, and its diff in the release commit is the surface that release changed.
+require "bundler/setup"
+require "json"
+require "rails"
+require_relative "../lib/lostcoords/ui"
+
+Dir.chdir(File.expand_path("..", __dir__))
+
+module ContractCheck
+  extend self
+
+  DIRECTORY = "test/contracts"
+  Ui = Lostcoords::Ui
+
+  def run(mode)
+    abort("Usage: bin/contract-check [--write | --release]") unless [ nil, "--write", "--release" ].include?(mode)
+    abort("No released contract in #{DIRECTORY}/") if snapshots.empty?
+
+    failures = removals + (mode ? release_failures(mode) : [])
+    abort(failures.join("\n\n")) if failures.any?
+
+    if mode == "--write"
+      File.write(path(version), Ui::Contract.to_json)
+      puts "Wrote #{path(version)}"
+    end
+    puts "Contract: nothing #{snapshots.keys.max} published is gone without a breaking version"
+  end
+
+  private
+    def version = Gem::Version.new(Ui::VERSION)
+    def current = @current ||= JSON.parse(Ui::Contract.to_json)
+    def snapshots = @snapshots ||= Dir["#{DIRECTORY}/*.json"].to_h { |file| [ Gem::Version.new(File.basename(file, ".json")), file ] }
+    def path(release) = "#{DIRECTORY}/#{release}.json"
+    def read(release) = JSON.parse(File.read(snapshots.fetch(release)))
+
+    def gone(release)
+      published = read(release)
+      Ui::Component::KINDS.flat_map { |kind| (published.fetch(kind.to_s, []) - current.fetch(kind.to_s)).map { |name| "  #{kind}: #{name}" } }
+    end
+
+    # Against the last release before this version, a breaking version may remove names; against this
+    # version's own file, when it is out, nothing may go.
+    def removals
+      previous = snapshots.keys.select { |release| release < version }.max
+      failures = []
+      if previous && (names = gone(previous)).any?
+        if Ui::Deprecation.breaking(previous) == Ui::Deprecation.breaking(version)
+          failures << "#{Ui::VERSION} removes what #{previous} published, and only a breaking release (#{Ui::Deprecation.next_breaking(previous)}) may:\n#{names.join("\n")}\n" \
+            "Put each back, or set VERSION to #{Ui::Deprecation.next_breaking(previous)} in the release that removes it and say it in CHANGELOG.md."
+        else
+          puts "#{Ui::VERSION} is a breaking release; say each of these it removes in CHANGELOG.md:\n#{names.join("\n")}"
+        end
+      end
+      if snapshots.key?(version) && (names = gone(version)).any?
+        failures << "#{Ui::VERSION} is out (#{path(version)}), and this removes what it published:\n#{names.join("\n")}\n" \
+          "Put each back; the next breaking release (#{Ui::Deprecation.next_breaking(version)}) may remove it."
+      end
+      failures
+    end
+
+    def release_failures(mode)
+      due = current.fetch("deprecations").select { |old| Ui::Deprecation.overdue?(old.fetch("removed_in")) }
+      failures = due.map { |old| "#{old["helpers"].first} #{old["option"]}: #{old["value"]} was to be removed in #{old["removed_in"]}: turn its deprecated line into a removed line".squeeze(" ") }
+      return failures if mode == "--write"
+
+      if !snapshots.key?(version)
+        failures << "No #{path(version)}: run bin/contract-check --write for the release"
+      elsif read(version) != current
+        failures << "#{path(version)} is not the contract #{Ui::VERSION} publishes: run bin/contract-check --write, and look at its diff"
+      end
+      failures
+    end
+end
+
+ContractCheck.run(ARGV[0])

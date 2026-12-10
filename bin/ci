@@ -1,12 +1,15 @@
 #!/usr/bin/env ruby
 # Runs every check the CI workflow runs, on a clean working copy at main. When they all pass it
 # pushes main and signs the commit off on GitHub, so CI and the Release workflow skip their own
-# checks for it. A release is then: bump the version, describe the change, bin/ci, then
+# checks for it. A release is then: bump the version, write its contract with
+# `bin/contract-check --write`, run the apps against it with bin/host-check, describe the change,
+# bin/ci (which checks that contract while the version has no tag), then
 # `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The docs export in docs/ is a
 # build product: bin/browser-test builds it for the specs, and the Deploy workflow builds it to publish.
 require "bundler/setup"
 require "active_support"
 require "active_support/continuous_integration"
+require_relative "../lib/lostcoords/ui/version"
 
 Dir.chdir(File.expand_path("..", __dir__))
 
@@ -15,6 +18,9 @@ ActiveSupport::ContinuousIntegration.run do
 
   step "Style: Lint", "bin/lint"
   step "Tests: Ruby", "bin/test"
+  release = `jj tag list v#{Lostcoords::Ui::VERSION}`.strip.empty?
+  step "Contract: nothing published gone without a breaking version", "bin/contract-check#{" --release" if release}"
+  step "Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget"
   step "Tests: JavaScript units", %(node --test "test/unit/*.test.js")
   step "Assets: Build styles", "bin/rails tailwindcss:build"
   step "Tests: Browser", "bin/browser-test"
