@@ -1,0 +1,148 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Live validation", "#validation" %>
+  <%= toc.link "The error summary", "#error-summary" %>
+  <%= toc.link "Unsaved changes and drafts", "#unsaved" %>
+  <%= toc.link "Saving as it changes", "#auto-submit" %>
+  <%= toc.link "Optimistic updates", "#optimistic" %>
+  <%= toc.link "A form in steps", "#steps" %>
+  <%= toc.link "Combobox", "#combobox" %>
+  <%= toc.link "Ratings and tags", "#ratings-and-tags" %>
+  <%= toc.link "Avatar upload", "#avatar-upload" %>
+  <%= toc.link "How they combine", "#combine" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <header class="lc-stack lc-stack--heading">
+    <%= lc_heading "Forms", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      <code>lc_form_with</code> is <code>form_with</code> with the kit's form builder. Its options turn on behaviours that the kit runs from <code>import "lostcoords/ui"</code>, with no controller of yours. This guide shows the view and the controller code each one needs. Most of them talk to your server, and these docs are static pages: the live examples on the component pages can't save, and say so.
+    <% end %>
+  </header>
+
+  <%= lc_section title: "Live validation", id: "validation", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>validate: true</code> checks a field on the server when the person leaves it after a change. <code>validate: :input</code> checks while they type, once they pause for 400 ms (<code>data: { lc_validate_delay: 600 }</code> changes it). The form posts itself to its own action with an <code>X-Lc-Validate</code> header.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::VALIDATE_FORM, id: "forms-validate-form", label: "A validated form" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The action checks <code>lc_validating?</code> before it saves. It validates the records you pass it and returns true when the request only validates. Render the form again, as you do after a failed save. An update needs the same line: the form sends its <code>_method</code> too.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::VALIDATE_CONTROLLER, language: :ruby, id: "forms-validate-controller", label: "Validating before saving" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      While a request validates, the form builder shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. The others are still empty, not wrong. <code>lc_touched_fields</code> lists them, as the form names them (<code>"project[name]"</code>). The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "One at a time" do %>A form sends one validation at a time. What changes meanwhile goes in the next one. A real submit cancels the validation in flight.<% end %>
+      <%= list.item "No files" do %>A validation leaves out file fields. The file goes with the real submit.<% end %>
+      <%= list.item "Events" do %>The form has <code>data-lc-validating</code> while a request runs. It dispatches <code>lc-validate:start</code> with <code>{ names }</code> (cancel it to skip the request) and <code>lc-validate:end</code> with <code>{ names, success, response, error }</code>.<% end %>
+      <%= list.item "Turbo 8.0.18" do %>Live validation needs Turbo 8.0.18 or newer, which made <code>Turbo.morphElements</code> public. With an older Turbo the browser console says so and nothing is sent.<% end %>
+      <%= list.item "Saved by mistake" do %>An action that saves and redirects without checking <code>lc_validating?</code> logs an error in the console. Add the check before <code>save</code>.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "The error summary", id: "error-summary", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>form.error_summary</code> lists the model's errors, each linked to its field, at the top of the form. Render it first. After a failed submit it is focused, so a screen reader reads it once. It is the form's only alert: each field's own error is linked to its control with <code>aria-describedby</code> and is not a live region.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With live validation, the summary drops each error that the next answer no longer lists, and goes when none is left. A new error shows at its field, not in the summary. While a request only validates, the summary lists only the touched fields' errors and those on <code>:base</code>. For errors outside a model, <code>lc_error_summary [["Name can't be blank", "project_name"]]</code> takes each message and the id of the control it links to.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Unsaved changes and drafts", id: "unsaved", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>warn_unsaved: true</code> asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and <code>lc_confirm_dialog</code> asks before a Turbo visit, so render that once in the layout. A string is your own question. <code>draft: true</code> keeps the changed values in the tab's <code>sessionStorage</code> and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::UNSAVED, id: "forms-unsaved", label: "Warn and keep a draft" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The controller needs nothing new. Redirect after a save: when Turbo reports the submit succeeded, the form stops asking and clears its draft. Render the form with <code>status: :unprocessable_content</code> after a failed save: a form rendered with the model's errors starts dirty, so the person is still asked before they leave.
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "State" do %>The form has <code>data-lc-dirty</code> while a value differs from the one it rendered with, and dispatches <code>lc-unsaved:change</code> with <code>{ dirty }</code>. A restored draft dispatches <code>lc-draft:restore</code> with <code>{ names }</code>.<% end %>
+      <%= list.item "Never kept" do %>Password, file and hidden fields are never kept in a draft, and hidden fields don't count as changes.<% end %>
+      <%= list.item "Known limits" do %>A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Saving as it changes", id: "auto-submit", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>auto_submit: true</code> submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. Because Turbo sends it, a failure reaches the request toasts (see the <%= lc_link "Requests guide", requests_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::AUTO_SUBMIT, id: "forms-auto-submit", label: "A settings page that saves itself" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Redirect back to the same page after a save. With <code>turbo_refresh_method_tag :morph</code> and <code>turbo_refresh_scroll_tag :preserve</code> in the layout's <code>&lt;head&gt;</code>, Turbo morphs the page in place (see the <%= lc_link "Turbo guide", turbo_path(anchor: "morphs") %>). The morph leaves the focused field alone, and every field changed since the last send, so the person can keep typing.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::AUTO_SUBMIT_CONTROLLER, language: :ruby, id: "forms-auto-submit-controller", label: "Saving and coming back" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A POST, PATCH or DELETE form sends one request at a time: a change made while one is in flight waits for its answer, so answers can't arrive out of order. A GET form, such as a filter, sends at once, and Turbo drops the answer the next one replaces.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::FILTER, id: "forms-filter", label: "A filter" %>
+  <% end %>
+
+  <%= lc_section title: "Optimistic updates", id: "optimistic", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>optimistic:</code> sets attributes as the form submits, before the server answers. It takes <code>{ selector => { attribute => value } }</code>. <code>:scope</code> is the form, <code>":scope button"</code> is inside it, any other selector searches the page, and <code>nil</code> removes the attribute. A checkbox, radio or select the person changed already shows the change.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::OPTIMISTIC, id: "forms-optimistic", label: "Archive a note at once" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Answer as you would without it, and render the state the form set: here, <code>data-archived</code> on the archived note. Then nothing moves when the answer arrives. A morph keeps the attributes while the request runs, and a second submit waits.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::OPTIMISTIC_CONTROLLER, language: :ruby, id: "forms-optimistic-controller", label: "The action" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      If the request fails (a 4xx or 5xx, or no answer), each attribute goes back to its old value, and so does each choice still as it was sent. The form dispatches <code>lc-optimistic:reverted</code>, and unless you cancel it, the toast region says the change wasn't saved. When to update at once and when to wait is in the <%= lc_link "Requests guide", requests_path(anchor: "at-once-or-wait") %>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "A form in steps", id: "steps", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc_form_steps</code> shows one fieldset at a time inside one form. Next checks the step's fields with the browser's own validation (<code>required</code>, <code>type</code>, <code>minlength</code>, <code>pattern</code>). Back keeps every value. The URL's hash names the step, so a reload opens on it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::STEPS, id: "forms-steps", label: "Sign-up in two steps" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The controller is an ordinary create action. Every step is in the one form, so the server gets every field at once. When the save fails, render the form with <code>status: :unprocessable_content</code>: it opens on the first step with an invalid field. <code>current:</code> names another step. Without JavaScript it is one long form with every step showing.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Combobox", id: "combobox", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>as: :combobox</code> suggests options as the person types. With <code>choices:</code> the browser filters them. With <code>src:</code> the field loads that URL into a Turbo frame, with the text in <code>q</code>, once typing pauses. The chosen value goes in a hidden input under the attribute's name.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::COMBOBOX, id: "forms-combobox", label: "Two comboboxes" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The search action answers with the options alone, without the layout. The combobox example on its component page loads one static page, so every query there lists the same cafes.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::COMBOBOX_CONTROLLER, language: :ruby, id: "forms-combobox-controller", label: "The search action" %>
+    <%= render "showcase/source_code", source: DocsForms::COMBOBOX_RESULTS, id: "forms-combobox-results", label: "The search view" %>
+  <% end %>
+
+  <%= lc_section title: "Ratings and tags", id: "ratings-and-tags", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>form.rating</code> is a fieldset of native radios, so it needs no script. <code>clearable: true</code> adds a choice of no stars, which submits <code>""</code>. <code>as: :tag_input</code> submits each tag as <code>review[tags][]</code>. Without JavaScript the tags are one text field separated by commas, which submits one value, so split what arrives.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::CHOICES, id: "forms-choices", label: "Stars and tags" %>
+    <%= render "showcase/source_code", source: DocsForms::CHOICES_PARAMS, language: :ruby, id: "forms-choices-params", label: "Parameters" %>
+  <% end %>
+
+  <%= lc_section title: "Avatar upload", id: "avatar-upload", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>form.avatar_upload</code> picks a photo, crops it to a square in the browser and puts the crop in the file input. The server gets a small WebP or JPEG with no EXIF data, so it needs no image processing to crop it. With <code>direct_upload: true</code>, Active Storage uploads the crop as the form submits. <code>remove:</code> names a checkbox attribute that asks the server to purge the photo.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::AVATAR, id: "forms-avatar", label: "An avatar in a form" %>
+    <%= render "showcase/source_code", source: DocsForms::AVATAR_MODEL, language: :ruby, id: "forms-avatar-model", label: "The model and parameters" %>
+  <% end %>
+
+  <%= lc_section title: "How they combine", id: "combine", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Each option is a data attribute on the form, and each behaviour listens on the document, so one form can have several.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::COMBINED, id: "forms-combined", label: "Two forms with several options" %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Validation with unsaved changes" do %>A validation is not a save: the form stays dirty and the draft keeps its values. The morph keeps each field's initial value, which the unsaved check compares against.<% end %>
+      <%= list.item "Autosubmit with optimistic" do %><code>optimistic: {}</code> sets no attributes, but a checkbox, radio or select still shows its change at once and goes back if the save fails.<% end %>
+      <%= list.item "Autosubmit with validation" do %>Leave <code>validate:</code> off a form that saves itself. Each save already answers with the errors, through the 422 you render.<% end %>
+      <%= list.item "Steps with validation" do %>Next checks the step in the browser; live validation checks each field on the server as the person leaves it. A failed submit opens on the first invalid step.<% end %>
+      <%= list.item "Files" do %>Validation and drafts leave file fields out. A file goes only with the real submit.<% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

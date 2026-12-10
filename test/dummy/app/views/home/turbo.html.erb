@@ -1,0 +1,131 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "The layout", "#layout" %>
+  <%= toc.link "Page refreshes that morph", "#morphs" %>
+  <%= toc.link "Dialogs in frames", "#dialogs" %>
+  <%= toc.link "The cache and Back", "#cache" %>
+  <%= toc.link "Lazy frames", "#lazy-frames" %>
+  <%= toc.link "Infinite scroll", "#infinite-scroll" %>
+  <%= toc.link "Polling", "#polling" %>
+  <%= toc.link "View transitions", "#view-transitions" %>
+  <%= toc.link "lang and dir", "#language" %>
+  <%= toc.link "Preloads under a CSP nonce", "#csp" %>
+  <%= toc.link "Wait for the kit in a test", "#started" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <header class="lc-stack lc-stack--heading">
+    <%= lc_heading "Turbo", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      The kit's components keep their state through Turbo's visits, morphs, frames and cache. This guide shows what the kit does at each of those points, and what your own code needs to do. Frames, polling and infinite scroll load pages from your server; their examples on these static docs load exported pages instead.
+    <% end %>
+  </header>
+
+  <%= lc_section title: "The layout", id: "layout", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A layout that uses every part of this guide. Each line is explained below.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::LAYOUT, id: "turbo-layout", label: "The layout" %>
+  <% end %>
+
+  <%= lc_section title: "Page refreshes that morph", id: "morphs", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With <code>turbo_refresh_method_tag :morph</code>, a redirect back to the same page, or a broadcast refresh, morphs the page against the server's HTML. The server's HTML has none of the state a script set: an open menu, the selected tab, the step of a form. The kit's components keep theirs. Open dialogs, menus and popovers stay open, tabs, form steps and collapsibles stay where they were, and a form keeps its unsaved state.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A controller of yours keeps an attribute through a morph with <code>keepThroughMorph(element, names)</code>. It returns the function that lets the attribute go, for <code>disconnect()</code>. One listener serves every caller. It works on an element the morph keeps, so give the element an id when the list around it can change.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::KEEP, language: :javascript, id: "turbo-keep", label: "An attribute kept through morphs" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      To keep a whole element as it is, with everything inside it, give it an id and <code>data-turbo-permanent</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Dialogs in frames", id: "dialogs", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A link with <code>data-turbo-frame</code> loads a page into a frame. When that page's frame holds an <code>lc_dialog</code> or <code>lc_sheet</code> with <code>open: true</code>, the dialog opens as it arrives. When it closes, it leaves the frame, and the frame forgets its <code>src</code>, so the same link loads it again. A visit straight to the page opens it too.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::DIALOG_FRAME, id: "turbo-dialog-frame", label: "A dialog loaded into a frame" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A morph keeps the dialog open and modal. Back brings the page back with the dialog closed, and the frame doesn't load it again. The <%= lc_link "dialog page", component_path(:dialog) %> has a live example.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "The cache and Back", id: "cache", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Turbo keeps a copy of each page it leaves and shows it on Back, and as a preview before a visit to the same page. The kit prepares that copy:
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Overlays" do %>Menus, popovers and tooltips close as the page is left. A dialog comes back closed, and the page behind it can scroll again.<% end %>
+      <%= list.item "Requests" do %>Nothing comes back pending. A frame whose load failed comes back as it was shown, and doesn't load again.<% end %>
+      <%= list.item "Lists" do %>An infinite list comes back with every page loaded and its scroll position, and doesn't announce its pages again.<% end %>
+      <%= list.item "Forms" do %>A form with <code>draft: true</code> gets the person's changes back (see the <%= lc_link "Forms guide", forms_path(anchor: "unsaved") %>).<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Your own state is in the copy as it was. Mark what shouldn't come back with <code>data-turbo-temporary</code>, undo the rest in a <code>turbo:before-cache</code> listener, or keep a page out of the cache.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::CACHE, id: "turbo-cache", label: "Leave things out of the copy" %>
+  <% end %>
+
+  <%= lc_section title: "Lazy frames", id: "lazy-frames", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc_lazy_frame</code> loads <code>src:</code> once it reaches the screen. Until then it shows skeleton lines and is <code>aria-busy</code>. If the request fails, it shows a message and a Try again button in place of Turbo's "Content missing". Without JavaScript it shows a link to <code>src:</code>.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::LAZY, id: "turbo-lazy", label: "A lazy frame and its page" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A frame at <code>display: contents</code> has no box, so it never reaches the screen and never loads. The kit gives <code>lc_lazy_frame</code> <code>display: block</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Infinite scroll", id: "infinite-scroll", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc_infinite_scroll</code> appends the next page's items as the reader reaches the end. One view answers every page. <code>next:</code> is the next page's URL, <code>nil</code> on the last page, or a Pagy object. Without JavaScript, "Load more" is a link to the next page.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::INFINITE, id: "turbo-infinite", label: "Every page from one view" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The address stays on the first page. A page refresh takes the new first page and keeps the pages loaded after it. Give each item an id, such as <code>dom_id(place)</code>, so an item that the new first page holds isn't shown twice.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Polling", id: "polling", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A <code>turbo-frame</code> with <code>data-lc-poll</code> reloads at that interval (<code>"15s"</code>, <code>"500ms"</code>, <code>"2m"</code>), all from one timer. It waits while the tab is hidden, the browser is offline, a modal dialog is open over it, or it holds an open dialog, an open popover or the field the person is typing in. When that ends, it reloads once. A failed reload raises no toast; the next one tries again.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::POLL, id: "turbo-poll", label: "Polled frames" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With <code>refresh: :morph</code> the reload morphs the frame, so what it holds keeps its focus and state. For changes that other people make, a broadcast refresh from your models reaches every open page at once and needs no timer.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "View transitions", id: "view-transitions", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With <code>lc_view_transition_meta_tag</code> in the <code>&lt;head&gt;</code> of both pages, Turbo runs each visit in a view transition and the page crossfades. Under reduced motion it cuts. An element with <code>data-lc-transition-name</code> moves into the element with the same name on the next page.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::TRANSITION, id: "turbo-transition", label: "A title that moves" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit sets the CSS <code>view-transition-name</code> only while Turbo captures a page, only on an element on screen, and only on the first element with each name. It removes the names when the visit ends. Two elements with one name would cancel the transition, and a named element off screen would fly in from outside the window.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "lang and dir", id: "language", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Turbo writes the new page's <code>lang</code> and <code>dir</code> on <code>&lt;html&gt;</code> on every render. Chromium restyles the whole page for each of those writes, even when the value doesn't change. <code>import "lostcoords/ui"</code> skips a write of the value the element already has; a real change goes through. You need no code for this. If your app has its own guard for it, delete it.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Preloads under a CSP nonce", id: "csp", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      An app with a Content Security Policy can give each response its own script nonce. Turbo visits keep one document, so the browser keeps the first response's policy. Turbo runs a new page's <code>&lt;body&gt;</code> scripts again on each visit with the new page's nonce, which that policy refuses. So the kit renders no script in <code>&lt;body&gt;</code>: <code>lc_controller_preload_tags</code> renders its module list as data in a <code>&lt;template&gt;</code>.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::CSP, language: :ruby, id: "turbo-csp", label: "A nonce per request" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc_module_preload_tags</code> renders one script in <code>&lt;head&gt;</code> with the request's nonce, as <code>javascript_inline_importmap_tag</code> does. <code>csp_meta_tag</code> gives Turbo the nonce for the scripts it adds. After each visit, <code>import "lostcoords/ui"</code> adds the new page's preloads. The <%= lc_link "Performance guide", performance_path(anchor: "modules") %> explains why the preloads matter.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Wait for the kit in a test", id: "started", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Most of the kit's behaviours load the first time their markup is on the page. <code>started()</code> resolves once every behaviour the page has asked for so far has started. A press made before then is held and sent once the behaviour starts, so a person loses nothing, but a system test should wait. The <%= lc_link "Testing guide", testing_path(anchor: "system-tests") %> shows how.
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

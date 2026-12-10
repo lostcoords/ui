@@ -1,0 +1,101 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Set up", "#setup" %>
+  <%= toc.link "While a request runs", "#pending" %>
+  <%= toc.link "When a request fails", "#failures" %>
+  <%= toc.link "Offline", "#offline" %>
+  <%= toc.link "Retry", "#retry" %>
+  <%= toc.link "Update at once, or wait", "#at-once-or-wait" %>
+  <%= toc.link "Undo", "#undo" %>
+  <%= toc.link "Tell screen readers", "#announce" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <header class="lc-stack lc-stack--heading">
+    <%= lc_heading "Requests", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      Turbo sends your links, forms and frames to the server. <code>import "lostcoords/ui"</code> follows each of those requests through listeners on the document. It marks what is waiting, keeps the screen when a request fails, and offers Retry. This guide shows what to render, and what to decide for each action.
+    <% end %>
+  </header>
+
+  <%= lc_section title: "Set up", id: "setup", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Render the toast region once in the layout with <code>requests: true</code>. The id lets a Turbo Stream add a toast to it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::LAYOUT, id: "requests-layout", label: "The layout" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Without <code>requests: true</code>, the kit still marks pending requests, and Turbo handles failures as it does without the kit.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "While a request runs", id: "pending", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The link, form or Turbo frame whose request is in flight has <code>data-lc-pending</code>. Style it with the <code>lc-pending:</code> variant, or an element inside it with <code>in-lc-pending:</code>. Turbo also marks forms and frames <code>aria-busy</code>, but it marks no link.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::PENDING, id: "requests-pending", label: "Pending styles" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Turbo disables the button that sent a form, and a disabled button loses the keyboard focus. The kit keeps that button enabled and <code>aria-disabled</code> instead, so focus stays on it and a second press does nothing. A prefetch on hover marks nothing.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "When a request fails", id: "failures", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A form, frame or visit whose request ends in a 5xx, or gets no answer, leaves the screen as it was, with what the person typed. The region shows one toast with Retry. Left to Turbo, a 5xx replaces the page with the server's error page, and a visit with no answer reloads it.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A 4xx is your app's answer, such as a 422 form with errors, and Turbo renders it. The kit's lazy and polled frames show their own error, so they raise no toast.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry }</code>. <code>kind</code> is <code>"server"</code> or <code>"network"</code>, and <code>status</code> is <code>null</code> when there was no answer. Call <code>preventDefault()</code> to show the failure your own way.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::FAILED, language: :javascript, id: "requests-failed", label: "A failure shown in place" %>
+  <% end %>
+
+  <%= lc_section title: "Offline", id: "offline", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      While the browser is offline, the region shows a toast that says changes can't be sent. It goes when the connection comes back. A request that failed meanwhile shows its Retry then, once. Nothing is queued: the person decides whether to send again.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Retry", id: "retry", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. <code>event.detail.retry()</code> does the same from your own handler.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A request with no answer may still have reached the server. If a create can't run twice, make it safe to send again, for example with a unique key in a hidden field that the server checks.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Update at once, or wait", id: "at-once-or-wait", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc_form_with optimistic:</code> changes the page as the form submits and puts it back if the request fails (see the <%= lc_link "Forms guide", forms_path(anchor: "optimistic") %>). Choose it for each action:
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "At once" do %>A small change that the server almost never refuses and that the person can see undone: a star, archive, a switch, done on a task. Going back is clear, and the toast says the change wasn't saved.<% end %>
+      <%= list.item "Wait" do %>Anything the server checks: a form with validations, a payment, a change other people see at once, or a create whose new record the next screen needs. Show it pending, then render the answer.<% end %>
+      <%= list.item "Undo" do %>A delete or another change that is hard to reverse by hand: do it, then offer Undo. The person doesn't have to confirm first.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Undo", id: "undo", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc_toast undo:</code> adds an Undo button that posts to a path through Turbo (<code>undo_method:</code> picks another verb). The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::UNDO_STREAM, id: "requests-undo-stream", label: "The stream" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Undo needs the record to still be there, so mark it deleted rather than deleting it, and remove it for good later.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::UNDO_CONTROLLERS, language: :ruby, id: "requests-undo-controllers", label: "Routes and controllers" %>
+  <% end %>
+
+  <%= lc_section title: "Tell screen readers", id: "announce", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A stream that adds a row changes the page without a word to a screen reader. <code>turbo_stream.lc_announce</code> has it read out, and shows nothing. <code>politeness: :assertive</code> interrupts what is being read, so keep it for what can't wait. The same message twice is read twice.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::ANNOUNCE, id: "requests-announce", label: "A stream that announces" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      From your own script, <code>announce</code> writes to the same live region.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::ANNOUNCE_JS, language: :javascript, id: "requests-announce-js", label: "From a script" %>
+  <% end %>
+<% end %>
+<% end %>

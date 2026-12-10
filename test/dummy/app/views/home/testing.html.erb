@@ -1,0 +1,92 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Check what you use from the kit", "#contract" %>
+  <%= toc.link "Check your stylesheet", "#stylesheet" %>
+  <%= toc.link "Deprecations", "#deprecations" %>
+  <%= toc.link "System tests", "#system-tests" %>
+  <%= toc.link "Wait for state, not time", "#waits" %>
+  <%= toc.link "Before a kit release", "#host-check" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <header class="lc-stack lc-stack--heading">
+    <%= lc_heading "Testing your app", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      The gem ships checks for your app's own test suite. They fail when an upgrade removes a class or a hook you use, when your stylesheet makes Chromium restyle the whole page, and when you use an option that a later release removes. This guide also shows how a system test waits for the kit.
+    <% end %>
+  </header>
+
+  <%= lc_section title: "Check what you use from the kit", id: "contract", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit's contract lists every name an app may hook into: classes, variants, part slots, <code>--lc-*</code> variables, <code>data-lc-*</code> attributes, controllers and events. It is published at <%= lc_link "/contract.json", contract_path(format: :json) %>. <code>assert_lc_contract</code> reads your <code>app/</code> folder and fails on each <code>lc-*</code> class, variable, attribute or event that the installed version doesn't list, with the file and line.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::CONTRACT, language: :ruby, id: "testing-contract", label: "Contract test" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>allow:</code> names your app's own names that start with <code>lc-</code>. A name stays in the contract until a breaking release: the next minor while the version is 0.x, as <code>~&gt; 0.21.1</code> reads it. <code>CHANGELOG.md</code> says what replaced each removed name.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Check your stylesheet", id: "stylesheet", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>assert_lc_stylesheet</code> builds <code>app/assets/tailwind/application.css</code> as <code>bin/rails tailwindcss:build</code> does. It fails with one line for each rule that makes Chromium restyle the page, with its fix. The kit's own layers and Tailwind's preflight are left out. <code>path:</code> reads a stylesheet you have built already.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::CHECK_TEST, language: :ruby, id: "testing-stylesheet", label: "Stylesheet test" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The rake task prints the same findings and exits with an error when there are any, for a script or a CI step.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::CHECK_TASK, language: :shell, id: "testing-stylesheet-task", label: "Rake task" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Both read the rules you keep, each with its reason, from <code>config.lostcoords_ui.stylesheet_allow</code>. The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains each finding and its fix.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Deprecations", id: "deprecations", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.23.0; use size: :sm". The warning goes through <code>Rails.application.deprecators[:lostcoords_ui]</code>, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::DEPRECATIONS, language: :ruby, id: "testing-deprecations", label: "Deprecations raise in tests" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      In the release the warning names, the option raises an <code>ArgumentError</code> with the same advice. The contract lists each deprecation under <code>deprecations</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "System tests", id: "system-tests", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>import "lostcoords/ui"</code> loads most behaviours the first time their markup is on the page: tooltips, live validation, unsaved changes, autosubmit, tag inputs and more. A test can act before a behaviour has started. The kit holds that first press or keystroke and sends it once the behaviour starts, but the test may check the page before then. <code>started()</code> resolves once every behaviour the page has asked for so far has started.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::SYSTEM_HELPER, language: :ruby, id: "testing-system-helper", label: "A helper that waits for the kit" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Call it after <code>visit</code>, and after an action that brings in new markup, such as a dialog loaded into a frame. Controllers load the same way: wait for what a controller does, as in the next section.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::SYSTEM_TEST, language: :ruby, id: "testing-system-test", label: "A system test" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      In Playwright, the same wait is <code>await page.evaluate(() =&gt; import("lostcoords/ui").then((ui) =&gt; ui.started()))</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Wait for state, not time", id: "waits", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A <code>sleep</code> is too short on a busy machine and too long on a fast one. Wait for the state instead: Capybara's <code>assert_selector</code> and <code>assert_no_selector</code> retry until the page matches, up to <code>Capybara.default_max_wait_time</code>. The kit puts its states in attributes, so each one has a selector.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::WAITS, language: :ruby, id: "testing-waits", label: "States to wait for" %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Overlays" do %>A dialog is open while it matches <code>dialog[open]</code>, a menu or popover while it matches <code>:popover-open</code>. Closing animates, so wait for <code>assert_no_selector "dialog[open]"</code> before you act on the page behind.<% end %>
+      <%= list.item "Delays" do %>Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer, not for the delay.<% end %>
+      <%= list.item "Motion" do %>Under reduced motion the kit's transitions finish at once. With Playwright, <code>emulate_media(reducedMotion: "reduce")</code> keeps elements from moving while the test clicks them.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Before a kit release", id: "host-check", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      This section is for the kit's maintainers. <code>bin/host-check</code> runs the apps that use the kit against a kit checkout. For each app it runs <code>bundle install</code>, <code>bin/lint</code>, and the unit and integration tests (<code>bin/test unit</code> and <code>bin/test integration</code>, or <code>bin/rails test</code>). With <code>--browser</code> it runs the system tests too.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::HOST_CHECK, language: :shell, id: "testing-host-check", label: "bin/host-check" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Each command runs with <code>BUNDLE_GEMFILE</code> set to a Gemfile in a temporary folder. That Gemfile sets Bundler's <code>lostcoords_ui_path</code> to the checkout and evaluates the app's own Gemfile, which takes the kit from that path:
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::HOST_GEMFILE, language: :ruby, id: "testing-host-gemfile", label: "The app's Gemfile" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Nothing is written inside the app. If a step rewrites <code>Gemfile.lock</code> or <code>.bundle/</code>, the script puts them back. It fails if the app's working copy differs from before the run.
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

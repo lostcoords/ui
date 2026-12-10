@@ -8,6 +8,10 @@
   <% end %>
   <%= nav.group "Guides" do %>
     <%= nav.link "Performance", performance_path, current: action_name == "performance" %>
+    <%= nav.link "Forms", forms_path, current: action_name == "forms" %>
+    <%= nav.link "Requests", requests_path, current: action_name == "requests" %>
+    <%= nav.link "Turbo", turbo_path, current: action_name == "turbo" %>
+    <%= nav.link "Testing your app", testing_path, current: action_name == "testing" %>
   <% end %>
   <%= nav.group "Components" do %>
     <% @sections.each do |section| %>

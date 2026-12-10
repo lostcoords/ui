@@ -14,6 +14,10 @@ Rails.application.routes.draw do
   get "search", to: "home#search"
   get "theming", to: "home#theming"
   get "performance", to: "home#performance"
+  get "forms", to: "home#forms"
+  get "requests", to: "home#requests"
+  get "turbo", to: "home#turbo"
+  get "testing", to: "home#testing"
   get "tokens", to: "home#theming"
   get "emoji-catalog", to: "home#emoji_catalog"
   get "examples/lazy-frame", to: "examples#lazy_frame", as: :example_lazy_frame

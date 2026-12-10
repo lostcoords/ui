@@ -83,7 +83,7 @@ module Lostcoords::Ui
         def ruby = @ruby ||= code(read("{app/helpers,app/views,lib}/**/*.{rb,erb}"))
     end
 
-    # The docs' own names that share the kit's prefix.
-    DOCS_OWN = %w[lc-code-block lc-code-block-copy --lc-code-block-padding --lc-code-block-lines].freeze
+    # The docs' own names that share the kit's prefix, and the testing guide's example of an app's own.
+    DOCS_OWN = %w[lc-code-block lc-code-block-copy --lc-code-block-padding --lc-code-block-lines lc-own-thing].freeze
   end
 end

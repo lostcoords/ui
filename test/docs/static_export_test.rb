@@ -21,10 +21,13 @@ class StaticExportTest < ActiveSupport::TestCase
       assert_includes directory.join("starter.css").read, '@import "../builds/tailwind/lostcoords_ui.css"'
       assert_equal "Theming", Nokogiri::HTML(directory.join("theming.html").read).at_css("h1").text
       assert_equal "Performance", Nokogiri::HTML(directory.join("performance.html").read).at_css("h1").text
+      { "forms" => "Forms", "requests" => "Requests", "turbo" => "Turbo", "testing" => "Testing your app" }.each do |page, title|
+        assert_equal title, Nokogiri::HTML(directory.join("#{page}.html").read).at_css("h1").text
+      end
       assert Nokogiri::HTML(directory.join("index.html").read).at_css('head script[src="https://t.lostcoords.com/lc.js"][data-domains="ui.lostcoords.com"]'), "The export loads Umami"
       # The examples' own pages: a lazy frame's, a polled frame's and each page of the infinite list.
       examples = 2 + DocsChangelog.pages.count
-      assert_equal Showcase.sections.size + 10 + DocsBlocks.all.size * 2 + examples, Dir[directory.join("**/*.html")].size
+      assert_equal Showcase.sections.size + 14 + DocsBlocks.all.size * 2 + examples, Dir[directory.join("**/*.html")].size
 
       search = JSON.parse(directory.join("search.json").read).fetch("documents")
       assert_operator search.size, :>, Showcase.sections.size
