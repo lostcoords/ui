@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title><%= DocsStress::COPIES %> × <%= @unit.id %> · lostcoords-ui</title>
+    <%= showcase_favicon_tag %>
+    <%= stylesheet_link_tag "tailwind" %>
+    <%= javascript_inline_importmap_tag %>
+    <%= lc_module_preload_tags %>
+    <%= javascript_import_module_tag "application" %>
+  </head>
+  <body class="antialiased">
+    <%= yield %>
+    <%= lc_controller_preload_tags %>
+  </body>
+</html>

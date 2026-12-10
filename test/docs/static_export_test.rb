@@ -28,7 +28,12 @@ class StaticExportTest < ActiveSupport::TestCase
       assert Nokogiri::HTML(directory.join("index.html").read).at_css('head script[src="https://t.lostcoords.com/lc.js"][data-domains="ui.lostcoords.com"]'), "The export loads Umami"
       # The examples' own pages: a lazy frame's, a polled frame's and each page of the infinite list.
       examples = 2 + DocsChangelog.pages.count
-      assert_equal Showcase.sections.size + 15 + DocsBlocks.all.size * 2 + examples, Dir[directory.join("**/*.html")].size
+      assert_equal Showcase.sections.size + 15 + DocsBlocks.all.size * 2 + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
+      # The stress pages are for the performance spec, not for readers.
+      sitemap = directory.join("sitemap.xml").read
+      assert_not_includes sitemap, "/stress/"
+      search_urls = JSON.parse(directory.join("search.json").read).fetch("documents").map { it["url"] }
+      assert_empty search_urls.grep(%r{/stress/})
 
       search = JSON.parse(directory.join("search.json").read).fetch("documents")
       assert_operator search.size, :>, Showcase.sections.size

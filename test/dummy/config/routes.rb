@@ -28,4 +28,6 @@ Rails.application.routes.draw do
   post "projects", to: "docs_projects#create", as: :docs_projects
   get "examples/project", to: "home#example_project", as: :example_project
   get "combobox/cafes", to: "home#combobox_cafes"
+  # 60 copies of one example in a bare page, for the performance spec; in no navigation or search.
+  get "stress/:unit", to: "stress#show", as: :stress
 end
