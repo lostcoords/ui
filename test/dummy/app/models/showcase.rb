@@ -280,7 +280,11 @@ module Showcase
       Section.new(:stepper, "Stepper", "Where a person is in a sequence of steps, and a form split into steps that checks each one before the next.", [
         Example.new(:stepper, "Steps done, current and upcoming", :panel),
         Example.new(:form_steps, "A form in steps", :panel)
-      ], %i[lc_stepper lc_form_steps])
+      ], %i[lc_stepper lc_form_steps]),
+      Section.new(:reorder, "Reorder", "A list put in order by dragging a row's handle or from the keyboard, sent as the form's hidden fields.", [
+        Example.new(:reorder, "Drag a handle, or move from the keyboard", :panel),
+        Example.new(:reorder_scroll, "A long list that scrolls while a row is dragged", :panel)
+      ])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end
 

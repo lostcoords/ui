@@ -1,0 +1,49 @@
+/* lc_reorder: an lc_list_group whose rows a handle moves. While a pointer drags (data-dragging on
+   the root) the held row follows it and the rows it passes slide aside, all by transform; a row
+   held from the keyboard (data-holding) is lifted where it is. data-grabbed marks the held row,
+   data-dropping the row sliding into its place after a drop. */
+@layer components.lc {
+  .lc-reorder {
+    display: grid;
+    min-inline-size: 0;
+
+    & [data-slot="reorder-item"] { position: relative; }
+
+    & [data-slot="reorder-handle"] {
+      flex-shrink: 0;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    &[data-dragging] {
+      cursor: grabbing;
+      user-select: none;
+
+      & [data-slot="reorder-handle"] { cursor: grabbing; }
+      & [data-slot="reorder-item"] { transition: transform var(--lc-motion-quick) var(--lc-ease-out); }
+    }
+
+    /* The held row rides above the others, and moves with the pointer at once. */
+    & [data-slot="reorder-item"][data-grabbed] {
+      z-index: var(--z-index-raised);
+      transition: none;
+
+      & > .lc-list-row {
+        background: var(--accent);
+        box-shadow: var(--lc-shadow);
+      }
+    }
+
+    & [data-slot="reorder-item"][data-dropping] {
+      transition: transform var(--lc-motion-quick) var(--lc-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-dragging] [data-slot="reorder-item"], & [data-slot="reorder-item"][data-dropping] { transition: none; }
+    }
+
+    @media (forced-colors: active) {
+      & [data-slot="reorder-item"][data-grabbed] > .lc-list-row { outline: thin solid Highlight; }
+    }
+  }
+}

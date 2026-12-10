@@ -394,6 +394,25 @@ module Lostcoords::Ui
       end
     end
 
+    class Reorder < Base
+      Item = Data.define(:title, :value, :subtitle, :icon, :content, :attributes)
+
+      attr_reader :items
+
+      def initialize(view)
+        super
+        @items = []
+      end
+
+      # Records an item; lc_reorder renders the list after the block.
+      def item(title, **options, &block)
+        Lostcoords::Ui::Reorder.parse(options, :item) => [ { value:, subtitle:, icon: }, attributes ]
+        view.send(:lc_label!, title, :title)
+        @items << Item.new(title, value, subtitle, icon, (view.capture(&block) if block), attributes)
+        nil
+      end
+    end
+
     class FormSteps < Base
       Step = Data.define(:title, :hint, :content, :attributes)
 

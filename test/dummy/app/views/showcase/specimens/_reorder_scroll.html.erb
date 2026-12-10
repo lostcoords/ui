@@ -1,0 +1,8 @@
+<div class="h-72 w-full max-w-md overflow-y-auto rounded-3xl">
+  <%= lc_reorder id: "EXAMPLE_ID-queue", label: "Play queue", name: "track_ids[]" do |list| %>
+    <% [ "So What", "Freddie Freeloader", "Blue in Green", "All Blues", "Flamenco Sketches", "Naima", "Giant Steps",
+         "Cousin Mary", "Moanin'", "Take Five", "Blue Train", "Footprints" ].each.with_index(1) do |title, id| %>
+      <%= list.item title, value: id %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,5 @@
+<%= lc_reorder id: "EXAMPLE_ID-members", label: "Members", name: "member_ids[]", class: "w-full max-w-md" do |list| %>
+  <% [ [ 1, "Aiko Tanaka", "Owner" ], [ 2, "Ben Ortiz", "Editor" ], [ 3, "Chiara Rossi", "Editor" ], [ 4, "Dmitri Volkov", "Viewer" ] ].each do |id, name, role| %>
+    <%= list.item name, value: id, subtitle: role, icon: lc_avatar(name, size: :sm) %>
+  <% end %>
+<% end %>
