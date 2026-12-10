@@ -218,7 +218,13 @@ test.describe("Turbo morphs", () => {
         })
         // Stimulus has disconnected the removed hosts by the time the page answers again.
         await page.evaluate(() => document.dispatchEvent(new CustomEvent("turbo:before-cache")))
-        expect(await seen(page, errors)).toEqual([])
+        // The removed hosts pull what is below them up the screen, where a lazy frame loads, and the
+        // lazy frame page's failing example then logs its 404: the browser's network log, no error
+        // a teardown raised.
+        const raised = (await seen(page, errors)).filter(
+          (error) => !error.startsWith("Failed to load resource:"),
+        )
+        expect(raised).toEqual([])
       })
     }
 
