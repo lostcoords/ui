@@ -1,28 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { announce, liveNode } from "lostcoords/ui/helpers/announce"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { hidePopover, showPopover } from "lostcoords/ui/helpers/top_layer"
 
 // Where each region lives in the page, while it sits in a modal dialog.
 const homes = new WeakMap()
-const ANNOUNCE_DELAY = 100
-
-// A live region is only reliable if it is already on the page when its text changes, stays put
-// and is never hidden. So the toasts are announced through two hidden nodes of their own, one
-// polite and one assertive, which a refresh's morph leaves alone.
-function liveNode(politeness) {
-  const id = `lc-toast-live-${politeness}`
-  let node = document.getElementById(id)
-  if (!node) {
-    node = Object.assign(document.createElement("div"), { id, className: "lc-sr-only" })
-    node.setAttribute("aria-live", politeness)
-    node.setAttribute("aria-atomic", "true")
-    node.setAttribute("data-turbo-permanent", "")
-  }
-  // A modal dialog makes the rest of the page inert, live regions included.
-  const parent = topModalElement() ?? document.body
-  if (node.parentElement !== parent) parent.append(node)
-  return node
-}
 
 // Shows the region in the top layer while it holds toasts, so no sticky header, sheet or dialog
 // paints over them; each new toast, and each dialog that opens, raises it again. A modal dialog
@@ -71,15 +53,7 @@ export default class extends Controller {
     const text =
       toast.querySelector("[data-slot=toast-message]")?.textContent.trim() ??
       toast.textContent.trim()
-    setTimeout(() => {
-      const node = liveNode(
-        toast.classList.contains("lc-toast--destructive") ? "assertive" : "polite",
-      )
-      node.textContent = ""
-      requestAnimationFrame(() => {
-        node.textContent = text
-      })
-    }, ANNOUNCE_DELAY)
+    announce(text, toast.classList.contains("lc-toast--destructive") ? "assertive" : "polite")
   }
 
   raise() {

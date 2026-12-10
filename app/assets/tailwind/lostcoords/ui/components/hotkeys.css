@@ -1,0 +1,76 @@
+@layer components.lc {
+  /* lc_hotkeys_dialog: the shortcuts by group, each a row of its name and its keys. The rows are
+     filled in as the dialog opens. */
+  [data-slot="hotkeys-groups"] {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-content inline);
+  }
+
+  [data-slot="hotkeys-group"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-slot="hotkeys-group-title"] {
+    margin-block: 0 --theme(--spacing-tight inline);
+    color: var(--muted-foreground);
+
+    @apply text-label;
+  }
+
+  [data-slot="hotkeys-list"] {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  [data-slot="hotkeys-row"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: --theme(--spacing-content inline);
+    padding-block: --theme(--spacing-related inline);
+    border-block-end: var(--lc-hairline) solid var(--border);
+  }
+
+  [data-slot="hotkeys-row"]:last-child { border-block-end: 0; }
+
+  [data-slot="hotkeys-name"] { min-inline-size: 0; }
+
+  [data-slot="hotkeys-keys"] {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: --spacing(1);
+    margin: 0;
+  }
+
+  [data-slot="hotkeys-combo"] {
+    display: inline-flex;
+    gap: --spacing(0.5);
+    font: inherit;
+  }
+
+  /* One key, as lc_kbd will draw it. */
+  [data-slot="hotkeys-key"] {
+    min-inline-size: --spacing(6);
+    padding-inline: --spacing(1.5);
+    border: var(--lc-hairline) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-align: center;
+
+    @apply text-caption;
+  }
+
+  [data-slot="hotkeys-or"] {
+    color: var(--muted-foreground);
+
+    @apply text-caption;
+  }
+}

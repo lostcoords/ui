@@ -4,7 +4,7 @@ module Lostcoords::Ui
   module Toast
     extend Component
     component classes: %w[lc-toast lc-toast--destructive lc-toast--primary lc-toast--success lc-toast--warning],
-      slots: %w[toast toast-action toast-close toast-message], controllers: %w[lc-toast],
+      slots: %w[toast toast-action toast-close toast-message toast-undo], controllers: %w[lc-toast],
       attributes: %w[data-lc-toast-announced data-lc-toast-remaining]
     argument :message, "What it says; or pass a block"
     # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
@@ -12,6 +12,8 @@ module Lostcoords::Ui
     option :tone, "Its colour role and icon", Alert::ICONS.keys, default: :success
     option :timeout, "Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive"
     option :dismissible, "Adds a close button, which a toast that stays always has"
+    option :undo, "A path that reverses the action: an Undo button after the message submits to it through Turbo. The toast stays 10 seconds and closes only by its buttons"
+    option :undo_method, "The HTTP method of the undo request", %i[post patch put delete]
   end
 
   module ToastRegion
@@ -27,23 +29,36 @@ module Lostcoords::Ui
     # A short message that floats over the page and leaves by itself. Render it inside
     # lc_toast_region, from flash or a Turbo Stream; the region announces it. A click on any toast
     # closes it. A block yields a builder: `toast.action { … }` puts a button or link after the
-    # message, and whatever else the block renders is the message.
+    # message, and whatever else the block renders is the message. `undo: path` puts an Undo
+    # button there instead, which posts to path through Turbo (undo_method: picks another verb).
     def lc_toast(message = nil, **options, &block)
-      Toast.parse(options) => [ { tone:, timeout:, dismissible: }, attributes ]
+      Toast.parse(options) => [ { tone:, timeout:, dismissible:, undo:, undo_method: }, attributes ]
       raise ArgumentError, "timeout must be a nonnegative integer" unless timeout.nil? || (timeout.is_a?(Integer) && timeout >= 0)
 
       parts = Parts::Toast.new(self)
       message = capture(parts, &block).presence || message if block
       lc_label!(message, :message)
       time = Toast::READING_TIME
-      timeout ||= tone == :destructive ? 0 : (time[:base] + time[:per_character] * strip_tags(message.to_s).length).clamp(time[:min], time[:max])
-      dismissible = timeout.zero? if dismissible.nil?
+      raise ArgumentError, "a toast has one action; drop undo: or toast.action" if undo && parts.rendered_action
+      timeout ||= if tone == :destructive
+        0
+      elsif undo
+        time[:max]
+      else
+        (time[:base] + time[:per_character] * strip_tags(message.to_s).length).clamp(time[:min], time[:max])
+      end
+      dismissible = timeout.zero? || undo.present? if dismissible.nil?
       raise ArgumentError, "a toast that stays needs its close button; drop dismissible: false" if timeout.zero? && !dismissible
 
-      data = { slot: "toast", controller: "lc-toast", action: "click->lc-toast#dismiss", lc_toast_timeout_value: timeout, turbo_temporary: true }
-      close = lc_icon_button(lc_t("lostcoords.ui.toast.dismiss"), icon: "x-mark", size: :sm, data: { slot: "toast-close" }) if dismissible
+      # A press anywhere closes a toast, but not one with an undo, which a stray press would lose;
+      # it closes by its close button, or as its undo submits.
+      dismiss = undo ? "turbo:submit-start->lc-toast#dismiss" : "click->lc-toast#dismiss"
+      data = { slot: "toast", controller: "lc-toast", action: dismiss, lc_toast_timeout_value: timeout, turbo_temporary: true }
+      close = lc_icon_button(lc_t("lostcoords.ui.toast.dismiss"), icon: "x-mark", size: :sm, data: { slot: "toast-close", action: ("lc-toast#dismiss" if undo) }) if dismissible
+      undo_button = lc_button_to(lc_t("lostcoords.ui.toast.undo"), undo, method: undo_method, variant: :secondary, size: :sm, form_attributes: { data: { slot: "toast-undo" } }) if undo
+      action = undo_button ? tag.span(undo_button, data: { slot: "toast-action" }) : parts.rendered_action
       tag.div(**lc_attributes({ class: [ lc_class("lc-toast", tone), lc_glass_classes(:hud) ], data: data }, attributes)) do
-        safe_join([ lc_alert_icon(tone), tag.span(message, data: { slot: "toast-message" }), parts.rendered_action, close ].compact)
+        safe_join([ lc_alert_icon(tone), tag.span(message, data: { slot: "toast-message" }), action, close ].compact)
       end
     end
 

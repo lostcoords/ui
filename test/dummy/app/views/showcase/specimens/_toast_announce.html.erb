@@ -1,0 +1,4 @@
+<%# A stream update a screen reader should hear: in the response, turbo_stream.lc_announce "Note saved." (politeness: :assertive interrupts). Nothing shows; the button stands in for the response. %>
+<template id="EXAMPLE_ID-stream"><%= turbo_stream.lc_announce "Note saved." %></template>
+<div id="EXAMPLE_ID-streams" hidden></div>
+<%= lc_button "Save note", data: { controller: "toast-demo", action: "toast-demo#show", toast_demo_template_value: "EXAMPLE_ID-stream", toast_demo_region_value: "EXAMPLE_ID-streams" } %>

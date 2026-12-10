@@ -232,8 +232,15 @@ module Showcase
       Section.new(:toast, "Toast", "Brief feedback after an action.", [
         Example.new(:toast, "Brief feedback", :panel),
         Example.new(:toast_region, "Over dialogs and sticky headers", :panel),
-        Example.new(:toast_region_placement, "Centred, at the top on phones", :panel)
+        Example.new(:toast_region_placement, "Centred, at the top on phones", :panel),
+        Example.new(:toast_undo, "Undo", :panel),
+        Example.new(:toast_announce, "Read out a stream update", :panel)
       ], %i[lc_toast lc_toast_region]),
+      Section.new(:hotkeys, "Hotkeys", "Keyboard shortcuts on links and buttons, and a dialog that lists them.", [
+        Example.new(:hotkeys, "Shortcuts, sequences and the ? dialog", :panel),
+        Example.new(:hotkeys_grades, "Grading with 1 to 4", :panel),
+        Example.new(:hotkeys_fields, "A shortcut that works while typing", :panel)
+      ], %i[lc_hotkeys_dialog]),
       Section.new(:search, "Search", "A full-screen search with grouped results.", [
         Example.new(:search, "Filtered in the browser", :panel)
       ], %i[lc_search lc_search_group lc_search_result]),

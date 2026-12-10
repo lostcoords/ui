@@ -1,0 +1,7 @@
+<%# A study card graded from the keyboard: 1 to 4 press the grades. %>
+<%= lc_toggle_group label: "Grade" do %>
+  <%= lc_toggle_group_item "Again", value: "again", data: { lc_hotkey: "1" } %>
+  <%= lc_toggle_group_item "Hard", value: "hard", data: { lc_hotkey: "2" } %>
+  <%= lc_toggle_group_item "Good", value: "good", data: { lc_hotkey: "3" } %>
+  <%= lc_toggle_group_item "Easy", value: "easy", data: { lc_hotkey: "4" } %>
+<% end %>

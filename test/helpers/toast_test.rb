@@ -57,6 +57,44 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_toast }
     end
 
+    test "undo: puts an Undo button after the message that posts to the path through Turbo" do
+      toast = fragment(view.lc_toast("Expense deleted.", undo: "/expenses/42/restoration")).at_css("[data-slot=toast]")
+      form = toast.at_css("[data-slot=toast-message] + [data-slot=toast-action] > form[data-slot=toast-undo]")
+
+      assert_equal [ "/expenses/42/restoration", "post" ], [ form["action"], form["method"] ]
+      assert_nil form["data-turbo"], "Turbo submits it"
+      assert_equal "Undo", form.at_css("button[type=submit]").text
+      assert_nil form.at_css("input[name=_method]")
+
+      form = fragment(view.lc_toast("Expense deleted.", undo: "/expenses/42", undo_method: :delete)).at_css("form[data-slot=toast-undo]")
+      assert_equal "delete", form.at_css("input[name=_method]")["value"]
+      assert_equal "元に戻す", I18n.with_locale(:ja) { fragment(view.lc_toast("削除しました", undo: "/x")).at_css("[data-slot=toast-undo] button").text }
+      assert_raises(ArgumentError) { view.lc_toast("Deleted", undo: "/x", undo_method: :get) }
+    end
+
+    test "an undo toast stays 10 seconds and closes by its buttons, not a stray press" do
+      toast = fragment(view.lc_toast("Expense deleted.", undo: "/expenses/42/restoration")).at_css("[data-slot=toast]")
+
+      assert_equal "10000", toast["data-lc-toast-timeout-value"]
+      assert_equal "turbo:submit-start->lc-toast#dismiss", toast["data-action"]
+      assert_equal "lc-toast#dismiss", toast.at_css("button[data-slot=toast-close]")["data-action"]
+      assert_equal "4000", fragment(view.lc_toast("Deleted", undo: "/x", timeout: 4000)).at_css("[data-slot=toast]")["data-lc-toast-timeout-value"]
+      assert_nil fragment(view.lc_toast("Deleted", undo: "/x", dismissible: false)).at_css("[data-slot=toast-close]")
+      error = assert_raises(ActionView::Template::Error) { render(%(<%= lc_toast("Deleted", undo: "/x") { |toast| toast.action { "Again" } } %>)) }
+      assert_match "a toast has one action", error.message
+    end
+
+    test "turbo_stream.lc_announce has the page read a message out" do
+      stream = fragment(view.turbo_stream.lc_announce("Expense <b>added</b>")).at_css("turbo-stream")
+
+      assert_equal [ "lc_announce", "polite" ], [ stream["action"], stream["politeness"] ]
+      assert_equal "Expense <b>added</b>", stream.at_css("template").inner_html.then { |html| CGI.unescapeHTML(html) }
+      assert_nil stream["target"]
+      assert_equal "assertive", fragment(view.turbo_stream.lc_announce("Failed", politeness: :assertive)).at_css("turbo-stream")["politeness"]
+      assert_raises(ArgumentError) { view.turbo_stream.lc_announce("Failed", politeness: :off) }
+      assert_raises(ArgumentError) { view.turbo_stream.lc_announce(" ") }
+    end
+
     test "toasts reject a negative timeout and an unknown tone" do
       assert_raises(ArgumentError) { view.lc_toast("Saved", timeout: -1) }
       assert_raises(ArgumentError) { view.lc_toast("Saved", tone: :missing) }

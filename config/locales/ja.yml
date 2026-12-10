@@ -30,6 +30,7 @@ ja:
         collapse: "縮める"
       toast:
         dismiss: "閉じる"
+        undo: "元に戻す"
       toc:
         label: "このページの内容"
       docs_shell:
@@ -98,3 +99,7 @@ ja:
           one: "%{count}件を追加で読み込みました"
           other: "%{count}件を追加で読み込みました"
         failed: "続きを読み込めませんでした。もう一度お試しください。"
+      hotkeys:
+        title: "キーボードショートカット"
+        then: "続けて"
+        or: "または"

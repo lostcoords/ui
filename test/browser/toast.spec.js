@@ -289,3 +289,132 @@ test.describe("a placed toast region", () => {
     })
   })
 })
+
+// The undo example: "Delete expense" shows "Expense deleted." with an Undo button that posts to
+// /expenses/42/restoration. Examples don't submit, so the region moves out of the example first,
+// and the route stands in for the app, answering with a stream as a Rails action would.
+test.describe("an undo toast", () => {
+  const toast = (page) => page.locator("[data-slot=toast]", { hasText: "Expense deleted." })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/toast")
+    await page.evaluate(() => document.body.append(document.getElementById("example-3-toasts")))
+  })
+
+  test("Undo submits through Turbo, and the toast closes as it does", async ({ page }) => {
+    const requests = []
+    await page.route("**/expenses/42/restoration", (route) => {
+      requests.push({ method: route.request().method(), accept: route.request().headers().accept })
+      return route.fulfill({
+        contentType: "text/vnd.turbo-stream.html",
+        body: '<turbo-stream action="lc_announce"><template>Expense restored.</template></turbo-stream>',
+      })
+    })
+    await page.getByRole("button", { name: "Delete expense" }).click()
+    await expect(toast(page)).toBeVisible()
+
+    // A press on the message would lose the undo; only the toast's buttons close it.
+    await toast(page).locator("[data-slot=toast-message]").click()
+    await expect(toast(page)).toBeVisible()
+
+    await toast(page).getByRole("button", { name: "Undo" }).click()
+    await expect(toast(page)).toHaveCount(0)
+    expect(requests).toEqual([
+      { method: "POST", accept: expect.stringContaining("text/vnd.turbo-stream.html") },
+    ])
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Expense restored.")
+  })
+
+  test("its close button closes it", async ({ page }) => {
+    await page.getByRole("button", { name: "Delete expense" }).click()
+    await toast(page).getByRole("button", { name: "Dismiss" }).click()
+    await expect(toast(page)).toHaveCount(0)
+  })
+
+  test("it waits while the pointer is on it, and leaves after its time", async ({ page }) => {
+    await page.clock.install()
+    await visit(page, "components/toast")
+    await page.getByRole("button", { name: "Delete expense" }).click()
+    await expect(toast(page)).toHaveAttribute("data-lc-toast-timeout-value", "10000")
+    await toast(page).hover()
+    await page.clock.runFor(20_000)
+    await expect(toast(page)).toBeVisible()
+
+    await page.mouse.move(0, 0)
+    await page.clock.runFor(20_000)
+    await expect(toast(page)).toHaveCount(0)
+  })
+})
+
+// The announce example: "Save note" stands in for a response with turbo_stream.lc_announce.
+test.describe("turbo_stream.lc_announce", () => {
+  const record = (page, id) =>
+    page.evaluate((id) => {
+      window.spoken = []
+      new MutationObserver(() =>
+        window.spoken.push(document.getElementById(id).textContent),
+      ).observe(document.getElementById(id), {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      })
+    }, id)
+
+  // The node empties, then takes the text; a repeat ends in a no-break space, so it differs.
+  test("reads a stream's message out, and the same message again", async ({ page }) => {
+    await visit(page, "components/toast")
+    await record(page, "lc-toast-live-polite")
+    const save = page.getByRole("button", { name: "Save note" })
+    await save.click()
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Note saved.")
+    await save.click()
+    await expect
+      .poll(() => page.evaluate(() => window.spoken.slice(-3)))
+      .toEqual(["Note saved.", "", "Note saved.\u00A0"])
+  })
+
+  test("an assertive message interrupts", async ({ page }) => {
+    await visit(page, "components/toast")
+    await page.evaluate(() =>
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<turbo-stream action="lc_announce" politeness="assertive"><template>Couldn’t save.</template></turbo-stream>',
+      ),
+    )
+    await expect(page.locator("#lc-toast-live-assertive")).toHaveText("Couldn’t save.")
+    await expect(page.locator("#lc-toast-live-polite")).not.toHaveText("Couldn’t save.")
+  })
+
+  test("a page without a toast region gets the live region from the first announcement", async ({
+    page,
+  }) => {
+    await visit(page, "components/badge")
+    await expect(page.locator("#lc-toast-live-polite")).toHaveCount(0)
+    await page.evaluate(() =>
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<turbo-stream action="lc_announce"><template>Saved.</template></turbo-stream>',
+      ),
+    )
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Saved.")
+    await expect(page.locator("#lc-toast-live-polite")).toHaveAttribute("aria-live", "polite")
+  })
+
+  test("inside an open modal dialog, the message is read from within it", async ({ page }) => {
+    await visit(page, "components/toast")
+    await page.evaluate(async () => {
+      const { openDialog } = await import("lostcoords/ui/helpers/dialog")
+      const dialog = document.createElement("dialog")
+      dialog.id = "announce-modal"
+      document.body.append(dialog)
+      openDialog(dialog)
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<turbo-stream action="lc_announce"><template>Saved in a dialog.</template></turbo-stream>',
+      )
+    })
+    await expect(page.locator("#announce-modal #lc-toast-live-polite")).toHaveText(
+      "Saved in a dialog.",
+    )
+  })
+})

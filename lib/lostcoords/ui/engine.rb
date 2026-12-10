@@ -35,6 +35,11 @@ module Lostcoords::Ui
       ActiveSupport.on_load(:action_view) { include Lostcoords::Ui::Helpers }
     end
 
+    # turbo_stream.lc_announce, where the app has turbo-rails.
+    initializer "lostcoords.ui.turbo_streams" do
+      ActiveSupport.on_load(:turbo_streams_tag_builder) { include Lostcoords::Ui::TurboStreams }
+    end
+
     # lc_validating? and lc_touched_fields in every controller and view.
     initializer "lostcoords.ui.validation" do
       ActiveSupport.on_load(:action_controller) { include Lostcoords::Ui::Validation }

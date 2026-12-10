@@ -30,6 +30,7 @@ es:
         collapse: "Reducir"
       toast:
         dismiss: "Cerrar"
+        undo: "Deshacer"
       toc:
         label: "En esta página"
       docs_shell:
@@ -98,3 +99,7 @@ es:
           one: "%{count} elemento más cargado"
           other: "%{count} elementos más cargados"
         failed: "No se han podido cargar más elementos. Inténtalo de nuevo."
+      hotkeys:
+        title: "Atajos de teclado"
+        then: "y luego"
+        or: "o"

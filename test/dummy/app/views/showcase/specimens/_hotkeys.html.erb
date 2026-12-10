@@ -1,0 +1,14 @@
+<%# In the layout, once: ? opens it, listing the shortcuts a person can use now. A button of yours opens it with data-lc-hotkeys-open. %>
+<%= lc_hotkeys_dialog %>
+
+<div class="flex flex-wrap items-center gap-content">
+  <%= lc_inline role: "group", aria: { label: "Format" }, data: { lc_hotkey_group: "Format" } do %>
+    <%= lc_toggle "Bold", data: { lc_hotkey: "b" } %>
+    <%= lc_toggle "Italic", data: { lc_hotkey: "i" } %>
+  <% end %>
+  <%= lc_inline data: { lc_hotkey_group: "Go to" } do %>
+    <%= lc_link "Inbox", "#inbox", data: { lc_hotkey: "g i" } %>
+    <%= lc_link "Archive", "#archive", data: { lc_hotkey: "g a" } %>
+  <% end %>
+  <%= lc_button "Keyboard shortcuts", variant: :secondary, aria: { haspopup: "dialog", keyshortcuts: "?" }, data: { lc_hotkeys_open: true } %>
+</div>

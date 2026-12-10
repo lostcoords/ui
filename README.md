@@ -60,6 +60,8 @@ Render two things once in the layout, before `</body>`:
 <%= lc_confirm_dialog %>
 ```
 
+A page with keyboard shortcuts also renders `<%= lc_hotkeys_dialog %>` there (see Hotkeys).
+
 Translations live under `lostcoords.ui.*` in English, Japanese and Spanish; a locale file of yours
 overrides any of them, and a locale the kit doesn't ship reads in English.
 
@@ -134,7 +136,7 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker` |
 | Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group` with `lc_list_row`, `lc_list_choice` and `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll` |
 | Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager` |
-| Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass` |
+| Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
 
 A compound helper yields a builder for its parts:
@@ -283,6 +285,44 @@ A trigger, named by its text (`trigger_label:`), opens a full-screen search; `sh
 opens it from anywhere. With `src:` the server answers each query with `lc_search_group` and
 `lc_search_result` rows. With a block, the rows in it are filtered in the browser. Or handle
 `lc-search:query` yourself. A search that fails says so.
+
+### Hotkeys
+
+```erb
+<%= lc_button_link_to "Dashboard", dashboard_path, data: { lc_hotkey: "g d", lc_hotkey_group: "Go to" } %>
+<%= lc_button_to "Good", grade_path(card, grade: 3), data: { lc_hotkey: "3" } %>
+<%= lc_button "Send", type: :submit, data: { lc_hotkey: "Mod+Enter", lc_hotkey_fields: true } %>
+```
+
+`data-lc-hotkey` takes [@github/hotkey](https://github.com/github/hotkey)'s syntax: a key (`"3"`), a
+sequence (`"g d"`), a combination (`"Mod+k"`, ⌘ on Apple platforms and Ctrl elsewhere) and
+alternatives after commas. One listener on the document clicks the element, or focuses it if it is a
+field, after `lc-hotkey:fire`, which can cancel it. It skips an element that is hidden, disabled,
+inert or behind a modal dialog, and keys typed in a field or an editable element, unless the hotkey
+has `data-lc-hotkey-fields`. Each element gets `aria-keyshortcuts` in the reader's platform's keys;
+ARIA can't say a sequence, so a sequence gets none. `?` opens `lc_hotkeys_dialog`, which lists the
+shortcuts a person can use now, grouped by the `data-lc-hotkey-group` on each or around it; a button
+with `data-lc-hotkeys-open` opens it too.
+
+### Undo and announcements
+
+```erb
+<%# app/views/expenses/destroy.turbo_stream.erb %>
+<%= turbo_stream.append "toasts" do %>
+  <%= lc_toast "Expense deleted.", undo: expense_restoration_path(@expense) %>
+<% end %>
+
+<%# app/views/expenses/create.turbo_stream.erb %>
+<%= turbo_stream.prepend "expenses", @expense %>
+<%= turbo_stream.lc_announce "Expense added." %>
+```
+
+`undo:` renders an Undo button that posts to the path through Turbo (`undo_method:` picks another
+verb); the toast closes as it submits. It stays 10 seconds, paused while the pointer or focus is on
+it, and only its own buttons close it. `turbo_stream.lc_announce(message, politeness: :polite)`
+has screen readers read a message out without showing anything; `:assertive` interrupts. It writes
+to the kit's live region, the toast region's or one it adds, and the same message twice is read
+twice.
 
 ### Reading content
 

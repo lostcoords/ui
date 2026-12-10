@@ -30,6 +30,7 @@ en:
         collapse: "Collapse"
       toast:
         dismiss: "Dismiss"
+        undo: "Undo"
       toc:
         label: "On this page"
       docs_shell:
@@ -98,3 +99,7 @@ en:
           one: "%{count} more item loaded"
           other: "%{count} more items loaded"
         failed: "More items couldn't load. Try again."
+      hotkeys:
+        title: "Keyboard shortcuts"
+        then: "then"
+        or: "or"

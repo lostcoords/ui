@@ -20,7 +20,7 @@ module Lostcoords::Ui
     test "every class Ruby and JavaScript emit has a rule" do
       sources = Dir[Engine.root.join("{app/helpers,app/views,lib,app/javascript}/**/*.{rb,erb,js}")].map { |path| Source.code(File.read(path)) }.join("\n")
       emitted = sources.scan(/(?<![\w-])(lc-[a-z][a-z0-9-]*[a-z0-9])(?![\w#:(-])/).flatten.uniq
-      emitted -= Contract.controllers + Contract.slots + Contract.events.map { |event| event.split(":").first } + %w[lc-confirm lc-search lc-toast-live-polite lc-toast-live-assertive lc-catalog-picker lc-visual-diff]
+      emitted -= Contract.controllers + Contract.slots + Contract.events.map { |event| event.split(":").first } + %w[lc-confirm lc-hotkeys lc-search lc-toast-live-polite lc-toast-live-assertive lc-catalog-picker lc-visual-diff]
       unstyled = emitted.reject { |name| (Contract.classes + Contract.utilities).any? { |known| known == name || known.start_with?("#{name}--") } }
 
       assert_equal [], unstyled.sort
