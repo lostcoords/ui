@@ -22,6 +22,34 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_toggle("Bold", pressed: true, aria: { pressed: true }) }
     end
 
+    test "lc_toggle_to is a chip in a button_to form that flips as it submits" do
+      html = fragment(view.lc_toggle_to("Wants to go", "/places/1/saves", pressed: true, method: :delete, params: { list_id: 3 }, icon: "bookmark", form_attributes: { data: { turbo_frame: "_top" } }))
+      form = html.at_css("form")
+      button = form.at_css("button")
+
+      assert_equal "/places/1/saves", form["action"]
+      assert_equal "delete", form.at_css("input[name=_method]")["value"]
+      assert_equal "3", form.at_css("input[name=list_id]")["value"]
+      assert_includes form["class"].split, "lc-button-form"
+      assert_equal "_top", form["data-turbo-frame"]
+      assert_equal({ ":scope > button" => { "aria-pressed" => "false" } }, JSON.parse(form["data-lc-optimistic"]))
+      assert_equal "true", button["aria-pressed"]
+      assert_equal "submit", button["type"]
+      assert_nil button["data-controller"]
+      assert_equal %w[lc-toggle lc-toggle--filled lc-toggle--md], button["class"].split
+      assert_equal "Wants to go", button.text.strip
+
+      off = fragment(view.lc_toggle_to("/saves", variant: :dashed) { "Save" })
+      assert_equal "/saves", off.at_css("form")["action"]
+      assert_equal "false", off.at_css("button")["aria-pressed"]
+      assert_equal({ ":scope > button" => { "aria-pressed" => "true" } }, JSON.parse(off.at_css("form")["data-lc-optimistic"]))
+      assert_equal "Save", off.at_css("button").text.strip
+
+      assert_raises(ArgumentError) { view.lc_toggle_to("Save") }
+      assert_raises(ArgumentError) { view.lc_toggle_to("Save", "/saves", href: "/x") }
+      assert_raises(ArgumentError) { view.lc_toggle_to("Save", "/saves", aria: { pressed: true }) }
+    end
+
     test "a toggle link marks itself current instead of pressed" do
       link = fragment(view.lc_toggle("All", href: "/items", current: true, variant: :dashed, size: :sm)).at_css("a")
       page = fragment(view.lc_toggle("All", href: "/items", current: :page)).at_css("a")

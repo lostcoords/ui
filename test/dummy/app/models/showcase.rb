@@ -87,8 +87,9 @@ module Showcase
         Example.new(:toggle, "Filters", :panel),
         Example.new(:toggle_links, "Navigation", :panel),
         Example.new(:toggle_disabled, "Disabled and ghost", :panel),
-        Example.new(:toggle_icons, "Icon-only toggles", :panel)
-      ]),
+        Example.new(:toggle_icons, "Icon-only toggles", :panel),
+        Example.new(:toggle_to, "A toggle that saves on the server", :panel)
+      ], %i[lc_toggle lc_toggle_to]),
       Section.new(:avatar, "Avatar", "Initials or an image representing a person.", [
         Example.new(:avatar, "Initials and images", :panel),
         Example.new(:avatar_sizes, "Sizes", :panel),

@@ -1,15 +1,17 @@
 module Lostcoords::Ui
   module Toggle
     extend Component
-    component classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
+    component helpers: %i[lc_toggle lc_toggle_to], classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
       controllers: %w[lc-toggle], events: %w[lc-toggle:change],
       variables: %w[--lc-pill-bg --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
     argument :label, "Its text; or pass a block"
-    flag :pressed, "Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller"
+    argument :url, "Where its form submits, as for button_to; with a block it is the first argument", only: :lc_toggle_to
+    flag :pressed, "Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on"
     option :variant, "filled, or dashed with no fill, for an optional choice among chips", %i[filled dashed]
     option :size, "Height and padding", %i[md sm lg]
-    option :href, "Makes it a link"
-    option :current, "On a link: true for aria-current=\"true\", :page for the page the reader is on", [ true, false, :page ], default: nil
+    option :href, "Makes it a link", only: :lc_toggle
+    option :current, "On a link: true for aria-current=\"true\", :page for the page the reader is on", [ true, false, :page ], default: nil, only: :lc_toggle
+    option :form_attributes, "Attributes for button_to's form", default: {}, only: :lc_toggle_to
     option :icon, "A leading icon: a Heroicon name, or your own markup such as an emoji"
     flag :icon_only, "A square of just the icon; the label stays its accessible name"
     option :tooltip, "Text that describes it, or true to echo the label, as on lc_icon_button"
@@ -17,7 +19,7 @@ module Lostcoords::Ui
     removed :active, "use pressed: on a toggle, current: on a link", "0.18.0"
     removed :name, "a chip that submits is an lc_toggle_group(variant: :pills, name:) item", "0.18.0"
     pattern "button"
-    aria "aria-pressed", "true while it is on; a press flips it"
+    aria "aria-pressed", "true while it is on; a press flips it. lc_toggle_to flips it as its form submits, and back if the request fails"
     aria "aria-current", "On a link chip (href:) to the page the reader is on"
   end
 
@@ -47,6 +49,27 @@ module Lostcoords::Ui
           defaults[:data].merge!(controller: "lc-toggle", action: "click->lc-toggle#toggle")
         end
         tag.button(content, **lc_attributes(defaults, attributes, { type: "button" }))
+      end
+    end
+
+    # A chip that is on or off on the server: a button_to whose press submits, such as saving a place
+    # to a list. pressed: is the server's state; the page passes the URL and method: that change it
+    # (method: pressed ? :delete : :post). The chip flips as the form submits and flips back if the
+    # request fails (helpers/optimistic.js, which says so in the request toasts); the server's answer
+    # renders it again in its new state.
+    def lc_toggle_to(label = nil, url = nil, **options, &block)
+      Toggle.parse(options, :lc_toggle_to) => [ { pressed:, variant:, size:, icon:, icon_only:, tooltip:, form_attributes: }, attributes ]
+      url, label = label, nil if block
+      raise ArgumentError, "lc_toggle_to needs a URL" if url.blank?
+      raise ArgumentError, "lc_toggle_to is a button; a chip that links is lc_toggle(href:)" if attributes.key?(:href) || attributes.key?(:current)
+      raise ArgumentError, "pressed: is the server's state; lc_toggle_to sets aria-pressed itself" if lc_normalize_attributes(attributes).fetch(:aria, {}).key?(:pressed)
+
+      content = lc_toggle_content(label, icon, icon_only, &block)
+      defaults = { class: lc_class("lc-toggle", variant, size, (:icon_only if icon_only)), aria: { pressed: pressed }, data: { slot: "toggle" } }
+      flip = { ":scope > button" => { "aria-pressed" => (!pressed).to_s } }
+      form = lc_attributes({ class: "lc-button-form" }, form_attributes, { data: { lc_optimistic: flip.to_json } })
+      lc_icon_button_tooltip(label, tooltip) do |tip|
+        button_to(content, url, lc_attributes(lc_attributes(defaults, attributes), tip).merge(form: form))
       end
     end
 

@@ -1,0 +1,6 @@
+<%# Each chip flips as its form submits. A stand-in answers here: the first is saved, the second gets a 503, so it flips back and a toast says why. Your server's answer renders the chip again with its new state, URL and method. %>
+<div data-controller="request-demo" class="flex flex-wrap items-center gap-related">
+  <%= lc_toast_region id: "EXAMPLE_ID-toasts", requests: true %>
+  <%= lc_toggle_to "Wants to go", example_project_path, pressed: false, icon: "bookmark", form_attributes: { data: { request_demo_answer: "ok" } } %>
+  <%= lc_toggle_to "Notify me", example_project_path, pressed: true, method: :delete, icon: "bell", form_attributes: { data: { request_demo_answer: "server" } } %>
+</div>
