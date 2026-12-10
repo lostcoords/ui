@@ -45,9 +45,19 @@
       A 4xx is your app's answer, such as a 422 form with errors, and Turbo renders it. The kit's lazy and polled frames show their own error, so they raise no toast.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry }</code>. <code>kind</code> is <code>"server"</code> or <code>"network"</code>, and <code>status</code> is <code>null</code> when there was no answer. Call <code>preventDefault()</code> to show the failure your own way.
+      A 429 from a form or a frame with no page of its own, as <code>head :too_many_requests</code> or Rails' <code>rate_limit</code> answers, would show nothing. The region shows a toast that says to wait, without Retry, since sending again at once would be refused again. A 429 that renders a page, such as the form with a message, is your answer, and Turbo renders it. A visit's 429 is Turbo's.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A Turbo frame whose answer doesn't contain the frame would show "Content missing". The kit visits the page instead when a redirect led there (a sign-in page once the session has ended) or when it is what the frame's own load found (the 404 of a record deleted meanwhile). A page that isn't a 2xx loads in full, under its own content security policy. Any other answer to a form without its frame keeps the frame as it was and shows the server toast.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code> or <code>"throttled"</code> (a 429), and <code>status</code> is <code>null</code> when there was no answer. Call <code>preventDefault()</code> to show the failure your own way.
     <% end %>
     <%= render "showcase/source_code", source: DocsRequests::FAILED, language: :javascript, id: "requests-failed", label: "A failure shown in place" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A request your own script sends with <code>fetch</code> can fail the same way: <code>reportRequestFailure</code> dispatches the event from the element you name and shows the toast, with Retry when you pass a <code>retry</code> function.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::REPORT, language: :javascript, id: "requests-report", label: "A request of your own" %>
   <% end %>
 
   <%= lc_section title: "Offline", id: "offline", anchor: true do %>
@@ -59,6 +69,9 @@
   <%= lc_section title: "Retry", id: "retry", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. <code>event.detail.retry()</code> does the same from your own handler.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A form or a frame that left the page while its request ran has nothing to send again: a review card's grade form, say, already replaced by the next card. Its toast still says the request failed, without Retry, and <code>event.detail.retry</code> is <code>null</code>.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       A request with no answer may still have reached the server. If a create can't run twice, make it safe to send again, for example with a unique key in a hidden field that the server checks.
@@ -78,7 +91,7 @@
 
   <%= lc_section title: "Undo", id: "undo", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>lc_toast undo:</code> adds an Undo button that posts to a path through Turbo (<code>undo_method:</code> picks another verb). The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
+      <code>lc_toast undo:</code> adds an Undo button that posts to a path through Turbo (<code>undo_method:</code> picks another verb, and <code>undo_params:</code> what it sends, such as <code>{ ids: [3, 4] }</code> for a bulk action). The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
     <% end %>
     <%= render "showcase/source_code", source: DocsRequests::UNDO_STREAM, id: "requests-undo-stream", label: "The stream" %>
     <%= lc_text size: :small, tone: :muted do %>

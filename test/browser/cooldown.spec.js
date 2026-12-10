@@ -35,6 +35,22 @@ test.describe("a resend cooldown", () => {
     await expect(button).toHaveText("Resend code in 11 s")
   })
 
+  test("%{time} counts a longer wait down as m:ss", async ({ page }) => {
+    const time = Date.now()
+    await page.clock.install({ time })
+    await page.clock.pauseAt(time + 1000)
+    await visit(page, "components/button")
+    const button = page.locator("[data-lc-available-at]").first()
+    await button.evaluate((button) => {
+      button.dataset.lcWaitingLabel = "Resend code in %{time}"
+      button.dataset.cooldownDemoSecondsValue = "90"
+    })
+    await button.click()
+    await expect(button).toHaveText("Resend code in 1:30")
+    await page.clock.runFor(31_000)
+    await expect(button).toHaveText("Resend code in 0:59")
+  })
+
   test("It can be pressed once time runs out, and only then is it announced", async ({ page }) => {
     const { button, status } = await open(page)
     await expect(status).toHaveText("")

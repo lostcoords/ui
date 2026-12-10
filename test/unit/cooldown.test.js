@@ -4,7 +4,7 @@ import { register } from "node:module"
 import { test } from "node:test"
 
 register("./kit_imports.mjs", import.meta.url)
-const { remaining } = await import("../../app/javascript/lostcoords/ui/helpers/cooldown.js")
+const { clock, remaining } = await import("../../app/javascript/lostcoords/ui/helpers/cooldown.js")
 
 test("a part of a second left counts as a whole one, until the moment itself", () => {
   assert.deepEqual(remaining(30_000, 0), { seconds: 30, change: 1000 })
@@ -16,4 +16,12 @@ test("a part of a second left counts as a whole one, until the moment itself", (
 
 test("a moment that is no number is no wait", () => {
   assert.deepEqual(remaining(Number.NaN, 0), { seconds: 0, change: null })
+})
+
+test("a clock reads m:ss, and h:mm:ss from an hour", () => {
+  assert.equal(clock(5), "0:05")
+  assert.equal(clock(45), "0:45")
+  assert.equal(clock(90), "1:30")
+  assert.equal(clock(600), "10:00")
+  assert.equal(clock(3665), "1:01:05")
 })

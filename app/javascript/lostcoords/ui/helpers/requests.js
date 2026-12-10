@@ -9,11 +9,16 @@ import { Turbo } from "@hotwired/turbo-rails"
 //   aria-disabled="true", which the kit already makes inert to a click.
 // - Failures, once the layout renders lc_toast_region(requests: true): a form, frame or visit whose
 //   request fails (a 5xx, or no answer at all) leaves the screen as it was, with what the person
-//   typed, and the region shows one toast with Retry. The target dispatches lc-request:failed first
-//   with { kind: "server" | "network", status, url, retry }; preventDefault() keeps the toast away.
-//   While the browser is offline the region shows that instead.
+//   typed, and the region shows one toast with Retry; a form or a frame that has left the page has
+//   nothing to retry, and its toast has no Retry. A form's or a frame's 429 with no page of the
+//   app's own says to wait. A frame answered without the frame, where a redirect led or what its
+//   own load found (a sign-in page, a 404), becomes a visit to that page. The target dispatches
+//   lc-request:failed first with { kind: "server" | "network" | "throttled", status, url, retry };
+//   preventDefault() keeps the toast away. While the browser is offline the region shows that
+//   instead. reportRequestFailure does the same for a request of the app's own.
 
 const TEMPLATE = '[data-slot="toast-region"] > template[data-lc-request-toasts]'
+const RETRY = "[data-lc-request-retry]"
 const PENDING = "data-lc-pending"
 // Safari ends a page's requests as it leaves, and reports each as a network failure: the wait lets
 // the page go first, taking the timer with it.
@@ -26,10 +31,14 @@ let pressed = null
 const links = new WeakMap()
 // Per form, the button that sent the submission in flight.
 const submitters = new WeakMap()
+// The form submissions in flight.
+const submissions = new Set()
 // Submit buttons the kit turned from disabled to aria-disabled, to keep their focus.
 const swapped = new WeakSet()
 // Per toast, the request its Retry sends again.
 const retries = new WeakMap()
+// Per answer, the form or frame that asked for it, which turbo:frame-missing doesn't say.
+const askers = new WeakMap()
 // The failure and offline toasts showing, by kind, and the Retry a network failure left while the
 // offline toast was up.
 const shown = {}
@@ -46,6 +55,8 @@ export function delegateRequests() {
   document.addEventListener("turbo:fetch-request-error", errored)
   document.addEventListener("turbo:submit-start", submitStarted)
   document.addEventListener("turbo:submit-end", submitEnded)
+  document.addEventListener("turbo:frame-missing", frameMissing)
+  document.addEventListener("turbo:before-stream-render", keepTemplate)
   document.addEventListener("turbo:load", () => {
     settle(document.documentElement)
     if (!navigator.onLine) wentOffline()
@@ -59,9 +70,29 @@ export function delegateRequests() {
   addEventListener("online", cameOnline)
 }
 
-// Shows a request toast of the layout's region: server, network, offline or reverted. retry is what
-// its Retry button does. A kind already showing takes the new retry instead of showing twice.
-// Returns whether the page has a region that reports requests.
+// Reports a request of the app's own that failed, as the kit reports Turbo's: target (or the
+// document, once target has left the page) dispatches a cancelable lc-request:failed with
+// { kind, status, url, retry }, and unless a listener prevents it the region shows the toast for
+// kind ("server", "network" or "throttled"), with Retry when retry is a function. Returns whether a
+// toast shows.
+export function reportRequestFailure(
+  target,
+  { kind = "server", status = null, url = null, retry = null } = {},
+) {
+  const from = target?.isConnected ? target : document
+  const event = new CustomEvent("lc-request:failed", {
+    bubbles: true,
+    cancelable: true,
+    detail: { kind, status, url, retry },
+  })
+  from.dispatchEvent(event)
+  return !event.defaultPrevented && showRequestToast(kind, retry)
+}
+
+// Shows a request toast of the layout's region: server, network, throttled, offline or reverted.
+// retry is what its Retry button does; without one the button is hidden. A kind already showing
+// takes the new retry instead of showing twice. Returns whether the page has a region that reports
+// requests.
 export function showRequestToast(kind, retry = null) {
   const template = document.querySelector(TEMPLATE)
   if (!template) return false
@@ -70,15 +101,21 @@ export function showRequestToast(kind, retry = null) {
     return true
   }
   if (showing(shown[kind])) {
-    retries.set(shown[kind], retry)
+    offerRetry(shown[kind], retry)
     return true
   }
   const toast = template.content.querySelector(`[data-lc-request-toast="${kind}"]`)?.cloneNode(true)
   if (!toast) return false
-  retries.set(toast, retry)
+  offerRetry(toast, retry)
   shown[kind] = toast
   template.parentElement.append(toast)
   return true
+}
+
+function offerRetry(toast, retry) {
+  retries.set(toast, retry)
+  const action = toast.querySelector(RETRY)?.closest('[data-slot="toast-action"]')
+  if (action && action.hidden !== !retry) action.hidden = !retry
 }
 
 function reportsRequests() {
@@ -140,6 +177,7 @@ function noteFocus() {
 // user had on it. It stays enabled with aria-disabled instead.
 function submitStarted({ detail: { formSubmission } }) {
   const { formElement: form, submitter } = formSubmission
+  submissions.add(formSubmission)
   form.setAttribute(PENDING, "")
   submitters.set(form, submitter)
   if (!submitter?.disabled) return
@@ -153,6 +191,7 @@ function submitStarted({ detail: { formSubmission } }) {
 
 function submitEnded({ detail: { formSubmission } }) {
   const { formElement: form, submitter } = formSubmission
+  submissions.delete(formSubmission)
   settle(form)
   if (submitter && swapped.has(submitter)) {
     swapped.delete(submitter)
@@ -176,12 +215,15 @@ function owner(target, request = null) {
   return { kind: "visit", target, visit }
 }
 
+// A form or a frame that has left the page has nothing to send again: in its place is something
+// the person has moved on to.
 function retryFor({ kind, target, visit }) {
-  if (kind === "frame") return () => target.isConnected && target.reload()
   if (kind === "visit") {
     const { location, action } = visit
     return () => Turbo.visit(location.href, { action })
   }
+  if (!target.isConnected) return null
+  if (kind === "frame") return () => target.isConnected && target.reload()
   const submitter = submitters.get(target)
   return () => {
     if (!target.isConnected) return
@@ -189,13 +231,29 @@ function retryFor({ kind, target, visit }) {
   }
 }
 
+// Who sent a request: Turbo dispatches the events of a form the page has replaced while it was sent
+// (the next card, a refreshed list) on <html>, as it does a visit's; the form is found among those
+// in flight, by its request or by the address it answers from.
+function sender(target, { request, response } = {}) {
+  if (target !== document.documentElement) return target
+  for (const { formElement: form, fetchRequest } of submissions) {
+    if (form.isConnected) continue
+    if (request ? fetchRequest === request : fetchRequest.url.href === response.url) return form
+  }
+  return target
+}
+
 // Left to Turbo, a 5xx renders the server's error page in place of the screen, or empties a frame.
-// Below 500 the app answered on purpose (a 422 form) and Turbo renders it.
+// Below 500 the app answered on purpose (a 422 form) and Turbo renders it, except a 429 with no page
+// of the app's own (head :too_many_requests), after which Turbo shows nothing.
 function responded(event) {
   if (event.target.localName === "turbo-frame") settle(event.target)
   const { fetchResponse } = event.detail
+  const target = sender(event.target, fetchResponse)
+  askers.set(fetchResponse.response, target)
+  if (fetchResponse.statusCode === 429) return throttled(target, fetchResponse)
   if (fetchResponse.statusCode < 500 || !reportsRequests()) return
-  const request = owner(event.target)
+  const request = owner(target)
   if (!request) return
 
   event.preventDefault()
@@ -213,7 +271,7 @@ function errored(event) {
   if (event.target.localName === "turbo-frame") settle(event.target)
   if (!reportsRequests()) return
   const { request: fetchRequest } = event.detail
-  const request = owner(event.target, fetchRequest)
+  const request = owner(sender(event.target, { request: fetchRequest }), fetchRequest)
   if (!request) return
 
   if (request.kind === "visit") event.preventDefault()
@@ -222,6 +280,35 @@ function errored(event) {
     if (document.visibilityState === "hidden") return
     failed(request, { kind: "network", status: null, url: fetchRequest.url.href })
   }, NETWORK_GRACE)
+}
+
+async function throttled(target, fetchResponse) {
+  const request = reportsRequests() && owner(target)
+  if (request?.kind === "visit" || !request) return
+  if ((await fetchResponse.responseHTML)?.trim()) return
+  failed(request, { kind: "throttled", status: 429, url: fetchResponse.location.href })
+}
+
+// A frame answered without the frame. Where a redirect led (a sign-in page once a session has
+// ended), or what the frame's own load found instead (a 404), is a page: it is visited afresh,
+// since a frame's answer may have the app's bare frame layout. A page that isn't ok loads in full,
+// so it runs under its own content security policy. Any other answer to a form has no page to show,
+// and the frame stays as it was.
+function frameMissing(event) {
+  if (event.defaultPrevented || !reportsRequests()) return
+  const { response } = event.detail
+  const asker = askers.get(response) ?? event.target
+  const request = owner(asker)
+  event.preventDefault()
+
+  if (response.status === 429) {
+    failed(request, { kind: "throttled", status: 429, url: response.url })
+  } else if (response.status < 500 && (response.redirected || asker === event.target)) {
+    if (response.ok) Turbo.visit(response.url)
+    else location.assign(response.url)
+  } else {
+    failed(request, { kind: "server", status: response.status, url: response.url })
+  }
 }
 
 // A visit that will not render ends where it is: no progress bar, nothing busy. A frame whose load
@@ -238,22 +325,29 @@ function keepScreen({ kind, target, visit }) {
   settle(target)
 }
 
+// A 429 is not sent again at once: the person waits, then sends it themselves.
 function failed(request, detail) {
-  const retry = retryFor(request)
-  const from = request.target.isConnected ? request.target : document
-  const event = new CustomEvent("lc-request:failed", {
-    bubbles: true,
-    cancelable: true,
-    detail: { ...detail, retry },
-  })
-  from.dispatchEvent(event)
-  if (!event.defaultPrevented) showRequestToast(detail.kind, retry)
+  const retry = detail.kind === "throttled" ? null : retryFor(request)
+  reportRequestFailure(request.target, { ...detail, retry })
 }
 
 function retryFromToast(event) {
   const button = event.target.closest?.("[data-lc-request-retry]")
   const toast = button?.closest('[data-slot="toast"]')
   if (toast) retries.get(toast)?.()
+}
+
+// A stream that updates the region (a flash toast in its place) replaces the template the failure
+// toasts come from, which has to stay a child of the region: it is put back.
+function keepTemplate(event) {
+  const template = document.querySelector(TEMPLATE)
+  if (!template) return
+  const region = template.parentElement
+  const render = event.detail.render
+  event.detail.render = async (stream) => {
+    await render(stream)
+    if (!template.isConnected && region.isConnected) region.prepend(template)
+  }
 }
 
 // --- Offline ---------------------------------------------------------------------------------

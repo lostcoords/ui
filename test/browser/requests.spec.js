@@ -238,6 +238,219 @@ test.describe("Failed requests", () => {
     await expect(page.locator("#fixture-frame")).not.toContainText("Old")
   })
 
+  test("A form that left the page while it was sent: its 503 keeps the frame, with no Retry", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><form id="fixture-form" action="/lc-test/save" method="post"><button>Grade</button></form></turbo-frame>',
+    )
+    await page.locator("#fixture-form button").click()
+    await expect.poll(() => save.count()).toBe(1)
+    // The next card takes its place before the answer comes.
+    await page.locator("#fixture-frame").evaluate((frame) => {
+      frame.innerHTML = "<p>Next card</p>"
+    })
+    save.release()
+    const toast = requestToasts(page, "server")
+    await expect(toast).toHaveCount(1)
+    await expect(toast.getByRole("button", { name: "Retry" })).toBeHidden()
+    await expect(page.locator("#fixture-frame")).toContainText("Next card")
+  })
+
+  test("A page form that left while it was sent: its 503 keeps the page", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<p id="fixture-note">Still here</p><form id="fixture-form" action="/lc-test/save" method="post"><button>Grade</button></form>',
+    )
+    const url = page.url()
+    await page.locator("#fixture-form button").click()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.locator("#fixture-form").evaluate((form) => form.remove())
+    save.release()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    await expect(page.locator("#fixture-note")).toBeVisible()
+    expect(page.url()).toBe(url)
+  })
+
+  test("Retry shows again for a failure whose form is still there", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<form id="fixture-gone" action="/lc-test/save" method="post"><button>Gone</button></form><form id="fixture-form" action="/lc-test/save" method="post"><button>Save</button></form>',
+    )
+    await page.locator("#fixture-gone button").click()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.locator("#fixture-gone").evaluate((form) => form.remove())
+    save.release()
+    const toast = requestToasts(page, "server")
+    await expect(toast.getByRole("button", { name: "Retry" })).toBeHidden()
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(toast.getByRole("button", { name: "Retry" })).toBeVisible()
+  })
+
+  test("A frame's load answered without the frame becomes a visit to that page", async ({
+    page,
+  }) => {
+    const elsewhere = await server(page, "/lc-test/elsewhere", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "<!DOCTYPE html><html><head><title>Elsewhere</title></head><body><p>Signed out</p></body></html>",
+      }),
+    )
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/elsewhere" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    for (let n = 0; n < 4; n++) elsewhere.release()
+    await page.locator("#fixture-link").click()
+    await page.waitForFunction(() => document.title === "Elsewhere")
+    await expect(page.getByText("Signed out")).toBeVisible()
+    expect(new URL(page.url()).pathname).toBe("/lc-test/elsewhere")
+  })
+
+  test("A form in a frame redirected to a page without the frame visits it", async ({ page }) => {
+    // The docs server redirects /components/badge/ to /components/badge, a page without the frame,
+    // as an app redirects to its sign-in page.
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><form action="/components/badge/" method="post"><button>Save</button></form></turbo-frame>',
+    )
+    await page.locator("#fixture-frame button").click()
+    await page.waitForFunction(() => document.title.startsWith("Badge"))
+    expect(new URL(page.url()).pathname).toBe("/components/badge")
+    await expect(requestToasts(page, "server")).toHaveCount(0)
+  })
+
+  test("A frame's load that finds a 404 page loads that page", async ({ page }) => {
+    const missing = await server(page, "/lc-test/missing", (route) =>
+      route.fulfill({
+        status: 404,
+        contentType: "text/html",
+        body: "<!DOCTYPE html><html><head><title>Not found</title></head><body><p>No such group</p></body></html>",
+      }),
+    )
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/missing" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    for (let n = 0; n < 4; n++) missing.release()
+    await page.locator("#fixture-link").click()
+    await page.waitForFunction(() => document.title === "Not found")
+    expect(new URL(page.url()).pathname).toBe("/lc-test/missing")
+  })
+
+  test("A form's answer without its frame keeps the frame and says so", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill({ status: 422, contentType: "text/html", body: "<p>No frame here</p>" }),
+    )
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><form action="/lc-test/save" method="post"><input name="note" aria-label="Note"><button>Save</button></form></turbo-frame>',
+    )
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-frame button").click()
+    save.release()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    await expect(page.getByLabel("Note")).toHaveValue("Kept")
+  })
+
+  test("A 429 with no page says to wait, without Retry", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill({ status: 429, contentType: "text/html", body: "" }),
+    )
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post"><input name="note" aria-label="Note"><button>Save</button></form>',
+    )
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "throttled")
+    await expect(toast).toHaveCount(1)
+    await expect(toast).toContainText("Too many attempts")
+    await expect(toast.getByRole("button", { name: "Retry" })).toHaveCount(0)
+    await expect(page.getByLabel("Note")).toHaveValue("Kept")
+  })
+
+  test("A frame's 429 with no page says to wait", async ({ page }) => {
+    const details = await server(page, "/lc-test/details", (route) =>
+      route.fulfill({ status: 429, contentType: "text/html", body: "" }),
+    )
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old details</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    await page.locator("#fixture-link").click()
+    details.release()
+    await expect(requestToasts(page, "throttled")).toHaveCount(1)
+    await expect(page.locator("#fixture-frame")).toContainText("Old details")
+  })
+
+  test("A 429 the app answers with a page of its own is Turbo's to render", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill({
+        status: 429,
+        contentType: "text/html",
+        body: '<!DOCTYPE html><html><head><title>Slow down</title></head><body><turbo-frame id="fixture-frame"><p>Wait a minute before you send another</p></turbo-frame></body></html>',
+      }),
+    )
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><form action="/lc-test/save" method="post"><button>Send</button></form></turbo-frame>',
+    )
+    await page.locator("#fixture-frame button").click()
+    save.release()
+    await expect(page.locator("#fixture-frame")).toContainText("Wait a minute")
+    await expect(requestToasts(page, "throttled")).toHaveCount(0)
+  })
+
+  test("A stream update of the region keeps its request toasts", async ({ page }) => {
+    const details = await server(page, "/lc-test/details", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    const id = await region(page).getAttribute("id")
+    await page.evaluate((id) => {
+      window.Turbo.renderStreamMessage(
+        `<turbo-stream action="update" target="${id}"><template><p id="fixture-toast">Saved.</p></template></turbo-stream>`,
+      )
+    }, id)
+    await expect(page.locator(`#${id} > #fixture-toast`)).toBeAttached()
+    await page.locator("#fixture-link").click()
+    details.release()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    await expect(page.locator(`#${id} > template[data-lc-request-toasts]`)).toHaveCount(1)
+  })
+
+  test("reportRequestFailure shows an app's own failure as the kit's", async ({ page }) => {
+    await withFixture(page, '<p id="fixture-note">Mine</p>')
+    const result = await page.evaluate(async () => {
+      const { reportRequestFailure } = await import("lostcoords/ui/helpers/requests")
+      const note = document.getElementById("fixture-note")
+      let heard = null
+      note.addEventListener("lc-request:failed", (event) => {
+        heard = { kind: event.detail.kind, status: event.detail.status }
+      })
+      window.lcRetried = 0
+      const shown = reportRequestFailure(note, {
+        kind: "server",
+        status: 502,
+        url: "/notes",
+        retry: () => window.lcRetried++,
+      })
+      return { shown, heard }
+    })
+    expect(result).toEqual({ shown: true, heard: { kind: "server", status: 502 } })
+    await requestToasts(page, "server").getByRole("button", { name: "Retry" }).click()
+    expect(await page.evaluate(() => window.lcRetried)).toBe(1)
+  })
+
   test("The docs example reports a frame's 503", async ({ page }) => {
     await visit(page, "components/toast")
     const example = page.locator('[data-controller~="request-demo"]')

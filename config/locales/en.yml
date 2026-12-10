@@ -44,6 +44,7 @@ en:
         network: "Couldn't connect to the server."
         offline: "You're offline. Changes can't be sent until you reconnect."
         reverted: "Your change wasn't saved."
+        throttled: "Too many attempts. Wait a moment, then try again."
         retry: "Retry"
       toc:
         label: "On this page"
@@ -68,6 +69,7 @@ en:
         label: "Breadcrumb"
       button:
         waiting: "%{label} in %{seconds} s"
+        waiting_time: "%{label} in %{time}"
         available: "%{label} is available"
       copy_button:
         label: "Copy"

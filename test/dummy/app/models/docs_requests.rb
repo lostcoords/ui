@@ -30,6 +30,23 @@ module DocsRequests
     })
   JS
 
+  REPORT = <<~JS.strip.freeze
+    import { reportRequestFailure } from "lostcoords/ui/helpers/requests"
+
+    // A map's markers load with fetch; a failure gets the kit's toast, whose Retry loads them again.
+    async function loadMarkers(map) {
+      try {
+        const response = await fetch(map.dataset.markersUrl)
+        if (!response.ok) throw response
+        map.showMarkers(await response.json())
+      } catch (failure) {
+        const status = failure instanceof Response ? failure.status : null
+        const kind = status === 429 ? "throttled" : status ? "server" : "network"
+        reportRequestFailure(map, { kind, status, url: map.dataset.markersUrl, retry: () => loadMarkers(map) })
+      }
+    }
+  JS
+
   UNDO_STREAM = <<~ERB.strip.freeze
     <%# app/views/expenses/destroy.turbo_stream.erb %>
     <%= turbo_stream.remove @expense %>

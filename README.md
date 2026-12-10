@@ -606,10 +606,18 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
   it is `aria-disabled`, not disabled.
 - **Failures.** With `lc_toast_region requests: true` in the layout, a form, frame or visit whose
   request ends in a 5xx or gets no answer leaves the screen as it was, with what was typed, and the
-  region shows one toast with Retry. First the form, frame or `<html>` dispatches
-  `lc-request:failed` with `{ kind: "server" | "network", status, url, retry }`; `preventDefault()`
-  keeps the toast away. While the browser is offline the region says so. A 4xx is the app's answer,
-  and Turbo renders it.
+  region shows one toast with Retry. A form or frame that left the page while its request ran (the
+  next card took its place) still gets the toast, without Retry, since there is nothing to send
+  again. First the form, frame or `<html>` dispatches `lc-request:failed` with
+  `{ kind: "server" | "network" | "throttled", status, url, retry }` (`retry` is `null` when there
+  is nothing to retry); `preventDefault()` keeps the toast away. While the browser is offline the
+  region says so. A 4xx is the app's answer, and Turbo renders it; a form's or frame's 429 with no
+  page of its own (`head :too_many_requests`) shows a toast that says to wait, without Retry. A
+  frame answered without the frame becomes a visit: where a redirect led (a sign-in page) or what
+  the frame's own load found (a 404 page, loaded in full). Any other answer to a form without its
+  frame keeps the frame and shows the server toast. A stream that updates the region keeps the
+  request toasts' template. `reportRequestFailure(element, { kind, status, url, retry })` reports a
+  request of the app's own (a `fetch`) the same way.
 - **Autosubmit.** `lc_form_with auto_submit: true` (`data-lc-autosubmit`) submits the form through
   Turbo as a field changes: 300 ms after the last key (`auto_submit: 500` waits longer), at once for
   a checkbox, radio or select. A change made while the form's request is in flight waits for its
@@ -665,8 +673,9 @@ searches one again, and Clear forgets them.
   URL where it doesn't. Sharing dispatches `lc-copy:shared`; closing the sheet is no error.
 - `available_at:` on `lc_button` and `lc_button_to` holds the button back until that moment, which
   the server gives so a reload keeps the wait. It is `aria-disabled` and reads "Resend code in
-  30 s" (`waiting_label:`, with `%{seconds}`); when the time runs out it enables itself and a
-  screen reader hears so. Without JavaScript it stays pressable, so keep the server's rate limit.
+  30 s" (`waiting_label:`, with `%{seconds}`, or `%{time}` for m:ss); a wait of a minute or more
+  reads "Resend code in 1:30" by default. When the time runs out it enables itself and a screen
+  reader hears so. Without JavaScript it stays pressable, so keep the server's rate limit.
 - `lc_reveal` rises in as it scrolls into view, and under reduced motion is simply there. Behind it
   is the in-view marker: `import "lostcoords/ui"` sets `data-lc-in-view` on any element with
   `data-lc-in-view-watch` while it is on screen (`data-lc-in-view-threshold`, `-margin`, `-once`),
@@ -753,7 +762,8 @@ with `data-lc-hotkeys-open` opens it too.
 ```
 
 `undo:` renders an Undo button that posts to the path through Turbo (`undo_method:` picks another
-verb); the toast closes as it submits. It stays 10 seconds, paused while the pointer or focus is on
+verb, and `undo_params:` what it sends, as `button_to`'s `params:`: `undo_params: { ids: [3, 4] }`
+sends `ids[]` twice, for a bulk action); the toast closes as it submits. It stays 10 seconds, paused while the pointer or focus is on
 it, and only its own buttons close it. Screen readers hear "Expense deleted. Undo is available."
 `turbo_stream.lc_announce(message, politeness: :polite)` has screen readers read a message out
 without showing anything; `:assertive` interrupts. It writes to the kit's live region, the toast
@@ -940,6 +950,7 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/focus` | `currentOpener(overlay)`, `returnFocus(opener, overlay)` and `settleFocus()`, for focus around an overlay of an app's own |
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)`: keeps attributes through a Turbo morph; returns the release |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)`: places a popover beside its anchor; returns the release |
+| `lostcoords/ui/helpers/requests` | `reportRequestFailure(element, { kind, status, url, retry })`: reports a request of the app's own that failed as the kit reports Turbo's, through `lc-request:failed` and the region's toast (`kind` `"server"`, `"network"` or `"throttled"`; Retry only with a `retry` function); returns whether a toast shows |
 | `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()` and `resolveTheme(choice)`: the theme switcher's choice, applied and read |
 | `lostcoords/ui/helpers/tooltip` | `delegateTooltips()`: starts tooltips, for an app that doesn't `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/top_layer` | `showPopover(element)` and `hidePopover(element)`, which do nothing when it is already so or off the page |

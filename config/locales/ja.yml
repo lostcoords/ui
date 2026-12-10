@@ -44,6 +44,7 @@ ja:
         network: "サーバーに接続できませんでした。"
         offline: "オフラインです。再接続するまで変更は送信できません。"
         reverted: "変更は保存されませんでした。"
+        throttled: "操作が多すぎます。少し待ってからもう一度お試しください。"
         retry: "再試行"
       toc:
         label: "このページの内容"
@@ -68,6 +69,7 @@ ja:
         label: "パンくずリスト"
       button:
         waiting: "%{label}（あと%{seconds}秒）"
+        waiting_time: "%{label}（あと%{time}）"
         available: "「%{label}」を押せるようになりました"
       copy_button:
         label: "コピー"

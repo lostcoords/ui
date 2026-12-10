@@ -126,6 +126,23 @@ module Lostcoords::Ui
         end
       end
       assert_raises(ArgumentError) { view.lc_button("Resend", available_at: "soon") }
+    end
+
+    test "a wait of a minute or more reads as m:ss, and %{time} puts it in a label of your own" do
+      travel_to Time.utc(2026, 12, 10, 12) do
+        button = fragment(view.lc_button("Resend", available_at: 90.seconds.from_now)).at_css("button")
+        assert_equal "Resend in %{time}", button["data-lc-waiting-label"]
+        assert_equal "Resend in 1:30", button.at_css("[data-slot=button-wait]").text
+        assert_equal "Resend is available", button["data-lc-available-label"]
+
+        assert_equal "Resend in 59 s", fragment(view.lc_button("Resend", available_at: 59.seconds.from_now)).at_css("[data-slot=button-wait]").text
+        assert_equal "Next try 0:45", fragment(view.lc_button("Resend", available_at: 45.seconds.from_now, waiting_label: "Next try %{time}")).at_css("[data-slot=button-wait]").text
+        assert_equal "Wait 1:01:05", fragment(view.lc_button("Resend", available_at: 3665.seconds.from_now, waiting_label: "Wait %{time}")).at_css("[data-slot=button-wait]").text
+        I18n.with_locale(:ja) do
+          assert_equal "再送信（あと2:00）", fragment(view.lc_button("再送信", available_at: 120.seconds.from_now)).at_css("[data-slot=button-wait]").text
+        end
+        assert_equal "Wait is available", fragment(view.lc_button(available_at: 90.seconds.from_now, waiting_label: "Wait %{time}") { "" }).at_css("button")["data-lc-available-label"]
+      end
       assert_raises(ArgumentError) { view.lc_button(available_at: 5.seconds.from_now, icon: "envelope") }
     end
   end

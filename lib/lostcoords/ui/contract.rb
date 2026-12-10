@@ -28,6 +28,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/focus" => %w[currentOpener returnFocus settleFocus],
       "lostcoords/ui/helpers/morph" => %w[keepThroughMorph],
       "lostcoords/ui/helpers/place" => %w[place],
+      "lostcoords/ui/helpers/requests" => %w[reportRequestFailure],
       "lostcoords/ui/helpers/theme" => %w[resolveTheme setTheme themeChoice],
       "lostcoords/ui/helpers/tooltip" => %w[delegateTooltips],
       "lostcoords/ui/helpers/top_layer" => %w[hidePopover showPopover],

@@ -16,7 +16,7 @@ module Lostcoords::Ui
     flag :loading, "Disables it and marks it busy, with a spinner; it keeps its enabled look, so it does not flash grey", only: :lc_button
     option :form_attributes, "Attributes for button_to's form, which the kit gives display: contents", default: {}, only: :lc_button_to
     option :available_at, "The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so", only: %i[lc_button lc_button_to]
-    option :waiting_label, "What it says while it waits, %{seconds} standing for the seconds left; \"<content> in %{seconds} s\" by default", only: %i[lc_button lc_button_to]
+    option :waiting_label, "What it says while it waits, %{seconds} standing for the seconds left and %{time} for them as m:ss (1:30); \"<content> in %{seconds} s\" by default, and \"<content> in %{time}\" for a wait of a minute or more", only: %i[lc_button lc_button_to]
     removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
     removed :expanded_icon, "render the icon in the block", "0.18.0"
     aria "aria-busy", "With loading: true, on the disabled button"
@@ -79,14 +79,26 @@ module Lostcoords::Ui
         label = strip_tags(content.to_s).squish
         raise ArgumentError, "A button with available_at: needs a text content or waiting_label:" if label.empty? && waiting_label.blank?
 
-        waiting_label ||= lc_t("lostcoords.ui.button.waiting", label: label, seconds: "%{seconds}")
-        available = lc_t("lostcoords.ui.button.available", label: label.presence || waiting_label.gsub("%{seconds}", "").squish)
         seconds = (at - Time.current).ceil
+        waiting_label ||= if seconds >= 60
+          lc_t("lostcoords.ui.button.waiting_time", label: label, time: "%{time}")
+        else
+          lc_t("lostcoords.ui.button.waiting", label: label, seconds: "%{seconds}")
+        end
+        available = lc_t("lostcoords.ui.button.available", label: label.presence || waiting_label.gsub(/%\{(?:seconds|time)\}/, "").squish)
         root = lc_attributes(root, { data: { lc_available_at: (at.to_r * 1000).round, lc_waiting_label: waiting_label, lc_available_label: available } })
         return [ root, content ] unless seconds.positive?
 
-        waiting = tag.span(waiting_label.gsub("%{seconds}", seconds.to_s), data: { slot: "button-wait" })
+        waiting = tag.span(lc_waiting_text(waiting_label, seconds), data: { slot: "button-wait" })
         [ lc_attributes(root, { aria: { disabled: true } }), waiting + tag.template(content, data: { slot: "button-ready" }) ]
+      end
+
+      # As helpers/cooldown.js writes it: %{seconds} as a number, %{time} as m:ss, or h:mm:ss from an hour.
+      def lc_waiting_text(label, seconds)
+        hours, rest = seconds.divmod(3600)
+        minutes, secs = rest.divmod(60)
+        time = hours.positive? ? format("%d:%02d:%02d", hours, minutes, secs) : format("%d:%02d", minutes, secs)
+        label.gsub("%{seconds}", seconds.to_s).gsub("%{time}", time)
       end
 
       def lc_button_form(form_attributes)

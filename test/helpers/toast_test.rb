@@ -76,6 +76,15 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_toast("Deleted", undo: "/x", undo_method: :get) }
     end
 
+    test "undo_params: sends parameters with the undo, a list as name[] fields" do
+      form = fragment(view.lc_toast("3 cards archived.", undo: "/cards/bulk", undo_method: :patch, undo_params: { ids: [ 3, 4, 5 ], lifecycle: "active" })).at_css("form[data-slot=toast-undo]")
+
+      assert_equal %w[3 4 5], form.css("input[type=hidden][name='ids[]']").map { it["value"] }
+      assert_equal "active", form.at_css("input[type=hidden][name=lifecycle]")["value"]
+      assert_equal "patch", form.at_css("input[name=_method]")["value"]
+      assert_raises(ArgumentError) { view.lc_toast("Archived", undo_params: { ids: [ 3 ] }) }
+    end
+
     test "an undo toast stays 10 seconds and closes by its buttons, not a stray press" do
       toast = fragment(view.lc_toast("Expense deleted.", undo: "/expenses/42/restoration")).at_css("[data-slot=toast]")
 
@@ -115,11 +124,13 @@ module Lostcoords::Ui
       template = region.at_css("template[data-lc-request-toasts]")
       toasts = Nokogiri::HTML5.fragment(template.inner_html).css("[data-slot=toast]")
 
-      assert_equal %w[server network offline reverted], toasts.map { it["data-lc-request-toast"] }
-      assert_equal %w[0 0 0], toasts.first(3).map { it["data-lc-toast-timeout-value"] }, "a toast with Retry, or about being offline, stays"
+      assert_equal %w[server network throttled offline reverted], toasts.map { it["data-lc-request-toast"] }
+      assert_equal %w[0 0 0], toasts.to_a.values_at(0, 1, 3).map { it["data-lc-toast-timeout-value"] }, "a toast with Retry, or about being offline, stays"
+      assert_not_equal "0", toasts[2]["data-lc-toast-timeout-value"], "a 429's toast is read and goes"
       assert_equal "Something went wrong on the server.", toasts.first.at_css("[data-slot=toast-message]").text
+      assert_equal "Too many attempts. Wait a moment, then try again.", toasts[2].at_css("[data-slot=toast-message]").text
       assert_equal [ "Retry", "Retry" ], toasts.filter_map { it.at_css("[data-lc-request-retry]")&.text&.strip }
-      assert_equal [ true, true, false, false ], toasts.map { it.at_css("[data-slot=toast-action] button[type=button]").present? }
+      assert_equal [ true, true, false, false, false ], toasts.map { it.at_css("[data-slot=toast-action] button[type=button]").present? }
       assert_nil fragment(view.lc_toast_region).at_css("template"), "a region reports requests only when asked"
     end
   end
