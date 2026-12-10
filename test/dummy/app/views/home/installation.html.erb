@@ -13,6 +13,9 @@
   </header>
   <%= lc_section title: "Before you start", id: "requirements", anchor: true do %>
     <p class="lc-text lc-text--small lc-text--muted text-pretty">Use Ruby 4.0 and Rails 8.1 or later with Propshaft, importmap, Stimulus and <code>tailwindcss-rails</code> 4.4 or later. Tailwind CSS v4 is required: it compiles the component styles and the utilities in your views. A Rails app created with Tailwind includes this setup.</p>
+    <p class="lc-text lc-text--small lc-text--muted text-pretty">The kit is built for <%= Lostcoords::Ui.browser_floor %> and later (<a href="<%= browser_support_path %>" class="lc-link">browser support</a>). <code>Lostcoords::Ui::BROWSERS</code> holds that list in the shape Rails' <code>allow_browser</code> takes, so an app can turn older browsers away with it:</p>
+    <%= render "showcase/source_code", source: DocsInstallation::ALLOW_BROWSER, language: :ruby, id: "install-browsers", label: "Supported browsers" %>
+    <p class="lc-text lc-text--small lc-text--muted text-pretty">Rails' own <code>versions: :modern</code> also lets in <%= to_sentence(DocsInstallation.modern_lets_through, last_word_connector: " and ") %>, which the kit doesn't support. Chrome on an iPhone reports its own version rather than the version of iOS it runs on, so neither list turns it away on iOS before 17.5.</p>
   <% end %>
   <%= lc_section title: "1. Add the gem", id: "gem", anchor: true do %>
     <p class="lc-text lc-text--small lc-text--muted">Add this to your <code>Gemfile</code>, then run <code>bundle install</code>.</p>

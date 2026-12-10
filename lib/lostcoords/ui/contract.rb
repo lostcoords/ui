@@ -34,9 +34,9 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/viewport" => %w[isSheetViewport prefersReducedMotion]
     }.transform_values(&:freeze).freeze
 
-    # The names of each kind, and the options that still work but warn, each with the release that
-    # removes it.
-    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, deprecations: Component.deprecations)
+    # The names of each kind, the JavaScript an app may import, the options that still work but warn,
+    # each with the release that removes it, and the browsers the kit supports (BROWSERS).
+    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, deprecations: Component.deprecations, browsers: BROWSERS)
 
     def javascript = JAVASCRIPT
 

@@ -102,3 +102,38 @@ class ComboboxResultsIntegrationTest < ActionDispatch::IntegrationTest
     assert_select "[data-lc-combobox-src-value='/combobox/cafes.html'] #cafe-listbox > turbo-frame#cafe-results:not([src])"
   end
 end
+
+# An app turns away the browsers the kit doesn't support with the kit's own list, as Rails takes it.
+class AllowBrowserIntegrationTest < ActiveSupport::TestCase
+  class PagesController < ActionController::Base
+    allow_browser versions: Lostcoords::Ui::BROWSERS, block: -> { head :not_acceptable }
+    def show = head(:ok)
+  end
+
+  AGENTS = {
+    "Mozilla/5.0 (X11; Linux x86_64; rv:127.0) Gecko/20100101 Firefox/127.0" => 406,
+    "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0" => 200,
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1" => 406,
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15" => 200,
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36" => 406,
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36" => 200,
+    # Edge and Samsung Internet read as Chrome, with their Chromium version.
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36 Edg/121.0.2277.83" => 406,
+    "Mozilla/5.0 (Linux; Android 13; SM-S901B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36" => 406,
+    # Opera reports its own version: 107 is Chromium 121, 108 Chromium 122.
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36 OPR/107.0.0.0" => 406,
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 OPR/108.0.0.0" => 200,
+    "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko" => 406
+  }.freeze
+
+  test "allow_browser takes Lostcoords::Ui::BROWSERS as it is and turns away each browser below the floor" do
+    AGENTS.each do |agent, expected|
+      status, = PagesController.action(:show).call(Rack::MockRequest.env_for("/", "HTTP_USER_AGENT" => agent))
+      assert_equal expected, status, agent
+    end
+  end
+
+  test "the contract publishes the floor" do
+    assert_equal Lostcoords::Ui::BROWSERS, Lostcoords::Ui::Contract.to_h[:browsers]
+  end
+end

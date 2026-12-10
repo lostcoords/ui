@@ -19,11 +19,21 @@ It needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. Every component, with li
 its options, is at [ui.lostcoords.com](https://ui.lostcoords.com). `CHANGELOG.md` lists every
 release and how to upgrade.
 
-It is built for Safari 17.5, Chrome 122, Firefox 121 and later. The
-[Browser support guide](https://ui.lostcoords.com/browser-support) lists each newer feature the kit
-uses and what a person sees in a browser without it, and each interactive component's page has a
-table of its keys and one of the roles and ARIA attributes it renders (also in `/api.json`, as
-`accessibility`).
+It is built for Safari 17.5, Chrome 122, Firefox 128 and later, which `Lostcoords::Ui::BROWSERS`
+holds. The [Browser support guide](https://ui.lostcoords.com/browser-support) lists each newer
+feature the kit uses and what a person sees in a browser without it, and each interactive
+component's page has a table of its keys and one of the roles and ARIA attributes it renders (also
+in `/api.json`, as `accessibility`).
+
+To turn older browsers away, hand the same list to Rails in `ApplicationController`:
+
+```ruby
+allow_browser versions: Lostcoords::Ui::BROWSERS
+```
+
+Rails' `versions: :modern` also lets in Safari 17.2 to 17.4, Chrome 120 and 121, Firefox 121 to 127
+and Opera 106 and 107, which the kit doesn't support. Chrome on an iPhone reports its own version
+rather than the version of iOS it runs on, so neither list turns it away on iOS before 17.5.
 
 ## Install
 
@@ -767,7 +777,8 @@ once the visit ends. Nothing patches the DOM.
 
 `Lostcoords::Ui::Contract.to_h` lists what an app may hook into: the classes and utilities, part
 slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events, and the JavaScript
-modules and exports an app may import (see [JavaScript API](#javascript-api)). Each component
+modules and exports an app may import (see [JavaScript API](#javascript-api)), and under
+`browsers` the browsers the kit supports (`Lostcoords::Ui::BROWSERS`). Each component
 declares its own, a test holds the declarations to the names the source uses, and the list is
 published at [ui.lostcoords.com/contract.json](https://ui.lostcoords.com/contract.json). Every
 `--lc-*` variable in it has a row in the theming guide; the kit's own working values are named

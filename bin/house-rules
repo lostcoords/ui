@@ -3,6 +3,7 @@
 
 require "open3"
 require "pathname"
+require_relative "../lib/lostcoords/ui/browsers"
 
 Dir.chdir(File.expand_path("..", __dir__))
 
@@ -112,19 +113,27 @@ def browser_wait_violations(files)
   end
 end
 
-# The browser floor is Safari 17.5, Chrome 122, Firefox 121. A feature above it needs an @supports guard, or a
-# `browser-compat: enhancement` comment on its line when nothing depends on it.
+# The browser floor is Lostcoords::Ui::BROWSERS (lib/lostcoords/ui/browsers.rb). A feature above it needs an
+# @supports guard, or a `browser-compat: enhancement` comment on its line when nothing depends on it. Each is
+# here for the floor browser that lacks it (MDN's browser-compat-data).
 ABOVE_THE_BROWSER_FLOOR = {
+  # Chrome 125, Safari 26, Firefox 147.
   "anchor-name" => /\banchor-name\s*:/,
   "position-anchor" => /\bposition-anchor\s*:/,
   "anchor()" => /\banchor\s*\(/,
+  # Scroll-driven animations: Chrome 115, Safari 26, Firefox 159.
   "scroll-timeline" => /\bscroll-timeline(?:-[\w-]+)?\s*:/,
   "view-timeline" => /\bview-timeline(?:-[\w-]+)?\s*:/,
   "animation-timeline" => /\banimation-timeline\s*:/,
+  # Chrome 118, Safari 26.4, Firefox 146.
   "@scope" => /@scope\b/,
+  # Chrome 123, Safari 17.5, Firefox 120.
   "light-dark()" => /\blight-dark\s*\(/,
+  # Chrome 123, Safari 26.2, Firefox 152.
   "field-sizing" => /\bfield-sizing\s*:/,
+  # Chrome 129 only.
   "interpolate-size" => /\binterpolate-size\s*:/,
+  # Relative colours: Chrome 122, Safari 18, Firefox 128.
   "relative oklch()" => /\boklch\s*\(\s*from\b/
 }.freeze
 
@@ -139,7 +148,7 @@ def browser_floor_violations(files)
         blocks.push(supports) if char == "{"
         blocks.pop if char == "}"
       end
-      found.map { |feature| Violation.new(path, index + 1, "#{feature} is above the browser floor; guard it with @supports") }
+      found.map { |feature| Violation.new(path, index + 1, "#{feature} is above the browser floor (#{Lostcoords::Ui.browser_floor}); guard it with @supports") }
     end
   end
 end

@@ -19,7 +19,10 @@
       <% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      These versions came out between December 2023 and May 2024. On an iPhone or an iPad almost every browser uses Safari's engine, so there the version of iOS is the one that counts.
+      These versions came out between February and July 2024. On an iPhone or an iPad almost every browser uses Safari's engine, so there the version of iOS is the one that counts. Safari on iOS before 18.3 doesn't close a popover on a tap outside it. The kit doesn't rely on that: its menus, popovers, tooltips and combobox lists are manual popovers, and the kit closes them itself when a press starts outside them.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      An app can turn away older browsers with the same list: <code>allow_browser versions: Lostcoords::Ui::BROWSERS</code> in its <code>ApplicationController</code>. The <a href="<%= installation_path(anchor: "requirements") %>" class="lc-link">installation guide</a> says what Rails' <code>:modern</code> lets through.
     <% end %>
   <% end %>
 
@@ -41,7 +44,8 @@
   <%= lc_section title: "How the kit keeps to it", id: "checks", anchor: true do %>
     <%= lc_description_list do |list| %>
       <%= list.item "House rules" do %><code>bin/house-rules</code> fails on a stylesheet that uses anchor positioning, a scroll-driven animation, <code>field-sizing</code>, <code>interpolate-size</code> or another feature above the floor outside an <code>@supports</code> block, unless a <code>browser-compat: enhancement</code> comment on its line says nothing depends on it.<% end %>
-      <%= list.item "This page" do %>A test reads every <code>@supports</code> condition, enhancement and feature check in the kit's stylesheets and scripts, and fails until this page lists the feature with what a person sees without it.<% end %>
+      <%= list.item "This page" do %>A test reads every <code>@supports</code> condition, enhancement and feature check in the kit's stylesheets and scripts, and fails until this page lists the feature with what a person sees without it, or while it lists one every browser at the floor has.<% end %>
+      <%= list.item "One floor" do %><code>Lostcoords::Ui::BROWSERS</code> is the floor. The house rules, this page, the installation guide, <code>llms.txt</code>, <code>api.json</code> and the README read it or are checked against it, so a test fails where any of them names another version.<% end %>
       <%= list.item "Three engines" do %>Every browser test runs in Chromium, WebKit and Firefox.<% end %>
     <% end %>
   <% end %>

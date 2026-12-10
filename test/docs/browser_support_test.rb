@@ -22,8 +22,39 @@ class BrowserSupportTest < ActionDispatch::IntegrationTest
   end
 
   test "the guide's floor is the one bin/house-rules enforces" do
-    floor = ROOT.join("bin/house-rules").read[/The browser floor is (.+?)\. /, 1]
-    assert_equal DocsBrowserSupport::FLOOR.map { |browser, version| "#{browser} #{version}" }.join(", "), floor
+    house_rules = ROOT.join("bin/house-rules").read
+    assert_includes house_rules, %(require_relative "../lib/lostcoords/ui/browsers")
+    assert_equal "Lostcoords::Ui::BROWSERS", house_rules[/The browser floor is (\S+)/, 1]
+    assert_equal Lostcoords::Ui::BROWSERS.slice(:safari, :chrome, :firefox).transform_keys { it.to_s.capitalize }.transform_values(&:to_s), DocsBrowserSupport::FLOOR
+  end
+
+  # A floor written out by hand goes stale when the floor moves, as "Firefox 121" did.
+  test "every place that states the floor states Lostcoords::Ui::BROWSERS" do
+    texts = FLOOR_SOURCES.to_h { |path| [ path, ROOT.join(path).read ] }
+    [ installation_path, browser_support_path, "/llms.txt", "/api.json", "/contract.json" ].each do |path|
+      get path
+      assert_response :success
+      texts[path] = response.media_type == "text/html" ? Nokogiri::HTML(response.body).text : response.body
+    end
+
+    stated = texts.flat_map { |path, text| floor_statements(text.squish).map { [ path, *it ] } }
+    assert_operator stated.map(&:first).uniq.size, :>=, 6, "The floor is no longer stated where it was: #{stated.map(&:first).uniq}"
+    stated.each do |path, browser, version|
+      assert_equal Lostcoords::Ui::BROWSERS.fetch(browser).to_s, version, "#{path} states #{browser} #{version} as the floor, but Lostcoords::Ui::BROWSERS says #{Lostcoords::Ui::BROWSERS[browser]}"
+    end
+    texts.each { |path, text| refute_match(/\b1\d\d\+/, text, "#{path} writes a floor as N+; write the version and later") }
+    assert_equal Lostcoords::Ui::BROWSERS.as_json, JSON.parse(texts["/api.json"])["browsers"]
+    assert_includes texts["README.md"].squish, "also lets in #{DocsInstallation.modern_lets_through.to_sentence(last_word_connector: " and ")}, which the kit doesn't support"
+  end
+
+  test "each feature the guide lists is above the floor in at least one browser" do
+    DocsBrowserSupport::FEATURES.each do |feature|
+      above = DocsBrowserSupport::FLOOR.select do |browser, floor|
+        since = feature.since[/#{browser} (\d+(?:\.\d+)?)/, 1]
+        since.nil? || Gem::Version.new(since) > Gem::Version.new(floor)
+      end
+      assert_predicate above, :any?, "#{feature.name} (#{feature.since}) is in every browser at the floor; take it off the guide and drop its guards"
+    end
   end
 
   test "the guide shows the floor and each feature, with where it works and what a person sees without it" do
@@ -41,6 +72,17 @@ class BrowserSupportTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # The files that may state the floor in words or as allow_browser's hash.
+    FLOOR_SOURCES = [ "README.md", "bin/house-rules", "lib/lostcoords/ui/browsers.rb", *ROOT.glob("test/dummy/app/**/*.{rb,erb}").map { it.relative_path_from(ROOT).to_s } ].freeze
+
+    # [browser, version] for each "Safari 17.5, Chrome 122, Firefox 128" (or with "and"), each
+    # "Firefox 128 and later" and each "firefox: 128" (allow_browser's hash, or the contract's JSON).
+    def floor_statements(text)
+      text.scan(/Safari (\d+(?:\.\d+)?),? Chrome (\d+),?(?: and)? Firefox (\d+)/).flat_map { |safari, chrome, firefox| [ [ :safari, safari ], [ :chrome, chrome ], [ :firefox, firefox ] ] } +
+        text.scan(/(Safari|Chrome|Firefox|Opera) (\d+(?:\.\d+)?) and later/).map { |browser, version| [ browser.downcase.to_sym, version ] } +
+        text.scan(/"?(safari|chrome|firefox|opera)"?: (\d+(?:\.\d+)?)/).map { |browser, version| [ browser.to_sym, version ] }
+    end
+
     # Each check the kit's code makes before it uses a feature, with where it is.
     def guards
       found = Hash.new { |hash, key| hash[key] = [] }
