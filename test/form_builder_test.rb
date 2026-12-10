@@ -18,6 +18,42 @@ module Lostcoords::Ui
       assert_includes html.at_css("form")["class"].split, "lc-form"
     end
 
+    test "while a request only validates, only the fields the person changed show their errors" do
+      project = DocsProject.new(name: "", email: "nope").tap(&:validate)
+      html = ->(headers) do
+        controller = ApplicationController.new
+        controller.request = ActionDispatch::TestRequest.create(headers)
+        fragment(controller.view_context.lc_form_with(model: project, url: "/projects") do |f|
+          f.error_summary + f.field(:name) + f.field(:email, as: :email_field)
+        end)
+      end
+
+      touched = html.("HTTP_X_LC_VALIDATE" => "docs_project%5Bemail%5D", "HTTP_X_LC_TOUCHED" => "")
+      assert_nil touched.at_css("#docs_project_name")["aria-invalid"]
+      assert_equal "true", touched.at_css("#docs_project_email")["aria-invalid"]
+      assert_equal [ "Error: Email is not an email address" ], touched.css("[data-slot=field-error]").map(&:text)
+      assert_equal [ "Email is not an email address" ], touched.css("[data-slot=error-summary-list] li").map(&:text)
+
+      # An error of the whole record belongs to no field: the summary keeps it.
+      project.errors.add(:base, "The plan is full")
+      assert_includes html.("HTTP_X_LC_VALIDATE" => "docs_project%5Bemail%5D").css("[data-slot=error-summary-list] li").map(&:text), "The plan is full"
+
+      both = html.("HTTP_X_LC_VALIDATE" => "docs_project%5Bemail%5D", "HTTP_X_LC_TOUCHED" => "docs_project%5Bname%5D docs_project%5Bemail%5D")
+      assert_equal 2, both.css("[data-slot=field-error]").size
+
+      submitted = html.({})
+      assert_equal 2, submitted.css("[data-slot=field-error]").size
+    end
+
+    test "a field in a namespaced form names its control once" do
+      html = fragment(view.lc_form_with(model: DocsProject.new, url: "/projects", namespace: "second") do |f|
+        f.field(:name) + f.field(:public, as: :select, choices: %w[yes no])
+      end)
+
+      assert_equal %w[second_docs_project_name second_docs_project_public], html.css("input[type=text], select").map { it["id"] }
+      assert_equal %w[second_docs_project_name second_docs_project_public], html.css("label").map { it["for"] }
+    end
+
     test "valid attributes are not marked invalid" do
       html = form { |f| f.field(:email, as: :email_field) }
       input = html.at_css("input[type=email]")

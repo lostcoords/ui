@@ -34,5 +34,10 @@ module Lostcoords::Ui
     initializer "lostcoords.ui.helpers" do
       ActiveSupport.on_load(:action_view) { include Lostcoords::Ui::Helpers }
     end
+
+    # lc_validating? and lc_touched_fields in every controller and view.
+    initializer "lostcoords.ui.validation" do
+      ActiveSupport.on_load(:action_controller) { include Lostcoords::Ui::Validation }
+    end
   end
 end

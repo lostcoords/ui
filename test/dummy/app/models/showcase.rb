@@ -14,9 +14,12 @@ module Showcase
 
     def source = File.read(File.expand_path("../views/showcase/specimens/_#{specimen}.html.erb", __dir__)).strip
     def note
-      return unless specimen == :button_custom_icon
-
-      'For custom SVGs and spinners, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
+      case specimen
+      when :button_custom_icon
+        'For custom SVGs and spinners, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
+      when :form_validate
+        "The action validates and renders the form again without saving when the request only validates: return render :new, status: :unprocessable_content if lc_validating?(@project) || !@project.save. It needs Turbo 8.0.18 or newer. These docs are static pages, so here the server never answers."
+      end
     end
 
     def builders
@@ -120,7 +123,9 @@ module Showcase
         Example.new(:form_builder, "Form builder", :panel),
         Example.new(:fieldset, "Grouped controls", :panel),
         Example.new(:file_drop, "File drop", :panel),
-        Example.new(:error_summary, "Error summary, required and optional", :panel)
+        Example.new(:error_summary, "Error summary, required and optional", :panel),
+        Example.new(:form_validate, "Live validation", :panel),
+        Example.new(:form_unsaved, "Unsaved changes and drafts", :panel)
       ], %i[lc_field lc_fieldset lc_error_summary lc_form_with lc_file_drop]),
       Section.new(:checkbox, "Checkbox", "Native checkboxes with labels and hints.", [
         Example.new(:checkbox, "Checkboxes", :panel)

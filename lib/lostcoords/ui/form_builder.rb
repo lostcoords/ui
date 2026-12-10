@@ -12,7 +12,8 @@ module Lostcoords::Ui
   # Every standard helper keeps its Rails signature and also takes the kit's options, which reach the
   # kit's renderer and never the HTML: on inputs variant:, numeric:, icon:, leading:, trailing: and
   # wrapper_attributes:, and a symbol size: (:sm, :md, :lg; an integer still sets the HTML size
-  # attribute). A control whose attribute has errors gets aria-invalid.
+  # attribute). A control whose attribute has errors gets aria-invalid; while a request only
+  # validates (Lostcoords::Ui::Validation), only the fields the person has changed show theirs.
   # Rails wraps an invalid control in <div class="field_with_errors">. The kit's controls show their
   # own errors, so inside an lc_form_with form the kit's CSS takes that div's box away.
   class FormBuilder < ActionView::Helpers::FormBuilder
@@ -166,7 +167,8 @@ module Lostcoords::Ui
       @template.lc_field(label: label || label_text(method), id: id || field_id(method), hint: hint, error: errors_for(method), required: required, optional: optional, size: size) do |control|
         next @template.capture(control, &block) if block
 
-        attributes = @template.send(:lc_attributes, options.except(*SELECT_OPTIONS), control.to_hash)
+        # The id is the field's, the form's namespace in it already; Rails would add it again.
+        attributes = @template.send(:lc_attributes, options.except(*SELECT_OPTIONS), control.to_hash).merge(namespace: nil)
         if as.to_sym == :select
           select(method, choices, options.slice(*SELECT_OPTIONS), attributes)
         else
@@ -179,7 +181,7 @@ module Lostcoords::Ui
     def error_summary(**options)
       return unless object.respond_to?(:errors)
 
-      errors = object.errors.map { |error| [ error.full_message, (field_id(error.attribute) unless error.attribute == :base) ] }
+      errors = object.errors.select { |error| error.attribute == :base || shown?(error.attribute) }.map { |error| [ error.full_message, (field_id(error.attribute) unless error.attribute == :base) ] }
       @template.lc_error_summary(errors, **options)
     end
 
@@ -220,7 +222,17 @@ module Lostcoords::Ui
       end
 
       def errors_for(method)
-        object.respond_to?(:errors) ? object.errors.full_messages_for(method) : []
+        object.respond_to?(:errors) && shown?(method) ? object.errors.full_messages_for(method) : []
+      end
+
+      # Whether the attribute's errors show. While a request only validates (lc_validating?), they
+      # show for the fields the person has changed: the rest are still to fill in, not wrong. A name
+      # the form sends as several parameters ("tags[]", "due_on(1i)") is the attribute's.
+      def shown?(method)
+        return true unless @template.try(:lc_validating?)
+
+        @touched ||= @template.lc_touched_fields.map { |name| name.sub(/\(\d+[a-z]?\)\z/, "").delete_suffix("[]") }
+        method != :base && @touched.include?(field_name(method))
       end
 
       # What form.label shows: the helpers.label translation, or the attribute's human name.

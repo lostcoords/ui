@@ -19,6 +19,10 @@ es:
         error_prefix: "Error: "
       error_summary:
         title: "Hay un problema"
+      unsaved:
+        question: "¿Salir de esta página?"
+        description: "Tus cambios no se han guardado."
+        accept: "Salir"
       select_trigger:
         name: "%{label}: "
       sheet:

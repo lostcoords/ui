@@ -7,6 +7,7 @@ class DocsProject
   attribute :public, :boolean, default: true
 
   validates :name, presence: true
+  validates :email, format: { with: /\A[^@\s]+@[^@\s]+\z/, message: "is not an email address" }, allow_blank: true
 
   def self.invalid_example
     new(email: "team@example.com").tap(&:validate)

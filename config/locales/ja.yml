@@ -19,6 +19,10 @@ ja:
         error_prefix: "エラー："
       error_summary:
         title: "入力内容に問題があります"
+      unsaved:
+        question: "このページから移動しますか？"
+        description: "変更はまだ保存されていません。"
+        accept: "移動する"
       select_trigger:
         name: "%{label}："
       sheet:

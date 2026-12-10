@@ -1,0 +1,301 @@
+import { Turbo } from "@hotwired/turbo-rails"
+import { ask } from "lostcoords/ui/helpers/confirm"
+import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+
+// Unsaved changes, for every form with data-lc-warn-unsaved or data-lc-draft (lc_form_with
+// warn_unsaved: and draft:), through listeners on the document.
+//
+// - Such a form carries data-lc-dirty while a value differs from its initial one, or from the
+//   start when the server rendered it with errors, and dispatches lc-unsaved:change with { dirty }
+//   when that changes.
+// - A dirty data-lc-warn-unsaved form asks before the page goes: the browser's own question before
+//   it unloads, lc_confirm_dialog with the form's question before a Turbo visit. It stops asking
+//   while it submits, and for good once Turbo says it saved.
+// - A data-lc-draft form keeps its changed values in the tab's sessionStorage, keyed by the page's
+//   URL and the form's id (or action), and puts them back when the person comes back to the page:
+//   Back or Forward, a reload or a Turbo restoration visit, never a fresh visit, which drops it. It
+//   dispatches lc-draft:restore with { names }. A password, a file and a hidden field are never
+//   kept. Saving clears the draft, and so does saying Leave to the question.
+//
+// `import "lostcoords/ui"` calls guardUnsaved.
+
+const TRACKED = "form[data-lc-warn-unsaved], form[data-lc-draft]"
+const WARNING = "form[data-lc-warn-unsaved][data-lc-dirty]"
+const DRAFT = "form[data-lc-draft]"
+const FIELDS = new Set(["INPUT", "SELECT", "TEXTAREA"])
+const SKIPPED = new Set(["hidden", "submit", "button", "reset", "image"])
+const SECRET = new Set(["password", "file"])
+const QUESTION = "Leave this page?"
+
+// Forms with a request in flight, and the forms the server rendered dirty.
+const submitting = new WeakSet()
+const unsaved = new WeakMap()
+// The person said to leave: nothing asks again until the next page loads.
+let leaving = false
+// Whether the page shown is one the person came back to, where a draft comes back.
+let returning = ["reload", "back_forward"].includes(
+  performance.getEntriesByType?.("navigation")[0]?.type,
+)
+let delegated = false
+
+export function guardUnsaved() {
+  if (delegated) return
+  delegated = true
+
+  const changed = ({ target }) => {
+    if (target.form?.matches(TRACKED)) track(target.form)
+  }
+  document.addEventListener("input", changed)
+  document.addEventListener("change", changed)
+  // reset fires before the form resets.
+  document.addEventListener("reset", ({ target }) => {
+    if (target.matches?.(TRACKED)) setTimeout(() => track(target))
+  })
+
+  document.addEventListener("turbo:submit-start", ({ target }) => {
+    if (target.matches(TRACKED)) submitting.add(target)
+    guardUnload()
+  })
+  document.addEventListener("turbo:submit-end", ({ target, detail: { success } }) => {
+    if (!target.matches(TRACKED)) return
+    submitting.delete(target)
+    if (success) saved(target)
+    guardUnload()
+  })
+  // A submit Turbo doesn't handle leaves the page with the values: the next page is the answer.
+  window.addEventListener("submit", ({ target, defaultPrevented }) => {
+    if (defaultPrevented || !target.matches(TRACKED)) return
+    submitting.add(target)
+    forget(target)
+    guardUnload()
+  })
+
+  document.addEventListener("turbo:before-visit", beforeVisit)
+  document.addEventListener("turbo:visit", ({ detail: { action } }) => {
+    returning = action === "restore"
+  })
+  document.addEventListener("turbo:load", () => {
+    leaving = false
+    restore(document)
+    guardUnload()
+  })
+  document.addEventListener("turbo:frame-load", ({ target }) => restore(target))
+  if (document.readyState !== "loading") restore(document)
+}
+
+// --- Dirty ------------------------------------------------------------------------------------
+
+function track(form) {
+  if (!unsaved.has(form)) unsaved.set(form, form.hasAttribute("data-lc-dirty"))
+  const dirty = unsaved.get(form) || fields(form).some(changedFrom)
+  if (form.matches(DRAFT)) keep(form)
+  if (dirty !== form.hasAttribute("data-lc-dirty")) {
+    form.toggleAttribute("data-lc-dirty", dirty)
+    form.dispatchEvent(new CustomEvent("lc-unsaved:change", { bubbles: true, detail: { dirty } }))
+  }
+  holdDirty(form, dirty)
+  guardUnload()
+}
+
+// A Turbo refresh morphs the form against the server's, which doesn't know it is dirty.
+const holds = new WeakMap()
+function holdDirty(form, dirty) {
+  if (dirty && !holds.has(form)) holds.set(form, keepThroughMorph(form, ["data-lc-dirty"]))
+  if (!dirty && holds.has(form)) {
+    holds.get(form)()
+    holds.delete(form)
+  }
+}
+
+function fields(form) {
+  return [...form.elements].filter(
+    (control) => FIELDS.has(control.tagName) && control.name && !SKIPPED.has(control.type),
+  )
+}
+
+function changedFrom(control) {
+  if (control.type === "checkbox" || control.type === "radio")
+    return control.checked !== control.defaultChecked
+  if (control.type === "file") return control.files.length > 0
+  if (control.tagName === "SELECT") return selected(control) !== initiallySelected(control)
+  if (control.type === "range" || control.type === "color") {
+    // With no value attribute, the initial value is the type's default, not "".
+    const initial = control.cloneNode()
+    initial.value = control.defaultValue
+    return control.value !== initial.value
+  }
+  return control.value !== control.defaultValue
+}
+
+function selected(select) {
+  return [...select.options].map((option) => option.selected).join()
+}
+
+// A single select with no selected option starts on its first.
+function initiallySelected(select) {
+  const options = [...select.options]
+  const first =
+    select.multiple || select.size > 1 || options.some((option) => option.defaultSelected)
+  return options.map((option, index) => option.defaultSelected || (!first && index === 0)).join()
+}
+
+// The form saved: what it shows now is what the server has.
+function saved(form) {
+  for (const control of fields(form)) {
+    if (control.type === "checkbox" || control.type === "radio")
+      control.defaultChecked = control.checked
+    else if (control.tagName === "SELECT")
+      for (const option of control.options) option.defaultSelected = option.selected
+    else if (control.type !== "file") control.defaultValue = control.value
+  }
+  unsaved.set(form, false)
+  forget(form)
+  track(form)
+}
+
+// --- Leaving ----------------------------------------------------------------------------------
+
+function warning() {
+  if (leaving) return null
+  return [...document.querySelectorAll(WARNING)].find((form) => !submitting.has(form)) ?? null
+}
+
+// The listener is there only while a form would ask: a beforeunload listener keeps a page out of
+// some browsers' back-forward cache.
+let unloadGuarded = false
+function guardUnload() {
+  const guard = Boolean(warning())
+  if (guard === unloadGuarded) return
+  unloadGuarded = guard
+  if (guard) window.addEventListener("beforeunload", beforeUnload)
+  else window.removeEventListener("beforeunload", beforeUnload)
+}
+
+function beforeUnload(event) {
+  if (!warning()) return
+  event.preventDefault()
+  event.returnValue = ""
+}
+
+function beforeVisit(event) {
+  const form = warning()
+  if (!form) return
+  event.preventDefault()
+  const { url } = event.detail
+  ask(form.dataset.lcWarnUnsaved || QUESTION, {
+    description: form.dataset.lcWarnUnsavedDescription || null,
+    accept: form.dataset.lcWarnUnsavedAccept || null,
+    destructive: true,
+  }).then((leave) => {
+    if (!leave) return
+    leaving = true
+    for (const discarded of document.querySelectorAll(`${WARNING}[data-lc-draft]`))
+      forget(discarded)
+    guardUnload()
+    Turbo.visit(url)
+  })
+}
+
+// --- Drafts -----------------------------------------------------------------------------------
+
+function draftKey(form) {
+  return `lc-draft:${location.pathname}${location.search}:${form.id || form.getAttribute("action") || ""}`
+}
+
+// Each kept field by its name and its place among the fields of that name.
+function draftFields(form) {
+  const seen = new Map()
+  return fields(form)
+    .filter((control) => !SECRET.has(control.type))
+    .map((control) => {
+      const index = seen.get(control.name) ?? 0
+      seen.set(control.name, index + 1)
+      return { control, key: `${control.name}\u0000${index}` }
+    })
+}
+
+// The fields that changed; every field of a form the server rendered dirty, whose initial values
+// are what failed to save.
+function keep(form) {
+  const values = {}
+  const all = unsaved.get(form)
+  for (const { control, key } of draftFields(form)) {
+    if (!all && !changedFrom(control)) continue
+    if (control.type === "checkbox" || control.type === "radio") values[key] = control.checked
+    else if (control.tagName === "SELECT")
+      values[key] = [...control.options]
+        .filter((option) => option.selected)
+        .map((option) => option.value)
+    else values[key] = control.value
+  }
+  try {
+    if (Object.keys(values).length) sessionStorage.setItem(draftKey(form), JSON.stringify(values))
+    else sessionStorage.removeItem(draftKey(form))
+  } catch {
+    // Storage is full or off: the form works without a draft.
+  }
+}
+
+function forget(form) {
+  if (!form.matches(DRAFT)) return
+  try {
+    sessionStorage.removeItem(draftKey(form))
+  } catch {
+    // Storage is off: there is no draft.
+  }
+}
+
+// A form seen for the first time: on a page the person came back to, its draft comes back; on a
+// fresh visit the draft goes, unless the server rendered the form dirty, when what it shows is the
+// draft.
+const restored = new WeakSet()
+function restore(root) {
+  for (const form of root.querySelectorAll(DRAFT)) {
+    if (restored.has(form)) continue
+    restored.add(form)
+    if (!returning) {
+      if (form.hasAttribute("data-lc-dirty")) track(form)
+      else forget(form)
+      continue
+    }
+    let values
+    try {
+      values = JSON.parse(sessionStorage.getItem(draftKey(form)) ?? "null")
+    } catch {
+      values = null
+    }
+    if (!values) continue
+
+    const changed = []
+    for (const { control, key } of draftFields(form)) {
+      if (!(key in values) || !put(control, values[key])) continue
+      changed.push(control)
+    }
+    // Scripts that follow a field (a counter, an autogrow, live validation) hear what changed.
+    for (const control of changed) {
+      control.dispatchEvent(new Event("input", { bubbles: true }))
+      control.dispatchEvent(new Event("change", { bubbles: true }))
+    }
+    track(form)
+    if (changed.length) {
+      const names = [...new Set(changed.map((control) => control.name))]
+      form.dispatchEvent(new CustomEvent("lc-draft:restore", { bubbles: true, detail: { names } }))
+    }
+  }
+}
+
+// Whether the value changed.
+function put(control, value) {
+  if (control.type === "checkbox" || control.type === "radio") {
+    if (control.checked === value) return false
+    control.checked = value
+  } else if (control.tagName === "SELECT") {
+    const before = selected(control)
+    for (const option of control.options) option.selected = value.includes(option.value)
+    return selected(control) !== before
+  } else {
+    if (control.value === value) return false
+    control.value = value
+  }
+  return true
+}

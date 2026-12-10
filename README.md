@@ -176,6 +176,50 @@ attribute's errors around one:
 - **A value that opens a chooser** is `lc_select_trigger`; in an `lc_field` it is named by the
   field's label and its own value.
 
+#### Live validation
+
+`lc_form_with(validate: true)` checks a field on the server as a person leaves it after a change
+(`validate: :input` checks as they pause typing, after `data-lc-validate-delay` milliseconds, 400 by
+default). The form posts itself with `X-Lc-Validate` naming the changed fields and `X-Lc-Touched`
+every field changed so far. The action renders the form again without saving:
+
+```ruby
+def create
+  @project = Project.new(project_params)
+  return render :new, status: :unprocessable_content if lc_validating?(@project) || !@project.save
+
+  redirect_to @project
+end
+```
+
+`lc_validating?(*records)` validates the records it is given and says whether the request only
+validates. While it does, the form builder shows errors only for the touched fields
+(`lc_touched_fields`). The kit morphs only the changed fields' groups from the answer and keeps
+every value, the focus and the caret. An error that the answer makes appear is said once in a
+polite status region (`data-lc-validate-status`), not again while it stays. An error summary on
+the page drops the errors the answer no longer lists, and goes when none is left. It sends one
+request at a time, without files, and a real submit cancels it. The form has `data-lc-validating`
+while a request runs, and dispatches `lc-validate:start` (cancelable) and `lc-validate:end` with
+`{ names, success, response, error }`. It needs Turbo 8.0.18 or newer, which made
+`Turbo.morphElements` public.
+
+#### Unsaved changes and drafts
+
+`lc_form_with(warn_unsaved: true)` asks before a person leaves with changes the form hasn't saved:
+the browser asks before the page unloads, and `lc_confirm_dialog` asks before a Turbo visit. A
+string is your own question. The form has `data-lc-dirty` while a value differs from its initial
+one, and from the start when it renders with the model's errors. It dispatches `lc-unsaved:change`
+with `{ dirty }`. It stops asking while it submits, and after Turbo says it saved.
+
+`draft: true` keeps the changed values in the tab's `sessionStorage`, keyed by the page's URL and
+the form's id. It puts them back when the person comes back to the page: Back or Forward, a reload
+or a Turbo restoration visit. A fresh visit drops the draft. It dispatches `lc-draft:restore` with
+`{ names }`. A save clears the draft, and so does confirming Leave. Password, file and hidden fields
+are never kept.
+
+Known limits: a link that navigates a Turbo frame doesn't ask, and after Leave the visit runs again
+as an advance, even when the link asked to replace.
+
 ### The emoji picker
 
 ```erb
