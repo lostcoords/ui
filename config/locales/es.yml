@@ -142,3 +142,31 @@ es:
         system: "Sistema"
         light: "Claro"
         dark: "Oscuro"
+      kbd:
+        command: "Comando"
+        control: "Control"
+        option: "Opción"
+        shift: "Mayúsculas"
+        up: "Flecha arriba"
+        down: "Flecha abajo"
+        left: "Flecha izquierda"
+        right: "Flecha derecha"
+      rating:
+        star:
+          one: "%{count} estrella"
+          other: "%{count} estrellas"
+        clear: "Sin valoración"
+        value: "%{value} de %{max}"
+      tag_input:
+        remove: "Quitar %{tag}"
+        added: "Se ha añadido %{tag}"
+        removed: "Se ha quitado %{tag}"
+        duplicate: "%{tag} ya está en la lista"
+        full: "Puedes añadir %{count} como máximo"
+      carousel:
+        carousel: "carrusel"
+        slide: "diapositiva"
+        position: "%{index} de %{count}"
+        previous: "Diapositiva anterior"
+        next: "Diapositiva siguiente"
+        go_to: "Diapositiva %{index}"

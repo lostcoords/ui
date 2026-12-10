@@ -57,3 +57,59 @@ test.describe("collapsible summaries", () => {
     )
   })
 })
+
+test.describe("an accordion", () => {
+  // By its title: an item easing shut leaves the group for a moment.
+  const item = (page, title) =>
+    page.locator("details.lc-collapsible", { has: page.getByText(title, { exact: true }) })
+  const open = (page) => page.locator("details.lc-collapsible[name=faq][open]")
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/collapsible")
+  })
+
+  test("opening one eases the open one shut, and one stays open", async ({ page }) => {
+    const first = item(page, "Can I book a seat?")
+    await expect(first).toHaveAttribute("open")
+    // Every state the first one passes through, so its exit is seen however quickly it plays.
+    await first.evaluate((details) => {
+      window.accordionStates = []
+      new MutationObserver(() =>
+        window.accordionStates.push(
+          `${details.open ? "open" : "closed"}${details.hasAttribute("data-closing") ? " closing" : ""}`,
+        ),
+      ).observe(details, { attributes: true })
+    })
+    await item(page, "Is there Wi-Fi?").locator("summary").click()
+    await expect(item(page, "Is there Wi-Fi?")).toHaveAttribute("open")
+    await expect(first).not.toHaveAttribute("open")
+    expect(await page.evaluate(() => window.accordionStates)).toContain("open closing")
+    await expect(first).toHaveAttribute("name", "faq")
+    await expect(open(page)).toHaveCount(1)
+  })
+
+  test("reopening the one that is easing shut keeps it, and closes the other", async ({ page }) => {
+    // A slow exit, so the second press lands while the first one is still easing shut.
+    await page.addStyleTag({
+      content:
+        ".lc-collapsible[data-closing]::details-content { transition-duration: 3s !important; }",
+    })
+    const first = item(page, "Can I book a seat?")
+    await item(page, "Is there Wi-Fi?").locator("summary").click()
+    await expect(first).toHaveAttribute("data-closing")
+    await first.locator("summary").click()
+    await expect(first).toHaveAttribute("open")
+    await expect(first).not.toHaveAttribute("data-closing")
+    await expect(first).toHaveAttribute("name", "faq")
+    await expect(item(page, "Is there Wi-Fi?")).not.toHaveAttribute("open")
+    await expect(open(page)).toHaveCount(1)
+  })
+
+  test("a script that opens one closes the other", async ({ page }) => {
+    await item(page, "Can I take calls?").evaluate((details) => {
+      details.open = true
+    })
+    await expect(item(page, "Can I book a seat?")).not.toHaveAttribute("open")
+    await expect(open(page)).toHaveCount(1)
+  })
+})

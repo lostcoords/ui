@@ -142,3 +142,31 @@ en:
         system: "System"
         light: "Light"
         dark: "Dark"
+      kbd:
+        command: "Command"
+        control: "Control"
+        option: "Option"
+        shift: "Shift"
+        up: "Up arrow"
+        down: "Down arrow"
+        left: "Left arrow"
+        right: "Right arrow"
+      rating:
+        star:
+          one: "%{count} star"
+          other: "%{count} stars"
+        clear: "No rating"
+        value: "%{value} out of %{max}"
+      tag_input:
+        remove: "Remove %{tag}"
+        added: "Added %{tag}"
+        removed: "Removed %{tag}"
+        duplicate: "%{tag} is already in the list"
+        full: "You can add %{count} at most"
+      carousel:
+        carousel: "carousel"
+        slide: "slide"
+        position: "%{index} of %{count}"
+        previous: "Previous slide"
+        next: "Next slide"
+        go_to: "Slide %{index}"

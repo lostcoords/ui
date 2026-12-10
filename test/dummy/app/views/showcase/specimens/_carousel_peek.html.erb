@@ -1,0 +1,10 @@
+<%= lc_carousel label: "Cafes nearby", class: "w-full max-w-md", style: "--lc-carousel-slide-size: 80%" do |carousel| %>
+  <% [ [ "Sagyo Cafe", "Shibuya · 4 min" ], [ "Komorebi Coffee", "Ebisu · 9 min" ], [ "Library Lounge", "Daikanyama · 12 min" ], [ "Night Owl", "Shibuya · 6 min" ] ].each do |name, where| %>
+    <%= carousel.slide do %>
+      <%= lc_card do %>
+        <p class="text-label"><%= name %></p>
+        <p class="text-caption text-muted-foreground"><%= where %></p>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

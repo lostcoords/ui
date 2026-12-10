@@ -1,0 +1,11 @@
+<%= lc_carousel label: "Photos of Sagyo Cafe", class: "w-full max-w-md" do |carousel| %>
+  <% [ [ "Counter seats by the window", "bg-warning-soft" ], [ "Long table with power outlets", "bg-primary-soft" ], [ "Pour-over at the bar", "bg-success-soft" ],
+       [ "The quiet room upstairs", "bg-accent" ], [ "Terrace in the afternoon", "bg-destructive-soft" ] ].each do |caption, fill| %>
+    <%= carousel.slide do %>
+      <figure class="flex flex-col gap-tight">
+        <div class="grid aspect-4/3 place-items-center rounded-2xl text-display <%= fill %>" role="img" aria-label="<%= caption %>">☕</div>
+        <figcaption class="text-caption text-muted-foreground"><%= caption %></figcaption>
+      </figure>
+    <% end %>
+  <% end %>
+<% end %>

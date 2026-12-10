@@ -51,4 +51,9 @@
 @import "../lostcoords/ui/components/stepper.css";
 @import "../lostcoords/ui/components/reorder.css";
 @import "../lostcoords/ui/components/avatar-upload.css";
+@import "../lostcoords/ui/components/kbd.css";
+@import "../lostcoords/ui/components/separator.css";
+@import "../lostcoords/ui/components/rating.css";
+@import "../lostcoords/ui/components/tag-input.css";
+@import "../lostcoords/ui/components/carousel.css";
 @import "../lostcoords/ui/context.css";

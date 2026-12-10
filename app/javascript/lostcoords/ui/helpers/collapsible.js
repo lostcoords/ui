@@ -9,6 +9,13 @@ import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 // lc_collapsible, and lc_list_row's collapsible: row.
 const COLLAPSIBLE = "details.lc-collapsible"
 
+// Collapsibles that share a <details name> (lc_collapsible group:) are an accordion: opening one
+// closes the other. The browser would close it at once, so the reader's open first takes the open
+// one out of the group while it eases shut, then puts it back. Firefox before 130 has no
+// <details name>: the same step serves it, and a toggle listener closes the rest when a script opens one.
+const NATIVE_GROUPS =
+  typeof HTMLDetailsElement === "undefined" || "name" in HTMLDetailsElement.prototype
+
 // Where the panel's height can't ease to `auto` in CSS (Safari), ease the <details> itself between
 // measured heights.
 const easesHeightInCss = () => CSS.supports("interpolate-size: allow-keywords")
@@ -26,6 +33,15 @@ export function delegateCollapsibles() {
     const details = event.target.closest?.("summary")?.parentElement
     if (details?.matches(COLLAPSIBLE)) toggle(details, event)
   })
+  if (!NATIVE_GROUPS)
+    document.addEventListener(
+      "toggle",
+      ({ target }) => {
+        if (target.open && target.matches?.(`${COLLAPSIBLE}[name]`))
+          closeGroup(target, { at: "once" })
+      },
+      true,
+    )
 }
 
 function stateOf(details) {
@@ -34,7 +50,14 @@ function stateOf(details) {
     // The server renders the state it knows. Once the reader has chosen, a refresh's morph leaves
     // their choice alone.
     keepThroughMorph(details, ["open", "data-closing"])
-    state = { closing: null, height: null, follower: null, following: null }
+    state = {
+      closing: null,
+      height: null,
+      follower: null,
+      following: null,
+      group: null,
+      releaseGroup: null,
+    }
     collapsibles.set(details, state)
   }
   return state
@@ -44,11 +67,13 @@ function toggle(details, event) {
   const state = stateOf(details)
   if (details.hasAttribute("data-closing")) {
     event.preventDefault()
+    closeGroup(details)
     stopClosing(details, state)
   } else if (details.open) {
     event.preventDefault()
     close(details, state)
   } else {
+    closeGroup(details)
     if (!easesHeightInCss()) {
       event.preventDefault()
       openWithHeight(details, state)
@@ -100,6 +125,34 @@ function stopClosing(details, state) {
   clearTimeout(state.closing)
   details.removeAttribute("data-closing")
   state.height?.cancel()
+  rejoinGroup(details, state)
+}
+
+// Closes the other open collapsibles in details's group: easing shut as the reader opens it, or at
+// once after a script did.
+function closeGroup(details, { at = "ease" } = {}) {
+  const name = details.getAttribute("name") || collapsibles.get(details)?.group
+  if (!name) return
+  const open = document.querySelectorAll(`${COLLAPSIBLE}[name="${CSS.escape(name)}"][open]`)
+  for (const other of open) {
+    if (other === details) continue
+    if (at === "once") {
+      other.open = false
+      continue
+    }
+    const state = stateOf(other)
+    state.group = name
+    state.releaseGroup = keepThroughMorph(other, ["name"])
+    other.removeAttribute("name")
+    close(other, state)
+  }
+}
+
+function rejoinGroup(details, state) {
+  if (!state.group) return
+  details.setAttribute("name", state.group)
+  state.releaseGroup()
+  state.group = state.releaseGroup = null
 }
 
 function animateHeight(details, state, from, to, duration, easingProperty) {

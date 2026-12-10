@@ -8,9 +8,11 @@ import { guardDisabled } from "lostcoords/ui/helpers/disabled"
 import { delegateHotkeys } from "lostcoords/ui/helpers/hotkeys"
 import { delegateLazyFrames } from "lostcoords/ui/helpers/lazy_frame"
 import { delegateOptimistic } from "lostcoords/ui/helpers/optimistic"
+import { markPlatform } from "lostcoords/ui/helpers/platform"
 import { startPolling } from "lostcoords/ui/helpers/poll"
 import { delegateRequests } from "lostcoords/ui/helpers/requests"
 import { guardRootLanguage } from "lostcoords/ui/helpers/root_language"
+import { delegateTagInputs } from "lostcoords/ui/helpers/tag_input"
 import { delegateTheme } from "lostcoords/ui/helpers/theme"
 import { delegateTooltips } from "lostcoords/ui/helpers/tooltip"
 import { guardUnsaved } from "lostcoords/ui/helpers/unsaved"
@@ -35,6 +37,8 @@ guardRootLanguage()
 delegateRequests()
 delegateAutosubmit()
 delegateOptimistic()
+markPlatform()
+delegateTagInputs()
 Turbo.config.forms.confirm = confirm
 delegateHotkeys()
 Turbo.StreamActions.lc_announce = announceStream

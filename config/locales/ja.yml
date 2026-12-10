@@ -142,3 +142,31 @@ ja:
         system: "システム"
         light: "ライト"
         dark: "ダーク"
+      kbd:
+        command: "コマンド"
+        control: "コントロール"
+        option: "オプション"
+        shift: "シフト"
+        up: "上矢印"
+        down: "下矢印"
+        left: "左矢印"
+        right: "右矢印"
+      rating:
+        star:
+          one: "星%{count}"
+          other: "星%{count}"
+        clear: "評価なし"
+        value: "%{max}点中%{value}点"
+      tag_input:
+        remove: "%{tag}を削除"
+        added: "%{tag}を追加しました"
+        removed: "%{tag}を削除しました"
+        duplicate: "%{tag}はすでに追加されています"
+        full: "追加できるのは%{count}個までです"
+      carousel:
+        carousel: "カルーセル"
+        slide: "スライド"
+        position: "%{count}枚中%{index}枚目"
+        previous: "前のスライド"
+        next: "次のスライド"
+        go_to: "スライド%{index}"

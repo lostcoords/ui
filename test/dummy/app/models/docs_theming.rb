@@ -95,6 +95,9 @@ module DocsTheming
     Setting.new("Table", "--lc-table-rule", "var(--border)", "Color of the rules between rows"),
     Setting.new("Table", "--lc-table-selected", "a faint primary", "Fill of a selected row"),
     Setting.new("Toggle group", "--lc-toggle-selected-bg", "var(--background)", "Fill of the selected segment"),
-    Setting.new("Toggle group", "--lc-toggle-selected-shadow", "an edge and a small shadow", "Edge and shadow of the selected segment")
+    Setting.new("Toggle group", "--lc-toggle-selected-shadow", "an edge and a small shadow", "Edge and shadow of the selected segment"),
+    Setting.new("Rating", "--lc-rating-color", "var(--warning)", "Fill of the chosen and shown stars; the others are --input"),
+    Setting.new("Carousel", "--lc-carousel-slide-size", "100%", "Width of a slide, as a share of the row; less shows the next slide's edge"),
+    Setting.new("Carousel", "--lc-carousel-gap", "var(--spacing-related)", "Space between slides")
   ].freeze
 end

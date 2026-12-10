@@ -1,0 +1,126 @@
+/* lc_tag_input: chips and a text field in one box drawn as the kit's text fields are (input.css):
+   the field fill, the --input edge on hover, a red one when invalid. The box shows the focus ring of
+   the field inside it; a chip's remove button rings itself. Without JavaScript the comma field is
+   all there is; with it, the chips and the field for the next tag. */
+@layer components.lc {
+  .lc-tag-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --theme(--spacing-tight inline);
+    inline-size: 100%;
+    min-block-size: var(--spacing-control-md);
+    padding: calc(var(--spacing) * 1) --spacing(3);
+    border: thin solid transparent;
+    border-radius: --theme(--radius-xl inline);
+    background: var(--lc-tile-bg, var(--lc-field-fill));
+    color: var(--foreground);
+    cursor: text;
+    transition-property: border-color, box-shadow;
+    transition-duration: var(--lc-motion-quick);
+    transition-timing-function: var(--lc-ease-out);
+
+    &:has(.lc-tag-input-field:focus-visible) { @apply lc-focus-ring; }
+    &:has([data-slot="tag-input-field"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: var(--input); }
+
+    &:has([data-slot="tag-input-field"][aria-invalid="true"]) {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
+    }
+
+    &:has([data-slot="tag-input-field"]:disabled) {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    @media (forced-colors: active) { border-color: CanvasText; }
+  }
+
+  .lc-tag-input-field {
+    flex: 1;
+    min-inline-size: --spacing(24);
+    block-size: var(--spacing-control-sm);
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+
+    &::placeholder { color: var(--muted-foreground); }
+  }
+
+  .lc-tag-input > [data-slot="tag-input-tags"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: --theme(--spacing-tight inline);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:empty { display: none; }
+  }
+
+  [data-slot="tag-input-tag"] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 0.5);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: --spacing(7);
+    padding-inline: --spacing(2.5) calc(var(--spacing) * 1);
+    border: thin solid transparent;
+    border-radius: --theme(--radius-lg inline);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    cursor: default;
+
+    @apply text-label;
+
+    & > [data-slot="tag-input-text"] {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  [data-slot="tag-input-remove"] {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: --spacing(5);
+    block-size: --spacing(5);
+    padding: 0;
+    border: 0;
+    border-radius: --theme(--radius-md inline);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+
+    @apply lc-target;
+
+    &:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+    &:focus-visible { @apply lc-focus-ring; }
+
+    & > svg {
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+    }
+  }
+
+  /* With scripting the chips and their field show from the first paint, even before the page takes
+     over; the comma field shows only without it. */
+  [data-slot="tag-input-fallback"] { display: none; }
+
+  @media (scripting: none) {
+    [data-slot="tag-input-fallback"] { display: block; }
+    .lc-tag-input > [data-slot="tag-input-tags"] { display: none; }
+    .lc-tag-input > [data-slot="tag-input-field"] { display: none; }
+  }
+}

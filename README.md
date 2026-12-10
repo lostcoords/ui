@@ -48,10 +48,11 @@ That is the whole install. `tailwindcss-rails` writes the stylesheet's path from
 on every build. `import "lostcoords/ui"` makes `aria-disabled` controls ignore a click, shows every
 `lc_tooltip`, animates every `lc_collapsible` and copies from every `lc_copy_button` through
 listeners on the document, follows Turbo's requests (see Requests), and routes Turbo's
-`data-turbo-confirm` through `lc_confirm_dialog`. It also skips Turbo's writes of `<html lang>` and
-`dir` that hold the values they have already (Chrome restyles the whole page for each), through
-`setAttribute` on that one element. The engine pins its controllers under your `controllers/*` key,
-so the loader registers them as `lc-dialog`, `lc-menu` and so on, each fetched the first time its
+`data-turbo-confirm` through `lc_confirm_dialog`. It edits every `lc_tag_input` the same way and
+marks Apple platforms for `lc_kbd`. It also skips Turbo's writes of `<html lang>` and `dir` that
+hold the values they have already (Chrome restyles the whole page for each), through `setAttribute`
+on that one element. The engine pins its controllers under your `controllers/*` key, so the loader
+registers them as `lc-dialog`, `lc-menu` and so on, each fetched the first time its
 `data-controller` appears. A file of yours with the same name, such as
 `app/javascript/controllers/lc_dialog_controller.js`, replaces the kit's.
 
@@ -154,8 +155,8 @@ Spacing has names: `tight`, `related`, `heading`, `content`, `inset`, `section` 
 | | helpers |
 | --- | --- |
 | Actions | `lc_button`, `lc_button_link_to`, `lc_button_to`, `lc_icon_button` (and `_link_to`, `_to`), `lc_split_button`, `lc_copy_button`, `lc_link` |
-| Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps`, `lc_avatar_upload` |
-| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder` |
+| Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps`, `lc_avatar_upload`, `lc_rating`, `lc_tag_input` |
+| Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder`, `lc_kbd`, `lc_separator`, `lc_carousel` |
 | Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag`, `lc_stepper` |
 | Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
@@ -338,6 +339,40 @@ good; `catalog_url:` points at a copy of your own. The data is `Lostcoords::Ui::
 A picker of your own renders `lc_picker_panel` and extends `CatalogPicker`
 (`lostcoords/ui/helpers/catalog_picker`), which opens the panel, loads the catalog, searches it and
 moves through the options.
+
+### Ratings, tags, keys and carousels
+
+```erb
+<%= lc_rating name: "review[stars]", label: "Your rating", value: @review.stars, clearable: true %>
+<%= lc_rating value: place.average_rating %>   <%# reads "4.5 out of 5" %>
+
+<%= lc_field label: "Tags", id: "place-tags" do |field| %>
+  <%= lc_tag_input name: "place[tags]", value: @place.tags, suggestions: Tag.names, max: 5, **field %>
+<% end %>
+
+<%= lc_kbd "mod+k" %>   <%# ⌘ K on a Mac or an iPhone, Ctrl K elsewhere %>
+<%= lc_separator "or" %>
+```
+
+- **`lc_rating`** with `name:` is a fieldset of native radios, one per star: arrow keys choose,
+  it submits and resets with its form and needs no JavaScript. `clearable: true` adds a choice of
+  no stars that submits `""`. Without `name:` it shows `value:`, filled to the fraction.
+  `--lc-rating-color` fills the stars.
+- **`lc_tag_input`** adds a tag on Enter, a comma or a pasted list, removes the last on Backspace
+  in the empty field, and refuses a repeat or one past `max:`, saying why. Each tag submits as
+  `place[tags][]`. Without JavaScript it is one text field of the tags separated by commas, which
+  submits as one value, so split what arrives:
+  `params[:place][:tags].flat_map { it.split(",") }.map(&:strip).compact_blank.uniq`.
+- **`lc_kbd`** renders both names of a modifier; `html[data-lc-platform="apple"]` shows the Apple
+  one. Render that attribute yourself from the request to have it before the first paint.
+- **`lc_separator`** is an `<hr>`, or `role="separator"` when vertical (`orientation: :vertical`)
+  or labelled; `decorative: true` draws the same line for the eye only.
+- **`lc_collapsible group: "faq"`** on several makes an accordion (`<details name>`): opening one
+  eases the open one shut.
+- **`lc_carousel`** is a row that scrolls and snaps to each `carousel.slide`, with previous, next
+  and a dot per slide, in the reading direction. It never moves on its own. A slide is
+  `--lc-carousel-slide-size` of the row (100%), with `--lc-carousel-gap` between; each change
+  dispatches `lc-carousel:change` with `{ index }`.
 
 ### Overlays
 

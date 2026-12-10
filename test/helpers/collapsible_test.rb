@@ -39,6 +39,12 @@ module Lostcoords::Ui
       assert_match(/button: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", button: { variant: :secondary }) }.message)
     end
 
+    test "collapsibles in a group share a details name" do
+      details = fragment(view.lc_collapsible(title: "Wi-Fi", group: "faq") { "Yes" }).at_css("details")
+      assert_equal "faq", details["name"]
+      assert_nil fragment(view.lc_collapsible(title: "Wi-Fi") { "Yes" }).at_css("details")["name"]
+    end
+
     test "disclosures own accessible native structure" do
       disclosure = fragment(view.lc_collapsible(title: "Details", open: true) { view.tag.p("Body") })
       assert disclosure.at_css("details[open]")

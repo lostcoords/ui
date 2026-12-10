@@ -1,0 +1,3 @@
+<%= lc_field label: "Tags", id: "EXAMPLE_ID-tags", hint: "Enter or a comma adds a tag. Five at most.", class: "w-full max-w-80" do |field| %>
+  <%= lc_tag_input name: "place[tags]", value: %w[Wi-Fi Quiet], suggestions: [ "Power outlets", "Terrace", "Open late", "Quiet", "Wi-Fi" ], max: 5, placeholder: "Add a tag", **field %>
+<% end %>

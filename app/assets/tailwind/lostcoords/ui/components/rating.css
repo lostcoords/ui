@@ -1,0 +1,112 @@
+/* lc_rating. An input is a row of native radios, each covering its star's label, so the label is the
+   hit area and the radio keeps the keyboard, the form and the focus. A star is filled up to the
+   checked one, and up to the hovered one while a pointer that hovers is over the row. A shown
+   rating is one element: the star tiled max times as a mask over a fill that stops at the value.
+   Empty stars are --input, 3:1 on the page and on a card. Forced-colors mode draws the fill in
+   Highlight and the rest in GrayText, so the two still differ. */
+@layer components.lc {
+  .lc-rating {
+    --_lc-rating-on: var(--lc-rating-color, var(--warning));
+    --_lc-rating-empty: var(--input);
+    --_lc-rating-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z'/%3E%3C/svg%3E");
+
+    @media (forced-colors: active) {
+      --_lc-rating-on: Highlight;
+      --_lc-rating-empty: GrayText;
+
+      forced-color-adjust: none;
+    }
+  }
+
+  .lc-rating > [data-slot="rating-items"] {
+    display: flex;
+    align-items: center;
+  }
+
+  :where(.lc-rating) > [data-slot="rating-items"] > label {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--spacing-control-md);
+    block-size: var(--spacing-control-md);
+    border-radius: --theme(--radius-md inline);
+    color: var(--muted-foreground);
+    cursor: pointer;
+
+    @media (pointer: coarse) {
+      inline-size: var(--spacing-target);
+      block-size: var(--spacing-target);
+    }
+
+    &:has(:focus-visible) { @apply lc-focus-ring; }
+
+    & > svg {
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+    }
+  }
+
+  /* The radio covers its label, unseen: a press anywhere on the star checks it. */
+  .lc-rating-input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: inherit;
+  }
+
+  [data-slot="rating-star"] {
+    --_lc-rating-star-fill: var(--_lc-rating-empty);
+
+    &::after {
+      content: "";
+      inline-size: --spacing(6);
+      block-size: --spacing(6);
+      background: var(--_lc-rating-star-fill);
+      mask: var(--_lc-rating-star) center / contain no-repeat;
+      transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+    }
+
+    /* Filled up to the checked star. */
+    &:has(:checked),
+    &:has(~ [data-slot="rating-star"] :checked) { --_lc-rating-star-fill: var(--_lc-rating-on); }
+  }
+
+  /* While a pointer is over the row, the stars up to it show what a press would choose. */
+  @media (hover: hover) {
+    .lc-rating:enabled > [data-slot="rating-items"]:hover > [data-slot="rating-star"] { --_lc-rating-star-fill: var(--_lc-rating-empty); }
+
+    .lc-rating:enabled > [data-slot="rating-items"] > [data-slot="rating-star"]:hover,
+    .lc-rating:enabled > [data-slot="rating-items"] > [data-slot="rating-star"]:has(~ [data-slot="rating-star"]:hover) {
+      --_lc-rating-star-fill: var(--_lc-rating-on);
+    }
+
+    .lc-rating:enabled > [data-slot="rating-items"] > [data-slot="rating-clear"]:hover { color: var(--foreground); }
+  }
+
+  .lc-rating:disabled > [data-slot="rating-items"] {
+    opacity: 0.6;
+
+    & > label { cursor: not-allowed; }
+  }
+
+  /* A shown rating: the stars scale with the text around them. */
+  .lc-rating--display {
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: calc(var(--_lc-rating-max, 5) * 1.25em);
+    block-size: 1em;
+    vertical-align: -0.125em;
+    background: linear-gradient(to right, var(--_lc-rating-on) var(--_lc-rating-fill, 0%), var(--_lc-rating-empty) var(--_lc-rating-fill, 0%));
+    mask: var(--_lc-rating-star) 0 0 / 1.25em 1em repeat-x;
+
+    /* A tile is the star and a gap: 1em of star centred in 1.25em. */
+    --_lc-rating-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 0 30 24'%3E%3Cpath d='M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z'/%3E%3C/svg%3E");
+
+    &:dir(rtl) {
+      background: linear-gradient(to left, var(--_lc-rating-on) var(--_lc-rating-fill, 0%), var(--_lc-rating-empty) var(--_lc-rating-fill, 0%));
+      mask-position: 100% 0;
+    }
+  }
+}

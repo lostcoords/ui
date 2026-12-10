@@ -1,0 +1,11 @@
+<div class="flex w-full flex-col gap-related">
+  <%= lc_collapsible group: "faq", open: true, title: "Can I book a seat?" do %>
+    <p class="text-sm text-muted-foreground">Yes, up to a week ahead, for two hours at a time.</p>
+  <% end %>
+  <%= lc_collapsible group: "faq", title: "Is there Wi-Fi?" do %>
+    <p class="text-sm text-muted-foreground">At every seat. The password is on your receipt.</p>
+  <% end %>
+  <%= lc_collapsible group: "faq", title: "Can I take calls?" do %>
+    <p class="text-sm text-muted-foreground">In the phone booths upstairs, not at the long tables.</p>
+  <% end %>
+</div>

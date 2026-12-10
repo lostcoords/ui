@@ -1,0 +1,56 @@
+/* lc_separator: a hairline across the row, or down it with --vertical. A label sits in the middle
+   with a line on each side; without one the element is the line. The lines are borders, so
+   forced-colors mode draws them, in --lc-hairline-color like the hairline utilities. */
+@layer components.lc {
+  .lc-separator {
+    --_lc-separator-line: var(--lc-hairline) solid var(--lc-hairline-color, var(--border));
+
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    block-size: auto;
+    margin: 0;
+    border: 0;
+    color: var(--muted-foreground);
+
+    @apply text-caption;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-block-start: var(--_lc-separator-line);
+    }
+
+    & > [data-slot="separator-label"] {
+      min-inline-size: 0;
+      text-align: center;
+    }
+  }
+
+  .lc-separator:empty {
+    border-block-start: var(--_lc-separator-line);
+
+    &::before,
+    &::after { content: none; }
+  }
+
+  /* Between items in a row: as tall as the row, and a line high on its own. */
+  .lc-separator--vertical {
+    flex-direction: column;
+    align-self: stretch;
+    min-block-size: 1lh;
+
+    &::before,
+    &::after {
+      border-block-start: 0;
+      border-inline-start: var(--_lc-separator-line);
+    }
+  }
+
+  .lc-separator--vertical:empty {
+    border-block-start: 0;
+    border-inline-start: var(--_lc-separator-line);
+  }
+}

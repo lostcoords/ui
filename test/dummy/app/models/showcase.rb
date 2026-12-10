@@ -260,7 +260,8 @@ module Showcase
       Section.new(:collapsible, "Collapsible", "Content that expands in place.", [
         Example.new(:collapsible, "Expandable content", :bare),
         Example.new(:collapsible_summary, "Row summary with a chevron", :panel),
-        Example.new(:collapsible_button, "Button summary", :panel)
+        Example.new(:collapsible_button, "Button summary", :panel),
+        Example.new(:collapsible_group, "An accordion: one open at a time", :bare)
       ]),
       Section.new(:list_group, "List group", "Grouped rows of settings, with a heading and footnote.", [
         Example.new(:list_group, "Settings", :bare),
@@ -293,6 +294,25 @@ module Showcase
       Section.new(:avatar_upload, "Avatar upload", "A person's photo: pick or drop one, crop it in the avatar's shape, and upload the crop.", [
         Example.new(:avatar_upload, "Pick, crop and preview", :panel),
         Example.new(:avatar_upload_photo, "A photo to change or remove", :panel)
+      ]),
+      Section.new(:rating, "Rating", "Stars to choose a rating with, or to show one.", [
+        Example.new(:rating, "Choose a rating", :panel),
+        Example.new(:rating_display, "Show a rating", :panel)
+      ]),
+      Section.new(:tag_input, "Tag input", "Tags as chips in a field, each submitted as its own value.", [
+        Example.new(:tag_input, "Tags with suggestions", :panel)
+      ]),
+      Section.new(:kbd, "Keyboard key", "A key or a shortcut, named as the reader's platform names it.", [
+        Example.new(:kbd, "Shortcuts", :panel),
+        Example.new(:kbd_inline, "In a sentence", :panel)
+      ]),
+      Section.new(:separator, "Separator", "A line between content, across or down, with an optional label.", [
+        Example.new(:separator, "Across, with a label", :panel),
+        Example.new(:separator_vertical, "Between links in a row", :panel)
+      ]),
+      Section.new(:carousel, "Carousel", "Photos or cards in a row that swipes and snaps, with previous, next and dots.", [
+        Example.new(:carousel, "Photos", :panel),
+        Example.new(:carousel_peek, "Cards with the next one showing", :panel)
       ])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end

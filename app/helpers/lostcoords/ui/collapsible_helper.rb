@@ -8,6 +8,7 @@ module Lostcoords::Ui
     option :card, "false drops the card surface", [ true, false ]
     option :indicator, "marker is the browser's triangle; chevron a chevron that turns, at the row's end with a title; none, for a summary that shows its state itself", %i[marker chevron none]
     option :summary_attributes, "Attributes for the <summary>, such as a class that lays it out", default: {}
+    option :group, "Names an accordion: of the collapsibles that share a group, one is open at a time (the <details name>)"
     removed :summary_class, "use summary_attributes: { class: }", "0.18.0"
     removed :button, "style the summary with summary_attributes: { class: }", "0.18.0"
   end
@@ -16,9 +17,10 @@ module Lostcoords::Ui
     # A <details> that eases open and shut. A block yields a builder, and
     # `collapsible.summary do … end` renders your own summary content instead. It carries no
     # controller: `import "lostcoords/ui"` animates every details.lc-collapsible from one click
-    # listener on the document.
+    # listener on the document. group: "faq" on each of several makes them an accordion: opening one
+    # closes the one that was open, which eases shut as it would on its own.
     def lc_collapsible(**options, &block)
-      Collapsible.parse(options) => [ { title:, open:, card:, indicator:, summary_attributes: }, attributes ]
+      Collapsible.parse(options) => [ { title:, open:, card:, indicator:, summary_attributes:, group: }, attributes ]
 
       parts = Parts::Collapsible.new(self)
       content = capture(parts, &block) if block
@@ -27,7 +29,7 @@ module Lostcoords::Ui
 
       chevron = lc_icon("chevron-down", variant: :mini, data: { slot: "collapsible-indicator" }) if indicator == :chevron
       classes = [ ("lc-card" if card), lc_class("lc-collapsible", (indicator unless indicator == :marker)) ]
-      defaults = { class: classes, open: open, data: { slot: "collapsible" } }
+      defaults = { class: classes, open: open, name: group.presence, data: { slot: "collapsible" } }
       tag.details(**lc_attributes(defaults, attributes)) do
         safe_join([
           tag.summary(safe_join([ summary, chevron ].compact), **lc_attributes(lc_attributes({ data: { slot: "collapsible-summary" } }, summary_attributes), parts.summary_attributes)),

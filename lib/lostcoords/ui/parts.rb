@@ -151,6 +151,21 @@ module Lostcoords::Ui
       end
     end
 
+    class Carousel < Base
+      attr_reader :slides
+
+      def initialize(view)
+        super
+        @slides = []
+      end
+
+      # Records a slide; lc_carousel renders the row of slides after the block.
+      def slide(**attributes, &block)
+        @slides << [ (view.capture(&block) if block), attributes ]
+        nil
+      end
+    end
+
     class NavList < Base
       # Whether a link it has rendered is the current page.
       def current? = @current.present?

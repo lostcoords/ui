@@ -1,0 +1,94 @@
+/* lc_carousel: a row of slides that scrolls and snaps to each one, and the controls under it. A
+   slide is the row's width, or --lc-carousel-slide-size of it to show the next one's edge, with
+   --lc-carousel-gap between. Every scroll is the browser's: a swipe, a trackpad, the arrow keys in
+   the focused row, and lc-carousel's buttons. The controls need the script, so without scripting
+   they are not shown. */
+@layer components.lc {
+  .lc-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+  }
+
+  .lc-carousel > [data-slot="carousel-viewport"] {
+    display: flex;
+    gap: var(--lc-carousel-gap, var(--spacing-related));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+    &:focus-visible { @apply lc-focus-ring; }
+  }
+
+  [data-slot="carousel-slide"] {
+    flex: 0 0 var(--lc-carousel-slide-size, 100%);
+    min-inline-size: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  [data-slot="carousel-controls"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: --theme(--spacing-related inline);
+
+    @media (scripting: none) { display: none; }
+  }
+
+  /* The chevrons point the way the row moves in the reading direction. */
+  [data-slot="carousel-previous"]:dir(rtl) > svg { scale: -1 1; }
+  [data-slot="carousel-next"]:dir(rtl) > svg { scale: -1 1; }
+
+  [data-slot="carousel-dots"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-inline-size: 0;
+  }
+
+  /* A dot is drawn small and hit over a 24px button, and a touch target on a touch screen. */
+  [data-slot="carousel-dot"] {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: --spacing(6);
+    block-size: --spacing(6);
+    padding: 0;
+    border: 0;
+    border-radius: --theme(--radius-pill inline);
+    background: transparent;
+    cursor: pointer;
+
+    @apply lc-target;
+
+    &::after {
+      content: "";
+      inline-size: --spacing(2);
+      block-size: --spacing(2);
+      border: thin solid transparent;
+      border-radius: inherit;
+      background: var(--input);
+      transition-property: background-color, scale;
+      transition-duration: var(--lc-motion-quick);
+      transition-timing-function: var(--lc-ease-out);
+    }
+
+    &:hover::after { background: var(--muted-foreground); }
+
+    &[aria-current="true"]::after {
+      background: var(--foreground);
+      scale: 1.25;
+    }
+
+    &:focus-visible { @apply lc-focus-ring; }
+
+    @media (forced-colors: active) {
+      &::after { border-color: ButtonText; }
+      &[aria-current="true"]::after { background: Highlight; }
+    }
+  }
+}
