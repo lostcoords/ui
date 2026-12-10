@@ -851,6 +851,24 @@ const INTERACTIONS = [
     layouts: 0,
     restyled: 50,
   },
+  // The press starts the load, the frame takes its answer, and the dialog in it opens as it
+  // arrives: showModal's layout and no other.
+  {
+    name: "A link into the modal frame opens its dialog",
+    path: "components/dialog",
+    target: (page) => page.getByRole("link", { name: "Edit project" }),
+    act: "click",
+    shown: (page) => page.getByRole("dialog", { name: "Edit project" }),
+    layouts: 1,
+  },
+  {
+    name: "A side drawer opens",
+    path: "components/dialog",
+    target: (page) => page.getByRole("button", { name: "Menu", exact: true }),
+    act: "click",
+    shown: (page) => page.getByRole("dialog", { name: "Atlas" }),
+    layouts: 1,
+  },
 ]
 
 const validating = (page) => page.locator("form[data-lc-validate]")

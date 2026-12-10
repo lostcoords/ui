@@ -262,8 +262,10 @@ module Showcase
         Example.new(:sheet, "Sheet with its own content", :panel),
         Example.new(:dialog_controlled, "Opened by your controller", :panel),
         Example.new(:confirm_dialog, "Turbo confirm", :panel),
-        Example.new(:dialog_frame, "Loaded into a Turbo frame", :panel)
-      ], %i[lc_dialog lc_confirm_dialog lc_sheet]),
+        Example.new(:dialog_frame, "Loaded into a Turbo frame", :panel),
+        Example.new(:dialog_modal_frame, "Over any page, from the layout's modal frame", :panel),
+        Example.new(:dialog_side, "Side drawer", :panel)
+      ], %i[lc_dialog lc_confirm_dialog lc_sheet lc_modal_frame]),
       Section.new(:toast, "Toast", "Brief feedback after an action.", [
         Example.new(:toast, "Brief feedback", :panel),
         Example.new(:toast_region, "Over dialogs and sticky headers", :panel),

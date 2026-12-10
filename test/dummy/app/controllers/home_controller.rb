@@ -55,6 +55,11 @@ class HomeController < ApplicationController
   def example_project
   end
 
+  # The dialog the modal frame example loads: over the docs page from a link, or, on a visit of its
+  # own, over the project page, at that page's address.
+  def example_project_edit
+  end
+
   def palette_license
     render plain: Rails.root.join("vendor/wada/LICENSE.txt").read
   end

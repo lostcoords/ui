@@ -21,7 +21,10 @@ module Lostcoords::Ui
     flag :anchored, "Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does"
     option :size, "Its width from sm up; below sm every dialog is a sheet as wide as the screen. A modal is md by default", %i[sm md lg xl], default: nil
     option :detents, "As on lc_sheet", [ :fit, :large, %i[medium large] ]
-    flag :open, "Opens it as it arrives: a dialog in a Turbo frame's response or a stream opens by itself, and once closed leaves the frame. Pair it with trigger: false"
+    flag :open, "Opens it as it arrives: a dialog in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of (lc_modal_frame). Pair it with trigger: false"
+    option :side, "A drawer at every width, against the screen's start or end edge: a menu or a filter panel. sm wide unless size: says", %i[start end], default: nil
+    option :page_url, "With open:, the address the page takes on a visit of its own, as on lc_sheet", default: nil
+    flag :keep_in_frame, "With open:, closing leaves it where it arrived, as on lc_sheet"
     option :close_action, "The Stimulus action its close buttons run: lc-dialog#close, or lc-sheet#close with open:; point it at your controller with trigger: false", default: nil
     option :close_label, "Names the ✕", default: nil
     option :trigger_attributes, "Attributes for the default trigger", default: {}
@@ -41,6 +44,14 @@ module Lostcoords::Ui
     aria "role=alertdialog", "The dialog, named by its title and described by its message"
   end
 
+  module ModalFrame
+    extend Component
+    component attributes: %w[data-lc-modal-frame]
+    option :id, "The frame's id, which links name in data-turbo-frame", default: "modal"
+    aria "role=dialog", "What it holds: an lc_dialog with open:, named by its title. The frame adds no role of its own"
+    aria "aria-busy", "true on the frame, set by Turbo, while a link's page loads into it"
+  end
+
   module DialogHelper
     # A modal dialog with a title, a close button and the button that opens it. On phones it is a
     # sheet. A block yields a builder: dialog.trigger { |attrs| … } renders your own element as the
@@ -49,13 +60,14 @@ module Lostcoords::Ui
     # the dialog sits in an lc-dialog host (its own wrapper, or yours with trigger: false).
     def lc_dialog(**options, &block)
       Dialog.parse(options) => [ { id:, title:, description:, label:, trigger:, trigger_variant:, trigger_size:, icon:, kind:, anchored:, size:, detents:, open:,
-        close_action:, close_label:, trigger_attributes:, wrapper_attributes: }, attributes ]
+        side:, page_url:, keep_in_frame:, close_action:, close_label:, trigger_attributes:, wrapper_attributes: }, attributes ]
       close_action ||= open ? "lc-sheet#close" : "lc-dialog#close"
       lc_label!(id, :id)
       lc_label!(title, :title)
       lc_label!(close_action, :close_action)
       raise ArgumentError, "a context dialog is anchored already; drop anchored:" if anchored && kind == :context
-      size ||= :md if kind == :modal
+      raise ArgumentError, "a side drawer is a modal dialog; drop kind: :context and anchored:" if side && (anchored || kind == :context)
+      size ||= (side ? :sm : :md) if kind == :modal
       parts = Parts::Dialog.new(self, id, close_action)
       content = capture(parts, &block) if block
       raise ArgumentError, "dialog.trigger can't be used with trigger: false" if trigger == false && parts.rendered_trigger
@@ -76,7 +88,7 @@ module Lostcoords::Ui
       defaults = { class: look, aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if placed) } }.compact
       required = { id: id, aria: { labelledby: "#{id}-title" } }
       required[:data] = { lc_dialog_target: "dialog" } if trigger
-      dialog = lc_sheet(detents: detents, size: size, open: open, **lc_attributes(defaults, attributes, required)) do
+      dialog = lc_sheet(detents: detents, size: size, open: open, side: side, page_url: page_url, keep_in_frame: keep_in_frame, **lc_attributes(defaults, attributes, required)) do
         tag.div(safe_join([ header, tag.div(content, data: { slot: "dialog-body" }) ]), data: { slot: "dialog-content" })
       end
       return dialog if trigger == false
@@ -89,15 +101,29 @@ module Lostcoords::Ui
       tag.div(safe_join([ opener, dialog ]), **lc_attributes({ class: "lc-dialog-host" }, wrapper_attributes, { data: { controller: "lc-dialog" } }))
     end
 
+    # The layout's Turbo frame for dialogs that load over whatever page is showing: a link with
+    # data-turbo-frame="modal" fills it with a page whose frame holds an lc_dialog open: true, which
+    # opens as it arrives and, closed, leaves the frame empty again. A link into it starts loading as
+    # it is pressed, not when the press ends, and isn't prefetched on hover. Render it once, near the
+    # end of the body; a block fills it on a visit of the dialog's own page.
+    def lc_modal_frame(**options, &block)
+      ModalFrame.parse(options) => [ { id: }, attributes ]
+      lc_label!(id, :id)
+      tag.turbo_frame(block && capture(&block), **lc_attributes({}, attributes, { id: id, data: { lc_modal_frame: "" } }))
+    end
+
     # The dialog Turbo's confirm opens. Render it once in the layout and set
     # Turbo.config.forms.confirm to `confirm` from lostcoords/ui/helpers/confirm (importing
-    # lostcoords/ui does it). The cross on phones and Cancel both cancel.
+    # lostcoords/ui does it). The cross on phones and Cancel both cancel. It renders without its
+    # sheet controller, which the first confirm attaches, so a page that asks nothing loads none of
+    # the sheet's code.
     def lc_confirm_dialog(**options)
       ConfirmDialog.parse(options) => [ _, attributes ]
       id = Dialog::CONFIRM_ID
       defaults = { class: "lc-dialog lc-dialog--context", data: { slot: "confirm-dialog", turbo_permanent: true } }
       required = { id: id, role: "alertdialog", tabindex: -1, aria: { labelledby: "#{id}-message", describedby: "#{id}-description" } }
-      lc_sheet(**lc_attributes(defaults, attributes, required)) do |sheet|
+      lc_sheet_dialog(detents: :fit, size: nil, open: false, side: nil, page_url: nil, keep_in_frame: false, controller: false,
+        attributes: lc_attributes(defaults, attributes, required)) do |sheet|
         tag.form(method: "dialog", data: { slot: "confirm-dialog-content" }) do
           safe_join([
             tag.div(data: { slot: "confirm-dialog-header" }) do

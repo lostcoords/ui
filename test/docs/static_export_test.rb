@@ -26,8 +26,9 @@ class StaticExportTest < ActiveSupport::TestCase
       end
       assert_equal "Browser support", Nokogiri::HTML(directory.join("browser-support.html").read).at_css("h1").text
       assert Nokogiri::HTML(directory.join("index.html").read).at_css('head script[src="https://t.lostcoords.com/lc.js"][data-domains="ui.lostcoords.com"]'), "The export loads Umami"
-      # The examples' own pages: a lazy frame's, a polled frame's and each page of the infinite list.
-      examples = 2 + DocsChangelog.pages.count
+      # The examples' own pages: a lazy frame's, a polled frame's, the modal frame's dialog and each
+      # page of the infinite list.
+      examples = 3 + DocsChangelog.pages.count
       assert_equal Showcase.sections.size + 15 + DocsBlocks.all.size * 2 + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
       # The stress pages are for the performance spec, not for readers.
       sitemap = directory.join("sitemap.xml").read

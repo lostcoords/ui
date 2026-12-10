@@ -30,9 +30,10 @@ export function registerDismissable({
   stack.push(entry)
 
   if (modal) {
+    // Back closes the top one, requestClose() its own.
     entry.cancel = (event) => {
       event.preventDefault()
-      closeEntry(stack.at(-1))
+      closeEntry(event.isTrusted ? stack.at(-1) : entry)
     }
     element.addEventListener("cancel", entry.cancel)
     // A panel tied to its trigger in CSS scrolls with the page (data-lc-page-scrolls).

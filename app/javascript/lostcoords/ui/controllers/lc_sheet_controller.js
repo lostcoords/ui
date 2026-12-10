@@ -14,13 +14,20 @@ const KEYBOARD_FREE = 0.5
 const TEXT_FIELD =
   "textarea, input:is(:not([type]), [type=text], [type=search], [type=email], [type=url], [type=tel], [type=password], [type=number])"
 const TIMING = "var(--lc-sheet-duration) var(--lc-ease-sheet)"
+const SIDE = ".lc-sheet--start, .lc-sheet--end"
 
 // A modal <dialog> that is a sheet on phones: it sits on the bottom edge at one of its detents,
 // follows a drag between them, and a swipe down dismisses it. At every width it holds a close for
 // its exit, so the dialog leaves the top layer only once it has slid or faded away. One rendered
-// with open: opens as it arrives (see arrive).
+// with open: opens as it arrives (see arrive). A side drawer (lc-sheet--start, lc-sheet--end) is
+// never a bottom sheet: it has no detents and no drag.
 export default class extends Controller {
-  static values = { detents: { type: String, default: "fit" }, open: Boolean }
+  static values = {
+    detents: { type: String, default: "fit" },
+    open: Boolean,
+    pageUrl: String,
+    keepInFrame: Boolean,
+  }
   static targets = ["grabber"]
 
   connect() {
@@ -51,38 +58,24 @@ export default class extends Controller {
 
   // A dialog a Turbo frame's response or a stream delivers opens as it arrives, once: the value is
   // spent, so neither Turbo's snapshot for Back nor a morph against the server's HTML opens it
-  // again. Closed, a dialog delivered into a frame leaves it, and the frame forgets its address, so
-  // the same link loads it again and Back restores the frame empty.
+  // again. Only a sheet that arrives open needs the frame and dialog helpers
+  // (helpers/modal_frame), so the rest don't download them. The feature list loads them too, as
+  // such a sheet appears, alongside this controller and not after it.
   arrive() {
     const dialog = this.element
     dialog.removeAttribute("data-lc-sheet-open-value")
     keepThroughMorph(dialog, ["data-lc-sheet-open-value"])
-    // Only a sheet that arrives open needs the dialog helpers, so the rest don't download them.
-    if (!dialog.open) {
-      import("lostcoords/ui/helpers/dialog").then(({ openDialog }) => {
-        if (dialog.isConnected && !dialog.open) openDialog(dialog)
-      })
-    }
-
-    const frame = dialog.closest("turbo-frame")
-    if (!frame) return
-    // Turbo marks the frame complete a few repaints after it put the dialog in. A visit in between
-    // copies the page for Back without the mark, and on Back the copy loads the frame again, which
-    // delivers the dialog open again.
-    frame.setAttribute("complete", "")
-    const leave = () => {
-      if (dialog.open) return
-      dialog.removeEventListener("close", leave)
-      if (!frame.contains(dialog)) return
-      frame.removeAttribute("src")
-      dialog.remove()
-    }
-    dialog.addEventListener("close", leave)
+    const options = { pageUrl: this.pageUrlValue, keep: this.keepInFrameValue }
+    import("lostcoords/ui/helpers/modal_frame").then(({ arriveDialog }) =>
+      arriveDialog(dialog, options),
+    )
   }
 
-  // The action of a close button inside the dialog, through its exit.
+  // The action of a close button inside the dialog. It asks as Escape does, so a close the dialog
+  // was registered with (a form asking whether to discard its changes) decides, and closes
+  // through the exit.
   close() {
-    this.element.close()
+    this.element.requestClose()
   }
 
   disconnect() {
@@ -381,6 +374,6 @@ export default class extends Controller {
   }
 
   get isSheet() {
-    return isSheetViewport()
+    return isSheetViewport() && !this.element.matches(SIDE)
   }
 }

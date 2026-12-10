@@ -37,6 +37,8 @@ export const FEATURES = [
   { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
   { "selector": "[data-lc-hotkey], [data-lc-hotkeys-open], #lc-hotkeys", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
+  { "selector": "turbo-frame[data-lc-modal-frame]", "module": "lostcoords/ui/helpers/modal_prefetch", "start": "delegateModalPrefetch" },
+  { "selector": "dialog[data-lc-sheet-open-value]", "module": "lostcoords/ui/helpers/modal_frame" },
   { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["turbo:before-fetch-request", "click"] }
 ]
 

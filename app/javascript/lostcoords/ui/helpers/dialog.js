@@ -91,18 +91,27 @@ export function anchorDialog(dialog, anchor) {
 }
 
 // The low-level half of openDialog, for a dialog something else shows, such as a Turbo frame's
-// response: it joins an open <dialog> to the dismiss stack. Escape, Back, the backdrop and a swipe
-// call close, which may return false to keep it open, such as while it asks whether to discard
-// changes; restoreFocus runs after such a close. The dialog dispatches lc-dialog:open now and
-// lc-dialog:close once it has closed. Calling it again for an open dialog returns its
-// registration; it ends when the dialog closes or leaves the page.
+// response: it joins an open <dialog> to the dismiss stack. Escape, Back, the backdrop, a swipe and
+// a close button call close, which may return false to keep it open, such as while it asks
+// whether to discard changes; restoreFocus runs after such a close. The dialog dispatches
+// lc-dialog:open now and lc-dialog:close once it has closed. Calling it again for an open dialog
+// returns its registration, and a close or restoreFocus given then replaces the one it had: a
+// form's own close, registered as it connects, wins over the kit's for a dialog that opened as it
+// arrived. The registration ends when the dialog closes or leaves the page.
 export function registerDialog(
   dialog,
-  { close = () => dialog.close(), restoreFocus, opener = currentOpener(dialog) } = {},
+  { close, restoreFocus, opener = currentOpener(dialog) } = {},
 ) {
   const existing = registrations.get(dialog)
-  if (existing) return existing
+  if (existing) {
+    if (close) existing.handlers.close = close
+    if (restoreFocus) existing.handlers.restoreFocus = restoreFocus
+    return existing.unregister
+  }
 
+  const handlers = { close: close ?? (() => dialog.close()), restoreFocus }
+  const frame = dialog.closest("turbo-frame")
+  opener = stepOpener(frame, opener)
   // A dialog closed and shown again in the same task fires close while it is already open again.
   const unregisterOnClose = () => {
     if (!dialog.open) unregister()
@@ -111,7 +120,7 @@ export function registerDialog(
   // caller that removes the dialog as it closes unregisters before the close event arrives, so
   // focus settles here and not in that event.
   const unregister = () => {
-    if (registrations.get(dialog) !== unregister) return
+    if (registrations.get(dialog)?.unregister !== unregister) return
     registrations.delete(dialog)
     // Turbo clones the page for Back a tick after it has put the next page in, so a dialog the
     // visit removed while open keeps its mark for the snapshot.
@@ -121,6 +130,8 @@ export function registerDialog(
     releaseMorph()
     if (dialog.open && dialog.isConnected) return
 
+    // One removed while open may be a step the next has replaced: its frame keeps the opener.
+    if (!dialog.open && frame) stepOpeners.delete(frame)
     dialog.dispatchEvent(new CustomEvent("lc-dialog:close", { bubbles: true }))
     returnFocus(opener, dialog)
     settleFocus()
@@ -128,8 +139,8 @@ export function registerDialog(
   const unregisterDismissable = registerDismissable({
     element: dialog,
     modal: true,
-    close,
-    restoreFocus,
+    close: (event) => handlers.close(event),
+    restoreFocus: () => handlers.restoreFocus?.(),
     removed: () => unregister(),
   })
   // A refresh morphs against server HTML, which renders the dialog closed and unmarked.
@@ -141,9 +152,25 @@ export function registerDialog(
     "style",
   ])
 
-  registrations.set(dialog, unregister)
+  registrations.set(dialog, { unregister, handlers })
   dialog.dataset[MARK] = ""
   dialog.addEventListener("close", unregisterOnClose)
   dialog.dispatchEvent(new CustomEvent("lc-dialog:open", { bubbles: true }))
   return unregister
+}
+
+// A frame's answer can replace its dialog with the next step of the same task (signing in: the
+// email, then the code), and the next step opens from a button inside the step it replaced, which
+// has left the page. Each step hands focus back to what opened the first, while that is still on
+// the page; the frame forgets it once its dialog closes.
+const stepOpeners = new WeakMap()
+
+function stepOpener(frame, opener) {
+  if (!frame) return opener
+  if (opener?.isConnected) {
+    stepOpeners.set(frame, opener)
+    return opener
+  }
+  const first = stepOpeners.get(frame)
+  return first?.isConnected ? first : opener
 }

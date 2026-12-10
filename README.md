@@ -270,7 +270,7 @@ A spinner keeps turning everywhere: a still one reads as a page that has hung.
 | Forms | `lc_form_with`, `lc_field`, `lc_fieldset`, `lc_error_summary`, `lc_input`, `lc_textarea`, `lc_select`, `lc_select_trigger`, `lc_checkbox`, `lc_radio`, `lc_switch`, `lc_choice_group`, `lc_toggle`, `lc_toggle_group`, `lc_file_drop`, `lc_emoji_picker`, `lc_theme_switcher`, `lc_form_steps`, `lc_avatar_upload`, `lc_rating`, `lc_tag_input`, `lc_combobox` |
 | Display | `lc_card`, `lc_alert`, `lc_badge`, `lc_avatar`, `lc_avatar_stack`, `lc_icon`, `lc_icon_badge`, `lc_empty_state`, `lc_spinner`, `lc_skeleton`, `lc_table`, `lc_description_list`, `lc_list_group`, `lc_list_row`, `lc_list_choice`, `lc_list_field`, `lc_row_link`, `lc_lazy_frame`, `lc_infinite_scroll`, `lc_reorder`, `lc_kbd`, `lc_separator`, `lc_carousel`, `lc_progress`, `lc_meter`, `lc_reveal` |
 | Navigation | `lc_app_header`, `lc_dock`, `lc_nav_list`, `lc_tabs`, `lc_toc`, `lc_breadcrumb`, `lc_skip_link`, `lc_search`, `lc_docs_shell`, `lc_pager`, `lc_view_transition_meta_tag`, `lc_stepper`, `lc_pagination` |
-| Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
+| Overlays | `lc_dialog`, `lc_sheet`, `lc_confirm_dialog`, `lc_modal_frame`, `lc_menu`, `lc_popover`, `lc_tooltip`, `lc_toast`, `lc_picker_panel`, `lc_collapsible`, `lc_glass`, `lc_hotkeys_dialog` |
 | Layout and text | `lc_container`, `lc_section`, `lc_section_header`, `lc_stack`, `lc_inline`, `lc_columns`, `lc_split`, `lc_heading`, `lc_text`, `lc_prose` |
 
 A compound helper yields a builder for its parts:
@@ -689,7 +689,10 @@ Everything that opens is in the browser's top layer, so nothing needs a `z-index
 - `lc_dialog`, `lc_sheet`, `lc_confirm_dialog` and `lc_picker_panel` are modal `<dialog>`s. Below
   the `sm` breakpoint a dialog is a sheet on the bottom edge that swipes away; `detents:
   %i[medium large]` gives it two heights and a grabber. `kind: :context` opens a compact dialog
-  beside its trigger.
+  beside its trigger. `side: :start` or `:end` makes it a drawer at every width, phones too: the
+  screen's full height against that edge, `sm` wide unless `size:` says, sliding in from it (fading
+  under reduced motion). `lc_confirm_dialog` renders without its sheet controller; the first
+  confirm attaches it, so a page that asks nothing loads none of the sheet's code.
 - `lc_menu`, `lc_popover`, the menu of `lc_split_button` and `lc_tooltip` are `popover="manual"`
   panels, placed beside their trigger and flipped when they don't fit. A panel is open while it
   matches `:popover-open`, a dialog while `[open]`.
@@ -703,11 +706,15 @@ is open the page behind can't scroll (`html[data-lc-scroll-lock]`) and doesn't m
 From your own controller:
 
 ```javascript
-import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
+import { openDialog, closeDialog, registerDialog } from "lostcoords/ui/helpers/dialog"
 import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 
 openDialog(dialog, { close: () => this.askToDiscard() }) // shows it and joins the stack
 await closeDialog(dialog) // settles once it has left
+
+// A dialog the kit opened as it arrived: this close now decides for Escape, the backdrop, a swipe
+// and its ✕, which asks through requestClose().
+registerDialog(dialog, { close: () => this.askToDiscard() })
 
 const release = registerDismissable({ element: panel, close: () => this.hide() })
 ```
@@ -760,8 +767,19 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
   fails, they and any checkbox, radio or select still as sent go back, the form dispatches
   `lc-optimistic:reverted`, and the region says the change wasn't saved.
 - **A dialog in a Turbo frame.** `lc_dialog` or `lc_sheet` with `open: true` opens as it arrives.
-  Closed, it leaves its frame, which forgets its `src`, so the same link loads it again. A morph
-  keeps it open, and Back brings the page back with it closed.
+  Closed, it plays its exit and leaves a frame it is all the contents of (wrappers allowed), which
+  forgets its `src`, so the same link loads it again; `keep_in_frame: true` leaves it where it is,
+  as does a frame with other content, for a trigger to open it again. A morph keeps it open, Back
+  brings the page back with it closed, and each step a frame's answer puts in its place hands focus
+  back to what opened the first.
+- **The modal frame.** `lc_modal_frame` in the layout is the frame (`id: "modal"`) for dialogs that
+  load over whatever page is showing. A link into it (`data-turbo-frame="modal"`) starts loading as
+  it is pressed, and Turbo's hover prefetch, which kept a failed answer for ten seconds, is off for
+  it. A stream that empties or removes an open dialog that arrived (`turbo_stream.update "modal"`
+  after a save) lets it play its exit first, and the refresh that follows keeps the frame until it
+  has left. On a visit of the dialog's own address, render the page behind it with the frame filled
+  in and `page_url:` that page: the address bar and Turbo take it, so a reload or a save's refresh
+  shows that page and morphs. A frame a link filled keeps the address as it is.
 
 ```erb
 <%= lc_form_with model: @settings, auto_submit: true do |form| %>
@@ -773,10 +791,15 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
   <%= lc_button "Archive", type: :submit %>
 <% end %>
 
-<%# A link with data-turbo-frame="modal" loads this into the layout's empty frame. %>
-<turbo-frame id="modal">
-  <%= lc_dialog id: "settings", title: "Settings", trigger: false, open: true do %>…<% end %>
-</turbo-frame>
+<%# The layout, once: %>
+<%= lc_modal_frame { yield :modal } %>
+
+<%# A link with data-turbo-frame="modal" loads this page, and its frame fills the layout's. On a
+    visit of its own, the page behind renders with the frame filled in. %>
+<% content_for :modal, flush: true do %>
+  <%= lc_dialog id: "settings", title: "Settings", trigger: false, open: true, page_url: group_path(@group) do %>…<% end %>
+<% end %>
+<%= turbo_frame_request? ? lc_modal_frame { yield :modal } : render(template: "groups/show") %>
 ```
 
 ### Search
@@ -1083,12 +1106,13 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/collapsible` | `delegateCollapsibles()`: starts collapsibles, for an app that doesn't `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/confirm` | `confirm(message, element, submitter)` for `Turbo.config.forms.confirm`, and `ask(message, { description, accept, destructive, anchor })`, which resolves to whether the person accepted |
 | `lostcoords/ui/helpers/copy` | `delegateCopy()`: starts copy buttons, for an app that doesn't `import "lostcoords/ui"` |
-| `lostcoords/ui/helpers/dialog` | `openDialog(dialog, { anchor })`, `closeDialog(dialog, returnValue)`, `showDialog(dialog)`, `registerDialog(dialog, { close, restoreFocus })` for a dialog something else shows, and `anchorDialog(dialog, anchor)` |
+| `lostcoords/ui/helpers/dialog` | `openDialog(dialog, { anchor })`, `closeDialog(dialog, returnValue)`, `showDialog(dialog)`, `registerDialog(dialog, { close, restoreFocus })` for a dialog something else shows (called again, its close replaces the one the dialog has), and `anchorDialog(dialog, anchor)` |
 | `lostcoords/ui/helpers/disabled` | `guardDisabled()`: a click on an `aria-disabled` control does nothing, for an app that doesn't `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/dismiss_stack` | `registerDismissable({ element, close, ... })`: Escape, Back and a press outside close it, topmost first |
 | `lostcoords/ui/helpers/drag` | `sheetDuration(element)`: the sheet beat in milliseconds, 0 under reduced motion |
 | `lostcoords/ui/helpers/floating_panel` | `FloatingPanel`: a Stimulus controller to extend for a trigger and a popover panel placed beside it |
 | `lostcoords/ui/helpers/focus` | `currentOpener(overlay)`, `returnFocus(opener, overlay)` and `settleFocus()`, for focus around an overlay of an app's own |
+| `lostcoords/ui/helpers/modal_frame` | `showAddress(url)`: the address bar and Turbo take url as the page shown, so the next refresh morphs it |
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)`: keeps attributes through a Turbo morph; returns the release |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)`: places a popover beside its anchor; returns the release |
 | `lostcoords/ui/helpers/requests` | `delegateRequests()`, `import "lostcoords/ui"`, `reportRequestFailure(element, { kind, status, url, retry })`, `lc-request:failed`, `kind`, `"server"`, `"network"`, `"throttled"`, `retry` |

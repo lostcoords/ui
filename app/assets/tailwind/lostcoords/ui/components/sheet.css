@@ -169,4 +169,107 @@
       }
     }
   }
+
+  /* A side drawer (side: :start, :end): at every width, phones too, a panel the screen's height
+     against its start or end edge, --lc-dialog-width wide with a strip of the page left to tap
+     out on, which slides in from that edge. After the phone sheet, which it replaces declaration
+     for declaration. Like the sheet it spans the window, over the gutter the page keeps for its
+     scrollbar, which Chromium keeps at the right in either direction. */
+  .lc-sheet--start, .lc-sheet--end {
+    --_lc-drawer-travel: 100%;
+    --_lc-drawer-from: translateX(calc(var(--_lc-drawer-travel) * var(--_lc-drawer-direction)));
+
+    position: fixed;
+    inset-block: 0;
+    translate: none;
+    inline-size: min(var(--lc-dialog-width), calc(100vw - --spacing(12)));
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0;
+    border-start-end-radius: var(--_lc-drawer-radius-end, 0);
+    border-end-end-radius: var(--_lc-drawer-radius-end, 0);
+    border-start-start-radius: var(--_lc-drawer-radius-start, 0);
+    border-end-start-radius: var(--_lc-drawer-radius-start, 0);
+    background: var(--_lc-modal-bg);
+    box-shadow: 0 0 0 --spacing(0.25) var(--lc-glass-edge), var(--lc-shadow-lg);
+    opacity: 1;
+    transform: var(--_lc-drawer-from);
+    transition:
+      transform var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
+      opacity var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
+      display var(--lc-sheet-exit-duration) allow-discrete,
+      overlay var(--lc-sheet-exit-duration) allow-discrete;
+
+    &[open]:not([data-closing]) {
+      opacity: 1;
+      transform: none;
+      transition-duration: var(--lc-sheet-duration);
+
+      @starting-style { transform: var(--_lc-drawer-from); }
+    }
+
+    /* Forced-colors mode drops shadows: the edge facing the page returns as a border. */
+    @media (forced-colors: active) { border-inline-end: thin solid; }
+
+    /* With reduced motion it fades in place instead of sliding. */
+    @media (prefers-reduced-motion: reduce) {
+      --_lc-drawer-travel: 0%;
+
+      opacity: 0;
+
+      &[open]:not([data-closing]) { @starting-style { opacity: 0; } }
+    }
+  }
+
+  /* The same for an app's html[data-motion], as motion-reduce: does. Written per class: nested under
+     the list above, it would compile to an unkeyed :is(). */
+  .lc-sheet--start:where(html[data-motion="reduced"] *), .lc-sheet--start:where(html[data-motion="none"] *),
+  .lc-sheet--end:where(html[data-motion="reduced"] *), .lc-sheet--end:where(html[data-motion="none"] *) {
+    --_lc-drawer-travel: 0%;
+
+    opacity: 0;
+
+    &[open]:not([data-closing]) { @starting-style { opacity: 0; } }
+  }
+
+  .lc-sheet--start {
+    --_lc-drawer-direction: -1;
+    --_lc-drawer-radius-end: --theme(--radius-3xl inline);
+
+    left: 0;
+    right: auto;
+
+    &:dir(rtl) {
+      --_lc-drawer-direction: 1;
+
+      left: auto;
+      right: calc(100% - 100vw);
+    }
+  }
+
+  .lc-sheet--end {
+    --_lc-drawer-direction: 1;
+    --_lc-drawer-radius-start: --theme(--radius-3xl inline);
+
+    left: auto;
+    right: calc(100% - 100vw);
+
+    @media (forced-colors: active) {
+      border-inline-end: 0;
+      border-inline-start: thin solid;
+    }
+
+    &:dir(rtl) {
+      --_lc-drawer-direction: -1;
+
+      left: 0;
+      right: auto;
+    }
+  }
 }

@@ -1,0 +1,3 @@
+<%# lc_modal_frame goes in the layout, once. A link into it loads a page whose "modal" frame holds an lc_dialog with open: true: it opens over whatever page is showing, starts loading as the link is pressed, and once closed leaves the frame empty. A visit of the link's own address shows the page behind the dialog, and page_url: gives the address bar that page's address. %>
+<%= lc_button_link_to "Edit project", edit_example_project_path, variant: :secondary, data: { turbo_frame: "modal" } %>
+<%= lc_modal_frame %>

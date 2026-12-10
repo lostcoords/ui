@@ -1,0 +1,18 @@
+<%# What the modal frame example loads. Through the frame only the dialog is used; a visit of its own shows the project page behind it, at the project page's address. %>
+<main id="main" class="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
+  <%= lc_heading "Atlas redesign", level: 1, size: :title %>
+  <%= lc_text "Twelve pages, four members. Updated today." %>
+</main>
+<%= lc_modal_frame do %>
+  <%= lc_dialog id: "project-edit", title: "Edit project", trigger: false, open: true, page_url: example_project_path do |dialog| %>
+    <form method="dialog" class="flex flex-col gap-inset">
+      <%= lc_field label: "Project name", id: "project-edit-name" do |field| %>
+        <%= lc_input name: "project[name]", value: "Atlas redesign", **field %>
+      <% end %>
+      <%= dialog.footer do %>
+        <%= dialog.close %>
+        <%= lc_button "Save", type: :submit %>
+      <% end %>
+    </form>
+  <% end %>
+<% end %>

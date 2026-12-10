@@ -100,7 +100,8 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-sheet lc-dialog lc-dialog--context print:hidden], dialog["class"].split
       assert_equal %w[alertdialog lc-confirm-message lc-confirm-description true -1], [ dialog["role"], dialog["aria-labelledby"], dialog["aria-describedby"], dialog["data-turbo-permanent"], dialog["tabindex"] ]
-      assert_includes dialog["data-controller"].split, "lc-sheet"
+      assert_nil dialog["data-controller"], "the first confirm attaches lc-sheet, so a page that asks nothing loads none of its code"
+      assert_equal "fit", dialog["data-lc-sheet-detents-value"]
       assert dialog.at_css("#lc-confirm-message[data-slot=confirm-dialog-message]")
       assert dialog.at_css("#lc-confirm-description[data-slot=confirm-dialog-description][hidden]")
       assert_equal "dialog", dialog.at_css("form[data-slot=confirm-dialog-content]")["method"]
@@ -129,6 +130,28 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_dialog(id: "", title: "Dialog", label: "Open") { "Body" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "Sheet", label: "Open", detents: "short") { "Body" } }
       assert_match(/title_attributes: takes no hash|unknown/, assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "D", label: "Open", title_attributes: { id: "x" }) { "" } }.message)
+    end
+
+    test "side: makes a dialog a drawer, sm wide unless size: says, with no detents and no context kind" do
+      drawer = fragment(view.lc_dialog(id: "nav", title: "Menu", label: "Menu", side: :start) { "Links" }).at_css("dialog#nav")
+      assert_equal %w[lc-sheet lc-sheet--start lc-dialog lc-dialog--sm], drawer["class"].split
+      assert_equal %w[lc-sheet lc-sheet--end lc-dialog lc-dialog--lg], fragment(view.lc_dialog(id: "f", title: "Filters", label: "Filters", side: :end, size: :lg)).at_css("dialog")["class"].split
+      assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :top) }
+      assert_match(/a side drawer is a modal dialog/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :start, kind: :context) }.message)
+      assert_match(/a side drawer has no detents/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :start, detents: :large) }.message)
+    end
+
+    test "page_url: and keep_in_frame: ride on a dialog that arrives open" do
+      dialog = fragment(view.lc_dialog(id: "edit", title: "Edit", trigger: false, open: true, page_url: "/groups/1", keep_in_frame: true) { "Form" }).at_css("dialog#edit")
+      assert_equal [ "true", "/groups/1", "true" ], %w[data-lc-sheet-open-value data-lc-sheet-page-url-value data-lc-sheet-keep-in-frame-value].map { dialog[it] }
+      assert_match(/are for a sheet that arrives open:/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", page_url: "/") }.message)
+    end
+
+    test "lc_modal_frame is the layout's frame for dialogs, marked for the kit and named modal unless id: says" do
+      frame = fragment(view.lc_modal_frame(class: "contents")).at_css("turbo-frame")
+      assert_equal [ "modal", "", "contents" ], [ frame["id"], frame["data-lc-modal-frame"], frame["class"] ]
+      assert_equal "Dialog", fragment(view.lc_modal_frame(id: "sheet") { "Dialog" }).at_css("turbo-frame#sheet[data-lc-modal-frame]").text
+      assert_raises(ArgumentError) { view.lc_modal_frame(id: "") }
     end
   end
 end

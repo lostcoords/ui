@@ -1,0 +1,19 @@
+<%# side: :start or :end makes the dialog a drawer at every width, phones included: the screen's full height against that edge, sliding in from it. It is sm wide unless size: says; in a right-to-left page :start is the right edge. %>
+<div class="flex flex-wrap items-center gap-content">
+  <%= lc_dialog id: "EXAMPLE_ID-menu", title: "Atlas", label: "Menu", trigger: :icon, icon: "bars-3", side: :start do %>
+    <%= lc_nav_list label: "Sections" do |nav| %>
+      <%= nav.link "Overview", "#", current: true %>
+      <%= nav.link "Pages", "#" %>
+      <%= nav.link "Members", "#" %>
+    <% end %>
+  <% end %>
+  <%= lc_dialog id: "EXAMPLE_ID-filters", title: "Page filters", label: "Page filters", icon: "adjustments-horizontal", side: :end, trigger_variant: :secondary do |dialog| %>
+    <%= lc_fieldset legend: "Status" do %>
+      <%= lc_checkbox "Open", name: "status[]", value: "open", checked: true %>
+      <%= lc_checkbox "Archived", name: "status[]", value: "archived" %>
+    <% end %>
+    <%= dialog.footer do %>
+      <%= dialog.close "Done", variant: :primary %>
+    <% end %>
+  <% end %>
+</div>

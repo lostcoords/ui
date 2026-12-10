@@ -1,6 +1,7 @@
 import { openDialog } from "lostcoords/ui/helpers/dialog"
 
 const DIALOG_ID = "lc-confirm"
+const SHEET = "lc-sheet"
 const SHORT_LABEL = 24
 const DESTRUCTIVE =
   "[data-turbo-confirm-tone=destructive], .lc-button--destructive, .lc-icon-button--destructive, .lc-menu-item--destructive"
@@ -21,6 +22,15 @@ export function confirm(message, element, submitter) {
   })
 }
 
+// lc_confirm_dialog sits in the layout of every page, and most pages never ask: it renders without
+// its sheet controller, which the first question attaches, so a page loads the sheet's code only
+// once something asks. The dialog opens at once; the controller takes it over as it connects.
+// Turbo carries the permanent dialog, controller and all, from page to page.
+function attachSheet(dialog) {
+  const controllers = (dialog.dataset.controller ?? "").split(/\s+/).filter(Boolean)
+  if (!controllers.includes(SHEET)) dialog.dataset.controller = [...controllers, SHEET].join(" ")
+}
+
 // anchor: from sm up the dialog opens beside this element, as a menu's follow-up does.
 export function ask(
   message,
@@ -29,6 +39,7 @@ export function ask(
   const dialog = document.getElementById(DIALOG_ID)
   if (!dialog) return Promise.resolve(window.confirm(message))
   if (dialog.open) return Promise.resolve(false)
+  attachSheet(dialog)
 
   dialog.querySelector("[data-slot=confirm-dialog-message]").textContent = message
   const details = dialog.querySelector("[data-slot=confirm-dialog-description]")
