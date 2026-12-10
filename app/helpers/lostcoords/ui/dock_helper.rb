@@ -14,6 +14,8 @@ module Lostcoords::Ui
     option :icon, "Its Heroicon", required: true, only: %i[action menu_action]
     option :href, "Makes it a link", only: %i[action menu_action]
     flag :primary, "Fills the main action", only: :menu_action
+    aria "aria-current", "page, on the link to the page shown in dock.nav"
+    aria "aria-haspopup", "menu, on dock.menu's button, which opens an lc_menu"
   end
 
   module DockHelper

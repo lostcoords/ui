@@ -14,6 +14,13 @@ module Lostcoords::Ui
     option :value, "The item's hidden field's value, such as its record's id", only: :item, required: true
     option :subtitle, "As on lc_list_row", only: :item
     option :icon, "As on lc_list_row", only: :item
+    key %w[ArrowUp ArrowDown], "Moves to the previous or next handle; with a row picked up, moves the row up or down"
+    key %w[Space Enter], "On a handle, picks its row up; with a row picked up, drops it where it is"
+    key %w[Home End], "With a row picked up, moves it to the top or the bottom"
+    key "Escape", "Puts a picked-up row back where it was"
+    aria "role=list", "The list, named by label:"
+    aria "aria-describedby", "On each handle, the instructions, read as it takes focus; the handles are one Tab stop"
+    aria "role=status", "Reads out each pick-up, move and drop"
   end
 
   module ReorderHelper

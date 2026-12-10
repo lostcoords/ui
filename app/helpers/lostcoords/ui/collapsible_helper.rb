@@ -11,6 +11,9 @@ module Lostcoords::Ui
     option :group, "Names an accordion: of the collapsibles that share a group, one is open at a time (the <details name>)"
     removed :summary_class, "use summary_attributes: { class: }", "0.18.0"
     removed :button, "style the summary with summary_attributes: { class: }", "0.18.0"
+    pattern "disclosure"
+    aria "<details>", "A native <details> and <summary>: the browser says whether it is open, and Enter or Space on the summary opens and closes it"
+    aria "name", "With group:, the collapsibles share a <details name> and are an accordion: opening one closes the other"
   end
 
   module CollapsibleHelper

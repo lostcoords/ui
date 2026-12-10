@@ -7,6 +7,10 @@ module Lostcoords::Ui
       attributes: %w[data-lc-hotkey data-lc-hotkey-fields data-lc-hotkey-group data-lc-hotkeys-open data-lc-hotkeys-or data-lc-hotkeys-then], events: %w[lc-hotkey:fire]
     ID = "lc-hotkeys"
     option :title, "Its heading", default: -> { Support.t("lostcoords.ui.hotkeys.title") }
+    key "?", "Opens the list of the shortcuts a person can use now"
+    key "Escape", "Closes the list"
+    aria "aria-keyshortcuts", "On each element with data-lc-hotkey, its keys as the reader's platform names them; a sequence gets none, since ARIA can't say one"
+    aria "<dialog>", "The list, a modal dialog"
   end
 
   module HotkeysHelper

@@ -328,6 +328,14 @@ test.describe("emoji picker keyboard", () => {
     expect(Math.abs(below.x - right.x), JSON.stringify({ right, below })).toBeLessThan(4)
   })
 
+  test("Arrow Left moves back, End to the last emoji and Home to the first", async ({ page }) => {
+    const start = await intoGrid(page)
+    await move(page, "ArrowRight")
+    expect((await move(page, "ArrowLeft")).emoji).toBe(start.emoji)
+    await move(page, "End")
+    expect((await move(page, "Home")).emoji).toBe(start.emoji)
+  })
+
   test("The emoji grid is a single Tab stop", async ({ page }) => {
     await intoGrid(page)
     await move(page, "ArrowRight")

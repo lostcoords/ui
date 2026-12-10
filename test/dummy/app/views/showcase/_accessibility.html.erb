@@ -1,0 +1,35 @@
+<%# locals: (components:) %>
+<%# Each component's keyboard and ARIA tables, from its declaration in the gem (key, aria and pattern on its module), which api.json publishes too. %>
+<%= lc_section title: "Keyboard and ARIA", id: "accessibility", anchor: true do %>
+  <p class="text-sm text-muted-foreground text-pretty">Tab and Shift+Tab move between controls as they do everywhere. A table of keys lists the ones the component adds; its roles and attributes are what it tells a screen reader.</p>
+  <%= lc_stack gap: :section do %>
+    <% components.each do |name, component| %>
+      <div class="lc-stack" data-docs-accessibility="<%= name %>">
+        <%= lc_heading name.to_s, level: 3, size: :subheading, class: "font-mono text-sm font-medium" if components.size > 1 %>
+        <% if (pattern = component.pattern) %>
+          <p class="text-sm text-muted-foreground">It follows the <%= lc_link "#{pattern.title} pattern", pattern.url %> of the WAI-ARIA Authoring Practices.</p>
+        <% end %>
+        <% if component.keyboard.any? %>
+          <%= lc_table label: "#{name} keys", class: "min-w-80" do %>
+            <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <% component.keyboard.each do |row| %>
+                <tr data-docs-key><td class="align-top whitespace-nowrap"><%= safe_join(row.keys.map { showcase_key(it) }, " ") %></td><td class="align-top text-xs text-muted-foreground"><%= row.action %></td></tr>
+              <% end %>
+            </tbody>
+          <% end %>
+        <% end %>
+        <% if component.aria.any? %>
+          <%= lc_table label: "#{name} roles and attributes", class: "min-w-80" do %>
+            <thead><tr><th scope="col">Role or attribute</th><th scope="col">Where and what it says</th></tr></thead>
+            <tbody>
+              <% component.aria.each do |row| %>
+                <tr data-docs-aria><td class="align-top whitespace-nowrap font-mono text-xs"><%= showcase_aria_name(row.name) %></td><td class="align-top text-xs text-muted-foreground"><%= row.doc %></td></tr>
+              <% end %>
+            </tbody>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

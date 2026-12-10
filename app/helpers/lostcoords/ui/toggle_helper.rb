@@ -16,6 +16,9 @@ module Lostcoords::Ui
     removed :ghost, "use variant: :dashed", "0.18.0"
     removed :active, "use pressed: on a toggle, current: on a link", "0.18.0"
     removed :name, "a chip that submits is an lc_toggle_group(variant: :pills, name:) item", "0.18.0"
+    pattern "button"
+    aria "aria-pressed", "true while it is on; a press flips it"
+    aria "aria-current", "On a link chip (href:) to the page the reader is on"
   end
 
   module ToggleHelper

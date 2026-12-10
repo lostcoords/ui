@@ -147,6 +147,9 @@ test.describe("a switcher", () => {
     await page.keyboard.press("ArrowRight")
     await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "dark")
     await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await page.keyboard.press("ArrowLeft")
+    await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "light")
+    await expect(html(page)).toHaveAttribute("data-theme", "light")
   })
 
   test("Choosing system forgets the stored choice and shows the device's appearance", async ({

@@ -30,6 +30,27 @@ class HomeTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a component page prints the keyboard and ARIA tables its components declare, and api.json publishes them" do
+    reference = JSON.parse(DocsReference.json).fetch("components").index_by { it["name"] }
+    Showcase.sections.each do |section|
+      declared = section.components.filter_map { Lostcoords::Ui::Component.for(it) }.uniq.select(&:accessibility)
+      get component_path(component: section.id, format: :html)
+
+      if declared.empty?
+        assert_select "#accessibility", { count: 0 }, "#{section.id} has a Keyboard and ARIA section but declares nothing"
+        next
+      end
+      assert_select %(a[href="#accessibility"]), { minimum: 1 }, "#{section.id}'s contents don't link its Keyboard and ARIA tables"
+      assert_select "#accessibility [data-docs-accessibility]", declared.size
+      assert_select "#accessibility tr[data-docs-key]", declared.sum { it.keyboard.size }
+      assert_select "#accessibility tr[data-docs-aria]", declared.sum { it.aria.size }
+      declared.select(&:pattern).each { |component| assert_select %(#accessibility a[href="#{component.pattern.url}"]) }
+      declared.each do |component|
+        component.helpers.each { |name| assert_equal component.accessibility.as_json, reference.dig(name.to_s, "accessibility"), "api.json's #{name}" }
+      end
+    end
+  end
+
   test "compound helpers document the parts they yield" do
     get component_path(component: :alert, format: :html)
 

@@ -18,6 +18,15 @@ module Lostcoords::Ui
     option :error, "As on lc_field; marks the input invalid"
     flag :disabled, "Disables picking and removing"
     option :input_attributes, "Attributes for the file input, such as direct_upload: true", default: {}
+    key %w[ArrowLeft ArrowRight ArrowUp ArrowDown], "On the photo, moves it as a drag would"
+    key %w[Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown], "Moves the photo five times as far"
+    key %w[+ -], "Zooms in or out"
+    key "0", "Shows the whole photo again"
+    key "Escape", "Closes the crop dialog and keeps the photo the field had"
+    aria "<dialog>", "The crop dialog, a modal dialog"
+    aria "role=application", "The photo in the crop dialog, named and described by its keys, so a screen reader passes the keys to it"
+    aria "aria-invalid", "On the file input while the field has errors, with aria-describedby naming them"
+    aria "role=status", "Reads out what went wrong with a photo"
   end
 
   module AvatarUploadHelper

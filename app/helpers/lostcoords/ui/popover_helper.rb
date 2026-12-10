@@ -8,6 +8,9 @@ module Lostcoords::Ui
     option :label, "Names the trigger, and the panel unless title: does", required: true
     option :title, "A heading that names the panel"
     Panel.trigger_options(self)
+    key "Escape", "Closes it and puts focus back on its trigger"
+    aria "aria-haspopup", "dialog, on the trigger, with aria-expanded while it is open and aria-controls naming it"
+    aria "role=dialog", "The panel, named by label:; it isn't modal, and focus leaving it closes it"
   end
 
   module PopoverHelper

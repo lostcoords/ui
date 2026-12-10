@@ -13,6 +13,10 @@ module Lostcoords::Ui
     option :scroll, "true keeps one row that scrolls sideways, its edges fading; pills also take :narrow, which scrolls only while the container is narrow", [ false, true, :narrow ]
     # What its items render, and so which of their arguments apply.
     ITEM_ARGUMENTS = { links: %i[href current], radios: %i[value checked], buttons: %i[value selected] }.freeze
+    pattern "radio", "Radio group"
+    key %w[ArrowLeft ArrowRight ArrowUp ArrowDown], "Chooses the previous or next item; past either end it wraps round"
+    aria "role=radiogroup", "The group, named by label:; with as: :nav, a <nav> of links instead"
+    aria "role=radio", "Each item, aria-checked on the one chosen, which alone is in the Tab order; with name:, native radios"
   end
 
   module ToggleGroupItem

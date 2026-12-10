@@ -21,6 +21,9 @@ module Lostcoords::Ui
     flag :draft, "Keeps what a person types in the tab's session storage and puts it back after Back or a reload, until the form saves; never a password or a file"
     option :auto_submit, "Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight", [ false, true, Integer ]
     option :optimistic, "Attributes to set as it submits and put back if it fails, { selector => { attribute => value } }; :scope is the form, nil removes. A second submit waits", default: nil
+    aria "aria-invalid", "With validate:, on a field once it fails, with aria-describedby naming its message"
+    aria "role=status", "With validate:, reads out each message a check adds or changes"
+    aria "aria-busy", "On the form while an autosubmit: request runs"
   end
 
   module FormHelper

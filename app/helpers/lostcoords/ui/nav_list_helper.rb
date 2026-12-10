@@ -17,6 +17,8 @@ module Lostcoords::Ui
     argument :title, "Names the group, above its links", only: :group
     removed :compact, "use size: :sm", "0.18.0"
     removed :indent, "use lc_toc for an indented list", "0.18.0"
+    aria "<nav>", "Named by label:"
+    aria "aria-current", "page, on the link to the page shown, and on a link as soon as it is pressed"
   end
 
   module NavListHelper

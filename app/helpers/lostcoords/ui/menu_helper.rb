@@ -7,6 +7,20 @@ module Lostcoords::Ui
       events: %w[lc-menu:before-open lc-menu:check lc-menu:choose lc-menu:close lc-menu:open]
     option :label, "Names the menu, and is the button trigger's text", default: -> { Support.t("lostcoords.ui.menu.label") }
     Panel.trigger_options(self)
+    pattern "menu-button", "Menu button"
+    key %w[Enter Space], "On the trigger, opens the menu on its first item; on an item, chooses it"
+    key "ArrowDown", "On the trigger, opens the menu on its first item; in the menu, moves to the next item, from the last to the first"
+    key "ArrowUp", "On the trigger, opens the menu on its last item; in the menu, moves to the previous item, from the first to the last"
+    key %w[Home End], "Moves to the first or the last item"
+    key :letter, "Moves to the next item whose label starts with it; a word typed quickly matches the start of a label"
+    key "Escape", "Closes the menu and puts focus back on its trigger"
+    key "Tab", "Closes the menu and moves on from its trigger"
+    aria "aria-haspopup", "menu, on the trigger, with aria-expanded while the menu is open and aria-controls naming it"
+    aria "role=menu", "The panel, named by label:"
+    aria "role=menuitem", "Each lc_menu_option; lc_menu_radio is a menuitemradio and lc_menu_checkbox a menuitemcheckbox, with aria-checked"
+    aria "aria-disabled", "On an item that can't be chosen: it still takes focus, so it can be found"
+    aria "aria-current", "page, on an item that links to the page the reader is on"
+    aria "role=group", "lc_menu_group, named by its label"
   end
 
   module MenuItem

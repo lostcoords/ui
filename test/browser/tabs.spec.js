@@ -22,6 +22,15 @@ test.describe("tabs keyboard", () => {
     await expect(horizontal(page).first()).toHaveAttribute("aria-selected", "true")
   })
 
+  test("Home and Arrow Left wrap to the last tab", async ({ page }) => {
+    await horizontal(page).nth(1).focus()
+    await page.keyboard.press("Home")
+    await expect(horizontal(page).first()).toHaveAttribute("aria-selected", "true")
+    await page.keyboard.press("ArrowLeft")
+    await expect(horizontal(page).last()).toHaveAttribute("aria-selected", "true")
+    await expect(horizontal(page).last()).toBeFocused()
+  })
+
   // LAYOUT-8: the server renders its own selected tab; a refresh keeps the reader's.
   test("a morph leaves the selected tab alone", async ({ page }) => {
     await horizontal(page).nth(1).click()

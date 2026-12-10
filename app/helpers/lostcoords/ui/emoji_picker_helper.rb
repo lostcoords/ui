@@ -17,6 +17,17 @@ module Lostcoords::Ui
     option :catalog_url, "Your own copy of the catalog; the engine serves one by default"
     option :trigger_attributes, "Attributes for the button that opens the panel", default: {}
     option :panel_attributes, "Attributes for the panel", default: {}
+    pattern "listbox"
+    key "ArrowDown", "In the search field, moves to the first emoji; in the grid, to the emoji below"
+    key %w[ArrowLeft ArrowRight], "Moves to the emoji before or after"
+    key "ArrowUp", "Moves to the emoji above; from the top row, back to the search field"
+    key %w[Home End], "Moves to the first or the last emoji"
+    key "Enter", "In the search field, picks the first match; on an emoji, picks it"
+    key "Escape", "Closes the panel and puts focus back on its trigger"
+    aria "aria-haspopup", "dialog, on the trigger, with aria-controls naming the panel; beside quick choices, aria-pressed while the picked emoji is the value"
+    aria "role=listbox", "Each section's grid, named by its section"
+    aria "role=option", "Each emoji, named by its name, aria-selected on the one chosen; the grid is one Tab stop"
+    aria "role=status", "Reads out how many emoji match the search"
   end
 
   module EmojiPickerHelper

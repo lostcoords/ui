@@ -20,6 +20,23 @@ module ShowcaseHelper
     section.components.map { |name| components.fetch(name) }
   end
 
+  # The section's components that declare how a keyboard works them or what they tell assistive
+  # technology, each once, with the helper that names it.
+  def showcase_accessible(section)
+    section.components.filter_map { |name| [ name, Lostcoords::Ui::Component.for(name) ] }
+      .uniq { |_, component| component }.select { |_, component| component&.accessibility }
+  end
+
+  # A key as lc_kbd writes it: "ArrowDown" is "down", "Shift+Tab" "shift+tab".
+  def showcase_key(key)
+    return "A letter" if key == :letter
+
+    lc_kbd(key.split(/\+(?!\z)/).map { |part| part.sub(/\AArrow/, "").downcase }.join("+"))
+  end
+
+  # A role as markup writes it, role="tablist"; an attribute or an element as it is.
+  def showcase_aria_name(name) = name.sub(/\Arole=(.+)\z/, 'role="\1"')
+
   # Helpers the section's examples call that another page documents, with a link to that page's entry.
   def showcase_related(section)
     section.related.filter_map do |name|

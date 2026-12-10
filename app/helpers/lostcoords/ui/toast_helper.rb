@@ -14,6 +14,7 @@ module Lostcoords::Ui
     option :dismissible, "Adds a close button, which a toast that stays always has"
     option :undo, "A path that reverses the action: an Undo button after the message submits to it through Turbo. The toast stays 10 seconds and closes only by its buttons"
     option :undo_method, "The HTTP method of the undo request", %i[post patch put delete]
+    aria "aria-live", "Its text is read out through the region's live regions as it appears: politely, or assertively for a destructive toast. Its clock stops while it has focus"
   end
 
   module ToastRegion
@@ -27,6 +28,8 @@ module Lostcoords::Ui
     flag :requests, "Reports a Turbo request that fails (a toast with Retry, the screen kept as it was) and the browser going offline"
     # The toasts it shows for a request, by kind: tone and whether it has Retry.
     REQUEST_TOASTS = { server: [ :destructive, true ], network: [ :warning, true ], offline: [ :warning, false ], reverted: [ :warning, false ] }.freeze
+    aria "popover", "The region shows in the top layer while it holds toasts, so no dialog or sticky header covers them; while a modal dialog is open it moves inside it"
+    aria "aria-live", "Two live regions, polite and assertive, kept on the page so every toast is heard"
   end
 
   module ToastHelper

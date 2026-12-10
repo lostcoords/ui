@@ -9,6 +9,8 @@ module Lostcoords::Ui
     option :skeleton, "How many skeleton lines stand in for the content", [ Integer ], default: 3
     option :poll, "Reloads it this often, such as \"15s\" or 15.seconds; nil never does", default: nil
     option :link_label, "The link to src: that stands in for the frame without JavaScript", default: -> { Support.t("lostcoords.ui.lazy_frame.open") }
+    aria "aria-busy", "true on the frame until its content arrives"
+    aria "role=alert", "The message a failed load shows, with a button that tries again"
   end
 
   module LazyFrameHelper

@@ -27,11 +27,18 @@ module Lostcoords::Ui
     option :trigger_attributes, "Attributes for the default trigger", default: {}
     option :wrapper_attributes, "Attributes for the lc-dialog host, which has display: contents", default: {}
     CONFIRM_ID = "lc-confirm"
+    pattern "dialog-modal", "Dialog (modal)"
+    key "Escape", "Closes it and puts focus back on what opened it"
+    aria "<dialog>", "Opened with showModal(), so the page behind it is inert; named by its title and described by description:"
+    aria "aria-haspopup", "dialog, on its trigger, with aria-controls naming it"
   end
 
   module ConfirmDialog
     extend Component
     component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message]
+    pattern "alertdialog", "Alert dialog"
+    key "Escape", "Cancels"
+    aria "role=alertdialog", "The dialog, named by its title and described by its message"
   end
 
   module DialogHelper

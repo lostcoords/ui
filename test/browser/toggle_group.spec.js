@@ -127,4 +127,15 @@ test.describe("toggle group keyboard", () => {
       await options.evaluateAll((nodes) => nodes.filter((node) => node.tabIndex === 0).length),
     ).toBe(1)
   })
+
+  test("Arrow Down and Arrow Up choose as Arrow Right and Arrow Left do", async ({ page }) => {
+    await visit(page, "components/toggle_group")
+    const options = page.locator('#example-0 [data-lc-selection-target="option"]')
+    await options.first().focus()
+    await page.keyboard.press("ArrowDown")
+    await expect(options.nth(1)).toHaveAttribute("aria-checked", "true")
+    await expect(options.nth(1)).toBeFocused()
+    await page.keyboard.press("ArrowUp")
+    await expect(options.first()).toHaveAttribute("aria-checked", "true")
+  })
 })

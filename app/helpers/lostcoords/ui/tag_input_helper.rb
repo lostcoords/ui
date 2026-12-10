@@ -9,6 +9,10 @@ module Lostcoords::Ui
     option :suggestions, "Tags offered as the person types, from a native <datalist>"
     option :max, "The most tags it takes; nil for no limit", [ Integer ], default: nil
     option :wrapper_attributes, "Attributes for the box that holds the tags and the field", default: {}
+    key "Enter", "Adds what was typed as a tag, as a comma does"
+    key "Backspace", "In an empty field, removes the last tag"
+    aria "<ul>", "The tags, each with a button named for the tag it removes"
+    aria "role=status", "Reads out each tag added or removed"
   end
 
   module TagInputHelper

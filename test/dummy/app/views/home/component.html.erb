@@ -1,6 +1,7 @@
 <% position = @sections.index(@section) %>
 <% neighbor = ->(index) { (page = @sections[index]) && index >= 0 ? [ page.title, component_path(page.id) ] : nil } %>
 <% pages = { previous: neighbor.(position - 1), next: neighbor.(position + 1) } %>
+<% accessible = showcase_accessible(@section) %>
 <% contents = lc_toc do |toc| %>
   <% if @section.id == :foundations %>
     <%= toc.link "Roles and layout", "#roles" %>
@@ -14,6 +15,7 @@
   <% @section.examples.each_with_index do |example, index| %>
     <%= toc.link showcase_title(example, index), "#example-#{index}", indent: true %>
   <% end %>
+  <%= toc.link "Keyboard and ARIA", "#accessibility" if accessible.any? %>
   <%= toc.link "API reference", "#api" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components" do %>
@@ -40,6 +42,7 @@
       <% end %>
     <% end %>
   <% end %>
+  <%= render "showcase/accessibility", components: accessible if accessible.any? %>
   <%= render "showcase/api", section: @section %>
   <%= lc_pager **pages, label: "Previous and next component, end of page" %>
 </div>

@@ -17,6 +17,11 @@ module Lostcoords::Ui
     option :name, "Its radios' name, for a form of yours; numbered by default, so two switchers on a page stay two groups; the menu's id starts with it", only: :lc_theme_switcher
     option :variant, "segmented shows the three choices; menu is one icon button, the choice's icon, that opens them as a menu", %i[segmented menu], default: :segmented, only: :lc_theme_switcher
     flag :icon_only, "Shows each choice as its icon, its label kept for assistive technology", only: :lc_theme_switcher
+    pattern "radio", "Radio group"
+    key %w[ArrowLeft ArrowRight], "In the segmented switcher, chooses the previous or next theme"
+    key "Enter", "In variant: :menu, on the trigger, opens the themes as a menu; on a theme, chooses it"
+    aria "role=radiogroup", "The segmented switcher of native radios, named by label:"
+    aria "role=menuitemradio", "With variant: :menu, each theme, aria-checked on the one chosen"
   end
 
   module ThemeHelper

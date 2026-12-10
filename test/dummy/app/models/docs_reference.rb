@@ -11,7 +11,9 @@ module DocsReference
       end
       owner = Showcase.owner(component.name)
       parts = DocsParts.for(component.name).map(&:signature)
-      { name: component.name, signature: component.signature, url: ("#{Kiln.config.url}#{component_path(owner.id, anchor: component.name)}" if owner), parts: parts.presence, examples: examples }.compact
+      accessibility = Lostcoords::Ui::Component.for(component.name)&.accessibility
+      { name: component.name, signature: component.signature, url: ("#{Kiln.config.url}#{component_path(owner.id, anchor: component.name)}" if owner), parts: parts.presence,
+        accessibility: accessibility, examples: examples }.compact
     end
   end
 

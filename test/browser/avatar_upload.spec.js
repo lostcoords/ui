@@ -92,6 +92,33 @@ test.describe("avatar upload", () => {
     expect([file.left, file.centre, file.right]).toEqual(["red", "blue", "blue"])
   })
 
+  test("each arrow moves the photo, with Shift further; minus zooms out and 0 shows it whole", async ({
+    page,
+  }) => {
+    await input(page).setInputFiles(await photo(page))
+    await expect(stage(page)).toBeFocused()
+    const image = dialog(page).locator("[data-slot=avatar-upload-image]")
+    const slider = dialog(page).getByRole("slider", { name: "Zoom" })
+    for (let press = 0; press < 4; press++) await page.keyboard.press("+")
+    await expect(slider).not.toHaveValue("1")
+
+    const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]
+    const further = ["Shift+ArrowLeft", "Shift+ArrowRight", "Shift+ArrowUp", "Shift+ArrowDown"]
+    for (const key of [...keys, ...further]) {
+      const before = await image.evaluate((element) => element.style.transform)
+      await page.keyboard.press(key)
+      await expect
+        .poll(() => image.evaluate((element) => element.style.transform), { message: key })
+        .not.toBe(before)
+    }
+
+    const zoom = Number(await slider.inputValue())
+    await page.keyboard.press("-")
+    await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(zoom)
+    await page.keyboard.press("0")
+    await expect(slider).toHaveValue("1")
+  })
+
   test("a pointer drag moves the photo, and the wheel zooms it", async ({ page }) => {
     await input(page).setInputFiles(await photo(page))
     const image = dialog(page).locator("[data-slot=avatar-upload-image]")

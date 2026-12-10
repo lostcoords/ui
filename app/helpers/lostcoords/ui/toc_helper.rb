@@ -8,6 +8,8 @@ module Lostcoords::Ui
     argument :label, "The entry's text", only: :link
     argument :url, "An in-page anchor, such as \"#usage\"", only: :link
     flag :indent, "Nests the entry under the one above it", only: :link
+    aria "<nav>", "Named by label:"
+    aria "aria-current", "location, on the link to the section the reader has scrolled to"
   end
 
   module TocHelper

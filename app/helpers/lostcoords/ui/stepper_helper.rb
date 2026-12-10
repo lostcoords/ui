@@ -22,6 +22,8 @@ module Lostcoords::Ui
     argument :title, "The step's name: its fieldset's legend and its entry in the stepper", only: :step
     argument :block, "The step's fields", only: :step
     option :hint, "As on lc_fieldset", only: :step
+    key "Enter", "In a field of a step before the last, goes to the next step instead of submitting the form"
+    aria "aria-current", "step, on the step shown in the stepper"
   end
 
   module StepperHelper

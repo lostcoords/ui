@@ -19,6 +19,9 @@ module Lostcoords::Ui
     option :waiting_label, "What it says while it waits, %{seconds} standing for the seconds left; \"<content> in %{seconds} s\" by default", only: %i[lc_button lc_button_to]
     removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
     removed :expanded_icon, "render the icon in the block", "0.18.0"
+    aria "aria-busy", "With loading: true, on the disabled button"
+    aria "aria-disabled", "With available_at:, while it counts down: it keeps focus, and a press does nothing"
+    aria "role=status", "With available_at:, says once the button can be pressed"
   end
 
   module ButtonHelper

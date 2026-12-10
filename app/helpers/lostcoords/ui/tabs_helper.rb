@@ -10,6 +10,13 @@ module Lostcoords::Ui
     option :value, "What selected: and lc-tabs:change call it; its label by default", only: :panel
     removed :orientation, "tabs are horizontal", "0.18.0"
     removed :activation, "tabs activate on focus", "0.18.0"
+    pattern "tabs"
+    key %w[ArrowLeft ArrowRight], "Selects the previous or next tab and shows its panel; past either end it wraps round, and in right-to-left text the arrows swap"
+    key %w[Home End], "Selects the first or the last tab"
+    aria "role=tablist", "The row of tabs, named by label:"
+    aria "role=tab", "Each tab, with aria-controls naming its panel; only the selected tab is in the Tab order"
+    aria "aria-selected", "true on the tab whose panel shows"
+    aria "role=tabpanel", "Each panel, named by its tab; the others are hidden"
   end
 
   module TabsHelper

@@ -99,6 +99,29 @@ test.describe("menu keyboard", () => {
     await expect.poll(() => focused(page)).toBe("Archive project")
   })
 
+  test("End and Home jump to the last and the first item", async ({ page }) => {
+    await openWithArrowDown(page)
+    await page.keyboard.press("End")
+    await expect.poll(() => focused(page)).toBe("Archive project")
+    await page.keyboard.press("Home")
+    await expect.poll(() => focused(page)).toBe("Edit project")
+  })
+
+  test("Tab closes the menu and moves on from its button", async ({ page }) => {
+    await openWithArrowDown(page)
+    await page.keyboard.press("Tab")
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false")
+    await expect(trigger(page)).not.toBeFocused()
+    // Focus went on from the trigger: not back to the page, and not into the closed menu.
+    expect(
+      await page.evaluate(
+        () =>
+          document.activeElement !== document.body &&
+          !document.activeElement.closest("[role=menu]"),
+      ),
+    ).toBe(true)
+  })
+
   test("Typing a letter jumps to the matching menu item", async ({ page }) => {
     await openWithArrowDown(page)
     await page.keyboard.press("d")

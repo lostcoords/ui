@@ -34,6 +34,7 @@ module Lostcoords::Ui
     FORMATTED = %i[date month time datetime-local].freeze
     # The options that shape the field around an input, which the form builder takes too.
     FIELD = %i[size variant numeric icon leading trailing format wrapper_attributes].freeze
+    aria "aria-describedby", "With format:, names the <output> under the field that writes the date out in the page's language"
   end
 
   module InputHelper

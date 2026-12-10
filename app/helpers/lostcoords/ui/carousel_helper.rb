@@ -5,6 +5,12 @@ module Lostcoords::Ui
       variables: %w[--lc-carousel-gap --lc-carousel-slide-size], controllers: %w[lc-carousel], events: %w[lc-carousel:change]
     option :label, "Names the carousel, such as \"Photos of Sagyo Cafe\"", required: true
     option :viewport_attributes, "Attributes for the row that scrolls", default: {}
+    pattern "carousel"
+    aria "aria-roledescription", "carousel on the carousel, named by label:, and slide on each slide"
+    aria "role=group", "Each slide, named by its place, such as 2 of 5"
+    aria "aria-current", "true on the dot of the slide shown"
+    aria "aria-disabled", "On Previous at the first slide and Next at the last"
+    aria "role=status", "Reads out the slide a button moved to; a swipe isn't read out"
   end
 
   module CarouselHelper

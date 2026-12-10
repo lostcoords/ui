@@ -12,6 +12,7 @@ module Lostcoords::Ui
     option :error, "Marks the input invalid and shows under the zone"
     flag :disabled, "Disables the input"
     option :input_attributes, "Attributes for the input name: builds", default: {}
+    aria "aria-invalid", "On the file input while the field has errors, with aria-describedby naming them"
   end
 
   module FileDropHelper

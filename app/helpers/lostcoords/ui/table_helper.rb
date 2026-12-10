@@ -21,6 +21,14 @@ module Lostcoords::Ui
     argument :url, "Where the actions bar's form submits; a button's formaction: sends one elsewhere", only: :actions
     argument :block, "The submit buttons, each sending the selected rows' values", only: :actions
     argument :attributes, "form_with's options, such as method:", only: :actions
+    pattern "table"
+    key "Space", "On a row's checkbox, selects or clears the row"
+    key "Shift+Space", "On a row's checkbox, gives every row from the last one chosen to this one its state, as a Shift-click does"
+    key "Escape", "Clears the selection"
+    aria "role=region", "The wrapper that scrolls a wide table, named by label: and in the Tab order, so the keyboard can scroll it"
+    aria "aria-sort", "On the header of the column the table is sorted by: ascending or descending"
+    aria "role=group", "The selection bar, named by its count"
+    aria "role=status", "Reads out how many rows are selected"
   end
 
   module TableHelper

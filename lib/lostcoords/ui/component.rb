@@ -12,6 +12,13 @@ module Lostcoords::Ui
   #   end
   #
   #   options, attributes = Button.parse(options)   # options checked and defaulted; the rest are HTML
+  #
+  # An interactive component also declares how a keyboard works it and what it tells assistive
+  # technology, which the docs print as its Keyboard and ARIA tables and api.json publishes:
+  #
+  #   pattern "tabs"                                 # the WAI-ARIA APG pattern it follows
+  #   key %w[ArrowLeft ArrowRight], "Selects the previous or next tab"
+  #   aria "role=tablist", "The row of tabs, named by label:"
   module Component
     # values: what the option takes, nil for anything. A value is allowed when one of them === it,
     # so a class such as Numeric allows any number. An option whose default is nil also takes nil,
@@ -25,6 +32,15 @@ module Lostcoords::Ui
     Argument = Data.define(:name, :doc, :only)
     Removed = Data.define(:name, :value, :instead, :version)
     Deprecated = Data.define(:name, :value, :instead, :version)
+    # keys: each a key as Playwright names it ("ArrowDown", "Shift+Tab", "Space", "?"), or :letter
+    # for typing a letter; any of them does what action says.
+    Key = Data.define(:keys, :action)
+    # name: a role ("role=tablist"), an ARIA attribute ("aria-selected") or a native element
+    # ("<dialog>"), and what it is on and says.
+    Aria = Data.define(:name, :doc)
+    Pattern = Data.define(:slug, :title) do
+      def url = "https://www.w3.org/WAI/ARIA/apg/patterns/#{slug}/"
+    end
     KINDS = %i[classes utilities variants slots variables attributes controllers events].freeze
 
     def self.all = @all ||= []
@@ -35,6 +51,8 @@ module Lostcoords::Ui
       component.instance_variable_set(:@arguments, [])
       component.instance_variable_set(:@removals, [])
       component.instance_variable_set(:@deprecations, [])
+      component.instance_variable_set(:@keyboard, [])
+      component.instance_variable_set(:@aria, [])
       component.component
     end
 
@@ -53,7 +71,7 @@ module Lostcoords::Ui
       end
     end
 
-    attr_reader :helpers, :surface, :options, :deprecations
+    attr_reader :helpers, :surface, :options, :deprecations, :keyboard
 
     def component(helpers: [ :"lc_#{name.demodulize.underscore}" ], **surface)
       unknown = surface.keys - KINDS
@@ -79,6 +97,31 @@ module Lostcoords::Ui
     # An option, or one value of it, that still works and warns through Lostcoords::Ui.deprecate,
     # naming version, the release that removes it. Declare the option itself as before.
     def deprecated(name, instead, version, value: nil) = @deprecations << Deprecated.new(name, value, instead, version)
+
+    # The WAI-ARIA Authoring Practices pattern the component follows, by the slug of its page.
+    def pattern(slug = nil, title = slug&.tr("-", " ")&.capitalize)
+      slug ? @pattern = Pattern.new(slug, title) : @pattern
+    end
+
+    def key(keys, action) = @keyboard << Key.new(Array(keys), action)
+
+    # Declares a row with a name, or returns every row.
+    def aria(name = nil, doc = nil)
+      return @aria unless name
+
+      @aria << Aria.new(name, doc)
+    end
+
+    # The keyboard and ARIA tables as data, for api.json; nil for a component that declares none.
+    def accessibility
+      return if @keyboard.empty? && @aria.empty?
+
+      {
+        pattern: (@pattern && { title: @pattern.title, url: @pattern.url }),
+        keyboard: @keyboard.map { |row| { keys: row.keys.map(&:to_s), action: row.action } },
+        aria: @aria.map(&:to_h)
+      }.compact
+    end
 
     def options_for(taker = helpers.first)
       (@options_for ||= {})[taker.to_sym] ||= @options.select { |option| takes?(option, taker.to_sym) }

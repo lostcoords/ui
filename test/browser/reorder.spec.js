@@ -79,6 +79,8 @@ test.describe("reorder from the keyboard", () => {
     await expect(handle(list, "Ben Ortiz")).toBeFocused()
     await expect(handle(list, "Ben Ortiz")).toHaveAttribute("tabindex", "0")
     await expect(handle(list, "Aiko Tanaka")).toHaveAttribute("tabindex", "-1")
+    await page.keyboard.press("ArrowUp")
+    await expect(handle(list, "Aiko Tanaka")).toBeFocused()
     expect(await order(list)).toEqual(["1", "2", "3", "4"])
   })
 

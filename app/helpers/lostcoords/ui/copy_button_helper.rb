@@ -19,6 +19,8 @@ module Lostcoords::Ui
     flag :icon_only, "An icon button, ghost unless variant: says otherwise; the label stays its name"
     option :variant, "As on lc_button; secondary, or ghost with icon_only:", Button.values(:variant), default: nil
     option :size, "As on lc_button", Button.values(:size), default: :md
+    aria "role=status", "Reads out that the text was copied, or that copying failed"
+    aria "aria-busy", "On the button while it copies, or while the share sheet is open"
   end
 
   module CopyButtonHelper

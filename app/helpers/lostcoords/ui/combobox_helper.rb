@@ -21,6 +21,19 @@ module Lostcoords::Ui
     option :icon, "A leading Heroicon"
     option :size, "The field's height", Button.values(:size), default: :md
     option :wrapper_attributes, "Attributes for the element that hosts the controller", default: {}
+    pattern "combobox"
+    key "ArrowDown", "Opens the list, or marks the next option"
+    key "ArrowUp", "Opens the list, or marks the previous option"
+    key %w[Home End], "Marks the first or the last option while the list is open"
+    key "Enter", "Chooses the marked option"
+    key "Escape", "Closes the list; with the list closed, clears the field"
+    key "Tab", "Closes the list without choosing and moves on"
+    key "Backspace", "In an empty field of a multiple: combobox, removes the last chosen value"
+    aria "role=combobox", "The text field, with aria-autocomplete=list, aria-expanded while the list is open and aria-controls naming it"
+    aria "aria-activedescendant", "On the field, the marked option: focus stays in the field while the arrows move"
+    aria "role=listbox", "The list of options, aria-busy while results load from src:"
+    aria "role=option", "Each option, aria-selected while it is chosen"
+    aria "role=status", "Reads out how many options match"
   end
 
   module ComboboxOption

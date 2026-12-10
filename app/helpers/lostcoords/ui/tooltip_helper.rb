@@ -7,6 +7,10 @@ module Lostcoords::Ui
     flag :describes, "Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name"
     option :id, "The tooltip's id; a random one by default, unique across Turbo renders"
     option :side, "Which side of the trigger it shows on", %i[top bottom]
+    pattern "tooltip"
+    key "Escape", "Hides the tip; its trigger keeps focus"
+    aria "role=tooltip", "The tip, with describes: true"
+    aria "aria-describedby", "With describes: true, on the trigger, naming the tip; without it the tip is aria-hidden, since it repeats the trigger's name"
   end
 
   module TooltipHelper

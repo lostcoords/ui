@@ -18,6 +18,15 @@ module Lostcoords::Ui
     removed :trigger, "use trigger_label:", "0.18.0"
     # The names a shortcut's modifiers take in the hint a server renders.
     MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
+    pattern "dialog-modal", "Dialog (modal)"
+    key "ArrowDown", "From the field, moves to the first result, or the first recent query while the field is empty; then to the next"
+    key "ArrowUp", "Moves to the previous result; from the first, back to the field"
+    key "Enter", "In the field, opens the first result; on a result, opens it"
+    key "Escape", "Closes search and puts focus back where it was"
+    aria "aria-haspopup", "dialog, on the trigger, with aria-controls naming the dialog and aria-keyshortcuts naming shortcut:"
+    aria "<dialog>", "Search, a modal dialog named by label:"
+    aria "role=search", "The form around the field"
+    aria "role=status", "Reads out how many results the query found"
   end
 
   module SearchGroup

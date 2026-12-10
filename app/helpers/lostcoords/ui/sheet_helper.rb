@@ -12,6 +12,10 @@ module Lostcoords::Ui
     flag :open, "Opens it as it arrives: a sheet in a Turbo frame's response or a stream opens by itself, and once closed leaves the frame"
     removed :anchored, "use lc_picker_panel", "0.18.0"
     removed :surface, "a sheet has one surface", "0.18.0"
+    pattern "dialog-modal", "Dialog (modal)"
+    key "Escape", "Closes it"
+    aria "<dialog>", "A modal dialog, named by aria: { label: } or { labelledby: }"
+    aria "aria-expanded", "On the grabber of a sheet with two heights: true at the larger one"
   end
 
   module SheetHelper
