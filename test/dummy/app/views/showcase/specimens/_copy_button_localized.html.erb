@@ -2,6 +2,8 @@
   <%= lc_copy_button value: "https://ui.lostcoords.com", lang: "ja" %>
   <%# copied_status: is what a screen reader hears: the button still reads コピー済み, as narrow as the one beside it. %>
   <%= lc_copy_button share: { url: "https://ui.lostcoords.com" }, copied_status: "リンクをコピーしました", lang: "ja" %>
+  <%# keep_label: reads 送る in every state: the icon says copied or failed, and the status says it in words. %>
+  <%= lc_copy_button "送る", share: { url: "https://ui.lostcoords.com" }, copied_label: "リンクをコピーしました", error_label: "もう一度試す", keep_label: true, lang: "ja" %>
 <% end %>
 <% I18n.with_locale(:es) do %>
   <%= lc_copy_button value: "https://ui.lostcoords.com", lang: "es" %>

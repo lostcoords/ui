@@ -20,6 +20,7 @@ module Lostcoords::Ui
     option :icon_only, "true for an icon button, ghost unless variant: says otherwise; :narrow shows only the icon below the sm breakpoint, as a square button; the label stays its name", [ false, true, :narrow ]
     option :icon, "The Heroicon it rests on; document-duplicate to copy, arrow-up-on-square to share"
     flag :block, "Fills the width of its row"
+    flag :keep_label, "Shows its label in every state, the icon alone saying copied or failed and the status saying it in words, so the button keeps its label's width"
     option :variant, "As on lc_button; secondary, or ghost with icon_only:", Button.values(:variant), default: nil
     option :size, "As on lc_button", Button.values(:size), default: :md
     aria "role=status", "Reads out that the text was copied, or that copying failed"
@@ -32,13 +33,14 @@ module Lostcoords::Ui
     # `import "lostcoords/ui"` copies from one click listener on the document, and the button holds
     # one content, whose icon and label follow its data-state.
     def lc_copy_button(label = nil, **options)
-      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, copied_status:, error_label:, reset_after:, icon_only:, icon:, block:, variant:, size: }, attributes ]
+      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, copied_status:, error_label:, reset_after:, icon_only:, icon:, block:, keep_label:, variant:, size: }, attributes ]
       share = lc_copy_share!(share) unless share.nil?
       value = share[:url] || share[:text] if share && value.nil? && source.nil?
       raise ArgumentError, "Provide either value: or source:" unless value.nil? != source.nil?
       raise ArgumentError, "source: must be a nonblank element ID" if !source.nil? && source.blank?
       raise ArgumentError, "reset_after: must be a positive number of milliseconds" unless reset_after.is_a?(Numeric) && reset_after.finite? && reset_after.positive?
       raise ArgumentError, "block: fills the row with a labelled button; an icon_only: button keeps its size" if block && icon_only
+      raise ArgumentError, "keep_label: keeps a visible label; an icon_only: true button has none" if keep_label && icon_only == true
 
       label ||= lc_t(share ? "lostcoords.ui.copy_button.share" : "lostcoords.ui.copy_button.label")
       only_icon = icon_only == true
@@ -48,13 +50,14 @@ module Lostcoords::Ui
       raise ArgumentError, "A copy button requires a nonblank accessible label" if button.dig(:aria, :label).blank?
 
       # One content: the state's icon and, with a label, the state's label beside it. The labels of
-      # the other two states hold the button at the widest of the three (copy-button.css).
+      # the other two states hold the button at the widest of the three (copy-button.css); with
+      # keep_label: it has no others, and holds its label in every state.
       content = if only_icon
         tag.span(lc_copy_icon(share, icon), aria: { hidden: true }, data: { slot: "copy-content" })
       else
         text = tag.span(label, data: { slot: "copy-text" })
         tag.span(tag.span(safe_join([ lc_copy_icon(share, icon), text ]), data: { slot: "copy-label" }), aria: { hidden: true },
-          data: { slot: "copy-content", icon: "inline-start", idle: label, copied: copied_label, error: error_label })
+          data: { slot: "copy-content", icon: "inline-start", idle: label, copied: (copied_label unless keep_label), error: (error_label unless keep_label) })
       end
       status = tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_copy_status: "", copied: copied_status.presence || copied_label, error: lc_t("lostcoords.ui.copy_button.error") })
       root = { class: lc_class("lc-copy", (:block if block), (:narrow if icon_only == :narrow)),

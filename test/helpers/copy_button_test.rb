@@ -84,6 +84,18 @@ module Lostcoords::Ui
       assert_nil fragment(view.lc_copy_button("Copy", source: "link")).at_css("[data-slot=copy-fallback]")
     end
 
+    test "keep_label: leaves the other states' labels to the status, so none holds the button wider" do
+      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, copied_label: "Link copied", error_label: "Try again", keep_label: true)).at_css("[data-slot=copy-button]")
+      content = root.at_css("[data-slot=copy-content]")
+
+      assert_equal "Share", content["data-idle"]
+      assert_nil content["data-copied"]
+      assert_nil content["data-error"]
+      assert_equal "Link copied", root.at_css("[role=status]")["data-copied"]
+      assert_nothing_raised { view.lc_copy_button("Share", value: "a", keep_label: true, icon_only: :narrow) }
+      assert_raises(ArgumentError) { view.lc_copy_button("Share", value: "a", keep_label: true, icon_only: true) }
+    end
+
     test "block: fills the row with the button itself" do
       root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, block: true, variant: :primary)).at_css("[data-slot=copy-button]")
 
