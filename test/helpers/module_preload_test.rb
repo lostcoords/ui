@@ -79,6 +79,40 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_module_preload_tags(after: :load) }
     end
 
+    test "a controller the page starts on first use gets a list of its own, for when it starts" do
+      html = render(<<~ERB)
+        <%= lc_module_preload_tags %>
+        <div data-controller="lc-menu"></div>
+        <div data-lc-lazy-controller="lc-search"></div><div data-lc-lazy-controller='lc-emoji-picker'></div>
+        <%= lc_controller_preload_tags %>
+      ERB
+      body = preloaded(html.at_css("template[data-lc-preload-modules]:not([data-lc-preload-after])"))
+      search = html.at_css("template[data-lc-preload-after=use][data-lc-preload-controller=lc-search]")
+      picker = html.at_css("template[data-lc-preload-after=use][data-lc-preload-controller=lc-emoji-picker]")
+
+      assert_includes body, "controllers/lc_menu_controller"
+      assert_includes body, "lostcoords/ui/helpers/lazy_controllers", "the helper that starts them is a feature of the page's markup"
+      assert_not_includes body, "controllers/lc_search_controller"
+      assert_not_includes body, "controllers/lc_emoji_picker_controller"
+      assert_equal "controllers/lc_search_controller", preloaded(search).first
+      assert_includes preloaded(search), "lostcoords/ui/helpers/recent_queries"
+      assert_equal "controllers/lc_emoji_picker_controller", preloaded(picker).first
+      assert_includes preloaded(picker), "lostcoords/ui/helpers/catalog_picker"
+      assert_empty (preloaded(search) + preloaded(picker)) & (body + preloaded(html.at_css("script"))), "what the page preloads isn't asked for again"
+    end
+
+    test "a search and an emoji picker rendered as they were in 0.22.0 are preloaded with the page" do
+      html = render(<<~ERB)
+        <%= lc_search label: "Search" %><%= lc_emoji_picker name: "icon", label: "Icon" %>
+        <%= lc_controller_preload_tags %>
+      ERB
+      body = preloaded(html.at_css("template[data-lc-preload-modules]:not([data-lc-preload-after])"))
+
+      assert_includes body, "controllers/lc_search_controller"
+      assert_includes body, "controllers/lc_emoji_picker_controller"
+      assert_empty html.css("template[data-lc-preload-after=use]")
+    end
+
     test "except: leaves a controller out, and resolve: finds controllers through an app's own loader" do
       html = render(<<~ERB)
         <div data-controller="lc-dialog lc-menu"></div>

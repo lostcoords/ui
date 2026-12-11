@@ -41,7 +41,8 @@ export const FEATURES = [
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
   { "selector": "turbo-frame[data-lc-modal-frame]", "module": "lostcoords/ui/helpers/modal_prefetch", "start": "delegateModalPrefetch" },
   { "selector": "dialog[data-lc-sheet-open-value]", "module": "lostcoords/ui/helpers/modal_frame" },
-  { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["turbo:before-fetch-request", "click"] }
+  { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["turbo:before-fetch-request", "click"] },
+  { "selector": "[data-lc-lazy-controller]", "module": "lostcoords/ui/helpers/lazy_controllers", "start": "delegateLazyControllers", "hold": ["click", "change", "keydown"] }
 ]
 
 const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
@@ -49,6 +50,8 @@ const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable='
 const pending = new Set(FEATURES)
 const loading = new Map()
 const held = []
+// What holdUntil holds, each until its promise settles.
+const waiting = new Map()
 const holding = new Map()
 const selectorOf = (features) => [...features].map(({ selector }) => selector).join(", ")
 let pendingSelector = selectorOf(pending)
@@ -77,7 +80,31 @@ export function startFeatures() {
 // Resolves once every feature the page's markup has asked for so far has started; a system test
 // waits for it before it acts: `await import("lostcoords/ui").then((ui) => ui.started())`.
 export async function started() {
-  while (loading.size) await Promise.allSettled(loading.values())
+  while (loading.size || waiting.size)
+    await Promise.allSettled([...loading.values(), ...waiting.values()])
+}
+
+// Holds the events of the types hold lists that claims(event) takes until done settles, then
+// dispatches them again at their targets, as a loading feature's are; event, if given, is the first.
+// helpers/lazy_controllers holds the press that attaches a controller until the controller has
+// connected.
+export function holdUntil(done, { hold: types, claims }, event) {
+  const entry = { hold: types, claims }
+  for (const type of types) hold(type, 1)
+  if (event) {
+    event.stopImmediatePropagation()
+    event.preventDefault()
+    held.push({ feature: entry, event })
+  }
+  const settled = Promise.resolve(done)
+    .catch(() => {})
+    .finally(() => {
+      waiting.delete(entry)
+      for (const type of types) hold(type, -1)
+      replay(entry)
+    })
+  waiting.set(entry, settled)
+  return settled
 }
 
 // How the page shown arrived: the browser's navigation type ("navigate", "reload",
@@ -161,8 +188,10 @@ function hold(type, change) {
 // Before any other listener: the window's capture phase.
 function intercept(event) {
   if (replaying) return
-  const feature = [...loading.keys()].find(
-    (feature) => feature.hold?.includes(event.type) && claims(feature, event),
+  const feature = [...loading.keys(), ...waiting.keys()].find(
+    (feature) =>
+      feature.hold?.includes(event.type) &&
+      (feature.claims ? feature.claims(event) : claims(feature, event)),
   )
   if (!feature) return
   event.stopImmediatePropagation()

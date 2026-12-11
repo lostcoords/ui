@@ -3,7 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger],
       slots: %w[search search-cancel search-empty search-form search-history search-history-clear search-history-header search-history-list search-panel search-recent search-results search-shortcut search-trigger],
-      attributes: %w[data-lc-search-anchor data-lc-search-dismiss data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:query]
+      attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:connect lc-search:query]
     option :label, "Names the dialog and the field", required: true
     option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"
     option :param, "The query's parameter", default: "q"
@@ -16,6 +16,7 @@ module Lostcoords::Ui
     option :history_limit, "How many recent queries history: keeps", [ Integer ], default: 5
     option :history_items, "What history: keeps: the queries searched with, which a press searches again, or the results opened (each one's link, title and detail), which a press opens again", %i[queries results]
     flag :anchored, "Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top"
+    option :lazy, "Starts its controller on first use (data-lc-lazy-controller): the page fetches its code at the first press or focus on the trigger, or at the shortcut, which works from the load, instead of with the page. For a page where nothing reaches the controller before someone opens search (an outlet, a [data-controller~=lc-search] selector)", [ false, true ]
     removed :prompt, "render the note in the block", "0.18.0"
     removed :trigger, "use trigger_label:", "0.18.0"
     # The names a shortcut's modifiers take in the hint a server renders.
@@ -59,7 +60,7 @@ module Lostcoords::Ui
     #
     # The block also renders what shows before anything is typed.
     def lc_search(**options, &block)
-      Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id:, history:, history_limit:, history_items:, anchored: }, attributes ]
+      Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id:, history:, history_limit:, history_items:, anchored:, lazy: }, attributes ]
       { label: label, trigger_label: trigger_label, param: param, id: id, empty: empty }.each { |name, value| lc_label!(value, name) }
       raise ArgumentError, "history_limit: must be a positive number" unless history_limit.positive?
       lc_label!(history, :history) if history.is_a?(String)
@@ -71,7 +72,7 @@ module Lostcoords::Ui
       hint = tag.kbd(lc_search_shortcut_hint(shortcut), aria: { hidden: true }, data: { slot: "search-shortcut", lc_search_target: "hint" }) if shortcut
       required = { type: "button", aria: { haspopup: "dialog", controls: id }, data: { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" } }
       trigger = tag.button(safe_join([ lc_icon("magnifying-glass"), tag.span(trigger_label), hint ]), **lc_attributes({ class: "lc-search-trigger" }, attributes, required))
-      root = { slot: "search", controller: "lc-search", action: "turbo:before-cache@document->lc-search#reset", lc_search_src_value: src, lc_search_param_value: param, lc_search_shortcut_value: shortcut,
+      root = { slot: "search", controller: ("lc-search" unless lazy), lc_lazy_controller: ("lc-search" if lazy), action: "turbo:before-cache@document->lc-search#reset", lc_search_src_value: src, lc_search_param_value: param, lc_search_shortcut_value: shortcut,
         lc_search_empty_value: empty, lc_search_error_value: lc_t("lostcoords.ui.search.error"),
         lc_search_one_value: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other_value: lc_t("lostcoords.ui.search.results.other", count: "%{count}"),
         lc_search_history_value: (history if history), lc_search_history_limit_value: (history_limit if history),

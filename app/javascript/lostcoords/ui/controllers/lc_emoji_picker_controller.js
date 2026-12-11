@@ -59,6 +59,10 @@ export default class extends CatalogPicker {
     for (const type of HEARD) this.element.addEventListener(type, this.hear)
     this.initialCustom = this.customTarget.value
     connected.add(this)
+    // Started on first use (lazy: true, helpers/lazy_controllers), it has been reached for
+    // already; the press that started it is held until lc-emoji-picker:connect.
+    if (this.element.hasAttribute("data-lc-lazy-controller")) this.fetchCatalog()
+    this.dispatch("connect", { cancelable: false })
   }
 
   disconnect() {

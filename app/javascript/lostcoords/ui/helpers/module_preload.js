@@ -7,7 +7,10 @@
 // of the document's own scripts: the body's, and the head script's own list, which Turbo copies
 // into the head without running it when it differs from the last page's. A list marked
 // data-lc-preload-after="first-paint" (lc_module_preload_tags after: :first_paint) waits until the
-// page has painted. `import "lostcoords/ui"` calls preloadModules; calling it again does nothing.
+// page has painted. One marked data-lc-preload-after="use" lists the modules of a controller the
+// page starts on first use (helpers/lazy_controllers), named by data-lc-preload-controller: they are
+// asked for, all at once, only as it starts (preloadOnUse). `import "lostcoords/ui"` calls
+// preloadModules; calling it again does nothing.
 const LIST = "[data-lc-preload-modules]"
 
 const asked = new Set()
@@ -26,8 +29,16 @@ export function preloadModules() {
 function preloadFrom(root) {
   for (const list of root.querySelectorAll(LIST)) {
     const hrefs = list.dataset.lcPreloadModules.split(" ")
+    if (list.dataset.lcPreloadAfter === "use") continue
     if (list.dataset.lcPreloadAfter === "first-paint") afterFirstPaint(() => preload(hrefs))
     else preload(hrefs)
+  }
+}
+
+export function preloadOnUse(identifier) {
+  for (const list of document.querySelectorAll('template[data-lc-preload-after="use"]')) {
+    if (list.dataset.lcPreloadController === identifier)
+      preload(list.dataset.lcPreloadModules.split(" "))
   }
 }
 

@@ -31,8 +31,11 @@ js:
   # land. Y1 adds 7.4 KB (Back and Forward asking about unsaved changes, Retry that resends an
   # optimistic form's change, typed fields put back, a request toast that leaves with its form, the
   # request toasts built from one per tone, no unhandled rejection for a failure reported): 472339 B,
-  # 168018 B gzip with Y2.
-  modules: { bytes: 475000, gzip: 170000 }
+  # 168018 B gzip with Y2. Z2 adds 8.4 KB (helpers/lazy_controllers, which starts the controllers
+  # of a search and an emoji picker rendered lazy: true on first use, and helpers/shortcut, search's
+  # shortcut shared with it), which takes about 14 KB gzipped off a page with both: 481833 B,
+  # 171502 B gzip.
+  modules: { bytes: 485000, gzip: 173000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.

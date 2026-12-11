@@ -9,7 +9,9 @@ module Lostcoords::Ui
       dialog = fragment.at_css("dialog")
       input = dialog.at_css("input[type=search]")
 
-      assert_equal "lc-search", root["data-controller"]
+      assert_equal [ "lc-search", nil ], [ root["data-controller"], root["data-lc-lazy-controller"] ], "its controller starts with the page, as in 0.22.0"
+      lazy = Nokogiri::HTML.fragment(view.lc_search(label: "Search", lazy: true)).at_css("[data-slot=search]")
+      assert_equal [ nil, "lc-search" ], [ lazy["data-controller"], lazy["data-lc-lazy-controller"] ], "lazy: true starts it on first use"
       assert_equal "button", trigger["type"]
       assert_nil trigger["aria-label"], "the trigger is named by its text"
       assert_equal "Search…", trigger.at_css("span").text

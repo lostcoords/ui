@@ -3,7 +3,6 @@ import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
 import { fieldKeydown, matches, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
-import { APPLE } from "lostcoords/ui/helpers/platform"
 import {
   forgetQueries,
   recentQueries,
@@ -11,23 +10,8 @@ import {
   rememberQuery,
   rememberResult,
 } from "lostcoords/ui/helpers/recent_queries"
+import { isShortcut, parseShortcut } from "lostcoords/ui/helpers/shortcut"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
-
-// The shortcut's modifiers: the key event's flag, the hint a person reads and the
-// aria-keyshortcuts name. "mod" is ⌘ on Apple platforms and Ctrl elsewhere.
-const MODIFIERS = {
-  ctrl: { flag: "ctrlKey", hint: APPLE ? "⌃" : "Ctrl", aria: "Control" },
-  alt: { flag: "altKey", hint: APPLE ? "⌥" : "Alt", aria: "Alt" },
-  shift: { flag: "shiftKey", hint: APPLE ? "⇧" : "Shift", aria: "Shift" },
-  meta: { flag: "metaKey", hint: APPLE ? "⌘" : "Meta", aria: "Meta" },
-}
-
-function parseShortcut(text) {
-  const parts = text.toLowerCase().split("+")
-  const key = parts.pop()
-  const modifiers = parts.map((part) => (part === "mod" ? (APPLE ? "meta" : "ctrl") : part))
-  return { key, modifiers: Object.keys(MODIFIERS).filter((name) => modifiers.includes(name)) }
-}
 
 // Full-screen search. Each query dispatches lc-search:query with { query, results }; a listener
 // that calls preventDefault fills results itself. Otherwise the controller asks the server
@@ -41,6 +25,10 @@ function parseShortcut(text) {
 // Anchored, it opens as a dropdown from its trigger's box, or the box around it marked
 // data-lc-search-anchor: the stylesheet places the stack from the box, which open() measures
 // before it shows anything and a resize measures again.
+//
+// lc_search lazy: true renders it on first use (data-lc-lazy-controller): the page fetches this
+// once someone presses, focuses or types the shortcut. It dispatches lc-search:connect as it
+// connects.
 export default class extends Controller {
   static targets = [
     "trigger",
@@ -86,6 +74,8 @@ export default class extends Controller {
     })
     this.observer.observe(this.resultsTarget, { childList: true, subtree: true })
     this.bindShortcut()
+    // A search that starts on first use (helpers/lazy_controllers) holds the press until this.
+    this.dispatch("connect", { cancelable: false })
   }
 
   disconnect() {
@@ -101,26 +91,12 @@ export default class extends Controller {
   // announces it through aria-keyshortcuts and shows it in the reader's own notation.
   bindShortcut() {
     if (!this.shortcutValue) return
-    const { key, modifiers } = parseShortcut(this.shortcutValue)
-    const name = key.toUpperCase()
-    this.triggerTarget.setAttribute(
-      "aria-keyshortcuts",
-      [...modifiers.map((modifier) => MODIFIERS[modifier].aria), name].join("+"),
-    )
-    if (this.hasHintTarget) {
-      this.hintTarget.textContent = [
-        ...modifiers.map((modifier) => MODIFIERS[modifier].hint),
-        name,
-      ].join(" ")
-    }
+    const shortcut = parseShortcut(this.shortcutValue)
+    this.triggerTarget.setAttribute("aria-keyshortcuts", shortcut.aria)
+    if (this.hasHintTarget) this.hintTarget.textContent = shortcut.hint
     this.shortcutPressed = (event) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return
-      if (event.key.toLowerCase() !== key) return
-      const held = (modifier) => event[MODIFIERS[modifier].flag]
-      if (
-        !Object.keys(MODIFIERS).every((modifier) => held(modifier) === modifiers.includes(modifier))
-      )
-        return
+      if (!isShortcut(event, shortcut)) return
       const modal = topModalElement()
       if (modal && modal !== this.dialogTarget) return
       if (this.triggerTarget.closest("[inert]")) return
@@ -130,10 +106,13 @@ export default class extends Controller {
     document.addEventListener("keydown", this.shortcutPressed)
   }
 
-  open() {
+  // A press on the trigger opens from the trigger: when this started on that press
+  // (helpers/lazy_controllers), helpers/focus arrived after it and never saw it.
+  open(event) {
     if (this.closing) return
     if (this.dialogTarget.open) return this.inputTarget.focus()
-    this.returnFocus = currentOpener(this.dialogTarget) ?? this.triggerTarget
+    const pressed = event?.currentTarget === this.triggerTarget
+    this.returnFocus = (pressed ? null : currentOpener(this.dialogTarget)) ?? this.triggerTarget
     if (this.anchoredValue) {
       this.place()
       addEventListener("resize", this.placed, { passive: true })

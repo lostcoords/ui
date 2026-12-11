@@ -20,10 +20,11 @@ module Lostcoords::Ui
   # under the first response's policy.
   module ModulePreload
     extend Component
-    component helpers: %i[lc_module_preload_tags lc_controller_preload_tags], attributes: %w[data-lc-preload-modules data-lc-preload-after]
+    component helpers: %i[lc_module_preload_tags lc_controller_preload_tags], attributes: %w[data-lc-preload-modules data-lc-preload-after data-lc-preload-controller]
     argument :entry_points, "The importmap names the page imports; \"application\" when none are given", only: :lc_module_preload_tags
 
     CONTROLLER_ATTRIBUTE = /\sdata-controller\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
+    LAZY_ATTRIBUTE = /\sdata-lc-lazy-controller\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
     AFTER = { first_paint: "first-paint" }.freeze
     SCRIPT = <<~JS.squish.html_safe
       {
@@ -70,21 +71,42 @@ module Lostcoords::Ui
     # asked for, as a list in a <template data-lc-preload-modules> (no script). It reads the page
     # rendered before it, so a controller rendered after it is not preloaded.
     #
+    # A controller the page starts on first use (data-lc-lazy-controller: lc_search and
+    # lc_emoji_picker with lazy: true) is left out of that list and gets a list of its own,
+    # data-lc-preload-after="use", which `import "lostcoords/ui"` asks for, all at once, only as it
+    # starts. A page that wants its code with the page renders it without lazy:.
+    #
     # except: names identifiers to leave out, a controller the app loads later on purpose. An app
     # with its own loader passes resolve:, which takes an identifier and returns the URL that
     # loader imports, or nil for one it doesn't know; the importmap resolves what that module
     # imports.
     def lc_controller_preload_tags(under: "controllers", except: [], resolve: nil)
       html = [ view_flow.get(:layout), output_buffer ].join
-      identifiers = html.scan(ModulePreload::CONTROLLER_ATTRIBUTE).flat_map { |values| values.compact.first.split }.uniq
-      identifiers = identifiers.grep(/\A[a-z0-9][\w-]*\z/i) - Array(except).map(&:to_s)
-      names = resolve ? [] : identifiers.map { |identifier| "#{under}/#{identifier.gsub('--', '/').tr('-', '_')}_controller" }
-      resolved = resolve ? identifiers.filter_map { |identifier| resolve.call(identifier) } : []
-      urls = lc_unpreloaded_modules(lc_module_graph.walk(names + Features.modules(html), urls: resolved))
-      tag.template(data: { lc_preload_modules: urls.join(" ") }) if urls.any?
+      identifiers = lc_preload_identifiers(html, ModulePreload::CONTROLLER_ATTRIBUTE, except)
+      on_use = lc_preload_identifiers(html, ModulePreload::LAZY_ATTRIBUTE, except) - identifiers
+      walk = ->(found, *more) { lc_module_graph.walk(lc_controller_names(found, under, resolve) + more, urls: lc_controller_urls(found, resolve)) }
+      urls = lc_unpreloaded_modules(walk.(identifiers, *Features.modules(html)))
+      lists = on_use.filter_map do |identifier|
+        used = walk.([ identifier ]).reject { |url| @lc_preloaded_modules.include?(url) }
+        tag.template(data: { lc_preload_modules: used.join(" "), lc_preload_after: "use", lc_preload_controller: identifier }) if used.any?
+      end
+      safe_join([ *lists, (tag.template(data: { lc_preload_modules: urls.join(" ") }) if urls.any?) ].compact).presence
     end
 
     private
+      def lc_preload_identifiers(html, attribute, except)
+        identifiers = html.scan(attribute).flat_map { |values| values.compact.first.split }.uniq
+        identifiers.grep(/\A[a-z0-9][\w-]*\z/i) - Array(except).map(&:to_s)
+      end
+
+      def lc_controller_names(identifiers, under, resolve)
+        resolve ? [] : identifiers.map { |identifier| "#{under}/#{identifier.gsub('--', '/').tr('-', '_')}_controller" }
+      end
+
+      def lc_controller_urls(identifiers, resolve)
+        resolve ? identifiers.filter_map { |identifier| resolve.call(identifier) } : []
+      end
+
       # Its own cache key: importmap keeps the first JSON a key resolves for the whole process.
       def lc_module_graph
         @lc_module_graph ||= begin

@@ -1,2 +1,2 @@
-<%# The docs are a static export, so they point the picker at an exported copy of the catalog. An app leaves catalog_url: out: the engine serves it. %>
-<%= lc_emoji_picker name: "project[emoji]", value: "✨", quick: %w[🥝 🍣 🍜 ☕], label: "Choose an emoji", catalog_url: "/emoji-catalog.html" %>
+<%# The docs are a static export, so they point the picker at an exported copy of the catalog. An app leaves catalog_url: out: the engine serves it. Nothing on the page reaches the picker's controller at load, so lazy: true leaves its code for the first press. %>
+<%= lc_emoji_picker name: "project[emoji]", value: "✨", quick: %w[🥝 🍣 🍜 ☕], label: "Choose an emoji", catalog_url: "/emoji-catalog.html", lazy: true %>

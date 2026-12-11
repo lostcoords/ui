@@ -80,11 +80,15 @@ test("nothing observes the document while the page parses", async ({ page }) => 
   await visit(page, "components/emoji")
 
   expect(await page.evaluate(() => window.observedWhileParsing)).toEqual([])
-  expect(
-    await page.evaluate(
-      () => document.querySelectorAll('link[rel="modulepreload"][href*="lc_emoji_picker"]').length,
-    ),
-  ).toBe(1)
+  // The body's list was read: it names the helper the pickers' markup needs. The picker's own
+  // controller starts on first use, so its list waits for that.
+  const links = (part) =>
+    page.evaluate(
+      (part) => document.querySelectorAll(`link[rel="modulepreload"][href*="${part}"]`).length,
+      part,
+    )
+  expect(await links("lazy_controllers")).toBe(1)
+  expect(await links("lc_emoji_picker")).toBe(0)
 })
 
 // lc_module_preload_tags after: :first_paint renders its list with data-lc-preload-after: each page

@@ -564,6 +564,15 @@ the form on a choice, `size: :lg` widens the panel, and `trigger_attributes:` an
 `{ value }`. The engine serves the catalog at `/lostcoords/ui/emoji/<locale>/<version>`, cached for
 good; `catalog_url:` points at a copy of your own. The data is `Lostcoords::Ui::EmojiCatalog`.
 
+`lazy: true` starts the picker's controller on first use: the page fetches its code, with the
+catalog picker's, at the first press, focus or change inside it rather than with the page, and the
+press that started it opens the panel or picks the choice once the code has arrived. Use it
+wherever nothing reaches the controller at load. It is opt-in because it renders
+`data-lc-lazy-controller` in place of `data-controller`, so an outlet that reads or sets the
+picker's `value`, a `[data-controller~=lc-emoji-picker]` selector or
+`getControllerForElementAndIdentifier` finds no controller until someone uses the picker. The
+controller dispatches `lc-emoji-picker:connect` as it connects.
+
 A picker of your own renders `lc_picker_panel` and extends `CatalogPicker`
 (`lostcoords/ui/helpers/catalog_picker`), which opens the panel, loads the catalog, searches it and
 moves through the options.
@@ -896,6 +905,15 @@ answer replaces the row in focus, focus goes to the first new row, or back to th
 trigger, or on the nearest element around it marked `data-lc-search-anchor` (a header's search
 box), the results hang under it and the page stays clear. Below `sm` it spans the screen at that
 box's top.
+
+`lazy: true` starts search's controller on first use: the page fetches its code at the first
+press or focus on the trigger, or at the shortcut, which works from the first load, and the press
+or key opens search once the code has arrived. The trigger names the shortcut
+(`aria-keyshortcuts` and the hint, in the reader's platform notation) from the start. Use it
+wherever nothing reaches the controller before someone opens search, as in most layouts. It is
+opt-in because it renders `data-lc-lazy-controller` in place of `data-controller`, which an
+outlet, a `[data-controller~=lc-search]` selector or `getControllerForElementAndIdentifier` would
+miss. The controller dispatches `lc-search:connect` as it connects.
 
 ### Share, resend and reveal
 
@@ -1421,6 +1439,13 @@ round trips before a tap works. Ask for all of them at once instead of `javascri
   renders a list, not a script, so it goes anywhere in the page and works after Turbo visits too,
   through `import "lostcoords/ui"`. It leaves out what an earlier preload helper of the page asked
   for.
+- `lc_search lazy: true` and `lc_emoji_picker lazy: true` render `data-lc-lazy-controller` where
+  they would render `data-controller`, and `import "lostcoords/ui"` adds the controller at the
+  first press, focus or change inside one, or at search's shortcut, holding that event until the
+  controller dispatches `<identifier>:connect`. `lc_controller_preload_tags` leaves these
+  controllers out of the page's list and renders one list for each, `data-lc-preload-after="use"`
+  and `data-lc-preload-controller`, which `import "lostcoords/ui"` asks for, all at once, only as
+  it starts, so its imports don't arrive one after another.
 - `lc_controller_preload_tags except: %w[map]` leaves those controllers out, for one that loads
   after the first paint on purpose. An app with its own controller loader passes
   `resolve: ->(identifier) { url }`, which returns the URL its loader imports for an identifier

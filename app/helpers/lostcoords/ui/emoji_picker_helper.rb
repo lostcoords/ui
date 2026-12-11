@@ -5,7 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-emoji-picker lc-emoji-picker-choice lc-emoji-picker-preview lc-emoji-picker-search lc-emoji-picker-tones],
       slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-empty emoji-picker-error emoji-picker-grid emoji-picker-loading emoji-picker-options emoji-picker-section emoji-picker-trigger],
-      variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker], events: %w[lc-emoji-picker:change]
+      attributes: %w[data-lc-lazy-controller], variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker], events: %w[lc-emoji-picker:change lc-emoji-picker:connect]
     option :name, "The form field's name", required: true
     option :label, "Names the group and the panel", required: true
     option :value, "The chosen emoji; with none, and no quick choices, the field is blank until one is picked"
@@ -17,6 +17,7 @@ module Lostcoords::Ui
     option :catalog_url, "Your own copy of the catalog; the engine serves one by default"
     option :trigger_attributes, "Attributes for the button that opens the panel", default: {}
     option :panel_attributes, "Attributes for the panel", default: {}
+    option :lazy, "Starts its controller on first use (data-lc-lazy-controller): the page fetches its code at the first press, focus or change inside it instead of with the page. For a page where nothing reaches the controller at load (an outlet reading or setting its value, a [data-controller~=lc-emoji-picker] selector)", [ false, true ]
     pattern "listbox"
     key "ArrowDown", "In the search field, moves to the first emoji; in the grid, to the emoji below"
     key %w[ArrowLeft ArrowRight], "Moves to the emoji before or after"
@@ -38,7 +39,7 @@ module Lostcoords::Ui
     # and looks like any other field. id: is the picker's; its panel is "<id>-panel". It dispatches
     # lc-emoji-picker:change with { value }, and its controller's value can be read and set.
     def lc_emoji_picker(**options)
-      EmojiPicker.parse(options) => [ { name:, label:, value:, quick:, recent:, recent_scope:, auto_submit:, size:, catalog_url:, trigger_attributes:, panel_attributes: }, attributes ]
+      EmojiPicker.parse(options) => [ { name:, label:, value:, quick:, recent:, recent_scope:, auto_submit:, size:, catalog_url:, trigger_attributes:, panel_attributes:, lazy: }, attributes ]
       lc_label!(name, :name)
       lc_label!(label, :label)
       catalog = EmojiCatalog
@@ -60,7 +61,7 @@ module Lostcoords::Ui
       trigger = tag.button((custom && selected.present? ? selected : "＋"), **lc_attributes(
         { type: "button", class: "lc-emoji-picker-choice", aria: { label: [ label, (selected_name if custom) ].compact.join(": "), haspopup: "dialog", controls: id, pressed: (custom && selected.present? if quick.any?) },
           data: { slot: "emoji-picker-trigger", label: label, default_label: "＋", lc_emoji_picker_target: "trigger" } }, trigger_attributes))
-      data = { slot: "emoji-picker", controller: "lc-emoji-picker", lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope }
+      data = { slot: "emoji-picker", controller: ("lc-emoji-picker" unless lazy), lc_lazy_controller: ("lc-emoji-picker" if lazy), lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope }
       tag.div(**lc_attributes({ class: "lc-emoji-picker", role: "group", aria: { label: label }, data: data }, attributes)) do
         safe_join([ *choices, other, trigger, lc_emoji_picker_panel(id, label, size, selected, selected_name, Array(recent).uniq, panel_attributes) ])
       end

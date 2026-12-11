@@ -796,6 +796,19 @@ const INTERACTIONS = [
     shown: (page) => page.getByRole("dialog", { name: "Search cafes", exact: true }),
     layouts: 1,
   },
+  // Search's controller starts on first use: the shortcut at load attaches it, is held until it
+  // connects, and then opens search. Its full-screen open measures the trigger and the bar for its
+  // morph, and the field's focus in the dialog just shown is the other forced layout.
+  {
+    name: "The search shortcut starts search's controller and opens it",
+    path: "components/search",
+    act: async (page) => {
+      const apple = await page.evaluate(() => document.documentElement.dataset.lcPlatform)
+      await page.keyboard.press(apple ? "Meta+k" : "Control+k")
+    },
+    shown: (page) => page.getByRole("dialog", { name: "Search documentation", exact: true }),
+    layouts: 2,
+  },
   // A toc with root: follows a panel's sections from its observers: the panel's scroll measures
   // nothing, and the mark and its bar move as they do on the page.
   {
