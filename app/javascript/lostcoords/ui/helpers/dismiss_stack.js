@@ -33,7 +33,8 @@ export function registerDismissable({
     // Back closes the top one, requestClose() its own.
     entry.cancel = (event) => {
       event.preventDefault()
-      closeEntry(event.isTrusted ? stack.at(-1) : entry)
+      const target = event.isTrusted ? topEntry() : entry
+      if (target) closeEntry(target)
     }
     element.addEventListener("cancel", entry.cancel)
     // A panel tied to its trigger in CSS scrolls with the page (data-lc-page-scrolls).
@@ -66,23 +67,36 @@ function unregister(entry) {
   document.dispatchEvent(new CustomEvent("lc:modalchange"))
 }
 
+// An overlay playing its exit where the browser can't transition one that has closed (Safari,
+// Firefox; helpers/top_layer.js): it stays open in its closed pose, and on the stack, until the exit
+// ends. It is gone as far as a person can tell, so nothing goes to it: not Escape, a press, Back,
+// a shortcut, a toast or a poll's pause.
+const leaving = (entry) => entry.element.hasAttribute("data-closing")
+
+// The last one opened that isn't leaving: the one Escape, Back or its backdrop closes.
+const topEntry = () => stack.findLast((entry) => !leaving(entry))
+
 // The top modal <dialog>, if any: the page is limited to it. Shortcuts and toasts stay inside it.
 // A dialog that has closed or left the page stays on the stack until its close event or its
 // removal is noticed, and is not it: a toast region moved into it would come straight back out and
-// move in again, forever.
-export function topModalElement() {
-  return (
-    stack.findLast((entry) => entry.modal && entry.element.open && entry.element.isConnected)
-      ?.element ??
-    [...document.querySelectorAll("dialog:modal")].at(-1) ??
-    null
+// move in again, forever. Nor is one leaving: until its exit ends, the page's shortcuts would do
+// nothing and ? would list none. inert: true counts a leaving one, which still makes the page
+// behind it inert, live regions included, until it closes.
+export function topModalElement({ inert = false } = {}) {
+  const modal = stack.findLast(
+    (entry) =>
+      entry.modal && entry.element.open && entry.element.isConnected && (inert || !leaving(entry)),
   )
+  const unregistered = inert ? "dialog:modal" : "dialog:modal:not([data-closing])"
+  return modal?.element ?? [...document.querySelectorAll(unregistered)].at(-1) ?? null
 }
 
+// Closes the top one that isn't leaving; returns whether there was one.
 export function closeTopDismissable(event) {
-  if (stack.length === 0) return false
+  const entry = topEntry()
+  if (!entry) return false
 
-  closeEntry(stack.at(-1), event)
+  closeEntry(entry, event)
   return true
 }
 
@@ -114,7 +128,8 @@ function dismissOnEscape(event) {
   if (event.isComposing || event.keyCode === 229) return
   if (clearSearchField(event)) return
 
-  closeTopDismissable(event)
+  // With only exits playing, Escape is the page's, as it is once they end.
+  if (!closeTopDismissable(event)) return
   event.preventDefault()
   event.stopImmediatePropagation()
 }
@@ -127,7 +142,7 @@ function clearSearchField(event) {
   const combobox =
     field.getAttribute("role") === "combobox" && field.getAttribute("aria-expanded") !== "true"
   if (field.type !== "search" && !combobox) return false
-  if (!stack.at(-1).element.contains(field)) return false
+  if (!topEntry()?.element.contains(field)) return false
 
   event.preventDefault()
   event.stopImmediatePropagation()
@@ -144,10 +159,11 @@ const outsideBox = (element, { clientX, clientY }) => {
 // A press outside closes every panel it is outside of, from the top down, as far as the first one
 // it is inside or the modal dialog they are in. The press goes on to whatever it landed on.
 function dismissOnPress(event) {
-  const top = stack.at(-1)
+  const top = topEntry()
   // The dialog element itself is its backdrop, or its own padding, which is inside its box.
-  pressedBackdrop = top.modal && event.target === top.element && outsideBox(top.element, event)
+  pressedBackdrop = top?.modal && event.target === top.element && outsideBox(top.element, event)
   for (const entry of stack.toReversed()) {
+    if (leaving(entry)) continue
     if (entry.modal || entry.element.contains(event.target)) break
     if (entry.outside) closeEntry(entry, event, { restore: false })
   }
@@ -157,10 +173,10 @@ function dismissOnPress(event) {
 // would land its click on the page underneath. The press must have started there too, so text
 // selected by dragging out of the dialog doesn't close it.
 function dismissOnBackdrop(event) {
-  const top = stack.at(-1)
+  const top = topEntry()
   if (
     pressedBackdrop &&
-    top.modal &&
+    top?.modal &&
     event.target === top.element &&
     outsideBox(top.element, event)
   )

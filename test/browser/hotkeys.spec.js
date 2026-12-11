@@ -147,6 +147,99 @@ test.describe("hotkeys", () => {
     await expect(bold(page)).toHaveAttribute("aria-pressed", "false")
   })
 
+  // Safari and Firefox hold a closing dialog open in its closed pose ([data-closing]) while its exit
+  // plays. The page is the one in reach by then: its hotkeys and ? work at once. The exit is slowed
+  // so each key lands during it, and each key notes whether it did.
+  test.describe("as a dialog's exit plays", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.evaluate(() => {
+        const style = document.createElement("style")
+        style.textContent = "dialog[data-closing] { transition-duration: 3s !important }"
+        document.head.append(style)
+        // Each key after an Escape: whether a dialog was playing its exit as it landed.
+        window.duringExit = null
+        window.addEventListener(
+          "keydown",
+          (event) => {
+            if (event.key === "Escape") window.duringExit = []
+            else window.duringExit?.push(document.querySelector("dialog[data-closing]") !== null)
+          },
+          true,
+        )
+      })
+    })
+    const exitsNatively = (page) => page.evaluate(() => CSS.supports("overlay", "auto"))
+    const keysLandedDuringExit = async (page) => {
+      if (await exitsNatively(page)) return
+      expect(await page.evaluate(() => window.duringExit)).toEqual([true])
+    }
+
+    test("the page's hotkeys fire", async ({ page }) => {
+      await page.keyboard.press("?")
+      await expect(dialog(page)).toBeVisible()
+      await settled(page)
+      await page.keyboard.press("Escape")
+      await page.keyboard.press("b")
+      await expect(bold(page)).toHaveAttribute("aria-pressed", "true")
+      await keysLandedDuringExit(page)
+    })
+
+    test("? opens the list", async ({ page }) => {
+      // A second lc_dialog, with no hotkeys of its own.
+      await page.evaluate(() => {
+        const host = document.querySelector("#lc-hotkeys").parentElement.cloneNode(true)
+        const other = host.querySelector("dialog")
+        other.id = "other-dialog"
+        other.removeAttribute("aria-labelledby")
+        other.setAttribute("aria-label", "Other")
+        other.querySelector("[data-slot=hotkeys-groups]").remove()
+        document.body.append(host)
+      })
+      const other = page.locator("dialog#other-dialog")
+      await page.waitForFunction(() =>
+        window.Stimulus.getControllerForElementAndIdentifier(
+          document.querySelector("#other-dialog"),
+          "lc-sheet",
+        ),
+      )
+      await page.evaluate(async () => {
+        const { openDialog } = await import("lostcoords/ui/helpers/dialog")
+        openDialog(document.querySelector("#other-dialog"))
+      })
+      await expect(other).toBeVisible()
+      await settled(page)
+      await page.keyboard.press("Escape")
+      await page.keyboard.press("?")
+      await expect(dialog(page)).toBeVisible()
+      await expect(dialog(page).getByText("Bold")).toBeVisible()
+      await keysLandedDuringExit(page)
+    })
+
+    test("the page's hotkeys fire as search fades, in every browser", async ({ page }) => {
+      const search = page.locator("dialog.lc-search")
+      await page.keyboard.press((await apple(page)) ? "Meta+k" : "Control+k")
+      await expect(search).toBeVisible()
+      await settled(page)
+      // Search fades with animations it starts on Escape; slowed once they have.
+      await page.evaluate(() =>
+        window.addEventListener(
+          "keydown",
+          (event) => {
+            if (event.key !== "Escape") return
+            setTimeout(() => {
+              for (const animation of document.getAnimations()) animation.updatePlaybackRate(0.05)
+            })
+          },
+          { capture: true, once: true },
+        ),
+      )
+      await page.keyboard.press("Escape")
+      await page.keyboard.press("b")
+      await expect(bold(page)).toHaveAttribute("aria-pressed", "true")
+      expect(await page.evaluate(() => window.duringExit)).toEqual([true])
+    })
+  })
+
   test("lc-hotkey:fire comes first and can keep the click from happening", async ({ page }) => {
     await page.evaluate(() => {
       document.addEventListener("lc-hotkey:fire", (event) => {

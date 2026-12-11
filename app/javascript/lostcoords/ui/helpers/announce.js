@@ -17,8 +17,9 @@ export function liveNode(politeness) {
     node.setAttribute("aria-atomic", "true")
     node.setAttribute("data-turbo-permanent", "")
   }
-  // A modal dialog makes the rest of the page inert, live regions included.
-  const parent = topModalElement() ?? document.body
+  // A modal dialog makes the rest of the page inert, live regions included, and so does one still
+  // open for its exit (Safari, Firefox) until it closes.
+  const parent = topModalElement({ inert: true }) ?? document.body
   if (node.parentElement !== parent) parent.append(node)
   return node
 }

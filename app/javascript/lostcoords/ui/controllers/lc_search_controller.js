@@ -152,6 +152,10 @@ export default class extends Controller {
   close() {
     if (!this.dialogTarget.open || this.closing) return
     this.closing = true
+    // Leaving, as a dialog playing its exit is (helpers/dismiss_stack): the page's shortcuts work
+    // while it fades, and a key typed then isn't typed into the query.
+    this.dialogTarget.setAttribute("data-closing", "")
+    if (this.dialogTarget.contains(document.activeElement)) document.activeElement.blur()
     this.fade()
     Promise.allSettled(this.animations.map((animation) => animation.finished)).then(() =>
       this.reset(),
@@ -162,7 +166,10 @@ export default class extends Controller {
   reset() {
     this.animations.forEach((animation) => animation.cancel())
     this.animations = []
-    if (this.hasDialogTarget) this.dialogTarget.close()
+    if (this.hasDialogTarget) {
+      this.dialogTarget.removeAttribute("data-closing")
+      this.dialogTarget.close()
+    }
     this.unregisterDialog?.()
     this.unregisterDialog = null
     this.closing = false
