@@ -215,6 +215,23 @@ test.describe("hotkeys", () => {
       await keysLandedDuringExit(page)
     })
 
+    // ? calls the list's own exit off: it stays open, listing the page's hotkeys, and Escape
+    // closes it again.
+    test("? opens the list again as it leaves", async ({ page }) => {
+      await page.keyboard.press("?")
+      await expect(dialog(page)).toBeVisible()
+      await settled(page)
+      await page.keyboard.press("Escape")
+      await page.keyboard.press("?")
+      await keysLandedDuringExit(page)
+      await expect(dialog(page)).not.toHaveAttribute("data-closing")
+      await settled(page)
+      await expect(dialog(page)).toBeVisible()
+      await expect(dialog(page).getByText("Bold")).toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(dialog(page)).toBeHidden()
+    })
+
     test("the page's hotkeys fire as search fades, in every browser", async ({ page }) => {
       const search = page.locator("dialog.lc-search")
       await page.keyboard.press((await apple(page)) ? "Meta+k" : "Control+k")

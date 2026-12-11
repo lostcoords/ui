@@ -11,7 +11,7 @@ import {
   side,
   zoomAt,
 } from "lostcoords/ui/helpers/crop"
-import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
+import { closeDialog, isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
 import { accepts, carriesFiles } from "lostcoords/ui/helpers/files"
 
 // A press of an arrow key moves the photo by this share of what shows; with Shift, five times as far.
@@ -139,7 +139,7 @@ export default class extends Controller {
     Object.assign(this.imageTarget.style, { width, height })
     this.imageTarget.src = url
     this.render()
-    if (!this.dialogTarget.open)
+    if (!isDialogOpen(this.dialogTarget))
       this.unregister = openDialog(this.dialogTarget, { close: () => this.cancel() })
     this.stageTarget.focus({ preventScroll: true })
   }

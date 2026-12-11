@@ -40,6 +40,9 @@ function exited(element) {
   return Promise.race([ended, timeUp]).then(() => {})
 }
 
+// Each overlay's exit playing now, so one called off can't end the next one early.
+const exits = new WeakMap()
+
 // Plays element's exit and settles once it has left the top layer. leave takes it out: hidePopover
 // or close. An overlay opened again meanwhile removes [data-closing], which calls the exit off.
 export function afterExit(element, leave) {
@@ -48,11 +51,15 @@ export function afterExit(element, leave) {
     return exited(element)
   }
 
+  const exit = {}
+  exits.set(element, exit)
   element.setAttribute("data-closing", "")
   // A refresh that morphs the page mid-exit would take the mark away, and the overlay would stay.
   const release = keepThroughMorph(element, ["data-closing"])
   return exited(element).then(() => {
     release()
+    if (exits.get(element) !== exit) return
+    exits.delete(element)
     if (!element.hasAttribute("data-closing")) return
     element.removeAttribute("data-closing")
     leave()

@@ -233,5 +233,75 @@ test.describe("exits", () => {
       )
       expect(exit).toEqual({ shown: true, exiting: true })
     })
+
+    // An overlay opened again as it leaves calls its exit off and stays, past the time the exit
+    // would have ended, then closes again through a whole exit of its own.
+    test.describe("an overlay opened again as it leaves", () => {
+      const pastExit = (page) =>
+        page.waitForFunction(() => performance.now() - window.reopenedAt > 600)
+      const state = (page, selector) =>
+        page.evaluate((selector) => {
+          const element = document.querySelector(selector)
+          return {
+            open: element.matches("[open], :popover-open"),
+            closing: element.hasAttribute("data-closing"),
+            opacity: getComputedStyle(element).opacity,
+          }
+        }, selector)
+      // Closes, opens again two frames into the exit, and notes when. how: the dialog's
+      // showModal(), openDialog, or the menu's controller.
+      const reopen = (page, selector, how) =>
+        page.evaluate(
+          ({ selector, how }) =>
+            new Promise((resolve) => {
+              const element = document.querySelector(selector)
+              const menu =
+                how === "menu" &&
+                window.Stimulus.getControllerForElementAndIdentifier(
+                  element.closest('[data-controller~="lc-menu"]'),
+                  "lc-menu",
+                )
+              menu ? menu.close() : element.close()
+              requestAnimationFrame(() =>
+                requestAnimationFrame(async () => {
+                  if (menu) menu.open()
+                  else if (how === "showModal()") element.showModal()
+                  else (await import("lostcoords/ui/helpers/dialog")).openDialog(element)
+                  window.reopenedAt = performance.now()
+                  resolve()
+                }),
+              )
+            }),
+          { selector, how },
+        )
+
+      for (const how of ["showModal()", "openDialog"]) {
+        test(`a dialog shown again with ${how} stays open`, async ({ page }) => {
+          await visit(page, "components/dialog")
+          await openSheet(page)
+          await reopen(page, sheet, how)
+          await pastExit(page)
+          await settled(page, sheet)
+          expect(await state(page, sheet)).toEqual({ open: true, closing: false, opacity: "1" })
+          await page.keyboard.press("Escape")
+          await expect.poll(() => isOpen(page)).toBe(false)
+        })
+      }
+
+      test("a menu opened again stays open", async ({ page }) => {
+        await visit(page, "components/menu")
+        const trigger = page.locator('[data-controller~="lc-menu"] button').first()
+        await trigger.click()
+        const panel = '[data-controller~="lc-menu"] [popover]'
+        await expect(page.locator(panel).first()).toBeVisible()
+        await settled(page)
+        await reopen(page, panel, "menu")
+        await pastExit(page)
+        await settled(page)
+        expect(await state(page, panel)).toEqual({ open: true, closing: false, opacity: "1" })
+        await page.keyboard.press("Escape")
+        await expect(page.locator(panel).first()).toBeHidden()
+      })
+    })
   })
 })

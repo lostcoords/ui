@@ -249,12 +249,15 @@ export default class extends Controller {
   }
 
   // Every way of closing goes through the exit: close(), requestClose(), Escape, the backdrop and
-  // a method=dialog form, which the browser would close at once.
+  // a method=dialog form, which the browser would close at once. showModal() as it plays calls the
+  // exit off, where the browser would leave it to finish.
   holdClose() {
     const dialog = this.element
-    const close = HTMLDialogElement.prototype.close
+    const { close, showModal } = HTMLDialogElement.prototype
     this.closeNow = (value) => close.call(dialog, value)
     dialog.close = (value) => this.exit(value)
+    dialog.showModal = () =>
+      this.exiting ? dialog.removeAttribute("data-closing") : showModal.call(dialog)
     dialog.requestClose = (value) => {
       const cancel = new Event("cancel", { cancelable: true })
       dialog.dispatchEvent(cancel)
@@ -273,9 +276,18 @@ export default class extends Controller {
   releaseClose() {
     delete this.element.close
     delete this.element.requestClose
+    delete this.element.showModal
     this.element.removeEventListener("submit", this.submitted)
-    if (this.exiting) this.closeNow(this.exiting.value)
-    this.exiting = null
+    if (this.exiting) {
+      this.element.removeAttribute("data-closing")
+      this.closeNow()
+    }
+  }
+
+  // Held open for its exit (Safari, Firefox): it has closed as far as anything but the screen can
+  // tell. Where the browser plays the exit itself, the dialog closes at once.
+  get exiting() {
+    return this.element.open && this.element.hasAttribute("data-closing")
   }
 
   // close fires once the exit ends; lc-sheet:exit tells a caller waiting on the answer now. First
@@ -286,15 +298,12 @@ export default class extends Controller {
     if (this.dispatch("beforeclose", { cancelable: true, detail: { value } }).defaultPrevented)
       return
 
-    const exiting = (this.exiting = { value })
     if (value !== undefined) dialog.returnValue = value
     this.dispatch("exit", { bubbles: false })
     this.settling = null
     dialog.style.transition = ""
     dialog.style.transform = ""
-    afterExit(dialog, () => this.closeNow(value)).then(() => {
-      if (this.exiting === exiting) this.exiting = null
-    })
+    afterExit(dialog, () => this.closeNow(value))
   }
 
   detents() {

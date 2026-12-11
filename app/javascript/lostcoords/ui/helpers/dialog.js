@@ -29,13 +29,19 @@ export function openDialog(dialog, { anchor = null, ...options } = {}) {
   return registerDialog(dialog, { opener, ...options })
 }
 
+// Open, and not playing its exit: one Safari or Firefox holds open in its closed pose for its exit
+// ([data-closing], helpers/top_layer) is gone as far as a person can tell, and showDialog opens it
+// again.
+export const isDialogOpen = (dialog) => dialog.open && !dialog.hasAttribute("data-closing")
+
 // Shows a modal <dialog> with focus on the dialog itself rather than its first control: a close
 // button would draw the focus ring after a tap that focused nothing, and a first field would raise
 // a phone's keyboard. A control marked autofocus still takes focus, and Tab reaches every control.
+// A dialog playing its exit calls it off and comes back from where it was.
 export function showDialog(dialog) {
-  if (dialog.open) return
+  if (isDialogOpen(dialog)) return
   dialog.removeAttribute("data-closing")
-  dialog.showModal()
+  if (!dialog.open) dialog.showModal()
   if (dialog.querySelector("[autofocus]")) return
   if (!dialog.hasAttribute("tabindex")) dialog.tabIndex = -1
   dialog.focus({ preventScroll: true })

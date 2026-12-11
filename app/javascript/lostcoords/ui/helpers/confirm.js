@@ -1,4 +1,4 @@
-import { openDialog } from "lostcoords/ui/helpers/dialog"
+import { isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
 
 const DIALOG_ID = "lc-confirm"
 const SHEET = "lc-sheet"
@@ -38,7 +38,7 @@ export function ask(
 ) {
   const dialog = document.getElementById(DIALOG_ID)
   if (!dialog) return Promise.resolve(window.confirm(message))
-  if (dialog.open) return Promise.resolve(false)
+  if (isDialogOpen(dialog)) return Promise.resolve(false)
   attachSheet(dialog)
 
   dialog.querySelector("[data-slot=confirm-dialog-message]").textContent = message

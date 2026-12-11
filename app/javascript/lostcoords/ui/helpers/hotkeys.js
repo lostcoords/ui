@@ -1,4 +1,4 @@
-import { openDialog } from "lostcoords/ui/helpers/dialog"
+import { isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import {
@@ -225,7 +225,7 @@ function fill(dialog, groups) {
 // a button with data-lc-hotkeys-open opens it. Returns whether it opened.
 export function showHotkeys({ unlessEmpty = false } = {}) {
   const dialog = document.getElementById(DIALOG_ID)
-  if (!dialog || dialog.open) return false
+  if (!dialog || isDialogOpen(dialog)) return false
   const groups = shortcutGroups(topModalElement(), dialog)
   if (unlessEmpty && groups.length === 0) return false
 
