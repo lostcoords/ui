@@ -13,172 +13,31 @@
 // The docs' Performance guide (/performance) explains each rule these hold. To see where a cost comes from, run one test
 // with --trace on and open the trace, or use the perf-pass harness for times.
 import { readdirSync } from "node:fs"
+// The trace reader and the page checks ship with the gem for an app's own pages, and the kit holds
+// its pages to the same ones.
+import {
+  assertPageWork,
+  waitForFrames as frames,
+  traceWork as work,
+} from "../../lib/lostcoords/ui/test/work_budget.mjs"
 import { COMPONENT_PAGES, expect, ready, settled, test, visit } from "./support.js"
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chromium's trace counts the work")
-
-const CATEGORIES = [
-  "devtools.timeline",
-  "disabled-by-default-devtools.timeline",
-  "disabled-by-default-devtools.timeline.stack",
-]
-const KIT_MODULE = /\/assets\/lostcoords\/ui\//
-
-// The restyles and layouts on the page's main thread while action runs.
-async function work(page, action) {
-  const browser = page.context().browser()
-  await browser.startTracing(page, { categories: CATEGORIES })
-  let trace
-  try {
-    await action()
-  } finally {
-    trace = await browser.stopTracing()
-  }
-  const events = JSON.parse(trace.toString()).traceEvents
-  const frames = events.find((event) => event.name === "TracingStartedInBrowser").args.data.frames
-  const pid = frames.find((frame) => frame.url === page.url())?.processId
-  const thread = events.find(
-    (event) =>
-      event.ph === "M" &&
-      event.name === "thread_name" &&
-      event.args.name === "CrRendererMain" &&
-      (pid === undefined || event.pid === pid),
-  )
-  const entry = (event) => {
-    const stack = event.args.beginData?.stackTrace ?? []
-    return {
-      elements: event.args.elementCount ?? 0,
-      forced: stack.length > 0,
-      kit: stack.some((frame) => KIT_MODULE.test(frame.url)),
-      where: stack.map(
-        (frame) => `${frame.functionName || "(anonymous)"} ${frame.url.split("/").pop()}`,
-      )[0],
-    }
-  }
-  const mine = events.filter((event) => event.pid === thread.pid && event.tid === thread.tid)
-  return {
-    restyles: mine.filter((event) => event.name === "UpdateLayoutTree").map(entry),
-    layouts: mine.filter((event) => event.name === "Layout").map(entry),
-  }
-}
 
 const kitForced = (entries) => entries.filter((entry) => entry.forced && entry.kit)
 const describe = (entries) =>
   JSON.stringify(entries.map(({ elements, where }) => ({ elements, where })))
 
-// Waits until the page has drawn count frames.
-const frames = (page, count) =>
-  page.evaluate(
-    (count) =>
-      new Promise((done) => {
-        let left = count
-        const tick = () => (--left ? requestAnimationFrame(tick) : done())
-        requestAnimationFrame(tick)
-      }),
-    count,
-  )
-
 // A node added to a page is restyled with its parent, and nothing else. A :has() on the root, an
 // unkeyed rule over a sibling (#panel ~ *) or an inherited variable that a change resets reaches
 // hundreds of elements instead (0.20.1 restyled 439 on the nav list page, which has a dock).
 const NEW_NODE_BUDGET = 10
-// Each adds its node, reads a style from it (the restyle that counts), and takes it away again.
-const PROBES = {
-  "an empty div in main": () => {
-    const node = document.createElement("div")
-    document.querySelector("main").append(node)
-    getComputedStyle(node).color
-    node.remove()
-  },
-  // What a Turbo stream appends: an element with classes.
-  "a list item with classes in main": () => {
-    const node = document.createElement("div")
-    node.className = "probe-item flex gap-2"
-    node.textContent = "Probe"
-    document.querySelector("main").append(node)
-    getComputedStyle(node).color
-    node.remove()
-  },
-  "an element in main hidden and shown": () => {
-    const node = document.querySelector("main > *")
-    node.hidden = !node.hidden
-    getComputedStyle(node).color
-    node.hidden = !node.hidden
-    getComputedStyle(node).color
-  },
-  "an empty div at the end of the body": () => {
-    const node = document.createElement("div")
-    document.body.append(node)
-    getComputedStyle(node).color
-    node.remove()
-  },
-  // The attributes the kit's own :has() rules ask about.
-  "a current link and an open button in main": () => {
-    const node = document.createElement("div")
-    node.innerHTML =
-      '<a href="#probe" data-slot="nav-link" aria-current="page">Probe</a><button type="button" data-slot="button" aria-expanded="true">Probe</button>'
-    document.querySelector("main").append(node)
-    getComputedStyle(node.lastChild).color
-    node.remove()
-  },
-}
-
-// A page at rest restyles only what it animates (a spinner, a skeleton), and with nothing animating
-// it restyles in almost no frame. A requestAnimationFrame loop, a timer that writes a style or a
-// variable that an animation sets on a container restyles more, in every frame.
-const AT_REST_FRAMES = 30
-const AT_REST_BUDGET = 5
-
-// Each probe's node restyles only itself, and the page at rest only what it animates.
-async function probeAndRest(page) {
-  // Spinners and skeletons never settle: their animations run as long as they're shown. A main
-  // thread animation (an off-screen skeleton's pulse) is restyled in each frame, and in a probe's
-  // restyle when it falls due: the probes run with them held, and the page at rest counts them.
-  await frames(page, 10)
-  await page.evaluate(() => {
-    window.lcHeld = document
-      .getAnimations()
-      .filter((animation) => animation.playState === "running")
-      .filter(
-        (animation) => !(window.ScrollTimeline && animation.timeline instanceof ScrollTimeline),
-      )
-    for (const animation of window.lcHeld) animation.pause()
-  })
-  await frames(page, 2)
-
-  for (const [name, probe] of Object.entries(PROBES)) {
-    const { restyles } = await work(page, () => page.evaluate(probe))
-    const largest = Math.max(
-      0,
-      ...restyles.filter((entry) => entry.forced).map((entry) => entry.elements),
-    )
-    expect(largest, `${name} restyled ${largest} elements`).toBeLessThanOrEqual(NEW_NODE_BUDGET)
-  }
-  await page.evaluate(() => {
-    for (const animation of window.lcHeld) animation.play()
-  })
-  await frames(page, 2)
-
-  const animated = await page.evaluate(
-    () =>
-      new Set(
-        document
-          .getAnimations()
-          .filter((animation) => animation.playState === "running")
-          .filter(
-            (animation) => !(window.ScrollTimeline && animation.timeline instanceof ScrollTimeline),
-          )
-          .map((animation) => animation.effect.target)
-          .filter((target) => target.checkVisibility()),
-      ).size,
-  )
-  const { restyles } = await work(page, () => frames(page, AT_REST_FRAMES))
-  const busy = restyles.filter((entry) => entry.elements > animated)
-  expect(
-    busy.length,
-    `${AT_REST_FRAMES} frames at rest, with ${animated} elements animating, restyled: ${describe(busy)}`,
-  ).toBeLessThanOrEqual(animated ? 0 : AT_REST_BUDGET)
-}
+// assertPageWork's probes add their node and read a style from it: each restyles at most
+// NEW_NODE_BUDGET elements. A page at rest restyles only what it animates (a spinner, a skeleton),
+// and with nothing animating it restyles in almost no frame. A requestAnimationFrame loop, a timer
+// that writes a style or a variable that an animation sets on a container restyles more, in every
+// frame.
+const probeAndRest = (page) => assertPageWork(page, { newNode: NEW_NODE_BUDGET })
 
 test.describe("a component page", () => {
   for (const path of COMPONENT_PAGES) {

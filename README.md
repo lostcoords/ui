@@ -1266,6 +1266,82 @@ each with its reason, from `config.lostcoords_ui.stylesheet_allow = { "::selecti
 rule is gone, or it gives Chromium a key now) is a finding too, so the list can only shrink. The [Performance guide](https://ui.lostcoords.com/performance#check-your-app)
 explains each finding.
 
+A plain Ruby script, such as a `bin/house-rules` that boots no Rails app, calls the check itself.
+With no app booted, `for_app` builds a copy of the entry with absolute paths and the kit's
+stylesheet in place of the generated `builds/tailwind/lostcoords_ui.css`. It writes nothing into the
+app, and `allow:` defaults to none:
+
+```ruby
+require "bundler/setup"
+require "lostcoords/ui/stylesheet_check"
+
+findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Dir.pwd, allow: { "::selection" => "why" }).findings
+abort findings.join("\n") if findings.any?
+```
+
+## Check your pages' work
+
+The kit's work budgets also ship for an app's own pages. They read Chromium's trace and count
+work, not time, so they give the same answer on any machine:
+
+- `assertPageWork(page)` / `assert_lc_page_work` adds a node to the page in five ways and fails when
+  one restyles more than 10 elements (`newNode:` / `new_node:`). Then it watches 30 frames and fails
+  when the page restyles in more than 5 while nothing animates, or restyles more than what animates.
+- `assertWork(page, action, { layouts, restyled })` / `assert_lc_work(layouts:, restyled:) { … }`
+  fails when the action's scripts force more layouts than `layouts` (0 by default), or a restyle
+  reaches more than `restyled` elements. It returns what it traced.
+- `traceWork(page, action)` / `lc_trace_work { … }` returns the restyles and layouts, for checks of
+  your own.
+
+A forced layout is the kit's when the script that read the layout runs through `/lostcoords/ui/`,
+and the app's when it runs through any other script of the page (`app:` takes a RegExp, or a
+function or proc of the script's URL, to say otherwise). Turbo's and Stimulus's own count for
+neither. A failure names the read, and what made the work due:
+
+```
+Over the work budget on http://127.0.0.1:3000/groups/1:
+- forced 1 layout, over the budget of 0:
+  - the app's measure (controllers/filter_controller.js:31) read the layout after <main id='main'>: Inline CSS style declaration was mutated, by the app's measure (controllers/filter_controller.js:30)
+```
+
+With Playwright Test, import `lib/lostcoords/ui/test/work_budget.mjs` from the installed gem. It
+imports nothing itself:
+
+```js
+import { execFileSync } from "node:child_process"
+
+const gem = execFileSync("bundle", ["info", "--path", "lostcoords-ui"]).toString().trim()
+const { assertPageWork, assertWork } = await import(`${gem}/lib/lostcoords/ui/test/work_budget.mjs`)
+
+test("filtering forces no layout", async ({ page }) => {
+  await page.goto("/groups/1")
+  await assertPageWork(page)
+  await assertWork(page, () => page.getByRole("button", { name: "Filter" }).click(), { layouts: 0 })
+})
+```
+
+With Capybara and `capybara-playwright-driver`, include the Ruby assertions, which run the same
+checks (`playwright:` takes a playwright-ruby-client page outside Capybara). In WebKit or Firefox
+they skip the test, so keep budgets in tests of their own. Selenium can't read Chromium's trace: an
+app whose system tests use Selenium runs the budgets from a Playwright suite.
+
+```ruby
+require "lostcoords/ui/test/work_assertions"
+
+class WorkBudgetTest < ApplicationSystemTestCase
+  include Lostcoords::Ui::Test::WorkAssertions
+
+  test "filtering forces no layout" do
+    visit group_path(groups(:trip))
+    assert_lc_page_work
+    assert_lc_work(layouts: 0, restyled: 50) do
+      click_on "Filter"
+      assert_text "3 expenses"
+    end
+  end
+end
+```
+
 ## Load a page's modules at once
 
 A browser learns of a module's imports only once the module has arrived, and the kit's helpers

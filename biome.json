@@ -10,6 +10,7 @@
       "app/javascript/**/*.js",
       "test/dummy/app/javascript/**/*.js",
       "test/browser/**/*.js",
+      "lib/**/*.mjs",
       "**/*.json",
       "!node_modules",
       "!test/dummy/tmp",

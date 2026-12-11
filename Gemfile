@@ -22,3 +22,9 @@ group :development, :test do
   gem "bundler-audit", require: false
   gem "rubocop-rails-omakase", require: false
 end
+
+# The Capybara variant of the work budgets (lostcoords/ui/test/work_assertions), which
+# test/browser/work_budget.spec.js runs against the docs export.
+group :test do
+  gem "playwright-ruby-client", "~> 1.64", require: false
+end

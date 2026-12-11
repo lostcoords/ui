@@ -99,6 +99,61 @@ module DocsPerformance
     end
   RUBY
 
+  CHECK_PLAIN_RUBY = <<~RUBY.strip.freeze
+    # bin/house-rules: plain Ruby, no Rails app booted. It builds a copy of the entry and writes
+    # nothing into the app.
+    require "bundler/setup"
+    require "lostcoords/ui/stylesheet_check"
+
+    allow = { "::selection" => "the selection colour has to name every element" }
+    findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Dir.pwd, allow:).findings
+    abort findings.join("\\n") if findings.any?
+  RUBY
+
+  WORK_PLAYWRIGHT = <<~JS.strip.freeze
+    // e2e/work.spec.mjs, for Playwright Test in Chromium
+    import { execFileSync } from "node:child_process"
+    import { test } from "@playwright/test"
+
+    const gem = execFileSync("bundle", ["info", "--path", "lostcoords-ui"]).toString().trim()
+    const { assertPageWork, assertWork } = await import(`${gem}/lib/lostcoords/ui/test/work_budget.mjs`)
+
+    test("the group page stays at rest, and filtering forces no layout", async ({ page }) => {
+      await page.goto("/groups/1")
+      await assertPageWork(page)
+      await assertWork(page, async () => {
+        await page.getByRole("button", { name: "Filter" }).click()
+        await page.getByText("3 expenses").waitFor()
+      }, { layouts: 0, restyled: 50 })
+    })
+  JS
+
+  WORK_CAPYBARA = <<~RUBY.strip.freeze
+    # test/system/work_budget_test.rb, for Capybara with capybara-playwright-driver
+    require "application_system_test_case"
+    require "lostcoords/ui/test/work_assertions"
+
+    class WorkBudgetTest < ApplicationSystemTestCase
+      include Lostcoords::Ui::Test::WorkAssertions
+
+      test "the group page stays at rest, and filtering forces no layout" do
+        visit group_path(groups(:trip))
+        assert_lc_page_work
+        assert_lc_work(layouts: 0, restyled: 50) do
+          click_on "Filter"
+          assert_text "3 expenses"
+        end
+      end
+    end
+  RUBY
+
+  WORK_FAILURE = <<~TEXT.strip.freeze
+    Over the work budget on http://127.0.0.1:3000/groups/1:
+    - the page at rest restyled in 30 of 30 frames, over the budget of 5, up to 1677 elements at once: <body class='antialiased'>: Inline CSS style declaration was mutated, by the app's tick (controllers/clock_controller.js:12)
+    - forced 1 layout, over the budget of 0:
+      - the app's measure (controllers/filter_controller.js:31) read the layout after <main id='main'>: Inline CSS style declaration was mutated, by the app's measure (controllers/filter_controller.js:30)
+  TEXT
+
   CHECK_ALLOW = <<~RUBY.strip.freeze
     # config/application.rb: each selector, as it reads in the built stylesheet, with why it stays.
     config.lostcoords_ui.stylesheet_allow = {

@@ -102,6 +102,10 @@
       <code>bin/rails lostcoords_ui:check_stylesheet</code> prints the same findings and exits with an error when there are any, for a script or a CI step. Set <code>STYLESHEET=app/assets/builds/tailwind.css</code> to read a built stylesheet. A rule that has to stay goes in the allowlist with its reason; the test and the task both read it.
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::CHECK_ALLOW, language: :ruby, id: "performance-check-allow", label: "Allowed rules" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A script in plain Ruby, such as a <code>bin/house-rules</code> that boots no Rails app, runs the same check with <code>StylesheetCheck.for_app</code>. With no app booted, it builds a copy of <code>application.css</code> whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. <code>allow:</code> then defaults to none.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::CHECK_PLAIN_RUBY, language: :ruby, id: "performance-check-plain-ruby", label: "Without Rails" %>
     <%= lc_description_list do |list| %>
       <%= list.item "No key" do %>The last part of the rule names no class, id, attribute or element, so Chromium tries it on every element in every restyle. Write a plain selector list, put a class on the element, or use <code>gap</code> instead of <code>space-*</code> and <code>divide-*</code>.<% end %>
       <%= list.item "A :has() on the root" do %>Chromium checks it again across the page whenever an element it names changes anywhere. Set an attribute on <code>&lt;html&gt;</code> from the script, or keep the argument to a fixed depth, such as <code>html:has(&gt; body &gt; dialog[open])</code>.<% end %>
@@ -111,6 +115,21 @@
     <%= lc_text size: :small, tone: :muted do %>
       Chromium's own notes explain how it <%= lc_link "matches rules to elements", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-calculation.md" %> and <%= lc_link "decides what a change restyles", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-invalidation.md" %>.
     <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit's work budgets ship with the gem too, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements, then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A forced layout is the kit's when the script that read the layout runs through the kit's modules, and your app's when it runs through any other script of the page. Layouts that only Turbo or Stimulus force count for neither. A failure names the read and what made the work due: an inline style or attribute a script wrote, or a <code>:has()</code> an element matched.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::WORK_FAILURE, language: :text, id: "performance-work-failure", label: "A failure" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With Playwright Test, import the module from the installed gem. It imports nothing itself and uses only the page you give it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::WORK_PLAYWRIGHT, language: :javascript, id: "performance-work-playwright", label: "Work budgets in Playwright" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With Capybara and <code>capybara-playwright-driver</code>, include the Ruby assertions, which run the same checks. In WebKit or Firefox they skip the test, so keep budgets in tests of their own. Selenium can't read Chromium's trace. If your system tests use Selenium, put the budgets in a Playwright suite.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::WORK_CAPYBARA, language: :ruby, id: "performance-work-capybara", label: "Work budgets in a system test" %>
   <% end %>
 
   <%= lc_section title: "Measure your own pages", id: "measure", anchor: true do %>
