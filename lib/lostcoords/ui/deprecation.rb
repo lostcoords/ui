@@ -7,8 +7,8 @@ module Lostcoords::Ui
   #
   # A component deprecates an option, or one of its values, beside the ones it has removed:
   #
-  #   deprecated :size, "use size: :sm", "0.23.0", value: :xs   # warns, and still works
-  #   removed :size, "use size: :sm", "0.23.0", value: :xs      # raises, from 0.23.0
+  #   deprecated :size, "use size: :sm", "0.24.0", value: :xs   # warns, and still works
+  #   removed :size, "use size: :sm", "0.24.0", value: :xs      # raises, from 0.24.0
   #
   # Contract.to_h lists each deprecation, and a test fails once the version reaches the release
   # that removes it, so the line turns into a removed line then.
@@ -38,7 +38,7 @@ module Lostcoords::Ui
     def deprecator = @deprecator ||= ActiveSupport::Deprecation.new(next_breaking(VERSION), "lostcoords-ui")
   end
 
-  # "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.23.0; use size: :sm"
+  # "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.24.0; use size: :sm"
   def self.deprecate(what, removed_in, instead)
     Deprecation.deprecator.warn("#{what} is deprecated and will be removed in lostcoords-ui #{removed_in}; #{instead}")
   end

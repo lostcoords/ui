@@ -8,7 +8,7 @@ module Lostcoords::Ui
   #     option :size, "Height and padding", %i[md sm lg]
   #     flag :block, "Fills the width of its row"
   #     removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
-  #     deprecated :size, "use size: :sm", "0.23.0", value: :xs   # warns until 0.23.0 removes it
+  #     deprecated :size, "use size: :sm", "0.24.0", value: :xs   # warns until 0.24.0 removes it
   #   end
   #
   #   options, attributes = Button.parse(options)   # options checked and defaulted; the rest are HTML

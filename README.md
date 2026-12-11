@@ -39,7 +39,7 @@ rather than the version of iOS it runs on, so neither list turns it away on iOS 
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.22.0"
+gem "lostcoords-ui", "~> 0.23.0"
 ```
 
 ```css
@@ -1271,14 +1271,14 @@ of them published is gone without that bump. Before a release removes an option,
 A component declares
 
 ```ruby
-deprecated :size, "use size: :sm", "0.23.0", value: :xs   # works, and warns
+deprecated :size, "use size: :sm", "0.24.0", value: :xs   # works, and warns
 ```
 
 and, with that line in `lc_button`'s component, `size: :xs` warns "lc_button size: :xs is
-deprecated and will be removed in lostcoords-ui 0.23.0; use size: :sm" through
+deprecated and will be removed in lostcoords-ui 0.24.0; use size: :sm" through
 `Rails.application.deprecators[:lostcoords_ui]`, so an app's `config.active_support.deprecation`
 setting (`:raise` in tests, say) applies to it. The contract lists each one under `deprecations`
-(none yet). In the release it names, the line becomes `removed :size, "use size: :sm", "0.23.0",
+(none yet). In the release it names, the line becomes `removed :size, "use size: :sm", "0.24.0",
 value: :xs`, and the option raises with that message.
 
 ## JavaScript API

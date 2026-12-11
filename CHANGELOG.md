@@ -2,6 +2,193 @@
 
 Every release, newest first. A breaking change is listed with its migration.
 
+## 0.23.0
+
+What sagyocafe, wariwari and shirabe asked for when they moved to 0.22.0: about 80 requests and 25
+bugs from their reviews, in one release. Each app can now delete code it wrote by hand: the
+avatar editor, the modal frame, the theme script, the snap sheet, polling with backoff, the selector
+scanner. Nothing 0.22.0 published is removed.
+
+### Upgrade
+
+- **View transitions run only when something is named.** `lc_view_transition_meta_tag` used to
+  cross-fade every visit; now a visit with no `data-lc-transition-name` element on screen has no
+  transition (a transition held `turbo:load` back, about 4 s a visit in shirabe's WebKit tests). To
+  keep a cross-fade on every visit, pass `crossfade: true`.
+- **Turbo form submissions send an `Idempotency-Key` header** (every method but GET). A server that
+  ignores it sees no difference; see "Save once" in the Requests guide to use it.
+  `data-lc-idempotency="false"` on a form sends none.
+- **`motion-safe:` and `motion-reduce:` also follow `html[data-motion="reduced"|"none"]`**, besides
+  the device's setting. An app that already sets `data-motion` for its own CSS now drives the kit's
+  motion with it.
+- **`reportRequestFailure(element, { kind, status, url, retry })`** is the public way to report an
+  app's own failed request. `showRequestToast` still works but isn't in the contract.
+- **`lc_confirm_dialog` loads the dialog and sheet code when a confirm first opens**, not on every
+  page. Nothing to change.
+- **The gem's JavaScript has no comments.** Read the source on GitHub for them.
+- **Two speedups are opt-in, because they change the markup an app's own code may find:**
+  - `config.lostcoords_ui.delegated_panels = true` runs every `lc_menu`, `lc_popover`,
+    `lc_split_button` and dock menu from one set of document listeners, with no Stimulus controller
+    each. Before turning it on, move `getControllerForElementAndIdentifier(host, "lc-menu")` (or
+    `"lc-popover"`) and anything waiting for those controllers to `panelFor(element)` from
+    `lostcoords/ui/helpers/panels`, which works with the setting off too; or keep the controller on one
+    host with `wrapper_attributes: { data: { controller: "lc-menu" } }`.
+  - `lazy: true` on `lc_search` and `lc_emoji_picker` starts their controllers on first use (14 KB
+    gzipped less at load on the docs' emoji page). Leave it off where an outlet or a selector reaches
+    the controller at load.
+- **A skeleton outside a card is slightly darker:** it takes `--lc-field-fill`, so it shows in a dialog
+  or sheet whose fill is `--muted`.
+
+### Dialogs, sheets and requests
+
+- **Modal frames.** `lc_modal_frame` is the layout's frame for dialogs a link loads over any page. It
+  starts loading as the link is pressed and keeps Turbo's hover prefetch, with its cached failures,
+  off those links. A dialog that arrives `open:` leaves only a frame it is all the contents of
+  (`keep_in_frame:` keeps it there). It takes `page_url:` as the address on a visit of its own, so a
+  save's refresh morphs. It plays its exit before a stream empties it, survives a refresh morph and
+  hands focus back to the first step's opener. A form's own `registerDialog` close decides for Escape,
+  the backdrop, a swipe and the ✕. `side: :start`/`:end` makes a dialog or sheet a full-height drawer.
+- **A dialog playing its exit no longer holds the page** (Safari and Firefox keep it open in its
+  closed pose until the exit ends). Hotkeys and `?` work at once; Escape, Back and the backdrop go to
+  whatever is under it; toasts and polling don't treat it as the open modal. A dialog opened again as it
+  leaves stays open: `?` right after closing the hotkeys list, `openDialog`, `showDialog`, `showModal()`
+  on a sheet, a second confirm, a new photo picked as the crop closes.
+- **Menus and popovers** (in either mode): a menu opened by keyboard focuses the first item that
+  arrives after it opened, and an `lc_lazy_frame` in a menu sits on the menu's columns with item-shaped
+  skeleton lines, so a menu can load its items as it first opens. `panelFor(element)` gives the menu or
+  popover around an element, with `open()`, `close()`, `toggle()` and `isOpen`.
+- **Requests.** A form or frame that left the page while its request ran still gets the failure
+  toast, without Retry. A 429 with no page of the app's own says to wait. A frame answered without
+  the frame visits that page (a sign-in redirect, a 404). A stream update of the toast region keeps
+  the request toasts. After no answer or a 5xx, the form's next submission (Retry, or Save pressed
+  again) goes under the same `Idempotency-Key` while nothing in it changed, so a server that honours
+  the key saves a create once.
+- **Changes a failure can't lose.** An autosubmit form sends the same change again after a save that
+  failed (it counted as sent). Retry on an optimistic form puts back the change it took back and resends
+  it under the same key; it used to resend the rolled-back values. An optimistic form also puts back
+  text, number and range fields. `warn_unsaved` asks on Back and Forward too.
+- A request toast leaves with the form or frame it would retry; `lc-request:failed` carries `form`; a
+  failure the region reports leaves no unhandled "Failed to fetch" rejection; the request-toast template
+  is 41% smaller.
+- **Toasts.** A toast that arrives by a same-page refresh while the previous one fades out shows, is
+  announced and runs its own clock; the morph reused the leaving toast and the new one went with it.
+  `lc_toast undo_params:` sends parameters with the undo, and `available_at:` counts a wait of a
+  minute or more as m:ss.
+- **Snap sheet.** `lc_snap_sheet` builds the sheet with its handle and body, and its stylesheet ships
+  in the kit. It is a sheet below `until: :sm`, `:md` or `:lg` (or at every width with `until: false`)
+  and your own frame above, with `lc-as-sheet:` for your utilities while it is one. A `settle` action
+  takes its rest from a param and, with a `from` param, moves only from those rests. Only a Tab into
+  its body opens it. A refresh keeps the visitor's rest, and a visit starts the new sheet where the old
+  one was. `helpers/snap_sheet` publishes `isDrawnAsSheet` and `restingHeight`, and `helpers/drag`
+  publishes `trackDrag`, `rubberBand`, `nearest`, `project` and `pace`.
+
+### Forms
+
+- **Avatar upload.** `lc_avatar_upload` takes `trigger: :badge`, a camera badge on the avatar that
+  opens a Change photo and Remove photo menu while there is a photo (`remove_confirm:` asks first), or
+  `trigger: false` for your own trigger. Without a photo it shows `initials:` on `color:`, and a block
+  can replace the avatar. Colour swatches fill it through `lc-avatar-upload#color`, and
+  `initials_from:` makes the initials follow a name field, with `lc-avatar-upload:initials` for an
+  app's own rule. `rotate: true` adds quarter turns and straightening, and the crop has zoom buttons.
+  The input's `change` fires only once the crop is in it, so a form that saves on change saves the
+  crop.
+- **Autosubmit and unsaved changes.** `auto_submit: :change` saves a text field when it's left or on
+  Enter, never half-typed, and `auto_submit: :connect` sends a form once as it arrives (not on Back). A
+  `change` event from a custom control's hidden field submits and counts as an unsaved change, and
+  `form.hidden_field track: true` or `data-lc-value` brings it back from a draft. `warn_unsaved:` asks
+  before a dialog or sheet closes with changes (`lc-sheet:beforeclose`), and Discard puts the form
+  back. A GET submit is no longer a save.
+- **Form steps** (`lc_form_steps`, with `lc_stepper`) skip disabled steps and `skip_if:`, echo answers with `steps.echo`, dispatch
+  `lc-form-steps:shown`/`:left`, honour `data-lc-step-enter`, and leave Safari's IME Enter alone.
+- `lc-combobox:change` carries `option` and `data`.
+
+### Theme, motion and view transitions
+
+- `lc_theme_script` takes `default:`, `force:` (a page's own theme, kept and dropped across Turbo
+  visits) and `dark_reader: true`. `lc_theme_switcher variant: :toggle` is one icon button,
+  `aria-pressed` while dark, and `variant: :switch` a switch row in an `lc_menu`.
+  `lc_theme_color_meta_tag` gives one `theme-color` that follows the page's background. A server can
+  render `data-theme="system"` with no script.
+- Images marked `data-lc-theme-asset` start loading on a pointer over a switcher and hold a switch
+  until they decode, one second at most, so a lazy dark logo is never blank.
+- View transitions name only elements wholly inside their scrollers, and
+  `data-lc-transition-pressed-only` names only the pressed link. `html[data-motion]` drives
+  `prefersReducedMotion()`, view transitions and the duration tokens too.
+
+### Lists, search and navigation
+
+- **Infinite scroll** takes an answer that is only the list, with stream actions, ends on an empty
+  answer, and adds `start: :manual` and `page_param:`. A controller asks `lc_infinite_scroll_page?(id)`
+  instead of matching the frame's name.
+- **Polling** stops when an answer leaves out its `data-lc-poll` marker, backs off up to 16 times
+  after failures, and follows a redirect to a visit.
+- **Reorder** sends its order from a form of its own (`url:`), takes rows of your own
+  (`list.handle`), and lays chips along a line (`orientation: :horizontal`), nested in another list's
+  rows.
+- **Table** offers every matching row (`select_all matching:`), sorts a column one way
+  (`direction:`), and takes `scroll_attributes:`.
+- **Tables** take group-title rows: a `<th scope="rowgroup" colspan>` row, with no rule under it.
+- **Lazy frames:** the last skeleton line stops at 60% as intended, `error_attributes:` pads the
+  failure row, and a lazy frame or infinite list whose request gets no answer leaves no unhandled
+  rejection.
+- **Search** shows results that arrive after it opens (they stayed hidden), keeps focus when an answer
+  replaces the row in focus, opens as a dropdown with `anchored: true`, and with
+  `history_items: :results` remembers the results opened.
+- **Search no longer shows the word "false"** above its results when `history:` isn't given (0.22.0).
+- **Table of contents** follows sections in any scroller with `root:`, follows links added later,
+  moves focus to a pressed link's section, and marks a stuck sticky toc `data-lc-stuck`.
+- **Carousel** takes `start:`, `dots: false` and `counter: true`, moves with the arrow keys, makes
+  slides out of view inert, and opens at a slide from a thumbnail with `data-lc-carousel-show`.
+
+### Small components and options
+
+- **Copy button:** `block:`, `icon:`, `icon_only: :narrow` and files to share
+  (`lc-copy:before-share`); `copied_status:` is what a screen reader hears; `keep_label: true` keeps the
+  button as wide as its label in every state; where the browser refuses the clipboard, the text waits
+  in a selected read-only field beside Retry.
+- Icon buttons take `count:`, empty states `media:`, list groups `variant: :plain` and rows
+  `link_attributes:`, toggle groups `layout: :grid`, collapsibles `indicator_position: :start`, menu
+  options `shortcut:`, and progress bars and meters `hide_label:`. `lc_toggle_to` is a chip that
+  submits. `lc_menu_trigger_attributes` and `lc_popover_trigger_attributes` let one panel serve many
+  triggers.
+- `lc_separator tone:`. A `button`, `input`, `select` or `textarea` with `lang` takes that language's
+  font and Japanese tracking. The README says a card is a column, so a row of its content needs
+  `flex-row`.
+
+### Loading
+
+- **The preload script no longer watches the page while it parses.** It reads the body's module list
+  once, when parsing finishes. Its cost had grown with the page: 30 ms of script on a phone for 60
+  emoji pickers, measured on a quiet machine. It is `data-turbo-eval="false"`, so a visit doesn't run it
+  again under another page's nonce.
+- **Preload options:** `after: :first_paint`, and `except:` and `resolve:` on
+  `lc_controller_preload_tags`; `dynamic: true` follows `import()`.
+- **Per-component CSS.** An app that renders only some components imports only their stylesheets:
+  `config.lostcoords_ui.components = %i[lc_button lc_dialog …]`. The default, `:all`, is unchanged.
+- Lazy frames and infinite scroll load their helper only where their markup is, and a module import a
+  visit cancels is no longer reported as a page error.
+- `delegateRequests` and `guardRootLanguage` are public, for apps that start the kit's behaviours
+  themselves.
+- `import "lostcoords/ui"` loads a feature when a script or a morph sets one of the attributes its
+  markup is found by on an element already on the page, such as `data-lc-in-view-watch`, and
+  `delegateInView` joins the published JavaScript API.
+
+### Checks
+
+- `assert_lc_stylesheet` and the rake task fail on an allowed selector that no rule uses any more, so
+  an app's allowlist can only shrink.
+- `StylesheetCheck.for_app` and `assert_lc_stylesheet` run without a Rails app, as in a plain Ruby
+  `bin/house-rules`, and write nothing into the app.
+- **Work budgets for an app's own pages:** `assert_lc_page_work` and `assert_lc_work` for Capybara with
+  `capybara-playwright-driver`, and `assertPageWork` and `assertWork` in
+  `lib/lostcoords/ui/test/work_budget.mjs` for Playwright. They count restyled elements and forced
+  layouts from Chromium's trace, lay each forced layout at the app's door or the kit's, and name the
+  script and the write that caused it.
+- `bin/ci` reruns a failed browser test once, on the same commit in the same step, passes only if it
+  passes then, and names each one that passed only the second time as flaky
+  (`test/dummy/tmp/flaky/tests.tsv`, with its traces).
+- The docs search builds its index on first use, in small chunks, so a docs page load has no long task.
+
 ## 0.22.0
 
 Forms that check themselves on the server, requests that say when they fail, a page's modules in

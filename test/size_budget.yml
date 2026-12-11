@@ -20,24 +20,11 @@ css:
 
 # The modules as importmap serves them, one file each, unminified.
 js:
-  # Every module together (0.21.1: 176228 B, 65774 B gzip; 0.22: 360918 B, 132098 B gzip). No page
-  # loads them all: the core and each controller have their own lines. 0.22 adds about thirty
-  # features, each loaded only where its markup is. 0.23's X8 adds 13 KB (reorder along a line and
-  # nested, polling's marker and backoff, the table's every matching row) and X6 about 29 KB
-  # (autosubmit's :change and :connect, unsaved changes in dialogs and for custom controls, form steps
-  # that skip and echo): 412039 B, 147918 B gzip. X3, X5 and X1's Idempotency-Key took it to 428474 B,
-  # 153363 B gzip. The line leaves room for 0.23's last workstreams (dialogs and modal frames, the snap
-  # sheet, search and toc, the small options): set it to the release's size with a little room once they
-  # land. Y1 adds 7.4 KB (Back and Forward asking about unsaved changes, Retry that resends an
-  # optimistic form's change, typed fields put back, a request toast that leaves with its form, the
-  # request toasts built from one per tone, no unhandled rejection for a failure reported): 472339 B,
-  # 168018 B gzip with Y2. Z2 adds 8.4 KB (helpers/lazy_controllers, which starts the controllers
-  # of a search and an emoji picker rendered lazy: true on first use, and helpers/shortcut, search's
-  # shortcut shared with it), which takes about 14 KB gzipped off a page with both: 481833 B,
-  # 171502 B gzip. Z1 adds 14.7 KB: menus and popovers run from the document when
-  # config.lostcoords_ui.delegated_panels is on (helpers/panels, loaded where their markup is) with
-  # no controller each, and their behaviours shared with the controllers (helpers/panel_behaviours):
-  # 496502 B, 176519 B gzip.
+  # Every module together. No page loads them all: the core and each controller have their own lines,
+  # and each feature loads only where its markup is. 0.21.1: 176228 B, 65774 B gzip. 0.22.0: 360918 B,
+  # 132098 B gzip. 0.23.0: 496502 B, 176519 B gzip, from the three apps' requests (modal frames,
+  # avatar upload, snap sheet, delegated menus and popovers, lazy search and picker, theme and motion,
+  # forms, requests and toasts, lists and tables). Raise it with the reason, as each release does.
   modules: { bytes: 503000, gzip: 179000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
