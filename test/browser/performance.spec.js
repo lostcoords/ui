@@ -55,13 +55,14 @@ test.describe("a component page", () => {
 // is a delegated listener or one observer for the page, not a Stimulus controller per copy, unless
 // it holds state of its own that it can't keep in its markup: a carousel (its slide observer and
 // the slide it shows) and a combobox (its listbox, its popover and what was typed) take one each,
-// and the 60-row table one for the table, none per row. Each copy's node restyles only itself and
+// and the 60-row table one for the table, none per row; 60 menus and 60 popovers take none, run
+// from the document (helpers/panels). Each copy's node restyles only itself and
 // the page at rest restyles only what animates, as on a component page.
 const STRESS_PAGES = readdirSync(new URL("../../docs/stress/", import.meta.url))
   .filter((file) => file.endsWith(".html"))
   .map((file) => file.slice(0, -".html".length))
   .sort()
-const STRESS_CONTROLLERS = { carousel: 60, combobox: 60, table_rows: 1 }
+const STRESS_CONTROLLERS = { carousel: 60, combobox: 60, table_rows: 1, menu: 0, popover: 0 }
 
 test.describe("a page of 60 copies", () => {
   for (const unit of STRESS_PAGES) {
@@ -94,6 +95,16 @@ const INTERACTIONS = [
     target: (page) => page.getByRole("button", { name: "Project actions", exact: true }),
     act: "click",
     shown: (page) => page.getByRole("menu"),
+    layouts: 1,
+    restyled: 50,
+  },
+  // One of 60, run from the document with no controller each: the same one layout.
+  {
+    name: "A menu among 60 opens",
+    path: "stress/menu",
+    target: (page) => page.getByRole("button", { name: "Project actions", exact: true }).first(),
+    act: "click",
+    shown: (page) => page.getByRole("menu").first(),
     layouts: 1,
     restyled: 50,
   },

@@ -18,30 +18,36 @@ const BEFORE_OPEN = "lc:before-open"
 // Any button in the host whose aria-controls names the panel is a trigger too, so one panel can
 // have several: the one pressed is the opener, the panel opens beside it and focus returns to it.
 //
-// Teardown (disconnect, a page leave) never reads a target: a Turbo morph moves a panel's
-// id-carrying trigger and panel into another host before Stimulus disconnects the emptied one, so
-// a target read there would throw and leave the rest of the teardown undone.
-export class FloatingPanel extends Controller {
-  static targets = ["trigger", "popover"]
+// The behaviour runs on anything with a host element, its identifier, Stimulus's dispatch and its
+// trigger and popover targets: FloatingPanel, the Stimulus controller, and the hosts
+// helpers/panels runs from the document with no controller each.
+//
+// Teardown (disconnect, a page leave, a host removed) never reads a target: a Turbo morph moves a
+// panel's id-carrying trigger and panel into another host before Stimulus disconnects the emptied
+// one, so a target read there would throw and leave the rest of the teardown undone.
+export const panelBehaviour = (Base) =>
+  class extends Base {
+    // A panel that hands focus elsewhere while it stays open sets this to false.
+    static closesOnFocusOut = true
+    // A panel that its stylesheet places sets this to false.
+    static places = true
 
-  // A panel that hands focus elsewhere while it stays open sets this to false.
-  static closesOnFocusOut = true
-  // A panel that its stylesheet places sets this to false.
-  static places = true
+    constructor(...args) {
+      super(...args)
+      this.closeForOther = (event) => {
+        // A panel opened inside this one (a menu in a popover form) keeps it open.
+        const source = event.detail?.source
+        if (source !== this && !this.element.contains(source?.element)) this.close()
+      }
+      // Focus that moved to something outside closes the panel. Focus lost to nothing (a press on
+      // text inside the panel) does not, and a press outside is the dismiss stack's to close.
+      this.closeOnFocusOut = (event) => {
+        if (event.relatedTarget && !this.element.contains(event.relatedTarget)) this.close()
+      }
+    }
 
-  initialize() {
-    this.closeForOther = (event) => {
-      // A panel opened inside this one (a menu in a popover form) keeps it open.
-      const source = event.detail?.source
-      if (source !== this && !this.element.contains(source?.element)) this.close()
-    }
-    // Focus that moved to something outside closes the panel. Focus lost to nothing (a press on
-    // text inside the panel) does not, and a press outside is the dismiss stack's to close.
-    this.closeOnFocusOut = (event) => {
-      if (event.relatedTarget && !this.element.contains(event.relatedTarget)) this.close()
-    }
     // The kit's own triggers carry their action; one of yours is named by aria-controls alone.
-    this.element.addEventListener("click", (event) => {
+    openFromControl(event) {
       const control = event.target.closest?.("[aria-controls]")
       if (!control || this.triggerTargets.includes(control) || !this.controls(control)) return
       this.toggle({
@@ -49,142 +55,153 @@ export class FloatingPanel extends Controller {
         detail: event.detail,
         preventDefault: () => event.preventDefault(),
       })
-    })
+    }
+
+    // A press on another trigger of an open panel that several share moves the panel to it, as a
+    // fresh open that lc-popover:before-open fills for it, rather than closing it.
+    toggle(event) {
+      if (isDisabled(event?.currentTarget)) return
+      event?.preventDefault()
+      const trigger = event?.currentTarget
+      const opener = this.isTrigger(trigger) ? trigger : undefined
+      if (this.isOpen && opener && opener !== this.opener) {
+        this.closeNow({ immediate: true })
+        this.open(opener)
+      } else if (this.isOpen) {
+        this.close()
+      } else {
+        this.open(opener)
+      }
+    }
+
+    // Whether element opens this panel: a trigger target, or a button in the host that names it.
+    isTrigger(element) {
+      return (
+        element instanceof Element &&
+        (this.triggerTargets.includes(element) || this.controls(element))
+      )
+    }
+
+    controls(element) {
+      if (!this.hasPopoverTarget || !this.popoverTarget.id) return false
+      if (!this.element.contains(element) || this.popoverTarget.contains(element)) return false
+      return (element.getAttribute("aria-controls") ?? "")
+        .split(/\s+/)
+        .includes(this.popoverTarget.id)
+    }
+
+    get firstTrigger() {
+      if (this.hasTriggerTarget) return this.triggerTarget
+      return (
+        [...this.element.querySelectorAll("[aria-controls]")].find((element) =>
+          this.controls(element),
+        ) ?? null
+      )
+    }
+
+    // A host that is a whole row opens its panel from a click anywhere on the row except its controls.
+    toggleFromRow(event) {
+      if (this.popoverTarget.contains(event.target)) return
+      if (event.target.closest("a, button, input, select, textarea, [data-lc-menu-ignore]")) return
+
+      this.toggle(event)
+    }
+
+    open(opener) {
+      if (this.isOpen) return
+      const request = this.dispatch("before-open", {
+        cancelable: true,
+        detail: { panel: this.popoverTarget, opener: opener instanceof Element ? opener : null },
+      })
+      if (request.defaultPrevented) return
+      this.trigger = this.isTrigger(opener) ? opener : this.firstTrigger
+      this.opener = opener instanceof Element ? opener : this.trigger
+      this.panel = this.popoverTarget
+
+      document.dispatchEvent(new CustomEvent(BEFORE_OPEN, { detail: { source: this } }))
+      showPopover(this.panel)
+      const stopPlacing = this.constructor.places ? place(this.panel, this.opener) : () => {}
+      const releaseScroll = this.constructor.places && !anchorsWork() ? holdScroll() : () => {}
+      this.setExpanded(true)
+
+      document.addEventListener(BEFORE_OPEN, this.closeForOther)
+      if (this.constructor.closesOnFocusOut)
+        this.element.addEventListener("focusout", this.closeOnFocusOut)
+      // A refresh morphs against server HTML, which carries neither the panel's place nor its state.
+      const releases = [
+        keepThroughMorph(this.panel, ["style", "data-placed", "data-closing"]),
+        this.trigger ? keepThroughMorph(this.trigger, ["aria-expanded"]) : () => {},
+        registerDismissable({
+          element: this.element,
+          close: () => this.close(),
+          restoreFocus: () => this.focusOnClose?.focus({ preventScroll: true }),
+          leave: () => this.closeNow({ immediate: true }),
+          // A stream or a morph took the host off the page while it was open.
+          removed: () => this.closeNow({ immediate: true }),
+        }),
+        stopPlacing,
+        releaseScroll,
+      ]
+      this.release = () => {
+        this.release = null
+        document.removeEventListener(BEFORE_OPEN, this.closeForOther)
+        this.element.removeEventListener("focusout", this.closeOnFocusOut)
+        for (const release of releases) release()
+      }
+      this.dispatch("open")
+    }
+
+    close() {
+      this.closeNow()
+    }
+
+    // immediate: true skips the exit, for a panel whose page or host is going away.
+    closeNow({ immediate = false } = {}) {
+      if (!this.release) return
+
+      const panel = this.panel
+      // Focus left on a hidden item would fall to the body: a panel closed from inside, such as by
+      // choosing a menu item, hands focus back to what opened it.
+      const heldFocus = !immediate && panel.contains(document.activeElement)
+      // The panel stays where it was placed while it leaves.
+      this.release()
+      if (immediate) hidePopover(panel)
+      else afterExit(panel, () => hidePopover(panel))
+
+      if (heldFocus) {
+        this.focusOnClose?.focus({ preventScroll: true })
+        settleFocus()
+      }
+      this.setExpanded(false)
+      this.dispatch("close")
+    }
+
+    // A menu or popover trigger says whether its panel is open. A dialog's opener says nothing: the
+    // dialog announces itself, and while it is modal the opener behind it can't be read.
+    setExpanded(open) {
+      if (!this.trigger || this.trigger.getAttribute("aria-haspopup") === "dialog") return
+      this.trigger.setAttribute("aria-expanded", String(open))
+    }
+
+    get isOpen() {
+      return Boolean(this.release) && isPopoverOpen(this.panel)
+    }
+
+    get focusOnClose() {
+      return this.opener
+    }
+  }
+
+// The panel as a Stimulus controller, for a host that carries data-controller: lc-menu and
+// lc-popover, and a panel of an app's own that extends it.
+export class FloatingPanel extends panelBehaviour(Controller) {
+  static targets = ["trigger", "popover"]
+
+  initialize() {
+    this.element.addEventListener("click", (event) => this.openFromControl(event))
   }
 
   disconnect() {
     this.closeNow({ immediate: true })
-  }
-
-  // A press on another trigger of an open panel that several share moves the panel to it, as a
-  // fresh open that lc-popover:before-open fills for it, rather than closing it.
-  toggle(event) {
-    if (isDisabled(event?.currentTarget)) return
-    event?.preventDefault()
-    const trigger = event?.currentTarget
-    const opener = this.isTrigger(trigger) ? trigger : undefined
-    if (this.isOpen && opener && opener !== this.opener) {
-      this.closeNow({ immediate: true })
-      this.open(opener)
-    } else if (this.isOpen) {
-      this.close()
-    } else {
-      this.open(opener)
-    }
-  }
-
-  // Whether element opens this panel: a trigger target, or a button in the host that names it.
-  isTrigger(element) {
-    return (
-      element instanceof Element &&
-      (this.triggerTargets.includes(element) || this.controls(element))
-    )
-  }
-
-  controls(element) {
-    if (!this.hasPopoverTarget || !this.popoverTarget.id) return false
-    if (!this.element.contains(element) || this.popoverTarget.contains(element)) return false
-    return (element.getAttribute("aria-controls") ?? "")
-      .split(/\s+/)
-      .includes(this.popoverTarget.id)
-  }
-
-  get firstTrigger() {
-    if (this.hasTriggerTarget) return this.triggerTarget
-    return (
-      [...this.element.querySelectorAll("[aria-controls]")].find((element) =>
-        this.controls(element),
-      ) ?? null
-    )
-  }
-
-  // A host that is a whole row opens its panel from a click anywhere on the row except its controls.
-  toggleFromRow(event) {
-    if (this.popoverTarget.contains(event.target)) return
-    if (event.target.closest("a, button, input, select, textarea, [data-lc-menu-ignore]")) return
-
-    this.toggle(event)
-  }
-
-  open(opener) {
-    if (this.isOpen) return
-    const request = this.dispatch("before-open", {
-      cancelable: true,
-      detail: { panel: this.popoverTarget, opener: opener instanceof Element ? opener : null },
-    })
-    if (request.defaultPrevented) return
-    this.trigger = this.isTrigger(opener) ? opener : this.firstTrigger
-    this.opener = opener instanceof Element ? opener : this.trigger
-    this.panel = this.popoverTarget
-
-    document.dispatchEvent(new CustomEvent(BEFORE_OPEN, { detail: { source: this } }))
-    showPopover(this.panel)
-    const stopPlacing = this.constructor.places ? place(this.panel, this.opener) : () => {}
-    const releaseScroll = this.constructor.places && !anchorsWork() ? holdScroll() : () => {}
-    this.setExpanded(true)
-
-    document.addEventListener(BEFORE_OPEN, this.closeForOther)
-    if (this.constructor.closesOnFocusOut)
-      this.element.addEventListener("focusout", this.closeOnFocusOut)
-    // A refresh morphs against server HTML, which carries neither the panel's place nor its state.
-    const releases = [
-      keepThroughMorph(this.panel, ["style", "data-placed", "data-closing"]),
-      this.trigger ? keepThroughMorph(this.trigger, ["aria-expanded"]) : () => {},
-      registerDismissable({
-        element: this.element,
-        close: () => this.close(),
-        restoreFocus: () => this.focusOnClose?.focus({ preventScroll: true }),
-        leave: () => this.closeNow({ immediate: true }),
-      }),
-      stopPlacing,
-      releaseScroll,
-    ]
-    this.release = () => {
-      this.release = null
-      document.removeEventListener(BEFORE_OPEN, this.closeForOther)
-      this.element.removeEventListener("focusout", this.closeOnFocusOut)
-      for (const release of releases) release()
-    }
-    this.dispatch("open")
-  }
-
-  close() {
-    this.closeNow()
-  }
-
-  // immediate: true skips the exit, for a panel whose page or host is going away.
-  closeNow({ immediate = false } = {}) {
-    if (!this.release) return
-
-    const panel = this.panel
-    // Focus left on a hidden item would fall to the body: a panel closed from inside, such as by
-    // choosing a menu item, hands focus back to what opened it.
-    const heldFocus = !immediate && panel.contains(document.activeElement)
-    // The panel stays where it was placed while it leaves.
-    this.release()
-    if (immediate) hidePopover(panel)
-    else afterExit(panel, () => hidePopover(panel))
-
-    if (heldFocus) {
-      this.focusOnClose?.focus({ preventScroll: true })
-      settleFocus()
-    }
-    this.setExpanded(false)
-    this.dispatch("close")
-  }
-
-  // A menu or popover trigger says whether its panel is open. A dialog's opener says nothing: the
-  // dialog announces itself, and while it is modal the opener behind it can't be read.
-  setExpanded(open) {
-    if (!this.trigger || this.trigger.getAttribute("aria-haspopup") === "dialog") return
-    this.trigger.setAttribute("aria-expanded", String(open))
-  }
-
-  get isOpen() {
-    return Boolean(this.release) && isPopoverOpen(this.panel)
-  }
-
-  get focusOnClose() {
-    return this.opener
   }
 }

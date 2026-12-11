@@ -9,6 +9,10 @@ class ExamplesController < ApplicationController
   def build_status
   end
 
+  # The items a menu loads as it first opens.
+  def menu_items
+  end
+
   # A page of a list asked for by the list itself is only that list, with no layout; the static
   # export has the whole page, which the list reads the same way.
   def changelog

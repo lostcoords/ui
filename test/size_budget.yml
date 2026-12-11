@@ -34,8 +34,11 @@ js:
   # 168018 B gzip with Y2. Z2 adds 8.4 KB (helpers/lazy_controllers, which starts the controllers
   # of a search and an emoji picker rendered lazy: true on first use, and helpers/shortcut, search's
   # shortcut shared with it), which takes about 14 KB gzipped off a page with both: 481833 B,
-  # 171502 B gzip.
-  modules: { bytes: 485000, gzip: 173000 }
+  # 171502 B gzip. Z1 adds 14.7 KB: menus and popovers run from the document when
+  # config.lostcoords_ui.delegated_panels is on (helpers/panels, loaded where their markup is) with
+  # no controller each, and their behaviours shared with the controllers (helpers/panel_behaviours):
+  # 496502 B, 176519 B gzip.
+  modules: { bytes: 503000, gzip: 179000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
@@ -47,7 +50,9 @@ js:
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
     lc-search: { bytes: 60500, gzip: 22200 }
-    lc-popover: { bytes: 50300, gzip: 19300 }
+    # 0.23 Z1: the behaviours it shares with the menu (helpers/panel_behaviours) and their import
+    # of roving focus (51340 B, 19393 B gzip).
+    lc-popover: { bytes: 52400, gzip: 19800 }
     lc-dialog: { bytes: 34900, gzip: 14100 }
     lc-toast-region: { bytes: 31500, gzip: 12400 }
     lc-sheet: { bytes: 28500, gzip: 10500 }

@@ -1,0 +1,4 @@
+<%# An lc_lazy_frame in the menu loads its items once the menu first opens: its skeleton lines stand where the items will, on the menu's columns, and its answer is a frame of lc_menu_option. Opened from the keyboard, the menu gives focus to the first item to arrive. %>
+<%= lc_menu id: "EXAMPLE_ID-files", label: "Link a file" do %>
+  <%= lc_lazy_frame "linkable-files", src: example_menu_items_path %>
+<% end %>

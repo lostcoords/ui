@@ -1,21 +1,17 @@
 import { FloatingPanel } from "lostcoords/ui/helpers/floating_panel"
+import { popoverBehaviour, trackConnected } from "lostcoords/ui/helpers/panel_behaviours"
 
-const FOCUSABLE =
-  'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]'
+// The popover as a Stimulus controller, on a host with data-controller="lc-popover": the kit's own
+// by default, or one of yours. With config.lostcoords_ui.delegated_panels on, the kit renders its
+// popovers with data-lc-popover instead, which helpers/panels runs from the document with no
+// controller each; the behaviour is the same code (popoverBehaviour), and panelFor reaches either.
+export default class extends popoverBehaviour(FloatingPanel) {
+  connect() {
+    trackConnected(this, true)
+  }
 
-// A panel of free content beside its trigger. lc-popover:close fires once it has closed, however
-// it closed, so a host can act on a choice made inside, such as saving a radio group's value.
-export default class extends FloatingPanel {
-  // Opened by keyboard, the popover takes focus: on its chosen radio, its first control, or itself.
-  toggle(event) {
-    super.toggle(event)
-    if (!this.isOpen || event.detail !== 0) return
-
-    const panel = this.popoverTarget
-    const target =
-      panel.querySelector('input[type="radio"]:checked:not(:disabled)') ||
-      panel.querySelector(FOCUSABLE) ||
-      panel
-    target.focus({ preventScroll: true })
+  disconnect() {
+    trackConnected(this, false)
+    super.disconnect()
   }
 }

@@ -97,7 +97,7 @@ test.describe("a popover with several triggers", () => {
 
   test("Each button that names the panel opens it beside itself", async ({ page }) => {
     for (const name of ["Alex", "How to pay"]) {
-      const host = page.locator("[data-controller~=lc-popover]:has([id$='-pay'])")
+      const host = page.locator("[data-lc-popover]:has([id$='-pay'])")
       const button = host.getByRole("button", { name, exact: true })
       await button.click()
       await expect(panel(page)).toBeVisible()
@@ -113,7 +113,7 @@ test.describe("a popover with several triggers", () => {
     page,
   }) => {
     await page.evaluate(() => {
-      const host = document.querySelector("[id$='-pay']").closest("[data-controller~=lc-popover]")
+      const host = document.querySelector("[id$='-pay']").closest("[data-lc-popover]")
       window.__seen = null
       host.addEventListener(
         "lc-popover:before-open",
@@ -174,5 +174,70 @@ test.describe("one popover a list of cards shares", () => {
     await expect(panel(page)).toBeVisible()
     await credit(page, "Bear Pond").click()
     await expect(panel(page)).toBeHidden()
+  })
+})
+
+// The kit runs its popovers from the document; data-action still names the methods a press runs,
+// and a host of yours with data-controller="lc-popover" gets the controller.
+test.describe("a popover's actions without a controller, and a host with one", () => {
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/popover")
+  })
+
+  test("A label of yours with click->lc-popover#close closes the popover around it", async ({
+    page,
+  }) => {
+    const trigger = page.getByRole("button", { name: "Project details", exact: true })
+    const panel = page.getByRole("dialog", { name: "Design system" })
+    await page.evaluate(() => {
+      const panel = document.querySelector("[role=dialog][id$='-popover']")
+      panel.insertAdjacentHTML(
+        "beforeend",
+        '<label data-action="click->lc-popover#close"><input type="radio" name="reveal"> Hide</label>',
+      )
+    })
+    await trigger.click()
+    await expect(panel).toBeVisible()
+    await panel.getByText("Hide").click()
+    await expect(panel).toBeHidden()
+    await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  })
+
+  test("A row host with the controller opens once a press and closes when called", async ({
+    page,
+  }) => {
+    const row = page.getByText("Tap anywhere on the row").first()
+    const host = "[data-action~='click->lc-popover#toggleFromRow']"
+    await page.evaluate((host) => {
+      const element = document.querySelector(host)
+      element.removeAttribute("data-lc-popover")
+      element.dataset.controller = "lc-popover"
+    }, host)
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (host) =>
+            Boolean(
+              window.Stimulus.getControllerForElementAndIdentifier(
+                document.querySelector(host),
+                "lc-popover",
+              ),
+            ),
+          host,
+        ),
+      )
+      .toBe(true)
+    const panel = page.locator("[id$='-row-popover']")
+    await row.click()
+    await expect(panel).toBeVisible()
+    await page.evaluate(
+      (host) =>
+        window.Stimulus.getControllerForElementAndIdentifier(
+          document.querySelector(host),
+          "lc-popover",
+        ).close(),
+      host,
+    )
+    await expect(panel).toBeHidden()
   })
 })

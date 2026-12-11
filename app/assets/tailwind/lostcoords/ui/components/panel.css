@@ -88,6 +88,40 @@
     }
   }
 
+  /* An lc_lazy_frame in a menu brings its items as the menu first opens. The frame, its skeleton and
+     what it loads sit on the menu's columns, and each skeleton line stands where an item's label
+     will, an item's height apart; a failure's message and retry are a row of the menu. */
+  .lc-menu .lc-lazy-frame {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: inherit;
+
+    & > [data-slot="lazy-frame-placeholder"] {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      row-gap: inherit;
+    }
+
+    & > [data-slot="lazy-frame-placeholder"] > .lc-skeleton {
+      --_lc-menu-skeleton-row: var(--spacing-control-md);
+
+      grid-column: 1 / -1;
+      inline-size: auto;
+      margin: calc((var(--_lc-menu-skeleton-row) - --spacing(4)) / 2) --spacing(3);
+
+      @media (pointer: coarse) { --_lc-menu-skeleton-row: var(--spacing-target); }
+    }
+
+    & > [data-slot="lazy-frame-fallback"],
+    & > [data-slot="lazy-frame-error"] {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: --spacing(1.5) --spacing(3);
+    }
+  }
+
   .lc-menu-item {
     --lc-avatar-size: --spacing(7);
 

@@ -1,0 +1,16 @@
+<h1 class="lc-heading">Menus and popovers with their controllers</h1>
+<div class="flex flex-wrap items-center gap-content">
+  <%= lc_menu id: "default-menu", label: "Project actions" do %>
+    <%= lc_menu_option "Edit project", href: "/components/input" %>
+    <%= lc_menu_option "Duplicate project" %>
+    <%= lc_menu_option "Archive project", tone: :destructive %>
+  <% end %>
+  <%= lc_popover id: "default-popover", label: "Project details", title: "Design system" do %>
+    <p class="text-sm text-muted-foreground">Updated a moment ago by Alex.</p>
+  <% end %>
+  <%= lc_menu id: "default-files", label: "Link a file" do %>
+    <%= lc_lazy_frame "linkable-files", src: example_menu_items_path %>
+  <% end %>
+</div>
+<%# The controllers this page renders, preloaded as an app's layout does. %>
+<%= lc_controller_preload_tags %>

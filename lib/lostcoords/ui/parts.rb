@@ -251,7 +251,7 @@ module Lostcoords::Ui
         actions = view.capture(DockMenu.new(view), &block)
         trigger = { type: "button", class: view.send(:lc_glass_classes, :disc, :thick), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
           data: { slot: "dock-button", lc_menu_target: "trigger", action: "lc-menu#toggle" } }
-        view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", controller: "lc-menu" } }, attributes)) do
+        view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", **view.send(:lc_panel_host_data, "lc-menu") } }, attributes)) do
           view.safe_join([
             # A press on the scrim closes the menu. It is no part of the menu: Escape and the button close it too.
             view.tag.div(aria: { hidden: true }, data: { slot: "dock-scrim", action: "click->lc-menu#close" }),

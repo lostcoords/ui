@@ -23,6 +23,8 @@ Rails.application.routes.draw do
   get "emoji-catalog", to: "home#emoji_catalog"
   get "examples/lazy-frame", to: "examples#lazy_frame", as: :example_lazy_frame
   get "examples/build-status", to: "examples#build_status", as: :example_build_status
+  get "examples/menu-items", to: "examples#menu_items", as: :example_menu_items
+  get "examples/default-panels", to: "default_panels#show", as: :example_default_panels
   get "examples/changelog/:page", to: "examples#changelog", as: :example_changelog
   # The live validation example's server: a POST, so the static export has no page for it.
   post "projects", to: "docs_projects#create", as: :docs_projects

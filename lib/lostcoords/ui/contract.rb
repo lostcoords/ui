@@ -29,6 +29,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/in_view" => %w[delegateInView],
       "lostcoords/ui/helpers/modal_frame" => %w[showAddress],
       "lostcoords/ui/helpers/morph" => %w[keepThroughMorph],
+      "lostcoords/ui/helpers/panels" => %w[delegatePanels panelFor],
       "lostcoords/ui/helpers/place" => %w[place],
       "lostcoords/ui/helpers/requests" => %w[delegateRequests reportRequestFailure],
       "lostcoords/ui/helpers/root_language" => %w[guardRootLanguage],

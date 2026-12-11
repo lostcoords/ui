@@ -31,6 +31,9 @@ module DocsStress
     # each one that reaches the screen loads.
     Unit.new(id: :lazy_frame, specimen: :lazy_frame),
     Unit.new(id: :reveal, specimen: :reveal),
+    # A list of rows with an action menu and a popover each: no controller per copy (helpers/panels).
+    Unit.new(id: :menu, specimen: :row_menu),
+    Unit.new(id: :popover, specimen: :open_popover),
     # One table, whose rows are the copies.
     Unit.new(id: :table_rows, copies: 1, source: <<~'ERB'),
       <%= lc_table label: "Expenses" do |table| %>

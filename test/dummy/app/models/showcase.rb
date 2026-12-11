@@ -254,7 +254,8 @@ module Showcase
         Example.new(:row_menu, "Actions", :panel),
         Example.new(:menu_options, "Icon trigger, hints, choices, groups and the current page", :panel),
         Example.new(:menu_shortcuts, "Keyboard shortcuts", :panel),
-        Example.new(:menu_shared, "One menu for every row", :panel)
+        Example.new(:menu_shared, "One menu for every row", :panel),
+        Example.new(:menu_lazy, "Items that load as it first opens", :panel)
       ], %i[lc_menu lc_menu_option lc_menu_radio lc_menu_checkbox lc_menu_group lc_menu_trigger_attributes]),
       Section.new(:popover, "Popover", "Content anchored to a trigger.", [
         Example.new(:open_popover, "Anchored content", :panel),

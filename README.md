@@ -71,7 +71,7 @@ on that one element.
 
 It is a small core (about 13 KB gzipped): the guards, the request layer, the platform mark and copy
 buttons, whose click has to reach the clipboard while it still counts as the person's. Every other
-behaviour (tooltips, collapsibles, live validation, unsaved changes, polling, the theme, view
+behaviour (tooltips, collapsibles, menus and popovers with `delegated_panels` on, live validation, unsaved changes, polling, the theme, view
 transitions, autosubmit, optimistic forms, tag inputs, resend buttons, the in-view marker, hotkeys,
 the confirm dialog, lazy frames and infinite scroll) loads the first time its markup is on the
 page, on the first load or from a Turbo visit, frame, stream or script, as controllers do. A press
@@ -716,7 +716,9 @@ Everything that opens is in the browser's top layer, so nothing needs a `z-index
   confirm attaches it, so a page that asks nothing loads none of the sheet's code.
 - `lc_menu`, `lc_popover`, the menu of `lc_split_button` and `lc_tooltip` are `popover="manual"`
   panels, placed beside their trigger and flipped when they don't fit. A panel is open while it
-  matches `:popover-open`, a dialog while `[open]`.
+  matches `:popover-open`, a dialog while `[open]`. Each menu and popover is a Stimulus controller
+  by default, as in 0.22; turn on `delegated_panels` (below) to run them all from the document
+  instead, as tooltips are, so a list with two menus a row costs no controller each.
 - `lc_toast` shows in `lc_toast_region`, which climbs above an open dialog. A toast leaves after 5
   to 10 seconds by its length; a destructive one stays until closed.
 
@@ -778,19 +780,59 @@ if (isDrawnAsSheet(sheet)) map.setPadding({ bottom: restingHeight(sheet) })
 ```
 
 `lc_menu` and `lc_popover` with `trigger: false` render only the panel, inside a host of yours
-that carries `data-controller="lc-menu"` (or `lc-popover`). `lc_menu_trigger_attributes(id)` and
+that carries `data-controller="lc-menu"` (or `lc-popover`), or `data-lc-menu` (`data-lc-popover`),
+which runs it with no controller whatever the setting below. `lc_menu_trigger_attributes(id)` and
 `lc_popover_trigger_attributes(id)` give any element the wiring the kit's own trigger gets, without
 an id, so one host and one panel serve a whole list. The panel opens beside the trigger pressed, or
 reached with Arrow Down, and moves to another trigger pressed while it is open;
 `lc-popover:before-open` (`lc-menu:before-open`) names it as `opener`, to fill the panel for it:
 
 ```erb
-<div data-controller="lc-popover credits" data-action="lc-popover:before-open->credits#fill">
+<div data-lc-popover data-controller="credits" data-action="lc-popover:before-open->credits#fill">
   <% @places.each do |place| %>
     <%= lc_icon_button "Photo credit", icon: "camera", **lc_popover_trigger_attributes("credit", data: { credit: place.credit }) %>
   <% end %>
   <%= lc_popover id: "credit", label: "Photo credit", trigger: false do %><p data-credits-target="text"></p><% end %>
 </div>
+```
+
+#### Menus and popovers without a controller each
+
+Turn this on. Every `lc_menu`, `lc_popover`, `lc_split_button` and dock menu is a Stimulus
+controller by default, as in 0.22: a page that repeats them (a menu and a popover on every row of
+a list) connects two controllers a row. With the setting on, the kit marks their host
+`data-lc-menu` or `data-lc-popover`, and one set of listeners on the document runs them all,
+loaded the first time one is on the page; a menu costs nothing until it is pressed. Everything
+else stays: the events, the targets, `aria-*`, and `data-action` methods (`click->lc-popover#close`
+on a label of yours closes the popover around it, `click->lc-popover#toggleFromRow` on a row opens
+its panel from a click anywhere but its controls).
+
+```ruby
+# config/application.rb
+config.lostcoords_ui.delegated_panels = true
+```
+
+Before you turn it on, move code that reaches the controller:
+
+1. A lookup, `application.getControllerForElementAndIdentifier(host, "lc-menu")` (or
+   `"lc-popover"`), becomes `panelFor(element)` from `lostcoords/ui/helpers/panels`: the menu or
+   popover around element, with the controllers' methods (`open()`, `close()`, `toggle()`,
+   `isOpen`). It works with the setting off too, so make this change first and flip the setting
+   after: `panelFor(this.element)?.close()`.
+2. Code that needs the controller itself (a `[data-controller~=lc-menu]` selector, an outlet, a
+   helper that waits for it to connect) keeps it on that one host: `wrapper_attributes: { data: {
+   controller: "lc-menu" } }`, or `data-controller="lc-menu"` on a host of yours. A host with the
+   controller is the controller's, whatever the setting.
+
+A menu can load its items as it first opens: an `lc_lazy_frame` inside it sits on the menu's
+columns, its skeleton lines shaped like items, and loads once the open menu shows it. Its answer is
+a frame of `lc_menu_option`s. A menu opened from the keyboard before they arrive gives focus to the
+first one that does, if focus is still on its trigger:
+
+```erb
+<%= lc_menu id: "link-file", label: "Link a file" do %>
+  <%= lc_lazy_frame "linkable-files", src: linkable_files_path %>
+<% end %>
 ```
 
 In a menu, `lc_menu_option shortcut: "s"` shows the key your page binds to the same action at the
@@ -1269,6 +1311,7 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/in_view` | `delegateInView()`: starts the in-view marker, for an app that doesn't `import "lostcoords/ui"`. Every element with `data-lc-in-view-watch`, rendered, added or marked later, carries `data-lc-in-view` while on screen and dispatches `lc-in-view:enter` and `lc-in-view:leave` (they bubble) as it changes |
 | `lostcoords/ui/helpers/modal_frame` | `showAddress(url)`: the address bar and Turbo take url as the page shown, so the next refresh morphs it |
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)`: keeps attributes through a Turbo morph; returns the release |
+| `lostcoords/ui/helpers/panels` | `panelFor(element)`: the `lc_menu` or `lc_popover` around element, with the `lc-menu` and `lc-popover` controllers' methods (`open()`, `close()`, `toggle()`, `isOpen`), or `null`; `delegatePanels()`: starts menus and popovers, for an app that doesn't `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)`: places a popover beside its anchor; returns the release |
 | `lostcoords/ui/helpers/requests` | `delegateRequests()`, `import "lostcoords/ui"`, `reportRequestFailure(element, { kind, status, url, retry })`, `lc-request:failed`, `kind`, `"server"`, `"network"`, `"throttled"`, `retry`, `form` |
 | `lostcoords/ui/helpers/root_language` | `guardRootLanguage()`, `<html lang>`, `dir`, `import "lostcoords/ui"` |

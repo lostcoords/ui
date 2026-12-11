@@ -9,12 +9,12 @@ test.describe("exits", () => {
   // blurred backdrop can stall the first frame past the end of a 200ms fade.
   const exitsInPlace = (page, selector, close) =>
     page.evaluate(
-      ({ selector, close }) => {
+      async ({ selector, close }) => {
         const element = document.querySelector(selector)
         if (close === "dialog") element.close()
         else {
-          const host = element.closest(`[data-controller~="${close}"]`)
-          window.Stimulus.getControllerForElementAndIdentifier(host, close).close()
+          const { panelFor } = await import("lostcoords/ui/helpers/panels")
+          panelFor(element).close()
         }
         const style = getComputedStyle(element)
         return {
@@ -188,8 +188,8 @@ test.describe("exits", () => {
 
     test("a menu fades out when it closes", async ({ page }) => {
       await visit(page, "components/menu")
-      await page.locator('[data-controller~="lc-menu"] button').first().click()
-      const open = '[data-controller~="lc-menu"] :popover-open'
+      await page.locator("[data-lc-menu] button").first().click()
+      const open = "[data-lc-menu] :popover-open"
       await expect(page.locator(open).first()).toBeVisible()
       await settled(page)
       expect(await exitsInPlace(page, open, "lc-menu")).toEqual({ shown: true, exiting: true })
@@ -249,18 +249,14 @@ test.describe("exits", () => {
           }
         }, selector)
       // Closes, opens again two frames into the exit, and notes when. how: the dialog's
-      // showModal(), openDialog, or the menu's controller.
+      // showModal(), openDialog, or the menu (helpers/panels' panelFor).
       const reopen = (page, selector, how) =>
         page.evaluate(
-          ({ selector, how }) =>
-            new Promise((resolve) => {
-              const element = document.querySelector(selector)
-              const menu =
-                how === "menu" &&
-                window.Stimulus.getControllerForElementAndIdentifier(
-                  element.closest('[data-controller~="lc-menu"]'),
-                  "lc-menu",
-                )
+          async ({ selector, how }) => {
+            const element = document.querySelector(selector)
+            const menu =
+              how === "menu" && (await import("lostcoords/ui/helpers/panels")).panelFor(element)
+            return new Promise((resolve) => {
               menu ? menu.close() : element.close()
               requestAnimationFrame(() =>
                 requestAnimationFrame(async () => {
@@ -271,7 +267,8 @@ test.describe("exits", () => {
                   resolve()
                 }),
               )
-            }),
+            })
+          },
           { selector, how },
         )
 
@@ -290,9 +287,9 @@ test.describe("exits", () => {
 
       test("a menu opened again stays open", async ({ page }) => {
         await visit(page, "components/menu")
-        const trigger = page.locator('[data-controller~="lc-menu"] button').first()
+        const trigger = page.locator("[data-lc-menu] button").first()
         await trigger.click()
-        const panel = '[data-controller~="lc-menu"] [popover]'
+        const panel = "[data-lc-menu] [popover]"
         await expect(page.locator(panel).first()).toBeVisible()
         await settled(page)
         await reopen(page, panel, "menu")

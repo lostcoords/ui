@@ -12,5 +12,15 @@ module Lostcoords::Ui
       def fragment(html) = Nokogiri::HTML.fragment(html)
 
       def render(erb) = fragment(view.render(inline: erb))
+
+      # config.lostcoords_ui.delegated_panels set to on for the block. The docs app turns it on.
+      def delegated_panels(on)
+        options = Engine.config.lostcoords_ui
+        was = options.delegated_panels
+        options.delegated_panels = on
+        yield
+      ensure
+        options.delegated_panels = was
+      end
   end
 end

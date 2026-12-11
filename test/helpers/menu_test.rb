@@ -119,7 +119,7 @@ module Lostcoords::Ui
       assert_equal %w[manual bottom end], [ panel.()["popover"], panel.()["data-side"], panel.()["data-align"] ]
       assert_equal %w[top start], [ panel.(side: :top, align: :start)["data-side"], panel.(side: :top, align: :start)["data-align"] ]
       assert_equal %w[lc-panel lc-menu lc-glass lc-glass--menu], panel.()["class"].split
-      assert_equal "lc-panel-host", fragment(view.lc_menu(id: "more", label: "More") { "" }).at_css("[data-controller=lc-menu]")["class"]
+      assert_equal "lc-panel-host", fragment(view.lc_menu(id: "more", label: "More") { "" }).at_css("[data-lc-menu]")["class"]
       assert_raises(ArgumentError) { view.lc_menu(id: "more", side: :left) { "" } }
     end
 
@@ -233,10 +233,22 @@ module Lostcoords::Ui
       assert_nil html.at_css("#cat button[data-slot=select-trigger]")
     end
 
-    test "wrapper attributes style the panel's root and keep its controller" do
+    test "by default a menu's root carries its controller, as in 0.22, and delegated_panels marks it data-lc-menu" do
+      root = ->(**options) { fragment(view.lc_menu(id: "more", label: "More", **options) { "" }).at_css("div:has(> #more)") }
+      delegated_panels(false) do
+        assert_equal [ "lc-menu", nil ], [ root.()["data-controller"], root.()["data-lc-menu"] ]
+        assert_equal "picker lc-menu", root.(wrapper_attributes: { data: { controller: "picker" } })["data-controller"]
+      end
+      delegated_panels(true) { assert_equal [ nil, "" ], [ root.()["data-controller"], root.()["data-lc-menu"] ] }
+    end
+
+    test "wrapper attributes style the panel's root, which the kit runs with no controller, and can give it one" do
       html = fragment(view.lc_menu(id: "payer", label: "Payer", wrapper_attributes: { class: "flex min-w-0", data: { controller: "picker", role: "from" } }) { "" })
       root = html.at_css("div:has(> #payer)")
-      assert_equal "picker lc-menu", root["data-controller"]
+      assert_equal "picker", root["data-controller"]
+      assert_equal "", root["data-lc-menu"]
+      called = fragment(view.lc_menu(id: "payer", label: "Payer", wrapper_attributes: { data: { controller: "lc-menu" } }) { "" }).at_css("div:has(> #payer)")
+      assert_equal [ "lc-menu", "" ], [ called["data-controller"], called["data-lc-menu"] ]
       assert_equal "from", root["data-role"]
       assert_includes root["class"].split, "flex"
       assert_not_includes root["class"].split, "inline-flex"

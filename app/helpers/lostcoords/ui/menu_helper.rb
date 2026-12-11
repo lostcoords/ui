@@ -3,7 +3,7 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Menu
     extend Component
-    component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu-ignore], controllers: %w[lc-menu],
+    component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu data-lc-menu-ignore], controllers: %w[lc-menu],
       events: %w[lc-menu:before-open lc-menu:check lc-menu:choose lc-menu:close lc-menu:open]
     option :label, "Names the menu, and is the button trigger's text", default: -> { Support.t("lostcoords.ui.menu.label") }
     Panel.trigger_options(self)
@@ -63,7 +63,9 @@ module Lostcoords::Ui
     # turns while open. It names an action menu; a trigger that shows a value is lc_select_trigger
     # in a trigger part: `menu.trigger { |attrs| … }`.
     # lc-menu:before-open fires on the host before the menu opens, with { panel, opener }: a
-    # listener can fill the panel then, or cancel the event to keep it shut.
+    # listener can fill the panel then, or cancel the event to keep it shut. Its host carries the
+    # lc-menu controller, or with config.lostcoords_ui.delegated_panels on, data-lc-menu, which
+    # helpers/panels runs from the document with no controller each.
     def lc_menu(**options, &block)
       Menu.parse(options) => [ { id:, label:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, wrapper_attributes: }, attributes ]
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, chevron: true)

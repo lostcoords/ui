@@ -1,5 +1,5 @@
 <%# One host and one panel for any number of cards: each card's button takes lc_popover_trigger_attributes, the panel opens beside the one pressed, and lc-popover:before-open fills it for that one. %>
-<div class="w-full max-w-sm" data-controller="lc-popover photo-credit" data-action="lc-popover:before-open->photo-credit#fill">
+<div class="w-full max-w-sm" data-lc-popover data-controller="photo-credit" data-action="lc-popover:before-open->photo-credit#fill">
   <ul class="m-0 grid list-none gap-related p-0">
     <% [ [ "Koffee Mameya", "Photo by Aiko Sato, CC BY 4.0" ], [ "Glitch Coffee", "Photo by Ken Mori, CC BY-SA 4.0" ], [ "Bear Pond", "Photo by the café" ] ].each do |name, credit| %>
       <li class="flex min-h-control-md items-center justify-between gap-related rounded-2xl bg-muted px-3">

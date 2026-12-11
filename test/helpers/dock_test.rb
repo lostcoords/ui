@@ -2,6 +2,14 @@ require "test_helper"
 
 module Lostcoords::Ui
   class DockTest < HelperTest
+    test "by default the dock's menu carries its controller, as in 0.22" do
+      delegated_panels(false) do
+        html = render('<%= lc_dock id: "dock" do |dock| %><%= dock.menu label: "Create" do |menu| %><%= menu.action "New note", icon: "pencil-square" %><% end %><% end %>')
+        menu = html.at_css("[data-slot=dock-menu]")
+        assert_equal [ "lc-menu", nil ], [ menu["data-controller"], menu["data-lc-menu"] ]
+      end
+    end
+
     test "the dock holds the destinations and an action menu" do
       html = render(<<~ERB)
         <%= lc_dock id: "dock" do |dock| %>
@@ -13,7 +21,7 @@ module Lostcoords::Ui
         <% end %>
       ERB
       dock = html.at_css("#dock[data-slot=dock][data-controller=lc-dock]")
-      menu = dock.at_css("> [data-slot=dock-menu][data-controller=lc-menu]")
+      menu = dock.at_css("> [data-slot=dock-menu][data-lc-menu]")
       trigger = menu.at_css("> button[data-slot=dock-button]")
       panel = menu.at_css("> #create-menu[role=menu]")
       note, project = panel.css("> [role=menuitem]")

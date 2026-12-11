@@ -32,7 +32,7 @@ test.describe("Turbo morphs", () => {
       const errors = watchErrors(page)
       await visit(page, "components/menu")
       await page.evaluate(() => {
-        const sample = document.querySelector('[data-controller~="lc-menu"]')
+        const sample = document.querySelector("[data-lc-menu]")
         const id = sample.querySelector('[data-lc-menu-target~="popover"]').id
         const row = (name) =>
           `<li><span>${name}</span>${sample.outerHTML.replaceAll(id, `row-${name}-menu`)}</li>`

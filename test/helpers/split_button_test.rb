@@ -2,6 +2,13 @@ require "test_helper"
 
 module Lostcoords::Ui
   class SplitButtonTest < HelperTest
+    test "by default a split button carries the menu's controller, as in 0.22" do
+      delegated_panels(false) do
+        root = fragment(view.lc_split_button("Add", id: "add", menu_label: "More") { "" }).at_css("[data-slot=split-button]")
+        assert_equal [ "lc-menu", nil ], [ root["data-controller"], root["data-lc-menu"] ]
+      end
+    end
+
     test "a split button is an action and a toggle that opens a menu" do
       html = render(<<~ERB)
         <%= lc_split_button("Add expense", id: "add", href: "/expenses/new", icon: "plus", menu_label: "More ways to add", variant: :outline, size: :sm, block: true,
@@ -9,7 +16,7 @@ module Lostcoords::Ui
           <%= lc_menu_option "Import a CSV" %>
         <% end %>
       ERB
-      root = html.at_css("[data-slot=split-button][data-controller=lc-menu]")
+      root = html.at_css("[data-slot=split-button][data-lc-menu]")
       action, toggle = root.css("> .lc-button")
       menu = root.at_css("> #add[role=menu]")
 
