@@ -929,6 +929,7 @@ box's top.
 - `lc_reveal` rises in as it scrolls into view, and under reduced motion is simply there. Behind it
   is the in-view marker: `import "lostcoords/ui"` sets `data-lc-in-view` on any element with
   `data-lc-in-view-watch` while it is on screen (`data-lc-in-view-threshold`, `-margin`, `-once`),
+  whether the server rendered it, a script added it or a script set the attribute later,
   from one shared IntersectionObserver, and dispatches `lc-in-view:enter` and `:leave`. Style it with
   `motion-safe:in-data-lc-in-view:…`, or play a clip on enter after checking reduced motion.
 
@@ -1247,6 +1248,7 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/drag` | `trackDrag(element, { enabled, claims, grip, start, move, end, tap })`: follows vertical drags by touch, and by mouse from a grip, and returns the stop; `project(visible, velocity)`, `nearest(rests, height)` and `rubberBand(wanted, { min, max, room })` for where a release lands; `pace(element, distance, velocity)` carries a fling into the sheet beat; `sheetDuration(element)`: the sheet beat in milliseconds, 0 under reduced motion |
 | `lostcoords/ui/helpers/floating_panel` | `FloatingPanel`: a Stimulus controller to extend for a trigger and a popover panel placed beside it |
 | `lostcoords/ui/helpers/focus` | `currentOpener(overlay)`, `returnFocus(opener, overlay)` and `settleFocus()`, for focus around an overlay of an app's own |
+| `lostcoords/ui/helpers/in_view` | `delegateInView()`: starts the in-view marker, for an app that doesn't `import "lostcoords/ui"`. Every element with `data-lc-in-view-watch`, rendered, added or marked later, carries `data-lc-in-view` while on screen and dispatches `lc-in-view:enter` and `lc-in-view:leave` (they bubble) as it changes |
 | `lostcoords/ui/helpers/modal_frame` | `showAddress(url)`: the address bar and Turbo take url as the page shown, so the next refresh morphs it |
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)`: keeps attributes through a Turbo morph; returns the release |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)`: places a popover beside its anchor; returns the release |

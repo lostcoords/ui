@@ -26,6 +26,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/drag" => %w[nearest pace project rubberBand sheetDuration trackDrag],
       "lostcoords/ui/helpers/floating_panel" => %w[FloatingPanel],
       "lostcoords/ui/helpers/focus" => %w[currentOpener returnFocus settleFocus],
+      "lostcoords/ui/helpers/in_view" => %w[delegateInView],
       "lostcoords/ui/helpers/modal_frame" => %w[showAddress],
       "lostcoords/ui/helpers/morph" => %w[keepThroughMorph],
       "lostcoords/ui/helpers/place" => %w[place],

@@ -3,8 +3,10 @@
 // features it shows. Each feature's selector finds its markup and its module's start function, if
 // it has one, begins listening on the document. The page is checked as this starts, and then each
 // element added later, by whatever means (a Turbo visit, a frame, a stream, a morph, a script),
-// through one MutationObserver, which lets go once every feature has loaded; a morph that only adds
-// an attribute is checked after it. A module is imported once and started once.
+// through one MutationObserver, which lets go once every feature has loaded. The observer also hears
+// the attributes the selectors still waiting name, so an element a script or a morph marks later
+// (data-lc-in-view-watch, data-lc-hotkey) brings its feature too; a morph that only adds a class is
+// checked after it. A module is imported once and started once.
 //
 // Markup that arrives by a stream or a frame can be pressed before its module has arrived. While a
 // feature loads, the events its "hold" lists are held, on its markup (on any element outside a
@@ -43,7 +45,6 @@ export const FEATURES = [
 ]
 
 const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
-const OBSERVED = { childList: true, subtree: true }
 
 const pending = new Set(FEATURES)
 const loading = new Map()
@@ -51,6 +52,12 @@ const held = []
 const holding = new Map()
 const selectorOf = (features) => [...features].map(({ selector }) => selector).join(", ")
 let pendingSelector = selectorOf(pending)
+// The attributes the waiting features' selectors name ("[data-lc-poll]" names data-lc-poll).
+const observed = () => ({
+  childList: true,
+  subtree: true,
+  attributeFilter: [...new Set(pendingSelector.match(/(?<=\[)[\w-]+/g))],
+})
 let observer = null
 let replaying = false
 let leaving = false
@@ -59,7 +66,7 @@ let arrival = performance.getEntriesByType?.("navigation")[0]?.type ?? "navigate
 export function startFeatures() {
   if (observer) return
   observer = new MutationObserver(added)
-  observer.observe(document.documentElement, OBSERVED)
+  observer.observe(document.documentElement, observed())
   addEventListener("turbo:morph", () => find(document.documentElement))
   addEventListener("turbo:visit", ({ detail: { action } }) => {
     arrival = action
@@ -81,18 +88,23 @@ export function arrivedBy() {
 }
 
 function added(records) {
-  for (const { addedNodes } of records) {
+  for (const { type, target, addedNodes } of records) {
+    if (type === "attributes") {
+      if (target.isConnected) find(target, false)
+      continue
+    }
     for (const node of addedNodes) {
       if (node.nodeType === Node.ELEMENT_NODE && node.isConnected) find(node)
     }
   }
 }
 
-function find(root) {
-  if (!pendingSelector || !(root.matches(pendingSelector) || root.querySelector(pendingSelector)))
-    return
+// An attribute set on root brings only what root itself matches: deep is false.
+function find(root, deep = true) {
+  const has = (selector) => root.matches(selector) || (deep && root.querySelector(selector))
+  if (!pendingSelector || !has(pendingSelector)) return
   for (const feature of pending) {
-    if (root.matches(feature.selector) || root.querySelector(feature.selector)) load(feature)
+    if (has(feature.selector)) load(feature)
   }
 }
 
@@ -106,7 +118,8 @@ function find(root) {
 function load(feature) {
   pending.delete(feature)
   pendingSelector = selectorOf(pending)
-  if (!pending.size) observer.disconnect()
+  if (pending.size) observer.observe(document.documentElement, observed())
+  else observer.disconnect()
   for (const type of feature.hold ?? []) hold(type, 1)
   if (!loading.size) addEventListener("beforeunload", leave)
   const loaded = import(feature.module)
@@ -114,7 +127,7 @@ function load(feature) {
     .catch((error) => {
       pending.add(feature)
       pendingSelector = selectorOf(pending)
-      observer.observe(document.documentElement, OBSERVED)
+      observer.observe(document.documentElement, observed())
       if (!leaving) reportError(error)
     })
     .finally(() => {

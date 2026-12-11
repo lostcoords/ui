@@ -109,6 +109,22 @@ test.describe("the in-view marker", () => {
     expect(await page.locator("[data-lc-in-view-watch][data-controller]").count()).toBe(0)
   })
 
+  // The button page has no in-view markup, so the marker's module loads only once a script marks an
+  // element that was already there.
+  test("An element a script marks later is watched, on a page with no other", async ({ page }) => {
+    await visit(page, "components/button")
+    await page.evaluate(() => {
+      const element = document.querySelector("main h1")
+      element.id = "marked-later"
+      element.addEventListener("lc-in-view:enter", () => {
+        window.entered = true
+      })
+      element.setAttribute("data-lc-in-view-watch", "")
+    })
+    await expect(page.locator("#marked-later")).toHaveAttribute("data-lc-in-view", "")
+    expect(await page.evaluate(() => window.entered)).toBe(true)
+  })
+
   test("Elements with the same settings share one IntersectionObserver", async ({ page }) => {
     await recordObservers(page)
     await visit(page, "components/reveal")
