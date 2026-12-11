@@ -368,11 +368,11 @@ module Showcase
       ]),
       Section.new(:carousel, "Carousel", "Photos or cards in a row that swipes and snaps, with previous, next and dots.", [
         Example.new(:carousel, "Photos", :panel),
-        Example.new(:carousel_peek, "Cards with the next one showing", :panel)
+        Example.new(:carousel_peek, "Cards with the next one showing", :panel),
+        Example.new(:carousel_viewer, "A photo viewer opened at a photo", :panel)
       ]),
       Section.new(:snap_sheet, "Snap sheet", "A sheet that stays on a phone's screen over a full-screen view, such as a map's results, and rests at peek, half or full.", [
-        Example.new(:snap_sheet, "Results over a map", :panel),
-        Example.new(:carousel_viewer, "A photo viewer opened at a photo", :panel)
+        Example.new(:snap_sheet, "Results over a map", :panel)
       ])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end
