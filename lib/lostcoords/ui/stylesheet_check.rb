@@ -1,5 +1,7 @@
 require "open3"
 require "tmpdir"
+require "lostcoords/ui"
+require "lostcoords/ui/stylesheets"
 
 module Lostcoords::Ui
   # Reads a built stylesheet, minified or not, after Lightning CSS has flattened the nesting, and
@@ -73,20 +75,35 @@ module Lostcoords::Ui
     # Balanced parentheses, nested to any depth.
     PARENS = /(?<parens>\((?:[^()]|\g<parens>)*\))/
 
+    APP_ENTRY = "app/assets/tailwind/application.css"
+    # An at-rule of a Tailwind entry whose quoted paths are relative to the entry's folder.
+    DIRECTIVE = /^\s*@(?:import|source|plugin|reference|config)\b[^;{]*/
+    # The files tailwindcss-rails and the kit write before a build: the kit's engine entry and the
+    # stylesheet of config.lostcoords_ui.components.
+    GENERATED = %r{/builds/tailwind/(lostcoords_ui(?:_components)?)\.css\z}
+
     BUCKETED_PSEUDOS = %w[:root :host :focus :focus-visible :link :visited :any-link ::placeholder ::file-selector-button ::slotted ::part ::cue].freeze
 
     class << self
       # The findings in an app's stylesheet, less the kit's layers and Tailwind's preflight, which
       # resets every box on purpose. With no path it builds app/assets/tailwind/application.css as
-      # bin/rails tailwindcss:build does, after tailwindcss-rails and the kit have written the files
-      # that import the kit's stylesheets. A path names a stylesheet that build wrote, minified or not.
-      def for_app(root:, path: nil, allow: {})
-        if path.nil?
-          Tailwindcss::Engines.bundle if defined?(Tailwindcss::Engines)
-          require "lostcoords/ui/stylesheets"
-          Stylesheets.write(root, Rails.application.config.lostcoords_ui.components)
-        end
-        css = build(path || File.join(root, "app/assets/tailwind/application.css"), chdir: root)
+      # bin/rails tailwindcss:build does. In a booted Rails app, tailwindcss-rails and the kit first
+      # write the files that import the kit's stylesheets, as that build does. Without one, as in a
+      # plain Ruby bin/house-rules, nothing is written into the app: a copy of the entry is built,
+      # with its relative paths made absolute and its imports of those files naming the kit's.
+      # A path names a stylesheet that build wrote, minified or not. allow: and components: default
+      # to config.lostcoords_ui's, which are the kit's defaults where no app is booted.
+      def for_app(root:, path: nil, allow: Engine.config.lostcoords_ui.stylesheet_allow, components: Engine.config.lostcoords_ui.components)
+        css =
+          if path
+            build(path, chdir: root)
+          elsif ::Rails.application
+            Tailwindcss::Engines.bundle if defined?(Tailwindcss::Engines)
+            Stylesheets.write(root, components)
+            build(File.join(root, APP_ENTRY), chdir: root)
+          else
+            build_copy(root, components)
+          end
         new(css, allow:, skip_kit: true, baseline: preflight)
       end
 
@@ -181,6 +198,24 @@ module Lostcoords::Ui
             end
           end
           parts
+        end
+
+        # The app's entry, built from a copy in a temporary folder.
+        def build_copy(root, components)
+          entry = File.expand_path(APP_ENTRY, root)
+          Dir.mktmpdir do |dir|
+            generated = Hash.new do |files, name|
+              files[name] = name == "lostcoords_ui" ? Stylesheets::ENGINE.to_s : Stylesheets.write(dir, components).to_s
+            end
+            css = File.read(entry).gsub(DIRECTIVE) do |directive|
+              directive.gsub(/"(\.\.?(?:\/[^"]*)?)"/) do
+                path = File.expand_path(Regexp.last_match(1), File.dirname(entry))
+                %("#{path.match(GENERATED) ? generated[path[GENERATED, 1]] : path}")
+              end
+            end
+            File.write("#{dir}/application.css", css)
+            build("#{dir}/application.css", chdir: root)
+          end
         end
 
         def tailwind

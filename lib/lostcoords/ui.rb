@@ -1,3 +1,4 @@
+require "rails"
 require "rails/engine"
 require "action_view"
 require "active_support/core_ext/hash"

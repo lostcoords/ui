@@ -61,6 +61,50 @@ module Lostcoords::Ui
       end
     end
 
+    # A plain Ruby bin/house-rules or Minitest file, with the gem on its load path and no Rails app:
+    # the entry's relative imports and the generated lostcoords_ui.css it imports resolve, nothing
+    # is written into the app, and allow: defaults to none.
+    test "assert_lc_stylesheet and StylesheetCheck.for_app run without a Rails app" do
+      Dir.mktmpdir do |root|
+        FileUtils.mkdir_p("#{root}/app/assets/tailwind")
+        FileUtils.mkdir_p("#{root}/app/views")
+        File.write("#{root}/app/views/index.html.erb", %(<ul class="host-list"><li>One</li></ul>))
+        File.write("#{root}/app/assets/tailwind/host.css", "@layer components { .host-list > * { margin: 0; } }\n")
+        File.write("#{root}/app/assets/tailwind/application.css", <<~CSS)
+          @import "tailwindcss";
+          @import "../builds/tailwind/lostcoords_ui.css";
+          @import "../builds/tailwind/lostcoords_ui_components.css";
+          @import "./host.css";
+          @source "../views";
+        CSS
+        script = <<~RUBY
+          require "bundler/setup"
+          require "minitest"
+          require "lostcoords/ui/test/stylesheet_assertions"
+          abort "a Rails app is booted" if Rails.application
+
+          check = Class.new do
+            include Minitest::Assertions
+            include Lostcoords::Ui::Test::StylesheetAssertions
+            attr_accessor :assertions
+          end.new
+          check.assertions = 0
+          puts Lostcoords::Ui::StylesheetCheck.for_app(root: ARGV[0], allow: { ".host-list > *" => "a test" }).findings.size
+          begin
+            check.assert_lc_stylesheet(root: ARGV[0])
+          rescue Minitest::Assertion => failure
+            puts failure.message
+          end
+        RUBY
+        output, status = Open3.capture2e({ "BUNDLE_GEMFILE" => Engine.root.join("Gemfile").to_s }, RbConfig.ruby, "-I", Engine.root.join("lib").to_s, "-e", script, root)
+
+        assert status.success?, output
+        assert_equal "0", output.lines.first.chomp, output
+        assert_match(/^`\.host-list>\*` names no class/, output)
+        assert_not File.exist?("#{root}/app/assets/builds"), "wrote into the app"
+      end
+    end
+
     private
       def with_built_stylesheet
         Dir.mktmpdir do |dir|

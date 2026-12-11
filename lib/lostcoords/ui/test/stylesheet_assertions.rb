@@ -15,9 +15,10 @@ module Lostcoords::Ui
     # stylesheet at path:, and fails with one line per rule that names its fix. The kit's own layers
     # and Tailwind's preflight are left out. allow: maps a selector, as it reads in the built
     # stylesheet, to the reason it may stay; it defaults to config.lostcoords_ui.stylesheet_allow,
-    # which bin/rails lostcoords_ui:check_stylesheet reads too.
+    # which bin/rails lostcoords_ui:check_stylesheet reads too. It needs no Rails app: in a plain
+    # Ruby test, allow: defaults to none and the build writes nothing into the app.
     module StylesheetAssertions
-      def assert_lc_stylesheet(root:, path: nil, allow: Rails.application.config.lostcoords_ui.stylesheet_allow)
+      def assert_lc_stylesheet(root:, path: nil, allow: Engine.config.lostcoords_ui.stylesheet_allow)
         findings = StylesheetCheck.for_app(root:, path:, allow:).findings
         assert findings.empty?, "Rules that make Chromium restyle the page (allow: takes a selector with the reason it may stay):\n#{findings.join("\n")}"
       end
@@ -28,7 +29,7 @@ module Lostcoords::Ui
       # it in, and passes for :all.
       #
       #   test("the stylesheet holds every component the app renders") { assert_lc_components(root: Rails.root) }
-      def assert_lc_components(root:, components: Rails.application.config.lostcoords_ui.components)
+      def assert_lc_components(root:, components: Engine.config.lostcoords_ui.components)
         missing = Stylesheets.missing(root, components)
         lines = missing.map { |file, helpers| "#{file}.css: add #{helpers.map(&:inspect).join(' or ').presence || 'nothing: no helper brings it in'}" }
         assert missing.empty?, "config.lostcoords_ui.components leaves out stylesheets the app's source asks for:\n#{lines.join("\n")}\n" \
