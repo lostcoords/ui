@@ -1,4 +1,4 @@
-import { expect, ready, test, visit } from "./support.js"
+import { expect, ready, settled, test, visit } from "./support.js"
 
 // Dialogs a Turbo frame or a stream delivers (lc_dialog open:, lc_modal_frame): what the three apps
 // did by hand around them, each reproduced here on the docs page with a fixture.
@@ -251,14 +251,17 @@ test.describe("lc_modal_frame", () => {
     expect(await page.evaluate(() => window.closedOnPage)).toBe(true)
   })
 
-  // The refresh after a save morphs the page against the server's, whose frame is empty.
+  // The refresh after a save morphs the page against the server's, whose frame is empty. close:
+  // closes the dialog first, in the same task, so the morph lands as its exit starts however slow the
+  // runner is.
   test.describe("through a morph against an empty frame", () => {
-    const morph = (page) =>
-      page.evaluate(() => {
+    const morph = (page, { close = false } = {}) =>
+      page.evaluate((close) => {
+        if (close) document.getElementById("project-edit").close()
         const frame = document.getElementById("modal")
         window.Turbo.morphElements(frame, frame.cloneNode(false))
         return document.getElementById("project-edit")?.isConnected ?? false
-      })
+      }, close)
 
     test("keeps its open dialog open", async ({ page }) => {
       await open(page)
@@ -266,10 +269,12 @@ test.describe("lc_modal_frame", () => {
       expect(await dialog(page).evaluate((element) => element.matches(":modal"))).toBe(true)
     })
 
+    // Shown first: a dialog closed before its entry has drawn has nothing to fade out, and leaves
+    // at once.
     test("keeps its leaving dialog until it has left", async ({ page }) => {
       await open(page)
-      await page.evaluate(() => document.getElementById("project-edit").close())
-      expect(await morph(page)).toBe(true)
+      await settled(page, "#project-edit")
+      expect(await morph(page, { close: true })).toBe(true)
       await expect(dialog(page)).toHaveCount(0)
     })
   })
