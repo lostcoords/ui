@@ -351,8 +351,9 @@ while a request runs, and dispatches `lc-validate:start` (cancelable) and `lc-va
 #### Unsaved changes and drafts
 
 `lc_form_with(warn_unsaved: true)` asks before a person leaves with changes the form hasn't saved:
-the browser asks before the page unloads, and `lc_confirm_dialog` asks before a Turbo visit. A
-string is your own question. The form has `data-lc-dirty` while a value differs from its initial
+the browser asks before the page unloads, and `lc_confirm_dialog` asks before a Turbo visit, Back
+and Forward among them: the address goes back to the form's page while it asks, and Leave takes
+the step again. A string is your own question. The form has `data-lc-dirty` while a value differs from its initial
 one, and from the start when it renders with the model's errors. It dispatches `lc-unsaved:change`
 with `{ dirty }`. It stops asking while it submits, and after Turbo says it saved. A GET submit,
 such as a lookup button with `formmethod="get"` into a frame, saves nothing: the changes still
@@ -798,11 +799,16 @@ item's end, as `lc_kbd` draws it, and says it through `aria-keyshortcuts`; the k
   request ends in a 5xx or gets no answer leaves the screen as it was, with what was typed, and the
   region shows one toast with Retry. A form or frame that left the page while its request ran (the
   next card took its place) still gets the toast, without Retry, since there is nothing to send
-  again. First the form, frame or `<html>` dispatches `lc-request:failed` with
-  `{ kind: "server" | "network" | "throttled", status, url, retry }` (`retry` is `null` when there
-  is nothing to retry); `preventDefault()` keeps the toast away. While the browser is offline the
-  region says so. A 4xx is the app's answer, and Turbo renders it; a form's or frame's 429 with no
-  page of its own (`head :too_many_requests`) shows a toast that says to wait, without Retry. A
+  again, and a toast whose form or frame leaves the page later goes with it. First the form, frame
+  or `<html>` dispatches `lc-request:failed` with
+  `{ kind: "server" | "network" | "throttled", status, url, retry, form }` (`retry` is `null` when
+  there is nothing to retry; `form` is the form whose submission failed, also once it has left the
+  page and the document dispatches the event, and `null` for a frame or a visit);
+  `preventDefault()` keeps the toast away. A request with no answer that the region reports leaves
+  no unhandled "Failed to fetch" rejection in the console, which Turbo's own handling would; without
+  `requests: true` Turbo's is left as it is. While the browser is offline the region says so. A 4xx
+  is the app's answer, and Turbo renders it; a form's or frame's 429 with no page of its own
+  (`head :too_many_requests`) shows a toast that says to wait, without Retry. A
   frame answered without the frame becomes a visit: where a redirect led (a sign-in page) or what
   the frame's own load found (a 404 page, loaded in full). Any other answer to a form without its
   frame keeps the frame and shows the server toast. A stream that updates the region keeps the
@@ -817,7 +823,8 @@ item's end, as `lc_kbd` draws it, and says it through `aria-keyshortcuts`; the k
 - **Autosubmit.** `lc_form_with auto_submit: true` (`data-lc-autosubmit`) submits the form through
   Turbo as a field changes: 300 ms after the last key (`auto_submit: 500` waits longer), at once for
   a checkbox, radio or select. A change made while the form's request is in flight waits for its
-  answer. A morph leaves alone the focused field and any field changed since the last send. A field
+  answer. A form isn't sent again while it holds what it last sent, unless that send failed: the
+  same change made again after a failure goes. A morph leaves alone the focused field and any field changed since the last send. A field
   outside the form that names it with `form=` counts, and so does a `change` event your script
   dispatches from a field of the form, such as the hidden input a custom picker writes.
   `auto_submit: :change` sends a text field only once it changed, when it loses focus or on Enter,
@@ -828,8 +835,11 @@ item's end, as `lc_kbd` draws it, and says it through `aria-keyshortcuts`; the k
 - **Optimistic.** `optimistic:` (`data-lc-optimistic`, JSON) names attributes to set as the form
   submits; `:scope` is the form, `":scope button"` is inside it, other selectors search the page,
   and `nil` removes. A morph keeps them while the request runs, and a second submit waits. If it
-  fails, they and any checkbox, radio or select still as sent go back, the form dispatches
-  `lc-optimistic:reverted`, and the region says the change wasn't saved.
+  fails, they and any checkbox, radio, select, text, number or range field still as sent go back
+  to what the server last confirmed, the form dispatches `lc-optimistic:reverted`, and the region
+  says the change wasn't saved. A textarea and a password field keep what was typed. After a 5xx
+  or no answer, Retry puts the change back on the fields still as they went back and sends it
+  again, under the same `Idempotency-Key`.
 - **A dialog in a Turbo frame.** `lc_dialog` or `lc_sheet` with `open: true` opens as it arrives.
   Closed, it plays its exit and leaves a frame it is all the contents of (wrappers allowed), which
   forgets its `src`, so the same link loads it again; `keep_in_frame: true` leaves it where it is,
@@ -1240,7 +1250,7 @@ import { openDialog, closeDialog } from "lostcoords/ui/helpers/dialog"
 | `lostcoords/ui/helpers/modal_frame` | `showAddress(url)`: the address bar and Turbo take url as the page shown, so the next refresh morphs it |
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)`: keeps attributes through a Turbo morph; returns the release |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)`: places a popover beside its anchor; returns the release |
-| `lostcoords/ui/helpers/requests` | `delegateRequests()`, `import "lostcoords/ui"`, `reportRequestFailure(element, { kind, status, url, retry })`, `lc-request:failed`, `kind`, `"server"`, `"network"`, `"throttled"`, `retry` |
+| `lostcoords/ui/helpers/requests` | `delegateRequests()`, `import "lostcoords/ui"`, `reportRequestFailure(element, { kind, status, url, retry })`, `lc-request:failed`, `kind`, `"server"`, `"network"`, `"throttled"`, `retry`, `form` |
 | `lostcoords/ui/helpers/root_language` | `guardRootLanguage()`, `<html lang>`, `dir`, `import "lostcoords/ui"` |
 | `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()`, `resolveTheme(choice)`, `setTheme` |
 | `lostcoords/ui/helpers/snap_sheet` | `isDrawnAsSheet(element)`: whether an `lc_snap_sheet` is a sheet at this width; `restingHeight(element)`: the pixels it covers at its rest |

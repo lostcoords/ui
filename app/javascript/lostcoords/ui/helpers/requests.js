@@ -10,12 +10,17 @@ import { Turbo } from "@hotwired/turbo-rails"
 // - Failures, once the layout renders lc_toast_region(requests: true): a form, frame or visit whose
 //   request fails (a 5xx, or no answer at all) leaves the screen as it was, with what the person
 //   typed, and the region shows one toast with Retry; a form or a frame that has left the page has
-//   nothing to retry, and its toast has no Retry. A form's or a frame's 429 with no page of the
-//   app's own says to wait. A frame answered without the frame, where a redirect led or what its
-//   own load found (a sign-in page, a 404), becomes a visit to that page. The target dispatches
-//   lc-request:failed first with { kind: "server" | "network" | "throttled", status, url, retry };
+//   nothing to retry, and its toast has no Retry, and one that leaves while its toast shows takes
+//   the toast with it. A form's or a frame's 429 with no page of the app's own says to wait. A
+//   frame answered without the frame, where a redirect led or what its own load found (a sign-in
+//   page, a 404), becomes a visit to that page. The target dispatches lc-request:failed first with
+//   { kind: "server" | "network" | "throttled", status, url, retry, form }, form being the form
+//   whose submission failed, even once it has left the page, and null for a frame or a visit;
 //   preventDefault() keeps the toast away. While the browser is offline the region shows that
-//   instead. reportRequestFailure does the same for a request of the app's own.
+//   instead. reportRequestFailure does the same for a request of the app's own. Turbo rejects a
+//   promise nobody holds for a request with no answer, which the browser logs as an unhandled
+//   "Failed to fetch": the kit handles it for each failure it reports. Without the region, Turbo's
+//   failures are left as they are, logged.
 // - Idempotency: a form's submission by any method but GET carries an Idempotency-Key header, a
 //   random key. A request with no answer, or a 5xx, may still have been saved, so the form's next
 //   submission (Retry, or Save pressed again) goes under the same key while nothing in it changed:
@@ -44,10 +49,18 @@ const swapped = new WeakSet()
 // Per form, the Idempotency-Key of its last submission that went unanswered or got a 5xx, with the
 // body it was sent with.
 const receipts = new WeakMap()
-// Per toast, the request its Retry sends again.
+// Per toast, the request its Retry sends again; per Retry of a form or a frame, that form or frame.
 const retries = new WeakMap()
+const retryTargets = new WeakMap()
+// Watches the page while a toast's Retry belongs to a form or a frame, for it to leave.
+let targetWatch = null
+// Per form, what puts back the change its failed submission sent, which Retry sends again: an
+// optimistic form (helpers/optimistic) took it back as the submission failed.
+const restorers = new WeakMap()
 // Per answer, the form or frame that asked for it, which turbo:frame-missing doesn't say.
 const askers = new WeakMap()
+// The errors of the requests with no answer that the kit reports.
+const reported = new WeakSet()
 // The failure and offline toasts showing, by kind, and the Retry a network failure left while the
 // offline toast was up.
 const shown = {}
@@ -75,24 +88,28 @@ export function delegateRequests() {
     for (const element of newBody.querySelectorAll(`[${PENDING}]`)) element.removeAttribute(PENDING)
   })
   document.addEventListener("click", retryFromToast)
+  addEventListener("unhandledrejection", (event) => {
+    if (reported.has(event.reason)) event.preventDefault()
+  })
   addEventListener("offline", wentOffline)
   addEventListener("online", cameOnline)
 }
 
 // Reports a request of the app's own that failed, as the kit reports Turbo's: target (or the
 // document, once target has left the page) dispatches a cancelable lc-request:failed with
-// { kind, status, url, retry }, and unless a listener prevents it the region shows the toast for
-// kind ("server", "network" or "throttled"), with Retry when retry is a function. Returns whether a
-// toast shows.
+// { kind, status, url, retry, form }, form being target when it is a form, and unless a listener
+// prevents it the region shows the toast for kind ("server", "network" or "throttled"), with Retry
+// when retry is a function. Returns whether a toast shows.
 export function reportRequestFailure(
   target,
   { kind = "server", status = null, url = null, retry = null } = {},
 ) {
   const from = target?.isConnected ? target : document
+  const form = target instanceof HTMLFormElement ? target : null
   const event = new CustomEvent("lc-request:failed", {
     bubbles: true,
     cancelable: true,
-    detail: { kind, status, url, retry },
+    detail: { kind, status, url, retry, form },
   })
   from.dispatchEvent(event)
   return !event.defaultPrevented && showRequestToast(kind, retry)
@@ -111,17 +128,45 @@ export function showRequestToast(kind, retry = null) {
   }
   if (showing(shown[kind])) {
     offerRetry(shown[kind], retry)
+    watchTargets()
     return true
   }
-  const toast = template.content.querySelector(`[data-lc-request-toast="${kind}"]`)?.cloneNode(true)
+  const toast = requestToast(template, kind)
   if (!toast) return false
   offerRetry(toast, retry)
   shown[kind] = toast
   template.parentElement.append(toast)
+  watchTargets()
   return true
 }
 
+// The template holds a toast for each tone, whose message holds a line for each kind of that tone:
+// its message and timeout, and whether it has Retry. A toast that goes by itself has no close
+// button.
+function requestToast(template, kind) {
+  const line = template.content.querySelector(`[data-lc-request-toast="${kind}"]`)
+  const base = line?.closest('[data-slot="toast"]')
+  if (!base) return null
+  const toast = base.cloneNode(true)
+  const timeout = line.dataset.lcToastTimeoutValue
+  toast.dataset.lcRequestToast = kind
+  toast.dataset.lcToastTimeoutValue = timeout
+  toast.querySelector('[data-slot="toast-message"]').textContent = line.textContent
+  if (!line.hasAttribute("data-lc-request-retriable"))
+    toast.querySelector('[data-slot="toast-action"]')?.remove()
+  if (timeout !== "0") toast.querySelector('[data-slot="toast-close"]')?.remove()
+  return toast
+}
+
+// Has the form's next Retry call restore() first, so it sends what failed rather than what the form
+// went back to. The kit's own: helpers/optimistic calls it.
+export function restoreOnRetry(form, restore) {
+  restorers.set(form, restore)
+}
+
+// A Retry whose form or frame has already left has nothing to send.
 function offerRetry(toast, retry) {
+  if (retryTargets.get(retry)?.isConnected === false) retry = null
   retries.set(toast, retry)
   const action = toast.querySelector(RETRY)?.closest('[data-slot="toast-action"]')
   if (action && action.hidden !== !retry) action.hidden = !retry
@@ -275,12 +320,51 @@ function retryFor({ kind, target, visit }) {
     return () => Turbo.visit(location.href, { action })
   }
   if (!target.isConnected) return null
-  if (kind === "frame") return () => target.isConnected && target.reload()
   const submitter = submitters.get(target)
-  return () => {
-    if (!target.isConnected) return
-    target.requestSubmit(submitter?.isConnected && submitter.form === target ? submitter : null)
+  const retry =
+    kind === "frame"
+      ? () => target.isConnected && target.reload()
+      : () => {
+          if (!target.isConnected) return
+          const restore = restorers.get(target)
+          if (restore && !busy(target)) {
+            restorers.delete(target)
+            restore()
+          }
+          target.requestSubmit(
+            submitter?.isConnected && submitter.form === target ? submitter : null,
+          )
+        }
+  retryTargets.set(retry, target)
+  return retry
+}
+
+// A toast whose Retry belongs to a form or a frame that has left the page (the next card, a
+// refreshed list, another page) has nothing left to retry, and goes. The page is watched only while
+// such a toast shows.
+function watchTargets() {
+  const watched = Object.values(shown).some(
+    (toast) => showing(toast) && retryTargets.has(retries.get(toast)),
+  )
+  if (!watched) {
+    targetWatch?.disconnect()
+    targetWatch = null
+  } else if (!targetWatch) {
+    targetWatch = new MutationObserver(targetsMoved)
+    targetWatch.observe(document.documentElement, { childList: true, subtree: true })
   }
+}
+
+function targetsMoved() {
+  for (const toast of Object.values(shown)) {
+    if (showing(toast) && retryTargets.get(retries.get(toast))?.isConnected === false) leave(toast)
+  }
+  watchTargets()
+}
+
+function busy(form) {
+  for (const { formElement } of submissions) if (formElement === form) return true
+  return false
 }
 
 // Who sent a request: Turbo dispatches the events of a form the page has replaced while it was sent
@@ -322,10 +406,12 @@ function responded(event) {
 function errored(event) {
   if (event.target.localName === "turbo-frame") settle(event.target)
   if (!reportsRequests()) return
-  const { request: fetchRequest } = event.detail
+  const { request: fetchRequest, error } = event.detail
   const request = owner(sender(event.target, { request: fetchRequest }), fetchRequest)
   if (!request) return
 
+  // Turbo throws the error on, from a promise a frame, a form or a visit doesn't hold.
+  if (error instanceof Error) reported.add(error)
   if (request.kind === "visit") event.preventDefault()
   keepScreen(request)
   setTimeout(() => {

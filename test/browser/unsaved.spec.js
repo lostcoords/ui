@@ -64,6 +64,37 @@ test("A Turbo visit asks in the kit's dialog: Cancel stays, Leave goes", async (
   expect(await drafts(page)).toEqual([])
 })
 
+test("Back and Forward ask too: Cancel stays, Leave goes", async ({ page }) => {
+  await visit(page, "theming")
+  await page
+    .locator('aside a[href="/components/field"]')
+    .first()
+    .evaluate((link) => link.click())
+  const form = page.locator(FORM)
+  await expect(form).toBeVisible()
+  await expect(page).toHaveURL(/\/components\/field/)
+  await form.getByLabel("Name").fill("Atlas")
+  const dialog = page.locator("#lc-confirm")
+
+  await page.evaluate(() => history.back())
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator("[data-slot=confirm-dialog-message]")).toHaveText("Leave this page?")
+  await expect(page).toHaveURL(/\/components\/field/)
+  await dialog.locator("[data-slot=confirm-dialog-cancel]").click()
+  await expect(dialog).toBeHidden()
+  await expect(page).toHaveURL(/\/components\/field/)
+  await expect(form.getByLabel("Name")).toHaveValue("Atlas")
+
+  await page.evaluate(() => history.back())
+  await dialog.locator("[data-slot=confirm-dialog-accept]:visible").click()
+  await expect(page).toHaveURL(/\/theming/)
+  await expect(page.locator(FORM)).toHaveCount(0)
+  expect(await drafts(page)).toEqual([])
+  // The page left is where Forward goes.
+  await page.evaluate(() => history.forward())
+  await expect(page).toHaveURL(/\/components\/field/)
+})
+
 test("The browser asks before the page unloads with changes", async ({ page }) => {
   await visit(page, "components/field")
   const name = page.locator(FORM).getByLabel("Name")

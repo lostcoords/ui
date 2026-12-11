@@ -618,6 +618,24 @@ const INTERACTIONS = [
     shown: (page) => page.locator("#lc-confirm"),
     layouts: 1,
   },
+  // Back from a page whose form has changes steps the address back and opens lc_confirm_dialog, a
+  // modal, as a Turbo visit does.
+  {
+    name: "Back with unsaved changes asks",
+    path: "theming",
+    prepare: async (page) => {
+      await page
+        .locator('aside a[href="/components/field"]')
+        .first()
+        .evaluate((link) => link.click())
+      const form = page.locator("form[data-lc-warn-unsaved][data-lc-draft]")
+      await form.getByLabel("Name").fill("Atlas")
+      await expect(form).toHaveAttribute("data-lc-dirty")
+    },
+    act: (page) => page.evaluate(() => history.back()),
+    shown: (page) => page.locator("#lc-confirm"),
+    layouts: 1,
+  },
   // The stand-in answers with a 503: the note is put back, and the request toast that says so is
   // the one layout (A toast shows).
   {

@@ -51,7 +51,7 @@
 
   <%= lc_section title: "Unsaved changes and drafts", id: "unsaved", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>warn_unsaved: true</code> asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and <code>lc_confirm_dialog</code> asks before a Turbo visit, so render that once in the layout. A string is your own question. <code>draft: true</code> keeps the changed values in the tab's <code>sessionStorage</code> and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
+      <code>warn_unsaved: true</code> asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and <code>lc_confirm_dialog</code> asks before a Turbo visit, Back and Forward among them, so render that once in the layout. A string is your own question. <code>draft: true</code> keeps the changed values in the tab's <code>sessionStorage</code> and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
     <% end %>
     <%= render "showcase/source_code", source: DocsForms::UNSAVED, id: "forms-unsaved", label: "Warn and keep a draft" %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -70,7 +70,7 @@
 
   <%= lc_section title: "Saving as it changes", id: "auto-submit", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>auto_submit: true</code> submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. Because Turbo sends it, a failure reaches the request toasts (see the <%= lc_link "Requests guide", requests_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
+      <code>auto_submit: true</code> submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the <%= lc_link "Requests guide", requests_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
     <% end %>
     <%= render "showcase/source_code", source: DocsForms::AUTO_SUBMIT, id: "forms-auto-submit", label: "A settings page that saves itself" %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -96,7 +96,7 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsForms::OPTIMISTIC_CONTROLLER, language: :ruby, id: "forms-optimistic-controller", label: "The action" %>
     <%= lc_text size: :small, tone: :muted do %>
-      If the request fails (a 4xx or 5xx, or no answer), each attribute goes back to its old value, and so does each choice still as it was sent. The form dispatches <code>lc-optimistic:reverted</code>, and unless you cancel it, the toast region says the change wasn't saved. When to update at once and when to wait is in the <%= lc_link "Requests guide", requests_path(anchor: "at-once-or-wait") %>.
+      If the request fails (a 4xx or 5xx, or no answer), each attribute goes back to its old value, and so does each checkbox, radio, select, text, number or range field still as it was sent, to what the server last confirmed. A textarea and a password field keep what was typed. After a 5xx or no answer, Retry shows the change again and sends it. The form dispatches <code>lc-optimistic:reverted</code>, and unless you cancel it, the toast region says the change wasn't saved. When to update at once and when to wait is in the <%= lc_link "Requests guide", requests_path(anchor: "at-once-or-wait") %>.
     <% end %>
   <% end %>
 
@@ -145,7 +145,7 @@
     <%= render "showcase/source_code", source: DocsForms::COMBINED, id: "forms-combined", label: "Two forms with several options" %>
     <%= lc_description_list do |list| %>
       <%= list.item "Validation with unsaved changes" do %>A validation is not a save: the form stays dirty and the draft keeps its values. The morph keeps each field's initial value, which the unsaved check compares against.<% end %>
-      <%= list.item "Autosubmit with optimistic" do %><code>optimistic: {}</code> sets no attributes, but a checkbox, radio or select still shows its change at once and goes back if the save fails.<% end %>
+      <%= list.item "Autosubmit with optimistic" do %><code>optimistic: {}</code> sets no attributes, but a checkbox, radio, select, text, number or range field still shows its change at once and goes back if the save fails.<% end %>
       <%= list.item "Autosubmit with validation" do %>Leave <code>validate:</code> off a form that saves itself. Each save already answers with the errors, through the 422 you render.<% end %>
       <%= list.item "Steps with validation" do %>Next checks the step in the browser; live validation checks each field on the server as the person leaves it. A failed submit opens on the first invalid step.<% end %>
       <%= list.item "Files" do %>Validation and drafts leave file fields out. A file goes only with the real submit.<% end %>

@@ -22,7 +22,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-toast-region], slots: %w[toast-region], controllers: %w[lc-toast-region],
       variables: %w[--lc-toast-offset --lc-toast-offset-bottom --lc-toast-offset-top],
-      attributes: %w[data-lc-request-retry data-lc-request-toast data-lc-request-toasts], events: %w[lc-request:failed]
+      attributes: %w[data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts], events: %w[lc-request:failed]
     PLACEMENTS = %i[bottom_end bottom_center top_end top_center].freeze
     option :placement, "The edge toasts stack at", PLACEMENTS
     option :mobile_placement, "The edge below the sm breakpoint; placement: by default", PLACEMENTS, default: nil
@@ -47,15 +47,14 @@ module Lostcoords::Ui
       parts = Parts::Toast.new(self)
       message = capture(parts, &block).presence || message if block
       lc_label!(message, :message)
-      time = Toast::READING_TIME
       raise ArgumentError, "a toast has one action; drop undo: or toast.action" if undo && parts.rendered_action
       raise ArgumentError, "undo_params: needs undo:" if undo_params && !undo
       timeout ||= if tone == :destructive
         0
       elsif undo
-        time[:max]
+        Toast::READING_TIME[:max]
       else
-        (time[:base] + time[:per_character] * strip_tags(message.to_s).length).clamp(time[:min], time[:max])
+        lc_reading_time(strip_tags(message.to_s))
       end
       dismissible = timeout.zero? || undo.present? if dismissible.nil?
       raise ArgumentError, "a toast that stays needs its close button; drop dismissible: false" if timeout.zero? && !dismissible
@@ -89,15 +88,28 @@ module Lostcoords::Ui
     end
 
     private
+      # On every page, so it holds one toast for each tone, with Retry and a close button, whose
+      # message is a line for each kind of that tone: its message and timeout, and whether it has
+      # Retry. helpers/requests builds a kind's toast from its tone's, without the parts it lacks.
       def lc_request_toasts
-        toasts = ToastRegion::REQUEST_TOASTS.map do |kind, (tone, retriable)|
-          # One with Retry, or about being offline, stays; the rest are read and go.
-          lc_toast(lc_t("lostcoords.ui.request.#{kind}"), tone: tone, timeout: (0 if retriable || kind == :offline), data: { lc_request_toast: kind }) do |toast|
-            toast.action { lc_button(lc_t("lostcoords.ui.request.retry"), variant: :secondary, size: :sm, data: { lc_request_retry: "" }) } if retriable
-            lc_t("lostcoords.ui.request.#{kind}")
+        toasts = ToastRegion::REQUEST_TOASTS.group_by { |_, (tone, _)| tone }.map do |tone, kinds|
+          lc_toast(tone: tone, timeout: 0) do |toast|
+            toast.action { lc_button(lc_t("lostcoords.ui.request.retry"), variant: :secondary, size: :sm, data: { lc_request_retry: "" }) }
+            safe_join(kinds.map do |kind, (_, retriable)|
+              message = lc_t("lostcoords.ui.request.#{kind}")
+              # One with Retry, or about being offline, stays; the rest are read and go.
+              timeout = retriable || kind == :offline ? 0 : lc_reading_time(message)
+              tag.span(message, data: { lc_request_toast: kind, lc_toast_timeout_value: timeout, lc_request_retriable: ("" if retriable) })
+            end)
           end
         end
         tag.template(safe_join(toasts), data: { lc_request_toasts: "" })
+      end
+
+      # Long enough to read text, never long enough to be in the way.
+      def lc_reading_time(text)
+        Toast::READING_TIME => { base:, per_character:, min:, max: }
+        (base + per_character * text.length).clamp(min, max)
       end
   end
 end

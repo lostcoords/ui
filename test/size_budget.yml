@@ -28,8 +28,11 @@ js:
   # that skip and echo): 412039 B, 147918 B gzip. X3, X5 and X1's Idempotency-Key took it to 428474 B,
   # 153363 B gzip. The line leaves room for 0.23's last workstreams (dialogs and modal frames, the snap
   # sheet, search and toc, the small options): set it to the release's size with a little room once they
-  # land.
-  modules: { bytes: 460000, gzip: 165000 }
+  # land. Y1 adds 7.4 KB (Back and Forward asking about unsaved changes, Retry that resends an
+  # optimistic form's change, typed fields put back, a request toast that leaves with its form, the
+  # request toasts built from one per tone, no unhandled rejection for a failure reported): 472339 B,
+  # 168018 B gzip with Y2.
+  modules: { bytes: 475000, gzip: 170000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.

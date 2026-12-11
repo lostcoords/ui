@@ -11,10 +11,11 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 //   start when the server rendered it with errors, and dispatches lc-unsaved:change with { dirty }
 //   when that changes.
 // - A dirty data-lc-warn-unsaved form asks before the page goes: the browser's own question before
-//   it unloads, lc_confirm_dialog with the form's question before a Turbo visit. In a dialog, it
-//   asks lc_confirm_dialog's data-lc-warn-unsaved-discard question before the dialog closes, by any
-//   way (lc-sheet:beforeclose); Discard puts the form back as it was and closes it. It stops asking
-//   while it submits, and for good once Turbo says it saved. A GET submit saves nothing.
+//   it unloads, lc_confirm_dialog with the form's question before a Turbo visit, Back and Forward
+//   among them. In a dialog, it asks lc_confirm_dialog's data-lc-warn-unsaved-discard question
+//   before the dialog closes, by any way (lc-sheet:beforeclose); Discard puts the form back as it
+//   was and closes it. It stops asking while it submits, and for good once Turbo says it saved. A
+//   GET submit saves nothing.
 // - A data-lc-draft form keeps its changed values in the tab's sessionStorage, keyed by the page's
 //   URL and the form's id (or action), and puts them back when the person comes back to the page:
 //   Back or Forward, a reload or a Turbo restoration visit, never a fresh visit, which drops it. It
@@ -80,6 +81,14 @@ export function guardUnsaved() {
   })
 
   document.addEventListener("turbo:before-visit", beforeVisit)
+  // Before Turbo's own listener: a window's listeners run in the order they were added (in
+  // Chromium, capture or not), and Turbo added its own as it started, so it goes after this one.
+  window.addEventListener("popstate", beforeTraverse, { capture: true })
+  const { onPopState, started } = Turbo.session.history ?? {}
+  if (started && onPopState) {
+    window.removeEventListener("popstate", onPopState, false)
+    window.addEventListener("popstate", onPopState, false)
+  }
   document.addEventListener("lc-sheet:beforeclose", beforeClose)
   // A method="dialog" form's own submit is what it does with its values, not a discard; a submit
   // button with formmethod="dialog" is a Cancel.
@@ -231,17 +240,57 @@ function beforeVisit(event) {
   if (!form) return
   event.preventDefault()
   const { url } = event.detail
-  ask(form.dataset.lcWarnUnsaved || QUESTION, {
+  askToLeave(form).then((leave) => {
+    if (leave) Turbo.visit(url)
+  })
+}
+
+// Back and Forward: Turbo restores the page from popstate, once the address has changed, with no
+// turbo:before-visit. Before Turbo hears it, the history steps back to the page shown, and the form
+// asks; Leave takes the same step again. A step while the question is open is undone too. Until the
+// step is undone the address is the other page's: shown is the page's own, for its drafts.
+let undoing = false
+let asking = false
+let shown = null
+function beforeTraverse(event) {
+  const to = event.state?.turbo?.restorationIndex
+  const at = Turbo.session.history?.currentIndex
+  if (to === undefined || at === undefined) return
+  if (undoing && to === at) {
+    undoing = false
+    shown = null
+    event.stopImmediatePropagation()
+    return
+  }
+  const form = warning()
+  if (to === at || !(form || asking)) return
+  event.stopImmediatePropagation()
+  undoing = true
+  shown ??= Turbo.session.history.location ?? null
+  history.go(at - to)
+  if (asking) return
+  asking = true
+  askToLeave(form)
+    .then((leave) => {
+      if (leave) history.go(to - at)
+    })
+    .finally(() => {
+      asking = false
+    })
+}
+
+function askToLeave(form) {
+  return ask(form.dataset.lcWarnUnsaved || QUESTION, {
     description: form.dataset.lcWarnUnsavedDescription || null,
     accept: form.dataset.lcWarnUnsavedAccept || null,
     destructive: true,
   }).then((leave) => {
-    if (!leave) return
+    if (!leave) return false
     leaving = true
     for (const discarded of document.querySelectorAll(`${WARNING}[data-lc-draft]`))
       forget(discarded)
     guardUnload()
-    Turbo.visit(url)
+    return true
   })
 }
 
@@ -280,7 +329,8 @@ function beforeClose(event) {
 // --- Drafts -----------------------------------------------------------------------------------
 
 function draftKey(form) {
-  return `lc-draft:${location.pathname}${location.search}:${form.id || form.getAttribute("action") || ""}`
+  const { pathname, search } = shown ?? location
+  return `lc-draft:${pathname}${search}:${form.id || form.getAttribute("action") || ""}`
 }
 
 // Each kept field by its name and its place among the fields of that name.

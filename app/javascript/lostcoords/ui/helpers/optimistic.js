@@ -1,25 +1,28 @@
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
-import { showRequestToast } from "lostcoords/ui/helpers/requests"
+import { restoreOnRetry, showRequestToast } from "lostcoords/ui/helpers/requests"
 
 // Every form marked data-lc-optimistic, through listeners on the document: the page shows the
 // answer before the server gives it, and takes it back if the server doesn't. The attribute holds
 // JSON, { selector: { attribute: value } }: as Turbo starts the submission each attribute is set
 // (null removes it) on the elements the selector finds, :scope being the form and ":scope …" inside
-// it, any other selector in the document. A checkbox, radio or select the person changed shows the
-// change already. `import "lostcoords/ui"` loads this and calls delegateOptimistic; calling it
-// again does nothing.
+// it, any other selector in the document. A checkbox, radio, select, or a text, number or range
+// field the person changed shows the change already. `import "lostcoords/ui"` loads this and calls
+// delegateOptimistic; calling it again does nothing.
 //
 // While the request runs a morph leaves those attributes alone, and the form refuses a second
 // submit. If it fails (an error response, or no answer) each attribute that still holds the value
-// set gets its old one back, each choice still as sent goes back to what the page last confirmed,
+// set gets its old one back, each field still as sent goes back to what the page last confirmed,
 // and the form dispatches lc-optimistic:reverted. Unless that is cancelled, the request toasts say
-// the change wasn't saved; a 5xx or a lost connection has its own toast with Retry.
+// the change wasn't saved; a 5xx or a lost connection has its own toast with Retry, which puts the
+// change back on the fields still as they went back, and sends it again. A textarea and a password
+// field are left as typed.
 
 const ROOT = "data-lc-optimistic"
 const CHOICES = "input[type=checkbox], input[type=radio], select"
+const FIELDS = `${CHOICES}, input:not([type]), input:is([type=text], [type=search], [type=email], [type=url], [type=tel], [type=number], [type=range])`
 
 let delegated = false
-// Per form, the submission in flight: what was set, and the choices as sent.
+// Per form, the submission in flight: what was set, and the fields as sent.
 const flights = new WeakMap()
 
 export function delegateOptimistic() {
@@ -54,8 +57,8 @@ function started({ detail: { formSubmission } }) {
       releases.push(keepThroughMorph(element, names))
     }
   }
-  const choices = [...form.querySelectorAll(CHOICES)].map((control) => [control, state(control)])
-  flights.set(form, { changes, releases, choices })
+  const fields = [...form.querySelectorAll(FIELDS)].map((field) => [field, state(field)])
+  flights.set(form, { changes, releases, fields })
 }
 
 function ended(event) {
@@ -69,18 +72,19 @@ function ended(event) {
   if (success) return confirm(flight)
 
   revert(flight)
-  revertChoices(flight)
+  const reverted = revertFields(flight)
   // Only a real failure is announced: a submission Turbo dropped for another has no answer.
   if (success !== false) return
-  const reverted = new CustomEvent("lc-optimistic:reverted", {
+  const announced = new CustomEvent("lc-optimistic:reverted", {
     bubbles: true,
     cancelable: true,
     detail: { status: fetchResponse?.statusCode ?? null, error: error ?? null },
   })
-  ;(form.isConnected ? form : document).dispatchEvent(reverted)
+  ;(form.isConnected ? form : document).dispatchEvent(announced)
   // A 5xx or a lost connection has its own toast already, with Retry.
   const reported = error || fetchResponse?.serverError
-  if (!reverted.defaultPrevented && !reported) showRequestToast("reverted")
+  if (reported) restoreOnRetry(form, () => restoreFields(reverted))
+  else if (!announced.defaultPrevented) showRequestToast("reverted")
 }
 
 function declared(form) {
@@ -110,30 +114,53 @@ function revert({ changes }) {
   }
 }
 
-function state(control) {
-  if (control instanceof HTMLSelectElement)
-    return [...control.options].map((option) => option.selected).join()
-  return control.checked
+// A field's value as a string: a choice whether it is checked, a select which options are.
+function state(field) {
+  if (field instanceof HTMLSelectElement)
+    return [...field.options].map((option) => option.selected).join()
+  return field.matches(CHOICES) ? String(field.checked) : field.value
 }
 
-// What the page last confirmed is each choice's default: the server's, or the last saved.
-function confirm({ choices }) {
-  for (const [control] of choices) {
-    if (control instanceof HTMLSelectElement) {
-      for (const option of control.options) option.defaultSelected = option.selected
-    } else {
-      control.defaultChecked = control.checked
+function confirmed(field) {
+  if (field instanceof HTMLSelectElement)
+    return [...field.options].map((option) => option.defaultSelected).join()
+  return field.matches(CHOICES) ? String(field.defaultChecked) : field.defaultValue
+}
+
+// A select whose options changed meanwhile is left as it is.
+function set(field, value, defaults = false) {
+  if (field instanceof HTMLSelectElement) {
+    const selected = value.split(",")
+    if (selected.length !== field.options.length) return
+    for (const [index, option] of [...field.options].entries()) {
+      option[defaults ? "defaultSelected" : "selected"] = selected[index] === "true"
     }
+  } else if (field.matches(CHOICES)) {
+    field[defaults ? "defaultChecked" : "checked"] = value === "true"
+  } else {
+    field[defaults ? "defaultValue" : "value"] = value
   }
 }
 
-function revertChoices({ choices }) {
-  for (const [control, sent] of choices) {
-    if (!control.isConnected || state(control) !== sent) continue
-    if (control instanceof HTMLSelectElement) {
-      for (const option of control.options) option.selected = option.defaultSelected
-    } else {
-      control.checked = control.defaultChecked
-    }
+// What the page last confirmed is each field's default: the server's, or the last saved.
+function confirm({ fields }) {
+  for (const [field, sent] of fields) set(field, sent, true)
+}
+
+// Each field still as sent goes back; returns them, with what they went back to.
+function revertFields({ fields }) {
+  const reverted = []
+  for (const [field, sent] of fields) {
+    if (!field.isConnected || state(field) !== sent) continue
+    set(field, confirmed(field))
+    reverted.push([field, sent, state(field)])
+  }
+  return reverted
+}
+
+// Retry: each field still as it went back shows what was sent again.
+function restoreFields(reverted) {
+  for (const [field, sent, back] of reverted) {
+    if (field.isConnected && state(field) === back) set(field, sent)
   }
 }

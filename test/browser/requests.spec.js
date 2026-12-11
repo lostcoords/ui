@@ -190,14 +190,19 @@ test.describe("Failed requests", () => {
     )
     await page.evaluate(() => {
       document.addEventListener("lc-request:failed", (event) => {
-        window.lcFailure = { kind: event.detail.kind, status: event.detail.status }
+        const { kind, status, form } = event.detail
+        window.lcFailure = { kind, status, form }
         event.preventDefault()
       })
     })
     await page.locator("#fixture-link").click()
     details.release()
     await page.waitForFunction(() => window.lcFailure)
-    expect(await page.evaluate(() => window.lcFailure)).toEqual({ kind: "server", status: 503 })
+    expect(await page.evaluate(() => window.lcFailure)).toEqual({
+      kind: "server",
+      status: 503,
+      form: null,
+    })
     await expect(page.locator("[data-lc-request-toast]")).toHaveCount(0)
   })
 
@@ -237,6 +242,64 @@ test.describe("Failed requests", () => {
     await page.locator("#fixture-link").click()
     details.release()
     await expect(page.locator("#fixture-frame")).not.toContainText("Old")
+  })
+
+  test("A frame's or a form's request with no answer, once reported, leaves no unhandled rejection", async ({
+    page,
+  }) => {
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    const details = await server(page, "/lc-test/details", (route) => route.abort("failed"))
+    const save = await server(page, "/lc-test/save", (route) => route.abort("failed"))
+    await withFixture(
+      page,
+      `<turbo-frame id="fixture-frame"><p>Old details</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>
+      <form id="fixture-form" action="/lc-test/save" method="post"><button>Save</button></form>`,
+    )
+    await page.evaluate(() => {
+      window.lcFailed = 0
+      // After the kit's listener, which was added as the page started.
+      window.lcRejections = []
+      addEventListener("unhandledrejection", (event) =>
+        window.lcRejections.push([event.reason?.name, event.defaultPrevented]),
+      )
+      document.addEventListener("lc-request:failed", (event) => {
+        window.lcFailed += 1
+        // The app shows this one its own way.
+        if (event.detail.form) event.preventDefault()
+      })
+    })
+    await page.locator("#fixture-link").click()
+    details.release()
+    await expect(requestToasts(page, "network")).toHaveCount(1)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await page.waitForFunction(() => window.lcFailed === 2 && window.lcRejections.length === 2)
+    expect(await page.evaluate(() => window.lcRejections)).toEqual([
+      ["TypeError", true],
+      ["TypeError", true],
+    ])
+    expect(errors).toEqual([])
+  })
+
+  test("Without requests: true, a frame's request with no answer is Turbo's to report", async ({
+    page,
+  }) => {
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    const details = await server(page, "/lc-test/details", (route) => route.abort("failed"))
+    await visit(page, "components/badge")
+    await page.evaluate(() => {
+      document
+        .querySelector("main")
+        .insertAdjacentHTML(
+          "beforeend",
+          '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+        )
+    })
+    await page.locator("#fixture-link").click()
+    details.release()
+    await expect.poll(() => errors.length).toBe(1)
   })
 
   test("A form that left the page while it was sent: its 503 keeps the frame, with no Retry", async ({
@@ -291,6 +354,55 @@ test.describe("Failed requests", () => {
     await page.locator("#fixture-form button").click()
     save.release()
     await expect(toast.getByRole("button", { name: "Retry" })).toBeVisible()
+  })
+
+  test("A toast whose form leaves the page afterwards goes with it", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<p id="fixture-note">Still here</p><turbo-frame id="fixture-frame"><form id="fixture-form" action="/lc-test/save" method="post"><button>Grade</button></form></turbo-frame>',
+    )
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "server")
+    await expect(toast.getByRole("button", { name: "Retry" })).toBeVisible()
+    // Anything else on the page may change.
+    await page.locator("#fixture-note").evaluate((note) => note.append(" and well"))
+    await expect(page.locator("#fixture-note")).toHaveText("Still here and well")
+    await expect(toast).toHaveCount(1)
+
+    // The next card takes the form's place.
+    await page.locator("#fixture-frame").evaluate((frame) => {
+      frame.innerHTML = "<p>Next card</p>"
+    })
+    await expect(toast).toHaveCount(0)
+    await expect(page.locator('[data-lc-request-toast="server"]')).toHaveCount(0)
+  })
+
+  test("lc-request:failed names the form that failed, even once it has left", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(failure()))
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post"><button>Save</button></form><form id="fixture-gone" action="/lc-test/save" method="post"><button>Gone</button></form>',
+    )
+    await page.evaluate(() => {
+      window.lcFailed = []
+      document.addEventListener("lc-request:failed", ({ target, detail }) =>
+        window.lcFailed.push([target === document, detail.form?.id ?? null]),
+      )
+    })
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await page.waitForFunction(() => window.lcFailed.length === 1)
+    await page.locator("#fixture-gone button").click()
+    await expect.poll(() => save.count()).toBe(2)
+    await page.locator("#fixture-gone").evaluate((form) => form.remove())
+    save.release()
+    await page.waitForFunction(() => window.lcFailed.length === 2)
+    expect(await page.evaluate(() => window.lcFailed)).toEqual([
+      [false, "fixture-form"],
+      [true, "fixture-gone"],
+    ])
   })
 
   test("A frame's load answered without the frame becomes a visit to that page", async ({
@@ -663,6 +775,89 @@ test.describe("Optimistic", () => {
     await expect(requestToasts(page, "server")).toHaveCount(1)
     await expect(requestToasts(page, "reverted")).toHaveCount(0)
     expect(await page.evaluate(() => window.lcReverted)).toBe(503)
+  })
+
+  test("After a failure, the same choice made again is sent", async ({ page }) => {
+    const save = await server(page, "/lc-test/flaky", (route, n) =>
+      route.fulfill(n === 0 ? failure() : stream()),
+    )
+    await withFixture(page, form("flaky"))
+    const box = page.getByLabel("Public")
+    await box.check()
+    save.release()
+    await expect(box).not.toBeChecked()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+
+    await box.check()
+    await expect.poll(() => save.count()).toBe(2)
+    expect(save.body(1)).toBe("public=on")
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+    await expect(box).toBeChecked()
+  })
+
+  test("Retry sends the change that failed, under its key, and shows it again", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/flaky", (route, n) =>
+      route.fulfill(n === 0 ? failure() : stream()),
+    )
+    await withFixture(page, form("flaky"))
+    const box = page.getByLabel("Public")
+    const note = page.locator("#fixture-note")
+    await box.check()
+    save.release()
+    await expect(box).not.toBeChecked()
+    await expect(note).not.toHaveAttribute("data-archived")
+
+    await requestToasts(page, "server").getByRole("button", { name: "Retry" }).click()
+    await expect.poll(() => save.count()).toBe(2)
+    expect(save.body(1)).toBe(save.body(0))
+    expect(await save.header(1, "Idempotency-Key")).toBe(await save.header(0, "Idempotency-Key"))
+    await expect(box).toBeChecked()
+    await expect(note).toHaveAttribute("data-archived", "")
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+    await expect(box).toBeChecked()
+    await expect(note).toHaveAttribute("data-archived", "")
+  })
+
+  test("A text, number or range field goes back to what was last saved", async ({ page }) => {
+    const save = await server(page, "/lc-test/typed", (route, n) =>
+      route.fulfill(
+        n === 0 ? stream() : { status: 422, contentType: "text/vnd.turbo-stream.html", body: "" },
+      ),
+    )
+    await withFixture(
+      page,
+      `<form id="fixture-form" action="/lc-test/typed" method="post" data-lc-optimistic="{}">
+        <input name="title" aria-label="Title" value="Atlas">
+        <input type="number" name="pages" aria-label="Pages" value="12">
+        <input type="range" name="volume" aria-label="Volume" value="3" min="0" max="10">
+        <textarea name="notes" aria-label="Notes">Old</textarea>
+        <button>Save</button>
+      </form>`,
+    )
+    const form = page.locator("#fixture-form")
+    await page.getByLabel("Pages").fill("14")
+    await form.getByRole("button", { name: "Save" }).click()
+    save.release()
+    await expect(form).not.toHaveAttribute("data-lc-pending")
+
+    await page.getByLabel("Pages").fill("15")
+    await page.getByLabel("Title").fill("Atlas 2")
+    await page.getByLabel("Volume").fill("7")
+    await page.getByLabel("Notes").fill("New")
+    await form.getByRole("button", { name: "Save" }).click()
+    await expect.poll(() => save.count()).toBe(2)
+    // Typed into while the request runs: the last change wins.
+    await page.getByLabel("Title").fill("Atlas 3")
+    save.release()
+    await expect(requestToasts(page, "reverted")).toContainText("wasn't saved")
+    await expect(page.getByLabel("Pages")).toHaveValue("14")
+    await expect(page.getByLabel("Volume")).toHaveValue("3")
+    await expect(page.getByLabel("Title")).toHaveValue("Atlas 3")
+    await expect(page.getByLabel("Notes")).toHaveValue("New")
   })
 
   test("A refused change (422) is put back and announced", async ({ page }) => {

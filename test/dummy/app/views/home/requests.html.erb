@@ -52,7 +52,7 @@
       A Turbo frame whose answer doesn't contain the frame would show "Content missing". The kit visits the page instead when a redirect led there (a sign-in page once the session has ended) or when it is what the frame's own load found (the 404 of a record deleted meanwhile). A page that isn't a 2xx loads in full, under its own content security policy. Any other answer to a form without its frame keeps the frame as it was and shows the server toast.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code> or <code>"throttled"</code> (a 429), and <code>status</code> is <code>null</code> when there was no answer. Call <code>preventDefault()</code> to show the failure your own way.
+      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry, form }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code> or <code>"throttled"</code> (a 429), and <code>status</code> is <code>null</code> when there was no answer. <code>form</code> is the form whose submission failed, or <code>null</code> for a frame or a visit. A form that has left the page can't dispatch the event, so the document does, and <code>form</code> still tells your forms apart. Call <code>preventDefault()</code> to show the failure your own way.
     <% end %>
     <%= render "showcase/source_code", source: DocsRequests::FAILED, language: :javascript, id: "requests-failed", label: "A failure shown in place" %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -69,10 +69,10 @@
 
   <%= lc_section title: "Retry", id: "retry", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. <code>event.detail.retry()</code> does the same from your own handler.
+      Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back as the request failed, so Retry sends what failed. <code>event.detail.retry()</code> does the same from your own handler.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      A form or a frame that left the page while its request ran has nothing to send again: a review card's grade form, say, already replaced by the next card. Its toast still says the request failed, without Retry, and <code>event.detail.retry</code> is <code>null</code>.
+      A form or a frame that left the page while its request ran has nothing to send again: a review card's grade form, say, already replaced by the next card. Its toast still says the request failed, without Retry, and <code>event.detail.retry</code> is <code>null</code>. A toast whose form or frame leaves the page later, while it shows, goes with it.
     <% end %>
   <% end %>
 

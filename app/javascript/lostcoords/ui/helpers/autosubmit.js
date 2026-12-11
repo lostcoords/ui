@@ -16,7 +16,8 @@ import { arrivedBy } from "lostcoords/ui/helpers/features"
 //
 // One request at a time: a change made while a form's POST is in flight waits for its answer and
 // is sent after it, so answers can't arrive out of order. A GET form (a filter) sends at once and
-// Turbo drops the answer it replaces. A form whose fields hold what was last sent isn't sent again.
+// Turbo drops the answer it replaces. A form whose fields hold what was last sent isn't sent again;
+// a send that failed doesn't count, so the same change made again after it goes.
 //
 // A save often ends in a refresh that morphs the page while the person is still typing. A morph
 // leaves alone the focused field of such a form and every field changed since the last send.
@@ -36,6 +37,9 @@ const waiting = new WeakSet()
 let edits = 0
 const editedAt = new WeakMap()
 const sentAt = new WeakMap()
+// Per form, its last submission; per submission, what the form had last sent before it.
+const latest = new WeakMap()
+const unconfirmed = new WeakMap()
 
 export function delegateAutosubmit() {
   if (delegated) return
@@ -51,11 +55,14 @@ export function delegateAutosubmit() {
     if (!form.hasAttribute(ROOT)) return
     clearTimeout(timers.get(form))
     waiting.delete(form)
+    unconfirmed.set(formSubmission, { fields: sentFields.get(form), at: sentAt.get(form) })
+    latest.set(form, formSubmission)
     sentFields.set(form, fields(form))
     sentAt.set(form, edits)
   })
-  document.addEventListener("turbo:submit-end", ({ detail: { formSubmission } }) => {
+  document.addEventListener("turbo:submit-end", ({ detail: { formSubmission, success } }) => {
     const form = formSubmission.formElement
+    forgetUnsaved(form, formSubmission, success)
     if (waiting.has(form)) schedule(form, 0)
   })
   document.addEventListener("turbo:before-morph-attribute", keepEdits)
@@ -124,6 +131,18 @@ function send(form) {
   if (form.getAttribute("aria-busy") === "true" && !isGet(form)) return waiting.add(form)
   if (fields(form) === sentFields.get(form)) return
   form.requestSubmit()
+}
+
+// A submission that wasn't saved (an error, no answer, or one Turbo dropped) didn't send its
+// fields: the form goes back to what it had sent before, so the same change made again, such as
+// the choice an optimistic form put back, is sent, and a morph keeps the edits it carried.
+function forgetUnsaved(form, submission, success) {
+  const before = unconfirmed.get(submission)
+  unconfirmed.delete(submission)
+  if (success || !before || latest.get(form) !== submission) return
+  if (before.fields === undefined) sentFields.delete(form)
+  else sentFields.set(form, before.fields)
+  sentAt.set(form, before.at ?? 0)
 }
 
 function isGet(form) {
