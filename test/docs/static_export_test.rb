@@ -45,6 +45,16 @@ class StaticExportTest < ActiveSupport::TestCase
         assert Nokogiri::HTML(page.read).at_css("[id='#{fragment}']"), "Search links to a missing anchor: #{document["url"]}" if fragment
       end
 
+      # A Ruby true or false that reaches safe_join renders as a word: 0.22.0's lc_search put "false" in
+      # every panel without history: (the docs' own header search on every page). Code samples and the
+      # API tables' default column show the words on purpose.
+      stray = Dir[directory.join("**/*.html")].flat_map do |page|
+        html = Nokogiri::HTML5(File.read(page))
+        html.css("pre, code, script, style, template, textarea, td.font-mono").each(&:remove)
+        html.xpath("//text()").select { it.text.strip.match?(/\A(?:true|false)\z/) }.map { "#{File.basename(page)}: <#{it.parent.name}> #{it.text.strip}" }
+      end
+      assert_empty stray.uniq, "A boolean rendered as text"
+
       # Root-absolute, digested module URLs keep every page's tracked importmap identical, so Turbo visits never reload.
       modules = {}
       preloaded = Set.new

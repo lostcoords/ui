@@ -76,7 +76,7 @@ module Lostcoords::Ui
         lc_search_one_value: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other_value: lc_t("lostcoords.ui.search.results.other", count: "%{count}"),
         lc_search_history_value: (history if history), lc_search_history_limit_value: (history_limit if history),
         lc_search_history_items_value: (history_items if history && history_items != :queries), lc_search_anchored_value: (true if anchored) }
-      history = lc_search_history(id, history_items) if history
+      history = (lc_search_history(id, history_items) if history)
       tag.div(trigger + lc_search_dialog(id, label, src, param, placeholder, (capture(&block) if block), history, anchored), class: "lc-search-host", data: root)
     end
 

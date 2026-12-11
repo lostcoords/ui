@@ -31,6 +31,14 @@ module Lostcoords::Ui
       assert_nil fragment.at_css("script, projects")
     end
 
+    # history: false is the default, and a false in the panel's parts rendered the word "false"
+    # above the results (0.22.0, seen in sagyocafe's map search).
+    test "without history: the panel holds no stray text" do
+      html = view.lc_search(label: "Search", id: "plain", shortcut: nil)
+
+      assert_not_includes Nokogiri::HTML5.fragment(html).at_css("dialog").text, "false"
+    end
+
     test "src makes the field a GET form that names the query parameter" do
       fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", src: "/search", param: "query", id: "site-search", shortcut: nil))
       form = fragment.at_css("form[role=search]")
