@@ -20,6 +20,7 @@ async function server(page, path, answer) {
   return {
     count: () => requests.length,
     body: (n) => requests[n].postData(),
+    header: async (n, name) => (await requests[n].allHeaders())[name.toLowerCase()],
     release: () => {
       const next = waiting.shift()
       if (next) next()
@@ -449,6 +450,83 @@ test.describe("Failed requests", () => {
     expect(result).toEqual({ shown: true, heard: { kind: "server", status: 502 } })
     await requestToasts(page, "server").getByRole("button", { name: "Retry" }).click()
     expect(await page.evaluate(() => window.lcRetried)).toBe(1)
+  })
+
+  test("Retry sends a form under the key it was sent with; a new submit gets a new one", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      n === 0 ? route.abort("failed") : route.fulfill(stream()),
+    )
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post"><input name="amount" aria-label="Amount"><button>Save</button></form>',
+    )
+    const key = (n) => save.header(n, "Idempotency-Key")
+    await page.getByLabel("Amount").fill("12")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await requestToasts(page, "network").getByRole("button", { name: "Retry" }).click()
+    await expect.poll(() => save.count()).toBe(2)
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-pending")
+
+    // The same expense, added again on purpose once the first was saved, is a new write.
+    await page.locator("#fixture-form button").click()
+    await expect.poll(() => save.count()).toBe(3)
+    save.release()
+
+    expect(await key(0)).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    )
+    expect(await key(1)).toBe(await key(0))
+    expect(await key(2)).not.toBe(await key(1))
+  })
+
+  test("After no answer, Save pressed again keeps the key, and a changed form gets a new one", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      n < 2 ? route.abort("failed") : route.fulfill(stream()),
+    )
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post"><input name="amount" aria-label="Amount"><button>Save</button></form>',
+    )
+    const key = (n) => save.header(n, "Idempotency-Key")
+    const form = page.locator("#fixture-form")
+    await page.getByLabel("Amount").fill("12")
+    await form.locator("button").click()
+    save.release()
+    await expect(form).not.toHaveAttribute("data-lc-pending")
+    await form.locator("button").click()
+    save.release()
+    await expect.poll(() => save.count()).toBe(2)
+    await expect(form).not.toHaveAttribute("data-lc-pending")
+    await page.getByLabel("Amount").fill("13")
+    await form.locator("button").click()
+    await expect.poll(() => save.count()).toBe(3)
+    save.release()
+
+    expect(await key(1)).toBe(await key(0))
+    expect(await key(2)).not.toBe(await key(1))
+  })
+
+  test("A GET form, and a form with data-lc-idempotency=false, send no key", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(stream()))
+    const search = await server(page, "/lc-test/search*", (route) => route.fulfill(stream()))
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post" data-lc-idempotency="false"><button>Save</button></form><form id="fixture-search" action="/lc-test/search" data-turbo-stream><button>Search</button></form>',
+    )
+    save.release()
+    search.release()
+    await page.locator("#fixture-form button").click()
+    await page.locator("#fixture-search button").click()
+    await expect.poll(() => save.count()).toBe(1)
+    await expect.poll(() => search.count()).toBe(1)
+    expect(await save.header(0, "Idempotency-Key")).toBeUndefined()
+    expect(await search.header(0, "Idempotency-Key")).toBeUndefined()
   })
 
   test("The docs example reports a frame's 503", async ({ page }) => {

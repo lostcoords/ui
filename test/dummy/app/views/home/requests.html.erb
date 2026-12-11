@@ -4,6 +4,7 @@
   <%= toc.link "When a request fails", "#failures" %>
   <%= toc.link "Offline", "#offline" %>
   <%= toc.link "Retry", "#retry" %>
+  <%= toc.link "Save once", "#idempotency" %>
   <%= toc.link "Update at once, or wait", "#at-once-or-wait" %>
   <%= toc.link "Undo", "#undo" %>
   <%= toc.link "Tell screen readers", "#announce" %>
@@ -73,8 +74,21 @@
     <%= lc_text size: :small, tone: :muted do %>
       A form or a frame that left the page while its request ran has nothing to send again: a review card's grade form, say, already replaced by the next card. Its toast still says the request failed, without Retry, and <code>event.detail.retry</code> is <code>null</code>.
     <% end %>
+  <% end %>
+
+  <%= lc_section title: "Save once", id: "idempotency", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      A request with no answer may still have reached the server. If a create can't run twice, make it safe to send again, for example with a unique key in a hidden field that the server checks.
+      A request with no answer may still have reached the server and been saved. Retry then sends it again, and so does a person who presses Save a second time. Sending again is harmless for an update that sets values or for a delete, but it would save a create, a payment or a counted vote twice.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      So every Turbo form submission that isn't a GET sends an <code>Idempotency-Key</code> header, a random UUID. After no answer or a 5xx, the form's next submission goes under the same key while nothing in the form has changed, whether it comes from Retry or from Save pressed again. Once the server answers below 500, or the person changes the form, the next submission is a new write with a new key. <code>data-lc-idempotency="false"</code> on a form sends no key.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The key only helps if the server honours it. Keep it on the record with a unique index, and answer a key you have seen with the record it saved. <code>create_or_find_by</code> creates the record, or finds the one a first request saved, even while both run.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsRequests::IDEMPOTENT, language: :ruby, id: "requests-idempotent", label: "A create that runs once" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      For many actions, keep the keys in a table of their own with the answer each one got, and replay that answer. Without either, Retry after a lost answer may save a create twice, so honour the key in each action where that matters. A form sent without JavaScript has no key, but it has no Retry either.
     <% end %>
   <% end %>
 

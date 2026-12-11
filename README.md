@@ -737,6 +737,12 @@ const release = registerDismissable({ element: panel, close: () => this.hide() }
   frame keeps the frame and shows the server toast. A stream that updates the region keeps the
   request toasts' template. `reportRequestFailure(element, { kind, status, url, retry })` reports a
   request of the app's own (a `fetch`) the same way.
+- **Idempotency.** A form's Turbo submission by any method but GET sends an `Idempotency-Key`
+  header, a random UUID. A request with no answer (or a 5xx) may have been saved all the same, so
+  the form's next submission, by Retry or by Save pressed again, goes under the same key while
+  nothing in it has changed; once the server answers below 500, or the form changes, the next one
+  gets a new key. A create runs once only if the server honours the key: see the Requests guide.
+  `data-lc-idempotency="false"` on a form sends no key.
 - **Autosubmit.** `lc_form_with auto_submit: true` (`data-lc-autosubmit`) submits the form through
   Turbo as a field changes: 300 ms after the last key (`auto_submit: 500` waits longer), at once for
   a checkbox, radio or select. A change made while the form's request is in flight waits for its

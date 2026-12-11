@@ -47,6 +47,29 @@ module DocsRequests
     }
   JS
 
+  IDEMPOTENT = <<~RUBY.strip.freeze
+    # db/migrate/20261211000000_add_idempotency_key_to_expenses.rb
+    add_column :expenses, :idempotency_key, :string
+    add_index :expenses, %i[group_id idempotency_key], unique: true
+
+    # app/controllers/expenses_controller.rb
+    def create
+      key = request.headers["Idempotency-Key"].presence
+      @expense = if key
+        # The expense this key saved before, or a new one.
+        @group.expenses.create_or_find_by(idempotency_key: key) { it.assign_attributes(expense_params) }
+      else
+        @group.expenses.create(expense_params)
+      end
+
+      if @expense.persisted?
+        redirect_to @group, notice: "Expense added."
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+  RUBY
+
   UNDO_STREAM = <<~ERB.strip.freeze
     <%# app/views/expenses/destroy.turbo_stream.erb %>
     <%= turbo_stream.remove @expense %>

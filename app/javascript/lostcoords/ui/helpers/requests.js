@@ -16,6 +16,12 @@ import { Turbo } from "@hotwired/turbo-rails"
 //   lc-request:failed first with { kind: "server" | "network" | "throttled", status, url, retry };
 //   preventDefault() keeps the toast away. While the browser is offline the region shows that
 //   instead. reportRequestFailure does the same for a request of the app's own.
+// - Idempotency: a form's submission by any method but GET carries an Idempotency-Key header, a
+//   random key. A request with no answer, or a 5xx, may still have been saved, so the form's next
+//   submission (Retry, or Save pressed again) goes under the same key while nothing in it changed:
+//   a server that honours the key answers it with the first result instead of saving twice. Once
+//   the server answers below 500, or the form changes, the next submission is a new write with a
+//   new key. data-lc-idempotency="false" on a form sends no key.
 
 const TEMPLATE = '[data-slot="toast-region"] > template[data-lc-request-toasts]'
 const RETRY = "[data-lc-request-retry]"
@@ -35,6 +41,9 @@ const submitters = new WeakMap()
 const submissions = new Set()
 // Submit buttons the kit turned from disabled to aria-disabled, to keep their focus.
 const swapped = new WeakSet()
+// Per form, the Idempotency-Key of its last submission that went unanswered or got a 5xx, with the
+// body it was sent with.
+const receipts = new WeakMap()
 // Per toast, the request its Retry sends again.
 const retries = new WeakMap()
 // Per answer, the form or frame that asked for it, which turbo:frame-missing doesn't say.
@@ -143,6 +152,7 @@ function requestStarted(event) {
   const { url, fetchOptions } = event.detail
   if (target.localName === "a" || fetchOptions.headers?.["X-Sec-Purpose"] === "prefetch") return
 
+  if (target instanceof HTMLFormElement) sign(target, fetchOptions)
   if (target.localName === "turbo-frame") target.setAttribute(PENDING, "")
   const link = pressed && sameAddress(pressed.href, url) ? pressed : null
   const previous = links.get(target)
@@ -192,11 +202,53 @@ function submitStarted({ detail: { formSubmission } }) {
 function submitEnded({ detail: { formSubmission } }) {
   const { formElement: form, submitter } = formSubmission
   submissions.delete(formSubmission)
+  if (formSubmission.result?.fetchResponse?.statusCode < 500) receipts.delete(form)
   settle(form)
   if (submitter && swapped.has(submitter)) {
     swapped.delete(submitter)
     submitter.removeAttribute("aria-disabled")
   }
+}
+
+// --- Idempotency -----------------------------------------------------------------------------
+
+// Puts the form's Idempotency-Key on a submission that writes: the key its last unanswered
+// submission went under while the body is the same, or a new one.
+function sign(form, fetchOptions) {
+  if (fetchOptions.method === "GET" || form.dataset.lcIdempotency === "false") return
+
+  const body = signature(fetchOptions.body)
+  let receipt = receipts.get(form)
+  if (receipt?.body !== body) {
+    receipt = { key: newKey(), body }
+    receipts.set(form, receipt)
+  }
+  fetchOptions.headers["Idempotency-Key"] = receipt.key
+}
+
+// What a submission sends, as a string to compare. Rails masks the CSRF token afresh on each
+// render, so it is left out; a file counts by its name, size and date.
+function signature(body) {
+  if (!body?.entries) return String(body ?? "")
+  const token = document.querySelector('meta[name="csrf-param"]')?.content
+  const entries = [...body.entries()].filter(([name]) => name !== token)
+  return JSON.stringify(
+    entries.map(([name, value]) =>
+      typeof value === "string"
+        ? [name, value]
+        : [name, value.name, value.size, value.lastModified],
+    ),
+  )
+}
+
+// A version 4 UUID. crypto.randomUUID needs a secure context, which an app's own address in
+// development may not be.
+function newKey() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
 // --- Failures --------------------------------------------------------------------------------
