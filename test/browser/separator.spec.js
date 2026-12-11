@@ -43,3 +43,38 @@ test.describe("separators", () => {
     expect(own.height).toBeCloseTo(row.height, 0)
   })
 })
+
+test.describe("separator tones", () => {
+  test("a tone draws the line and its label in the tone's ink", async ({ page }) => {
+    await visit(page, "components/separator")
+    const inks = (name) =>
+      page
+        .locator("#example-2 .lc-separator")
+        .filter({ hasText: name })
+        .evaluate((node) => {
+          const probe = document.createElement("i")
+          node.append(probe)
+          const ink = (value) => {
+            probe.style.color = value
+            return getComputedStyle(probe).color
+          }
+          const result = {
+            label: getComputedStyle(node).color,
+            line: getComputedStyle(node, "::before").borderTopColor,
+            border: ink("var(--border)"),
+            primary: ink("var(--primary)"),
+            destructive: ink("var(--destructive)"),
+          }
+          probe.remove()
+          return result
+        })
+
+    const fresh = await inks("New")
+    expect(fresh.label).toBe(fresh.primary)
+    expect(fresh.line).toBe(fresh.primary)
+    const cancelled = await inks("Cancelled")
+    expect(cancelled.label).toBe(cancelled.destructive)
+    expect(cancelled.line).toBe(cancelled.destructive)
+    expect(cancelled.line).not.toBe(cancelled.border)
+  })
+})

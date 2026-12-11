@@ -22,10 +22,15 @@
      the page's. */
   :where([lang]:not(html)) { font-family: var(--font-sans); }
 
+  /* Preflight's `font: inherit` on controls outranks the rule above, so a control with its own lang
+     takes it again, at preflight's weight and after it. */
+  button:where([lang]), input:where([lang]), select:where([lang]), textarea:where([lang]) { font-family: var(--font-sans); }
+
   /* Japanese (W3C JLReq, the Digital Agency's DADS), in a Japanese page or a lang="ja" passage:
      text tracks 0.02em, paragraphs run at 1.7 and headings at 1.4. One-line UI keeps body's 1.5 or
      its role's leading. */
   :where(body):lang(ja), :where([lang]:not(html)):lang(ja) { letter-spacing: 0.02em; }
+  button:where([lang]):lang(ja), input:where([lang]):lang(ja), select:where([lang]):lang(ja), textarea:where([lang]):lang(ja) { letter-spacing: 0.02em; }
   :where(p):lang(ja) { line-height: 1.7; }
   :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja) { line-height: 1.4; letter-spacing: 0; }
 

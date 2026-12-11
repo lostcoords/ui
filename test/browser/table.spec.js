@@ -331,3 +331,36 @@ test.describe("every matching row", () => {
     await expect(example(page).locator("[data-slot=table-scroll]")).toHaveClass(/\bborder\b/)
   })
 })
+
+test.describe("group titles", () => {
+  const example = (page) => page.locator("#example-4 [data-example-preview]")
+  // The rule drawn above each row of the example's bodies, as its first cell paints it.
+  const rules = (page) =>
+    example(page)
+      .locator("tbody tr")
+      .evaluateAll((rows) =>
+        rows.map((row) => [
+          row.cells[0].textContent.trim(),
+          getComputedStyle(row.cells[0]).boxShadow !== "none",
+        ]),
+      )
+
+  test("a title row heads its rows, with a rule above it and none under it", async ({ page }) => {
+    await visit(page, "components/table")
+    await example(page).scrollIntoViewIfNeeded()
+    const title = example(page).getByRole("rowheader", { name: "Yesterday" })
+    await expect(title).toHaveAttribute("scope", "rowgroup")
+
+    expect(await rules(page)).toEqual([
+      ["Today", false],
+      ["猫 · cat", false],
+      ["犬 · dog", true],
+      ["Yesterday", true],
+      ["鳥 · bird", false],
+      ["魚 · fish", true],
+    ])
+    // It reads as a heading over the rows, in the column headers' ink.
+    const ink = (locator) => locator.evaluate((cell) => getComputedStyle(cell).color)
+    expect(await ink(title)).toBe(await ink(example(page).locator("thead th").first()))
+  })
+})

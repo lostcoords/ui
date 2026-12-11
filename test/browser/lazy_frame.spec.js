@@ -66,6 +66,49 @@ test.describe("lazy frame", () => {
     await expect(frame(page).locator("[data-slot=skeleton]")).toHaveCount(0)
   })
 
+  test("Its last skeleton line stops short, as a paragraph's last line does", async ({ page }) => {
+    const release = await hold(page, "**/examples/lazy-frame")
+    await visit(page, "components/lazy_frame")
+    await frame(page).scrollIntoViewIfNeeded()
+
+    const widths = await frame(page)
+      .locator("[data-slot=skeleton]")
+      .evaluateAll((lines) => lines.map((line) => line.getBoundingClientRect().width))
+    expect(widths).toHaveLength(3)
+    expect(widths[1]).toBe(widths[0])
+    expect(widths[2] / widths[0]).toBeCloseTo(0.6, 2)
+    release()
+  })
+
+  test("A request cut off on its way leaves no unhandled rejection", async ({ page }) => {
+    // Turbo rejects the frame request's promise with the fetch error ("Failed to fetch") and
+    // nothing handles it. Each rejection the page reports, and whether a listener handled it.
+    await page.addInitScript(() => {
+      window.rejections = []
+      window.addEventListener("unhandledrejection", (event) => window.rejections.push(event))
+    })
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.route("**/examples/lazy-frame", (route) => route.abort("failed"))
+    await visit(page, "components/lazy_frame")
+    await frame(page).scrollIntoViewIfNeeded()
+
+    await expect(frame(page)).toHaveAttribute("data-state", "error")
+    // Read once every listener has had the event.
+    await page.waitForFunction(() => window.rejections.length > 0)
+    const rejections = await page.evaluate(() =>
+      window.rejections.map(({ reason, defaultPrevented }) => ({
+        message: reason?.message,
+        handled: defaultPrevented,
+      })),
+    )
+    expect(
+      rejections.every(({ handled }) => handled),
+      JSON.stringify(rejections),
+    ).toBe(true)
+    expect(errors).toEqual([])
+  })
+
   test("It loads only once it reaches the screen", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 400 })
     const requests = counter(page, /\/examples\/build-status$/)

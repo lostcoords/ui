@@ -1,5 +1,6 @@
 /* lc_card: a surface. It pads with --spacing-inset and stacks its children with the same gap, so a
-   card that sets --spacing-inset passes one rhythm to everything inside it. --lc-surface is its
+   card that sets --spacing-inset passes one rhythm to everything inside it. It is a flex column: a
+   `flex` utility leaves the direction alone, so a row needs `flex-row`. --lc-surface is its
    fill: cutouts and sticky headers inside read it. Hosts may set --lc-surface, --lc-card-edge,
    --lc-card-edge-width and --lc-card-shadow. */
 @layer components.lc {

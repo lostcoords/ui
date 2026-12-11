@@ -1,0 +1,9 @@
+<%# A card is already flex, in a column. flex keeps the column; flex-row lays its children in a row. %>
+<%= lc_card padding: :sm, class: "w-full flex-row items-center" do %>
+  <%= lc_icon_badge "🍵", shape: :circle %>
+  <%= lc_stack gap: :tight, class: "min-w-0 flex-1" do %>
+    <%= lc_heading "Tea at Ippodo", level: 3, size: :subheading %>
+    <%= lc_text "Kyoto · Saturday 10:00", size: :small, tone: :muted %>
+  <% end %>
+  <%= lc_badge "Booked", tone: :success %>
+<% end %>

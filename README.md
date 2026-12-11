@@ -141,7 +141,9 @@ Every element the kit renders carries an `lc-*` class, such as `lc-button lc-but
 and every part a `data-slot`. The rules sit in the cascade layer `components.lc`, below your own
 component rules and below every utility. So:
 
-- a utility you pass wins without `!important`: `lc_button "Save", class: "w-full"`;
+- a utility you pass wins without `!important`: `lc_button "Save", class: "w-full"`. It changes
+  only what it sets: an `lc_card` is already a flex column, so `class: "flex items-center"` keeps
+  the column, and a row of children needs `flex-row`;
 - your stylesheet can restyle a part: `[data-slot="dialog-header"] { … }`;
 - the kit needs no Tailwind scan of the gem, and no typography plugin for `lc_prose`.
 
@@ -599,7 +601,9 @@ moves through the options.
 - **`lc_kbd`** renders both names of a modifier; `html[data-lc-platform="apple"]` shows the Apple
   one. Render that attribute yourself from the request to have it before the first paint.
 - **`lc_separator`** is an `<hr>`, or `role="separator"` when vertical (`orientation: :vertical`)
-  or labelled; `decorative: true` draws the same line for the eye only.
+  or labelled; `decorative: true` draws the same line for the eye only. `tone:` (`:primary`,
+  `:success`, `:warning`, `:destructive`) draws the line and its label in that ink, such as
+  `lc_separator "New", tone: :primary` above what arrived since the last visit.
 - **`lc_collapsible group: "faq"`** on several makes an accordion (`<details name>`): opening one
   eases the open one shut. `indicator: :chevron, indicator_position: :start` puts the chevron
   before the title, pointing along the line while shut and down while open.
@@ -988,6 +992,10 @@ box's top.
   `lc-table:change` with `{ values, matching }`.
 - `scroll_attributes:` takes HTML attributes for the region that scrolls, such as a border or a
   `max-height` class.
+- **Groups.** A row of one `<th scope="rowgroup" colspan="3">Today</th>` titles the rows under it,
+  in the column headers' ink. A rule parts it from the rows above, and none sits between it and
+  the first row it heads. `colspan` marks it as a title, even `colspan="1"`, where a `rowspan`
+  header beside its rows is left alone. Give each group its own `<tbody>`, or run them on in one.
 
 ### Hotkeys
 
@@ -1063,6 +1071,13 @@ The frame loads `src:` once it reaches the screen. Until then it shows three ske
 Turbo's "Content missing". Without JavaScript the frame shows a link to `src:` instead of the
 skeleton ("Open this section", or `link_label:`). The kit gives the frame `display: block`: a frame
 at `display: contents` has no box, so it never reaches the screen and never loads.
+`error_attributes:` takes HTML attributes for the failure's row, its message and Try again, such
+as `class: "p-4"` for a frame that sits flush in a tile, with a padded placeholder of your own.
+
+A skeleton line (`lc_skeleton`) takes a card's tile fill (`--lc-tile-bg`) and elsewhere
+`--lc-field-fill`, a wash of the ink, so it shows on the page, in a dialog and on a sheet, even
+where `--muted` is that surface's colour. A request that fails with no answer at all ("Failed to
+fetch") shows the frame's message and leaves no unhandled rejection behind it.
 
 ```erb
 <%= lc_infinite_scroll "places", next: @pagy, items_attributes: { class: "grid gap-content" } do %>

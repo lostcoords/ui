@@ -14,7 +14,8 @@
 //   performed once its items are in, and an answer with no content (204) ends the list.
 // - A list rendered with start: :manual has its first link's frame disabled: it loads when pressed,
 //   and every page after it loads as it comes into view.
-// - Both show their own failure, so they keep the request-failure toast away (lc-request:failed).
+// - Both show their own failure, so they keep the request-failure toast away (lc-request:failed),
+//   and the rejection Turbo leaves unhandled for a request that never got an answer.
 // - A list that has grown (data-lc-infinite-scroll-pages counts its pages) takes a Turbo refresh's
 //   first page, with what changed on it, and keeps the pages it loaded after it, without the items
 //   the new first page already holds (by id). It keeps its pages through Back from Turbo's cache.
@@ -34,6 +35,8 @@ const POLLED = "[data-lc-poll]"
 const retried = new WeakSet()
 // Next-page frames whose link was pressed, rather than reached by scrolling or Tab.
 const pressed = new WeakSet()
+// The errors of requests that failed with no answer, which their frame has shown.
+const shown = new WeakSet()
 let delegated = false
 
 export function delegateLazyFrames() {
@@ -66,9 +69,16 @@ export function delegateLazyFrames() {
     event.preventDefault()
     fail(target)
   })
-  document.addEventListener("turbo:fetch-request-error", ({ target }) => {
+  document.addEventListener("turbo:fetch-request-error", ({ target, detail }) => {
     if (target.matches?.(LAZY)) fail(target)
     else if (target.matches?.(NEXT) && target.closest(ROOT)) failNext(target.closest(ROOT), target)
+    else return
+    if (detail.error instanceof Error) shown.add(detail.error)
+  })
+  // Turbo throws a frame request's error ("Failed to fetch") again after this event, where nothing
+  // catches it. The frame has said so itself, so it is no unhandled rejection.
+  addEventListener("unhandledrejection", (event) => {
+    if (shown.has(event.reason)) event.preventDefault()
   })
   document.addEventListener("turbo:frame-load", ({ target }) => {
     if (!retried.has(target)) return

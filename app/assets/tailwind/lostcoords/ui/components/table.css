@@ -1,6 +1,6 @@
 /* lc_table. Rules are hairlines (--lc-hairline) in --lc-table-rule, drawn as shadows, so they take
-   no room and every row keeps a whole-pixel height: under the header, between rows, and above each
-   further body and the footer. Forced-colors mode and print drop shadows, so there they are thin
+   no room and every row keeps a whole-pixel height: under the header, between rows (not under a
+   group title), and above each further body and the footer. Forced-colors mode and print drop shadows, so there they are thin
    borders. */
 @layer components.lc {
   /* The table scrolls inside its own region, never the page. */
@@ -45,6 +45,21 @@
       box-shadow: inset 0 var(--lc-hairline) 0 0 var(--lc-table-rule);
     }
 
+    /* A group title: a row of one <th scope="rowgroup" colspan> across the columns, in the column
+       headers' ink, close over the rows it heads. A rule above it parts it from the group before; its
+       rows start under it with none. colspan tells it from a header that spans its rows (rowspan).
+       Only attributes in the :has(), which a selection's restyle never wakes. */
+    & tbody th[scope="rowgroup"][colspan] {
+      padding-block-end: 0;
+      color: var(--muted-foreground);
+      font-weight: 500;
+
+      @apply text-caption;
+    }
+
+    & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > th,
+    & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > td { box-shadow: none; }
+
     @media (forced-colors: active), print {
       & thead th { border-block-end: thin solid var(--lc-table-rule); }
 
@@ -52,6 +67,9 @@
       & tbody + tbody tr:first-child > td, & tfoot tr:first-child > th, & tfoot tr:first-child > td {
         border-block-start: thin solid var(--lc-table-rule);
       }
+
+      & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > th,
+      & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > td { border-block-start: 0; }
     }
 
     /* Only a row that leads somewhere answers the pointer. A tint, not --accent, so it shows on any

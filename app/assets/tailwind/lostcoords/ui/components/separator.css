@@ -1,9 +1,10 @@
 /* lc_separator: a hairline across the row, or down it with --vertical. A label sits in the middle
    with a line on each side; without one the element is the line. The lines are borders, so
-   forced-colors mode draws them, in --lc-hairline-color like the hairline utilities. */
+   forced-colors mode draws them, in --lc-hairline-color like the hairline utilities; a tone draws
+   the line and its label in the tone's ink instead. */
 @layer components.lc {
   .lc-separator {
-    --_lc-separator-line: var(--lc-hairline) solid var(--lc-hairline-color, var(--border));
+    --_lc-separator-line: var(--lc-hairline) solid var(--_lc-separator-tone, var(--lc-hairline-color, var(--border)));
 
     display: flex;
     flex-shrink: 0;
@@ -53,4 +54,10 @@
     border-block-start: 0;
     border-inline-start: var(--_lc-separator-line);
   }
+
+  /* A tone, such as primary for the line above what's new since the last visit. */
+  .lc-separator--primary { --_lc-separator-tone: var(--primary); color: var(--primary); }
+  .lc-separator--success { --_lc-separator-tone: var(--success); color: var(--success); }
+  .lc-separator--warning { --_lc-separator-tone: var(--warning); color: var(--warning); }
+  .lc-separator--destructive { --_lc-separator-tone: var(--destructive); color: var(--destructive); }
 }

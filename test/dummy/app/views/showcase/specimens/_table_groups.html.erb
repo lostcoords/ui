@@ -1,0 +1,13 @@
+<%= lc_table label: "Reviews by day" do %>
+  <thead>
+    <tr><th scope="col">Card</th><th scope="col">Answer</th><th scope="col" class="text-end">Time</th></tr>
+  </thead>
+  <% { "Today" => [ [ "猫 · cat", "Good", "4s" ], [ "犬 · dog", "Again", "12s" ] ], "Yesterday" => [ [ "鳥 · bird", "Easy", "2s" ], [ "魚 · fish", "Good", "6s" ] ] }.each do |day, reviews| %>
+    <tbody>
+      <tr><th scope="rowgroup" colspan="3"><%= day %></th></tr>
+      <% reviews.each do |card, answer, time| %>
+        <tr><th scope="row"><%= card %></th><td><%= answer %></td><td class="text-end tabular-nums"><%= time %></td></tr>
+      <% end %>
+    </tbody>
+  <% end %>
+<% end %>

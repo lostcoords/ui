@@ -19,13 +19,15 @@
     border-width: calc(var(--spacing) * 0.75);
   }
 
-  /* One line of text, full width; a caller sizes it with utilities. */
+  /* One line of text, full width; a caller sizes it with utilities. Its fill is a card's tile fill
+     (--lc-tile-bg), and elsewhere --lc-field-fill, a wash of the ink, which shows on any surface: the
+     page, a dialog or a sheet, even where a host's --muted is that surface's own colour. */
   .lc-skeleton {
     display: block;
     inline-size: 100%;
     block-size: --spacing(4);
     border-radius: --theme(--radius-xl inline);
-    background: var(--lc-tile-bg, var(--muted));
+    background: var(--lc-tile-bg, var(--lc-field-fill));
 
     @apply animate-pulse;
 

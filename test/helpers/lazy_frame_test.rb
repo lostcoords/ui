@@ -33,6 +33,13 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_lazy_frame("status") }
     end
 
+    test "error_attributes: reach the failure message's row, so a frame flush in a tile can pad it" do
+      error = fragment(view.lc_lazy_frame("activity", src: "/activity", error_attributes: { class: "p-4", data: { testid: "failed" } })).at_css("[data-slot=lazy-frame-error]")
+      assert_equal [ "p-4", "failed" ], [ error["class"], error["data-testid"] ]
+      assert error.at_css("> [data-slot=lazy-frame-message][role=alert]")
+      assert_equal "lazy-frame-error", fragment(view.lc_lazy_frame("activity", src: "/activity", error_attributes: { data: { slot: "mine" } })).at_css("turbo-frame > div:last-child")["data-slot"]
+    end
+
     test "an infinite list is its items, a lazy frame with a link to the next page, and a status region" do
       root = render('<%= lc_infinite_scroll("places", next: "/places?page=2", items_attributes: { class: "grid" }) do %><li>Café</li><% end %>').at_css("#places")
 

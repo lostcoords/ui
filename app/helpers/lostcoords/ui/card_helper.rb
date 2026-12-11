@@ -12,7 +12,8 @@ module Lostcoords::Ui
   end
 
   module CardHelper
-    # A surface. It stacks its children with the same inset it pads with. For a heading row use
+    # A surface. It stacks its children with the same inset it pads with: it is already flex, in a
+    # column, so class: "flex" keeps the column and a row of children needs "flex-row". For a heading row use
     # lc_section_header; for a card that is one link, put lc_link(title, url, stretch: true) on its
     # title: the link covers the card, which shows the focus ring, and other controls stay above it.
     def lc_card(**options, &block)

@@ -71,6 +71,44 @@ test.describe("base and small parts", () => {
     }
   })
 
+  // A host whose muted fill is its page's (shirabe: both #f2f2f7) has a modal in that same fill.
+  test("A skeleton shows in a dialog whose fill is the muted one, in both themes", async ({
+    page,
+  }) => {
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme
+        document.querySelector("dialog#skeleton-probe")?.remove()
+        const dialog = Object.assign(document.createElement("dialog"), {
+          id: "skeleton-probe",
+          className: "lc-dialog lc-sheet",
+        })
+        dialog.style.setProperty("--muted", "var(--background)")
+        // Clear of the dialog's rounded corners, so only its fill is behind the skeleton.
+        dialog.innerHTML =
+          '<div style="padding: 2rem"><span class="lc-skeleton" style="inline-size: 10rem"></span></div>'
+        document.body.append(dialog)
+        dialog.showModal()
+      }, theme)
+      const skeleton = page.locator("#skeleton-probe .lc-skeleton")
+      await expect(skeleton).toBeVisible()
+      // The dialog has slid into place (the skeleton's pulse never ends).
+      await page.waitForFunction(() =>
+        document
+          .querySelector("#skeleton-probe")
+          .getAnimations()
+          .every((animation) => animation.playState === "finished"),
+      )
+      const clip = await skeleton.boundingBox()
+      const drawn = await page.screenshot({ clip, animations: "disabled" })
+      await skeleton.evaluate((element) => {
+        element.style.visibility = "hidden"
+      })
+      const bare = await page.screenshot({ clip, animations: "disabled" })
+      expect(drawn.equals(bare), `${theme}: the skeleton paints its dialog's fill`).toBe(false)
+    }
+  })
+
   test("A file drop in a submitting form is dimmed and takes no files", async ({ page }) => {
     const style = await page.evaluate(() => {
       const form = document.createElement("form")

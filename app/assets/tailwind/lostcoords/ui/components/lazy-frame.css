@@ -12,8 +12,9 @@
     gap: --theme(--spacing-related inline);
   }
 
-  /* Lines of text: the last one stops short, as a paragraph's does. */
-  .lc-lazy-frame > [data-slot="lazy-frame-placeholder"] > .lc-skeleton:last-of-type:not(:first-of-type) {
+  /* Lines of text: the last one stops short, as a paragraph's does. Counted among the skeletons, since
+     the hidden "Loading" text comes after them. */
+  .lc-lazy-frame > [data-slot="lazy-frame-placeholder"] > .lc-skeleton ~ .lc-skeleton:nth-last-child(1 of .lc-skeleton) {
     inline-size: 60%;
   }
 

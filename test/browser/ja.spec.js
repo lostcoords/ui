@@ -156,4 +156,29 @@ test.describe("japanese", () => {
     expect(fonts.passage.tracking, told).toBeCloseTo(0.02, 3)
     expect(fonts.heading, told).toBe(fonts.japanese)
   })
+
+  // Preflight gives controls `font: inherit` and `letter-spacing: inherit`, which a :where() rule
+  // can't outrank.
+  test("a form control with lang=ja in an English page takes Japanese type", async ({ page }) => {
+    await visit(page, "components/foundations")
+    const fonts = await page.evaluate(() => {
+      const host = document.querySelector("[data-example-preview]")
+      const box = document.createElement("div")
+      box.innerHTML =
+        '<p style="font-family: var(--font-japanese)">和文</p><button lang="ja">保存</button>' +
+        '<input lang="ja"><select lang="ja"><option>一</option></select><textarea lang="ja"></textarea>'
+      host.append(box)
+      const [japanese, ...controls] = [...box.children].map((element) => {
+        const { fontFamily, letterSpacing, fontSize } = getComputedStyle(element)
+        return [fontFamily, Number.parseFloat(letterSpacing) / Number.parseFloat(fontSize)]
+      })
+      box.remove()
+      return { japanese: japanese[0], controls }
+    })
+    const told = JSON.stringify(fonts)
+    for (const [family, tracking] of fonts.controls) {
+      expect(family, told).toBe(fonts.japanese)
+      expect(tracking, told).toBeCloseTo(0.02, 3)
+    }
+  })
 })

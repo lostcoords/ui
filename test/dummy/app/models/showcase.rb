@@ -110,7 +110,8 @@ module Showcase
         Example.new(:card_unpadded, "Edge-to-edge content", :bare),
         Example.new(:card_form, "With form controls", :bare),
         Example.new(:card_validation, "Validation feedback", :bare),
-        Example.new(:card_page, "In the page's colour, on a muted band", :bare)
+        Example.new(:card_page, "In the page's colour, on a muted band", :bare),
+        Example.new(:card_row, "Content in a row", :bare)
       ]),
       Section.new(:glass, "Glass", "A translucent surface for controls floating over content.", [
         Example.new(:glass, "Search bar", :bare)
@@ -119,7 +120,8 @@ module Showcase
         Example.new(:table, "Records", :bare),
         Example.new(:table_sort, "Sort links", :bare),
         Example.new(:table_selection, "Row selection and bulk actions", :bare),
-        Example.new(:table_matching, "Every matching row, a one-way sort and the scroller's attributes", :bare)
+        Example.new(:table_matching, "Every matching row, a one-way sort and the scroller's attributes", :bare),
+        Example.new(:table_groups, "Rows in groups, each under its title", :bare)
       ]),
       Section.new(:empty_state, "Empty state", "A starting point when there is no content yet.", [
         Example.new(:empty_state, "Empty state", :panel),
@@ -364,7 +366,8 @@ module Showcase
       ]),
       Section.new(:separator, "Separator", "A line between content, across or down, with an optional label.", [
         Example.new(:separator, "Across, with a label", :panel),
-        Example.new(:separator_vertical, "Between links in a row", :panel)
+        Example.new(:separator_vertical, "Between links in a row", :panel),
+        Example.new(:separator_tone, "Tinted with a tone", :panel)
       ]),
       Section.new(:carousel, "Carousel", "Photos or cards in a row that swipes and snaps, with previous, next and dots.", [
         Example.new(:carousel, "Photos", :panel),

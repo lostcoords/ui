@@ -30,6 +30,13 @@ module Lostcoords::Ui
       assert_equal "or", labelled.text
     end
 
+    test "a tone tints the line and its label, and the default adds no class" do
+      assert_equal %w[lc-separator lc-separator--primary], fragment(view.lc_separator("New", tone: :primary)).at_css("div")["class"].split
+      assert_equal %w[lc-separator lc-separator--vertical lc-separator--destructive], fragment(view.lc_separator(orientation: :vertical, tone: :destructive)).at_css("div")["class"].split
+      assert_equal "lc-separator", fragment(view.lc_separator(tone: :default)).at_css("hr")["class"]
+      assert_raises(ArgumentError) { view.lc_separator(tone: :loud) }
+    end
+
     test "orientation is horizontal or vertical" do
       assert_raises(ArgumentError) { view.lc_separator(orientation: :diagonal) }
     end

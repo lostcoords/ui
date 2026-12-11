@@ -13,7 +13,7 @@ module KitTokens
     "--primary-foreground" => "Text and icons on a solid primary background",
     "--secondary" => "Secondary buttons and pills; a card turns them to --accent",
     "--secondary-foreground" => "Text on secondary buttons",
-    "--muted" => "Subtle backgrounds: badges, code and skeletons",
+    "--muted" => "Subtle backgrounds: badges and code",
     "--muted-foreground" => "Secondary text, hints and placeholders",
     "--accent" => "Hovered rows, menu items and inline code",
     "--accent-foreground" => "Text on accent backgrounds",
