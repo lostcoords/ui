@@ -1,1 +1,8 @@
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+# Two agents adding the same key to a hash made the second replace the first silently (0.23: the
+# public JavaScript list lost delegateRequests). Omakase leaves these off.
+Lint/DuplicateHashKey:
+  Enabled: true
+Lint/DuplicateMethods:
+  Enabled: true
