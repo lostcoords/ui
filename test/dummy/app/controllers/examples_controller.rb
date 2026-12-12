@@ -9,6 +9,11 @@ class ExamplesController < ApplicationController
   def build_status
   end
 
+  # The frame the focus_on_load: example loads on demand, so the field takes focus when the reader
+  # asked for it and never as the docs page arrives.
+  def note_form
+  end
+
   # The items a menu loads as it first opens.
   def menu_items
   end

@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "note-form" do %>
+  <%= lc_field label: "Note", id: "note-field" do |field| %>
+    <%= lc_input name: "note", focus_on_load: true, class: "max-w-sm", **field %>
+  <% end %>
+<% end %>

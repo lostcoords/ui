@@ -27,8 +27,8 @@ class StaticExportTest < ActiveSupport::TestCase
       end
       assert Nokogiri::HTML(directory.join("index.html").read).at_css('head script[src="https://t.lostcoords.com/lc.js"][data-domains="ui.lostcoords.com"]'), "The export loads Umami"
       # The examples' own pages: a lazy frame's, a polled frame's, the modal frame's dialog, the
-      # items a menu loads and each page of the infinite list.
-      examples = 4 + DocsChangelog.pages.count
+      # items a menu loads, the field a focus_on_load: example loads and each page of the infinite list.
+      examples = 5 + DocsChangelog.pages.count
       assert_equal Showcase.sections.size + 16 + FixturesController::PAGES.size + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
       # The old tokens page is a redirect, not a copy of the theming guide.
       assert_includes directory.join("_redirects").read, "/tokens /theming 301"

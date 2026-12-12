@@ -172,7 +172,8 @@ module Showcase
         Example.new(:input_date, "Dates and times, with min and max", :panel),
         Example.new(:input_date_japanese, "A date written out in Japanese", :panel),
         Example.new(:input_count, "A character count", :panel),
-        Example.new(:input_edge, "A resting edge and text size of your own", :panel)
+        Example.new(:input_edge, "A resting edge and text size of your own", :panel),
+        Example.new(:input_focus, "Focus as it arrives, in a frame loaded on demand", :panel)
       ]),
       Section.new(:select, "Native select", "Native options with consistent sizing.", [
         Example.new(:select, "Native select", :panel)
