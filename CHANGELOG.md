@@ -40,6 +40,15 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   DSL otherwise, and `api.json`, `contract.json` and `llms.txt` come out the same either way.
   `bin/spec --dump <component>` writes a file from the DSL once (LCUI-57). `bin/rails g
   lostcoords_ui:eject` copies the file beside the helper, where the app's copy is the one read.
+- `LcController` (`lostcoords/ui/helpers/controller`), the base the kit's controllers move to: options
+  from plain attributes (`static attrs`, with defaults, named `data-<identifier>-<name>` with no
+  `-value`), listeners bound in code and delegated to `data-slot` parts (`static on`), `part` and
+  `parts` that stay inside a nested controller of the same kind, `listen`, `keepAttributes`,
+  `setup`, `teardown` and `pageLeaving`. No kit controller uses it yet (LCUI-55).
+- `lostcoords/ui/helpers/host`: the host interface. `lc:leave` and `lc:arrive` on the document,
+  each with `detail.target` (the document, or the frame or morphed element), `host.keep` and
+  `host.visit`; the default host needs only `pagehide`, `pageshow` and `location.assign`, and
+  `helpers/hosts/turbo` maps Turbo's events onto it. `keepThroughMorph` calls `host.keep`.
 - A host script at a kit module's logical path (`helpers/drag.js`, `index.js`) now stops the app at boot with the file it hides: since the move to `packages/ui/js` it would be served in the module's place. A host `controllers/lc_*.js` still replaces the kit's controller.
 - The kit's sources moved: `app/assets/tailwind/lostcoords/ui` to `packages/ui/css`,
   `app/javascript/lostcoords/ui` to `packages/ui/js` and `vendor/heroicons` to `packages/ui/icons`

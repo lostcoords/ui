@@ -1,0 +1,525 @@
+{
+  "measured": "main at 64a3cf6a, before B1 (bin/size-budget on main)",
+  "size": {
+    "css": {
+      "bytes": 310094,
+      "gzip": 38706,
+      "rules": 1874,
+      "selectors": 2247
+    },
+    "modules": {
+      "bytes": 583865,
+      "gzip": 206050
+    },
+    "index": {
+      "bytes": 65170,
+      "gzip": 22315
+    },
+    "controllers": {
+      "lc-emoji-picker": {
+        "bytes": 78661,
+        "gzip": 28667
+      },
+      "lc-search": {
+        "bytes": 76533,
+        "gzip": 28145
+      },
+      "lc-avatar-upload": {
+        "bytes": 77129,
+        "gzip": 27823
+      },
+      "lc-combobox": {
+        "bytes": 64756,
+        "gzip": 23362
+      },
+      "lc-reorder": {
+        "bytes": 46076,
+        "gzip": 15513
+      },
+      "lc-toast-region": {
+        "bytes": 34141,
+        "gzip": 13358
+      },
+      "lc-sheet": {
+        "bytes": 33586,
+        "gzip": 11921
+      },
+      "lc-toc": {
+        "bytes": 28210,
+        "gzip": 10008
+      },
+      "lc-snap-sheet": {
+        "bytes": 26150,
+        "gzip": 9861
+      },
+      "lc-nav": {
+        "bytes": 20081,
+        "gzip": 8039
+      },
+      "lc-form-steps": {
+        "bytes": 22246,
+        "gzip": 7692
+      },
+      "lc-dock": {
+        "bytes": 12916,
+        "gzip": 5267
+      },
+      "lc-carousel": {
+        "bytes": 11276,
+        "gzip": 4365
+      },
+      "lc-tabs": {
+        "bytes": 10542,
+        "gzip": 4269
+      },
+      "lc-selection": {
+        "bytes": 10810,
+        "gzip": 4257
+      },
+      "lc-file-drop": {
+        "bytes": 10205,
+        "gzip": 3968
+      },
+      "lc-table": {
+        "bytes": 7722,
+        "gzip": 2637
+      },
+      "lc-date-format": {
+        "bytes": 2514,
+        "gzip": 1261
+      },
+      "lc-toast": {
+        "bytes": 3071,
+        "gzip": 1091
+      },
+      "lc-scroll-keeper": {
+        "bytes": 1793,
+        "gzip": 810
+      },
+      "lc-toggle": {
+        "bytes": 1164,
+        "gzip": 691
+      },
+      "lc-char-count": {
+        "bytes": 839,
+        "gzip": 464
+      }
+    }
+  },
+  "stress_controllers": {
+    "carousel": 60,
+    "combobox": 60,
+    "table_rows": 1,
+    "menu": 0,
+    "popover": 0
+  },
+  "interactions": [
+    {
+      "name": "A menu opens",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A menu among 60 opens",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A popover opens",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A tooltip shows",
+      "layouts": 3,
+      "restyled": 50
+    },
+    {
+      "name": "A dialog opens",
+      "layouts": 1,
+      "restyled": null
+    },
+    {
+      "name": "A toast shows",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A tab is chosen",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "Arrow keys move between tabs",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A popover a list of cards shares opens",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A toggle the server keeps flips as it submits",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A toggle is pressed",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A copy button copies",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A collapsible opens",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A row of a 500-row table is selected",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "Every row of a 500-row table is selected",
+      "layouts": 0,
+      "restyled": 4100
+    },
+    {
+      "name": "The theme switches",
+      "layouts": 0,
+      "restyled": null
+    },
+    {
+      "name": "The theme toggles",
+      "layouts": 0,
+      "restyled": null
+    },
+    {
+      "name": "A combobox opens on its chosen option",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "The emoji picker opens",
+      "layouts": 10,
+      "restyled": null
+    },
+    {
+      "name": "Live validation answers a field",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A change marks a form with unsaved changes",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A hotkey presses its button",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "Every matching row is selected",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "? opens the hotkeys dialog",
+      "layouts": 1,
+      "restyled": null
+    },
+    {
+      "name": "A held row moves one place from the keyboard",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A row is dragged past two others",
+      "layouts": 1,
+      "restyled": 60
+    },
+    {
+      "name": "A row held at the edge of its scroller scrolls the list",
+      "layouts": 1,
+      "restyled": 120
+    },
+    {
+      "name": "A snap sheet steps to its next rest from its handle",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A snap sheet is dragged to its next rest",
+      "layouts": 1,
+      "restyled": 100
+    },
+    {
+      "name": "A chip is dragged along its line",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A carousel moves to its next slide",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "An arrow key moves a carousel to its next slide",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A thumbnail opens a photo viewer at its photo",
+      "layouts": 1,
+      "restyled": null
+    },
+    {
+      "name": "A carousel moves to its previous slide",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A tag input adds a chip",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A tag input removes a chip",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A rating's star is chosen",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "An infinite list appends its next page",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A manual infinite list's link loads its next page",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A polled frame reloads",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A form saves itself as a switch changes",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A form saves itself as a field is left",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A dialog with unsaved changes asks before it closes",
+      "layouts": 1,
+      "restyled": null
+    },
+    {
+      "name": "Back with unsaved changes asks",
+      "layouts": 1,
+      "restyled": null
+    },
+    {
+      "name": "An optimistic form sets its attributes and puts them back",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "The avatar crop pans its photo",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "The avatar crop zooms with the wheel",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "The avatar crop turns its photo",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "Form steps go to the next step",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "Form steps pass over a skipped step and echo the answers",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "The stepper goes back a step",
+      "layouts": 1,
+      "restyled": 50
+    },
+    {
+      "name": "A reveal rises in",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A resend button counts down a second",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A lazy frame loads as it reaches the screen",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "An anchored search opens from its box",
+      "layouts": 1,
+      "restyled": null
+    },
+    {
+      "name": "The search shortcut starts search's controller and opens it",
+      "layouts": 2,
+      "restyled": null
+    },
+    {
+      "name": "A toc in a panel marks the section the panel scrolls to",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A toc link moves focus to its section",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A search shows its recent queries",
+      "layouts": 0,
+      "restyled": 50
+    },
+    {
+      "name": "A link into the modal frame opens its dialog",
+      "layouts": 1,
+      "restyled": null
+    },
+    {
+      "name": "A side drawer opens",
+      "layouts": 1,
+      "restyled": null
+    }
+  ],
+  "sources": {
+    "size": "bin/size-budget",
+    "stress_controllers": "STRESS_CONTROLLERS in test/browser/performance.spec.js",
+    "interactions": "INTERACTIONS in test/browser/performance.spec.js: forced layouts and most elements restyled per interaction",
+    "work_budgets": "test/browser/performance.spec.js (page budgets and interactions) hold the rest",
+    "connect": "node test/perf/connect.mjs --write"
+  },
+  "connect": {
+    "measured": "node test/perf/connect.mjs --write, Chromium",
+    "rows": [
+      {
+        "name": "A stimulus, wired",
+        "n": 200,
+        "connect_ms": 6.9,
+        "clicks1000_ms": 11,
+        "remove_ms": 3.3,
+        "listeners": 1600,
+        "html_bytes_per_item": 1268
+      },
+      {
+        "name": "B custom element",
+        "n": 200,
+        "connect_ms": 1.9,
+        "clicks1000_ms": 4,
+        "remove_ms": 1.9,
+        "listeners": 400,
+        "html_bytes_per_item": 783
+      },
+      {
+        "name": "C custom element + helper",
+        "n": 200,
+        "connect_ms": 1.9,
+        "clicks1000_ms": 4.2,
+        "remove_ms": 1.9,
+        "listeners": 400,
+        "html_bytes_per_item": 783
+      },
+      {
+        "name": "D delegated",
+        "n": 200,
+        "connect_ms": 0.9,
+        "clicks1000_ms": 3.6,
+        "remove_ms": 1.3,
+        "listeners": 0,
+        "html_bytes_per_item": 789
+      },
+      {
+        "name": "E stimulus + LcController",
+        "n": 200,
+        "connect_ms": 2.7,
+        "clicks1000_ms": 6.4,
+        "remove_ms": 2.6,
+        "listeners": 400,
+        "html_bytes_per_item": 814
+      },
+      {
+        "name": "A stimulus, wired",
+        "n": 2000,
+        "connect_ms": 74.1,
+        "clicks1000_ms": 13.8,
+        "remove_ms": 26.1,
+        "listeners": 16000,
+        "html_bytes_per_item": 1276
+      },
+      {
+        "name": "B custom element",
+        "n": 2000,
+        "connect_ms": 17.2,
+        "clicks1000_ms": 5.1,
+        "remove_ms": 9.2,
+        "listeners": 4000,
+        "html_bytes_per_item": 791
+      },
+      {
+        "name": "C custom element + helper",
+        "n": 2000,
+        "connect_ms": 16.9,
+        "clicks1000_ms": 5.2,
+        "remove_ms": 11.4,
+        "listeners": 4000,
+        "html_bytes_per_item": 791
+      },
+      {
+        "name": "D delegated",
+        "n": 2000,
+        "connect_ms": 7.4,
+        "clicks1000_ms": 3.9,
+        "remove_ms": 5.4,
+        "listeners": 0,
+        "html_bytes_per_item": 797
+      },
+      {
+        "name": "E stimulus + LcController",
+        "n": 2000,
+        "connect_ms": 34.5,
+        "clicks1000_ms": 7.8,
+        "remove_ms": 20.8,
+        "listeners": 4000,
+        "html_bytes_per_item": 822
+      }
+    ]
+  }
+}

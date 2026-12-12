@@ -1,0 +1,139 @@
+import { Controller } from "@hotwired/stimulus"
+import { host } from "lostcoords/ui/helpers/host"
+
+// The base of the kit's controllers, and of an app's own that want the same convention:
+//
+//   static attrs   the options, read from plain attributes: `data-<identifier>-<name>` in kebab case,
+//                  so `errorText` is `data-<identifier>-error-text`. A name is a type
+//                  (String, Number, Boolean) or { type, default }. An absent Boolean is its default,
+//                  false unless said; "false" is false and any other value true. An absent Number is
+//                  0 and an absent String "" unless a default says otherwise.
+//   static on      event -> slot -> method, called as method(event, part). The listener sits on the
+//                  element and hears the part by its `data-slot`; the slot "" is the element itself.
+//   setup()        after the listeners are bound (Stimulus's connect)
+//   teardown()     after they are gone and the kept attributes are released (disconnect)
+//   pageLeaving()  when the page is about to be replaced or cached (lc:leave on the document); a
+//                  controller without it adds no document listener
+//   listen(target, type, handler, options)  a listener that disconnect removes
+//   part(slot), parts(slot)  the slot's elements that belong to this controller
+//   keepAttributes(elements, names)  attributes a morph leaves as they are, released on disconnect
+//
+// Public actions stay methods, so `data-action="lc-snap-sheet#settle"` keeps working.
+
+// Events that don't bubble reach the element only in the capture phase.
+const CAPTURE = new Set([
+  "focus",
+  "blur",
+  "scroll",
+  "scrollend",
+  "toggle",
+  "beforetoggle",
+  "load",
+  "error",
+  "close",
+  "cancel",
+  "invalid",
+  "mouseenter",
+  "mouseleave",
+  "pointerenter",
+  "pointerleave",
+])
+
+// A subclass adds to its parent's maps: `static on` in a subclass replaces the property, so the
+// maps are merged up the chain, as Stimulus merges `values` and `targets`.
+const merged = (klass, key, deep) => {
+  if (klass === Controller) return {}
+  const map = { ...merged(Object.getPrototypeOf(klass), key, deep) }
+  for (const [name, own] of Object.entries(Object.hasOwn(klass, key) ? klass[key] : {}))
+    map[name] = deep ? { ...map[name], ...own } : own
+  return map
+}
+
+const member = (proto, name) =>
+  proto &&
+  (Object.getOwnPropertyDescriptor(proto, name) ?? member(Object.getPrototypeOf(proto), name))
+
+const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+
+export class LcController extends Controller {
+  static attrs = {}
+  static on = {}
+
+  // Stimulus calls this once per registration, for an app's subclass too.
+  static afterLoad(identifier) {
+    this.events = merged(this, "on", true)
+    for (const [type, slots] of Object.entries(this.events))
+      for (const method of Object.values(slots))
+        if (typeof this.prototype[method] !== "function")
+          throw new Error(`${identifier}: on.${type} names ${method}, which is no method`)
+
+    for (const [name, spec] of Object.entries(merged(this, "attrs"))) {
+      const { type, default: fallback } = typeof spec === "function" ? { type: spec } : spec
+      const taken = member(this.prototype, name)
+      if (taken?.get?.attr === spec) continue // a parent's registration defined it, the same
+      if (taken && !taken.get?.attr)
+        throw new Error(`${identifier}: attr "${name}" is already a member`)
+      const suffix = kebab(name)
+      const get = function () {
+        const value = this.element.getAttribute(`data-${this.identifier}-${suffix}`)
+        if (type === Boolean) return value === null ? Boolean(fallback) : value !== "false"
+        if (value === null) return fallback ?? (type === Number ? 0 : "")
+        return type === Number ? Number(value) : value
+      }
+      get.attr = spec
+      Object.defineProperty(this.prototype, name, { get, configurable: true })
+    }
+  }
+
+  connect() {
+    this.abort = new AbortController()
+    for (const type of Object.keys(this.constructor.events)) {
+      this.element.addEventListener(type, this, {
+        signal: this.abort.signal,
+        capture: CAPTURE.has(type),
+      })
+    }
+    if (this.pageLeaving) {
+      this.listen(document, "lc:leave", ({ detail }) => {
+        if (detail.target === document) this.pageLeaving()
+      })
+    }
+    this.setup?.()
+  }
+
+  disconnect() {
+    this.abort.abort()
+    this.teardown?.()
+  }
+
+  // The nearest part the map names. A part inside a nested controller of the same kind is that
+  // controller's, and an event inside one reaches only this element's own entry, which hears
+  // everything that reaches it, as an action on it did.
+  handleEvent(event) {
+    const slots = this.constructor.events[event.type]
+    const nested = event.target.closest(`[data-controller~="${this.identifier}"]`) !== this.element
+    for (let node = event.target; node instanceof Element; node = node.parentElement) {
+      if (node === this.element) return slots[""] && this[slots[""]](event, node)
+      if (!nested && slots[node.dataset.slot]) return this[slots[node.dataset.slot]](event, node)
+    }
+  }
+
+  listen(target, type, handler, options) {
+    target.addEventListener(type, handler, { ...options, signal: this.abort.signal })
+  }
+
+  part(name) {
+    return this.parts(name)[0] ?? null
+  }
+
+  parts(name) {
+    return [...this.element.querySelectorAll(`[data-slot="${name}"]`)].filter(
+      (part) => part.closest(`[data-controller~="${this.identifier}"]`) === this.element,
+    )
+  }
+
+  keepAttributes(elements, attributeNames) {
+    for (const element of [elements].flat())
+      if (element) this.abort.signal.addEventListener("abort", host.keep(element, attributeNames))
+  }
+}

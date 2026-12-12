@@ -1,4 +1,5 @@
 import { Turbo } from "@hotwired/turbo-rails"
+import "lostcoords/ui/helpers/hosts/turbo"
 import { delegateCopy } from "lostcoords/ui/helpers/copy"
 import { guardDisabled } from "lostcoords/ui/helpers/disabled"
 import { startFeatures } from "lostcoords/ui/helpers/features"

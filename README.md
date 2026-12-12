@@ -241,6 +241,7 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/catalog_picker` | `CatalogPicker`, a controller to extend for a picker over a long catalog |
 | `lostcoords/ui/helpers/collapsible` | `delegateCollapsibles()` |
 | `lostcoords/ui/helpers/confirm` | `confirm(message, element, submitter)`, `ask(message, options)` |
+| `lostcoords/ui/helpers/controller` | `LcController`, the base of a controller that reads plain attributes and `data-slot` parts: `static attrs`, `static on`, `part`, `parts`, `listen`, `keepAttributes`, `setup`, `teardown`, `pageLeaving` |
 | `lostcoords/ui/helpers/copy` | `delegateCopy()` |
 | `lostcoords/ui/helpers/dialog` | `openDialog`, `closeDialog`, `showDialog`, `registerDialog`, `anchorDialog` |
 | `lostcoords/ui/helpers/disabled` | `guardDisabled()` |
@@ -248,6 +249,7 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/drag` | `trackDrag`, `project`, `nearest`, `rubberBand`, `pace`, `sheetDuration` |
 | `lostcoords/ui/helpers/floating_panel` | `FloatingPanel`, a controller to extend for a trigger and its panel |
 | `lostcoords/ui/helpers/focus` | `currentOpener`, `returnFocus`, `settleFocus` |
+| `lostcoords/ui/helpers/host` | `host.keep(element, attributeNames)`, `host.visit(url)`, and the `lc:leave` and `lc:arrive` events on the document, each with `detail.target` |
 | `lostcoords/ui/helpers/in_view` | `delegateInView()` |
 | `lostcoords/ui/helpers/modal_frame` | `showAddress(url)` |
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)` |
@@ -260,6 +262,20 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/tooltip` | `delegateTooltips()` |
 | `lostcoords/ui/helpers/top_layer` | `showPopover(element)`, `hidePopover(element)` |
 | `lostcoords/ui/helpers/viewport` | `isSheetViewport()`, `prefersReducedMotion()` |
+
+### Writing a controller
+
+A controller extends `LcController` and the markup carries `data-controller`, `data-slot` parts and
+option attributes, with no `data-action` and no `data-*-target`. `static on` maps an event to a
+slot to a method (`click: { "tabs-tab": "select" }`; the slot `""` is the element itself), and
+`part("name")` finds a part of the controller's own, never one inside a nested controller of the
+same kind. An option's attribute is `data-` plus the controller's identifier plus the option's
+name in kebab case, with no `-value`: `static attrs = { errorText: String }` on `lc-combobox` reads
+`data-lc-combobox-error-text`, and an app's `currency-picker` that extends it reads
+`data-currency-picker-error-text`. The identifier keeps an option from colliding with a published
+hook such as `data-lc-dialog-open`. An option's name may not be one of the controller's members.
+`pageLeaving()` runs on `lc:leave` for the page, and `keepAttributes(elements, names)` keeps
+attributes through a morph; neither names Turbo.
 
 ## Development
 
