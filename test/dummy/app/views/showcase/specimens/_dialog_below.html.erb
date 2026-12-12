@@ -1,0 +1,6 @@
+<%# side: and align: place a context (or anchored) dialog as lc_popover places its panel: side: :bottom opens it below the control, align: :end lines its end edge up with the control's, and it flips above where there is no room below. On phones it stays a sheet. %>
+<%= lc_dialog id: "EXAMPLE_ID-share", title: "Share this group", label: "Share", variant: :context, side: :bottom, align: :end, trigger_variant: :secondary do %>
+  <div class="grid h-[34rem] content-start gap-content">
+    <%= lc_text "A tall panel that opens below the button instead of over the header.", size: :small, tone: :muted %>
+  </div>
+<% end %>

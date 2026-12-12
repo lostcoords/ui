@@ -5,7 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-dialog lc-dialog--anchored lc-dialog--context lc-dialog--lg lc-dialog--md lc-dialog--sm lc-dialog--xl],
       slots: %w[dialog dialog-body dialog-close dialog-content dialog-description dialog-dismiss dialog-footer dialog-header dialog-title dialog-trigger],
-      variables: %w[--lc-dialog-origin --lc-dialog-width],
+      variables: %w[--lc-dialog-body-padding --lc-dialog-origin --lc-dialog-title-font --lc-dialog-title-size --lc-dialog-width],
       attributes: %w[data-lc-dialog data-lc-dialog-close data-lc-dialog-context data-lc-dialog-open data-lc-dialog-src],
       events: %w[lc-dialog:close lc-dialog:open]
     element :dialog
@@ -29,9 +29,11 @@ module Lostcoords::Ui
     option :page_url, "With open:, the address the page takes on a visit of its own, as on lc_sheet", default: nil
     flag :keep_in_frame, "With open:, closing leaves it where it arrived, as on lc_sheet"
     option :close_label, "Names the ✕", default: nil
+    option :side, "The edge of the control that opened a context or anchored dialog that it opens from, as on lc_popover: bottom opens it below, top above, and it flips where there is no room. Without side: and align: it grows upward from the control's bottom end corner", %i[bottom top], default: nil
+    option :align, "How a context or anchored dialog lines up along that edge, as on lc_popover; start and end follow the writing direction", %i[end start center], default: nil
+    option :title_align, "center puts the title and description in the middle of the header from sm up, the ✕ kept in the corner; phones centre them already", %i[start center], default: :start
     option :trigger_attributes, "Attributes for the default trigger", default: {}
     removed :kind, "use variant:", "0.24.0"
-    removed :side, "use edge: :start or edge: :end", "0.24.0"
     removed :close_action, "its close buttons carry data-lc-dialog-close, which asks the dialog to close as Escape does; " \
       "to decide what a close does, pass close: to openDialog or registerDialog", "0.24.0"
     removed :wrapper_attributes, "the trigger and the dialog render side by side, with no host around them", "0.24.0"
@@ -44,7 +46,7 @@ module Lostcoords::Ui
 
   module ConfirmDialog
     extend Component
-    component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message], ids: %w[lc-confirm]
+    component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message confirm-dialog-phrase confirm-dialog-phrase-label], ids: %w[lc-confirm]
     element :dialog
     pattern "alertdialog", "Alert dialog"
     key "Escape", "Cancels"
@@ -69,10 +71,11 @@ module Lostcoords::Ui
     # in it with data-lc-dialog-src="<url>" loads that address each time it opens that way.
     def lc_dialog(**options, &block)
       Dialog.parse(options) => [ { id:, title:, description:, label:, trigger:, trigger_variant:, trigger_size:, icon:, variant:, anchored:, size:, detents:, open:,
-        edge:, page_url:, keep_in_frame:, close_label:, trigger_attributes: }, attributes ]
+        edge:, page_url:, keep_in_frame:, close_label:, title_align:, side:, align:, trigger_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(title, :title)
       raise ArgumentError, "a context dialog is anchored already; drop anchored:" if anchored && variant == :context
+      raise ArgumentError, "side: and align: place a context or anchored dialog" if (side || align) && !(variant == :context || anchored)
       raise ArgumentError, "a drawer is a modal dialog; drop variant: :context and anchored:" if edge && (anchored || variant == :context)
       size ||= (edge ? :sm : :md) if variant == :modal
       parts = Parts::Dialog.new(self, id)
@@ -81,7 +84,7 @@ module Lostcoords::Ui
       raise ArgumentError, "trigger: false renders no trigger; drop trigger_attributes:" if trigger == false && trigger_attributes.present?
       raise ArgumentError, "trigger: :icon needs an icon:" if trigger == :icon && icon.blank?
 
-      header = tag.header(data: { slot: "dialog-header" }) do
+      header = tag.header(data: { slot: "dialog-header", align: ("center" if title_align == :center) }) do
         safe_join([
           tag.div(safe_join([
             tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading", data: { slot: "dialog-title" }),
@@ -92,7 +95,7 @@ module Lostcoords::Ui
       end
       placed = variant == :context || anchored
       look = ("lc-dialog lc-dialog--context" if variant == :context) || ("lc-dialog lc-dialog--anchored" if anchored)
-      defaults = { class: look, aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if placed) } }.compact
+      defaults = { class: look, aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if placed), side: side, align: align }.compact }.compact
       required = { id: id, aria: { labelledby: "#{id}-title" } }
       dialog = lc_sheet(detents: detents, size: size, open: open, edge: edge, page_url: page_url, keep_in_frame: keep_in_frame, **lc_attributes(defaults, attributes, required)) do
         tag.div(safe_join([ header, tag.div(content, data: { slot: "dialog-body" }) ]), data: { slot: "dialog-content" })
@@ -134,6 +137,11 @@ module Lostcoords::Ui
             tag.div(data: { slot: "confirm-dialog-header" }) do
               tag.p(id: "#{id}-message", class: "lc-heading lc-heading--subheading", data: { slot: "confirm-dialog-message" }) +
                 tag.p(id: "#{id}-description", class: "lc-text lc-text--small lc-text--muted", hidden: true, data: { slot: "confirm-dialog-description" })
+            end,
+            # Type-to-confirm: shown, with the accept button held until it matches, by data-turbo-confirm-phrase.
+            tag.div(hidden: true, data: { slot: "confirm-dialog-phrase" }) do
+              tag.label(lc_t("lostcoords.ui.confirm.phrase", phrase: "{phrase}"), for: "#{id}-phrase", class: "lc-text lc-text--small", data: { slot: "confirm-dialog-phrase-label" }) +
+                lc_input(id: "#{id}-phrase", autocomplete: "off", autocapitalize: "none", spellcheck: false)
             end,
             # A submit of the form, as Cancel is, which answers the confirm without helpers/dialog_openers.
             sheet.close(lc_t("lostcoords.ui.confirm.close"), size: :sm, type: "submit", value: "cancel", data: { slot: "confirm-dialog-dismiss", lc_dialog_close: nil }),

@@ -72,7 +72,7 @@
       block-size: auto;
       max-block-size: calc(var(--_lc-sheet-floor, 100dvh) - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5));
       margin: 0;
-      padding: 0 0 env(safe-area-inset-bottom);
+      padding: 0 0 var(--lc-sheet-padding-block-end, env(safe-area-inset-bottom));
       overflow: hidden auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
@@ -140,6 +140,13 @@
         }
       }
 
+      /* A header that holds the ✕ leaves room for it on both sides and centres its title. */
+      & [data-slot="sheet-header"]:has(> .lc-sheet-close) {
+        justify-content: center;
+        padding-inline: --spacing(14);
+        text-align: center;
+      }
+
       /* A sheet with two detents steps between them from the grabber: a bar at its top centre,
          in a 44px target. */
       & > [data-slot="sheet-grabber"]:not([hidden]) {
@@ -187,7 +194,7 @@
     block-size: 100dvh;
     max-block-size: none;
     margin: 0;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    padding: env(safe-area-inset-top) 0 var(--lc-sheet-padding-block-end, env(safe-area-inset-bottom));
     overflow: hidden auto;
     overscroll-behavior: contain;
     border: 0;

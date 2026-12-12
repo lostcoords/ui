@@ -125,7 +125,7 @@ test.describe("toast layer", () => {
       .toEqual({ open: true, insideModal: false, toasts: 1 })
   })
 
-  test("the toast region sits in the bottom corner", async ({ page }) => {
+  test("the toast region over a modal dialog sits in its top corner", async ({ page }) => {
     await toastOverModal(page)
     const corner = await region(page)
       .locator('[data-slot="toast"]')
@@ -133,11 +133,11 @@ test.describe("toast layer", () => {
         const box = toast.getBoundingClientRect()
         return {
           fromRight: window.innerWidth - box.right,
-          fromBottom: window.innerHeight - box.bottom,
+          fromTop: box.top,
         }
       })
     expect(corner.fromRight, JSON.stringify(corner)).toBeLessThan(80)
-    expect(corner.fromBottom, JSON.stringify(corner)).toBeLessThan(120)
+    expect(corner.fromTop, JSON.stringify(corner)).toBeLessThan(120)
   })
 
   // OVERLAYS-14: the visible region is no live region; two hidden nodes that are always on the

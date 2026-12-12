@@ -278,6 +278,7 @@ module Showcase
       ], %i[lc_menu lc_menu_option lc_menu_radio lc_menu_checkbox lc_menu_group lc_menu_trigger_attributes]),
       Section.new(:popover, "Popover", "Content anchored to a trigger.", [
         Example.new(:open_popover, "Anchored content", :panel),
+        Example.new(:hint_popover, "Hint on hover and tap", :panel),
         Example.new(:row_popover, "Opened from a row", :panel),
         Example.new(:popover_triggers, "Several triggers in a row of yours", :panel),
         Example.new(:popover_shared, "One panel for a list of cards", :panel)
@@ -290,6 +291,8 @@ module Showcase
         Example.new(:dialog_fit, "Mobile dialog", :panel),
         Example.new(:dialog_heights, "Mobile height options", :panel),
         Example.new(:dialog_context, "Compact dialog", :panel),
+        Example.new(:dialog_centred, "Centred title, full-width body", :panel),
+        Example.new(:dialog_below, "Below its trigger", :panel),
         Example.new(:dialog_open_by_id, "Opened by id from anywhere", :panel),
         Example.new(:sheet, "Sheet with its own content", :panel),
         Example.new(:dialog_controlled, "Opened by your controller", :panel),

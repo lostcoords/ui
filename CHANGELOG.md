@@ -60,6 +60,10 @@ found. A breaking release: each renamed option raises with its replacement.
   `lc_switch nil, bare: true, name: …`.
 - Your own `.lc-input` font size or border rule → `--lc-field-font-size` and `--lc-field-edge`.
 
+- `lc_dialog side: :start` or `:end` (the 0.24 spelling of a drawer, already raising) → `edge:`.
+  `side:` now places a context or anchored dialog (below). No app writes it: none found in
+  sagyocafe, wariwari or shirabe.
+
 ### Changes
 
 - `lc_heading tone:` (with `lc_text`'s tones) and `size_from: { sm: :title }`, a size from a
@@ -91,6 +95,22 @@ found. A breaking release: each renamed option raises with its replacement.
 - A Turbo form that sends a file reports upload progress (`data-lc-uploading`,
   `--lc-upload-progress`, drawn as a bar), and Turbo handles the answer as usual.
 - `lc_tabs tab_param:` keeps the open tab in a query parameter.
+- Confirm: a question asked again before the last close event fired no longer answers Cancel
+  (Chromium); wariwari can drop `keep_editing`'s wait.
+- `data-turbo-confirm-phrase` asks for a text to be typed before a destructive confirm's accept
+  button works.
+- `data-lc-dialog-close="render"` on an element a Turbo Stream or frame brings into a dialog closes
+  it (replaces shirabe's `dialog-dismiss` controller).
+- `lc_popover hover: true`, a hint that opens on hover as well as on tap and key (replaces
+  shirabe's `hint` controller).
+- `lc_dialog side:` and `align:` place a context or anchored dialog as `lc_popover` places its
+  panel (below its trigger, flipped where there is no room); `title_align: :center`;
+  `--lc-dialog-body-padding`, `--lc-dialog-title-font` and `--lc-dialog-title-size`.
+- Toasts in an open dialog sit at its top edge, clear of its footer.
+- `--lc-sheet-padding-block-end`; a phone sheet header holding `sheet.close` leaves room for it and
+  centres its title.
+- A hotkey that focuses a field during a dialog's exit (Safari, Firefox) focuses it once the
+  dialog has closed.
 - `lc_toc orientation: :horizontal`, a row of section tabs; `root:` accepts a clipping box (a snap
   sheet's body); no focus ring after a tap; `toc.link` takes a block.
 - `lc_theme_switcher persist_url:` sends each pick as a PATCH of `theme=<choice>`; `data-lc-theme-color-source`

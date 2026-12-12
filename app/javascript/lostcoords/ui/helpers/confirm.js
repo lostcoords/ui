@@ -8,7 +8,8 @@ const DESTRUCTIVE =
 const MENU = "[data-lc-menu-target~=popover]"
 
 // Turbo.config.forms.confirm = confirm. The submitter, then the form, can set
-// data-turbo-confirm-description, data-turbo-confirm-accept and data-turbo-confirm-tone.
+// data-turbo-confirm-description, data-turbo-confirm-accept, data-turbo-confirm-tone and
+// data-turbo-confirm-phrase: a text to type before the accept button works.
 // Without an accept label, a short submitter label replaces "Confirm".
 export function confirm(message, element, submitter) {
   const nodes = [submitter, element].filter((node) => node instanceof Element)
@@ -16,6 +17,7 @@ export function confirm(message, element, submitter) {
   const label = (submitter || element)?.textContent?.trim().replace(/\s+/g, " ")
   return ask(message, {
     description: read("turboConfirmDescription"),
+    phrase: read("turboConfirmPhrase"),
     accept: read("turboConfirmAccept") || (label && label.length <= SHORT_LABEL ? label : null),
     destructive: nodes.some((node) => node.matches(DESTRUCTIVE)),
     anchor: nodes[0]?.closest(MENU),
@@ -31,10 +33,11 @@ function attachSheet(dialog) {
   if (!controllers.includes(SHEET)) dialog.dataset.controller = [...controllers, SHEET].join(" ")
 }
 
+// phrase: the accept button stays disabled until this text is typed, exactly.
 // anchor: from sm up the dialog opens beside this element, as a menu's follow-up does.
 export function ask(
   message,
-  { description = null, accept = null, destructive = false, anchor = null } = {},
+  { description = null, accept = null, destructive = false, phrase = null, anchor = null } = {},
 ) {
   const dialog = document.getElementById(DIALOG_ID)
   if (!dialog) return Promise.resolve(window.confirm(message))
@@ -52,6 +55,8 @@ export function ask(
     button.textContent = (shown && accept) || button.dataset.defaultLabel
   }
 
+  const release = requirePhrase(dialog, phrase)
+
   return new Promise((resolve) => {
     dialog.returnValue = ""
     // lc-sheet:exit comes first where the sheet holds its close for the exit slide.
@@ -61,10 +66,47 @@ export function ask(
       if (event?.type === "close" && dialog.open) return
       dialog.removeEventListener("close", answer)
       dialog.removeEventListener("lc-sheet:exit", answer)
+      release()
       resolve(dialog.returnValue === "confirm")
     }
     dialog.addEventListener("close", answer)
     dialog.addEventListener("lc-sheet:exit", answer)
     openDialog(dialog, { anchor })
   })
+}
+
+// Shows the phrase field and holds the visible accept button until it holds the phrase. Enter in
+// the field presses that button, not the form's first submit button, which is Cancel's cross.
+// Returns what puts the field away again.
+function requirePhrase(dialog, phrase) {
+  const slot = dialog.querySelector("[data-slot=confirm-dialog-phrase]")
+  const input = slot.querySelector("input")
+  slot.hidden = !phrase
+  // The field takes focus as the dialog opens (helpers/dialog leaves an autofocus control alone).
+  input.autofocus = Boolean(phrase)
+  input.value = ""
+  if (!phrase) return () => {}
+
+  const label = slot.querySelector("label")
+  label.dataset.template ??= label.textContent
+  label.textContent = label.dataset.template.replace("{phrase}", phrase)
+  const button = dialog.querySelector("[data-slot=confirm-dialog-accept]:not([hidden])")
+  const matches = () => input.value.trim() === phrase
+  const sync = () => {
+    button.disabled = !matches()
+  }
+  const enter = (event) => {
+    if (event.key !== "Enter") return
+    event.preventDefault()
+    if (matches()) button.click()
+  }
+  sync()
+  input.addEventListener("input", sync)
+  input.addEventListener("keydown", enter)
+  return () => {
+    input.removeEventListener("input", sync)
+    input.removeEventListener("keydown", enter)
+    button.disabled = false
+    slot.hidden = true
+  }
 }

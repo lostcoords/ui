@@ -12,6 +12,7 @@ en:
         cancel: "Cancel"
         close: "Close"
         accept: "Confirm"
+        phrase: "Type {phrase} to confirm"
       menu:
         label: "Actions"
       combobox:

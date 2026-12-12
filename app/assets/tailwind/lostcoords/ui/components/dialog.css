@@ -2,7 +2,9 @@
    middle of the screen; below sm it is a sheet (sheet.css). Closed is the exit pose, so closing
    animates too; where `overlay` can't transition, lc-sheet holds a closing dialog open in that
    pose ([data-closing]). --lc-dialog-width is its width, for a caller to widen it or size content
-   to it. */
+   to it. --lc-dialog-body-padding is the padding of its body (the inset by default; 0 lets a
+   sidebar and a pane run to the dialog's edges), --lc-dialog-title-font and --lc-dialog-title-size
+   restyle its title. */
 @layer components.lc {
   .lc-dialog {
     --_lc-dialog-from: translateY(--spacing(1.5)) scale(0.98);
@@ -156,6 +158,24 @@
 
     @variant sm {
       & > .lc-sheet-close { margin: calc(--theme(--spacing-tight inline) * -1) calc(--theme(--spacing-related inline) * -1) 0 0; }
+
+      /* title_align: :center: the title and description centred in the header, the ✕ kept in the corner. */
+      &[data-align="center"] {
+        position: relative;
+
+        & > div {
+          flex: 1;
+          align-items: center;
+          padding-inline: --spacing(9);
+          text-align: center;
+        }
+
+        & > .lc-sheet-close {
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-end: 0;
+        }
+      }
     }
 
     /* exception: the phone sheet's title bar adds ten declarations to the header, and the other
@@ -177,6 +197,11 @@
     }
   }
 
+  .lc-heading[data-slot="dialog-title"] {
+    font-family: var(--lc-dialog-title-font, var(--font-display));
+    font-size: var(--lc-dialog-title-size, var(--text-subheading));
+  }
+
   /* Children keep their height, so a long body scrolls instead of squashing a fixed-height button. */
   [data-slot="dialog-body"] {
     display: flex;
@@ -185,7 +210,7 @@
     gap: var(--spacing-inset);
     min-block-size: 0;
     margin: 0 calc(var(--spacing-inset) * -1) calc(var(--spacing-inset) * -1);
-    padding: 0 var(--spacing-inset) var(--spacing-inset);
+    padding: 0 var(--lc-dialog-body-padding, var(--spacing-inset)) var(--lc-dialog-body-padding, var(--spacing-inset));
 
     & > * { flex-shrink: 0; }
 
@@ -216,6 +241,15 @@
       flex-direction: column;
       gap: --theme(--spacing-tight inline);
     }
+
+    /* Type-to-confirm (data-turbo-confirm-phrase): the instruction over its field. */
+    & > [data-slot="confirm-dialog-phrase"] {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+    }
+
+    & > [data-slot="confirm-dialog-phrase"][hidden] { display: none; }
 
     & > [data-slot="confirm-dialog-actions"] {
       display: grid;

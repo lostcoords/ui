@@ -11,6 +11,15 @@ module Lostcoords::Ui
       end
     end
 
+    test "hover: marks the host as a hint, and a popover without it is not one" do
+      hint = fragment(view.lc_popover(id: "tip", label: "Streak", hover: true) { "Days in a row" })
+      plain = fragment(view.lc_popover(id: "tip2", label: "Streak") { "Days in a row" })
+
+      assert_equal "", hint.at_css(".lc-panel-host")["data-lc-popover-hover"]
+      assert_equal "", hint.at_css(".lc-panel-host")["data-lc-popover"]
+      assert_nil plain.at_css(".lc-panel-host")["data-lc-popover-hover"]
+    end
+
     test "popovers are labelled dialogs wired to their trigger" do
       popup = view.lc_popover(id: "settings", label: "Settings", title: "Preferences", trigger_variant: :ghost) { view.lc_input(name: "theme") }
       html = fragment(popup)

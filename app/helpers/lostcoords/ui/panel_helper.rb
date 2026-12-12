@@ -96,7 +96,7 @@ module Lostcoords::Ui
       # a default trigger only the panel renders, for a caller that marks an element around it
       # data-lc-menu (or data-lc-popover) and wires its own triggers. attributes land on the outer
       # element: the host, or the panel when it renders alone; panel_attributes always on the panel.
-      def lc_panel(id:, label:, kind:, side:, align:, attributes:, panel_attributes:, default_trigger:, title: nil, trigger_attributes: {}, &block)
+      def lc_panel(id:, label:, kind:, side:, align:, attributes:, panel_attributes:, default_trigger:, title: nil, trigger_attributes: {}, host_data: nil, &block)
         lc_label!(id, :id)
         lc_label!(label, :label)
         standalone = default_trigger.nil?
@@ -116,7 +116,7 @@ module Lostcoords::Ui
         panel = tag.div(safe_join([ heading, content ].compact), **lc_attributes(defaults, own, required))
         return panel if standalone
 
-        tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "lc-panel-host" }, attributes, { data: marks[:host] }))
+        tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "lc-panel-host" }, attributes, { data: marks[:host].merge(host_data || {}) }))
       end
   end
 end

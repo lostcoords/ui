@@ -224,3 +224,73 @@ test.describe("a popover's actions without a controller", () => {
     ).toHaveAttribute("aria-expanded", "false")
   })
 })
+
+// The hint's grace period for a pointer on its way to the panel is 150ms: a hint still open after
+// this long (about 30 frames) is one that is staying.
+const pastGrace = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let frames = 0
+        const next = () => (++frames > 30 ? resolve() : requestAnimationFrame(next))
+        next()
+      }),
+  )
+
+test.describe("a hint popover (hover: true)", () => {
+  const trigger = (page) => page.getByRole("button", { name: "What is a streak?" })
+  const panel = (page) => page.getByRole("dialog", { name: "What is a streak?" })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/popover")
+    await trigger(page).scrollIntoViewIfNeeded()
+  })
+
+  test("opens while a mouse rests on the trigger and closes once it has left", async ({ page }) => {
+    await trigger(page).hover()
+    await expect(panel(page)).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(panel(page)).toBeHidden()
+  })
+
+  test("stays open while the pointer is over its panel", async ({ page }) => {
+    await trigger(page).hover()
+    await expect(panel(page)).toBeVisible()
+    // Once it has been placed, as a person moving toward it sees it.
+    await settled(page)
+    await panel(page).hover()
+    await pastGrace(page)
+    await expect(panel(page)).toBeVisible()
+  })
+
+  test("a click on an open hint keeps it open; a second click closes it", async ({ page }) => {
+    await trigger(page).hover()
+    await expect(panel(page)).toBeVisible()
+    await trigger(page).click()
+    await page.mouse.move(0, 0)
+    await pastGrace(page)
+    await expect(panel(page)).toBeVisible()
+    await trigger(page).click()
+    await expect(panel(page)).toBeHidden()
+  })
+
+  test("Enter on the focused trigger opens it, for the keyboard", async ({ page }) => {
+    await trigger(page).focus()
+    await page.keyboard.press("Enter")
+    await expect(panel(page)).toBeVisible()
+  })
+})
+
+test.describe("a hint popover on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test("a tap opens it and a tap outside closes it", async ({ page }) => {
+    await visit(page, "components/popover")
+    const trigger = page.getByRole("button", { name: "What is a streak?" })
+    await trigger.scrollIntoViewIfNeeded()
+    await trigger.tap()
+    await expect(page.getByRole("dialog", { name: "What is a streak?" })).toBeVisible()
+    await page.getByRole("heading", { level: 1 }).tap()
+    await expect(page.getByRole("dialog", { name: "What is a streak?" })).toBeHidden()
+  })
+})

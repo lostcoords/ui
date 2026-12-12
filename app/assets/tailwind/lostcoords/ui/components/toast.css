@@ -53,6 +53,12 @@
     }
   }
 
+  /* In an open modal dialog (the region moves inside it) the toasts sit at the dialog's top edge, at
+     either placement, so a footer's Save and Cancel stay clear. */
+  dialog > .lc-toast-region:is([data-placement], [data-mobile-placement]) {
+    inset-block: calc(var(--lc-toast-offset-top, var(--lc-toast-offset)) + env(safe-area-inset-top)) auto;
+  }
+
   /* lc_toast: a glass HUD with its tone's icon, the message, then an action and a close button. */
   .lc-toast {
     display: flex;

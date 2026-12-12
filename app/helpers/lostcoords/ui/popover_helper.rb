@@ -3,12 +3,13 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Popover
     extend Component
-    component classes: %w[lc-popover], slots: %w[popover], attributes: %w[data-lc-popover data-lc-popover-target], events: %w[lc-popover:before-open lc-popover:close lc-popover:open]
+    component classes: %w[lc-popover], slots: %w[popover], attributes: %w[data-lc-popover data-lc-popover-hover data-lc-popover-target], events: %w[lc-popover:before-open lc-popover:close lc-popover:open]
     element :div
     argument :block, "Renders your own trigger with the attributes it yields", only: :trigger
     option :label, "Names the trigger, and the panel unless title: does", required: true
     option :title, "A heading that names the panel"
     Panel.trigger_options(self, kind: :popover)
+    flag :hover, "A hint: it also opens while a mouse rests on the trigger and closes when the pointer leaves the trigger and the panel. A tap, a click or a key toggles it as for any popover, and a click while it is open from a hover keeps it open"
     key "Escape", "Closes it and puts focus back on its trigger"
     aria "aria-haspopup", "dialog, on the trigger, with aria-expanded while it is open and aria-controls naming it"
     aria "role=dialog", "The panel, named by label:; it isn't modal, and focus leaving it closes it"
@@ -27,10 +28,10 @@ module Lostcoords::Ui
     # panelFor(element). class: places the host, which holds the trigger and the panel (the panel
     # itself with trigger: false); panel_attributes: reach the panel, such as its width.
     def lc_popover(**options, &block)
-      Popover.parse(options) => [ { id:, label:, title:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, panel_attributes: }, attributes ]
+      Popover.parse(options) => [ { id:, label:, title:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, panel_attributes:, hover: }, attributes ]
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size)
       lc_panel(id: id, label: label, title: title.presence, kind: :popover, side: side, align: align, attributes: attributes, panel_attributes: lc_attributes({ data: { slot: "popover" } }, panel_attributes),
-        default_trigger: default_trigger, trigger_attributes: trigger_attributes, &block)
+        default_trigger: default_trigger, trigger_attributes: trigger_attributes, host_data: ({ lc_popover_hover: "" } if hover), &block)
     end
   end
 end

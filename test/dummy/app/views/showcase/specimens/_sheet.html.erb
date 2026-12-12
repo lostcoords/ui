@@ -1,7 +1,7 @@
-<%# lc_sheet is the dialog without lc_dialog's header: the content, and the name, are yours. data-lc-dialog-open="<its id>" opens it, and its sheet.close ✕, or data-lc-dialog-close on an element of yours in it, closes it. %>
+<%# lc_sheet is the dialog without lc_dialog's header: the content, and the name, are yours. data-lc-dialog-open="<its id>" opens it, and its sheet.close ✕, or data-lc-dialog-close on an element of yours in it, closes it. On phones a header with sheet.close centres its title between the ✕ and the edge; --lc-sheet-padding-block-end replaces the safe-area padding under the sheet when a sticky bar of yours handles it. %>
 <%= lc_button "Filters", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-filters" }, data: { lc_dialog_open: "EXAMPLE_ID-filters" } %>
 <%= lc_sheet id: "EXAMPLE_ID-filters", size: :sm, aria: { labelledby: "EXAMPLE_ID-filters-title" } do |sheet| %>
-  <%= sheet.header class: "flex items-center justify-between gap-content p-inset pb-0" do %>
+  <%= sheet.header do %>
     <%= lc_heading "Filters", id: "EXAMPLE_ID-filters-title", size: :title %>
     <%= sheet.close "Close filters" %>
   <% end %>

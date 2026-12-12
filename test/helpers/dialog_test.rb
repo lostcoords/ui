@@ -120,6 +120,33 @@ module Lostcoords::Ui
       assert_equal %w[confirm confirm], accepts.map { |button| button["value"] }
     end
 
+    test "the confirm dialog holds a hidden phrase field for type-to-confirm" do
+      dialog = fragment(view.lc_confirm_dialog).at_css("dialog#lc-confirm")
+      phrase = dialog.at_css("[data-slot=confirm-dialog-phrase][hidden]")
+
+      assert_equal "Type {phrase} to confirm", phrase.at_css("label[data-slot=confirm-dialog-phrase-label]").text
+      input = phrase.at_css("input")
+      assert_equal [ "lc-confirm-phrase", "off" ], [ input["id"], input["autocomplete"] ]
+      assert_equal "lc-confirm-phrase", phrase.at_css("label")["for"]
+    end
+
+    test "title_align: :center marks the header, and an unknown alignment raises" do
+      html = fragment(view.lc_dialog(id: "d", title: "Welcome", label: "Open", title_align: :center) { "" })
+
+      assert_equal "center", html.at_css("[data-slot=dialog-header]")["data-align"]
+      assert_nil fragment(view.lc_dialog(id: "e", title: "Welcome", label: "Open") { "" }).at_css("[data-slot=dialog-header]")["data-align"]
+      assert_raises(ArgumentError) { view.lc_dialog(id: "f", title: "Welcome", label: "Open", title_align: :end) { "" } }
+    end
+
+    test "side: and align: place a context or anchored dialog, and a modal one rejects them" do
+      dialog = fragment(view.lc_dialog(id: "share", title: "Share", label: "Share", variant: :context, side: :bottom, align: :end) { "" }).at_css("dialog#share")
+
+      assert_equal %w[bottom end], [ dialog["data-side"], dialog["data-align"] ]
+      assert_equal "Share", fragment(view.lc_dialog(id: "a", title: "Share", label: "Share", anchored: true, side: :top) { "" }).at_css("dialog").then { |d| d["aria-labelledby"] && "Share" }
+      assert_raises(ArgumentError) { view.lc_dialog(id: "m", title: "x", label: "x", side: :bottom) { "" } }
+      assert_raises(ArgumentError) { view.lc_dialog(id: "n", title: "x", label: "x", variant: :context, side: :left) { "" } }
+    end
+
     test "dialog instances own distinct labels, controls and required wiring" do
       first = view.lc_dialog(id: "one", title: "First", label: "Open first", data: { action: "custom#submit" }, aria: { labelledby: "wrong", describedby: "help" }) { view.tag.p("First body") }
       second = view.lc_dialog(id: "two", title: "Second", label: "Open second") { "Second body" }
@@ -148,7 +175,7 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", edge: :top) }
       assert_match(/a drawer is a modal dialog/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", edge: :start, variant: :context) }.message)
       assert_match(/a drawer has no detents/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", edge: :start, detents: :large) }.message)
-      assert_match(/side: was removed in 0.24.0; use edge: :start or edge: :end/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :start) }.message)
+      assert_match(/side/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", variant: :context, side: :start) }.message, "0.24's side: :start is edge: :start; side: now places a context dialog")
     end
 
     test "page_url: and keep_in_frame: ride on a dialog that arrives open" do

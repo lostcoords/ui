@@ -10,11 +10,12 @@
 # Raise a line on purpose, in a commit that says why.
 tolerance: 0.02
 
-# 0.25 B3 raised bytes to 288500: the file list, thumbnails and upload bar (about 1.2 KB).
+# 0.25 B3 raised bytes to 288500: the file list, thumbnails and upload bar (about 1.2 KB); B1 to 290500:
+# the dialog, sheet and toast placement rules (about 1.5 KB).
 # The kit-only build: theme variables and the kit's layer, minified (0.21.1: 199166 B, 26057 B
 # gzip, 1249 rules, 1508 selectors).
 css:
-  bytes: 288500
+  bytes: 290500
   gzip: 36500
   rules: 1750
   selectors: 2100

@@ -7,9 +7,10 @@ Online: https://ui.lostcoords.com/components/dialog
 ## lc_dialog
 
 ```ruby
-lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: nil, variant: :modal, anchored: false, size: nil, detents: :fit, open: false, edge: nil, page_url: nil, keep_in_frame: false, close_label: nil, trigger_attributes: {}, **attributes, &block)
+lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: nil, variant: :modal, anchored: false, size: nil, detents: :fit, open: false, edge: nil, page_url: nil, keep_in_frame: false, close_label: nil, side: nil, align: nil, title_align: :start, trigger_attributes: {}, **attributes, &block)
 ```
 
+- `align:` (:end, :start, :center) How a context or anchored dialog lines up along that edge, as on lc_popover; start and end follow the writing direction
 - `anchored:` Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does
 - `close_label:` Names the ✕
 - `description:` A line under the title that describes it
@@ -21,8 +22,10 @@ lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_v
 - `label:` Names the trigger; needed unless trigger: false or a trigger part renders your own
 - `open:` Opens it as it arrives: a dialog in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of (lc_modal_frame). Pair it with trigger: false
 - `page_url:` With open:, the address the page takes on a visit of its own, as on lc_sheet
+- `side:` (:bottom, :top) The edge of the control that opened a context or anchored dialog that it opens from, as on lc_popover: bottom opens it below, top above, and it flips where there is no room. Without side: and align: it grows upward from the control's bottom end corner
 - `size:` (:sm, :md, :lg, :xl) Its width from sm up; below sm every dialog is a sheet as wide as the screen. A modal is md by default
 - `title:` The heading that names it
+- `title_align:` (:start, :center) center puts the title and description in the middle of the header from sm up, the ✕ kept in the corner; phones centre them already
 - `trigger:` (:button, :icon, false, HTML) button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the dialog alone. Any element with data-lc-dialog-open="<id>" opens it too, and openDialog does
 - `trigger_attributes:` Attributes for the default trigger
 - `trigger_size:` (:sm, :md, :lg) The trigger's size

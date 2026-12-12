@@ -208,12 +208,16 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-skeleton-radius` | `var(--radius-xl)` | Corners of a skeleton, which shape: sets |
 | Dialog |  |  |
 | `--lc-dialog-width` | `32rem` | Width of a dialog from sm up; size: sets it, and a context dialog is 22rem |
+| `--lc-dialog-body-padding` | `var(--spacing-inset)` | Padding of a dialog's body; 0 lets a sidebar and a pane run to the dialog's edges |
+| `--lc-dialog-title-font` | `var(--font-display)` | Font of a dialog's title, such as a wordmark |
+| `--lc-dialog-title-size` | `var(--text-subheading)` | Size of a dialog's title |
 | `--lc-dialog-origin` | `center` | Where a context dialog grows from as it opens |
 | Docs shell |  |  |
 | `--lc-docs-shell-sidebar-width` | `13rem` | Width of the sidebar, from lg |
 | `--lc-docs-shell-contents-width` | `11rem` | Width of the contents column, from xl |
 | Sheet |  |  |
 | `--lc-sheet-bg` | `var(--popover)` | Fill of a sheet; on a phone, --background |
+| `--lc-sheet-padding-block-end` | `env(safe-area-inset-bottom)` | Padding under a sheet and a drawer; 0 where a sticky action bar of yours clears the home indicator |
 | `--lc-sheet-radius` | `2.25rem` | Top corners of a sheet on a phone |
 | Snap sheet |  |  |
 | `--lc-snap-sheet-*` | `6rem, 50dvh, the screen less its top edge` | Visible height at each rest, in a length: --lc-snap-sheet-peek, --lc-snap-sheet-half and --lc-snap-sheet-full |

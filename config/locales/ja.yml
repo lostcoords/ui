@@ -12,6 +12,7 @@ ja:
         cancel: "キャンセル"
         close: "閉じる"
         accept: "OK"
+        phrase: "確認するには {phrase} と入力してください"
       menu:
         label: "操作"
       combobox:

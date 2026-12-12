@@ -11,10 +11,28 @@ import { isDisabled } from "lostcoords/ui/helpers/disabled"
 //   is never staler than the page that opened it;
 // - an element with data-lc-dialog-close inside a dialog asks it to close, as Escape does, so the
 //   close it was registered with decides (a form asking whether to discard its changes). On a form,
-//   the dialog closes once Turbo has submitted the form and the server took it.
+//   the dialog closes once Turbo has submitted the form and the server took it;
+// - an element with data-lc-dialog-close="render", that a Turbo Stream or a frame brings into a
+//   dialog, closes that dialog as it arrives and removes itself: the server saying "done in here".
 export function delegateDialogs() {
   document.addEventListener("click", pressed)
   document.addEventListener("turbo:submit-end", submitted)
+  document.addEventListener("turbo:before-stream-render", ({ detail }) => {
+    const render = detail.render
+    detail.render = async (stream) => {
+      await render(stream)
+      closeRendered()
+    }
+  })
+  document.addEventListener("turbo:frame-render", closeRendered)
+}
+
+function closeRendered() {
+  for (const marker of document.querySelectorAll('dialog [data-lc-dialog-close="render"]')) {
+    const dialog = marker.closest("dialog")
+    marker.remove()
+    if (dialog.open) dialog.close()
+  }
 }
 
 function pressed(event) {

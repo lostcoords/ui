@@ -1,6 +1,7 @@
 import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, returnFocus, settleFocus } from "lostcoords/ui/helpers/focus"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { position } from "lostcoords/ui/helpers/place"
 import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
 
 const registrations = new WeakMap()
@@ -62,7 +63,9 @@ export function closeDialog(dialog, returnValue) {
 // anchor's. An anchor in the lower half of the screen holds the dialog by its bottom edge, so a
 // dialog whose content arrives after it opens (a Turbo frame) grows upward, away from the screen's
 // edge. anchor is an element, or { top, right } in viewport pixels; null puts the dialog back in
-// the centre. Returns whether the dialog is anchored.
+// the centre. A dialog with data-side or data-align (lc_dialog side: and align:) is placed as a
+// popover is, by helpers/place: below or above the anchor, lined up along its edge, flipped where
+// there is no room. Returns whether the dialog is anchored.
 export function anchorDialog(dialog, anchor) {
   delete dialog.dataset.anchored
   for (const name of [
@@ -73,7 +76,33 @@ export function anchorDialog(dialog, anchor) {
   ])
     dialog.style.removeProperty(name)
   let bottom = null
-  if (anchor instanceof Element) {
+  const { side, align } = dialog.dataset
+  if (anchor instanceof Element && (side || align)) {
+    const box = anchor.getBoundingClientRect()
+    if (!box.height || isSheetViewport()) return false
+    const width = dialog.offsetWidth
+    const placed = position({
+      anchor: box,
+      width,
+      height: dialog.offsetHeight,
+      bounds: {
+        top: 0,
+        left: 0,
+        right: document.documentElement.clientWidth,
+        bottom: window.innerHeight,
+      },
+      side: side ?? "bottom",
+      align: align ?? "end",
+      offset: 8,
+      rtl: getComputedStyle(anchor).direction === "rtl",
+    })
+    const horizontal = { start: "left", end: "right", center: "center" }[align ?? "end"]
+    dialog.style.setProperty(
+      "--lc-dialog-origin",
+      `${placed.side === "bottom" ? "top" : "bottom"} ${horizontal}`,
+    )
+    anchor = { top: placed.top, right: placed.left + width }
+  } else if (anchor instanceof Element) {
     const box = anchor.getBoundingClientRect()
     if (!box.height) return false
     if (box.bottom > window.innerHeight / 2) {

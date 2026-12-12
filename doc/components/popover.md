@@ -7,10 +7,11 @@ Online: https://ui.lostcoords.com/components/popover
 ## lc_popover
 
 ```ruby
-lc_popover(label:, title: nil, id:, align: :end, panel_attributes: {}, side: :bottom, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, **attributes, &block)
+lc_popover(label:, title: nil, id:, align: :end, panel_attributes: {}, side: :bottom, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, hover: false, **attributes, &block)
 ```
 
 - `align:` (:end, :start, :center) How the panel lines up along its trigger's edge; start and end follow the writing direction
+- `hover:` A hint: it also opens while a mouse rests on the trigger and closes when the pointer leaves the trigger and the panel. A tap, a click or a key toggles it as for any popover, and a click while it is open from a hover keeps it open
 - `icon:` The icon trigger's Heroicon
 - `id:` The panel's id
 - `label:` Names the trigger, and the panel unless title: does

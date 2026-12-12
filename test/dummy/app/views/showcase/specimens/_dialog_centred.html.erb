@@ -1,0 +1,7 @@
+<%# title_align: :center centres the header from sm up. --lc-dialog-body-padding: 0 lets the body's own panes run to the dialog's edges, --lc-dialog-title-font and --lc-dialog-title-size restyle the title. %>
+<%= lc_dialog id: "EXAMPLE_ID-welcome", title: "Welcome to Atlas", description: "Pick a place to start.", label: "Welcome", title_align: :center, class: "[--lc-dialog-body-padding:0] [--lc-dialog-title-font:var(--font-mono)]" do %>
+  <div class="grid grid-cols-[8rem_1fr] border-t border-border">
+    <nav class="border-e border-border p-inset"><%= lc_text "Projects", size: :small %></nav>
+    <div class="p-inset"><%= lc_text "The pane runs to the dialog's edges.", size: :small, tone: :muted %></div>
+  </div>
+<% end %>

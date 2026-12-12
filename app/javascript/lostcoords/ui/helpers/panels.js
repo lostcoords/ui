@@ -23,6 +23,7 @@ const ACTIONS = ["toggle", "open", "close", "check", "choose", "toggleFromRow"]
 const ACTION = /^(?:(\w[\w.:-]*)->)?(lc-menu|lc-popover)#(\w+)/
 const FOCUSABLE =
   'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]'
+const HOVER_DELAY = 150
 const MENU_ITEM = '[role^="menuitem"]'
 
 const hostAround = (element, identifier) => element?.closest?.(`[data-${identifier}]`) ?? null
@@ -180,8 +181,33 @@ class Menu extends panelBehaviour(Host) {
 // A panel of free content beside its trigger. lc-popover:close fires once it has closed, however
 // it closed, so a host can act on a choice made inside, such as saving a radio group's value.
 class Popover extends panelBehaviour(Host) {
+  // A hint (data-lc-popover-hover) also opens while a mouse rests on its trigger, and closes
+  // shortly after the pointer leaves the trigger and the panel. A click while it is open from a
+  // hover keeps it open, which is what that person meant; touch and keys only toggle.
+  hoverIn(trigger) {
+    clearTimeout(this.leaving)
+    if (this.isOpen) return
+    this.open(trigger)
+    this.byHover = this.isOpen
+  }
+
+  hoverOut() {
+    clearTimeout(this.leaving)
+    if (this.byHover) this.leaving = setTimeout(() => this.close(), HOVER_DELAY)
+  }
+
+  closeNow(options) {
+    clearTimeout(this.leaving)
+    this.byHover = false
+    super.closeNow(options)
+  }
+
   // Opened by keyboard, the popover takes focus: on its chosen radio, its first control, or itself.
   toggle(event) {
+    if (this.byHover && this.isOpen && event.detail > 0) {
+      this.byHover = false
+      return
+    }
     super.toggle(event)
     if (!this.isOpen || event.detail !== 0) return
 
@@ -221,6 +247,26 @@ export function delegatePanels() {
   document.addEventListener("click", ignoreDisabled, { capture: true })
   document.addEventListener("click", clicked, { capture: true })
   document.addEventListener("keydown", keyPressed)
+  document.addEventListener("pointerover", (event) => hover(event, "in"))
+  document.addEventListener("pointerout", (event) => hover(event, "out"))
+}
+
+// The pointer entering or leaving a hint's trigger or panel; a pen or a finger only taps.
+function hover(event, direction) {
+  if (event.pointerType !== "mouse") return
+  const host = hostAround(event.target, "lc-popover")
+  if (!host?.hasAttribute("data-lc-popover-hover")) return
+
+  const popover = panelOn(host, "lc-popover")
+  const inPanel = (node) => popover.hasPopoverTarget && popover.popoverTarget.contains(node)
+  const trigger = (node) => node?.closest?.("[aria-controls]")
+  const hint = (node) => inPanel(node) || popover.isTrigger(trigger(node))
+  if (direction === "in") {
+    if (inPanel(event.target)) clearTimeout(popover.leaving)
+    else if (hint(event.target)) popover.hoverIn(trigger(event.target))
+  } else if (hint(event.target) && !hint(event.relatedTarget)) {
+    popover.hoverOut()
+  }
 }
 
 function ignoreDisabled(event) {
