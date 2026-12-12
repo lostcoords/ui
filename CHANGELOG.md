@@ -23,8 +23,11 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `/assets/lostcoords/ui/` → match the module's name (sagyocafe
   `test/helpers/ui/map_helper_test.rb:48`).
 
+- Firefox 128 and 129 are below the floor (`Lostcoords::Ui::BROWSERS` says `firefox: 130`). An app that passes `allow_browser versions: Lostcoords::Ui::BROWSERS` (sagyocafe, wariwari, shirabe) changes nothing; one that writes `firefox: 128` by hand → `firefox: 130`.
+
 ### Changes
 
+- The browser floor is Safari 17.5, Chrome 122 and Firefox 130. Firefox 130 has `<details name>`, so a collapsible group no longer carries a script fallback for Firefox 128 and 129 (14 lines of `helpers/collapsible.js`), and the Browser support guide no longer lists `@starting-style` and `<details name>` as newer features.
 - A host script at a kit module's logical path (`helpers/drag.js`, `index.js`) now stops the app at boot with the file it hides: since the move to `packages/ui/js` it would be served in the module's place. A host `controllers/lc_*.js` still replaces the kit's controller.
 - The kit's sources moved: `app/assets/tailwind/lostcoords/ui` to `packages/ui/css`,
   `app/javascript/lostcoords/ui` to `packages/ui/js` and `vendor/heroicons` to `packages/ui/icons`

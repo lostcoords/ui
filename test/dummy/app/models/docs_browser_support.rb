@@ -16,9 +16,6 @@ module DocsBrowserSupport
   end
 
   FEATURES = [
-    Feature.new(id: "starting-style", name: "@starting-style", since: "Chrome 117, Safari 17.5, Firefox 129",
-      uses: [ "@starting-style" ],
-      without: "Firefox 128 shows dialogs, sheets, popovers, tooltips, toasts, the dock and a table's selection bar at once, without their entry animation. They still leave with their exit."),
     Feature.new(id: "exit-transitions", name: "Transitions of overlay", since: "Chrome 117",
       guards: [ "overlay: auto" ],
       without: "A dialog, sheet, menu, popover or tooltip that closes would leave the top layer, and the screen, before its exit played. The kit keeps it open in its closed pose (data-closing) until the exit ends, so it leaves the same way in every browser."),
@@ -28,9 +25,6 @@ module DocsBrowserSupport
     Feature.new(id: "interpolate-size", name: "interpolate-size", since: "Chrome 129",
       guards: [ "interpolate-size: allow-keywords", "interpolate-size" ],
       without: "Nothing you can see: a collapsible eases to its content's height in CSS where it can, and elsewhere the kit eases it between heights it measures."),
-    Feature.new(id: "details-name", name: "<details name>", since: "Chrome 120, Safari 17.2, Firefox 130",
-      guards: [ "name in HTMLDetailsElement.prototype", "HTMLDetailsElement" ],
-      without: "Nothing you can see: in Firefox 128 and 129 the kit closes the other collapsibles of a group: itself, so an accordion works the same."),
     Feature.new(id: "anchor-positioning", name: "Anchor positioning", since: "Chrome 125 (anchor-scope 131), Safari 26, Firefox 147",
       guards: [ "anchor-name: --a", "anchor-scope: all", "top: anchor(--a bottom)", "anchor-name", "position-anchor", "anchor()", "-moz-appearance: none" ],
       without: "A menu, popover, tooltip, combobox list or emoji picker is placed beside its trigger by a script as it opens, and the page holds still while it is open. The indicator of a nav list's current link, of a segmented toggle group's choice and of the selected tab doesn't slide: the item draws its own mark. Firefox places by anchor but moves an anchored inset at once rather than through its transition, so there (-moz-appearance tells it apart) a nav list slides its indicator by script."),

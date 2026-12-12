@@ -12,10 +12,7 @@ const COLLAPSIBLE = "details.lc-collapsible"
 
 // Collapsibles that share a <details name> (lc_collapsible group:) are an accordion: opening one
 // closes the other. The browser would close it at once, so the reader's open first takes the open
-// one out of the group while it eases shut, then puts it back. Firefox before 130 has no
-// <details name>: the same step serves it, and a toggle listener closes the rest when a script opens one.
-const NATIVE_GROUPS =
-  typeof HTMLDetailsElement === "undefined" || "name" in HTMLDetailsElement.prototype
+// one out of the group while it eases shut, then puts it back.
 
 // Where the panel's height can't ease to `auto` in CSS (Safari), ease the <details> itself between
 // measured heights.
@@ -34,15 +31,6 @@ export function delegateCollapsibles() {
     const details = event.target.closest?.("summary")?.parentElement
     if (details?.matches(COLLAPSIBLE)) toggle(details, event)
   })
-  if (!NATIVE_GROUPS)
-    document.addEventListener(
-      "toggle",
-      ({ target }) => {
-        if (target.open && target.matches?.(`${COLLAPSIBLE}[name]`))
-          closeGroup(target, { at: "once" })
-      },
-      true,
-    )
 }
 
 function stateOf(details) {
@@ -129,18 +117,13 @@ function stopClosing(details, state) {
   rejoinGroup(details, state)
 }
 
-// Closes the other open collapsibles in details's group: easing shut as the reader opens it, or at
-// once after a script did.
-function closeGroup(details, { at = "ease" } = {}) {
+// Closes the other open collapsibles in details's group, easing shut as the reader opens it.
+function closeGroup(details) {
   const name = details.getAttribute("name") || collapsibles.get(details)?.group
   if (!name) return
   const open = document.querySelectorAll(`${COLLAPSIBLE}[name="${CSS.escape(name)}"][open]`)
   for (const other of open) {
     if (other === details) continue
-    if (at === "once") {
-      other.open = false
-      continue
-    }
     const state = stateOf(other)
     state.group = name
     state.releaseGroup = keepThroughMorph(other, ["name"])

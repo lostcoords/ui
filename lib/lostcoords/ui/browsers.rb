@@ -13,7 +13,7 @@ module Lostcoords
     # Safari by its iOS version (IosChrome); Firefox, Edge and the web views of iOS are read as
     # Safari by Rails already. bin/house-rules holds stylesheets to the floor, and the docs and the
     # README print it from here.
-    BROWSERS = { safari: 17.5, chrome: 122, firefox: 128, opera: 108, ie: false }.freeze
+    BROWSERS = { safari: 17.5, chrome: 122, firefox: 130, opera: 108, ie: false }.freeze
 
     # Chrome on iOS is Safari's engine under Chrome's name, and its own version says nothing about the
     # WebKit it runs. Prepended to the useragent gem's Chrome, so `allow_browser versions: BROWSERS`
@@ -34,7 +34,7 @@ module Lostcoords
     end
     UserAgent::Browsers::Chrome.prepend(IosChrome)
 
-    # The floor in words: "Safari 17.5, Chrome 122, Firefox 128".
+    # The floor in words: "Safari 17.5, Chrome 122, Firefox 130".
     def self.browser_floor
       BROWSERS.slice(:safari, :chrome, :firefox).map { |browser, version| "#{browser.to_s.capitalize} #{version}" }.join(", ")
     end
