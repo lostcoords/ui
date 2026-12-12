@@ -29,7 +29,7 @@
     <%= javascript_import_module_tag "application" %>
     <%# Umami page views on the published export only. data-domains ignores local previews of the export. %>
     <% if Kiln.building? %>
-      <script defer src="https://t.lostcoords.com/lc.js" data-website-id="50278ae6-be08-43dc-9b09-32975d533c8d" data-domains="ui.lostcoords.com"></script>
+      <script defer src="https://t.lostcoords.com/lc.js" data-website-id="50278ae6-be08-43dc-9b09-32975d533c8d" data-performance="true" data-domains="ui.lostcoords.com"></script>
     <% end %>
   </head>
   <body class="antialiased" data-controller="showcase palette-split" data-action="submit->showcase#preventExampleSubmit palette-split:choose->showcase#choosePalette">
