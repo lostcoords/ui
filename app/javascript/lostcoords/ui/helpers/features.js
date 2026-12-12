@@ -38,6 +38,7 @@ export const FEATURES = [
   { "selector": "form[data-lc-optimistic]", "module": "lostcoords/ui/helpers/optimistic", "start": "delegateOptimistic", "hold": ["submit"] },
   { "selector": ".lc-tag-input", "module": "lostcoords/ui/helpers/tag_input", "start": "delegateTagInputs", "hold": ["focusin", "input", "click"] },
   { "selector": "[data-lc-available-at]", "module": "lostcoords/ui/helpers/cooldown", "start": "delegateCooldowns" },
+  { "selector": "form[enctype='multipart/form-data']", "module": "lostcoords/ui/helpers/upload_progress", "start": "delegateUploads", "hold": ["turbo:before-fetch-request"] },
   { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
   { "selector": "[data-lc-dialog-open], [data-lc-dialog-close]", "module": "lostcoords/ui/helpers/dialog_openers", "start": "delegateDialogs", "hold": ["click"] },
   { "selector": "[data-lc-search-open]", "module": "lostcoords/ui/helpers/search_openers", "start": "delegateSearchOpeners", "hold": ["click"] },

@@ -135,6 +135,11 @@ en:
         moved: "%{item} moved to position %{position} of %{count}."
         dropped: "%{item} dropped at position %{position} of %{count}."
         cancelled: "Move cancelled. %{item} is back at position %{position} of %{count}."
+      file_drop:
+        too_large: "{name} is over {max}."
+        total_too_large: "{name} would take the files past {max} together."
+        wrong_type: "{name} isn't a type this field takes."
+        remove: "Remove {name}"
       avatar_upload:
         choose: "Choose a photo"
         remove: "Remove photo"

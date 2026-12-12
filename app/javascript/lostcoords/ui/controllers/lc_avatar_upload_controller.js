@@ -12,7 +12,7 @@ import {
   zoomAt,
 } from "lostcoords/ui/helpers/crop"
 import { closeDialog, isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
-import { accepts, carriesFiles } from "lostcoords/ui/helpers/files"
+import { accepts, carriesFiles, encodeCanvas } from "lostcoords/ui/helpers/files"
 
 // A press of an arrow key moves the photo by this share of what shows; with Shift, five times as far.
 const NUDGE = 0.02
@@ -329,10 +329,8 @@ export default class extends Controller {
     context.setTransform(...matrix(this.photo, this.crop, edge))
     context.drawImage(this.picked.image, 0, 0)
     context.resetTransform()
-    let blob = await encode(canvas, "image/webp")
-    // Safari encodes no WebP and hands back a PNG, which is ten times the size of a JPEG. An opaque
-    // crop is sent as a JPEG; a crop with transparent pixels stays a PNG, which keeps them.
-    if (blob?.type !== "image/webp" && !hasAlpha(context, edge)) blob = await encode(canvas, "image/jpeg")
+    // Safari encodes no WebP: an opaque crop goes up as a JPEG, a transparent one as a PNG.
+    const blob = await encodeCanvas(canvas)
     if (!blob || !this.dialogTarget.open) return
 
     const extension = { "image/webp": "webp", "image/png": "png" }[blob.type] ?? "jpg"
@@ -509,17 +507,14 @@ export default class extends Controller {
 // The initials lc_avatar gives a name: its first two Latin letters in capitals, its first character
 // where it starts with another script or a symbol, or ? for no name.
 function initials(name) {
-  const letters = Array.from(new Intl.Segmenter().segment(name.trim()), ({ segment }) => segment).slice(0, 2)
+  const letters = Array.from(
+    new Intl.Segmenter().segment(name.trim()),
+    ({ segment }) => segment,
+  ).slice(0, 2)
   if (!letters.length) return "?"
   if (!LATIN.test(letters[0])) return letters[0]
-  return letters.filter((letter, at) => at === 0 || LATIN.test(letter)).join("").toUpperCase()
-}
-
-const encode = (canvas, type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.9))
-
-// Whether any pixel of the square canvas is not fully opaque.
-function hasAlpha(context, edge) {
-  const { data } = context.getImageData(0, 0, edge, edge)
-  for (let at = 3; at < data.length; at += 4) if (data[at] !== 255) return true
-  return false
+  return letters
+    .filter((letter, at) => at === 0 || LATIN.test(letter))
+    .join("")
+    .toUpperCase()
 }

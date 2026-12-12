@@ -16,7 +16,7 @@ lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: fals
 - `initials:` Sets the initials, which otherwise come from the name
 - `ring:` A ring inside the avatar's own footprint, for the current person
 - `size:` (:xs, :sm, :md, :lg, :xl, "2xl", HTML) A name, or any step of the spacing scale (7); it sets --lc-avatar-size
-- `src:` A photo laid over the initials, which show while it loads and if it fails
+- `src:` A photo, painted on the page's own fill and covering the initials and the colour, so a transparent photo shows neither
 
 ## lc_avatar_stack
 
@@ -49,12 +49,5 @@ Initials and images:
 <%= lc_avatar "山田 太郎" %>
 <%= lc_avatar "Morgan Kim", color: "#2f6fd6" %>
 <%= lc_avatar "Jamie Rivera", initials: "🦊" %>
-```
-
-Sizes:
-
-```erb
-<% [ :xs, :sm, 7, :md, 11, :lg, :xl, :"2xl" ].each do |size| %>
-  <%= lc_avatar "Alex Lee", size: size %>
-<% end %>
+<%= lc_avatar "Robin Park", color: "#2f6fd6", src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==" %>
 ```

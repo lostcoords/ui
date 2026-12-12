@@ -59,7 +59,7 @@ Events: `lc-validate:start`, `lc-validate:end`, `lc-unsaved:change`, `lc-draft:r
 ## lc_file_drop
 
 ```ruby
-lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", accept: nil, multiple: false, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
+lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", accept: nil, multiple: false, max_bytes: nil, max_total: nil, max_edge: nil, preview: false, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
 ```
 
 - `accept:` The file types it takes
@@ -69,9 +69,15 @@ lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", a
 - `hint:` A line under the title
 - `icon:` The badge's Heroicon
 - `input_attributes:` Attributes for the input name: builds
+- `max_bytes:` (HTML) The most one file may weigh, in bytes (10.megabytes); a larger one is refused with a message beside the list
+- `max_edge:` (HTML) Shrinks a picked image to this longest side in pixels in the browser, which also leaves out the camera's EXIF (its position and device): JPEG, or PNG for a transparent one. A GIF, an SVG or an image the browser can't open goes as it is
+- `max_total:` (HTML) The most the files may weigh together, in bytes; a file that would pass it is refused
 - `multiple:` Takes several files
 - `name:` Builds the input; a block renders your own instead (form.file_drop passes the form's), which must have class lc-sr-only
+- `preview:` Shows a thumbnail of each picked image in the list
 - `title:` The zone's heading, which names the input
+
+Events: `lc-file-drop:change`
 
 ## Keyboard and ARIA
 
@@ -82,6 +88,7 @@ lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", a
 ## Keyboard and ARIA
 
 - `aria-invalid`: On the file input while the field has errors, with aria-describedby naming them
+- `role=alert`: Reads out the files the browser refused: too large, too many bytes together, or the wrong type
 
 ## Examples
 

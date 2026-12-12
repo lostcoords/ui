@@ -19,3 +19,55 @@ export function accepts(accept, file) {
 
 // Whether a drag carries files, as opposed to text or a link.
 export const carriesFiles = (event) => Boolean(event.dataTransfer?.types.includes("Files"))
+
+// Whether any pixel of a 2D canvas is not fully opaque.
+export function hasAlpha(canvas) {
+  const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height)
+  for (let at = 3; at < data.length; at += 4) if (data[at] !== 255) return true
+  return false
+}
+
+// A canvas's image as a blob: WebP where the browser encodes it, or else a JPEG, which is a tenth
+// of the PNG Safari answers with, unless the canvas has transparent pixels, which a JPEG would lose.
+export async function encodeCanvas(canvas, { webp = true, quality = 0.9 } = {}) {
+  const encode = (type) => new Promise((resolve) => canvas.toBlob(resolve, type, quality))
+  let blob = webp ? await encode("image/webp") : null
+  if (blob?.type !== "image/webp") {
+    blob = hasAlpha(canvas) ? await encode("image/png") : await encode("image/jpeg")
+  }
+  return blob
+}
+
+// A picture drawn again no larger than edge on its longest side, as a JPEG, or a PNG when it has
+// transparent pixels. The canvas writes none of the camera's EXIF (position, device) back. A GIF
+// or an SVG, a file that isn't an image and one the browser can't open give null: they go as they
+// are.
+export async function shrink(file, edge) {
+  if (!/^image\/(jpeg|png|webp|avif|heic|heif|bmp)$/.test(file.type)) return null
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" })
+    const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    const blob = await encodeCanvas(canvas, { webp: false, quality: 0.85 })
+    if (!blob) return null
+    const extension = blob.type === "image/png" ? "png" : "jpg"
+    const name = `${file.name.replace(/\.[^.]*$/, "") || "photo"}.${extension}`
+    return new File([blob], name, { type: blob.type, lastModified: file.lastModified })
+  } catch {
+    return null
+  }
+}
+
+// A size in the reader's units: 640 KB, 2.4 MB.
+export function formatSize(bytes) {
+  const megabytes = bytes / (1024 * 1024)
+  if (megabytes < 1) {
+    return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(bytes / 1024)} KB`
+  }
+  const digits = megabytes < 10 ? 1 : 0
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(megabytes)} MB`
+}

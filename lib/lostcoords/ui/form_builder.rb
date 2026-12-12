@@ -31,7 +31,7 @@ module Lostcoords::Ui
     # Rails' own options for a select, as form.field passes them on.
     SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
     BUTTON_OPTIONS = %i[variant tone size block].freeze
-    FILE_DROP_OPTIONS = %i[title hint button icon].freeze
+    FILE_DROP_OPTIONS = %i[title hint button icon max_bytes max_total max_edge preview].freeze
     AVATAR_UPLOAD_OPTIONS = %i[person src initials color avatar_attributes trigger label remove_confirm initials_from accept crop_size rotate size disabled input_attributes].freeze
 
     INPUTS.each do |helper, type|
@@ -76,10 +76,20 @@ module Lostcoords::Ui
       end
     end
 
-    %i[file_field range_field color_field].each do |helper|
+    %i[range_field color_field].each do |helper|
       define_method(helper) do |method, options = {}|
         super(method, control(method, options, helper.to_s.dasherize, nil))
       end
+    end
+
+    # As Rails', and with max_bytes:, max_total: and max_edge: the file input checks and shrinks what
+    # is picked, as lc_file_drop does: a file over a limit is left out with a message, and an image
+    # is drawn again no larger than max_edge pixels on its longest side, which leaves out its EXIF.
+    def file_field(method, options = {})
+      options = options.to_h.symbolize_keys
+      limits = options.extract!(:max_bytes, :max_total, :max_edge)
+      wiring = (@template.send(:lc_file_drop_values, *limits.values_at(:max_bytes, :max_total, :max_edge)).merge(controller: "lc-file-drop", action: "input->lc-file-drop#hold change->lc-file-drop#pick") if limits.compact.any?)
+      super(method, control(method, options, "file-field", nil, { data: wiring || {} }))
     end
 
     alias_method :rails_check_box, :check_box

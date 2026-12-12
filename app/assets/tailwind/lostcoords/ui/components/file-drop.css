@@ -28,6 +28,44 @@
 
     & > [data-slot="file-drop-files"]:empty { display: none; }
 
+    /* The files chosen, a row each: thumbnail, name, size and the button that takes it out. */
+    & > [data-slot="file-drop-files"] {
+      display: grid;
+      gap: --theme(--spacing-tight inline);
+      inline-size: 100%;
+      max-inline-size: --spacing(96);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-slot="file-drop-file"] {
+      display: flex;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      padding: --theme(--spacing-tight inline);
+      border-radius: --theme(--radius-lg inline);
+      background: var(--background);
+      text-align: start;
+    }
+
+    & [data-slot="file-drop-name"] {
+      flex: 1;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & [data-slot="file-drop-thumb"] {
+      inline-size: --spacing(10);
+      block-size: --spacing(10);
+      border-radius: --theme(--radius-md inline);
+      object-fit: cover;
+    }
+
+    & [data-slot="file-drop-remove"] { flex-shrink: 0; }
+
     &:is(:hover, [data-dragging]):not(:has(:disabled)) {
       border-color: var(--primary);
       background: var(--accent);
@@ -45,6 +83,24 @@
     /* While its form submits, the drop waits: dimmed, and taking no more files. */
     form[aria-busy="true"] & {
       opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+
+  /* A form sending files (helpers/upload_progress): a bar along its bottom edge, as long as the
+     share uploaded. */
+  form[data-lc-uploading] {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 0;
+      inline-size: calc(var(--lc-upload-progress, 0) * 1%);
+      block-size: calc(var(--spacing) * 0.75);
+      border-radius: --theme(--radius-pill inline);
+      background: var(--primary);
+      content: "";
       pointer-events: none;
     }
   }

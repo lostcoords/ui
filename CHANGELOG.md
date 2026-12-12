@@ -19,13 +19,25 @@ found. A breaking release: each renamed option raises with its replacement.
   `lc-copy--narrow` → `lc-copy--icon-until-sm`.
 - A test that counts headings around `lc_search`: group and history titles are a `<p>` in a
   `div role=group`, not an `<h2>` (sagyocafe's `dialog#map-search` heading skip can go).
-- A listener of `lc-request:failed` that assumes `kind` is `"server"`, `"network"` or `"throttled"`
   → also expect `"page"` (a frame answered without the frame, now announced before its visit;
   `preventDefault()` keeps the visit). No hits in sagyocafe, wariwari or shirabe's own code.
 - sagyocafe's `map_transition.js` and its `data-map-transition` rules in `motion.css` →
   `data-lc-transition-live` on the map (with its id and `data-turbo-permanent`).
 - Shirabe's `theme`, `poll` and `in_view` controllers → `lc_theme_switcher persist_url:`,
   `data-lc-poll` with `data-lc-poll-visit`, and `data-lc-in-view-motion`.
+- `form.avatar_upload` with `class:`, `data:` or `aria:` meant for the file input → put them in
+  `input_attributes:` (they now land on the upload's root; `direct_upload: true` still reaches the
+  input). sagyocafe's wrapper div in `accounts/_avatar_field` can go, and so can its
+  `form.multipart = true`.
+- Avatar initials changed: "haruka" was H and is now HA, "Haruka Yamada" is HA (the first two
+  letters, not one per word), 田中 is 田, and no name is `?`. An app with its own rule listens to
+  `lc-avatar-upload:initials`: sagyocafe's `avatar_initials_controller.js` can go.
+- A test that expects `initials` text inside an avatar with a photo: the initials stay in the markup
+  under the photo, which now paints on `--background`; drop the workaround that left them out
+  (sagyocafe's `profile_avatar`).
+- A stylesheet or test that reads `[data-slot=file-drop-files]` as a `<span>` of comma-joined names
+  → it is a `<ul>` with one `[data-slot=file-drop-file]` row per file. A multiple zone now
+  collects files across picks instead of replacing them.
 
 - `data: { thing_target: …, action: … }` on `lc_select`, `lc_checkbox`, `lc_radio`, `lc_switch`,
   `lc_combobox`, `lc_tag_input` or an `lc_input` with `icon:`, `leading:`, `trailing:` or `format:`
@@ -58,6 +70,19 @@ found. A breaking release: each renamed option raises with its replacement.
 - `lc_nav_list size: :sm` and `equal:`.
 - `lc_carousel` in a dialog takes the arrow keys from anywhere in it and announces its position on
   open; `previous_label:`, `next_label:` and `position_label:`.
+- A photo in `lc_avatar` paints on `--background` with no initials or `color:` showing through a
+  transparent one, in the crop preview too; a transparent crop encodes PNG where WebP isn't
+  available (JPEG stays for opaque crops).
+- Avatar initials are two Latin letters, or one grapheme for kanji, kana, other scripts and
+  symbols, and `?` for no name, the same in Ruby and in `initials_from:`.
+- `form.avatar_upload` makes the form multipart; `class:` and attributes land on its root and
+  `input_attributes:` on the file input.
+- `lc_file_drop` and `form.file_field`: `max_bytes:`, `max_total:` and `max_edge:` (shrinks an
+  image in the browser, dropping its EXIF; undecodable files go as they are); `lc_file_drop` adds a
+  removable list of the files, `preview:` thumbnails and an error line, and fires
+  `lc-file-drop:change`.
+- A Turbo form that sends a file reports upload progress (`data-lc-uploading`,
+  `--lc-upload-progress`, drawn as a bar), and Turbo handles the answer as usual.
 - `lc_tabs tab_param:` keeps the open tab in a query parameter.
 - `lc_toc orientation: :horizontal`, a row of section tabs; `root:` accepts a clipping box (a snap
   sheet's body); no focus ring after a tap; `toc.link` takes a block.

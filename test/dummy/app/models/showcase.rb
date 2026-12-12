@@ -140,6 +140,8 @@ module Showcase
         Example.new(:form_builder, "Form builder", :panel),
         Example.new(:fieldset, "Grouped controls", :panel),
         Example.new(:file_drop, "File drop", :panel),
+        Example.new(:file_drop_limits, "Limits, a list and a preview", :panel),
+        Example.new(:file_field_limits, "Limits on a file field", :panel),
         Example.new(:error_summary, "Error summary, required and optional", :panel),
         Example.new(:form_auto_submit, "Saved as you type", :panel),
         Example.new(:form_optimistic, "Optimistic changes", :panel),

@@ -297,6 +297,16 @@ module Lostcoords::Ui
       assert_equal "missing keyword: :title", assert_raises(ArgumentError) { form { |f| f.file_drop(:name) } }.message
     end
 
+    test "file_field with limits wires the input to check and shrink, and without them stays bare Rails" do
+      input = form { |f| f.file_field(:name, max_edge: 2048, max_bytes: 5_000_000, class: "x") }.at_css("input[type=file]")
+
+      assert_equal "lc-file-drop", input["data-controller"]
+      assert_equal %w[2048 5000000], %w[max-edge max-bytes].map { input["data-lc-file-drop-#{_1}-value"] }
+      assert_includes input["data-action"], "change->lc-file-drop#pick"
+      assert_nil input["max_edge"]
+      assert_nil form { |f| f.file_field(:name) }.at_css("input[type=file]")["data-controller"]
+    end
+
     test "compact fields shrink the label and the control" do
       html = form { |f| f.field(:email, as: :email_field, size: :sm) }
 

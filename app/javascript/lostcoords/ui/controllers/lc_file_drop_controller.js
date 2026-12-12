@@ -1,17 +1,46 @@
 import { Controller } from "@hotwired/stimulus"
-import { accepts } from "lostcoords/ui/helpers/files"
+import { accepts, carriesFiles, formatSize, shrink } from "lostcoords/ui/helpers/files"
 
-// A drop zone around a file input. A dropped file goes to the input, which then fires input and
-// change as if the file had been picked, so a form and other controllers need no drop code.
+// A drop zone around a file input, or the input itself (form.file_field with limits). A dropped file
+// goes to the input as a picked one would, so a form and other controllers need no drop code.
+//
+// Whatever arrives, picked or dropped, passes the same checks before it is the input's: the input's
+// accept list, then max-edge, which shrinks an image (and so leaves out its EXIF), then max-bytes
+// and max-total on what is left, and for a multiple input the same file twice is one. A file that
+// fails is left out with a message; the others stay. A multiple input collects what arrives, and
+// each row of the list takes one file out again. The input's own input and change events stop at
+// the zone and fire again, once, when the files are settled, so a form hears the files it sends.
 export default class extends Controller {
-  static targets = ["files"]
+  static targets = ["files", "template", "error"]
+  static values = {
+    maxBytes: Number,
+    maxTotal: Number,
+    maxEdge: Number,
+    tooLarge: String,
+    totalTooLarge: String,
+    wrongType: String,
+    removeLabel: String,
+  }
+
+  connect() {
+    this.chosen = [...this.input.files]
+    this.urls = []
+    this.queue = Promise.resolve()
+    this.render()
+  }
+
+  disconnect() {
+    this.revoke()
+  }
 
   get input() {
-    return this.element.querySelector("input[type=file]")
+    return this.element.matches("input")
+      ? this.element
+      : this.element.querySelector("input[type=file]")
   }
 
   over(event) {
-    if (this.input.disabled || !event.dataTransfer?.types.includes("Files")) return
+    if (this.input.disabled || !carriesFiles(event)) return
     event.preventDefault()
     this.element.toggleAttribute("data-dragging", true)
   }
@@ -21,21 +50,149 @@ export default class extends Controller {
   }
 
   drop(event) {
-    if (this.input.disabled || !event.dataTransfer?.types.includes("Files")) return
+    if (this.input.disabled || !carriesFiles(event)) return
     event.preventDefault()
     this.element.removeAttribute("data-dragging")
-    const dropped = [...event.dataTransfer.files].filter((file) => accepts(this.input.accept, file))
-    const files = this.input.multiple ? dropped : dropped.slice(0, 1)
-    if (!files.length) return
+    this.adopt([...event.dataTransfer.files])
+  }
+
+  // The input's own input event: the zone says it again once the files are settled.
+  hold(event) {
+    if (!this.announcing) event.stopPropagation()
+  }
+
+  pick(event) {
+    if (this.announcing) return
+    event.stopPropagation()
+    this.adopt([...this.input.files])
+  }
+
+  remove({ currentTarget }) {
+    const row = currentTarget.closest("[data-slot=file-drop-file]")
+    const at = [...this.filesTarget.children].indexOf(row)
+    this.adopt(
+      null,
+      this.chosen.filter((_, index) => index !== at),
+    )
+    this.input.focus({ preventScroll: true })
+  }
+
+  // One arrival at a time: a second drop waits for the first one's shrinking.
+  adopt(incoming, removed) {
+    this.queue = this.queue.then(() => this.settle(incoming, removed))
+    return this.queue
+  }
+
+  async settle(incoming, removed) {
+    const refused = []
+    let kept = removed ?? [...this.chosen]
+    if (incoming) {
+      const multiple = this.input.multiple
+      if (!multiple) kept = []
+      let arriving = (multiple ? incoming : incoming.slice(0, 1)).filter((file) => {
+        const fits = accepts(this.input.accept, file)
+        if (!fits) refused.push(this.say("wrongType", { name: file.name }))
+        return fits
+      })
+      if (this.maxEdgeValue)
+        arriving = await Promise.all(
+          arriving.map(async (file) => (await shrink(file, this.maxEdgeValue)) ?? file),
+        )
+      let total = kept.reduce((bytes, file) => bytes + file.size, 0)
+      for (const file of arriving) {
+        if (this.maxBytesValue && file.size > this.maxBytesValue) {
+          refused.push(
+            this.say("tooLarge", { name: file.name, max: formatSize(this.maxBytesValue) }),
+          )
+        } else if (kept.some((have) => same(have, file))) {
+          // The same file twice is one.
+        } else if (this.maxTotalValue && total + file.size > this.maxTotalValue) {
+          refused.push(
+            this.say("totalTooLarge", { name: file.name, max: formatSize(this.maxTotalValue) }),
+          )
+        } else {
+          kept.push(file)
+          total += file.size
+        }
+      }
+      // A refused pick in a single input leaves what was chosen before it.
+      if (!multiple && !kept.length) kept = [...this.chosen]
+    }
+    this.report(refused)
+    if (kept.length === this.chosen.length && kept.every((file, at) => file === this.chosen[at])) {
+      this.write(kept)
+      return
+    }
+    this.chosen = kept
+    this.write(kept)
+    this.render()
+    this.announce()
+  }
+
+  say(key, values) {
+    return this[`${key}Value`].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "")
+  }
+
+  write(files) {
     const transfer = new DataTransfer()
     for (const file of files) transfer.items.add(file)
     this.input.files = transfer.files
-    this.input.dispatchEvent(new Event("input", { bubbles: true }))
-    this.input.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
-  list() {
-    if (this.hasFilesTarget)
-      this.filesTarget.textContent = [...this.input.files].map((file) => file.name).join(", ")
+  // The refused files' messages in the zone's error target, or where the zone is the bare input, in
+  // the browser's own validation bubble.
+  report(messages) {
+    const text = messages.join(" ")
+    if (this.hasErrorTarget) {
+      this.errorTarget.textContent = text
+      this.errorTarget.hidden = !text
+    } else if (text) {
+      this.input.setCustomValidity(text)
+      this.input.reportValidity()
+      this.input.setCustomValidity("")
+    }
+  }
+
+  render() {
+    this.element.toggleAttribute("data-filled", this.chosen.length > 0)
+    if (!this.hasFilesTarget || !this.hasTemplateTarget) return
+    this.revoke()
+    const rows = this.chosen.map((file) => {
+      const row = this.templateTarget.content.firstElementChild.cloneNode(true)
+      row.querySelector("[data-slot=file-drop-name]").textContent = file.name
+      row.querySelector("[data-slot=file-drop-size]").textContent = formatSize(file.size)
+      const remove = row.querySelector("[data-slot=file-drop-remove]")
+      remove.setAttribute("aria-label", this.removeLabelValue.replace("{name}", file.name))
+      const thumb = row.querySelector("[data-slot=file-drop-thumb]")
+      if (thumb && file.type.startsWith("image/")) {
+        const url = URL.createObjectURL(file)
+        this.urls.push(url)
+        thumb.src = url
+        thumb.hidden = false
+      }
+      return row
+    })
+    this.filesTarget.replaceChildren(...rows)
+  }
+
+  revoke() {
+    for (const url of this.urls ?? []) URL.revokeObjectURL(url)
+    this.urls = []
+  }
+
+  // The input and change a pick would fire, now that the input holds what goes with the form.
+  announce() {
+    this.announcing = true
+    try {
+      this.input.dispatchEvent(new Event("input", { bubbles: true }))
+      this.input.dispatchEvent(new Event("change", { bubbles: true }))
+    } finally {
+      this.announcing = false
+    }
+    this.dispatch("change", { detail: { files: [...this.chosen] } })
   }
 }
+
+// The same file picked or dropped twice: name, size and modified time together are as near to
+// identity as a browser says.
+const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
