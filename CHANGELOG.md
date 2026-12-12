@@ -108,7 +108,9 @@ found. A breaking release: each renamed option raises with its replacement.
 - A sheet that opened in 500 ms (`--lc-sheet-duration`) now opens in 420 ms
   (`--lc-duration-sheet`), and closes in 300 ms (`--lc-duration-sheet-exit`); a sheet your app
   times by hand follows once renamed (above). Set `--lc-duration-sheet: 500ms` to keep the old time.
-- New checks to add: `bin/rails g lostcoords_ui:agents` for rule 11, and `assert_lc_motion(root:
+- New checks to add: `bin/rails g lostcoords_ui:agents` for rule 11 (the block in `AGENTS.md` names the
+  kit's version and `assert_lc_agents` fails an old one: run it again at every release; sagyocafe and
+  wariwari's tests fail until it has), and `assert_lc_motion(root:
   Rails.root)` from `lostcoords/ui/test/motion_assertions`, whose findings each name their fix and
   their `allow:` key (`"kind:selector"`, with a reason). At 0.24.0 sagyocafe has 0, wariwari 21
   (7 literal durations, 11 over 400 ms, 3 moving keyframes) and shirabe 24 (4 hover fade-ins, 8
@@ -162,6 +164,11 @@ found. A breaking release: each renamed option raises with its replacement.
     1rem` and a `min-block-size: 4rem` on the bar (shirabe `application.css:2153` already restyles it).
     shirabe `home/index.html.erb:23` → delete `-0.75rem` from the hero's `min-h`, since the header
     is its sticky offset now. wariwari's `md:pt-4` on both headers makes them 84px: drop it for 80px.
+- `text-foreground` on an `lc_glass` in the top layer (a popover or dock) → delete the class, as the
+  glass sets its own ink there, and delete its `allow:` entry in `assert_lc_views`: the check fails an
+  allowance no finding needs (`stale_allow`). wariwari: `groups/_transaction_batch`,
+  `groups/_view_only_banner` and `pricing/_bulk_edit_demo`, and the matching line in
+  `test/lib/ui_views_test.rb`.
 
 ### Changes
 
