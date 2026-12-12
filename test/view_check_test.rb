@@ -101,11 +101,14 @@ module Lostcoords::Ui
           <%= tag.div data: { controller: "lc-sheet" } %>
           <div data-controller="lc-code-block"></div>
         ERB
-        "app/javascript/sheet.js" => %(element.setAttribute("data-controller", "lc-menu")\n)
+        "app/javascript/sheet.js" => %(element.setAttribute("data-controller", "lc-menu")\n),
+        # A row of yours that a popover runs from: its markup, not a controller called by hand.
+        "app/views/shared/_member_row.html.erb" => %(<div data-lc-popover data-action="click->lc-popover#toggleFromRow"></div>\n)
       )
 
       assert_equal [ [ "app/javascript/sheet.js", 1 ], [ "app/views/shared/_feedback_button.html.erb", 1 ], [ "app/views/shared/_feedback_button.html.erb", 2 ], [ "app/views/shared/_feedback_button.html.erb", 3 ], [ "app/views/shared/_feedback_button.html.erb", 5 ] ], where(found, :hand_wired)
       messages = found.select { |finding| finding.rule == :hand_wired }.map(&:message)
+      assert_match(/data-controller="lc-menu" wires the kit's controller by hand; mark the element data-lc-menu.*panelFor/, messages[0])
       assert_match(/data-controller="lc-dialog" wires the kit's controller by hand; render lc_dialog.*data-lc-dialog-open/, messages[1])
       assert_match(/`lc-dialog#open`.*data-lc-dialog-open="<id>"/, messages[2])
     end

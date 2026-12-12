@@ -1,9 +1,9 @@
-// A search and an emoji picker start closed. With lazy: true they render data-lc-lazy-controller
-// and a page fetches their controllers only once someone reaches for one (helpers/lazy_controllers):
-// a press, a focus, a change or search's shortcut. The press or key that asked waits for the
-// controller rather than being lost. The emoji page has both: the docs' search in its header and
-// the picker in its example pass lazy: true. Without lazy: they start with the page, as in 0.22.0:
-// the search page's own examples.
+// A search and an emoji picker start closed. An emoji picker, and a search with lazy: true, render
+// data-lc-lazy-controller and a page fetches their controllers only once someone reaches for one
+// (helpers/lazy_controllers): a press, a focus, a change or search's shortcut. The press or key that
+// asked waits for the controller rather than being lost. The emoji page has both: the docs' search
+// in its header passes lazy: true. Without lazy: a search starts with the page, as in 0.22.0: the
+// search page's own examples.
 import { expect, test, visit } from "./support.js"
 
 const CONTROLLERS = /\/(lc_search_controller|lc_emoji_picker_controller|catalog_picker)-\w+\.js$/

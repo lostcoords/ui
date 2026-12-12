@@ -250,14 +250,15 @@ module Lostcoords::Ui
 
         id ||= "#{label.parameterize.presence || 'dock'}-menu"
         actions = view.capture(DockMenu.new(view), &block)
+        wiring = Lostcoords::Ui::Panel::WIRING[:menu]
         trigger = { type: "button", class: view.send(:lc_glass_classes, :disc, :thick), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
-          data: { slot: "dock-button", lc_menu_target: "trigger", action: "lc-menu#toggle" } }
-        view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", **view.send(:lc_panel_host_data, "lc-menu") } }, attributes)) do
+          data: { slot: "dock-button", **wiring[:trigger] } }
+        view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", **wiring[:host] } }, attributes)) do
           view.safe_join([
             # A press on the scrim closes the menu. It is no part of the menu: Escape and the button close it too.
             view.tag.div(aria: { hidden: true }, data: { slot: "dock-scrim", action: "click->lc-menu#close" }),
             view.tag.button(view.lc_icon(icon), **trigger),
-            view.tag.div(actions, id: id, popover: "manual", role: "menu", aria: { label: label }, data: { slot: "dock-actions", side: "top", align: "end", lc_menu_target: "popover" })
+            view.tag.div(actions, id: id, popover: "manual", role: "menu", aria: { label: label }, data: { slot: "dock-actions", side: "top", align: "end", **wiring[:panel] })
           ])
         end
       end

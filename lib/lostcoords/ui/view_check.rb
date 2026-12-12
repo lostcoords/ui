@@ -132,8 +132,14 @@ module Lostcoords::Ui
       # The controllers a breaking release removed, with what does their work now. An app's markup
       # may still wire them, so they stay the kit's to flag.
       REMOVED_CONTROLLERS = {
-        "lc-dialog" => "render lc_dialog, lc_sheet or lc_picker_panel, which data-lc-dialog-open=\"<id>\" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)"
+        "lc-dialog" => "render lc_dialog, lc_sheet or lc_picker_panel, which data-lc-dialog-open=\"<id>\" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)",
+        "lc-menu" => "mark the element data-lc-menu, which the kit runs from the document with the same targets, data-action methods and events, and reach the menu with panelFor(element) from lostcoords/ui/helpers/panels (the lc-menu controller was removed in 0.24.0)",
+        "lc-popover" => "mark the element data-lc-popover, which the kit runs from the document with the same targets, data-action methods and events, and reach the popover with panelFor(element) from lostcoords/ui/helpers/panels (the lc-popover controller was removed in 0.24.0)"
       }.freeze
+
+      # Menus and popovers run from the document: data-action="click->lc-menu#close" on an element
+      # of yours inside one is their published markup, not a controller called by hand.
+      PANEL_ACTIONS = %w[lc-menu lc-popover].freeze
 
       def controller?(identifier) = Contract.controllers.include?(identifier) || REMOVED_CONTROLLERS.key?(identifier)
 
@@ -363,7 +369,8 @@ module Lostcoords::Ui
       def element_allowed?(element) = %w[label summary submit].include?(element)
 
       # The kit's own controllers only: an lc-* controller the contract doesn't list is the app's own,
-      # or rule 3's.
+      # or rule 3's. lc-menu and lc-popover are no controllers: the kit runs them from the document,
+      # from an element marked data-lc-menu or data-lc-popover.
       def check_controller(value, line)
         value.to_s.split.select { |identifier| Kit.controller?(identifier) }.map do |identifier|
           next finding(line, :hand_wired, "data-controller=\"#{identifier}\" wires the kit's controller by hand; #{Kit::REMOVED_CONTROLLERS[identifier]}") unless Contract.controllers.include?(identifier)
@@ -375,7 +382,7 @@ module Lostcoords::Ui
 
       def check_action(value, line)
         value.to_s.scan(/(?:->|\A|\s)(lc-[\w-]+)#(\w+)/).filter_map do |identifier, action|
-          next unless Kit.controller?(identifier)
+          next unless Kit.controller?(identifier) && !Kit::PANEL_ACTIONS.include?(identifier)
 
           fix = case action
           when /\Aopen|\Ashow/ then "open a dialog with data-lc-dialog-open=\"<id>\" on the button, or openDialog"

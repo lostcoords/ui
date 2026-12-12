@@ -2,7 +2,6 @@ import { CatalogPicker } from "lostcoords/ui/helpers/catalog_picker"
 
 const TONE_MODIFIERS = ["", "\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"]
 const TONE_STORAGE_KEY = "lostcoords_ui:lc-emoji-picker:tone"
-const REACH = ["pointerenter", "touchstart", "focusin"]
 // The events the picker's parts answer, each heard once on the picker (see heard()).
 const HEARD = ["click", "change", "input", "keydown", "focusin", "pointerover", "lc-menu:choose"]
 // One reset listener for every picker on the page.
@@ -50,23 +49,18 @@ export default class extends CatalogPicker {
     this.initialRecent = this.recentButtons.map((button) => button.dataset.emoji)
     this.tone = this.readTone()
     this.syncTones()
-    // The catalog is every emoji there is. It loads once someone reaches for the picker, not
-    // with each page that has one: opening it waits for the same request.
-    this.reach = () => this.fetchCatalog()
-    for (const type of REACH)
-      this.element.addEventListener(type, this.reach, { once: true, passive: true })
     this.hear = (event) => this.heard(event)
     for (const type of HEARD) this.element.addEventListener(type, this.hear)
     this.initialCustom = this.customTarget.value
     connected.add(this)
-    // Started on first use (lazy: true, helpers/lazy_controllers), it has been reached for
-    // already; the press that started it is held until lc-emoji-picker:connect.
-    if (this.element.hasAttribute("data-lc-lazy-controller")) this.fetchCatalog()
+    // The picker starts on first use (helpers/lazy_controllers), so someone has reached for it:
+    // the catalog of every emoji loads now, and the press that started it is held until
+    // lc-emoji-picker:connect. Opening the panel waits for the same request.
+    this.fetchCatalog()
     this.dispatch("connect", { cancelable: false })
   }
 
   disconnect() {
-    for (const type of REACH) this.element.removeEventListener(type, this.reach)
     for (const type of HEARD) this.element.removeEventListener(type, this.hear)
     connected.delete(this)
     super.disconnect()

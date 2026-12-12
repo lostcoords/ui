@@ -487,47 +487,9 @@ test.describe("a menu that loads its items as it opens", () => {
   })
 })
 
-// The kit renders its menus with data-lc-menu and runs them from the document. A host of yours with
-// data-controller="lc-menu" gets the controller, as before, and only it runs that menu.
-test.describe("a menu host with a controller", () => {
-  test("The controller runs it, once a press, and can be called", async ({ page }) => {
-    await visit(page, "components/menu")
-    await page.evaluate(() => {
-      const host = document.querySelector("[data-lc-menu]:has([id$='-member-menu'])")
-      host.removeAttribute("data-lc-menu")
-      host.dataset.controller = "lc-menu"
-    })
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          Boolean(
-            window.Stimulus.getControllerForElementAndIdentifier(
-              document.querySelector("[id$='-member-menu']").parentElement,
-              "lc-menu",
-            ),
-          ),
-        ),
-      )
-      .toBe(true)
-    const hana = page.getByRole("button", { name: "Actions for Hana", exact: true })
-    const menu = page.getByRole("menu", { name: "Member actions" })
-    await hana.click()
-    await expect(menu).toBeVisible()
-    await expect(hana).toHaveAttribute("aria-expanded", "true")
-    await page.evaluate(() =>
-      window.Stimulus.getControllerForElementAndIdentifier(
-        document.querySelector("[id$='-member-menu']").parentElement,
-        "lc-menu",
-      ).close(),
-    )
-    await expect(menu).toBeHidden()
-    await hana.focus()
-    await page.keyboard.press("ArrowDown")
-    await expect(page.getByRole("menuitem", { name: "Rename" })).toBeFocused()
-    await page.getByRole("menuitem", { name: "Rename" }).click()
-    await expect(menu).toBeHidden()
-  })
-
+// The kit runs its menus from the document (data-lc-menu), with no controller each; panelFor is how
+// an app's code reaches one.
+test.describe("a menu from an app's code", () => {
   test("panelFor reaches a menu the kit runs", async ({ page }) => {
     await visit(page, "components/menu")
     const trigger = page.getByRole("button", { name: "Project actions", exact: true })
@@ -549,98 +511,44 @@ test.describe("a menu host with a controller", () => {
   })
 })
 
-// config.lostcoords_ui.delegated_panels off, an app's default (the docs turn it on): each host
-// carries its controller, as in 0.22, and panelFor finds that controller.
-test.describe("menus and popovers with their controllers, by default", () => {
-  const controllerOf = (page, id, identifier) =>
-    page.evaluate(
-      ({ id, identifier }) => {
-        const host = document.getElementById(id).parentElement
-        const controller = window.Stimulus.getControllerForElementAndIdentifier(host, identifier)
-        return controller ? [controller.identifier, host.dataset.controller] : null
-      },
-      { id, identifier },
-    )
-
-  test.beforeEach(async ({ page }) => {
-    await visit(page, "examples/default-panels")
-  })
-
-  test("Each host's controller connects, and getControllerForElementAndIdentifier finds it", async ({
+// shirabe opens its menus with more travel and a spring: the --lc-panel-* variables set where a
+// menu or popover starts, how long it takes and its easing, from any ancestor.
+test.describe("a menu's motion", () => {
+  test("--lc-panel-* variables set its starting pose, its timing and its easing", async ({
     page,
   }) => {
-    await expect
-      .poll(() => controllerOf(page, "default-menu", "lc-menu"))
-      .toEqual(["lc-menu", "lc-menu"])
-    await expect
-      .poll(() => controllerOf(page, "default-popover", "lc-popover"))
-      .toEqual(["lc-popover", "lc-popover"])
-    // The page loads no delegated panels: it has no data-lc-menu or data-lc-popover.
-    expect(
-      await page.evaluate(() =>
-        performance
-          .getEntriesByType("resource")
-          .some(({ name }) => name.includes("/helpers/panels-")),
-      ),
-    ).toBe(false)
-  })
-
-  test("The menu opens from the keyboard on its first item and closes on Escape", async ({
-    page,
-  }) => {
+    await visit(page, "components/menu")
+    await page.evaluate(() => {
+      const style = document.documentElement.style
+      style.setProperty("--lc-panel-distance", "6px")
+      style.setProperty("--lc-panel-scale", "0.9")
+      style.setProperty("--lc-panel-duration", "280ms")
+      style.setProperty("--lc-panel-ease", "linear")
+      style.setProperty("--lc-panel-exit-duration", "50ms")
+    })
     const trigger = page.getByRole("button", { name: "Project actions", exact: true })
-    await expect.poll(() => controllerOf(page, "default-menu", "lc-menu")).not.toBeNull()
-    await trigger.focus()
-    await page.keyboard.press("ArrowDown")
-    await expect(page.getByRole("menuitem", { name: "Edit project" })).toBeFocused()
-    await page.keyboard.press("Escape")
-    await expect(trigger).toHaveAttribute("aria-expanded", "false")
-    await expect(trigger).toBeFocused()
-  })
-
-  test("panelFor finds the controller, and closes the popover through it", async ({ page }) => {
-    await expect.poll(() => controllerOf(page, "default-popover", "lc-popover")).not.toBeNull()
-    await page.getByRole("button", { name: "Project details", exact: true }).click()
-    const panel = page.getByRole("dialog", { name: "Design system" })
-    await expect(panel).toBeVisible()
-    expect(
-      await page.evaluate(async () => {
-        const { panelFor } = await import("lostcoords/ui/helpers/panels")
-        const element = document.getElementById("default-popover")
-        const panel = panelFor(element)
-        const same =
-          panel ===
-          window.Stimulus.getControllerForElementAndIdentifier(element.parentElement, "lc-popover")
-        panel.close()
-        return same
-      }),
-    ).toBe(true)
-    await expect(panel).toBeHidden()
-  })
-
-  test("A menu's lazy items sit on its columns, and the first to arrive takes keyboard focus", async ({
-    page,
-  }) => {
-    let release
-    const released = new Promise((resolve) => {
-      release = resolve
+    const menu = page.locator(`[id="${await trigger.getAttribute("aria-controls")}"]`)
+    const motion = () =>
+      menu.evaluate((panel) => {
+        // A closed panel has no box, so its pose is read with one for the moment.
+        const closed = !panel.matches(":popover-open")
+        if (closed) panel.style.display = "block"
+        const style = getComputedStyle(panel)
+        const motion = {
+          transform: style.transform,
+          duration: style.transitionDuration.split(",")[0],
+          ease: style.transitionTimingFunction.match(/^[^,(]+(\([^)]*\))?/)[0],
+        }
+        if (closed) panel.style.display = ""
+        return motion
+      })
+    expect(await motion()).toEqual({
+      transform: "matrix(0.9, 0, 0, 0.9, 0, -6)",
+      duration: "0.05s",
+      ease: "cubic-bezier(0.16, 1, 0.3, 1)",
     })
-    await page.route("**/examples/menu-items", async (route) => {
-      await released
-      await route.continue()
-    })
-    const trigger = page.getByRole("button", { name: "Link a file", exact: true })
-    await expect.poll(() => controllerOf(page, "default-files", "lc-menu")).not.toBeNull()
-    await trigger.focus()
-    await page.keyboard.press("ArrowDown")
-    const menu = page.getByRole("menu", { name: "Link a file" })
-    await expect(menu.locator(".lc-lazy-frame[aria-busy=true]")).toBeVisible()
-    expect(
-      await menu.evaluate(
-        (panel) => getComputedStyle(panel.querySelector(".lc-lazy-frame")).gridTemplateColumns,
-      ),
-    ).not.toBe("none")
-    release()
-    await expect(page.getByRole("menuitem", { name: /receipt-kyoto\.pdf/ })).toBeFocused()
+    await trigger.click()
+    await expect(menu).toBeVisible()
+    await expect.poll(motion).toEqual({ transform: "none", duration: "0.28s", ease: "linear" })
   })
 })

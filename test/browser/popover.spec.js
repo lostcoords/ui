@@ -47,7 +47,7 @@ test.describe("a panel-only popover", () => {
   })
 })
 
-// A panel enters from its closed pose, which --_lc-panel-from sets.
+// A panel enters from its closed pose, which --lc-panel-scale and --lc-panel-distance set.
 test.describe("a panel's enter pose", () => {
   // Shows the popover and reads its scale in the same task, then once it has settled.
   const show = async (page) => {
@@ -57,7 +57,7 @@ test.describe("a panel's enter pose", () => {
       menu.id = "shell-menu"
       menu.popover = "manual"
       menu.className = "lc-panel"
-      menu.style.setProperty("--_lc-panel-from", "scale(0.5)")
+      menu.style.setProperty("--lc-panel-scale", "0.5")
       menu.textContent = "Menu"
       document.body.prepend(menu)
       menu.showPopover()
@@ -75,7 +75,7 @@ test.describe("a panel's enter pose", () => {
     return { entering, open }
   }
 
-  test("a panel enters from --_lc-panel-from", async ({ page }) => {
+  test("a panel enters from --lc-panel-scale", async ({ page }) => {
     expect((await show(page)).entering).toBeLessThan(0.99)
   })
 
@@ -177,9 +177,9 @@ test.describe("one popover a list of cards shares", () => {
   })
 })
 
-// The kit runs its popovers from the document; data-action still names the methods a press runs,
-// and a host of yours with data-controller="lc-popover" gets the controller.
-test.describe("a popover's actions without a controller, and a host with one", () => {
+// The kit runs its popovers from the document; data-action names the methods a press runs, and
+// panelFor reaches one from an app's code.
+test.describe("a popover's actions without a controller", () => {
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/popover")
   })
@@ -203,41 +203,24 @@ test.describe("a popover's actions without a controller, and a host with one", (
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
   })
 
-  test("A row host with the controller opens once a press and closes when called", async ({
+  test("A row of yours opens from a press anywhere on it, and panelFor closes it", async ({
     page,
   }) => {
-    const row = page.getByText("Tap anywhere on the row").first()
-    const host = "[data-action~='click->lc-popover#toggleFromRow']"
-    await page.evaluate((host) => {
-      const element = document.querySelector(host)
-      element.removeAttribute("data-lc-popover")
-      element.dataset.controller = "lc-popover"
-    }, host)
-    await expect
-      .poll(() =>
-        page.evaluate(
-          (host) =>
-            Boolean(
-              window.Stimulus.getControllerForElementAndIdentifier(
-                document.querySelector(host),
-                "lc-popover",
-              ),
-            ),
-          host,
-        ),
-      )
-      .toBe(true)
     const panel = page.locator("[id$='-row-popover']")
-    await row.click()
+    await page.getByText("Tap anywhere on the row").first().click()
     await expect(panel).toBeVisible()
-    await page.evaluate(
-      (host) =>
-        window.Stimulus.getControllerForElementAndIdentifier(
-          document.querySelector(host),
-          "lc-popover",
-        ).close(),
-      host,
-    )
+    expect(
+      await page.evaluate(() =>
+        window.Stimulus.controllers.some(({ identifier }) => identifier === "lc-popover"),
+      ),
+    ).toBe(false)
+    await page.evaluate(async () => {
+      const { panelFor } = await import("lostcoords/ui/helpers/panels")
+      panelFor(document.querySelector("[id$='-row-popover']")).close()
+    })
     await expect(panel).toBeHidden()
+    await expect(
+      page.locator("[data-action~='click->lc-popover#toggleFromRow'] [aria-haspopup=dialog]"),
+    ).toHaveAttribute("aria-expanded", "false")
   })
 })

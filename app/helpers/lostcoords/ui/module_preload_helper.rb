@@ -71,10 +71,10 @@ module Lostcoords::Ui
     # asked for, as a list in a <template data-lc-preload-modules> (no script). It reads the page
     # rendered before it, so a controller rendered after it is not preloaded.
     #
-    # A controller the page starts on first use (data-lc-lazy-controller: lc_search and
-    # lc_emoji_picker with lazy: true) is left out of that list and gets a list of its own,
+    # A controller the page starts on first use (data-lc-lazy-controller: lc_emoji_picker, and
+    # lc_search with lazy: true) is left out of that list and gets a list of its own,
     # data-lc-preload-after="use", which `import "lostcoords/ui"` asks for, all at once, only as it
-    # starts. A page that wants its code with the page renders it without lazy:.
+    # starts.
     #
     # except: names identifiers to leave out, a controller the app loads later on purpose. An app
     # with its own loader passes resolve:, which takes an identifier and returns the URL that

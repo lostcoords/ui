@@ -112,14 +112,20 @@ export function reportRequestFailure(
     detail: { kind, status, url, retry, form },
   })
   from.dispatchEvent(event)
-  return !event.defaultPrevented && showRequestToast(kind, retry)
+  return !event.defaultPrevented && showToast(kind, retry)
+}
+
+// The toast an optimistic form shows when the server refused a change it had shown. The kit's
+// own: helpers/optimistic calls it. Apps report their own failures with reportRequestFailure.
+export function showRevertedToast() {
+  return showToast("reverted")
 }
 
 // Shows a request toast of the layout's region: server, network, throttled, offline or reverted.
 // retry is what its Retry button does; without one the button is hidden. A kind already showing
 // takes the new retry instead of showing twice. Returns whether the page has a region that reports
 // requests.
-export function showRequestToast(kind, retry = null) {
+function showToast(kind, retry = null) {
   const template = document.querySelector(TEMPLATE)
   if (!template) return false
   if (kind === "network" && showing(shown.offline)) {
@@ -491,7 +497,7 @@ function keepTemplate(event) {
 // --- Offline ---------------------------------------------------------------------------------
 
 function wentOffline() {
-  if (!showing(shown.offline)) showRequestToast("offline")
+  if (!showing(shown.offline)) showToast("offline")
 }
 
 function cameOnline() {
@@ -499,7 +505,7 @@ function cameOnline() {
   shown.offline = null
   const retry = retryOnline
   retryOnline = null
-  if (retry) showRequestToast("network", retry)
+  if (retry) showToast("network", retry)
 }
 
 // As lc-toast's dismiss: it fades, then leaves.

@@ -55,8 +55,9 @@ module Lostcoords::Ui
       assert_equal %w[false click->lc-menu#check], [ option["aria-checked"], option["data-action"] ]
       assert option.at_css("svg[data-slot=menu-item-check]")
       assert_equal "true", fragment(view.lc_menu_checkbox("Pinned", checked: true)).at_css("[role=menuitemcheckbox]")["aria-checked"]
-      assert_equal %w[lc-menu-item lc-menu-item--switch], fragment(view.lc_menu_checkbox("Dark", checked: false, look: :switch)).at_css("[role=menuitemcheckbox]")["class"].split
+      assert_equal %w[lc-menu-item lc-menu-item--switch], fragment(view.lc_menu_checkbox("Dark", checked: false, variant: :switch)).at_css("[role=menuitemcheckbox]")["class"].split
       assert_equal %w[lc-menu-item], fragment(view.lc_menu_checkbox("Dark", checked: false)).at_css("[role=menuitemcheckbox]")["class"].split
+      assert_equal "look: was removed in 0.24.0; use variant:", assert_raises(ArgumentError) { view.lc_menu_checkbox("Dark", checked: false, look: :switch) }.message
       assert_match(/checkbox: was removed in 0\.18\.0; use lc_menu_checkbox/, assert_raises(ArgumentError) { view.lc_menu_option("Pinned", checkbox: true) }.message)
     end
 
@@ -233,22 +234,11 @@ module Lostcoords::Ui
       assert_nil html.at_css("#cat button[data-slot=select-trigger]")
     end
 
-    test "by default a menu's root carries its controller, as in 0.22, and delegated_panels marks it data-lc-menu" do
-      root = ->(**options) { fragment(view.lc_menu(id: "more", label: "More", **options) { "" }).at_css("div:has(> #more)") }
-      delegated_panels(false) do
-        assert_equal [ "lc-menu", nil ], [ root.()["data-controller"], root.()["data-lc-menu"] ]
-        assert_equal "picker lc-menu", root.(wrapper_attributes: { data: { controller: "picker" } })["data-controller"]
-      end
-      delegated_panels(true) { assert_equal [ nil, "" ], [ root.()["data-controller"], root.()["data-lc-menu"] ] }
-    end
-
-    test "wrapper attributes style the panel's root, which the kit runs with no controller, and can give it one" do
+    test "wrapper attributes style the panel's root, which the kit runs with no controller" do
       html = fragment(view.lc_menu(id: "payer", label: "Payer", wrapper_attributes: { class: "flex min-w-0", data: { controller: "picker", role: "from" } }) { "" })
       root = html.at_css("div:has(> #payer)")
       assert_equal "picker", root["data-controller"]
       assert_equal "", root["data-lc-menu"]
-      called = fragment(view.lc_menu(id: "payer", label: "Payer", wrapper_attributes: { data: { controller: "lc-menu" } }) { "" }).at_css("div:has(> #payer)")
-      assert_equal [ "lc-menu", "" ], [ called["data-controller"], called["data-lc-menu"] ]
       assert_equal "from", root["data-role"]
       assert_includes root["class"].split, "flex"
       assert_not_includes root["class"].split, "inline-flex"

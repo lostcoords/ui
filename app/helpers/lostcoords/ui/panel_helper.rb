@@ -3,25 +3,36 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module Panel
     extend Component
-    component helpers: [], classes: %w[lc-panel lc-panel-host], events: %w[lc:before-open]
+    component helpers: [], classes: %w[lc-panel lc-panel-host], events: %w[lc:before-open],
+      variables: %w[--lc-panel-distance --lc-panel-duration --lc-panel-ease --lc-panel-exit-duration --lc-panel-scale]
     # lc_dialog's trigger_variant: too, which lc_panel_trigger draws the same way.
     TRIGGER_VARIANT_DOC = "The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger " \
       "is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill"
 
-    # The trigger and placement options lc_menu, lc_popover and lc_split_button share.
-    def self.trigger_options(component, trigger: true)
+    # How each kind of panel is wired. The host carries the mark (data-lc-menu or data-lc-popover)
+    # that helpers/panels runs from the document; the trigger and the panel are its targets, and the
+    # trigger's action toggles it, in the shape of a Stimulus controller's markup.
+    WIRING = {
+      menu: { role: "menu", class: "lc-menu", host: { lc_menu: "" }, trigger: { lc_menu_target: "trigger", action: "lc-menu#toggle" }, panel: { lc_menu_target: "popover" } },
+      popover: { role: "dialog", class: "lc-popover", host: { lc_popover: "" }, trigger: { lc_popover_target: "trigger", action: "lc-popover#toggle" }, panel: { lc_popover_target: "popover" } }
+    }.freeze
+
+    # The trigger and placement options lc_menu (kind: :menu), lc_popover (kind: :popover) and
+    # lc_split_button (no kind: it has its own trigger) share.
+    def self.trigger_options(component, kind: nil)
       component.option :id, "The panel's id", required: true
       component.option :align, "How the panel lines up along its trigger's edge; start and end follow the writing direction", %i[end start center]
-      return unless trigger
+      return unless kind
 
       component.option :side, "The edge of its trigger it opens from; a panel that doesn't fit flips", %i[bottom top]
-      component.option :trigger, "button (the label), icon (an icon button named by the label), rendered HTML for its content, or false for the panel alone, in a host that wires its own triggers",
+      component.option :trigger, "button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the " \
+        "panel alone, inside an element of yours marked data-lc-#{kind} that also holds its triggers (lc_#{kind}_trigger_attributes); the kit runs the panel from that mark",
         [ :button, :icon, false, ActiveSupport::SafeBuffer ]
       component.option :trigger_variant, TRIGGER_VARIANT_DOC, Button.values(:variant), default: nil
       component.option :trigger_size, "The trigger's size", Button.values(:size), default: :md
       component.option :icon, "The icon trigger's Heroicon", default: "ellipsis-vertical"
       component.option :trigger_attributes, "Attributes for the default trigger", default: {}
-      component.option :wrapper_attributes, "Attributes for the wrapper that hosts the panel; with config.lostcoords_ui.delegated_panels on, data: { controller: \"lc-menu\" } (or \"lc-popover\") gives it the Stimulus controller", default: {}
+      component.option :wrapper_attributes, "Attributes for the wrapper that holds the trigger and the panel", default: {}
     end
   end
 
@@ -36,41 +47,32 @@ module Lostcoords::Ui
   end
 
   # What lc_menu, lc_popover and lc_split_button share: a trigger and the panel it opens in the top
-  # layer (popover="manual"), in a wrapper that hosts it: data-controller="lc-menu" (or "lc-popover"),
-  # or data-lc-menu (data-lc-popover) with config.lostcoords_ui.delegated_panels on.
+  # layer (popover="manual"), in a wrapper marked data-lc-menu or data-lc-popover, which
+  # helpers/panels runs from the document.
   module PanelHelper
     # The attributes that make an element of yours a trigger of a menu rendered with trigger: false,
     # the same wiring the menu's own trigger gets, without an id, so any number of triggers can share
-    # one menu: `tag.button "Actions", **lc_menu_trigger_attributes("card-actions")`. The host around
-    # them carries data-controller="lc-menu" or data-lc-menu, which runs it with no controller; the menu
+    # one menu: `tag.button "Actions", **lc_menu_trigger_attributes("card-actions")`. An element of
+    # yours marked data-lc-menu holds them and the menu, and the kit runs it from there: the menu
     # opens beside the one pressed (or reached with the arrow keys), and lc-menu:before-open names
     # it as opener, to fill the menu for it.
     def lc_menu_trigger_attributes(id, **attributes)
       PanelTrigger.parse(attributes, :lc_menu_trigger_attributes) => [ _, attributes ]
-      lc_panel_trigger_wiring(id, "lc-menu", "menu", attributes)
+      lc_panel_trigger_wiring(id, :menu, attributes)
     end
 
-    # The same for a popover rendered with trigger: false, such as one host with data-lc-popover
+    # The same for a popover rendered with trigger: false, such as an element marked data-lc-popover
     # around a list of result cards whose buttons share one panel that lc-popover:before-open fills.
     def lc_popover_trigger_attributes(id, **attributes)
       PanelTrigger.parse(attributes, :lc_popover_trigger_attributes) => [ _, attributes ]
-      lc_panel_trigger_wiring(id, "lc-popover", "dialog", attributes)
+      lc_panel_trigger_wiring(id, :popover, attributes)
     end
 
     private
-      # config.lostcoords_ui.delegated_panels. A view can answer for itself, as the docs' page of
-      # panels as an app renders them by default does.
-      def lc_delegated_panels? = Engine.config.lostcoords_ui.delegated_panels == true
-
-      # The host's mark: data-lc-menu or data-lc-popover, which helpers/panels runs from the document
-      # with no controller each, or by default data-controller="lc-menu" or "lc-popover".
-      def lc_panel_host_data(controller)
-        lc_delegated_panels? ? { controller.tr("-", "_").to_sym => "" } : { controller: controller }
-      end
-
-      def lc_panel_trigger_wiring(id, controller, role, attributes)
+      def lc_panel_trigger_wiring(id, kind, attributes)
         lc_label!(id, :id)
-        lc_attributes({}, attributes, { aria: { haspopup: role, expanded: false, controls: id }, data: { "#{controller}_target" => "trigger", action: "#{controller}#toggle" } })
+        wiring = Panel::WIRING.fetch(kind)
+        lc_attributes({}, attributes, { aria: { haspopup: wiring[:role], expanded: false, controls: id }, data: wiring[:trigger] })
       end
 
       # The default trigger as a callable that takes the panel's wiring, or nil for trigger: false.
@@ -90,26 +92,28 @@ module Lostcoords::Ui
       end
 
       # The block runs before the default trigger renders, so a trigger part can replace it. Without
-      # a default trigger only the panel renders, for a caller that hosts it on an ancestor
-      # (data-controller="lc-menu", or data-lc-menu) and wires its own triggers.
-      def lc_panel(id:, label:, controller:, role:, classes:, side:, align:, attributes:, default_trigger:, title: nil, trigger_attributes: {}, wrapper_attributes: {}, &block)
+      # a default trigger only the panel renders, for a caller that marks an element around it
+      # data-lc-menu (or data-lc-popover) and wires its own triggers.
+      def lc_panel(id:, label:, kind:, side:, align:, attributes:, default_trigger:, title: nil, trigger_attributes: {}, wrapper_attributes: {}, &block)
         lc_label!(id, :id)
         lc_label!(label, :label)
         standalone = default_trigger.nil?
         raise ArgumentError, "trigger: false renders no trigger or wrapper" if standalone && (trigger_attributes.present? || wrapper_attributes.present?)
 
-        wiring = { id: "#{id}-trigger", aria: { haspopup: role, expanded: false, controls: id }, data: { "#{controller}_target" => "trigger", action: "#{controller}#toggle" } }
+        marks = Panel::WIRING.fetch(kind)
+        role = marks[:role]
+        wiring = { id: "#{id}-trigger", aria: { haspopup: role, expanded: false, controls: id }, data: marks[:trigger] }
         parts = Parts::Panel.new(self, wiring)
         content = capture(parts, &block) if block
         trigger = parts.rendered_trigger || default_trigger.call(lc_attributes(trigger_attributes, {}, wiring)) unless standalone
         name = if title then { labelledby: "#{id}-title" } elsif standalone then { label: label } else { labelledby: "#{id}-trigger" } end
-        required = { id: id, role: role, popover: "manual", tabindex: (-1 if role == "dialog"), aria: name, data: { "#{controller}_target" => "popover" } }
-        defaults = { class: "lc-panel #{classes} #{lc_glass_classes(:menu)}", data: { side: side, align: align } }
+        required = { id: id, role: role, popover: "manual", tabindex: (-1 if role == "dialog"), aria: name, data: marks[:panel] }
+        defaults = { class: "lc-panel #{marks[:class]} #{lc_glass_classes(:menu)}", data: { side: side, align: align } }
         heading = tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading") if title
         panel = tag.div(safe_join([ heading, content ].compact), **lc_attributes(defaults, attributes, required))
         return panel if standalone
 
-        tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "lc-panel-host" }, wrapper_attributes, { data: lc_panel_host_data(controller) }))
+        tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "lc-panel-host" }, wrapper_attributes, { data: marks[:host] }))
       end
   end
 end

@@ -1,5 +1,5 @@
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
-import { restoreOnRetry, showRequestToast } from "lostcoords/ui/helpers/requests"
+import { restoreOnRetry, showRevertedToast } from "lostcoords/ui/helpers/requests"
 
 // Every form marked data-lc-optimistic, through listeners on the document: the page shows the
 // answer before the server gives it, and takes it back if the server doesn't. The attribute holds
@@ -84,7 +84,7 @@ function ended(event) {
   // A 5xx or a lost connection has its own toast already, with Retry.
   const reported = error || fetchResponse?.serverError
   if (reported) restoreOnRetry(form, () => restoreFields(reverted))
-  else if (!announced.defaultPrevented) showRequestToast("reverted")
+  else if (!announced.defaultPrevented) showRevertedToast()
 }
 
 function declared(form) {

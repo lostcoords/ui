@@ -18,7 +18,7 @@ module Lostcoords::Ui
     option :catalog_url, "Your own copy of the catalog; the engine serves one by default"
     option :trigger_attributes, "Attributes for the button that opens the panel", default: {}
     option :panel_attributes, "Attributes for the panel", default: {}
-    option :lazy, "Starts its controller on first use (data-lc-lazy-controller): the page fetches its code at the first press, focus or change inside it instead of with the page. For a page where nothing reaches the controller at load (an outlet reading or setting its value, a [data-controller~=lc-emoji-picker] selector)", [ false, true ]
+    removed :lazy, "the picker always starts its controller on first use; delete the option", "0.24.0"
     pattern "listbox"
     key "ArrowDown", "In the search field, moves to the first emoji; in the grid, to the emoji below"
     key %w[ArrowLeft ArrowRight], "Moves to the emoji before or after"
@@ -38,9 +38,11 @@ module Lostcoords::Ui
     # quick choice. In a form, `form.emoji_picker :icon, label: "Icon"` takes the name and value
     # from the model. Without quick choices the trigger is the field itself, so it is never pressed
     # and looks like any other field. id: is the picker's; its panel is "<id>-panel". It dispatches
-    # lc-emoji-picker:change with { value }, and its controller's value can be read and set.
+    # lc-emoji-picker:change with { value }. Its controller starts on first use
+    # (data-lc-lazy-controller): the page fetches its code, and the catalog, at the first press,
+    # focus or change inside it, so a page of pickers costs none until one is used.
     def lc_emoji_picker(**options)
-      EmojiPicker.parse(options) => [ { name:, label:, value:, quick:, recent:, recent_scope:, auto_submit:, size:, catalog_url:, trigger_attributes:, panel_attributes:, lazy: }, attributes ]
+      EmojiPicker.parse(options) => [ { name:, label:, value:, quick:, recent:, recent_scope:, auto_submit:, size:, catalog_url:, trigger_attributes:, panel_attributes: }, attributes ]
       lc_label!(name, :name)
       lc_label!(label, :label)
       catalog = EmojiCatalog
@@ -62,7 +64,7 @@ module Lostcoords::Ui
       trigger = tag.button((custom && selected.present? ? selected : "＋"), **lc_attributes(
         { type: "button", class: "lc-emoji-picker-choice", aria: { label: [ label, (selected_name if custom) ].compact.join(": "), haspopup: "dialog", controls: id, pressed: (custom && selected.present? if quick.any?) },
           data: { slot: "emoji-picker-trigger", label: label, default_label: "＋", lc_emoji_picker_target: "trigger" } }, trigger_attributes))
-      data = { slot: "emoji-picker", controller: ("lc-emoji-picker" unless lazy), lc_lazy_controller: ("lc-emoji-picker" if lazy), lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope }
+      data = { slot: "emoji-picker", lc_lazy_controller: "lc-emoji-picker", lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope }
       tag.div(**lc_attributes({ class: "lc-emoji-picker", role: "group", aria: { label: label }, data: data }, attributes)) do
         safe_join([ *choices, other, trigger, lc_emoji_picker_panel(id, label, size, selected, selected_name, Array(recent).uniq, panel_attributes) ])
       end

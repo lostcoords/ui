@@ -1,8 +1,13 @@
 /* A panel beside its trigger, in the top layer: lc_menu, lc_popover and the menu of
    lc_split_button. It is a popover="manual" element, open while :popover-open; closed is the exit
    pose, so closing animates too, and allow-discrete holds it in the top layer until the exit ends.
-   Where the browser can't hold it, FloatingPanel keeps it open in that pose ([data-closing]).
-   place() sets where it sits and says which side it ended on (data-placed). */
+   Where the browser can't hold it, the kit keeps it open in that pose ([data-closing]).
+   place() sets where it sits and says which side it ended on (data-placed).
+
+   Its motion is published: it opens from --lc-panel-distance toward its trigger (1 spacing unit)
+   at --lc-panel-scale (0.98), over --lc-panel-duration with --lc-panel-ease (the feedback time,
+   ease-out-expo), and closes over --lc-panel-exit-duration (the feedback time). Reduced motion
+   still drops the movement; html[data-motion="none"] zeroes the defaults, not a time you set. */
 @layer components.lc {
   .lc-panel-host {
     position: relative;
@@ -10,7 +15,9 @@
   }
 
   .lc-panel {
-    --_lc-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
+    --_lc-panel-distance: var(--lc-panel-distance, var(--spacing));
+    --_lc-panel-from: translateY(calc(var(--_lc-panel-distance) * -1)) scale(var(--lc-panel-scale, 0.98));
+    --_lc-panel-exit: var(--lc-panel-exit-duration, var(--lc-motion-feedback));
 
     position: fixed;
     inset: auto;
@@ -26,13 +33,13 @@
     transform: var(--_lc-panel-from);
     transform-origin: top;
     transition:
-      opacity var(--lc-motion-feedback) var(--lc-ease-out-expo),
-      transform var(--lc-motion-feedback) var(--lc-ease-out-expo),
-      display var(--lc-motion-feedback) allow-discrete,
-      overlay var(--lc-motion-feedback) allow-discrete;
+      opacity var(--_lc-panel-exit) var(--lc-ease-out-expo),
+      transform var(--_lc-panel-exit) var(--lc-ease-out-expo),
+      display var(--_lc-panel-exit) allow-discrete,
+      overlay var(--_lc-panel-exit) allow-discrete;
 
     &[data-placed="top"] {
-      --_lc-panel-from: translateY(var(--spacing)) scale(0.98);
+      --_lc-panel-from: translateY(var(--_lc-panel-distance)) scale(var(--lc-panel-scale, 0.98));
 
       transform-origin: bottom;
     }
@@ -40,6 +47,8 @@
     &:popover-open:not([data-closing]) {
       opacity: 1;
       transform: none;
+      transition-duration: var(--lc-panel-duration, var(--lc-motion-feedback));
+      transition-timing-function: var(--lc-panel-ease, var(--lc-ease-out-expo));
 
       @starting-style {
         opacity: 0;
@@ -215,7 +224,7 @@
     }
   }
 
-  /* look: :switch. A setting that turns on and off is drawn as an iOS settings row: lc_switch's
+  /* variant: :switch. A setting that turns on and off is drawn as an iOS settings row: lc_switch's
      track and thumb where the check would be. The switch shows the state, so the label and icon
      stay as they are; forced-colors mode drops the fills, so the check comes back there. */
   .lc-menu-item--switch {

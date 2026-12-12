@@ -1,23 +1,19 @@
 import { panelBehaviour } from "lostcoords/ui/helpers/floating_panel"
-import {
-  connectedPanel,
-  menuBehaviour,
-  popoverBehaviour,
-} from "lostcoords/ui/helpers/panel_behaviours"
+import { menuItems, navigateMenu } from "lostcoords/ui/helpers/roving_focus"
 
 // --- One set of listeners for every host --------------------------------------------------------
 
 // Every lc_menu, lc_popover, lc_split_button and dock menu on the page, now and later, through
-// listeners on the document: the kit renders their host with data-lc-menu or data-lc-popover
-// rather than a controller, so a page of sixty menus costs no controller each, and one is only
-// state (in a WeakMap) once it has been used. A host of yours can carry the attribute too, around
-// a panel rendered with trigger: false.
+// listeners on the document: the kit renders their host with data-lc-menu or data-lc-popover, so
+// a page of sixty menus costs no controller each, and one is only state (in a WeakMap) once it has
+// been used. A host of yours carries the attribute too, around a panel rendered with
+// trigger: false.
 //
-// Their markup is the controllers': trigger and popover targets, and data-action names the method
-// a press runs (lc-menu#toggle, #close, #check, #choose, #toggleFromRow; lc-popover's the same),
-// so an item or a label of yours with data-action="click->lc-popover#close" closes the popover
-// around it. A host that carries data-controller="lc-menu" or "lc-popover" is the controller's,
-// and left to it: that is how an app keeps a controller it calls, or subclasses.
+// The markup reads as Stimulus's: trigger and popover targets (data-lc-menu-target), and
+// data-action names the method a press runs (lc-menu#toggle, #close, #check, #choose,
+// #toggleFromRow; lc-popover's the same), so an item or a label of yours with
+// data-action="click->lc-popover#close" closes the popover around it. No Stimulus controller runs
+// them: panelFor(element) is the way to reach one from your code.
 // `import "lostcoords/ui"` loads this once their markup is on the page (helpers/features) and
 // calls delegatePanels; calling it again does nothing.
 
@@ -25,28 +21,21 @@ const IDENTIFIERS = ["lc-menu", "lc-popover"]
 const ACTIONS = ["toggle", "open", "close", "check", "choose", "toggleFromRow"]
 // lc-menu#close, click->lc-popover#toggle:prevent: an action of the kit's panels, as Stimulus reads it.
 const ACTION = /^(?:(\w[\w.:-]*)->)?(lc-menu|lc-popover)#(\w+)/
-const hostSelector = (identifier) => `[data-${identifier}], [data-controller~="${identifier}"]`
+const FOCUSABLE =
+  'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]'
+const MENU_ITEM = '[role^="menuitem"]'
 
-// The kit's own host of identifier around element, or null where there is none or it carries the
-// controller.
-function hostAround(element, identifier) {
-  const host = element?.closest?.(hostSelector(identifier))
-  return host?.hasAttribute(`data-${identifier}`) && !isControllerHost(host, identifier)
-    ? host
-    : null
-}
+const hostAround = (element, identifier) => element?.closest?.(`[data-${identifier}]`) ?? null
 
-const isControllerHost = (host, identifier) =>
-  (host.getAttribute("data-controller") ?? "").split(/\s+/).includes(identifier)
-
-// A host run from the document, with what the behaviours need of a Stimulus controller.
+// A host run from the document, with what a floating panel needs: its element, a dispatch and its
+// trigger and popover targets.
 class Host {
   constructor(element, identifier) {
     this.element = element
     this.identifier = identifier
   }
 
-  // As Stimulus's Controller#dispatch.
+  // lc-menu:open, from the host: as Stimulus's Controller#dispatch.
   dispatch(
     name,
     {
@@ -62,12 +51,11 @@ class Host {
     return event
   }
 
-  // As Stimulus finds targets: in the host, not in a host of the same kind inside it.
+  // In the host, not in a host of the same kind inside it.
   targets(name) {
     const selector = `[data-${this.identifier}-target~="${name}"]`
-    const inside = hostSelector(this.identifier)
     return [...this.element.querySelectorAll(selector)].filter(
-      (element) => element.parentElement.closest(inside) === this.element,
+      (element) => hostAround(element.parentElement, this.identifier) === this.element,
     )
   }
 
@@ -92,8 +80,119 @@ class Host {
   }
 }
 
-class Menu extends menuBehaviour(panelBehaviour(Host)) {}
-class Popover extends popoverBehaviour(panelBehaviour(Host)) {}
+// The ARIA menu button. The menu is one Tab stop: arrows move between its items, and Tab closes
+// it and moves on from the trigger. Keys are heard on the document, so a trigger or panel that a
+// morph replaces needs no listener of its own.
+class Menu extends panelBehaviour(Host) {
+  handleKeydown(event) {
+    if (!this.hasPopoverTarget) return
+    if (this.popoverTarget.contains(event.target)) {
+      if (!this.isOpen) return
+      // Closing hands focus back to the trigger, and the browser's Tab goes on from there.
+      if (event.key === "Tab") this.close()
+      else navigateMenu(event, this.popoverTarget)
+    } else {
+      const trigger = this.triggerTargets.find((trigger) => trigger.contains(event.target))
+      if (trigger) this.openFromTrigger(event, trigger)
+    }
+  }
+
+  // A disabled item (aria-disabled) takes focus so it can be found, and does nothing.
+  ignoreDisabled(event) {
+    if (!event.target.closest?.('[role^="menuitem"][aria-disabled="true"]')) return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+
+  // Arrow Down opens the menu on its first item, Arrow Up on its last, beside the trigger it was
+  // pressed on: a menu that several triggers share opens by the one that has focus.
+  openFromTrigger(event, trigger) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+
+    event.preventDefault()
+    this.open(trigger)
+    if (this.isOpen) this.focusItem(event.key === "ArrowDown" ? 0 : -1)
+  }
+
+  toggle(event) {
+    super.toggle(event)
+    // Opened by keyboard, the menu takes focus on its first item.
+    if (this.isOpen && event.detail === 0) this.focusItem(0)
+  }
+
+  // The item at index takes focus. A menu whose items aren't there yet (a lazy frame or a stream
+  // brings them once it opens) gives it to the first to arrive, as long as focus is still on
+  // the trigger or in the panel: the reader hasn't moved on.
+  focusItem(index) {
+    this.stopAwaiting?.()
+    const panel = this.panel
+    const item = menuItems(panel).at(index)
+    if (item) return item.focus()
+
+    const opener = this.opener
+    const observer = new MutationObserver(() => {
+      const arrived = menuItems(panel).at(index)
+      if (!arrived) return
+      this.stopAwaiting()
+      const active = document.activeElement
+      const waiting =
+        active === opener ||
+        active === panel ||
+        (panel.contains(active) && !active.matches(MENU_ITEM))
+      if (waiting) arrived.focus()
+    })
+    observer.observe(panel, { childList: true, subtree: true })
+    this.stopAwaiting = () => {
+      this.stopAwaiting = null
+      observer.disconnect()
+    }
+  }
+
+  closeNow(options) {
+    this.stopAwaiting?.()
+    super.closeNow(options)
+  }
+
+  // A checkbox item flips and leaves the menu open.
+  check(event) {
+    const item = event.currentTarget
+    const checked = item.getAttribute("aria-checked") !== "true"
+    item.setAttribute("aria-checked", String(checked))
+    this.dispatch("check", { target: item, detail: { checked } })
+  }
+
+  // A radio item that is a button takes the check from the others of its group, or of the menu.
+  choose(event) {
+    const item = event.currentTarget
+    const set = item.closest('[role="group"]') ?? this.popoverTarget
+    for (const radio of set.querySelectorAll('[role="menuitemradio"]'))
+      radio.setAttribute("aria-checked", String(radio === item))
+    this.dispatch("choose", {
+      target: item,
+      detail: { value: item.value || item.dataset.value || null },
+    })
+    this.close()
+  }
+}
+
+// A panel of free content beside its trigger. lc-popover:close fires once it has closed, however
+// it closed, so a host can act on a choice made inside, such as saving a radio group's value.
+class Popover extends panelBehaviour(Host) {
+  // Opened by keyboard, the popover takes focus: on its chosen radio, its first control, or itself.
+  toggle(event) {
+    super.toggle(event)
+    if (!this.isOpen || event.detail !== 0) return
+
+    const panel = this.popoverTarget
+    const target =
+      panel.querySelector('input[type="radio"]:checked:not(:disabled)') ||
+      panel.querySelector(FOCUSABLE) ||
+      panel
+    target.focus({ preventScroll: true })
+  }
+}
 
 const KINDS = { "lc-menu": Menu, "lc-popover": Popover }
 const panels = { "lc-menu": new WeakMap(), "lc-popover": new WeakMap() }
@@ -105,23 +204,14 @@ function panelOn(host, identifier) {
   return panel
 }
 
-// The menu or popover around element, with the lc-menu and lc-popover controllers' methods (open,
-// close, toggle, isOpen): `panelFor(this.element)?.close()`. On a host with the controller it is
-// the controller, once it has connected; on one with data-lc-menu or data-lc-popover, the panel
-// this runs. So an app's code reads the same whether config.lostcoords_ui.delegated_panels is on
-// or off. null where there is none.
+// The menu or popover around element, the innermost where one sits in another, with open(),
+// close(), toggle() and isOpen: `panelFor(this.element)?.close()`. null where there is none.
 export function panelFor(element) {
-  const hosts = IDENTIFIERS.map((identifier) => [
-    identifier,
-    element?.closest?.(hostSelector(identifier)),
-  ])
-    .filter(([, host]) => host)
-    .sort(([, a], [, b]) => (a.contains(b) ? 1 : -1))
-  const [identifier, host] = hosts[0] ?? []
-  if (!host) return null
-  return isControllerHost(host, identifier)
-    ? connectedPanel(host, identifier)
-    : panelOn(host, identifier)
+  const [identifier, host] =
+    IDENTIFIERS.map((identifier) => [identifier, hostAround(element, identifier)])
+      .filter(([, host]) => host)
+      .sort(([, a], [, b]) => (a.contains(b) ? 1 : -1))[0] ?? []
+  return host ? panelOn(host, identifier) : null
 }
 
 export function delegatePanels() {
@@ -138,7 +228,7 @@ function ignoreDisabled(event) {
   if (host) panelOn(host, "lc-menu").ignoreDisabled(event)
 }
 
-// Each menu around the key's target hears it, innermost first, as each host did.
+// Each menu around the key's target hears it, innermost first.
 function keyPressed(event) {
   let host = hostAround(event.target, "lc-menu")
   while (host) {
@@ -147,15 +237,15 @@ function keyPressed(event) {
   }
 }
 
-// --- A press, where Stimulus would have run it ----------------------------------------------------
+// --- A press, where an element's listener would have run it --------------------------------------
 
 // A press runs each element's methods as it bubbles through that element, in its data-action's
-// order, as Stimulus ran them: an item's lc-menu#close before the click->app#rename after it, and
-// none once a listener below has stopped the press. A host opens its panel from a button of yours
-// that names it before its own data-action runs. Seen from the document's capture, each element's
-// methods are put just before its own listeners: on the element below it in the press's path,
-// last, or for the element pressed, in its capture; methods after another click action of the
-// element's, after its listeners.
+// order: an item's lc-menu#close before the click->app#rename after it, and none once a listener
+// below has stopped the press. A host opens its panel from a button of yours that names it before
+// its own data-action runs. Seen from the document's capture, each element's methods are put just
+// before its own listeners: on the element below it in the press's path, last, or for the element
+// pressed, in its capture; methods after another click action of the element's, after its
+// listeners.
 let placed = []
 
 function clicked(event) {
@@ -189,7 +279,7 @@ function stepsOn(element) {
   const before = []
   const after = []
   for (const identifier of IDENTIFIERS) {
-    if (element.hasAttribute(`data-${identifier}`) && !isControllerHost(element, identifier))
+    if (element.hasAttribute(`data-${identifier}`))
       before.push((event) => panelOn(element, identifier).openFromControl(event))
   }
   const actions = element.getAttribute("data-action")

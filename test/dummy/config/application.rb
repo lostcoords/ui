@@ -21,9 +21,5 @@ module Dummy
     config.load_defaults Rails::VERSION::STRING.to_f
     config.eager_load = false
     config.i18n.available_locales = %i[en es ja]
-    # The docs run menus and popovers from the document, as the README recommends, so their pages and
-    # the performance spec's stress budgets exercise it; /examples/default-panels renders them as an
-    # app does by default, with their controllers.
-    config.lostcoords_ui.delegated_panels = true
   end
 end

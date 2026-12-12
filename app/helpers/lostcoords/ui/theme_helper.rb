@@ -100,7 +100,7 @@ module Lostcoords::Ui
         label ||= lc_t("lostcoords.ui.theme.dark_theme")
         dark = (value == "dark").to_s
         if variant == :switch
-          return lc_menu_checkbox(label, icon: "moon", look: :switch, checked: value == "dark", **lc_attributes({ data: { lc_theme_switcher: "switch" } }, attributes))
+          return lc_menu_checkbox(label, icon: "moon", variant: :switch, checked: value == "dark", **lc_attributes({ data: { lc_theme_switcher: "switch" } }, attributes))
         end
 
         lc_icon_button(label, **lc_attributes({ aria: { pressed: dark }, data: { lc_theme_switcher: "toggle" } }, attributes)) do

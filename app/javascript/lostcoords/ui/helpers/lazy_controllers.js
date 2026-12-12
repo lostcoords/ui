@@ -4,7 +4,7 @@ import { preloadOnUse } from "lostcoords/ui/helpers/module_preload"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { isShortcut, parseShortcut } from "lostcoords/ui/helpers/shortcut"
 
-// A component that starts closed (lc_search or lc_emoji_picker with lazy: true) renders
+// A component that starts closed (lc_emoji_picker, and lc_search with lazy: true) renders
 // data-lc-lazy-controller where it would render data-controller, so a page fetches its
 // controller's code only once someone reaches for it. The first press, focus or change inside the element, or its shortcut, adds the
 // identifier to data-controller, which the host's loader (lazyLoadControllersFrom) imports as it

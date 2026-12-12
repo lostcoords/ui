@@ -10,11 +10,14 @@ module Lostcoords::Ui
     # theirs: bin/rails tailwindcss:build writes app/assets/builds/tailwind/lostcoords_ui_components.css
     # from it (Lostcoords::Ui::Stylesheets). :all writes every component's.
     config.lostcoords_ui.components = :all
-    # true: lc_menu, lc_popover, lc_split_button and the dock menu mark their host data-lc-menu or
-    # data-lc-popover, and listeners on the document run every one (helpers/panels), with no
-    # Stimulus controller each. false, as in 0.22, renders data-controller="lc-menu" or "lc-popover"
-    # for code that finds the controller; panelFor (helpers/panels) reaches a panel either way.
-    config.lostcoords_ui.delegated_panels = false
+
+    # Menus and popovers always run from the document (helpers/panels) since 0.24.0, which removed
+    # the setting that chose: an app that still sets it fails to boot, saying what to do.
+    config.after_initialize do |app|
+      next unless app.config.lostcoords_ui.key?(:delegated_panels)
+
+      raise ArgumentError, "config.lostcoords_ui.delegated_panels was removed in 0.24.0; menus and popovers always run from the document, so delete the setting"
+    end
 
     initializer "lostcoords.ui.assets" do |app|
       next unless app.config.respond_to?(:assets)

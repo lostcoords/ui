@@ -89,8 +89,8 @@ module Lostcoords::Ui
 
       def controllers = controller_files.map { |path| File.basename(path, "_controller.js").tr("_", "-") }.sort
 
-      # "lc-menu:choose", a FloatingPanel's before-open, open and close (lc-menu's extends
-      # menuBehaviour(FloatingPanel)), and the document-wide "lc:" ones.
+      # "lc-menu:choose", a FloatingPanel's before-open, open and close, those of each kind of panel
+      # helpers/panels runs (its IDENTIFIERS), and the document-wide "lc:" ones.
       def events
         own = controller_files.flat_map do |path|
           identifier = File.basename(path, "_controller.js").tr("_", "-")
@@ -98,7 +98,9 @@ module Lostcoords::Ui
           names = source.scan(/this\.dispatch\("([\w-]+)"/).flatten + (source.match?(/extends [\w(]*FloatingPanel\b/) ? %w[before-open open close] : [])
           names.map { |name| "#{identifier}:#{name}" }
         end
-        (own + javascript.scan(/"(lc(?:-[a-z-]+)?:[a-z-]+)"/).flatten).uniq.sort
+        panels = File.read(Engine.root.join("app/javascript/lostcoords/ui/helpers/panels.js"))[/^const IDENTIFIERS = \[([^\]]*)\]/, 1].scan(/"([\w-]+)"/).flatten
+        floating = %w[before-open open close].flat_map { |name| panels.map { |identifier| "#{identifier}:#{name}" } }
+        (own + floating + javascript.scan(/"(lc(?:-[a-z-]+)?:[a-z-]+)"/).flatten).uniq.sort
       end
 
       # The names a module exports: its declarations and its export lists, `a as b` as b.

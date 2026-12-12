@@ -19,8 +19,8 @@ const BEFORE_OPEN = "lc:before-open"
 // have several: the one pressed is the opener, the panel opens beside it and focus returns to it.
 //
 // The behaviour runs on anything with a host element, its identifier, Stimulus's dispatch and its
-// trigger and popover targets: FloatingPanel, the Stimulus controller, and the hosts
-// helpers/panels runs from the document with no controller each.
+// trigger and popover targets: FloatingPanel, a Stimulus controller, and the menus and popovers
+// helpers/panels runs from the document.
 //
 // Teardown (disconnect, a page leave, a host removed) never reads a target: a Turbo morph moves a
 // panel's id-carrying trigger and panel into another host before Stimulus disconnects the emptied
@@ -192,8 +192,7 @@ export const panelBehaviour = (Base) =>
     }
   }
 
-// The panel as a Stimulus controller, for a host that carries data-controller: lc-menu and
-// lc-popover, and a panel of an app's own that extends it.
+// The panel as a Stimulus controller, for a panel of an app's own that extends it.
 export class FloatingPanel extends panelBehaviour(Controller) {
   static targets = ["trigger", "popover"]
 

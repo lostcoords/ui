@@ -3,11 +3,11 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Menu
     extend Component
-    component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu data-lc-menu-ignore], controllers: %w[lc-menu],
+    component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu data-lc-menu-ignore data-lc-menu-target],
       events: %w[lc-menu:before-open lc-menu:check lc-menu:choose lc-menu:close lc-menu:open]
     element :div
     option :label, "Names the menu, and is the button trigger's text", default: -> { Support.t("lostcoords.ui.menu.label") }
-    Panel.trigger_options(self)
+    Panel.trigger_options(self, kind: :menu)
     pattern "menu-button", "Menu button"
     key %w[Enter Space], "On the trigger, opens the menu on its first item; on an item, chooses it"
     key "ArrowDown", "On the trigger, opens the menu on its first item; in the menu, moves to the next item, from the last to the first"
@@ -36,7 +36,7 @@ module Lostcoords::Ui
     option :value, "Sent with lc-menu:choose", only: :lc_menu_radio
     option :href, "Makes it a link, or with method: a form's button", only: %i[lc_menu_option lc_menu_radio]
     option :tone, "destructive for an action that deletes or leaves", %i[default destructive]
-    option :look, "switch draws a switch where the check would be, for a setting that turns on and off", %i[check switch], default: :check, only: :lc_menu_checkbox
+    option :variant, "switch draws a switch where the check would be, for a setting that turns on and off", %i[check switch], default: :check, only: :lc_menu_checkbox
     flag :current, "Marks a link to the page the reader is on (aria-current=\"page\"), in the primary colour", only: :lc_menu_option
     option :icon, "A leading Heroicon"
     option :leading, "Other leading content, such as an avatar, hidden from assistive technology so the label stays the name"
@@ -46,6 +46,7 @@ module Lostcoords::Ui
     option :params, "button_to's params", default: {}, only: %i[lc_menu_option lc_menu_radio]
     option :form_attributes, "Attributes for button_to's form", default: {}, only: %i[lc_menu_option lc_menu_radio]
     removed :checkbox, "use lc_menu_checkbox", "0.18.0"
+    removed :look, "use variant:", "0.24.0"
     # shortcut:'s modifiers and named keys, which lc_kbd draws, as aria-keyshortcuts spells them.
     MODIFIERS = { "ctrl" => "Control", "alt" => "Alt", "option" => "Alt", "meta" => "Meta", "shift" => "Shift" }.freeze
     KEYS = { "esc" => "Escape", "escape" => "Escape", "enter" => "Enter", "return" => "Enter", "tab" => "Tab", "space" => "Space", "backspace" => "Backspace",
@@ -67,13 +68,13 @@ module Lostcoords::Ui
     # turns while open. It names an action menu; a trigger that shows a value is lc_select_trigger
     # in a trigger part: `menu.trigger { |attrs| … }`.
     # lc-menu:before-open fires on the host before the menu opens, with { panel, opener }: a
-    # listener can fill the panel then, or cancel the event to keep it shut. Its host carries the
-    # lc-menu controller, or with config.lostcoords_ui.delegated_panels on, data-lc-menu, which
-    # helpers/panels runs from the document with no controller each.
+    # listener can fill the panel then, or cancel the event to keep it shut. Its host is marked
+    # data-lc-menu, which helpers/panels runs from the document with no controller each; reach it
+    # from your code with panelFor(element).
     def lc_menu(**options, &block)
       Menu.parse(options) => [ { id:, label:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, wrapper_attributes: }, attributes ]
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, chevron: true)
-      lc_panel(id: id, label: label, controller: "lc-menu", role: "menu", classes: "lc-menu", side: side, align: align, attributes: lc_attributes({ data: { slot: "menu" } }, attributes),
+      lc_panel(id: id, label: label, kind: :menu, side: side, align: align, attributes: lc_attributes({ data: { slot: "menu" } }, attributes),
         default_trigger: default_trigger, trigger_attributes: trigger_attributes, wrapper_attributes: wrapper_attributes, &block)
     end
 
@@ -100,10 +101,10 @@ module Lostcoords::Ui
     end
 
     # A setting that flips on click and leaves the menu open; it dispatches lc-menu:check with
-    # { checked }. look: :switch draws it as a settings row, a switch in place of the check.
+    # { checked }. variant: :switch draws it as a settings row, a switch in place of the check.
     def lc_menu_checkbox(label = nil, **options, &block)
-      MenuItem.parse(options, :lc_menu_checkbox) => [ { checked:, tone:, icon:, leading:, hint:, look: }, attributes ]
-      state = { class: ("lc-menu-item--switch" if look == :switch), aria: { checked: checked }, data: { action: "click->lc-menu#check" } }
+      MenuItem.parse(options, :lc_menu_checkbox) => [ { checked:, tone:, icon:, leading:, hint:, variant: }, attributes ]
+      state = { class: ("lc-menu-item--switch" if variant == :switch), aria: { checked: checked }, data: { action: "click->lc-menu#check" } }
       lc_menu_item("menuitemcheckbox", label, nil, tone, icon, leading, hint, nil, {}, {}, state, attributes, &block)
     end
 

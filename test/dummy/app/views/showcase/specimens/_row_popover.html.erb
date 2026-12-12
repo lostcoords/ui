@@ -1,6 +1,6 @@
-<%# A host of yours with data-lc-popover, and data-action="click->lc-popover#toggleFromRow": a click anywhere on the row opens it, except on its links and buttons. data-controller="lc-popover" in place of data-lc-popover gives the host the Stimulus controller. %>
+<%# A row of yours marked data-lc-popover, with data-action="click->lc-popover#toggleFromRow": a click anywhere on the row opens it, except on its links and buttons. %>
 <div class="flex items-center gap-related min-h-control-md px-3 rounded-2xl bg-muted cursor-pointer" data-lc-popover data-action="click->lc-popover#toggleFromRow">
-  <button type="button" class="font-semibold" aria-haspopup="dialog" aria-expanded="false" data-lc-popover-target="trigger" data-action="lc-popover#toggle">Alex</button>
+  <%= tag.button "Alex", type: "button", class: "font-semibold", **lc_popover_trigger_attributes("EXAMPLE_ID-row-popover") %>
   <span class="text-muted-foreground">Tap anywhere on the row</span>
   <%= lc_popover id: "EXAMPLE_ID-row-popover", label: "How to pay Alex", trigger: false, align: :start do %>
     <p class="m-0">Alex takes bank transfers.</p>

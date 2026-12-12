@@ -11,8 +11,8 @@ module Lostcoords::Ui
       root = html.at_css("div.lc-emoji-picker[role=group]")
       radios = root.css("> label.lc-emoji-picker-choice > input[type=radio]")
 
-      assert_equal [ "Icon", "lc-emoji-picker autosave", nil, "lc-emoji-picker:change->autosave#save" ], [ root["aria-label"], root["data-controller"], root["data-lc-lazy-controller"], root["data-action"] ]
-      assert_equal [ "autosave", "lc-emoji-picker" ], picker(lazy: true, data: { controller: "autosave" }).at_css(".lc-emoji-picker").then { |root| [ root["data-controller"], root["data-lc-lazy-controller"] ] }
+      assert_equal [ "Icon", "autosave", "lc-emoji-picker", "lc-emoji-picker:change->autosave#save" ], [ root["aria-label"], root["data-controller"], root["data-lc-lazy-controller"], root["data-action"] ]
+      assert_equal "lazy: was removed in 0.24.0; the picker always starts its controller on first use; delete the option", assert_raises(ArgumentError) { picker(lazy: true) }.message
       assert_equal [ %w[project[emoji] ✨ sparkles], %w[project[emoji] 🍣 sushi] ], radios.map { |radio| [ radio["name"], radio["value"], radio["aria-label"] ] }
       assert_equal [ true, false ], radios.map { |radio| radio.key?("checked") }
       assert_nil radios.first["id"]

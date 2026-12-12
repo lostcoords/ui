@@ -17,15 +17,15 @@ module Lostcoords::Ui
     test "the body's list preloads the controllers the page names and their imports, less what the head asked for" do
       html = render(<<~ERB)
         <%= lc_module_preload_tags %>
-        <div data-controller="lc-sheet docs-search"><span data-controller='lc-menu'></span><template><i data-controller=lc-toast></i></template></div>
+        <div data-controller="lc-sheet docs-search"><span data-controller='lc-combobox'></span><template><i data-controller=lc-toast></i></template></div>
         <div data-controller="host-only another--nested"></div>
         <%= lc_controller_preload_tags %>
       ERB
       head = preloaded(html.at_css("script"))
       body = preloaded(html.at_css("template[data-lc-preload-modules]"))
 
-      assert_equal %w[controllers/lc_sheet_controller controllers/docs_search_controller controllers/lc_menu_controller controllers/lc_toast_controller], body.first(4)
-      assert_includes body, "lostcoords/ui/helpers/floating_panel", "imported by the menu controller"
+      assert_equal %w[controllers/lc_sheet_controller controllers/docs_search_controller controllers/lc_combobox_controller controllers/lc_toast_controller], body.first(4)
+      assert_includes body, "lostcoords/ui/helpers/listbox", "imported by the combobox controller"
       assert_includes body, "minisearch", "imported by the docs search controller"
       assert_empty head & body, "nothing is asked for twice"
       assert_not_includes body, "controllers/lc_snap_sheet_controller"
@@ -82,7 +82,7 @@ module Lostcoords::Ui
     test "a controller the page starts on first use gets a list of its own, for when it starts" do
       html = render(<<~ERB)
         <%= lc_module_preload_tags %>
-        <div data-controller="lc-menu"></div>
+        <div data-controller="lc-combobox"></div>
         <div data-lc-lazy-controller="lc-search"></div><div data-lc-lazy-controller='lc-emoji-picker'></div>
         <%= lc_controller_preload_tags %>
       ERB
@@ -90,7 +90,7 @@ module Lostcoords::Ui
       search = html.at_css("template[data-lc-preload-after=use][data-lc-preload-controller=lc-search]")
       picker = html.at_css("template[data-lc-preload-after=use][data-lc-preload-controller=lc-emoji-picker]")
 
-      assert_includes body, "controllers/lc_menu_controller"
+      assert_includes body, "controllers/lc_combobox_controller"
       assert_includes body, "lostcoords/ui/helpers/lazy_controllers", "the helper that starts them is a feature of the page's markup"
       assert_not_includes body, "controllers/lc_search_controller"
       assert_not_includes body, "controllers/lc_emoji_picker_controller"
@@ -101,7 +101,7 @@ module Lostcoords::Ui
       assert_empty (preloaded(search) + preloaded(picker)) & (body + preloaded(html.at_css("script"))), "what the page preloads isn't asked for again"
     end
 
-    test "an emoji picker rendered as it was in 0.22.0 is preloaded with the page, and a search always waits for its first use" do
+    test "a search and an emoji picker always wait for their first use" do
       html = render(<<~ERB)
         <%= lc_search label: "Search" %><%= lc_emoji_picker name: "icon", label: "Icon" %>
         <%= lc_controller_preload_tags %>
@@ -109,38 +109,38 @@ module Lostcoords::Ui
       body = preloaded(html.at_css("template[data-lc-preload-modules]:not([data-lc-preload-after])"))
 
       assert_not_includes body, "controllers/lc_search_controller"
-      assert_includes body, "controllers/lc_emoji_picker_controller"
-      assert_equal %w[lc-search], html.css("template[data-lc-preload-after=use]").map { it["data-lc-preload-controller"] }
+      assert_not_includes body, "controllers/lc_emoji_picker_controller"
+      assert_equal %w[lc-search lc-emoji-picker], html.css("template[data-lc-preload-after=use]").map { it["data-lc-preload-controller"] }
     end
 
     test "except: leaves a controller out, and resolve: finds controllers through an app's own loader" do
       html = render(<<~ERB)
-        <div data-controller="lc-sheet lc-menu"></div>
-        <%= lc_controller_preload_tags except: %w[lc-menu] %>
+        <div data-controller="lc-sheet lc-combobox"></div>
+        <%= lc_controller_preload_tags except: %w[lc-combobox] %>
       ERB
       body = preloaded(html.at_css("template"))
       assert_includes body, "controllers/lc_sheet_controller"
-      assert_not_includes body, "controllers/lc_menu_controller"
-      assert_not_includes body, "lostcoords/ui/helpers/floating_panel", "only the menu imports it"
+      assert_not_includes body, "controllers/lc_combobox_controller"
+      assert_not_includes body, "lostcoords/ui/helpers/listbox", "only the combobox imports it"
 
       urls = JSON.parse(Rails.application.importmap.to_json(resolver: view)).fetch("imports")
-      loader = { "menu" => urls.fetch("controllers/lc_menu_controller") }
+      loader = { "combobox" => urls.fetch("controllers/lc_combobox_controller") }
       @view = nil
-      html = fragment(view.render(inline: %(<div data-controller="menu unknown"></div><%= lc_controller_preload_tags resolve: ->(identifier) { loader[identifier] } %>), locals: { loader: }))
+      html = fragment(view.render(inline: %(<div data-controller="combobox unknown"></div><%= lc_controller_preload_tags resolve: ->(identifier) { loader[identifier] } %>), locals: { loader: }))
       body = preloaded(html.at_css("template"))
-      assert_equal "controllers/lc_menu_controller", body.first
-      assert_includes body, "lostcoords/ui/helpers/floating_panel", "the resolved module's imports, through the importmap"
+      assert_equal "controllers/lc_combobox_controller", body.first
+      assert_includes body, "lostcoords/ui/helpers/listbox", "the resolved module's imports, through the importmap"
     end
 
     test "a host's pin of a kit module wins over the kit's, preload: and to: included" do
       map = Importmap::Map.new.draw(Engine.root.join("config/importmap.rb")).draw do
         pin "lostcoords/ui/helpers/drag", preload: true
-        pin "controllers/lc_menu_controller", to: "my_menu.js"
+        pin "controllers/lc_combobox_controller", to: "my_combobox.js"
       end
       resolver = Object.new.tap { |paths| def paths.path_to_asset(path) = path }
 
       assert_includes map.preloaded_module_packages(resolver: resolver).values.map(&:name), "lostcoords/ui/helpers/drag"
-      assert_equal "my_menu.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_menu_controller"]
+      assert_equal "my_combobox.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_combobox_controller"]
       assert_equal "lostcoords/ui/controllers/lc_sheet_controller.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_sheet_controller"]
     end
 

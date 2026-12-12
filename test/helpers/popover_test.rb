@@ -57,13 +57,6 @@ module Lostcoords::Ui
       assert_equal "lc-popover#toggle", trigger["data-action"]
     end
 
-    test "by default a popover's root carries its controller, as in 0.22" do
-      delegated_panels(false) do
-        root = fragment(view.lc_popover(id: "note", label: "Note") { "Body" }).at_css("div:has(> #note)")
-        assert_equal [ "lc-popover", nil ], [ root["data-controller"], root["data-lc-popover"] ]
-      end
-    end
-
     test "a popover's root is one the kit runs from the document, with no controller" do
       root = fragment(view.lc_popover(id: "note", label: "Note") { "Body" }).at_css("div:has(> #note)")
       assert_equal [ "", nil ], [ root["data-lc-popover"], root["data-controller"] ]

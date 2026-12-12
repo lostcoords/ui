@@ -8,7 +8,7 @@ module Lostcoords::Ui
     element :div
     argument :label, "The action's text, or rendered HTML"
     argument :items, "The menu's lc_menu_option items"
-    Panel.trigger_options(self, trigger: false)
+    Panel.trigger_options(self)
     option :href, "Makes the action a link"
     option :menu_label, "Names the toggle and its menu", default: -> { Support.t("lostcoords.ui.menu.label") }
     Button.options.each { |button| option button.name, "As on lc_button", button.values, default: button.default unless button.only.any? }
@@ -33,7 +33,7 @@ module Lostcoords::Ui
         safe_join([ primary, lc_button(lc_icon("chevron-down", variant: :mini), **button, **lc_attributes({ aria: { label: menu_label }, data: { slot: "split-button-toggle" } }, wiring)) ])
       end
       wrapper = lc_attributes({ class: lc_class("lc-split-button", (:block if block), (variant if variant == :outline)), data: { slot: "split-button" } }, attributes)
-      lc_panel(id: id, label: menu_label, controller: "lc-menu", role: "menu", classes: "lc-menu", side: :bottom, align: align, attributes: lc_attributes({ data: { slot: "menu" } }, menu_attributes),
+      lc_panel(id: id, label: menu_label, kind: :menu, side: :bottom, align: align, attributes: lc_attributes({ data: { slot: "menu" } }, menu_attributes),
         default_trigger: halves, trigger_attributes: toggle_attributes, wrapper_attributes: wrapper, &items)
     end
   end
