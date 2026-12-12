@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { example, expect, test, visit } from "./support.js"
 
 const carousel = (page) => page.getByRole("region", { name: "Photos of Sagyo Cafe" })
 const viewport = (page) => carousel(page).locator("[data-slot=carousel-viewport]")
@@ -171,6 +171,7 @@ test.describe("a carousel's keys, counter and slides out of view", () => {
 test.describe("a photo viewer opened at a photo", () => {
   test.use({ reducedMotion: "reduce" })
 
+  const VIEWER = "A photo viewer opened at a photo"
   const viewer = (page) => page.getByRole("dialog", { name: "Photos of Sagyo Cafe" })
   const photos = (page) => viewer(page).getByRole("region", { name: "Photos of Sagyo Cafe" })
   const counter = (page) => photos(page).locator("[data-slot=carousel-counter]")
@@ -191,10 +192,7 @@ test.describe("a photo viewer opened at a photo", () => {
   test("A thumbnail opens the viewer at its photo, with a counter and no dots", async ({
     page,
   }) => {
-    await page
-      .locator("#example-2")
-      .getByRole("button", { name: "The quiet room upstairs" })
-      .click()
+    await example(page, VIEWER).getByRole("button", { name: "The quiet room upstairs" }).click()
     await expect(viewer(page)).toBeVisible()
     await expect(counter(page)).toHaveText("4 / 5")
     await expect.poll(() => inView(page)).toBe(3)
@@ -215,9 +213,13 @@ test.describe("a photo viewer opened at a photo", () => {
   })
 
   test("Focus on a photo that leaves the view stays in the carousel", async ({ page }) => {
-    await page.locator("#example-2").getByRole("button", { name: "Pour-over at the bar" }).click()
+    await example(page, VIEWER).getByRole("button", { name: "Pour-over at the bar" }).click()
     await expect(counter(page)).toHaveText("3 / 5")
     const report = photos(page).locator("[data-slot=carousel-slide]").nth(2).getByRole("link")
+    // The slides are inert until the row is laid out and observed; a link in one can't take focus.
+    await expect(photos(page).locator("[data-slot=carousel-slide]").nth(2)).not.toHaveAttribute(
+      "inert",
+    )
     await report.focus()
     await page.keyboard.press("ArrowRight")
     await expect(counter(page)).toHaveText("4 / 5")
@@ -225,7 +227,7 @@ test.describe("a photo viewer opened at a photo", () => {
   })
 
   test("The arrow keys work as the dialog opens, with focus on the dialog", async ({ page }) => {
-    await page.locator("#example-2").getByRole("button", { name: "Pour-over at the bar" }).click()
+    await example(page, VIEWER).getByRole("button", { name: "Pour-over at the bar" }).click()
     await expect(counter(page)).toHaveText("3 / 5")
     await expect(viewer(page)).toBeFocused()
     await page.keyboard.press("ArrowRight")
@@ -239,10 +241,7 @@ test.describe("a photo viewer opened at a photo", () => {
   test("Its buttons and slides take the carousel's own words, and the position is read out on open", async ({
     page,
   }) => {
-    await page
-      .locator("#example-2")
-      .getByRole("button", { name: "The quiet room upstairs" })
-      .click()
+    await example(page, VIEWER).getByRole("button", { name: "The quiet room upstairs" }).click()
     await expect(photos(page).getByRole("button", { name: "Previous photo" })).toBeVisible()
     await expect(photos(page).getByRole("group", { name: "Photo 4 of 5" })).toBeAttached()
     await expect(photos(page).locator("[data-slot=carousel-status]")).toHaveText("Photo 4 of 5")

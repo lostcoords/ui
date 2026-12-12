@@ -94,8 +94,9 @@ const PAGE_BUDGETS = {
   "": { htmlBytes: 135_000, elements: 1_050, controllers: 20 },
   "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
   "components/menu": { htmlBytes: 220_000, elements: 2_400, controllers: 22 },
-  // One controller per carousel, as above.
-  "stress/carousel": { htmlBytes: 300_000, elements: 2_400, controllers: 60 },
+  // One controller per carousel, as above. Each copy is the docs example, whose "Show the last
+  // photo" button (data-lc-carousel-show, 0.25) is 60 buttons of the page.
+  "stress/carousel": { htmlBytes: 305_000, elements: 2_400, controllers: 60 },
 }
 
 test.describe("a docs page's budgets", () => {
