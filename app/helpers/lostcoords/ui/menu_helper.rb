@@ -45,7 +45,6 @@ module Lostcoords::Ui
     option :method, "Submits with this HTTP method, as button_to does", only: %i[lc_menu_option lc_menu_radio]
     option :params, "button_to's params", default: {}, only: %i[lc_menu_option lc_menu_radio]
     option :form_attributes, "Attributes for button_to's form", default: {}, only: %i[lc_menu_option lc_menu_radio]
-    removed :checkbox, "use lc_menu_checkbox", "0.18.0"
     removed :look, "use variant:", "0.24.0"
     # shortcut:'s modifiers and named keys, which lc_kbd draws, as aria-keyshortcuts spells them.
     MODIFIERS = { "ctrl" => "Control", "alt" => "Alt", "option" => "Alt", "meta" => "Meta", "shift" => "Shift" }.freeze

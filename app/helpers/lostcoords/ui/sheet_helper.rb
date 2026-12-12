@@ -14,8 +14,6 @@ module Lostcoords::Ui
     option :edge, "A drawer at every width: full height against the screen's start or end edge, sliding in from it, at lc_dialog's width (sm by default). It has no detents", %i[start end], default: nil
     option :page_url, "With open:, the address the page takes as the sheet arrives on a visit of its own: the page behind it, so a reload or a save's refresh shows that page. Loaded into a frame by a link, it leaves the address alone", default: nil
     flag :keep_in_frame, "With open:, closing leaves it where it arrived, frame and all, for its trigger to open again"
-    removed :anchored, "use lc_picker_panel", "0.18.0"
-    removed :surface, "a sheet has one surface", "0.18.0"
     removed :side, "use edge: :start or edge: :end", "0.24.0"
     pattern "dialog-modal", "Dialog (modal)"
     key "Escape", "Closes it"

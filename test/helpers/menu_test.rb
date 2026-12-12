@@ -58,7 +58,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-menu-item lc-menu-item--switch], fragment(view.lc_menu_checkbox("Dark", checked: false, variant: :switch)).at_css("[role=menuitemcheckbox]")["class"].split
       assert_equal %w[lc-menu-item], fragment(view.lc_menu_checkbox("Dark", checked: false)).at_css("[role=menuitemcheckbox]")["class"].split
       assert_equal "look: was removed in 0.24.0; use variant:", assert_raises(ArgumentError) { view.lc_menu_checkbox("Dark", checked: false, look: :switch) }.message
-      assert_match(/checkbox: was removed in 0\.18\.0; use lc_menu_checkbox/, assert_raises(ArgumentError) { view.lc_menu_option("Pinned", checkbox: true) }.message)
+      assert_match(/lc_menu_option has no checkbox: option/, assert_raises(ArgumentError) { view.lc_menu_option("Pinned", checkbox: true) }.message)
     end
 
     test "current: marks the option that links to the page the reader is on" do

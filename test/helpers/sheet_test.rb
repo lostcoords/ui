@@ -38,11 +38,11 @@ module Lostcoords::Ui
       assert_equal "Save", html.at_css("footer[data-slot=sheet-footer]").text
     end
 
-    test "sheets need a name and known detents, and the 0.17 options say what replaced them" do
+    test "sheets need a name and known detents, and the removed options say what replaced them" do
       assert_match(/a sheet needs a name/, assert_raises(ArgumentError) { view.lc_sheet { "Body" } }.message)
       assert_raises(ArgumentError) { view.lc_sheet(detents: :huge, aria: { label: "x" }) }
       assert_raises(ArgumentError) { view.lc_sheet(detents: %i[large medium], aria: { label: "x" }) }
-      assert_match(/anchored: was removed in 0\.18\.0; use lc_picker_panel/, assert_raises(ArgumentError) { view.lc_sheet(anchored: true, aria: { label: "x" }) }.message)
+      assert_match(/lc_sheet has no anchored: option/, assert_raises(ArgumentError) { view.lc_sheet(anchored: true, aria: { label: "x" }) }.message)
       assert_match(/side: was removed in 0\.24\.0; use edge:/, assert_raises(ArgumentError) { view.lc_sheet(side: :start, aria: { label: "x" }) }.message)
     end
 

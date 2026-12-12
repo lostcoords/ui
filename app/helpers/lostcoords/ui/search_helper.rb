@@ -20,8 +20,6 @@ module Lostcoords::Ui
     option :history_items, "What history: keeps: the queries searched with, which a press searches again, or the results opened (each one's link, title and detail), which a press opens again", %i[queries results]
     flag :anchored, "Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top"
     removed :lazy, "drop it: search always starts its controller on first use", "0.24.0"
-    removed :prompt, "render the note in the block", "0.18.0"
-    removed :trigger, "use trigger_label:", "0.18.0"
     # The names a shortcut's modifiers take in the hint a server renders.
     MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
     pattern "dialog-modal", "Dialog (modal)"

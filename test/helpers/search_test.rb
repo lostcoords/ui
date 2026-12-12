@@ -110,7 +110,7 @@ module Lostcoords::Ui
       assert fragment.at_css("[data-slot=search-empty]").key?("hidden")
       assert_raises(ArgumentError) { view.lc_search(label: "Search", empty: "") }
       assert_match(/trigger_label:/, assert_raises(ArgumentError) { view.lc_search(label: "Search", trigger: "Find") }.message)
-      assert_match(/prompt: was removed/, assert_raises(ArgumentError) { view.lc_search(label: "Search", prompt: "Type") }.message)
+      assert_match(/lc_search has no prompt: option/, assert_raises(ArgumentError) { view.lc_search(label: "Search", prompt: "Type") }.message)
     end
 
     test "history: renders a hidden recent group ahead of the results, with its key and limit" do
