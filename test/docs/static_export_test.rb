@@ -7,7 +7,10 @@ class StaticExportTest < ActiveSupport::TestCase
   include Kiln::TestHelper
 
   # Modules no docs page loads, each with the reason.
-  UNPRELOADED_MODULES = {}.freeze
+  # Modules no docs page loads, with why.
+  UNPRELOADED_MODULES = {
+    "lostcoords/ui/helpers/autofocus" => "focus_on_load: would take focus from the docs page that showed it"
+  }.freeze
 
   test "the docs export is complete and repeatable" do
     kiln_build(repeatable: true) do |directory|

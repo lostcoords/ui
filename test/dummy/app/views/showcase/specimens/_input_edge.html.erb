@@ -1,0 +1,5 @@
+<%# --lc-field-edge gives every field a resting edge; --lc-field-font-size sets its text apart from its height (size:). %>
+<div class="grid w-full max-w-sm gap-related [--lc-field-edge:var(--input)] [--lc-field-font-size:1.125rem]">
+  <%= lc_input name: "email", type: :email, size: :sm, placeholder: "Small and larger text", aria: { label: "Email" } %>
+  <%= lc_textarea name: "notes", rows: 2, placeholder: "The same edge", aria: { label: "Notes" } %>
+</div>

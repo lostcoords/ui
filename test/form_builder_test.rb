@@ -111,6 +111,16 @@ module Lostcoords::Ui
     end
 
     test "both spellings of the textarea and checkbox helpers render the kit's controls" do
+      focused = form { |f| view.safe_join([ f.text_field(:name, focus_on_load: true), f.text_area(:email, focus_on_load: :initial) ]) }
+      assert_equal [ "", "initial" ], focused.css("[data-lc-autofocus]").map { |control| control["data-lc-autofocus"] }
+      assert_nil focused.at_css("[focus_on_load], [focus-on-load]")
+
+      counted = form { |f| view.safe_join([ f.text_area(:name, char_count: true, maxlength: 80), f.text_field(:email, char_count: true) ]) }
+      assert_equal 2, counted.css("span.lc-char-count").size
+      assert_equal [ "textarea", "input" ], counted.css("span.lc-char-count [data-lc-char-count-target=input]").map(&:name)
+      assert_nil counted.at_css("[char_count], [char-count]")
+      assert_equal %w[docs_project_name-count docs_project_email-count], counted.css("[data-lc-char-count-target=input]").map { |control| control["aria-describedby"] }
+
       html = form { |f| view.safe_join([ f.text_area(:name, autogrow: true), f.textarea(:email), f.check_box(:public), f.checkbox(:public, role: "switch") ]) }
       first, second = html.css("textarea")
       box, switch = html.css("input[type=checkbox]")

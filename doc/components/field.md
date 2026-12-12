@@ -21,7 +21,7 @@ lc_field(label:, id:, hint: nil, error: nil, required: false, optional: false, s
 ## lc_fieldset
 
 ```ruby
-lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, **attributes, &block)
+lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, skip_if: nil, **attributes, &block)
 ```
 
 - `error:` As on lc_field; marks the fieldset data-invalid
@@ -29,6 +29,7 @@ lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, **attributes, &b
 - `id:` With an id, aria-describedby points at the hint and error
 - `legend:` Names the group
 - `size:` (:md, :sm) As on lc_field
+- `skip_if:` A CSS selector: inside lc_form_steps, while it matches in the form the fieldset is hidden and disabled, so its fields neither stop Next nor submit
 
 ## lc_error_summary
 

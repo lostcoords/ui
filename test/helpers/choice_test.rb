@@ -25,6 +25,18 @@ module Lostcoords::Ui
       assert_nil label.at_css("input[type=hidden]")
     end
 
+    test "a bare switch is the input alone, with its attributes and unchecked field, for a row that is the label" do
+      html = fragment(view.lc_switch(nil, bare: true, name: "alerts", checked: true, class: "ms-auto", data: { role: "row" }))
+
+      assert_nil html.at_css("label")
+      input = html.at_css("input[type=checkbox]")
+      assert_equal [ "switch", "lc-switch ms-auto", "switch-input", "row", "alerts" ], [ input["role"], input["class"], input["data-slot"], input["data-role"], input["name"] ]
+      assert input.key?("checked")
+      assert_equal "0", html.at_css("input[type=hidden][name=alerts]")["value"]
+      assert_raises(ArgumentError) { view.lc_switch("Alerts", bare: true, name: "alerts") }
+      assert_raises(ArgumentError) { view.lc_switch(nil, bare: true, name: "alerts", hint: "x") }
+    end
+
     test "a round checkbox, a radio and a switch are native inputs with the kit's class" do
       round = fragment(view.lc_checkbox("Alex", name: "members[]", value: "alex", shape: :round)).at_css("input[type=checkbox]")
       radio = fragment(view.lc_radio("Monthly", name: "billing", value: "monthly", checked: true)).at_css("label[data-slot=radio] input[type=radio]")

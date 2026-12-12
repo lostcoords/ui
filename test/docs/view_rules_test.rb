@@ -11,10 +11,7 @@ module Lostcoords::Ui
     # (ContractTest::DOCS_OWN).
     OWN = %w[lc-code-block lc-code-block-copy --lc-code-block-padding --lc-code-block-lines lc-own-thing].freeze
 
-    ALLOW = {
-      "app/views/showcase/specimens/_list_group.html.erb:kit_class" =>
-        "a switch row: lc_list_row as: :label wraps the bare switch input, and lc_switch renders a label of its own"
-    }.freeze
+    ALLOW = {}.freeze
 
     test "the docs app uses the kit as it asks" do
       warnings = assert_lc_views(root: Rails.root, own: OWN, allow: ALLOW)

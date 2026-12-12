@@ -31,6 +31,7 @@ export const FEATURES = [
   { "selector": "details.lc-collapsible", "module": "lostcoords/ui/helpers/collapsible", "start": "delegateCollapsibles", "hold": ["click"] },
   { "selector": "form[data-lc-validate]", "module": "lostcoords/ui/helpers/validate", "start": "delegateValidation", "hold": ["input", "change"] },
   { "selector": "form[data-lc-warn-unsaved], form[data-lc-draft]", "module": "lostcoords/ui/helpers/unsaved", "start": "guardUnsaved", "hold": ["input", "change"] },
+  { "selector": "[data-lc-autofocus]", "module": "lostcoords/ui/helpers/autofocus", "start": "delegateAutofocus" },
   { "selector": "[data-lc-poll]", "module": "lostcoords/ui/helpers/poll", "start": "startPolling" },
   { "selector": "script[data-lc-theme-key], [data-lc-theme-switcher]", "module": "lostcoords/ui/helpers/theme", "start": "delegateTheme", "hold": ["change", "lc-menu:choose", "lc-menu:check", "click"] },
   { "selector": "[data-lc-transition-name], meta[data-lc-view-transition]", "module": "lostcoords/ui/helpers/view_transition", "start": "delegateViewTransitions" },

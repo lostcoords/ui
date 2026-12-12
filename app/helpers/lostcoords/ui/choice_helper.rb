@@ -40,10 +40,11 @@ module Lostcoords::Ui
 
   module Switch
     extend Component
-    component classes: %w[lc-switch], variables: %w[--lc-switch-checked-thumb --lc-switch-checked-track --lc-switch-thumb --lc-switch-track]
+    component classes: %w[lc-switch], slots: %w[switch-input], variables: %w[--lc-switch-checked-thumb --lc-switch-checked-track --lc-switch-thumb --lc-switch-track]
     element :label, :input
-    argument :label, "The label's text"
+    argument :label, "The label's text; nil renders the control in a label that is only its hit area, as on lc_checkbox, or with bare: only the input"
     Choice.input_options(self, value: "1")
+    flag :bare, "Renders only the <input role=\"switch\">, for a row that is already the label, such as lc_list_row as: :label; label is nil, and class: and the rest land on the input, which the row's text names. No hint: or error:"
   end
 
   module ChoiceGroup
@@ -69,10 +70,13 @@ module Lostcoords::Ui
       lc_choice("radio", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, &block)
     end
 
-    # A checkbox drawn as a switch. It submits with the form, like a checkbox.
+    # A checkbox drawn as a switch. It submits with the form, like a checkbox. bare: is the input
+    # alone, for a row that is the label.
     def lc_switch(label, **options)
-      Switch.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, input_attributes: }, attributes ]
+      Switch.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, bare:, input_attributes: }, attributes ]
       input = { type: "checkbox", role: "switch", name: name, value: value, checked: checked, class: "lc-switch" }
+      return lc_bare_switch(label, input, attributes, input_attributes, hint, error, unchecked_value) if bare
+
       lc_choice("switch", label, input, attributes, input_attributes, hint: hint, error: error, unchecked_value: unchecked_value)
     end
 
@@ -85,6 +89,15 @@ module Lostcoords::Ui
     end
 
     private
+      # The input alone, with its unchecked value's hidden field: a row that is the label names it.
+      def lc_bare_switch(label, input, attributes, input_attributes, hint, error, unchecked_value)
+        raise ArgumentError, "bare: renders the input alone, which the row around it labels; pass nil as the label, and no hint: or error:" if label || hint || error.present?
+
+        input = lc_attributes(input.merge(data: { slot: "switch-input" }), lc_attributes(attributes, input_attributes))
+        hidden = hidden_field_tag(input[:name], unchecked_value, id: nil, disabled: input[:disabled]) if input[:name] && !unchecked_value.nil?
+        safe_join([ hidden, tag.input(**input) ].compact)
+      end
+
       def lc_choice(slot, label, input, attributes, input_attributes, hint: nil, error: nil, variant: :default, unchecked_value: nil, &block)
         box, control = lc_control_attributes(attributes, :input, input_attributes)
         input = lc_attributes(input.merge(data: { slot: "#{slot}-input" }), control)

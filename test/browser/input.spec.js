@@ -96,3 +96,87 @@ test("A one-time code is centred in even digits", async ({ page }) => {
   await expect(input).toHaveCSS("text-align", "center")
   await expect(input).toHaveCSS("font-variant-numeric", "tabular-nums")
 })
+
+test("char_count writes the count out of maxlength as the text changes, and describes the field", async ({
+  page,
+}) => {
+  await visit(page, "components/input")
+  const field = page.locator("#example-6")
+  const count = field.locator("output")
+  await expect(count).toHaveText("0 / 40")
+  const input = field.getByLabel("Title")
+  await expect(input).toHaveAttribute("aria-describedby", /-count$/)
+  await input.fill("Tea and books")
+  await expect(count).toHaveText("13 / 40")
+  await input.fill("")
+  await expect(count).toHaveText("0 / 40")
+
+  await visit(page, "components/textarea")
+  const bio = page.locator("#example-1")
+  await expect(bio.locator("output")).toHaveText("27 / 120")
+  await bio.getByLabel("Bio").fill("Hello")
+  await expect(bio.locator("output")).toHaveText("5 / 120")
+})
+
+test("--lc-field-edge gives fields a resting edge and --lc-field-font-size sets their text apart from their height", async ({
+  page,
+}) => {
+  await visit(page, "components/input")
+  const small = page.locator("#example-7 input")
+  const plain = page.locator("#example-0 input").first()
+  await expect(small).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
+  await expect(plain).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
+  await expect(small).toHaveCSS("font-size", "18px")
+  await expect(plain).toHaveCSS("font-size", "16px")
+  // The larger text leaves the small control's height alone.
+  expect((await small.boundingBox()).height).toBe(32)
+  await expect(page.locator("#example-7 textarea")).toHaveCSS("font-size", "18px")
+})
+
+// The element arrives after the page, as a stream or a visit would bring it; the feature loads with it.
+const arrive = async (page, mark) => {
+  await page.evaluate((value) => {
+    const input = document.createElement("input")
+    input.id = "late"
+    input.setAttribute("data-lc-autofocus", value)
+    document.body.append(input)
+  }, mark)
+  await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))
+}
+
+test.describe("focus on load without the autofocus attribute", () => {
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/input")
+  })
+
+  test("an element marked data-lc-autofocus takes focus as it arrives", async ({ page }) => {
+    await arrive(page, "")
+    await expect(page.locator("#late")).toBeFocused()
+  })
+
+  test('"initial" waits for a page the browser loaded, not a Turbo visit', async ({ page }) => {
+    await page.evaluate(() =>
+      document.dispatchEvent(
+        new CustomEvent("turbo:visit", { bubbles: true, detail: { action: "advance" } }),
+      ),
+    )
+    await arrive(page, "initial")
+    await expect(page.locator("#late")).not.toBeFocused()
+  })
+
+  test("a field the person already focused keeps it", async ({ page }) => {
+    await page.locator("#example-0 input").first().focus()
+    await arrive(page, "")
+    await expect(page.locator("#late")).not.toBeFocused()
+  })
+})
+
+test.describe("focus on load on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test("never opens the keyboard: a coarse pointer takes no focus", async ({ page }) => {
+    await visit(page, "components/input")
+    await arrive(page, "")
+    await expect(page.locator("#late")).not.toBeFocused()
+  })
+})

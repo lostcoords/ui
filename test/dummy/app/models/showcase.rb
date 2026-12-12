@@ -170,13 +170,16 @@ module Showcase
         Example.new(:input_icon, "Leading icon", :panel),
         Example.new(:input_otp, "One-time code", :panel),
         Example.new(:input_date, "Dates and times, with min and max", :panel),
-        Example.new(:input_date_japanese, "A date written out in Japanese", :panel)
+        Example.new(:input_date_japanese, "A date written out in Japanese", :panel),
+        Example.new(:input_count, "A character count", :panel),
+        Example.new(:input_edge, "A resting edge and text size of your own", :panel)
       ]),
       Section.new(:select, "Native select", "Native options with consistent sizing.", [
         Example.new(:select, "Native select", :panel)
       ]),
       Section.new(:textarea, "Textarea", "Room for more than one line.", [
-        Example.new(:textarea, "Textarea", :panel)
+        Example.new(:textarea, "Textarea", :panel),
+        Example.new(:textarea_count, "A character count", :panel)
       ]),
       Section.new(:alert, "Alert", "Inline feedback, warnings and errors.", [
         Example.new(:alert, "Error", :panel),

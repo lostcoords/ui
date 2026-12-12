@@ -7,9 +7,10 @@ Online: https://ui.lostcoords.com/components/switch
 ## lc_switch
 
 ```ruby
-lc_switch(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, input_attributes: {}, **attributes)
+lc_switch(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, input_attributes: {}, bare: false, **attributes)
 ```
 
+- `bare:` Renders only the <input role="switch">, for a row that is already the label, such as lc_list_row as: :label; label is nil, and class: and the rest land on the input, which the row's text names. No hint: or error:
 - `checked:` Starts checked
 - `error:` As hint:, and marks the control invalid
 - `hint:` A line under the label that describes the control

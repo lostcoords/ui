@@ -7,12 +7,18 @@ Online: https://ui.lostcoords.com/components/textarea
 ## lc_textarea
 
 ```ruby
-lc_textarea(content = nil, name: nil, value: nil, autogrow: false, **attributes, &block)
+lc_textarea(content = nil, name: nil, value: nil, autogrow: false, focus_on_load: nil, char_count: false, **attributes, &block)
 ```
 
 - `autogrow:` Grows with its text
+- `char_count:` Shows how many characters it holds under the field, out of its maxlength: when it has one, and describes the field to a screen reader as it takes focus. The counter's span takes class: and the rest in place of the textarea
+- `focus_on_load:` (true, :initial) As on lc_input
 - `name:` The form field's name
 - `value:` The text, instead of content or a block
+
+## Keyboard and ARIA
+
+- `aria-describedby`: With char_count:, names the counter under the field, read as the field takes focus
 
 ## Examples
 
@@ -20,4 +26,12 @@ Textarea:
 
 ```erb
 <%= lc_textarea "A place for your notes.", name: "notes", rows: 4, class: "max-w-sm", aria: { label: "Notes" } %>
+```
+
+A character count:
+
+```erb
+<%= lc_field label: "Bio", id: "my-textarea-bio", hint: "Shown on your profile." do |field| %>
+  <%= lc_textarea "Tea, books and quiet cafes.", name: "bio", rows: 3, maxlength: 120, char_count: true, class: "max-w-sm", **field %>
+<% end %>
 ```

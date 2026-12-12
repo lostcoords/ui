@@ -7,9 +7,11 @@ Online: https://ui.lostcoords.com/components/input
 ## lc_input
 
 ```ruby
-lc_input(name: nil, value: nil, type: :text, size: :md, variant: :outline, numeric: nil, icon: nil, leading: nil, trailing: nil, format: nil, input_attributes: {}, **attributes)
+lc_input(name: nil, value: nil, type: :text, size: :md, variant: :outline, numeric: nil, icon: nil, leading: nil, trailing: nil, format: nil, char_count: false, focus_on_load: nil, input_attributes: {}, **attributes)
 ```
 
+- `char_count:` Shows how many characters it holds under the field, out of its maxlength: when it has one, and describes the field to a screen reader as it takes focus. The counter's span takes class: and the rest in place of the input
+- `focus_on_load:` (true, :initial) Focuses it as the page arrives, but not on a phone or tablet, where the keyboard would open on every page, which the autofocus attribute does; :initial only when the browser loaded the page, not for a Turbo visit
 - `format:` (:short, :medium, :long, :full) Writes a date or time field's value out under it in the page's locale (I18n.locale) as it changes, as Intl.DateTimeFormat's dateStyle: long is 2026年12月10日 in Japanese
 - `icon:` A leading Heroicon
 - `input_attributes:` Attributes for the <input> beyond its id, aria: and its own (placeholder:, autocomplete:, required:), which reach it as keywords, such as its data:. class: and the rest land on the outer element: the input, or the span around it with icon:, leading:, trailing: or format:

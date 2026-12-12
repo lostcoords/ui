@@ -81,6 +81,26 @@ module Lostcoords::Ui
       assert_nil fragment(view.lc_input(type: :date)).at_css("input")["min"]
     end
 
+    test "char_count: wraps the field in a counter span that describes it, and class: moves to the span" do
+      root = fragment(view.lc_input(name: "title", id: "title", maxlength: 40, class: "w-40", aria: { describedby: "title-hint" }, char_count: true)).at_css("span.lc-char-count")
+      input = root.at_css("input")
+
+      assert_equal [ "lc-char-count", "char-count", "w-40" ], [ root["data-controller"], root["data-slot"], root["class"].split.last ]
+      assert_equal [ "title-hint title-count", "input", "40" ], [ input["aria-describedby"], input["data-lc-char-count-target"], input["maxlength"] ]
+      assert_equal [ "title-count", "output" ], [ root.at_css("output")["id"], root.at_css("output")["data-lc-char-count-target"] ]
+      assert_includes input["class"], "lc-input"
+      assert_nil fragment(view.lc_input(name: "title")).at_css(".lc-char-count")
+      assert_raises(ArgumentError) { view.lc_input(type: :date, name: "d", format: :long, char_count: true) }
+    end
+
+    test "focus_on_load: marks the input for helpers/autofocus, and :initial says so" do
+      assert_equal "", fragment(view.lc_input(name: "q", focus_on_load: true)).at_css("input")["data-lc-autofocus"]
+      assert_equal "initial", fragment(view.lc_input(name: "q", focus_on_load: :initial)).at_css("input")["data-lc-autofocus"]
+      assert_nil fragment(view.lc_input(name: "q")).at_css("input")["data-lc-autofocus"]
+      assert_nil fragment(view.lc_input(name: "q", focus_on_load: true)).at_css("input")["autofocus"]
+      assert_raises(ArgumentError) { view.lc_input(name: "q", focus_on_load: "yes") }
+    end
+
     test "format: writes the value out under the field, which it describes" do
       I18n.with_locale(:ja) do
         root = fragment(view.lc_input(type: :date, name: "due", id: "due", value: "2026-12-10", format: :long, aria: { describedby: "due-hint" })).at_css("span.lc-input-format")

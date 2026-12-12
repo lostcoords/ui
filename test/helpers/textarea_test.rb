@@ -2,6 +2,21 @@ require "test_helper"
 
 module Lostcoords::Ui
   class TextareaTest < HelperTest
+    test "char_count: wraps the textarea in a counter span that describes it, and class: moves to the span" do
+      root = fragment(view.lc_textarea("Hi", name: "bio", id: "bio", maxlength: 200, rows: 3, class: "mt-2", char_count: true)).at_css("span.lc-char-count")
+      area = root.at_css("textarea")
+
+      assert_equal %w[mt-2 lc-textarea], [ root["class"].split.last, area["class"] ]
+      assert_equal [ "bio-count", "input", "200", "3" ], [ area["aria-describedby"], area["data-lc-char-count-target"], area["maxlength"], area["rows"] ]
+      assert_equal "bio-count", root.at_css("output")["id"]
+      assert_nil fragment(view.lc_textarea(name: "bio")).at_css(".lc-char-count")
+    end
+
+    test "focus_on_load: marks the textarea for helpers/autofocus" do
+      assert_equal "", fragment(view.lc_textarea(name: "bio", focus_on_load: true)).at_css("textarea")["data-lc-autofocus"]
+      assert_equal "initial", fragment(view.lc_textarea(name: "bio", focus_on_load: :initial)).at_css("textarea")["data-lc-autofocus"]
+    end
+
     test "the text is content, value: or a block, and is escaped" do
       area = fragment(view.lc_textarea("<b>Notes</b>", name: "notes", rows: 4)).at_css("textarea")
       assert_equal %w[notes 4 lc-textarea textarea], [ area["name"], area["rows"], area["class"], area["data-slot"] ]

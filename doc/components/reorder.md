@@ -7,9 +7,10 @@ Online: https://ui.lostcoords.com/components/reorder
 ## lc_reorder
 
 ```ruby
-lc_reorder(id:, label:, name: nil, submit: false, url: nil, method: :patch, orientation: :vertical, **attributes, &block)
+lc_reorder(id:, label:, name: nil, submit: false, url: nil, method: :patch, form_attributes: {}, variant: :grouped, orientation: :vertical, **attributes, &block)
 ```
 
+- `form_attributes:` (only `lc_reorder`) With url:, attributes for the form the order is sent from, such as data: { turbo_frame: "_top" }
 - `id:` The id the instructions' id starts from
 - `label:` Names the list
 - `method:` (:patch, :post, :put) The HTTP method url: sends the order with
@@ -17,6 +18,7 @@ lc_reorder(id:, label:, name: nil, submit: false, url: nil, method: :patch, orie
 - `orientation:` (:vertical, :horizontal) Rows down the page, or items along a line that wraps, such as chips (the left and right arrows move them)
 - `submit:` Submits the form around the list after each move, through Turbo, so the new order saves as it is made
 - `url:` Sends the order here after each move, from a form of the list's own, so the list needs no form around it and its rows can hold forms of their own; needs name:
+- `variant:` (:grouped, :plain; only `lc_reorder`) plain draws no list group and wraps no row in a padded list row: the list is the items you give it, and class: on an item styles its row
 
 Events: `lc-reorder:change`
 

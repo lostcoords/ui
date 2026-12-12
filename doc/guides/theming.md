@@ -224,6 +224,9 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-dock-room` | `the dock's height and gaps` | Room the dock takes at the bottom, for the page's own bottom padding to read |
 | Emoji picker |  |  |
 | `--lc-emoji-cell` | `2.25rem; a touch target (2.75rem) on touch screens` | Smallest cell in the emoji grid |
+| Input |  |  |
+| `--lc-field-edge` | `transparent` | The edge a text field, textarea and select rest with: none by default, so the fill marks them; set it (var(--input), say) for a stronger field. Hover and invalid keep theirs |
+| `--lc-field-font-size` | `1rem` | The text size of a text field, textarea and select, apart from the control's height (size:). Under 1rem, iOS zooms in as the field takes focus |
 | Icon badge |  |  |
 | `--lc-icon-badge-size` | `2.5rem` | Size of an icon badge; size: sets it |
 | `--lc-icon-badge-font-size` | `half the size` | Size of the icon or emoji inside |

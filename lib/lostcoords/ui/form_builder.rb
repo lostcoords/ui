@@ -11,7 +11,7 @@ module Lostcoords::Ui
   #
   # Every standard helper keeps its Rails signature and also takes the kit's options, which reach the
   # kit's renderer and never the HTML: on inputs variant:, numeric:, icon:, leading:, trailing:,
-  # format: and input_attributes:, and on inputs and selects size: (:sm, :md, :lg; the HTML size
+  # format:, char_count:, focus_on_load: and input_attributes:, and on inputs and selects size: (:sm, :md, :lg; the HTML size
   # attribute goes in input_attributes:). As on lc_input and lc_select, class: places the control's
   # outer element and its own attributes, id: and aria: reach it. A control whose attribute has
   # errors gets aria-invalid; while a request only validates (Lostcoords::Ui::Validation), only the
@@ -39,13 +39,24 @@ module Lostcoords::Ui
         options = Input.refuse_removed!(options.to_h.symbolize_keys)
         kit = options.slice(*INPUT_OPTIONS).merge(size: control_size!(options))
         rails = options.slice(*RAILS_OPTIONS)
-        @template.send(:lc_input_control, type, invalid(method, options.except(*INPUT_OPTIONS, *RAILS_OPTIONS)), **kit) { |input| super(method, input.merge(rails)) }
+        attributes = invalid(method, options.except(*INPUT_OPTIONS, *RAILS_OPTIONS))
+        # The counter's id starts from the field's, which Rails would set only after the kit has.
+        attributes = { id: field_id(method) }.merge(attributes) if kit[:char_count]
+        @template.send(:lc_input_control, type, attributes, **kit) { |input| super(method, input.merge(rails)) }
       end
     end
 
     def text_area(method, options = {})
+      options = options.to_h.symbolize_keys
       classes = @template.send(:lc_class, "lc-textarea", (:autogrow if options[:autogrow]))
-      super(method, control(method, options.except(:autogrow), "textarea", classes))
+      options = options.except(:autogrow)
+      focus = @template.send(:lc_autofocus_mark, options.delete(:focus_on_load))
+      more = { data: { lc_autofocus: focus } }
+      return super(method, control(method, options.except(:char_count), "textarea", classes, more)) unless options.delete(:char_count)
+
+      box, own = @template.send(:lc_control_attributes, { id: field_id(method) }.merge(options), :textarea)
+      counted = @template.send(:lc_char_count_control, control(method, own, "textarea", classes, more))
+      @template.send(:lc_char_counted, counted[:output], super(method, counted[:control]), box)
     end
     alias textarea text_area
 

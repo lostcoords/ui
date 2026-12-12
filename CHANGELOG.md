@@ -52,6 +52,13 @@ found. A breaking release: each renamed option raises with its replacement.
   them (wariwari's `viewport`, `gem_token_restatement`, `panel_controller`).
 - An `allow:` key that is not `"path:rule"`, `"path:rule:token"`, `"path:line:rule"` or a Regexp
   → raises, naming the forms; prefer `path:rule:token`, which an edit above the finding keeps.
+- A step's `hint:` in `lc_form_steps` now renders before its fields (sagyocafe's
+  `place_submissions/_form.html.erb:6-7` writes each hint as the step's first line: use `hint:`
+  and delete them); a step is `data-current` and, with scripting, hidden until the controller
+  shows it, so the `hidden` steps written by hand can go.
+- A hand-written `<input class="lc-switch" role="switch">` in a row that is the label →
+  `lc_switch nil, bare: true, name: …`.
+- Your own `.lc-input` font size or border rule → `--lc-field-font-size` and `--lc-field-edge`.
 
 ### Changes
 
@@ -124,6 +131,16 @@ found. A breaking release: each renamed option raises with its replacement.
   `--lc-app-header-bar-inset-start`, `-end`; no backdrop blur while its glass is clear.
 - `lc_glass` takes `--foreground` ink in the top layer; spinners and a pending button's spinner keep
   turning under `html[data-motion="reduced"|"none"]`.
+- A file a form sent counts as saved: `warn_unsaved:` no longer asks before the save's own
+  redirect.
+- `lc_form_steps`: `skip_if:` on an `lc_fieldset` or `data-lc-skip-if` on any element in a step;
+  `label:` for the stepper apart from the legend; `ready_if:` holds Next until a selector matches;
+  the shown step is `data-current` from the server.
+- `lc_reorder variant: :plain`, `form_attributes:` and `draggable: false` on an item.
+- `lc_input` and `lc_textarea` `char_count:` and `focus_on_load:` (not on a phone); the form
+  builder's fields take both.
+- `--lc-field-font-size` and `--lc-field-edge` for text fields; defaults unchanged.
+- `lc_switch nil, bare: true`, the switch input alone for a row that is the label.
 
 ## 0.24.0
 
