@@ -1,0 +1,44 @@
+# badge: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: badge
+classes:
+- lc-badge
+- lc-badge--destructive
+- lc-badge--primary
+- lc-badge--round
+- lc-badge--success
+- lc-badge--warning
+slots:
+- badge
+- badge-label
+variables:
+- "--lc-badge-bg"
+- "--lc-badge-ink"
+elements:
+- tags:
+  - span
+arguments:
+- name: content
+  doc: Its text, which truncates; or pass a block
+options:
+- name: tone
+  doc: Its colour role
+  values:
+  - default
+  - primary
+  - success
+  - warning
+  - destructive
+- name: shape
+  doc: 'Its corners: square keeps the kit''s small radius, round is a pill'
+  values:
+  - square
+  - round
+removed:
+- name: shape
+  value: rounded
+  instead: 'use shape: :square'
+  version: 0.24.0
+- name: shape
+  value: pill
+  instead: 'use shape: :round'
+  version: 0.24.0

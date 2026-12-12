@@ -14,6 +14,7 @@ module Lostcoords::Ui
     HELPERS = "lib/lostcoords_ui/ejected".freeze
     STYLESHEETS = "app/assets/tailwind/lostcoords_ui/ejected".freeze
     CONTROLLERS = "app/javascript/controllers".freeze
+    SPECS = "lib/lostcoords_ui/ejected/spec".freeze
 
     # What ejecting a component copies: helper, the kit's helper file (it holds every component in
     # it); components, those it declares; stylesheets, "components/badge"; controllers, "lc_sheet_controller.js".
@@ -58,6 +59,9 @@ module Lostcoords::Ui
       Component.all.reject! { it.name.start_with?("#{name}::") }
       include_helpers(base, root)
     end
+
+    # Where the app keeps its copy of a component's spec/components file, which its ejected helper reads.
+    def spec_path(file) = (File.join(app_root, SPECS, file) if app_root)
 
     # The app's copy of a kit stylesheet ("components/badge"), if it took the component over.
     def stylesheet(root, file)

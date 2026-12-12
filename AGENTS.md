@@ -31,7 +31,9 @@ They apply to the kit's examples too.
   README's rules. Check them as an app would, with
   `Lostcoords::Ui::ViewCheck.new(root: "test/dummy")` or `assert_lc_views`.
 - Options are strict. Each component declares its options and the element that `class:` and
-  attributes land on. A renamed option gets a `removed` line naming its replacement.
+  attributes land on. A renamed option gets a `removed` line naming its replacement. A component
+  with a file in `spec/components/` declares them there (that file is the source: edit it, and keep
+  its `bin/spec --dump` style); one without still declares them in the DSL of its helper.
 - `docs/` is a build product (`bin/rails kiln:build`, which `bin/browser-test` runs). Don't edit or
   commit it.
 

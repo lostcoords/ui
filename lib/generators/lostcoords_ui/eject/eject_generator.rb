@@ -16,6 +16,15 @@ module LostcoordsUi
         create_file File.join(Lostcoords::Ui::Ejected::HELPERS, File.basename(plan.helper)), Lostcoords::Ui::Ejected.helper_source(File.read(plan.helper))
       end
 
+      # The options, names and parts of a component moved to spec/ are in its file, which the copy reads.
+      def copy_specs
+        plan.components.each do |component|
+          next unless Lostcoords::Ui::Spec.exist?(component.name.demodulize)
+
+          copy_file Lostcoords::Ui::Spec.path(component.name.demodulize).delete_prefix("#{Lostcoords::Ui::Engine.root}/"), File.join(Lostcoords::Ui::Ejected::SPECS, "#{component.name.demodulize.underscore}.yml")
+        end
+      end
+
       def copy_stylesheets
         plan.stylesheets.each do |file|
           copy_file "packages/ui/css/#{file}.css", File.join(Lostcoords::Ui::Ejected::STYLESHEETS, "#{File.basename(file)}.css")
@@ -38,7 +47,7 @@ module LostcoordsUi
       def report
         helpers = plan.components.flat_map(&:helpers).map(&:to_s).sort
         say "\nEjected #{helpers.join(", ")} (the helper file holds them all)."
-        say "Edit #{Lostcoords::Ui::Ejected::HELPERS}/#{File.basename(plan.helper)}, #{plan.stylesheets.map { "#{Lostcoords::Ui::Ejected::STYLESHEETS}/#{File.basename(it)}.css" }.join(", ").presence || "no stylesheet"}"\
+        say "Edit #{Lostcoords::Ui::Ejected::HELPERS}/#{File.basename(plan.helper)} (and #{Lostcoords::Ui::Ejected::SPECS}/ for its options and names), #{plan.stylesheets.map { "#{Lostcoords::Ui::Ejected::STYLESHEETS}/#{File.basename(it)}.css" }.join(", ").presence || "no stylesheet"}"\
           "#{" and app/javascript/controllers/#{plan.controllers.join(", ")}" if plan.controllers.any?}; a server that reloads code picks a change up on the next request."
         say "The kit loads these in place of its own: its helpers include the copy last, the stylesheet imports it for the kit's, and a controller of the same name replaces the kit's. The helper's options are the copy's: it declares its own, which ViewCheck and the reference read in place of the kit's."
       end

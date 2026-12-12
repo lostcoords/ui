@@ -1,0 +1,20 @@
+#!/usr/bin/env ruby
+# spec/components/<component>.yml is a component's declarations as data (lib/lostcoords/ui/spec.rb).
+#
+#   bin/spec --dump badge        # writes spec/components/badge.yml from the component's DSL, once
+#
+# After a dump, delete the component's DSL calls from its helper (keep `extend Component`): Component
+# then reads the file. The generated contract, api.json and llms.txt do not change.
+require "bundler/setup"
+require "rails"
+require_relative "../lib/lostcoords/ui"
+
+Dir.chdir(File.expand_path("..", __dir__))
+
+name = ARGV[1].to_s.delete_prefix("lc_").underscore
+component = Lostcoords::Ui::Component.all.find { it.name.demodulize.underscore == name } or abort("No component #{ARGV[1]}")
+if Lostcoords::Ui::Spec.exist?(name)
+  abort("#{Lostcoords::Ui::Spec.path(name)} exists: it is the source; edit it")
+end
+File.write(Lostcoords::Ui::Spec.path(name), Lostcoords::Ui::Spec.dump(component))
+puts Lostcoords::Ui::Spec.path(name)

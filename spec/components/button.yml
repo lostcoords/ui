@@ -1,0 +1,143 @@
+# button: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: button
+helpers:
+- lc_button
+- lc_button_link_to
+- lc_button_to
+classes:
+- lc-button
+- lc-button--block
+- lc-button--adaptive
+- lc-button--destructive
+- lc-button--elevated
+- lc-button--ghost
+- lc-button--glass
+- lc-button--inset
+- lc-button--lg
+- lc-button--outline
+- lc-button--primary
+- lc-button--secondary
+- lc-button--sm
+- lc-button--stacked
+- lc-button-form
+slots:
+- button
+- button-ready
+- button-wait
+variables:
+- "--lc-button-bg"
+- "--lc-button-hover-bg"
+- "--lc-button-hover-ink"
+- "--lc-button-ink"
+- "--lc-button-padding"
+- "--lc-button-radius"
+attributes:
+- data-lc-available-at
+- data-lc-available-label
+- data-lc-available-status
+- data-lc-waiting-label
+elements:
+- tags:
+  - button
+  only:
+  - lc_button
+- tags:
+  - a
+  only:
+  - lc_button_link_to
+- tags:
+  - button
+  via:
+  - button_to
+  only:
+  - lc_button_to
+arguments:
+- name: content
+  doc: Its text; or pass a block
+- name: url
+  doc: Where it goes, as for link_to and button_to; with a block it is the first argument
+  only:
+  - lc_button_link_to
+  - lc_button_to
+options:
+- name: variant
+  doc: How much it stands out
+  values:
+  - primary
+  - secondary
+  - outline
+  - ghost
+  - glass
+  - inset
+- name: tone
+  doc: A colour role that keeps the variant's emphasis, so a destructive action can
+    stay quiet
+  values:
+  - default
+  - destructive
+- name: size
+  doc: Height and padding
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: layout
+  doc: stacked puts the icon over a small label, for a toolbar of actions that must
+    fit a phone; adaptive does so only while the nearest container is narrow (a container
+    query, so one of your containers must be an ancestor)
+  values:
+  - inline
+  - stacked
+  - adaptive
+- name: elevated
+  doc: Lifts it with a shadow over a map or a photo, a ghost or outline button also
+    taking the page's fill so what is behind doesn't show through
+  flag: true
+- name: block
+  doc: Fills the width of its row
+  flag: true
+- name: icon
+  doc: A Heroicon name beside the content
+- name: icon_position
+  doc: Which side of the content the icon sits on
+  values:
+  - start
+  - end
+- name: busy
+  doc: 'Disables it and marks it busy (aria-busy): it keeps its look, and a spinner
+    turns over its content, as on the submit button of a form that is sending'
+  flag: true
+  only:
+  - lc_button
+- name: form_attributes
+  doc: 'Attributes for button_to''s form, which the kit gives display: contents'
+  default: {}
+  only:
+  - lc_button_to
+- name: available_at
+  doc: 'The moment it can be pressed, a Time from your server, so a reload keeps the
+    wait: until then it is aria-disabled and counts down, and once it can be pressed
+    a screen reader hears so'
+  only:
+  - lc_button
+  - lc_button_to
+- name: waiting_label
+  doc: What it says while it waits, %{seconds} standing for the seconds left and %{time}
+    for them as m:ss (1:30); "<content> in %{seconds} s" by default, and "<content>
+    in %{time}" for a wait of a minute or more
+  only:
+  - lc_button
+  - lc_button_to
+removed:
+- name: loading
+  instead: 'use busy:'
+  version: 0.24.0
+aria:
+- name: aria-busy
+  doc: 'With busy: true, on the disabled button'
+- name: aria-disabled
+  doc: 'With available_at:, while it counts down: it keeps focus, and a press does
+    nothing'
+- name: role=status
+  doc: With available_at:, says once the button can be pressed

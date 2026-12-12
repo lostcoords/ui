@@ -73,10 +73,13 @@ class EjectTest < Rails::Generators::TestCase
   test "the kit includes the app's helper after its own, so the copy's lc_sheet and its options win" do
     run_generator %w[lc_badge]
     copy = File.join(destination_root, "lib/lostcoords_ui/ejected/badge_helper.rb")
-    File.write(copy, File.read(copy).sub('data: { slot: "badge" }', 'data: { slot: "own-badge" }').sub("option :tone, \"Its colour role\", %i[default primary", "option :tone, \"Its colour role\", %i[default own primary"))
+    File.write(copy, File.read(copy).sub('data: { slot: "badge" }', 'data: { slot: "own-badge" }'))
+    spec = File.join(destination_root, "lib/lostcoords_ui/ejected/spec/badge.yml")
+    File.write(spec, File.read(spec).sub("  - default\n", "  - default\n  - own\n"))
     host = Rails.root.join("lib/lostcoords_ui/ejected")
-    FileUtils.mkdir_p(host)
+    FileUtils.mkdir_p(host.join("spec"))
     FileUtils.cp(copy, host.join("badge_helper.rb"))
+    FileUtils.cp(spec, host.join("spec/badge.yml"))
     script = <<~RUBY
       ENV["RAILS_ENV"] = "test"
       require #{Rails.root.join("config/environment").to_s.inspect}

@@ -34,6 +34,12 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   import rewritten to a relative path. The version is the gem's (`0.26.0.rc1` is `0.26.0-rc.1`).
   The Release workflow publishes it only when an `NPM_TOKEN` secret is set; nothing is published
   yet. The hosts (`./hosts/htmx`, `./hosts/turbo`) are exported once B2 and B12 build them.
+- `spec/components/<component>.yml` is the source of a component's options, values, defaults,
+  elements, parts, names, keyboard and ARIA rows, for Ruby and Bun to read; `Component` loads a
+  component from its file when there is one (`lc_badge` and `lc_button` first) and from its helper's
+  DSL otherwise, and `api.json`, `contract.json` and `llms.txt` come out the same either way.
+  `bin/spec --dump <component>` writes a file from the DSL once (LCUI-57). `bin/rails g
+  lostcoords_ui:eject` copies the file beside the helper, where the app's copy is the one read.
 - A host script at a kit module's logical path (`helpers/drag.js`, `index.js`) now stops the app at boot with the file it hides: since the move to `packages/ui/js` it would be served in the module's place. A host `controllers/lc_*.js` still replaces the kit's controller.
 - The kit's sources moved: `app/assets/tailwind/lostcoords/ui` to `packages/ui/css`,
   `app/javascript/lostcoords/ui` to `packages/ui/js` and `vendor/heroicons` to `packages/ui/icons`
