@@ -29,6 +29,7 @@ module Lostcoords::Ui
   module PanelTrigger
     extend Component
     component helpers: %i[lc_menu_trigger_attributes lc_popover_trigger_attributes]
+    element :button
     argument :id, "The id of the panel it opens, an lc_menu or lc_popover rendered with trigger: false"
     argument :attributes, "Your element's own attributes, merged with the wiring as a component merges them: class:, data: actions and aria-describedby add up"
     aria "aria-haspopup", "menu or dialog, with aria-expanded and aria-controls naming the panel"

@@ -4,6 +4,7 @@ module Lostcoords::Ui
     component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger],
       slots: %w[search search-cancel search-empty search-form search-history search-history-clear search-history-header search-history-list search-panel search-recent search-results search-shortcut search-trigger],
       attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:connect lc-search:query]
+    element :button
     option :label, "Names the dialog and the field", required: true
     option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"
     option :param, "The query's parameter", default: "q"
@@ -35,12 +36,14 @@ module Lostcoords::Ui
   module SearchGroup
     extend Component
     component slots: %w[search-group search-group-title]
+    element :section
     argument :title, "The heading over its results"
   end
 
   module SearchResult
     extend Component
     component classes: %w[lc-search-result], slots: %w[search-result search-result-detail search-result-enter search-result-text search-result-title]
+    element :a
     argument :title, "The result's main line"
     argument :url, "Where it goes"
     option :detail, "A line of detail under the title"

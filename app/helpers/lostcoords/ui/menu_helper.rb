@@ -5,6 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu data-lc-menu-ignore], controllers: %w[lc-menu],
       events: %w[lc-menu:before-open lc-menu:check lc-menu:choose lc-menu:close lc-menu:open]
+    element :div
     option :label, "Names the menu, and is the button trigger's text", default: -> { Support.t("lostcoords.ui.menu.label") }
     Panel.trigger_options(self)
     pattern "menu-button", "Menu button"
@@ -28,6 +29,8 @@ module Lostcoords::Ui
     extend Component
     component helpers: %i[lc_menu_option lc_menu_radio lc_menu_checkbox], classes: %w[lc-menu-item lc-menu-item--destructive lc-menu-item--switch],
       slots: %w[menu-item menu-item-check menu-item-hint menu-item-label menu-item-leading menu-item-shortcut]
+    element :button, :a, via: :button_to, only: %i[lc_menu_option lc_menu_radio]
+    element :button, only: :lc_menu_checkbox
     argument :label, "Its text; or pass a block"
     option :checked, "Whether it is chosen", [ true, false ], required: true, only: %i[lc_menu_radio lc_menu_checkbox]
     option :value, "Sent with lc-menu:choose", only: :lc_menu_radio
@@ -53,6 +56,7 @@ module Lostcoords::Ui
   module MenuGroup
     extend Component
     component slots: %w[menu-group menu-group-label]
+    element :div
     argument :label, "The heading over its options"
     option :id, "The group's id, which its label's id starts from", required: true
   end
@@ -78,7 +82,6 @@ module Lostcoords::Ui
     # replaces the label.
     def lc_menu_option(label = nil, **options, &block)
       MenuItem.parse(options, :lc_menu_option) => [ { href:, tone:, current:, icon:, leading:, hint:, shortcut:, method:, params:, form_attributes: }, attributes ]
-      raise ArgumentError, "checked: belongs to lc_menu_radio or lc_menu_checkbox" if attributes.key?(:checked)
       raise ArgumentError, "current: marks a link; give the option an href:" if current && (href.blank? || method)
 
       state = { aria: { current: ("page" if current), keyshortcuts: (lc_menu_keyshortcuts(shortcut) if shortcut.present?) }, data: { action: "click->lc-menu#close" } }

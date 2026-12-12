@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-prose], slots: %w[prose],
       variables: %w[--lc-reading-flow --lc-reading-heading-leading --lc-reading-leading --lc-reading-measure --lc-reading-size]
+    element :div
     flag :anchors, "Links every h2, h3 and h4 with an id to itself, as rendered Markdown's headings do"
   end
 

@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-heading lc-heading--display lc-heading--subheading lc-heading--title lc-anchor lc-anchor-target],
       slots: %w[heading-anchor], variables: %w[--lc-anchor-gap]
+    element :h1, :h2, :h3, :h4, :h5, :h6, option: :as
     argument :content, "Its text; or pass a block"
     option :level, "Its place in the outline, 1 to 6", [ 2, 1, 3, 4, 5, 6 ]
     option :size, "Its look, apart from its level", %i[heading display title subheading]
@@ -14,6 +15,7 @@ module Lostcoords::Ui
   module Text
     extend Component
     component classes: %w[lc-text lc-text--caption lc-text--destructive lc-text--eyebrow lc-text--label lc-text--muted lc-text--primary lc-text--small lc-text--success lc-text--warning]
+    element :p, option: :as
     argument :content, "Its text; or pass a block"
     option :size, "Its type role", %i[body small label caption eyebrow]
     option :tone, "Its colour role", %i[default muted primary success warning destructive]

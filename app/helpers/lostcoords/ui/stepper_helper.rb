@@ -2,6 +2,8 @@ module Lostcoords::Ui
   module Stepper
     extend Component
     component classes: %w[lc-stepper], slots: %w[stepper stepper-link stepper-marker stepper-number stepper-status stepper-step stepper-title]
+    element :ol, only: :lc_stepper
+    element :li, only: :step
     option :label, "Names the list, such as \"Sign-up progress\"", required: true
     option :current, "The step the person is on: its index from 0, or its value or title; the steps before it are done", required: true
     argument :title, "The step's name", only: :step
@@ -14,6 +16,9 @@ module Lostcoords::Ui
     component classes: %w[lc-form-steps], slots: %w[form-step form-steps form-steps-back form-steps-echo form-steps-nav form-steps-next form-steps-submit], controllers: %w[lc-form-steps],
       attributes: %w[data-lc-skip-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled],
       events: %w[lc-form-steps:change lc-form-steps:shown lc-form-steps:left]
+    element :div, only: :lc_form_steps
+    element :fieldset, only: :step
+    element :span, only: :echo
     option :id, "The id each step's fieldset id starts from (\"<id>-1\"), which the URL's hash names", required: true
     option :label, "Names the stepper above the steps", required: true
     option :current, "The step the form opens on, from 0, such as the step a failed submit's errors are in; without one it opens on the step the URL's hash names, or on the first step with an invalid field, or the first"

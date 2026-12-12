@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-separator lc-separator--destructive lc-separator--primary lc-separator--success lc-separator--vertical lc-separator--warning],
       slots: %w[separator separator-label]
+    element :div, :hr
     argument :label, "Text centred on the line, such as \"or\"; nil draws only the line"
     option :orientation, "A line across the row, or a line between items in a row", %i[horizontal vertical]
     option :tone, "Its colour role: the line and its label in the tone's ink, such as primary above what's new", %i[default primary success warning destructive]

@@ -10,15 +10,25 @@ module DocsReference
         { title: example.title, url: "#{Kiln.config.url}#{component_path(section.id)}", erb: example.source.gsub("EXAMPLE_ID", "my-component") }
       end
       owner = Showcase.owner(component.name)
-      parts = DocsParts.for(component.name).map(&:signature)
-      accessibility = Lostcoords::Ui::Component.for(component.name)&.accessibility
-      { name: component.name, signature: component.signature, url: ("#{Kiln.config.url}#{component_path(owner.id, anchor: component.name)}" if owner), parts: parts.presence,
-        accessibility: accessibility, examples: examples }.compact
+      declared = Lostcoords::Ui::Component.for(component.name)
+      parts = DocsParts.for(component.name).map do |part|
+        { name: "#{part.receiver}.#{part.name}", signature: part.signature, **part.component.reference(part.taker).slice(:element, :options) }
+      end
+      { name: component.name, signature: component.signature, url: ("#{Kiln.config.url}#{component_path(owner.id, anchor: component.name)}" if owner),
+        **declared.reference(component.name), parts: parts.presence, accessibility: declared.accessibility, examples: examples }.compact
     end
   end
 
+  # What a keyword no option takes may be, as Lostcoords::Ui::Component parses it: an attribute of
+  # the element it lands on (each helper's element:), data:, aria:, or any name with a hyphen.
+  def self.html_attributes
+    html = Lostcoords::Ui::Component::Html
+    { global: (html::GLOBAL + %w[aria data]).sort, event_handlers: html::EVENTS.sort, hyphenated: true,
+      elements: html::ELEMENTS.sort.to_h { |tag, names| [ tag, names.sort ] }, via: html::VIA.sort.to_h { |helper, names| [ helper, names.sort ] } }
+  end
+
   def self.json
-    JSON.pretty_generate({ library: "lostcoords-ui", adapter: "Rails", components: components, blocks: blocks, tokens: KitTokens.names, color_roles: KitTokens::COLORS, styles: KitBuilders.all.map(&:signature), browsers: Lostcoords::Ui::BROWSERS }) + "\n"
+    JSON.pretty_generate({ library: "lostcoords-ui", adapter: "Rails", components: components, html_attributes: html_attributes, blocks: blocks, tokens: KitTokens.names, color_roles: KitTokens::COLORS, styles: KitBuilders.all.map(&:signature), browsers: Lostcoords::Ui::BROWSERS }) + "\n"
   end
 
   def self.blocks
@@ -37,7 +47,7 @@ module DocsReference
     KitTokens::COLORS.each { |name, description| lines << "- `#{name}`: #{description}" }
     lines << ""
     components.each do |component|
-      lines += [ "## #{component[:name]}", "", *([ component[:url], "" ] if component[:url]), "```ruby", component[:signature], *component[:parts], "```", "" ]
+      lines += [ "## #{component[:name]}", "", *([ component[:url], "" ] if component[:url]), "```ruby", component[:signature], *component[:parts]&.map { it[:signature] }, "```", "" ]
       component[:examples].each do |example|
         lines += [ "#{example[:title]}: #{example[:url]}", "", "```erb", example[:erb], "```", "" ]
       end

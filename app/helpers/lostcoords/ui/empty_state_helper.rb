@@ -4,6 +4,7 @@ module Lostcoords::Ui
   module EmptyState
     extend Component
     component classes: %w[lc-empty-state], slots: %w[empty-state empty-state-description empty-state-heading empty-state-icon empty-state-media empty-state-title]
+    element :div
     option :title, "The heading"
     option :text, "A line of muted text under it"
     option :icon, "A Heroicon in a round badge above"

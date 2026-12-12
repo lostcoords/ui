@@ -4,6 +4,7 @@ module Lostcoords::Ui
     component classes: %w[lc-docs-shell], controllers: %w[lc-scroll-keeper],
       slots: %w[docs-shell docs-shell-contents docs-shell-main docs-shell-menu docs-shell-page docs-shell-sidebar],
       variables: %w[--lc-docs-shell-contents-width --lc-docs-shell-sidebar-width]
+    element :div
     option :navigation, "The sidebar, usually lc_nav_list; below lg it fills a menu above the page", required: true
     option :contents, "The column beside the page from xl, usually lc_toc; it stacks whatever you pass, such as a toc above a list of related pages"
     option :menu_label, "Names the menu that holds the navigation below lg", default: -> { Support.t("lostcoords.ui.docs_shell.menu") }

@@ -5,6 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-copy lc-copy--block lc-copy--narrow], slots: %w[copy-button copy-content copy-fallback copy-label copy-text], events: %w[lc-copy:before-share lc-copy:copied lc-copy:error lc-copy:shared],
       attributes: %w[data-lc-copy-reset-after data-lc-copy-share data-lc-copy-source data-lc-copy-status data-lc-copy-swap data-lc-copy-value]
+    element :button
     # Its icons, one per state, drawn in one <svg>: the stylesheet shows the state's.
     ICONS = { idle: "document-duplicate", copied: "check", error: "arrow-path" }.freeze
     SHARE_ICON = "arrow-up-on-square"

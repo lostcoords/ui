@@ -6,6 +6,7 @@ module Lostcoords::Ui
     component classes: %w[lc-toast lc-toast--destructive lc-toast--primary lc-toast--success lc-toast--warning],
       slots: %w[toast toast-action toast-close toast-message toast-undo], controllers: %w[lc-toast],
       attributes: %w[data-lc-toast-announced data-lc-toast-hint data-lc-toast-remaining]
+    element :div
     argument :message, "What it says; or pass a block"
     # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
     READING_TIME = { base: 2000, per_character: 70, min: 5000, max: 10_000 }.freeze
@@ -23,6 +24,7 @@ module Lostcoords::Ui
     component classes: %w[lc-toast-region], slots: %w[toast-region], controllers: %w[lc-toast-region],
       variables: %w[--lc-toast-offset --lc-toast-offset-bottom --lc-toast-offset-top],
       attributes: %w[data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts], events: %w[lc-request:failed]
+    element :div
     PLACEMENTS = %i[bottom_end bottom_center top_end top_center].freeze
     option :placement, "The edge toasts stack at", PLACEMENTS
     option :mobile_placement, "The edge below the sm breakpoint; placement: by default", PLACEMENTS, default: nil

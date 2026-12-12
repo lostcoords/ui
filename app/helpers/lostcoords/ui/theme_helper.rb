@@ -6,6 +6,9 @@ module Lostcoords::Ui
     component helpers: %i[lc_theme_script lc_theme_switcher lc_theme_color_meta_tag], classes: %w[lc-theme-icon], variants: %w[lc-dark-tokens],
       attributes: %w[data-lc-theme-asset data-lc-theme-choice data-lc-theme-color data-lc-theme-dark-reader data-lc-theme-default data-lc-theme-icon data-lc-theme-key data-lc-theme-media data-lc-theme-switcher],
       events: %w[lc-theme:change]
+    element :script, only: :lc_theme_script
+    element :div, :button, via: %i[lc_toggle_group lc_menu lc_menu_checkbox lc_icon_button], only: :lc_theme_switcher
+    element :meta, only: :lc_theme_color_meta_tag
     # What a person can choose, in the switcher's order, and the icon each shows.
     CHOICES = { "system" => "computer-desktop", "light" => "sun", "dark" => "moon" }.freeze
     STORAGE_KEY = "lostcoords_ui:theme"

@@ -5,6 +5,7 @@ module Lostcoords::Ui
     extend Component
     component slots: %w[hotkeys-combo hotkeys-group hotkeys-group-title hotkeys-groups hotkeys-key hotkeys-keys hotkeys-list hotkeys-name hotkeys-or hotkeys-row],
       attributes: %w[data-lc-hotkey data-lc-hotkey-fields data-lc-hotkey-group data-lc-hotkeys-open data-lc-hotkeys-or data-lc-hotkeys-then], events: %w[lc-hotkey:fire]
+    element :dialog
     ID = "lc-hotkeys"
     option :title, "Its heading", default: -> { Support.t("lostcoords.ui.hotkeys.title") }
     key "?", "Opens the list of the shortcuts a person can use now"

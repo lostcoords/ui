@@ -7,6 +7,7 @@ module Lostcoords::Ui
       slots: %w[combobox combobox-chip combobox-chip-label combobox-chip-remove combobox-chips combobox-empty combobox-fallback combobox-field combobox-listbox
         combobox-results combobox-spinner combobox-status combobox-toggle combobox-value],
       controllers: %w[lc-combobox], events: %w[lc-combobox:change]
+    element :input
     option :id, "The text field's id; its listbox, panel and results frame take it as their prefix", required: true
     option :name, "The form field's name, which the chosen option's value is sent under; multiple: adds []"
     option :label, "Names the field and its options; inside lc_field, with the field's id, the field's label does"
@@ -40,6 +41,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-combobox-option], slots: %w[combobox-option combobox-option-check combobox-option-detail combobox-option-label combobox-option-leading combobox-option-text],
       attributes: %w[data-lc-combobox-keywords]
+    element :div
     argument :label, "Its text, which the field shows once it is chosen"
     argument :value, "What the form sends; the label by default"
     option :detail, "A line under the label"
@@ -51,6 +53,7 @@ module Lostcoords::Ui
   module ComboboxResults
     extend Component
     component slots: %w[combobox-results]
+    element :"turbo-frame"
     argument :block, "The lc_combobox_option rows that match the request's text; none shows the empty note"
     option :id, "The combobox's id; by default the frame the request names in its Turbo-Frame header"
   end

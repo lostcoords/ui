@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Kbd
     extend Component
     component classes: %w[lc-kbd], slots: %w[kbd kbd-apple kbd-key kbd-other], attributes: %w[data-lc-platform]
+    element :kbd
     argument :keys, "A key or a combination joined by +, such as \"mod+k\", \"shift+enter\" or \"esc\"; mod is ⌘ on Apple platforms and Ctrl elsewhere"
 
     # A key whose name differs by platform: elsewhere, on Apple platforms, and the name a screen

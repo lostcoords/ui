@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Field
     extend Component
     component classes: %w[lc-field lc-field--sm lc-label lc-label--sm], slots: %w[field field-description field-error field-label field-optional]
+    element :div
     option :label, "The label", required: true
     option :id, "The control's id, which the label, hint and error follow", required: true
     option :hint, "A line under the control that describes it"
@@ -14,6 +15,7 @@ module Lostcoords::Ui
   module Fieldset
     extend Component
     component classes: %w[lc-fieldset lc-fieldset--sm], slots: %w[fieldset]
+    element :fieldset
     option :legend, "Names the group", required: true
     option :id, "With an id, aria-describedby points at the hint and error"
     option :hint, "As on lc_field"
@@ -24,6 +26,7 @@ module Lostcoords::Ui
   module ErrorSummary
     extend Component
     component slots: %w[error-summary error-summary-list]
+    element :div
     argument :errors, "A list of [message, control_id], a model's errors, or plain messages"
     option :title, "The alert's title", default: -> { Support.t("lostcoords.ui.error_summary.title") }
   end

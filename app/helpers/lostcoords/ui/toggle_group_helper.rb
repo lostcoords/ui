@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-toggle-group--adaptive lc-toggle-group--grid lc-toggle-group--pills lc-toggle-group--scroll lc-toggle-group--scroll-narrow lc-toggle-group--segmented lc-toggle-group--stacked],
       slots: %w[toggle-group], attributes: %w[data-lc-selected]
+    element :div, option: :as
     option :label, "Names the group", required: true
     option :name, "Makes its items native radios inside labels, which bring their own arrows, form value and reset"
     option :value, "The selected item's value; a button group without one starts with nothing selected"
@@ -23,6 +24,7 @@ module Lostcoords::Ui
   module ToggleGroupItem
     extend Component
     component slots: %w[toggle-group-item]
+    element :a, :label, :button
     argument :label, "Its text; or pass a block"
     option :value, "In a named or button group: its value; the label by default"
     option :selected, "In a button group: starts selected; by default it is selected when its value is the group's"

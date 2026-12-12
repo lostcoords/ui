@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-progress lc-progress--destructive lc-progress--lg lc-progress--sm lc-progress--success lc-progress--warning],
       slots: %w[progress progress-bar progress-header progress-label progress-sweep progress-track progress-value], variables: %w[--lc-progress-fill --lc-progress-track]
+    element :div
     option :label, "Names the bar, above it, and to a screen reader", required: true
     option :value, "How far it has got; nil is indeterminate, for work whose length is unknown", [ Numeric ], default: nil
     option :max, "The value when it is done", [ Numeric ], default: 100
@@ -18,6 +19,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-meter lc-meter--graded lc-meter--lg lc-meter--sm], slots: %w[meter meter-bar meter-header meter-label meter-value],
       variables: %w[--lc-meter-fill --lc-meter-optimum --lc-meter-suboptimum --lc-meter-even-less-good]
+    element :div
     option :label, "Names the gauge, above it, and to a screen reader", required: true
     option :value, "The measurement", [ Numeric ], required: true
     option :min, "The lowest value", [ Numeric ], default: 0

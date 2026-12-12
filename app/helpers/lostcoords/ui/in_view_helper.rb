@@ -4,6 +4,7 @@ module Lostcoords::Ui
     component helpers: %i[lc_reveal], classes: %w[lc-reveal], variables: %w[--lc-reveal-distance --lc-reveal-duration],
       attributes: %w[data-lc-in-view data-lc-in-view-margin data-lc-in-view-once data-lc-in-view-threshold data-lc-in-view-watch],
       events: %w[lc-in-view:enter lc-in-view:leave]
+    element :div, option: :as
     argument :block, "Its content"
     option :as, "The element", default: :div
     option :once, "Stays shown once it has been seen; false hides it again as it leaves", [ true, false ]

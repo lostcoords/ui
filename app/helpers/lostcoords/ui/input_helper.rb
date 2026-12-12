@@ -5,6 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-input lc-input--filled lc-input--lg lc-input--otp lc-input--plain lc-input--sm lc-input-format lc-input-group lc-input-group--filled lc-input-group--lg lc-input-group--otp lc-input-group--sm],
       slots: %w[input input-format input-format-output input-group input-leading input-trailing], controllers: %w[lc-date-format]
+    element :input
     option :name, "The form field's name"
     option :value, "Its value; a Date or Time is written the way type: :date, :time, :datetime-local, :month or :week reads it, and so are min: and max:"
     option :type, "The input type, with its keyboard and autofill defaults; otp is a one-time code in even, spaced digits", %i[text search email password tel url number date time datetime-local month week otp]

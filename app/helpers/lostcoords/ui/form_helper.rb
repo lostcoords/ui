@@ -11,6 +11,7 @@ module Lostcoords::Ui
         data-lc-autosubmit data-lc-autosubmit-delay data-lc-optimistic data-lc-value data-lc-label
       ],
       events: %w[lc-validate:start lc-validate:end lc-unsaved:change lc-draft:restore lc-optimistic:reverted]
+    element :form, via: :form_with
     argument :attributes, "form_with's own options, such as model: and url:"
     flag :card, "Makes the form the card, so it needs no wrapper element"
     option :padding, "The card's padding, as on lc_card", Card.values(:padding)

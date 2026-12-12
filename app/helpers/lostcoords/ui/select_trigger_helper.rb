@@ -5,6 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-select-trigger lc-select-trigger--block lc-select-trigger--field lc-select-trigger--ghost lc-select-trigger--lg lc-select-trigger--sm],
       slots: %w[select-trigger select-trigger-content select-trigger-label select-trigger-value]
+    element :button
     argument :value, "The value it shows, which truncates"
     argument :content, "Its content in place of the value, such as a flag and a code"
     option :label, "What the value is (\"Currency\"), so the name reads \"Currency: EUR\"; inside lc_field the field's label names it instead"
@@ -13,6 +14,7 @@ module Lostcoords::Ui
     option :size, "Height and padding", Button.values(:size), default: :md
     flag :block, "Fills the width of its row"
     option :icon, "A leading Heroicon"
+    flag :required, "Set by a required lc_field's **field, which gives it aria-required: a button takes no required attribute"
     flag :active, "Marks an applied filter (data-active): no ARIA state says that, so it reads from the value itself"
   end
 

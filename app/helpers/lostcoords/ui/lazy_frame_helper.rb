@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-lazy-frame], slots: %w[lazy-frame lazy-frame-error lazy-frame-fallback lazy-frame-message lazy-frame-placeholder],
       attributes: %w[data-lc-lazy-frame-retry data-lc-poll]
+    element :"turbo-frame"
     argument :id, "The frame's id; the page at src: answers with a turbo-frame of the same id"
     argument :block, "A placeholder of your own, instead of the skeleton lines"
     option :src, "The URL it loads once it reaches the screen", required: true

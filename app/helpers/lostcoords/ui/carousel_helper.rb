@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-carousel], slots: %w[carousel carousel-controls carousel-counter carousel-dot carousel-dots carousel-next carousel-previous carousel-slide carousel-status carousel-viewport],
       variables: %w[--lc-carousel-gap --lc-carousel-slide-size], attributes: %w[data-lc-carousel-index data-lc-carousel-show], controllers: %w[lc-carousel], events: %w[lc-carousel:change]
+    element :section
     option :label, "Names the carousel, such as \"Photos of Sagyo Cafe\"", required: true
     option :start, "The slide it opens at, counting from 0", [ Integer ], default: 0
     option :dots, "A dot per slide between previous and next", [ true, false ]

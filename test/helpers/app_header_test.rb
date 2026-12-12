@@ -25,7 +25,7 @@ module Lostcoords::Ui
       assert_equal "Account", bar.at_css("[data-slot=app-header-actions] button").text
       assert_equal "メイン", I18n.with_locale(:ja) { render('<%= lc_app_header do |header| %><%= header.nav do |nav| %><%= nav.link "A", "/a", current: false %><% end %><% end %>').at_css("nav")["aria-label"] }
       assert_raises(ArgumentError) { view.lc_app_header }
-      assert_match(/bar: takes no hash; a part's attributes are bar_attributes:/, assert_raises(ArgumentError) { view.lc_app_header(bar: { class: "x" }) { "" } }.message)
+      assert_match(/lc_app_header has no bar: option; did you mean bar_attributes:\?/, assert_raises(ArgumentError) { view.lc_app_header(bar: { class: "x" }) { "" } }.message)
     end
 
     test "glass: picks the scrolled bar's glass" do

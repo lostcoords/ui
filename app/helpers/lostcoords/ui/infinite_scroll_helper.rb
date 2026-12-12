@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-infinite-scroll], slots: %w[infinite-scroll infinite-scroll-items infinite-scroll-next infinite-scroll-status],
       attributes: %w[data-lc-infinite-scroll-pages], events: %w[lc-infinite-scroll:load]
+    element :div
     argument :id, "The list's id, the same on every page: the next page is read from the element with it"
     argument :block, "This page's items"
     option :next, "The next page: its URL, nil on the last page, or a Pagy object (anything with page and next, and page_url if it has one)", required: true

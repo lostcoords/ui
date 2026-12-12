@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-avatar lc-avatar--2xl lc-avatar--color lc-avatar--lg lc-avatar--ring lc-avatar--sm lc-avatar--xl lc-avatar--xs], slots: %w[avatar avatar-image avatar-initials],
       variables: %w[--lc-avatar-bg --lc-avatar-border --lc-avatar-color --lc-avatar-font-size --lc-avatar-ring-gap --lc-avatar-size --lc-avatar-tracking]
+    element :span, option: :as
     argument :name, "The person's name: the accessible name, and where the initials come from"
     argument :block, "Its content in place of the initials, such as an emoji"
     option :initials, "Sets the initials, which otherwise come from the name"
@@ -24,6 +25,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-avatar-stack lc-avatar-stack--lg lc-avatar-stack--overlap-sm lc-avatar-stack--sm lc-avatar-stack--xs], slots: %w[avatar-stack avatar-stack-row],
       variables: %w[--lc-avatar-stack-overlap --lc-avatar-stack-padding]
+    element :span
     option :size, "Pins its avatars to one size: a name or any step of the spacing scale", [ :xs, :sm, :md, :lg, Numeric ], default: :md
     option :overlap, "sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text", %i[md sm]
     option :label, "Names the group (\"Alex, Sam and Jamie\")"
@@ -34,6 +36,7 @@ module Lostcoords::Ui
   module AvatarBadge
     extend Component
     component classes: %w[lc-avatar-badge lc-avatar-badge--control lc-avatar-badge--md lc-avatar-badge--sm], slots: %w[avatar-badge]
+    element :span, option: :as
     argument :icon, "A Heroicon name"
     option :label, "Names it; a control needs one, and a mark without one is hidden"
     option :as, "span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus", %i[span button label]

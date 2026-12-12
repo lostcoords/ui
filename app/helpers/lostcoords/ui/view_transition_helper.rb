@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module ViewTransition
     extend Component
     component helpers: %i[lc_view_transition_meta_tag], attributes: %w[data-lc-transition-name data-lc-transition-pressed-only data-lc-view-transition]
+    element :meta
     flag :crossfade, "Runs a transition on every visit, a crossfade of the whole page where nothing is named; by default a visit from a page with nothing named on screen swaps it plainly"
   end
 

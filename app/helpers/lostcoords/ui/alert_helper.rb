@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-alert lc-alert--destructive lc-alert--primary lc-alert--success lc-alert--warning],
       slots: %w[alert alert-actions alert-body alert-description alert-icon alert-title]
+    element :div
     argument :message, "What it says; a block adds content below it"
     ICONS = {
       destructive: "exclamation-circle", default: "information-circle", primary: "information-circle",

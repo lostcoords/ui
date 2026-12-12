@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Tooltip
     extend Component
     component classes: %w[lc-tooltip], slots: %w[tooltip tooltip-content]
+    element :span
     argument :text, "The hint"
     argument :block, "Renders the trigger with the attributes it yields"
     flag :describes, "Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name"

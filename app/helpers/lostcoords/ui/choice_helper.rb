@@ -17,6 +17,7 @@ module Lostcoords::Ui
   module Checkbox
     extend Component
     component classes: %w[lc-checkbox lc-checkbox--round], slots: %w[checkbox-input]
+    element :input
     argument :label, "The label's text; nil renders the control in a label that is only its hit area, which then needs aria: { label: }"
     argument :block, "Content under the label of a card, such as a preview"
     Choice.input_options(self, value: "1")
@@ -27,6 +28,7 @@ module Lostcoords::Ui
   module Radio
     extend Component
     component classes: %w[lc-radio], slots: %w[radio-input]
+    element :input
     argument :label, "As on lc_checkbox"
     argument :block, "As on lc_checkbox"
     Choice.input_options(self, value: nil)
@@ -36,6 +38,7 @@ module Lostcoords::Ui
   module Switch
     extend Component
     component classes: %w[lc-switch], variables: %w[--lc-switch-thumb --lc-switch-track]
+    element :input
     argument :label, "The label's text"
     Choice.input_options(self, value: "1")
   end
@@ -43,6 +46,7 @@ module Lostcoords::Ui
   module ChoiceGroup
     extend Component
     component slots: %w[choice-group choice-group-items]
+    element :fieldset, via: :lc_fieldset
     option :legend, "Names the group; the rest is lc_fieldset's", required: true
   end
 

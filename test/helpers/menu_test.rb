@@ -47,7 +47,7 @@ module Lostcoords::Ui
       assert_nil fragment(view.lc_menu_option("Plain")).at_css("[aria-checked], [data-slot=menu-item-check]")
       assert_raises(ArgumentError) { view.lc_menu_radio("Bad", checked: "yes") }
       assert_raises(ArgumentError) { view.lc_menu_radio("Bad") }
-      assert_match(/checked: belongs to lc_menu_radio or lc_menu_checkbox/, assert_raises(ArgumentError) { view.lc_menu_option("Euro", checked: true) }.message)
+      assert_match(/lc_menu_option has no checked: option; lc_menu_radio and lc_menu_checkbox take it/, assert_raises(ArgumentError) { view.lc_menu_option("Euro", checked: true) }.message)
     end
 
     test "checkboxes are menu checkbox items that flip without closing the menu" do

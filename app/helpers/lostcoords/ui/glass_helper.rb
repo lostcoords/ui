@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-glass lc-glass--bar lc-glass--disc lc-glass--hud lc-glass--menu lc-glass--panel lc-glass--picker lc-glass--thick], slots: %w[glass],
       variables: %w[--lc-glass-bar-edge --lc-glass-edge --lc-glass-fill --lc-glass-hud-fill --lc-glass-hud-ink --lc-glass-hud-shadow --lc-glass-hud-solid --lc-glass-rim --lc-glass-shadow --lc-glass-solid]
+    element :div, option: :as
     option :shape, "Its form; menu and picker lift further and go solid on phones, hud is the inverted glass of a toast", %i[bar panel disc menu picker hud]
     option :variant, "thick is nearly opaque on phones, for a bar that text scrolls under", %i[regular thick]
     option :as, "The element", default: :div

@@ -4,6 +4,8 @@ module Lostcoords::Ui
     component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-lg lc-nav-list--dock-md lc-nav-list--dock-sm lc-nav-list--row lc-nav-list--underline],
       slots: %w[nav-list nav-count nav-glass nav-group nav-group-title nav-indicator nav-item nav-label nav-link],
       utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-current data-lc-nav-initial], controllers: %w[lc-nav]
+    element :nav, only: :lc_nav_list
+    element :a, only: :link
     option :label, "Names the navigation", required: true
     option :layout, "row lays the links in one line that scrolls sideways and keeps the current link in view", %i[column row]
     option :indicator, "How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs", %i[fill underline]

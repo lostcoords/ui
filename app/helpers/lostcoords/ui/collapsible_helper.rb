@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-collapsible lc-collapsible--chevron lc-collapsible--none lc-collapsible--start],
       slots: %w[collapsible collapsible-content collapsible-indicator collapsible-summary collapsible-title]
+    element :details
     option :title, "The summary; or a summary part renders your own"
     flag :open, "Starts open"
     option :card, "false drops the card surface", [ true, false ]

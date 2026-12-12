@@ -5,6 +5,9 @@ module Lostcoords::Ui
       classes: %w[lc-button lc-button--block lc-button--destructive lc-button--ghost lc-button--glass lc-button--inset lc-button--lg lc-button--outline lc-button--primary lc-button--secondary lc-button--sm lc-button-form],
       slots: %w[button button-ready button-wait], variables: %w[--lc-button-bg --lc-button-hover-bg --lc-button-hover-ink --lc-button-ink],
       attributes: %w[data-lc-available-at data-lc-available-label data-lc-available-status data-lc-waiting-label]
+    element :button, only: :lc_button
+    element :a, only: :lc_button_link_to
+    element :button, via: :button_to, only: :lc_button_to
     argument :content, "Its text; or pass a block"
     argument :url, "Where it goes, as for link_to and button_to; with a block it is the first argument", only: %i[lc_button_link_to lc_button_to]
     option :variant, "How much it stands out", %i[primary secondary outline ghost glass inset]

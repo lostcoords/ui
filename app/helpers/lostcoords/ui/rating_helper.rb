@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Rating
     extend Component
     component classes: %w[lc-rating lc-rating--display lc-rating-input], slots: %w[rating rating-clear rating-items rating-star], variables: %w[--lc-rating-color]
+    element :span, :fieldset, via: :lc_fieldset
     option :value, "With name:, the whole number of stars checked to start with; without it, the rating shown, such as 4.5"
     option :name, "The radios' name, which makes it an input; without one it only shows value:"
     option :label, "Names the stars: the legend of an input, which needs one; a shown rating reads \"4.5 out of 5\" unless it is given"

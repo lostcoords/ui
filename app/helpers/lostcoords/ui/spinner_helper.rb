@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Spinner
     extend Component
     component classes: %w[lc-spinner lc-spinner--lg lc-spinner--sm], slots: %w[spinner]
+    element :span
     option :size, "Its size", %i[sm md lg], default: :md
     option :label, "Announced with role=\"status\"; nil hides the spinner, for one beside text that says what is loading", default: -> { Support.t("lostcoords.ui.spinner.label") }, allow_nil: true
   end

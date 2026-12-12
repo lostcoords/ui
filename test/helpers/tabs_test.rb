@@ -42,7 +42,7 @@ module Lostcoords::Ui
       assert_equal %w[tabs-list true Graph], [ list["data-slot"], list["data-turbo-permanent"], list["aria-label"] ]
       assert_equal %w[lc-tabs w-full], html.at_css("#t[data-slot=tabs]")["class"].split
       assert_equal "p-4", html.at_css("[role=tabpanel]")["class"]
-      assert_match(/list: takes no hash/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", list: { class: "x" }) { |tabs| tabs.panel("A") { "1" } } }.message)
+      assert_match(/lc_tabs has no list: option; did you mean list_attributes:\?/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", list: { class: "x" }) { |tabs| tabs.panel("A") { "1" } } }.message)
     end
 
     test "tabs reject panels whose labels collide" do

@@ -39,7 +39,7 @@ module Lostcoords::Ui
       assert_equal "form#refresh", exact.at_css("input")["data-action"]
       assert_equal "lc-sr-only", equal.at_css("input")["class"]
       error = assert_raises(ActionView::Template::Error) { view.render(inline: '<%= lc_toggle_group(label: "Split", name: "split") do %><%= lc_toggle_group_item "Equal", input: { id: "x" } %><% end %>') }
-      assert_match(/input: takes no hash/, error.message)
+      assert_match(/lc_toggle_group_item has no input: option; did you mean input_attributes:\?/, error.message)
     end
 
     test "a nav group renders links and marks the current one" do

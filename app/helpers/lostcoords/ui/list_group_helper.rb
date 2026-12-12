@@ -4,6 +4,7 @@ module Lostcoords::Ui
   module ListSection
     extend Component
     component classes: %w[lc-list-section], slots: %w[list-section list-heading list-footnote]
+    element :section
     argument :heading, "The heading over the group"
     option :footnote, "A note under the group"
     option :level, "The heading's level", Heading.values(:level)
@@ -12,6 +13,7 @@ module Lostcoords::Ui
   module ListGroup
     extend Component
     component classes: %w[lc-list-group lc-list-group--plain], slots: %w[list-group]
+    element :ul
     option :variant, "plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card", %i[grouped plain]
     removed :as, "a list group is always a list", "0.18.0"
   end
@@ -20,6 +22,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-list-row lc-list-row--destructive lc-list-row--padding-none],
       slots: %w[list-row list-icon list-text list-title list-subtitle list-link]
+    element :div, :details, option: :as
     argument :title, "The row's main line; without one the block is the whole row"
     argument :block, "The row's trailing content, or all of it without a title"
     option :subtitle, "A second line under the title"
@@ -38,6 +41,7 @@ module Lostcoords::Ui
   module ListChoice
     extend Component
     component classes: %w[lc-list-choice], slots: %w[list-check]
+    element :label
     argument :title, "The row's main line; or pass a block"
     option :name, "The input's name", required: true
     option :value, "The input's value", required: true
@@ -45,12 +49,14 @@ module Lostcoords::Ui
     option :type, "A radio, or a checkbox for a choice of several", %i[radio checkbox]
     option :subtitle, "As on lc_list_row"
     option :icon, "As on lc_list_row"
-    option :input_attributes, "Attributes for the hidden input; disabled: on the row disables it", default: {}
+    flag :disabled, "Disables its hidden input"
+    option :input_attributes, "Attributes for the hidden input", default: {}
   end
 
   module ListField
     extend Component
     component classes: %w[lc-list-field], slots: %w[list-field list-field-grid list-field-label list-field-text]
+    element :div, option: :as
     argument :label, "The label column's text, which names the control"
     argument :block, "The control"
     option :icon, "Stands for the label in a narrow row; the label stays the accessible name"
@@ -63,6 +69,7 @@ module Lostcoords::Ui
   module ListItem
     extend Component
     component classes: %w[lc-list-item lc-list-item--destructive], slots: %w[list-item]
+    element :div, option: :as
     argument :title, "Its main line"
     argument :block, "Its trailing content"
     option :subtitle, "As on lc_list_row"
@@ -124,14 +131,14 @@ module Lostcoords::Ui
     # A row that is one choice: a label around a hidden radio or checkbox. The row shows title,
     # subtitle: and icon:, or the block, then a check while it is chosen.
     def lc_list_choice(title = nil, **options, &block)
-      ListChoice.parse(options) => [ { name:, value:, checked:, type:, subtitle:, icon:, input_attributes: }, attributes ]
+      ListChoice.parse(options) => [ { name:, value:, checked:, disabled:, type:, subtitle:, icon:, input_attributes: }, attributes ]
       lc_label!(name, :name)
       raise ArgumentError, "a list choice needs value:" if value.nil?
       raise ArgumentError, "a list choice takes a title or a block, not both" if title.present? && block
       raise ArgumentError, "a list choice needs a title or a block" unless title.present? || block
 
       lc_list_li(attributes) do |row|
-        input = { type: type, name: name, value: value, checked: checked, disabled: row.delete(:disabled), class: "lc-sr-only" }
+        input = { type: type, name: name, value: value, checked: checked, disabled: disabled, class: "lc-sr-only" }
         content = block ? lc_list_within(false) { capture(&block) } : lc_list_item_content(title, subtitle, icon)
         tag.label(**lc_attributes({ class: "lc-list-row lc-list-choice", data: { slot: "list-row" } }, row)) do
           safe_join([ tag.input(**lc_attributes(input, input_attributes)), content, lc_icon("check", variant: :mini, data: { slot: "list-check" }) ])

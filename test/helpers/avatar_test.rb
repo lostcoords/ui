@@ -85,7 +85,7 @@ module Lostcoords::Ui
       assert_match(/ink: was removed/, assert_raises(ArgumentError) { view.lc_avatar("AL", ink: true) }.message)
       assert_match(/linked: was removed in 0\.18\.0; use ring: true/, assert_raises(ArgumentError) { view.lc_avatar("AL", linked: true) }.message)
       assert_match(/compact: was removed/, assert_raises(ArgumentError) { view.lc_avatar_stack(compact: true) }.message)
-      assert_match(/row: takes no hash; a part's attributes are row_attributes:/, assert_raises(ArgumentError) { view.lc_avatar_stack(row: { id: "x" }) }.message)
+      assert_match(/lc_avatar_stack has no row: option; did you mean row_attributes:\?/, assert_raises(ArgumentError) { view.lc_avatar_stack(row: { id: "x" }) }.message)
     end
 
     test "a stack pins its avatars to one size, tightens its overlap and is a group when labelled" do

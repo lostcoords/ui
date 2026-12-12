@@ -171,7 +171,7 @@ module Lostcoords::Ui
     # lc_combobox for the attribute: its id and name come from the model, and so does its value with
     # choices:. With src: the field can't look the value's label up: pass value: [label, value].
     def combobox(method, options = {})
-      options = options.to_h.symbolize_keys
+      options = options.to_h.symbolize_keys.except(:namespace) # field's, for Rails' own controls
       value = object.public_send(method) if options[:choices] && !options.key?(:value) && object.respond_to?(method)
       @template.lc_combobox(**invalid(method, { id: field_id(method), name: field_name(method), value: value }.merge(options)))
     end
@@ -188,7 +188,7 @@ module Lostcoords::Ui
     # an array or a comma-separated string. form.field(:tags, as: :tag_input) adds the label, hint
     # and errors.
     def tag_input(method, options = {})
-      options = options.to_h.symbolize_keys
+      options = options.to_h.symbolize_keys.except(:namespace) # field's, for Rails' own controls
       value = object.public_send(method) if !options.key?(:value) && object.respond_to?(method)
       value = value.split(",") if value.is_a?(String)
       @template.lc_tag_input(**invalid(method, { id: field_id(method), name: field_name(method), value: value || [] }.merge(options)))

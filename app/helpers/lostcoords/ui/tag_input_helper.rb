@@ -4,6 +4,7 @@ module Lostcoords::Ui
     component classes: %w[lc-tag-input lc-tag-input-field],
       slots: %w[tag-input tag-input-fallback tag-input-field tag-input-remove tag-input-status tag-input-tag tag-input-tags tag-input-template tag-input-text],
       attributes: %w[data-lc-tag-input-max]
+    element :input
     option :name, "The name every tag submits under, with [] added: \"place[tags]\" submits place[tags][] once per tag", required: true
     option :value, "The tags it starts with", default: []
     option :suggestions, "Tags offered as the person types, from a native <datalist>"

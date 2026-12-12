@@ -6,6 +6,8 @@ module Lostcoords::Ui
     component classes: %w[lc-reorder lc-reorder--horizontal],
       slots: %w[reorder reorder-chip reorder-form reorder-handle reorder-instructions reorder-item reorder-list reorder-status reorder-value],
       attributes: %w[data-lc-reorder-title], controllers: %w[lc-reorder], events: %w[lc-reorder:change]
+    element :div, only: :lc_reorder
+    element :li, only: :item
     option :id, "The id the instructions' id starts from", required: true
     option :label, "Names the list", required: true
     option :name, "Each item's hidden field, such as \"member_ids[]\": the form around the list sends the values in their new order"

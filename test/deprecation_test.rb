@@ -8,6 +8,7 @@ module Lostcoords::Ui
         def self.name = "Lostcoords::Ui::Sample"
         extend Component
         component helpers: :lc_sample
+        element :div
         option :size, "Height", %i[md sm xs]
         deprecated :size, "use size: :sm", "0.99.0", value: :xs
         removed :tint, "use tone:", "0.20.0"

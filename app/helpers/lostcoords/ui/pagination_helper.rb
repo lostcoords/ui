@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-pagination],
       slots: %w[pagination pagination-gap pagination-link pagination-list pagination-next pagination-page pagination-previous pagination-status pagination-word]
+    element :nav
     argument :pagy, "A Pagy object, or anything with page and last (or pages); without a block or url:, its page_url(n) builds the links"
     argument :block, "Takes a page number and returns its URL"
     option :page, "The current page, without a Pagy object"

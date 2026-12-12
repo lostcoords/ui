@@ -7,6 +7,7 @@ module Lostcoords::Ui
       slots: %w[dialog dialog-body dialog-close dialog-content dialog-description dialog-dismiss dialog-footer dialog-header dialog-title dialog-trigger],
       variables: %w[--lc-dialog-origin --lc-dialog-width], attributes: %w[data-lc-dialog data-lc-dialog-context data-lc-dialog-open],
       controllers: %w[lc-dialog], events: %w[lc-dialog:close lc-dialog:open]
+    element :dialog
     argument :label, "The button's text; \"Cancel\" by default", only: :close
     argument :attributes, "lc_button's options; the variant is secondary unless given", only: :close
     option :id, "The dialog's id", required: true
@@ -39,6 +40,7 @@ module Lostcoords::Ui
   module ConfirmDialog
     extend Component
     component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message]
+    element :dialog
     pattern "alertdialog", "Alert dialog"
     key "Escape", "Cancels"
     aria "role=alertdialog", "The dialog, named by its title and described by its message"
@@ -47,6 +49,7 @@ module Lostcoords::Ui
   module ModalFrame
     extend Component
     component attributes: %w[data-lc-modal-frame]
+    element :"turbo-frame"
     option :id, "The frame's id, which links name in data-turbo-frame", default: "modal"
     aria "role=dialog", "What it holds: an lc_dialog with open:, named by its title. The frame adds no role of its own"
     aria "aria-busy", "true on the frame, set by Turbo, while a link's page loads into it"

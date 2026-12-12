@@ -129,7 +129,7 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "Dialog", label: "Open", size: :huge) { "Body" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "", title: "Dialog", label: "Open") { "Body" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "Sheet", label: "Open", detents: "short") { "Body" } }
-      assert_match(/title_attributes: takes no hash|unknown/, assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "D", label: "Open", title_attributes: { id: "x" }) { "" } }.message)
+      assert_match(/lc_dialog has no title_attributes: option/, assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "D", label: "Open", title_attributes: { id: "x" }) { "" } }.message)
     end
 
     test "side: makes a dialog a drawer, sm wide unless size: says, with no detents and no context kind" do

@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module FileDrop
     extend Component
     component classes: %w[lc-file-drop], slots: %w[file-drop file-drop-button file-drop-files file-drop-hint file-drop-title], controllers: %w[lc-file-drop]
+    element :label
     option :name, "Builds the input; a block renders your own instead (form.file_drop passes the form's), which must have class lc-sr-only"
     option :title, "The zone's heading, which names the input", required: true
     option :hint, "A line under the title"

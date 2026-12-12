@@ -4,6 +4,8 @@ module Lostcoords::Ui
     component helpers: %i[lc_toggle lc_toggle_to], classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
       controllers: %w[lc-toggle], events: %w[lc-toggle:change],
       variables: %w[--lc-pill-bg --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
+    element :button, :a, only: :lc_toggle
+    element :button, via: :button_to, only: :lc_toggle_to
     argument :label, "Its text; or pass a block"
     argument :url, "Where its form submits, as for button_to; with a block it is the first argument", only: :lc_toggle_to
     flag :pressed, "Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on"
@@ -61,7 +63,6 @@ module Lostcoords::Ui
       Toggle.parse(options, :lc_toggle_to) => [ { pressed:, variant:, size:, icon:, icon_only:, tooltip:, form_attributes: }, attributes ]
       url, label = label, nil if block
       raise ArgumentError, "lc_toggle_to needs a URL" if url.blank?
-      raise ArgumentError, "lc_toggle_to is a button; a chip that links is lc_toggle(href:)" if attributes.key?(:href) || attributes.key?(:current)
       raise ArgumentError, "pressed: is the server's state; lc_toggle_to sets aria-pressed itself" if lc_normalize_attributes(attributes).fetch(:aria, {}).key?(:pressed)
 
       content = lc_toggle_content(label, icon, icon_only, &block)

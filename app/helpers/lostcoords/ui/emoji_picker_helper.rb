@@ -6,6 +6,7 @@ module Lostcoords::Ui
     component classes: %w[lc-emoji-picker lc-emoji-picker-choice lc-emoji-picker-preview lc-emoji-picker-search lc-emoji-picker-tones],
       slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-empty emoji-picker-error emoji-picker-grid emoji-picker-loading emoji-picker-options emoji-picker-section emoji-picker-trigger],
       attributes: %w[data-lc-lazy-controller], variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker], events: %w[lc-emoji-picker:change lc-emoji-picker:connect]
+    element :div
     option :name, "The form field's name", required: true
     option :label, "Names the group and the panel", required: true
     option :value, "The chosen emoji; with none, and no quick choices, the field is blank until one is picked"

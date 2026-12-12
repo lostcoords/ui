@@ -4,6 +4,9 @@ module Lostcoords::Ui
     component classes: %w[lc-table lc-table-bar lc-table-scroll],
       slots: %w[table table-actions table-bar table-count table-matching table-scroll table-select table-selection table-sort table-status],
       variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table], events: %w[lc-table:change]
+    element :table, only: :lc_table
+    element :th, only: %i[sort select_all]
+    element :td, only: :select
     argument :block, "The table's rows; it yields a builder for sort links, row selection and the actions bar"
     option :label, "Names the scrolling region; or pass aria: { labelledby: } for a heading on the page"
     option :scroll, "false renders the bare table, for one that always fits", [ true, false ]

@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Badge
     extend Component
     component classes: %w[lc-badge lc-badge--destructive lc-badge--pill lc-badge--primary lc-badge--success lc-badge--warning], slots: %w[badge badge-label]
+    element :span
     argument :content, "Its text, which truncates; or pass a block"
     option :tone, "Its colour role", %i[default primary success warning destructive]
     option :shape, "Rounded corners, or a pill", %i[rounded pill]

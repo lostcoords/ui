@@ -27,7 +27,7 @@ module Lostcoords::Ui
       assert_includes menu["class"].split, "w-64"
       assert_equal "Import a CSV", menu.at_css("[role=menuitem]").text
       assert_equal "button", fragment(view.lc_split_button("Save", id: "save") { "" }).at_css("[data-slot=split-button-action]").name
-      assert_match(/action: takes no hash; a part's attributes are action_attributes:/, assert_raises(ArgumentError) { view.lc_split_button("Save", id: "save", action: { class: "x" }) { "" } }.message)
+      assert_match(/lc_split_button has no action: option; did you mean action_attributes:\?/, assert_raises(ArgumentError) { view.lc_split_button("Save", id: "save", action: { class: "x" }) { "" } }.message)
     end
   end
 end

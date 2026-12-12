@@ -33,7 +33,7 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_file_drop(title: "Add files") }
       assert_raises(ArgumentError) { view.lc_file_drop(name: "files", title: " ") }
       assert_raises(ArgumentError) { view.lc_file_drop(name: "files", title: "Add files") { "" } }
-      assert_match(/input: takes no hash/, assert_raises(ArgumentError) { view.lc_file_drop(name: "files", title: "Add files", input: { id: "x" }) }.message)
+      assert_match(/lc_file_drop has no input: option; did you mean input_attributes:\?/, assert_raises(ArgumentError) { view.lc_file_drop(name: "files", title: "Add files", input: { id: "x" }) }.message)
     end
 
     test "a form builder file drop wraps the attribute's file field and shows its errors" do

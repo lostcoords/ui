@@ -2,6 +2,8 @@ module Lostcoords::Ui
   module Toc
     extend Component
     component classes: %w[lc-toc], slots: %w[toc toc-indicator toc-item toc-link], attributes: %w[data-lc-stuck], controllers: %w[lc-toc]
+    element :nav, only: :lc_toc
+    element :a, only: :link
     option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.toc.label") }
     option :headings, "Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block"
     option :levels, "The heading levels headings: lists, the deeper ones nested", default: 2..3

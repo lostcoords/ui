@@ -13,6 +13,16 @@ module Lostcoords::Ui
   #
   #   options, attributes = Button.parse(options)   # options checked and defaulted; the rest are HTML
   #
+  # The rest go on the element its helpers declare, and each must be an attribute of it (Html): a
+  # global one, the element's own, data:, aria: or a name with a hyphen. Any other keyword raises,
+  # naming the option it was likely meant to be:
+  #
+  #   element :button                                    # lc_button's leftovers land on its <button>
+  #   element :a, only: :lc_button_link_to
+  #   element :button, via: :button_to, only: :lc_button_to   # button_to's method: and params: too
+  #   element :fieldset, via: :lc_fieldset                # lc_fieldset's options too
+  #   element :div, option: :as                          # or on the element as: names
+  #
   # An interactive component also declares how a keyboard works it and what it tells assistive
   # technology, which the docs print as its Keyboard and ARIA tables and api.json publishes:
   #
@@ -28,8 +38,15 @@ module Lostcoords::Ui
     # option where nil means "none".
     # only: the helpers that take it, when not every helper of the component does, or the part of
     # its builder that does: `only: :link` is nav.link's, parsed with NavList.parse(options, :link).
-    Option = Data.define(:name, :doc, :values, :default, :required, :only, :allow_nil)
+    Option = Data.define(:name, :doc, :values, :default, :required, :only, :allow_nil) do
+      def flag? = values == [ false, true ]
+    end
     Argument = Data.define(:name, :doc, :only)
+    # tags: the elements a helper's leftover keywords land on (more than one when an option picks,
+    # as href: makes a link); option: an option naming the element instead, such as as:; via: the
+    # helpers they pass through, whose own options they may hold: Rails' (Html::VIA) or the kit's,
+    # which parses them again.
+    Element = Data.define(:tags, :option, :via, :only)
     Removed = Data.define(:name, :value, :instead, :version)
     Deprecated = Data.define(:name, :value, :instead, :version)
     # keys: each a key as Playwright names it ("ArrowDown", "Shift+Tab", "Space", "?"), or :letter
@@ -53,6 +70,7 @@ module Lostcoords::Ui
       component.instance_variable_set(:@deprecations, [])
       component.instance_variable_set(:@keyboard, [])
       component.instance_variable_set(:@aria, [])
+      component.instance_variable_set(:@elements, [])
       component.component
     end
 
@@ -71,7 +89,7 @@ module Lostcoords::Ui
       end
     end
 
-    attr_reader :helpers, :surface, :options, :deprecations, :keyboard
+    attr_reader :helpers, :surface, :options, :removals, :deprecations, :keyboard, :elements
 
     def component(helpers: [ :"lc_#{name.demodulize.underscore}" ], **surface)
       unknown = surface.keys - KINDS
@@ -97,6 +115,25 @@ module Lostcoords::Ui
     # An option, or one value of it, that still works and warns through Lostcoords::Ui.deprecate,
     # naming version, the release that removes it. Declare the option itself as before.
     def deprecated(name, instead, version, value: nil) = @deprecations << Deprecated.new(name, value, instead, version)
+
+    # Where class: and the keywords no option takes land: tags, by name, as Html lists them.
+    def element(*tags, option: nil, via: nil, only: nil)
+      unknown = tags.map(&:to_s) - Html::ELEMENTS.keys
+      raise ArgumentError, "Unknown element: #{unknown.join(', ')}; add it to Html::ELEMENTS" if unknown.any?
+      via = Array(via).map(&:to_s)
+      unknown = via.reject { Html::VIA.key?(it) || it.start_with?("lc_") }
+      raise ArgumentError, "Unknown via: #{unknown.join(', ')}; add it to Html::VIA or name an lc_ helper" if unknown.any?
+
+      @elements << Element.new(tags.map(&:to_s), option, via, Array(only))
+    end
+
+    # The element a helper or part declares, its declarations for it merged; nil for one that declares none.
+    def element_for(taker = helpers.first)
+      (@element_for ||= {}).fetch(taker.to_sym) do |key|
+        found = @elements.select { |element| takes?(element, key) }
+        @element_for[key] = (Element.new(found.flat_map(&:tags).uniq, found.filter_map(&:option).first, found.flat_map(&:via).uniq, []) if found.any?)
+      end
+    end
 
     # The WAI-ARIA Authoring Practices pattern the component follows, by the slug of its page.
     def pattern(slug = nil, title = slug&.tr("-", " ")&.capitalize)
@@ -132,7 +169,7 @@ module Lostcoords::Ui
     def values(name) = @options.find { |option| option.name == name }.values
 
     # [options, attributes]: every option the helper takes, checked or defaulted, and what is left,
-    # which goes on the component's root element.
+    # which goes on the element it declares. A leftover that is no attribute of that element raises.
     def parse(given, taker = helpers.first)
       given = refuse_removed!(given.to_h.transform_keys(&:to_sym))
       warn_deprecated(given, taker)
@@ -142,9 +179,32 @@ module Lostcoords::Ui
 
         value = given[option.name]
         value = option.default.respond_to?(:call) ? option.default.call : option.default if value.nil? && !(option.allow_nil && given.key?(option.name))
-        [ option.name, check(option, value) ]
+        [ option.name, check(option, value, taker) ]
       end
-      [ options, given.except(*declared.map(&:name)) ]
+      [ options, refuse_unknown!(given.except(*declared.map(&:name)), options, taker) ]
+    end
+
+    # The helper's or part's surface as plain data, for api.json: its options and removed options,
+    # each sorted by name, and the element its other keywords land on.
+    def reference(taker = helpers.first)
+      element = element_for(taker)
+      {
+        element: element && { tags: element.tags, option: element.option&.to_s, via: element.via },
+        options: options_for(taker).sort_by { it.name.to_s }.map { |option| option_reference(option) },
+        removed: @removals.sort_by { [ it.name.to_s, it.value.to_s ] }.map { |gone| retired_reference(gone).merge(removed_in: gone.version) },
+        deprecated: @deprecations.sort_by { [ it.name.to_s, it.value.to_s ] }.map { |old| retired_reference(old).merge(removed_in: old.version) }
+      }
+    end
+
+    # Whether key, a keyword no option of taker's takes, may go on its element (one of tags): an
+    # attribute of it, or an option of a helper the rest pass through, Rails' (button_to's method:)
+    # or the kit's own (lc_rating's rest are lc_fieldset's hint: and error:).
+    def attribute?(key, taker, tags = element_for(taker).tags)
+      via = element_for(taker).via
+      Html.attribute?(key, tags, via) || via.grep(/\Alc_/).any? do |helper|
+        inner = Component.for(helper)
+        inner.options_for(helper).any? { it.name == key } || inner.attribute?(key, helper)
+      end
     end
 
     # Raises with what to write instead when given holds a removed option.
@@ -167,14 +227,176 @@ module Lostcoords::Ui
       # What every helper takes, or what one helper or part does.
       def takes?(declared, taker) = declared.only.include?(taker) || (declared.only.empty? && helpers.include?(taker))
 
-      def check(option, value)
+      def check(option, value, taker)
         return value if option.values.nil? || (value.nil? && (option.default.nil? || option.allow_nil))
-        return value == true if option.values == [ false, true ] && [ true, false, nil ].include?(value)
+        return value == true if option.flag? && [ true, false, nil ].include?(value)
 
         [ value, (value.to_sym if value.is_a?(String)) ].compact.each do |candidate|
           return candidate if option.values.any? { |allowed| allowed === candidate }
         end
-        raise ArgumentError, "Invalid #{option.name}: #{value.inspect}. Expected one of: #{option.values.map(&:inspect).join(', ')}"
+        raise ArgumentError, "Invalid #{option.name}: #{value.inspect} for #{called(taker)}. Expected one of: #{option.values.map(&:inspect).join(', ')}"
       end
+
+      # The keywords no option took, each an attribute of the element they land on, or it raises.
+      def refuse_unknown!(rest, options, taker)
+        element = element_for(taker) or raise ArgumentError, "#{called(taker)} declares no element; add `element :tag, only: :#{taker}` to #{name}"
+        tags = element.tags | [ (options[element.option]&.to_s if element.option) ].compact
+        rest.each_key do |key|
+          raise ArgumentError, unknown_message(key, rest[key], taker, tags) unless attribute?(key, taker, tags)
+        end
+        rest
+      end
+
+      def unknown_message(key, value, taker, tags)
+        owners = (helpers - [ taker.to_sym ]).select { |helper| options_for(helper).any? { it.name == key } }
+        return "#{called(taker)} has no #{key}: option; #{owners.join(' and ')} #{owners.one? ? 'takes' : 'take'} it" if owners.any?
+
+        meant = suggestions(key, value, taker)
+        return "#{called(taker)} has no #{key}: option; did you mean #{meant.join(' or ')}?" if meant.any?
+
+        parts = options_for(taker).map(&:name).grep(/_attributes\z/).map { "#{it}:" }
+        "#{called(taker)} has no #{key}: option, and #{key} is no attribute of #{tags.map { "<#{it}>" }.join(' or ')}; pass it as data: or aria:#{", or in #{parts.join(' or ')}" if parts.any?}"
+      end
+
+      # The declared options key likely meant: a part's attributes (bar: { } for bar_attributes:),
+      # one whose values hold the value given (variant: :primary on a badge is tone: :primary), one
+      # of the same vocabulary (active: for pressed:), the ARIA state of that name (pressed: on a
+      # button is aria: { pressed: }), or one spelled close to it.
+      def suggestions(key, value, taker)
+        declared = options_for(taker)
+        part = declared.find { it.name == :"#{key}_attributes" }
+        return [ "#{part.name}:" ] if part && value.is_a?(Hash)
+        if value.is_a?(Symbol) || value.is_a?(String)
+          by_value = declared.select { |option| option.values && !option.flag? && option.values.include?(value.to_sym) }
+          return by_value.map { "#{it.name}: #{value.to_sym.inspect}" } if by_value.any?
+        end
+        names = declared.map(&:name)
+        synonyms = Html::VOCABULARY.select { it.include?(key) }.flatten & names
+        return synonyms.map { "#{it}:" } if synonyms.any?
+        return [ "aria: { #{key}: #{value.inspect} }" ] if Html::ARIA.include?(key.to_s)
+
+        DidYouMean::SpellChecker.new(dictionary: names).correct(key).map { "#{it}:" }
+      end
+
+      # How an error names what was called: lc_button, or a part as lc_nav_list's link.
+      def called(taker) = helpers.include?(taker.to_sym) ? taker.to_s : "#{helpers.first}'s #{taker}"
+
+      def option_reference(option)
+        {
+          name: option.name.to_s, doc: option.doc, flag: option.flag?, required: option.required,
+          default: (Html.plain(option.default.respond_to?(:call) ? I18n.with_locale(:en) { option.default.call } : option.default) unless option.required),
+          values: (option.values.map { Html.plain(it) } unless option.values.nil? || option.flag?),
+          only: option.only.map(&:to_s).sort
+        }
+      end
+
+      def retired_reference(retired) = { name: retired.name.to_s, value: Html.plain(retired.value), instead: retired.instead }
+
+    # The HTML attributes a keyword no option takes may be: the global ones (the HTML standard's,
+    # ARIA's role and the event handlers), those of the elements the kit renders, data: and aria:
+    # hashes, and any name with a hyphen, a custom attribute or data-*/aria-* written out.
+    module Html
+      GLOBAL = %w[
+        accesskey autocapitalize autocorrect autofocus class contenteditable dir draggable enterkeyhint exportparts hidden id inert
+        inputmode is itemid itemprop itemref itemscope itemtype lang nonce part popover role slot spellcheck style tabindex title
+        translate writingsuggestions
+      ].freeze
+      EVENTS = %w[
+        abort afterprint animationcancel animationend animationiteration animationstart auxclick beforeinput beforematch beforeprint
+        beforetoggle beforeunload blur cancel canplay canplaythrough change click close command contextlost contextmenu
+        contextrestored copy cuechange cut dblclick drag dragend dragenter dragleave dragover dragstart drop durationchange emptied
+        ended error focus focusin focusout formdata gotpointercapture hashchange input invalid keydown keypress keyup languagechange
+        load loadeddata loadedmetadata loadstart lostpointercapture message messageerror mousedown mouseenter mouseleave mousemove
+        mouseout mouseover mouseup offline online pagehide pagereveal pageshow pageswap paste pause play playing pointercancel
+        pointerdown pointerenter pointerleave pointermove pointerout pointerover pointerup popstate progress ratechange
+        rejectionhandled reset resize scroll scrollend securitypolicyviolation seeked seeking select selectionchange selectstart
+        slotchange stalled storage submit suspend timeupdate toggle touchcancel touchend touchmove touchstart transitioncancel
+        transitionend transitionrun transitionstart unhandledrejection unload volumechange waiting wheel
+      ].map { "on#{it}" }.freeze
+      # Each element the kit renders, with its own attributes beyond the global ones.
+      ELEMENTS = {
+        "a" => %w[download href hreflang ping referrerpolicy rel target type],
+        "button" => %w[command commandfor disabled form formaction formenctype formmethod formnovalidate formtarget name popovertarget popovertargetaction type value],
+        "details" => %w[name open],
+        "dialog" => %w[closedby open],
+        "fieldset" => %w[disabled form name],
+        "form" => %w[accept-charset action autocomplete enctype method name novalidate rel target],
+        "img" => %w[alt crossorigin decoding fetchpriority height ismap loading referrerpolicy sizes src srcset usemap width],
+        "input" => %w[
+          accept alt autocomplete checked dirname disabled form formaction formenctype formmethod formnovalidate formtarget height list max
+          maxlength min minlength multiple name pattern placeholder popovertarget popovertargetaction readonly required size src step type value width
+        ],
+        "label" => %w[for],
+        "li" => %w[value],
+        "meta" => %w[charset content http-equiv media name],
+        "meter" => %w[high low max min optimum value],
+        "ol" => %w[reversed start type],
+        "output" => %w[for form name],
+        "progress" => %w[max value],
+        "script" => %w[async blocking crossorigin defer fetchpriority integrity nomodule referrerpolicy src type],
+        "select" => %w[autocomplete disabled form multiple name required size],
+        "svg" => %w[fill focusable height preserveaspectratio stroke viewbox width xmlns],
+        "td" => %w[colspan headers rowspan],
+        "textarea" => %w[autocomplete cols dirname disabled form maxlength minlength name placeholder readonly required rows wrap],
+        "th" => %w[abbr colspan headers rowspan scope],
+        "time" => %w[datetime],
+        "turbo-frame" => %w[autoscroll busy complete disabled loading recurse refresh src target],
+        **%w[aside div dl footer h1 h2 h3 h4 h5 h6 header hr kbd main nav p section span summary table ul].to_h { [ it, [] ] }
+      }.transform_values { |names| names.to_set.freeze }.freeze
+      # The Rails helpers a kit element is rendered through, with the options of theirs it passes on.
+      VIA = {
+        "button_to" => %w[authenticity_token form_class method params],
+        "form_with" => %w[authenticity_token format index local model multipart namespace scope skip_default_ids skip_enforcing_utf8 url]
+      }.transform_values { |names| names.to_set.freeze }.freeze
+      ANY = (GLOBAL + EVENTS + %w[data aria]).to_set.freeze
+      # WAI-ARIA's states and properties, each written aria-<name>.
+      ARIA = %w[
+        activedescendant atomic autocomplete braillelabel brailleroledescription busy checked colcount colindex colindextext colspan controls
+        current describedby description details disabled errormessage expanded flowto haspopup hidden invalid keyshortcuts label labelledby
+        level live modal multiline multiselectable orientation owns placeholder posinset pressed readonly relevant required roledescription
+        rowcount rowindex rowindextext rowspan selected setsize sort valuemax valuemin valuenow valuetext
+      ].to_set.freeze
+      # Names that mean one thing, the kit's among them; a keyword of one suggests the helper's
+      # option of another.
+      VOCABULARY = [
+        %i[variant kind look appearance type],
+        %i[tone color colour intent status],
+        %i[size scale],
+        %i[shape rounded round pill circle],
+        %i[pressed current selected checked active on toggled],
+        %i[busy loading pending],
+        %i[block full_width fullwidth wide fluid stretch],
+        %i[orientation layout direction vertical horizontal],
+        %i[side placement position],
+        %i[align alignment justify],
+        %i[hint help description subtitle caption detail],
+        %i[label text name aria_label],
+        %i[dismissible closable],
+        %i[icon leading_icon icon_name],
+        %i[href url link path to],
+        %i[open expanded],
+        %i[tooltip tip],
+        %i[padding padded inset]
+      ].freeze
+
+      # Whether key is an attribute of one of tags, or an option of a Rails helper in via.
+      def self.attribute?(key, tags, via = [])
+        name = key.to_s.downcase
+        name.include?("-") || ANY.include?(name) || tags.any? { ELEMENTS[it]&.include?(name) } || via.any? { VIA[it]&.include?(name) }
+      end
+
+      # A value as JSON holds it: a symbol as its name, a class as the kind of value it allows.
+      def self.plain(value)
+        case value
+        when Symbol then value.to_s
+        when Class then { type: { "Numeric" => "number", "ActiveSupport::SafeBuffer" => "html" }.fetch(value.name) { value.name.underscore } }
+        when Range then { min: value.begin, max: value.end }
+        when Hash then value.to_h { |key, inner| [ key.to_s, plain(inner) ] }
+        when Array then value.map { plain(it) }
+        when nil, true, false, Numeric, String then value
+        else value.to_s
+        end
+      end
+    end
   end
 end

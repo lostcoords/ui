@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-app-header], slots: %w[app-header app-header-actions app-header-bar app-header-glass app-header-start],
       variables: %w[--lc-app-header-scrolled --lc-sticky-offset]
+    element :header
     option :glass, "The scrolled bar's glass: thick for a bar as wide as the page, bar for one narrower, which reads as a floating pill", %i[thick bar]
     option :bar_attributes, "Attributes for the bar, such as a max width", default: {}
     option :transition_name, "Names it for a view transition while one runs, so it stays put as the page changes; a named element is a backdrop root, so the name applies only then"

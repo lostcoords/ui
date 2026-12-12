@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module RowLink
     extend Component
     component classes: %w[lc-row-link lc-row-link--bleed], slots: %w[row-link]
+    element :a, :button, option: :as
     argument :href, "Where it goes; without one it is a button"
     option :current, "On a link: true marks the chosen one of its set (aria-current=\"true\"), :page the page the reader is on", [ false, true, :page ]
     option :pressed, "On a button: true or false makes it a toggle; pass false to the other rows of the set, and leave it out on a row that only opens something", [ true, false ], default: nil

@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Link
     extend Component
     component classes: %w[lc-link lc-link--muted lc-link--primary lc-link--stretch], slots: %w[link]
+    element :a
     argument :content, "Its text; or pass a block"
     argument :url, "Where it goes; with a block it is the first argument"
     option :tone, "Its colour: the text's own, muted or primary", %i[inherit muted primary]

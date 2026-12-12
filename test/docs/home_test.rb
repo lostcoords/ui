@@ -100,6 +100,46 @@ class HomeTest < ActionDispatch::IntegrationTest
     KitComponents.all.each { |component| assert_includes response.body, component.signature }
   end
 
+  test "api.json describes each helper's options, removed options and element as plain, sorted data" do
+    get "/api.json"
+
+    reference = JSON.parse(response.body)
+    components = reference.fetch("components").index_by { it["name"] }
+    option_keys = %w[name doc flag required default values only]
+    components.each do |name, component|
+      declared = Lostcoords::Ui::Component.for(name)
+      assert_equal declared.options_for(name).map(&:name).map(&:to_s).sort, component.fetch("options").map { it["name"] }, "#{name}'s options"
+      component.fetch("options").each { |option| assert_equal option_keys, option.keys, "#{name} #{option['name']}" }
+      assert_equal declared.removals.size, component.fetch("removed").size
+      assert component.key?("deprecated")
+      if Lostcoords::Ui::Helpers.instance_method(name).parameters.any? { |kind, _| kind == :keyrest }
+        assert_equal %w[tags option via], component.fetch("element").keys, "#{name} names where its attributes land"
+        assert component.dig("element", "tags").all? { reference.dig("html_attributes", "elements").key?(it) }
+      end
+      (component["parts"] || []).each { |part| assert_equal %w[name signature element options], part.keys }
+    end
+    structured = components.values.map { it.slice("element", "options", "removed", "deprecated") }.to_json
+    refute_match(/#<|:\w+=>|=> |\A:\w/, structured, "no Ruby inspect strings")
+
+    button = components.fetch("lc_button_to")
+    assert_equal({ "tags" => %w[button], "option" => nil, "via" => %w[button_to] }, button["element"])
+    size = button["options"].find { it["name"] == "size" }
+    assert_equal({ "name" => "size", "doc" => "Height and padding", "flag" => false, "required" => false, "default" => "md", "values" => %w[sm md lg], "only" => [] }, size)
+    assert_includes button["removed"], { "name" => "variant", "value" => "destructive", "instead" => "use tone: :destructive", "removed_in" => "0.18.0" }
+    assert_equal({ "tags" => %w[div], "option" => "as", "via" => [] }, components.dig("lc_stack", "element"))
+    link = components.dig("lc_nav_list", "parts").find { it["name"] == "nav.link" }
+    assert_equal %w[a], link.dig("element", "tags")
+    assert_includes link["options"].map { it["name"] }, "current"
+
+    html = reference.fetch("html_attributes")
+    assert_includes html.fetch("global"), "class"
+    assert_includes html.fetch("global"), "data"
+    assert_includes html.fetch("event_handlers"), "onclick"
+    assert_includes html.dig("elements", "button"), "formaction"
+    assert_includes html.dig("via", "button_to"), "method"
+    assert html.fetch("hyphenated")
+  end
+
   test "installation provides a complete starter stylesheet and explains Rails loading" do
     get "/installation.html"
 

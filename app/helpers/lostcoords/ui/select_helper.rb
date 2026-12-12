@@ -2,6 +2,7 @@ module Lostcoords::Ui
   module Select
     extend Component
     component classes: %w[lc-select lc-select--lg lc-select--list lc-select--sm lc-select-group], slots: %w[select select-group select-wrapper]
+    element :select
     argument :choices, "The options, as for options_for_select; or a block renders the <option>s"
     option :name, "The form field's name"
     option :selected, "The chosen value, among choices"

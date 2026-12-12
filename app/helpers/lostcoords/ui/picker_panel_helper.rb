@@ -3,6 +3,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-picker-panel lc-picker-panel--lg lc-picker-option],
       slots: %w[picker-panel picker-body picker-footer picker-search picker-tabs], variables: %w[--lc-picker-panel-width]
+    element :dialog
     option :id, "The dialog's id, which its opener's controller finds it by", required: true
     option :label, "Names the dialog", required: true
     option :size, "Its width from sm up", %i[md lg]
