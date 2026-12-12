@@ -190,9 +190,11 @@ test.describe("docs page layout", () => {
         expect(pageWidth).toBeLessThanOrEqual(width)
       })
 
-      test(`${path} ${width}px: sections share 32px spacing`, async ({ page }) => {
+      // A section is 32px on a phone and 48px from a 1040px screen.
+      const sectionGap = width >= 1040 ? "48px" : "32px"
+      test(`${path} ${width}px: sections share ${sectionGap} spacing`, async ({ page }) => {
         const { gap } = await measure(page, path, width)
-        expect(gap).toBe("32px")
+        expect(gap).toBe(sectionGap)
       })
 
       test(`${path} ${width}px: page title uses the shared text role`, async ({ page }) => {
@@ -314,5 +316,20 @@ test.describe("what the docs search finds", () => {
   test("Helper options find the helper", async ({ page }) => {
     await input(page).fill("icon_position")
     await expect.poll(() => visible(page)).toContain("/components/button#lc_button")
+  })
+})
+
+test.describe("the docs article", () => {
+  test("its prose runs at the reading measure, not the width of the column", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await visit(page, "installation")
+    const widths = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-slot="docs-shell-main"] .lc-section .lc-text')]
+        .filter((text) => !text.closest("[data-example-preview]"))
+        .map((text) => text.getBoundingClientRect().width),
+    )
+    expect(widths.length).toBeGreaterThan(0)
+    // 65ch of 14px text is about 500px; the column is wider than 900px here.
+    expect(Math.max(...widths), JSON.stringify(widths)).toBeLessThan(600)
   })
 })

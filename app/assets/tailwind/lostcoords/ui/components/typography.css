@@ -44,9 +44,6 @@
 
   .lc-text--label {
     @apply text-label;
-
-    /* After the role, whose own weight is lighter. */
-    font-weight: 600;
   }
 
   .lc-text--caption { @apply text-caption; }

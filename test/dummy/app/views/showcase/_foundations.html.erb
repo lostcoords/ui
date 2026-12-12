@@ -10,7 +10,7 @@
         <%= lc_stack gap: :related do %>
           <%= lc_heading "Text roles", size: :subheading, level: 3 %>
           <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <% [ ["Page title", "30 / 36"], ["Section title", "20 / 24"], ["Card title", "18 / 24"], ["Body", "16 / 24"], ["Small", "14 / 20"], ["Caption", "12 / 16"] ].each do |role, value| %>
+            <% [ ["Display", "36 to 48 / 40 to 52"], ["Page title", "30 / 36"], ["Section title", "22 / 28"], ["Card title", "18 / 24"], ["Body", "16 / 24"], ["Small", "14 / 20"], ["Caption", "12 / 16"] ].each do |role, value| %>
               <dt><%= role %></dt><dd class="text-end tabular-nums text-muted-foreground"><%= value %></dd>
             <% end %>
           </dl>
@@ -21,11 +21,11 @@
         <%= lc_stack gap: :related do %>
           <%= lc_heading "Spacing roles", size: :subheading, level: 3 %>
           <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <% [ ["tight", "4"], ["related", "8"], ["heading", "12"], ["content", "16"], ["inset", "20"], ["section", "32"] ].each do |role, value| %>
+            <% [ ["tight", "4"], ["related", "8"], ["heading", "12"], ["content", "16"], ["inset", "20"], ["group", "24"], ["section", "32 to 48"], ["page", "64 to 96"] ].each do |role, value| %>
               <dt><code><%= role %></code></dt><dd class="text-end tabular-nums text-muted-foreground"><%= value %>px</dd>
             <% end %>
           </dl>
-          <%= lc_text "A section leaves 12px below its heading and 16px between its content blocks. Stack sections with gap: :section.", size: :caption, tone: :muted %>
+          <%= lc_text "A section leaves 12px below its heading and 16px between its content blocks. Stack sections with gap: :section, and the regions of a marketing page with gap: :page; gap: :group sits between content and section.", size: :caption, tone: :muted %>
         <% end %>
       <% end %>
     </div>

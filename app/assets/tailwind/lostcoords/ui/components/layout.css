@@ -19,8 +19,10 @@
   .lc-stack--related { gap: --theme(--spacing-related inline); }
   .lc-stack--heading, .lc-inline--heading { gap: --theme(--spacing-heading inline); }
   .lc-inline--content { gap: --theme(--spacing-content inline); }
+  .lc-stack--group, .lc-inline--group { gap: --theme(--spacing-group inline); }
   .lc-stack--inset, .lc-inline--inset { gap: var(--spacing-inset); }
   .lc-stack--section, .lc-inline--section { gap: --theme(--spacing-section inline); }
+  .lc-stack--page, .lc-inline--page { gap: --theme(--spacing-page inline); }
 
   /* The page's measure, centred. Its sides pad with the gutter, or with the safe-area inset where
      that is wider, so content clears a notch in landscape. */

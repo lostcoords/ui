@@ -47,6 +47,12 @@
   --palette-olive-4: #501345;
 }
 
+/* The docs article's own paragraphs read at the kit's reading measure (65ch); a paragraph in an
+   example's preview keeps the width its example gives it. */
+[data-slot="docs-shell-main"] :is(.lc-section, .lc-stack) > p:not([data-example-preview] *) {
+  max-inline-size: var(--container-reading);
+}
+
 html:lang(ja) {
   --font-display: var(--font-japanese);
   --font-sans: var(--font-japanese);

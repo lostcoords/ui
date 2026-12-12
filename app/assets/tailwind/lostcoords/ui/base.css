@@ -27,8 +27,8 @@
   button:where([lang]), input:where([lang]), select:where([lang]), textarea:where([lang]) { font-family: var(--font-sans); }
 
   /* Japanese (W3C JLReq, the Digital Agency's DADS), in a Japanese page or a lang="ja" passage:
-     text tracks 0.02em, paragraphs run at 1.7 and headings at 1.4. One-line UI keeps body's 1.5 or
-     its role's leading. */
+     text tracks 0.02em, paragraphs run at 1.7 and a bare heading (body size) at 1.4; the heading
+     roles ease theirs with size (theme.css). One-line UI keeps body's 1.5 or its role's leading. */
   :where(body):lang(ja), :where([lang]:not(html)):lang(ja) { letter-spacing: 0.02em; }
   button:where([lang]):lang(ja), input:where([lang]):lang(ja), select:where([lang]):lang(ja), textarea:where([lang]):lang(ja) { letter-spacing: 0.02em; }
   :where(p):lang(ja) { line-height: 1.7; }

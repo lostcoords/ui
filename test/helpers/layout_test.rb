@@ -7,6 +7,8 @@ module Lostcoords::Ui
       assert_equal %w[lc-stack lc-stack--section max-w-md], stack["class"].split
       assert_equal "One", stack.at_css("li").text
 
+      assert_equal %w[lc-stack lc-stack--group], fragment(view.lc_stack(gap: :group) { "" }).at_css("div")["class"].split
+      assert_equal %w[lc-inline lc-inline--page], fragment(view.lc_inline(gap: :page) { "" }).at_css("div")["class"].split
       assert_equal "lc-stack", fragment(view.lc_stack { "" }).at_css("div")["class"]
       assert_equal "lc-inline", fragment(view.lc_inline { "" }).at_css("div")["class"]
       assert_equal %w[lc-inline lc-inline--content], fragment(view.lc_inline(gap: :content, as: :nav) { "" }).at_css("nav")["class"].split

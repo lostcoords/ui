@@ -52,7 +52,7 @@ test.describe("foundations page", () => {
           )
         const expected = [
           ["30px", "36px", "0px", "0px"],
-          ["20px", "28px", "0px", "0px"],
+          ["22px", "28px", "0px", "0px"],
           ["18px", "24px", "0px", "0px"],
           ["16px", "24px", "0px", "0px"],
           ["14px", "20px", "0px", "0px"],
@@ -67,9 +67,10 @@ test.describe("foundations page", () => {
         ).toBe(true)
       })
 
-      test(`${label}: section rhythm is 32/12/16px`, async ({ page }) => {
+      // A section is 32px on a phone and grows to 48px by a 1040px screen.
+      test(`${label}: section rhythm is ${width >= 1040 ? 48 : 32}/12/16px`, async ({ page }) => {
         await open(page, width, theme)
-        expect((await section(page)).gaps.join()).toBe("32px,12px,16px")
+        expect((await section(page)).gaps.join()).toBe(`${width >= 1040 ? 48 : 32}px,12px,16px`)
       })
 
       test(`${label}: section heading accommodates a control`, async ({ page }) => {
@@ -88,7 +89,7 @@ test.describe("foundations page", () => {
           expect(["normal", "0px"], JSON.stringify(tracking)).toContain(value)
       })
 
-      test(`${label}: Japanese headings run at 1.4 and text at 1.7 with 0.02em tracking; captions keep their leading`, async ({
+      test(`${label}: Japanese headings ease their leading with size (the title at 1.3) and text runs at 1.7 with 0.02em tracking; captions keep their leading`, async ({
         page,
       }) => {
         await open(page, width, theme)
@@ -103,7 +104,7 @@ test.describe("foundations page", () => {
             }),
           )
         const expected = [
-          ["42px", "0px"],
+          ["39px", "0px"],
           ["27.2px", "0.32px"],
           ["23.8px", "0.28px"],
           ["16px", "0.24px"],
@@ -120,6 +121,8 @@ test.describe("foundations page", () => {
   }
 
   test("Host custom properties adjust spacing and text roles", async ({ page }) => {
+    // A phone, where a section is its smallest: 8 spacing units.
+    await page.setViewportSize({ width: 390, height: 844 })
     await visit(page, "components/foundations")
     const overrides = await page.evaluate(() => {
       const stack = document.querySelector("#example-3 [data-example-preview]").firstElementChild
@@ -176,7 +179,7 @@ test.describe("type and text options", () => {
     await visit(page, "components/foundations")
     const heading = tones(page).locator(".lc-heading--sm-title")
     await page.setViewportSize({ width: 375, height: 800 })
-    expect(await css(heading, "fontSize")).toBe("20px")
+    expect(await css(heading, "fontSize")).toBe("22px")
     await page.setViewportSize({ width: 1024, height: 800 })
     expect(await css(heading, "fontSize")).toBe("30px")
     expect(await css(tones(page).locator(".lc-heading--success"), "color")).not.toBe(
@@ -204,5 +207,77 @@ test.describe("type and text options", () => {
       .first()
       .evaluate((li) => getComputedStyle(li, "::marker").color)
     expect(marker).not.toBe(await css(prose, "color"))
+  })
+})
+
+test.describe("sizing tokens", () => {
+  const measure = (page, value, property = "inline-size") =>
+    page.evaluate(
+      ([value, property]) => {
+        const probe = document.createElement("div")
+        probe.style.setProperty(property, value)
+        document.body.append(probe)
+        const size = getComputedStyle(probe).getPropertyValue(property)
+        probe.remove()
+        return size
+      },
+      [value, property],
+    )
+
+  test("icons are 16px beside text and 20px in rows, on whole pixels", async ({ page }) => {
+    await visit(page, "components/foundations")
+    expect(await measure(page, "var(--spacing-icon)", "width")).toBe("16px")
+    expect(await measure(page, "var(--spacing-icon-lg)", "width")).toBe("20px")
+  })
+
+  test("section spacing grows from 32px to 48px; the group and page steps sit around it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await visit(page, "components/foundations")
+    const phone = await Promise.all(
+      ["group", "section", "page"].map((step) => measure(page, `var(--spacing-${step})`, "width")),
+    )
+    expect(phone).toEqual(["24px", "32px", "64px"])
+    await page.setViewportSize({ width: 1440, height: 800 })
+    const desktop = await Promise.all(
+      ["group", "section", "page"].map((step) => measure(page, `var(--spacing-${step})`, "width")),
+    )
+    expect(desktop).toEqual(["24px", "48px", "96px"])
+  })
+
+  test("display is fluid from 36/40px to 48/52px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await visit(page, "components/foundations")
+    const display = () =>
+      page.evaluate(() => {
+        const probe = document.createElement("p")
+        probe.className = "text-display"
+        document.body.append(probe)
+        const { fontSize, lineHeight } = getComputedStyle(probe)
+        probe.remove()
+        return [fontSize, lineHeight]
+      })
+    expect(await display()).toEqual(["36px", "40px"])
+    await page.setViewportSize({ width: 1440, height: 800 })
+    expect(await display()).toEqual(["48px", "52px"])
+  })
+
+  test("a label is one weight, the role's", async ({ page }) => {
+    await visit(page, "components/foundations")
+    const weight = await page.evaluate(() => {
+      const probe = document.createElement("p")
+      probe.className = "lc-text lc-text--label"
+      document.body.append(probe)
+      const value = [
+        getComputedStyle(probe).fontWeight,
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--text-label--font-weight")
+          .trim(),
+      ]
+      probe.remove()
+      return value
+    })
+    expect(weight).toEqual(["500", "500"])
   })
 })

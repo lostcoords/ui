@@ -31,6 +31,7 @@ test.describe("japanese", () => {
           const style = getComputedStyle(element)
           return {
             what: `${element.tagName.toLowerCase()}.${[...element.classList].filter((name) => name.startsWith("text-")).join(".")}`,
+            size: Number.parseFloat(style.fontSize),
             leading: Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize),
             tracking: style.letterSpacing === "normal" ? 0 : Number.parseFloat(style.letterSpacing),
           }
@@ -53,10 +54,15 @@ test.describe("japanese", () => {
       })
     })
 
-    test("with lang=ja headings run at line-height 1.4 with no negative tracking", async ({
+    // 1.4 up to 22px, 1.3 for 24 to 36px, 1.2 above.
+    const headingLeading = (size) => (size <= 22 ? 1.4 : size <= 36 ? 1.3 : 1.2)
+
+    test("with lang=ja headings ease their line height with size and take no negative tracking", async ({
       page,
     }) => {
-      knownTo("with lang=ja headings run at line-height 1.4 with no negative tracking")
+      knownTo(
+        "with lang=ja headings ease their line height with size and take no negative tracking",
+      )
       await visit(page, "components/foundations")
       const headings = await measure(
         page,
@@ -64,7 +70,8 @@ test.describe("japanese", () => {
       )
       expect(headings.length).toBeGreaterThan(0)
       const wrong = headings.filter(
-        (heading) => !near(heading.leading, 1.4, 0.005) || heading.tracking < 0,
+        (heading) =>
+          !near(heading.leading, headingLeading(heading.size), 0.005) || heading.tracking < 0,
       )
       expect(wrong).toEqual([])
     })
