@@ -25,8 +25,8 @@
     white-space: nowrap;
     cursor: pointer;
     transition-property: background-color, border-color, color, box-shadow;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     @apply text-label lc-press-fill lc-target;
 
@@ -46,7 +46,7 @@
       block-size: --spacing(4);
       margin-inline-start: auto;
 
-      @variant motion-safe { transition: rotate var(--lc-motion-quick); }
+      @variant motion-safe { transition: rotate var(--lc-duration-enter-sm) var(--lc-ease-standard); }
     }
 
     &[aria-expanded="true"] > [data-icon="inline-end"] { rotate: 180deg; }

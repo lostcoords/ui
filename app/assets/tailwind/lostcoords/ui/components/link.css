@@ -8,15 +8,15 @@
     text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
     text-underline-offset: var(--spacing);
     transition-property: color, text-decoration-color;
-    transition-duration: var(--lc-motion-quick);
+    transition-duration: var(--lc-duration-hover-out);
 
-    &:hover { text-decoration-color: currentcolor; }
+    &:hover { text-decoration-color: currentcolor; transition-duration: 0s; }
   }
 
   .lc-link--muted {
     color: var(--muted-foreground);
 
-    &:hover { color: var(--foreground); }
+    &:hover { color: var(--foreground); transition-duration: 0s; }
   }
 
   .lc-link--primary { color: var(--primary); }
@@ -56,12 +56,13 @@
 
   .lc-card:has(.lc-link--stretch) {
     transition-property: background-color, box-shadow, translate;
-    transition-duration: var(--lc-motion-control);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     &:hover {
       background: var(--accent);
       box-shadow: var(--lc-shadow);
+      transition-duration: 0s;
 
       @variant motion-safe { translate: 0 calc(var(--spacing) * -0.5); }
     }

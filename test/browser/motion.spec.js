@@ -7,27 +7,34 @@ test.describe("control motion", () => {
     await visit(page, "components/foundations")
   })
 
-  test("Button movement uses the shared control timing and transitions translate", async ({
+  test("A button is instant in under the pointer and fades out over the hover-out time", async ({
     page,
   }) => {
     const button = movingButton(page)
-    await button.hover()
-    const style = await button.evaluate((node) => {
-      const { transitionProperty, transitionDuration } = getComputedStyle(node)
-      return { transitionProperty, transitionDuration }
-    })
-    expect(style.transitionProperty).toContain("translate")
+    const read = () =>
+      button.evaluate((node) => {
+        const { transitionProperty, transitionDuration } = getComputedStyle(node)
+        return { transitionProperty, transitionDuration }
+      })
+    const resting = await read()
+    expect(resting.transitionProperty).toContain("translate")
     expect(
-      style.transitionDuration.split(", ").every((duration) => near(duration, 0.18, 0.0001)),
-      style.transitionDuration,
+      resting.transitionDuration.split(", ").every((duration) => near(duration, 0.15, 0.0001)),
+      resting.transitionDuration,
+    ).toBe(true)
+
+    await button.hover()
+    const hovered = await read()
+    expect(
+      hovered.transitionDuration.split(", ").every((duration) => near(duration, 0, 0.0001)),
+      hovered.transitionDuration,
     ).toBe(true)
   })
 
   test("Motion timing can be overridden on a container", async ({ page }) => {
     const button = movingButton(page)
-    await button.hover()
     const duration = await button.evaluate((node) => {
-      node.parentElement.style.setProperty("--lc-motion-control", "75ms")
+      node.parentElement.style.setProperty("--lc-duration-hover-out", "75ms")
       return getComputedStyle(node).transitionDuration
     })
     expect(
@@ -195,10 +202,10 @@ test.describe("an app's motion setting", () => {
       page
         .locator("main details.lc-collapsible")
         .first()
-        .evaluate((node) => getComputedStyle(node, "::details-content").transitionDuration)
-    expect(Number.parseFloat(await duration())).toBeGreaterThan(0.1)
+        .evaluate((node) => getComputedStyle(node, "::details-content").transitionProperty)
+    expect(await duration()).toContain("block-size")
     await motion(page, "reduced")
-    expect(Number.parseFloat(await duration())).toBeLessThan(0.001)
+    expect(await duration()).toBe("opacity")
   })
 
   test('data-motion="reduced" shows revealed content in place', async ({ page }) => {
@@ -221,8 +228,8 @@ test.describe("an app's motion setting", () => {
         "--lc-duration-hover-out",
         "--lc-duration-row",
         "--lc-duration-sheet",
-        "--lc-motion-control",
-        "--lc-sheet-duration",
+        "--lc-duration-enter-sm",
+        "--lc-duration-sheet-exit",
       ].map((name) => style.getPropertyValue(name).trim())
     })
     expect(timings).toEqual(["0s", "0s", "0s", "0s", "0s"])

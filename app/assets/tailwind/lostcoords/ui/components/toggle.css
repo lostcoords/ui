@@ -27,9 +27,11 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition-property: background-color, border-color, color, transform;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+
+    /* A chip switches at once, so a row of them never shows two lit; only the press moves. */
+    transition-property: transform;
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     @apply text-label lc-press lc-press-fill lc-target;
 

@@ -17,8 +17,8 @@
     color: var(--foreground);
     cursor: text;
     transition-property: border-color, box-shadow;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     &:has(.lc-tag-input-field:focus-visible) { @apply lc-focus-ring; }
     &:has([data-slot="tag-input-field"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: var(--input); }

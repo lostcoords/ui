@@ -88,13 +88,13 @@
       /* It leaves on a shorter beat than it arrives on: where the browser keeps a closing dialog
          modal for its exit, the page ignores taps until the exit ends. */
       transition:
-        transform var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
-        display var(--lc-sheet-exit-duration) allow-discrete,
-        overlay var(--lc-sheet-exit-duration) allow-discrete;
+        transform var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
+        display var(--lc-duration-sheet-exit) allow-discrete,
+        overlay var(--lc-duration-sheet-exit) allow-discrete;
 
       &[open]:not([data-closing]) {
         transform: none;
-        transition-duration: var(--lc-sheet-duration);
+        transition-duration: var(--lc-duration-sheet);
 
         @starting-style { transform: translateY(var(--_lc-sheet-offscreen)); }
       }
@@ -104,16 +104,16 @@
         backdrop-filter: none;
         opacity: 0;
         transition:
-          opacity var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
-          display var(--lc-sheet-exit-duration) allow-discrete,
-          overlay var(--lc-sheet-exit-duration) allow-discrete;
+          opacity var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
+          display var(--lc-duration-sheet-exit) allow-discrete,
+          overlay var(--lc-duration-sheet-exit) allow-discrete;
       }
 
       &[open]:not([data-closing])::backdrop {
         background: var(--lc-scrim-sheet);
         backdrop-filter: none;
         opacity: 1;
-        transition-duration: var(--lc-sheet-duration);
+        transition-duration: var(--lc-duration-sheet);
 
         @starting-style { opacity: 0; }
       }
@@ -208,15 +208,15 @@
     opacity: 1;
     transform: var(--_lc-drawer-from);
     transition:
-      transform var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
-      opacity var(--lc-sheet-exit-duration) var(--lc-ease-sheet),
-      display var(--lc-sheet-exit-duration) allow-discrete,
-      overlay var(--lc-sheet-exit-duration) allow-discrete;
+      transform var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
+      opacity var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
+      display var(--lc-duration-sheet-exit) allow-discrete,
+      overlay var(--lc-duration-sheet-exit) allow-discrete;
 
     &[open]:not([data-closing]) {
       opacity: 1;
       transform: none;
-      transition-duration: var(--lc-sheet-duration);
+      transition-duration: var(--lc-duration-sheet);
 
       @starting-style { transform: var(--_lc-drawer-from); }
     }
@@ -229,6 +229,7 @@
       --_lc-drawer-travel: 0%;
 
       opacity: 0;
+      transition-property: opacity, display, overlay;
 
       &[open]:not([data-closing]) { @starting-style { opacity: 0; } }
     }
@@ -241,6 +242,7 @@
     --_lc-drawer-travel: 0%;
 
     opacity: 0;
+    transition-property: opacity, display, overlay;
 
     &[open]:not([data-closing]) { @starting-style { opacity: 0; } }
   }

@@ -18,8 +18,8 @@
     background: transparent;
     cursor: pointer;
     transition-property: background-color, border-color;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     &::before {
       content: "";
@@ -28,7 +28,8 @@
       background: var(--primary-foreground);
       mask: var(--_lc-choice-mark) center / contain no-repeat;
       scale: 0;
-      transition: scale var(--lc-motion-quick) var(--lc-ease-out);
+
+      @variant motion-safe { transition: scale var(--lc-duration-enter-sm) var(--lc-ease-spring-subtle); }
     }
 
     &:is(:checked, :indeterminate) {
@@ -96,8 +97,8 @@
     background-position: left center;
     cursor: pointer;
     transition:
-      background-color var(--lc-motion-control) var(--lc-ease-out),
-      background-position var(--lc-motion-control) var(--lc-ease-out);
+      background-color var(--lc-duration-hover-out) var(--lc-ease-standard),
+      background-position var(--lc-duration-hover-out) var(--lc-ease-standard);
 
     &:checked {
       --_lc-switch-track: var(--lc-switch-checked-track, var(--primary));
@@ -194,8 +195,8 @@
     @apply lc-row-press;
 
     transition-property: background-color, border-color;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     & [data-slot="choice-label"] { @apply text-label; }
 

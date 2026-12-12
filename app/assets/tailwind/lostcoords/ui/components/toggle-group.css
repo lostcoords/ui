@@ -47,9 +47,11 @@
       text-decoration: none;
       white-space: nowrap;
       cursor: pointer;
-      transition-property: background-color, color, box-shadow, transform;
-      transition-duration: var(--lc-motion-quick);
-      transition-timing-function: var(--lc-ease-out);
+
+      /* The chosen item changes at once: the one left goes dark as the next lights. Only the press moves. */
+      transition-property: transform;
+      transition-duration: var(--lc-duration-hover-out);
+      transition-timing-function: var(--lc-ease-standard);
 
       @apply text-label lc-press lc-target;
 
@@ -128,7 +130,7 @@
         @variant motion-safe {
           /* exception: inset follows the chosen item through anchor positioning; the thumb is an absolute
              box with no children, so a frame lays out little beyond it. */
-          transition: inset var(--lc-motion-control) var(--lc-ease-out);
+          transition: inset var(--lc-duration-enter-sm) var(--lc-ease-standard);
         }
 
         @media (forced-colors: active) { display: none; }

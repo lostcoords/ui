@@ -79,13 +79,7 @@ module DocsFoundations
     Token.new("Motion", "--lc-ease-standard", nil, "Easing of a move between two places on the screen"),
     Token.new("Motion", "--lc-ease-sheet", nil, "Easing of a sheet moving between rests"),
     Token.new("Motion", "--lc-ease-spring-subtle", nil, "A small overshoot, for a small playful thing such as an icon popping in"),
-    Token.new("Motion", "--lc-press-scale", nil, "How far a pressed icon control shrinks"),
-    Token.new("Motion", "--lc-motion-quick", nil, "Retired: --lc-duration-hover-out"),
-    Token.new("Motion", "--lc-motion-control", nil, "Retired: --lc-duration-enter-sm"),
-    Token.new("Motion", "--lc-motion-feedback", nil, "Retired: --lc-duration-enter-sm"),
-    Token.new("Motion", "--lc-ease-out", nil, "Retired: --lc-ease-standard"),
-    Token.new("Motion", "--lc-sheet-duration", nil, "Retired: --lc-duration-sheet"),
-    Token.new("Motion", "--lc-sheet-exit-duration", nil, "Retired: --lc-duration-sheet-exit")
+    Token.new("Motion", "--lc-press-scale", nil, "How far a pressed icon control shrinks")
   ].freeze
 
   TOKENS = [

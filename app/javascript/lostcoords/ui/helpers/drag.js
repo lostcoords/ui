@@ -145,22 +145,22 @@ export function rubberBand(wanted, { min = -Infinity, max = Infinity, room }) {
   return wanted
 }
 
-// The sheet beat, --lc-sheet-duration, in milliseconds. A released sheet sets its own; pass it to
+// The sheet beat, --lc-duration-sheet, in milliseconds. A released sheet sets its own; pass it to
 // read that beat.
 export function sheetDuration(element = document.documentElement) {
   if (prefersReducedMotion()) return 0
-  const value = getComputedStyle(element).getPropertyValue("--lc-sheet-duration").trim()
+  const value = getComputedStyle(element).getPropertyValue("--lc-duration-sheet").trim()
   return value.endsWith("ms") ? Number.parseFloat(value) : Number.parseFloat(value) * 1000
 }
 
 // UIKit hands a released sheet on at the finger's speed. The sheet curve opens at EASE_START times
 // its average speed, so a beat of EASE_START × distance ÷ speed carries a fling on without a jolt;
-// a slow lift keeps the full beat. Sets --lc-sheet-duration on element, or clears it.
+// a slow lift keeps the full beat. Sets --lc-duration-sheet on element, or clears it.
 export function pace(element, distance, velocity) {
   const full = sheetDuration()
   const speed = Math.abs(velocity)
-  if (!full || !speed) return element.style.removeProperty("--lc-sheet-duration")
+  if (!full || !speed) return element.style.removeProperty("--lc-duration-sheet")
 
   const beat = Math.min(full, Math.max(FASTEST_MS, (EASE_START * Math.abs(distance)) / speed))
-  element.style.setProperty("--lc-sheet-duration", `${Math.round(beat)}ms`)
+  element.style.setProperty("--lc-duration-sheet", `${Math.round(beat)}ms`)
 }

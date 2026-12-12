@@ -29,7 +29,7 @@ module Lostcoords::Ui
   class MotionCheck
     MAX_MS = 400
     # What the guide lets run longer than MAX_MS.
-    LONG_TOKENS = %w[--lc-duration-sheet --lc-duration-sheet-exit --lc-duration-highlight --lc-sheet-duration --lc-sheet-exit-duration].freeze
+    LONG_TOKENS = %w[--lc-duration-sheet --lc-duration-sheet-exit --lc-duration-highlight --lc-duration-sheet --lc-duration-sheet-exit].freeze
     COLOUR_PROPERTIES = %w[color background background-color border-color outline-color fill stroke box-shadow text-decoration-color].freeze
     MOVING_PROPERTIES = %w[translate scale rotate transform height max-height].freeze
     COVERED = { "background" => %w[background background-color], "background-color" => %w[background background-color], "color" => %w[color] }.freeze
@@ -119,7 +119,7 @@ module Lostcoords::Ui
     def findings
       found = []
       @rules.each do |rule|
-        next if @skip_kit && (StylesheetCheck.kit?(rule.at_rules) || kit_reset?(rule))
+        next if @skip_kit && StylesheetCheck.kit?(rule.at_rules)
 
         durations(rule, found)
         curves(rule, found)
@@ -135,9 +135,6 @@ module Lostcoords::Ui
     end
 
     private
-      # The kit's one reset under reduced motion (base.css), which every app's stylesheet has.
-      def kit_reset?(rule) = rule.at_rules.first == "@layer base" && rule.at_rules.any? { |at| at.include?("prefers-reduced-motion") } && rule.selectors == %w[* :before :after]
-
       def finding(kind, rule, detail) = rule.selectors.map { |selector| Finding.new(kind:, selector:, detail:, at_rules: rule.at_rules) }
 
       # Each comma item of a transition or animation, as [raw, resolved] with var() followed.
@@ -260,10 +257,13 @@ module Lostcoords::Ui
         end
       end
 
+      # A rule is instant when it sets a zero duration itself, or a rule of the same selector does: the
+      # minifier splits a colour with a fallback into rules of its own, and the duration stays in one.
       def instant?(rule)
-        duration = rule.declared("transition-duration")&.[](1)
-        duration ||= rule.declared("transition")&.[](1)
-        duration && milliseconds(resolve(duration)).first&.zero?
+        zero = ->(other) { (duration = other.declared("transition-duration")&.[](1) || other.declared("transition")&.[](1)) && milliseconds(resolve(duration)).first&.zero? }
+        return true if zero.(rule)
+
+        @rules.any? { |other| other.at_rules.all? { |at| rule.at_rules.include?(at) } && (rule.selectors - other.selectors).empty? && zero.(other) }
       end
 
       # Whether base is the selector of the element selector styles, without the :hover or :active, with the

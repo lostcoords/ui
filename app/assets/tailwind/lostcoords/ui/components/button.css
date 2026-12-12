@@ -77,8 +77,8 @@
     border-radius: var(--lc-button-radius, --theme(--radius-pill inline));
     white-space: nowrap;
     transition-property: background-color, border-color, color, box-shadow, translate;
-    transition-duration: var(--lc-motion-control);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     @apply text-label;
 
@@ -97,7 +97,7 @@
       content: "";
       position: absolute;
       inset: -1px;
-      transition: translate var(--lc-motion-control) var(--lc-ease-out);
+      transition: translate var(--lc-duration-hover-out) var(--lc-ease-standard);
     }
 
     @variant motion-safe {
@@ -106,6 +106,7 @@
         &:hover::after { translate: 0 calc(var(--spacing) * 0.25); }
         &:active { translate: 0 calc(var(--spacing) * 0.25); }
         &:active::after { translate: 0 calc(var(--spacing) * -0.25); }
+        &:is(:hover, :active), &:is(:hover, :active)::after { transition-duration: 0s; }
       }
     }
   }
@@ -309,7 +310,7 @@
   .lc-button[aria-expanded] > [data-icon="inline-end"] {
     opacity: 0.7;
 
-    @variant motion-safe { transition: rotate var(--lc-motion-quick); }
+    @variant motion-safe { transition: rotate var(--lc-duration-enter-sm) var(--lc-ease-standard); }
   }
 
   .lc-button[aria-expanded="true"] > [data-icon="inline-end"] { rotate: 180deg; }

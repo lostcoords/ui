@@ -160,9 +160,9 @@
 
   .lc-avatar-badge--control {
     cursor: pointer;
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-    &:hover { background: var(--muted); }
+    &:hover { background: var(--muted); transition-duration: 0s; }
   }
 
   @media (forced-colors: active) {

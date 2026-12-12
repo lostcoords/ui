@@ -545,7 +545,7 @@ test.describe("a menu's motion", () => {
     expect(await motion()).toEqual({
       transform: "matrix(0.9, 0, 0, 0.9, 0, -6)",
       duration: "0.05s",
-      ease: "cubic-bezier(0.16, 1, 0.3, 1)",
+      ease: "cubic-bezier(0.3, 0, 0.8, 0.15)",
     })
     await trigger.click()
     await expect(menu).toBeVisible()

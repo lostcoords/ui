@@ -67,7 +67,7 @@
 
       /* exception: the content steps in as the glass fades in, once, on the page's first scroll; the
          inset is 0 unless a host sets it, and then nothing changes to transition. */
-      transition: padding-inline 500ms var(--lc-ease-out);
+      @variant motion-safe { transition: padding-inline var(--lc-duration-row) var(--lc-ease-standard); }
 
       @variant sm {
         --_lc-bar-padding: --spacing(5);
@@ -84,7 +84,7 @@
       z-index: -1;
       opacity: var(--lc-app-header-scrolled);
       pointer-events: none;
-      transition: opacity 300ms var(--lc-ease-out);
+      transition: opacity var(--lc-duration-row) var(--lc-ease-standard);
     }
 
     & [data-slot="app-header-start"] {

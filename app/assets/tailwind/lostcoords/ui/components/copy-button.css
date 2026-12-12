@@ -49,8 +49,8 @@
     &[data-error]::after { content: attr(data-error); }
 
     @variant motion-safe {
-      &[data-lc-copy-swap="a"] { animation: lc-copy-swap-a var(--lc-motion-feedback) var(--lc-ease-out); }
-      &[data-lc-copy-swap="b"] { animation: lc-copy-swap-b var(--lc-motion-feedback) var(--lc-ease-out); }
+      &[data-lc-copy-swap="a"] { animation: lc-copy-swap-a var(--lc-duration-enter-sm) var(--lc-ease-decelerate); }
+      &[data-lc-copy-swap="b"] { animation: lc-copy-swap-b var(--lc-duration-enter-sm) var(--lc-ease-decelerate); }
     }
   }
 

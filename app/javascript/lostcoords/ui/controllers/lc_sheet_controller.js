@@ -13,7 +13,7 @@ const KEYBOARD_FREE = 0.5
 // Fields a tap puts a caret in. A date or time field opens its picker on the tap's click.
 const TEXT_FIELD =
   "textarea, input:is(:not([type]), [type=text], [type=search], [type=email], [type=url], [type=tel], [type=password], [type=number])"
-const TIMING = "var(--lc-sheet-duration) var(--lc-ease-sheet)"
+const TIMING = "var(--lc-duration-sheet) var(--lc-ease-sheet)"
 const DRAWER = ".lc-sheet--start, .lc-sheet--end"
 
 // A modal <dialog> that is a sheet on phones: it sits on the bottom edge at one of its detents,
@@ -150,7 +150,7 @@ export default class extends Controller {
     const detents = this.detents()
     if (detents.length < 2) return
 
-    this.element.style.removeProperty("--lc-sheet-duration")
+    this.element.style.removeProperty("--lc-duration-sheet")
     this.settle(
       detents.find((detent) => detent.large !== this.detent?.large),
       detents,
@@ -202,7 +202,7 @@ export default class extends Controller {
       if (this.settling !== settling) return
       style.transition = ""
       style.willChange = ""
-      style.removeProperty("--lc-sheet-duration")
+      style.removeProperty("--lc-duration-sheet")
     }))
   }
 
@@ -360,7 +360,7 @@ export default class extends Controller {
     style.willChange = ""
     style.blockSize = ""
     style.removeProperty("--_lc-sheet-floor")
-    style.removeProperty("--lc-sheet-duration")
+    style.removeProperty("--lc-duration-sheet")
   }
 
   scrollerFor(target) {

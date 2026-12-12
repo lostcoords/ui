@@ -28,7 +28,7 @@
         border-radius: --theme(--radius-pill inline);
         background: var(--border);
         content: "";
-        transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+        transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
       }
 
       &:last-child::after { content: none; }
@@ -64,8 +64,8 @@
       background: var(--lc-surface, var(--background));
       font-variant-numeric: tabular-nums;
       transition-property: background-color, border-color, color;
-      transition-duration: var(--lc-motion-quick);
-      transition-timing-function: var(--lc-ease-out);
+      transition-duration: var(--lc-duration-hover-out);
+      transition-timing-function: var(--lc-ease-standard);
 
       @apply text-small;
 

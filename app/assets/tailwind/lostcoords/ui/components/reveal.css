@@ -6,8 +6,8 @@
     .lc-reveal {
       @variant motion-safe {
         transition:
-          opacity var(--lc-reveal-duration, 600ms) var(--lc-ease-out-expo),
-          translate var(--lc-reveal-duration, 600ms) var(--lc-ease-out-expo);
+          opacity var(--lc-reveal-duration, var(--lc-duration-row)) var(--lc-ease-decelerate),
+          translate var(--lc-reveal-duration, var(--lc-duration-row)) var(--lc-ease-decelerate);
 
         &:not([data-lc-in-view]) {
           opacity: 0;

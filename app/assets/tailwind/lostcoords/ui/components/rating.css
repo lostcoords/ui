@@ -65,7 +65,7 @@
       block-size: --spacing(6);
       background: var(--_lc-rating-star-fill);
       mask: var(--_lc-rating-star) center / contain no-repeat;
-      transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+      transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
     }
 
     /* Filled up to the checked star. */

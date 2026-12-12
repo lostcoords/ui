@@ -79,29 +79,11 @@
     @apply lc-inline-code;
   }
 
-  /* Under reduced motion animations jump to their end and transitions don't run. A transition's
-     duration goes to 0s, not a hair above it: every element's transition-property is `all` until
-     a rule says otherwise, so any duration at all would start a transition on every property that
-     changes, on every element. */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0s !important;
-      transition-delay: 0s !important;
-    }
-
-    /* A spinner keeps turning: it says the page is working, and a still one reads as a page that
-       has hung. It is one small turn, and only while something loads. A pending button's spinner
-       is its ::after (button.css). */
-    .lc-spinner, .lc-button::after, .lc-icon-button::after {
-      animation-duration: 1s !important;
-      animation-iteration-count: infinite !important;
-    }
-  }
-
-  /* The same under an app's own motion tiers (html[data-motion="reduced"] or "none"), whose rules
-     may stop every animation. Written per selector: an :is() list is tried on every element. */
+  /* A spinner keeps turning under an app's own motion tiers (html[data-motion="reduced"] or "none"),
+     whose rules may stop every animation: it says the page is working, and a still one reads as a
+     page that has hung. It is one small turn, and only while something loads. A pending button's
+     spinner is its ::after (button.css). Written per selector: an :is() list is tried on every
+     element. */
   .lc-spinner:where(html[data-motion="reduced"] *), .lc-spinner:where(html[data-motion="none"] *),
   .lc-button:where(html[data-motion="reduced"] *)::after, .lc-button:where(html[data-motion="none"] *)::after,
   .lc-icon-button:where(html[data-motion="reduced"] *)::after, .lc-icon-button:where(html[data-motion="none"] *)::after {

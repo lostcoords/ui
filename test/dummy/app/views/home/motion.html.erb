@@ -82,8 +82,8 @@
     <%= lc_description_list do |list| %>
       <%= list.item "Drop the movement, keep the fades" do %>Remove translate, scale, rotate, blur and height; keep colour and opacity fades of 100 ms or less. WCAG 2.3.3 counts a change of position or size as motion and excludes colour and opacity (<%= src.(:wcag, "WCAG 2.3.3") %>, level AAA), and web.dev asks for "all non-essential movement" removed (<%= src.(:reduced, "web.dev") %>).<% end %>
       <%= list.item "Put the movement in no-preference" do %>Write the animation inside <code>@media (prefers-reduced-motion: no-preference)</code> (<code>motion-safe:</code> in Tailwind), or add a rule that sets <code>animation: none</code> under <code>reduce</code> (<code>motion-reduce:</code>). A spinner keeps turning: a still one reads as a page that hung.<% end %>
-      <%= list.item "Write no global reset" do %>Don't set <code>animation-duration: 1ms !important</code> on <code>*</code> in your own CSS. web.dev offers it as a bonus for a visitor's own stylesheet, and says it can't stop an animation started with the Web Animations API. It also can't tell a spinner, which must keep turning, from a slide. (It does leave <code>animationend</code> firing; <code>animation: none !important</code> is the one that breaks code waiting for it.) The kit has one such reset in its base layer until its components stop needing it.<% end %>
-      <%= list.item "The app's own setting" do %><code>&lt;html data-motion="reduced"&gt;</code> and <code>data-motion="none"</code> work as the <%= lc_link "Theming guide", theming_path(anchor: "motion") %> says; <code>none</code> sets every duration token to <code>0s</code>, so what a token times happens at once.<% end %>
+      <%= list.item "Write no global reset" do %>Don't set <code>animation-duration: 1ms !important</code> on <code>*</code> in your own CSS. web.dev offers it as a bonus for a visitor's own stylesheet, and says it can't stop an animation started with the Web Animations API. It also can't tell a spinner, which must keep turning, from a slide. (It does leave <code>animationend</code> firing; <code>animation: none !important</code> is the one that breaks code waiting for it.)<% end %>
+      <%= list.item "The app's own setting" do %><code>&lt;html data-motion="reduced"&gt;</code> and <code>data-motion="none"</code> work as the <%= lc_link "Theming guide", theming_path(anchor: "motion") %> says; <code>reduced</code> sets the durations that move or fade to <code>--lc-duration-feedback</code> and <code>none</code> sets every duration token to <code>0s</code>, so what a token times happens at once. The device's own reduced-motion setting is the same as <code>reduced</code>.<% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       Check: <code>reduced_motion</code> fails a keyframe that moves, used outside <code>no-preference</code> and with no rule that stops it. <code>forced_duration</code> fails a <code>1ms !important</code> reset.
@@ -95,9 +95,6 @@
       One set, published as <code>--lc-*</code> variables, which an app overrides on <code>:root</code> or on a container, and <code>data-motion="none"</code> sets to <code>0s</code>. Use them in your own CSS (<code>transition: opacity var(--lc-duration-hover-out) var(--lc-ease-standard)</code>) and in Tailwind (<code>duration-(--lc-duration-row)</code>, <code>ease-(--lc-ease-decelerate)</code>).
     <% end %>
     <%= render "showcase/token_table", tokens: DocsFoundations::TOKENS.select { it.group == "Motion" && !it.controls.start_with?("Retired") }, id: "motion-token-table" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      <code>--lc-motion-quick</code>, <code>--lc-motion-control</code>, <code>--lc-motion-feedback</code>, <code>--lc-ease-out</code>, <code>--lc-sheet-duration</code> and <code>--lc-sheet-exit-duration</code> are the names before this set. Each is now an alias of the token that replaces it, and goes when the kit's own CSS no longer uses it.
-    <% end %>
   <% end %>
 
   <%= lc_section title: "Check it", id: "checks", anchor: true do %>

@@ -97,8 +97,8 @@ Check: `guessed_cap` fails a transition of `max-height`.
 
 - **Drop the movement, keep the fades**: Remove translate, scale, rotate, blur and height; keep colour and opacity fades of 100 ms or less. WCAG 2.3.3 counts a change of position or size as motion and excludes colour and opacity ([WCAG 2.3.3](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html), level AAA), and web.dev asks for "all non-essential movement" removed ([web.dev](https://web.dev/articles/prefers-reduced-motion)).
 - **Put the movement in no-preference**: Write the animation inside `@media (prefers-reduced-motion: no-preference)` (`motion-safe:` in Tailwind), or add a rule that sets `animation: none` under `reduce` (`motion-reduce:`). A spinner keeps turning: a still one reads as a page that hung.
-- **Write no global reset**: Don't set `animation-duration: 1ms !important` on `*` in your own CSS. web.dev offers it as a bonus for a visitor's own stylesheet, and says it can't stop an animation started with the Web Animations API. It also can't tell a spinner, which must keep turning, from a slide. (It does leave `animationend` firing; `animation: none !important` is the one that breaks code waiting for it.) The kit has one such reset in its base layer until its components stop needing it.
-- **The app's own setting**: `<html data-motion="reduced">` and `data-motion="none"` work as the [Theming guide](https://ui.lostcoords.com/theming#motion) says; `none` sets every duration token to `0s`, so what a token times happens at once.
+- **Write no global reset**: Don't set `animation-duration: 1ms !important` on `*` in your own CSS. web.dev offers it as a bonus for a visitor's own stylesheet, and says it can't stop an animation started with the Web Animations API. It also can't tell a spinner, which must keep turning, from a slide. (It does leave `animationend` firing; `animation: none !important` is the one that breaks code waiting for it.)
+- **The app's own setting**: `<html data-motion="reduced">` and `data-motion="none"` work as the [Theming guide](https://ui.lostcoords.com/theming#motion) says; `reduced` sets the durations that move or fade to `--lc-duration-feedback` and `none` sets every duration token to `0s`, so what a token times happens at once. The device's own reduced-motion setting is the same as `reduced`.
 
 Check: `reduced_motion` fails a keyframe that moves, used outside `no-preference` and with no rule that stops it. `forced_duration` fails a `1ms !important` reset.
 
@@ -108,8 +108,6 @@ One set, published as `--lc-*` variables, which an app overrides on `:root` or o
 
 |  |
 |  |
-
-`--lc-motion-quick`, `--lc-motion-control`, `--lc-motion-feedback`, `--lc-ease-out`, `--lc-sheet-duration` and `--lc-sheet-exit-duration` are the names before this set. Each is now an alias of the token that replaces it, and goes when the kit's own CSS no longer uses it.
 
 ## Check it
 

@@ -28,8 +28,8 @@
     line-height: 1;
     cursor: pointer;
     transition:
-      border-color var(--lc-motion-feedback) var(--lc-ease-out),
-      background-color var(--lc-motion-feedback) var(--lc-ease-out);
+      border-color var(--lc-duration-hover-out) var(--lc-ease-standard),
+      background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
     @media (hover: hover) {
       &:hover:not(:has(:checked), [aria-pressed="true"]) { border-color: var(--input); }
@@ -101,6 +101,8 @@
       line-height: 1;
       cursor: pointer;
       @apply lc-row-press;
+
+      transition: none;
 
       &:focus-visible { @apply lc-focus-ring-inset; }
 

@@ -112,7 +112,7 @@
     border-radius: var(--lc-toast-radius, 1.375rem);
     color: var(--lc-toast-ink, var(--foreground));
     pointer-events: auto;
-    transition: opacity var(--lc-motion-control) var(--lc-ease-out), translate var(--lc-motion-control) var(--lc-ease-out), scale var(--lc-motion-control) var(--lc-ease-out);
+    transition: opacity var(--lc-duration-enter-sm) var(--lc-ease-decelerate), translate var(--lc-duration-enter-sm) var(--lc-ease-decelerate), scale var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
 
     @apply text-label;
 
@@ -125,7 +125,14 @@
       translate: 0 --spacing(2);
     }
 
-    &[data-leaving] { opacity: 0; }
+    &[data-leaving] {
+      opacity: 0;
+      transition-duration: var(--lc-duration-exit-sm);
+      transition-timing-function: var(--lc-ease-accelerate);
+    }
+
+    /* It fades in place, without the rise. */
+    @variant motion-reduce { transition-property: opacity; }
 
     & > [data-slot="alert-icon"] {
       flex-shrink: 0;

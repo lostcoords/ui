@@ -21,11 +21,11 @@
     /* exception: inline-size, so a dialog that widens, such as one opening a side panel, slides to its
        new width. It plays only when the width changes, not as the dialog opens. */
     transition:
-      opacity 200ms var(--lc-ease-out-expo),
-      transform 200ms var(--lc-ease-out-expo),
-      inline-size 200ms var(--lc-ease-out-expo),
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
+      opacity var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+      transform var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+      inline-size var(--lc-duration-modal-in) var(--lc-ease-standard),
+      display var(--lc-duration-modal-out) allow-discrete,
+      overlay var(--lc-duration-modal-out) allow-discrete;
 
     @variant sm {
       inline-size: min(var(--lc-dialog-width), calc(100vw - --spacing(8)));
@@ -47,6 +47,8 @@
     &[open]:not([data-closing]) {
       opacity: 1;
       transform: none;
+      transition-duration: var(--lc-duration-modal-in);
+      transition-timing-function: var(--lc-ease-decelerate);
 
       @starting-style {
         opacity: 0;
@@ -60,15 +62,17 @@
       background: transparent;
       backdrop-filter: blur(0);
       transition:
-        background-color 200ms var(--lc-ease-out),
-        backdrop-filter 200ms var(--lc-ease-out),
-        display 200ms allow-discrete,
-        overlay 200ms allow-discrete;
+        background-color var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+        backdrop-filter var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+        display var(--lc-duration-modal-out) allow-discrete,
+        overlay var(--lc-duration-modal-out) allow-discrete;
     }
 
     &[open]:not([data-closing])::backdrop {
       background: var(--lc-scrim);
       backdrop-filter: blur(calc(var(--spacing) * 0.5));
+      transition-duration: var(--lc-duration-modal-in);
+      transition-timing-function: var(--lc-ease-decelerate);
 
       @starting-style {
         background: transparent;
@@ -76,13 +80,13 @@
       }
     }
 
-    /* The dialog still fades; it no longer moves or grows. */
+    /* The dialog still fades; it no longer moves, grows or blurs. */
     @variant motion-reduce {
       --_lc-dialog-from: none;
 
       transition-property: opacity, display, overlay;
 
-      &::backdrop { transition: none; }
+      &::backdrop { transition-property: background-color, display, overlay; }
     }
   }
 

@@ -121,7 +121,7 @@
     background: var(--lc-surface);
     color: var(--card-foreground);
     text-decoration: none;
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
     @variant @xl { padding-inline: var(--spacing-inset); }
   }
@@ -286,7 +286,7 @@
     margin: 0;
     padding: --spacing(2.5) --theme(--spacing-content inline);
     border: 0;
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
     @variant @xl { padding-inline: var(--spacing-inset); }
 
@@ -346,9 +346,9 @@
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     field-sizing: content; /* browser-compat: enhancement */
-    transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-    &:is(:hover, :focus-visible, :active) { background: var(--lc-tile-bg, var(--muted)); }
+    &:is(:hover, :focus-visible, :active) { background: var(--lc-tile-bg, var(--muted)); transition-duration: 0s; }
 
     &::-webkit-calendar-picker-indicator {
       position: absolute;

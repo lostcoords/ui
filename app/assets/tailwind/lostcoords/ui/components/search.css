@@ -29,9 +29,9 @@
     cursor: pointer;
     @apply lc-row-press lc-target;
 
-    transition: background-color var(--lc-motion-control), color var(--lc-motion-control);
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard), color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-    &:is(:hover, :active) { color: var(--foreground); }
+    &:is(:hover, :active) { color: var(--foreground); transition-duration: 0s; }
 
     & > svg {
       flex-shrink: 0;

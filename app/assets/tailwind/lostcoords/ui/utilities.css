@@ -56,6 +56,7 @@
     --_lc-press-ink: var(--lc-button-hover-ink);
 
     background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor)));
+    transition-duration: 0s;
   }
 
   @variant hover {
@@ -63,6 +64,7 @@
       --_lc-press-ink: var(--lc-button-hover-ink);
 
       background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor)));
+      transition-duration: 0s;
     }
   }
 }
@@ -73,12 +75,13 @@
    fill) matches. A label around a disabled control is disabled too. The rule weighs no more than a
    class and a state, so the chosen item's fill, written after it, still wins. */
 @utility lc-row-press {
-  transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+  transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
   &:where(:not(:disabled, [aria-disabled="true"], label:has(:disabled))):active {
     --lc-surface: var(--lc-row-hover-bg, var(--accent));
 
     background: var(--lc-surface);
+    transition-duration: 0s;
   }
 
   @variant hover {
@@ -86,6 +89,7 @@
       --lc-surface: var(--lc-row-hover-bg, var(--accent));
 
       background: var(--lc-surface);
+      transition-duration: 0s;
     }
   }
 }

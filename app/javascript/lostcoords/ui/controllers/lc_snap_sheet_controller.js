@@ -85,7 +85,7 @@ export default class extends Controller {
       if (!isDrawnAsSheet(this.element) || (from && !from.includes(this.snap))) return
     }
 
-    this.element.style.removeProperty("--lc-sheet-duration")
+    this.element.style.removeProperty("--lc-duration-sheet")
     this.place(snap)
   }
 
@@ -118,7 +118,7 @@ export default class extends Controller {
     if (event.target !== this.element || event.propertyName !== "transform") return
     this.slides = Math.max(0, this.slides + (event.type === "transitionrun" ? 1 : -1))
     if (this.slides > 0) return
-    this.element.style.removeProperty("--lc-sheet-duration")
+    this.element.style.removeProperty("--lc-duration-sheet")
     this.element.style.removeProperty("--_lc-snap-sheet-from")
   }
 
@@ -153,7 +153,7 @@ export default class extends Controller {
     const visible = height - this.slid()
     for (const probe of probes) probe.remove()
 
-    element.style.removeProperty("--lc-sheet-duration")
+    element.style.removeProperty("--lc-duration-sheet")
     element.style.transition = "none"
     Object.assign(this.drag, { rests, height, visible, moved: true })
   }

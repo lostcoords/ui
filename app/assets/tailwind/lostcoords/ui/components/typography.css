@@ -94,10 +94,10 @@
       margin-inline-start: 0.4em;
       color: var(--muted-foreground);
       opacity: 0;
-      transition: opacity var(--lc-motion-quick) ease;
+      transition: opacity var(--lc-duration-hover-out) var(--lc-ease-standard);
     }
 
-    &:is(:hover, :focus-visible)::after { opacity: 1; }
+    &:is(:hover, :focus-visible)::after { opacity: 1; transition-duration: 0s; }
   }
 
   /* The type roles read --tw-tracking first, so this wins over their tracking. Japanese headings

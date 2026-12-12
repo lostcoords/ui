@@ -22,8 +22,8 @@
     text-align: center;
     cursor: pointer;
     transition-property: background-color, border-color, box-shadow;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     @variant sm { padding: --spacing(6); }
 
@@ -78,6 +78,7 @@
       border-color: var(--primary);
       background: var(--accent);
       box-shadow: var(--lc-shadow-sm);
+      transition-duration: 0s;
     }
 
     &:has(:focus-visible) { @apply lc-focus-ring; }

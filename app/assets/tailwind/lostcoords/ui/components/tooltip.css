@@ -25,9 +25,9 @@
     text-align: center;
     opacity: 0;
     transition:
-      opacity var(--lc-motion-quick) var(--lc-ease-out),
-      display var(--lc-motion-quick) allow-discrete,
-      overlay var(--lc-motion-quick) allow-discrete;
+      opacity var(--lc-duration-exit-sm) var(--lc-ease-accelerate),
+      display var(--lc-duration-exit-sm) allow-discrete,
+      overlay var(--lc-duration-exit-sm) allow-discrete;
 
     @apply text-caption;
 
@@ -44,6 +44,8 @@
     /* It waits a moment before it shows, and leaves at once. */
     &:popover-open:not([data-closing]) {
       opacity: 1;
+      transition-duration: var(--lc-duration-enter-sm);
+      transition-timing-function: var(--lc-ease-decelerate);
       transition-delay: 300ms;
 
       @starting-style { opacity: 0; }

@@ -21,8 +21,8 @@
     font-size: var(--lc-field-font-size, 1rem);
     line-height: 1.5;
     transition-property: border-color, box-shadow, background-color;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     &::placeholder { color: var(--muted-foreground); }
   }
@@ -241,7 +241,7 @@
       border-radius: --theme(--radius-sm inline);
       cursor: pointer;
       opacity: 0.6;
-      transition: opacity var(--lc-motion-quick) var(--lc-ease-out);
+      transition: opacity var(--lc-duration-hover-out) var(--lc-ease-standard);
     }
 
     &::-webkit-calendar-picker-indicator:hover { opacity: 1; }

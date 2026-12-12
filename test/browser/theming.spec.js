@@ -423,7 +423,7 @@ test.describe("theming guide", () => {
           font: style.fontFamily,
           radius: getComputedStyle(document.querySelector("[data-default-card]")).borderRadius,
           shadow: root.getPropertyValue("--lc-shadow").trim(),
-          duration: root.getPropertyValue("--lc-sheet-duration").trim(),
+          duration: root.getPropertyValue("--lc-duration-sheet").trim(),
         }
       })
     }
@@ -461,7 +461,7 @@ test.describe("theming guide", () => {
     test(`${theme}: sheet motion has a default duration`, async ({ page }) => {
       const { values } = await stage(page)
       const { duration } = await values(theme)
-      expect(Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000), duration).toBe(500)
+      expect(Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000), duration).toBe(420)
     })
 
     test(`${theme}: system font needs no font download`, async ({ page }) => {

@@ -240,9 +240,9 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | Menu and popover |  |  |
 | `--lc-panel-distance` | `0.25rem` | How far a menu or popover travels toward its trigger as it opens; it comes from the side it opens on |
 | `--lc-panel-scale` | `0.98` | The size a menu or popover grows from as it opens |
-| `--lc-panel-duration` | `var(--lc-motion-feedback)` | How long a menu or popover takes to open |
-| `--lc-panel-ease` | `var(--lc-ease-out-expo)` | The easing of its opening, such as a spring |
-| `--lc-panel-exit-duration` | `var(--lc-motion-feedback)` | How long it takes to close |
+| `--lc-panel-duration` | `var(--lc-duration-enter-sm)` | How long a menu or popover takes to open |
+| `--lc-panel-ease` | `var(--lc-ease-decelerate)` | The easing of its opening, such as a spring |
+| `--lc-panel-exit-duration` | `var(--lc-duration-exit-sm)` | How long it takes to close |
 | Progress and meter |  |  |
 | `--lc-progress-fill` | `var(--primary)` | Fill of a progress bar with the default tone |
 | `--lc-progress-track` | `a 12% text tint` | Track behind a progress bar or a meter |

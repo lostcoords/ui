@@ -11,8 +11,8 @@
     padding: 0;
     border-radius: var(--lc-button-radius, --theme(--radius-pill inline));
     transition-property: background-color, color, transform;
-    transition-duration: var(--lc-motion-quick);
-    transition-timing-function: var(--lc-ease-out);
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
 
     @apply lc-press;
 
@@ -82,7 +82,7 @@
 
     @variant motion-safe {
       & svg {
-        transition: scale var(--lc-motion-control) var(--lc-ease-out-expo);
+        transition: scale var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
       }
 
       &:is(:focus-visible, [aria-expanded="true"]) svg { scale: 1.25; }

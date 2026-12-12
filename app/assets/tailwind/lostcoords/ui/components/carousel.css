@@ -88,8 +88,8 @@
       border-radius: inherit;
       background: var(--input);
       transition-property: background-color, scale;
-      transition-duration: var(--lc-motion-quick);
-      transition-timing-function: var(--lc-ease-out);
+      transition-duration: var(--lc-duration-hover-out);
+      transition-timing-function: var(--lc-ease-standard);
     }
 
     &:hover::after { background: var(--muted-foreground); }

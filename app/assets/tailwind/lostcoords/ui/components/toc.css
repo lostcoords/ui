@@ -21,7 +21,7 @@
       padding-inline-start: --theme(--spacing-content inline);
       color: var(--muted-foreground);
       text-decoration: none;
-      transition: color var(--lc-motion-quick) var(--lc-ease-out);
+      transition: none;
 
       @apply text-small;
 
@@ -68,7 +68,7 @@
 
         /* exception: inline-size takes the current link's width, as the vertical bar's block-size
            takes its height; the indicator is an absolute box with no children. */
-        transition: translate 300ms var(--lc-ease-out-expo), inline-size 300ms var(--lc-ease-out-expo), opacity 300ms var(--lc-ease-out-expo);
+        transition: translate var(--lc-duration-row) var(--lc-ease-standard), inline-size var(--lc-duration-row) var(--lc-ease-standard), opacity var(--lc-duration-row) var(--lc-ease-standard);
 
         @variant motion-reduce { transition: none; }
       }
@@ -87,7 +87,7 @@
 
       /* exception: block-size takes the current link's height; the indicator is an absolute box with no
          children, so a frame lays out little beyond it. */
-      transition: translate 300ms var(--lc-ease-out-expo), block-size 300ms var(--lc-ease-out-expo), opacity 300ms var(--lc-ease-out-expo);
+      transition: translate var(--lc-duration-row) var(--lc-ease-standard), block-size var(--lc-duration-row) var(--lc-ease-standard), opacity var(--lc-duration-row) var(--lc-ease-standard);
 
       @apply lc-selected-mark;
 

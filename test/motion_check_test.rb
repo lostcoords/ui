@@ -87,62 +87,10 @@ module Lostcoords::Ui
       end
     end
 
-    MOVE = "B14 moves this onto the tokens".freeze
-
-    # The kit's own stylesheet, until B14 moves its transitions onto the tokens: each finding it still
-    # has is allowed with the reason, so B14 has the list to clear and no new one can arrive.
-    KIT_ALLOWED = {
-      "long_duration:.lc-app-header>[data-slot=app-header-bar]" => MOVE,
-      "hover_fade_in:.lc-avatar-badge--control:hover" => MOVE,
-      "hover_fade_in:.lc-choice--card:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-choice--card:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "long_duration:.lc-collapsible::details-content" => MOVE,
-      "literal_duration:.lc-collapsible[data-closing]::details-content" => MOVE,
-      "literal_duration:.lc-dialog" => MOVE,
-      "literal_duration:.lc-dialog::backdrop" => MOVE,
-      "hover_fade_in:.lc-picker-option:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-picker-option:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in:[data-slot=emoji-picker-grid]>button:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:[data-slot=emoji-picker-grid]>button:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in:.lc-search-trigger:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-search-trigger:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in:.lc-search-trigger:is(:hover,:active)" => MOVE,
-      "literal_duration:[data-slot=dock-actions]" => MOVE,
-      "long_duration::popover-open:not([data-closing])>[data-slot=dock-action]" => MOVE,
-      "literal_duration::popover-open:not([data-closing])>[data-slot=dock-action]" => MOVE,
-      "hover_fade_in:.lc-button:not(:disabled,[aria-disabled=true]):active" => MOVE,
-      "hover_fade_in:.lc-button:hover:not(:disabled,[aria-disabled=true])" => MOVE,
-      "hover_fade_in:.lc-icon-button:not(:disabled,[aria-disabled=true]):active" => MOVE,
-      "hover_fade_in:.lc-icon-button:hover:not(:disabled,[aria-disabled=true])" => MOVE,
-      "hover_fade_in:.lc-select-trigger:not(:disabled,[aria-disabled=true]):active" => MOVE,
-      "hover_fade_in:.lc-select-trigger:hover:not(:disabled,[aria-disabled=true])" => MOVE,
-      "hover_fade_in:.lc-toggle:not(:disabled,[aria-disabled=true]):active" => MOVE,
-      "hover_fade_in:.lc-toggle:hover:not(:disabled,[aria-disabled=true])" => MOVE,
-      "hover_fade_in:.lc-file-drop:is(:hover,[data-dragging]):not(:has(:disabled))" => MOVE,
-      "hover_fade_in:.lc-list-row:is(a,:has(.lc-link--stretch)):where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-list-row:is(a,:has(.lc-link--stretch)):hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in::is(button,summary).lc-list-item:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in::is(button,summary).lc-list-item:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in:.lc-list-choice:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-list-choice:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in:.lc-list-field .lc-input--plain:is([type=date],[type=time]):is(:hover,:focus-visible,:active)" => MOVE,
-      "hover_fade_in:.lc-row-link:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-row-link:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in:.lc-pager:not(.lc-pager--icons)>a:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-pager:not(.lc-pager--icons)>a:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "hover_fade_in:.lc-menu-item:where(:not(:disabled,[aria-disabled=true],label:has(:disabled))):active" => MOVE,
-      "hover_fade_in:.lc-menu-item:hover:where(:not(:disabled,[aria-disabled=true],label:has(:disabled)))" => MOVE,
-      "long_duration:.lc-reveal:where(html:not([data-motion=none],[data-motion=reduced]) *)" => MOVE,
-      "hover_fade_in:.lc-card:has(.lc-link--stretch):hover" => MOVE,
-      "forced_duration:*" => MOVE,
-      "forced_duration::before" => MOVE,
-      "forced_duration::after" => MOVE
-    }.freeze
-
-    test "the kit's own stylesheet has no motion finding that B14 hasn't listed" do
+    test "the kit's own stylesheet has no motion finding" do
       css = build(%(@import "tailwindcss/theme.css" layer(theme);\n@import "#{ENTRY}";))
 
-      assert_equal [], MotionCheck.new(css, allow: KIT_ALLOWED).findings.map(&:to_s)
+      assert_equal [], MotionCheck.new(css).findings.map(&:to_s)
     end
 
     test "the data-motion tiers zero every duration token" do
@@ -152,6 +100,17 @@ module Lostcoords::Ui
 
       assert_operator durations.size, :>=, 11
       assert_equal [], durations.reject { |name| none.match?(/#{Regexp.escape(name)}: 0s;/) }
+    end
+
+    test "reduced motion caps the durations that move or fade at the feedback time" do
+      theme = Lostcoords::Ui::Engine.root.join("app/assets/tailwind/lostcoords/ui/theme.css").read
+      reduced = theme[/prefers-reduced-motion: reduce\) \{\s*:root \{(.*?)\}/m, 1]
+      tier = theme[/html\[data-motion="reduced"\] \{(.*?)\}/m, 1]
+      names = %w[hover-out enter-sm exit-sm row modal-in modal-out sheet sheet-exit]
+
+      [ reduced, tier ].each do |block|
+        assert_equal [], names.reject { |name| block.include?("--lc-duration-#{name}: var(--lc-duration-feedback);") }
+      end
     end
 
     private

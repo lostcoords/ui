@@ -39,9 +39,9 @@
       0 0 0 var(--lc-card-edge-width, 0) var(--lc-card-edge, var(--border)),
       var(--lc-card-shadow, 0 0 transparent);
     transition:
-      background-color var(--lc-motion-control) var(--lc-ease-out),
-      box-shadow var(--lc-motion-control) var(--lc-ease-out),
-      translate var(--lc-motion-control) var(--lc-ease-out);
+      background-color var(--lc-duration-hover-out) var(--lc-ease-standard),
+      box-shadow var(--lc-duration-hover-out) var(--lc-ease-standard),
+      translate var(--lc-duration-hover-out) var(--lc-ease-standard);
   }
 
   /* A card in the page's colour, on a muted band: its tiles and fields take the page's fills. */
@@ -60,6 +60,7 @@
     &:is([data-hovered], :hover) {
       --lc-surface: var(--accent);
       --lc-card-shadow: var(--lc-shadow);
+      transition-duration: 0s;
     }
 
     @variant motion-safe {

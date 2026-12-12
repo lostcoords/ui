@@ -5,9 +5,10 @@
    place() sets where it sits and says which side it ended on (data-placed).
 
    Its motion is published: it opens from --lc-panel-distance toward its trigger (1 spacing unit)
-   at --lc-panel-scale (0.98), over --lc-panel-duration with --lc-panel-ease (the feedback time,
-   ease-out-expo), and closes over --lc-panel-exit-duration (the feedback time). Reduced motion
-   still drops the movement; html[data-motion="none"] zeroes the defaults, not a time you set. */
+   at --lc-panel-scale (0.98), over --lc-panel-duration with --lc-panel-ease (--lc-duration-enter-sm,
+   decelerating), and closes over --lc-panel-exit-duration (--lc-duration-exit-sm, accelerating).
+   Reduced motion still drops the movement; html[data-motion="none"] zeroes the defaults, not a
+   time you set. */
 @layer components.lc {
   .lc-panel-host {
     position: relative;
@@ -17,7 +18,7 @@
   .lc-panel {
     --_lc-panel-distance: var(--lc-panel-distance, var(--spacing));
     --_lc-panel-from: translateY(calc(var(--_lc-panel-distance) * -1)) scale(var(--lc-panel-scale, 0.98));
-    --_lc-panel-exit: var(--lc-panel-exit-duration, var(--lc-motion-feedback));
+    --_lc-panel-exit: var(--lc-panel-exit-duration, var(--lc-duration-exit-sm));
 
     position: fixed;
     inset: auto;
@@ -33,8 +34,8 @@
     transform: var(--_lc-panel-from);
     transform-origin: top;
     transition:
-      opacity var(--_lc-panel-exit) var(--lc-ease-out-expo),
-      transform var(--_lc-panel-exit) var(--lc-ease-out-expo),
+      opacity var(--_lc-panel-exit) var(--lc-ease-accelerate),
+      transform var(--_lc-panel-exit) var(--lc-ease-accelerate),
       display var(--_lc-panel-exit) allow-discrete,
       overlay var(--_lc-panel-exit) allow-discrete;
 
@@ -47,8 +48,8 @@
     &:popover-open:not([data-closing]) {
       opacity: 1;
       transform: none;
-      transition-duration: var(--lc-panel-duration, var(--lc-motion-feedback));
-      transition-timing-function: var(--lc-panel-ease, var(--lc-ease-out-expo));
+      transition-duration: var(--lc-panel-duration, var(--lc-duration-enter-sm));
+      transition-timing-function: var(--lc-panel-ease, var(--lc-ease-decelerate));
 
       @starting-style {
         opacity: 0;
@@ -154,6 +155,8 @@
 
     @apply text-label lc-press lc-row-press;
 
+    /* A menu is walked by pointer and keyboard: the item left goes dark as the next one lights. */
+    transition: none;
     --lc-press-scale: 0.98;
 
     &:focus-visible { background: var(--lc-row-hover-bg, var(--accent)); @apply lc-focus-ring-inset; }
@@ -247,8 +250,8 @@
 
       @variant motion-safe {
         transition:
-          background-color var(--lc-motion-control) var(--lc-ease-out),
-          background-position var(--lc-motion-control) var(--lc-ease-out);
+          background-color var(--lc-duration-feedback) var(--lc-ease-standard),
+          background-position var(--lc-duration-feedback) var(--lc-ease-standard);
       }
     }
 

@@ -150,7 +150,9 @@
       border-radius: --theme(--radius-xl inline);
       color: var(--muted-foreground);
       text-decoration: none;
-      transition: color var(--lc-motion-quick) var(--lc-ease-out), background-color var(--lc-motion-quick) var(--lc-ease-out);
+
+      /* The current link changes at once: the one left goes dark as the next lights. */
+      transition: none;
 
       @apply text-label;
 
@@ -191,7 +193,7 @@
 
       /* exception: inset follows the current link through anchor positioning; the indicator is an
          absolute box with no children, so a frame lays out little beyond it. */
-      @variant motion-safe { transition: inset 400ms var(--lc-ease-out-expo); }
+      @variant motion-safe { transition: inset var(--lc-duration-row) var(--lc-ease-standard); }
     }
 
     /* Squircles, except in a dock, whose links are pills. */

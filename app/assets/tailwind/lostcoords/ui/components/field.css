@@ -37,7 +37,7 @@
     display: block;
     color: var(--muted-foreground);
     font-family: var(--font-sans);
-    transition: color var(--lc-motion-quick) var(--lc-ease-out);
+    transition: color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
     @apply text-label;
 

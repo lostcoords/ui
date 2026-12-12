@@ -93,7 +93,7 @@ function openWithHeight(details, state) {
     from,
     details.offsetHeight,
     duration,
-    "--lc-ease-out-expo",
+    "--lc-ease-standard",
   )
   animation.finished.then(
     () => animation.cancel(),
@@ -114,7 +114,7 @@ function close(details, state) {
       details.offsetHeight,
       closedHeight(details),
       duration,
-      "--lc-ease-out",
+      "--lc-ease-accelerate",
     )
   state.closing = setTimeout(() => {
     details.open = false

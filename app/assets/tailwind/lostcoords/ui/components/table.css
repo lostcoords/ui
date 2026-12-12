@@ -94,9 +94,9 @@
     /* Only a row that leads somewhere answers the pointer. A tint, not --accent, so it shows on any
        surface the table sits on. */
     & tbody tr:has(a[href], button) {
-      transition: background-color var(--lc-motion-quick) var(--lc-ease-out);
+      transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-      &:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+      &:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); transition-duration: 0s; }
     }
 
     & caption {
@@ -118,11 +118,11 @@
       color: inherit;
       font-weight: inherit;
       text-decoration: none;
-      transition: color var(--lc-motion-quick) var(--lc-ease-out);
+      transition: color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
       @apply lc-target;
 
-      &:hover { color: var(--foreground); }
+      &:hover { color: var(--foreground); transition-duration: 0s; }
       &:focus-visible { @apply lc-focus-ring-inset; }
 
       & > .lc-icon {
@@ -185,7 +185,7 @@
     padding-inline: --spacing(4) --spacing(1);
     opacity: 1;
     translate: none;
-    transition: opacity var(--lc-motion-quick) var(--lc-ease-out), translate var(--lc-motion-quick) var(--lc-ease-out);
+    transition: opacity var(--lc-duration-enter-sm) var(--lc-ease-decelerate), translate var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
 
     @apply text-small;
 
@@ -193,6 +193,8 @@
       opacity: 0;
       translate: 0 --spacing(2);
     }
+
+    @variant motion-reduce { transition-property: opacity; }
 
     &[hidden] { display: none; }
 

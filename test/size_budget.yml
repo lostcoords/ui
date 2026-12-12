@@ -11,12 +11,13 @@
 tolerance: 0.02
 
 # 0.25 B3 raised bytes to 288500: the file list, thumbnails and upload bar (about 1.2 KB); B1 to 290500:
-# the dialog, sheet and toast placement rules (about 1.5 KB).
+# the dialog, sheet and toast placement rules (about 1.5 KB); B14 from 298000 and 37800 to 306500 bytes and 38200 gzip, with B13's: every
+# transition spells its token, and each hover rule says transition-duration: 0s (about 6.5 KB, 0.3 KB gzip).
 # The kit-only build: theme variables and the kit's layer, minified (0.21.1: 199166 B, 26057 B
 # gzip, 1249 rules, 1508 selectors).
 css:
-  bytes: 298000
-  gzip: 37800
+  bytes: 306500
+  gzip: 38200
   rules: 1840
   selectors: 2210
 

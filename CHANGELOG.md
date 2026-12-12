@@ -25,6 +25,29 @@ found. A breaking release: each renamed option raises with its replacement.
   `data-lc-transition-live` on the map (with its id and `data-turbo-permanent`).
 - Shirabe's `theme`, `poll` and `in_view` controllers → `lc_theme_switcher persist_url:`,
   `data-lc-poll` with `data-lc-poll-visit`, and `data-lc-in-view-motion`.
+- `--lc-motion-quick` → `--lc-duration-hover-out` for a colour or fill that fades, `--lc-duration-enter-sm` for
+  a thing that moves or opens; `--lc-motion-control` → `--lc-duration-enter-sm`; `--lc-motion-feedback` →
+  `--lc-duration-feedback` (100 ms; it was 180); `--lc-ease-out` → `--lc-ease-standard`, or
+  `--lc-ease-decelerate` for an enter and `--lc-ease-accelerate` for an exit; `--lc-sheet-duration` →
+  `--lc-duration-sheet`; `--lc-sheet-exit-duration` → `--lc-duration-sheet-exit`. The old names are
+  gone, so a `var()` of one is invalid and its transition does not run (sagyocafe: `places/_header.html.erb:47`,
+  `:50`, `:74` for `--lc-sheet-duration`, `tokens.css:166`, `places/_sections.html.erb:7`,
+  `places/_save_menu.html.erb:11`, `layouts/map.html.erb:99` and `ui/map_helper.rb:107`, `:141` for `-quick`,
+  `layouts/map.html.erb:145` for `-control`, `tokens.css:16` for `--lc-ease-out`; wariwari: `tokens.css`
+  and `app/*.css` 15 lines of `--lc-ease-out`, `ui/balance_helper.rb:5` for `-quick`,
+  `ui/amount_helper.rb:30` for `-control`; shirabe none).
+- A hover or press fill your own CSS fades in (`transition: background-color …` with a `:hover` that
+  sets one) → add `transition-duration: 0s` to the `:hover` and `:active` rule (`hover:duration-0`);
+  `assert_lc_motion` lists each. A selector written for `transition-duration` on a kit component
+  (`.lc-button`, `.lc-menu-item`, `.lc-nav-list` link) → the component's own timing is now the
+  tokens above, set them rather than the property.
+- Your own animation or transition that relied on the kit's reduced-motion reset (every
+  `animation-duration` forced to `1ms` and every `transition-duration` to `0s` under
+  `prefers-reduced-motion: reduce`) → put its movement in `motion-safe:` or
+  `@media (prefers-reduced-motion: no-preference)`; the reset is gone and `assert_lc_motion` reports
+  a keyframe that moves outside it.
+- A test or stylesheet that reads a kit component's `transition-duration` or `transition-property`
+  (sagyocafe, wariwari and shirabe: none found).
 - `form.avatar_upload` with `class:`, `data:` or `aria:` meant for the file input → put them in
   `input_attributes:` (they now land on the upload's root; `direct_upload: true` still reaches the
   input). sagyocafe's wrapper div in `accounts/_avatar_field` can go, and so can its
@@ -203,9 +226,20 @@ found. A breaking release: each renamed option raises with its replacement.
 - One set of motion tokens: `--lc-duration-instant`, `-feedback`, `-hover-out`, `-enter-sm`,
   `-exit-sm`, `-row`, `-modal-in`, `-modal-out`, `-sheet`, `-sheet-exit` and `-highlight`, and
   `--lc-ease-decelerate`, `-accelerate`, `-standard` and `-spring-subtle` beside `--lc-ease-out-expo`
-  and `--lc-ease-sheet`. `html[data-motion="none"]` sets every duration to `0s`. `--lc-motion-quick`,
-  `-control`, `-feedback`, `--lc-ease-out`, `--lc-sheet-duration` and `--lc-sheet-exit-duration` are
-  aliases of the token that replaces each, until the kit's own CSS moves onto the tokens.
+  and `--lc-ease-sheet`. `html[data-motion="none"]` sets every duration to `0s`.
+- Every transition and animation in the kit is on those tokens: no literal duration, nothing over
+  400 ms but sheets and the highlight. Hover and press fills are instant in and fade out over
+  `--lc-duration-hover-out`; enters decelerate and exits accelerate over a shorter time (dialogs and
+  pickers `-modal-in` and `-modal-out`, panels, tooltips and toasts `-enter-sm` and `-exit-sm`, a
+  collapsible's height `-row`). `--lc-panel-duration`, `--lc-panel-ease` and `--lc-panel-exit-duration`
+  default to the new tokens, and `--lc-reveal-duration` to `--lc-duration-row` (280 ms, not 600).
+- Tabs, toggle groups, toggle chips, nav list and table-of-contents links, menu items, picker
+  options and emoji buttons switch at once, so the one just left is never lit beside the one chosen
+  (wariwari's group tabs kept a 150 ms fade). The sliding indicators and thumb still move.
+- Reduced motion is handled by each component, not a reset on every element: movement (translate,
+  scale, rotate, height, blur) is dropped, and what still fades takes `--lc-duration-feedback`
+  (`html[data-motion="reduced"]` and the device setting set the other durations to it). A spinner
+  keeps turning. The `animation-duration: 1ms !important` rule in the base layer is gone.
 - `assert_lc_motion` and `bin/rails lostcoords_ui:check_motion` (`config.lostcoords_ui.motion_allow`):
   a duration over 400 ms, a duration written as a number, a hover fill that fades in, `linear` or
   `ease-in` on the wrong motion, a keyframe that moves outside `no-preference`, a forced `1ms`

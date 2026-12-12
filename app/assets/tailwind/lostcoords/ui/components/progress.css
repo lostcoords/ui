@@ -157,7 +157,7 @@
     border-radius: inherit;
     background: var(--_lc-gauge-fill);
     pointer-events: none;
-    animation: lc-progress-sweep 1.5s var(--lc-ease-out) infinite;
+    animation: lc-progress-sweep 1.5s var(--lc-ease-standard) infinite;
 
     &:dir(rtl) { animation-name: lc-progress-sweep-rtl; }
 

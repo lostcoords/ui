@@ -26,10 +26,10 @@
       transform: var(--_lc-picker-panel-from);
       transform-origin: top;
       transition:
-        opacity var(--lc-motion-feedback) var(--lc-ease-out-expo),
-        transform var(--lc-motion-feedback) var(--lc-ease-out-expo),
-        display var(--lc-motion-feedback) allow-discrete,
-        overlay var(--lc-motion-feedback) allow-discrete;
+        opacity var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+        transform var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+        display var(--lc-duration-modal-out) allow-discrete,
+        overlay var(--lc-duration-modal-out) allow-discrete;
 
       /* Beside its trigger once place() has put it there; in the middle of the screen until then. */
       &[data-placed] {
@@ -46,6 +46,8 @@
       &[open]:not([data-closing]) {
         opacity: 1;
         transform: none;
+        transition-duration: var(--lc-duration-modal-in);
+        transition-timing-function: var(--lc-ease-decelerate);
 
         @starting-style {
           opacity: 0;
@@ -121,6 +123,9 @@
     text-align: start;
     cursor: pointer;
     @apply lc-row-press;
+
+    /* An option left goes dark as the next one lights. */
+    transition: none;
 
     &:is(:hover, :active, :focus-visible) { color: var(--foreground); }
     &:focus-visible { background: var(--accent); @apply lc-focus-ring-inset; }

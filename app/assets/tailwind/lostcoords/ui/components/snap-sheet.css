@@ -52,7 +52,7 @@
       background: var(--lc-sheet-bg, var(--background));
       box-shadow: var(--lc-glass-rim), var(--lc-shadow-sheet);
       transform: translateY(calc(100% - var(--_lc-snap-sheet-rest)));
-      transition: transform var(--lc-sheet-duration) var(--lc-ease-sheet);
+      transition: transform var(--lc-duration-sheet) var(--lc-ease-sheet);
 
       &[data-snap="half"] { --_lc-snap-sheet-rest: var(--_lc-snap-sheet-half); }
       &[data-snap="full"] { --_lc-snap-sheet-rest: var(--_lc-snap-sheet-full); }

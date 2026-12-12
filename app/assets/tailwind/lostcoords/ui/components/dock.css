@@ -78,7 +78,7 @@
       & > svg {
         inline-size: --spacing(7);
         block-size: --spacing(7);
-        transition: rotate 300ms var(--lc-ease-sheet);
+        @variant motion-safe { transition: rotate var(--lc-duration-row) var(--lc-ease-standard); }
       }
 
       /* Open, the plus turns into a cross. */
@@ -95,7 +95,7 @@
       pointer-events: none;
       -webkit-backdrop-filter: blur(calc(var(--spacing) * 2));
       backdrop-filter: blur(calc(var(--spacing) * 2));
-      transition: opacity 220ms var(--lc-ease-out);
+      transition: opacity var(--lc-duration-modal-in) var(--lc-ease-standard);
     }
 
     & [data-slot="dock-menu"]:has(:popover-open:not([data-closing])) > [data-slot="dock-scrim"] {
@@ -127,7 +127,7 @@
     overflow: visible;
     border: 0;
     background: none;
-    transition: display 300ms allow-discrete, overlay 300ms allow-discrete;
+    transition: display var(--lc-duration-row) allow-discrete, overlay var(--lc-duration-row) allow-discrete;
 
     &:popover-open { display: flex; }
   }
@@ -148,7 +148,7 @@
     translate: 0 calc(var(--_lc-dock-action-index, 1) * 100%);
     scale: 0.4;
     transform-origin: right center;
-    transition: translate 300ms var(--lc-ease-out), scale 300ms var(--lc-ease-out), opacity 150ms var(--lc-ease-out);
+    transition: translate var(--lc-duration-modal-out) var(--lc-ease-accelerate), scale var(--lc-duration-modal-out) var(--lc-ease-accelerate), opacity var(--lc-duration-exit-sm) var(--lc-ease-accelerate);
 
     @variant motion-reduce {
       translate: none;
@@ -161,7 +161,7 @@
       opacity: 1;
       translate: none;
       scale: 1;
-      transition: translate 420ms cubic-bezier(0.34, 1.45, 0.64, 1), scale 420ms cubic-bezier(0.34, 1.45, 0.64, 1), opacity 160ms var(--lc-ease-out);
+      transition: translate var(--lc-duration-row) var(--lc-ease-spring-subtle), scale var(--lc-duration-row) var(--lc-ease-spring-subtle), opacity var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
       transition-delay: calc((var(--_lc-dock-action-index, 1) - 1) * 40ms);
 
       @starting-style {
