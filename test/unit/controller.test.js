@@ -200,3 +200,24 @@ test("keepAttributes holds an attribute through host.kept until the controller d
   assert.deepEqual(result.held, [true, true, false])
   assert.deepEqual(result.after, [false, false])
 })
+
+test("a controller registered after its element is on the page has its attrs and listeners at connect", async () => {
+  const seen = await run(async () => {
+    await mount(`<div id="late" data-controller="lc-late" data-lc-late-size="4"><i data-slot="hit"></i></div>`)
+    const sizes = []
+    window.application.register("lc-late", class extends LcController {
+      static attrs = { size: Number }
+      static on = { click: { hit: "hit" } }
+      setup() {
+        sizes.push(this.size)
+      }
+      hit() {
+        sizes.push("hit")
+      }
+    })
+    await nextTick()
+    document.querySelector("[data-slot=hit]").click()
+    return sizes
+  })
+  assert.deepEqual(seen, [4, "hit"])
+})

@@ -55,37 +55,47 @@ const member = (proto, name) =>
 
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
 
+const prepare = (klass, identifier) => {
+  if (Object.hasOwn(klass, "prepared")) return
+  klass.events = merged(klass, "on", true)
+  for (const [type, slots] of Object.entries(klass.events))
+    for (const method of Object.values(slots))
+      if (typeof klass.prototype[method] !== "function")
+        throw new Error(`${identifier}: on.${type} names ${method}, which is no method`)
+
+  for (const [name, spec] of Object.entries(merged(klass, "attrs"))) {
+    const { type, default: fallback } = typeof spec === "function" ? { type: spec } : spec
+    const taken = member(klass.prototype, name)
+    if (taken?.get?.attr === spec) continue // a parent's registration defined it, the same
+    if (taken && !taken.get?.attr)
+      throw new Error(`${identifier}: attr "${name}" is already a member`)
+    const suffix = kebab(name)
+    const get = function () {
+      const value = this.element.getAttribute(`data-${this.identifier}-${suffix}`)
+      if (type === Boolean) return value === null ? Boolean(fallback) : value !== "false"
+      if (value === null) return fallback ?? (type === Number ? 0 : "")
+      return type === Number ? Number(value) : value
+    }
+    get.attr = spec
+    Object.defineProperty(klass.prototype, name, { get, configurable: true })
+  }
+  klass.prepared = true
+}
+
 export class LcController extends Controller {
   static attrs = {}
   static on = {}
 
-  // Stimulus calls this once per registration, for an app's subclass too.
+  // Stimulus calls afterLoad once per registration, for an app's subclass too, but after it has
+  // connected the elements already on the page (a lazily loaded controller's own), so connect
+  // prepares the class as well. A class is prepared once.
   static afterLoad(identifier) {
-    this.events = merged(this, "on", true)
-    for (const [type, slots] of Object.entries(this.events))
-      for (const method of Object.values(slots))
-        if (typeof this.prototype[method] !== "function")
-          throw new Error(`${identifier}: on.${type} names ${method}, which is no method`)
-
-    for (const [name, spec] of Object.entries(merged(this, "attrs"))) {
-      const { type, default: fallback } = typeof spec === "function" ? { type: spec } : spec
-      const taken = member(this.prototype, name)
-      if (taken?.get?.attr === spec) continue // a parent's registration defined it, the same
-      if (taken && !taken.get?.attr)
-        throw new Error(`${identifier}: attr "${name}" is already a member`)
-      const suffix = kebab(name)
-      const get = function () {
-        const value = this.element.getAttribute(`data-${this.identifier}-${suffix}`)
-        if (type === Boolean) return value === null ? Boolean(fallback) : value !== "false"
-        if (value === null) return fallback ?? (type === Number ? 0 : "")
-        return type === Number ? Number(value) : value
-      }
-      get.attr = spec
-      Object.defineProperty(this.prototype, name, { get, configurable: true })
-    }
+    // biome-ignore lint/complexity/noThisInStatic: this is the registered class, a subclass too
+    prepare(this, identifier)
   }
 
   connect() {
+    prepare(this.constructor, this.identifier)
     this.abort = new AbortController()
     for (const type of Object.keys(this.constructor.events)) {
       this.element.addEventListener(type, this, {
