@@ -1,0 +1,25 @@
+# dialog: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# A compound component: the block's content holds parts, each called on the builder lc_dialog yields.
+component: dialog
+cases:
+- name: default
+  props: { id: edit, title: Edit profile, label: Edit }
+  content: Change what others see.
+- name: footer
+  props: { id: edit, title: Edit profile, label: Edit, description: Visible to your team }
+  content:
+  - Change what others see.
+  - part: footer
+    content: Footer text
+- name: icon-trigger
+  props: { id: more, title: More, label: More, trigger: icon, icon: ellipsis-vertical }
+  content: Body
+- name: context
+  props: { id: ctx, title: Options, label: Options, variant: context, side: top, align: start }
+  content: Body
+- name: drawer
+  props: { id: drawer, title: Filters, label: Filters, edge: end, size: md, close_label: Close }
+  content: Body
+- name: open-no-trigger
+  props: { id: now, title: Now, trigger: false, open: true }
+  content: Body

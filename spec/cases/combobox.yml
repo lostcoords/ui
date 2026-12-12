@@ -1,0 +1,47 @@
+# combobox: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# Its options are choices: pairs; a server-filtered one takes src: and lc_combobox_results answers it.
+component: combobox
+cases:
+- name: choices
+  props:
+    id: country
+    name: country
+    label: Country
+    choices: [[Spain, es], [Japan, jp], [Peru, pe]]
+    placeholder: Pick one
+- name: value-and-size
+  props:
+    id: country
+    name: country
+    label: Country
+    choices: [[Spain, es], [Japan, jp]]
+    value: jp
+    size: sm
+    icon: map-pin
+    empty: Nothing here
+- name: multiple
+  props:
+    id: tags
+    name: tags
+    label: Tags
+    choices: [[Red, red], [Green, green]]
+    multiple: true
+    value: [red]
+- name: free-text
+  props:
+    id: city
+    name: city
+    label: City
+    choices: [[Madrid, madrid], [Osaka, osaka]]
+    free_text: true
+- name: src
+  props:
+    id: person
+    name: person
+    label: Person
+    src: /people
+    param: q
+    value: [Ada, ada]
+- name: option
+  helper: lc_combobox_option
+  args: [Spain, es]

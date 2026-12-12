@@ -1,0 +1,66 @@
+<div class="lc-combobox" data-controller="lc-combobox" data-lc-combobox-empty="No matches" data-lc-combobox-error-text="Couldn't load options. Try again." data-lc-combobox-free-text="false" data-lc-combobox-multiple="false" data-lc-combobox-one="%{count} option" data-lc-combobox-other="%{count} options" data-lc-combobox-param="q" data-lc-value="[]" data-slot="combobox">
+  <span class="lc-select" data-slot="combobox-fallback">
+    <select aria-label="Country" data-slot="select" id="country-select" name="country">
+      <option label=" " value="">
+      </option>
+      <option value="es">
+        Spain
+      </option>
+      <option value="jp">
+        Japan
+      </option>
+      <option value="pe">
+        Peru
+      </option>
+    </select>
+  </span>
+  <span class="lc-input-group lc-combobox-field" data-slot="combobox-field" hidden="hidden">
+    <input aria-autocomplete="list" aria-controls="country-listbox" aria-expanded="false" aria-label="Country" autocapitalize="off" autocomplete="off" data-slot="input" id="country" placeholder="Pick one" role="combobox" spellcheck="false" type="text">
+    <svg aria-hidden="true" class="lc-icon" data-slot="combobox-toggle" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+      <path clip-rule="evenodd" d="M10.53 3.47a.75.75 0 0 0-1.06 0L6.22 6.72a.75.75 0 0 0 1.06 1.06L10 5.06l2.72 2.72a.75.75 0 1 0 1.06-1.06l-3.25-3.25Zm-4.31 9.81 3.25 3.25a.75.75 0 0 0 1.06 0l3.25-3.25a.75.75 0 1 0-1.06-1.06L10 14.94l-2.72-2.72a.75.75 0 0 0-1.06 1.06Z" fill-rule="evenodd">
+      </path>
+    </svg>
+  </span>
+  <input data-slot="combobox-value" disabled="disabled" name="country" type="hidden">
+  <div class="lc-panel lc-combobox-panel lc-glass lc-glass--menu" data-align="start" data-side="bottom" data-slot="combobox-panel" id="country-panel" popover="manual">
+    <div aria-label="Country" data-slot="combobox-listbox" id="country-listbox" role="listbox">
+      <div aria-selected="false" class="lc-combobox-option" data-slot="combobox-option" data-value="es" role="option">
+        <span data-slot="combobox-option-text">
+          <span data-slot="combobox-option-label">
+            Spain
+          </span>
+        </span>
+        <svg aria-hidden="true" class="lc-icon" data-slot="combobox-option-check" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" fill-rule="evenodd">
+          </path>
+        </svg>
+      </div>
+      <div aria-selected="false" class="lc-combobox-option" data-slot="combobox-option" data-value="jp" role="option">
+        <span data-slot="combobox-option-text">
+          <span data-slot="combobox-option-label">
+            Japan
+          </span>
+        </span>
+        <svg aria-hidden="true" class="lc-icon" data-slot="combobox-option-check" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" fill-rule="evenodd">
+          </path>
+        </svg>
+      </div>
+      <div aria-selected="false" class="lc-combobox-option" data-slot="combobox-option" data-value="pe" role="option">
+        <span data-slot="combobox-option-text">
+          <span data-slot="combobox-option-label">
+            Peru
+          </span>
+        </span>
+        <svg aria-hidden="true" class="lc-icon" data-slot="combobox-option-check" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" fill-rule="evenodd">
+          </path>
+        </svg>
+      </div>
+    </div>
+    <p data-slot="combobox-empty" hidden="hidden">
+    </p>
+  </div>
+  <p aria-atomic="true" class="lc-sr-only" data-slot="combobox-status" role="status">
+  </p>
+</div>

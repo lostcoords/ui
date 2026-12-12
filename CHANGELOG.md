@@ -83,6 +83,13 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 ### Changes
 
+- `spec/cases/<component>.yml` and `spec/cases/expected/*.html` (LCUI-57): the inputs every markup
+  implementation is held to and the normalized HTML Ruby writes for them, for the 55 markup-only
+  components (each option and value at least once) and for dialog, tabs and combobox with their
+  parts. `test/conformance_test.rb` holds the Ruby helpers to them and fails for a `needs: markup`
+  component with no case; `bin/spec --cases <component>` writes a starting file, and
+  `UPDATE_CASES=1 bin/test test/conformance_test.rb` rewrites the expected HTML after a change that
+  is meant. The 55 markup-only components' options and names moved to `spec/components`.
 - The host interface in the modules (LCUI-60, LCUI-80): `dismiss_stack`, `dialog`, `copy`, `theme`, `focus`,
   `avatar_photo`, `list_motion`, `toast_hold`, `features`, `autosubmit`, `dialog_openers`, `modal_frame`,
   `unsaved`, `optimistic`, `upload_progress` and `requests` no longer name Turbo: they listen for `lc:leave`

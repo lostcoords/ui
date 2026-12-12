@@ -1,0 +1,14 @@
+# tabs: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# Each panel is a part of the builder lc_tabs yields.
+component: tabs
+cases:
+- name: default
+  props: { id: plan, label: Plan }
+  content:
+  - { part: panel, args: [Monthly], content: Pay every month }
+  - { part: panel, args: [Yearly], content: Pay once a year }
+- name: value-and-attributes
+  props: { id: plan, label: Plan, value: yearly, tab_param: tab, list_attributes: { data: { probe: "1" } } }
+  content:
+  - { part: panel, args: [Monthly], props: { value: monthly }, content: Pay every month }
+  - { part: panel, args: [Yearly], props: { value: yearly, class: extra }, content: Pay once a year }

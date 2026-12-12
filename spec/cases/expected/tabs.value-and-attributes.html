@@ -1,0 +1,16 @@
+<div class="lc-tabs" data-controller="lc-tabs" data-lc-tabs-param="tab" data-slot="tabs" id="plan">
+  <div aria-label="Plan" class="lc-toggle-group lc-toggle-group--segmented" data-lc-selected="" data-probe="1" data-slot="tabs-list" role="tablist">
+    <button aria-controls="plan-0-panel" aria-selected="false" data-slot="tabs-trigger" data-value="monthly" id="plan-0-tab" role="tab" tabindex="-1" type="button">
+      Monthly
+    </button>
+    <button aria-controls="plan-1-panel" aria-selected="true" data-slot="tabs-trigger" data-value="yearly" id="plan-1-tab" role="tab" tabindex="0" type="button">
+      Yearly
+    </button>
+  </div>
+  <div aria-labelledby="plan-0-tab" data-slot="tabs-panel" hidden="hidden" id="plan-0-panel" role="tabpanel" tabindex="0">
+    Pay every month
+  </div>
+  <div aria-labelledby="plan-1-tab" class="extra" data-slot="tabs-panel" id="plan-1-panel" role="tabpanel" tabindex="0">
+    Pay once a year
+  </div>
+</div>
