@@ -466,7 +466,7 @@ module Lostcoords::Ui
         first = @handles.zero?
         @handles += 1
         view.lc_icon_button(view.send(:lc_t, "lostcoords.ui.reorder.handle", item: title), icon: "bars-2", size: :sm,
-          **attrs({ tabindex: (first ? 0 : -1), aria: { describedby: @instructions }, data: { slot: "reorder-handle", lc_reorder_target: "handle" } }, attributes))
+          **attrs({ tabindex: (first ? 0 : -1), aria: { describedby: @instructions }, data: { slot: "reorder-handle" } }, attributes))
       end
     end
 

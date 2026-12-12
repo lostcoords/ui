@@ -1,6 +1,5 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { swallowNextClick } from "lostcoords/ui/helpers/drag"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import {
   edgeSpeed,
   landingAcross,
@@ -42,9 +41,8 @@ const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="
 // (flipped in right-to-left text) move them, and a drag follows the pointer both ways, the items it
 // passes stepping into each other's places. A list can sit inside another's row: each controller
 // answers only its own handles, and reads only its own items' fields.
-export default class extends Controller {
-  static targets = ["list", "item", "handle", "status"]
-  static values = {
+export default class extends LcController {
+  static attrs = {
     orientation: { type: String, default: "vertical" },
     drag: { type: String, default: "handle" },
     submit: Boolean,
@@ -53,9 +51,14 @@ export default class extends Controller {
     dropped: String,
     cancelled: String,
   }
+  static on = {
+    pointerdown: { "reorder-list": "grab" },
+    keydown: { "reorder-list": "key" },
+    focusout: { "reorder-list": "leave" },
+  }
 
-  connect() {
-    this.releases = this.handleTargets.map((handle) => keepThroughMorph(handle, ["tabindex"]))
+  setup() {
+    this.keepAttributes(this.handleParts, ["tabindex"])
     // An item gets data-fixed or loses it as the page's script decides: the Tab stop follows.
     this.watch = new MutationObserver(() => this.tabStop())
     this.watch.observe(this.element, {
@@ -66,28 +69,39 @@ export default class extends Controller {
     this.tabStop()
   }
 
-  disconnect() {
+  teardown() {
     this.watch.disconnect()
     this.stopDrag()
-    for (const release of this.releases) release()
+  }
+
+  get list() {
+    return this.part("reorder-list")
+  }
+
+  get items() {
+    return this.parts("reorder-item")
+  }
+
+  get handleParts() {
+    return this.parts("reorder-handle")
   }
 
   // The handles of items that may move; one of them is the list's Tab stop.
   get handles() {
-    return this.handleTargets.filter((handle) => !handle.closest(ITEM)?.hasAttribute("data-fixed"))
+    return this.handleParts.filter((handle) => !handle.closest(ITEM)?.hasAttribute("data-fixed"))
   }
 
   tabStop() {
     const handles = this.handles
     if (handles.length && !handles.some((handle) => handle.getAttribute("tabindex") === "0"))
-      rove(this.handleTargets, handles[0])
+      rove(this.handleParts, handles[0])
   }
 
   // ── Keyboard ─────────────────────────────────────────────────────────────
 
   key(event) {
     const handle = event.target.closest?.(HANDLE)
-    if (!handle || event.target !== handle || this.drag || !this.handles.includes(handle)) return
+    if (!handle || event.target !== handle || this.press || !this.handles.includes(handle)) return
     const held = this.held
     if (!held) {
       if (event.key === " " || event.key === "Enter") {
@@ -98,19 +112,19 @@ export default class extends Controller {
           orientation: this.across ? "horizontal" : "vertical",
           wrap: false,
         })
-        if (next) rove(this.handleTargets, next)
+        if (next) rove(this.handleParts, next)
       }
       return
     }
 
-    const last = this.itemTargets.length - 1
-    const index = this.itemTargets.indexOf(held.item)
+    const last = this.items.length - 1
+    const index = this.items.indexOf(held.item)
     const to = { ...this.steps(index), Home: 0, End: last }[event.key]
     if (to !== undefined) {
       event.preventDefault()
       if (to < 0 || to > last || to === index) return
       this.place(held.item, index, to)
-      this.announce(this.movedValue, held.item)
+      this.announce(this.moved, held.item)
     } else if (event.key === " " || event.key === "Enter") {
       event.preventDefault()
       this.drop()
@@ -124,12 +138,12 @@ export default class extends Controller {
   // The keys that move a held item one place, and where to.
   steps(index) {
     if (!this.across) return { ArrowUp: index - 1, ArrowDown: index + 1 }
-    const back = getComputedStyle(this.listTarget).direction === "rtl" ? 1 : -1
+    const back = getComputedStyle(this.list).direction === "rtl" ? 1 : -1
     return { ArrowLeft: index + back, ArrowRight: index - back }
   }
 
   get across() {
-    return this.orientationValue === "horizontal"
+    return this.orientation === "horizontal"
   }
 
   // Focus leaving a held row drops it where it is.
@@ -139,25 +153,25 @@ export default class extends Controller {
 
   pick(handle) {
     const item = handle.closest(ITEM)
-    this.held = { item, handle, from: this.itemTargets.indexOf(item) }
-    rove(this.handleTargets, handle)
+    this.held = { item, handle, from: this.items.indexOf(item) }
+    rove(this.handleParts, handle)
     item.toggleAttribute("data-grabbed", true)
     this.element.toggleAttribute("data-holding", true)
-    this.announce(this.pickedValue, item)
+    this.announce(this.picked, item)
   }
 
   drop() {
     const { item, from } = this.held
     this.release()
-    this.announce(this.droppedValue, item)
+    this.announce(this.dropped, item)
     this.settle(item, from)
   }
 
   cancel() {
     const { item, from } = this.held
-    this.place(item, this.itemTargets.indexOf(item), from)
+    this.place(item, this.items.indexOf(item), from)
     this.release()
-    this.announce(this.cancelledValue, item)
+    this.announce(this.cancelled, item)
   }
 
   release() {
@@ -169,7 +183,7 @@ export default class extends Controller {
   // ── Pointer ──────────────────────────────────────────────────────────────
 
   grab(event) {
-    if (this.held || this.drag || !event.isPrimary || event.button !== 0 || event.defaultPrevented)
+    if (this.held || this.press || !event.isPrimary || event.button !== 0 || event.defaultPrevented)
       return
     const handle = event.target.closest?.(HANDLE)
     if (handle) {
@@ -177,7 +191,7 @@ export default class extends Controller {
       // No text selection, and no focus ring on the handle from a press.
       event.preventDefault()
       this.arm(event, handle.closest(ITEM), handle)
-    } else if (this.dragValue === "row") {
+    } else if (this.drag === "row") {
       const item = this.rowOf(event.target)
       if (!item || item.hasAttribute("data-fixed") || event.target.closest(FIELD)) return
       this.arm(event, item, null)
@@ -188,7 +202,7 @@ export default class extends Controller {
   rowOf(target) {
     const item = target.closest?.(ITEM)
     const owner = target.closest?.('[data-controller~="lc-reorder"]')
-    return item && owner === this.element && this.itemTargets.includes(item) ? item : null
+    return item && owner === this.element && this.items.includes(item) ? item : null
   }
 
   // A press that may become a drag. handle: the handle pressed, which drags at once; none, a press
@@ -196,7 +210,7 @@ export default class extends Controller {
   arm(event, item, handle) {
     const touch = event.pointerType === "touch"
     if (handle) this.capture(handle, event.pointerId)
-    this.drag = {
+    this.press = {
       handle,
       item,
       pointerId: event.pointerId,
@@ -209,7 +223,7 @@ export default class extends Controller {
       hold: !handle && touch,
       started: false,
     }
-    const drag = this.drag
+    const drag = this.press
     this.onMove = (moved) => this.follow(moved)
     this.onUp = (up) => this.finish(up)
     this.onCancel = (cancelled) => {
@@ -248,7 +262,7 @@ export default class extends Controller {
 
   // The long press has held: the row comes up under the finger where it rests.
   lift() {
-    const drag = this.drag
+    const drag = this.press
     if (!drag || drag.started) return
     drag.timer = null
     drag.startX = drag.x
@@ -259,7 +273,7 @@ export default class extends Controller {
   }
 
   follow(event) {
-    const drag = this.drag
+    const drag = this.press
     if (!drag || event.pointerId !== drag.pointerId) return
     drag.x = event.clientX
     drag.y = event.clientY
@@ -279,11 +293,11 @@ export default class extends Controller {
 
   // Every read happens here, before the first write: the rows' boxes, and what scrolls the list.
   begin() {
-    const drag = this.drag
-    const items = this.itemTargets
+    const drag = this.press
+    const items = this.items
     const boxes = items.map((item) => item.getBoundingClientRect())
-    const list = this.listTarget.getBoundingClientRect()
-    const scroller = scrollerOf(this.listTarget)
+    const list = this.list.getBoundingClientRect()
+    const scroller = scrollerOf(this.list)
     const page = scroller === document.scrollingElement
     const view = page ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect()
     Object.assign(drag, {
@@ -314,10 +328,10 @@ export default class extends Controller {
   // Along a line: every box, the gap between items and the direction, read before any write. The
   // list doesn't scroll from here.
   beginAcross() {
-    const drag = this.drag
-    const items = this.itemTargets
-    const list = this.listTarget.getBoundingClientRect()
-    const style = getComputedStyle(this.listTarget)
+    const drag = this.press
+    const items = this.items
+    const list = this.list.getBoundingClientRect()
+    const style = getComputedStyle(this.list)
     const boxes = items.map((item) => {
       const box = item.getBoundingClientRect()
       return {
@@ -348,7 +362,7 @@ export default class extends Controller {
   // Writes only: the held item follows the pointer within the list, both ways, and the items it
   // passes step into each other's places.
   layoutAcross() {
-    const drag = this.drag
+    const drag = this.press
     const { from, boxes } = drag
     const box = boxes[from]
     const x = clamp(drag.x - drag.startX, -box.left, drag.width - box.left - box.width)
@@ -369,7 +383,7 @@ export default class extends Controller {
   // Writes only: the held row follows the pointer within the list, and the rows it passes step
   // aside.
   layout() {
-    const drag = this.drag
+    const drag = this.press
     const { from, tops, heights } = drag
     const scrolled = drag.scrollTop - drag.startScroll
     const offset = drag.y - drag.startY + scrolled
@@ -394,11 +408,11 @@ export default class extends Controller {
   // Browsers deliver pointer moves once a frame, before its animation frames, so the row still
   // follows the pointer in the same frame.
   render() {
-    const drag = this.drag
+    const drag = this.press
     if (drag.frame) return
     const frame = () => {
       drag.frame = null
-      if (this.drag !== drag) return
+      if (this.press !== drag) return
       if (this.across) return this.layoutAcross()
       const speed = edgeSpeed(drag.y, drag.view.top, drag.view.bottom)
       const next = Math.max(0, Math.min(drag.maxScroll, drag.scrollTop + speed))
@@ -414,7 +428,7 @@ export default class extends Controller {
   }
 
   finish(event) {
-    const drag = this.drag
+    const drag = this.press
     if (!drag || event.pointerId !== drag.pointerId) return
     if (!drag.started) return this.stopDrag()
     if (!drag.handle) swallowNextClick()
@@ -439,7 +453,7 @@ export default class extends Controller {
         })
       })
     }
-    this.announce(this.droppedValue, item)
+    this.announce(this.dropped, item)
     this.settle(item, from)
   }
 
@@ -449,9 +463,9 @@ export default class extends Controller {
 
   // Ends a drag: no listeners, no frame, every row back at rest where the document has it.
   stopDrag() {
-    const drag = this.drag
+    const drag = this.press
     if (!drag) return
-    this.drag = null
+    this.press = null
     cancelAnimationFrame(drag.frame)
     clearTimeout(drag.timer)
     window.removeEventListener("pointermove", this.onMove)
@@ -470,23 +484,23 @@ export default class extends Controller {
   // ── The order ────────────────────────────────────────────────────────────
 
   // Puts the item at index from at index to by moving the items between around it.
-  place(item, from, to, items = this.itemTargets) {
+  place(item, from, to, items = this.items) {
     const { after, before } = placeAround(items, from, to)
     if (after) item.after(...after)
     if (before) item.before(...before)
   }
 
   settle(item, from) {
-    const to = this.itemTargets.indexOf(item)
+    const to = this.items.indexOf(item)
     if (to === from) return
-    const order = this.itemTargets.map((row) => fieldOf(row)?.value ?? null)
+    const order = this.items.map((row) => fieldOf(row)?.value ?? null)
     this.dispatch("change", { cancelable: false, detail: { item, from, to, order } })
-    if (this.submitValue) this.form?.requestSubmit()
+    if (this.submit) this.form?.requestSubmit()
   }
 
   // The form the fields belong to: the list's own (url:), or the one around it.
   get form() {
-    const field = this.itemTargets.length ? fieldOf(this.itemTargets[0]) : null
+    const field = this.items.length ? fieldOf(this.items[0]) : null
     return field?.form ?? this.element.closest("form")
   }
 
@@ -495,10 +509,10 @@ export default class extends Controller {
       item.dataset.lcReorderTitle ??
       item.querySelector('[data-slot="list-item-title"]')?.textContent.trim() ??
       ""
-    this.statusTarget.textContent = message
+    this.part("reorder-status").textContent = message
       .replace("%{item}", title)
-      .replace("%{position}", this.itemTargets.indexOf(item) + 1)
-      .replace("%{count}", this.itemTargets.length)
+      .replace("%{position}", this.items.indexOf(item) + 1)
+      .replace("%{count}", this.items.length)
   }
 }
 

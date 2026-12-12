@@ -72,6 +72,7 @@ js:
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
     lc-combobox: { bytes: 77200, gzip: 28800 }
     lc-file-drop: { bytes: 18900, gzip: 7500 }
+    lc-reorder: { bytes: 54000, gzip: 19000 }
     lc-scroll-keeper: { bytes: 11100, gzip: 4600 }
     lc-toggle: { bytes: 10800, gzip: 4600 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.

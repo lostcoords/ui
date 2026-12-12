@@ -1,0 +1,154 @@
+# reorder: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: reorder
+classes:
+- lc-reorder
+- lc-reorder--horizontal
+- lc-reorder--plain
+slots:
+- reorder
+- reorder-chip
+- reorder-form
+- reorder-handle
+- reorder-instructions
+- reorder-item
+- reorder-list
+- reorder-status
+- reorder-value
+attributes:
+- data-lc-reorder-drag
+- data-lc-reorder-orientation
+- data-lc-reorder-submit
+- data-lc-reorder-title
+controllers:
+- lc-reorder
+elements:
+- tags:
+  - div
+  only:
+  - lc_reorder
+- tags:
+  - li
+  only:
+  - item
+arguments:
+- name: title
+  doc: The item's main line, which names its handle and the announcements
+  only:
+  - item
+- name: block
+  doc: Content that trails the title, before the handle; or, with list.handle inside
+    it, the whole row, the handle where it puts it
+  only:
+  - item
+options:
+- name: id
+  doc: The id the instructions' id starts from
+  required: true
+- name: label
+  doc: Names the list
+  required: true
+- name: name
+  doc: 'Each item''s hidden field, such as "member_ids[]": the form around the list
+    sends the values in their new order'
+- name: submit
+  doc: Submits the form around the list after each move, through Turbo, so the new
+    order saves as it is made
+  flag: true
+- name: url
+  doc: 'Sends the order here after each move, from a form of the list''s own, so the
+    list needs no form around it and its rows can hold forms of their own; needs name:'
+- name: method
+  doc: 'The HTTP method url: sends the order with'
+  values:
+  - patch
+  - post
+  - put
+- name: form_attributes
+  doc: 'With url:, attributes for the form the order is sent from, such as data: {
+    turbo_frame: "_top" }'
+  default: {}
+  only:
+  - lc_reorder
+- name: variant
+  doc: 'plain draws no list group and wraps no row in a padded list row: the list
+    is the items you give it, and class: on an item styles its row'
+  values:
+  - grouped
+  - plain
+  only:
+  - lc_reorder
+- name: drag
+  doc: 'handle: only a row''s handle drags it. row: the whole row drags, the handle
+    staying for the keyboard and screen readers: a mouse or pen drags after moving
+    a few pixels, a finger after a long press (the page still scrolls under it), and
+    a link, button or field in the row works as itself'
+  values:
+  - handle
+  - row
+- name: orientation
+  doc: Rows down the page, or items along a line that wraps, such as chips (the left
+    and right arrows move them)
+  values:
+  - vertical
+  - horizontal
+- name: value
+  doc: The item's hidden field's value, such as its record's id
+  required: true
+  only:
+  - item
+- name: draggable
+  doc: 'false makes an item that can''t be dragged or picked up for now: it stays
+    in the list and its field is sent, and the others can move past it. It renders
+    data-fixed and its handle hidden; your script removes data-fixed to let it move
+    (a language switched on) and sets it to stop it again'
+  values:
+  - true
+  - false
+  only:
+  - item
+- name: subtitle
+  doc: As on lc_list_row
+  only:
+  - item
+- name: icon
+  doc: As on lc_list_row
+  only:
+  - item
+events:
+- name: lc-reorder:change
+  doc: An item was moved; the order field holds it already
+  detail:
+    item: The element moved
+    from: Its old index
+    to: Its new index
+    order: Every item's value, in order
+keyboard:
+- keys:
+  - ArrowUp
+  - ArrowDown
+  action: Moves to the previous or next handle; with a row picked up, moves the row
+    up or down
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  action: 'With orientation: :horizontal, the same along the line, flipped in right-to-left
+    text'
+- keys:
+  - Space
+  - Enter
+  action: On a handle, picks its row up; with a row picked up, drops it where it is
+- keys:
+  - Home
+  - End
+  action: With a row picked up, moves it to the top or the bottom
+- keys:
+  - Escape
+  action: Puts a picked-up row back where it was
+aria:
+- name: role=list
+  doc: 'The list, named by label:'
+- name: aria-describedby
+  doc: On each handle, the instructions, read as it takes focus; the handles are one
+    Tab stop
+- name: role=status
+  doc: Reads out each pick-up, move and drop

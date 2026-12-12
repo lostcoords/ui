@@ -3,36 +3,6 @@ require_relative "list_group_helper"
 module Lostcoords::Ui
   module Reorder
     extend Component
-    component classes: %w[lc-reorder lc-reorder--horizontal lc-reorder--plain],
-      slots: %w[reorder reorder-chip reorder-form reorder-handle reorder-instructions reorder-item reorder-list reorder-status reorder-value],
-      attributes: %w[data-lc-reorder-title], controllers: %w[lc-reorder]
-    event "lc-reorder:change", "An item was moved; the order field holds it already", detail: { item: "The element moved", from: "Its old index", to: "Its new index", order: "Every item's value, in order" }
-    element :div, only: :lc_reorder
-    element :li, only: :item
-    option :id, "The id the instructions' id starts from", required: true
-    option :label, "Names the list", required: true
-    option :name, "Each item's hidden field, such as \"member_ids[]\": the form around the list sends the values in their new order"
-    flag :submit, "Submits the form around the list after each move, through Turbo, so the new order saves as it is made"
-    option :url, "Sends the order here after each move, from a form of the list's own, so the list needs no form around it and its rows can hold forms of their own; needs name:"
-    option :method, "The HTTP method url: sends the order with", %i[patch post put], default: :patch
-    option :form_attributes, "With url:, attributes for the form the order is sent from, such as data: { turbo_frame: \"_top\" }", only: :lc_reorder, default: {}
-    option :variant, "plain draws no list group and wraps no row in a padded list row: the list is the items you give it, and class: on an item styles its row", %i[grouped plain], only: :lc_reorder
-    option :drag, "handle: only a row's handle drags it. row: the whole row drags, the handle staying for the keyboard and screen readers: a mouse or pen drags after moving a few pixels, a finger after a long press (the page still scrolls under it), and a link, button or field in the row works as itself", %i[handle row], default: :handle
-    option :orientation, "Rows down the page, or items along a line that wraps, such as chips (the left and right arrows move them)", %i[vertical horizontal]
-    argument :title, "The item's main line, which names its handle and the announcements", only: :item
-    argument :block, "Content that trails the title, before the handle; or, with list.handle inside it, the whole row, the handle where it puts it", only: :item
-    option :value, "The item's hidden field's value, such as its record's id", only: :item, required: true
-    option :draggable, "false makes an item that can't be dragged or picked up for now: it stays in the list and its field is sent, and the others can move past it. It renders data-fixed and its handle hidden; your script removes data-fixed to let it move (a language switched on) and sets it to stop it again", [ true, false ], only: :item, default: true
-    option :subtitle, "As on lc_list_row", only: :item
-    option :icon, "As on lc_list_row", only: :item
-    key %w[ArrowUp ArrowDown], "Moves to the previous or next handle; with a row picked up, moves the row up or down"
-    key %w[ArrowLeft ArrowRight], "With orientation: :horizontal, the same along the line, flipped in right-to-left text"
-    key %w[Space Enter], "On a handle, picks its row up; with a row picked up, drops it where it is"
-    key %w[Home End], "With a row picked up, moves it to the top or the bottom"
-    key "Escape", "Puts a picked-up row back where it was"
-    aria "role=list", "The list, named by label:"
-    aria "aria-describedby", "On each handle, the instructions, read as it takes focus; the handles are one Tab stop"
-    aria "role=status", "Reads out each pick-up, move and drop"
   end
 
   module ReorderHelper
@@ -71,21 +41,21 @@ module Lostcoords::Ui
 
       horizontal = orientation == :horizontal
       messages = %i[picked moved dropped cancelled].to_h do |key|
-        [ :"lc_reorder_#{key}_value", lc_t("lostcoords.ui.reorder.#{key}", item: "%{item}", position: "%{position}", count: "%{count}") ]
+        [ :"lc_reorder_#{key}", lc_t("lostcoords.ui.reorder.#{key}", item: "%{item}", position: "%{position}", count: "%{count}") ]
       end
       plain = variant == :plain
       items = list.items.map do |item|
         value = (hidden_field_tag(name, item.value, id: nil, form: form, data: { slot: "reorder-value" }) if name)
-        tag.li(lc_reorder_row(list, item, horizontal, plain, value), **lc_attributes({ data: { slot: "reorder-item", lc_reorder_target: "item", lc_reorder_title: item.title, fixed: (true unless item.draggable) } }, item.attributes))
+        tag.li(lc_reorder_row(list, item, horizontal, plain, value), **lc_attributes({ data: { slot: "reorder-item", lc_reorder_title: item.title, fixed: (true unless item.draggable) } }, item.attributes))
       end
       root = { id: id, class: lc_class("lc-reorder", (:horizontal if horizontal), (:plain if plain)),
-        data: { slot: "reorder", controller: "lc-reorder", lc_reorder_submit_value: (true if submit || url), lc_reorder_orientation_value: (orientation if horizontal), lc_reorder_drag_value: (drag if drag == :row), **messages } }
+        data: { slot: "reorder", controller: "lc-reorder", lc_reorder_submit: (true if submit || url), lc_reorder_orientation: (orientation if horizontal), lc_reorder_drag: (drag if drag == :row), **messages } }
       tag.div(**lc_attributes(root, attributes)) do
         safe_join([
           tag.ul(safe_join(items), class: ("lc-list-group" unless horizontal || plain), role: "list", aria: { label: label },
-            data: { slot: "reorder-list", lc_reorder_target: "list", action: "pointerdown->lc-reorder#grab keydown->lc-reorder#key focusout->lc-reorder#leave" }),
+            data: { slot: "reorder-list" }),
           tag.p(lc_t("lostcoords.ui.reorder.instructions"), id: instructions, hidden: true, data: { slot: "reorder-instructions" }),
-          tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { slot: "reorder-status", lc_reorder_target: "status" }),
+          tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { slot: "reorder-status" }),
           (lc_reorder_form(url, method, form, form_attributes) if url)
         ].compact)
       end

@@ -119,7 +119,7 @@ test.describe("reorder from the keyboard", () => {
       const form = document.createElement("form")
       root.before(form)
       form.append(root)
-      root.dataset.lcReorderSubmitValue = "true"
+      root.dataset.lcReorderSubmit = "true"
       form.addEventListener("submit", (event) => {
         event.preventDefault()
         window.sent = new FormData(form).getAll("member_ids[]")
