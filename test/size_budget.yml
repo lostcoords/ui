@@ -54,7 +54,7 @@ js:
     lc-sheet: { bytes: 35500, gzip: 12800 }
     lc-snap-sheet: { bytes: 28200, gzip: 10700 }
     lc-nav: { bytes: 22100, gzip: 8900 }
-    lc-dock: { bytes: 14400, gzip: 5900 }
+    lc-dock: { bytes: 22600, gzip: 9200 }
     lc-selection: { bytes: 12500, gzip: 4900 }
     lc-tabs: { bytes: 12600, gzip: 5100 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
@@ -68,7 +68,7 @@ js:
     # an app's own control.
     lc-combobox: { bytes: 66900, gzip: 24200 }
     lc-file-drop: { bytes: 10400, gzip: 4100 }
-    lc-scroll-keeper: { bytes: 2100, gzip: 1000 }
-    lc-toggle: { bytes: 1400, gzip: 800 }
+    lc-scroll-keeper: { bytes: 11100, gzip: 4600 }
+    lc-toggle: { bytes: 10800, gzip: 4600 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
     lc-avatar-upload: { bytes: 79200, gzip: 28700 }

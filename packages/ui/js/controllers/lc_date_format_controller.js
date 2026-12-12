@@ -1,25 +1,23 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { formatDateValue } from "lostcoords/ui/helpers/date_format"
 
 // lc_input(format:): writes the field's value out under it in the page's locale. It renders on
 // connect, on input and change, and after a morph, which puts the server's empty output back.
-export default class extends Controller {
-  static targets = ["input", "output"]
-  static values = { type: String, style: String, locale: String }
+export default class extends LcController {
+  static attrs = { type: String, style: String, locale: String }
+  static on = { input: { input: "render" }, change: { input: "render" } }
 
-  connect() {
+  setup() {
+    this.listen(document, "lc:arrive", ({ detail }) => detail.kind === "morph" && this.render())
     this.render()
   }
 
   render() {
-    if (!this.hasInputTarget || !this.hasOutputTarget) return
+    const input = this.part("input")
+    const output = this.part("input-format-output")
+    if (!input || !output) return
 
-    const text = formatDateValue(
-      this.typeValue,
-      this.inputTarget.value,
-      this.localeValue,
-      this.styleValue,
-    )
-    if (this.outputTarget.textContent !== text) this.outputTarget.textContent = text
+    const text = formatDateValue(this.type, input.value, this.locale, this.style)
+    if (output.textContent !== text) output.textContent = text
   }
 }

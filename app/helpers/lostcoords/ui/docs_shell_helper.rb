@@ -30,7 +30,7 @@ module Lostcoords::Ui
         safe_join([ menu, tag.div(capture(&block), data: { slot: "docs-shell-page" }) ])
       end
       sidebar = tag.aside(navigation, tabindex: 0, aria: { label: sidebar_label },
-        data: { slot: "docs-shell-sidebar", controller: "lc-scroll-keeper", lc_scroll_keeper_key_value: "lc-docs-shell" })
+        data: { slot: "docs-shell-sidebar", controller: "lc-scroll-keeper", lc_scroll_keeper_key: "lc-docs-shell" })
 
       tag.div(**lc_attributes({ class: "lc-docs-shell", data: { slot: "docs-shell" } }, attributes)) do
         safe_join([ sidebar, main, (tag.aside(contents, data: { slot: "docs-shell-contents" }) if contents.present?) ].compact)

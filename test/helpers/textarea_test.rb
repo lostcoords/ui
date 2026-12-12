@@ -7,7 +7,7 @@ module Lostcoords::Ui
       area = root.at_css("textarea")
 
       assert_equal %w[mt-2 lc-textarea], [ root["class"].split.last, area["class"] ]
-      assert_equal [ "bio-count", "input", "200", "3" ], [ area["aria-describedby"], area["data-lc-char-count-target"], area["maxlength"], area["rows"] ]
+      assert_equal [ "bio-count", "textarea", "200", "3" ], [ area["aria-describedby"], area["data-slot"], area["maxlength"], area["rows"] ]
       assert_equal "bio-count", root.at_css("output")["id"]
       assert_nil fragment(view.lc_textarea(name: "bio")).at_css(".lc-char-count")
       assert_equal "2 / 200", root.at_css("output").text

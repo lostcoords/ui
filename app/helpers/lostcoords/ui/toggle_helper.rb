@@ -48,7 +48,7 @@ module Lostcoords::Ui
           raise ArgumentError, "pass pressed: or aria: { pressed: }, not both" if pressed
         else
           defaults[:aria] = { pressed: pressed }
-          defaults[:data].merge!(controller: "lc-toggle", action: "click->lc-toggle#toggle")
+          defaults[:data].merge!(controller: "lc-toggle")
         end
         tag.button(content, **lc_attributes(defaults, attributes, { type: "button" }))
       end

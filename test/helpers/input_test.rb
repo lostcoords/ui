@@ -86,8 +86,8 @@ module Lostcoords::Ui
       input = root.at_css("input")
 
       assert_equal [ "lc-char-count", "char-count", "w-40" ], [ root["data-controller"], root["data-slot"], root["class"].split.last ]
-      assert_equal [ "title-hint title-count", "input", "40" ], [ input["aria-describedby"], input["data-lc-char-count-target"], input["maxlength"] ]
-      assert_equal [ "title-count", "output" ], [ root.at_css("output")["id"], root.at_css("output")["data-lc-char-count-target"] ]
+      assert_equal [ "title-hint title-count", "input", "40" ], [ input["aria-describedby"], input["data-slot"], input["maxlength"] ]
+      assert_equal [ "title-count", "char-count-output" ], [ root.at_css("output")["id"], root.at_css("output")["data-slot"] ]
       assert_includes input["class"], "lc-input"
       assert_nil fragment(view.lc_input(name: "title")).at_css(".lc-char-count")
     end
@@ -117,10 +117,10 @@ module Lostcoords::Ui
         output = root.at_css("output")
 
         assert_equal "lc-date-format", root["data-controller"]
-        assert_equal %w[date long ja], %w[type style locale].map { |name| root["data-lc-date-format-#{name}-value"] }
-        assert_equal [ "due-format", "output" ], [ output["id"], output["data-lc-date-format-target"] ]
+        assert_equal %w[date long ja], %w[type style locale].map { |name| root["data-lc-date-format-#{name}"] }
+        assert_equal [ "due-format", "input-format-output" ], [ output["id"], output["data-slot"] ]
         assert_equal "due-hint due-format", input["aria-describedby"]
-        assert_equal "input", input["data-lc-date-format-target"]
+        assert_equal "input", input["data-slot"]
         assert_includes input["class"].split, "lc-input"
       end
       placed = fragment(view.lc_input(type: :date, name: "due", format: :long, class: "w-40", hidden: true, input_attributes: { data: { role: "field" } })).at_css("span.lc-input-format")

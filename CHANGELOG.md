@@ -71,6 +71,16 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   (LCUI-78). An app's imports, importmap names and host-file overrides are unchanged;
   `engine.css` stays where tailwindcss-rails looks for it. The work-budget helpers still tell the
   kit's scripts from the app's by the kit's module names.
+- `lc-toggle`, `lc-dock`, `lc-char-count`, `lc-date-format` and `lc-scroll-keeper` are on `LcController`
+  (LCUI-62): their helpers write no `data-action`, `-target` or `-value`. The count and the date's
+  text find their field and output by `data-slot` (`input` or `textarea`, `char-count-output`,
+  `input-format-output`), the date's `type`, `style` and `locale` are `data-lc-date-format-type`,
+  `-style` and `-locale`, the scroll keeper's key is `data-lc-scroll-keeper-key`, and both texts
+  render again on `lc:arrive` after a morph. The scroll keeper saves its position on `lc:leave`.
+  Each of the five modules weighs about 8 KB more (3 KB gzip) as it carries `controller.js` and
+  `host.js`; the budget lines rose to match. `LcController` prepares its class at connect: Stimulus
+  calls `afterLoad` after it has connected the elements already on the page, so a lazily loaded
+  controller found its attrs and `on` map unset.
 
 ## 0.25.0
 

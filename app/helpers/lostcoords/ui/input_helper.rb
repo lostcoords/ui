@@ -74,7 +74,7 @@ module Lostcoords::Ui
         box, control = lc_control_attributes(attributes, :input, input_attributes)
         control = lc_attributes({ type: type, data: { slot: "input", lc_autofocus: lc_autofocus_mark(focus_on_load) } }.merge(preset), control)
         output = lc_input_output_id(control) if format
-        control = lc_attributes(control, { aria: { describedby: output }, data: { lc_date_format_target: "input" } }) if format
+        control = lc_attributes(control, { aria: { describedby: output } }) if format
         counted = lc_char_count_control(control) if char_count
         control = counted[:control] if char_count
         # The outer element takes box: the format: or char_count: span, else the group's span, else the input.
@@ -105,7 +105,7 @@ module Lostcoords::Ui
       def lc_char_count_control(control)
         base = control[:id] || control[:name]&.to_s&.gsub(/\]\[|[^-\w]/, "_")&.sub(/_+\z/, "").presence || "lc-field-#{SecureRandom.alphanumeric(8)}"
         output = "#{base}-count"
-        { output: output, control: lc_attributes(control, { aria: { describedby: output }, data: { lc_char_count_target: "input" } }) }
+        { output: output, control: lc_attributes(control, { aria: { describedby: output } }) }
       end
 
       # A field with its count under it, the characters it holds out of its maxlength. The server
@@ -113,9 +113,8 @@ module Lostcoords::Ui
       # lc-char-count writes it on connect and as the value changes. Characters are counted as the
       # browser's maxlength counts them: UTF-16 units, a line break as one.
       def lc_char_counted(output, field, box, value = nil, maxlength = nil)
-        action = "input->lc-char-count#render change->lc-char-count#render turbo:morph@document->lc-char-count#render"
-        tag.span(**lc_attributes({ class: "lc-char-count", data: { slot: "char-count", controller: "lc-char-count", action: action } }, box)) do
-          field + tag.output(lc_char_count_text(value, maxlength), id: output, data: { slot: "char-count-output", lc_char_count_target: "output" })
+        tag.span(**lc_attributes({ class: "lc-char-count", data: { slot: "char-count", controller: "lc-char-count" } }, box)) do
+          field + tag.output(lc_char_count_text(value, maxlength), id: output, data: { slot: "char-count-output" })
         end
       end
 
@@ -135,11 +134,10 @@ module Lostcoords::Ui
       # the browser (Intl.DateTimeFormat), on connect, as the value changes and after a morph puts
       # the server's empty one back.
       def lc_input_formatted(type, format, output, field, box)
-        values = { lc_date_format_type_value: type, lc_date_format_style_value: format, lc_date_format_locale_value: I18n.locale.to_s }
-        action = "input->lc-date-format#render change->lc-date-format#render turbo:morph@document->lc-date-format#render"
-        root = { class: "lc-input-format", data: { slot: "input-format", controller: "lc-date-format", action: action, **values } }
+        values = { lc_date_format_type: type, lc_date_format_style: format, lc_date_format_locale: I18n.locale.to_s }
+        root = { class: "lc-input-format", data: { slot: "input-format", controller: "lc-date-format", **values } }
         tag.span(**lc_attributes(root, box)) do
-          field + tag.output(id: output, data: { slot: "input-format-output", lc_date_format_target: "output" })
+          field + tag.output(id: output, data: { slot: "input-format-output" })
         end
       end
   end

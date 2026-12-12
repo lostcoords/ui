@@ -10,7 +10,7 @@ module Lostcoords::Ui
       assert_equal "false", off["aria-pressed"]
       assert_equal "true", on["aria-pressed"]
       assert_equal "lc-toggle", off["data-controller"]
-      assert_equal "click->lc-toggle#toggle click->editor#format", off["data-action"]
+      assert_equal "click->editor#format", off["data-action"]
       assert_equal %w[lc-toggle lc-toggle--filled lc-toggle--md], off["class"].split
     end
 

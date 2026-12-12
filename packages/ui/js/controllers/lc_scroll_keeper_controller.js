@@ -1,25 +1,20 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 
-// Keeps a scroll container's position across Turbo visits and reloads, such as
+// Keeps a scroll container's position across visits and reloads, such as
 // a sidebar that every page renders again. Positions live in sessionStorage
 // under the key value, so containers that share a key share a position.
 // The current link scrolls into view whenever the restored position leaves it out of the frame.
-export default class extends Controller {
-  static values = { key: String }
+export default class extends LcController {
+  static attrs = { key: String }
 
-  connect() {
-    this.save = () => this.store()
-    document.addEventListener("turbo:before-render", this.save)
-    window.addEventListener("pagehide", this.save)
-
+  setup() {
     const saved = Number.parseFloat(this.read())
     if (Number.isFinite(saved)) this.element.scrollTop = saved
     this.reveal(this.element.querySelector('[aria-current="page"]'))
   }
 
-  disconnect() {
-    document.removeEventListener("turbo:before-render", this.save)
-    window.removeEventListener("pagehide", this.save)
+  pageLeaving() {
+    this.store()
   }
 
   // scrollIntoView would also scroll the page, so only the container moves.
@@ -32,7 +27,7 @@ export default class extends Controller {
   }
 
   get storageKey() {
-    return `lostcoords-ui:scroll:${this.keyValue || this.element.id || "default"}`
+    return `lostcoords-ui:scroll:${this.key || this.element.id || "default"}`
   }
 
   read() {
