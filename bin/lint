@@ -38,18 +38,18 @@ run_ruby() {
 run_javascript() {
   echo "== Linting JavaScript =="
   if [[ "$fix" == true ]]; then
-    npx --no-install biome check --write app/javascript test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
+    npx --no-install biome check --write packages/ui/js test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
   else
-    npx --no-install biome check app/javascript test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
+    npx --no-install biome check packages/ui/js test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
   fi
 }
 
 run_css() {
   echo "== Linting CSS =="
   if [[ "$fix" == true ]]; then
-    npx --no-install stylelint --fix 'app/assets/tailwind/**/*.css' 'test/dummy/app/assets/tailwind/**/*.css' 'test/dummy/app/assets/stylesheets/**/*.css'
+    npx --no-install stylelint --fix 'packages/ui/css/**/*.css' 'app/assets/tailwind/**/*.css' 'test/dummy/app/assets/tailwind/**/*.css' 'test/dummy/app/assets/stylesheets/**/*.css'
   else
-    npx --no-install stylelint 'app/assets/tailwind/**/*.css' 'test/dummy/app/assets/tailwind/**/*.css' 'test/dummy/app/assets/stylesheets/**/*.css'
+    npx --no-install stylelint 'packages/ui/css/**/*.css' 'app/assets/tailwind/**/*.css' 'test/dummy/app/assets/tailwind/**/*.css' 'test/dummy/app/assets/stylesheets/**/*.css'
   fi
 }
 

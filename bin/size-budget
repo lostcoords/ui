@@ -25,7 +25,8 @@ module SizeBudget
 
   FILE = "test/size_budget.yml"
   ENTRY = File.expand_path("app/assets/tailwind/lostcoords_ui/engine.css")
-  JAVASCRIPT = "app/javascript"
+  JAVASCRIPT = "packages/ui/js"
+  PREFIX = "lostcoords/ui/"
   Size = Data.define(:bytes, :gzip) do
     def self.of(text) = new(text.bytesize, Zlib.gzip(text).bytesize)
     def +(other) = Size.new(bytes + other.bytes, gzip + other.gzip)
@@ -98,7 +99,7 @@ module SizeBudget
     end
 
     def scripts
-      modules = Dir["#{JAVASCRIPT}/lostcoords/ui/**/*.js"].sort.to_h { |path| [ specifier(path), Size.of(File.read(path)) ] }
+      modules = Dir["#{JAVASCRIPT}/**/*.js"].sort.to_h { |path| [ specifier(path), Size.of(File.read(path)) ] }
       controllers = modules.keys.grep(%r{/controllers/}).to_h { |name| [ File.basename(name, "_controller").tr("_", "-"), closure(name, modules) ] }
       { "modules" => modules.values.sum(Size.new(0, 0)), "index" => closure("lostcoords/ui/index", modules), "controllers" => controllers, "each" => modules }
     end
@@ -114,7 +115,7 @@ module SizeBudget
     def reach(name, modules, seen = Set.new)
       return seen unless seen.add?(name)
 
-      source = File.read("#{JAVASCRIPT}/#{name}.js")
+      source = File.read("#{JAVASCRIPT}/#{name.delete_prefix(PREFIX)}.js")
       (source.scan(STATIC_IMPORT) + source.scan(DYNAMIC_IMPORT)).flatten.map { it.delete_suffix(".js") }.each do |imported|
         abort("#{name} imports #{imported}, which is no module in #{JAVASCRIPT}") unless modules.key?(imported)
       end
@@ -122,7 +123,7 @@ module SizeBudget
       seen
     end
 
-    def specifier(path) = path.delete_prefix("#{JAVASCRIPT}/").delete_suffix(".js")
+    def specifier(path) = PREFIX + path.delete_prefix("#{JAVASCRIPT}/").delete_suffix(".js")
 
     # Each budget: its path in the measurements, its limit and the line of FILE that sets it.
     # js.controller is the limit of every controller with no line of its own.

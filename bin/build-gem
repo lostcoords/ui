@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 # Builds the gem the release publishes: the gemspec's files, with the comments taken out of every
-# JavaScript module under app/javascript. Comments were a third of the modules' bytes as a host's
+# JavaScript module under packages/ui/js. Comments were a third of the modules' bytes as a host's
 # importmap serves them (0.23, all 70 together: 115 to 76 KB brotli, 136 to 89 KB gzip). The
 # repository keeps them; test/build_gem_test.rb holds each stripped module to the same syntax tree
 # as its source.
@@ -28,7 +28,7 @@ module BuildGem
         FileUtils.mkdir_p(File.dirname(File.join(stage, file)))
         FileUtils.cp(File.join(ROOT, file), File.join(stage, file))
       end
-      Dir[File.join(stage, "app/javascript/**/*.js")].each { |path| File.write(path, JavaScriptComments.strip(File.read(path))) }
+      Dir[File.join(stage, "packages/ui/js/**/*.js")].each { |path| File.write(path, JavaScriptComments.strip(File.read(path))) }
       built = Dir.chdir(stage) { Gem::Package.build(spec) }
       FileUtils.mv(File.join(stage, built), output)
     end

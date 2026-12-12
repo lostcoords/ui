@@ -35,7 +35,10 @@ module Lostcoords::Ui
         disabled-by-default-devtools.timeline.stack
         disabled-by-default-devtools.timeline.invalidationTracking
       ].freeze
-      KIT = %r{/lostcoords/ui/}
+      # The kit's modules, as an app's page serves them: /assets/<module>-<digest>.js, from packages/ui/js.
+      # An app's own script of another name is not the kit's.
+      KIT_MODULES = Engine.root.glob("packages/ui/js/**/*.js").map { it.relative_path_from(Engine.root.join("packages/ui/js")).sub_ext("").to_s }
+      KIT = %r{/lostcoords/ui/|/assets/(?:#{KIT_MODULES.map { Regexp.escape(it) }.join("|")})-\h+\.js}
       LIBRARY = %r{(?:\A|/)(?:turbo|stimulus)[\w.-]*\.js(?:[?#]|\z)|/@hotwired/}
 
       # A restyle or layout: elements it recomputed; forced when a script's read made it happen at

@@ -7,7 +7,7 @@ import { register } from "node:module"
 import { describe, test } from "node:test"
 
 register("./kit_imports.mjs", import.meta.url)
-const { nearest, project, rubberBand } = await import("../../app/javascript/lostcoords/ui/helpers/drag.js")
+const { nearest, project, rubberBand } = await import("../../packages/ui/js/helpers/drag.js")
 
 const rests = [
   { snap: "peek", height: 96 },

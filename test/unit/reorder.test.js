@@ -9,7 +9,7 @@ import {
   shiftAcross,
   shiftFor,
   slotIndex,
-} from "../../app/javascript/lostcoords/ui/helpers/reorder.js"
+} from "../../packages/ui/js/helpers/reorder.js"
 
 // Four 60px rows, 2px apart: centres at 30, 92, 154 and 216.
 const centres = [30, 92, 154, 216]

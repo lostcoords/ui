@@ -54,7 +54,7 @@ class BuildGemTest < ActiveSupport::TestCase
   end
 
   test "every kit module stripped is the same program, with no comment left" do
-    sources = Dir[ROOT.join("app/javascript/**/*.js")].sort
+    sources = Dir[ROOT.join("packages/ui/js/**/*.js")].sort
     assert_operator sources.size, :>, 50
 
     Dir.mktmpdir do |directory|
@@ -86,7 +86,7 @@ class BuildGemTest < ActiveSupport::TestCase
       package.extract_files(directory)
 
       assert_equal spec.files.sort, package.spec.files.sort
-      Dir.chdir(directory) { Dir["app/javascript/**/*.js"] }.each do |file|
+      Dir.chdir(directory) { Dir["packages/ui/js/**/*.js"] }.each do |file|
         files[file] = File.read(File.join(directory, file)) == Strip.strip(ROOT.join(file).read)
       end
       assert_operator files.size, :>, 50

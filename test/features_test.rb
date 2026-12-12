@@ -5,7 +5,7 @@ module Lostcoords::Ui
     test "each feature names a kit module and, if it starts, a function that module exports" do
       assert_operator Features.all.size, :>=, 10
       Features.all.each do |feature|
-        path = Engine.root.join("app/javascript/#{feature.module_name}.js")
+        path = Engine.root.join("packages/ui/js/#{feature.module_name.delete_prefix("lostcoords/ui/")}.js")
         assert path.file?, "#{feature.module_name} is no kit module"
         next unless feature.start
 

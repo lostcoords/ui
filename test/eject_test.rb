@@ -41,8 +41,8 @@ class EjectTest < Rails::Generators::TestCase
     assert_match(/\Amodule Lostcoords::Ui\n  module Ejected\n    module Sheet\n/, helper)
     assert_no_match(/require_relative/, helper)
     assert_nothing_raised { RubyVM::InstructionSequence.compile(helper) }
-    assert_file "app/assets/tailwind/lostcoords_ui/ejected/sheet.css", KIT.join("app/assets/tailwind/lostcoords/ui/components/sheet.css").read
-    assert_file "app/javascript/controllers/lc_sheet_controller.js", KIT.join("app/javascript/lostcoords/ui/controllers/lc_sheet_controller.js").read
+    assert_file "app/assets/tailwind/lostcoords_ui/ejected/sheet.css", KIT.join("packages/ui/css/components/sheet.css").read
+    assert_file "app/javascript/controllers/lc_sheet_controller.js", KIT.join("packages/ui/js/controllers/lc_sheet_controller.js").read
     assert_file "app/assets/tailwind/application.css", %r{@import "\.\./builds/tailwind/lostcoords_ui_components\.css";}
     assert_match(/Ejected lc_sheet/, output)
   end

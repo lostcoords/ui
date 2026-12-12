@@ -3,7 +3,7 @@
 // The geometry is a pure function of rectangles, so it needs no DOM.
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { position } from "../../app/javascript/lostcoords/ui/helpers/place.js"
+import { position } from "../../packages/ui/js/helpers/place.js"
 
 const bounds = { top: 0, left: 0, right: 1000, bottom: 800 }
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height })

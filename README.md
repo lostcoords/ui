@@ -273,5 +273,5 @@ bin/browser-test --project=chromium test/browser/dialog.spec.js
 
 `AGENTS.md` describes how to work on the kit: `bin/ci`, the release steps, the house rules, the
 size budget and the browser tests. The icon catalog and its MIT license live in
-`vendor/heroicons`. To regenerate them from the pinned upstream archive, run
+`packages/ui/icons`. To regenerate them from the pinned upstream archive, run
 `ruby bin/update-icons`.

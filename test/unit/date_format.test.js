@@ -1,7 +1,7 @@
 // formatDateValue() from helpers/date_format.js, run by node's own test runner: node --test test/unit/
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { formatDateValue } from "../../app/javascript/lostcoords/ui/helpers/date_format.js"
+import { formatDateValue } from "../../packages/ui/js/helpers/date_format.js"
 
 describe("formatDateValue", () => {
   test("a date reads in the locale's own style", () => {

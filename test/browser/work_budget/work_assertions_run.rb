@@ -89,7 +89,7 @@ class WorkAssertionsTest < Minitest::Test
     assert_empty work.layouts.select { it.forced && it.app }
 
     failure = assert_raises(Minitest::Assertion) { assert_lc_work(playwright: @page, &open_menu) }
-    assert_match(%r{forced 1 layout, over the budget of 0:\n  - the kit's \w+ \(lostcoords/ui/helpers/\w+\.js:\d+\) read the layout}, failure.message)
+    assert_match(%r{forced 1 layout, over the budget of 0:\n  - the kit's \w+ \(helpers/\w+\.js:\d+\) read the layout}, failure.message)
   end
 
   def test_a_scripts_animation_fails_the_page_at_rest_and_passes_where_animating_names_it

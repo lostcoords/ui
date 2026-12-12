@@ -19,8 +19,8 @@ module Lostcoords::Ui
   # every spinner, and not by lazy-frame.css, whose `.lc-infinite-scroll … .lc-spinner` styles one
   # in a list that lazy-frame.css is there for anyway.
   module Stylesheets
-    ROOT = Engine.root.join("app/assets/tailwind")
-    ENGINE = ROOT.join("lostcoords_ui/engine.css")
+    ROOT = Engine.root.join("packages/ui/css")
+    ENGINE = Engine.root.join("app/assets/tailwind/lostcoords_ui/engine.css")
     SOURCES = [ *Engine.root.glob("app/helpers/lostcoords/ui/*.rb"), Engine.root.join("lib/lostcoords/ui/parts.rb"), Engine.root.join("lib/lostcoords/ui/form_builder.rb") ].map(&:to_s).freeze
     FORM_BUILDER = Engine.root.join("lib/lostcoords/ui/form_builder.rb").to_s
     # The file tailwindcss:build writes, for an app that imports only its components.
@@ -35,7 +35,7 @@ module Lostcoords::Ui
     extend self
 
     # Every stylesheet engine.css imports, in its order: "theme", "base", "components/avatar", …
-    def all = @all ||= ENGINE.read.scan(%r{^@import "\.\./lostcoords/ui/(.+)\.css";}).flatten.freeze
+    def all = @all ||= ENGINE.read.scan(%r{^@import "\.\./\.\./\.\./\.\./packages/ui/css/(.+)\.css";}).flatten.freeze
 
     def core = all.reject { |file| file.start_with?("components/") }
 
@@ -101,7 +101,7 @@ module Lostcoords::Ui
     # Writes ENTRY under root: the stylesheets the components need, as imports of the kit's files.
     def write(root, components)
       path = Pathname(root).join(ENTRY)
-      imports = files(components).map { |file| %(@import "#{Ejected.stylesheet(root, file) || ROOT.join("lostcoords/ui/#{file}.css")}";) }
+      imports = files(components).map { |file| %(@import "#{Ejected.stylesheet(root, file) || ROOT.join("#{file}.css")}";) }
       path.dirname.mkpath
       path.write(<<~CSS)
         /* Written by lostcoords-ui before every Tailwind build from config.lostcoords_ui.components; do not edit. */
@@ -156,7 +156,7 @@ module Lostcoords::Ui
       # applies typography.css's lc-inline-code).
       def applied
         @applied ||= begin
-          sources = all.to_h { |file| [ file, ROOT.join("lostcoords/ui/#{file}.css").read.gsub(%r{/\*.*?\*/}m, "") ] }
+          sources = all.to_h { |file| [ file, ROOT.join("#{file}.css").read.gsub(%r{/\*.*?\*/}m, "") ] }
           defined = sources.flat_map { |file, css| css.scan(/@utility ([\w-]+)/).flatten.map { [ it, file ] } }.to_h
           sources.to_h do |file, css|
             utilities = css.scan(/@apply ([^;}]+)/).flatten.flat_map(&:split).map { it.split(":").last.delete_prefix("!").delete_suffix("!") }
@@ -169,7 +169,7 @@ module Lostcoords::Ui
       # one it mentions, and those a rule's selector starts from once its nesting is resolved.
       def stylesheets
         @stylesheets ||= all.select { it.start_with?("components/") }.to_h do |file|
-          css = ROOT.join("lostcoords/ui/#{file}.css").read.gsub(%r{/\*.*?\*/}m, "")
+          css = ROOT.join("#{file}.css").read.gsub(%r{/\*.*?\*/}m, "")
           utilities = css.scan(/@utility (#{NAME})/o).flatten
           [ file, { mentions: (names_in(css) + utilities).to_set, starts: (starts(css) + utilities).to_set } ]
         end

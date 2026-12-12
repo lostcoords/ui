@@ -10,7 +10,7 @@ const fetchedHelpers = (page) =>
   page.evaluate(() =>
     performance
       .getEntriesByType("resource")
-      .map(({ name }) => new URL(name).pathname.match(/\/lostcoords\/ui\/helpers\/(\w+)-\w+\.js$/))
+      .map(({ name }) => new URL(name).pathname.match(/\/assets\/helpers\/(\w+)-\w+\.js$/))
       .filter(Boolean)
       .map((match) => match[1]),
   )
@@ -21,7 +21,7 @@ async function holdBack(page, names) {
   const released = new Promise((resolve) => {
     release = resolve
   })
-  const pattern = new RegExp(`/lostcoords/ui/helpers/(${names.join("|")})-\\w+\\.js$`)
+  const pattern = new RegExp(`/assets/helpers/(${names.join("|")})-\\w+\\.js$`)
   await page.route(pattern, async (route) => {
     await released
     await route.continue()
@@ -186,7 +186,7 @@ test("leaving the page while a helper is on its way reports nothing", async ({ p
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
   await visitButtonPage(page)
-  await page.route(/\/lostcoords\/ui\/helpers\/tooltip-\w+\.js$/, () => {})
+  await page.route(/\/assets\/helpers\/tooltip-\w+\.js$/, () => {})
   const requested = page.waitForRequest(/\/helpers\/tooltip-\w+\.js$/)
   await append(page, '<span class="lc-tooltip"><button type="button">Tip</button></span>')
   await requested
@@ -202,7 +202,7 @@ test("a helper that fails to load on a page that stays is reported, and loads wh
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
   await visitButtonPage(page)
-  await page.route(/\/lostcoords\/ui\/helpers\/in_view-\w+\.js$/, (route) => route.abort())
+  await page.route(/\/assets\/helpers\/in_view-\w+\.js$/, (route) => route.abort())
   await append(page, '<p id="first" data-lc-in-view-watch>Seen</p>')
   await expect.poll(() => errors.length).toBe(1)
 

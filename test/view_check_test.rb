@@ -228,7 +228,7 @@ module Lostcoords::Ui
       assert_equal [ [ "app/javascript/controllers/panel_controller.js", 1 ] ], where(found, :hand_wired)
       assert_equal %w[lc-menu], found.select { it.rule == :hand_wired }.map(&:token)
       assert_match(/panelFor/, found.find { it.rule == :hand_wired }.message)
-      %w[isSheetViewport PHONE_QUERY prefersReducedMotion].each { |name| assert_includes Engine.root.join("app/javascript/lostcoords/ui/helpers/viewport.js").read, "export #{name == "PHONE_QUERY" ? "const" : "function"} #{name}" }
+      %w[isSheetViewport PHONE_QUERY prefersReducedMotion].each { |name| assert_includes Engine.root.join("packages/ui/js/helpers/viewport.js").read, "export #{name == "PHONE_QUERY" ? "const" : "function"} #{name}" }
     end
 
     test "a variable on :root set to the value the kit sets it to once is restated" do

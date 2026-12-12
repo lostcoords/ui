@@ -6,7 +6,7 @@ import { describe, test } from "node:test"
 
 register("./kit_imports.mjs", import.meta.url)
 const { entry, fieldKeydown, matches, normalize, rank } = await import(
-  "../../app/javascript/lostcoords/ui/helpers/listbox.js"
+  "../../packages/ui/js/helpers/listbox.js"
 )
 
 describe("normalize", () => {

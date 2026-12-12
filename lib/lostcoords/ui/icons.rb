@@ -10,7 +10,7 @@ module Lostcoords::Ui
     end
 
     def self.catalog
-      @catalog ||= JSON.parse(File.read(Lostcoords::Ui::Engine.root.join("vendor/heroicons/icons.json")), freeze: true).fetch("icons")
+      @catalog ||= JSON.parse(File.read(Lostcoords::Ui::Engine.root.join("packages/ui/icons/icons.json")), freeze: true).fetch("icons")
     end
   end
 end

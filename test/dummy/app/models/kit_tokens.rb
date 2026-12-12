@@ -1,6 +1,6 @@
 # The theme tokens a host sets, with what each is for.
 module KitTokens
-  THEME_PATH = Lostcoords::Ui::Engine.root.join("app/assets/tailwind/lostcoords/ui/theme.css").to_s
+  THEME_PATH = Lostcoords::Ui::Engine.root.join("packages/ui/css/theme.css").to_s
   DECLARATION = /(?<![\w-])(--[\w-]+)\s*:/
   COLORS = {
     "--background" => "Page background",

@@ -11,7 +11,7 @@ import {
   navigableItems,
   navigate,
   rove,
-} from "../../app/javascript/lostcoords/ui/helpers/roving_focus.js"
+} from "../../packages/ui/js/helpers/roving_focus.js"
 
 class FakeElement {
   constructor({

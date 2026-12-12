@@ -151,7 +151,7 @@ test("a layout the kit forces is the kit's, within a budget that allows it", asy
   expect(work.layouts.filter((entry) => entry.forced && entry.app)).toEqual([])
 
   await expect(assertWork(page, await openMenu())).rejects.toThrow(
-    /forced 1 layout, over the budget of 0:\n {2}- the kit's \w+ \(lostcoords\/ui\/helpers\/\w+\.js:\d+\) read the layout/,
+    /forced 1 layout, over the budget of 0:\n {2}- the kit's \w+ \(helpers\/\w+\.js:\d+\) read the layout/,
   )
 })
 

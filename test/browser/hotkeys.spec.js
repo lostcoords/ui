@@ -344,7 +344,7 @@ test("a button pressed before the hotkeys have loaded opens the list, filled", a
   const arrived = new Promise((resolve) => {
     release = resolve
   })
-  await page.route(/\/lostcoords\/ui\/helpers\/hotkeys-[0-9a-f]+\.js$/, async (route) => {
+  await page.route(/\/assets\/helpers\/hotkeys-[0-9a-f]+\.js$/, async (route) => {
     await arrived
     await route.continue()
   })

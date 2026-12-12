@@ -172,7 +172,7 @@ module Lostcoords::Ui
 
       def controller?(identifier) = Contract.controllers.include?(identifier) || REMOVED_CONTROLLERS.key?(identifier)
 
-      THEME = Engine.root.join("app/assets/tailwind/lostcoords/ui/theme.css")
+      THEME = Engine.root.join("packages/ui/css/theme.css")
 
       # The phone layout's width in pixels, read from the --breakpoint-sm the kit's stylesheet sets
       # and its viewport helper reads, so a script that tests the number itself is found whatever it is.
@@ -220,7 +220,7 @@ module Lostcoords::Ui
       def looks
         @looks ||= begin
           owners = Component.all.flat_map { |component| component.surface[:classes].map { |name| [ name, component ] } }.to_h
-          css = Dir[Engine.root.join("app/assets/tailwind/lostcoords/ui/components/*.css")].map { |path| File.read(path) }.join("\n")
+          css = Dir[Engine.root.join("packages/ui/css/components/*.css")].map { |path| File.read(path) }.join("\n")
           Stylesheet.new("kit", css).rules.each_with_object(Hash.new { |hash, key| hash[key] = Set.new }) do |rule, looks|
             # A part another component styles (.lc-button .lc-icon) is that component's look.
             components = rule.selectors.flat_map do |selector|

@@ -25,14 +25,14 @@ module Lostcoords::Ui
     initializer "lostcoords.ui.assets" do |app|
       next unless app.config.respond_to?(:assets)
 
-      app.config.assets.paths << root.join("app/javascript")
+      app.config.assets.paths << root.join("packages/ui/js")
     end
 
     initializer "lostcoords.ui.importmap", before: "importmap" do |app|
       next unless app.config.respond_to?(:importmap)
 
       app.config.importmap.paths << root.join("config/importmap.rb")
-      app.config.importmap.cache_sweepers << root.join("app/javascript")
+      app.config.importmap.cache_sweepers << root.join("packages/ui/js")
     end
 
     # The kit pins its modules one by one (config/importmap.rb), so a module added while the server
@@ -41,7 +41,7 @@ module Lostcoords::Ui
     initializer "lostcoords.ui.importmap_reloader" do |app|
       next unless app.config.respond_to?(:importmap) && app.config.enable_reloading
 
-      scripts = app.config.file_watcher.new([], root.join("app/javascript/lostcoords/ui").to_s => %w[js]) { }
+      scripts = app.config.file_watcher.new([], root.join("packages/ui/js").to_s => %w[js]) { }
       app.reloaders << scripts
       app.reloader.to_run { scripts.execute_if_updated }
     end

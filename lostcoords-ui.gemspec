@@ -21,7 +21,7 @@ Gem::Specification.new do |spec|
       "config/**/*",
       "doc/**/*.md",
       "lib/**/*",
-      "vendor/heroicons/**/*",
+      "packages/ui/{css,js,icons}/**/*",
       "LICENSE",
       "README.md"
     ]

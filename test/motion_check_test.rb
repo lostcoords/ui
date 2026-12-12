@@ -94,7 +94,7 @@ module Lostcoords::Ui
     end
 
     test "the data-motion tiers zero every duration token" do
-      theme = Lostcoords::Ui::Engine.root.join("app/assets/tailwind/lostcoords/ui/theme.css").read
+      theme = Lostcoords::Ui::Engine.root.join("packages/ui/css/theme.css").read
       durations = theme.scan(/^\s*(--lc-duration-[\w-]+):/).flatten.uniq
       none = theme[/html\[data-motion="none"\] \{(.*?)\}/m, 1]
 
@@ -103,7 +103,7 @@ module Lostcoords::Ui
     end
 
     test "reduced motion caps the durations that move or fade at the feedback time" do
-      theme = Lostcoords::Ui::Engine.root.join("app/assets/tailwind/lostcoords/ui/theme.css").read
+      theme = Lostcoords::Ui::Engine.root.join("packages/ui/css/theme.css").read
       reduced = theme[/prefers-reduced-motion: reduce\) \{\s*:root \{(.*?)\}/m, 1]
       tier = theme[/html\[data-motion="reduced"\] \{(.*?)\}/m, 1]
       names = %w[hover-out enter-sm exit-sm row modal-in modal-out sheet sheet-exit]

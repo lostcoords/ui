@@ -4,7 +4,7 @@
 // is what the browser would restyle the page for.
 import assert from "node:assert/strict"
 import { beforeEach, describe, test } from "node:test"
-import { guardRootLanguage } from "../../app/javascript/lostcoords/ui/helpers/root_language.js"
+import { guardRootLanguage } from "../../packages/ui/js/helpers/root_language.js"
 
 class FakeRoot {
   attributes = new Map([["lang", "en"]])

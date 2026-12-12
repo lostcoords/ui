@@ -46,7 +46,7 @@ Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(archive))) do |tar
 end
 abort "Icon archive is incomplete" unless license && icons.values.all?(&:any?)
 
-destination = File.expand_path("../vendor/heroicons", __dir__)
+destination = File.expand_path("../packages/ui/icons", __dir__)
 FileUtils.mkdir_p(destination)
 catalog = { version: version, source: url, sha256: checksum, icons: icons.transform_values { |entries| entries.sort.to_h } }
 File.write(File.join(destination, "icons.json"), JSON.pretty_generate(catalog) + "\n")

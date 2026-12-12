@@ -36,7 +36,7 @@ module Lostcoords::Ui
       components = Component.all.select { Object.const_source_location(it.name).first == file }
       require "lostcoords/ui/stylesheets"
       controllers = components.flat_map { it.surface.fetch(:controllers) }.uniq.map { "#{it.tr("-", "_")}_controller.js" }
-      controllers.select! { Engine.root.join("app/javascript/lostcoords/ui/controllers", it).file? }
+      controllers.select! { Engine.root.join("packages/ui/js/controllers", it).file? }
       Plan.new(helper: file, components:, stylesheets: components.flat_map { Stylesheets.owned_by(it) }.uniq.sort, controllers: controllers.sort)
     end
 

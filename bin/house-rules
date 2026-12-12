@@ -9,9 +9,9 @@ Dir.chdir(File.expand_path("..", __dir__))
 
 Violation = Data.define(:path, :line, :message)
 
-STYLESHEET = %r{\A(?:test/dummy/)?app/assets/tailwind/.*\.css\z}
+STYLESHEET = %r{\A(?:test/dummy/app/assets/tailwind|app/assets/tailwind|packages/ui/css)/.*\.css\z}
 HOST_STYLESHEET = "test/dummy/app/assets/tailwind/application.css"
-THEME_STYLESHEET = "app/assets/tailwind/lostcoords/ui/theme.css"
+THEME_STYLESHEET = "packages/ui/css/theme.css"
 HELPERS = "app/helpers/lostcoords/ui"
 
 def tracked_files
@@ -84,7 +84,7 @@ def authored_state_class_violations(files)
 end
 
 def js_state_class_violations(files)
-  files.grep(%r{\A(?:test/dummy/)?app/javascript/.*\.js\z}).flat_map do |path|
+  files.grep(%r{\A(?:test/dummy/app/javascript|packages/ui/js)/.*\.js\z}).flat_map do |path|
     File.readlines(path, chomp: true).each_with_index.flat_map do |line, index|
       line.scan(/classList\.(?:add|remove|toggle)\(\s*((?:["'][^"']*["']\s*,?\s*)+)/).flatten
         .flat_map { |args| args.scan(/["']([^"']*)["']/).flatten }
@@ -138,7 +138,7 @@ ABOVE_THE_BROWSER_FLOOR = {
 }.freeze
 
 def browser_floor_violations(files)
-  files.grep(%r{\A(?:test/dummy/)?app/assets/(?:tailwind|stylesheets)/.*\.css\z}).flat_map do |path|
+  files.grep(%r{\A(?:(?:test/dummy/)?app/assets/(?:tailwind|stylesheets)|packages/ui/css)/.*\.css\z}).flat_map do |path|
     blocks = []
     File.readlines(path, chomp: true).each_with_index.flat_map do |line, index|
       supports = line.match?(/@supports\b/)
@@ -155,10 +155,10 @@ end
 
 # The literals a stylesheet may keep, each for a reason a token can't serve.
 CSS_LITERAL_ALLOWED = {
-  "app/assets/tailwind/lostcoords/ui/components/avatar.css" => %w[1.5px 3px],
-  "app/assets/tailwind/lostcoords/ui/components/glass.css" => %w[1px 12px 24px],
+  "packages/ui/css/components/avatar.css" => %w[1.5px 3px],
+  "packages/ui/css/components/glass.css" => %w[1px 12px 24px],
   # Safari drops custom properties inside -webkit-backdrop-filter.
-  "app/assets/tailwind/lostcoords/ui/components/search.css" => %w[20px]
+  "packages/ui/css/components/search.css" => %w[20px]
 }.freeze
 
 # Colours and pixel sizes are tokens: a literal elsewhere skips dark mode and drifts from the scale.
@@ -273,10 +273,10 @@ Z_CLASS = /(?<![\w-])-?z-(?!index\b)([\w.\[\]()-]+)/
 # Gem sources stack in-page content only with the named layers (z-raised, z-sticky) or a --lc-z-* variable,
 # so a host can reorder them in one place. The docs app may also use plain numbers inside its own blocks.
 def z_index_violations(files)
-  gem_css = files.grep(%r{\Aapp/.*\.css\z}).map { |path| File.read(path) }.join("\n")
+  gem_css = files.grep(%r{\A(?:app|packages/ui/css)/.*\.css\z}).map { |path| File.read(path) }.join("\n")
   layers = gem_css.scan(/--z-index-([\w-]+)\s*:/).flatten
 
-  files.grep(%r{\A(?:test/dummy/)?(?:app/(?:views|helpers|javascript)|lib)/.*\.(?:erb|rb|js)\z}).flat_map do |path|
+  files.grep(%r{\A(?:test/dummy/)?(?:app/(?:views|helpers|javascript)|packages/ui/js|lib)/.*\.(?:erb|rb|js)\z}).flat_map do |path|
     gem = !path.start_with?("test/dummy/")
     css = gem ? gem_css : files.grep(/\.css\z/).map { |file| File.read(file) }.join("\n")
     variables = css.scan(/(--[\w-]+)\s*:/).flatten
@@ -314,7 +314,7 @@ def top_level_statements(css)
 end
 
 def unlayered_rule_violations(files)
-  files.grep(%r{\Aapp/assets/tailwind/.*\.css\z}).flat_map do |path|
+  files.grep(%r{\A(?:app/assets/tailwind|packages/ui/css)/.*\.css\z}).flat_map do |path|
     css = css_without_comments(File.read(path))
     top_level_statements(css).reject { |statement, _| statement.match?(TOP_LEVEL_ALLOWED) }.map do |statement, offset|
       Violation.new(path, css_line(css, offset), "`#{statement[/\A[^{;]*/].strip}` is unlayered; put it in @layer components.lc")
@@ -330,7 +330,7 @@ end
 #   `exception:` comment on its line or just above, or follows one that does.
 # - The container-query components ask their container; a viewport query there is an exception too.
 CONTAINER_QUERY_COMPONENTS = %w[card list-group row-link description-list field picker-panel feedback].
-  map { |name| "app/assets/tailwind/lostcoords/ui/components/#{name}.css" }.freeze
+  map { |name| "packages/ui/css/components/#{name}.css" }.freeze
 RAW_WIDTH_QUERY = /@(?:media|container)[^{]*\((?:min-|max-)?width\b[^)]*\d/
 MAX_QUERY = /@media[^{]*\((?:max-width|width\s*<)|@container[^{]*\(width\s*<|@variant\s+@?max-|(?<![\w-])@?max-(?:sm|md|lg|xl):/
 VIEWPORT_QUERY = /@media[^{]*\bwidth\b|@variant\s+(?:max-)?(?:sm|md|lg|xl)\b|(?<![\w@-])(?:max-)?(?:sm|md|lg|xl):/
@@ -349,7 +349,7 @@ def exception_noted?(lines, index)
 end
 
 def breakpoint_violations(files)
-  files.grep(%r{\Aapp/assets/tailwind/lostcoords/ui/.*\.css\z}).flat_map do |path|
+  files.grep(%r{\Apackages/ui/css/.*\.css\z}).flat_map do |path|
     lines = File.readlines(path, chomp: true)
     container_component = CONTAINER_QUERY_COMPONENTS.include?(path)
     excepted = false
@@ -378,7 +378,7 @@ LAYOUT_PROPERTY = /\A(?:all|(?:min-|max-)?(?:width|height|inline-size|block-size
   flex(?:-basis|-grow|-shrink)?|grid-template-(?:columns|rows))\z/x
 
 def animated_layout_violations(files)
-  files.grep(%r{\Aapp/assets/tailwind/.*\.css\z}).flat_map do |path|
+  files.grep(%r{\A(?:app/assets/tailwind|packages/ui/css)/.*\.css\z}).flat_map do |path|
     lines = File.readlines(path, chomp: true)
     css = css_without_comments(File.read(path))
     transitions = css.to_enum(:scan, /(?<![\w-])transition(?:-property)?\s*:\s*([^;{}]+)/m).flat_map do
@@ -404,7 +404,7 @@ end
 # listener that must stay says why in an `exception:` comment on its line or in the comment just above.
 SCROLL_LISTENER = /addEventListener\(\s*["']scroll["']|\bscroll@(?:window|document)\b/
 def scroll_listener_violations(files)
-  files.grep(%r{\A(?:app/(?:javascript|helpers|views)|lib)/.*\.(?:js|rb|erb)\z}).flat_map do |path|
+  files.grep(%r{\A(?:app/(?:helpers|views)|packages/ui/js|lib)/.*\.(?:js|rb|erb)\z}).flat_map do |path|
     lines = File.readlines(path, chomp: true)
     lines.each_with_index.filter_map do |line, index|
       next unless line.match?(SCROLL_LISTENER)

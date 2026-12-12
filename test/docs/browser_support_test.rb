@@ -5,8 +5,8 @@ require "test_helper"
 # what a person sees without it.
 class BrowserSupportTest < ActionDispatch::IntegrationTest
   ROOT = Lostcoords::Ui::Engine.root
-  STYLESHEETS = ROOT.glob("app/assets/tailwind/**/*.css")
-  SCRIPTS = ROOT.glob("app/javascript/lostcoords/ui/**/*.js")
+  STYLESHEETS = ROOT.glob("{app/assets/tailwind,packages/ui/css}/**/*.css")
+  SCRIPTS = ROOT.glob("packages/ui/js/**/*.js")
   # One parenthesised condition, a level of parentheses deep inside: (animation-timeline: scroll()).
   CONDITION = /\(\s*([a-z-]+\s*:\s*(?:[^()]|\([^()]*\))*?)\s*\)/
 

@@ -9,7 +9,7 @@ import {
   recentResults,
   rememberQuery,
   rememberResult,
-} from "../../app/javascript/lostcoords/ui/helpers/recent_queries.js"
+} from "../../packages/ui/js/helpers/recent_queries.js"
 
 function memory(initial = {}) {
   const items = new Map(Object.entries(initial))

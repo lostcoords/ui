@@ -24,14 +24,14 @@ module Lostcoords::Ui
     test "each published action is a method of its controller" do
       Contract.actions.each do |action|
         identifier, method = action.split("#")
-        file = Engine.root.join("app/javascript/lostcoords/ui/controllers/#{identifier.tr("-", "_")}_controller.js")
+        file = Engine.root.join("packages/ui/js/controllers/#{identifier.tr("-", "_")}_controller.js")
         assert file.exist?, "#{action}: no controller #{identifier}"
         assert_match(/^  #{method}\(/, File.read(file), "#{action}: #{identifier} defines no #{method}()")
       end
     end
 
     test "every class Ruby and JavaScript emit has a rule" do
-      sources = Dir[Engine.root.join("{app/helpers,app/views,lib,app/javascript}/**/*.{rb,erb,js}")].map { |path| Source.code(File.read(path)) }.join("\n")
+      sources = Dir[Engine.root.join("{app/helpers,app/views,lib,packages/ui/js}/**/*.{rb,erb,js}")].map { |path| Source.code(File.read(path)) }.join("\n")
       emitted = sources.scan(/(?<![\w-])(lc-[a-z][a-z0-9-]*[a-z0-9])(?![\w#:(-])/).flatten.uniq
       emitted -= Contract.controllers + Contract.slots + Contract.events.map { |event| event.split(":").first } + Contract.ids + %w[lc-search lc-toast-live-polite lc-toast-live-assertive lc-catalog-picker lc-visual-diff]
       unstyled = emitted.reject { |name| (Contract.classes + Contract.utilities).any? { |known| known == name || known.start_with?("#{name}--") } }
@@ -42,7 +42,7 @@ module Lostcoords::Ui
     # An app imports these by name, from the path the engine's importmap pins.
     test "each JavaScript name the contract lists is what its module exports" do
       Contract.javascript.each do |path, names|
-        file = Engine.root.join("app/javascript", path == "lostcoords/ui" ? "lostcoords/ui/index.js" : "#{path}.js")
+        file = Engine.root.join("packages/ui/js", path == "lostcoords/ui" ? "index.js" : "#{path.delete_prefix("lostcoords/ui/")}.js")
         assert file.exist?, "#{path} is no module of the kit's"
         assert_equal [], names - Source.exports(File.read(file)), "names #{path} doesn't export"
       end
@@ -112,7 +112,7 @@ module Lostcoords::Ui
           names = source.scan(/this\.dispatch\("([\w-]+)"/).flatten + (source.match?(/extends [\w(]*FloatingPanel\b/) ? %w[before-open open close] : [])
           names.map { |name| "#{identifier}:#{name}" }
         end
-        panels = File.read(Engine.root.join("app/javascript/lostcoords/ui/helpers/panels.js"))[/^const IDENTIFIERS = \[([^\]]*)\]/, 1].scan(/"([\w-]+)"/).flatten
+        panels = File.read(Engine.root.join("packages/ui/js/helpers/panels.js"))[/^const IDENTIFIERS = \[([^\]]*)\]/, 1].scan(/"([\w-]+)"/).flatten
         floating = %w[before-open open close].flat_map { |name| panels.map { |identifier| "#{identifier}:#{name}" } }
         (own + floating + javascript.scan(/"(lc(?:-[a-z-]+)?:[a-z-]+)"/).flatten).uniq.sort
       end
@@ -128,10 +128,10 @@ module Lostcoords::Ui
       def code(source) = source.gsub(/%w\[[^\]]*\]/m, "%w[]")
 
       private
-        def controller_files = Dir[Engine.root.join("app/javascript/lostcoords/ui/controllers/*_controller.js")]
+        def controller_files = Dir[Engine.root.join("packages/ui/js/controllers/*_controller.js")]
         def read(pattern) = Dir[Engine.root.join(pattern)].sort.map { |path| File.read(path) }.join("\n")
-        def css = @css ||= read("app/assets/tailwind/**/*.css").gsub(%r{/\*.*?\*/}m, "")
-        def javascript = @javascript ||= read("app/javascript/**/*.js")
+        def css = @css ||= read("{app/assets/tailwind,packages/ui/css}/**/*.css").gsub(%r{/\*.*?\*/}m, "")
+        def javascript = @javascript ||= read("packages/ui/js/**/*.js")
         def ruby = @ruby ||= code(read("{app/helpers,app/views,lib}/**/*.{rb,erb}"))
     end
 

@@ -141,7 +141,7 @@ module Lostcoords::Ui
 
       assert_includes map.preloaded_module_packages(resolver: resolver).values.map(&:name), "lostcoords/ui/helpers/drag"
       assert_equal "my_combobox.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_combobox_controller"]
-      assert_equal "lostcoords/ui/controllers/lc_sheet_controller.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_sheet_controller"]
+      assert_equal "controllers/lc_sheet_controller.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_sheet_controller"]
     end
 
     private
@@ -161,7 +161,7 @@ module Lostcoords::Ui
       body_list = css_select("body > template[data-lc-preload-modules]").last
 
       assert_operator head.children.index(css_select("head link[rel=stylesheet]").last), :<, head.children.index(css_select("head script[data-lc-preload-modules]").first)
-      assert_includes body_list["data-lc-preload-modules"], "/assets/lostcoords/ui/controllers/lc_tabs_controller-"
+      assert_includes body_list["data-lc-preload-modules"], "/assets/controllers/lc_tabs_controller-"
       assert_equal css_select("body > *").last, body_list
       assert_empty css_select("body script"), "Turbo runs a body script again on each visit, with the new response's nonce"
     end

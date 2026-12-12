@@ -7,7 +7,7 @@
   },
   "files": {
     "includes": [
-      "app/javascript/**/*.js",
+      "packages/ui/js/**/*.js",
       "test/dummy/app/javascript/**/*.js",
       "test/browser/**/*.js",
       "lib/**/*.mjs",

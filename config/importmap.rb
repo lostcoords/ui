@@ -1,15 +1,15 @@
-# Helpers live under lostcoords/ui/helpers/*. Controllers are pinned under the host's controllers/* key,
+# Helpers are pinned as lostcoords/ui/helpers/* (the files are packages/ui/js/helpers/*). Controllers are pinned under the host's controllers/* key,
 # so lazyLoadControllersFrom("controllers", application) registers them as lc-* identifiers. A host file
 # with the same name, such as app/javascript/controllers/lc_sheet_controller.js, replaces the gem's.
 #
 # Each module is pinned by name, not with pin_all_from: importmap lays every pin_all_from directory
 # over the plain pins, wherever they are drawn, so a host's own `pin` of one of these names (its
 # preload: or its to:) would be ignored. The host's map is drawn after this one, so its pin wins.
-scripts = Lostcoords::Ui::Engine.root.join("app/javascript")
-pin "lostcoords/ui", to: "lostcoords/ui/index.js", preload: false
-scripts.glob("lostcoords/ui/controllers/**/*.js").sort.each do |file|
-  pin "controllers/#{file.relative_path_from(scripts.join('lostcoords/ui/controllers')).sub_ext('')}", to: file.relative_path_from(scripts).to_s, preload: false
+scripts = Lostcoords::Ui::Engine.root.join("packages/ui/js")
+pin "lostcoords/ui", to: "index.js", preload: false
+scripts.glob("controllers/**/*.js").sort.each do |file|
+  pin "controllers/#{file.relative_path_from(scripts.join('controllers')).sub_ext('')}", to: file.relative_path_from(scripts).to_s, preload: false
 end
-scripts.glob("lostcoords/ui/helpers/**/*.js").sort.each do |file|
-  pin file.relative_path_from(scripts).sub_ext("").to_s, to: file.relative_path_from(scripts).to_s, preload: false
+scripts.glob("helpers/**/*.js").sort.each do |file|
+  pin "lostcoords/ui/#{file.relative_path_from(scripts).sub_ext('')}", to: file.relative_path_from(scripts).to_s, preload: false
 end

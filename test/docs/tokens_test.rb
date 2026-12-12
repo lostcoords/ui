@@ -23,7 +23,7 @@ module Lostcoords::Ui
         templates = Dir[Engine.root.join("app/views/**/*.erb")].map { |path| File.read(path) }.join("\n")
         defined = (css + templates).scan(KitTokens::DECLARATION).flatten
         required = css.scan(/var\(\s*(--[\w-]+)\s*\)/).flatten
-        javascript = Dir[Engine.root.join("app/javascript/**/*.js")].map { |path| File.read(path) }.join("\n")
+        javascript = Dir[Engine.root.join("packages/ui/js/**/*.js")].map { |path| File.read(path) }.join("\n")
         required += javascript.scan(/getPropertyValue\(\s*["'](--[\w-]+)/).flatten
         set_by_javascript = javascript.scan(/setProperty\(\s*["'](--[\w-]+)/).flatten
 

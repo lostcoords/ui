@@ -13,7 +13,7 @@ import {
   side,
   source,
   zoomAt,
-} from "../../app/javascript/lostcoords/ui/helpers/crop.js"
+} from "../../packages/ui/js/helpers/crop.js"
 
 const landscape = { width: 4000, height: 3000 }
 

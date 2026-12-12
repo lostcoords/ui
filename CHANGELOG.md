@@ -14,7 +14,22 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 #### Rails
 
+- The kit's modules are served from the gem's `packages/ui/js`, so their asset URLs lose the
+  `lostcoords/ui/` directory (`/assets/helpers/drag-<digest>.js`, not
+  `/assets/lostcoords/ui/helpers/drag-<digest>.js`). The importmap names are unchanged. Find a
+  `pin` or `pin_all_from` of a kit file by its path (`to: "lostcoords/ui/index.js"`,
+  `Engine.root.join("app/javascript/lostcoords/ui/helpers")`) → replace with the name alone, or
+  delete it (shirabe `config/importmap.rb:51-53`); find a test that matches
+  `/assets/lostcoords/ui/` → match the module's name (sagyocafe
+  `test/helpers/ui/map_helper_test.rb:48`).
+
 ### Changes
+
+- The kit's sources moved: `app/assets/tailwind/lostcoords/ui` to `packages/ui/css`,
+  `app/javascript/lostcoords/ui` to `packages/ui/js` and `vendor/heroicons` to `packages/ui/icons`
+  (LCUI-78). An app's imports, importmap names and host-file overrides are unchanged;
+  `engine.css` stays where tailwindcss-rails looks for it. The work-budget helpers still tell the
+  kit's scripts from the app's by the kit's module names.
 
 ## 0.25.0
 

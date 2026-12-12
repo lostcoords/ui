@@ -54,7 +54,7 @@ Your layout needs the compiled Tailwind stylesheet and importmap tags. Keep your
 <%= javascript_importmap_tags %>
 ```
 
-The engine pins its modules and its controllers under your `controllers/*` key, so `lazyLoadControllersFrom("controllers", application)` registers them as `lc-dialog`, `lc-tabs` and so on, each fetched the first time its markup appears. A `pin` of yours with one of their names wins. The gem's modules have no comments, a third fewer bytes over the network; the [repository's](https://github.com/lostcoords/ui/tree/main/app/javascript/lostcoords/ui) have them.
+The engine pins its modules and its controllers under your `controllers/*` key, so `lazyLoadControllersFrom("controllers", application)` registers them as `lc-dialog`, `lc-tabs` and so on, each fetched the first time its markup appears. A `pin` of yours with one of their names wins. The gem's modules have no comments, a third fewer bytes over the network; the [repository's](https://github.com/lostcoords/ui/tree/main/packages/ui/js) have them.
 
 ```javascript
 // app/javascript/application.js

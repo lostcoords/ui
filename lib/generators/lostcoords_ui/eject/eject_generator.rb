@@ -18,13 +18,13 @@ module LostcoordsUi
 
       def copy_stylesheets
         plan.stylesheets.each do |file|
-          copy_file "app/assets/tailwind/lostcoords/ui/#{file}.css", File.join(Lostcoords::Ui::Ejected::STYLESHEETS, "#{File.basename(file)}.css")
+          copy_file "packages/ui/css/#{file}.css", File.join(Lostcoords::Ui::Ejected::STYLESHEETS, "#{File.basename(file)}.css")
         end
       end
 
       def copy_controllers
         plan.controllers.each do |file|
-          copy_file "app/javascript/lostcoords/ui/controllers/#{file}", File.join(Lostcoords::Ui::Ejected::CONTROLLERS, file)
+          copy_file "packages/ui/js/controllers/#{file}", File.join(Lostcoords::Ui::Ejected::CONTROLLERS, file)
         end
       end
 

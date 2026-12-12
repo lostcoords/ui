@@ -13,7 +13,7 @@ module Lostcoords::Ui
   # page would cost a request tens of milliseconds, and a name in the page's text (a code example)
   # sits in no matching tag.
   module Features
-    SOURCE = Engine.root.join("app/javascript/lostcoords/ui/helpers/features.js")
+    SOURCE = Engine.root.join("packages/ui/js/helpers/features.js")
     LIST = /^export const FEATURES = (\[.*?^\])$/m
     NAME = /[.#\[]([\w-]+)/
     START_TAG = /\G<[a-zA-Z][^\s\/>]*(?:\s+[^\s"'=<>`\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/

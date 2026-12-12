@@ -4,7 +4,7 @@ import { register } from "node:module"
 import { test } from "node:test"
 
 register("./kit_imports.mjs", import.meta.url)
-const { clock, remaining } = await import("../../app/javascript/lostcoords/ui/helpers/cooldown.js")
+const { clock, remaining } = await import("../../packages/ui/js/helpers/cooldown.js")
 
 test("a part of a second left counts as a whole one, until the moment itself", () => {
   assert.deepEqual(remaining(30_000, 0), { seconds: 30, change: 1000 })

@@ -8,7 +8,7 @@ import {
   comboLabels,
   matchSequence,
   parseHotkey,
-} from "../../app/javascript/lostcoords/ui/helpers/hotkey_syntax.js"
+} from "../../packages/ui/js/helpers/hotkey_syntax.js"
 
 const mac = { apple: true }
 const pc = { apple: false }
