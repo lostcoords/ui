@@ -319,3 +319,24 @@ test.describe("hotkeys", () => {
     await expect(dialog(page)).toBeHidden()
   })
 })
+
+// The button can be pressed before helpers/hotkeys has arrived: the press waits for it, so the
+// dialog opens filled, not empty.
+test("a button pressed before the hotkeys have loaded opens the list, filled", async ({ page }) => {
+  let release
+  const arrived = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route(/\/lostcoords\/ui\/helpers\/hotkeys-[0-9a-f]+\.js$/, async (route) => {
+    await arrived
+    await route.continue()
+  })
+  // WebKit's load event waits for the module the page preloads, which is held.
+  await page.goto("/components/hotkeys.html", { waitUntil: "domcontentloaded" })
+  await page.waitForFunction(() => window.Stimulus)
+  await page.getByRole("button", { name: "Keyboard shortcuts" }).click()
+  release()
+  const dialog = page.locator("dialog#lc-hotkeys")
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByText("Bold")).toBeVisible()
+})

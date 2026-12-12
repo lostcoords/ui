@@ -11,8 +11,10 @@
 // Markup that arrives by a stream or a frame can be pressed before its module has arrived. While a
 // feature loads, the events its "hold" lists are held, on its markup (on any element outside a
 // field for keydown, which a hotkey anywhere can answer), and dispatched again at the same target
-// once it has started, so the first press, key or keystroke isn't lost. A held submit is sent again
-// with requestSubmit. A copy button isn't one of these: its click must reach the clipboard while it
+// once it has started, so the first press, key or keystroke isn't lost. An event two loading
+// features claim waits for both: the button that opens lc_hotkeys_dialog waits for the dialog
+// openers and for the hotkeys, which fill the list as it opens. A held submit is sent again with
+// requestSubmit. A copy button isn't one of these: its click must reach the clipboard while it
 // still counts as the person's, so `import "lostcoords/ui"` starts it at once.
 //
 // A held turbo:before-fetch-request pauses Turbo's request (Turbo waits for detail.resume), and it
@@ -38,7 +40,7 @@ export const FEATURES = [
   { "selector": "[data-lc-available-at]", "module": "lostcoords/ui/helpers/cooldown", "start": "delegateCooldowns" },
   { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
   { "selector": "[data-lc-dialog-open], [data-lc-dialog-close]", "module": "lostcoords/ui/helpers/dialog_openers", "start": "delegateDialogs", "hold": ["click"] },
-  { "selector": "[data-lc-hotkey], #lc-hotkeys", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
+  { "selector": "[data-lc-hotkey], #lc-hotkeys, [data-lc-dialog-open='lc-hotkeys']", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
   { "selector": "turbo-frame[data-lc-modal-frame]", "module": "lostcoords/ui/helpers/modal_prefetch", "start": "delegateModalPrefetch" },
   { "selector": "dialog[data-lc-sheet-open-value]", "module": "lostcoords/ui/helpers/modal_frame" },
@@ -96,7 +98,7 @@ export function holdUntil(done, { hold: types, claims }, event) {
   if (event) {
     event.stopImmediatePropagation()
     event.preventDefault()
-    held.push({ feature: entry, event })
+    held.push({ features: new Set([entry]), event })
   }
   const settled = Promise.resolve(done)
     .catch(() => {})
@@ -187,18 +189,19 @@ function hold(type, change) {
   if (count === 0) removeEventListener(type, intercept, { capture: true })
 }
 
-// Before any other listener: the window's capture phase.
+// Before any other listener: the window's capture phase. Held until every feature that claims it
+// has started.
 function intercept(event) {
   if (replaying) return
-  const feature = [...loading.keys(), ...waiting.keys()].find(
+  const features = [...loading.keys(), ...waiting.keys()].filter(
     (feature) =>
       feature.hold?.includes(event.type) &&
       (feature.claims ? feature.claims(event) : claims(feature, event)),
   )
-  if (!feature) return
+  if (!features.length) return
   event.stopImmediatePropagation()
   event.preventDefault()
-  held.push({ feature, event })
+  held.push({ features: new Set(features), event })
 }
 
 function claims(feature, event) {
@@ -209,9 +212,10 @@ function claims(feature, event) {
 }
 
 function replay(feature) {
-  const events = held.filter((entry) => entry.feature === feature).map(({ event }) => event)
+  for (const entry of held) entry.features.delete(feature)
+  const events = held.filter((entry) => !entry.features.size).map(({ event }) => event)
   if (!events.length) return
-  held.splice(0, held.length, ...held.filter((entry) => entry.feature !== feature))
+  held.splice(0, held.length, ...held.filter((entry) => entry.features.size))
   replaying = true
   try {
     for (const event of events) {

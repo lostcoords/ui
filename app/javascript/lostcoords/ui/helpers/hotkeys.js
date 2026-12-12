@@ -236,7 +236,8 @@ export function showHotkeys({ unlessEmpty = false } = {}) {
 
 // A button with data-lc-dialog-open="lc-hotkeys" opens the dialog as it opens any other
 // (helpers/dialog_openers); this fills it first with what can be pressed behind it, in the capture
-// phase, so before the document's click listeners whichever of them started first.
+// phase, so before the document's click listeners whichever of them started first. A press before
+// this module has started waits for it (helpers/features).
 function clicked(event) {
   if (event.defaultPrevented) return
   const opener = event.target.closest?.(`[data-lc-dialog-open="${DIALOG_ID}"]`)
