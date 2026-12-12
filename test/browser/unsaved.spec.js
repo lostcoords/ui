@@ -214,6 +214,53 @@ test("Saving stops the questions and clears the draft", async ({ page }) => {
   await expect(page.locator("#lc-confirm")).toBeHidden()
 })
 
+const withFile = (form) =>
+  form.evaluate((element) => {
+    element.closest("[data-example-preview]").removeAttribute("data-example-preview")
+    element.insertAdjacentHTML("afterbegin", '<input type="file" name="docs_project[photo]">')
+  })
+const attach = (form) =>
+  form.locator("input[type=file]").setInputFiles({
+    name: "photo.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("photo"),
+  })
+
+test("A file the form sent counts as saved: its redirect doesn't ask", async ({ page }) => {
+  await page.route("**/projects", (route) =>
+    route.fulfill({ status: 303, headers: { location: "/theming" } }),
+  )
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await withFile(form)
+  await attach(form)
+  await expect(form).toHaveAttribute("data-lc-dirty")
+
+  await form.getByRole("button", { name: "Save project" }).click()
+  await expect(page).toHaveURL(/\/theming/)
+  await expect(page.locator("#lc-confirm")).toBeHidden()
+})
+
+test("After a file was sent the form is clean, and a text change is dirty again", async ({
+  page,
+}) => {
+  await page.route("**/projects", (route) =>
+    route.fulfill({
+      contentType: "text/vnd.turbo-stream.html",
+      body: '<turbo-stream action="remove" target="nothing"></turbo-stream>',
+    }),
+  )
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await withFile(form)
+  await attach(form)
+  await form.getByRole("button", { name: "Save project" }).click()
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+
+  await form.getByLabel("Name").fill("Atlas")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+})
+
 // A combobox keeps its choice, and a tag input its tags, in hidden fields the kit owns.
 const owner = (form) => form.getByRole("combobox", { name: "Owner" })
 const ownerValue = (form) => form.locator('input[type=hidden][name="docs_project[owner_id]"]')

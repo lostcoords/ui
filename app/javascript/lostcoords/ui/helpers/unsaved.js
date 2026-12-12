@@ -201,14 +201,16 @@ function initiallySelected(select) {
   return options.map((option, index) => option.defaultSelected || (!first && index === 0)).join()
 }
 
-// The form saved: what it shows now is what the server has.
+// The form saved: what it shows now is what the server has, and a file it sent is saved.
 function saved(form) {
   for (const control of fields(form)) {
     if (control.type === "checkbox" || control.type === "radio")
       control.defaultChecked = control.checked
     else if (control.tagName === "SELECT")
       for (const option of control.options) option.defaultSelected = option.selected
-    else if (control.type !== "file") control.defaultValue = control.value
+    // A file the form sent is on the server: the input starts over empty.
+    else if (control.type === "file") control.value = ""
+    else control.defaultValue = control.value
   }
   for (const { root } of ownedValues(form)) root.dataset.lcValue = valuesOf(root)
   unsaved.set(form, false)
