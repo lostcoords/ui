@@ -29,7 +29,7 @@ module Lostcoords::Ui
 
         assert_empty (required.uniq - defined - set_by_javascript).reject { |name| name.start_with?("--tw-") }
         assert_includes css, "html[data-theme=\"dark\"]"
-        assert_includes css, ".lc-nav-list--dock-sm"
+        assert_includes css, ".lc-nav-list--dock-until-sm"
         assert_includes css, ".lc-prose"
         assert_includes css, "prefers-reduced-motion"
       end

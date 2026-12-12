@@ -1,7 +1,7 @@
 module Lostcoords::Ui
   module NavList
     extend Component
-    component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-lg lc-nav-list--dock-md lc-nav-list--dock-sm lc-nav-list--horizontal lc-nav-list--underline],
+    component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-until-lg lc-nav-list--dock-until-md lc-nav-list--dock-until-sm lc-nav-list--horizontal lc-nav-list--underline],
       slots: %w[nav-list nav-list-count nav-list-glass nav-list-group nav-list-group-title nav-list-indicator nav-list-item nav-list-label nav-list-link],
       utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-current data-lc-nav-initial], controllers: %w[lc-nav]
     element :nav, only: :lc_nav_list
@@ -43,7 +43,7 @@ module Lostcoords::Ui
       raise ArgumentError, "dock_until: needs orientation: :horizontal" if dock && orientation != :horizontal
       raise ArgumentError, "lc_nav_list needs a block" unless block
 
-      classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (dock_until ? :"dock-#{dock_until}" : :dock if dock))
+      classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (dock_until ? :"dock-until-#{dock_until}" : :dock if dock))
       # Named, its indicator is named too, so a view transition slides it from the last page's link.
       named = lc_transition_name(transition_name)&.then { |style| { style: "#{style[:style]}; --_lc-nav-indicator-transition-name: #{transition_name}-indicator" } }
       links = Parts::NavList.new(self)

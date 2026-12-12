@@ -51,7 +51,7 @@ export function holdDockRoom(element, width, { button = false } = {}) {
 }
 
 // The breakpoint below which an element with these classes shows: lc-dock--until-sm and
-// lc-nav-list--dock-sm show below sm; lc-dock and lc-nav-list--dock show at every width.
+// lc-nav-list--dock-until-sm show below sm; lc-dock and lc-nav-list--dock show at every width.
 export function dockWidth(element) {
-  return element.className.match(/\blc-(?:dock--until|nav-list--dock)-(sm|md|lg)\b/)?.[1] ?? "all"
+  return element.className.match(/\blc-(?:dock-|nav-list--dock)-until-(sm|md|lg)\b/)?.[1] ?? "all"
 }

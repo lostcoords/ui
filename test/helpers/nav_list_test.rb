@@ -46,7 +46,7 @@ module Lostcoords::Ui
       classes = ->(**options) { fragment(view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: :page) }).at_css("nav")["class"].split }
 
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--underline], classes.(orientation: :horizontal, indicator: :underline)
-      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock-sm], classes.(orientation: :horizontal, dock_until: :sm)
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock-until-sm], classes.(orientation: :horizontal, dock_until: :sm)
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], classes.(orientation: :horizontal, dock_until: false)
     end
 
