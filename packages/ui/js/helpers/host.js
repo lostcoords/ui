@@ -1,24 +1,46 @@
 // What the kit needs from whatever swaps the page, so no module outside an adapter says `turbo:`:
-// `lc:leave` (a page or region is about to be replaced or cached) and `lc:arrive` (a page was
-// restored or a region changed in place) on the document, `host.keep` and `host.visit`. Both events
-// carry detail.target, the document or the frame or morphed element. A page may leave more than
-// once on its way out, so what a listener does on leave must be safe to repeat. The default host
-// needs no framework (pagehide, pageshow, location.assign); helpers/hosts/turbo.js is Turbo's.
+// `lc:leave` and `lc:arrive` on the document (detail.target is the document, or the frame or morphed
+// element), `host.keep` and `host.visit`. A page may leave more than once on its way out, so what a
+// listener does on leave must be safe to repeat. The default host needs no framework (pagehide,
+// pageshow, location.assign); helpers/hosts/turbo.js is Turbo's.
+//
+// leave's detail.kind: "unload", "cache", "render" (detail.incoming is the new body), "frame" or
+// "morph" (an element a module watches; cancelling the event holds it, and leave returns false).
+// arrive's: "restore", "load", "render" (before the paint), "morph", "frame" or "stream".
 const kept = new WeakMap()
+const halves = {}
+const keepers = new Set()
+const watchers = new Set()
 let navigate = (url) => location.assign(url)
 
-const signal = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail }))
+const signal = (type, detail, cancelable = false) =>
+  document.dispatchEvent(new CustomEvent(type, { detail, cancelable }))
 
 export const host = {
-  // For adapters. incoming is the page's new body when known; kind is "restore", "load", "morph" or "frame".
-  leave: ({ target = document, ...rest } = {}) => signal("lc:leave", { target, ...rest }),
+  // For adapters.
+  leave: ({ target = document, kind = "unload", ...rest } = {}) =>
+    signal("lc:leave", { target, kind, ...rest }, true),
   arrive: ({ target = document, kind = "load", ...rest } = {}) =>
     signal("lc:arrive", { target, kind, ...rest }),
-  use: ({ visit }) => {
+  // visit(url, options); address(url), which the host takes for the page it rendered; requestEvent,
+  // the event a request announces itself with (a held one has detail.resume()); adapters, a function
+  // per module that imports the host's half of it, loaded with the module.
+  use({ visit, address, requestEvent, adapters }) {
     if (visit) navigate = visit
+    if (address) host.address = address
+    if (requestEvent) host.requestEvent = requestEvent
+    Object.assign(halves, adapters)
   },
+  requestEvent: null,
+  // How the page shown arrived, once the host says ("advance", "replace" or "restore").
+  action: null,
+  address: (url) => history.replaceState(history.state, "", url),
+  adapter: (module) => halves[module]?.(),
+  visit: (url, options) => navigate(url, options),
+
   // Whether a morph must leave this attribute as the page has it.
-  kept: (element, name) => Boolean(kept.get(element)?.get(name)),
+  kept: (element, name) =>
+    Boolean(kept.get(element)?.get(name)) || [...keepers].some((keeps) => keeps(element, name)),
 
   // The attributes named stay as the page has them through a morph. Returns their release.
   keep(element, attributeNames) {
@@ -33,10 +55,25 @@ export const host = {
     }
   },
 
-  visit: (url, options) => navigate(url, options),
+  // keep for what only the moment decides (the focused field): attributes stay while
+  // keeps(element, name) says so. Returns the release.
+  keepIf(keeps) {
+    keepers.add(keeps)
+    return () => keepers.delete(keeps)
+  },
+
+  // The host sends a lc:leave of kind "morph" only for an element predicate(element) names, so a
+  // page morph costs nothing for the rest. Returns the release.
+  watch(predicate) {
+    watchers.add(predicate)
+    return () => watchers.delete(predicate)
+  },
+  watching: (element) => [...watchers].some((predicate) => predicate(element)),
 }
 
 addEventListener("pagehide", () => host.leave())
 addEventListener("pageshow", (event) => {
-  if (event.persisted) host.arrive({ kind: "restore" })
+  if (!event.persisted) return
+  host.action = "restore"
+  host.arrive({ kind: "restore" })
 })

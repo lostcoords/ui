@@ -7,12 +7,12 @@ import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
 const registrations = new WeakMap()
 const EDGE = 16
 
-// Turbo snapshots a page for Back with its open dialogs, and restoring one brings back the open
+// A host snapshots a page for Back with its open dialogs, and restoring one brings back the open
 // attribute but not the top layer: the dialog shows inline, with no backdrop, focus trap or
 // Escape. A dialog registered when the snapshot was taken is marked, so it comes back closed.
 const MARK = "lcDialog"
-document.addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
-  for (const dialog of newBody.querySelectorAll("dialog[data-lc-dialog]")) {
+document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
+  for (const dialog of incoming?.querySelectorAll("dialog[data-lc-dialog]") ?? []) {
     dialog.removeAttribute("open")
     dialog.removeAttribute("data-closing")
     delete dialog.dataset[MARK]

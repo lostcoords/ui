@@ -23,8 +23,7 @@ export function delegateAvatarPhotos() {
       true,
     )
   }
-  addEventListener("turbo:render", settle)
-  addEventListener("turbo:frame-render", settle)
+  document.addEventListener("lc:arrive", settle)
   settle()
 }
 

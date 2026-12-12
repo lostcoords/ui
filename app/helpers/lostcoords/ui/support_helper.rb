@@ -57,8 +57,8 @@ module Lostcoords::Ui
       attributes: %w[data-lc-anchor-clip-host data-lc-anchor-clipped data-lc-focus-quiet data-lc-idempotency data-lc-keyboard-open data-lc-page-scrolls data-lc-pending data-lc-scroll-lock data-lc-slow data-lc-stream-disconnected data-lc-timeout data-lc-top-layer-floor],
       controllers: %w[lc-selection]
     event "lc-selection:change", "An option of a select is chosen; its field holds it already", detail: { value: "The chosen value" }
-    event "lc:arrive", "A page was restored or a region changed in place, on the document", detail: { target: "The document, or the frame or morphed element", kind: "restore, load, morph or frame", incoming: "The page's new body, when known" }, bubbles: false
-    event "lc:leave", "A page or region is about to be replaced or cached, on the document; it may fire more than once", detail: { target: "The document, or the frame or morphed element", kind: "restore, load, morph or frame", incoming: "The page's new body, when known" }, bubbles: false
+    event "lc:arrive", "A page was restored or a region changed in place, on the document", detail: { target: "The document, or the frame or morphed element", kind: "restore, load, render, morph, frame or stream" }, bubbles: false
+    event "lc:leave", "A page or region is about to be replaced or cached, on the document; it may fire more than once", detail: { target: "The document, or the frame or morphed element", kind: "unload, cache, render, frame or morph", incoming: "The page's new body, or a morphed element's new one, when known" }, bubbles: false, cancelable: true
     event "lc:modal-change", "A modal opened or closed anywhere, on the document", bubbles: false
     argument :classes, "Class lists to merge, later ones winning"
   end

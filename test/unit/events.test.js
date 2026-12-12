@@ -35,8 +35,7 @@ const sources = Object.fromEntries(
 // Keys that reach a detail through a spread, from the callers of the function that dispatches it.
 const SPREAD = {
   "lc-combobox:change": ["value", "label", "values"],
-  "lc:leave": ["incoming", "kind"],
-  "lc:arrive": ["incoming"],
+  "lc:leave": ["incoming"],
 }
 // Hosts that dispatch for several identifiers: panels.js and floating_panel.js for menus and popovers.
 const HOSTED = {
@@ -137,7 +136,11 @@ function sitesOf(name) {
         const rest = inside(text, open).slice(at + alias.length - open - 1)
         const site = readSite(path, text, open, rest, { local })
         if (local) site.cancelable = text.includes(`type === "${name}"`) && LOCAL[path] === name
-        if (signal) site.bubbles = false
+        if (signal) {
+          site.bubbles = false
+          // signal(type, detail, true) cancels (lc:leave: a listener that holds a morphed element).
+          site.cancelable = /,\s*true\s*$/.test(rest.trim())
+        }
         sites.push(site)
       }
     }

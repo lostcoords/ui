@@ -1,4 +1,3 @@
-import { Turbo } from "@hotwired/turbo-rails"
 import { ask } from "lostcoords/ui/helpers/confirm"
 import { arrivedBy } from "lostcoords/ui/helpers/features"
 import { entriesOf, initialOf, OWNED, restoreDraft } from "lostcoords/ui/helpers/hidden_value"
@@ -11,15 +10,15 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 //   start when the server rendered it with errors, and dispatches lc-unsaved:change with { dirty }
 //   when that changes.
 // - A dirty data-lc-warn-unsaved form asks before the page goes: the browser's own question before
-//   it unloads, lc_confirm_dialog with the form's question before a Turbo visit, Back and Forward
-//   among them, but not before a stream's refresh on a page that morphs, which keeps the form. In a
+//   it unloads, and (in a host that swaps pages: hosts/turbo/unsaved) lc_confirm_dialog with the
+//   form's question before a visit, Back and Forward among them, but not before a stream's refresh on a page that morphs, which keeps the form. In a
 //   dialog, it asks lc_confirm_dialog's data-lc-warn-unsaved-discard question before the dialog
 //   closes, by any way (lc-sheet:before-close); Discard puts the form back as it was and closes
-//   it. It stops asking while it submits, and for good once Turbo says it saved. A GET submit
+//   it. It stops asking while it submits, and for good once the host says it saved. A GET submit
 //   saves nothing.
 // - A data-lc-draft form keeps its changed values in the tab's sessionStorage, keyed by the page's
 //   URL and the form's id (or action), and puts them back when the person comes back to the page:
-//   Back or Forward, a reload or a Turbo restoration visit, never a fresh visit, which drops it. It
+//   Back or Forward, a reload or a restoration visit, never a fresh visit, which drops it. It
 //   dispatches lc-draft:restore with { names }. A password, a file and a hidden field are never
 //   kept. Saving clears the draft, and so does saying Leave to the question.
 // - A hidden field counts only when a control marks it as its value with data-lc-value
@@ -46,6 +45,26 @@ let leaving = false
 // Whether the page shown is one the person came back to, where a draft comes back.
 const returning = () => ["reload", "back_forward", "restore"].includes(arrivedBy())
 let delegated = false
+let shown = null
+
+// What the host reports of its submissions, which hosts/turbo/unsaved wires: a form with a request
+// in flight doesn't ask, and one the server took is saved. A GET submit saves nothing.
+export function submitStart(form, safe) {
+  if (form.matches(TRACKED) && !safe) submitting.add(form)
+  guardUnload()
+}
+
+export function submitEnd(form, safe, success) {
+  if (!form.matches(TRACKED) || safe) return
+  submitting.delete(form)
+  if (success) saved(form)
+  guardUnload()
+}
+
+// The page's own address while the history is stepping, for its drafts' keys; null when it is shown.
+export function showing(location) {
+  shown = location
+}
 
 export function guardUnsaved() {
   if (delegated) return
@@ -61,18 +80,7 @@ export function guardUnsaved() {
     if (target.matches?.(TRACKED)) setTimeout(() => track(target))
   })
 
-  // A GET submit, such as a lookup button with formmethod="get" into a frame, saves nothing.
-  document.addEventListener("turbo:submit-start", ({ target, detail: { formSubmission } }) => {
-    if (target.matches(TRACKED) && !formSubmission.isSafe) submitting.add(target)
-    guardUnload()
-  })
-  document.addEventListener("turbo:submit-end", ({ target, detail }) => {
-    if (!target.matches(TRACKED) || detail.formSubmission.isSafe) return
-    submitting.delete(target)
-    if (detail.success) saved(target)
-    guardUnload()
-  })
-  // A submit Turbo doesn't handle leaves the page with the values: the next page is the answer.
+  // A submit the host doesn't handle leaves the page with the values: the next page is the answer.
   window.addEventListener("submit", ({ target, submitter, defaultPrevented }) => {
     if (defaultPrevented || !target.matches(TRACKED)) return
     submitting.add(target)
@@ -81,19 +89,6 @@ export function guardUnsaved() {
     guardUnload()
   })
 
-  document.addEventListener("turbo:before-stream-render", noteRefresh)
-  document.addEventListener("turbo:click", () => {
-    refreshTo = null
-  })
-  document.addEventListener("turbo:before-visit", beforeVisit)
-  // Before Turbo's own listener: a window's listeners run in the order they were added (in
-  // Chromium, capture or not), and Turbo added its own as it started, so it goes after this one.
-  window.addEventListener("popstate", beforeTraverse, { capture: true })
-  const { onPopState, started } = Turbo.session.history ?? {}
-  if (started && onPopState) {
-    window.removeEventListener("popstate", onPopState, false)
-    window.addEventListener("popstate", onPopState, false)
-  }
   document.addEventListener("lc-sheet:before-close", beforeClose)
   // A method="dialog" form's own submit is what it does with its values, not a discard; a submit
   // button with formmethod="dialog" is a Cancel.
@@ -108,12 +103,13 @@ export function guardUnsaved() {
     },
     { capture: true },
   )
-  document.addEventListener("turbo:load", () => {
+  document.addEventListener("lc:arrive", ({ detail: { kind, target } }) => {
+    if (kind === "frame") return restore(target)
+    if (kind !== "load" && kind !== "restore") return
     leaving = false
     restore(document)
     guardUnload()
   })
-  document.addEventListener("turbo:frame-load", ({ target }) => restore(target))
   if (document.readyState !== "loading") restore(document)
 }
 
@@ -134,7 +130,7 @@ function track(form) {
   guardUnload()
 }
 
-// A Turbo refresh morphs the form against the server's, which doesn't know it is dirty.
+// A refresh morphs the form against the server's, which doesn't know it is dirty.
 const holds = new WeakMap()
 function holdDirty(form, dirty) {
   if (dirty && !holds.has(form)) holds.set(form, keepThroughMorph(form, ["data-lc-dirty"]))
@@ -220,7 +216,7 @@ function saved(form) {
 
 // --- Leaving ----------------------------------------------------------------------------------
 
-function warning() {
+export function warning() {
   if (leaving) return null
   return [...document.querySelectorAll(WARNING)].find((form) => !submitting.has(form)) ?? null
 }
@@ -228,7 +224,7 @@ function warning() {
 // The listener is there only while a form would ask: a beforeunload listener keeps a page out of
 // some browsers' back-forward cache.
 let unloadGuarded = false
-function guardUnload() {
+export function guardUnload() {
   const guard = Boolean(warning())
   if (guard === unloadGuarded) return
   unloadGuarded = guard
@@ -242,71 +238,7 @@ function beforeUnload(event) {
   event.returnValue = ""
 }
 
-// A stream's refresh (turbo_stream.refresh) on a page that morphs keeps the page and the form on
-// it, so it doesn't ask. Turbo starts the refresh's visit a moment after the stream renders, once no
-// other refresh follows, and its turbo:before-visit carries only the address, as a link to this
-// page's does, whose visit replaces the page: the next visit after a refresh, to its address, is
-// the refresh's, unless a link was clicked meanwhile.
-let refreshTo = null
-function noteRefresh(event) {
-  const stream = event.target
-  if (stream.getAttribute("action") !== "refresh") return
-  const meta = document.head.querySelector('meta[name="turbo-refresh-method"]')
-  if ((stream.getAttribute("method") || meta?.content) !== "morph") return
-  const { render } = event.detail
-  event.detail.render = (stream) => {
-    refreshTo = new URL(stream.baseURI).href
-    return render(stream)
-  }
-}
-
-function beforeVisit(event) {
-  const { url } = event.detail
-  const refresh = url === refreshTo
-  refreshTo = null
-  const form = warning()
-  if (!form || refresh) return
-  event.preventDefault()
-  askToLeave(form).then((leave) => {
-    if (leave) Turbo.visit(url)
-  })
-}
-
-// Back and Forward: Turbo restores the page from popstate, once the address has changed, with no
-// turbo:before-visit. Before Turbo hears it, the history steps back to the page shown, and the form
-// asks; Leave takes the same step again. A step while the question is open is undone too. Until the
-// step is undone the address is the other page's: shown is the page's own, for its drafts.
-let undoing = false
-let asking = false
-let shown = null
-function beforeTraverse(event) {
-  const to = event.state?.turbo?.restorationIndex
-  const at = Turbo.session.history?.currentIndex
-  if (to === undefined || at === undefined) return
-  if (undoing && to === at) {
-    undoing = false
-    shown = null
-    event.stopImmediatePropagation()
-    return
-  }
-  const form = warning()
-  if (to === at || !(form || asking)) return
-  event.stopImmediatePropagation()
-  undoing = true
-  shown ??= Turbo.session.history.location ?? null
-  history.go(at - to)
-  if (asking) return
-  asking = true
-  askToLeave(form)
-    .then((leave) => {
-      if (leave) history.go(to - at)
-    })
-    .finally(() => {
-      asking = false
-    })
-}
-
-function askToLeave(form) {
+export function askToLeave(form) {
   return ask(form.dataset.lcWarnUnsaved || QUESTION, {
     description: form.dataset.lcWarnUnsavedDescription || null,
     accept: form.dataset.lcWarnUnsavedAccept || null,

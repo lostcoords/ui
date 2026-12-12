@@ -417,8 +417,26 @@ def scroll_listener_violations(files)
   end
 end
 
+# The kit's modules speak to whatever swaps the page through helpers/host.js (lc:leave, lc:arrive,
+# host.keep, host.visit), so a host other than Turbo can carry them. `turbo:` and `Turbo.` stay in
+# helpers/hosts/ (Turbo's adapter and the Turbo half of each module that has one) and in the modules
+# that are Turbo's own: a feature with no counterpart elsewhere. Controllers still listening to Turbo
+# are listed until their conversion (B7, B9) moves them to lc:leave and lc:arrive.
+TURBO_OWN = %r{\Apackages/ui/js/helpers/(?:hosts/.*|poll|lazy_frame|stream_sync|validate|view_transition|modal_prefetch|module_preload)\.js\z}
+TURBO_PENDING = %r{\Apackages/ui/js/controllers/lc_(?:toast_region|snap_sheet)_controller\.js\z}
+TURBO_REFERENCE = /\bturbo:|\bTurbo\./
+def turbo_reference_violations(files)
+  files.grep(%r{\Apackages/ui/js/.*\.js\z}).reject { |path| path.match?(TURBO_OWN) || path.match?(TURBO_PENDING) }.flat_map do |path|
+    File.readlines(path, chomp: true).each_with_index.filter_map do |line, index|
+      next if line.strip.start_with?("//", "*") || !line.match?(TURBO_REFERENCE)
+
+      Violation.new(path, index + 1, "names Turbo; listen for lc:leave or lc:arrive, keep with host.keep and visit with host.visit, or put the Turbo part in helpers/hosts/turbo/")
+    end
+  end
+end
+
 files = tracked_files
-violations = breakpoint_violations(files) + animated_layout_violations(files) + scroll_listener_violations(files) +
+violations = turbo_reference_violations(files) + breakpoint_violations(files) + animated_layout_violations(files) + scroll_listener_violations(files) +
   stylesheet_import_violations(files) + authored_state_class_violations(files) +
   js_state_class_violations(files) + css_literal_violations(files) +
   showcase_coverage_violations + theming_table_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +

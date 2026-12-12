@@ -11,20 +11,14 @@ import { isDisabled } from "lostcoords/ui/helpers/disabled"
 //   is never staler than the page that opened it;
 // - an element with data-lc-dialog-close inside a dialog asks it to close, as Escape does, so the
 //   close it was registered with decides (a form asking whether to discard its changes). On a form,
-//   the dialog closes once Turbo has submitted the form and the server took it;
+//   the dialog closes once the host has submitted the form and the server took it;
 // - an element with data-lc-dialog-close="render", that a Turbo Stream or a frame brings into a
 //   dialog, closes that dialog as it arrives and removes itself: the server saying "done in here".
 export function delegateDialogs() {
   document.addEventListener("click", pressed)
-  document.addEventListener("turbo:submit-end", submitted)
-  document.addEventListener("turbo:before-stream-render", ({ detail }) => {
-    const render = detail.render
-    detail.render = async (stream) => {
-      await render(stream)
-      closeRendered()
-    }
+  document.addEventListener("lc:arrive", ({ detail: { kind } }) => {
+    if (kind === "stream" || kind === "frame") closeRendered()
   })
-  document.addEventListener("turbo:frame-render", closeRendered)
 }
 
 function closeRendered() {
@@ -50,9 +44,10 @@ function pressed(event) {
   }
 }
 
-function submitted({ target, detail }) {
-  if (detail.success && target.matches("form[data-lc-dialog-close]"))
-    target.closest("dialog")?.close()
+// A form with data-lc-dialog-close closes its dialog once the host says the server took it
+// (hosts/turbo/dialog_openers).
+export function submitted(form, success) {
+  if (success && form.matches("form[data-lc-dialog-close]")) form.closest("dialog")?.close()
 }
 
 // lc-sheet's requestClose plays the exit; a dialog of the page's own may predate the method.

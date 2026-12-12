@@ -1,4 +1,5 @@
 import { arrivedBy } from "lostcoords/ui/helpers/features"
+import { host } from "lostcoords/ui/helpers/host"
 
 // Every form marked data-lc-autosubmit, now and later, through listeners on the document: it
 // submits itself as a field changes, with requestSubmit, so Turbo sends it and its failures reach
@@ -45,38 +46,35 @@ export function delegateAutosubmit() {
   if (delegated) return
   delegated = true
 
+  host.keepIf(keepsEdit)
   document.addEventListener("input", changed)
   document.addEventListener("change", changed)
   // A key typed through an input method (Japanese, Chinese) is final only when composition ends.
   document.addEventListener("compositionend", changed)
   document.addEventListener("keydown", entered)
-  document.addEventListener("turbo:submit-start", ({ detail: { formSubmission } }) => {
-    const form = formSubmission.formElement
-    if (!form.hasAttribute(ROOT)) return
-    clearTimeout(timers.get(form))
-    waiting.delete(form)
-    unconfirmed.set(formSubmission, { fields: sentFields.get(form), at: sentAt.get(form) })
-    latest.set(form, formSubmission)
-    sentFields.set(form, fields(form))
-    sentAt.set(form, edits)
-  })
-  document.addEventListener("turbo:submit-end", ({ detail: { formSubmission, success } }) => {
-    const form = formSubmission.formElement
-    forgetUnsaved(form, formSubmission, success)
-    if (waiting.has(form)) schedule(form, 0)
-  })
-  document.addEventListener("turbo:before-morph-attribute", keepEdits)
-
-  document.addEventListener("turbo:load", () => submitArrived(document, !returning()))
-  document.addEventListener("turbo:frame-load", ({ target }) => submitArrived(target, true))
-  document.addEventListener("turbo:before-stream-render", (event) => {
-    const render = event.detail.render
-    event.detail.render = async (stream) => {
-      await render(stream)
-      submitArrived(document, true)
-    }
+  document.addEventListener("lc:arrive", ({ detail: { kind, target } }) => {
+    if (kind === "load" || kind === "restore") submitArrived(document, !returning())
+    else if (kind === "frame") submitArrived(target, true)
+    else if (kind === "stream") submitArrived(document, true)
   })
   submitArrived(document, !returning())
+}
+
+// A submission started or ended, as the host reports it (hosts/turbo/autosubmit): the form's
+// fields as sent, and what a submission that wasn't saved gives back.
+export function submitStarted(form, submission) {
+  if (!form.hasAttribute(ROOT)) return
+  clearTimeout(timers.get(form))
+  waiting.delete(form)
+  unconfirmed.set(submission, { fields: sentFields.get(form), at: sentAt.get(form) })
+  latest.set(form, submission)
+  sentFields.set(form, fields(form))
+  sentAt.set(form, edits)
+}
+
+export function submitEnded(form, submission, success) {
+  forgetUnsaved(form, submission, success)
+  if (waiting.has(form)) schedule(form, 0)
 }
 
 function changed(event) {
@@ -157,17 +155,16 @@ function fields(form) {
   return new URLSearchParams(entries).toString()
 }
 
-function keepEdits(event) {
-  const { attributeName } = event.detail
+// A morph leaves alone the focused field of a form that autosubmits, and each field changed since
+// the form last sent.
+function keepsEdit(element, attributeName) {
   if (attributeName !== "value" && attributeName !== "checked" && attributeName !== "selected")
-    return
+    return false
   const field =
-    event.target instanceof HTMLOptionElement
-      ? event.target.parentElement?.closest("select")
-      : event.target
+    element instanceof HTMLOptionElement ? element.parentElement?.closest("select") : element
   const form = field?.form
-  if (!form?.hasAttribute(ROOT)) return
+  if (!form?.hasAttribute(ROOT)) return false
 
   const unsent = (editedAt.get(field) ?? 0) > (sentAt.get(form) ?? 0)
-  if (field === document.activeElement || unsent) event.preventDefault()
+  return field === document.activeElement || unsent
 }

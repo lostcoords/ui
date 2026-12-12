@@ -41,11 +41,11 @@ function noteIndicators() {
   }
   carried = { at: performance.now(), boxes }
 }
-// A page or a frame replaced (its render has an incoming body, or it is a region), not the page
+// A page or a frame replaced (kind render or frame), not a morphed element, nor the page
 // leaving for another visit that may yet stop. A morph keeps its lists, so the arrival drops the
 // notes, which every render's arrival does: a list that connected in the render has used them.
 document.addEventListener("lc:leave", ({ detail }) => {
-  if (detail.incoming || detail.target !== document) noteIndicators()
+  if (detail.kind === "render" || detail.kind === "frame") noteIndicators()
 })
 document.addEventListener("lc:arrive", () => {
   carried = { at: 0, boxes: new Map() }

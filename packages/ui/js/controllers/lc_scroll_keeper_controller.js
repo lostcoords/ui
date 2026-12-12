@@ -11,10 +11,15 @@ export default class extends LcController {
     const saved = Number.parseFloat(this.read())
     if (Number.isFinite(saved)) this.element.scrollTop = saved
     this.reveal(this.element.querySelector('[aria-current="page"]'))
+    this.listenToLeaves()
   }
 
-  pageLeaving() {
-    this.store()
+  // Not at the page's snapshot (kind cache): a visit to an address on the same page (an anchor) takes
+  // one and renders nothing, and reading the layout there forces it for no reason.
+  listenToLeaves() {
+    this.listen(document, "lc:leave", ({ detail }) => {
+      if (detail.target === document && detail.kind !== "cache") this.store()
+    })
   }
 
   // scrollIntoView would also scroll the page, so only the container moves.

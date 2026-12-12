@@ -1,3 +1,5 @@
+import { host } from "lostcoords/ui/helpers/host"
+
 // The document-level helpers `import "lostcoords/ui"` loads only once the page has their markup,
 // as Stimulus loads a controller the first time its data-controller appears: a page pays for the
 // features it shows. Each feature's selector finds its markup and its module's start function, if
@@ -17,7 +19,7 @@
 // requestSubmit. A copy button isn't one of these: its click must reach the clipboard while it
 // still counts as the person's, so `import "lostcoords/ui"` starts it at once.
 //
-// A held turbo:before-fetch-request pauses Turbo's request (Turbo waits for detail.resume), and it
+// A held request (host.requestEvent) pauses the host's request (Turbo waits for detail.resume), and it
 // goes on once the feature has started: a lazy frame's answer, or its failure, never arrives before
 // the module that handles it. Both lazy frames load as they come into view, an IntersectionObserver
 // task after their markup is on the page, so their requests always start after this is listening.
@@ -40,7 +42,7 @@ export const FEATURES = [
   { "selector": "form[data-lc-optimistic]", "module": "lostcoords/ui/helpers/optimistic", "start": "delegateOptimistic", "hold": ["submit"] },
   { "selector": ".lc-tag-input", "module": "lostcoords/ui/helpers/tag_input", "start": "delegateTagInputs", "hold": ["focusin", "input", "click"] },
   { "selector": "[data-lc-available-at]", "module": "lostcoords/ui/helpers/cooldown", "start": "delegateCooldowns" },
-  { "selector": "form[enctype='multipart/form-data']", "module": "lostcoords/ui/helpers/upload_progress", "start": "delegateUploads", "hold": ["turbo:before-fetch-request"] },
+  { "selector": "form[enctype='multipart/form-data']", "module": "lostcoords/ui/helpers/upload_progress", "hold": ["request"] },
   { "selector": "img[data-slot='avatar-image']", "module": "lostcoords/ui/helpers/avatar_photo", "start": "delegateAvatarPhotos" },
   { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
   { "selector": "[data-lc-dialog-open], [data-lc-dialog-close]", "module": "lostcoords/ui/helpers/dialog_openers", "start": "delegateDialogs", "hold": ["click"] },
@@ -49,7 +51,7 @@ export const FEATURES = [
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
   { "selector": "turbo-frame[data-lc-modal-frame]", "module": "lostcoords/ui/helpers/modal_prefetch", "start": "delegateModalPrefetch" },
   { "selector": "dialog[data-lc-sheet-open-value]", "module": "lostcoords/ui/helpers/modal_frame" },
-  { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["turbo:before-fetch-request", "click"] },
+  { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["request", "click"] },
   { "selector": "[data-lc-lazy-controller]", "module": "lostcoords/ui/helpers/lazy_controllers", "start": "delegateLazyControllers", "hold": ["click", "change", "keydown"] },
   { "selector": "[data-lc-list-motion], [data-lc-roll]", "module": "lostcoords/ui/helpers/list_motion", "start": "delegateListMotion" },
   { "selector": "template[data-lc-toast-hold]", "module": "lostcoords/ui/helpers/toast_hold", "start": "delegateToastHolds" },
@@ -75,15 +77,14 @@ const observed = () => ({
 let observer = null
 let replaying = false
 let leaving = false
-let arrival = performance.getEntriesByType?.("navigation")[0]?.type ?? "navigate"
+const arrival = performance.getEntriesByType?.("navigation")[0]?.type ?? "navigate"
 
 export function startFeatures() {
   if (observer) return
   observer = new MutationObserver(added)
   observer.observe(document.documentElement, observed())
-  addEventListener("turbo:morph", () => find(document.documentElement))
-  addEventListener("turbo:visit", ({ detail: { action } }) => {
-    arrival = action
+  document.addEventListener("lc:arrive", ({ detail }) => {
+    if (detail.kind === "morph" && detail.target === document) find(document.documentElement)
   })
   find(document.documentElement)
 }
@@ -122,7 +123,7 @@ export function holdUntil(done, { hold: types, claims }, event) {
 // "back_forward") until the first Turbo visit, then that visit's action ("advance", "replace",
 // "restore"). A helper that starts after the page arrived reads it here.
 export function arrivedBy() {
-  return arrival
+  return host.action ?? arrival
 }
 
 function added(records) {
@@ -160,8 +161,9 @@ function load(feature) {
   else observer.disconnect()
   for (const type of feature.hold ?? []) hold(type, 1)
   if (!loading.size) addEventListener("beforeunload", leave)
-  const loaded = import(feature.module)
-    .then((module) => module[feature.start]?.())
+  // The host's half of the module, if it has one, is in place before the module starts.
+  const loaded = Promise.all([import(feature.module), host.adapter(feature.module)])
+    .then(([module]) => module[feature.start]?.())
     .catch((error) => {
       pending.add(feature)
       pendingSelector = selectorOf(pending)
@@ -189,7 +191,12 @@ function stay() {
 
 // --- Held events --------------------------------------------------------------------------------
 
+// "request" is the host's request event (host.requestEvent), when the host has one.
+const eventOf = (type) => (type === "request" ? host.requestEvent : type)
+
 function hold(type, change) {
+  type = eventOf(type)
+  if (!type) return
   const count = (holding.get(type) ?? 0) + change
   holding.set(type, count)
   if (count === 1 && change > 0) addEventListener(type, intercept, { capture: true })
@@ -202,7 +209,7 @@ function intercept(event) {
   if (replaying) return
   const features = [...loading.keys(), ...waiting.keys()].filter(
     (feature) =>
-      feature.hold?.includes(event.type) &&
+      feature.hold?.some((type) => eventOf(type) === event.type) &&
       (feature.claims ? feature.claims(event) : claims(feature, event)),
   )
   if (!features.length) return
@@ -236,7 +243,7 @@ function replay(feature) {
       }
       // A paused request goes on unless a listener paused it again; Turbo aborts one whose frame
       // has left the page.
-      if (event.type === "turbo:before-fetch-request" && !prevented) event.detail.resume()
+      if (event.type === host.requestEvent && !prevented) event.detail.resume()
     }
   } finally {
     replaying = false

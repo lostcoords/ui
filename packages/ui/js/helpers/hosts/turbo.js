@@ -1,26 +1,76 @@
-// Turbo's events as the host interface's signals (helpers/host.js), and Turbo.visit for host.visit.
-// Frame and morph events bubble to the document with the frame or morphed element as their target.
+// Turbo's events as the host interface's signals (helpers/host.js), and what is Turbo's own:
+// Turbo.visit for host.visit, its confirm, the lc_announce stream action and the Turbo half of each
+// module that has one (helpers/hosts/turbo/*). Frame and morph events bubble to the document with
+// the frame or morphed element as their target.
 import { Turbo } from "@hotwired/turbo-rails"
 import { host } from "lostcoords/ui/helpers/host"
+import "lostcoords/ui/helpers/hosts/turbo/requests"
+
+// The modules that have a Turbo half (helpers/hosts/turbo/<name>), loaded with the module.
+// Lostcoords::Ui::Features reads this list, to preload the half with the module.
+// biome-ignore format: Lostcoords::Ui::Features reads this list as JSON
+export const HALVES = ["autosubmit", "dialog_openers", "modal_frame", "optimistic", "unsaved", "upload_progress"]
 
 const on = (type, handler) => document.addEventListener(type, handler)
 
-for (const type of ["turbo:before-cache", "turbo:before-visit"]) on(type, () => host.leave())
-on("turbo:before-render", ({ detail: { newBody } }) => host.leave({ incoming: newBody }))
-for (const type of ["turbo:before-frame-render", "turbo:before-morph-element"])
-  on(type, ({ target }) => host.leave({ target }))
+on("turbo:before-cache", () => host.leave({ kind: "cache" }))
+on("turbo:before-render", ({ detail: { newBody } }) =>
+  host.leave({ kind: "render", incoming: newBody }),
+)
+on("turbo:before-frame-render", ({ target }) => host.leave({ target, kind: "frame" }))
+// Turbo fires this for every element of a page morph: only an element a module watches
+// (host.watch) leaves, and a listener that cancels its leave holds the element (list motion's rows).
+on("turbo:before-morph-element", (event) => {
+  const { target, detail } = event
+  if (!host.watching(target)) return
+  if (!host.leave({ target, kind: "morph", incoming: detail.newElement })) event.preventDefault()
+})
 
+// How the page arrived: the last visit's action ("advance", "replace", "restore"), so a module that
+// starts later can tell a page brought back from history (features.js's arrivedBy).
+on("turbo:visit", ({ detail }) => (host.action = detail.action))
 on("turbo:load", () => host.arrive({ kind: "load" }))
+on("turbo:render", () => host.arrive({ kind: "render" }))
 on("turbo:morph", () => host.arrive({ kind: "morph" }))
-for (const [type, kind] of [
-  ["turbo:frame-render", "frame"],
-  ["turbo:morph-element", "morph"],
-])
-  on(type, ({ target }) => host.arrive({ target, kind }))
+on("turbo:frame-render", ({ target }) => host.arrive({ target, kind: "frame" }))
+
+// A stream action rendered: wrapped so the arrival follows its render, as each module that waited
+// for it did before.
+on("turbo:before-stream-render", (event) => {
+  const render = event.detail.render
+  event.detail.render = async (stream) => {
+    await render(stream)
+    host.arrive({ kind: "stream" })
+  }
+})
 
 // A morph keeps what host.keep names.
 on("turbo:before-morph-attribute", (event) => {
   if (host.kept(event.target, event.detail.attributeName)) event.preventDefault()
 })
 
-host.use({ visit: (url, options) => Turbo.visit(url, options) })
+host.use({
+  visit: (url, options) => Turbo.visit(url, options),
+  requestEvent: "turbo:before-fetch-request",
+  // Turbo takes the address for the page it has rendered, so a refresh morphs it.
+  address(url) {
+    const location = new URL(url, document.baseURI)
+    const { history, view } = Turbo.session
+    history.replace(location, history.restorationIdentifier)
+    view.lastRenderedLocation = location
+  },
+  adapters: Object.fromEntries(
+    HALVES.map((name) => [
+      `lostcoords/ui/helpers/${name}`,
+      () => import(`lostcoords/ui/helpers/hosts/turbo/${name}`),
+    ]),
+  ),
+})
+
+Turbo.config.forms.confirm = (...args) =>
+  import("lostcoords/ui/helpers/confirm").then(({ confirm }) => confirm(...args))
+Turbo.StreamActions.lc_announce = function () {
+  return import("lostcoords/ui/helpers/announce").then(({ announceStream }) =>
+    announceStream.call(this),
+  )
+}

@@ -26,7 +26,7 @@ export async function openPage() {
     if (path.startsWith("/kit/"))
       return route.fulfill({ contentType: "text/javascript", body: readFileSync(new URL(`packages/ui/js/${path.slice(5)}.js`, root)) })
     if (path === "/turbo.js")
-      return route.fulfill({ contentType: "text/javascript", body: "export const Turbo = { visit: (url) => { window.turboVisited = url } }" })
+      return route.fulfill({ contentType: "text/javascript", body: "export const Turbo = { visit: (url) => { window.turboVisited = url }, config: { forms: {} }, StreamActions: {}, session: {} }" })
     return route.fulfill({ contentType: "text/html", body: "<!doctype html><body></body>" })
   })
   await page.goto(`${ORIGIN}/`)

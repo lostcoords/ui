@@ -109,6 +109,9 @@ test("Back and Forward ask too: Cancel stays, Leave goes", async ({ page }) => {
   await expect(form).toBeVisible()
   await expect(page).toHaveURL(/\/components\/field/)
   await form.getByLabel("Name").fill("Atlas")
+  // The feature loads with the form's markup and holds the typed input until it has started; Back
+  // pressed before that finds no guard to ask. The mark says the input was heard.
+  await expect(form).toHaveAttribute("data-lc-dirty")
   const dialog = page.locator("#lc-confirm")
 
   await page.evaluate(() => history.back())

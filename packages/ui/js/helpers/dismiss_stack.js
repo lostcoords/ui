@@ -5,7 +5,6 @@ import { settleFocus } from "lostcoords/ui/helpers/focus"
 // The stack owns Escape, a press outside, Android's Back, an overlay removed from the page while
 // open, and leaving the page.
 const stack = []
-const PAGE_LEAVES = ["turbo:before-cache", "turbo:before-visit", "turbo:before-render"]
 let pressedBackdrop = false
 let removals = null
 
@@ -114,8 +113,7 @@ function listen(on) {
   document[method]("keydown", dismissOnEscape, true)
   document[method]("pointerdown", dismissOnPress, true)
   document[method]("click", dismissOnBackdrop, true)
-  for (const type of PAGE_LEAVES) document[method](type, leavePage)
-  window[method]("pagehide", leavePage)
+  document[method]("lc:leave", leavePage)
   if (on) {
     removals = new MutationObserver(dropRemoved)
     removals.observe(document, { childList: true, subtree: true })
@@ -186,8 +184,9 @@ function dismissOnBackdrop(event) {
   pressedBackdrop = false
 }
 
-// A cached page never keeps an open panel.
-function leavePage() {
+// A cached page never keeps an open panel. A region replaced in place (a frame) leaves the rest.
+function leavePage(event) {
+  if (event.detail && event.detail.target !== document) return
   for (const entry of stack.toReversed()) entry.leave?.()
 }
 
@@ -244,6 +243,7 @@ function syncScrollLock() {
 }
 
 // A page snapshotted for Back while its body was pinned comes back pinned.
-document.addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
-  if (PIN_BODY) Object.assign(newBody.style, { inlineSize: "", position: "", inset: "", top: "" })
+document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
+  if (PIN_BODY && incoming)
+    Object.assign(incoming.style, { inlineSize: "", position: "", inset: "", top: "" })
 })

@@ -40,10 +40,11 @@ export function delegateCopy() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && event.target.matches?.(FALLBACK)) event.preventDefault()
   })
-  // A page Turbo kept for Back comes back as it was first shown, not mid-confirmation.
-  document.addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
-    for (const root of newBody.querySelectorAll(`${ROOT}:not([data-state="idle"])`)) reset(root)
-    for (const field of newBody.querySelectorAll(`${ROOT} > ${FALLBACK}`)) field.hidden = true
+  // A page the host kept for Back comes back as it was first shown, not mid-confirmation.
+  document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
+    if (!incoming) return
+    for (const root of incoming.querySelectorAll(`${ROOT}:not([data-state="idle"])`)) reset(root)
+    for (const field of incoming.querySelectorAll(`${ROOT} > ${FALLBACK}`)) field.hidden = true
   })
 }
 

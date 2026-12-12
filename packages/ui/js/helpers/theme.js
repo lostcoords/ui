@@ -118,8 +118,9 @@ export function delegateTheme() {
     })
   // Turbo has merged the arriving page's <head> by now, and with it any theme of its own. Its
   // body is new, so nothing of it can transition and the stylesheet that stills them isn't needed.
-  addEventListener("turbo:before-render", () => {
-    if (root.hasAttribute(CHOICE)) apply(themeChoice(), document, { quiet: false, wait: false })
+  document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
+    if (incoming && root.hasAttribute(CHOICE))
+      apply(themeChoice(), document, { quiet: false, wait: false })
   })
   // A pointer over a switcher or focus in one starts loading the other theme's images, so a press
   // seldom waits for them.
@@ -130,8 +131,8 @@ export function delegateTheme() {
     })
   // A visit renders new switchers and the server's theme-color, a morph sets their radios back to
   // the server's HTML, a frame brings its own: each is set to the choice before the page paints.
-  for (const name of ["turbo:render", "turbo:frame-render", "turbo:morph-element"])
-    document.addEventListener(name, sync)
+  // A render, a page morph or a frame.
+  document.addEventListener("lc:arrive", sync)
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", sync, { once: true })
   else sync()

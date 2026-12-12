@@ -1,3 +1,4 @@
+import { host } from "lostcoords/ui/helpers/host"
 import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 
 // Browsers show the focus ring on anything focused after a key press, and Escape, Enter in a
@@ -26,10 +27,6 @@ document.addEventListener(
   },
   true,
 )
-// A same-URL refresh morphs the page against server HTML, which never carries the mark.
-document.addEventListener("turbo:before-morph-attribute", (event) => {
-  if (event.detail.attributeName === QUIET) event.preventDefault()
-})
 
 // What opened whatever is opening now: the control just pressed, or the element with focus.
 // Safari on a Mac doesn't focus a button or link on click: focus stays on the body, or goes to the
@@ -64,6 +61,15 @@ export function settleFocus() {
   const element = document.activeElement
   if (byKeyboard || !element || element === document.body || isTextEntry(element)) return
 
+  // A same-URL refresh morphs the page against server HTML, which never carries the mark.
+  const release = host.keep(element, [QUIET])
   element.setAttribute(QUIET, "")
-  element.addEventListener("blur", () => element.removeAttribute(QUIET), { once: true })
+  element.addEventListener(
+    "blur",
+    () => {
+      element.removeAttribute(QUIET)
+      release()
+    },
+    { once: true },
+  )
 }

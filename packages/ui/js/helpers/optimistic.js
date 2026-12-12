@@ -30,17 +30,15 @@ export function delegateOptimistic() {
   delegated = true
 
   document.addEventListener("submit", refuseSecond, { capture: true })
-  document.addEventListener("turbo:submit-start", started)
-  document.addEventListener("turbo:submit-end", ended)
 }
 
-// Before Turbo hears it: Turbo leaves a submit event that was prevented alone.
+// Before the host hears it: Turbo leaves a submit event that was prevented alone.
 function refuseSecond(event) {
   if (flights.has(event.target)) event.preventDefault()
 }
 
-function started({ detail: { formSubmission } }) {
-  const form = formSubmission.formElement
+// A submission of form started: what the form declares shows at once. The host calls this.
+export function started(form) {
   if (!form.hasAttribute(ROOT)) return
 
   const changes = []
@@ -61,9 +59,11 @@ function started({ detail: { formSubmission } }) {
   flights.set(form, { changes, releases, fields })
 }
 
-function ended(event) {
-  const { formSubmission, success, error, fetchResponse } = event.detail
-  const form = formSubmission.formElement
+// The submission ended. success is true when the server took it, false when it failed and
+// undefined when it was dropped for another (nothing to announce); status is the answer's, error
+// the request's; reported says a toast of the kit's own shows already (a 5xx, a lost connection, or
+// a 409 that says it is still processing, which the kit sends again with its change).
+export function ended(form, { success, status = null, error = null, reported = false }) {
   const flight = flights.get(form)
   if (!flight) return
 
@@ -73,18 +73,14 @@ function ended(event) {
 
   revert(flight)
   const reverted = revertFields(flight)
-  // Only a real failure is announced: a submission Turbo dropped for another has no answer.
+  // Only a real failure is announced: a submission the host dropped for another has no answer.
   if (success !== false) return
   const announced = new CustomEvent("lc-optimistic:reverted", {
     bubbles: true,
     cancelable: true,
-    detail: { status: fetchResponse?.statusCode ?? null, error: error ?? null },
+    detail: { status, error },
   })
   ;(form.isConnected ? form : document).dispatchEvent(announced)
-  // A 5xx or a lost connection has its own toast already, with Retry.
-  // A 409 that says it is still processing is sent again by the kit, with its change.
-  const reported =
-    error || fetchResponse?.serverError || fetchResponse?.header("Lc-Failure") === "processing"
   if (reported) restoreOnRetry(form, () => restoreFields(reverted))
   else if (!announced.defaultPrevented) showRevertedToast()
 }

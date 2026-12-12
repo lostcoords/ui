@@ -224,8 +224,8 @@ Documented on the [Search](https://ui.lostcoords.com/components/search#lc_search
 | Event | When | Detail | Bubbles | Cancelable |
 | --- | --- | --- | --- | --- |
 | `lc-selection:change` | An option of a select is chosen; its field holds it already | `value`: The chosen value | yes | no |
-| `lc:arrive` | A page was restored or a region changed in place, on the document | `target`: The document, or the frame or morphed element; `kind`: restore, load, morph or frame; `incoming`: The page's new body, when known | no | no |
-| `lc:leave` | A page or region is about to be replaced or cached, on the document; it may fire more than once | `target`: The document, or the frame or morphed element; `kind`: restore, load, morph or frame; `incoming`: The page's new body, when known | no | no |
+| `lc:arrive` | A page was restored or a region changed in place, on the document | `target`: The document, or the frame or morphed element; `kind`: restore, load, render, morph, frame or stream | no | no |
+| `lc:leave` | A page or region is about to be replaced or cached, on the document; it may fire more than once | `target`: The document, or the frame or morphed element; `kind`: unload, cache, render, frame or morph; `incoming`: The page's new body, or a morphed element's new one, when known | no | yes |
 | `lc:modal-change` | A modal opened or closed anywhere, on the document | None | no | no |
 
 ### Sheet

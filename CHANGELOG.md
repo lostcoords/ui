@@ -61,6 +61,20 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 ### Changes
 
+- The host interface in the modules (LCUI-60, LCUI-80): `dismiss_stack`, `dialog`, `copy`, `theme`, `focus`,
++  `avatar_photo`, `list_motion`, `toast_hold`, `features`, `autosubmit`, `dialog_openers`, `modal_frame`,
++  `unsaved`, `optimistic`, `upload_progress` and `requests` no longer name Turbo: they listen for `lc:leave`
++  and `lc:arrive` and keep attributes through a morph with `host.keep` (and `host.keepIf`, `host.watch`).
++  `helpers/hosts/turbo.js` holds Turbo's own (its events as the signals, `Turbo.visit`, the address, the
++  confirm and the `lc_announce` stream action), and the Turbo half of each split module is
++  `helpers/hosts/turbo/<module>.js`, loaded with the module. `lc:leave` has a `kind` (`unload`, `cache`,
++  `render`, `frame`, `morph`) and `lc:arrive` adds `render` and `stream`, and `host.action` says how the page arrived. `lc:leave` is not sent for
++  `turbo:before-visit` (a visit may be cancelled; the cache and the render are the leaves). A page morph
++  signals only the elements a module watches. `bin/house-rules` fails on `turbo:` or `Turbo.` outside
++  `helpers/hosts/` and Turbo's own modules (`poll`, `lazy_frame`, `stream_sync`, `validate`,
++  `view_transition`, `modal_prefetch`, `module_preload`). `index`: no growth beyond `host.js` (72,794 B,
++  26,111 B gzip measured).
+>>>>>>> conflict 1 of 2 ends
 - `lc_combobox` is an `LcController`: its options are plain attributes, its parts are slots, and the field asks the server for `src:` itself (one retry with jitter, `lc-request:failed` with `attempts`, the popup's own note and no toast), as `lc_search` does. `lc_combobox_results` still answers in a `<turbo-frame>`.
 - `lc_search`, `lc_emoji_picker` and `CatalogPicker` are `LcController`s: parts by slot, options as plain attributes (`errorText` for the failure note), no document listeners of their own (`pageLeaving`), the emoji picker's listeners from one `static on` in place of its `heard` switch. `lc_search` and the combobox share `fetchHtml` (`helpers/request_failure`). `helpers/lazy_controllers` reads the shortcut from `data-<identifier>-shortcut` and finds the trigger and the shortcut hint by their slots. `CatalogPicker` publishes its parts as getters, and the emoji picker `custom`.
 - `lc-file-drop` on `LcController` (LCUI-64): its limits are `data-lc-file-drop-*` options, its error, list and row template are the slots `file-drop-error`, `file-drop-files` and `file-drop-template`, and the zone listens for its own events.

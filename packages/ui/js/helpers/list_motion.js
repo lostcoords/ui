@@ -1,4 +1,5 @@
 import { whenPresent } from "lostcoords/ui/helpers/arrival"
+import { host } from "lostcoords/ui/helpers/host"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // A list whose rows come, change and go through page refreshes. The stylesheet plays each
@@ -19,7 +20,7 @@ import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 // - A figure marked data-lc-roll whose text a morph changes rolls from the old value to the new, up
 //   when it grew and down when it shrank: in a row marked data-lc-motion="saved", or anywhere for
 //   data-lc-roll="always" (a count). The old content is kept for the roll and dropped once played.
-// - Turbo's cache never holds a mark, so a page restored later doesn't replay what played already.
+// - The host's cache never holds a mark, so a page restored later doesn't replay what played already.
 //
 // data-lc-list-motion is the list that opts in; its value is the selector of the rows that close
 // (the list's own children without one). `import "lostcoords/ui"` loads this and calls
@@ -36,12 +37,25 @@ let delegated = false
 export function delegateListMotion() {
   if (delegated) return
   delegated = true
-  for (const type of ["turbo:before-render", "turbo:before-frame-render"])
-    document.addEventListener(type, remember)
-  document.addEventListener("turbo:before-morph-element", morphing)
-  for (const type of ["turbo:morph", "turbo:frame-render"]) document.addEventListener(type, morphed)
-  document.addEventListener("turbo:before-cache", clear)
+  host.watch((element) => element.hasAttribute("data-lc-roll") || isRow(element))
+  document.addEventListener("lc:leave", (event) => {
+    const { kind } = event.detail
+    if (kind === "render" || kind === "frame") remember()
+    else if (kind === "morph") morphing(event)
+    else if (kind === "cache") clear()
+  })
+  document.addEventListener("lc:arrive", ({ detail }) => {
+    if (detail.kind === "morph" || detail.kind === "frame") morphed()
+  })
   whenPresent('[data-lc-motion="added"]', ["data-lc-motion"], measure)
+}
+
+// A row of a list, as the morph reaches it.
+function isRow(element) {
+  const list = element.parentElement?.closest(LIST)
+  if (!list) return false
+  const selector = list.dataset.lcListMotion
+  return selector ? element.matches(selector) : element.parentElement === list
 }
 
 function remember() {
@@ -57,8 +71,7 @@ function rows(list) {
 }
 
 function morphing(event) {
-  const element = event.target
-  const { newElement } = event.detail
+  const { target: element, incoming: newElement } = event.detail
   if (newElement) return noteRoll(element, newElement)
 
   const list = element.parentElement?.closest(LIST)

@@ -41,8 +41,11 @@ js:
   # import helpers/morph now import host with it (about 1.7 KB each: sheet, snap-sheet, nav, tabs, toc,
   # combobox, avatar-upload).
   # 0.26 B11: lc-search, lc-emoji-picker and catalog_picker carry their slot lookups and static on maps (597249 B).
-  modules: { bytes: 598000, gzip: 213000 }
-  modules: { bytes: 598000, gzip: 211000 }
+  # 0.26 B2: host grew by watch, keepIf, adapters and address (about 1.4 KB), which helpers/focus now
+  # imports for host.keep, so every controller that imports focus carries it; the Turbo half of each split
+  # module is one more file (about 38 KB together, 24 KB of it requests' own, in index).
+  modules: { bytes: 598000, gzip: 216600 }
+  modules: { bytes: 598000, gzip: 216600 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
@@ -51,31 +54,31 @@ js:
   controllers:
     # 0.26 B11: lc-emoji-picker and lc-search on LcController carry controller.js and host.js
     # (about 8 KB, 3 KB gzip) and the slot lookups that replace their targets.
-    lc-emoji-picker: { bytes: 86600, gzip: 32000 }
+    lc-emoji-picker: { bytes: 89400, gzip: 32900 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 85500, gzip: 31900 }
-    lc-sheet: { bytes: 35500, gzip: 12800 }
-    lc-snap-sheet: { bytes: 28200, gzip: 10700 }
-    lc-nav: { bytes: 29200, gzip: 11600 }
-    lc-dock: { bytes: 14400, gzip: 5900 }
-    lc-selection: { bytes: 20400, gzip: 8200 }
-    lc-tabs: { bytes: 19300, gzip: 7700 }
+    lc-search: { bytes: 88300, gzip: 32700 }
+    lc-sheet: { bytes: 36800, gzip: 13300 }
+    lc-snap-sheet: { bytes: 29400, gzip: 11200 }
+    lc-nav: { bytes: 30500, gzip: 12100 }
+    lc-dock: { bytes: 23900, gzip: 9600 }
+    lc-selection: { bytes: 21800, gzip: 8600 }
+    lc-tabs: { bytes: 20700, gzip: 8200 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
     # added later and focus on a link's section (15576 B, 5257 B gzip). 0.25 B6: a horizontal row
     # (the underline, the row scrolling to the current link) and settleFocus after a link's focus
     # move, which brings helpers/focus and roving_focus into its imports; the page loads both
     # for its dialogs and menus anyway (28210 B, 10008 B gzip).
-    lc-toc: { bytes: 37200, gzip: 13600 }
+    lc-toc: { bytes: 38400, gzip: 14000 }
     lc-toast: { bytes: 3100, gzip: 1150 }
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
     lc-combobox: { bytes: 77200, gzip: 28800 }
-    lc-file-drop: { bytes: 18900, gzip: 7500 }
-    lc-file-drop: { bytes: 19800, gzip: 7800 }
-    lc-reorder: { bytes: 54000, gzip: 19000 }
-    lc-scroll-keeper: { bytes: 11100, gzip: 4600 }
-    lc-toggle: { bytes: 10800, gzip: 4600 }
+    lc-file-drop: { bytes: 21400, gzip: 8400 }
+    lc-file-drop: { bytes: 21400, gzip: 8400 }
+    lc-reorder: { bytes: 56200, gzip: 19400 }
+    lc-scroll-keeper: { bytes: 12900, gzip: 5300 }
+    lc-toggle: { bytes: 12200, gzip: 5100 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 86700, gzip: 31800 }
+    lc-avatar-upload: { bytes: 89000, gzip: 31800 }

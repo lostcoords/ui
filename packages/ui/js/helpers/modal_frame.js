@@ -1,7 +1,7 @@
-import { Turbo } from "@hotwired/turbo-rails"
-import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
+import { openDialog } from "lostcoords/ui/helpers/dialog"
 import { contextAnchor } from "lostcoords/ui/helpers/dialog_openers"
 import { currentOpener } from "lostcoords/ui/helpers/focus"
+import { host } from "lostcoords/ui/helpers/host"
 import { finished } from "lostcoords/ui/helpers/top_layer"
 
 // A dialog that opens as it arrives (lc_dialog open:, lc_sheet open:), in a Turbo frame's answer, a
@@ -67,50 +67,30 @@ function leave(dialog, frame) {
 
 // The dialogs that arrived and are still on the page: one a frame's next step replaced, or a
 // visit removed, while it was open is forgotten.
-function current() {
+export function current() {
   for (const dialog of arrivals.keys()) if (!dialog.isConnected) arrivals.delete(dialog)
   return arrivals.keys()
 }
 
-// The address becomes url, and Turbo takes it for the page it has rendered: otherwise the refresh
-// after a save is a visit to another address, which replaces the page instead of morphing it and
-// drops the toast, the scroll position and anything open.
-export function showAddress(url) {
-  const location = new URL(url, document.baseURI)
-  const { history, view } = Turbo.session
-  history.replace(location, history.restorationIdentifier)
-  view.lastRenderedLocation = location
-}
+// The address becomes url, and the host takes it for the page it has rendered: otherwise the
+// refresh after a save is a visit to another address, which replaces the page instead of morphing
+// it and drops the toast, the scroll position and anything open.
+export const showAddress = (url) => host.address(url)
 
-// A stream that empties or removes an open dialog that arrived (a save that answers with
-// `turbo_stream.update "modal"`) would cut it and its backdrop off in one frame: the dialog closes
-// through its exit first, and the stream renders after.
-document.addEventListener("turbo:before-stream-render", (event) => {
-  const stream = event.target
-  const action = stream.getAttribute("action")
-  const empties =
-    action === "remove" || (action === "update" && !stream.templateContent.childElementCount)
-  if (!empties) return
-
-  const targets = stream.targetElements
-  const dialogs = [...current()].filter(
-    (dialog) => dialog.open && targets.some((target) => target.contains(dialog)),
-  )
-  if (!dialogs.length) return
-  const render = event.detail.render
-  event.detail.render = async (stream) => {
-    await Promise.all(dialogs.map((dialog) => closeDialog(dialog)))
-    return render(stream)
-  }
-})
+// An app's controller may import this without the feature list's help: the host's half comes with it.
+host.adapter("lostcoords/ui/helpers/modal_frame")
 
 // A refresh morphs against the server's page, which has the frame empty: the frame that delivered
 // an open or leaving dialog stays as it is, and so does a dialog that arrived elsewhere, until it
 // has closed and played its exit.
-document.addEventListener("turbo:before-morph-element", (event) => {
-  const { target } = event
+const held = (element) =>
+  [...current()].some((dialog) => element === dialog || element === arrivals.get(dialog))
+host.watch(held)
+document.addEventListener("lc:leave", (event) => {
+  const { kind, target, incoming } = event.detail
+  if (kind !== "morph") return
   for (const dialog of current()) {
-    if (target === arrivals.get(dialog) || (target === dialog && !event.detail.newElement)) {
+    if (target === arrivals.get(dialog) || (target === dialog && !incoming)) {
       event.preventDefault()
       return
     }

@@ -26,8 +26,8 @@ test("lc:leave and lc:arrive carry detail.target, the document unless a region i
     return seen
   })
   assert.deepEqual(seen, [
-    ["lc:leave", "document", null],
-    ["lc:leave", "frame", null],
+    ["lc:leave", "document", "unload"],
+    ["lc:leave", "frame", "unload"],
     ["lc:arrive", "document", "load"],
     ["lc:arrive", "frame", "frame"],
   ])
@@ -85,11 +85,11 @@ test("the Turbo adapter maps Turbo's events to the signals, keeps morph attribut
     const frame = Object.assign(document.createElement("div"), { id: "frame" })
     document.body.append(frame)
     const send = (type, target, detail = {}) => target.dispatchEvent(new CustomEvent(type, { bubbles: true, detail }))
+    send("turbo:before-visit", document, { url: "/x" })
     send("turbo:before-cache", document)
     send("turbo:before-render", document, { newBody: document.body })
     send("turbo:before-frame-render", frame)
     send("turbo:frame-render", frame)
-    send("turbo:morph-element", frame)
     send("turbo:morph", document)
     send("turbo:load", document)
     const kept = document.createElement("p")
@@ -104,9 +104,38 @@ test("the Turbo adapter maps Turbo's events to the signals, keeps morph attribut
     return { seen, kept: [morph("open"), morph("class")], visited: window.turboVisited }
   })
   assert.deepEqual(result.seen, [
-    "leave document", "leave document", "leave frame", "arrive frame frame", "arrive frame morph",
+    "leave document", "leave document", "leave frame", "arrive frame frame",
     "arrive document morph", "arrive document load",
   ])
   assert.deepEqual(result.kept, [true, false])
   assert.equal(result.visited, "/there")
+})
+
+test("a page morph's elements signal only to a module that watches them, and a visit is no leave", async () => {
+  const result = await page.evaluate(async () => {
+    const { host } = await import("lostcoords/ui/helpers/host")
+    await import("lostcoords/ui/helpers/hosts/turbo")
+    const seen = []
+    document.addEventListener("lc:leave", ({ detail }) => seen.push(`${detail.kind} ${detail.target.id}`))
+    document.addEventListener("lc:arrive", ({ detail }) => seen.push(`arrive ${detail.kind}`))
+    const row = Object.assign(document.createElement("li"), { id: "row" })
+    const other = Object.assign(document.createElement("li"), { id: "other" })
+    document.body.append(row, other)
+    const morph = (target) => {
+      const event = new CustomEvent("turbo:before-morph-element", { bubbles: true, cancelable: true, detail: {} })
+      target.dispatchEvent(event)
+      target.dispatchEvent(new CustomEvent("turbo:morph-element", { bubbles: true }))
+      return event.defaultPrevented
+    }
+    const before = [morph(row), morph(other)]
+    const release = host.watch((element) => element.id === "row")
+    const watched = [morph(row), morph(other)]
+    document.addEventListener("lc:leave", (event) => event.preventDefault(), { once: true })
+    const held = morph(row)
+    release()
+    document.dispatchEvent(new CustomEvent("turbo:before-visit", { detail: { url: "/x" } }))
+    return { seen, before, watched, held, afterRelease: morph(row) }
+  })
+  assert.deepEqual(result.seen, ["morph row", "morph row"])
+  assert.deepEqual([result.before, result.watched, result.held, result.afterRelease], [[false, false], [false, false], true, false])
 })

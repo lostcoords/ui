@@ -2,7 +2,7 @@ import { whenPresent } from "lostcoords/ui/helpers/arrival"
 
 // A toast rendered with after_refresh: true waits in <template data-lc-toast-hold>, so it shows as
 // the page refresh the same response asks for renders, not a round trip before the change it
-// names. Every template on the page is released by the next turbo:before-render, or after
+// names. Every template on the page is released by the next page render, or after
 // LONGEST_WAIT if no refresh comes (it failed, or the response never asked for one). Released, the
 // toast takes the template's place and connects its controller; it is permanent under its id, so
 // the morph that follows keeps it. One listener serves every toast.
@@ -15,7 +15,7 @@ let delegated = false
 export function delegateToastHolds() {
   if (delegated) return
   delegated = true
-  document.addEventListener("turbo:before-render", releaseAll)
+  document.addEventListener("lc:leave", ({ detail: { incoming } }) => incoming && releaseAll())
   whenPresent("template[data-lc-toast-hold]", ["data-lc-toast-hold"], hold)
 }
 

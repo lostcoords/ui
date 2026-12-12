@@ -13,6 +13,14 @@ module Lostcoords::Ui
       end
     end
 
+    test "each module the Turbo host splits has its half in helpers/hosts/turbo and a feature that loads it" do
+      modules = Features.all.map(&:module_name)
+      Features.halves.each do |name|
+        assert Engine.root.join("packages/ui/js/helpers/hosts/turbo/#{name}.js").file?, "#{name} has no Turbo half"
+        assert_includes modules, "lostcoords/ui/helpers/#{name}"
+      end
+    end
+
     test "a feature is found by its tag, not by its name in the page's text or in another attribute" do
       html = <<~HTML
         <pre>&lt;form data-lc-validate&gt; <code class="lc-tooltip">x</code></pre>
@@ -22,7 +30,7 @@ module Lostcoords::Ui
         <details open class="lc-collapsible-x"></details>
       HTML
 
-      assert_equal %w[lostcoords/ui/helpers/tooltip lostcoords/ui/helpers/optimistic], Features.modules(html)
+      assert_equal %w[lostcoords/ui/helpers/tooltip lostcoords/ui/helpers/optimistic lostcoords/ui/helpers/hosts/turbo/optimistic], Features.modules(html)
     end
 
     test "a selector without a class, attribute or id is refused, as the server can't find its tag" do
