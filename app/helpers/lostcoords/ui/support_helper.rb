@@ -48,13 +48,13 @@ module Lostcoords::Ui
     extend Component
     component helpers: %i[lc_tw], classes: %w[lc-sr-only],
       utilities: %w[lc-focus-ring lc-focus-ring-inset lc-hairline lc-hairline-b lc-hairline-e lc-hairline-s lc-hairline-sides lc-hairline-t lc-inline-code lc-press lc-press-fill lc-row-press lc-scroll-fade-x lc-selected-fill lc-selected-mark lc-squircle lc-target lc-target-room],
-      variants: %w[lc-disabled lc-enabled lc-pending lc-selected],
+      variants: %w[lc-disabled lc-enabled lc-pending lc-selected lc-slow],
       variables: %w[--lc-duration-enter-sm --lc-duration-exit-sm --lc-duration-feedback --lc-duration-highlight --lc-duration-hover-out --lc-duration-instant --lc-duration-modal-in
         --lc-duration-modal-out --lc-duration-row --lc-duration-sheet --lc-duration-sheet-exit --lc-ease-accelerate --lc-ease-decelerate --lc-ease-out-expo --lc-ease-sheet --lc-ease-spring-subtle
         --lc-ease-standard --lc-field-fill --lc-gray-1 --lc-gray-2 --lc-gray-3 --lc-gray-4 --lc-gray-5 --lc-gray-6 --lc-gray-7 --lc-gray-9 --lc-gray-10 --lc-gray-11 --lc-gray-12
         --lc-hairline --lc-hairline-color --lc-press-scale --lc-row-hover-bg --lc-scrim --lc-scrim-sheet --lc-scrim-soft --lc-scrim-veil
         --lc-shadow --lc-shadow-lg --lc-shadow-sheet --lc-shadow-sm --lc-surface --lc-tile-bg],
-      attributes: %w[data-lc-anchor-clip-host data-lc-anchor-clipped data-lc-focus-quiet data-lc-idempotency data-lc-keyboard-open data-lc-page-scrolls data-lc-pending data-lc-scroll-lock data-lc-top-layer-floor],
+      attributes: %w[data-lc-anchor-clip-host data-lc-anchor-clipped data-lc-focus-quiet data-lc-idempotency data-lc-keyboard-open data-lc-page-scrolls data-lc-pending data-lc-scroll-lock data-lc-slow data-lc-timeout data-lc-top-layer-floor],
       controllers: %w[lc-selection], events: %w[lc-selection:change lc:modal-change]
     argument :classes, "Class lists to merge, later ones winning"
   end

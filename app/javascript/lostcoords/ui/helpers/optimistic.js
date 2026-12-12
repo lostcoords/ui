@@ -82,7 +82,9 @@ function ended(event) {
   })
   ;(form.isConnected ? form : document).dispatchEvent(announced)
   // A 5xx or a lost connection has its own toast already, with Retry.
-  const reported = error || fetchResponse?.serverError
+  // A 409 that says it is still processing is sent again by the kit, with its change.
+  const reported =
+    error || fetchResponse?.serverError || fetchResponse?.header("Lc-Failure") === "processing"
   if (reported) restoreOnRetry(form, () => restoreFields(reverted))
   else if (!announced.defaultPrevented) showRevertedToast()
 }

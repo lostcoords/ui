@@ -50,6 +50,7 @@
              ["lc-selected-fill", "In forced colors, the chosen item is filled Highlight with HighlightText, as the system marks a chosen item; its focus ring shows inside the fill."],
              ["lc-selected-mark", "In forced colors, a bar or dot that marks the current item is painted Highlight."],
              ["lc-disabled, lc-pending, lc-enabled", "Variants for an unavailable control, one waiting on its form, and one that is neither."],
+             ["lc-slow", "A variant for a link, form or frame whose request is still pending after 10 s, before the kit ends it at 40 s (data-lc-timeout on it sets that limit, \"none\" removes it)."],
              ["lc-selected", "A variant for the chosen one of several: pressed, checked, selected or current."],
              ["motion-safe", "Movement that isn't a transition, such as a lift on hover. Under reduced motion the kit stops every transition and animation itself."] ].each do |name, text| %>
           <tr><td class="align-top"><code><%= name %></code></td><td class="text-sm text-muted-foreground"><%= text %></td></tr>

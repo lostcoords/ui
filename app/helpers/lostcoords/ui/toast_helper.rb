@@ -26,16 +26,17 @@ module Lostcoords::Ui
       variables: %w[--lc-toast-action-fill --lc-toast-close-ink --lc-toast-destructive --lc-toast-fill --lc-toast-ink --lc-toast-offset
         --lc-toast-offset-bottom --lc-toast-edge --lc-toast-offset-top --lc-toast-primary --lc-toast-radius --lc-toast-rim --lc-toast-shadow --lc-toast-solid
         --lc-toast-success --lc-toast-warning],
-      attributes: %w[data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts data-lc-toast-count data-lc-toast-open], events: %w[lc-request:failed lc-toast-region:toggle]
+      attributes: %w[data-lc-request-action data-lc-request-draft data-lc-request-ready data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts data-lc-toast-count data-lc-toast-open], events: %w[lc-request:failed lc-toast-region:toggle]
     element :div
     PLACEMENTS = %i[bottom_end bottom_center top_end top_center].freeze
     option :placement, "The edge toasts stack at", PLACEMENTS
     option :mobile_placement, "The edge below the sm breakpoint; placement: by default", PLACEMENTS, default: nil
     option :variant, "The look of every toast it shows, the kit's request toasts too: glass is the frosted pill; inverted is smoked glass, dark on a light page and a raised light step on a dark one, the polarity of a tooltip", %i[glass inverted]
     flag :stack, "With more than one toast, the older ones collapse behind the newest and fan out to the column on hover, on focus within and on a tap, and their clocks wait meanwhile; toasts then no longer replace each other"
-    flag :requests, "Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), a 429 with no page of the app's own, and the browser going offline; a frame answered without the frame visits the page it got"
+    flag :requests, "Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), one that outlasts its timeout, an expired session, an answer too large to send, a 429 or a 503 with Retry-After (the toast says how long to wait), an error page that isn't the app's own, and the browser going offline; a frame answered without the frame visits the page it got"
     # The toasts it shows for a request, by kind: tone and whether it has Retry.
-    REQUEST_TOASTS = { server: [ :destructive, true ], network: [ :warning, true ], throttled: [ :warning, false ], offline: [ :warning, false ], reverted: [ :warning, false ] }.freeze
+    REQUEST_TOASTS = { server: [ :destructive, true ], network: [ :warning, true ], timeout: [ :warning, true ], session: [ :warning, true ], unavailable: [ :warning, true ],
+      throttled_wait: [ :warning, true ], throttled: [ :warning, false ], too_large: [ :warning, false ], offline: [ :warning, false ], reverted: [ :warning, false ] }.freeze
     aria "popover", "The region shows in the top layer while it holds toasts, so no dialog or sticky header covers them; while a modal dialog is open it moves inside it"
     aria "aria-live", "Two live regions, polite and assertive, kept on the page so every toast is heard"
   end
@@ -116,11 +117,12 @@ module Lostcoords::Ui
               message = lc_t("lostcoords.ui.request.#{kind}")
               # One with Retry, or about being offline, stays; the rest are read and go.
               timeout = retriable || kind == :offline ? 0 : lc_reading_time(message)
-              tag.span(message, data: { lc_request_toast: kind, lc_toast_timeout_value: timeout, lc_request_retriable: ("" if retriable) })
+              extra = kind == :session ? { lc_request_draft: lc_t("lostcoords.ui.request.session_draft"), lc_request_action: lc_t("lostcoords.ui.request.reload") } : {}
+              tag.span(message, data: { lc_request_toast: kind, lc_toast_timeout_value: timeout, lc_request_retriable: ("" if retriable), **extra })
             end)
           end
         end
-        tag.template(safe_join(toasts), data: { lc_request_toasts: "" })
+        tag.template(safe_join(toasts), data: { lc_request_toasts: "", lc_request_ready: lc_t("lostcoords.ui.request.ready") })
       end
 
       # Long enough to read text, never long enough to be in the way.

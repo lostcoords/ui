@@ -13,6 +13,7 @@
 
 import { Turbo } from "@hotwired/turbo-rails"
 import { announce } from "lostcoords/ui/helpers/announce"
+import { carriesFile } from "lostcoords/ui/helpers/requests"
 
 let delegated = false
 
@@ -28,9 +29,6 @@ function intercept(event) {
   if (fetchRequest || !(form instanceof HTMLFormElement) || !carriesFile(fetchOptions.body)) return
   event.detail.fetchRequest = { response: send(form, url, fetchOptions) }
 }
-
-const carriesFile = (body) =>
-  body instanceof FormData && [...body.values()].some((part) => part instanceof File && part.size)
 
 function send(form, url, { method, headers, body, signal }) {
   return new Promise((resolve, reject) => {

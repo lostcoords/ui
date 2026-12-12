@@ -26,7 +26,7 @@ lc_toast_region(placement: :bottom_end, mobile_placement: nil, variant: :glass, 
 
 - `mobile_placement:` (:bottom_end, :bottom_center, :top_end, :top_center) The edge below the sm breakpoint; placement: by default
 - `placement:` (:bottom_end, :bottom_center, :top_end, :top_center) The edge toasts stack at
-- `requests:` Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), a 429 with no page of the app's own, and the browser going offline; a frame answered without the frame visits the page it got
+- `requests:` Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), one that outlasts its timeout, an expired session, an answer too large to send, a 429 or a 503 with Retry-After (the toast says how long to wait), an error page that isn't the app's own, and the browser going offline; a frame answered without the frame visits the page it got
 - `stack:` With more than one toast, the older ones collapse behind the newest and fan out to the column on hover, on focus within and on a tap, and their clocks wait meanwhile; toasts then no longer replace each other
 - `variant:` (:glass, :inverted) The look of every toast it shows, the kit's request toasts too: glass is the frosted pill; inverted is smoked glass, dark on a light page and a raised light step on a dark one, the polarity of a tooltip
 

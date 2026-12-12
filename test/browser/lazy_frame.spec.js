@@ -643,10 +643,14 @@ test.describe("polling", () => {
     await reloaded(page, 2)
   })
 
-  test("Failures in a row each double the wait, and an answer brings back the interval", async ({
+  test("Failures in a row each double the longest wait, and an answer brings back the interval", async ({
     page,
   }) => {
     await open(page)
+    // The wait is drawn between the interval and the longest: the draw is made the highest.
+    await page.evaluate(() => {
+      Math.random = () => 0.999999
+    })
     await reportRequests(page)
     let answer = (route) => route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
     await page.route("**/examples/build-status", (route) => answer(route))
@@ -670,6 +674,44 @@ test.describe("polling", () => {
     await page.clock.runFor(POLL)
     await reloaded(page, 5)
     await expect(status(page).getByText("Build #128 on main")).toBeVisible()
+  })
+
+  test("A failure's wait is drawn at random, full jitter, from the interval up", async ({
+    page,
+  }) => {
+    await open(page)
+    await page.evaluate(() => {
+      Math.random = () => 0
+    })
+    await page.route("**/examples/build-status", (route) =>
+      route.fulfill({ status: 503, contentType: "text/html", body: "Down" }),
+    )
+    await page.clock.runFor(POLL)
+    await expect.poll(() => polls(page)).toBe(2)
+    // The lowest draw is the interval itself.
+    await page.clock.runFor(POLL)
+    await expect.poll(() => polls(page)).toBe(3)
+  })
+
+  test("A 503 with Retry-After holds the next reload at least that long", async ({ page }) => {
+    await open(page)
+    await page.evaluate(() => {
+      Math.random = () => 0
+    })
+    await page.route("**/examples/build-status", (route) =>
+      route.fulfill({
+        status: 503,
+        headers: { "retry-after": "60" },
+        contentType: "text/html",
+        body: "Down",
+      }),
+    )
+    await page.clock.runFor(POLL)
+    await expect.poll(() => polls(page)).toBe(2)
+    await page.clock.runFor(59_000)
+    expect(await polls(page)).toBe(2)
+    await page.clock.runFor(2000)
+    await expect.poll(() => polls(page)).toBe(3)
   })
 
   test("A reload redirected to a page without the frame visits that page", async ({

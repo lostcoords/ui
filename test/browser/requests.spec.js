@@ -49,6 +49,354 @@ const requestToasts = (page, kind) =>
 const region = (page) =>
   page.locator('[data-slot="toast-region"]:has(> template[data-lc-request-toasts])')
 
+const FORM =
+  '<form id="fixture-form" action="/lc-test/save" method="post"><input name="note" aria-label="Note"><button>Save</button></form>'
+const html = (status, body, headers = {}) => ({
+  status,
+  headers,
+  contentType: "text/html",
+  body,
+})
+
+test.describe("Slow requests and timeouts", () => {
+  test("A request pending after 10 s is slow; after 40 s it times out and Retry sends it under the same key", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      n === 0 ? route.abort("timedout") : route.fulfill(stream()),
+    )
+    await page.clock.install()
+    await withFixture(page, FORM)
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-form button").click()
+    await expect.poll(() => save.count()).toBe(1)
+    const form = page.locator("#fixture-form")
+    await expect(form).toHaveAttribute("data-lc-pending", "")
+    await page.clock.runFor(9000)
+    await expect(form).not.toHaveAttribute("data-lc-slow")
+    await page.clock.runFor(1500)
+    await expect(form).toHaveAttribute("data-lc-slow", "")
+
+    await page.clock.runFor(30_000)
+    const toast = requestToasts(page, "timeout")
+    await expect(toast).toContainText("too long")
+    await expect(form).not.toHaveAttribute("data-lc-pending")
+    await expect(form).not.toHaveAttribute("data-lc-slow")
+    await expect(page.getByLabel("Note")).toHaveValue("Kept")
+
+    await toast.getByRole("button", { name: "Retry" }).click()
+    await expect.poll(() => save.count()).toBe(2)
+    expect(await save.header(1, "Idempotency-Key")).toBe(await save.header(0, "Idempotency-Key"))
+    save.release()
+  })
+
+  test("A frame and a link are slow, then the frame times out and keeps what it showed", async ({
+    page,
+  }) => {
+    const details = await server(page, "/lc-test/details", (route) => route.fulfill(failure()))
+    await page.clock.install()
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old details</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    await page.locator("#fixture-link").click()
+    await expect.poll(() => details.count()).toBe(1)
+    await page.clock.runFor(10_500)
+    await expect(page.locator("#fixture-frame")).toHaveAttribute("data-lc-slow", "")
+    await expect(page.locator("#fixture-link")).toHaveAttribute("data-lc-slow", "")
+    await page.clock.runFor(30_000)
+    await expect(requestToasts(page, "timeout")).toHaveCount(1)
+    await expect(page.locator("#fixture-frame")).toContainText("Old details")
+    await expect(page.locator("#fixture-link")).not.toHaveAttribute("data-lc-slow")
+  })
+
+  test("data-lc-timeout sets the limit, and none removes it", async ({ page }) => {
+    await server(page, "/lc-test/save", (route) => route.fulfill(stream()))
+    await page.clock.install()
+    await withFixture(page, FORM.replace("<form ", '<form data-lc-timeout="5s" '))
+    await page.locator("#fixture-form button").click()
+    await page.clock.runFor(5500)
+    await expect(requestToasts(page, "timeout")).toHaveCount(1)
+  })
+
+  test("A form with data-lc-timeout none waits as long as the answer takes", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(stream()))
+    await page.clock.install()
+    await withFixture(page, FORM.replace("<form ", '<form data-lc-timeout="none" '))
+    await page.locator("#fixture-form button").click()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.clock.runFor(120_000)
+    await expect(requestToasts(page, "timeout")).toHaveCount(0)
+    await expect(page.locator("#fixture-form")).toHaveAttribute("data-lc-slow", "")
+    save.release()
+    await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-slow")
+  })
+
+  test("A form that sends a file has no timeout unless it says so", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(stream()))
+    await page.clock.install()
+    await withFixture(
+      page,
+      '<form id="fixture-form" action="/lc-test/save" method="post" enctype="multipart/form-data"><input type="file" name="doc" aria-label="Attachment"><button>Save</button></form>',
+    )
+    await page
+      .getByLabel("Attachment")
+      .setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("hello") })
+    await page.locator("#fixture-form button").click()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.clock.runFor(60_000)
+    await expect(requestToasts(page, "timeout")).toHaveCount(0)
+    save.release()
+  })
+})
+
+test.describe("Answers that aren't the app's", () => {
+  const sessionPage = "<html><body><h1>The change you wanted was rejected.</h1></body></html>"
+
+  test("A 422 page without the layout keeps the form and offers Reload", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(html(422, sessionPage)),
+    )
+    await withFixture(page, FORM)
+    const failures = await listen(page)
+    await page.getByLabel("Note").fill("Half a thought")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "session")
+    await expect(toast).toContainText("session expired")
+    await expect(toast).toContainText("copy it first")
+    await expect(toast.getByRole("button", { name: "Reload" })).toBeVisible()
+    await expect(page.getByLabel("Note")).toHaveValue("Half a thought")
+    await expect(page.locator("h1", { hasText: "rejected" })).toHaveCount(0)
+    expect(await failures()).toEqual([{ kind: "session", status: 422 }])
+  })
+
+  test("A form with a draft says what typed comes back", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(html(422, sessionPage)),
+    )
+    await withFixture(page, FORM.replace("<form ", "<form data-lc-draft "))
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(requestToasts(page, "session")).toContainText("comes back")
+  })
+
+  test("An empty 401 and a 422 that says Lc-Failure: session are sessions", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      n === 0
+        ? route.fulfill(html(401, ""))
+        : route.fulfill(html(422, "", { "lc-failure": "session" })),
+    )
+    await withFixture(page, FORM)
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(requestToasts(page, "session")).toHaveCount(1)
+    await page.locator("[data-lc-request-toast=session] button", { hasText: "Reload" })
+    await page.locator("#fixture-form button").click()
+    await expect.poll(() => save.count()).toBe(2)
+    save.release()
+    await expect(page.getByLabel("Note")).toHaveValue("Kept")
+    await expect(page.locator('[data-lc-request-toast="session"]')).toHaveCount(1)
+  })
+
+  test("A proxy's 413 says it is too large, without Retry", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(html(413, "<html><body>Request Entity Too Large</body></html>")),
+    )
+    await withFixture(page, FORM)
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "too_large")
+    await expect(toast).toContainText("too large")
+    await expect(toast.getByRole("button")).toHaveCount(0)
+    await expect(page.getByLabel("Note")).toHaveValue("Kept")
+  })
+
+  test("A foreign 4xx page without the region is a server failure with Retry", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(html(408, "<html><body>Request Timeout</body></html>")),
+    )
+    await withFixture(page, FORM)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(requestToasts(page, "server").getByRole("button", { name: "Retry" })).toBeVisible()
+  })
+
+  test("A 422 page that has the region is the app's: Turbo renders it", async ({ page }) => {
+    const page422 = await page.request.get("/components/toast").then((response) => response.text())
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(html(422, page422)))
+    await withFixture(page, FORM)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(page.getByRole("heading", { name: "Toast", level: 1 })).toBeVisible()
+    await expect(requestToasts(page, "session")).toHaveCount(0)
+    await expect(page.locator("#fixture-form")).toHaveCount(0)
+  })
+
+  test("A frame's form answered 403 with a page keeps the frame", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(html(403, "<html><body>Forbidden</body></html>")),
+    )
+    await withFixture(page, `<turbo-frame id="fixture-frame">${FORM}</turbo-frame>`)
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(requestToasts(page, "session")).toHaveCount(1)
+    await expect(page.getByLabel("Note")).toHaveValue("Kept")
+  })
+
+  test("A frame load that finds a proxy's 403 page keeps the frame", async ({ page }) => {
+    const details = await server(page, "/lc-test/details", (route) =>
+      route.fulfill(html(403, "<html><body>Forbidden</body></html>")),
+    )
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old details</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    await page.locator("#fixture-link").click()
+    details.release()
+    await expect(requestToasts(page, "session")).toHaveCount(1)
+    await expect(page.locator("#fixture-frame")).toContainText("Old details")
+  })
+})
+
+test.describe("Retry-After", () => {
+  test("A 429 that says Retry-After says how long, and shows Retry once that has passed", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      n === 0 ? route.fulfill(html(429, "", { "retry-after": "30" })) : route.fulfill(stream()),
+    )
+    await page.clock.install()
+    await withFixture(page, FORM)
+    await page.getByLabel("Note").fill("Kept")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "throttled_wait")
+    await expect(toast).toContainText("Try again in 30 seconds")
+    await expect(toast.getByRole("button", { name: "Retry" })).toBeHidden()
+    await page.clock.runFor(31_000)
+    await expect(toast).toContainText("You can try again now")
+    await toast.getByRole("button", { name: "Retry" }).click()
+    await expect.poll(() => save.count()).toBe(2)
+    save.release()
+  })
+
+  test("A 503 that says Retry-After is unavailable, with the wait; a date works too", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(
+        html(503, "<p>Paused</p>", { "retry-after": new Date(Date.now() + 120_000).toUTCString() }),
+      ),
+    )
+    await withFixture(page, FORM)
+    const failures = await listen(page)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "unavailable")
+    await expect(toast).toContainText(/Try again in 2 minutes|Try again in 1 minute/)
+    const [failure] = await failures()
+    expect(failure).toMatchObject({ kind: "unavailable", status: 503 })
+  })
+
+  test("A 429 without Retry-After keeps saying to wait", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(html(429, "")))
+    await withFixture(page, FORM)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect(requestToasts(page, "throttled")).toContainText("Wait a moment")
+  })
+})
+
+test.describe("Idempotency", () => {
+  test("A 409 that is still processing is sent once more under the same key", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      n === 0
+        ? route.fulfill(html(409, "", { "lc-failure": "processing", "retry-after": "1" }))
+        : route.fulfill(stream()),
+    )
+    await page.clock.install()
+    await withFixture(page, FORM)
+    await page.getByLabel("Note").fill("Once")
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.clock.runFor(1500)
+    await expect.poll(() => save.count()).toBe(2)
+    save.release()
+    expect(await save.header(1, "Idempotency-Key")).toBe(await save.header(0, "Idempotency-Key"))
+    await expect(page.locator("[data-lc-request-toast]")).toHaveCount(0)
+  })
+
+  test("A second 409 still processing is a failure, and no third request is sent by itself", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route) =>
+      route.fulfill(html(409, "", { "lc-failure": "processing", "retry-after": "1" })),
+    )
+    await page.clock.install()
+    await withFixture(page, FORM)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.clock.runFor(1500)
+    await expect.poll(() => save.count()).toBe(2)
+    save.release()
+    await expect(requestToasts(page, "server")).toHaveCount(1)
+    await page.clock.runFor(10_000)
+    expect(save.count()).toBe(2)
+  })
+
+  test("Any other 409 is the app's own to render", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route) => route.fulfill(html(409, "")))
+    await page.clock.install()
+    await withFixture(page, FORM)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    await expect.poll(() => save.count()).toBe(1)
+    await page.clock.runFor(10_000)
+    expect(save.count()).toBe(1)
+    await expect(page.locator("[data-lc-request-toast]")).toHaveCount(0)
+  })
+
+  test("idempotencyKeyFor gives an app's own fetch the form's key logic", async ({ page }) => {
+    await visit(page, "components/toast")
+    const keys = await page.evaluate(async () => {
+      const { idempotencyKeyFor, idempotencyKeyDone } = await import(
+        "lostcoords/ui/helpers/requests"
+      )
+      const scope = {}
+      const a = idempotencyKeyFor(scope, "amount=12")
+      const b = idempotencyKeyFor(scope, "amount=12")
+      const c = idempotencyKeyFor(scope, "amount=13")
+      idempotencyKeyDone(scope)
+      const d = idempotencyKeyFor(scope, "amount=13")
+      return { a, b, c, d }
+    })
+    expect(keys.a).toBe(keys.b)
+    expect(keys.c).not.toBe(keys.b)
+    expect(keys.d).not.toBe(keys.c)
+    expect(keys.a).toMatch(/^"[0-9a-f-]{36}"$/)
+  })
+})
+
+// Records each lc-request:failed of the page: its kind and status.
+async function listen(page) {
+  await page.evaluate(() => {
+    window.failures = []
+    document.addEventListener("lc-request:failed", ({ detail }) =>
+      window.failures.push(
+        detail.kind === "page" ? detail : { kind: detail.kind, status: detail.status },
+      ),
+    )
+  })
+  return () => page.evaluate(() => window.failures)
+}
+
 test.describe("Pending", () => {
   test("A link into a frame and the frame are pending until it answers", async ({ page }) => {
     await visit(page, "components/button")
@@ -506,7 +854,7 @@ test.describe("Failed requests", () => {
 
   test("A form's answer without its frame keeps the frame and says so", async ({ page }) => {
     const save = await server(page, "/lc-test/save", (route) =>
-      route.fulfill({ status: 422, contentType: "text/html", body: "<p>No frame here</p>" }),
+      route.fulfill({ status: 400, contentType: "text/html", body: "<p>No frame here</p>" }),
     )
     await withFixture(
       page,
@@ -636,7 +984,7 @@ test.describe("Failed requests", () => {
     save.release()
 
     expect(await key(0)).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      /^"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"$/,
     )
     expect(await key(1)).toBe(await key(0))
     expect(await key(2)).not.toBe(await key(1))

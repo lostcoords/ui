@@ -61,6 +61,9 @@ found. A breaking release: each renamed option raises with its replacement.
 - A stylesheet or test that reads `[data-slot=file-drop-files]` as a `<span>` of comma-joined names
   → it is a `<ul>` with one `[data-slot=file-drop-file]` row per file. A multiple zone now
   collects files across picks instead of replacing them.
+- The `Idempotency-Key` header is the draft's quoted string (`"8e03…"`), not a bare UUID: server code
+  that reads it raw (wariwari's `IdempotentWrites` compares the header as is) → unquote it, or use
+  `Lostcoords::Ui::SavesOnce`, which accepts both.
 
 - `data: { thing_target: …, action: … }` on `lc_select`, `lc_checkbox`, `lc_radio`, `lc_switch`,
   `lc_combobox`, `lc_tag_input` or an `lc_input` with `icon:`, `leading:`, `trailing:` or `format:`
@@ -259,6 +262,28 @@ found. A breaking release: each renamed option raises with its replacement.
   frame they swap, a layout's nav on a visit): the new list's indicator starts where the last one
   stood and slides to the new link, while the content swaps at once. A list outside the frame
   already slid; reduced motion has no slide.
+- Request failures, once the layout renders `lc_toast_region(requests: true)`: a request still pending
+  after 10 s carries `data-lc-slow` (the `lc-slow:` variant), and after 40 s (above kamal-proxy's 30 s)
+  the kit cancels it and reports `kind: "timeout"` with Retry under the same `Idempotency-Key`;
+  `data-lc-timeout="90s"` on a form, link or frame sets that limit and `"none"` removes it, and a form
+  that sends a file has none by default. An error answer that isn't the app's own page (no toast
+  region: `public/422.html`, a proxy's 413 or 408, an empty 401 or 403) leaves the form or frame as it
+  was and is reported: `kind: "session"` (a 401, a 403, an expired CSRF token) with a Reload action
+  that says whether what was typed comes back (`draft:`), `"too_large"` for a 413, `"server"` for the
+  rest. A 429 or 503 with `Retry-After` is `"throttled"` or `"unavailable"`: the toast says how long to
+  wait and shows Retry once that has passed, and polled frames wait at least that long. `lc-request:failed`
+  carries `retryAfter` (seconds). A 409 with `Lc-Failure: processing` is sent once more by itself, after
+  its `Retry-After` or 1 s, under the same key: the only write the kit retries. `idempotencyKeyFor(scope,
+  body)` and `idempotencyKeyDone(scope)` give an app's own fetch the form's key logic.
+- `Lostcoords::Ui::RequestFailures` (include it in ApplicationController): an expired CSRF token answers
+  a Turbo request with an empty 422 and `Lc-Failure: session`, so the page keeps the form.
+  `lc_rate_limited` (for `rate_limit with:`) sets `Retry-After` from the limit's window, answers a frame or
+  stream with a bare 429 and a visit with the page you name or `public/429.html`.
+- `Lostcoords::Ui::SavesOnce` (`saves_once only: :create`, with `bin/rails g lostcoords_ui:saves_once` for the
+  receipts table): a write sent twice under one `Idempotency-Key` is saved once and answered the second time
+  with the first answer and `Idempotent-Replayed: true`; a key still running gets a 409, the same key with
+  another request a 422, and receipts expire after 24 hours.
+- Polling's backoff takes full jitter between the interval and the longest wait, and reads `Retry-After`.
 
 ## 0.24.0
 

@@ -1,4 +1,5 @@
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
+import { durationOf, retryAfterOf } from "lostcoords/ui/helpers/requests"
 
 // Every turbo-frame with data-lc-poll="15s" (or "500ms", "2m") reloads that often, through one timer
 // for the whole page: the timer waits for the frame that is due first, and no frame costs anything
@@ -17,7 +18,10 @@ import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 // - the frame holds an open dialog or popover, or the focused form field (the person is typing).
 //
 // A reload that fails leaves the frame as it was and raises no request-failure toast. Each failure
-// in a row doubles the wait before the next, up to 16 times the interval; an answer resets it. An
+// in a row doubles the longest wait before the next, up to 16 times the interval, and the wait is
+// drawn at random between the interval and that (full jitter, so pages that failed together after a
+// deploy don't come back together); an answer resets it, and a Retry-After on the failure
+// (a 429 or a 503) is the least the wait can be. A request that outlasts 40 s (data-lc-timeout) counts as a failure. An
 // answer that redirected to a page without the frame (a sign-in, or the record it showed is done)
 // becomes a visit to that page, as Turbo's own frame-missing does; any other answer without the
 // frame counts as a failure, unless the marker also has data-lc-poll-visit: then any answer without
@@ -32,7 +36,6 @@ const MARKER = "[data-lc-poll]"
 const VISIT = "data-lc-poll-visit"
 // Reloading more often than this is a mistake in the interval.
 const SHORTEST = 1000
-const UNITS = { ms: 1, s: 1000, m: 60_000 }
 // Failures in a row past this don't lengthen the wait: 2 ** 4 is 16 times the interval.
 const BACKOFF = 4
 const EDITING = "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
@@ -65,7 +68,10 @@ export function startPolling() {
   document.addEventListener("close", soon, true)
   document.addEventListener("toggle", soon, true)
   document.addEventListener("lc-request:failed", (event) => {
-    if (polls.has(event.target) && event.detail.kind !== "page") event.preventDefault()
+    const poll = polls.get(event.target)
+    if (!poll || event.detail.kind === "page") return
+    event.preventDefault()
+    if (event.detail.kind === "timeout") settle(event.target, false)
   })
   // Each request settles once: a failed answer or no answer at all, an answer without the frame,
   // or the frame rendered. A successful answer can still lack the frame, so it settles on render.
@@ -76,7 +82,11 @@ export function startPolling() {
     poll.abort = abortable(detail.fetchOptions)
   })
   document.addEventListener("turbo:before-fetch-response", ({ target, detail }) => {
-    if (polls.has(target) && !detail.fetchResponse.succeeded) settle(target, false)
+    const poll = polls.get(target)
+    if (!poll || detail.fetchResponse.succeeded) return
+    const seconds = retryAfterOf(detail.fetchResponse.response.headers)
+    if (seconds) poll.notBefore = performance.now() + seconds * 1000
+    settle(target, false)
   })
   document.addEventListener("turbo:fetch-request-error", ({ target }) => {
     if (polls.has(target)) settle(target, false)
@@ -148,12 +158,14 @@ function pollingFrames() {
 }
 
 function interval(value) {
-  const match = value?.trim().match(/^(\d+(?:\.\d+)?)(ms|s|m)$/)
-  return match ? Math.max(SHORTEST, Number(match[1]) * UNITS[match[2]]) : 0
+  const milliseconds = durationOf(value)
+  return milliseconds ? Math.max(SHORTEST, milliseconds) : 0
 }
 
-function wait({ every, failures }) {
-  return every * 2 ** Math.min(failures, BACKOFF)
+function wait({ every, failures, notBefore = 0 }) {
+  const longest = every * 2 ** Math.min(failures, BACKOFF)
+  const jittered = every + Math.random() * (longest - every)
+  return Math.max(jittered, notBefore - performance.now())
 }
 
 // How a reload went: the next is one wait from now.
@@ -163,6 +175,7 @@ function settle(frame, succeeded) {
   poll.settled = true
   poll.failures = succeeded ? 0 : poll.failures + 1
   poll.due = performance.now() + wait(poll)
+  poll.notBefore = 0
   soon()
 }
 

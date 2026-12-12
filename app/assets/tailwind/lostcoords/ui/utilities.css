@@ -12,6 +12,9 @@
   &[data-lc-pending] { @slot; }
 }
 @custom-variant lc-enabled (&:not(:disabled, [aria-disabled="true"]));
+/* lc-slow: a link, form or frame whose request is still pending after 10 s (data-lc-slow), which a
+   request that hangs reaches before the kit gives up on it at 40 s. */
+@custom-variant lc-slow (&[data-lc-slow]);
 
 /* lc-selected: the one of several that is chosen, whichever state says so: a pressed toggle, a
    checked or selected item, the current link, a label around a checked input. */

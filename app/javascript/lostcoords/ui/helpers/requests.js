@@ -12,23 +12,37 @@ import { Turbo } from "@hotwired/turbo-rails"
 //   typed, and the region shows one toast with Retry; a form or a frame that has left the page has
 //   nothing to retry, and its toast has no Retry, and one that leaves while its toast shows takes
 //   the toast with it. A form's or a frame's 429 with no page of the app's own says to wait. A
-//   frame answered without the frame, where a redirect led or what its own load found (a sign-in
+//   request still pending after 10 s carries data-lc-slow (the variant lc-slow:), and after 40 s
+//   the kit cancels it and reports kind "timeout" with Retry, under the same Idempotency-Key.
+//   data-lc-timeout="90s" on a form, link or frame sets that limit and "none" removes it; a form
+//   that sends a file has none unless it says so, because fetch can't tell a slow upload from a
+//   hung answer. An error answer that isn't the app's own page (a page without the layout's toast
+//   region: public/422.html, a proxy's 413 or 408, an empty body) leaves the form or the frame as
+//   it was and is reported: "session" for a 401, 403 or an expired CSRF token (a 422 that says
+//   Lc-Failure: session, or whose page isn't the app's), whose toast offers Reload, "too_large"
+//   for a 413, and "server" for the rest. A 429 or a 503 that says Retry-After (seconds or a
+//   date, kept between 1 s and 10 min) is kind "throttled" or "unavailable", and its toast says
+//   how long to wait and offers Retry once that has passed. A frame answered without the frame, where a redirect led or what its own load found (a sign-in
 //   page, a 404), becomes a visit to that page, after the frame dispatches lc-request:failed with
 //   kind "page": there is no toast, and preventDefault() keeps the visit away. The target
 //   dispatches lc-request:failed first with
-//   { kind: "server" | "network" | "throttled" | "page", status, url, retry, form }, form being
-//   the form whose submission failed, even once it has left the page, and null for a frame or a
-//   visit; preventDefault() keeps the toast away. While the browser is offline the region shows that
+//   { kind: "server" | "network" | "timeout" | "session" | "too_large" | "throttled" |
+//   "unavailable" | "page", status, url, retry, retryAfter, form }, form being the form whose
+//   submission failed, even once it has left the page, and null for a frame or a visit, and
+//   retryAfter the seconds the server asked to wait, or null; preventDefault() keeps the toast away. While the browser is offline the region shows that
 //   instead. reportRequestFailure does the same for a request of the app's own. Turbo rejects a
 //   promise nobody holds for a request with no answer, which the browser logs as an unhandled
 //   "Failed to fetch": the kit handles it for each failure it reports. Without the region, Turbo's
 //   failures are left as they are, logged.
 // - Idempotency: a form's submission by any method but GET carries an Idempotency-Key header, a
-//   random key. A request with no answer, or a 5xx, may still have been saved, so the form's next
+//   random key, sent as the Structured Field string the Idempotency-Key draft names (quoted). A request with no answer, or a 5xx, may still have been saved, so the form's next
 //   submission (Retry, or Save pressed again) goes under the same key while nothing in it changed:
 //   a server that honours the key answers it with the first result instead of saving twice. Once
 //   the server answers below 500, or the form changes, the next submission is a new write with a
-//   new key. data-lc-idempotency="false" on a form sends no key.
+//   new key. data-lc-idempotency="false" on a form sends no key. A 409 that says Lc-Failure:
+//   processing (the first request under that key is still running) is sent once more, after
+//   Retry-After or 1 s, under the same key: the only write the kit sends again by itself.
+//   idempotencyKeyFor gives an app's own fetch the same key logic.
 
 const TEMPLATE = '[data-slot="toast-region"] > template[data-lc-request-toasts]'
 const RETRY = "[data-lc-request-retry]"
@@ -36,6 +50,14 @@ const PENDING = "data-lc-pending"
 // Safari ends a page's requests as it leaves, and reports each as a network failure: the wait lets
 // the page go first, taking the timer with it.
 const NETWORK_GRACE = 300
+// Nielsen's limit for keeping a person's attention; Turbo's progress bar covers the seconds before.
+const SLOW = 10_000
+// Above kamal-proxy's 30 s target timeout, so a proxy's own 504 comes first.
+const TIMEOUT = 40_000
+const SLOW_ATTRIBUTE = "data-lc-slow"
+const UNITS = { ms: 1, s: 1000, m: 60_000 }
+const LEAST_WAIT = 1
+const MOST_WAIT = 600
 
 let delegated = false
 // The link pressed in this task, whose request starts before the task ends.
@@ -53,6 +75,8 @@ const swapped = new WeakSet()
 const receipts = new WeakMap()
 // Per toast, the request its Retry sends again; per Retry of a form or a frame, that form or frame.
 const retries = new WeakMap()
+// Per toast, the timer that shows its Retry once the wait is over.
+const waits = new WeakMap()
 const retryTargets = new WeakMap()
 // Watches the page while a toast's Retry belongs to a form or a frame, for it to leave.
 let targetWatch = null
@@ -63,6 +87,10 @@ const restorers = new WeakMap()
 const askers = new WeakMap()
 // The errors of the requests with no answer that the kit reports.
 const reported = new WeakSet()
+// Per form, frame or <html>, the timers of the request in flight and what carries data-lc-slow.
+const inflight = new Map()
+// The forms whose 409 "still processing" has been sent once more.
+const reprocessed = new WeakSet()
 // The failure and offline toasts showing, by kind, and the Retry a network failure left while the
 // offline toast was up.
 const shown = {}
@@ -100,21 +128,25 @@ export function delegateRequests() {
 // Reports a request of the app's own that failed, as the kit reports Turbo's: target (or the
 // document, once target has left the page) dispatches a cancelable lc-request:failed with
 // { kind, status, url, retry, form }, form being target when it is a form, and unless a listener
-// prevents it the region shows the toast for kind ("server", "network" or "throttled"), with Retry
-// when retry is a function. Returns whether a toast shows.
+// prevents it the region shows the toast for kind ("server", "network", "timeout", "session",
+// "too_large", "throttled" or "unavailable"), with Retry when retry is a function, and a wait of
+// retryAfter seconds before Retry shows for a "throttled" or an "unavailable". Returns whether a toast shows.
 export function reportRequestFailure(
   target,
-  { kind = "server", status = null, url = null, retry = null } = {},
+  { kind = "server", status = null, url = null, retry = null, retryAfter = null } = {},
 ) {
   const from = target?.isConnected ? target : document
   const form = target instanceof HTMLFormElement ? target : null
   const event = new CustomEvent("lc-request:failed", {
     bubbles: true,
     cancelable: true,
-    detail: { kind, status, url, retry, form },
+    detail: { kind, status, url, retry, retryAfter, form },
   })
   from.dispatchEvent(event)
-  return !event.defaultPrevented && showToast(kind, retry)
+  return (
+    !event.defaultPrevented &&
+    showToast(kind, retry, { retryAfter, draft: form?.hasAttribute("data-lc-draft") })
+  )
 }
 
 // The toast an optimistic form shows when the server refused a change it had shown (helpers/optimistic
@@ -124,35 +156,60 @@ export function showRevertedToast() {
   return showToast("reverted")
 }
 
-// Shows a request toast of the layout's region: server, network, throttled, offline or reverted.
-// retry is what its Retry button does; without one the button is hidden. A kind already showing
-// takes the new retry instead of showing twice. Returns whether the page has a region that reports
-// requests.
-function showToast(kind, retry = null) {
+// Shows a request toast of the layout's region: server, network, timeout, session, too_large,
+// throttled, unavailable, offline or reverted. retry is what its Retry button does; without one
+// the button is hidden. A throttled or unavailable one with retryAfter says how long to wait and
+// shows Retry once that has passed. A kind already showing takes the new retry instead of showing
+// twice. Returns whether the page has a region that reports requests.
+function showToast(kind, retry = null, { retryAfter = null, draft = false } = {}) {
   const template = document.querySelector(TEMPLATE)
   if (!template) return false
   if (kind === "network" && showing(shown.offline)) {
     retryOnline = retry
     return true
   }
-  if (showing(shown[kind])) {
-    offerRetry(shown[kind], retry)
+  const wait = kind === "unavailable" || (kind === "throttled" && retryAfter) ? retryAfter : 0
+  const key = kind === "throttled" && wait ? "throttled_wait" : kind
+  if (showing(shown[key])) {
+    offerRetry(shown[key], wait ? null : retry)
+    if (wait) offerAfter(shown[key], retry, wait, template)
     watchTargets()
     return true
   }
-  const toast = requestToast(template, kind)
+  const toast = requestToast(template, key, { draft, wait })
   if (!toast) return false
-  offerRetry(toast, retry)
-  shown[kind] = toast
+  offerRetry(toast, wait ? null : retry)
+  shown[key] = toast
   template.parentElement.append(toast)
+  if (wait) offerAfter(toast, retry, wait, template)
   watchTargets()
   return true
+}
+
+// Retry shows once the wait has passed, and the message says so.
+function offerAfter(toast, retry, seconds, template) {
+  clearTimeout(waits.get(toast))
+  waits.set(
+    toast,
+    setTimeout(() => {
+      if (!showing(toast)) return
+      toast.querySelector('[data-slot="toast-message"]').textContent =
+        template.dataset.lcRequestReady
+      offerRetry(toast, retry)
+    }, seconds * 1000),
+  )
+}
+
+function duration(seconds) {
+  const [value, unit] = seconds >= 60 ? [Math.ceil(seconds / 60), "minute"] : [seconds, "second"]
+  const language = document.documentElement.lang || undefined
+  return new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "long" }).format(value)
 }
 
 // The template holds a toast for each tone, whose message holds a line for each kind of that tone:
 // its message and timeout, and whether it has Retry. A toast that goes by itself has no close
 // button.
-function requestToast(template, kind) {
+function requestToast(template, kind, { draft = false, wait = 0 } = {}) {
   const line = template.content.querySelector(`[data-lc-request-toast="${kind}"]`)
   const base = line?.closest('[data-slot="toast"]')
   if (!base) return null
@@ -160,9 +217,16 @@ function requestToast(template, kind) {
   const timeout = line.dataset.lcToastTimeoutValue
   toast.dataset.lcRequestToast = kind
   toast.dataset.lcToastTimeoutValue = timeout
-  toast.querySelector('[data-slot="toast-message"]').textContent = line.textContent
+  const message =
+    draft && line.dataset.lcRequestDraft ? line.dataset.lcRequestDraft : line.textContent
+  toast.querySelector('[data-slot="toast-message"]').textContent = message.replace(
+    "{time}",
+    wait ? duration(wait) : "",
+  )
   if (!line.hasAttribute("data-lc-request-retriable"))
     toast.querySelector('[data-slot="toast-action"]')?.remove()
+  else if (line.dataset.lcRequestAction)
+    toast.querySelector(RETRY).textContent = line.dataset.lcRequestAction
   if (timeout !== "0") toast.querySelector('[data-slot="toast-close"]')?.remove()
   return toast
 }
@@ -217,6 +281,82 @@ function requestStarted(event) {
   } else {
     links.delete(target)
   }
+  watch(target, link, event.detail)
+}
+
+// Parses "500ms", "15s" or "2m" to milliseconds; 0 for anything else.
+export function durationOf(value) {
+  const match = value?.trim().match(/^(\d+(?:\.\d+)?)(ms|s|m)$/)
+  return match ? Number(match[1]) * UNITS[match[2]] : 0
+}
+
+// Whether a form's body carries a file the person picked.
+export const carriesFile = (body) =>
+  body instanceof FormData && [...body.values()].some((part) => part instanceof File && part.size)
+
+// The request's limit in milliseconds: data-lc-timeout on the link, or on the form or frame (or
+// what holds it), "none" for no limit; else none for a form sending files, or 40 s.
+function limitOf(target, link, body) {
+  const value = (link?.closest("[data-lc-timeout]") ?? target.closest("[data-lc-timeout]"))
+    ?.getAttribute("data-lc-timeout")
+    ?.trim()
+  if (value === "none") return 0
+  return durationOf(value) || (carriesFile(body) ? 0 : TIMEOUT)
+}
+
+// Marks the request slow after 10 s, and ends it after its limit. The limit cancels Turbo's own
+// fetch through the signal the request carries, which Turbo takes for its own abort: it says nothing
+// and finishes the request, and the kit reports the timeout. Without the layout's region there is
+// nobody to tell, so the request is left to wait as Turbo has it.
+function watch(target, link, { fetchOptions, url }) {
+  unwatch(target)
+  const marked = link && target === document.documentElement ? [link] : [target, link]
+  const record = { marked: marked.filter(Boolean), url: url.href }
+  record.slow = setTimeout(() => {
+    for (const element of record.marked) element.setAttribute(SLOW_ATTRIBUTE, "")
+  }, SLOW)
+  inflight.set(target, record)
+
+  const limit = limitOf(target, link, fetchOptions.body)
+  if (!limit || !reportsRequests()) return
+  const controller = new AbortController()
+  const original = fetchOptions.signal
+  if (original?.aborted) controller.abort()
+  else
+    original?.addEventListener(
+      "abort",
+      () => {
+        controller.abort()
+        if (inflight.get(target) === record) unwatch(target)
+      },
+      { once: true },
+    )
+  fetchOptions.signal = controller.signal
+  record.timeout = setTimeout(() => timedOut(target, record, fetchOptions, controller), limit)
+}
+
+function unwatch(target) {
+  const record = inflight.get(target)
+  if (!record) return
+  clearTimeout(record.slow)
+  clearTimeout(record.timeout)
+  for (const element of record.marked) element.removeAttribute(SLOW_ATTRIBUTE)
+  inflight.delete(target)
+}
+
+function timedOut(target, record, fetchOptions, controller) {
+  const visit = Turbo.session?.navigator?.currentVisit
+  const request =
+    target !== document.documentElement
+      ? owner(target)
+      : visit?.request?.fetchOptions === fetchOptions
+        ? owner(target, visit.request)
+        : null
+  controller.abort()
+  unwatch(target)
+  if (!request) return settle(target)
+  keepScreen(request)
+  failed(request, { kind: "timeout", status: null, url: record.url })
 }
 
 function sameAddress(href, url) {
@@ -227,6 +367,7 @@ function sameAddress(href, url) {
 }
 
 function settle(target) {
+  unwatch(target)
   target.removeAttribute(PENDING)
   links.get(target)?.removeAttribute(PENDING)
   links.delete(target)
@@ -256,7 +397,9 @@ function submitStarted({ detail: { formSubmission } }) {
 function submitEnded({ detail: { formSubmission } }) {
   const { formElement: form, submitter } = formSubmission
   submissions.delete(formSubmission)
-  if (formSubmission.result?.fetchResponse?.statusCode < 500) receipts.delete(form)
+  const answer = formSubmission.result?.fetchResponse
+  if (answer?.statusCode < 500 && !stillProcessing(answer)) receipts.delete(form)
+  if (answer && !stillProcessing(answer)) reprocessed.delete(form)
   settle(form)
   if (submitter && swapped.has(submitter)) {
     swapped.delete(submitter)
@@ -277,8 +420,33 @@ function sign(form, fetchOptions) {
     receipt = { key: newKey(), body }
     receipts.set(form, receipt)
   }
-  fetchOptions.headers["Idempotency-Key"] = receipt.key
+  fetchOptions.headers["Idempotency-Key"] = quoted(receipt.key)
 }
+
+const quoted = (key) => `"${key}"`
+
+// The Idempotency-Key header's value for a write an app sends itself (its own fetch), as the kit
+// sends a form's: the key the same scope (a form, or any element that stands for the write) last
+// sent for the same body while that went unanswered, or a 5xx, or a new one. body is the string,
+// FormData or URLSearchParams to be sent. Once the answer is below 500, call idempotencyKeyDone(scope),
+// so the next write is new.
+export function idempotencyKeyFor(scope, body) {
+  const signed = signature(body)
+  let receipt = receipts.get(scope)
+  if (receipt?.body !== signed) {
+    receipt = { key: newKey(), body: signed }
+    receipts.set(scope, receipt)
+  }
+  return quoted(receipt.key)
+}
+
+export function idempotencyKeyDone(scope) {
+  receipts.delete(scope)
+}
+
+// The server's 409 for a key whose first request is still running.
+const stillProcessing = (answer) =>
+  answer.statusCode === 409 && answer.header("Lc-Failure") === "processing"
 
 // What a submission sends, as a string to compare. Rails masks the CSRF token afresh on each
 // render, so it is left out; a file counts by its name, size and date.
@@ -389,25 +557,108 @@ function sender(target, { request, response } = {}) {
 }
 
 // Left to Turbo, a 5xx renders the server's error page in place of the screen, or empties a frame.
-// Below 500 the app answered on purpose (a 422 form) and Turbo renders it, except a 429 with no page
-// of the app's own (head :too_many_requests), after which Turbo shows nothing.
+// Below 500 the app answered on purpose (a 422 form) and Turbo renders it, unless the answer isn't
+// the app's page (refused).
 function responded(event) {
-  if (event.target.localName === "turbo-frame") settle(event.target)
+  const frame = event.target.localName === "turbo-frame"
+  if (frame) settle(event.target)
   const { fetchResponse } = event.detail
   const target = sender(event.target, fetchResponse)
+  unwatch(target)
   askers.set(fetchResponse.response, target)
-  if (fetchResponse.statusCode === 429) return throttled(target, fetchResponse)
-  if (fetchResponse.statusCode < 500 || !reportsRequests()) return
+  const status = fetchResponse.statusCode
+  if (status < 400 || !reportsRequests()) return
   const request = owner(target)
   if (!request) return
 
+  if (status === 409 && stillProcessing(fetchResponse) && request.kind === "form")
+    return processing(event, request, fetchResponse)
+  if (status < 500) return refused(event, request, fetchResponse)
   event.preventDefault()
   keepScreen(request)
+  const retryAfter = retryAfterOf(fetchResponse.response.headers)
   failed(request, {
-    kind: "server",
-    status: fetchResponse.statusCode,
+    kind: status === 503 && retryAfter ? "unavailable" : "server",
+    status,
     url: fetchResponse.location.href,
+    retryAfter,
   })
+}
+
+// The seconds a Retry-After says to wait (a number of seconds, or a date), between 1 s and 10 min;
+// null when there is none.
+export function retryAfterOf(headers) {
+  const value = headers?.get("Retry-After")?.trim()
+  if (!value) return null
+  const seconds = /^\d+$/.test(value) ? Number(value) : (Date.parse(value) - Date.now()) / 1000
+  return Number.isFinite(seconds)
+    ? Math.min(MOST_WAIT, Math.max(LEAST_WAIT, Math.ceil(seconds)))
+    : null
+}
+
+// The request whose first send is still running under its key: the answer isn't shown, and the
+// form is sent once more under the same key after Retry-After, or 1 s. A second such answer is
+// a failure like any other.
+function processing(event, request, fetchResponse) {
+  const form = request.target
+  event.preventDefault()
+  const url = fetchResponse.location.href
+  if (reprocessed.has(form)) {
+    reprocessed.delete(form)
+    keepScreen(request)
+    return failed(request, { kind: "server", status: 409, url })
+  }
+  reprocessed.add(form)
+  const wait = (retryAfterOf(fetchResponse.response.headers) ?? LEAST_WAIT) * 1000
+  setTimeout(() => retryFor(request)?.(), wait)
+}
+
+// What failed with an answer below 500 that isn't a page of the app's (an expired session or CSRF
+// token, a proxy's 413 or 408, a 429, public/4xx.html). The kind comes from the status, or from
+// the Lc-Failure header the kit's concern sends; a 422 or 401 or 403 whose page isn't the app's is
+// an expired session.
+function refusalOf(response, { foreign }) {
+  const status = response.status ?? response.statusCode
+  const headers = response.headers ?? response.response.headers
+  const failure = headers.get("Lc-Failure")
+  const url = response.url ?? response.location.href
+  const retryAfter = retryAfterOf(headers)
+  let kind = "server"
+  if (failure === "session" || status === 401 || status === 403 || (status === 422 && foreign))
+    kind = "session"
+  else if (status === 413) kind = "too_large"
+  else if (status === 429) kind = "throttled"
+  return { kind, status, url, retryAfter }
+}
+
+// Whether the answer's page is the app's own: it holds the layout's toast region.
+const appsOwn = (html) => html.includes("data-lc-request-toasts")
+
+// A form's or a frame's answer from 400 to 499. A form of the page that is answered with a page is
+// held back until the page is read: if it is the app's own (it holds the layout's toast region),
+// Turbo gets the answer as it would have (the 422 form again); if not (public/422.html, a proxy's
+// page), Turbo would replace the screen, or reload it for the assets the page lacks, so the form
+// keeps what was typed and the failure is reported. A frame's answer without the frame is
+// frameMissing's. An empty answer renders nothing in Turbo, so it is reported here, except a bare
+// status the app chose (a 400, a 404, a 409, a 422 with Lc-Failure aside).
+async function refused(event, request, fetchResponse) {
+  if (request.kind === "visit" || fetchResponse.contentType?.includes("turbo-stream")) return
+  const framed =
+    request.kind === "frame" || request.target.closest("turbo-frame, [data-turbo-frame]")
+  const submission =
+    request.kind === "form" && !framed
+      ? [...submissions].findLast(({ formElement }) => formElement === request.target)
+      : null
+  if (submission) event.preventDefault()
+  const html = (await fetchResponse.responseHTML)?.trim()
+  if (html) {
+    if (!submission) return
+    if (appsOwn(html))
+      return submission.requestFailedWithResponse(submission.fetchRequest, fetchResponse)
+    return failed(request, refusalOf(fetchResponse, { foreign: true }))
+  }
+  const detail = refusalOf(fetchResponse, { foreign: false })
+  if (detail.kind !== "server" || detail.status === 408) failed(request, detail)
 }
 
 // Left to Turbo, a visit with no answer reloads the page, which shows the browser's own error and
@@ -416,7 +667,9 @@ function errored(event) {
   if (event.target.localName === "turbo-frame") settle(event.target)
   if (!reportsRequests()) return
   const { request: fetchRequest, error } = event.detail
-  const request = owner(sender(event.target, { request: fetchRequest }), fetchRequest)
+  const target = sender(event.target, { request: fetchRequest })
+  unwatch(target)
+  const request = owner(target, fetchRequest)
   if (!request) return
 
   // Turbo throws the error on, from a promise a frame, a form or a visit doesn't hold.
@@ -429,18 +682,12 @@ function errored(event) {
   }, NETWORK_GRACE)
 }
 
-async function throttled(target, fetchResponse) {
-  const request = reportsRequests() && owner(target)
-  if (request?.kind === "visit" || !request) return
-  if ((await fetchResponse.responseHTML)?.trim()) return
-  failed(request, { kind: "throttled", status: 429, url: fetchResponse.location.href })
-}
-
 // A frame answered without the frame. Where a redirect led (a sign-in page once a session has
-// ended), or what the frame's own load found instead (a 404), is a page: it is visited afresh,
-// since a frame's answer may have the app's bare frame layout. A page that isn't ok loads in full,
-// so it runs under its own content security policy. Any other answer to a form has no page to show,
-// and the frame stays as it was.
+// ended), or what the frame's own load found instead (a 404, a 410), is a page: it is visited
+// afresh, since a frame's answer may have the app's bare frame layout. A page that isn't ok loads
+// in full, so it runs under its own content security policy. An answer that isn't the app's page at
+// all (a proxy's, public/4xx.html), and any other answer to a form, has no page to show: the frame
+// stays as it was, and the failure is reported.
 function frameMissing(event) {
   if (event.defaultPrevented || !reportsRequests()) return
   const { response } = event.detail
@@ -449,11 +696,27 @@ function frameMissing(event) {
   event.preventDefault()
 
   if (response.status === 429) {
-    failed(request, { kind: "throttled", status: 429, url: response.url })
+    failed(request, refusalOf(response, { foreign: false }))
   } else if (response.status < 500 && (response.redirected || asker === event.target)) {
-    pageFailed(event.target, asker, response)
+    if (response.ok || response.redirected) return pageFailed(event.target, asker, response)
+    response
+      .clone()
+      .text()
+      .then((html) =>
+        appsOwn(html) || response.status === 404 || response.status === 410
+          ? pageFailed(event.target, asker, response)
+          : failed(request, refusalOf(response, { foreign: true })),
+      )
+  } else if (response.status < 500) {
+    failed(request, refusalOf(response, { foreign: true }))
   } else {
-    failed(request, { kind: "server", status: response.status, url: response.url })
+    const retryAfter = retryAfterOf(response.headers)
+    failed(request, {
+      kind: response.status === 503 && retryAfter ? "unavailable" : "server",
+      status: response.status,
+      url: response.url,
+      retryAfter,
+    })
   }
 }
 
@@ -485,9 +748,13 @@ function keepScreen({ kind, target, visit }) {
   settle(target)
 }
 
-// A 429 is not sent again at once: the person waits, then sends it themselves.
+// Retry sends a request again: a throttled one, once the wait has passed; a session's is a Reload,
+// and one too large to send has none.
 function failed(request, detail) {
-  const retry = detail.kind === "throttled" ? null : retryFor(request)
+  let retry = retryFor(request)
+  if (detail.kind === "session") retry = () => location.reload()
+  else if (detail.kind === "too_large" || (detail.kind === "throttled" && !detail.retryAfter))
+    retry = null
   reportRequestFailure(request.target, { ...detail, retry })
 }
 

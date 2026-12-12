@@ -51,6 +51,14 @@ es:
         reverted: "Tu cambio no se ha guardado."
         throttled: "Demasiados intentos. Espera un momento y vuelve a intentarlo."
         retry: "Reintentar"
+        timeout: "El servidor ha tardado demasiado en responder."
+        unavailable: "El servicio está en pausa. Vuelve a intentarlo en {time}."
+        throttled_wait: "Demasiados intentos. Vuelve a intentarlo en {time}."
+        session: "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que escribiste se pierde, así que cópialo antes."
+        session_draft: "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que escribiste vuelve."
+        too_large: "Es demasiado grande para enviarlo."
+        ready: "Ya puedes volver a intentarlo."
+        reload: "Recargar"
       toc:
         label: "En esta página"
       docs_shell:

@@ -51,6 +51,14 @@ en:
         reverted: "Your change wasn't saved."
         throttled: "Too many attempts. Wait a moment, then try again."
         retry: "Retry"
+        timeout: "The server took too long to answer."
+        unavailable: "The service is paused. Try again in {time}."
+        throttled_wait: "Too many attempts. Try again in {time}."
+        session: "Your session expired. Reload the page to send it again. What you typed is lost, so copy it first."
+        session_draft: "Your session expired. Reload the page to send it again. What you typed comes back."
+        too_large: "That is too large to send."
+        ready: "You can try again now."
+        reload: "Reload"
       toc:
         label: "On this page"
       docs_shell:

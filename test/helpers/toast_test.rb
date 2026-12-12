@@ -134,13 +134,18 @@ module Lostcoords::Ui
       kinds = content.css("[data-lc-request-toast]")
 
       assert_equal %w[lc-toast--destructive lc-toast--warning], toasts.map { it["class"][/lc-toast--(destructive|warning)/] }, "one toast for each tone"
-      assert_equal [ %w[server], %w[network throttled offline reverted] ], toasts.map { |toast| toast.css("[data-slot=toast-message] [data-lc-request-toast]").map { it["data-lc-request-toast"] } }, "each kind's line is in its tone's message"
-      assert_equal %w[0 0 0], kinds.to_a.values_at(0, 1, 3).map { it["data-lc-toast-timeout-value"] }, "a toast with Retry, or about being offline, stays"
-      assert_not_equal "0", kinds[2]["data-lc-toast-timeout-value"], "a 429's toast is read and goes"
+      assert_equal [ %w[server], %w[network timeout session unavailable throttled_wait throttled too_large offline reverted] ], toasts.map { |toast| toast.css("[data-slot=toast-message] [data-lc-request-toast]").map { it["data-lc-request-toast"] } }, "each kind's line is in its tone's message"
+      by_kind = kinds.to_h { [ it["data-lc-request-toast"], it ] }
+      assert_equal %w[0] * 7, by_kind.values_at("server", "network", "timeout", "session", "unavailable", "throttled_wait", "offline").map { it["data-lc-toast-timeout-value"] }, "a toast with Retry, or about being offline, stays"
+      assert_not_equal "0", by_kind["throttled"]["data-lc-toast-timeout-value"], "a 429's toast is read and goes"
       assert_equal "Something went wrong on the server.", kinds.first.text
-      assert_equal "Too many attempts. Wait a moment, then try again.", kinds[2].text
+      assert_equal "Too many attempts. Wait a moment, then try again.", by_kind["throttled"].text
+      assert_includes by_kind["throttled_wait"].text, "{time}", "the wait is told by the script"
+      assert_equal "Reload", by_kind["session"]["data-lc-request-action"]
+      assert_includes by_kind["session"]["data-lc-request-draft"], "comes back"
+      assert_equal "You can try again now.", template["data-lc-request-ready"]
       assert_equal [ "Retry", "Retry" ], toasts.map { it.at_css("[data-slot=toast-action] [data-lc-request-retry]").text.strip }
-      assert_equal [ true, true, false, false, false ], kinds.map { it.has_attribute?("data-lc-request-retriable") }
+      assert_equal %w[server network timeout session unavailable throttled_wait], kinds.select { it.has_attribute?("data-lc-request-retriable") }.map { it["data-lc-request-toast"] }
       assert_equal 2, toasts.css("[data-slot=alert-icon]").size, "the icons aren't repeated for each kind"
       assert_nil fragment(view.lc_toast_region).at_css("template"), "a region reports requests only when asked"
     end

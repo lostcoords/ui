@@ -27,4 +27,6 @@ end
 # test/browser/work_budget.spec.js runs against the docs export.
 group :test do
   gem "playwright-ruby-client", "~> 1.64", require: false
+  # The receipts table of Lostcoords::Ui::SavesOnce, in memory.
+  gem "sqlite3", require: false
 end
