@@ -1,3 +1,5 @@
+require "lostcoords/ui/agents"
+
 # The Markdown the gem ships in doc/, and llms.txt and llms-full.txt, from the same sources as
 # the site: each guide is its rendered page, and each component page its declarations
 # (DocsReference, which api.json publishes) and its own examples, each example once.
@@ -118,7 +120,7 @@ module DocsMarkdown
   # each linking its Markdown (relative to llms.txt, so doc/forms.md is ui.lostcoords.com/doc/…).
   def self.index
     lines = [ "# lostcoords-ui", "", "> #{summary}", "" ]
-    lines += [ "## Rules", "", *RULES.map { "- #{it}" }, "" ]
+    lines += [ "## Rules", "", *Lostcoords::Ui::Agents.rules, "" ]
     lines += [ "## Guides", "", *DocsGuides::ALL.map { "- [#{it.title}](doc/guides/#{it.slug}.md): #{it.summary}" }, "" ]
     lines += [ "## Components", "", "Each page and its helpers (lc_<page> alone when unnamed); online at #{url("/components/")}<page>.", "",
       *Showcase.sections.map { "- [#{it.title}](doc/components/#{it.id}.md)#{": #{it.components.join(", ")}" unless it.components == [ :"lc_#{it.id}" ]}" }, "" ]
@@ -140,17 +142,6 @@ module DocsMarkdown
       "and later. Read the installed version's docs before using an option you haven't seen: a keyword no option takes raises, naming the option to use."
   end
 
-  RULES = [
-    "Helper first: write a kit class (`lc-*`) by hand only on an element no helper renders.",
-    "Options give the look (`variant:`, `tone:`, `size:`, a state by its ARIA name); `class:` only places it (width, margin, flex or grid).",
-    "Use only the names the installed version's contract publishes; `--_lc-*` is private.",
-    "The kit wires its own behaviour: no `data-controller=\"lc-…\"` by hand; a dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog`.",
-    "Restyle through `--lc-*` variables, never properties on `.lc-*` or `data-slot` selectors.",
-    "Hide a kit control with the `hidden` attribute, not the class.",
-    "Use the kit's behaviour for share, clipboard, theme, toasts, dialogs, autosubmit, in-view and polling.",
-    "Update at once what the server almost never refuses and the person can undo; wait for anything the server checks.",
-    "Keep the general web rules (labels, alt, dimensions, no zoom lock) and fast pages; `assert_lc_views` checks both."
-  ].freeze
 
   # Rendered HTML to Markdown: headings, paragraphs, lists, tables and code blocks. Navigation,
   # buttons, live demos and what screen readers skip are left out.
