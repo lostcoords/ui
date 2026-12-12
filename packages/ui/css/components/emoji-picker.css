@@ -125,18 +125,6 @@
     & [data-slot="emoji-picker-section"][data-section="recent"] { display: none; }
   }
 
-  [data-slot="picker-panel-loading"]:not([hidden]),
-  [data-slot="picker-panel-error"]:not([hidden]),
-  [data-slot="picker-panel-empty"]:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: --theme(--spacing-related inline);
-    padding: --spacing(8) --spacing(4);
-    color: var(--muted-foreground);
-    text-align: center;
-  }
-
   .lc-emoji-picker-preview {
     & > :where(span):first-child {
       font-size: var(--text-2xl);
