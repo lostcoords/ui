@@ -27,6 +27,20 @@ found. A breaking release: each renamed option raises with its replacement.
 - Shirabe's `theme`, `poll` and `in_view` controllers → `lc_theme_switcher persist_url:`,
   `data-lc-poll` with `data-lc-poll-visit`, and `data-lc-in-view-motion`.
 
+- `data: { thing_target: …, action: … }` on `lc_select`, `lc_checkbox`, `lc_radio`, `lc_switch`,
+  `lc_combobox`, `lc_tag_input` or an `lc_input` with `icon:`, `leading:`, `trailing:` or `format:`
+  → `input_attributes: { data: { … } }`, which reaches the control; `assert_lc_views` fails on the
+  `wrapped_data` rule (shirabe: 8 call sites, in `study/cards`, `study/decks`, `study/imports`,
+  `settings` and `account/settings`; sagyocafe and wariwari none).
+- JS that reads the phone breakpoint or `prefers-reduced-motion` itself, a `:root` variable set to
+  the kit's own value, and `getControllerForElementAndIdentifier(…, "lc-menu")` → the
+  `lostcoords/ui/helpers/viewport` exports, delete the variable, `panelFor`; `assert_lc_views` fails
+  on the new `own_viewport` and `restated_token` rules and on `hand_wired` for the lookup (shirabe:
+  `search_jump_controller.js:42`, four tokens in `palette.css`). Delete the house rules that held
+  them (wariwari's `viewport`, `gem_token_restatement`, `panel_controller`).
+- An `allow:` key that is not `"path:rule"`, `"path:rule:token"`, `"path:line:rule"` or a Regexp
+  → raises, naming the forms; prefer `path:rule:token`, which an edit above the finding keeps.
+
 ### Changes
 
 - `lc_heading tone:` (with `lc_text`'s tones) and `size_from: { sm: :title }`, a size from a
@@ -59,6 +73,17 @@ found. A breaking release: each renamed option raises with its replacement.
   restyling on 60 frames.
 - Chrome on iOS is judged by its iOS version against Safari's floor in `allow_browser`.
 - The Requests guide says Save once compares form fields; a `lc-copy:before-share` download example.
+- `assert_lc_views` flags a Stimulus target or action in the `data:` of a form control whose
+  `data:` lands on its wrapper (`wrapped_data`), naming `input_attributes:`; the helpers log the
+  same mistake once per message outside production.
+- `assert_lc_views` takes over wariwari's house rules: `own_viewport`, `restated_token` and the
+  `getControllerForElementAndIdentifier` lookup of a removed controller; `allow:` takes
+  `"path:rule:token"`.
+- The IntersectionObserver warning names `data-lc-in-view-watch` and `lc_reveal`.
+- Work budgets take `animating:`, a selector for a Lottie, canvas or `requestAnimationFrame`
+  loop, in `assertPageWork`, `assertWork`, `assert_lc_page_work` and `assert_lc_work`.
+- `bin/rails g lostcoords_ui:eject lc_badge` copies a component's helper file, stylesheets and
+  controllers into the app, and the kit loads them in place of its own.
 
 ## 0.24.0
 
