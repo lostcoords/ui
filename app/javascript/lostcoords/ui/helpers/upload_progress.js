@@ -52,7 +52,7 @@ function send(form, url, { method, headers, body, signal }) {
     })
     request.addEventListener("load", () => {
       finish()
-      resolve(answer(request, url))
+      resolve(answer(request, url, method))
     })
     request.addEventListener("error", () => {
       finish()
@@ -90,7 +90,7 @@ function turboHeaders(url, headers) {
 
 // What fetch would have answered: the status, headers and body, with the url the request ended at
 // and whether it was redirected, which a Response only gets from the network.
-function answer(request, url) {
+function answer(request, url, method) {
   const headers = new Headers()
   for (const line of request.getAllResponseHeaders().trim().split(/\r?\n/)) {
     const at = line.indexOf(":")
@@ -104,7 +104,14 @@ function answer(request, url) {
   })
   Object.defineProperties(response, {
     url: { value: request.responseURL },
-    redirected: { value: request.responseURL !== new URL(url, location.href).href },
+    redirected: { value: redirected(request, url, method) },
   })
   return response
+}
+
+// XHR can't say a redirect led back to the form's own address; a page answering a write there is one.
+function redirected(request, url, method) {
+  if (request.responseURL !== new URL(url, location.href).href) return true
+  const type = request.getResponseHeader("Content-Type") ?? ""
+  return request.status === 200 && !/^(GET|HEAD)$/i.test(method) && /^text\/html/.test(type)
 }

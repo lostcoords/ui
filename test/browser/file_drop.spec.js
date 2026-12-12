@@ -213,4 +213,30 @@ test.describe("upload progress", () => {
     await page.getByRole("button", { name: "Send" }).click()
     await expect(page).toHaveURL(/components\/avatar/)
   })
+
+  test("a redirect back to the form's own address is still a redirect", async ({ page }) => {
+    await visit(page, "components/toast")
+    const errors = []
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()))
+    await page.evaluate(() => {
+      // What XHR reports of a 303 to the form's own address: a 200 page at the url it sent to. The
+      // static server can't redirect, so the request goes as a GET, which it answers with the page.
+      window.XMLHttpRequest = class extends XMLHttpRequest {
+        open(_method, url) {
+          super.open("GET", url)
+        }
+      }
+      const box = document.createElement("div")
+      box.innerHTML =
+        '<form id="fixture-form" action="/components/toast" method="post" enctype="multipart/form-data"><input type="file" name="photo" aria-label="Upload to self"><button>Send</button></form>'
+      document.querySelector("main").append(box)
+    })
+    await ready(page)
+    await page
+      .getByLabel("Upload to self")
+      .setInputFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from("png") })
+    await page.getByRole("button", { name: "Send" }).click()
+    await expect(page.locator("#fixture-form")).toHaveCount(0)
+    expect(errors.join("\n")).not.toContain("must redirect")
+  })
 })

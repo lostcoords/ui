@@ -36,7 +36,8 @@ js:
   # 0.25 B13: helpers/list_motion (list motion through morphs) and helpers/toast_hold, and the
   # lc-nav controller carries an indicator across a render: about 13 KB and 4.5 KB gzip together.
   # 0.25 B15: the failure kinds, the timeout, the key helper, the stream sync and the lazy retries.
-  modules: { bytes: 584000, gzip: 202000 }
+  # Gzip 203000 after the upload answer learned a redirect back to the form's own address.
+  modules: { bytes: 584000, gzip: 203000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
