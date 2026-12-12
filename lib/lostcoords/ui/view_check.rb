@@ -60,8 +60,9 @@ module Lostcoords::Ui
     SOURCES = "app/**/*.{erb,rb,js,css}".freeze
 
     # root: the app. allow: as above. rules: the rules to check, all by default. own: the app's own
-    # names that start lc- (as assert_lc_contract's allow:).
-    def initialize(root:, allow: {}, rules: RULES.keys, own: [])
+    # names that start lc- (as assert_lc_contract's allow:). exclude: globs of paths under root to
+    # leave unread, such as "app/views/admin/**/*" while another change rewrites them.
+    def initialize(root:, allow: {}, rules: RULES.keys, own: [], exclude: [])
       unexplained = allow.reject { |_, reason| reason.is_a?(String) && !reason.strip.empty? }.keys
       raise ArgumentError, "Give each allowed finding the reason it may stay: #{unexplained.map(&:inspect).join(", ")}" if unexplained.any?
       unknown = rules - RULES.keys
@@ -71,12 +72,13 @@ module Lostcoords::Ui
       @allow = allow
       @rules = rules
       @own = own
+      @exclude = exclude
     end
 
     # Every finding, warnings included, in file order, then each stale allowlist entry.
     def findings
       @findings ||= begin
-        found = (scan + contract_findings).select { |finding| @rules.include?(finding.rule) }.uniq
+        found = (scan + contract_findings).select { |finding| @rules.include?(finding.rule) && !excluded?(finding.path) }.uniq
         found = found.sort_by { |finding| [ finding.path, finding.line.to_i, finding.rule.to_s ] }
         used = Set.new
         kept = found.reject do |finding|
@@ -94,6 +96,8 @@ module Lostcoords::Ui
     def warnings = findings.select(&:warning?)
 
     private
+      def excluded?(path) = @exclude.any? { |glob| File.fnmatch?(glob, path, File::FNM_PATHNAME | File::FNM_EXTGLOB) }
+
       def allows?(key, finding)
         return key.match?(finding.to_s) if key.is_a?(Regexp)
 
