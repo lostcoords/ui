@@ -29,12 +29,12 @@ module Lostcoords::Ui
       assert_equal "広げる", I18n.with_locale(:ja) { fragment(view.lc_sheet(detents: %i[medium large], aria: { label: "x" })).at_css("[data-slot=sheet-grabber]")["aria-label"] }
     end
 
-    test "a sheet's header and footer are parts, and its close part is a labelled icon button" do
+    test "a sheet's header and footer are parts, and its close part is a labelled icon button that closes it" do
       html = render("<%= lc_sheet aria: { label: 'Edit' } do |sheet| %><%= sheet.header class: 'px-4' do %><%= sheet.close 'Close', data: { action: 'form#cancel' } %><% end %>Body<%= sheet.footer do %>Save<% end %><% end %>")
       close = html.at_css("header[data-slot=sheet-header] > button")
 
       assert_equal "px-4", html.at_css("[data-slot=sheet-header]")["class"]
-      assert_equal %w[Close button form#cancel sheet-close], [ close["aria-label"], close["type"], close["data-action"], close["data-slot"] ]
+      assert_equal [ "Close", "button", "form#cancel", "sheet-close", "" ], [ close["aria-label"], close["type"], close["data-action"], close["data-slot"], close["data-lc-dialog-close"] ]
       assert_equal "Save", html.at_css("footer[data-slot=sheet-footer]").text
     end
 

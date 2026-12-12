@@ -70,7 +70,7 @@ test.describe("on the dialog page", () => {
     await expect(opener).toBeFocused()
   })
 
-  test("an lc_sheet opens from its button and from elsewhere, and its own Done closes it", async ({
+  test("an lc_sheet opens from its button and from elsewhere, and its own Done and its sheet.close ✕ close it", async ({
     page,
   }) => {
     const button = page.getByRole("button", { name: "Filters", exact: true })
@@ -79,6 +79,12 @@ test.describe("on the dialog page", () => {
     await button.click()
     await opened(sheet)
     await sheet.getByRole("button", { name: "Done" }).click()
+    await closed(sheet)
+    await expect(button).toBeFocused()
+
+    await button.click()
+    await opened(sheet)
+    await sheet.getByRole("button", { name: "Close filters" }).click()
     await closed(sheet)
     await expect(button).toBeFocused()
 

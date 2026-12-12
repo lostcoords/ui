@@ -87,7 +87,7 @@ module Lostcoords::Ui
             tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading", data: { slot: "dialog-title" }),
             (tag.p(description, id: "#{id}-description", class: "lc-text lc-text--small lc-text--muted", data: { slot: "dialog-description" }) if description.present?)
           ].compact)),
-          Parts::Sheet.new(self).close(close_label || lc_t("lostcoords.ui.dialog.close", title: title), size: :sm, data: { lc_dialog_close: "", slot: "dialog-dismiss" })
+          Parts::Sheet.new(self).close(close_label || lc_t("lostcoords.ui.dialog.close", title: title), size: :sm, data: { slot: "dialog-dismiss" })
         ])
       end
       placed = variant == :context || anchored
@@ -135,7 +135,8 @@ module Lostcoords::Ui
               tag.p(id: "#{id}-message", class: "lc-heading lc-heading--subheading", data: { slot: "confirm-dialog-message" }) +
                 tag.p(id: "#{id}-description", class: "lc-text lc-text--small lc-text--muted", hidden: true, data: { slot: "confirm-dialog-description" })
             end,
-            sheet.close(lc_t("lostcoords.ui.confirm.close"), size: :sm, type: "submit", value: "cancel", data: { slot: "confirm-dialog-dismiss" }),
+            # A submit of the form, as Cancel is, which answers the confirm without helpers/dialog_openers.
+            sheet.close(lc_t("lostcoords.ui.confirm.close"), size: :sm, type: "submit", value: "cancel", data: { slot: "confirm-dialog-dismiss", lc_dialog_close: nil }),
             tag.div(data: { slot: "confirm-dialog-actions" }) do
               safe_join([
                 lc_button(lc_t("lostcoords.ui.confirm.cancel"), variant: :secondary, block: true, type: "submit", value: "cancel", data: { slot: "confirm-dialog-cancel" }),

@@ -56,9 +56,10 @@ module Lostcoords::Ui
       end
 
       # Goes in the header. On phones it is the 44px ✕ every sheet closes from; from sm up it is a
-      # plain icon button, placed by the caller.
+      # plain icon button, placed by the caller. It closes the sheet as data-lc-dialog-close does
+      # (helpers/dialog_openers), asking the close the sheet was registered with.
       def close(label, **attributes)
-        view.lc_icon_button(label, icon: "x-mark", **attrs({ class: "lc-sheet-close", data: { slot: "sheet-close" } }, attributes))
+        view.lc_icon_button(label, icon: "x-mark", **attrs({ class: "lc-sheet-close", data: { slot: "sheet-close", lc_dialog_close: "" } }, attributes))
       end
 
       def footer(**attributes, &block)
