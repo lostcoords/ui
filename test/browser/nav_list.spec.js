@@ -144,8 +144,28 @@ test.describe("nav list layouts", () => {
 
   test("the indicator slides to the clicked link", async ({ page }) => {
     const activity = page.locator(`${row} a[href="#activity"]`)
+    const [from, to] = [
+      (await page.locator(`${row} [aria-current=page]`).boundingBox()).x,
+      (await activity.boundingBox()).x,
+    ]
+    // Every frame's left edge for half a second: some lie between the two links.
+    const lefts = page.evaluate(
+      (row) =>
+        new Promise((done) => {
+          const indicator = document.querySelector(`${row} > [data-slot=nav-list-indicator]`)
+          const lefts = []
+          const step = () => {
+            lefts.push(indicator.getBoundingClientRect().left)
+            lefts.length < 30 ? requestAnimationFrame(step) : done(lefts)
+          }
+          requestAnimationFrame(step)
+        }),
+      row,
+    )
     await activity.click()
     await expect(activity).toHaveAttribute("aria-current", "page")
+    const [low, high] = [Math.min(from, to) + 4, Math.max(from, to) - 4]
+    expect((await lefts).filter((left) => left > low && left < high).length).toBeGreaterThan(2)
     await indicatorOnCurrent(page, row)
   })
 
@@ -342,6 +362,10 @@ test.describe("a nav list in a frame that swaps", () => {
     page,
   }) => {
     await visit(page, "components/nav_list")
+    const anchored = await page.evaluate(
+      () => CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all"),
+    )
+    test.skip(!anchored, "without anchor-scope the indicator moves to the new link at once")
     await answer(page, "stats")
     const from = (await indicator(page).boundingBox()).x
     await sample(page)

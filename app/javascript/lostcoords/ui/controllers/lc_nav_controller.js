@@ -16,22 +16,26 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 const CARRY_FOR = 1000
 let carried = { at: 0, boxes: new Map() }
 
+// The indicator's box in its list, as insets from the list's padding box.
+function insetsOf(list, indicator) {
+  const [box, frame] = [indicator.getBoundingClientRect(), list.getBoundingClientRect()]
+  const [left, top] = [
+    frame.left + list.clientLeft - list.scrollLeft,
+    frame.top + list.clientTop - list.scrollTop,
+  ]
+  return {
+    insetBlockStart: `${box.top - top}px`,
+    insetInlineStart: `${box.left - left}px`,
+    insetBlockEnd: `${list.clientHeight - (box.bottom - top)}px`,
+    insetInlineEnd: `${list.clientWidth - (box.right - left)}px`,
+  }
+}
+
 function noteIndicators() {
   const boxes = new Map()
   for (const list of document.querySelectorAll(".lc-nav-list[id][data-lc-current]")) {
     const indicator = list.querySelector(':scope > [data-slot="nav-list-indicator"]')
-    if (!indicator?.offsetParent) continue
-    const [box, frame] = [indicator.getBoundingClientRect(), list.getBoundingClientRect()]
-    const [left, top] = [
-      frame.left + list.clientLeft - list.scrollLeft,
-      frame.top + list.clientTop - list.scrollTop,
-    ]
-    boxes.set(list.id, {
-      insetBlockStart: box.top - top,
-      insetInlineStart: box.left - left,
-      insetBlockEnd: list.clientHeight - (box.bottom - top),
-      insetInlineEnd: list.clientWidth - (box.right - left),
-    })
+    if (indicator?.offsetParent) boxes.set(list.id, insetsOf(list, indicator))
   }
   carried = { at: performance.now(), boxes }
 }
@@ -77,15 +81,20 @@ export default class extends Controller {
     if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return
     if (link.origin !== location.origin) return
 
-    this.mark(link)
+    this.mark(link, { slide: true })
   }
 
-  mark(current) {
+  mark(current, { slide = false } = {}) {
+    const indicator = slide && this.indicator
+    const from = indicator?.offsetParent && insetsOf(this.element, indicator)
     for (const link of this.linkTargets) {
       if (link === current) link.setAttribute("aria-current", "page")
       else link.removeAttribute("aria-current")
     }
     this.markList(true)
+    // Firefox moves an anchored inset at once, without its transition: slide it here instead.
+    if (from && !indicator.getAnimations().some((animation) => animation instanceof CSSTransition))
+      this.slideIndicator(indicator, from)
   }
 
   markList(current) {
@@ -97,20 +106,32 @@ export default class extends Controller {
     return this.linkTargets.find((link) => link.getAttribute("aria-current") === "page")
   }
 
-  // Starts the indicator where the list it replaces had it, and lets the CSS transition take it
-  // to its link: the first style is read with the old box in place, before the frame is drawn.
+  get indicator() {
+    return this.element.querySelector(':scope > [data-slot="nav-list-indicator"]')
+  }
+
+  // Starts the indicator where the list it replaces had it, and moves it to its link.
   carryIndicator() {
     const from = carried.boxes.get(this.element.id)
     carried.boxes.delete(this.element.id)
-    const indicator = this.element.querySelector(':scope > [data-slot="nav-list-indicator"]')
-    if (!from || !indicator || performance.now() - carried.at > CARRY_FOR) return
+    const indicator = this.indicator
+    if (!from || !indicator?.offsetParent || performance.now() - carried.at > CARRY_FOR) return
+    this.slideIndicator(indicator, from)
+  }
 
-    const style = indicator.style
-    style.transition = "none"
-    for (const [name, value] of Object.entries(from)) style[name] = `${value}px`
-    indicator.getBoundingClientRect()
-    style.transition = ""
-    for (const name of Object.keys(from)) style[name] = ""
+  // Moves the indicator from a measured box to the one it has now, over its own inset transition
+  // (its motion tokens, and none under reduced motion). Both ends are lengths: Firefox doesn't
+  // interpolate to an anchor() inset.
+  slideIndicator(indicator, from) {
+    const style = getComputedStyle(indicator)
+    const list = (value) => value.split(/,(?![^(]*\))/).map((part) => part.trim())
+    const index = list(style.transitionProperty).findIndex((name) => /^(all|inset)/.test(name))
+    if (index < 0) return
+    const durations = list(style.transitionDuration)
+    const easings = list(style.transitionTimingFunction)
+    const duration = Number.parseFloat(durations[index % durations.length]) * 1000
+    const easing = easings[index % easings.length]
+    if (duration) indicator.animate([from, insetsOf(this.element, indicator)], { duration, easing })
   }
 
   // Scrolls a row so its current link is in view, without scrolling the page.

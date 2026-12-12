@@ -49,7 +49,7 @@ js:
     lc-search: { bytes: 77500, gzip: 28500 }
     lc-sheet: { bytes: 28500, gzip: 10500 }
     lc-snap-sheet: { bytes: 22500, gzip: 9000 }
-    lc-nav: { bytes: 19400, gzip: 8000 }
+    lc-nav: { bytes: 20000, gzip: 8000 }
     lc-dock: { bytes: 14400, gzip: 5900 }
     lc-selection: { bytes: 12500, gzip: 4900 }
     lc-tabs: { bytes: 11600, gzip: 4700 }
