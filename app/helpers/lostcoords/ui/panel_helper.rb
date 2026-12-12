@@ -22,6 +22,7 @@ module Lostcoords::Ui
     def self.trigger_options(component, kind: nil)
       component.option :id, "The panel's id", required: true
       component.option :align, "How the panel lines up along its trigger's edge; start and end follow the writing direction", %i[end start center]
+      component.option :panel_attributes, "Attributes for the panel, such as its width. class: and the rest land on the outer element: the host around the trigger and the panel, or the panel itself with trigger: false", default: {}
       return unless kind
 
       component.option :side, "The edge of its trigger it opens from; a panel that doesn't fit flips", %i[bottom top]
@@ -32,7 +33,7 @@ module Lostcoords::Ui
       component.option :trigger_size, "The trigger's size", Button.values(:size), default: :md
       component.option :icon, "The icon trigger's Heroicon", default: "ellipsis-vertical"
       component.option :trigger_attributes, "Attributes for the default trigger", default: {}
-      component.option :wrapper_attributes, "Attributes for the wrapper that holds the trigger and the panel", default: {}
+      component.removed :wrapper_attributes, "class: and the host's other attributes go on lc_#{kind} itself; panel_attributes: takes the panel's", "0.24.0"
     end
   end
 
@@ -93,12 +94,13 @@ module Lostcoords::Ui
 
       # The block runs before the default trigger renders, so a trigger part can replace it. Without
       # a default trigger only the panel renders, for a caller that marks an element around it
-      # data-lc-menu (or data-lc-popover) and wires its own triggers.
-      def lc_panel(id:, label:, kind:, side:, align:, attributes:, default_trigger:, title: nil, trigger_attributes: {}, wrapper_attributes: {}, &block)
+      # data-lc-menu (or data-lc-popover) and wires its own triggers. attributes land on the outer
+      # element: the host, or the panel when it renders alone; panel_attributes always on the panel.
+      def lc_panel(id:, label:, kind:, side:, align:, attributes:, panel_attributes:, default_trigger:, title: nil, trigger_attributes: {}, &block)
         lc_label!(id, :id)
         lc_label!(label, :label)
         standalone = default_trigger.nil?
-        raise ArgumentError, "trigger: false renders no trigger or wrapper" if standalone && (trigger_attributes.present? || wrapper_attributes.present?)
+        raise ArgumentError, "trigger: false renders no trigger" if standalone && trigger_attributes.present?
 
         marks = Panel::WIRING.fetch(kind)
         role = marks[:role]
@@ -110,10 +112,11 @@ module Lostcoords::Ui
         required = { id: id, role: role, popover: "manual", tabindex: (-1 if role == "dialog"), aria: name, data: marks[:panel] }
         defaults = { class: "lc-panel #{marks[:class]} #{lc_glass_classes(:menu)}", data: { side: side, align: align } }
         heading = tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading") if title
-        panel = tag.div(safe_join([ heading, content ].compact), **lc_attributes(defaults, attributes, required))
+        own = standalone ? lc_attributes(panel_attributes, attributes) : panel_attributes
+        panel = tag.div(safe_join([ heading, content ].compact), **lc_attributes(defaults, own, required))
         return panel if standalone
 
-        tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "lc-panel-host" }, wrapper_attributes, { data: marks[:host] }))
+        tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "lc-panel-host" }, attributes, { data: marks[:host] }))
       end
   end
 end

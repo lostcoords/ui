@@ -69,12 +69,13 @@ module Lostcoords::Ui
     # lc-menu:before-open fires on the host before the menu opens, with { panel, opener }: a
     # listener can fill the panel then, or cancel the event to keep it shut. Its host is marked
     # data-lc-menu, which helpers/panels runs from the document with no controller each; reach it
-    # from your code with panelFor(element).
+    # from your code with panelFor(element). class: places the host, which holds the trigger and the
+    # menu (the menu itself with trigger: false); panel_attributes: reach the menu.
     def lc_menu(**options, &block)
-      Menu.parse(options) => [ { id:, label:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, wrapper_attributes: }, attributes ]
+      Menu.parse(options) => [ { id:, label:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, panel_attributes: }, attributes ]
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, chevron: true)
-      lc_panel(id: id, label: label, kind: :menu, side: side, align: align, attributes: lc_attributes({ data: { slot: "menu" } }, attributes),
-        default_trigger: default_trigger, trigger_attributes: trigger_attributes, wrapper_attributes: wrapper_attributes, &block)
+      lc_panel(id: id, label: label, kind: :menu, side: side, align: align, attributes: attributes, panel_attributes: lc_attributes({ data: { slot: "menu" } }, panel_attributes),
+        default_trigger: default_trigger, trigger_attributes: trigger_attributes, &block)
     end
 
     # An action in a menu: a link with href:, a button without, or a form's button with method:.

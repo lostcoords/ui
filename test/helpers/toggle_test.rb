@@ -83,6 +83,15 @@ module Lostcoords::Ui
       assert_equal "Asia", emoji.at_css("> .lc-sr-only").text
     end
 
+    test "with tooltip:, class: places the tooltip around the toggle, and button_attributes: reach the toggle" do
+      tooltip = fragment(view.lc_toggle("Bold", icon: "bold", icon_only: true, tooltip: true, class: "ms-2", button_attributes: { data: { lc_hotkey: "b" } })).at_css("[data-slot=tooltip]")
+      button = tooltip.at_css("button[data-slot=toggle]")
+
+      assert_equal %w[lc-tooltip ms-2], tooltip["class"].split
+      assert_equal [ "b", "false", false ], [ button["data-lc-hotkey"], button["aria-pressed"], button["class"].split.include?("ms-2") ]
+      assert_match(/lc_toggle with tooltip: puts type: on the span/, assert_raises(ArgumentError) { view.lc_toggle("Bold", tooltip: true, type: "submit") }.message)
+    end
+
     test "a toggle never opens anything, and an option it lacks names the one meant" do
       error = assert_raises(ArgumentError) { view.lc_toggle("More", aria: { haspopup: "dialog" }) }
       assert_equal "a toggle never opens anything; use lc_select_trigger for a value or lc_button for an action", error.message

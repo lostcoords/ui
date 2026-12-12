@@ -89,7 +89,7 @@ module Lostcoords::Ui
       # The trigger holds every choice's icon, and the stylesheet shows the one <html> names.
       def lc_theme_menu(label, value, name, attributes)
         icons = safe_join(Theme::CHOICES.map { |choice, icon| lc_icon(icon, class: "lc-theme-icon", data: { lc_theme_icon: choice }) })
-        lc_menu(id: "#{name}-menu", label: label, trigger: icons, wrapper_attributes: { data: { lc_theme_switcher: "" } }, **attributes) do
+        lc_menu(id: "#{name}-menu", label: label, trigger: icons, **lc_attributes({ data: { lc_theme_switcher: "" } }, attributes)) do
           safe_join(Theme::CHOICES.map { |choice, icon| lc_menu_radio(lc_t("lostcoords.ui.theme.#{choice}"), value: choice, checked: value == choice, icon: icon) })
         end
       end
@@ -103,7 +103,9 @@ module Lostcoords::Ui
           return lc_menu_checkbox(label, icon: "moon", variant: :switch, checked: value == "dark", **lc_attributes({ data: { lc_theme_switcher: "switch" } }, attributes))
         end
 
-        lc_icon_button(label, **lc_attributes({ aria: { pressed: dark }, data: { lc_theme_switcher: "toggle" } }, attributes)) do
+        attributes = lc_normalize_attributes(attributes)
+        wiring = lc_attributes({ aria: { pressed: dark }, data: { lc_theme_switcher: "toggle" } }, attributes.delete(:button_attributes) || {})
+        lc_icon_button(label, **attributes, button_attributes: wiring) do
           safe_join(%w[moon sun].map { |icon| lc_icon(icon, class: "lc-theme-icon", data: { lc_theme_icon: icon }) })
         end
       end

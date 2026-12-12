@@ -90,7 +90,10 @@ module Lostcoords::Ui
       assert_equal "dialog", popover["role"]
       assert_equal "pay-title", popover["aria-labelledby"]
       assert_equal "popover", popover["data-lc-popover-target"]
-      assert_raises(ArgumentError) { view.lc_menu(id: "row", trigger: false, wrapper_attributes: { class: "flex" }) { "" } }
+      assert_raises(ArgumentError) { view.lc_menu(id: "row", trigger: false, trigger_attributes: { class: "flex" }) { "" } }
+      # Alone, the panel is the outer element: class: lands on it, with panel_attributes:.
+      alone = fragment(view.lc_menu(id: "row", trigger: false, class: "w-48", panel_attributes: { data: { kind: "row" } }) { "" }).at_css("#row")
+      assert_equal [ "w-48", "row" ], [ (alone["class"].split & %w[w-48]).first, alone["data-kind"] ]
     end
 
     test "a method renders a form so non-GET actions work from a menu" do
@@ -175,7 +178,7 @@ module Lostcoords::Ui
     end
 
     test "menus wire their trigger, panel and options" do
-      menu = view.lc_menu(id: "actions", label: "Project actions", data: { lc_menu_target: "wrong" }) { view.lc_menu_option("Delete", tone: "destructive", data: { action: "project#delete" }) }
+      menu = view.lc_menu(id: "actions", label: "Project actions", panel_attributes: { data: { lc_menu_target: "wrong" } }) { view.lc_menu_option("Delete", tone: "destructive", data: { action: "project#delete" }) }
       html = fragment(menu)
       assert_equal "menu", html.at_css("#actions")["role"]
       assert_equal "popover", html.at_css("#actions")["data-lc-menu-target"]
@@ -234,14 +237,20 @@ module Lostcoords::Ui
       assert_nil html.at_css("#cat button[data-slot=select-trigger]")
     end
 
-    test "wrapper attributes style the panel's root, which the kit runs with no controller" do
-      html = fragment(view.lc_menu(id: "payer", label: "Payer", wrapper_attributes: { class: "flex min-w-0", data: { controller: "picker", role: "from" } }) { "" })
+    test "class: and the root's attributes place the host, which the kit runs with no controller, and panel_attributes: reach the menu" do
+      html = fragment(view.lc_menu(id: "payer", label: "Payer", class: "flex min-w-0", data: { controller: "picker", role: "from" }, panel_attributes: { class: "w-64" }) { "" })
       root = html.at_css("div:has(> #payer)")
       assert_equal "picker", root["data-controller"]
       assert_equal "", root["data-lc-menu"]
       assert_equal "from", root["data-role"]
       assert_includes root["class"].split, "flex"
       assert_not_includes root["class"].split, "inline-flex"
+      assert_equal [ "w-64", "menu" ], [ (html.at_css("#payer")["class"].split & %w[w-64]).first, html.at_css("#payer")["data-slot"] ]
+      assert_nil html.at_css("#payer")["data-controller"]
+      assert_match(/wrapper_attributes: was removed in 0\.24\.0; class: and the host's other attributes go on lc_menu itself; panel_attributes: takes the panel's/,
+        assert_raises(ArgumentError) { view.lc_menu(id: "payer", wrapper_attributes: { class: "flex" }) { "" } }.message)
+      assert_match(/wrapper_attributes: was removed in 0\.24\.0; class: and the host's other attributes go on lc_popover itself/,
+        assert_raises(ArgumentError) { view.lc_popover(id: "pay", label: "Pay", wrapper_attributes: {}) { "" } }.message)
     end
 
     test "menus reject unknown trigger kinds and raw markup" do

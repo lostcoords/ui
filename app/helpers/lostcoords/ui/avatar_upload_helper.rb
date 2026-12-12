@@ -115,7 +115,7 @@ module Lostcoords::Ui
       def lc_avatar_upload_badge(base, avatar, input, removal, label, disabled)
         t = ->(key) { lc_t("lostcoords.ui.avatar_upload.#{key}") }
         menu = if removal
-          lc_menu(id: "#{base}-menu", label: t.(:menu), align: :start, wrapper_attributes: { data: { slot: "avatar-upload-menu" } }) do |options|
+          lc_menu(id: "#{base}-menu", label: t.(:menu), align: :start, data: { slot: "avatar-upload-menu" }) do |options|
             options.trigger { |wiring| lc_avatar_badge("camera", label: t.(:menu), as: :button, disabled: disabled, **wiring) }
             safe_join([
               lc_menu_option(t.(:change), icon: "camera", data: { action: "lc-avatar-upload#choose" }),

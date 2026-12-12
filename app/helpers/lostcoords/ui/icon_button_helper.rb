@@ -18,7 +18,8 @@ module Lostcoords::Ui
     option :shape, "Its corners: round is a circle, square the kit's radius", %i[round square]
     option :variant, "As on lc_button", Button.values(:variant), default: :ghost
     option :tone, "As on lc_button", Button.values(:tone)
-    option :tooltip, "true shows the label on hover and keyboard focus; text shows that text and describes the button with it"
+    option :tooltip, "true shows the label on hover and keyboard focus; text shows that text and describes the button with it. The lc-tooltip span around the button is then its outer element, which class: and the other attributes land on"
+    option :button_attributes, "Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element", default: {}
     option :form_attributes, "Attributes for button_to's form", default: {}, only: :lc_icon_button_to
     option :count, "A number in a badge on its corner, such as the filters that are on or the requests waiting; 0 shows none, and past 99 it reads 99+", [ Integer ], default: nil
     option :count_label, "What a screen reader hears for the count, which describes the button, %{count} standing for it; the number by default"
@@ -28,25 +29,30 @@ module Lostcoords::Ui
 
   module IconButtonHelper
     # A button that is only an icon, named by label.
+    # class: lands on its outer element: the button, or with tooltip: the lc-tooltip span around it;
+    # button_attributes: always reach the button.
     def lc_icon_button(label, **options, &content)
-      IconButton.parse(options) => [ { icon:, tooltip:, count:, count_label: } => look, attributes ]
-      attributes, badge = lc_icon_button_count(lc_icon_button_attributes(label, look, { type: "button" }, attributes), count, count_label)
-      lc_icon_button_tooltip(label, tooltip) { |tip| tag.button(lc_icon_button_content(icon, badge, &content), **lc_attributes(attributes, tip)) }
+      IconButton.parse(options) => [ { icon:, tooltip:, count:, count_label:, button_attributes: } => look, attributes ]
+      outer, control = lc_icon_button_outer(:lc_icon_button, tooltip, attributes, button_attributes)
+      control, badge = lc_icon_button_count(lc_icon_button_attributes(label, look, { type: "button" }, control), count, count_label)
+      lc_icon_button_tooltip(label, tooltip, outer) { |tip| tag.button(lc_icon_button_content(icon, badge, &content), **lc_attributes(control, tip)) }
     end
 
     def lc_icon_button_link_to(label, url, **options, &content)
-      IconButton.parse(options, :lc_icon_button_link_to) => [ { icon:, tooltip:, count:, count_label: } => look, attributes ]
-      attributes, badge = lc_icon_button_count(lc_icon_button_attributes(label, look, {}, attributes), count, count_label)
-      raise ArgumentError, "Links cannot be disabled; use lc_icon_button for a disabled control" if attributes[:disabled]
+      IconButton.parse(options, :lc_icon_button_link_to) => [ { icon:, tooltip:, count:, count_label:, button_attributes: } => look, attributes ]
+      outer, control = lc_icon_button_outer(:lc_icon_button_link_to, tooltip, attributes, button_attributes)
+      control, badge = lc_icon_button_count(lc_icon_button_attributes(label, look, {}, control), count, count_label)
+      raise ArgumentError, "Links cannot be disabled; use lc_icon_button for a disabled control" if control[:disabled]
 
-      lc_icon_button_tooltip(label, tooltip) { |tip| link_to(lc_icon_button_content(icon, badge, &content), url, lc_attributes(attributes, tip)) }
+      lc_icon_button_tooltip(label, tooltip, outer) { |tip| link_to(lc_icon_button_content(icon, badge, &content), url, lc_attributes(control, tip)) }
     end
 
     def lc_icon_button_to(label, url, **options, &content)
-      IconButton.parse(options, :lc_icon_button_to) => [ { icon:, tooltip:, form_attributes:, count:, count_label: } => look, attributes ]
-      attributes, badge = lc_icon_button_count(lc_icon_button_attributes(label, look, {}, attributes), count, count_label)
-      lc_icon_button_tooltip(label, tooltip) do |tip|
-        button_to(lc_icon_button_content(icon, badge, &content), url, lc_attributes(attributes, tip).merge(form: lc_button_form(form_attributes)))
+      IconButton.parse(options, :lc_icon_button_to) => [ { icon:, tooltip:, form_attributes:, count:, count_label:, button_attributes: } => look, attributes ]
+      outer, control = lc_icon_button_outer(:lc_icon_button_to, tooltip, attributes, button_attributes)
+      control, badge = lc_icon_button_count(lc_icon_button_attributes(label, look, {}, control), count, count_label)
+      lc_icon_button_tooltip(label, tooltip, outer) do |tip|
+        button_to(lc_icon_button_content(icon, badge, &content), url, lc_attributes(control, tip).merge(form: lc_button_form(form_attributes)))
       end
     end
 
@@ -69,10 +75,27 @@ module Lostcoords::Ui
         attributes
       end
 
-      def lc_icon_button_tooltip(label, tooltip, &control)
+      # [outer, control]: the attributes of the outer element and of the button. Without tooltip: the
+      # button is the outer element and takes both. With it the span around it takes attributes, so a
+      # keyword only a button or link takes raises, naming button_attributes:; button_to's own
+      # (method:, params:) stay with it.
+      def lc_icon_button_outer(taker, tooltip, attributes, button_attributes)
+        return [ {}, lc_attributes(attributes, button_attributes) ] if tooltip.nil? || tooltip == false
+
+        via = Component.for(taker).element_for(taker).via.flat_map { Component::Html::VIA.fetch(it, []).to_a }.to_set
+        attributes = lc_normalize_attributes(attributes)
+        own, outer = attributes.partition { |key, _| via.include?(key.to_s) }.map(&:to_h)
+        stray = outer.keys.reject { Component::Html.attribute?(it, %w[span]) }
+        raise ArgumentError, "#{taker} with tooltip: puts #{stray.map { "#{it}:" }.join(', ')} on the span around the button; pass #{stray.one? ? 'it' : 'them'} in button_attributes:" if stray.any?
+
+        [ outer, lc_attributes(own, button_attributes) ]
+      end
+
+      # outer: the attributes of the lc-tooltip span, when there is one.
+      def lc_icon_button_tooltip(label, tooltip, outer = {}, &control)
         return yield({}) if tooltip.nil? || tooltip == false
 
-        tooltip == true ? lc_tooltip(label, &control) : lc_tooltip(tooltip, describes: true, &control)
+        tooltip == true ? lc_tooltip_span(label, false, nil, :top, outer, &control) : lc_tooltip_span(tooltip, true, nil, :top, outer, &control)
       end
 
       def lc_icon_button_content(icon, badge = nil, &content)

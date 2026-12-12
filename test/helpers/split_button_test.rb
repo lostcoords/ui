@@ -5,7 +5,7 @@ module Lostcoords::Ui
     test "a split button is an action and a toggle that opens a menu" do
       html = render(<<~ERB)
         <%= lc_split_button("Add expense", id: "add", href: "/expenses/new", icon: "plus", menu_label: "More ways to add", variant: :outline, size: :sm, block: true,
-              class: "mt-2", action_attributes: { data: { turbo_frame: "modal" } }, toggle_attributes: { class: "px-1" }, menu_attributes: { class: "w-64" }) do %>
+              class: "mt-2", action_attributes: { data: { turbo_frame: "modal" } }, toggle_attributes: { class: "px-1" }, panel_attributes: { class: "w-64" }) do %>
           <%= lc_menu_option "Import a CSV" %>
         <% end %>
       ERB
@@ -20,6 +20,7 @@ module Lostcoords::Ui
       assert_includes menu["class"].split, "w-64"
       assert_equal "Import a CSV", menu.at_css("[role=menuitem]").text
       assert_equal "button", fragment(view.lc_split_button("Save", id: "save") { "" }).at_css("[data-slot=split-button-action]").name
+      assert_match(/menu_attributes: was removed in 0\.24\.0; use panel_attributes:/, assert_raises(ArgumentError) { view.lc_split_button("Save", id: "save", menu_attributes: {}) { "" } }.message)
       assert_match(/lc_split_button has no action: option; did you mean action_attributes:\?/, assert_raises(ArgumentError) { view.lc_split_button("Save", id: "save", action: { class: "x" }) { "" } }.message)
     end
   end

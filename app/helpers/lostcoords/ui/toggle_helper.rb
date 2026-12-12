@@ -16,7 +16,8 @@ module Lostcoords::Ui
     option :form_attributes, "Attributes for button_to's form", default: {}, only: :lc_toggle_to
     option :icon, "A leading icon: a Heroicon name, or your own markup such as an emoji"
     flag :icon_only, "A square of just the icon; the label stays its accessible name"
-    option :tooltip, "Text that describes it, or true to echo the label, as on lc_icon_button"
+    option :tooltip, "Text that describes it, or true to echo the label, as on lc_icon_button; the lc-tooltip span around it is then its outer element, which class: and the other attributes land on"
+    option :button_attributes, "Attributes for the toggle's own button (or link), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:", default: {}
     pattern "button"
     aria "aria-pressed", "true while it is on; a press flips it. lc_toggle_to flips it as its form submits, and back if the request fails"
     aria "aria-current", "On a link chip (href:) to the page the reader is on"
@@ -27,13 +28,14 @@ module Lostcoords::Ui
     # opens anything: a control that shows a value and opens a chooser is lc_select_trigger, an
     # action that opens one is lc_button.
     def lc_toggle(label = nil, **options, &block)
-      Toggle.parse(options) => [ { pressed:, variant:, size:, href:, current:, icon:, icon_only:, tooltip: }, attributes ]
+      Toggle.parse(options) => [ { pressed:, variant:, size:, href:, current:, icon:, icon_only:, tooltip:, button_attributes: }, attributes ]
+      outer, attributes = lc_icon_button_outer(:lc_toggle, tooltip, attributes, button_attributes)
       raise ArgumentError, "current: marks a link; a button toggle takes pressed:" if !current.nil? && !href
       raise ArgumentError, "pressed: marks a button; a link toggle takes current:" if pressed && href
 
       content = lc_toggle_content(label, icon, icon_only, &block)
       defaults = { class: lc_class("lc-toggle", variant, size, (:icon_only if icon_only)), data: { slot: "toggle" } }
-      lc_icon_button_tooltip(label, tooltip) do |tip|
+      lc_icon_button_tooltip(label, tooltip, outer) do |tip|
         attributes = lc_attributes(attributes, tip)
         aria = lc_normalize_attributes(attributes).fetch(:aria, {})
         if aria.key?(:haspopup) || aria.key?(:expanded)
@@ -57,7 +59,8 @@ module Lostcoords::Ui
     # request fails (helpers/optimistic.js, which says so in the request toasts); the server's answer
     # renders it again in its new state.
     def lc_toggle_to(label = nil, url = nil, **options, &block)
-      Toggle.parse(options, :lc_toggle_to) => [ { pressed:, variant:, size:, icon:, icon_only:, tooltip:, form_attributes: }, attributes ]
+      Toggle.parse(options, :lc_toggle_to) => [ { pressed:, variant:, size:, icon:, icon_only:, tooltip:, form_attributes:, button_attributes: }, attributes ]
+      outer, attributes = lc_icon_button_outer(:lc_toggle_to, tooltip, attributes, button_attributes)
       url, label = label, nil if block
       raise ArgumentError, "lc_toggle_to needs a URL" if url.blank?
       raise ArgumentError, "pressed: is the server's state; lc_toggle_to sets aria-pressed itself" if lc_normalize_attributes(attributes).fetch(:aria, {}).key?(:pressed)
@@ -66,7 +69,7 @@ module Lostcoords::Ui
       defaults = { class: lc_class("lc-toggle", variant, size, (:icon_only if icon_only)), aria: { pressed: pressed }, data: { slot: "toggle" } }
       flip = { ":scope > button" => { "aria-pressed" => (!pressed).to_s } }
       form = lc_attributes({ class: "lc-button-form" }, form_attributes, { data: { lc_optimistic: flip.to_json } })
-      lc_icon_button_tooltip(label, tooltip) do |tip|
+      lc_icon_button_tooltip(label, tooltip, outer) do |tip|
         button_to(content, url, lc_attributes(lc_attributes(defaults, attributes), tip).merge(form: form))
       end
     end

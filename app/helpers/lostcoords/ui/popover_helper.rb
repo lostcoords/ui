@@ -24,12 +24,13 @@ module Lostcoords::Ui
     # lc-popover:before-open fires on the host first, with { panel, opener }; cancel it to keep the
     # panel shut, or fill the panel there. Its host is marked data-lc-popover, which helpers/panels
     # runs from the document with no controller each; reach it from your code with
-    # panelFor(element).
+    # panelFor(element). class: places the host, which holds the trigger and the panel (the panel
+    # itself with trigger: false); panel_attributes: reach the panel, such as its width.
     def lc_popover(**options, &block)
-      Popover.parse(options) => [ { id:, label:, title:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, wrapper_attributes: }, attributes ]
+      Popover.parse(options) => [ { id:, label:, title:, align:, side:, trigger:, trigger_variant:, trigger_size:, icon:, trigger_attributes:, panel_attributes: }, attributes ]
       default_trigger = lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size)
-      lc_panel(id: id, label: label, title: title.presence, kind: :popover, side: side, align: align, attributes: lc_attributes({ data: { slot: "popover" } }, attributes),
-        default_trigger: default_trigger, trigger_attributes: trigger_attributes, wrapper_attributes: wrapper_attributes, &block)
+      lc_panel(id: id, label: label, title: title.presence, kind: :popover, side: side, align: align, attributes: attributes, panel_attributes: lc_attributes({ data: { slot: "popover" } }, panel_attributes),
+        default_trigger: default_trigger, trigger_attributes: trigger_attributes, &block)
     end
   end
 end
