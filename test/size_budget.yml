@@ -46,7 +46,7 @@ js:
     lc-emoji-picker: { bytes: 84400, gzip: 30800 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 74500, gzip: 27300 }
+    lc-search: { bytes: 77500, gzip: 28500 }
     lc-sheet: { bytes: 28500, gzip: 10500 }
     lc-snap-sheet: { bytes: 22500, gzip: 9000 }
     lc-nav: { bytes: 19400, gzip: 8000 }

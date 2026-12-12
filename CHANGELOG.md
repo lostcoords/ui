@@ -284,6 +284,18 @@ found. A breaking release: each renamed option raises with its replacement.
   with the first answer and `Idempotent-Replayed: true`; a key still running gets a 409, the same key with
   another request a 422, and receipts expire after 24 hours.
 - Polling's backoff takes full jitter between the interval and the longest wait, and reads `Retry-After`.
+- Lazy frames, infinite scroll pages and `lc_search`'s remote results try twice more (lazy frames, pages) or once
+  more (search) by themselves when there was no answer, a 5xx or a timeout, after a wait drawn at random (full
+  jitter, up to 1 s then 2 s), before they show their failure; a 4xx doesn't retry, and a frame or page that failed
+  loads again when the browser comes back online. Writes never retry by themselves.
+- `<html data-lc-stream-disconnected>` while a Turbo Stream source that was connected has been disconnected for
+  more than 3 s, and one `Turbo.session.refresh()` when every source is connected again (a morphing page keeps its
+  scroll and focus; a dialog or a focused field holds it until they end).
+- `lc_search`'s failed fetch reports through `lc-request:failed` (kind `network` or `server`) while keeping its inline
+  note and no toast. The avatar upload has no fetch of its own (the form's upload is Turbo's, and reports as any form
+  does), and live validation and the background prefetches stay silent.
+- `lc_search`'s opening and closing animation read `--lc-duration-sheet`, `--lc-duration-exit-sm` and the ease tokens,
+  so `html[data-motion="none"]` and an app's retuned tokens reach them (the close fade was 160 ms, now 120 ms).
 
 ## 0.24.0
 

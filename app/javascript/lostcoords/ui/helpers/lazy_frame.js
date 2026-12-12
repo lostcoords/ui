@@ -14,6 +14,10 @@
 //   performed once its items are in, and an answer with no content (204) ends the list.
 // - A list rendered with start: :manual has its first link's frame disabled: it loads when pressed,
 //   and every page after it loads as it comes into view.
+// - A load that failed with no answer, a 5xx or a timeout tries twice more by itself before it shows
+//   its message, after a wait drawn at random up to 1 s and then up to 2 s (full jitter, so frames
+//   that failed together don't come back together). A 4xx doesn't retry. A frame or page that
+//   failed loads again by itself when the browser comes back online.
 // - Both show their own failure, so they keep the request-failure toast away (lc-request:failed),
 //   and the rejection Turbo leaves unhandled for a request that never got an answer.
 // - A list that has grown (data-lc-infinite-scroll-pages counts its pages) takes a Turbo refresh's
@@ -37,6 +41,11 @@ const retried = new WeakSet()
 const pressed = new WeakSet()
 // The errors of requests that failed with no answer, which their frame has shown.
 const shown = new WeakSet()
+// Per frame, the loads it tried again by itself since it last loaded, and the timer of the next.
+const attempts = new WeakMap()
+const timers = new WeakMap()
+const RETRIES = 2
+const LONGEST_WAIT = 8000
 let delegated = false
 
 export function delegateLazyFrames() {
@@ -54,7 +63,8 @@ export function delegateLazyFrames() {
     const { target } = event
     const { fetchResponse } = event.detail
     // Turbo renders nothing for a failed answer that isn't a page with the frame.
-    if (target.matches?.(LAZY) && !fetchResponse.succeeded) fail(target)
+    if (target.matches?.(LAZY) && !fetchResponse.succeeded)
+      failed(target, fail, fetchResponse.statusCode >= 500)
     const root = target.matches?.(NEXT) && target.closest(ROOT)
     if (!root) return
     event.preventDefault()
@@ -67,11 +77,11 @@ export function delegateLazyFrames() {
     if (!target.matches(LAZY)) return
     if (event.detail.response.redirected && target.matches(`${POLLED}, :has(${POLLED})`)) return
     event.preventDefault()
-    fail(target)
+    failed(target, fail, event.detail.response.status >= 500)
   })
   document.addEventListener("turbo:fetch-request-error", ({ target, detail }) => {
-    if (target.matches?.(LAZY)) fail(target)
-    else if (target.matches?.(NEXT) && target.closest(ROOT)) failNext(target.closest(ROOT), target)
+    if (target.matches?.(LAZY)) failed(target, fail, true)
+    else if (target.matches?.(NEXT) && target.closest(ROOT)) failed(target, failNextOf, true)
     else return
     if (detail.error instanceof Error) shown.add(detail.error)
   })
@@ -81,15 +91,23 @@ export function delegateLazyFrames() {
     if (shown.has(event.reason)) event.preventDefault()
   })
   document.addEventListener("turbo:frame-load", ({ target }) => {
+    attempts.delete(target)
     if (!retried.has(target)) return
     retried.delete(target)
     if (document.activeElement && document.activeElement !== document.body) return
     target.tabIndex = -1
     target.focus({ preventScroll: true })
   })
+  // Whatever failed, the frame says so itself. A request the kit ended at its timeout has no
+  // answer or error event, so it is counted here.
   document.addEventListener("lc-request:failed", (event) => {
-    if (event.target.matches?.(`${LAZY}, ${NEXT}`)) event.preventDefault()
+    const { target } = event
+    if (!target.matches?.(`${LAZY}, ${NEXT}`)) return
+    event.preventDefault()
+    if (event.detail.kind === "timeout")
+      failed(target, target.matches(LAZY) ? fail : failNextOf, true)
   })
+  addEventListener("online", cameOnline)
   document.addEventListener("click", clicked)
   document.addEventListener("turbo:before-morph-element", ({ target, detail }) => {
     if (target.matches?.(ROOT) && target.hasAttribute("data-lc-infinite-scroll-pages"))
@@ -106,6 +124,7 @@ function clicked(event) {
   const frame = retry?.closest(LAZY)
   if (frame) {
     retried.add(frame)
+    attempts.delete(frame)
     frame.reload()
     return
   }
@@ -124,6 +143,11 @@ function clicked(event) {
   if (!loader.closest(ROOT)) return
   event.preventDefault()
   pressed.add(loader)
+  attempts.delete(loader)
+  loadNext(loader)
+}
+
+function loadNext(loader) {
   if (loader.hasAttribute("busy")) return
   loader.disabled = false
   // A lazy frame loads once it is eager, unless a failed answer marked it complete (helpers/requests
@@ -142,7 +166,7 @@ async function append(root, loader, fetchResponse) {
   const items = root.querySelector(`:scope > ${ITEMS}`)
   if (!loader.isConnected) return
   if (fetchResponse.succeeded && !answer) return end(root, loader)
-  if (!incoming || !items) return failNext(root, loader)
+  if (!incoming || !items) return failed(loader, failNextOf, fetchResponse.statusCode >= 500)
   // Actions outside the items; any inside them run as the items arrive.
   const streams = [...answer.querySelectorAll("turbo-stream")].filter(
     (stream) => !incoming.contains(stream),
@@ -240,10 +264,46 @@ function keepPages(root, incoming) {
   )
 }
 
+// A load that failed. One that may work another time (no answer, a 5xx, a timeout) is tried again
+// up to twice, after a wait drawn between nothing and 1 s, then 2 s; any other, and the third
+// failure, shows its message.
+function failed(frame, show, retriable) {
+  const tried = attempts.get(frame) ?? 0
+  // A polled frame has its own backoff (helpers/poll).
+  const polled = frame.matches(`${POLLED}, :has(${POLLED})`)
+  if (!retriable || polled || tried >= RETRIES || !frame.isConnected) return show(frame)
+  attempts.set(frame, tried + 1)
+  clearTimeout(timers.get(frame))
+  const wait = Math.random() * Math.min(LONGEST_WAIT, 1000 * 2 ** tried)
+  timers.set(
+    frame,
+    setTimeout(() => again(frame), wait),
+  )
+}
+
+function again(frame) {
+  if (!frame.isConnected || frame.hasAttribute("busy")) return
+  if (frame.matches(NEXT)) loadNext(frame)
+  else frame.reload()
+}
+
+// A frame that is showing its failure loads again when the browser is back online.
+function cameOnline() {
+  for (const frame of document.querySelectorAll(`:is(${LAZY}, ${NEXT})[data-state="error"]`)) {
+    attempts.delete(frame)
+    again(frame)
+  }
+}
+
 function fail(frame) {
   frame.setAttribute("data-state", "error")
   const message = frame.querySelector(MESSAGE)
   if (message) message.textContent = message.dataset.message
+}
+
+function failNextOf(loader) {
+  const root = loader.closest(ROOT)
+  if (root) failNext(root, loader)
 }
 
 function failNext(root, loader) {

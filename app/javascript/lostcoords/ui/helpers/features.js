@@ -33,6 +33,7 @@ export const FEATURES = [
   { "selector": "form[data-lc-warn-unsaved], form[data-lc-draft]", "module": "lostcoords/ui/helpers/unsaved", "start": "guardUnsaved", "hold": ["input", "change"] },
   { "selector": "[data-lc-autofocus]", "module": "lostcoords/ui/helpers/autofocus", "start": "delegateAutofocus" },
   { "selector": "[data-lc-poll]", "module": "lostcoords/ui/helpers/poll", "start": "startPolling" },
+  { "selector": "turbo-cable-stream-source[signed-stream-name]", "module": "lostcoords/ui/helpers/stream_sync", "start": "watchStreams" },
   { "selector": "script[data-lc-theme-key], [data-lc-theme-switcher]", "module": "lostcoords/ui/helpers/theme", "start": "delegateTheme", "hold": ["change", "lc-menu:choose", "lc-menu:check", "click"] },
   { "selector": "[data-lc-transition-name], meta[data-lc-view-transition]", "module": "lostcoords/ui/helpers/view_transition", "start": "delegateViewTransitions" },
   { "selector": "form[data-lc-autosubmit]", "module": "lostcoords/ui/helpers/autosubmit", "start": "delegateAutosubmit", "hold": ["input", "change"] },

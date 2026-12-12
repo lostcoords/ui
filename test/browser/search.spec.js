@@ -236,7 +236,9 @@ test.describe("search", () => {
           arrived,
           async answer(query) {
             await arrived(query)
-            held.get(query)()
+            const release = held.get(query)
+            held.delete(query)
+            release()
           },
         }
       }
@@ -260,8 +262,17 @@ test.describe("search", () => {
         await remote.answer("field")
         await expect(dialog(page).locator("[data-slot=search-result]:visible")).toHaveCount(1)
         await field(page).fill("broken")
+        // A 500 is asked for once more before the panel gives up.
+        await page.evaluate(() => {
+          window.failures = []
+          document.addEventListener("lc-request:failed", ({ detail }) =>
+            window.failures.push([detail.kind, detail.status]),
+          )
+        })
+        await remote.answer("broken")
         await remote.answer("broken")
         await expect(note(page)).toHaveText("Search is unavailable. Try again.")
+        expect(await page.evaluate(() => window.failures)).toEqual([["server", 500]])
         await expect(dialog(page).locator("[data-slot=search-result]")).toHaveCount(0)
         await expect(dialog(page).locator("[role=status]")).toHaveText(
           "Search is unavailable. Try again.",

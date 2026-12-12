@@ -10,8 +10,9 @@ import {
   rememberQuery,
   rememberResult,
 } from "lostcoords/ui/helpers/recent_queries"
+import { announceRequestFailure } from "lostcoords/ui/helpers/request_failure"
 import { isShortcut, parseShortcut } from "lostcoords/ui/helpers/shortcut"
-import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
+import { motionToken, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // Full-screen search. Each query dispatches lc-search:query with { query, results }; a listener
 // that calls preventDefault fills results itself. Otherwise the controller asks the server
@@ -345,11 +346,7 @@ export default class extends Controller {
     url.searchParams.set(this.paramValue, query)
     this.failed = false
     this.busy(true)
-    this.loading = fetch(url, { headers: { Accept: "text/html" }, signal: request.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`${url} answered ${response.status}`)
-        return response.text()
-      })
+    this.loading = this.fetchResults(url, request.signal)
       .then((html) => {
         if (this.request !== request) return
         this.loaded = query
@@ -359,13 +356,36 @@ export default class extends Controller {
       // A failed search shows no stale results under the new query: the panel says so.
       .catch((error) => {
         if (error.name === "AbortError" || this.request !== request) return
-        console.error(error)
+        announceRequestFailure(this.element, {
+          kind: error.status ? "server" : "network",
+          status: error.status ?? null,
+          url: url.href,
+        })
         this.failed = true
         this.loaded = query
         this.resultsTarget.replaceChildren()
         this.busy(false)
       })
     return this.loading
+  }
+
+  // The results, asked for again once when there was no answer or a 5xx, after up to a second at
+  // random (full jitter). Any other answer is the server's word, and a failure here is the
+  // panel's own inline note, which tells the app through lc-request:failed.
+  async fetchResults(url, signal) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const response = await fetch(url, { headers: { Accept: "text/html" }, signal })
+        if (response.ok) return await response.text()
+        throw Object.assign(new Error(`${url} answered ${response.status}`), {
+          status: response.status,
+        })
+      } catch (error) {
+        const answered = error.status && error.status < 500
+        if (error.name === "AbortError" || answered || attempt === 1) throw error
+        await new Promise((resolve) => setTimeout(resolve, Math.random() * 1000))
+      }
+    }
   }
 
   // While the server answers, the empty and prompt notes wait, so they never flash before results.
@@ -437,7 +457,11 @@ export default class extends Controller {
     this.animations.forEach((animation) => animation.cancel())
     this.animations = []
     if (prefersReducedMotion()) return
-    const timing = { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" }
+    const timing = {
+      duration: motionToken("--lc-duration-sheet"),
+      easing: motionToken("--lc-ease-out-expo"),
+      fill: "both",
+    }
     const fade = [
       { opacity: 0, translate: "0 -0.5rem" },
       { opacity: 1, translate: "0 0" },
@@ -487,7 +511,11 @@ export default class extends Controller {
     this.animations.forEach((animation) => animation.cancel())
     this.animations = []
     if (prefersReducedMotion()) return
-    const timing = { duration: 160, easing: "ease-out", fill: "both" }
+    const timing = {
+      duration: motionToken("--lc-duration-exit-sm"),
+      easing: motionToken("--lc-ease-standard"),
+      fill: "both",
+    }
     this.animations = [
       this.stackTarget.animate([{ opacity: 1 }, { opacity: 0 }], timing),
       this.dialogTarget.animate([{ opacity: 1 }, { opacity: 0 }], {

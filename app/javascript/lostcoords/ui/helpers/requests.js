@@ -1,4 +1,5 @@
 import { Turbo } from "@hotwired/turbo-rails"
+import { announceRequestFailure } from "lostcoords/ui/helpers/request_failure"
 
 // The kit's half of every Turbo request, through listeners on the document. `import "lostcoords/ui"`
 // calls delegateRequests; calling it again does nothing.
@@ -135,14 +136,8 @@ export function reportRequestFailure(
   target,
   { kind = "server", status = null, url = null, retry = null, retryAfter = null } = {},
 ) {
-  const from = target?.isConnected ? target : document
   const form = target instanceof HTMLFormElement ? target : null
-  const event = new CustomEvent("lc-request:failed", {
-    bubbles: true,
-    cancelable: true,
-    detail: { kind, status, url, retry, retryAfter, form },
-  })
-  from.dispatchEvent(event)
+  const event = announceRequestFailure(target, { kind, status, url, retry, retryAfter })
   return (
     !event.defaultPrevented &&
     showToast(kind, retry, { retryAfter, draft: form?.hasAttribute("data-lc-draft") })
