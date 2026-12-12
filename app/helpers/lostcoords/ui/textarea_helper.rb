@@ -24,7 +24,7 @@ module Lostcoords::Ui
 
       box, own = lc_control_attributes(attributes, :textarea)
       counted = lc_char_count_control(lc_attributes(control, own))
-      lc_char_counted(counted[:output], tag.textarea(text, **counted[:control]), box)
+      lc_char_counted(counted[:output], tag.textarea(text, **counted[:control]), box, text, counted[:control][:maxlength])
     end
   end
 end

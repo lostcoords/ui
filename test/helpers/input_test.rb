@@ -90,6 +90,15 @@ module Lostcoords::Ui
       assert_equal [ "title-count", "output" ], [ root.at_css("output")["id"], root.at_css("output")["data-lc-char-count-target"] ]
       assert_includes input["class"], "lc-input"
       assert_nil fragment(view.lc_input(name: "title")).at_css(".lc-char-count")
+    end
+
+    test "char_count: writes the count on the server where the value is known, as the browser counts it" do
+      count = ->(**options) { fragment(view.lc_input(name: "title", char_count: true, **options)).at_css("output").text }
+
+      assert_equal "5 / 40", count.(value: "Hello", maxlength: 40)
+      assert_equal "0", count.()
+      assert_equal "3", count.(value: "a😀")
+      assert_equal "3", count.(value: "a\r\nb")
       assert_raises(ArgumentError) { view.lc_input(type: :date, name: "d", format: :long, char_count: true) }
     end
 

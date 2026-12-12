@@ -302,6 +302,8 @@ found. A breaking release: each renamed option raises with its replacement.
   what the kit doesn't do and a comparison with SWR, TanStack Query and htmx, each rule with its source. The Requests guide's
   failure, offline, Retry and save-once sections moved there (`/requests#failures`, `#offline`, `#retry` and `#idempotency` are
   now `/errors#failures`, `#retry` and `#idempotency`). The AGENTS block gains a line: a write never retries by itself.
+- `char_count:` renders its count on the server where the value is known (the builder's from the
+  record), so no empty counter shows before the script runs.
 - `lc_reorder` `draggable: false` renders the item `data-fixed` with its handle hidden, in place of
   no handle at all: a script that removes `data-fixed` lets the item move (a language switched
   on) and one that sets it stops it, and the Tab stop follows.

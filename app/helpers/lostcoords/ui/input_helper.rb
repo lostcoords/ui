@@ -56,7 +56,9 @@ module Lostcoords::Ui
     private
       # The field around an <input> that the block renders from the attributes it is given. Shared
       # with Lostcoords::Ui::FormBuilder, whose inputs come from Rails.
-      def lc_input_control(type, attributes, **field)
+      # count_value: is the value to count on the server where the caller knows it and the control
+      # doesn't carry it (the form builder's, which Rails renders).
+      def lc_input_control(type, attributes, count_value: nil, **field)
         Input.parse(field) => [ { size:, variant:, numeric:, icon:, leading:, trailing:, format:, char_count:, focus_on_load:, input_attributes: }, _ ]
         raise ArgumentError, "numeric: types a number as text; drop type:" if numeric && type != :text
         raise ArgumentError, "pass icon: or leading:, not both" if icon && leading
@@ -90,7 +92,7 @@ module Lostcoords::Ui
         end
         return lc_input_formatted(type, format, output, field, box) if format
 
-        char_count ? lc_char_counted(counted[:output], field, box) : field
+        char_count ? lc_char_counted(counted[:output], field, box, count_value || control[:value], control[:maxlength]) : field
       end
 
       # data-lc-autofocus: "" for true, "initial" for :initial; helpers/autofocus reads it.
@@ -106,14 +108,20 @@ module Lostcoords::Ui
         { output: output, control: lc_attributes(control, { aria: { describedby: output }, data: { lc_char_count_target: "input" } }) }
       end
 
-      # A field with its count under it, the characters it holds out of its maxlength. lc-char-count
-      # writes it on connect and as the value changes; the server writes none, since the builder's
-      # value is Rails' to render.
-      def lc_char_counted(output, field, box)
+      # A field with its count under it, the characters it holds out of its maxlength. The server
+      # writes it where the value is known, so no empty counter shows before the script runs;
+      # lc-char-count writes it on connect and as the value changes. Characters are counted as the
+      # browser's maxlength counts them: UTF-16 units, a line break as one.
+      def lc_char_counted(output, field, box, value = nil, maxlength = nil)
         action = "input->lc-char-count#render change->lc-char-count#render turbo:morph@document->lc-char-count#render"
         tag.span(**lc_attributes({ class: "lc-char-count", data: { slot: "char-count", controller: "lc-char-count", action: action } }, box)) do
-          field + tag.output(id: output, data: { slot: "char-count-output", lc_char_count_target: "output" })
+          field + tag.output(lc_char_count_text(value, maxlength), id: output, data: { slot: "char-count-output", lc_char_count_target: "output" })
         end
+      end
+
+      def lc_char_count_text(value, maxlength)
+        count = value.to_s.gsub("\r\n", "\n").encode("UTF-16LE").bytesize / 2
+        maxlength.present? ? "#{count} / #{maxlength}" : count.to_s
       end
 
       # The id of the <output> under a format: field: the input's id, else its name, so a page

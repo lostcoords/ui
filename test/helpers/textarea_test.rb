@@ -10,6 +10,8 @@ module Lostcoords::Ui
       assert_equal [ "bio-count", "input", "200", "3" ], [ area["aria-describedby"], area["data-lc-char-count-target"], area["maxlength"], area["rows"] ]
       assert_equal "bio-count", root.at_css("output")["id"]
       assert_nil fragment(view.lc_textarea(name: "bio")).at_css(".lc-char-count")
+      assert_equal "2 / 200", root.at_css("output").text
+      assert_equal "0", fragment(view.lc_textarea(name: "bio", char_count: true)).at_css("output").text
     end
 
     test "focus_on_load: marks the textarea for helpers/autofocus" do

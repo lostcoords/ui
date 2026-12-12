@@ -42,7 +42,8 @@ module Lostcoords::Ui
         attributes = invalid(method, options.except(*INPUT_OPTIONS, *RAILS_OPTIONS))
         # The counter's id starts from the field's, which Rails would set only after the kit has.
         attributes = { id: field_id(method) }.merge(attributes) if kit[:char_count]
-        @template.send(:lc_input_control, type, attributes, **kit) { |input| super(method, input.merge(rails)) }
+        shown = options.fetch(:value) { object.public_send(method) if object.respond_to?(method) } if kit[:char_count]
+        @template.send(:lc_input_control, type, attributes, count_value: shown, **kit) { |input| super(method, input.merge(rails)) }
       end
     end
 
@@ -56,7 +57,8 @@ module Lostcoords::Ui
 
       box, own = @template.send(:lc_control_attributes, { id: field_id(method) }.merge(options), :textarea)
       counted = @template.send(:lc_char_count_control, control(method, own, "textarea", classes, more))
-      @template.send(:lc_char_counted, counted[:output], super(method, counted[:control]), box)
+      shown = options.fetch(:value) { object.public_send(method) if object.respond_to?(method) }
+      @template.send(:lc_char_counted, counted[:output], super(method, counted[:control]), box, shown, counted[:control][:maxlength])
     end
     alias textarea text_area
 

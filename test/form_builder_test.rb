@@ -119,6 +119,7 @@ module Lostcoords::Ui
       assert_equal 2, counted.css("span.lc-char-count").size
       assert_equal [ "textarea", "input" ], counted.css("span.lc-char-count [data-lc-char-count-target=input]").map(&:name)
       assert_nil counted.at_css("[char_count], [char-count]")
+      assert_equal [ "#{DocsProject.invalid_example.name.to_s.length} / 80", DocsProject.invalid_example.email.to_s.length.to_s ], counted.css("output").map(&:text)
       assert_equal %w[docs_project_name-count docs_project_email-count], counted.css("[data-lc-char-count-target=input]").map { |control| control["aria-describedby"] }
 
       html = form { |f| view.safe_join([ f.text_area(:name, autogrow: true), f.textarea(:email), f.check_box(:public), f.checkbox(:public, role: "switch") ]) }
