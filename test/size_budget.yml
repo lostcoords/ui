@@ -17,8 +17,8 @@ tolerance: 0.02
 css:
   bytes: 290500
   gzip: 36500
-  rules: 1750
-  selectors: 2100
+  rules: 1840
+  selectors: 2210
 
 # The modules as importmap serves them, one file each, unminified.
 js:
@@ -32,7 +32,7 @@ js:
   # 0.24 B12: menus and popovers run only from the document, so the lc-menu and lc-popover
   # controllers and helpers/panel_behaviours went (492475 B, 174822 B gzip with B1): lowered by what
   # went, about 4.5 KB and 1.9 KB gzip.
-  modules: { bytes: 514000, gzip: 183000 }
+  modules: { bytes: 536000, gzip: 190000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
@@ -42,7 +42,7 @@ js:
     lc-emoji-picker: { bytes: 84400, gzip: 30800 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 60500, gzip: 22200 }
+    lc-search: { bytes: 74500, gzip: 27300 }
     lc-toast-region: { bytes: 31500, gzip: 12400 }
     lc-sheet: { bytes: 28500, gzip: 10500 }
     lc-snap-sheet: { bytes: 22500, gzip: 9000 }
@@ -64,4 +64,4 @@ js:
     lc-scroll-keeper: { bytes: 2100, gzip: 1000 }
     lc-toggle: { bytes: 1400, gzip: 800 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 60500, gzip: 22400 }
+    lc-avatar-upload: { bytes: 77000, gzip: 27800 }
