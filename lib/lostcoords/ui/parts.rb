@@ -469,7 +469,7 @@ module Lostcoords::Ui
     end
 
     class FormSteps < Base
-      Step = Data.define(:title, :hint, :skip_if, :content, :attributes)
+      Step = Data.define(:title, :label, :hint, :skip_if, :ready_if, :content, :attributes)
 
       attr_reader :steps
 
@@ -480,9 +480,9 @@ module Lostcoords::Ui
 
       # Records a step and its fields; lc_form_steps renders the fieldsets after the block.
       def step(title, **options, &block)
-        Lostcoords::Ui::FormSteps.parse(options, :step) => [ { hint:, skip_if: }, attributes ]
+        Lostcoords::Ui::FormSteps.parse(options, :step) => [ { label:, hint:, skip_if:, ready_if: }, attributes ]
         view.send(:lc_label!, title, :title)
-        @steps << Step.new(title, hint, skip_if, (view.capture(&block) if block), attributes)
+        @steps << Step.new(title, label || title, hint, skip_if, ready_if, (view.capture(&block) if block), attributes)
         nil
       end
 

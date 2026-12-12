@@ -129,6 +129,11 @@
     & > [data-slot="form-steps-step"] {
       &:focus { outline: none; }
       &[hidden] { display: none; }
+
+      /* The server marks the step shown data-current, and with scripting the others stay out of
+         sight from the first paint, so the form doesn't flash whole before the controller loads.
+         Without scripting nothing would ever show them, so they all show. */
+      @media (scripting: enabled) { &:not([data-current]) { display: none; } }
     }
 
     & [data-slot="form-steps-nav"] {

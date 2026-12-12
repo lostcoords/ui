@@ -46,20 +46,41 @@ module Lostcoords::Ui
       end)
     end
 
-    test "form steps are fieldsets under a stepper whose links name them, all shown until the controller connects" do
+    test "form steps are fieldsets under a stepper whose links name them, the one shown marked current" do
       html = form_steps(submit: "Create account")
       root = html.at_css("div#signup.lc-form-steps[data-controller=lc-form-steps]")
       fieldsets = root.css("> fieldset[data-slot=form-steps-step]")
 
       assert_includes root["data-action"], "invalid->lc-form-steps#reveal:capture"
       assert_equal %w[signup-1 signup-2 signup-3], fieldsets.map { |fieldset| fieldset["id"] }
-      assert_equal [ nil, nil, nil ], fieldsets.map { |fieldset| fieldset["hidden"] }
+      assert_equal [ "true", nil, nil ], fieldsets.map { |fieldset| fieldset["data-current"] }
       assert_equal %w[Account Profile Confirm], fieldsets.map { |fieldset| fieldset.at_css("> legend").text }
       assert_equal "signup-1-hint", fieldsets[0]["aria-describedby"]
       assert_equal %w[#signup-1 #signup-2 #signup-3], root.css("ol.lc-stepper a[data-slot=stepper-link]").map { |link| link["href"] }
+      assert_equal fieldsets[0].at_css("> legend").next_element["data-slot"], "field-description"
       assert_equal "Sign-up progress", root.at_css("ol.lc-stepper")["aria-label"]
       assert_equal %w[current upcoming upcoming], root.css("ol.lc-stepper > li").map { |step| step["data-state"] }
       assert_nil root["data-lc-form-steps-current-value"]
+    end
+
+    test "step: marks the step the form opens on current" do
+      fieldsets = form_steps(step: 1).css("fieldset")
+
+      assert_equal [ nil, "true", nil ], fieldsets.map { |fieldset| fieldset["data-current"] }
+    end
+
+    test "label: names a step in the stepper while the title stays its legend; ready_if: and a fieldset's skip_if: are marked" do
+      html = fragment(view.lc_form_steps(id: "place", label: "Place") do |steps|
+        view.safe_join([
+          steps.step("Which place do you mean?", label: "Place", ready_if: "#found") { view.lc_input(name: "q") },
+          steps.step("Details") { view.lc_fieldset(legend: "Kind", skip_if: "#listed:checked") { "x" } }
+        ])
+      end)
+
+      assert_equal [ "Place", "Details" ], html.css("ol.lc-stepper [data-slot=stepper-title]").map(&:text)
+      assert_equal [ "Which place do you mean?", "Details" ], html.css("> fieldset > legend, fieldset[data-slot=form-steps-step] > legend").map(&:text)
+      assert_equal [ "#found", nil ], html.css("fieldset[data-slot=form-steps-step]").map { |step| step["data-lc-ready-if"] }
+      assert_equal "#listed:checked", html.at_css("#place-2 fieldset")["data-lc-skip-if"]
     end
 
     test "Back and Next wait hidden for the controller; the last step's submit works without it" do

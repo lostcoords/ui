@@ -21,6 +21,7 @@ module Lostcoords::Ui
     option :hint, "As on lc_field"
     option :error, "As on lc_field; marks the fieldset data-invalid"
     option :size, "As on lc_field", Field.values(:size)
+    option :skip_if, "A CSS selector: inside lc_form_steps, while it matches in the form the fieldset is hidden and disabled, so its fields neither stop Next nor submit", default: nil
   end
 
   module ErrorSummary
@@ -68,11 +69,11 @@ module Lostcoords::Ui
     # Names a group of controls that no single label can: toggles, a picker, several inputs. The
     # legend's slot follows the fieldset's.
     def lc_fieldset(**options, &block)
-      Fieldset.parse(options) => [ { legend:, id:, hint:, error:, size: }, attributes ]
+      Fieldset.parse(options) => [ { legend:, id:, hint:, error:, size:, skip_if: }, attributes ]
       lc_label!(legend, :legend)
       errors = Array(error).compact_blank
       described = [ ("#{id}-hint" if id && hint.present?), ("#{id}-error" if id && errors.any?) ].compact.presence&.join(" ")
-      defaults = { id: id, class: lc_class("lc-fieldset", (size unless size == :md)), aria: { describedby: described }, data: { slot: "fieldset", invalid: (true if errors.any?) } }
+      defaults = { id: id, class: lc_class("lc-fieldset", (size unless size == :md)), aria: { describedby: described }, data: { slot: "fieldset", invalid: (true if errors.any?), lc_skip_if: skip_if } }
       fieldset = lc_attributes(defaults, attributes)
       tag.fieldset(**fieldset) do
         safe_join([

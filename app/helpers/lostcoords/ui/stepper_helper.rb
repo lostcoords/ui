@@ -16,7 +16,7 @@ module Lostcoords::Ui
   module FormSteps
     extend Component
     component classes: %w[lc-form-steps], slots: %w[form-steps form-steps-back form-steps-echo form-steps-nav form-steps-next form-steps-step form-steps-submit], controllers: %w[lc-form-steps],
-      attributes: %w[data-lc-skip-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled],
+      attributes: %w[data-lc-skip-if data-lc-ready-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled],
       events: %w[lc-form-steps:change lc-form-steps:shown lc-form-steps:left]
     element :div, only: :lc_form_steps
     element :fieldset, only: :step
@@ -30,8 +30,10 @@ module Lostcoords::Ui
     option :next_label, "The Next button's text", default: -> { Support.t("lostcoords.ui.form_steps.next") }
     argument :title, "The step's name: its fieldset's legend and its entry in the stepper", only: :step
     argument :block, "The step's fields", only: :step
-    option :hint, "As on lc_fieldset", only: :step
-    option :skip_if, "A CSS selector: while it matches inside the form, the step is disabled, so its fields neither stop Next nor submit, and Next, Back and the stepper pass over it. Not on the last step", only: :step, default: nil
+    option :label, "The step's name in the stepper, when the title is too long for it; the title stays the legend", only: :step, default: nil
+    option :hint, "As on lc_fieldset, but before the fields", only: :step
+    option :skip_if, "A CSS selector: while it matches inside the form, the step is disabled, so its fields neither stop Next nor submit, and Next, Back and the stepper pass over it. Not on the last step. To pass over one part of a step, put data-lc-skip-if on any element in it, or skip_if: on an lc_fieldset", only: :step, default: nil
+    option :ready_if, "A CSS selector: Next is disabled, and the stepper's links don't go past the step, until it matches inside the form. Whatever the page does to make it match (an element a search renders, an attribute a script sets) is the step becoming ready", only: :step, default: nil
     argument :name, "The name of the field whose answer it shows, such as \"signup[email]\"", only: :echo
     option :blank, "What it shows while the field has no answer", only: :echo, default: nil
     option :filled, "What it shows in place of the answer once there is one, such as \"Yes\"", only: :echo, default: nil
@@ -72,8 +74,13 @@ module Lostcoords::Ui
     # dispatches lc-form-steps:change with { index, id }; the step shown dispatches
     # lc-form-steps:shown and the step left lc-form-steps:left, with the same detail.
     #
-    # A disabled step is passed over, and skip_if: disables a step while its selector matches in
-    # the form. steps.echo shows what an earlier step's field holds, as on a confirm step.
+    # The shown step carries data-current from the server, and with scripting the others stay out of
+    # sight until the controller shows them, so the form never flashes whole before it loads (without
+    # JavaScript they all show). A disabled step
+    # is passed over, and skip_if: disables a step while its selector matches in the form; the same
+    # selector in data-lc-skip-if on any element in a step hides and disables just that element.
+    # ready_if: holds Next until its selector matches. label: names a step in the stepper apart
+    # from its legend, and hint: renders before the fields. steps.echo shows what an earlier step's field holds, as on a confirm step.
     #
     #   <%= lc_form_with model: @signup do |form| %>
     #     <%= lc_form_steps id: "signup", label: "Sign-up progress", submit: "Create account" do |steps| %>
@@ -99,7 +106,7 @@ module Lostcoords::Ui
       index = opening || 0
       raise ArgumentError, "step: #{opening} is not a step of lc_form_steps, which counts them from 0 to #{count - 1}" unless (0...count).cover?(index)
 
-      indicators = steps.steps.each_with_index.map { |step, n| Parts::Stepper::Step.new(step.title, step.title, "##{id}-#{n + 1}", {}) }
+      indicators = steps.steps.each_with_index.map { |step, n| Parts::Stepper::Step.new(step.label, step.label, "##{id}-#{n + 1}", {}) }
       stepper = lc_stepper_list(indicators, index, label, { data: { lc_form_steps_target: "stepper", action: "click->lc-form-steps#jump" } })
       fieldsets = steps.steps.each_with_index.map do |step, n|
         last = n == count - 1
@@ -112,8 +119,10 @@ module Lostcoords::Ui
             (lc_button(submit, type: :submit, data: { slot: "form-steps-submit" }) if last && submit)
           ].compact)
         end
-        fieldset = lc_attributes({ id: "#{id}-#{n + 1}", tabindex: -1, data: { slot: "form-steps-step", lc_form_steps_target: "step", lc_skip_if: step.skip_if } }, step.attributes)
-        lc_fieldset(legend: step.title, hint: step.hint, **fieldset) { safe_join([ step.content, nav ].compact) }
+        step_id = "#{id}-#{n + 1}"
+        fieldset = lc_attributes({ id: step_id, tabindex: -1, aria: { describedby: ("#{step_id}-hint" if step.hint.present?) },
+          data: { slot: "form-steps-step", lc_form_steps_target: "step", current: (true if n == index), lc_skip_if: step.skip_if, lc_ready_if: step.ready_if } }, step.attributes)
+        lc_fieldset(legend: step.title, **fieldset) { safe_join([ *lc_field_messages(step_id, step.hint, []), step.content, nav ].compact) }
       end
       root = { id: id, class: "lc-form-steps", data: { slot: "form-steps", controller: "lc-form-steps", lc_form_steps_current_value: opening,
         action: "keydown->lc-form-steps#enter invalid->lc-form-steps#reveal:capture" } }

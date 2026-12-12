@@ -1,0 +1,21 @@
+<%# ready_if: holds Next until a choice is made. label: is the short name in the stepper; hint: comes before the fields; skip_if: on a fieldset leaves out the Kind question for a listed place. %>
+<%= lc_form_with url: "#", class: "w-full max-w-md" do |form| %>
+  <%= lc_form_steps id: "EXAMPLE_ID-place", label: "Place progress", submit: "Send place" do |steps| %>
+    <%= steps.step "Which place do you mean?", label: "Place", hint: "Choose one to go on.", ready_if: "[name='place[source]']:checked" do %>
+      <%= lc_radio "It is already listed", name: "place[source]", value: "listed", id: "EXAMPLE_ID-listed" %>
+      <%= lc_radio "It is a new place", name: "place[source]", value: "new", id: "EXAMPLE_ID-new" %>
+    <% end %>
+    <%= steps.step "What is the place like?", label: "Details" do %>
+      <%= lc_fieldset legend: "Kind", skip_if: "#EXAMPLE_ID-listed:checked" do %>
+        <%= lc_radio "Cafe", name: "place[kind]", value: "cafe", id: "EXAMPLE_ID-cafe", checked: true %>
+        <%= lc_radio "Library", name: "place[kind]", value: "library", id: "EXAMPLE_ID-library" %>
+      <% end %>
+      <%= lc_field label: "Note", id: "EXAMPLE_ID-note", optional: true do |field| %>
+        <%= lc_input name: "place[note]", **field %>
+      <% end %>
+    <% end %>
+    <%= steps.step "Send it" do %>
+      <%= lc_checkbox "The details are right", name: "place[ok]", id: "EXAMPLE_ID-ok", required: true %>
+    <% end %>
+  <% end %>
+<% end %>

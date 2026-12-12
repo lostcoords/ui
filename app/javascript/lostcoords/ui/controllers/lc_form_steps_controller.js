@@ -10,18 +10,25 @@ import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 //
 // A disabled step is passed over by Next, Back and the stepper, and leaves the stepper; one with
 // data-lc-skip-if is disabled while that selector matches inside the form, checked as a step
-// changes. Showing a step fills each data-lc-echo element with what the form says for the field of
+// changes. The same attribute on any other element in a step (an lc_fieldset's skip_if:) hides it
+// and disables its fields while the selector matches. A step with data-lc-ready-if holds Next, and
+// the stepper's links past it, until that selector matches inside the form, checked as the form
+// changes. The shown step carries data-current. Showing a step fills each data-lc-echo element with what the form says for the field of
 // that name. The step shown dispatches lc-form-steps:shown, and the step left lc-form-steps:left.
 export default class extends Controller {
   static targets = ["step", "stepper", "nav", "back", "next"]
   static values = { current: Number }
 
+  disabledBy = new WeakMap()
+
   connect() {
+    this.form = this.element.closest("form") ?? this.element
     const buttons = [...this.navTargets, ...this.backTargets, ...this.nextTargets]
     this.releases = [
       ...[...this.stepTargets, ...buttons].map((element) => keepThroughMorph(element, ["hidden"])),
       ...this.items.map((item) => keepThroughMorph(item, ["data-state", "hidden"])),
       ...this.links.map((link) => keepThroughMorph(link, ["aria-current"])),
+      ...this.stepTargets.map((step) => keepThroughMorph(step, ["data-current"])),
     ]
     for (const button of buttons) button.hidden = false
     this.index = undefined
@@ -34,14 +41,26 @@ export default class extends Controller {
     }
     // A failed submit's response, morphed in, marks its fields invalid; show the first of them.
     document.addEventListener("turbo:morph", this.settle)
+    // Whatever makes a step ready (a field filled, an element a search rendered) changes the form.
+    this.watch = new MutationObserver(() => this.hold())
+    this.watch.observe(this.form, { subtree: true, childList: true, attributes: true })
+    this.form.addEventListener("input", this.holder)
+    this.form.addEventListener("change", this.holder)
+    this.hold()
   }
 
   disconnect() {
     document.removeEventListener("turbo:morph", this.settle)
+    this.watch.disconnect()
+    this.form.removeEventListener("input", this.holder)
+    this.form.removeEventListener("change", this.holder)
     for (const release of this.releases) release()
   }
 
+  holder = () => this.hold()
+
   next() {
+    if (!this.ready(this.index)) return
     const field = this.firstInvalidField(this.index)
     if (field) return field.reportValidity()
     this.skip()
@@ -66,6 +85,10 @@ export default class extends Controller {
     this.skip()
     if (this.stepTargets[target].disabled) return
     for (let index = this.index; index < target; index++) {
+      if (!this.ready(index)) {
+        this.show(index, { focus: false })
+        return
+      }
       const field = this.firstInvalidField(index)
       if (field) {
         this.show(index, { focus: false })
@@ -110,7 +133,10 @@ export default class extends Controller {
     this.index = index
     this.stepTargets.forEach((step, position) => {
       if (step.hidden !== (position !== index)) step.hidden = position !== index
+      if (step.hasAttribute("data-current") !== (position === index))
+        step.toggleAttribute("data-current", position === index)
     })
+    this.hold()
     this.items.forEach((item, position) => {
       const state = position < index ? "done" : position === index ? "current" : "upcoming"
       if (item.dataset.state !== state) item.dataset.state = state
@@ -140,12 +166,16 @@ export default class extends Controller {
   // Disables each step whose data-lc-skip-if matches inside the form, and takes every disabled
   // step out of the stepper, numbering the rest.
   skip() {
-    const form = this.element.closest("form") ?? this.element
+    const form = this.form
     for (const step of this.stepTargets) {
       const selector = step.dataset.lcSkipIf
       if (!selector) continue
       const skipped = Boolean(form.querySelector(selector))
       if (step.disabled !== skipped) step.disabled = skipped
+    }
+    for (const part of this.element.querySelectorAll("[data-lc-skip-if]")) {
+      if (this.stepTargets.includes(part)) continue
+      this.skipPart(part, Boolean(form.querySelector(part.dataset.lcSkipIf)))
     }
     const items = this.items
     let number = 0
@@ -156,6 +186,41 @@ export default class extends Controller {
       number++
       const marker = item.querySelector('[data-slot="stepper-number"]')
       if (marker && marker.textContent !== String(number)) marker.textContent = number
+    })
+  }
+
+  // A part of a step passed over is hidden and its fields disabled, as a step is; the fields it
+  // disabled are the ones it enables again.
+  skipPart(part, skipped) {
+    if (part.hidden !== skipped) part.hidden = skipped
+    if (part instanceof HTMLFieldSetElement) {
+      if (part.disabled !== skipped) part.disabled = skipped
+      return
+    }
+    if (skipped) {
+      if (this.disabledBy.has(part)) return
+      const fields = [...part.querySelectorAll("input, select, textarea, button")].filter(
+        (field) => !field.disabled,
+      )
+      for (const field of fields) field.disabled = true
+      this.disabledBy.set(part, fields)
+    } else {
+      for (const field of this.disabledBy.get(part) ?? []) field.disabled = false
+      this.disabledBy.delete(part)
+    }
+  }
+
+  // Whether a step's data-lc-ready-if matches inside the form; a step with none is always ready.
+  ready(index) {
+    const selector = this.stepTargets[index].dataset.lcReadyIf
+    return !selector || Boolean(this.form.querySelector(selector))
+  }
+
+  // Next is disabled while its step isn't ready.
+  hold() {
+    this.stepTargets.forEach((step, index) => {
+      const next = step.querySelector('[data-slot="form-steps-next"]')
+      if (next && next.disabled !== !this.ready(index)) next.disabled = !this.ready(index)
     })
   }
 

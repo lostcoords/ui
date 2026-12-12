@@ -225,3 +225,80 @@ test.describe("form steps without JavaScript", () => {
     await expect(form(page).getByRole("button", { name: "Create account" })).toBeVisible()
   })
 })
+
+// The "A step that holds Next..." example: Place (ready once a choice is made, short stepper name),
+// Details (a Kind fieldset passed over for a listed place) and Send it.
+test.describe("form steps that hold Next", () => {
+  const place = (page) => page.locator("#example-3 .lc-form-steps")
+  const placeStep = (page, number) =>
+    place(page)
+      .locator("> fieldset[data-slot=form-steps-step]")
+      .nth(number - 1)
+  const next = (page, number) => placeStep(page, number).getByRole("button", { name: "Next" })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/stepper")
+  })
+
+  test("Next waits until ready_if: matches, and the stepper doesn't go past it", async ({
+    page,
+  }) => {
+    await expect(next(page, 1)).toBeDisabled()
+    await place(page)
+      .getByRole("link", { name: /Details/ })
+      .click()
+    await expect(placeStep(page, 1)).toBeVisible()
+
+    await place(page).getByLabel("It is a new place").check()
+    await expect(next(page, 1)).toBeEnabled()
+    await next(page, 1).click()
+    await expect(placeStep(page, 2)).toBeVisible()
+    await expect(placeStep(page, 2)).toHaveAttribute("data-current", "")
+    await expect(placeStep(page, 1)).not.toHaveAttribute("data-current")
+  })
+
+  test("the stepper names the step by label: and the legend by its title", async ({ page }) => {
+    await expect(place(page).locator("[data-slot=stepper-title]").first()).toHaveText("Place")
+    await expect(placeStep(page, 1).locator("legend").first()).toHaveText(
+      "Which place do you mean?",
+    )
+  })
+
+  test("a fieldset's skip_if: hides and disables it while it matches", async ({ page }) => {
+    await place(page).getByLabel("It is already listed").check()
+    await next(page, 1).click()
+    const kind = place(page).locator("fieldset[data-lc-skip-if]")
+    await expect(kind).toBeHidden()
+    await expect(kind).toHaveAttribute("disabled")
+
+    await placeStep(page, 2).getByRole("button", { name: "Back" }).click()
+    await place(page).getByLabel("It is a new place").check()
+    await next(page, 1).click()
+    await expect(kind).toBeVisible()
+    await expect(kind).not.toHaveAttribute("disabled")
+  })
+
+  test("data-lc-skip-if on any element hides it and disables only the fields it disabled", async ({
+    page,
+  }) => {
+    await place(page).getByLabel("It is a new place").check()
+    await next(page, 1).click()
+    await placeStep(page, 2).evaluate((step) => {
+      step.insertAdjacentHTML(
+        "afterbegin",
+        '<div id="skipped" data-lc-skip-if="#example-3-listed:checked"><input name="a"><input name="b" disabled></div>',
+      )
+    })
+    await placeStep(page, 2).getByRole("button", { name: "Back" }).click()
+    await place(page).getByLabel("It is already listed").check()
+    await next(page, 1).click()
+    await expect(page.locator("#skipped")).toBeHidden()
+    await expect(page.locator("#skipped input[name=a]")).toBeDisabled()
+
+    await placeStep(page, 2).getByRole("button", { name: "Back" }).click()
+    await place(page).getByLabel("It is a new place").check()
+    await next(page, 1).click()
+    await expect(page.locator("#skipped input[name=a]")).toBeEnabled()
+    await expect(page.locator("#skipped input[name=b]")).toBeDisabled()
+  })
+})

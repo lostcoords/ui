@@ -357,7 +357,8 @@ module Showcase
       Section.new(:stepper, "Stepper", "Where a person is in a sequence of steps, and a form split into steps that checks each one before the next.", [
         Example.new(:stepper, "Steps done, current and upcoming", :panel),
         Example.new(:form_steps, "A form in steps", :panel),
-        Example.new(:form_steps_skip, "A step passed over, and the answers echoed", :panel)
+        Example.new(:form_steps_skip, "A step passed over, and the answers echoed", :panel),
+        Example.new(:form_steps_ready, "A step that holds Next, a short stepper name and a fieldset passed over", :panel)
       ], %i[lc_stepper lc_form_steps]),
       Section.new(:reorder, "Reorder", "A list put in order by dragging a row's handle or from the keyboard, sent as the form's hidden fields.", [
         Example.new(:reorder, "Drag a handle, or move from the keyboard", :panel),
