@@ -937,9 +937,9 @@ const reorderStatus = (page, example, text) =>
 const carouselStatus = (page, text) =>
   page.locator("#example-0 [data-slot=carousel-status]").getByText(text)
 const formStep = (page, index) =>
-  page.locator("#example-1 .lc-form-steps > fieldset[data-slot=form-step]").nth(index)
+  page.locator("#example-1 .lc-form-steps > fieldset[data-slot=form-steps-step]").nth(index)
 const orderStep = (page, index) =>
-  page.locator("#example-2 .lc-form-steps > fieldset[data-slot=form-step]").nth(index)
+  page.locator("#example-2 .lc-form-steps > fieldset[data-slot=form-steps-step]").nth(index)
 const savedOnChange = (page) => page.locator('form[data-lc-autosubmit="change"]')
 const renameDialog = (page) => page.getByRole("dialog", { name: "Rename project" })
 const cropStage = (page, example = 0) =>

@@ -18,7 +18,7 @@
 // next press; a source: field is focused and selected instead, and other source text selected.
 // `import "lostcoords/ui"` calls delegateCopy; calling it again does nothing.
 
-const ROOT = '[data-slot="copy-button"]'
+const ROOT = '[data-slot="copy"]'
 const FALLBACK = '[data-slot="copy-fallback"]'
 
 // Per copy button, only once it has been pressed: the write in flight and the pending reset.

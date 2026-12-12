@@ -126,5 +126,18 @@ module Lostcoords::Ui
         (component.options + component.arguments_for).each { |declared| assert declared.doc.present?, "#{component}##{declared.name} has no doc" }
       end
     end
+
+    # A slot is its component's name, its lc- class without the prefix (lc_copy_button's is copy),
+    # or, for a component with no class of its own, its helper's (lc_toggle_group's is toggle-group),
+    # then the part: list-item-title, nav-list-link.
+    test "every slot is its component's name, or that name and a part" do
+      (Component.all - [ @sample ]).each do |component|
+        blocks = component.surface[:classes].reject { it.include?("--") }.map { it.delete_prefix("lc-") }
+        names = blocks.presence || component.helpers.map { it.to_s.delete_prefix("lc_").tr("_", "-") }
+        component.surface[:slots].each do |slot|
+          assert names.any? { slot == it || slot.start_with?("#{it}-") }, "#{component}'s slot #{slot} starts with none of #{names.join(', ')}"
+        end
+      end
+    end
   end
 end

@@ -9,12 +9,12 @@ test.describe("hotkeys", () => {
   const dialog = (page) => page.locator("dialog#lc-hotkeys")
   const rows = (page) =>
     dialog(page)
-      .locator("[data-slot=hotkeys-row]")
+      .locator("[data-slot=hotkeys-dialog-row]")
       .evaluateAll((rows) =>
         rows.map((row) => [
-          row.closest("[data-slot=hotkeys-group]").querySelector("h3")?.textContent ?? "",
+          row.closest("[data-slot=hotkeys-dialog-group]").querySelector("h3")?.textContent ?? "",
           row.querySelector("dt").textContent,
-          [...row.querySelectorAll("[data-slot=hotkeys-combo]")]
+          [...row.querySelectorAll("[data-slot=hotkeys-dialog-combo]")]
             .map((combo) => [...combo.children].map((key) => key.textContent).join("+"))
             .join(" "),
         ]),
@@ -192,7 +192,7 @@ test.describe("hotkeys", () => {
         other.id = "other-dialog"
         other.removeAttribute("aria-labelledby")
         other.setAttribute("aria-label", "Other")
-        other.querySelector("[data-slot=hotkeys-groups]").remove()
+        other.querySelector("[data-slot=hotkeys-dialog-groups]").remove()
         document.body.append(host)
       })
       const other = page.locator("dialog#other-dialog")
@@ -290,7 +290,7 @@ test.describe("hotkeys", () => {
     )
     // The ungrouped come first, then each group in the order it first appears.
     expect([...new Set(listed.map(([group]) => group))]).toEqual(["", "Format", "Go to"])
-    await expect(dialog(page).locator("[data-slot=hotkeys-keys]").first()).toBeVisible()
+    await expect(dialog(page).locator("[data-slot=hotkeys-dialog-keys]").first()).toBeVisible()
     await expect(dialog(page).getByText("then", { exact: false }).first()).toBeAttached()
 
     // Hotkeys behind the dialog are out of reach while it is open.

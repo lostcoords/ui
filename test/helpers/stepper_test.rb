@@ -49,7 +49,7 @@ module Lostcoords::Ui
     test "form steps are fieldsets under a stepper whose links name them, all shown until the controller connects" do
       html = form_steps(submit: "Create account")
       root = html.at_css("div#signup.lc-form-steps[data-controller=lc-form-steps]")
-      fieldsets = root.css("> fieldset[data-slot=form-step]")
+      fieldsets = root.css("> fieldset[data-slot=form-steps-step]")
 
       assert_includes root["data-action"], "invalid->lc-form-steps#reveal:capture"
       assert_equal %w[signup-1 signup-2 signup-3], fieldsets.map { |fieldset| fieldset["id"] }

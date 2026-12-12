@@ -3,7 +3,7 @@ require_relative "dialog_helper"
 module Lostcoords::Ui
   module HotkeysDialog
     extend Component
-    component slots: %w[hotkeys-combo hotkeys-group hotkeys-group-title hotkeys-groups hotkeys-key hotkeys-keys hotkeys-list hotkeys-name hotkeys-or hotkeys-row],
+    component slots: %w[hotkeys-dialog-combo hotkeys-dialog-group hotkeys-dialog-group-title hotkeys-dialog-groups hotkeys-dialog-key hotkeys-dialog-keys hotkeys-dialog-list hotkeys-dialog-name hotkeys-dialog-or hotkeys-dialog-row],
       attributes: %w[data-lc-hotkey data-lc-hotkey-fields data-lc-hotkey-group data-lc-hotkeys-open data-lc-hotkeys-or data-lc-hotkeys-then], events: %w[lc-hotkey:fire]
     element :dialog
     ID = "lc-hotkeys"
@@ -24,7 +24,7 @@ module Lostcoords::Ui
       HotkeysDialog.parse(options) => [ { title: }, attributes ]
       defaults = { data: { lc_hotkeys_then: lc_t("lostcoords.ui.hotkeys.then"), lc_hotkeys_or: lc_t("lostcoords.ui.hotkeys.or") } }
       lc_dialog(id: HotkeysDialog::ID, title: title, trigger: false, **lc_attributes(defaults, attributes)) do
-        tag.div(data: { slot: "hotkeys-groups" })
+        tag.div(data: { slot: "hotkeys-dialog-groups" })
       end
     end
   end

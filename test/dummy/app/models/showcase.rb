@@ -100,7 +100,7 @@ module Showcase
       ], %i[lc_avatar lc_avatar_stack lc_avatar_badge]),
       Section.new(:icon_badge, "Icon badge", "A small container for a symbol.", [
         Example.new(:icon_badge, "Shapes and sizes", :panel),
-        Example.new(:icon_badge_circle, "Round icons and tones", :panel)
+        Example.new(:icon_badge_round, "Round icons and tones", :panel)
       ]),
       Section.new(:card, "Card", "Surfaces for related content.", [
         Example.new(:card, "Default", :bare),

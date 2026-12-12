@@ -5,7 +5,7 @@ import { expect, test, visit } from "./support.js"
 const form = (page) => page.locator("#example-1 .lc-form-steps")
 const step = (page, number) =>
   form(page)
-    .locator(`> fieldset[data-slot=form-step]`)
+    .locator(`> fieldset[data-slot=form-steps-step]`)
     .nth(number - 1)
 const states = (page) =>
   form(page)
@@ -125,7 +125,7 @@ test.describe("form steps that skip and echo", () => {
   const order = (page) => page.locator("#example-2 .lc-form-steps")
   const orderStep = (page, number) =>
     order(page)
-      .locator("> fieldset[data-slot=form-step]")
+      .locator("> fieldset[data-slot=form-steps-step]")
       .nth(number - 1)
   const numbers = (page) =>
     order(page).locator("ol.lc-stepper > li:visible [data-slot=stepper-number]").allTextContents()

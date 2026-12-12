@@ -54,7 +54,9 @@ test.describe("emoji picker focus", () => {
     page,
   }) => {
     await openByMouse(page)
-    await expect(page.locator("[data-slot=picker-body] button[data-emoji]").first()).toBeVisible()
+    await expect(
+      page.locator("[data-slot=picker-panel-body] button[data-emoji]").first(),
+    ).toBeVisible()
     const options = await openPanel(page)
       .locator("[role=listbox]")
       .evaluate((listbox) => {
@@ -165,7 +167,7 @@ test.describe("emoji picker focus", () => {
     page,
   }) => {
     await openByMouse(page)
-    const body = openPanel(page).locator("[data-slot=picker-body]")
+    const body = openPanel(page).locator("[data-slot=picker-panel-body]")
     await expect(body.locator("[data-picker-catalog] button").first()).toBeVisible()
     for (const key of ["flags", "people_body", "symbols", "smileys_emotion"]) {
       await openPanel(page).locator(`nav a[data-target-section=${key}]`).click()
@@ -242,7 +244,7 @@ test.describe("emoji picker focus", () => {
     test("scrolling the emoji to the last category brings its tab into view", async ({ page }) => {
       await expect(openPanel(page).locator("[data-section=flags]")).toBeAttached()
       await openPanel(page)
-        .locator("[data-slot=picker-body]")
+        .locator("[data-slot=picker-panel-body]")
         .evaluate((body) => {
           body.scrollTop = body.scrollHeight
         })
@@ -341,7 +343,7 @@ test.describe("emoji picker keyboard", () => {
     await move(page, "ArrowRight")
     await move(page, "ArrowDown")
     const stops = await page
-      .locator("[data-slot=picker-body] button[data-emoji]")
+      .locator("[data-slot=picker-panel-body] button[data-emoji]")
       .evaluateAll((buttons) => buttons.filter((button) => button.tabIndex === 0).length)
     expect(stops).toBe(1)
   })
@@ -352,7 +354,7 @@ test.describe("emoji picker keyboard", () => {
     await page.evaluate(() => {
       window.tabindexWrites = []
       new MutationObserver((records) => window.tabindexWrites.push(...records)).observe(
-        document.querySelector("[data-slot=picker-body]"),
+        document.querySelector("[data-slot=picker-panel-body]"),
         { attributeFilter: ["tabindex"], subtree: true },
       )
     })

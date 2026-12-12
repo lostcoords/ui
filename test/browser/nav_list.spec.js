@@ -90,7 +90,7 @@ test.describe("nav list layouts", () => {
       .poll(() =>
         page.evaluate((selector) => {
           const nav = document.querySelector(selector)
-          const mark = nav.querySelector("[data-slot=nav-indicator]")
+          const mark = nav.querySelector("[data-slot=nav-list-indicator]")
           const current = nav.querySelector("[aria-current=page]").getBoundingClientRect()
           if (!(CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all")))
             return getComputedStyle(mark).display === "none"
@@ -175,7 +175,7 @@ test.describe("nav list layouts", () => {
     const nav = page.locator("#no-current")
     const shown = () =>
       nav.evaluate(
-        (nav) => getComputedStyle(nav.querySelector("[data-slot=nav-indicator]")).display,
+        (nav) => getComputedStyle(nav.querySelector("[data-slot=nav-list-indicator]")).display,
       )
     await expect(nav).not.toHaveAttribute("data-lc-current")
     expect(await shown()).toBe("none")

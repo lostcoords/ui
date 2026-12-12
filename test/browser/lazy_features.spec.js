@@ -155,7 +155,7 @@ test("a copy button a stream appends copies on its first click, whatever else is
 }) => {
   await visit(page, "components/copy_button")
   const copyButton = await page
-    .locator("[data-example-preview] [data-slot=copy-button]")
+    .locator("[data-example-preview] [data-slot=copy]")
     .first()
     .evaluate((root) => root.outerHTML)
   await page.evaluate(() => {
@@ -173,7 +173,7 @@ test("a copy button a stream appends copies on its first click, whatever else is
   await page.locator("#streamed-copy button").first().click()
 
   await expect.poll(() => page.evaluate(() => window.copied.length)).toBe(1)
-  await expect(page.locator("#streamed-copy [data-slot=copy-button]")).toHaveAttribute(
+  await expect(page.locator("#streamed-copy [data-slot=copy]")).toHaveAttribute(
     "data-state",
     "copied",
   )

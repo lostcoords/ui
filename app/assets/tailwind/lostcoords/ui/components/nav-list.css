@@ -32,7 +32,7 @@
   :root[data-lc-keyboard-open] & { display: none; }
 
   /* The glass is a layer behind the links, not the nav itself: the nav carries the indicator. */
-  & > [data-slot="nav-glass"] {
+  & > [data-slot="nav-list-glass"] {
     display: block;
     position: absolute;
     inset: 0;
@@ -53,9 +53,9 @@
 
   /* The links are the grid's items, so a wrapped label grows every cell, and a hidden link leaves
      no cell. */
-  & [data-slot="nav-item"] { display: contents; }
+  & [data-slot="nav-list-item"] { display: contents; }
 
-  & [data-slot="nav-link"] {
+  & [data-slot="nav-list-link"] {
     flex-direction: column;
     justify-content: center;
     gap: calc(var(--spacing) * 0.5);
@@ -86,7 +86,7 @@
 
   }
 
-  & > [data-slot="nav-indicator"] {
+  & > [data-slot="nav-list-indicator"] {
     border-radius: --theme(--radius-pill inline);
     corner-shape: round;
     background: var(--lc-nav-dock-indicator, var(--lc-nav-indicator, var(--accent)));
@@ -126,7 +126,7 @@
     @variant dark { --_lc-nav-current-ink: var(--primary); }
 
     /* A docked list's glass shows only while it is the dock. */
-    & > [data-slot="nav-glass"] { display: none; }
+    & > [data-slot="nav-list-glass"] { display: none; }
 
     & ul {
       display: flex;
@@ -137,7 +137,7 @@
       list-style: none;
     }
 
-    & [data-slot="nav-link"] {
+    & [data-slot="nav-list-link"] {
       position: relative;
       display: flex;
       align-items: center;
@@ -175,14 +175,14 @@
       }
     }
 
-    & [data-slot="nav-count"] {
+    & [data-slot="nav-list-count"] {
       color: var(--muted-foreground);
       font-weight: 400;
       font-variant-numeric: tabular-nums;
     }
 
     /* One mark for the whole list, under the links (anchor positioning, below). */
-    & > [data-slot="nav-indicator"] {
+    & > [data-slot="nav-list-indicator"] {
       display: none;
       position: absolute;
       border-radius: --theme(--radius-xl inline);
@@ -196,14 +196,14 @@
 
     /* Squircles, except in a dock, whose links are pills. */
     @supports (corner-shape: squircle) {
-      & [data-slot="nav-link"], & [data-slot="nav-indicator"] {
+      & [data-slot="nav-list-link"], & [data-slot="nav-list-indicator"] {
         --_lc-squircle: 1.333;
 
         corner-shape: squircle;
       }
     }
 
-    & [data-slot="nav-group"] {
+    & [data-slot="nav-list-group"] {
       display: flex;
       flex-direction: column;
       gap: --theme(--spacing-tight inline);
@@ -211,7 +211,7 @@
       &:not(:first-child) { padding-block-start: --theme(--spacing-section inline); }
     }
 
-    & [data-slot="nav-group-title"] {
+    & [data-slot="nav-list-group-title"] {
       padding: 0 --spacing(3) --theme(--spacing-tight inline);
       color: var(--foreground);
 
@@ -249,7 +249,7 @@
       min-inline-size: 100%;
     }
 
-    & [data-slot="nav-link"] {
+    & [data-slot="nav-list-link"] {
       flex-shrink: 0;
       justify-content: center;
       white-space: nowrap;
@@ -264,7 +264,7 @@
 
     & > ul { gap: 0; }
 
-    & [data-slot="nav-link"] {
+    & [data-slot="nav-list-link"] {
       gap: --theme(--spacing-tight inline);
       padding: --theme(--spacing-content inline);
       border-radius: 0;
@@ -284,7 +284,7 @@
       }
     }
 
-    & > [data-slot="nav-indicator"] {
+    & > [data-slot="nav-list-indicator"] {
       border-radius: 0;
       background: transparent;
 
@@ -302,9 +302,9 @@
 
     /* Forced-colors mode drops backgrounds, so the bar is drawn in the highlight colour. */
     @media (forced-colors: active) {
-      & [data-slot="nav-link"][aria-current="page"] { text-decoration: none; }
+      & [data-slot="nav-list-link"][aria-current="page"] { text-decoration: none; }
 
-      & [data-slot="nav-link"][aria-current="page"]::after, & > [data-slot="nav-indicator"]::after { @apply lc-selected-mark; }
+      & [data-slot="nav-list-link"][aria-current="page"]::after, & > [data-slot="nav-list-indicator"]::after { @apply lc-selected-mark; }
     }
   }
 
@@ -317,22 +317,22 @@
     .lc-nav-list {
       anchor-scope: --_lc-nav-current;
 
-      & [data-slot="nav-link"][aria-current="page"] { anchor-name: --_lc-nav-current; }
+      & [data-slot="nav-list-link"][aria-current="page"] { anchor-name: --_lc-nav-current; }
     }
 
     /* :where() keeps each rule as specific as it was before the list said so. */
-    .lc-nav-list:where([data-lc-current]) [data-slot="nav-link"][aria-current="page"] {
+    .lc-nav-list:where([data-lc-current]) [data-slot="nav-list-link"][aria-current="page"] {
       background: transparent;
       box-shadow: none;
     }
 
-    .lc-nav-list[data-lc-current] > [data-slot="nav-indicator"] {
+    .lc-nav-list[data-lc-current] > [data-slot="nav-list-indicator"] {
       display: block;
       position-anchor: --_lc-nav-current;
       inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
     }
 
-    .lc-nav-list--underline:where([data-lc-current]) [data-slot="nav-link"][aria-current="page"]::after { content: none; }
+    .lc-nav-list--underline:where([data-lc-current]) [data-slot="nav-list-link"][aria-current="page"]::after { content: none; }
   }
 
   .lc-nav-list--dock { @apply lc-nav-dock; }

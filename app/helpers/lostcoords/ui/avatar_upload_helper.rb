@@ -7,7 +7,7 @@ require_relative "menu_helper"
 module Lostcoords::Ui
   module AvatarUpload
     extend Component
-    component classes: %w[lc-avatar-upload], slots: %w[avatar-upload avatar-upload-actions avatar-upload-avatar avatar-upload-badge avatar-upload-choose avatar-upload-hint avatar-upload-image avatar-upload-menu avatar-upload-message avatar-upload-remove avatar-upload-rotate avatar-upload-stage avatar-upload-zoom],
+    component classes: %w[lc-avatar-upload], slots: %w[avatar-upload avatar-upload-actions avatar-upload-avatar avatar-upload-choose avatar-upload-hint avatar-upload-icon avatar-upload-image avatar-upload-menu avatar-upload-message avatar-upload-remove avatar-upload-rotate avatar-upload-stage avatar-upload-zoom],
       attributes: %w[data-lc-avatar-color data-lc-avatar-ink], controllers: %w[lc-avatar-upload], events: %w[lc-avatar-upload:change lc-avatar-upload:initials]
     element :div
     argument :block, "The avatar in place of the kit's, such as a colour picker's button around an lc_avatar; blank, the kit renders its own"
@@ -123,7 +123,7 @@ module Lostcoords::Ui
             ])
           end
         end
-        badge = lc_avatar_badge("camera", label: label, as: :label, for: base, data: { slot: "avatar-upload-badge" })
+        badge = lc_avatar_badge("camera", label: label, as: :label, for: base, data: { slot: "avatar-upload-icon" })
         tag.div(data: { slot: "avatar-upload-avatar", lc_avatar_upload_target: "avatar" }) do
           safe_join([ avatar, menu, badge, input, (tag.span(removal, hidden: true, data: { slot: "avatar-upload-remove" }) if removal) ].compact)
         end

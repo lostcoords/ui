@@ -184,7 +184,7 @@ module Lostcoords::Ui
         "a current link and an open button in main" => <<~JS
           () => {
             const node = document.createElement("div")
-            node.innerHTML = '<a href="#probe" data-slot="nav-link" aria-current="page">Probe</a><button type="button" data-slot="button" aria-expanded="true">Probe</button>'
+            node.innerHTML = '<a href="#probe" data-slot="nav-list-link" aria-current="page">Probe</a><button type="button" data-slot="button" aria-expanded="true">Probe</button>'
             ;(document.querySelector("main") ?? document.body).append(node)
             getComputedStyle(node.lastChild).color
             node.remove()

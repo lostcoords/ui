@@ -93,7 +93,7 @@ module Lostcoords::Ui
 
         handle = list.handle_for(item.title, index)
         if horizontal
-          chip = tag.div(safe_join([ handle, tag.span(item.title, data: { slot: "list-title" }), item.content ].compact), data: { slot: "reorder-chip" })
+          chip = tag.div(safe_join([ handle, tag.span(item.title, data: { slot: "list-item-title" }), item.content ].compact), data: { slot: "reorder-chip" })
           return safe_join([ chip, value ].compact)
         end
 

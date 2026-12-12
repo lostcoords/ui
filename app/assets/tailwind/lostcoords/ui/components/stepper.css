@@ -126,7 +126,7 @@
     gap: --theme(--spacing-content inline);
     min-inline-size: 0;
 
-    & > [data-slot="form-step"] {
+    & > [data-slot="form-steps-step"] {
       &:focus { outline: none; }
       &[hidden] { display: none; }
     }

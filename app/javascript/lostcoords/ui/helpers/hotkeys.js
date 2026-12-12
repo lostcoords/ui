@@ -186,17 +186,17 @@ function element(tag, slot, text) {
 }
 
 function keysFor(sequences, words) {
-  const keys = element("dd", "hotkeys-keys")
+  const keys = element("dd", "hotkeys-dialog-keys")
   sequences.forEach((sequence, alternative) => {
-    if (alternative > 0) keys.append(element("span", "hotkeys-or", words.or))
+    if (alternative > 0) keys.append(element("span", "hotkeys-dialog-or", words.or))
     sequence.forEach((combo, step) => {
       if (step > 0) {
         const then = element("span", null, ` ${words.next} `)
         then.className = "lc-sr-only"
         keys.append(then)
       }
-      const kbd = element("kbd", "hotkeys-combo")
-      for (const name of comboLabels(combo)) kbd.append(element("kbd", "hotkeys-key", name))
+      const kbd = element("kbd", "hotkeys-dialog-combo")
+      for (const name of comboLabels(combo)) kbd.append(element("kbd", "hotkeys-dialog-key", name))
       keys.append(kbd)
     })
   })
@@ -206,18 +206,18 @@ function keysFor(sequences, words) {
 function fill(dialog, groups) {
   const words = { next: dialog.dataset.lcHotkeysThen, or: dialog.dataset.lcHotkeysOr }
   const sections = groups.map(([title, rows]) => {
-    const section = element("section", "hotkeys-group")
-    if (title) section.append(element("h3", "hotkeys-group-title", title))
-    const list = element("dl", "hotkeys-list")
+    const section = element("section", "hotkeys-dialog-group")
+    if (title) section.append(element("h3", "hotkeys-dialog-group-title", title))
+    const list = element("dl", "hotkeys-dialog-list")
     for (const { name, sequences } of rows.values()) {
-      const row = element("div", "hotkeys-row")
-      row.append(element("dt", "hotkeys-name", name), keysFor(sequences, words))
+      const row = element("div", "hotkeys-dialog-row")
+      row.append(element("dt", "hotkeys-dialog-name", name), keysFor(sequences, words))
       list.append(row)
     }
     section.append(list)
     return section
   })
-  dialog.querySelector("[data-slot=hotkeys-groups]").replaceChildren(...sections)
+  dialog.querySelector("[data-slot=hotkeys-dialog-groups]").replaceChildren(...sections)
 }
 
 // Opens lc_hotkeys_dialog, listing the shortcuts a person can use now, grouped by the

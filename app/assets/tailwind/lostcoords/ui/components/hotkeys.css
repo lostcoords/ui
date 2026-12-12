@@ -1,31 +1,31 @@
 @layer components.lc {
   /* lc_hotkeys_dialog: the shortcuts by group, each a row of its name and its keys. The rows are
      filled in as the dialog opens. */
-  [data-slot="hotkeys-groups"] {
+  [data-slot="hotkeys-dialog-groups"] {
     display: flex;
     flex-direction: column;
     gap: --theme(--spacing-content inline);
   }
 
-  [data-slot="hotkeys-group"] {
+  [data-slot="hotkeys-dialog-group"] {
     display: flex;
     flex-direction: column;
   }
 
-  [data-slot="hotkeys-group-title"] {
+  [data-slot="hotkeys-dialog-group-title"] {
     margin-block: 0 --theme(--spacing-tight inline);
     color: var(--muted-foreground);
 
     @apply text-label;
   }
 
-  [data-slot="hotkeys-list"] {
+  [data-slot="hotkeys-dialog-list"] {
     display: flex;
     flex-direction: column;
     margin: 0;
   }
 
-  [data-slot="hotkeys-row"] {
+  [data-slot="hotkeys-dialog-row"] {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -34,11 +34,11 @@
     border-block-end: var(--lc-hairline) solid var(--border);
   }
 
-  [data-slot="hotkeys-row"]:last-child { border-block-end: 0; }
+  [data-slot="hotkeys-dialog-row"]:last-child { border-block-end: 0; }
 
-  [data-slot="hotkeys-name"] { min-inline-size: 0; }
+  [data-slot="hotkeys-dialog-name"] { min-inline-size: 0; }
 
-  [data-slot="hotkeys-keys"] {
+  [data-slot="hotkeys-dialog-keys"] {
     display: flex;
     flex-shrink: 0;
     flex-wrap: wrap;
@@ -48,14 +48,14 @@
     margin: 0;
   }
 
-  [data-slot="hotkeys-combo"] {
+  [data-slot="hotkeys-dialog-combo"] {
     display: inline-flex;
     gap: --spacing(0.5);
     font: inherit;
   }
 
   /* One key, as lc_kbd will draw it. */
-  [data-slot="hotkeys-key"] {
+  [data-slot="hotkeys-dialog-key"] {
     min-inline-size: --spacing(6);
     padding-inline: --spacing(1.5);
     border: var(--lc-hairline) solid var(--border);
@@ -68,7 +68,7 @@
     @apply text-caption;
   }
 
-  [data-slot="hotkeys-or"] {
+  [data-slot="hotkeys-dialog-or"] {
     color: var(--muted-foreground);
 
     @apply text-caption;

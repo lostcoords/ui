@@ -53,7 +53,7 @@
   :root:active-view-transition .lc-app-header { view-transition-name: var(--_lc-transition-name, none); }
   :root:active-view-transition .lc-dock { view-transition-name: var(--_lc-transition-name, none); }
   :root:active-view-transition .lc-nav-list { view-transition-name: var(--_lc-transition-name, none); }
-  :root:active-view-transition .lc-nav-list > [data-slot="nav-indicator"] { view-transition-name: var(--_lc-nav-indicator-transition-name, none); }
+  :root:active-view-transition .lc-nav-list > [data-slot="nav-list-indicator"] { view-transition-name: var(--_lc-nav-indicator-transition-name, none); }
 }
 
 /* A panel tied to a trigger on the page (helpers/place) scrolls with the page but stays in the top

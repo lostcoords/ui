@@ -182,7 +182,7 @@ test.describe("Turbo morphs", () => {
     const nav = page.locator('main [data-example-preview] [data-controller~="lc-nav"]').first()
     const placed = () =>
       nav.evaluate((element) => {
-        const box = element.querySelector("[data-slot=nav-indicator]").getBoundingClientRect()
+        const box = element.querySelector("[data-slot=nav-list-indicator]").getBoundingClientRect()
         return {
           at: [box.left, box.top, box.width, box.height].map(Math.round),
           initial: element.querySelectorAll("[data-lc-nav-initial]").length,

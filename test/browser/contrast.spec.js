@@ -72,7 +72,7 @@ test.describe("contrast floors", () => {
     if (kind === "nav") {
       const nav = stage.querySelector(".lc-nav-list")
       const current = nav.querySelector('[aria-current="page"]')
-      const indicator = nav.querySelector('[data-slot="nav-indicator"]')
+      const indicator = nav.querySelector('[data-slot="nav-list-indicator"]')
       const placed = getComputedStyle(indicator).display !== "none"
       const fill = paint(behind, getComputedStyle(placed ? indicator : current).backgroundColor)
       return [

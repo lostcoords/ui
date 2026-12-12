@@ -13,7 +13,7 @@ module Lostcoords::Ui
       assert_equal "lc-hotkeys-title", dialog["aria-labelledby"]
       assert_equal "", dialog.at_css("[data-slot=dialog-dismiss]")["data-lc-dialog-close"]
       assert_equal [ "then", "or" ], [ dialog["data-lc-hotkeys-then"], dialog["data-lc-hotkeys-or"] ]
-      assert dialog.at_css("[data-slot=dialog-body] > [data-slot=hotkeys-groups]:empty")
+      assert dialog.at_css("[data-slot=dialog-body] > [data-slot=hotkeys-dialog-groups]:empty")
     end
 
     test "the hotkeys dialog speaks the page's language and takes a title of its own" do

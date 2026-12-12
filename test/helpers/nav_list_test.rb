@@ -11,15 +11,15 @@ module Lostcoords::Ui
         <% end %>
       ERB
       nav = html.at_css("nav#settings[data-slot=nav-list]")
-      general, members, billing = nav.css("> ul[role=list] > li[data-slot=nav-item] > a[data-slot=nav-link]")
+      general, members, billing = nav.css("> ul[role=list] > li[data-slot=nav-list-item] > a[data-slot=nav-list-link]")
 
       assert_equal %w[lc-nav-list lc-nav-list--fill w-60], nav["class"].split
       assert_equal %w[Settings lc-nav], [ nav["aria-label"], nav["data-controller"] ]
-      assert_equal [ "true", nil ], nav.at_css("> span[data-slot=nav-indicator]").then { |mark| [ mark["aria-hidden"], mark["data-lc-nav-target"] ] }
+      assert_equal [ "true", nil ], nav.at_css("> span[data-slot=nav-list-indicator]").then { |mark| [ mark["aria-hidden"], mark["data-lc-nav-target"] ] }
       assert_equal %w[/general page link lc-nav#select], [ general["href"], general["aria-current"], general["data-lc-nav-target"], general["data-action"] ]
-      assert_equal "General", general.at_css("svg[aria-hidden=true] + span[data-slot=nav-label]").text
+      assert_equal "General", general.at_css("svg[aria-hidden=true] + span[data-slot=nav-list-label]").text
       assert_nil members["aria-current"]
-      assert_equal %w[max-sm:hidden advance 12], [ members["class"], members["data-turbo-action"], members.at_css("[data-slot=nav-count]").text ]
+      assert_equal %w[max-sm:hidden advance 12], [ members["class"], members["data-turbo-action"], members.at_css("[data-slot=nav-list-count]").text ]
       assert_equal "Billing", billing.at_css("b").text
     end
 
@@ -34,10 +34,10 @@ module Lostcoords::Ui
     end
 
     test "groups title a list of links in a column" do
-      group = render('<%= lc_nav_list(label: "Docs") do |nav| %><%= nav.group "Account", class: "mt-2" do %><%= nav.link "Profile", "/profile", current: false %><% end %><% end %>').at_css("li[data-slot=nav-group]")
+      group = render('<%= lc_nav_list(label: "Docs") do |nav| %><%= nav.group "Account", class: "mt-2" do %><%= nav.link "Profile", "/profile", current: false %><% end %><% end %>').at_css("li[data-slot=nav-list-group]")
 
       assert_equal "mt-2", group["class"]
-      assert_equal %w[Account true], group.at_css("> span[data-slot=nav-group-title]").then { |title| [ title.text, title["aria-hidden"] ] }
+      assert_equal %w[Account true], group.at_css("> span[data-slot=nav-list-group-title]").then { |title| [ title.text, title["aria-hidden"] ] }
       assert_equal "Account", group.at_css("> ul[role=list]")["aria-label"]
       assert_equal "/profile", group.at_css("ul a")["href"]
     end
@@ -54,9 +54,9 @@ module Lostcoords::Ui
       docked = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal, dock: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
       plain = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal) { |nav| nav.link("All", "/all") }).at_css("nav")
 
-      assert_equal "lc-glass lc-glass--panel lc-glass--thick", docked.at_css("> span[data-slot=nav-glass][aria-hidden=true]")["class"]
+      assert_equal "lc-glass lc-glass--panel lc-glass--thick", docked.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
       assert_equal "--_lc-transition-name: group-tabs; --_lc-nav-indicator-transition-name: group-tabs-indicator", docked["style"]
-      assert_nil plain.at_css("[data-slot=nav-glass]")
+      assert_nil plain.at_css("[data-slot=nav-list-glass]")
       assert_nil plain["style"]
     end
 

@@ -71,7 +71,7 @@ module Lostcoords::Ui
       root = fragment(view.lc_avatar_upload(name: "user[avatar]", person: "Mia", src: "/mia.webp", trigger: :icon, remove: "user[remove_avatar]", remove_confirm: "Remove it?")).at_css(".lc-avatar-upload")
       avatar = root.at_css("[data-slot=avatar-upload-avatar][data-lc-avatar-upload-target=avatar]")
       menu = avatar.at_css("[data-slot=avatar-upload-menu]")
-      badge = avatar.at_css("label[data-slot=avatar-upload-badge]")
+      badge = avatar.at_css("label[data-slot=avatar-upload-icon]")
 
       assert_nil root.at_css("[data-slot=avatar-upload-actions]")
       assert_equal "Remove it?", root["data-lc-avatar-upload-remove-confirm-value"]
@@ -94,7 +94,7 @@ module Lostcoords::Ui
 
     test "without remove: the badge only picks, and trigger: false leaves the picking to the caller" do
       badge = fragment(view.lc_avatar_upload(name: "photo", trigger: :icon)).at_css(".lc-avatar-upload")
-      assert badge.at_css("label[data-slot=avatar-upload-badge]")
+      assert badge.at_css("label[data-slot=avatar-upload-icon]")
       assert_nil badge.at_css("[data-slot=avatar-upload-menu]")
 
       bare = fragment(view.lc_avatar_upload(name: "photo", label: "New photo", trigger: false)).at_css(".lc-avatar-upload")
@@ -136,7 +136,7 @@ module Lostcoords::Ui
       input = html.at_css("input[type=file]")
 
       assert_equal [ nil, nil, nil ], [ input["trigger"], input["color"], input["rotate"] ]
-      assert html.at_css("label[data-slot=avatar-upload-badge]")
+      assert html.at_css("label[data-slot=avatar-upload-icon]")
       assert_equal "Own", html.at_css("[data-slot=avatar]")["aria-label"]
     end
 

@@ -480,7 +480,7 @@ export default class extends Controller {
   refocus() {
     const active = document.activeElement
     const shown = (element) => element?.getClientRects().length > 0
-    const badge = this.avatarTarget.querySelector("[data-slot=avatar-upload-badge]")
+    const badge = this.avatarTarget.querySelector("[data-slot=avatar-upload-icon]")
     const stranded =
       !active ||
       active === document.body ||

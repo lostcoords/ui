@@ -264,7 +264,7 @@ test.describe("avatar upload", () => {
     await expect(upload(page, 2).locator("[data-slot=avatar-image]")).toBeHidden()
     await expect(badge).toBeHidden()
     // The label badge takes the menu's place, and focus goes to the input it names.
-    await expect(upload(page, 2).locator("label[data-slot=avatar-upload-badge]")).toBeVisible()
+    await expect(upload(page, 2).locator("label[data-slot=avatar-upload-icon]")).toBeVisible()
     await expect(input(page, 2)).toBeFocused()
 
     // A new photo through the label badge brings the menu back, and focus with it.

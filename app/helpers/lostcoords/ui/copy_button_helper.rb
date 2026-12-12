@@ -3,7 +3,7 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module CopyButton
     extend Component
-    component classes: %w[lc-copy lc-copy--block lc-copy--narrow], slots: %w[copy-button copy-content copy-fallback copy-label copy-text], events: %w[lc-copy:before-share lc-copy:copied lc-copy:error lc-copy:shared],
+    component classes: %w[lc-copy lc-copy--block lc-copy--narrow], slots: %w[copy copy-content copy-fallback copy-label copy-text], events: %w[lc-copy:before-share lc-copy:copied lc-copy:error lc-copy:shared],
       attributes: %w[data-lc-copy-reset-after data-lc-copy-share data-lc-copy-source data-lc-copy-status data-lc-copy-swap data-lc-copy-value]
     element :span
     # Its icons, one per state, drawn in one <svg>: the stylesheet shows the state's.
@@ -63,7 +63,7 @@ module Lostcoords::Ui
       end
       status = tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_copy_status: "", copied: copied_status.presence || copied_label, error: lc_t("lostcoords.ui.copy_button.error") })
       root = { class: lc_class("lc-copy", (:block if block), (:narrow if icon_only == :narrow)),
-        data: { slot: "copy-button", state: "idle", lc_copy_value: value, lc_copy_source: source, lc_copy_share: share, lc_copy_reset_after: reset_after } }
+        data: { slot: "copy", state: "idle", lc_copy_value: value, lc_copy_source: source, lc_copy_share: share, lc_copy_reset_after: reset_after } }
       # Where the clipboard refuses, copy.js shows the text here, selected, to copy by hand. A
       # source: is on the page already, and copy.js selects it instead.
       fallback = tag.input(type: "text", readonly: true, hidden: true, autocomplete: "off", spellcheck: false, class: lc_class("lc-input", (size unless size == :md)),

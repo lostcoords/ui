@@ -81,7 +81,7 @@ test.describe("dock on a desktop", () => {
     await visit(page, "blocks/section_tabs/preview")
     const nav = page.getByRole("navigation", { name: "Project" })
     expect(await nav.evaluate((element) => getComputedStyle(element).position)).not.toBe("fixed")
-    await expect(nav.locator("[data-slot=nav-glass]")).toBeHidden()
+    await expect(nav.locator("[data-slot=nav-list-glass]")).toBeHidden()
     expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px")
   })
 })
@@ -99,7 +99,7 @@ test.describe("docked nav list on a phone", () => {
   }) => {
     const nav = page.getByRole("navigation", { name: "Project" })
     const button = page.locator("[data-slot=dock-menu] [data-slot=dock-button]")
-    await expect(nav.locator("[data-slot=nav-glass]")).toBeVisible()
+    await expect(nav.locator("[data-slot=nav-list-glass]")).toBeVisible()
     const [box, trigger, padding] = await Promise.all([
       nav.boundingBox(),
       button.boundingBox(),

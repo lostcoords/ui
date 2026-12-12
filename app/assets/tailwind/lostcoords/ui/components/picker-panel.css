@@ -59,7 +59,7 @@
       @variant motion-reduce { --_lc-picker-panel-from: none; }
     }
 
-    & > [data-slot="picker-search"] {
+    & > [data-slot="picker-panel-search"] {
       display: flex;
       flex-shrink: 0;
       align-items: center;
@@ -67,13 +67,13 @@
       padding: --spacing(3) --spacing(3) --spacing(2);
     }
 
-    & > [data-slot="picker-tabs"] {
+    & > [data-slot="picker-panel-tabs"] {
       flex-shrink: 0;
       padding: 0 --spacing(3) --spacing(2);
     }
 
     /* Options fade out at the edges they scroll under. */
-    & > [data-slot="picker-body"] {
+    & > [data-slot="picker-panel-body"] {
       position: relative;
       flex: 1;
       min-block-size: 0;
@@ -85,7 +85,7 @@
       @variant motion-safe { scroll-behavior: smooth; }
     }
 
-    & > [data-slot="picker-footer"] {
+    & > [data-slot="picker-panel-footer"] {
       display: flex;
       flex-shrink: 0;
       align-items: center;
@@ -97,7 +97,7 @@
     }
 
     /* A search hides the tabs: its results are one list. */
-    &[data-searching] > [data-slot="picker-tabs"] { display: none; }
+    &[data-searching] > [data-slot="picker-panel-tabs"] { display: none; }
   }
 
   .lc-picker-panel--lg { --lc-picker-panel-width: 28rem; }

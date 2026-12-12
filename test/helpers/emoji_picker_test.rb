@@ -44,8 +44,8 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-sheet lc-picker-panel lc-picker-panel--lg lc-glass lc-glass--picker host], panel["class"].split
       assert_equal [ "Icon", "panel", "lc-sheet" ], [ panel["aria-label"], panel["data-lc-emoji-picker-target"], panel["data-controller"] ]
-      assert_equal %w[picker-search picker-tabs picker-body picker-footer], panel.css("> [data-slot^=picker-]").map { |part| part["data-slot"] }
-      assert_equal "Search emoji", panel.at_css("[data-slot=picker-search] input[type=search]")["aria-label"]
+      assert_equal %w[picker-panel-search picker-panel-tabs picker-panel-body picker-panel-footer], panel.css("> [data-slot^=picker-]").map { |part| part["data-slot"] }
+      assert_equal "Search emoji", panel.at_css("[data-slot=picker-panel-search] input[type=search]")["aria-label"]
       assert_equal %w[Default Light Medium-light Medium Medium-dark Dark], panel.css("[role=menuitemradio]").map { |tone| tone.text.strip.delete_prefix("✋").sub(/\A\p{Emoji_Modifier}/, "").strip }
       tabs = panel.css("nav[aria-label='Emoji categories'] a")
       assert_equal 10, tabs.size
@@ -63,7 +63,7 @@ module Lostcoords::Ui
     end
 
     test "the skin-tone control is a button named Skin tone that opens the tone menu" do
-      tones = picker.at_css("[data-slot=picker-search] button[aria-haspopup=menu]")
+      tones = picker.at_css("[data-slot=picker-panel-search] button[aria-haspopup=menu]")
 
       assert_equal [ "Skin tone", "button", "project-emoji-picker-panel-tones" ], [ tones["aria-label"], tones["type"], tones["aria-controls"] ]
       assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--md lc-icon-button--quiet lc-emoji-picker-tones], tones["class"].split

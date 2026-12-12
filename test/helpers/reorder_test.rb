@@ -20,8 +20,8 @@ module Lostcoords::Ui
       assert_equal %w[list Members], [ list["role"], list["aria-label"] ]
       assert_includes list["data-action"], "pointerdown->lc-reorder#grab"
       assert_equal %w[1 2 3], items.map { |item| item.at_css("input[type=hidden][name='member_ids[]']")["value"] }
-      assert_equal %w[Aiko Ben Chiara], items.map { |item| item.at_css("[data-slot=list-title]").text }
-      assert_equal "Owner", items[0].at_css("[data-slot=list-subtitle]").text
+      assert_equal %w[Aiko Ben Chiara], items.map { |item| item.at_css("[data-slot=list-item-title]").text }
+      assert_equal "Owner", items[0].at_css("[data-slot=list-item-subtitle]").text
       assert items[1].at_css("[data-slot=badge]")
       assert_equal "editor", items[2]["data-role"]
     end
@@ -84,7 +84,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-reorder lc-reorder--horizontal], root["class"].split
       assert_equal "horizontal", root["data-lc-reorder-orientation-value"]
       assert_nil root.at_css("ul")["class"], "a line of chips, not a list group"
-      assert_equal %w[Aiko Ben Chiara], chips.map { |chip| chip.at_css("[data-slot=list-title]").text }
+      assert_equal %w[Aiko Ben Chiara], chips.map { |chip| chip.at_css("[data-slot=list-item-title]").text }
       assert chips.all? { |chip| chip.element_children.first["data-slot"] == "reorder-handle" }
       assert_nil reorder.at_css(".lc-reorder")["data-lc-reorder-orientation-value"]
     end

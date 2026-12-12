@@ -3,7 +3,7 @@ require_relative "typography_helper"
 module Lostcoords::Ui
   module ListSection
     extend Component
-    component classes: %w[lc-list-section], slots: %w[list-section list-heading list-footnote]
+    component classes: %w[lc-list-section], slots: %w[list-section list-section-footnote list-section-heading]
     element :section
     argument :heading, "The heading over the group"
     option :footnote, "A note under the group"
@@ -20,7 +20,7 @@ module Lostcoords::Ui
   module ListRow
     extend Component
     component classes: %w[lc-list-row lc-list-row--destructive lc-list-row--padding-none],
-      slots: %w[list-row list-icon list-text list-title list-subtitle list-link]
+      slots: %w[list-row]
     element :div, :details, option: :as
     argument :title, "The row's main line; without one the block is the whole row"
     argument :block, "The row's trailing content, or all of it without a title"
@@ -37,7 +37,7 @@ module Lostcoords::Ui
 
   module ListChoice
     extend Component
-    component classes: %w[lc-list-choice], slots: %w[list-check]
+    component classes: %w[lc-list-choice], slots: %w[list-choice-check]
     element :label
     argument :title, "The row's main line; or pass a block"
     option :name, "The input's name", required: true
@@ -64,7 +64,7 @@ module Lostcoords::Ui
 
   module ListItem
     extend Component
-    component classes: %w[lc-list-item lc-list-item--destructive], slots: %w[list-item]
+    component classes: %w[lc-list-item lc-list-item--destructive], slots: %w[list-item list-item-icon list-item-link list-item-subtitle list-item-text list-item-title]
     element :div, option: :as
     argument :title, "Its main line"
     argument :block, "Its trailing content"
@@ -86,9 +86,9 @@ module Lostcoords::Ui
       heading_id = "#{attributes[:id]}-heading" if attributes[:id]
       tag.section(**lc_attributes({ class: "lc-list-section", aria: { labelledby: heading_id }, data: { slot: "list-section" } }, attributes)) do
         safe_join([
-          content_tag("h#{level}", heading, id: heading_id, data: { slot: "list-heading" }),
+          content_tag("h#{level}", heading, id: heading_id, data: { slot: "list-section-heading" }),
           (capture(&block) if block),
-          (tag.p(footnote, data: { slot: "list-footnote" }) if footnote.present?)
+          (tag.p(footnote, data: { slot: "list-section-footnote" }) if footnote.present?)
         ].compact)
       end
     end
@@ -137,7 +137,7 @@ module Lostcoords::Ui
         input = { type: type, name: name, value: value, checked: checked, disabled: disabled, class: "lc-sr-only" }
         content = block ? lc_list_within(false) { capture(&block) } : lc_list_item_content(title, subtitle, icon)
         tag.label(**lc_attributes({ class: "lc-list-row lc-list-choice", data: { slot: "list-row" } }, row)) do
-          safe_join([ tag.input(**lc_attributes(input, input_attributes)), content, lc_icon("check", variant: :mini, data: { slot: "list-check" }) ])
+          safe_join([ tag.input(**lc_attributes(input, input_attributes)), content, lc_icon("check", variant: :mini, data: { slot: "list-choice-check" }) ])
         end
       end
     end
@@ -167,7 +167,7 @@ module Lostcoords::Ui
       ListItem.parse(options) => [ { subtitle:, icon:, link:, link_attributes:, tone:, as: }, attributes ]
       lc_label!(title, :title)
       raise ArgumentError, "link_attributes: are for the title's link; give the item a link:" if link_attributes.present? && !link
-      title = link_to(title, link, lc_attributes({ class: "lc-link lc-link--stretch", data: { slot: "list-link" } }, link_attributes)) if link
+      title = link_to(title, link, lc_attributes({ class: "lc-link lc-link--stretch", data: { slot: "list-item-link" } }, link_attributes)) if link
       defaults = { class: lc_class("lc-list-item", (tone unless tone == :default)), type: ("button" if as.to_s == "button"), data: { slot: "list-item" } }
       content_tag(as, **lc_attributes(defaults, attributes)) do
         safe_join([ lc_list_item_content(title, subtitle, icon), (lc_list_within(false) { capture(&block) } if block) ].compact)
@@ -191,8 +191,8 @@ module Lostcoords::Ui
 
       def lc_list_item_content(title, subtitle, icon)
         glyph = (icon.is_a?(ActiveSupport::SafeBuffer) ? icon : lc_icon(icon)) if icon.present?
-        text = [ tag.span(title, data: { slot: "list-title" }), (tag.span(subtitle, data: { slot: "list-subtitle" }) if subtitle.present?) ].compact
-        safe_join([ (tag.span(glyph, aria: { hidden: true }, data: { slot: "list-icon" }) if glyph), tag.span(safe_join(text), data: { slot: "list-text" }) ].compact)
+        text = [ tag.span(title, data: { slot: "list-item-title" }), (tag.span(subtitle, data: { slot: "list-item-subtitle" }) if subtitle.present?) ].compact
+        safe_join([ (tag.span(glyph, aria: { hidden: true }, data: { slot: "list-item-icon" }) if glyph), tag.span(safe_join(text), data: { slot: "list-item-text" }) ].compact)
       end
 
       # Rows read whether they sit directly in an lc_list_group; a row's own content does not.

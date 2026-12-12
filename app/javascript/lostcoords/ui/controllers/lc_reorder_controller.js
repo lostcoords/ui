@@ -397,7 +397,7 @@ export default class extends Controller {
   announce(message, item) {
     const title =
       item.dataset.lcReorderTitle ??
-      item.querySelector('[data-slot="list-title"]')?.textContent.trim() ??
+      item.querySelector('[data-slot="list-item-title"]')?.textContent.trim() ??
       ""
     this.statusTarget.textContent = message
       .replace("%{item}", title)

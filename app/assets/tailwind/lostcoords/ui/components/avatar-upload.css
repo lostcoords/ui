@@ -27,9 +27,9 @@
     /* The menu's host steps aside, so its badge sits on the avatar like the label badge. */
     & [data-slot="avatar-upload-menu"] { display: contents; }
     &[data-state="empty"] [data-slot="avatar-upload-menu"] { display: none; }
-    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ [data-slot="avatar-upload-badge"] { display: none; }
+    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ [data-slot="avatar-upload-icon"] { display: none; }
 
-    & [data-slot="avatar-upload-badge"]:has(+ :disabled) {
+    & [data-slot="avatar-upload-icon"]:has(+ :disabled) {
       opacity: 0.5;
       cursor: not-allowed;
     }

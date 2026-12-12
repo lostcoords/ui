@@ -3,7 +3,7 @@ require "test_helper"
 module Lostcoords::Ui
   class CopyButtonTest < HelperTest
     test "a copy button carries its value, one content and a status region" do
-      root = fragment(view.lc_copy_button("Copy link", value: "https://example.com/a?b=<c>", copied_label: "Copied", error_label: "Try again", reset_after: 1500)).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Copy link", value: "https://example.com/a?b=<c>", copied_label: "Copied", error_label: "Try again", reset_after: 1500)).at_css("[data-slot=copy]")
       button = root.at_css("button")
       content = button.at_css("> [data-slot=copy-content]")
 
@@ -33,7 +33,7 @@ module Lostcoords::Ui
     end
 
     test "icon_only: is an icon button, ghost by default, that keeps its name and state" do
-      root = fragment(view.lc_copy_button("Copy snippet", source: "snippet", icon_only: true, size: :sm, button_attributes: { disabled: true })).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Copy snippet", source: "snippet", icon_only: true, size: :sm, button_attributes: { disabled: true })).at_css("[data-slot=copy]")
       button = root.at_css("button")
 
       assert_equal "snippet", root["data-lc-copy-source"]
@@ -46,15 +46,15 @@ module Lostcoords::Ui
     end
 
     test "share: carries what the share sheet takes, copies its URL, and is named Share" do
-      root = fragment(view.lc_copy_button(share: { title: "Fieldwork", text: "", url: "https://example.com/p/1" })).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button(share: { title: "Fieldwork", text: "", url: "https://example.com/p/1" })).at_css("[data-slot=copy]")
 
       assert_equal({ "title" => "Fieldwork", "url" => "https://example.com/p/1" }, JSON.parse(root["data-lc-copy-share"]))
       assert_equal "https://example.com/p/1", root["data-lc-copy-value"]
       assert_equal "Share", root.at_css("button")["aria-label"]
       assert_equal "Share", root.at_css("[data-slot=copy-content]")["data-idle"]
-      assert_equal "https://example.com/a", fragment(view.lc_copy_button(share: { url: "https://example.com/b" }, value: "https://example.com/a")).at_css("[data-slot=copy-button]")["data-lc-copy-value"]
-      assert_equal "Hello", fragment(view.lc_copy_button(share: { "text" => "Hello" })).at_css("[data-slot=copy-button]")["data-lc-copy-value"]
-      assert_nil fragment(view.lc_copy_button(value: "a")).at_css("[data-slot=copy-button]")["data-lc-copy-share"]
+      assert_equal "https://example.com/a", fragment(view.lc_copy_button(share: { url: "https://example.com/b" }, value: "https://example.com/a")).at_css("[data-slot=copy]")["data-lc-copy-value"]
+      assert_equal "Hello", fragment(view.lc_copy_button(share: { "text" => "Hello" })).at_css("[data-slot=copy]")["data-lc-copy-value"]
+      assert_nil fragment(view.lc_copy_button(value: "a")).at_css("[data-slot=copy]")["data-lc-copy-share"]
     end
 
     test "share: takes a title, a text and a URL, with a text or a URL" do
@@ -65,7 +65,7 @@ module Lostcoords::Ui
     end
 
     test "copied_status: is what the status reads, and the visible labels stay as they were" do
-      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, copied_status: "Link copied")).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, copied_status: "Link copied")).at_css("[data-slot=copy]")
 
       assert_equal "Link copied", root.at_css("[role=status]")["data-copied"]
       assert_equal "Copied", root.at_css("[data-slot=copy-content]")["data-copied"]
@@ -74,7 +74,7 @@ module Lostcoords::Ui
     end
 
     test "a value has a hidden read-only field for the text the clipboard refuses, and a source none" do
-      root = fragment(view.lc_copy_button("Copy", value: "a", size: :sm)).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Copy", value: "a", size: :sm)).at_css("[data-slot=copy]")
       field = root.at_css("input[data-slot=copy-fallback]")
 
       assert_equal %w[readonly hidden], %w[readonly hidden].select { |name| field.key?(name) }
@@ -85,7 +85,7 @@ module Lostcoords::Ui
     end
 
     test "keep_label: leaves the other states' labels to the status, so none holds the button wider" do
-      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, copied_label: "Link copied", error_label: "Try again", keep_label: true)).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, copied_label: "Link copied", error_label: "Try again", keep_label: true)).at_css("[data-slot=copy]")
       content = root.at_css("[data-slot=copy-content]")
 
       assert_equal "Share", content["data-idle"]
@@ -97,7 +97,7 @@ module Lostcoords::Ui
     end
 
     test "block: fills the row with the button itself" do
-      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, block: true, variant: :primary)).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Share", share: { url: "https://example.com" }, block: true, variant: :primary)).at_css("[data-slot=copy]")
 
       assert_equal %w[lc-copy lc-copy--block], root["class"].split
       assert_equal %w[lc-button lc-button--primary lc-button--md lc-button--block], root.at_css("button")["class"].split
@@ -106,7 +106,7 @@ module Lostcoords::Ui
     end
 
     test "icon: picks the resting icon, and icon_only: :narrow keeps the label for wider screens" do
-      root = fragment(view.lc_copy_button("Invite", share: { url: "https://example.com/join" }, icon: "user-plus", icon_only: :narrow)).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Invite", share: { url: "https://example.com/join" }, icon: "user-plus", icon_only: :narrow)).at_css("[data-slot=copy]")
       button = root.at_css("button")
       idle = root.at_css("path[data-copy-state=idle]")
 
@@ -132,7 +132,7 @@ module Lostcoords::Ui
     test "class: and the other attributes land on the root, and button_attributes: on the button" do
       root = fragment(view.lc_copy_button("Copy", value: "a", id: "copy", class: "ms-auto", lang: "ja", button_attributes: { class: "w-full", form: "f" })).at_css("#copy")
 
-      assert_equal %w[copy-button ja], [ root["data-slot"], root["lang"] ]
+      assert_equal %w[copy ja], [ root["data-slot"], root["lang"] ]
       assert_equal %w[lc-copy ms-auto], root["class"].split
       assert_equal %w[f w-full], root.at_css("button").then { [ it["form"], it["class"].split.last ] }
       assert_match(/lc_copy_button has no disabled: option/, assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", disabled: true) }.message)

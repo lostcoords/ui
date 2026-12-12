@@ -99,7 +99,7 @@ module Lostcoords::Ui
     class PickerPanel < Base
       %w[search tabs body footer].each do |name|
         define_method(name) do |**attributes, &block|
-          view.content_tag((name == "footer" ? :footer : :div), view.capture(&block), **attrs({ data: { slot: "picker-#{name}" } }, attributes))
+          view.content_tag((name == "footer" ? :footer : :div), view.capture(&block), **attrs({ data: { slot: "picker-panel-#{name}" } }, attributes))
         end
       end
     end
@@ -186,20 +186,20 @@ module Lostcoords::Ui
           view.send(:lc_label!, label, :label)
           view.safe_join([
             (view.lc_icon(icon, variant: (current ? :solid : :outline)) if icon),
-            view.tag.span(label, data: { slot: "nav-label" }),
-            (view.tag.span(count, data: { slot: "nav-count" }) unless count.nil?)
+            view.tag.span(label, data: { slot: "nav-list-label" }),
+            (view.tag.span(count, data: { slot: "nav-list-count" }) unless count.nil?)
           ].compact)
         end
-        defaults = { aria: { current: current.presence&.to_s }, data: { slot: "nav-link", lc_nav_target: "link", action: "lc-nav#select" } }
-        view.tag.li(view.link_to(content, url, **attrs(defaults, attributes)), data: { slot: "nav-item" })
+        defaults = { aria: { current: current.presence&.to_s }, data: { slot: "nav-list-link", lc_nav_target: "link", action: "lc-nav#select" } }
+        view.tag.li(view.link_to(content, url, **attrs(defaults, attributes)), data: { slot: "nav-list-item" })
       end
 
       # A titled group of links in a column. The list is named with aria-label, not an id, so the
       # same navigation can render twice, as in a sidebar and a phone menu.
       def group(title, **attributes, &block)
-        view.tag.li(**attrs({ data: { slot: "nav-group" } }, attributes)) do
+        view.tag.li(**attrs({ data: { slot: "nav-list-group" } }, attributes)) do
           view.safe_join([
-            view.tag.span(title, aria: { hidden: true }, data: { slot: "nav-group-title" }),
+            view.tag.span(title, aria: { hidden: true }, data: { slot: "nav-list-group-title" }),
             view.tag.ul(view.capture(&block), role: "list", aria: { label: title })
           ])
         end
@@ -396,10 +396,10 @@ module Lostcoords::Ui
 
     class DescriptionList < Base
       def item(term, detail = nil, **attributes, &block)
-        view.tag.div(**attrs({ data: { slot: "description-item" } }, attributes)) do
+        view.tag.div(**attrs({ data: { slot: "description-list-item" } }, attributes)) do
           view.safe_join([
-            view.tag.dt(term, data: { slot: "description-term" }),
-            view.tag.dd(block ? view.capture(&block) : detail, data: { slot: "description-detail" })
+            view.tag.dt(term, data: { slot: "description-list-term" }),
+            view.tag.dd(block ? view.capture(&block) : detail, data: { slot: "description-list-detail" })
           ])
         end
       end

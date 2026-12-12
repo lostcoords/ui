@@ -12,8 +12,8 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-list-section scroll-mt-22], section["class"].split
       assert_equal "security-heading", section["aria-labelledby"]
-      assert_equal "Security", section.at_css("h3#security-heading[data-slot=list-heading]").text
-      assert_equal "Sign-in methods", section.at_css("p[data-slot=list-footnote]").text
+      assert_equal "Security", section.at_css("h3#security-heading[data-slot=list-section-heading]").text
+      assert_equal "Sign-in methods", section.at_css("p[data-slot=list-section-footnote]").text
       assert_raises(ArgumentError) { view.lc_list_section("") }
       assert_raises(ArgumentError) { view.lc_list_section("Security", level: 7) }
     end
@@ -38,14 +38,14 @@ module Lostcoords::Ui
       assert_equal %w[div label div a], rows.map(&:name)
       assert rows.all? { |row| row["data-slot"] == "list-row" && row["class"].split.include?("lc-list-row") }
       assert_equal %w[lc-list-item lc-list-row], rows.first["class"].split.sort
-      assert_equal "Passkey", rows.first.at_css("[data-slot=list-title]").text
-      assert_equal "Not set up", rows.first.at_css("[data-slot=list-subtitle]").text
-      assert_equal "true", rows.first.at_css("[data-slot=list-icon]")["aria-hidden"]
+      assert_equal "Passkey", rows.first.at_css("[data-slot=list-item-title]").text
+      assert_equal "Not set up", rows.first.at_css("[data-slot=list-item-subtitle]").text
+      assert_equal "true", rows.first.at_css("[data-slot=list-item-icon]")["aria-hidden"]
       assert_equal "Add", rows.first.element_children.last.text, "the block trails the text"
-      assert rows[1].at_css("[data-slot=list-icon] svg[data-test=logo]")
+      assert rows[1].at_css("[data-slot=list-item-icon] svg[data-test=logo]")
       assert items[2].key?("hidden"), "hidden: moves to the list item"
       refute rows[2].key?("hidden")
-      assert_nil rows[2].at_css("[data-slot=list-text]"), "without a title the block is the whole row"
+      assert_nil rows[2].at_css("[data-slot=list-item-text]"), "without a title the block is the whole row"
       assert_equal "/docs", rows[3]["href"]
       assert_raises(ArgumentError) { view.lc_list_group(as: :ul) { "" } }
       assert_match(/put role: on an element around it/, assert_raises(ArgumentError) { view.lc_list_group(role: "radiogroup") { "" } }.message)
@@ -61,7 +61,7 @@ module Lostcoords::Ui
 
     test "link_attributes: reach a titled row's link" do
       row = render('<%= lc_list_row("Lists", href: "/lists", link_attributes: { data: { turbo_frame: "_top" }, class: "font-bold" }) %>').at_css("[data-slot=list-row]")
-      link = row.at_css("a[data-slot=list-link]")
+      link = row.at_css("a[data-slot=list-item-link]")
 
       assert_equal "_top", link["data-turbo-frame"]
       assert_equal %w[lc-link lc-link--stretch font-bold], link["class"].split
@@ -80,7 +80,7 @@ module Lostcoords::Ui
 
     test "a titled row with href: links its title over the row and keeps its own controls" do
       row = render('<%= lc_list_row("Laptop", subtitle: "Signed in today", href: "/devices/1") do %><button>Sign out</button><% end %>').at_css("[data-slot=list-row]")
-      link = row.at_css("[data-slot=list-title] a[data-slot=list-link]")
+      link = row.at_css("[data-slot=list-item-title] a[data-slot=list-item-link]")
 
       assert_equal "div", row.name
       assert_equal %w[/devices/1 Laptop], [ link["href"], link.text ]
@@ -105,8 +105,8 @@ module Lostcoords::Ui
       assert_equal %w[heard friend lc-sr-only form#save], [ input["name"], input["value"], input["class"], input["data-action"] ]
       assert input.key?("checked") && input.key?("disabled")
       assert_nil row["disabled"]
-      assert_equal [ "A friend", "Word of mouth" ], [ row.at_css("[data-slot=list-title]").text, row.at_css("[data-slot=list-subtitle]").text ]
-      assert_equal "true", row.at_css("svg[data-slot=list-check]")["aria-hidden"]
+      assert_equal [ "A friend", "Word of mouth" ], [ row.at_css("[data-slot=list-item-title]").text, row.at_css("[data-slot=list-item-subtitle]").text ]
+      assert_equal "true", row.at_css("svg[data-slot=list-choice-check]")["aria-hidden"]
 
       custom = render('<%= lc_list_choice(name: "tags[]", value: "a", type: :checkbox) do %><b>Alpha</b><% end %>').at_css("label")
       assert_equal "checkbox", custom.at_css("input")["type"]
@@ -121,8 +121,8 @@ module Lostcoords::Ui
       item = fragment(view.lc_list_item("Delete account", icon: "trash", as: :button, type: "button", class: "w-full")).at_css("button[data-slot=list-item]")
 
       assert_equal %w[lc-list-item w-full], item["class"].split
-      assert_equal "Delete account", item.at_css("[data-slot=list-text] > [data-slot=list-title]").text
-      assert item.at_css("[data-slot=list-icon] svg")
+      assert_equal "Delete account", item.at_css("[data-slot=list-item-text] > [data-slot=list-item-title]").text
+      assert item.at_css("[data-slot=list-item-icon] svg")
       assert_raises(ArgumentError) { view.lc_list_item("") }
     end
 
@@ -145,7 +145,7 @@ module Lostcoords::Ui
       assert row.key?("open")
       assert_nil row["data-controller"]
       summary = row.at_css("> summary.lc-list-item")
-      assert_equal "Other devices", summary.at_css("[data-slot=list-title]").text
+      assert_equal "Other devices", summary.at_css("[data-slot=list-item-title]").text
       assert summary.at_css("> svg[data-slot=collapsible-indicator]")
       assert_equal "List", row.at_css("> [data-slot=collapsible-content] > p").text
       assert_raises(ArgumentError) { view.lc_list_row(collapsible: true) { "" } }

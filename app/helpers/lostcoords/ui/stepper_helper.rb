@@ -15,7 +15,7 @@ module Lostcoords::Ui
 
   module FormSteps
     extend Component
-    component classes: %w[lc-form-steps], slots: %w[form-step form-steps form-steps-back form-steps-echo form-steps-nav form-steps-next form-steps-submit], controllers: %w[lc-form-steps],
+    component classes: %w[lc-form-steps], slots: %w[form-steps form-steps-back form-steps-echo form-steps-nav form-steps-next form-steps-step form-steps-submit], controllers: %w[lc-form-steps],
       attributes: %w[data-lc-skip-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled],
       events: %w[lc-form-steps:change lc-form-steps:shown lc-form-steps:left]
     element :div, only: :lc_form_steps
@@ -112,7 +112,7 @@ module Lostcoords::Ui
             (lc_button(submit, type: :submit, data: { slot: "form-steps-submit" }) if last && submit)
           ].compact)
         end
-        fieldset = lc_attributes({ id: "#{id}-#{n + 1}", tabindex: -1, data: { slot: "form-step", lc_form_steps_target: "step", lc_skip_if: step.skip_if } }, step.attributes)
+        fieldset = lc_attributes({ id: "#{id}-#{n + 1}", tabindex: -1, data: { slot: "form-steps-step", lc_form_steps_target: "step", lc_skip_if: step.skip_if } }, step.attributes)
         lc_fieldset(legend: step.title, hint: step.hint, **fieldset) { safe_join([ step.content, nav ].compact) }
       end
       root = { id: id, class: "lc-form-steps", data: { slot: "form-steps", controller: "lc-form-steps", lc_form_steps_current_value: opening,

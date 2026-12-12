@@ -28,7 +28,7 @@ test.describe("list group rows", () => {
   const linked = (page) =>
     page
       .locator("[data-slot=list-row]")
-      .filter({ has: page.locator("[data-slot=list-link][href$='#laptop']") })
+      .filter({ has: page.locator("[data-slot=list-item-link][href$='#laptop']") })
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/list_group")

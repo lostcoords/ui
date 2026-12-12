@@ -152,9 +152,9 @@ test.describe("right to left", () => {
         return [left, top, width, height].map(Math.round)
       }
       return {
-        links: [...nav.querySelectorAll("[data-slot=nav-link]")].map((link) => box(link)[0]),
+        links: [...nav.querySelectorAll("[data-slot=nav-list-link]")].map((link) => box(link)[0]),
         current: box(nav.querySelector("[aria-current=page]")),
-        indicator: box(nav.querySelector("[data-slot=nav-indicator]")),
+        indicator: box(nav.querySelector("[data-slot=nav-list-indicator]")),
       }
     })
 

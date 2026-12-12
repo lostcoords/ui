@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module NavList
     extend Component
     component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-lg lc-nav-list--dock-md lc-nav-list--dock-sm lc-nav-list--horizontal lc-nav-list--underline],
-      slots: %w[nav-list nav-count nav-glass nav-group nav-group-title nav-indicator nav-item nav-label nav-link],
+      slots: %w[nav-list nav-list-count nav-list-glass nav-list-group nav-list-group-title nav-list-indicator nav-list-item nav-list-label nav-list-link],
       utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-current data-lc-nav-initial], controllers: %w[lc-nav]
     element :nav, only: :lc_nav_list
     element :a, only: :link
@@ -52,8 +52,8 @@ module Lostcoords::Ui
       defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav", lc_current: ("" if links.current?) } }, named || {})
       tag.nav(**lc_attributes(defaults, attributes)) do
         safe_join([
-          (tag.span(class: lc_glass_classes(:panel, thick: true), aria: { hidden: true }, data: { slot: "nav-glass" }) if dock),
-          tag.span(aria: { hidden: true }, data: { slot: "nav-indicator" }),
+          (tag.span(class: lc_glass_classes(:panel, thick: true), aria: { hidden: true }, data: { slot: "nav-list-glass" }) if dock),
+          tag.span(aria: { hidden: true }, data: { slot: "nav-list-indicator" }),
           list
         ].compact)
       end
