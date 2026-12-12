@@ -69,6 +69,33 @@ module Lostcoords::Ui
       variables.any? { |known| known.end_with?("-*") ? name.start_with?(known.delete_suffix("*")) : known == name }
     end
 
+    # The files of an app that unpublished reads.
+    APP_SOURCES = "app/**/*.{erb,rb,css,js,haml,slim}"
+
+    # [path, line, name] for each kit name an app's source uses that the contract doesn't list: lc-*
+    # classes, --lc-* variables, data-lc-* attributes and lc-…: events, and every private --_lc-*
+    # variable. allow: names the app's own that share the prefix. assert_lc_contract and
+    # assert_lc_views read it.
+    def unpublished(root:, allow: [])
+      root = root.to_s
+      known = to_h.values_at(:classes, :utilities, :variants, :controllers, :variables, :attributes, :events).flatten.to_set + allow
+      Dir[File.join(root, APP_SOURCES)].reject { |path| path.include?("/assets/builds/") }.sort.flat_map do |path|
+        # In a stylesheet a colon starts a pseudo-class; elsewhere it may name an event.
+        event = path.end_with?(".css") ? "" : "(?::[a-z]+(?:-[a-z]+)*)?"
+        File.readlines(path).each_with_index.flat_map do |line, index|
+          line.scan(/(?<![\w-])(--_?lc-[a-z][\w-]*\w(?:-\*)?|data-lc-[a-z][\w-]*\w|lc-[a-z][\w-]*\w#{event})/).flatten.filter_map do |name|
+            base, action = name.split(":")
+            # "lc-menu:choose" is an event; "lc-enabled:hover" a variant; "lc-dialog:open" both known.
+            next if known.include?(name) || (action && variants.include?(base))
+            next if name.start_with?("--lc-") && variable?(name)
+            next if name.start_with?("data-lc-") && wiring?(name)
+
+            [ path.delete_prefix("#{root}/"), index + 1, name ]
+          end
+        end
+      end
+    end
+
     # Whether a data-lc-* attribute is Stimulus wiring for one of the kit's controllers.
     def wiring?(attribute)
       controllers.any? { |identifier| attribute.match?(/\Adata-#{identifier}-(?:target|outlet|[\w-]+-(?:value|class|param))\z/) }
