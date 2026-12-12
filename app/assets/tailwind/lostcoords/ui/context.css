@@ -47,6 +47,18 @@
   inherits: false;
 }
 
+/* data-lc-transition-live (helpers/view_transition): a visit between two pages that hold the same
+   live element (a map that is data-turbo-permanent) keeps it live and clickable through the
+   transition. The browser draws a transition from pictures of the whole page, so the map would
+   freeze. The attribute is set on <html> between the two captures: only the old state captures the
+   root, so the new page is the live one under the transition's named elements, and the old page's
+   picture goes at once. The transition's own layer lets clicks through. */
+@layer components.lc-context {
+  :root[data-lc-transition-live] { view-transition-name: none; }
+  :root[data-lc-transition-live]::view-transition { pointer-events: none; }
+  :root[data-lc-transition-live]::view-transition-old(root) { display: none; }
+}
+
 @layer components.lc-context {
   /* One rule each: Lightning CSS wraps a list holding a pseudo-class it doesn't know in :is(), which
      Chromium can't file under a class. */

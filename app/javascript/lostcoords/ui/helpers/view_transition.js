@@ -16,6 +16,13 @@
 // context and a backdrop root, which would change how the page draws between visits. Every box is
 // read before the first name is written, and nothing inside a named element out of view is read.
 //
+// An element with data-lc-transition-live and an id (a map that is data-turbo-permanent) stays live
+// and clickable through a visit to a page that holds an element of that id: a transition draws the
+// page from snapshots, which would freeze it. Between the two captures (turbo:before-render runs
+// inside the transition's update) <html> gets data-lc-transition-live, which the stylesheet
+// answers by leaving the root out of the new state, so the live page shows under the named
+// elements, and turbo:load takes it away.
+//
 // A transition snapshots both pages and holds turbo:load until it ends. When the page left has
 // nothing named, the visit swaps the page plainly: Turbo reads the leaving page's meta as it
 // renders, so the kit's meta reads "none" from turbo:visit until Turbo has decided, unless it asks
@@ -27,6 +34,7 @@
 
 const NAMED = "[data-lc-transition-name]"
 const PRESSED_ONLY = "data-lc-transition-pressed-only"
+const LIVE = "data-lc-transition-live"
 const META = 'meta[name="view-transition"]'
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)")
 
@@ -48,15 +56,26 @@ export function delegateViewTransitions() {
     decide(name(0, pressed))
     pressed = null
   })
-  addEventListener("turbo:before-render", () => {
+  addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
     if (held?.content === "none") held.content = "same-origin"
     held = null
+    document.documentElement.toggleAttribute(LIVE, keepsLive(newBody))
   })
   addEventListener("turbo:render", ({ detail: { renderMethod } }) => {
     name(renderMethod === "morph" ? 0 : scrollAhead())
     visit = null
   })
-  addEventListener("turbo:load", () => name(null))
+  addEventListener("turbo:load", () => {
+    name(null)
+    document.documentElement.removeAttribute(LIVE)
+  })
+}
+
+// Whether the page leaving has a live element that the page arriving holds too.
+function keepsLive(newBody) {
+  return [...document.querySelectorAll(`[${LIVE}][id]`)].some((element) =>
+    newBody.querySelector(`#${CSS.escape(element.id)}`),
+  )
 }
 
 // Names the elements on screen once the page has scrolled by `ahead`, and returns how many; null

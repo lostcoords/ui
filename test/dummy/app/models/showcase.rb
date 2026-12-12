@@ -249,7 +249,8 @@ module Showcase
       ], %i[lc_theme_switcher lc_theme_script lc_theme_color_meta_tag]),
       Section.new(:view_transition, "View transitions", "Elements that move into their place on the next page as Turbo visits it.", [
         Example.new(:view_transition, "Across Turbo visits", :panel),
-        Example.new(:view_transition_pressed, "Only the one pressed", :panel)
+        Example.new(:view_transition_pressed, "Only the one pressed", :panel),
+        Example.new(:view_transition_live, "A permanent element kept live", :panel)
       ], %i[lc_view_transition_meta_tag]),
       Section.new(:spinner, "Spinner", "An action in progress.", [
         Example.new(:spinner, "Sizes and labels", :panel)

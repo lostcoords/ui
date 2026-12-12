@@ -241,6 +241,57 @@ test.describe("view transitions across Turbo visits", () => {
     expect(await page.evaluate(() => window.namedBeforeRender)).toEqual([])
   })
 
+  // sagyocafe's map: a permanent element the page keeps under every visit. The transition draws the
+  // page from pictures, so a click through it reaches the root, not the element, unless the
+  // element is marked live.
+  test.describe("a live element", () => {
+    const PROBE =
+      '<div id="live-probe" data-lc-transition-live style="position: fixed; inset: 120px auto auto 120px; inline-size: 200px; block-size: 100px; background: teal"></div>'
+
+    // What is under the point (160, 160) on each frame a view transition is running.
+    async function setUp(page) {
+      await page.addInitScript(() => {
+        window.hits = []
+        const sample = () => {
+          if (document.documentElement.matches(":active-view-transition"))
+            window.hits.push(document.elementFromPoint(160, 160)?.id || "html")
+          requestAnimationFrame(sample)
+        }
+        requestAnimationFrame(sample)
+      })
+      await page.route("**/components/theme{,.html}", async (route) => {
+        const response = await route.fetch()
+        const body = (await response.text()).replace("</body>", `${PROBE}</body>`)
+        await route.fulfill({ response, body })
+      })
+      await watchTransitions(page)
+      await visit(page, FROM)
+      await page.evaluate((probe) => document.body.insertAdjacentHTML("beforeend", probe), PROBE)
+    }
+
+    test("stays under the pointer while the transition runs", async ({ page }) => {
+      await setUp(page)
+      test.skip(!(await supported(page)), "no view transitions in this browser")
+      await openTheme(page)
+      await transition(page)
+      await expect.poll(() => page.evaluate(() => window.hits.length)).toBeGreaterThan(0)
+      expect(new Set(await page.evaluate(() => window.hits))).toEqual(new Set(["live-probe"]))
+      await expect(page.locator("html")).not.toHaveAttribute("data-lc-transition-live")
+    })
+
+    test("is frozen under the transition's pictures without the marker", async ({ page }) => {
+      await setUp(page)
+      test.skip(!(await supported(page)), "no view transitions in this browser")
+      await page.evaluate(() =>
+        document.getElementById("live-probe").removeAttribute("data-lc-transition-live"),
+      )
+      await openTheme(page)
+      await transition(page)
+      await expect.poll(() => page.evaluate(() => window.hits.length)).toBeGreaterThan(0)
+      expect(await page.evaluate(() => window.hits)).toContain("html")
+    })
+  })
+
   test.describe("under reduced motion", () => {
     test.use({ reducedMotion: "reduce" })
 

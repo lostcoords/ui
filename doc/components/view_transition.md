@@ -38,3 +38,12 @@ Only the one pressed:
   <% end %>
 <% end %>
 ```
+
+A permanent element kept live:
+
+```erb
+<%# An element that stays through a visit (a map, data-turbo-permanent) stays live and clickable while the page transitions: give it an id and data-lc-transition-live. %>
+<%= lc_card id: "my-view_transition-map", class: "max-w-xs", data: { turbo_permanent: "", lc_transition_live: "" } do %>
+  <%= lc_text "A map that stays live under every visit.", size: :small, tone: :muted %>
+<% end %>
+```

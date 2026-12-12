@@ -190,6 +190,8 @@ With `lc_view_transition_meta_tag` in the `<head>` of both pages, an element wit
 
 The kit sets the CSS `view-transition-name` only while Turbo captures a page, only on an element on screen and wholly inside any scroller that holds it, and only on the first element with each name. It removes the names when the visit ends. Two elements with one name would cancel the transition, and a named element off screen would fly in from outside the window. With `data-lc-transition-pressed-only`, an element is named on the page left only when the reader pressed it: of fifty results named alike, the one opened grows into the page.
 
+A transition draws the page from pictures, so an element that stays through the visit, such as a map that is `data-turbo-permanent`, would freeze and take no clicks for its length. Give it an id and `data-lc-transition-live`: when the page Turbo renders holds an element of that id, the live page shows under the named elements while the old page's picture goes at once, and the map keeps working.
+
 ## lang and dir
 
 Turbo writes the new page's `lang` and `dir` on `<html>` on every render. Chromium restyles the whole page for each of those writes, even when the value doesn't change. `import "lostcoords/ui"` skips a write of the value the element already has; a real change goes through. You need no code for this. If your app has its own guard for it, delete it.

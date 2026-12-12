@@ -126,6 +126,9 @@
     <%= lc_text size: :small, tone: :muted do %>
       The kit sets the CSS <code>view-transition-name</code> only while Turbo captures a page, only on an element on screen and wholly inside any scroller that holds it, and only on the first element with each name. It removes the names when the visit ends. Two elements with one name would cancel the transition, and a named element off screen would fly in from outside the window. With <code>data-lc-transition-pressed-only</code>, an element is named on the page left only when the reader pressed it: of fifty results named alike, the one opened grows into the page.
     <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A transition draws the page from pictures, so an element that stays through the visit, such as a map that is <code>data-turbo-permanent</code>, would freeze and take no clicks for its length. Give it an id and <code>data-lc-transition-live</code>: when the page Turbo renders holds an element of that id, the live page shows under the named elements while the old page's picture goes at once, and the map keeps working.
+    <% end %>
   <% end %>
 
   <%= lc_section title: "lang and dir", id: "language", anchor: true do %>
