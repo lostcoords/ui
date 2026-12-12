@@ -3,6 +3,19 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.26.0.rc1
+
+The Rails side of 0.26 (LCUI-54), as a release candidate: the kit's controllers stop needing
+wiring in the markup, and the Turbo coupling moves behind a host interface. The htmx host, the
+npm packages and the TypeScript renderers come before 0.26.0. An app installs it only by asking
+for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
+
+### Upgrade
+
+#### Rails
+
+### Changes
+
 ## 0.25.0
 
 The apps' asks from their 0.24 upgrades (options, variables and behaviours for what wariwari,
