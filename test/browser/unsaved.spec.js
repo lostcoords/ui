@@ -547,3 +547,25 @@ test("A dialog with unsaved changes asks before it closes; Discard puts the form
   await expect(dialog).toBeHidden()
   await expect(confirm).toBeHidden()
 })
+
+test("A question asked again at once isn't answered by the last close", async ({ page }) => {
+  await visit(page, "components/field")
+  const example = page.locator('[data-controller~="request-demo"]').filter({
+    has: page.getByRole("button", { name: "Rename project" }),
+  })
+  const dialog = example.getByRole("dialog", { name: "Rename project" })
+  const name = dialog.getByLabel("Project name")
+  const confirm = page.locator("#lc-confirm")
+  const accept = confirm.locator("[data-slot=confirm-dialog-accept]:visible")
+
+  await example.getByRole("button", { name: "Rename project" }).click()
+  await name.fill("Atlas 2")
+  await name.press("Escape")
+  await expect(confirm).toBeVisible()
+  // Cancel, then Escape before the cancelled question's close event has fired.
+  await confirm.locator("[data-slot=confirm-dialog-cancel]").click()
+  await page.keyboard.press("Escape")
+  await expect(accept).toHaveText("Discard")
+  await accept.click()
+  await expect(dialog).toBeHidden()
+})

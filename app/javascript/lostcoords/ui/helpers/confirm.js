@@ -55,7 +55,10 @@ export function ask(
   return new Promise((resolve) => {
     dialog.returnValue = ""
     // lc-sheet:exit comes first where the sheet holds its close for the exit slide.
-    const answer = () => {
+    // Closing queues a close event: one still queued when the question is asked again reaches
+    // this listener with the dialog open, and belongs to the last question.
+    const answer = (event) => {
+      if (event?.type === "close" && dialog.open) return
       dialog.removeEventListener("close", answer)
       dialog.removeEventListener("lc-sheet:exit", answer)
       resolve(dialog.returnValue === "confirm")
