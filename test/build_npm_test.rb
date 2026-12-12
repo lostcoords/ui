@@ -120,9 +120,22 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_empty Dir[dist / "html/**/*.tsx"].reject { File.read(it).start_with?("/** @jsx h */") }
   end
 
-  test "the hosts are not exported until they exist" do
-    exports = JSON.parse((dist / "package.json").read).fetch("exports").keys
-    assert_empty exports.grep(%r{hosts})
+  test "the hosts are exports, and the htmx host's loaders name chunks the package holds" do
+    exports = JSON.parse((dist / "package.json").read).fetch("exports")
+    assert_equal "./js/index.js", exports.fetch("./hosts/turbo")
+    assert_equal "./js/htmx.js", exports.fetch("./hosts/htmx")
+
+    loaders = (dist / "js/helpers/hosts/controllers.js").read
+    specifiers = loaders.scan(/import\("([^"]+)"\)/).flatten
+    assert_not_empty specifiers
+    specifiers.each { assert (dist / "js/helpers/hosts" / it).exist?, "#{it} is not in the package" }
+    refute_includes loaders, "lostcoords/ui"
+  end
+
+  test "neither host needs the other's library" do
+    htmx = %w[js/htmx.js js/helpers/hosts/htmx.js js/helpers/hosts/loaders.js js/helpers/core.js].flat_map { specifiers(dist / it) }
+    assert_empty htmx.grep(/turbo/)
+    assert_empty specifiers(dist / "js/index.js").grep(/htmx/)
   end
 
   test "the gem ships neither the built package nor its package.json" do

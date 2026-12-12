@@ -101,7 +101,17 @@ module SizeBudget
     def scripts
       modules = Dir["#{JAVASCRIPT}/**/*.js"].sort.to_h { |path| [ specifier(path), Size.of(File.read(path)) ] }
       controllers = modules.keys.grep(%r{/controllers/}).to_h { |name| [ File.basename(name, "_controller").tr("_", "-"), closure(name, modules) ] }
-      { "modules" => modules.values.sum(Size.new(0, 0)), "index" => closure("lostcoords/ui/index", modules), "controllers" => controllers, "each" => modules }
+      { "modules" => modules.values.sum(Size.new(0, 0)), "index" => closure("lostcoords/ui/index", modules), "hosts" => { "htmx" => htmx_host(modules) }, "controllers" => controllers, "each" => modules }
+    end
+
+    STIMULUS = "node_modules/@hotwired/stimulus/dist/stimulus.js"
+
+    # The htmx host's entry, as a bundler ships it before any controller: its static imports and the
+    # Stimulus it starts. Each controller and helper is a chunk of its own, counted in its entry.
+    def htmx_host(modules)
+      abort("#{STIMULUS} is missing: npm ci") unless File.exist?(STIMULUS)
+
+      closure("lostcoords/ui/htmx", modules) + Size.of(File.read(STIMULUS))
     end
 
     # A module and every kit module it imports statically, each served as its own file: what the
@@ -129,7 +139,8 @@ module SizeBudget
     # js.controller is the limit of every controller with no line of its own.
     def limits(budget, measured)
       lines = budget.fetch("css").map { |key, limit| [ [ "css", key ], limit ] }
-      budget.fetch("js").except("controller", "controllers").each { |group, sizes| sizes.each { |key, limit| lines << [ [ "js", group, key ], limit ] } }
+      budget.dig("js", "hosts").each { |name, sizes| sizes.each { |key, limit| lines << [ [ "js", "hosts", name, key ], limit ] } }
+      budget.fetch("js").except("controller", "controllers", "hosts").each { |group, sizes| sizes.each { |key, limit| lines << [ [ "js", group, key ], limit ] } }
       own = budget.dig("js", "controllers")
       own.each { |name, sizes| sizes.each { |key, limit| lines << [ [ "js", "controllers", name, key ], limit ] } }
       limits = lines.map { |path, limit| [ path, limit, path.join(".") ] }
@@ -145,6 +156,7 @@ module SizeBudget
       js = measured["js"]
       puts "JS, all modules: #{line(js["modules"])}"
       puts "JS, lostcoords/ui and its imports: #{line(js["index"])}"
+      js["hosts"].each { |name, size| puts "JS, the #{name} host's entry, with Stimulus: #{line(size)}" }
       js["controllers"].sort_by { |_, size| -size.gzip }.each { |name, size| puts "  #{name} and its imports: #{line(size)}" }
       js["each"].each { |name, size| puts "  #{name}: #{line(size)}" } if verbose
     end

@@ -1,0 +1,31 @@
+<h1>Swaps</h1>
+<p id="result" aria-live="off">Nothing yet</p>
+
+<div hx-get="/fx/toast" hx-target="#result" hx-trigger="click" role="button" tabindex="0" id="oob-toast">Toast by out-of-band swap</div>
+<button type="button" id="header-toast" hx-get="/fx/header-toast" hx-swap="none">Toast by HX-Trigger</button>
+<button type="button" id="header-announce" hx-get="/fx/header-announce" hx-swap="none">Announce by HX-Trigger</button>
+
+<button type="button" id="fails" hx-get="/fx/500" hx-target="#result" hx-status:5xx="swap:none">Server error, not swapped</button>
+<button type="button" id="swapped-500" hx-get="/fx/500" hx-target="#result">Server error, swapped</button>
+<button type="button" id="unavailable" hx-get="/fx/503" hx-target="#result" hx-status:5xx="swap:none">Unavailable, not swapped</button>
+<form id="form-422" hx-post="/fx/422" hx-target="#form-422 output">
+  <input name="name" aria-label="Name">
+  <button type="submit">Save</button>
+  <output></output>
+</form>
+<button type="button" id="network" hx-get="/fx/offline" hx-target="#result">Network failure</button>
+
+<button type="button" id="confirm" hx-get="/fx/ok" hx-target="#result" hx-confirm="Delete the project?">Delete</button>
+<button type="button" id="slow" hx-get="/fx/slow" hx-target="#result">Slow</button>
+
+<form id="upload" hx-post="/fx/upload" hx-encoding="multipart/form-data" hx-target="#result" enctype="multipart/form-data">
+  <input type="file" name="file" aria-label="File" data-lc-upload-label="Uploading">
+  <button type="submit">Upload</button>
+</form>
+
+<a id="boosted" href="/next.html" hx-boost="true">Boosted link</a>
+
+<section id="morph-area">
+<!-- tabs -->
+</section>
+<button type="button" id="morph" hx-get="/fx/morph.html" hx-target="#morph-area" hx-swap="innerMorph">Morph</button>

@@ -46,10 +46,17 @@ js:
   # 0.26 B2: host grew by watch, keepIf, adapters and address (about 1.4 KB), which helpers/focus now
   # imports for host.keep, so every controller that imports focus carries it; the Turbo half of each split
   # module is one more file (about 38 KB together, 24 KB of it requests' own, in index).
-  modules: { bytes: 598000, gzip: 216600 }
-  modules: { bytes: 598000, gzip: 216600 }
+  # 0.26 B12: the htmx host (helpers/hosts/htmx, loaders and the generated controllers list, about 17 KB
+  # with their comments), which no page loads together with the Turbo host: bytes 598000 to 628000, gzip
+  # 216600 to 224500.
+  modules: { bytes: 628000, gzip: 224500 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
+  # The htmx host's entry (js/htmx.js), as a bundler ships it before any controller: what it imports
+  # statically and the Stimulus it starts (11 KB gzip of it). Each controller and helper is a chunk of
+  # its own, counted in its entry. The line a tsf page's build is held to (0.26 B12: 154644 B, 39898 B gzip).
+  hosts:
+    htmx: { bytes: 160000, gzip: 41500 }
   # Any controller without a line below, with what it imports.
   controller: { bytes: 52000, gzip: 20000 }
   # Each controller with what it imports (0.21.1 plus 15%).

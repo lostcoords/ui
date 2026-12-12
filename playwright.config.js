@@ -4,10 +4,18 @@
 //   bin/browser-test                        build the export, then every kit spec in three engines
 //   bin/browser-test menu --project=webkit  one spec, one engine
 //   BASE_URL=https://ui.localhost npx playwright test   reuse a running server
+//   bin/browser-test --project=htmx         the htmx host, on the site bin/htmx-site builds from the cases
 import { defineConfig, devices } from "@playwright/test"
 
 const port = process.env.PORT || "4318"
 const baseURL = process.env.BASE_URL || `http://127.0.0.1:${port}`
+// The htmx project has its own site and server (test/browser/htmx): the cases' static pages, the htmx
+// entry bundled with splitting, and a fixture server for the swaps. HTMX_ONLY (bin/browser-test sets it
+// for --project=htmx) leaves out the docs server, and puts the site on PORT itself.
+const htmxOnly = Boolean(process.env.HTMX_ONLY)
+const htmxPort = process.env.HTMX_PORT || (htmxOnly ? port : String(Number(port) + 1))
+const htmxURL = `http://127.0.0.1:${htmxPort}`
+const htmx = /test\/browser\/htmx\/[^/]+\.spec\.js$/
 const kit = /test\/browser\/[^/]+\.spec\.js$/
 const docs = /test\/docs\/browser\/[^/]+\.spec\.js$/
 
@@ -38,14 +46,28 @@ export default defineConfig({
     { name: "firefox", testMatch: kit, use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
     // The docs site's own features: its picker, palette and search.
     { name: "docs", testMatch: docs, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    // The htmx host, in Chromium: the widget specs on the cases' pages, the work budgets, the swaps.
+    {
+      name: "htmx",
+      testMatch: htmx,
+      use: { ...devices["Desktop Chrome"], baseURL: htmxURL, viewport: { width: 1440, height: 900 } },
+    },
   ],
-  webServer: process.env.BASE_URL
-    ? undefined
-    : {
-        command: "bin/rails kiln:serve",
-        env: { PORT: port, BIND: "127.0.0.1" },
-        url: baseURL,
-        reuseExistingServer: false,
-        timeout: 120_000,
-      },
+  webServer: [
+    process.env.BASE_URL || htmxOnly
+      ? undefined
+      : {
+          command: "bin/rails kiln:serve",
+          env: { PORT: port, BIND: "127.0.0.1" },
+          url: baseURL,
+          reuseExistingServer: false,
+          timeout: 120_000,
+        },
+    {
+      command: `node test/browser/htmx/server.mjs test/dummy/tmp/htmx-site ${htmxPort}`,
+      url: `${htmxURL}/ready`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+  ].filter(Boolean),
 })

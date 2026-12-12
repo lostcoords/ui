@@ -15,6 +15,8 @@
   },
   "exports": {
     ".": "./js/index.js",
+    "./hosts/turbo": "./js/index.js",
+    "./hosts/htmx": "./js/htmx.js",
     "./css": "./css/index.css",
     "./css/*": "./css/*",
     "./helpers/*": "./js/helpers/*.js",
@@ -30,9 +32,11 @@
     "@hotwired/stimulus": "3.2.2"
   },
   "peerDependencies": {
-    "@hotwired/turbo-rails": ">=8"
+    "@hotwired/turbo-rails": ">=8",
+    "htmx.org": ">=4"
   },
   "peerDependenciesMeta": {
-    "@hotwired/turbo-rails": { "optional": true }
+    "@hotwired/turbo-rails": { "optional": true },
+    "htmx.org": { "optional": true }
   }
 }

@@ -79,6 +79,21 @@ let replaying = false
 let leaving = false
 const arrival = performance.getEntriesByType?.("navigation")[0]?.type ?? "navigate"
 
+// A host built by a bundler can't import a module by a name the browser resolves, so it hands the
+// features the module loaders its build wrote (helpers/hosts/controllers: a function per module, with
+// the path spelled in it) and the features that load a controller of their own. A feature with no
+// loader is left out: it is a Turbo module, which the bundler host doesn't carry.
+const loaders = new Map()
+export function bundled(modules, more = []) {
+  for (const [name, load] of Object.entries(modules)) loaders.set(name, load)
+  for (const feature of [...pending]) if (!loaders.has(feature.module)) pending.delete(feature)
+  for (const feature of more) pending.add(feature)
+  pendingSelector = selectorOf(pending)
+  if (!observer) return
+  if (pending.size) observer.observe(document.documentElement, observed())
+  find(document.documentElement)
+}
+
 export function startFeatures() {
   if (observer) return
   observer = new MutationObserver(added)
@@ -162,8 +177,9 @@ function load(feature) {
   for (const type of feature.hold ?? []) hold(type, 1)
   if (!loading.size) addEventListener("beforeunload", leave)
   // The host's half of the module, if it has one, is in place before the module starts.
-  const loaded = Promise.all([import(feature.module), host.adapter(feature.module)])
-    .then(([module]) => module[feature.start]?.())
+  const imported = (feature.load ?? loaders.get(feature.module) ?? (() => import(feature.module)))()
+  const loaded = Promise.all([imported, host.adapter(feature.module)])
+    .then(([module]) => module?.[feature.start]?.())
     .catch((error) => {
       pending.add(feature)
       pendingSelector = selectorOf(pending)

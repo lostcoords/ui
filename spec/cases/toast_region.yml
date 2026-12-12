@@ -1,0 +1,7 @@
+# toast_region: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The region as a layout renders it: a base toast for each tone, and with requests: true the failure
+# lines too, which the htmx browser project's pages carry.
+component: toast_region
+cases:
+- name: requests
+  props: { requests: true, id: lc-toasts }

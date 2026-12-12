@@ -14,6 +14,9 @@ They apply to the kit's examples too.
   query or a transition of a layout property. Write why, not just `exception:`.
 - `bin/size-budget` holds the built CSS and each module's JavaScript to `test/size_budget.yml`.
   Make the change lighter, or raise the line it names and say why in the commit.
+- `bin/browser-test --project=htmx` builds `bin/htmx-site` (the cases' pages, htmx and the entry bundled
+  with splitting) and runs `test/browser/htmx` in Chromium, with no docs build. After a controller or a
+  feature is added, renamed or removed, `bin/host-loaders` rewrites the list the htmx host loads from.
 - `bin/browser-test` builds the docs export and runs `test/browser` in Chromium, WebKit and
   Firefox. `RERUN_FAILED=1` runs a failed test once more. A test that passes only on the rerun is
   flaky: `test/dummy/tmp/flaky/tests.tsv` keeps it with its traces, to fix. In parallel

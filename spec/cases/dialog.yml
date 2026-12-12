@@ -23,3 +23,6 @@ cases:
 - name: open-no-trigger
   props: { id: now, title: Now, trigger: false, open: true }
   content: Body
+# The dialog a layout renders once for the host's confirm (Turbo's, or htmx's hx-confirm).
+- name: confirm
+  helper: lc_confirm_dialog

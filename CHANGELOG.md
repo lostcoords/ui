@@ -131,7 +131,29 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   (`/check/*`) for apps that are not Rails, built by `bin/build-npm` with each `lostcoords/ui/...`
   import rewritten to a relative path. The version is the gem's (`0.26.0.rc1` is `0.26.0-rc.1`).
   The Release workflow publishes it only when an `NPM_TOKEN` secret is set; nothing is published
-  yet. The hosts (`./hosts/htmx`, `./hosts/turbo`) are exported once B2 and B12 build them.
+  yet. The hosts are exports: `@lostcoords/ui/hosts/turbo` (the same entry as `.`) and
+  `@lostcoords/ui/hosts/htmx`.
+- The htmx host (LCUI-67): `@lostcoords/ui/hosts/htmx` (`js/htmx.js`; import `htmx.org` 4 first, which the
+  kit takes from the page) runs the kit on htmx and Stimulus in a page a bundler builds, with no Turbo and no
+  importmap. `lc:leave` comes from `htmx:before:swap` when the main target is `document.body` and from
+  `htmx:before:history:restore`, `lc:arrive` from `htmx:after:swap` (`load` for the page, `morph`, `frame`
+  for an element, `stream` for an `hx-swap-oob`), `host.keep` and a watched element's own morph through an
+  extension called `lc` (an app that sets `htmx.config.extensions` lists it), and `host.visit` through
+  `htmx.ajax`. The request features: `data-lc-pending` from `htmx:before:request` to
+  `htmx:finally:request`; the request toast of `lc_toast_region(requests: true)` for an answer of 400 or
+  over that htmx did not swap (`hx-status:5xx="swap:none"`, `htmx.config.noSwap`) and for the network or
+  a timeout, with `lc-request:failed` first (Retry and idempotency stay Turbo's); `hx-confirm` asks in
+  `lc_confirm_dialog`; a form with a file is sent by the kit's XMLHttpRequest sender, so its progress
+  shows. `lc:toast` and the new `lc:announce` (`{ message, politeness }`) arrive from `HX-Trigger` as they do
+  from a script. The kit loads each controller and helper as a chunk of its own the first time its
+  selector is on the page, so the build needs code splitting; `helpers/hosts/controllers.js` lists them
+  and `bin/host-loaders` writes it (`test/host_loaders_test.rb` fails while it is out of date). `index.js`
+  is the Turbo entry again, over `helpers/core`, which both hosts start. `bin/browser-test --project=htmx`
+  runs the specs of `test/browser/htmx` (Chromium) on `bin/htmx-site`'s pages, built from the cases with
+  htmx and the entry bundled with splitting, against a small fixture server for the swaps: the widget
+  specs, the work and page budgets with the docs site's limits, and the signals and request features.
+  `spec/cases` gain `toast`, `toast_region` and the confirm dialog. `js.hosts.htmx` in
+  `test/size_budget.yml` holds the entry with Stimulus (155 KB, 40 KB gzip).
 - `spec/components/<component>.yml` is the source of a component's options, values, defaults,
   elements, parts, names, keyboard and ARIA rows, for Ruby and Bun to read; `Component` loads a
   component from its file when there is one (`lc_badge` and `lc_button` first) and from its helper's

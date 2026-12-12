@@ -17,15 +17,20 @@ import { announce } from "@lostcoords/ui/helpers/announce"
 
 | Export | What |
 | --- | --- |
-| `.` | `js/index.js`, the kit's one import |
+| `.`, `./hosts/turbo` | `js/index.js`, the Turbo host: the kit's one import in Rails |
+| `./hosts/htmx` | `js/htmx.js`, the htmx host: import `htmx.org` first, then this |
 | `./css`, `./css/*` | The stylesheet, and each of its files |
 | `./controllers/*`, `./helpers/*` | A Stimulus controller, or a module, by name |
 | `./icons` | `icons.json`, the Heroicons the kit's `lc_icon` draws |
 | `./check/*` | The page and work budgets for Playwright tests |
 
-`@hotwired/stimulus` is a dependency. `@hotwired/turbo-rails` is an optional peer: the kit's entry
-and a few helpers use it today. The htmx host (`./hosts/htmx`) and the Turbo host
-(`./hosts/turbo`) will be exports once they exist (0.26, workstreams B2 and B12).
+`@hotwired/stimulus` is a dependency. `@hotwired/turbo-rails` and `htmx.org` (4.0.2 or later) are
+optional peers: each host takes its library from the page, and the kit depends on neither.
+
+The htmx host starts Stimulus itself (or uses `window.Stimulus`) and loads each controller and
+helper the first time its markup is on the page, as a chunk of its own, so the build needs code
+splitting (`bun build --splitting`, esbuild's `--splitting`): without it every chunk is inlined and
+one bundle holds the whole kit. A module that imports Turbo is left out of the htmx host.
 
 `bin/build-npm` in the repository builds the package into `packages/ui/dist/`; the release
 publishes that directory.

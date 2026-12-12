@@ -1,0 +1,33 @@
+<dialog aria-describedby="lc-confirm-description" aria-labelledby="lc-confirm-message" class="lc-sheet lc-dialog lc-dialog--context" data-lc-sheet-detents="fit" data-slot="confirm-dialog" data-turbo-permanent="true" id="lc-confirm" role="alertdialog" tabindex="-1">
+  <form data-slot="confirm-dialog-content" method="dialog">
+    <div data-slot="confirm-dialog-header">
+      <p class="lc-heading lc-heading--subheading" data-slot="confirm-dialog-message" id="lc-confirm-message">
+      </p>
+      <p class="lc-text lc-text--small lc-text--muted" data-slot="confirm-dialog-description" hidden="hidden" id="lc-confirm-description">
+      </p>
+    </div>
+    <div data-slot="confirm-dialog-phrase" hidden="hidden">
+      <label class="lc-text lc-text--small" data-slot="confirm-dialog-phrase-label" for="lc-confirm-phrase">
+        Type {phrase} to confirm
+      </label>
+      <input autocapitalize="none" autocomplete="off" class="lc-input lc-input--outline lc-input--md" data-slot="input" id="lc-confirm-phrase" spellcheck="false" type="text">
+    </div>
+    <button aria-label="Close" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm lc-sheet-close" data-slot="confirm-dialog-dismiss" type="submit" value="cancel">
+      <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+    </button>
+    <div data-slot="confirm-dialog-actions">
+      <button class="lc-button lc-button--secondary lc-button--md lc-button--block" data-slot="confirm-dialog-cancel" type="submit" value="cancel">
+        Cancel
+      </button>
+      <button class="lc-button lc-button--primary lc-button--md lc-button--block" data-slot="confirm-dialog-accept" type="submit" value="confirm">
+        Confirm
+      </button>
+      <button class="lc-button lc-button--primary lc-button--destructive lc-button--md lc-button--block" data-slot="confirm-dialog-accept" hidden="hidden" type="submit" value="confirm">
+        Confirm
+      </button>
+    </div>
+  </form>
+</dialog>

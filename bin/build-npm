@@ -11,8 +11,9 @@
 #   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets
 #   dist/package.json  packages/ui/package.json with the version of lib/lostcoords/ui/version.rb
 #
-# Publish the dist directory, not packages/ui. The hosts (./hosts/turbo, ./hosts/htmx) are not
-# exported yet: B2 and B12 build them and add their entries to packages/ui/package.json.
+# Publish the dist directory, not packages/ui. The hosts are exports of package.json: ./hosts/turbo
+# (js/index.js) and ./hosts/htmx (js/htmx.js). helpers/hosts/controllers.js (bin/host-loaders) names
+# the controllers and helpers the htmx host loads, by relative path, for a bundler to split.
 #
 #   bin/build-npm                      # packages/ui/dist
 #   bin/build-npm --output tmp/npm

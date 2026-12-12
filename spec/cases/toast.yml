@@ -1,0 +1,6 @@
+# toast: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: toast
+cases:
+- name: success
+  args: [Saved]
+  props: { tone: success }

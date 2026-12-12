@@ -63,9 +63,11 @@ jobs:
           mkdir "$work/app"
           cd "$work/app"
           echo '{"name":"app","type":"module"}' > package.json
-          bun add "$work"/lostcoords-ui-*.tgz @hotwired/turbo-rails
+          bun add "$work"/lostcoords-ui-*.tgz @hotwired/turbo-rails htmx.org
           printf 'import "@lostcoords/ui"\nimport "@lostcoords/ui/helpers/morph"\n' > entry.js
           bun build entry.js --splitting --target browser --outdir out
+          printf 'import "htmx.org"\nimport "@lostcoords/ui/hosts/htmx"\n' > htmx_entry.js
+          bun build htmx_entry.js --splitting --target browser --outdir out_htmx
 
   browser:
     needs: signoff

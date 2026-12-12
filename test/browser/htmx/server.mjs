@@ -1,0 +1,56 @@
+// Serves the htmx project's site (build.mjs) and answers the swaps its pages ask for: what a server
+// the kit never sees would answer. A toast by hx-swap-oob, a 500, a 422, an HX-Trigger.
+//
+//   node test/browser/htmx/server.mjs <directory> <port>
+import { createServer } from "node:http"
+import { readFile } from "node:fs/promises"
+import { extname, join, normalize } from "node:path"
+
+const [directory, port] = process.argv.slice(2)
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" }
+
+// The toast an out-of-band swap brings, from the site's own page for the toast case; the site may
+// not be built yet when Playwright starts this, so it is read on the first answer that needs it.
+const toastHtml = async () =>
+  (await readFile(join(directory, "toast.html"), "utf8")).match(/<section id="case-success">\n([\s\S]*?)<\/section>/)[1]
+
+const html = (response, status, body, headers = {}) => {
+  response.writeHead(status, { "Content-Type": "text/html; charset=utf-8", ...headers })
+  response.end(body)
+}
+const later = (ms, then) => setTimeout(then, ms)
+
+const answers = {
+  "/ready": (_, response) => html(response, 200, "ready"),
+  // The fragment for the target, and a toast for the region beside it.
+  "/fx/toast": async (_, response) =>
+    html(response, 200, `Saved the project.<div hx-swap-oob="beforeend:#lc-toasts">${await toastHtml()}</div>`),
+  "/fx/header-toast": (_, response) =>
+    html(response, 200, "", { "HX-Trigger": JSON.stringify({ "lc:toast": { message: "Saved", tone: "success" } }) }),
+  "/fx/header-announce": (_, response) =>
+    html(response, 200, "", { "HX-Trigger": JSON.stringify({ "lc:announce": { message: "3 results", politeness: "polite" } }) }),
+  "/fx/500": (_, response) => html(response, 500, "<p>Something broke on our side</p>"),
+  "/fx/503": (_, response) => html(response, 503, "<p>Back soon</p>", { "Retry-After": "30" }),
+  "/fx/422": (_, response) => html(response, 422, "<strong>Name can't be blank</strong>"),
+  "/fx/ok": (_, response) => html(response, 200, "Done"),
+  "/fx/slow": (_, response) => later(700, () => html(response, 200, "Slow answer")),
+  // Answers once the whole body has arrived, a moment later, so the upload's progress shows.
+  "/fx/upload": (request, response) => {
+    request.resume()
+    request.on("end", () => later(500, () => html(response, 200, "Uploaded")))
+  },
+}
+
+createServer(async (request, response) => {
+  const { pathname } = new URL(request.url, "http://localhost")
+  const answer = answers[pathname]
+  if (answer) return answer(request, response)
+  try {
+    const file = join(directory, normalize(pathname).replace(/^\/+/, ""))
+    const body = await readFile(file)
+    response.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" })
+    response.end(body)
+  } catch {
+    html(response, 404, "Not found")
+  }
+}).listen(Number(port), "127.0.0.1")

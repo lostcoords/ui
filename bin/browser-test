@@ -6,6 +6,7 @@
 //   bin/browser-test menu dialog     the named specs
 //   SKIP_BUILD=1 bin/browser-test    reuse the export in docs/
 //   bin/browser-test --project=docs  the docs site's own specs (test/docs/browser)
+//   bin/browser-test --project=htmx  the htmx host's specs (test/browser/htmx), on bin/htmx-site's pages
 //   RERUN_FAILED=1 bin/browser-test  bin/ci's mode: a test that fails runs once more, alone
 //
 // With RERUN_FAILED, when at most RERUN_LIMIT tests fail, they run again once (playwright test
@@ -30,15 +31,23 @@ process.chdir(root)
 const run = (command, args, env = {}) =>
   spawnSync(command, args, { stdio: "inherit", env: { ...process.env, ...env } }).status ?? 1
 
+const args = process.argv.slice(2)
+const named = args.flatMap((argument, at) =>
+  argument.startsWith("--project=") ? [argument.slice("--project=".length)] : argument === "--project" ? [args[at + 1]] : [],
+)
+const projects = named.length ? [] : ["--project=chromium", "--project=webkit", "--project=firefox", "--project=htmx"]
+const only = named.length > 0 && named.every((name) => name === "htmx")
+
 if (!process.env.SKIP_BUILD && !process.env.BASE_URL) {
-  const built = run("bin/rails", ["kiln:build"])
+  const built = only ? 0 : run("bin/rails", ["kiln:build"])
   if (built !== 0) process.exit(built)
 }
-
-const args = process.argv.slice(2)
-const projects = args.some((argument) => argument.startsWith("--project"))
-  ? []
-  : ["--project=chromium", "--project=webkit", "--project=firefox"]
+// The htmx project's site is built from the cases and the kit's sources, and is quick to build.
+if (!process.env.SKIP_BUILD && (only || named.includes("htmx") || !named.length)) {
+  const built = run("bin/htmx-site")
+  if (built !== 0) process.exit(built)
+}
+if (only) process.env.HTMX_ONLY = "1"
 const playwright = (more = [], env = {}) =>
   run("npx", ["--no-install", "playwright", "test", ...projects, ...args, ...more], env)
 
