@@ -39,9 +39,9 @@ class ToastContrastTest < ActiveSupport::TestCase
   end
 
   test "dark page: dark ink and the normal icon shades on the light step over black" do
-    fill = over(srgb(0.7699), 0.86, [ 0, 0, 0 ])
+    fill = over(srgb(0.92, 0, 0), 0.92, [ 0, 0, 0 ]) # --foreground, about #e5e5e5
     assert_operator ratio(srgb(0.1776), fill), :>=, 4.5
-    assert_operator ratio(srgb(0.30), fill), :>=, 4.5, "the close button's ink"
+    assert_operator ratio(srgb(0.38), fill), :>=, 4.5, "the close button's ink"
     [ [ 0.40, 0.089, 144.3 ], [ 0.40, 0.090, 86 ], [ 0.42, 0.151, 41.4 ] ].each do |tone|
       assert_operator ratio(srgb(*tone), fill), :>=, 3, tone.inspect
     end

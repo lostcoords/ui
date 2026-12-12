@@ -208,6 +208,12 @@
         inline-size: var(--_lc-front-inline);
         block-size: var(--_lc-front-block);
         overflow: hidden;
+
+        /* The edge that shows behind the newest reads in every look: the ink's own tint, as a
+           hairline and a short shadow on the side that peeks out. */
+        --lc-glass-edge: color-mix(in oklab, currentcolor 24%, transparent);
+        --lc-glass-shadow: 0 calc(var(--_lc-toast-dir) * --spacing(-0.5)) --spacing(1.5) --spacing(-0.5) color-mix(in oklab, currentcolor 30%, transparent);
+
         margin-block: var(--_lc-toast-pull-start) var(--_lc-toast-pull-end);
         pointer-events: none;
       }

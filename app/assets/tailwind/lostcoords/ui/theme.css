@@ -413,10 +413,10 @@
       --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
 
       .lc-toast-region[data-variant="inverted"] {
-        --lc-toast-fill: color-mix(in oklab, var(--lc-gray-11) 86%, transparent);
-        --lc-toast-solid: var(--lc-gray-11);
+        --lc-toast-fill: color-mix(in oklab, var(--foreground) 92%, transparent);
+        --lc-toast-solid: var(--foreground);
         --lc-toast-ink: var(--lc-gray-1);
-        --lc-toast-close-ink: oklch(30% 0 0deg);
+        --lc-toast-close-ink: oklch(38% 0 0deg);
         --lc-toast-action-fill: color-mix(in oklab, black 12%, transparent);
         --lc-toast-primary: var(--lc-gray-1);
         --lc-toast-success: oklch(40% 0.089 144.3deg);
