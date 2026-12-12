@@ -1,4 +1,4 @@
-import { expect, ready, reportRequests, test, visit } from "./support.js"
+import { expect, ready, reportRequests, settled, test, visit } from "./support.js"
 
 // The docs layout applies the theme with lc_theme_script(storage_key: "lostcoords-ui:theme") and
 // colours the browser's bars with a theme-color pair for light and dark; the theme page shows two
@@ -217,7 +217,14 @@ test.describe("in a menu", () => {
     await trigger(page).focus()
     await page.keyboard.press("Enter")
     const menu = page.getByRole("menu", { name: "Theme" })
-    await menu.getByRole("menuitemradio", { name: "Dark" }).click()
+    // The press lands on an item only once the menu has opened and finished placing and scaling
+    // itself: a click that arrives while it still moves is not one the item receives, and the
+    // choice is never made (the 0.24.0 release run). Wait for that, not for a time.
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "true")
+    await expect(menu).toHaveAttribute("data-placed")
+    await settled(page, "main [data-lc-theme-switcher] [role=menu]")
+    const dark = menu.getByRole("menuitemradio", { name: "Dark" })
+    await dark.click()
 
     await expect(html(page)).toHaveAttribute("data-theme", "dark")
     await expect(html(page)).toHaveAttribute("data-lc-theme-choice", "dark")
