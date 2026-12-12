@@ -1,0 +1,121 @@
+<% src = ->(key, label) { lc_link(label, DocsMotion::SOURCES.fetch(key).last) } %>
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Answer at once", "#answer" %>
+  <%= toc.link "How long", "#durations" %>
+  <%= toc.link "Which curve", "#easing" %>
+  <%= toc.link "Keep it smooth", "#smooth" %>
+  <%= toc.link "Reduced motion", "#reduced" %>
+  <%= toc.link "The tokens", "#tokens" %>
+  <%= toc.link "Check it", "#checks" %>
+  <%= toc.link "Sources", "#sources" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Motion", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      Rules for the motion in your app, each with its reason and its source. Motion tells a person what changed; it never sits between a press and its result. The numbers are the kit's tokens, set inside the ranges the sources give. Where a source gives no number, the line says the number is the kit's choice. The kit's components follow the same rules, and <code>assert_lc_motion</code> checks your stylesheet against them.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Answer at once", id: "answer", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Hover in is instant, hover out fades" do %>Hover and press fills are there at 0 ms and fade out over 100 to 150 ms (<code>--lc-duration-hover-out</code>). Press may also scale to 0.97. Reason: 100 ms is the limit for a result to feel immediate (<%= src.(:nng_duration, "NN/g") %>, <%= src.(:nng_limits, "response times") %>), and a fade-in makes the fill arrive late: the control looks slow while it is already answering. A hover people see tens or hundreds of times a day gains most from no animation at all (<%= src.(:emil_tips, "Kowalski") %>).<% end %>
+      <%= list.item "One surface per row" do %>A row made of several parts, such as a link and an action column, is lit by the row, never by each part. Two parts that fade on their own show a seam half way through, and two easing curves widen it. A header that seems to follow its first row sits outside the lit surface. Reason: the eye reads one lit shape; two shapes fading out of step read as a flaw.<% end %>
+      <%= list.item "Feedback within 100 ms" do %>A press changes something on screen within 100 ms, even when the work takes longer (<%= src.(:rail, "RAIL") %>, <%= src.(:inp, "INP") %>); the <%= lc_link "Fast pages guide", fast_pages_path(anchor: "taps") %> shows how. A confirmation lands with the change it names, never before it.<% end %>
+      <%= list.item "Leave out the motion that costs" do %>Don't animate what a person does by keyboard or from a command menu, nor anything done hundreds of times a day: they feel the delay and never read the motion (<%= src.(:emil_none, "Kowalski") %>, <%= src.(:rauno, "Freiberg") %>). Don't animate content someone is waiting on: move the indicator (a tab's underline) and swap the content at once.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsMotion::HOVER, language: :css, id: "motion-hover", label: "Instant in, fade out, in CSS" %>
+    <%= render "showcase/source_code", source: DocsMotion::HOVER_TAILWIND, id: "motion-hover-tailwind", label: "Instant in, fade out, in Tailwind" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>hover_fade_in</code> fails a <code>:hover</code> or <code>:active</code> rule that changes a colour on an element whose transition covers it and doesn't set <code>transition-duration: 0s</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "How long", id: "durations", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Feedback: 100 ms" do %><code>--lc-duration-feedback</code>. A checkbox or toggle takes about 100 ms (<%= src.(:nng_duration, "NN/g") %>).<% end %>
+      <%= list.item "Small things: in 150 to 200 ms, out 100 to 150 ms" do %><code>--lc-duration-enter-sm</code> (180) and <code>--lc-duration-exit-sm</code> (120). The sources give a range for all animation (100 to 500 ms), say that UI motion stays under 300 ms and that a 180 ms dropdown feels quicker than a 400 ms one (<%= src.(:nng_duration, "NN/g") %>, <%= src.(:emil_none, "Kowalski") %>), and set Material's short steps at 100 to 200 ms (<%= src.(:material, "Material") %>). The split into in and out is the kit's choice.<% end %>
+      <%= list.item "List rows: add in 200 to 300 ms, remove in 150 to 300 ms" do %><code>--lc-duration-row</code> (280). The content of a removed row lets go first, then the gap closes. The numbers are the kit's choice inside the same ranges.<% end %>
+      <%= list.item "Dialogs: in 200 to 300 ms, out 150 to 200 ms" do %><code>--lc-duration-modal-in</code> (250) and <code>--lc-duration-modal-out</code> (180). A big change such as a modal moving in takes 200 to 300 ms (<%= src.(:nng_duration, "NN/g") %>).<% end %>
+      <%= list.item "Sheets: 350 to 500 ms" do %><code>--lc-duration-sheet</code> (420) in, <code>--lc-duration-sheet-exit</code> (300) out. A sheet crosses the screen, and Material's medium and long steps run 350 to 600 ms (<%= src.(:material, "Material") %>); Vaul's sheet takes 500 ms (<%= src.(:easing, "Kowalski") %>).<% end %>
+      <%= list.item "Page and view changes: 200 to 300 ms, as a fade" do %>A fade only: nothing travels, so nothing needs to arrive.<% end %>
+      <%= list.item "Over 400 ms needs a reason; over 500 ms is a drag" do %>400 ms is "very slow, to be used only for big movements across large screens", and at 500 ms "animations start to feel like a real drag" (<%= src.(:nng_duration, "NN/g") %>). A sheet, a highlight and a loop are the reasons the kit knows.<% end %>
+      <%= list.item "Exits are faster than enters" do %>An entering object needs a subtly longer duration than one leaving: a popup may take 300 ms to appear and 200 to 250 to disappear (<%= src.(:nng_duration, "NN/g") %>).<% end %>
+      <%= list.item "A highlight lingers 1.2 s" do %><code>--lc-duration-highlight</code>: a colour wash on a row that just saved. Nothing waits on it. The number is the kit's choice, and only a keyframe that changes colour alone may run this long.<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>long_duration</code> fails a transition or animation over 400 ms that is not a sheet token, a colour-only keyframe or an infinite loop. <code>literal_duration</code> fails a duration written as a number where a token goes, so one setting, and <code>data-motion</code>, reach it.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Which curve", id: "easing", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Enter: decelerate" do %><code>--lc-ease-decelerate</code>, <code>cubic-bezier(0.05, 0.7, 0.1, 1)</code>, or <code>--lc-ease-out-expo</code>. Ease-out is what you want most of the time (<%= src.(:nng_duration, "NN/g") %>, <%= src.(:emil_tips, "Kowalski") %>). The curve is Material's emphasized decelerate (<%= src.(:material, "Material") %>).<% end %>
+      <%= list.item "Exit: accelerate" do %><code>--lc-ease-accelerate</code>, <code>cubic-bezier(0.3, 0, 0.8, 0.15)</code>, Material's emphasized accelerate. An element leaving may start slowly: it is on its way out.<% end %>
+      <%= list.item "A move on screen: standard" do %><code>--lc-ease-standard</code>, <code>cubic-bezier(0.2, 0, 0, 1)</code>, Material's standard curve, for something that is already visible and moves or morphs (<%= src.(:easing, "Kowalski") %>).<% end %>
+      <%= list.item "Sheets" do %><code>--lc-ease-sheet</code>, <code>cubic-bezier(0.32, 0.72, 0, 1)</code>, the curve of Vaul's sheet (<%= src.(:easing, "Kowalski") %>).<% end %>
+      <%= list.item "Overshoot for small, playful things" do %><code>--lc-ease-spring-subtle</code>, <code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>, for an icon popping in. A spring with no bounce is the default; bounce suits something playful or the end of a gesture (<%= src.(:apple, "Apple") %>).<% end %>
+      <%= list.item "Never ease-in for an enter; linear only for constant motion" do %>Ease-in starts slow and "can feel unresponsive" (<%= src.(:nng_duration, "NN/g") %>); it "is simply not made for UI animations", and linear belongs to a marquee or a hold-to-delete bar (<%= src.(:easing, "Kowalski") %>). The kit's own curves are close to the named Material ones, not copies of them.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsMotion::ENTER, language: :css, id: "motion-enter", label: "Enter, exit and reduced motion" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>linear</code> fails a transition or a finite animation that uses <code>linear</code>; <code>ease_in</code> fails an animation that starts at <code>opacity: 0</code> and uses <code>ease-in</code>. A scroll-driven animation and a <code>linear()</code> spring are fine.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Keep it smooth", id: "smooth", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Transitions over keyframes" do %>A transition retargets from where it is; a keyframe animation restarts. Great interactions can be interrupted, and a swipe back that doesn't stop the animation feels broken (<%= src.(:rauno, "Freiberg") %>, <%= src.(:vercel, "Vercel") %>, <%= src.(:apple, "Apple") %>).<% end %>
+      <%= list.item "A held element survives coming back" do %>A row that closes through a morph, held until the animation ends, must stay if the server brings it back mid-close (Undo). A handler on <code>animationcancel</code> that removes the row has removed the restored one.<% end %>
+      <%= list.item "Animate transform and opacity" do %>They don't lay the page out. In web.dev's test, animating <code>top</code> and <code>left</code> dropped about half the frames, against about 1% for <code>transform</code> (<%= src.(:animations, "web.dev") %>, <%= src.(:vercel, "Vercel") %>).<% end %>
+      <%= list.item "Height only for a single row, from a measured value" do %>Animate <code>height</code> from a measured height in a custom property, or with <code>interpolate-size: allow-keywords</code> inside <code>@supports</code>. Never animate <code>max-height</code> to a guessed cap: it runs at the cap's speed and the end of the animation is dead time. <code>interpolate-size</code> is in Chromium 129 and later; elsewhere there is no transition (<%= src.(:height_auto, "Chrome") %>).<% end %>
+      <%= list.item "Blur small and short, will-change for a known problem" do %>A 2px blur hides a rough crossfade (<%= src.(:emil_tips, "Kowalski") %>). <code>will-change</code> is for a problem you have measured, and is removed when the change stops (<%= src.(:animations, "web.dev") %>). Never <code>transition: all</code>: list the properties (<%= src.(:vercel, "Vercel") %>).<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsMotion::HEIGHT, language: :css, id: "motion-height", label: "A row that opens to its height" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>guessed_cap</code> fails a transition of <code>max-height</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Reduced motion", id: "reduced", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Drop the movement, keep the fades" do %>Remove translate, scale, rotate, blur and height; keep colour and opacity fades of 100 ms or less. WCAG 2.3.3 counts a change of position or size as motion and excludes colour and opacity (<%= src.(:wcag, "WCAG 2.3.3") %>, level AAA), and web.dev asks for "all non-essential movement" removed (<%= src.(:reduced, "web.dev") %>).<% end %>
+      <%= list.item "Put the movement in no-preference" do %>Write the animation inside <code>@media (prefers-reduced-motion: no-preference)</code> (<code>motion-safe:</code> in Tailwind), or add a rule that sets <code>animation: none</code> under <code>reduce</code> (<code>motion-reduce:</code>). A spinner keeps turning: a still one reads as a page that hung.<% end %>
+      <%= list.item "Write no global reset" do %>Don't set <code>animation-duration: 1ms !important</code> on <code>*</code> in your own CSS. web.dev offers it as a bonus for a visitor's own stylesheet, and says it can't stop an animation started with the Web Animations API. It also can't tell a spinner, which must keep turning, from a slide. (It does leave <code>animationend</code> firing; <code>animation: none !important</code> is the one that breaks code waiting for it.) The kit has one such reset in its base layer until its components stop needing it.<% end %>
+      <%= list.item "The app's own setting" do %><code>&lt;html data-motion="reduced"&gt;</code> and <code>data-motion="none"</code> work as the <%= lc_link "Theming guide", theming_path(anchor: "motion") %> says; <code>none</code> sets every duration token to <code>0s</code>, so what a token times happens at once.<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>reduced_motion</code> fails a keyframe that moves, used outside <code>no-preference</code> and with no rule that stops it. <code>forced_duration</code> fails a <code>1ms !important</code> reset.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "The tokens", id: "tokens", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      One set, published as <code>--lc-*</code> variables, which an app overrides on <code>:root</code> or on a container, and <code>data-motion="none"</code> sets to <code>0s</code>. Use them in your own CSS (<code>transition: opacity var(--lc-duration-hover-out) var(--lc-ease-standard)</code>) and in Tailwind (<code>duration-(--lc-duration-row)</code>, <code>ease-(--lc-ease-decelerate)</code>).
+    <% end %>
+    <%= render "showcase/token_table", tokens: DocsFoundations::TOKENS.select { it.group == "Motion" && !it.controls.start_with?("Retired") }, id: "motion-token-table" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>--lc-motion-quick</code>, <code>--lc-motion-control</code>, <code>--lc-motion-feedback</code>, <code>--lc-ease-out</code>, <code>--lc-sheet-duration</code> and <code>--lc-sheet-exit-duration</code> are the names before this set. Each is now an alias of the token that replaces it, and goes when the kit's own CSS no longer uses it.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Check it", id: "checks", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>assert_lc_motion</code> builds your stylesheet as <code>assert_lc_stylesheet</code> does and fails with one line per finding: the rule, what it costs and the fix, and the key to allow it. An allowed entry needs its reason, and an entry that no finding needs any more is a finding itself. The kit's own layers are left out. <code>bin/rails lostcoords_ui:check_motion</code> runs the same check. A finding's kind is one of <code>long_duration</code>, <code>literal_duration</code>, <code>hover_fade_in</code>, <code>linear</code>, <code>ease_in</code>, <code>reduced_motion</code>, <code>forced_duration</code> and <code>guessed_cap</code>; the key is the kind, a colon and the selector as the built stylesheet writes it (<code>"linear:.progress-bar"</code>), as <code>assert_lc_views</code> keys a finding by its rule. <code>assert_lc_views</code> adds <code>morph_without_id</code>: a row marked <code>data-motion</code> with no <code>id</code>, which a morph can't tell from the next row.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsMotion::CHECK, language: :ruby, id: "motion-check", label: "Check the motion" %>
+  <% end %>
+
+  <%= lc_section title: "Sources", id: "sources", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Read for this guide in December 2026. Where the kit's number is not in a source it says so; the rest is as the page says.
+    <% end %>
+    <ul class="list-disc ps-5 text-sm text-muted-foreground">
+      <% DocsMotion::SOURCES.each_value do |title, url| %>
+        <li><%= lc_link title, url %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
+<% end %>

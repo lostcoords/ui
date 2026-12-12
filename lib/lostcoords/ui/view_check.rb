@@ -32,7 +32,8 @@ module Lostcoords::Ui
       wrapped_data: "2. data: places the outer element; input_attributes: reaches the control",
       hidden_class: "6. Hide with the hidden attribute",
       own_viewport: "7. Read the phone breakpoint and reduced motion from the kit's viewport helper",
-      rebuilt: "7. Use the kit's behaviour (a warning)"
+      rebuilt: "7. Use the kit's behaviour (a warning)",
+      morph_without_id: "11. A row that animates through a morph has an id, so the morph can tell which row was added or removed"
     }.freeze
 
     # The general web rules, from WCAG, the HTML spec and Vercel's Web Interface Guidelines.
@@ -988,6 +989,7 @@ module Lostcoords::Ui
           found.concat(check_viewport(value(element, "content"), element.line)) if element.name == "meta" && value(element, "name") == "viewport"
           return found if element.dynamic
 
+          found.concat(check_morph_id(element))
           found.concat(check_image(element)) if element.name == "img"
           found.concat(check_control(element)) if %w[input select textarea].include?(element.name)
           found.concat(check_icon_only(element)) if %w[button a].include?(element.name)
@@ -1002,6 +1004,17 @@ module Lostcoords::Ui
             offset += piece.size
             [ piece, at ] unless piece.strip.empty? || piece.include?("§")
           end
+        end
+
+        # A row marked for list motion (data-motion="added") is matched through
+        # a morph by its id: without one, the morph rewrites a deleted row into the next.
+        MORPH_MARKERS = %w[data-motion].freeze
+
+        def check_morph_id(element)
+          marker = MORPH_MARKERS.find { |name| element.attributes.key?(name) }
+          return [] if marker.nil? || element.attributes.key?("id") || %w[html body].include?(element.name)
+
+          [ finding(attribute_line(element, marker), :morph_without_id, "`#{marker}` marks a row that animates through a morph, and the row has no id; give it one (id=\"<%= dom_id(item) %>\"), so a morph keeps the row it means") ]
         end
 
         def check_image(element)

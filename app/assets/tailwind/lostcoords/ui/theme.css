@@ -168,15 +168,35 @@
   :root {
     --radius: 0.5rem;
 
-    --lc-motion-quick: 140ms;
-    --lc-motion-control: 180ms;
-    --lc-motion-feedback: 160ms;
-    --lc-press-scale: 0.96;
-    --lc-ease-out: cubic-bezier(0.3, 0, 0, 1);
+    /* The motion tokens: every duration and easing the kit and an app use (guides/motion). Hover
+       and press fills are instant in (--lc-duration-instant) and fade out over --lc-duration-hover-out. */
+    --lc-duration-instant: 0ms;
+    --lc-duration-feedback: 100ms;
+    --lc-duration-hover-out: 150ms;
+    --lc-duration-enter-sm: 180ms;
+    --lc-duration-exit-sm: 120ms;
+    --lc-duration-row: 280ms;
+    --lc-duration-modal-in: 250ms;
+    --lc-duration-modal-out: 180ms;
+    --lc-duration-sheet: 420ms;
+    --lc-duration-sheet-exit: 300ms;
+    --lc-duration-highlight: 1200ms;
     --lc-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --lc-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --lc-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --lc-ease-standard: cubic-bezier(0.2, 0, 0, 1);
     --lc-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-    --lc-sheet-duration: 500ms;
-    --lc-sheet-exit-duration: 300ms;
+    --lc-ease-spring-subtle: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --lc-press-scale: 0.96;
+
+    /* The names before the token set. Each is an alias of the token that replaces it, until the
+       kit's own CSS stops using them and 0.25 deletes them (B14). */
+    --lc-motion-quick: var(--lc-duration-hover-out);
+    --lc-motion-control: var(--lc-duration-enter-sm);
+    --lc-motion-feedback: var(--lc-duration-enter-sm);
+    --lc-ease-out: var(--lc-ease-standard);
+    --lc-sheet-duration: var(--lc-duration-sheet);
+    --lc-sheet-exit-duration: var(--lc-duration-sheet-exit);
     --lc-shadow-sheet: 0 -8px 40px -12px rgb(0 0 0 / 0.28);
     --_lc-sheet-offscreen: calc(100% + 2rem);
 
@@ -306,11 +326,17 @@
   /* An app's "no motion" setting (<html data-motion="none">): the kit's timings are 0s, so what
      they time happens at once; motion-reduce (utilities.css) undoes the movement. */
   html[data-motion="none"] {
-    --lc-motion-quick: 0s;
-    --lc-motion-control: 0s;
-    --lc-motion-feedback: 0s;
-    --lc-sheet-duration: 0s;
-    --lc-sheet-exit-duration: 0s;
+    --lc-duration-instant: 0s;
+    --lc-duration-feedback: 0s;
+    --lc-duration-hover-out: 0s;
+    --lc-duration-enter-sm: 0s;
+    --lc-duration-exit-sm: 0s;
+    --lc-duration-row: 0s;
+    --lc-duration-modal-in: 0s;
+    --lc-duration-modal-out: 0s;
+    --lc-duration-sheet: 0s;
+    --lc-duration-sheet-exit: 0s;
+    --lc-duration-highlight: 0s;
     --lc-reveal-duration: 0s;
   }
 

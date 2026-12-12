@@ -128,6 +128,7 @@ test.describe("docs page layout", () => {
     { path: "/forms.html", sidebars: true, sections: true },
     { path: "/requests.html", sidebars: true, sections: true },
     { path: "/turbo.html", sidebars: true, sections: true },
+    { path: "/motion.html", sidebars: true, sections: true },
     { path: "/testing.html", sidebars: true, sections: true },
     { path: "/browser-support.html", sidebars: true, sections: true },
     { path: "/components/button.html", sidebars: true, sections: true },

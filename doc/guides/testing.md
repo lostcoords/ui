@@ -55,6 +55,7 @@ end
 | `hidden_class` | 6. Hide with the hidden attribute |
 | `own_viewport` | 7. Read the phone breakpoint and reduced motion from the kit's viewport helper |
 | `rebuilt` | 7. Use the kit's behaviour (a warning) |
+| `morph_without_id` | 11. A row that animates through a morph has an id, so the morph can tell which row was added or removed |
 | `img_alt` | An image without alt |
 | `img_size` | An image without dimensions |
 | `lazy_priority` | loading=lazy with fetchpriority=high |
@@ -111,6 +112,8 @@ allow = { "::selection" => "the selection colour has to name every element" }
 findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Dir.pwd, allow:).findings
 abort findings.join("\n") if findings.any?
 ```
+
+`assert_lc_motion` reads the same stylesheet for motion that breaks the [Motion guide](https://ui.lostcoords.com/motion): a duration over 400 ms, a hover fill that fades in, `linear` or `ease-in` on the wrong motion, a keyframe that moves outside `no-preference`, a forced 1 ms reset and a guessed `max-height`. Each finding names its fix and its `allow:` key.
 
 The [Performance guide](https://ui.lostcoords.com/performance#check-your-app) explains each finding and its fix.
 

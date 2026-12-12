@@ -217,11 +217,15 @@ test.describe("an app's motion setting", () => {
     await motion(page, "none")
     const timings = await page.evaluate(() => {
       const style = getComputedStyle(document.documentElement)
-      return ["--lc-motion-quick", "--lc-motion-control", "--lc-sheet-duration"].map((name) =>
-        style.getPropertyValue(name).trim(),
-      )
+      return [
+        "--lc-duration-hover-out",
+        "--lc-duration-row",
+        "--lc-duration-sheet",
+        "--lc-motion-control",
+        "--lc-sheet-duration",
+      ].map((name) => style.getPropertyValue(name).trim())
     })
-    expect(timings).toEqual(["0s", "0s", "0s"])
+    expect(timings).toEqual(["0s", "0s", "0s", "0s", "0s"])
   })
 
   test("The kit's scripts read it as reduced motion", async ({ page }) => {

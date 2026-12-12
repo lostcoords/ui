@@ -63,6 +63,16 @@ found. A breaking release: each renamed option raises with its replacement.
 - `lc_dialog side: :start` or `:end` (the 0.24 spelling of a drawer, already raising) → `edge:`.
   `side:` now places a context or anchored dialog (below). No app writes it: none found in
   sagyocafe, wariwari or shirabe.
+- A sheet that opened in 500 ms (`--lc-sheet-duration`) now opens in 420 ms
+  (`--lc-duration-sheet`), and closes in 300 ms (`--lc-duration-sheet-exit`); a sheet your app
+  times by hand with `--lc-sheet-duration` follows (sagyocafe `places/_header.html.erb:39`, `:42`,
+  `:65`). Set `--lc-duration-sheet: 500ms` to keep the old time.
+- New checks to add: `bin/rails g lostcoords_ui:agents` for rule 11, and `assert_lc_motion(root:
+  Rails.root)` from `lostcoords/ui/test/motion_assertions`, whose findings each name their fix and
+  their `allow:` key (`"kind:selector"`, with a reason). At 0.24.0 sagyocafe has 0, wariwari 21
+  (7 literal durations, 11 over 400 ms, 3 moving keyframes) and shirabe 24 (4 hover fade-ins, 8
+  literal durations, 4 over 400 ms, 2 moving keyframes, 6 forced `1ms` resets). `assert_lc_views`
+  also fails a `data-motion` row with no `id` (`morph_without_id`; none in the three apps).
 
 ### Changes
 
@@ -161,6 +171,20 @@ found. A breaking release: each renamed option raises with its replacement.
   builder's fields take both.
 - `--lc-field-font-size` and `--lc-field-edge` for text fields; defaults unchanged.
 - `lc_switch nil, bare: true`, the switch input alone for a row that is the label.
+- The Motion guide (`/motion`, `doc/guides/motion.md`): rules for hover and press, durations,
+  easing, interruption, performance and reduced motion, each with its reason and its source.
+- One set of motion tokens: `--lc-duration-instant`, `-feedback`, `-hover-out`, `-enter-sm`,
+  `-exit-sm`, `-row`, `-modal-in`, `-modal-out`, `-sheet`, `-sheet-exit` and `-highlight`, and
+  `--lc-ease-decelerate`, `-accelerate`, `-standard` and `-spring-subtle` beside `--lc-ease-out-expo`
+  and `--lc-ease-sheet`. `html[data-motion="none"]` sets every duration to `0s`. `--lc-motion-quick`,
+  `-control`, `-feedback`, `--lc-ease-out`, `--lc-sheet-duration` and `--lc-sheet-exit-duration` are
+  aliases of the token that replaces each, until the kit's own CSS moves onto the tokens.
+- `assert_lc_motion` and `bin/rails lostcoords_ui:check_motion` (`config.lostcoords_ui.motion_allow`):
+  a duration over 400 ms, a duration written as a number, a hover fill that fades in, `linear` or
+  `ease-in` on the wrong motion, a keyframe that moves outside `no-preference`, a forced `1ms`
+  reset and an animated `max-height`.
+- `assert_lc_views` finds a row marked `data-motion` with no `id` (`morph_without_id`).
+- The AGENTS block and the README have rule 11, "Keep motion to the guide", and the check.
 
 ## 0.24.0
 

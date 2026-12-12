@@ -320,6 +320,26 @@ module Lostcoords::Ui
       assert_equal [ [ "app/controllers/menus_controller.rb", 3 ] ], where(found, :no_store)
     end
 
+    test "a row marked for motion through a morph has an id" do
+      found = run_check(
+        "app/views/days/_day.html.erb" => <<~ERB,
+          <li data-motion="added">Mon</li>
+          <li id="<%= dom_id(day) %>" data-motion="added">Tue</li>
+          <li data-motion="saved">Wed</li>
+          <li <%= tag_options %> data-motion="added">Thu</li>
+          <html data-motion="reduced">
+        ERB
+        "app/views/layouts/application.html.erb" => %(<html data-motion="none"><body data-motion="x"></body></html>\n)
+      )
+
+      found = found.select { |finding| finding.rule == :morph_without_id }
+
+      assert_equal [ [ :morph_without_id, 1 ], [ :morph_without_id, 3 ] ], found.map { |finding| [ finding.rule, finding.line ] }
+      assert_equal %w[data-motion data-motion], found.map(&:token)
+      assert_match(/give it one/, found.first.message)
+      assert_empty run_check({ "app/views/days/_day.html.erb" => %(<li data-motion="added">Mon</li>\n) }, allow: { "app/views/days/_day.html.erb:morph_without_id" => "the days never reorder" })
+    end
+
     test "allow: needs a reason, keeps what it names, and fails once nothing needs it" do
       files = { "app/views/a.html.erb" => %(<div tabindex="2"></div>\n<img src="/a.png" alt="" width="1" height="1" loading="lazy" fetchpriority="high">\n) }
 

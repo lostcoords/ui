@@ -107,7 +107,7 @@
   <% end %>
   <%= lc_section title: "Motion", id: "motion", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Motion follows the device's reduced-motion setting, and your app's own: <code>&lt;html data-motion="reduced"&gt;</code> stops the kit's movement (<code>motion-safe:</code> and <code>motion-reduce:</code>, the kit's and yours, answer it), and <code>data-motion="none"</code> also sets the kit's timings (<code>--lc-motion-quick</code>, <code>--lc-motion-control</code>, <code>--lc-motion-feedback</code>) to <code>0s</code>. Any other value leaves it to the device, and a device that asks for reduced motion keeps it whatever the app says. Your scripts read both through <code>prefersReducedMotion()</code> from <code>lostcoords/ui/helpers/viewport</code>. A spinner keeps turning everywhere: a still one reads as a page that has hung.
+      Motion follows the device's reduced-motion setting, and your app's own: <code>&lt;html data-motion="reduced"&gt;</code> stops the kit's movement (<code>motion-safe:</code> and <code>motion-reduce:</code>, the kit's and yours, answer it), and <code>data-motion="none"</code> also sets the kit's timings (every duration token, <code>--lc-duration-row</code> and the others) to <code>0s</code>. Any other value leaves it to the device, and a device that asks for reduced motion keeps it whatever the app says. The <%= lc_link "Motion guide", motion_path %> has the rules and the tokens. Your scripts read both through <code>prefersReducedMotion()</code> from <code>lostcoords/ui/helpers/viewport</code>. A spinner keeps turning everywhere: a still one reads as a page that has hung.
     <% end %>
   <% end %>
 <% end %>

@@ -63,6 +63,9 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::CHECK_PLAIN_RUBY, language: :ruby, id: "testing-stylesheet-plain-ruby", label: "Without Rails" %>
     <%= lc_text size: :small, tone: :muted do %>
+      <code>assert_lc_motion</code> reads the same stylesheet for motion that breaks the <%= lc_link "Motion guide", motion_path %>: a duration over 400 ms, a hover fill that fades in, <code>linear</code> or <code>ease-in</code> on the wrong motion, a keyframe that moves outside <code>no-preference</code>, a forced 1 ms reset and a guessed <code>max-height</code>. Each finding names its fix and its <code>allow:</code> key.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
       The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains each finding and its fix.
     <% end %>
   <% end %>

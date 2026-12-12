@@ -24,6 +24,18 @@ namespace :lostcoords_ui do
   rescue Lostcoords::Ui::StylesheetCheck::Error => error
     abort error.message
   end
+
+  desc "Find the motion in the app's stylesheet that breaks the Motion guide (STYLESHEET=path reads a built one)"
+  task check_motion: :environment do
+    require "lostcoords/ui/motion_check"
+
+    findings = Lostcoords::Ui::MotionCheck.for_app(root: Rails.root, path: ENV["STYLESHEET"].presence, allow: Rails.application.config.lostcoords_ui.motion_allow).findings
+    abort findings.join("\n") if findings.any?
+
+    puts "No motion breaks the Motion guide."
+  rescue Lostcoords::Ui::StylesheetCheck::Error => error
+    abort error.message
+  end
 end
 
 # Before Tailwind builds or watches, in any order with tailwindcss-rails' own engines entry: an app

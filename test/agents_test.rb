@@ -51,7 +51,7 @@ class AgentsTest < Rails::Generators::TestCase
 
   test "the block's rules are the README's, each in full without its link" do
     numbered = README[/^## The rules\n(.*?)^## /m, 1].scan(/^(\d+)\. /).flatten
-    assert_equal (1..10).map(&:to_s), numbered
+    assert_equal (1..11).map(&:to_s), numbered
     assert_equal numbered.map { "#{it}. **" }, AGENTS.rules.map { it[/\A\d+\. \*\*/] }
     AGENTS.rules.each do |rule|
       refute_match(/\]\(|\n/, rule)

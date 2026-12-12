@@ -69,11 +69,12 @@ module Lostcoords::Ui
 
         ### Checks
 
-        Keep these in the test suite (`require "lostcoords/ui/test/<contract|stylesheet|view|page|agents>_assertions"`):
+        Keep these in the test suite (`require "lostcoords/ui/test/<contract|stylesheet|motion|view|page|agents>_assertions"`):
 
         - `assert_lc_contract(root: Rails.root)`: only published names.
         - `assert_lc_stylesheet(root: Rails.root)`: no rule restyles the whole page.
-        - `assert_lc_views(root: Rails.root)`: rules 1 to 7 and 9.
+        - `assert_lc_motion(root: Rails.root)`: rule 11 in your stylesheet; each finding names its `allow:` key.
+        - `assert_lc_views(root: Rails.root)`: rules 1 to 7, 9 and 11 (ids on morphing rows).
         - `assert_lc_page`: a page's budgets (rule 10), in a system test.
         - `assert_lc_agents(root: Rails.root)`: this block is the installed version's.
 

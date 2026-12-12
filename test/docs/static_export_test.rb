@@ -29,7 +29,7 @@ class StaticExportTest < ActiveSupport::TestCase
       # The examples' own pages: a lazy frame's, a polled frame's, the modal frame's dialog, the
       # items a menu loads and each page of the infinite list.
       examples = 4 + DocsChangelog.pages.count
-      assert_equal Showcase.sections.size + 15 + DocsBlocks.all.size * 2 + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
+      assert_equal Showcase.sections.size + 16 + DocsBlocks.all.size * 2 + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
       # The old tokens page is a redirect, not a copy of the theming guide.
       assert_includes directory.join("_redirects").read, "/tokens /theming 301"
       # The stress pages are for the performance spec, not for readers.

@@ -282,6 +282,6 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 
 ## Motion
 
-Motion follows the device's reduced-motion setting, and your app's own: `<html data-motion="reduced">` stops the kit's movement (`motion-safe:` and `motion-reduce:`, the kit's and yours, answer it), and `data-motion="none"` also sets the kit's timings (`--lc-motion-quick`, `--lc-motion-control`, `--lc-motion-feedback`) to `0s`. Any other value leaves it to the device, and a device that asks for reduced motion keeps it whatever the app says. Your scripts read both through `prefersReducedMotion()` from `lostcoords/ui/helpers/viewport`. A spinner keeps turning everywhere: a still one reads as a page that has hung.
+Motion follows the device's reduced-motion setting, and your app's own: `<html data-motion="reduced">` stops the kit's movement (`motion-safe:` and `motion-reduce:`, the kit's and yours, answer it), and `data-motion="none"` also sets the kit's timings (every duration token, `--lc-duration-row` and the others) to `0s`. Any other value leaves it to the device, and a device that asks for reduced motion keeps it whatever the app says. The [Motion guide](https://ui.lostcoords.com/motion) has the rules and the tokens. Your scripts read both through `prefersReducedMotion()` from `lostcoords/ui/helpers/viewport`. A spinner keeps turning everywhere: a still one reads as a page that has hung.
 
 Online: https://ui.lostcoords.com/theming

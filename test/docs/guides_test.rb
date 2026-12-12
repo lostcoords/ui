@@ -2,10 +2,10 @@ require "test_helper"
 require "lostcoords/ui/test/contract_assertions"
 require "rake"
 
-# The Fast pages, Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
+# The Fast pages, Motion, Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
 # runs against the kit. A view sample renders with stand-ins for the app's models and routes.
 class GuidesTest < ActionDispatch::IntegrationTest
-  GUIDES = { "/fast-pages" => "Fast pages", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo and Stimulus", "/testing" => "Testing your app" }.freeze
+  GUIDES = { "/fast-pages" => "Fast pages", "/motion" => "Motion", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo and Stimulus", "/testing" => "Testing your app" }.freeze
 
   # The app's models, as each sample uses them.
   def self.model(name, *attributes, &block)
@@ -133,6 +133,15 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select_in images, "picture img[fetchpriority=high][width='1600'][height='900'][sizes]:not([loading])"
     assert_select_in images, "img[loading=lazy][width='400'][height='300']"
     assert_select_in sample(DocsFastPages::FONT_PRELOAD), "link[rel=preload][as=font][type='font/woff2'][crossorigin=anonymous]"
+  end
+
+  test "the motion guide's CSS keeps to the guide, and it links each source" do
+    require "lostcoords/ui/motion_check"
+    DocsMotion.css.each do |css|
+      assert_equal [], Lostcoords::Ui::MotionCheck.new(":root { --lc-duration-hover-out: 150ms; --lc-duration-row: 280ms; --lc-duration-enter-sm: 180ms; --lc-duration-exit-sm: 120ms }\n#{css}").findings.map(&:to_s)
+    end
+    get "/motion"
+    DocsMotion::SOURCES.each_value { |_, url| assert_select "a[href=?]", url }
   end
 
   test "the page budgets exist as the fast pages guide names them" do

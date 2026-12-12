@@ -94,17 +94,31 @@ module Lostcoords::Ui
       # A path names a stylesheet that build wrote, minified or not. allow: and components: default
       # to config.lostcoords_ui's, which are the kit's defaults where no app is booted.
       def for_app(root:, path: nil, allow: Engine.config.lostcoords_ui.stylesheet_allow, components: Engine.config.lostcoords_ui.components)
-        css =
-          if path
-            build(path, chdir: root)
-          elsif ::Rails.application
-            Tailwindcss::Engines.bundle if defined?(Tailwindcss::Engines)
-            Stylesheets.write(root, components)
-            build(File.join(root, APP_ENTRY), chdir: root)
-          else
-            build_copy(root, components)
-          end
-        new(css, allow:, skip_kit: true, baseline: preflight)
+        new(css_for(root:, path:, components:), allow:, skip_kit: true, baseline: preflight)
+      end
+
+      # The app's built stylesheet: the one at path, or app/assets/tailwind/application.css as
+      # bin/rails tailwindcss:build builds it (see for_app).
+      def css_for(root:, path: nil, components: Engine.config.lostcoords_ui.components)
+        if path
+          build(path, chdir: root)
+        elsif ::Rails.application
+          Tailwindcss::Engines.bundle if defined?(Tailwindcss::Engines)
+          Stylesheets.write(root, components)
+          build(File.join(root, APP_ENTRY), chdir: root)
+        else
+          build_copy(root, components)
+        end
+      end
+
+      # A selector as the built stylesheet writes it: no space around combinators, one space between
+      # compounds.
+      def normalize(text) = text.strip.gsub(/("[^"]*"|'[^']*')|\s*([>+~])(?!=)\s*|\s+/) { $1 || $2 || " " }
+
+      # Whether the at-rules around a rule are the kit's own layers.
+      def kit?(at_rules)
+        layer = at_rules.filter_map { |rule| rule[/\A@layer\s+([\w.-]+)\z/, 1] }.join(".")
+        layer.match?(KIT_LAYER)
       end
 
       # A stylesheet built by Tailwind's CLI, minified and flattened. A built stylesheet comes out
@@ -271,13 +285,9 @@ module Lostcoords::Ui
         self.class.universal_ancestor(selector)
       end
 
-      # Nested layers (@layer components { @layer lc { … } }) and dotted ones name the same layer.
-      def kit?(at_rules)
-        layer = at_rules.filter_map { |rule| rule[/\A@layer\s+([\w.-]+)\z/, 1] }.join(".")
-        layer.match?(KIT_LAYER)
-      end
+      def kit?(at_rules) = self.class.kit?(at_rules)
 
-      def normalize(text) = text.strip.gsub(/("[^"]*"|'[^']*')|\s*([>+~])(?!=)\s*|\s+/) { $1 || $2 || " " }
+      def normalize(text) = self.class.normalize(text)
 
       def parse(css)
         rules = []

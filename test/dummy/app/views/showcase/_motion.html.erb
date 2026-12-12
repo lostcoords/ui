@@ -8,11 +8,11 @@
   <% end %>
   <%= lc_section title: "Share timing across your app", id: "motion-timing", anchor: true do %>
     <%= lc_text tone: :muted do %>
-      Override these CSS variables after the engine import, or on a container to tune one area.
+      Every duration and easing is a token (see the Motion guide). Override these CSS variables after the engine import, or on a container to tune one area.
       Feedback duration controls the visual transition. The copy button's <code>reset_after:</code> controls how long confirmation remains visible.
     <% end %>
     <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-      <% [ ["--lc-motion-quick", "140ms · icon controls"], ["--lc-motion-control", "180ms · buttons"], ["--lc-motion-feedback", "160ms · label and icon swaps"], ["--lc-press-scale", "0.96 · pressed icon controls"], ["--lc-ease-out", "Shared control easing"] ].each do |name, description| %>
+      <% [ ["--lc-duration-hover-out", "150ms · a hover fill fading out; in is instant"], ["--lc-duration-feedback", "100ms · a control answering a press"], ["--lc-duration-enter-sm", "180ms · a small element entering"], ["--lc-press-scale", "0.96 · pressed icon controls"], ["--lc-ease-standard", "Shared control easing"] ].each do |name, description| %>
         <dt><code><%= name %></code></dt><dd class="text-muted-foreground"><%= description %></dd>
       <% end %>
     </dl>

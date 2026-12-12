@@ -65,7 +65,8 @@ loading a page's modules in one round trip.
 ## The rules
 
 These rules are for the people and agents who write an app's views. `assert_lc_views` checks rules
-1 to 7 and rule 9 (rule 7 only warns), and `assert_lc_page` checks rule 10.
+1 to 7, rule 9 (rule 7 only warns) and the ids rule 11 asks for, `assert_lc_page` checks rule 10 and
+`assert_lc_motion` the rest of rule 11.
 
 1. **Helper first.** Write an `lc-*` class by hand only on an element no helper renders, such as a
    `form.submit` under a plain `form_with`. Prefer `lc_form_with`, whose `f.submit` takes
@@ -99,6 +100,9 @@ These rules are for the people and agents who write an app's views. `assert_lc_v
    ([Testing](https://ui.lostcoords.com/testing))
 10. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load
     is light and the page stays still. ([Fast pages](https://ui.lostcoords.com/fast-pages))
+11. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Durations and
+    curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced
+    motion nothing moves. ([Motion](https://ui.lostcoords.com/motion))
 
 Taste stays in each app: its palette, radius, spacing rhythm and which sizes it allows.
 
@@ -159,6 +163,7 @@ parts, such as `dialog.footer` or `table.sort`.
 | Optimistic updates or waiting (rule 8): `lc_form_with optimistic:`, `lc_button busy:`, `lc-pending:` | [Requests](https://ui.lostcoords.com/requests), [Fast pages](https://ui.lostcoords.com/fast-pages) |
 | Turbo and Stimulus: refreshes that morph, `lc_modal_frame`, lazy frames, polling, the cache; state in attributes and cleanup in `disconnect` | [Turbo](https://ui.lostcoords.com/turbo) |
 | Fast pages: what makes your own pages feel fast, each item with its tool and its check | [Fast pages](https://ui.lostcoords.com/fast-pages) |
+| Motion: how long, which curve, answering at once, reduced motion, the duration and easing tokens, each rule with its source | [Motion](https://ui.lostcoords.com/motion) |
 | Performance budgets: what the kit costs a page in bytes, restyles and layouts | [Performance](https://ui.lostcoords.com/performance) |
 | Accessibility: each interactive component's keyboard and ARIA table, and the web rules `assert_lc_views` checks | [Components](https://ui.lostcoords.com/components), [Testing](https://ui.lostcoords.com/testing) |
 | Theming: shadcn colour names, dark mode, the tokens and every `--lc-*` variable | [Theming](https://ui.lostcoords.com/theming) |

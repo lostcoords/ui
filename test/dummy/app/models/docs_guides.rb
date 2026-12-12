@@ -14,6 +14,7 @@ module DocsGuides
     Guide.new("turbo", "Turbo and Stimulus", "Morphs, dialogs in frames, the cache, lazy frames, polling, transitions, Stimulus, overlays, hotkeys, the JavaScript API."),
     Guide.new("performance", "Performance", "What the kit costs a page: restyles, animation, scripts, delegated listeners, module preloads."),
     Guide.new("fast-pages", "Fast pages", "Your pages by what a person feels: taps, the next page, the first load, stillness."),
+    Guide.new("motion", "Motion", "How long, which curve, reduced motion, the tokens and assert_lc_motion, each rule sourced."),
     Guide.new("testing", "Testing your app", "assert_lc_contract, assert_lc_views, assert_lc_stylesheet, page and work budgets, strict options, system tests."),
     Guide.new("browser-support", "Browser support", "The browser floor and each newer feature the kit uses.")
   ].freeze
