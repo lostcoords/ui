@@ -19,8 +19,11 @@ found. A breaking release: each renamed option raises with its replacement.
   `lc-copy--narrow` → `lc-copy--icon-until-sm`.
 - A test that counts headings around `lc_search`: group and history titles are a `<p>` in a
   `div role=group`, not an `<h2>` (sagyocafe's `dialog#map-search` heading skip can go).
-  → also expect `"page"` (a frame answered without the frame, now announced before its visit;
-  `preventDefault()` keeps the visit). No hits in sagyocafe, wariwari or shirabe's own code.
+- An `lc-request:failed` listener that switches on `detail.kind` → also expect `"page"` (a frame
+  answered without the frame, now announced before its visit; `preventDefault()` keeps the visit),
+  `"timeout"`, `"session"`, `"too_large"`, `"throttled"` and `"unavailable"`; a read that retries
+  reports once, when it gives up, with `detail.attempts` (wariwari's `posthog.js` and shirabe's
+  `review_controller.js` listen).
 - sagyocafe's `map_transition.js` and its `data-map-transition` rules in `motion.css` →
   `data-lc-transition-live` on the map (with its id and `data-turbo-permanent`).
 - Shirabe's `theme`, `poll` and `in_view` controllers → `lc_theme_switcher persist_url:`,
@@ -63,7 +66,19 @@ found. A breaking release: each renamed option raises with its replacement.
   collects files across picks instead of replacing them.
 - The `Idempotency-Key` header is the draft's quoted string (`"8e03…"`), not a bare UUID: server code
   that reads it raw (wariwari's `IdempotentWrites` compares the header as is) → unquote it, or use
-  `Lostcoords::Ui::SavesOnce`, which accepts both.
+  `Lostcoords::Ui::SavesOnce`, which accepts both. wariwari's own `saves_once.rb` and
+  `helpers/idempotency.js` → the kit's `SavesOnce` (with `lc_idempotency_scope` set to the group)
+  and `idempotencyKeyFor`; its API's `idempotent_writes.rb` stays.
+- sagyocafe's `render_rate_limited` for pages → `rate_limit … with: -> { lc_rate_limited
+  "errors/too_many_requests", layout: "editorial" }`; add `include Lostcoords::Ui::RequestFailures`
+  to `ApplicationController` in each app (an expired session then offers Reload, not a lost form).
+- wariwari's `list_motion_controller.js` → `data-lc-list-motion="li:has(> h3), h3 + ul > li"` on the
+  list, `data-motion` → `data-lc-motion` and `data-roll` → `data-lc-roll` in
+  `groups/_transaction_day.html.erb`, and the keyframes and `[data-motion]`, `[data-leaving]` and
+  `[data-rolling]` rules in `transactions.css` deleted (keep the icon pop, set `--lc-motion-gap:
+  -1rem` on the day rows); `held_toast_controller.js` and `shared/_held_toast.html.erb` →
+  `lc_toast …, after_refresh: true`; the group tabs' `transition_name` workaround →
+  `lc_nav_list id: "group-tabs"`.
 
 - `data: { thing_target: …, action: … }` on `lc_select`, `lc_checkbox`, `lc_radio`, `lc_switch`,
   `lc_combobox`, `lc_tag_input` or an `lc_input` with `icon:`, `leading:`, `trailing:` or `format:`
@@ -74,7 +89,8 @@ found. A breaking release: each renamed option raises with its replacement.
   the kit's own value, and `getControllerForElementAndIdentifier(…, "lc-menu")` → the
   `lostcoords/ui/helpers/viewport` exports, delete the variable, `panelFor`; `assert_lc_views` fails
   on the new `own_viewport` and `restated_token` rules and on `hand_wired` for the lookup (shirabe:
-  `search_jump_controller.js:42`, four tokens in `palette.css`). Delete the house rules that held
+  `search_jump_controller.js:42`, four tokens in `palette.css`, and three restated in its `@theme`
+  block at `application.css:244`, `:284` and `:290`). Delete the house rules that held
   them (wariwari's `viewport`, `gem_token_restatement`, `panel_controller`).
 - An `allow:` key that is not `"path:rule"`, `"path:rule:token"`, `"path:line:rule"` or a Regexp
   → raises, naming the forms; prefer `path:rule:token`, which an edit above the finding keeps.
@@ -91,8 +107,7 @@ found. A breaking release: each renamed option raises with its replacement.
   sagyocafe, wariwari or shirabe.
 - A sheet that opened in 500 ms (`--lc-sheet-duration`) now opens in 420 ms
   (`--lc-duration-sheet`), and closes in 300 ms (`--lc-duration-sheet-exit`); a sheet your app
-  times by hand with `--lc-sheet-duration` follows (sagyocafe `places/_header.html.erb:39`, `:42`,
-  `:65`). Set `--lc-duration-sheet: 500ms` to keep the old time.
+  times by hand follows once renamed (above). Set `--lc-duration-sheet: 500ms` to keep the old time.
 - New checks to add: `bin/rails g lostcoords_ui:agents` for rule 11, and `assert_lc_motion(root:
   Rails.root)` from `lostcoords/ui/test/motion_assertions`, whose findings each name their fix and
   their `allow:` key (`"kind:selector"`, with a reason). At 0.24.0 sagyocafe has 0, wariwari 21
