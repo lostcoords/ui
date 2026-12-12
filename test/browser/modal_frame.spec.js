@@ -108,7 +108,7 @@ test.describe("a form's own close registration", () => {
   const stage = async (page) => {
     await deliver(
       page,
-      `<turbo-frame id="fixture-form">${sheet("fixture-editor", '<button type="button" data-action="lc-sheet#close">Close</button>')}</turbo-frame>`,
+      `<turbo-frame id="fixture-form">${sheet("fixture-editor", '<button type="button" data-lc-dialog-close>Close</button>')}</turbo-frame>`,
     )
     const dialog = page.locator("#fixture-editor")
     await expect.poll(() => isOpen(dialog)).toBe(true)

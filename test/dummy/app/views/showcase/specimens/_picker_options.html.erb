@@ -1,22 +1,20 @@
 <%# Options in a listbox are .lc-picker-option: your layout inside, the kit's hover, focus and aria-selected around it. Tabs of emoji are toggle group items with the emoji as icon: and icon_only: true; the body fades where it scrolls. %>
-<div data-controller="lc-dialog">
-  <%= lc_button "Choose a currency", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-currencies" }, data: { action: "lc-dialog#open" } %>
-  <%= lc_picker_panel id: "EXAMPLE_ID-currencies", label: "Currencies", data: { lc_dialog_target: "dialog" } do |panel| %>
-    <%= panel.tabs do %>
-      <%= lc_toggle_group label: "Regions", as: :nav, scroll: true do %>
-        <% [ [ "⭐", "Popular" ], [ "🌏", "Asia" ], [ "🌍", "Europe" ], [ "🌎", "Americas" ] ].each_with_index do |(emoji, region), index| %>
-          <%= lc_toggle_group_item region, href: "##{region.downcase}", current: index.zero?, icon: tag.span(emoji), icon_only: true %>
-        <% end %>
+<%= lc_button "Choose a currency", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-currencies" }, data: { lc_dialog_open: "EXAMPLE_ID-currencies" } %>
+<%= lc_picker_panel id: "EXAMPLE_ID-currencies", label: "Currencies" do |panel| %>
+  <%= panel.tabs do %>
+    <%= lc_toggle_group label: "Regions", as: :nav, scroll: true do %>
+      <% [ [ "⭐", "Popular" ], [ "🌏", "Asia" ], [ "🌍", "Europe" ], [ "🌎", "Americas" ] ].each_with_index do |(emoji, region), index| %>
+        <%= lc_toggle_group_item region, href: "##{region.downcase}", current: index.zero?, icon: tag.span(emoji), icon_only: true %>
       <% end %>
     <% end %>
-    <%= panel.body do %>
-      <div role="listbox" aria-label="Currencies" class="grid gap-0.5">
-        <% [ [ "🇯🇵", "JPY", "Japanese yen" ], [ "🇪🇺", "EUR", "Euro" ], [ "🇺🇸", "USD", "US dollar" ], [ "🇬🇧", "GBP", "Pound sterling" ] ].each do |flag, code, name| %>
-          <button type="button" role="option" aria-selected="<%= code == "EUR" %>" class="lc-picker-option">
-            <span aria-hidden="true" class="text-lg"><%= flag %></span><span class="flex-1 truncate"><%= name %></span><span class="font-semibold"><%= code %></span>
-          </button>
-        <% end %>
-      </div>
-    <% end %>
   <% end %>
-</div>
+  <%= panel.body do %>
+    <div role="listbox" aria-label="Currencies" class="grid gap-0.5">
+      <% [ [ "🇯🇵", "JPY", "Japanese yen" ], [ "🇪🇺", "EUR", "Euro" ], [ "🇺🇸", "USD", "US dollar" ], [ "🇬🇧", "GBP", "Pound sterling" ] ].each do |flag, code, name| %>
+        <button type="button" role="option" aria-selected="<%= code == "EUR" %>" class="lc-picker-option">
+          <span aria-hidden="true" class="text-lg"><%= flag %></span><span class="flex-1 truncate"><%= name %></span><span class="font-semibold"><%= code %></span>
+        </button>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

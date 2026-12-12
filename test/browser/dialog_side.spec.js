@@ -1,6 +1,6 @@
 import { expect, settled, test, visit } from "./support.js"
 
-// lc_dialog side: — a drawer at every width: the screen's full height against its start or end
+// lc_dialog edge: — a drawer at every width: the screen's full height against its start or end
 // edge, sliding in from it.
 
 const drawer = (page, name) => page.getByRole("dialog", { name })
@@ -27,7 +27,7 @@ for (const [label, viewport] of [
       await visit(page, "components/dialog")
     })
 
-    test("side: :start stands against the start edge, the screen's full height", async ({
+    test("edge: :start stands against the start edge, the screen's full height", async ({
       page,
     }) => {
       const box = await openDrawer(page, "Menu", "Atlas")
@@ -37,7 +37,7 @@ for (const [label, viewport] of [
       expect(box.width).toBe(Math.min(384, box.window - 48))
     })
 
-    test("side: :end stands against the end edge, out to the window's", async ({ page }) => {
+    test("edge: :end stands against the end edge, out to the window's", async ({ page }) => {
       const box = await openDrawer(page, "Page filters", "Page filters")
       expect(Math.abs(box.right - box.window)).toBeLessThan(1)
       expect([box.top, box.height]).toEqual([0, box.screen])
@@ -71,7 +71,7 @@ for (const [label, viewport] of [
 }
 
 test.describe("in a right-to-left page", () => {
-  test("side: :start stands against the right edge", async ({ page }) => {
+  test("edge: :start stands against the right edge", async ({ page }) => {
     await visit(page, "components/dialog")
     await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"))
     const box = await openDrawer(page, "Menu", "Atlas")

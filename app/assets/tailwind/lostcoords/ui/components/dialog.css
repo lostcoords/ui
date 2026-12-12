@@ -85,7 +85,7 @@
   }
 
   /* A dialog that grows from where it was asked for: beside the control that opened it once
-     lc-dialog has anchored it there ([data-anchored]). A context dialog is compact, over a lighter
+     openDialog has anchored it there ([data-anchored]). A context dialog is compact, over a lighter
      scrim; an anchored one keeps its size and the page shows as it is behind it. */
   .lc-dialog--context, .lc-dialog--anchored {
     --_lc-dialog-from: scale(0.96);
@@ -123,9 +123,6 @@
   .lc-dialog--md { --lc-dialog-width: 32rem; }
   .lc-dialog--lg { --lc-dialog-width: 40rem; }
   .lc-dialog--xl { --lc-dialog-width: 64rem; }
-
-  /* The host of a dialog and its trigger takes no box, so the trigger sits in the caller's row. */
-  .lc-dialog-host { display: contents; }
 
   /* lc_dialog's own content: a header with the title and the close button, then the body, which
      scrolls from sm up while the header stays. On phones the header is the sheet's title bar. */

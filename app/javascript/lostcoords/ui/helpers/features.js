@@ -37,6 +37,7 @@ export const FEATURES = [
   { "selector": ".lc-tag-input", "module": "lostcoords/ui/helpers/tag_input", "start": "delegateTagInputs", "hold": ["focusin", "input", "click"] },
   { "selector": "[data-lc-available-at]", "module": "lostcoords/ui/helpers/cooldown", "start": "delegateCooldowns" },
   { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
+  { "selector": "[data-lc-dialog-open], [data-lc-dialog-close]", "module": "lostcoords/ui/helpers/dialog_openers", "start": "delegateDialogs", "hold": ["click"] },
   { "selector": "[data-lc-hotkey], [data-lc-hotkeys-open], #lc-hotkeys", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
   { "selector": "turbo-frame[data-lc-modal-frame]", "module": "lostcoords/ui/helpers/modal_prefetch", "start": "delegateModalPrefetch" },

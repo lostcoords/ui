@@ -14,7 +14,7 @@ module Lostcoords::Ui
       assert_equal %w[user[avatar] user_avatar image/* lc-sr-only], [ input["name"], input["id"], input["accept"], input["class"] ]
       assert_equal "Choose a photo", input.parent.text
       assert_nil root.at_css("[data-slot=avatar-upload-remove]")
-      assert_equal "lc-avatar-upload#cancel", dialog.at_css("[data-slot=dialog-close]")["data-action"]
+      assert_equal [ "", nil ], dialog.at_css("[data-slot=dialog-close]").then { [ it["data-lc-dialog-close"], it["data-action"] ] }, "asks to close, which runs the cancel openDialog was given"
       assert_equal "Crop photo", dialog.at_css("[data-slot=dialog-title]").text
     end
 

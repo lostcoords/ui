@@ -1,6 +1,6 @@
 /* lc_sheet, and so every kit dialog, on a phone: it spans the screen's width and sits on its
    bottom edge, at its content's height up to the large detent, and slides in and out. From sm up
-   it is a plain modal <dialog>, framed by lc-dialog when it has a size. */
+   it is a plain modal <dialog>, framed by .lc-dialog when it has a size. */
 @layer components.lc {
   /* A surface of its own, wherever it was rendered: the top layer shows it apart from the card or
      list it sits in, so it takes neither their --lc-surface nor their tile fill (--lc-tile-bg).
@@ -170,7 +170,7 @@
     }
   }
 
-  /* A side drawer (side: :start, :end): at every width, phones too, a panel the screen's height
+  /* A drawer (edge: :start, :end): at every width, phones too, a panel the screen's height
      against its start or end edge, --lc-dialog-width wide with a strip of the page left to tap
      out on, which slides in from that edge. After the phone sheet, which it replaces declaration
      for declaration. Like the sheet it spans the window, over the gutter the page keeps for its

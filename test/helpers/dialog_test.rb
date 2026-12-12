@@ -11,23 +11,22 @@ module Lostcoords::Ui
       assert_equal %w[d-title d-description lc-sheet fit], [ dialog["aria-labelledby"], dialog["aria-describedby"], dialog["data-controller"], dialog["data-lc-sheet-detents-value"] ]
       assert_equal %w[Create dialog-title], header.at_css("h2#d-title").then { |title| [ title.text, title["data-slot"] ] }
       assert_equal "Name it", header.at_css("p#d-description[data-slot=dialog-description]").text
-      assert_equal [ "Close Create", "lc-dialog#close", "dialog-dismiss" ], header.at_css("> button").then { |close| [ close["aria-label"], close["data-action"], close["data-slot"] ] }
+      assert_equal [ "Close Create", "", "dialog-dismiss" ], header.at_css("> button").then { |close| [ close["aria-label"], close["data-lc-dialog-close"], close["data-slot"] ] }
       assert_equal "Body", dialog.at_css("[data-slot=dialog-body] > p").text
       close = dialog.at_css("[data-slot=dialog-body] [data-slot=dialog-footer] [data-slot=dialog-close]")
-      assert_equal %w[lc-dialog#close Cancel], [ close["data-action"], close.text ]
+      assert_equal [ "", "Cancel", nil ], [ close["data-lc-dialog-close"], close.text, close["data-action"] ]
     end
 
-    test "the trigger is a button named by label:, in a host that takes no box" do
+    test "the trigger is a button named by label: beside the dialog, which data-lc-dialog-open names" do
       html = fragment(view.lc_dialog(id: "edit", title: "Edit project", label: "Edit", trigger_variant: :ghost, trigger_size: :sm, icon: "pencil",
-        trigger_attributes: { class: "w-full" }, wrapper_attributes: { class: "sm:contents" }) { "Body" })
-      host = html.at_css("div[data-controller=lc-dialog]")
-      trigger = host.at_css("> button[data-slot=dialog-trigger]")
+        trigger_attributes: { class: "w-full", data: { lc_dialog_open: "other" } }) { "Body" })
+      trigger = html.at_css("button[data-slot=dialog-trigger]")
 
-      assert_equal %w[lc-dialog-host sm:contents], host["class"].split
+      assert_equal %w[button dialog], html.element_children.map(&:name), "no host around them"
       assert_equal %w[lc-button lc-button--ghost lc-button--sm w-full], trigger["class"].split
-      assert_equal %w[Edit dialog edit lc-dialog#open], [ trigger.text.strip, trigger["aria-haspopup"], trigger["aria-controls"], trigger["data-action"] ]
+      assert_equal [ "Edit", "dialog", "edit", "edit", nil ], [ trigger.text.strip, trigger["aria-haspopup"], trigger["aria-controls"], trigger["data-lc-dialog-open"], trigger["data-action"] ]
       assert trigger.at_css("svg"), "icon: leads the button"
-      assert_equal "dialog", host.at_css("> dialog#edit")["data-lc-dialog-target"]
+      assert_nil html.at_css("[data-controller~=lc-dialog], [data-lc-dialog-target]")
 
       icon = fragment(view.lc_dialog(id: "edit", title: "Edit project", label: "Edit", trigger: :icon, icon: "pencil") { "Body" }).at_css("[data-slot=dialog-trigger]")
       assert_equal "Edit", icon["aria-label"]
@@ -36,6 +35,14 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_dialog(id: "edit", title: "Edit project", label: "Edit", trigger: :icon) { "Body" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "edit", title: "Edit project", label: "Edit", trigger: :link) { "Body" } }
       assert_match(/trigger_variant|variant/, assert_raises(ArgumentError) { view.lc_dialog(id: "edit", title: "Edit", label: "Edit", trigger_variant: :loud) { "Body" } }.message)
+      assert_match(/wrapper_attributes: was removed in 0.24.0; the trigger and the dialog render side by side/,
+        assert_raises(ArgumentError) { view.lc_dialog(id: "edit", title: "Edit", label: "Edit", wrapper_attributes: { class: "x" }) { "" } }.message)
+    end
+
+    test "trigger: takes what a menu's does: rendered HTML is the icon button's content, named by label:" do
+      trigger = fragment(view.lc_dialog(id: "who", title: "Who", label: "Who paid", trigger: view.tag.span("AK")) { "" }).at_css("[data-slot=dialog-trigger]")
+      assert_equal [ "AK", "Who paid", "who" ], [ trigger.text, trigger["aria-label"], trigger["data-lc-dialog-open"] ]
+      assert_includes trigger["class"].split, "lc-icon-button"
     end
 
     test "a dialog's icon trigger takes trigger_variant: and is quiet only without one" do
@@ -45,51 +52,52 @@ module Lostcoords::Ui
       assert_equal %w[lc-button lc-button--secondary lc-button--md], trigger.()
     end
 
-    test "a dialog without a trigger is opened and closed by the caller's controller" do
+    test "a dialog without a trigger is the dialog alone, its close buttons marked data-lc-dialog-close" do
       html = render(<<~ERB)
-        <%= lc_dialog id: "import", title: "Import", trigger: false, size: :lg, close_action: "import#close", close_label: "Discard import",
+        <%= lc_dialog id: "import", title: "Import", trigger: false, size: :lg, close_label: "Discard import",
               data: { import_target: "dialog" }, aria: { live: "polite" } do |dialog| %>
           <%= dialog.footer do %><%= dialog.close %><% end %>
         <% end %>
       ERB
       dialog = html.at_css("dialog")
 
-      assert_nil html.at_css("[data-controller~=lc-dialog], [data-slot=dialog-trigger]")
-      assert_equal [ "dialog", nil, "polite" ], [ dialog["data-import-target"], dialog["data-lc-dialog-target"], dialog["aria-live"] ]
+      assert_equal %w[dialog], html.element_children.map(&:name)
+      assert_equal [ "dialog", "polite" ], [ dialog["data-import-target"], dialog["aria-live"] ]
       assert_includes dialog["class"].split, "lc-dialog--lg"
-      assert_equal [ "import#close", "Discard import" ], dialog.at_css("[data-slot=dialog-dismiss]").then { |dismiss| [ dismiss["data-action"], dismiss["aria-label"] ] }
-      assert_equal "import#close", dialog.at_css("[data-slot=dialog-close]")["data-action"]
-      assert_equal "dialog", fragment(view.lc_dialog(id: "m", title: "Members", trigger: false, data: { lc_dialog_target: "dialog" }) { "" }).at_css("dialog")["data-lc-dialog-target"]
-      assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "D", trigger: false, wrapper_attributes: { class: "x" }) { "Body" } }
+      assert_equal [ "", "Discard import" ], dialog.at_css("[data-slot=dialog-dismiss]").then { |dismiss| [ dismiss["data-lc-dialog-close"], dismiss["aria-label"] ] }
+      assert_equal "", dialog.at_css("[data-slot=dialog-close]")["data-lc-dialog-close"]
+      assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "D", trigger: false, trigger_attributes: { class: "x" }) { "Body" } }
+      assert_match(/close_action: was removed in 0.24.0; its close buttons carry data-lc-dialog-close/,
+        assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "D", trigger: false, close_action: "import#close") { "" } }.message)
     end
 
     test "a dialog's custom trigger carries the wiring and replaces the default button" do
       html = render('<%= lc_dialog id: "ledger", title: "Ledger" do |dialog| %><% dialog.trigger(class: "p-0") { |attrs| tag.button("€12", type: "button", **attrs) } %>Body<% end %>')
-      trigger = html.at_css("[data-controller=lc-dialog] > button")
+      trigger = html.element_children.first
 
-      assert_equal [ "€12", "dialog", "ledger", "lc-dialog#open", "p-0" ], [ trigger.text, trigger["aria-haspopup"], trigger["aria-controls"], trigger["data-action"], trigger["class"] ]
+      assert_equal [ "€12", "dialog", "ledger", "ledger", "p-0" ], [ trigger.text, trigger["aria-haspopup"], trigger["aria-controls"], trigger["data-lc-dialog-open"], trigger["class"] ]
       assert_nil html.at_css("[data-slot=dialog-trigger]")
-      assert_equal "dialog", html.at_css("dialog#ledger")["data-lc-dialog-target"]
       assert_raises(ActionView::Template::Error, ArgumentError) do
         render('<%= lc_dialog id: "x", title: "X", trigger: false do |dialog| %><% dialog.trigger { |attrs| tag.button("X", **attrs) } %><% end %>')
       end
     end
 
     test "a context dialog is compact and opens beside its trigger" do
-      dialog = fragment(view.lc_dialog(id: "c", title: "Quick", label: "Open", kind: :context) { "" }).at_css("dialog")
+      dialog = fragment(view.lc_dialog(id: "c", title: "Quick", label: "Open", variant: :context) { "" }).at_css("dialog")
       assert_equal %w[lc-sheet lc-dialog lc-dialog--context], dialog["class"].split
       assert dialog.key?("data-lc-dialog-context")
 
-      wide = fragment(view.lc_dialog(id: "c", title: "Quick", label: "Open", kind: :context, size: :md) { "" }).at_css("dialog")
+      wide = fragment(view.lc_dialog(id: "c", title: "Quick", label: "Open", variant: :context, size: :md) { "" }).at_css("dialog")
       assert_equal %w[lc-sheet lc-dialog lc-dialog--md lc-dialog--context], wide["class"].split
       refute fragment(view.lc_dialog(id: "m", title: "Modal", label: "Open") { "" }).at_css("dialog").key?("data-lc-dialog-context")
+      assert_match(/kind: was removed in 0.24.0; use variant:/, assert_raises(ArgumentError) { view.lc_dialog(id: "c", title: "Quick", label: "Open", kind: :context) { "" } }.message)
     end
 
     test "an anchored dialog keeps its size and opens beside the control that opened it" do
       dialog = fragment(view.lc_dialog(id: "a", title: "Feedback", label: "Open", anchored: true, size: :sm) { "" }).at_css("dialog")
       assert_equal %w[lc-sheet lc-dialog lc-dialog--sm lc-dialog--anchored], dialog["class"].split
       assert dialog.key?("data-lc-dialog-context")
-      assert_raises(ArgumentError) { view.lc_dialog(id: "a", title: "x", label: "x", anchored: true, kind: :context) { "" } }
+      assert_raises(ArgumentError) { view.lc_dialog(id: "a", title: "x", label: "x", anchored: true, variant: :context) { "" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "a", title: "x", label: "x", anchored: "yes") { "" } }
     end
 
@@ -113,32 +121,34 @@ module Lostcoords::Ui
     end
 
     test "dialog instances own distinct labels, controls and required wiring" do
-      first = view.lc_dialog(id: "one", title: "First", label: "Open first", data: { lc_dialog_target: "wrong", action: "custom#submit" }, aria: { labelledby: "wrong", describedby: "help" }) { view.tag.p("First body") }
+      first = view.lc_dialog(id: "one", title: "First", label: "Open first", data: { action: "custom#submit" }, aria: { labelledby: "wrong", describedby: "help" }) { view.tag.p("First body") }
       second = view.lc_dialog(id: "two", title: "Second", label: "Open second") { "Second body" }
       dialogs = fragment(first + second)
 
       assert_equal %w[one two], dialogs.css("dialog").map { |node| node["id"] }
-      assert_equal %w[one-title help dialog custom#submit], dialogs.at_css("#one").then { |one| [ one["aria-labelledby"], one["aria-describedby"], one["data-lc-dialog-target"], one["data-action"] ] }
+      assert_equal %w[one-title help custom#submit], dialogs.at_css("#one").then { |one| [ one["aria-labelledby"], one["aria-describedby"], one["data-action"] ] }
       assert_equal "Open first", dialogs.at_css("button[aria-controls=one]").text
       assert_equal "First body", dialogs.at_css("#one p").text
-      assert dialogs.at_css("button[data-action='lc-dialog#close'][aria-label='Close First']")
+      assert dialogs.at_css("#one button[data-lc-dialog-close][aria-label='Close First']")
+      assert_equal %w[one two], dialogs.css("button[data-slot=dialog-trigger]").map { it["data-lc-dialog-open"] }
     end
 
-    test "dialogs reject an unknown kind, size and detents, and a blank id" do
-      assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "Dialog", label: "Open", kind: :nope) { "Body" } }
+    test "dialogs reject an unknown variant, size and detents, and a blank id" do
+      assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "Dialog", label: "Open", variant: :nope) { "Body" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "Dialog", label: "Open", size: :huge) { "Body" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "", title: "Dialog", label: "Open") { "Body" } }
       assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "Sheet", label: "Open", detents: "short") { "Body" } }
       assert_match(/lc_dialog has no title_attributes: option/, assert_raises(ArgumentError) { view.lc_dialog(id: "d", title: "D", label: "Open", title_attributes: { id: "x" }) { "" } }.message)
     end
 
-    test "side: makes a dialog a drawer, sm wide unless size: says, with no detents and no context kind" do
-      drawer = fragment(view.lc_dialog(id: "nav", title: "Menu", label: "Menu", side: :start) { "Links" }).at_css("dialog#nav")
+    test "edge: makes a dialog a drawer, sm wide unless size: says, with no detents and no context variant" do
+      drawer = fragment(view.lc_dialog(id: "nav", title: "Menu", label: "Menu", edge: :start) { "Links" }).at_css("dialog#nav")
       assert_equal %w[lc-sheet lc-sheet--start lc-dialog lc-dialog--sm], drawer["class"].split
-      assert_equal %w[lc-sheet lc-sheet--end lc-dialog lc-dialog--lg], fragment(view.lc_dialog(id: "f", title: "Filters", label: "Filters", side: :end, size: :lg)).at_css("dialog")["class"].split
-      assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :top) }
-      assert_match(/a side drawer is a modal dialog/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :start, kind: :context) }.message)
-      assert_match(/a side drawer has no detents/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :start, detents: :large) }.message)
+      assert_equal %w[lc-sheet lc-sheet--end lc-dialog lc-dialog--lg], fragment(view.lc_dialog(id: "f", title: "Filters", label: "Filters", edge: :end, size: :lg)).at_css("dialog")["class"].split
+      assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", edge: :top) }
+      assert_match(/a drawer is a modal dialog/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", edge: :start, variant: :context) }.message)
+      assert_match(/a drawer has no detents/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", edge: :start, detents: :large) }.message)
+      assert_match(/side: was removed in 0.24.0; use edge: :start or edge: :end/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", side: :start) }.message)
     end
 
     test "page_url: and keep_in_frame: ride on a dialog that arrives open" do

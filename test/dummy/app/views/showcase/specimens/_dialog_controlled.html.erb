@@ -1,8 +1,7 @@
-<div data-controller="lc-dialog">
-  <%= lc_button "Show members", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-members" }, data: { action: "lc-dialog#open" } %>
-  <%= lc_dialog id: "EXAMPLE_ID-members", title: "Members", trigger: false, size: :lg, detents: :large, data: { lc_dialog_target: "dialog" } do |dialog| %>
-    <% %w[Aiko Ben Chiara Dmitri Emi Farah Goro Hana].each do |name| %>
-      <%= lc_text name %>
-    <% end %>
+<%# trigger: false renders the dialog alone. Any element with data-lc-dialog-open="<its id>" opens it, wherever it is on the page. %>
+<%= lc_button "Show members", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-members" }, data: { lc_dialog_open: "EXAMPLE_ID-members" } %>
+<%= lc_dialog id: "EXAMPLE_ID-members", title: "Members", trigger: false, size: :lg, detents: :large do %>
+  <% %w[Aiko Ben Chiara Dmitri Emi Farah Goro Hana].each do |name| %>
+    <%= lc_text name %>
   <% end %>
-</div>
+<% end %>

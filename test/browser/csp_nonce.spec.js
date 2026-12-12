@@ -98,7 +98,7 @@ test("a Turbo visit under a per-request nonce still preloads the next page's con
   const preloaded = await page.evaluate(() =>
     [...document.querySelectorAll("link[rel=modulepreload]")].map(({ href }) => href),
   )
-  expect(preloaded).toContainEqual(expect.stringMatching(/\/lc_dialog_controller-\w+\.js$/))
+  expect(preloaded).toContainEqual(expect.stringMatching(/\/lc_sheet_controller-\w+\.js$/))
 })
 
 test("a visit to a page whose head list differs runs no script the policy refuses, and preloads that list", async ({

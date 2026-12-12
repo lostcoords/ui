@@ -8,14 +8,10 @@ test.describe("the app header behind a phone sheet", () => {
   }) => {
     await visit(page, "components/dialog")
     const sheet = page.locator('dialog[data-lc-sheet-detents-value="medium large"]')
-    const host = page.locator("[data-controller~='lc-dialog']").filter({ has: sheet })
-    // The host takes no box, so its trigger is what scrolls into view.
-    await host
-      .locator("> button")
-      .first()
-      .evaluate((element) => element.scrollIntoView())
+    const trigger = page.locator(`[data-lc-dialog-open="${await sheet.getAttribute("id")}"]`)
+    await trigger.evaluate((element) => element.scrollIntoView())
     expect(await page.evaluate(() => window.scrollY), "the page is scrolled").toBeGreaterThan(0)
-    await host.locator("> button").first().click()
+    await trigger.click()
     await expect.poll(() => sheet.evaluate((dialog) => dialog.open)).toBe(true)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-lc-scroll-lock")))

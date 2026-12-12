@@ -14,12 +14,12 @@ const KEYBOARD_FREE = 0.5
 const TEXT_FIELD =
   "textarea, input:is(:not([type]), [type=text], [type=search], [type=email], [type=url], [type=tel], [type=password], [type=number])"
 const TIMING = "var(--lc-sheet-duration) var(--lc-ease-sheet)"
-const SIDE = ".lc-sheet--start, .lc-sheet--end"
+const DRAWER = ".lc-sheet--start, .lc-sheet--end"
 
 // A modal <dialog> that is a sheet on phones: it sits on the bottom edge at one of its detents,
 // follows a drag between them, and a swipe down dismisses it. At every width it holds a close for
 // its exit, so the dialog leaves the top layer only once it has slid or faded away. One rendered
-// with open: opens as it arrives (see arrive). A side drawer (lc-sheet--start, lc-sheet--end) is
+// with open: opens as it arrives (see arrive). A drawer (edge:, lc-sheet--start, lc-sheet--end) is
 // never a bottom sheet: it has no detents and no drag.
 export default class extends Controller {
   static values = {
@@ -69,13 +69,6 @@ export default class extends Controller {
     import("lostcoords/ui/helpers/modal_frame").then(({ arriveDialog }) =>
       arriveDialog(dialog, options),
     )
-  }
-
-  // The action of a close button inside the dialog. It asks as Escape does, so a close the dialog
-  // was registered with (a form asking whether to discard its changes) decides, and closes
-  // through the exit.
-  close() {
-    this.element.requestClose()
   }
 
   disconnect() {
@@ -383,6 +376,6 @@ export default class extends Controller {
   }
 
   get isSheet() {
-    return isSheetViewport() && !this.element.matches(SIDE)
+    return isSheetViewport() && !this.element.matches(DRAWER)
   }
 }

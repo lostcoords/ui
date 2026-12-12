@@ -43,6 +43,12 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_sheet(detents: :huge, aria: { label: "x" }) }
       assert_raises(ArgumentError) { view.lc_sheet(detents: %i[large medium], aria: { label: "x" }) }
       assert_match(/anchored: was removed in 0\.18\.0; use lc_picker_panel/, assert_raises(ArgumentError) { view.lc_sheet(anchored: true, aria: { label: "x" }) }.message)
+      assert_match(/side: was removed in 0\.24\.0; use edge:/, assert_raises(ArgumentError) { view.lc_sheet(side: :start, aria: { label: "x" }) }.message)
+    end
+
+    test "edge: makes a sheet a drawer against that edge, sm wide unless size: says" do
+      assert_equal %w[lc-sheet lc-sheet--end lc-dialog lc-dialog--sm], fragment(view.lc_sheet(edge: :end, aria: { label: "Filters" })).at_css("dialog")["class"].split
+      assert_match(/a drawer has no detents/, assert_raises(ArgumentError) { view.lc_sheet(edge: :start, detents: :large, aria: { label: "x" }) }.message)
     end
 
     test "open: opens a sheet or dialog as it arrives, and its close buttons close it from inside" do
@@ -53,8 +59,9 @@ module Lostcoords::Ui
 
       html = render('<%= lc_dialog id: "settings", title: "Settings", trigger: false, open: true do |dialog| %><%= dialog.close %><% end %>')
       assert_equal "true", html.at_css("dialog#settings")["data-lc-sheet-open-value"]
-      assert_equal [ "lc-sheet#close" ], html.css("[data-slot=dialog-dismiss], [data-slot=dialog-close]").map { it["data-action"] }.uniq
-      assert_equal "lc-dialog#close", render('<%= lc_dialog id: "s", title: "S", label: "Open" %>').at_css("[data-slot=dialog-dismiss]")["data-action"]
+      closes = html.css("[data-slot=dialog-dismiss], [data-slot=dialog-close]")
+      assert_equal [ [ "", nil ] ] * 2, closes.map { [ it["data-lc-dialog-close"], it["data-action"] ] }
+      assert_equal "", render('<%= lc_dialog id: "s", title: "S", label: "Open" %>').at_css("[data-slot=dialog-dismiss]")["data-lc-dialog-close"]
     end
   end
 end

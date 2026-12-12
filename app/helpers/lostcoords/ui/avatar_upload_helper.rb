@@ -143,7 +143,7 @@ module Lostcoords::Ui
             ])
           end
         end
-        lc_dialog(id: "#{base}-crop", title: t.(:crop), trigger: false, size: :sm, close_action: "lc-avatar-upload#cancel", data: { lc_avatar_upload_target: "dialog" }) do |dialog|
+        lc_dialog(id: "#{base}-crop", title: t.(:crop), trigger: false, size: :sm, data: { lc_avatar_upload_target: "dialog" }) do |dialog|
           safe_join([
             tag.div(tag.img(alt: "", draggable: "false", data: { slot: "avatar-upload-image", lc_avatar_upload_target: "image" }),
               role: "application", tabindex: 0, aria: { label: t.(:stage), describedby: "#{base}-crop-hint" },

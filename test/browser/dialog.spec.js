@@ -6,9 +6,7 @@ test.describe("a dialog on a phone", () => {
   const dialogOf = (page) => page.locator("#example-2 [data-example-preview] dialog")
   const open = async (page) => {
     const dialog = dialogOf(page)
-    await page
-      .locator('#example-2 [data-example-preview] button[data-action="lc-dialog#open"]')
-      .click()
+    await page.locator("#example-2 [data-example-preview] button[data-lc-dialog-open]").click()
     await expect(dialog).toBeVisible()
     return dialog
   }
@@ -383,8 +381,7 @@ test.describe("dialogs", () => {
 
   test.describe("a large dialog with header actions", () => {
     const members = (page) => page.locator("dialog[id$='-members']")
-    const trigger = (page) =>
-      page.locator("[data-controller~='lc-dialog']:has(dialog[id$='-members']) > button").first()
+    const trigger = (page) => page.locator("[data-lc-dialog-open$='-members']").first()
     const openMembers = async (page) => {
       await trigger(page).click()
       await opened(members(page))
@@ -637,9 +634,9 @@ test.describe("dialogs as phone sheets", () => {
     // Where the close button, the title and the title bar sit in the open sheet.
     const titleBar = async (page) => {
       const sheet = page.locator('dialog[data-lc-sheet-detents-value="medium large"]')
-      const host = page.locator("[data-controller~='lc-dialog']").filter({ has: sheet })
-      await host.evaluate((element) => element.scrollIntoView())
-      await host.locator("> button").first().click()
+      const trigger = page.locator(`[data-lc-dialog-open="${await sheet.getAttribute("id")}"]`)
+      await trigger.evaluate((element) => element.scrollIntoView())
+      await trigger.click()
       await expect.poll(() => sheet.evaluate((dialog) => dialog.open)).toBe(true)
       await settled(page)
       return sheet.evaluate((dialog) => {
@@ -794,10 +791,7 @@ test.describe("a dialog's frame", () => {
     page,
   }) => {
     await visit(page, "components/dialog")
-    await page
-      .locator("[data-controller~='lc-dialog']:has(dialog[id$='-members']) > button")
-      .first()
-      .click()
+    await page.locator("[data-lc-dialog-open$='-members']").first().click()
     const dialog = page.locator("dialog[id$='-members']")
     await expect.poll(() => dialog.evaluate((element) => element.clientWidth)).toBe(640)
   })

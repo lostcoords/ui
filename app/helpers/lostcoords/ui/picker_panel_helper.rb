@@ -4,7 +4,7 @@ module Lostcoords::Ui
     component classes: %w[lc-picker-panel lc-picker-panel--lg lc-picker-option],
       slots: %w[picker-panel picker-body picker-footer picker-search picker-tabs], variables: %w[--lc-picker-panel-width]
     element :dialog
-    option :id, "The dialog's id, which its opener's controller finds it by", required: true
+    option :id, "The dialog's id, which data-lc-dialog-open=\"<id>\" on an element opens it by", required: true
     option :label, "Names the dialog", required: true
     option :size, "Its width from sm up", %i[md lg]
   end
@@ -14,8 +14,9 @@ module Lostcoords::Ui
     # modal <dialog> at every width, so focus stays in it: a sheet on phones, and from sm up a
     # panel beside its trigger that a press outside closes. It yields a builder
     # whose parts stack in order: panel.search, panel.tabs, panel.body (the part that scrolls) and
-    # panel.footer. lc_emoji_picker is built on it; a picker of your own opens it from a controller
-    # that extends CatalogPicker (lostcoords/ui/helpers/catalog_picker).
+    # panel.footer. Any element with data-lc-dialog-open="<id>" opens it. lc_emoji_picker is built
+    # on it; a picker of your own that fills it as it opens and places it beside its trigger extends
+    # CatalogPicker (lostcoords/ui/helpers/catalog_picker).
     def lc_picker_panel(**options, &block)
       PickerPanel.parse(options) => [ { id:, label:, size: }, attributes ]
       lc_label!(id, :id)

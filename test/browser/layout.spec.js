@@ -19,13 +19,13 @@ const PAGES = {
   shell: { path: "blocks/mobile_navigation/preview" },
   dialog: {
     path: "components/dialog",
-    open: opener('#example-2 [data-example-preview] button[data-action="lc-dialog#open"]'),
+    open: opener("#example-2 [data-example-preview] button[data-lc-dialog-open]"),
     surface: "#example-2 [data-example-preview] dialog",
   },
   sheet: {
     path: "components/dialog",
     open: opener(
-      "[data-controller~='lc-dialog']:has(dialog[data-lc-sheet-detents-value='medium large']) > button",
+      "[data-slot=dialog-trigger]:has(+ dialog[data-lc-sheet-detents-value='medium large'])",
     ),
     surface: "dialog[data-lc-sheet-detents-value='medium large']",
   },

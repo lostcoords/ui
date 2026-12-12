@@ -11,20 +11,20 @@ module Lostcoords::Ui
       assert_includes modules, "lostcoords/ui/helpers/features", "imported by lostcoords/ui"
       assert_not_includes modules, "lostcoords/ui/helpers/tooltip", "loaded by lostcoords/ui once the page has a tooltip"
       assert_includes modules, "controllers/lc_scroll_keeper_controller", "registered up front by controllers/index.js"
-      assert_not_includes modules, "controllers/lc_dialog_controller"
+      assert_not_includes modules, "controllers/lc_sheet_controller"
     end
 
     test "the body's list preloads the controllers the page names and their imports, less what the head asked for" do
       html = render(<<~ERB)
         <%= lc_module_preload_tags %>
-        <div data-controller="lc-dialog docs-search"><span data-controller='lc-menu'></span><template><i data-controller=lc-toast></i></template></div>
+        <div data-controller="lc-sheet docs-search"><span data-controller='lc-menu'></span><template><i data-controller=lc-toast></i></template></div>
         <div data-controller="host-only another--nested"></div>
         <%= lc_controller_preload_tags %>
       ERB
       head = preloaded(html.at_css("script"))
       body = preloaded(html.at_css("template[data-lc-preload-modules]"))
 
-      assert_equal %w[controllers/lc_dialog_controller controllers/docs_search_controller controllers/lc_menu_controller controllers/lc_toast_controller], body.first(4)
+      assert_equal %w[controllers/lc_sheet_controller controllers/docs_search_controller controllers/lc_menu_controller controllers/lc_toast_controller], body.first(4)
       assert_includes body, "lostcoords/ui/helpers/floating_panel", "imported by the menu controller"
       assert_includes body, "minisearch", "imported by the docs search controller"
       assert_empty head & body, "nothing is asked for twice"
@@ -115,11 +115,11 @@ module Lostcoords::Ui
 
     test "except: leaves a controller out, and resolve: finds controllers through an app's own loader" do
       html = render(<<~ERB)
-        <div data-controller="lc-dialog lc-menu"></div>
+        <div data-controller="lc-sheet lc-menu"></div>
         <%= lc_controller_preload_tags except: %w[lc-menu] %>
       ERB
       body = preloaded(html.at_css("template"))
-      assert_includes body, "controllers/lc_dialog_controller"
+      assert_includes body, "controllers/lc_sheet_controller"
       assert_not_includes body, "controllers/lc_menu_controller"
       assert_not_includes body, "lostcoords/ui/helpers/floating_panel", "only the menu imports it"
 
@@ -141,7 +141,7 @@ module Lostcoords::Ui
 
       assert_includes map.preloaded_module_packages(resolver: resolver).values.map(&:name), "lostcoords/ui/helpers/drag"
       assert_equal "my_menu.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_menu_controller"]
-      assert_equal "lostcoords/ui/controllers/lc_dialog_controller.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_dialog_controller"]
+      assert_equal "lostcoords/ui/controllers/lc_sheet_controller.js", JSON.parse(map.to_json(resolver: resolver))["imports"]["controllers/lc_sheet_controller"]
     end
 
     private

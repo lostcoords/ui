@@ -4,15 +4,14 @@ module Lostcoords::Ui
   class HotkeysTest < HelperTest
     test "the hotkeys dialog is a closed dialog with one id, which the script fills as it opens" do
       html = fragment(view.lc_hotkeys_dialog)
-      host = html.at_css("[data-controller=lc-dialog]")
-      dialog = host.at_css("dialog#lc-hotkeys")
+      dialog = html.element_children.sole
+      assert_equal "lc-hotkeys", dialog["id"]
 
-      assert dialog, "the dialog sits in an lc-dialog host, whose controller runs its close button"
-      assert_equal "dialog", dialog["data-lc-dialog-target"]
+      assert dialog, "the dialog alone, which ? and data-lc-hotkeys-open open"
       assert_nil dialog["open"]
       assert_equal "Keyboard shortcuts", dialog.at_css("#lc-hotkeys-title").text
       assert_equal "lc-hotkeys-title", dialog["aria-labelledby"]
-      assert_equal "lc-dialog#close", dialog.at_css("[data-slot=dialog-dismiss]")["data-action"]
+      assert_equal "", dialog.at_css("[data-slot=dialog-dismiss]")["data-lc-dialog-close"]
       assert_equal [ "then", "or" ], [ dialog["data-lc-hotkeys-then"], dialog["data-lc-hotkeys-or"] ]
       assert dialog.at_css("[data-slot=dialog-body] > [data-slot=hotkeys-groups]:empty")
     end

@@ -17,8 +17,7 @@ test.describe("focus returns to the control that opened a panel", () => {
 
   test.describe("a dialog", () => {
     const members = (page) => page.locator("dialog[id$='-members']")
-    const opener = (page) =>
-      page.locator("[data-controller~='lc-dialog']:has(dialog[id$='-members']) > button").first()
+    const opener = (page) => page.locator("[data-lc-dialog-open$='-members']").first()
     const openedByMouseClosedByEscape = async (page) => {
       await opener(page).click()
       await expect(members(page)).toHaveJSProperty("open", true)

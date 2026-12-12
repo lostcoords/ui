@@ -24,9 +24,9 @@ test.describe("sheets", () => {
     test.describe("a dialog with a medium and a large detent", () => {
       const openSheet = async (page) => {
         const sheet = page.locator('dialog[data-lc-sheet-detents-value="medium large"]')
-        const host = page.locator("[data-controller~='lc-dialog']").filter({ has: sheet })
-        await host.evaluate((element) => element.scrollIntoView())
-        await host.locator("> button").first().click()
+        const trigger = page.locator(`[data-lc-dialog-open="${await sheet.getAttribute("id")}"]`)
+        await trigger.evaluate((element) => element.scrollIntoView())
+        await trigger.click()
         await expect.poll(() => sheet.evaluate((dialog) => dialog.open)).toBe(true)
         await settled(page)
         return sheet

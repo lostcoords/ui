@@ -163,7 +163,7 @@ test("a Turbo visit asks for the next page's controllers and their imports in on
 
   expect(await page.evaluate(() => window.keptAcrossVisit)).toBe(true)
   expect(fetches.map(({ path }) => path)).toContainEqual(
-    expect.stringMatching(/\/lc_dialog_controller-\w+\.js$/),
+    expect.stringMatching(/\/lc_sheet_controller-\w+\.js$/),
   )
   expect(late(fetches)).toEqual([])
 })

@@ -3,10 +3,11 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Dialog
     extend Component
-    component classes: %w[lc-dialog lc-dialog--anchored lc-dialog--context lc-dialog--lg lc-dialog--md lc-dialog--sm lc-dialog--xl lc-dialog-host],
+    component classes: %w[lc-dialog lc-dialog--anchored lc-dialog--context lc-dialog--lg lc-dialog--md lc-dialog--sm lc-dialog--xl],
       slots: %w[dialog dialog-body dialog-close dialog-content dialog-description dialog-dismiss dialog-footer dialog-header dialog-title dialog-trigger],
-      variables: %w[--lc-dialog-origin --lc-dialog-width], attributes: %w[data-lc-dialog data-lc-dialog-context data-lc-dialog-open],
-      controllers: %w[lc-dialog], events: %w[lc-dialog:close lc-dialog:open]
+      variables: %w[--lc-dialog-origin --lc-dialog-width],
+      attributes: %w[data-lc-dialog data-lc-dialog-close data-lc-dialog-context data-lc-dialog-open data-lc-dialog-src],
+      events: %w[lc-dialog:close lc-dialog:open]
     element :dialog
     argument :label, "The button's text; \"Cancel\" by default", only: :close
     argument :attributes, "lc_button's options; the variant is secondary unless given", only: :close
@@ -14,22 +15,26 @@ module Lostcoords::Ui
     option :title, "The heading that names it", required: true
     option :description, "A line under the title that describes it"
     option :label, "Names the trigger; needed unless trigger: false or a trigger part renders your own"
-    option :trigger, "button (the label), icon (an icon button named by the label), or false for the dialog alone, which openDialog or data-lc-dialog-open opens", [ :button, :icon, false ]
+    option :trigger, "button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the dialog alone. " \
+      "Any element with data-lc-dialog-open=\"<id>\" opens it too, and openDialog does", [ :button, :icon, false, ActiveSupport::SafeBuffer ]
     option :trigger_variant, Panel::TRIGGER_VARIANT_DOC, Button.values(:variant), default: nil
     option :trigger_size, "The trigger's size", Button.values(:size), default: :md
     option :icon, "The trigger's Heroicon: the icon trigger's glyph, or beside the button trigger's label"
-    option :kind, "context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does", %i[modal context]
+    option :variant, "context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does", %i[modal context]
     flag :anchored, "Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does"
     option :size, "Its width from sm up; below sm every dialog is a sheet as wide as the screen. A modal is md by default", %i[sm md lg xl], default: nil
     option :detents, "As on lc_sheet", [ :fit, :large, %i[medium large] ]
     flag :open, "Opens it as it arrives: a dialog in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of (lc_modal_frame). Pair it with trigger: false"
-    option :side, "A drawer at every width, against the screen's start or end edge: a menu or a filter panel. sm wide unless size: says", %i[start end], default: nil
+    option :edge, "A drawer at every width, against the screen's start or end edge: a menu or a filter panel. sm wide unless size: says", %i[start end], default: nil
     option :page_url, "With open:, the address the page takes on a visit of its own, as on lc_sheet", default: nil
     flag :keep_in_frame, "With open:, closing leaves it where it arrived, as on lc_sheet"
-    option :close_action, "The Stimulus action its close buttons run: lc-dialog#close, or lc-sheet#close with open:; point it at your controller with trigger: false", default: nil
     option :close_label, "Names the ✕", default: nil
     option :trigger_attributes, "Attributes for the default trigger", default: {}
-    option :wrapper_attributes, "Attributes for the lc-dialog host, which has display: contents", default: {}
+    removed :kind, "use variant:", "0.24.0"
+    removed :side, "use edge: :start or edge: :end", "0.24.0"
+    removed :close_action, "its close buttons carry data-lc-dialog-close, which asks the dialog to close as Escape does; " \
+      "to decide what a close does, pass close: to openDialog or registerDialog", "0.24.0"
+    removed :wrapper_attributes, "the trigger and the dialog render side by side, with no host around them", "0.24.0"
     CONFIRM_ID = "lc-confirm"
     pattern "dialog-modal", "Dialog (modal)"
     key "Escape", "Closes it and puts focus back on what opened it"
@@ -59,22 +64,21 @@ module Lostcoords::Ui
     # A modal dialog with a title, a close button and the button that opens it. On phones it is a
     # sheet. A block yields a builder: dialog.trigger { |attrs| … } renders your own element as the
     # trigger, dialog.footer the row of actions and dialog.close a button that closes. Any element
-    # with data-lc-dialog-open="<id>" opens the dialog too, from wherever it is on the page, while
-    # the dialog sits in an lc-dialog host (its own wrapper, or yours with trigger: false).
+    # with data-lc-dialog-open="<id>" opens it too, from wherever it is on the page, with
+    # trigger: false or without; data-lc-dialog-close on an element in it closes it. A Turbo frame
+    # in it with data-lc-dialog-src="<url>" loads that address each time it opens that way.
     def lc_dialog(**options, &block)
-      Dialog.parse(options) => [ { id:, title:, description:, label:, trigger:, trigger_variant:, trigger_size:, icon:, kind:, anchored:, size:, detents:, open:,
-        side:, page_url:, keep_in_frame:, close_action:, close_label:, trigger_attributes:, wrapper_attributes: }, attributes ]
-      close_action ||= open ? "lc-sheet#close" : "lc-dialog#close"
+      Dialog.parse(options) => [ { id:, title:, description:, label:, trigger:, trigger_variant:, trigger_size:, icon:, variant:, anchored:, size:, detents:, open:,
+        edge:, page_url:, keep_in_frame:, close_label:, trigger_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(title, :title)
-      lc_label!(close_action, :close_action)
-      raise ArgumentError, "a context dialog is anchored already; drop anchored:" if anchored && kind == :context
-      raise ArgumentError, "a side drawer is a modal dialog; drop kind: :context and anchored:" if side && (anchored || kind == :context)
-      size ||= (side ? :sm : :md) if kind == :modal
-      parts = Parts::Dialog.new(self, id, close_action)
+      raise ArgumentError, "a context dialog is anchored already; drop anchored:" if anchored && variant == :context
+      raise ArgumentError, "a drawer is a modal dialog; drop variant: :context and anchored:" if edge && (anchored || variant == :context)
+      size ||= (edge ? :sm : :md) if variant == :modal
+      parts = Parts::Dialog.new(self, id)
       content = capture(parts, &block) if block
       raise ArgumentError, "dialog.trigger can't be used with trigger: false" if trigger == false && parts.rendered_trigger
-      raise ArgumentError, "trigger: false renders no trigger or wrapper" if trigger == false && (trigger_attributes.present? || wrapper_attributes.present?)
+      raise ArgumentError, "trigger: false renders no trigger; drop trigger_attributes:" if trigger == false && trigger_attributes.present?
       raise ArgumentError, "trigger: :icon needs an icon:" if trigger == :icon && icon.blank?
 
       header = tag.header(data: { slot: "dialog-header" }) do
@@ -83,25 +87,23 @@ module Lostcoords::Ui
             tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading", data: { slot: "dialog-title" }),
             (tag.p(description, id: "#{id}-description", class: "lc-text lc-text--small lc-text--muted", data: { slot: "dialog-description" }) if description.present?)
           ].compact)),
-          Parts::Sheet.new(self).close(close_label || lc_t("lostcoords.ui.dialog.close", title: title), size: :sm, data: { action: close_action, slot: "dialog-dismiss" })
+          Parts::Sheet.new(self).close(close_label || lc_t("lostcoords.ui.dialog.close", title: title), size: :sm, data: { lc_dialog_close: "", slot: "dialog-dismiss" })
         ])
       end
-      placed = kind == :context || anchored
-      look = ("lc-dialog lc-dialog--context" if kind == :context) || ("lc-dialog lc-dialog--anchored" if anchored)
+      placed = variant == :context || anchored
+      look = ("lc-dialog lc-dialog--context" if variant == :context) || ("lc-dialog lc-dialog--anchored" if anchored)
       defaults = { class: look, aria: { describedby: ("#{id}-description" if description.present?) }, data: { slot: "dialog", lc_dialog_context: ("" if placed) } }.compact
       required = { id: id, aria: { labelledby: "#{id}-title" } }
-      required[:data] = { lc_dialog_target: "dialog" } if trigger
-      dialog = lc_sheet(detents: detents, size: size, open: open, side: side, page_url: page_url, keep_in_frame: keep_in_frame, **lc_attributes(defaults, attributes, required)) do
+      dialog = lc_sheet(detents: detents, size: size, open: open, edge: edge, page_url: page_url, keep_in_frame: keep_in_frame, **lc_attributes(defaults, attributes, required)) do
         tag.div(safe_join([ header, tag.div(content, data: { slot: "dialog-body" }) ]), data: { slot: "dialog-content" })
       end
       return dialog if trigger == false
 
-      wiring = { aria: { haspopup: "dialog", controls: id }, data: { action: "lc-dialog#open" } }
       opener = parts.rendered_trigger || begin
         lc_label!(label, :label)
-        lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, button_icon: icon).call(lc_attributes(lc_attributes({ data: { slot: "dialog-trigger" } }, trigger_attributes), {}, wiring))
+        lc_panel_trigger(label, trigger, icon, trigger_variant, trigger_size, button_icon: icon).call(lc_attributes(lc_attributes({ data: { slot: "dialog-trigger" } }, trigger_attributes), {}, parts.wiring))
       end
-      tag.div(safe_join([ opener, dialog ]), **lc_attributes({ class: "lc-dialog-host" }, wrapper_attributes, { data: { controller: "lc-dialog" } }))
+      safe_join([ opener, dialog ])
     end
 
     # The layout's Turbo frame for dialogs that load over whatever page is showing: a link with
@@ -125,7 +127,7 @@ module Lostcoords::Ui
       id = Dialog::CONFIRM_ID
       defaults = { class: "lc-dialog lc-dialog--context", data: { slot: "confirm-dialog", turbo_permanent: true } }
       required = { id: id, role: "alertdialog", tabindex: -1, aria: { labelledby: "#{id}-message", describedby: "#{id}-description" } }
-      lc_sheet_dialog(detents: :fit, size: nil, open: false, side: nil, page_url: nil, keep_in_frame: false, controller: false,
+      lc_sheet_dialog(detents: :fit, size: nil, open: false, edge: nil, page_url: nil, keep_in_frame: false, controller: false,
         attributes: lc_attributes(defaults, attributes, required)) do |sheet|
         tag.form(method: "dialog", data: { slot: "confirm-dialog-content" }) do
           safe_join([

@@ -1,8 +1,8 @@
-<%= lc_dialog id: "EXAMPLE_ID-context", title: "Quick details", label: "Open compact dialog", kind: :context do %>
+<%= lc_dialog id: "EXAMPLE_ID-context", title: "Quick details", label: "Open compact dialog", variant: :context do %>
   <p class="text-sm text-muted-foreground">A compact dialog for a short, focused task.</p>
 <% end %>
 
-<%= lc_dialog id: "EXAMPLE_ID-invite", title: "Invite people", kind: :context, size: :md do |dialog| %>
+<%= lc_dialog id: "EXAMPLE_ID-invite", title: "Invite people", variant: :context, size: :md do |dialog| %>
   <% dialog.trigger { |attrs| lc_button "Invite with your own trigger", variant: :ghost, **attrs } %>
   <p class="text-sm text-muted-foreground">With size: :md a context dialog is 32rem wide and still opens beside its trigger.</p>
 <% end %>

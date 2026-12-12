@@ -1,6 +1,6 @@
 # Helpers live under lostcoords/ui/helpers/*. Controllers are pinned under the host's controllers/* key,
 # so lazyLoadControllersFrom("controllers", application) registers them as lc-* identifiers. A host file
-# with the same name, such as app/javascript/controllers/lc_dialog_controller.js, replaces the gem's.
+# with the same name, such as app/javascript/controllers/lc_sheet_controller.js, replaces the gem's.
 #
 # Each module is pinned by name, not with pin_all_from: importmap lays every pin_all_from directory
 # over the plain pins, wherever they are drawn, so a host's own `pin` of one of these names (its

@@ -129,6 +129,14 @@ module Lostcoords::Ui
     module Kit
       extend self
 
+      # The controllers a breaking release removed, with what does their work now. An app's markup
+      # may still wire them, so they stay the kit's to flag.
+      REMOVED_CONTROLLERS = {
+        "lc-dialog" => "render lc_dialog, lc_sheet or lc_picker_panel, which data-lc-dialog-open=\"<id>\" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)"
+      }.freeze
+
+      def controller?(identifier) = Contract.controllers.include?(identifier) || REMOVED_CONTROLLERS.key?(identifier)
+
       DISPLAY = /\A(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|contents|table|flow-root|list-item)\z/
 
       # The lc-* classes the kit's helpers render: each its helpers, partials and form builder
@@ -357,7 +365,9 @@ module Lostcoords::Ui
       # The kit's own controllers only: an lc-* controller the contract doesn't list is the app's own,
       # or rule 3's.
       def check_controller(value, line)
-        value.to_s.split.select { |identifier| Contract.controllers.include?(identifier) }.map do |identifier|
+        value.to_s.split.select { |identifier| Kit.controller?(identifier) }.map do |identifier|
+          next finding(line, :hand_wired, "data-controller=\"#{identifier}\" wires the kit's controller by hand; #{Kit::REMOVED_CONTROLLERS[identifier]}") unless Contract.controllers.include?(identifier)
+
           component = Kit.component_with(:controllers, identifier)
           finding(line, :hand_wired, "data-controller=\"#{identifier}\" wires the kit's controller by hand; render #{Kit.helpers_of(component)}, which attaches it. Open a dialog with data-lc-dialog-open=\"<id>\" or openDialog, and reach a menu or popover through its host and panelFor")
         end
@@ -365,11 +375,11 @@ module Lostcoords::Ui
 
       def check_action(value, line)
         value.to_s.scan(/(?:->|\A|\s)(lc-[\w-]+)#(\w+)/).filter_map do |identifier, action|
-          next unless Contract.controllers.include?(identifier)
+          next unless Kit.controller?(identifier)
 
           fix = case action
           when /\Aopen|\Ashow/ then "open a dialog with data-lc-dialog-open=\"<id>\" on the button, or openDialog"
-          when /\Aclose|\Ahide|\Adismiss/ then "close it with the component's own close part, a <form method=\"dialog\">, or closeDialog"
+          when /\Aclose|\Ahide|\Adismiss/ then "close it with data-lc-dialog-close on the button (on a form, once it saved), the component's own close part, or closeDialog"
           else "let the component's own trigger run it (a menu or popover through its host and panelFor)"
           end
           finding(line, :hand_wired, "`#{identifier}##{action}` calls the kit's controller by hand; #{fix}")

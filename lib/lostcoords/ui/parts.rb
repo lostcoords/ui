@@ -69,11 +69,12 @@ module Lostcoords::Ui
     class Dialog < Base
       include CustomTrigger
 
-      def initialize(view, id, close_action = "lc-dialog#close")
+      # What makes an element open the dialog (helpers/dialog runs it from the document).
+      attr_reader :wiring
+
+      def initialize(view, id)
         super(view)
-        @id = id
-        @close_action = close_action
-        @wiring = { aria: { haspopup: "dialog", controls: id }, data: { action: "lc-dialog#open" } }
+        @wiring = { aria: { haspopup: "dialog", controls: id }, data: { lc_dialog_open: id } }
       end
 
       # The row of actions at the end of the dialog.
@@ -84,7 +85,7 @@ module Lostcoords::Ui
       # A button that closes the dialog: "Cancel" unless given a label.
       def close(label = nil, **options)
         label ||= view.send(:lc_t, "lostcoords.ui.dialog.cancel")
-        view.lc_button(label, **attrs({ variant: :secondary, data: { action: @close_action, slot: "dialog-close" } }, options))
+        view.lc_button(label, **attrs({ variant: :secondary, data: { lc_dialog_close: "", slot: "dialog-close" } }, options))
       end
     end
 

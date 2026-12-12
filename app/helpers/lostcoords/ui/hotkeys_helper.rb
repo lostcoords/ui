@@ -23,12 +23,9 @@ module Lostcoords::Ui
     def lc_hotkeys_dialog(**options)
       HotkeysDialog.parse(options) => [ { title: }, attributes ]
       defaults = { data: { lc_hotkeys_then: lc_t("lostcoords.ui.hotkeys.then"), lc_hotkeys_or: lc_t("lostcoords.ui.hotkeys.or") } }
-      required = { data: { lc_dialog_target: "dialog" } }
-      dialog = lc_dialog(id: HotkeysDialog::ID, title: title, trigger: false, **lc_attributes(defaults, attributes, required)) do
+      lc_dialog(id: HotkeysDialog::ID, title: title, trigger: false, **lc_attributes(defaults, attributes)) do
         tag.div(data: { slot: "hotkeys-groups" })
       end
-      # The host's controller runs the close button.
-      tag.div(dialog, class: "lc-dialog-host", data: { controller: "lc-dialog" })
     end
   end
 end

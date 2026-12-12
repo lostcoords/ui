@@ -25,6 +25,8 @@ js:
   # 132098 B gzip. 0.23.0: 496502 B, 176519 B gzip, from the three apps' requests (modal frames,
   # avatar upload, snap sheet, delegated menus and popovers, lazy search and picker, theme and motion,
   # forms, requests and toasts, lists and tables). Raise it with the reason, as each release does.
+  # 0.24 B1: the lc-dialog controller (2707 B) went, and its line with it; data-lc-dialog-open and
+  # -close run from helpers/dialog_openers (3347 B), which the feature list loads where a dialog is.
   modules: { bytes: 503000, gzip: 179000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
@@ -40,7 +42,6 @@ js:
     # 0.23 Z1: the behaviours it shares with the menu (helpers/panel_behaviours) and their import
     # of roving focus (51340 B, 19393 B gzip).
     lc-popover: { bytes: 52400, gzip: 19800 }
-    lc-dialog: { bytes: 34900, gzip: 14100 }
     lc-toast-region: { bytes: 31500, gzip: 12400 }
     lc-sheet: { bytes: 28500, gzip: 10500 }
     lc-snap-sheet: { bytes: 22500, gzip: 9000 }

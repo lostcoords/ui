@@ -11,11 +11,12 @@ module Lostcoords::Ui
       [ :fit, :large, %i[medium large] ]
     option :size, "Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours", Dialog.values(:size), default: nil
     flag :open, "Opens it as it arrives: a sheet in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of"
-    option :side, "A drawer at every width: full height against the screen's start or end edge, sliding in from it, at lc_dialog's width (sm by default). It has no detents", %i[start end], default: nil
+    option :edge, "A drawer at every width: full height against the screen's start or end edge, sliding in from it, at lc_dialog's width (sm by default). It has no detents", %i[start end], default: nil
     option :page_url, "With open:, the address the page takes as the sheet arrives on a visit of its own: the page behind it, so a reload or a save's refresh shows that page. Loaded into a frame by a link, it leaves the address alone", default: nil
     flag :keep_in_frame, "With open:, closing leaves it where it arrived, frame and all, for its trigger to open again"
     removed :anchored, "use lc_picker_panel", "0.18.0"
     removed :surface, "a sheet has one surface", "0.18.0"
+    removed :side, "use edge: :start or edge: :end", "0.24.0"
     pattern "dialog-modal", "Dialog (modal)"
     key "Escape", "Closes it"
     aria "<dialog>", "A modal dialog, named by aria: { label: } or { labelledby: }"
@@ -28,7 +29,8 @@ module Lostcoords::Ui
     # the close button and the trigger; use it for a dialog that draws its own header. It needs a
     # name: aria: { label: } or aria: { labelledby: }. It yields a builder: sheet.header and
     # sheet.footer stay pinned while the content scrolls, and sheet.close is the ✕ at the header's
-    # start. Open it with openDialog from lostcoords/ui/helpers/dialog, or from an lc-dialog host.
+    # start. Any element with data-lc-dialog-open="<id>" opens it, as openDialog from
+    # lostcoords/ui/helpers/dialog does, and data-lc-dialog-close on an element in it closes it.
     def lc_sheet(**options, &block)
       Sheet.parse(options) => [ options, attributes ]
       lc_sheet_dialog(**options, attributes:, &block)
@@ -37,15 +39,15 @@ module Lostcoords::Ui
     private
       # controller: false leaves the sheet's controller off for the caller to attach, as the
       # confirm dialog does when it first asks.
-      def lc_sheet_dialog(detents:, size:, open:, side:, page_url:, keep_in_frame:, attributes:, controller: true, &block)
+      def lc_sheet_dialog(detents:, size:, open:, edge:, page_url:, keep_in_frame:, attributes:, controller: true, &block)
         detents = Array(detents).join(" ")
         attributes = lc_normalize_attributes(attributes)
         raise ArgumentError, "a sheet needs a name: aria: { label: } or aria: { labelledby: }" if attributes.dig(:aria, :label).blank? && attributes.dig(:aria, :labelledby).blank?
-        raise ArgumentError, "a side drawer has no detents; drop detents:" if side && detents != "fit"
+        raise ArgumentError, "a drawer has no detents; drop detents:" if edge && detents != "fit"
         raise ArgumentError, "page_url: and keep_in_frame: are for a sheet that arrives open:" if !open && (page_url || keep_in_frame)
 
-        size ||= :sm if side
-        classes = [ "lc-sheet", ("lc-sheet--#{side}" if side), (lc_class("lc-dialog", size) if size) ]
+        size ||= :sm if edge
+        classes = [ "lc-sheet", ("lc-sheet--#{edge}" if edge), (lc_class("lc-dialog", size) if size) ]
         content = capture(Parts::Sheet.new(self), &block) if block
         data = { slot: "sheet", controller: ("lc-sheet" if controller), lc_sheet_detents_value: detents, lc_sheet_open_value: (true if open),
           lc_sheet_page_url_value: page_url, lc_sheet_keep_in_frame_value: (true if keep_in_frame) }
