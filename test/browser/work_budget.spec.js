@@ -77,7 +77,17 @@ test("a restyle by an animating script counts past the budget only beyond what a
   await visit(page, "components/menu")
   await withAppModule(page)
   await page.evaluate(() => window.workProbe.lottie())
-  const rest = () => page.waitForTimeout(100)
+  // The window the work is measured over: six frames of the loop running, waited for frame by
+  // frame rather than by the clock.
+  const rest = () =>
+    page.evaluate(
+      () =>
+        new Promise((done) => {
+          let left = 6
+          const tick = () => (--left ? requestAnimationFrame(tick) : done())
+          requestAnimationFrame(tick)
+        }),
+    )
   await expect(assertWork(page, rest, { restyled: 10 })).rejects.toThrow(
     /the largest restyle reached \d+ elements, over the budget of 10, in a frame/,
   )
