@@ -25,4 +25,21 @@ export default class extends Controller {
   attach(event) {
     if (this.picture) event.detail.data.files = [this.picture]
   }
+
+  // Where the browser can't share the picture, the listener takes the press over: cancelling
+  // lc-copy:before-share leaves the button to it, and the picture is downloaded instead.
+  download(event) {
+    if (!this.picture) return
+    const files = [this.picture]
+    if (navigator.canShare?.({ ...event.detail.data, files })) {
+      event.detail.data.files = files
+      return
+    }
+    event.preventDefault()
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(this.picture)
+    link.download = this.picture.name
+    link.click()
+    URL.revokeObjectURL(link.href)
+  }
 }

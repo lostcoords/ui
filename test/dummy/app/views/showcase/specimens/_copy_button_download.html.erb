@@ -1,0 +1,4 @@
+<%# Where the browser can't share the picture, the listener cancels lc-copy:before-share and downloads it instead: a cancelled event leaves the button to the listener. %>
+<div data-controller="share-picture" data-share-picture-text-value="Hana pays this time" data-action="lc-copy:before-share->share-picture#download">
+  <%= lc_copy_button "Share the result", share: { text: "Hana pays this time", url: "https://ui.lostcoords.com/components/copy_button" }, icon: "photo" %>
+</div>

@@ -462,6 +462,28 @@ test.describe("sharing files and laying the button out", () => {
       ])
   })
 
+  test("A listener that cancels lc-copy:before-share downloads the picture where it can't be shared", async ({
+    page,
+  }) => {
+    await open(page, { files: false })
+    const host = page.locator("#example-6 [data-controller~=share-picture]")
+    await expect
+      .poll(() =>
+        host.evaluate(
+          (element) =>
+            window.Stimulus.getControllerForElementAndIdentifier(element, "share-picture")?.picture
+              ?.name,
+        ),
+      )
+      .toBe("result.png")
+    const download = page.waitForEvent("download")
+    await host.getByRole("button", { name: "Share the result" }).click()
+    expect((await download).suggestedFilename()).toBe("result.png")
+    // Nothing was shared and nothing copied: the listener took the press over.
+    expect(await shared(page)).toEqual([])
+    await expect(host.locator("[data-slot=copy]")).not.toHaveAttribute("data-state", "copied")
+  })
+
   test("block: makes the button itself as wide as its row", async ({ page }) => {
     await visit(page, "components/copy_button")
     const root = page.locator("#example-4 .lc-copy").first()
