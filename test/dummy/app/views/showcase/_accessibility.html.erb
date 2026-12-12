@@ -4,8 +4,8 @@
   <p class="text-sm text-muted-foreground text-pretty">Tab and Shift+Tab move between controls as they do everywhere. A table of keys lists the ones the component adds; its roles and attributes are what it tells a screen reader.</p>
   <%= lc_stack gap: :section do %>
     <% components.each do |name, component| %>
-      <div class="lc-stack" data-docs-accessibility="<%= name %>">
-        <%= lc_heading name.to_s, level: 3, size: :subheading, class: "font-mono text-sm font-medium" if components.size > 1 %>
+      <%= lc_stack data: { docs_accessibility: name } do %>
+        <%= lc_heading tag.code(name), level: 3, size: :subheading if components.size > 1 %>
         <% if (pattern = component.pattern) %>
           <p class="text-sm text-muted-foreground">It follows the <%= lc_link "#{pattern.title} pattern", pattern.url %> of the WAI-ARIA Authoring Practices.</p>
         <% end %>
@@ -29,7 +29,7 @@
             </tbody>
           <% end %>
         <% end %>
-      </div>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

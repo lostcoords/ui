@@ -1,6 +1,6 @@
 <%# locals: (id:, title:, signature:, inputs:, level: 3) %>
-<div class="lc-stack">
-  <%= lc_heading title, level:, size: :subheading, id:, anchor: true, class: "font-mono text-sm font-medium" %>
+<%= lc_stack do %>
+  <%= lc_heading tag.code(title), level:, size: :subheading, id:, anchor: true %>
   <%= render "showcase/source_code", source: signature, id: "#{id}-signature", language: :ruby, label: "#{title} signature" %>
   <% if inputs.any? %>
     <%= lc_table label: "#{title} inputs", table_attributes: { class: "min-w-80" } do %>
@@ -12,4 +12,4 @@
         </tbody>
     <% end %>
   <% end %>
-</div>
+<% end %>

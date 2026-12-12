@@ -1,29 +1,29 @@
 <%= lc_docs_shell navigation: render("showcase/navigation"), menu_label: "Components" do %>
-<div class="lc-stack lc-stack--section">
-  <header class="lc-stack lc-stack--heading max-w-3xl">
+<%= lc_stack gap: :section do %>
+  <%= lc_stack as: :header, gap: :heading, class: "max-w-3xl" do %>
     <%= lc_breadcrumb [ [ "Blocks", blocks_path ], @block.title ] %>
     <%= lc_heading @block.title, level: 1, size: :title %>
-    <p class="lc-text lc-text--muted text-pretty"><%= @block.description %></p>
-  </header>
-  <section class="lc-stack" aria-label="Interactive preview" data-controller="block-stage">
+    <%= lc_text @block.description, tone: :muted, class: "text-pretty" %>
+  <% end %>
+  <%= lc_stack as: :section, aria: { label: "Interactive preview" }, data: { controller: "block-stage" } do %>
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex gap-1 rounded-full bg-muted p-1" role="group" aria-label="Preview width">
-        <%= lc_button "Desktop", variant: :ghost, size: :sm, class: "aria-pressed:bg-background", aria: { pressed: true }, data: { block_stage_target: "width", action: "block-stage#resize", width: "desktop" } %>
-        <%= lc_button "Mobile", variant: :ghost, size: :sm, class: "aria-pressed:bg-background", aria: { pressed: false }, data: { block_stage_target: "width", action: "block-stage#resize", width: "mobile" } %>
-      </div>
+      <%= lc_toggle_group label: "Preview width", value: "desktop", data: { action: "lc-selection:change->block-stage#resize" } do %>
+        <%= lc_toggle_group_item "Desktop", value: "desktop" %>
+        <%= lc_toggle_group_item "Mobile", value: "mobile" %>
+      <% end %>
       <%= lc_button_link_to "Open preview ↗", @block.preview_url, variant: :ghost, size: :sm, target: "_blank", rel: "noopener" %>
     </div>
     <div class="flex justify-center overflow-hidden rounded-3xl bg-muted p-3 sm:p-5">
       <iframe src="<%= @block.preview_url %>" title="<%= @block.title %> interactive preview" class="h-[40rem] w-full rounded-2xl bg-background shadow-sm" data-block-stage-target="frame"></iframe>
     </div>
     <p class="text-xs text-muted-foreground">Interact with the example above, or open it in a full window.</p>
-  </section>
+  <% end %>
   <%= lc_section title: "Make it yours", id: "adapt-title", anchor: true do %>
-    <p class="lc-text lc-text--small lc-text--muted max-w-3xl">After <a href="<%= installation_path %>" class="lc-link">setting up the library</a>, copy the example files into your app and adapt the content. These are composition references, with no block API to install or import.</p>
+    <%= lc_text size: :small, tone: :muted, class: "max-w-3xl" do %>After <%= lc_link "setting up the library", installation_path %>, copy the example files into your app and adapt the content. These are composition references, with no block API to install or import.<% end %>
     <% if @block.stylesheet? || @block.controller? %>
-      <p class="lc-text lc-text--small lc-text--muted max-w-3xl">Load the copied stylesheet from your application layout. Place the controller in your Stimulus controller directory and register it using your app's usual loading convention.</p>
+      <%= lc_text "Load the copied stylesheet from your application layout. Place the controller in your Stimulus controller directory and register it using your app's usual loading convention.", size: :small, tone: :muted, class: "max-w-3xl" %>
     <% end %>
-    <% @block.notes.each do |note| %><p class="lc-text lc-text--small lc-text--muted max-w-3xl"><%= note %></p><% end %>
+    <% @block.notes.each do |note| %><%= lc_text note, size: :small, tone: :muted, class: "max-w-3xl" %><% end %>
     <div class="flex flex-wrap items-center gap-2 text-sm">
       <span class="text-muted-foreground">Built with</span>
       <% @block.components.each do |component| %>
@@ -33,16 +33,16 @@
     </div>
   <% end %>
   <%= lc_section title: "Example files", id: "files-title", anchor: true do %>
-    <p class="lc-text lc-text--small lc-text--muted">The preview renders this ERB and loads these styles and interactions.</p>
+    <%= lc_text "The preview renders this ERB and loads these styles and interactions.", size: :small, tone: :muted %>
     <%= lc_stack gap: :section do %>
       <% @block.sources.each_with_index do |source, index| %>
-        <div class="lc-stack lc-stack--heading">
+        <%= lc_stack gap: :heading do %>
           <h3 class="break-all font-mono text-sm text-muted-foreground"><%= source.label %></h3>
           <%= render "showcase/source_code", source: source.content, language: source.language, id: "block-file-#{index}", label: source.label %>
-        </div>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>
-  <%= lc_link "← All blocks", blocks_path, class: "self-start text-label no-underline hover:underline" %>
-</div>
+  <%= lc_text size: :label, class: "self-start" do %><%= lc_link "← All blocks", blocks_path %><% end %>
+<% end %>
 <% end %>

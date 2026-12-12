@@ -15,7 +15,7 @@
           <%= lc_card class: "flex flex-col gap-content" do %>
             <div class="flex items-center justify-between gap-3"><%= lc_icon_badge shape: :round, icon: icon, size: :lg, tone: tone%><%= lc_badge status %></div>
             <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p></div>
-            <div class="flex items-center gap-2 text-sm text-muted-foreground"><%= lc_avatar initials: "AL", size: :sm, class: "bg-background text-muted-foreground" %><span>You and your collaborators</span></div>
+            <div class="flex items-center gap-2 text-sm text-muted-foreground"><%= lc_avatar initials: "AL", size: :sm, class: "[--lc-avatar-bg:var(--background)] [--lc-avatar-color:var(--muted-foreground)]" %><span>You and your collaborators</span></div>
           <% end %>
         <% end %>
       </div>
@@ -33,7 +33,7 @@
       <h2 class="text-xl font-semibold">Good company</h2>
       <%= lc_card class: "flex flex-col gap-content" do %>
         <% [ [ "AL", "Alex Lee", "Designer" ], [ "SK", "Sam Kim", "Writer" ], [ "JR", "Jamie Reed", "Maker" ] ].each do |initials, name, role| %>
-          <div class="flex items-center gap-3"><%= lc_avatar initials: initials, class: "bg-background text-muted-foreground" %><div class="flex-1"><h3 class="text-sm font-semibold"><%= name %></h3><p class="text-sm text-muted-foreground"><%= role %></p></div><%= lc_badge "Available", tone: :primary, class: "rounded-full text-sm" %></div>
+          <div class="flex items-center gap-3"><%= lc_avatar initials: initials, class: "[--lc-avatar-bg:var(--background)] [--lc-avatar-color:var(--muted-foreground)]" %><div class="flex-1"><h3 class="text-sm font-semibold"><%= name %></h3><p class="text-sm text-muted-foreground"><%= role %></p></div><%= lc_badge "Available", tone: :primary, shape: :round %></div>
         <% end %>
       <% end %>
     </section>

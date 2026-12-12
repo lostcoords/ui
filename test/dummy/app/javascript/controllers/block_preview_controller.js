@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
+// A block's preview follows the docs page: inside the page's frame it copies the page's theme and
+// palette as they change; opened on its own, lc_theme_script keeps the theme and this the palette.
 export default class extends Controller {
   connect() {
     this.sync = this.sync.bind(this)
@@ -10,15 +12,12 @@ export default class extends Controller {
         attributeFilter: ["data-theme", "data-palette"],
       })
     }
-    this.media = matchMedia("(prefers-color-scheme: dark)")
-    this.media.addEventListener("change", this.sync)
     window.addEventListener("storage", this.sync)
     this.sync()
   }
 
   disconnect() {
     this.parentTheme?.disconnect()
-    this.media.removeEventListener("change", this.sync)
     window.removeEventListener("storage", this.sync)
   }
 
@@ -33,9 +32,6 @@ export default class extends Controller {
       }
       return
     }
-    const theme = localStorage.getItem("lostcoords-ui:theme")
-    root.toggleAttribute("data-theme", theme === "dark" || (!theme && this.media.matches))
-    if (root.hasAttribute("data-theme")) root.dataset.theme = "dark"
     const palette = localStorage.getItem("lostcoords-ui:palette")
     if (palette && palette !== "original") root.dataset.palette = palette
     else delete root.dataset.palette

@@ -15,8 +15,6 @@
     <%= lc_list_row "Laptop", subtitle: "Signed in 2 hours ago", icon: "computer-desktop", href: "#laptop" do %>
       <%= lc_icon_button "Sign out", icon: "arrow-right-start-on-rectangle", size: :sm, tooltip: true %>
     <% end %>
-    <%= lc_list_row padding: :none do %>
-      <%= lc_list_item "Delete account", icon: "trash", as: :button, type: "button", class: "w-full cursor-pointer border-0 bg-transparent text-destructive transition-colors hover:bg-accent" %>
-    <% end %>
+    <%= lc_list_row "Delete account", icon: "trash", as: :button, tone: :destructive %>
   <% end %>
 <% end %>

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title><%= @block.title %> · Block preview</title>
     <%= showcase_favicon_tag %>
+    <%= lc_theme_script storage_key: "lostcoords-ui:theme" %>
     <%= stylesheet_link_tag "tailwind", *("blocks/#{@block.id}" if @block.stylesheet?) %>
     <%= javascript_inline_importmap_tag %>
     <%= lc_module_preload_tags %>

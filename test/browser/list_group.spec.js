@@ -219,7 +219,7 @@ test.describe("rows that open, delete and object", () => {
   test("A destructive row is in destructive ink, fills its row, and hovers in the destructive tint", async ({
     page,
   }) => {
-    const button = page.locator("button.lc-list-item--destructive")
+    const button = page.locator("button.lc-list-item--destructive[data-slot=list-item]")
     await button.hover()
     const result = await button.evaluate((element) => {
       const probe = document.createElement("span")
@@ -275,7 +275,7 @@ test.describe("rows that open, delete and object", () => {
     await plain.hover({ force: true })
     expect(await fill(plain)).toBe(resting.plain)
 
-    const destructive = page.locator("button.lc-list-item--destructive")
+    const destructive = page.locator("button.lc-list-item--destructive[data-slot=list-item]")
     await destructive.hover()
     expect(
       await destructive.evaluate((element) => {

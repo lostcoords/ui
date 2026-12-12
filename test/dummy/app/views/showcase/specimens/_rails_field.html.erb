@@ -1,5 +1,6 @@
+<%# Under a plain form_with, lc_input takes the builder's name and lc_field its id. lc_form_with's form.field writes the label, hint and errors for you. %>
 <%= form_with scope: :project, url: "#", class: "w-full max-w-sm" do |form| %>
   <%= lc_field label: "Project name", id: form.field_id(:name), hint: "Works with Rails form builders." do |field| %>
-    <%= form.text_field :name, **field, class: "lc-input" %>
+    <%= lc_input name: form.field_name(:name), **field %>
   <% end %>
 <% end %>

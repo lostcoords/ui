@@ -19,10 +19,10 @@ end %>
           </div>
           <form class="flex flex-col gap-4" data-action="submit->showcase#save">
             <%= lc_field label: "Name", id: "bento-workspace-name" do |field| %>
-              <%= lc_input value: "Design studio", required: true, class: "bg-background", **field %>
+              <%= lc_input value: "Design studio", required: true, **field %>
             <% end %>
             <%= lc_field label: "About", id: "bento-workspace-about" do |field| %>
-              <%= lc_textarea placeholder: "What are you working on?", rows: 3, class: "bg-background", **field %>
+              <%= lc_textarea placeholder: "What are you working on?", rows: 3, **field %>
             <% end %>
             <div class="flex flex-wrap items-center justify-between gap-3">
               <%= lc_badge "Private workspace" %>
@@ -52,13 +52,13 @@ end %>
   </div>
   <div class="flex min-w-0 flex-col gap-4">
     <article class="min-w-0">
-      <%= lc_card as: :section, class: "lc-stack", aria: { labelledby: "bento-invite-title" } do %>
+      <%= lc_card as: :section, aria: { labelledby: "bento-invite-title" } do %>
         <%= lc_icon_badge shape: :round, icon: "user-plus", tone: :primary, size: :lg%>
         <%= render "showcase/bento_header", id: "invite", title: "Invite a teammate", component: :field %>
         <p class="text-sm text-muted-foreground">Invite someone to your workspace.</p>
         <form class="flex flex-col gap-3" data-action="submit->showcase#save">
           <%= lc_field label: "Email address", id: "bento-invite-email" do |field| %>
-            <%= lc_input type: :email, placeholder: "name@example.com", required: true, class: "bg-background", **field %>
+            <%= lc_input type: :email, placeholder: "name@example.com", required: true, **field %>
           <% end %>
           <%= lc_button "Send invitation", type: :submit, class: "w-full", icon: "arrow-right", icon_position: :end %>
           <p role="status" class="text-sm text-primary" data-save-status hidden>Invitation sent.</p>
@@ -75,7 +75,7 @@ end %>
             <%= lc_icon_button "Project settings", icon: "cog-6-tooth", size: :sm %>
           </div>
           <%= render_example.call(:toggle, :toggle, "bento-overview-topics") %>
-          <div class="flex items-end justify-between gap-3"><div><p class="text-xs text-muted-foreground">Projects completed</p><p class="text-3xl font-semibold tabular-nums">24 <span class="text-lg text-muted-foreground">/ 32</span></p></div><%= lc_badge "On track", tone: :primary, class: "rounded-full text-sm" %></div>
+          <div class="flex items-end justify-between gap-3"><div><p class="text-xs text-muted-foreground">Projects completed</p><p class="text-3xl font-semibold tabular-nums">24 <span class="text-lg text-muted-foreground">/ 32</span></p></div><%= lc_badge "On track", tone: :primary, shape: :round %></div>
           <div class="h-2 overflow-hidden rounded-full bg-background"><div class="h-full w-3/4 rounded-full bg-primary"></div></div>
           <%= render_example.call(:select, :select, "bento-overview-team") %>
         </div>
@@ -106,11 +106,11 @@ end %>
       <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-team-title" } do %>
         <%= render "showcase/bento_header", id: "team", title: "Team", component: :avatar %>
         <div class="flex flex-1 flex-col justify-between gap-3">
-          <% { "Alex Lee" => ["AL", "Owner", "bg-success-soft"], "Sam Kim" => ["SK", "Editor", "bg-warning-soft"], "Jamie Reed" => ["JR", "Editor", "bg-destructive-soft"] }.each do |name, (initials, role, tone)| %>
+          <% { "Alex Lee" => ["AL", "Owner", "success"], "Sam Kim" => ["SK", "Editor", "warning"], "Jamie Reed" => ["JR", "Editor", "destructive"] }.each do |name, (initials, role, tone)| %>
             <div class="flex items-center gap-3">
-              <%= lc_avatar name, initials: initials, class: "#{tone} text-foreground" %>
+              <%= lc_avatar name, initials: initials, style: "--lc-avatar-bg: var(--color-#{tone}-soft); --lc-avatar-color: var(--foreground)" %>
               <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium"><%= name %></p><p class="text-xs text-muted-foreground"><%= role %></p></div>
-              <%= lc_badge "Available", tone: :primary, class: "rounded-full text-sm" %>
+              <%= lc_badge "Available", tone: :primary, shape: :round %>
             </div>
           <% end %>
           <div class="flex items-center justify-between pt-3"><%= lc_icon_badge icon: "user-group" %><%= render_example.call(:avatar, :avatar_stack, "bento-team-stack") %><%= lc_badge "3 people" %></div>

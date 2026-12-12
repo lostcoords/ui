@@ -26,7 +26,7 @@ test.describe("blocks", () => {
   const frameWidth = (frame) => frame.locator("body").evaluate(() => innerWidth)
   const openMobile = async (page, id, title) => {
     const frame = await openBlock(page, id, title)
-    await page.getByRole("button", { name: "Mobile", exact: true }).click()
+    await page.getByRole("radio", { name: "Mobile", exact: true }).click()
     await expect.poll(() => frameWidth(frame)).toBe(390)
     return frame
   }
@@ -48,7 +48,7 @@ test.describe("blocks", () => {
 
     test(`${title} has a real mobile preview viewport`, async ({ page }) => {
       const frame = await openBlock(page, id, title)
-      await page.getByRole("button", { name: "Mobile", exact: true }).click()
+      await page.getByRole("radio", { name: "Mobile", exact: true }).click()
       await expect.poll(() => frameWidth(frame)).toBe(390)
     })
 
@@ -69,7 +69,7 @@ test.describe("blocks", () => {
 
     test(`${title} restores the desktop preview`, async ({ page }) => {
       const frame = await openMobile(page, id, title)
-      await page.getByRole("button", { name: "Desktop", exact: true }).click()
+      await page.getByRole("radio", { name: "Desktop", exact: true }).click()
       await expect.poll(() => frameWidth(frame)).toBeGreaterThan(390)
     })
   }

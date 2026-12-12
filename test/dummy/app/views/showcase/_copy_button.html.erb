@@ -14,7 +14,7 @@
     Listen on an ancestor for bubbling <code>lc-copy:copied</code> (<code>event.detail.text</code>)
     and <code>lc-copy:error</code> (<code>event.detail.error</code>) events.
     The button keeps focus and reserves room for every label. Reduced motion changes feedback immediately.
-    See <a href="<%= component_path(:foundations, anchor: "motion") %>" class="lc-link">Motion</a> to tune the transition.
+    See <%= lc_link "Motion", component_path(:foundations, anchor: "motion") %> to tune the transition.
   <% end %>
   <%= lc_text tone: :muted do %>
     <code>share: { title:, text:, url: }</code> opens the device's share sheet where the browser has one, and copies the URL (or <code>value:</code>) where it doesn't.

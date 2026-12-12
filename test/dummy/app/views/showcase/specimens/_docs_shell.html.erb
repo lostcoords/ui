@@ -12,7 +12,7 @@
   <% end %>
 <% end %>
 <%# main_attributes: { id: nil } only because this page has a main of its own. %>
-<%= lc_docs_shell navigation:, contents:, menu_label: "Guides", class: "px-0 sm:px-0 lg:px-0", main_attributes: { id: nil } do %>
+<%= lc_docs_shell navigation:, contents:, menu_label: "Guides", main_attributes: { id: nil } do %>
   <%= lc_stack gap: :section do %>
     <%= lc_section title: "Requirements", id: "requirements", anchor: true do %>
       <%= lc_text "An account with owner access.", size: :small, tone: :muted %>

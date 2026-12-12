@@ -1,5 +1,5 @@
 <main id="stress" class="mx-auto flex max-w-5xl flex-col gap-6 p-4">
-  <h1 class="lc-sr-only"><%= DocsStress::COPIES %> copies of <%= @unit.id.to_s.humanize(capitalize: false) %></h1>
+  <h1 class="sr-only"><%= DocsStress::COPIES %> copies of <%= @unit.id.to_s.humanize(capitalize: false) %></h1>
   <% @unit.copies.times do |number| %>
     <div class="flex flex-wrap items-center gap-4" data-stress-copy="<%= number %>">
       <%= render inline: @unit.copy(number) %>

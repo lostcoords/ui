@@ -13,6 +13,6 @@
     <% if truncated %><div class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-tile to-transparent group-data-expanded/code-block:hidden" aria-hidden="true"></div><% end %>
   </div>
   <% if truncated %>
-    <%= lc_button lc_t("lostcoords.ui.code_block.expand"), variant: :ghost, size: :sm, class: "w-full rounded-none", aria: { expanded: false, controls: "#{id}-content" }, data: { action: "lc-code-block#toggle", lc_code_block_target: "toggle", expand_label: lc_t("lostcoords.ui.code_block.expand"), collapse_label: lc_t("lostcoords.ui.code_block.collapse") } %>
+    <div class="px-2 pb-2"><%= lc_button lc_t("lostcoords.ui.code_block.expand"), variant: :ghost, size: :sm, block: true, aria: { expanded: false, controls: "#{id}-content" }, data: { action: "lc-code-block#toggle", lc_code_block_target: "toggle", expand_label: lc_t("lostcoords.ui.code_block.expand"), collapse_label: lc_t("lostcoords.ui.code_block.collapse") } %></div>
   <% end %>
 <% end %>

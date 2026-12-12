@@ -1,4 +1,4 @@
-<section id="<%= id %>" class="lc-stack lc-stack--heading lc-anchor-target">
+<%= lc_stack as: :section, gap: :heading, id:, class: "scroll-mt-6" do %>
   <%= lc_section_header do %><%= lc_heading title, level: 3, size: :subheading, anchor: id %><% end %>
   <%= lc_stack do %>
     <% if example.note %><p class="text-pretty text-sm text-muted-foreground"><%= example.note %></p><% end %>
@@ -8,4 +8,4 @@
     </div>
     <%= render "showcase/source_code", source: showcase_source(example, id:), id: "#{id}-code", label: "#{title} code" %>
   <% end %>
-</section>
+<% end %>

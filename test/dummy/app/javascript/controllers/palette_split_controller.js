@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { openDialog } from "lostcoords/ui/helpers/dialog"
 
 // The palette picker. Opening fans one diagonal band per palette in from the
 // side, each showing a copy of the page in that palette. The cuts stay fixed
@@ -30,7 +31,13 @@ export default class extends Controller {
     this.copyPage()
     this.layout()
     this.setFates(() => "folded")
-    this.dialogTarget.showModal()
+    // Escape and Back reach close through the kit's dismiss stack: the bands fold away, then it closes.
+    openDialog(this.dialogTarget, {
+      close: () => {
+        this.cancel()
+        return false
+      },
+    })
     document.documentElement.toggleAttribute("data-palette-split-open", true)
     this.triggerTarget.setAttribute("aria-expanded", "true")
     this.measure()
