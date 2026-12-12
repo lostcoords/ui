@@ -44,7 +44,7 @@ class AgentsTest < Rails::Generators::TestCase
 
   test "the block fits in 8 KB and opens with where the installed version's docs are" do
     assert_operator AGENTS.block.bytesize, :<=, 8_000
-    assert_match %r{\A<!-- lostcoords-ui #{Regexp.escape(Lostcoords::Ui::VERSION)}: .*-->\n## lostcoords-ui .*\n\nIMPORTANT: Prefer retrieval-led reasoning}, AGENTS.block
+    assert_match %r{\A<!-- lostcoords-ui #{Regexp.escape(Lostcoords::Ui::VERSION)}: .*-->\n\n## lostcoords-ui .*\n\nIMPORTANT: Prefer retrieval-led reasoning}, AGENTS.block
     assert_includes AGENTS.block, "$(bundle info --path lostcoords-ui)/doc/components/<id>.md"
     assert AGENTS.block.end_with?("<!-- /lostcoords-ui -->\n")
   end
