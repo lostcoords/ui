@@ -104,7 +104,7 @@ module DocsFoundations
     Token.new("Spacing", "--spacing-group", "1.5rem", "Content blocks that belong together, between content and section (gap-group)"),
     Token.new("Spacing", "--spacing-inset", "var(--spacing-inset)", "Container padding and the gaps between its blocks (p-inset)"),
     Token.new("Spacing", "--spacing-section", "2rem", "Page sections, 2rem on a phone to 3rem on a desktop (gap-section)"),
-    Token.new("Spacing", "--spacing-page", "clamp(4rem, 2.9rem + 4vw, 6rem)", "Marketing regions: a landing's hero and feature rows, 4rem to 6rem (gap-page)"),
+    Token.new("Spacing", "--spacing-region", "clamp(4rem, 2.9rem + 4vw, 6rem)", "Marketing regions: a landing's hero and feature rows, 4rem to 6rem (gap-region)"),
     Token.new("Spacing", "--spacing-icon", "1rem", "An icon beside 14px text (size-icon)"),
     Token.new("Spacing", "--spacing-icon-lg", "1.25rem", "An icon in a row, a menu item or a large control (size-icon-lg)"),
     Token.new("Layout and reading", "--spacing-gutter", "clamp(1rem, 3vw, 1.5rem)", "Page container side padding (px-gutter)"),

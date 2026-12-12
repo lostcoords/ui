@@ -75,6 +75,14 @@ module Lostcoords::Ui
       assert_equal [], kit_findings(:stale_allow)
     end
 
+    test "a spacing token never takes a name an app's width token has: max-w-page stays the container" do
+      # max-w-*, w-* and size-* read --spacing-* before --container-*, so a --spacing-page (0.25.0's
+      # first name for the marketing step) turned every app's max-w-page into 64px to 96px.
+      css = build(%(@import "tailwindcss";\n@import "#{ENTRY}";\n@source inline("max-w-page max-w-region");), minify: true)
+
+      assert_includes css, ".max-w-page{max-width:var(--container-page)}"
+    end
+
     KIT_ONLY = %(@import "tailwindcss/theme.css" layer(theme);\n@import "#{ENTRY}";)
 
     private

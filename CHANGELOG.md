@@ -130,7 +130,7 @@ found. A breaking release: each renamed option raises with its replacement.
   - `--spacing-section` (`gap: :section`, `gap-section`) is 32px on a phone growing to 48px by a
     1040px screen: keep 32px with `@theme { --spacing-section: 2rem; }`. sagyocafe 32 hits,
     wariwari 5, shirabe 0. The new `--spacing-group` (24px, `gap: :group`) sits between content and
-    section and `--spacing-page` (64px to 96px, `gap: :page`) is for a marketing region: the docs
+    section and `--spacing-region` (64px to 96px, `gap: :region`) is for a marketing region: the docs
     landing uses it, so an app's landing may too.
   - The heading role is 22/28 (was 20/28) so it parts from the subheading: keep it with
     `@theme { --text-heading: 1.25rem; }`. sagyocafe 16 uses of `size: :heading`, wariwari 1,
@@ -400,7 +400,7 @@ found. A breaking release: each renamed option raises with its replacement.
   the theme specs find their switchers by the example's title, not by their place on the page.
 - `focus_on_load:` has a live example, a field loaded into a frame on demand, which takes focus as
   it arrives and leaves the docs page's own focus alone.
-- Sizing: `lc_stack` and `lc_inline` take `gap: :group` (24px) and `gap: :page` (64px to 96px) beside
+- Sizing: `lc_stack` and `lc_inline` take `gap: :group` (24px) and `gap: :region` (64px to 96px) beside
   the section step, which grows from 32px to 48px; icons, the heading and display roles, the
   header bar, option rows and the radii in the Upgrade checklist are one scale: `--spacing-icon`,
   `--spacing-icon-lg`, a 22/28 heading, a fluid display, a 56px header bar, 32px menu, option and

@@ -4,16 +4,16 @@ module Lostcoords::Ui
   # Space between things belongs to the layout helpers; components never set outer margin.
   module Stack
     extend Component
-    component classes: %w[lc-stack lc-stack--group lc-stack--heading lc-stack--inset lc-stack--page lc-stack--related lc-stack--section lc-stack--tight]
+    component classes: %w[lc-stack lc-stack--group lc-stack--heading lc-stack--inset lc-stack--region lc-stack--related lc-stack--section lc-stack--tight]
     element :div, option: :as
-    GAPS = %i[tight related heading content group inset section page].freeze
+    GAPS = %i[tight related heading content group inset section region].freeze
     option :gap, "The space between its children", GAPS, default: :content
     option :as, "The element, such as :section, :ul or :form, for layout that carries meaning", default: :div
   end
 
   module Inline
     extend Component
-    component classes: %w[lc-inline lc-inline--content lc-inline--group lc-inline--heading lc-inline--inset lc-inline--page lc-inline--section lc-inline--tight]
+    component classes: %w[lc-inline lc-inline--content lc-inline--group lc-inline--heading lc-inline--inset lc-inline--region lc-inline--section lc-inline--tight]
     element :div, option: :as
     option :gap, "The space between its children", Stack::GAPS, default: :related
     option :as, "The element", default: :div

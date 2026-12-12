@@ -69,9 +69,9 @@
   --spacing-group: calc(var(--spacing) * 6);
 
   /* Sections grow from 32px on a phone to 48px on a desktop; a marketing region (a landing's hero,
-     its feature rows) takes the page step, 64px to 96px. */
+     its feature rows) takes the region step, 64px to 96px (it is not named page: a --spacing-page would also be max-w-page and beat an app's --container-page). */
   --spacing-section: clamp(calc(var(--spacing) * 8), calc(var(--spacing) * 4.8 + 2vw), calc(var(--spacing) * 12));
-  --spacing-page: clamp(calc(var(--spacing) * 16), calc(var(--spacing) * 11.6 + 4vw), calc(var(--spacing) * 24));
+  --spacing-region: clamp(calc(var(--spacing) * 16), calc(var(--spacing) * 11.6 + 4vw), calc(var(--spacing) * 24));
 
 }
 
