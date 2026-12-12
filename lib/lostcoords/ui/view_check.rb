@@ -387,6 +387,7 @@ module Lostcoords::Ui
       def check_action(value, line)
         value.to_s.scan(/(?:->|\A|\s)(lc-[\w-]+)#(\w+)/).filter_map do |identifier, action|
           next unless Kit.controller?(identifier) && !Kit::PANEL_ACTIONS.include?(identifier)
+          next if Contract.actions.include?("#{identifier}##{action}")
 
           fix = case action
           when /\Aopen|\Ashow/ then "open a dialog with data-lc-dialog-open=\"<id>\" on the button, or openDialog"

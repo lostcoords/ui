@@ -3,7 +3,8 @@ require "json"
 module Lostcoords::Ui
   # What an app may hook into from its own markup, CSS and JavaScript: the kit's classes and
   # utilities, part slots, --lc-* variables, data-lc-* attributes, controllers and events, the fixed
-  # ids of the dialogs it renders once (data-lc-dialog-open="lc-hotkeys"), and the
+  # ids of the dialogs it renders once (data-lc-dialog-open="lc-hotkeys"), the controller actions an
+  # element of the app's may call (data-action="lc-snap-sheet#settle"), and the
   # JavaScript modules it may import. It is the surface every component declares
   # (Lostcoords::Ui::Component), which a test holds to the names the source uses, and the docs
   # publish it at /contract.json. An app checks itself against it with assert_lc_contract

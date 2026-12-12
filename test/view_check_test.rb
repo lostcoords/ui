@@ -103,7 +103,9 @@ module Lostcoords::Ui
         ERB
         "app/javascript/sheet.js" => %(element.setAttribute("data-controller", "lc-menu")\n),
         # A row of yours that a popover runs from: its markup, not a controller called by hand.
-        "app/views/shared/_member_row.html.erb" => %(<div data-lc-popover data-action="click->lc-popover#toggleFromRow"></div>\n)
+        "app/views/shared/_member_row.html.erb" => %(<div data-lc-popover data-action="click->lc-popover#toggleFromRow"></div>\n),
+        # An action the snap sheet publishes for a button of yours (Contract.actions).
+        "app/views/shared/_sheet_rest.html.erb" => %(<button data-action="lc-snap-sheet#settle" data-lc-snap-sheet-snap-param="full">Full</button>\n)
       )
 
       assert_equal [ [ "app/javascript/sheet.js", 1 ], [ "app/views/shared/_feedback_button.html.erb", 1 ], [ "app/views/shared/_feedback_button.html.erb", 2 ], [ "app/views/shared/_feedback_button.html.erb", 3 ], [ "app/views/shared/_feedback_button.html.erb", 5 ] ], where(found, :hand_wired)

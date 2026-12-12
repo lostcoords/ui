@@ -8,7 +8,8 @@ module Lostcoords::Ui
   module AvatarUpload
     extend Component
     component classes: %w[lc-avatar-upload], slots: %w[avatar-upload avatar-upload-actions avatar-upload-avatar avatar-upload-choose avatar-upload-hint avatar-upload-icon avatar-upload-image avatar-upload-menu avatar-upload-message avatar-upload-remove avatar-upload-rotate avatar-upload-stage avatar-upload-zoom],
-      attributes: %w[data-lc-avatar-color data-lc-avatar-ink], controllers: %w[lc-avatar-upload], events: %w[lc-avatar-upload:change lc-avatar-upload:initials]
+      attributes: %w[data-lc-avatar-color data-lc-avatar-ink], controllers: %w[lc-avatar-upload], events: %w[lc-avatar-upload:change lc-avatar-upload:initials],
+      actions: %w[lc-avatar-upload#choose lc-avatar-upload#color]
     element :div
     argument :block, "The avatar in place of the kit's, such as a colour picker's button around an lc_avatar; blank, the kit renders its own"
     option :name, "The file input's name, such as \"user[avatar]\"; form.avatar_upload passes the attribute's", required: true

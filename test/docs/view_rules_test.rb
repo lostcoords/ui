@@ -13,13 +13,7 @@ module Lostcoords::Ui
 
     ALLOW = {
       "app/views/showcase/specimens/_list_group.html.erb:kit_class" =>
-        "a switch row: lc_list_row as: :label wraps the bare switch input, and lc_switch renders a label of its own",
-      "app/views/showcase/specimens/_avatar_upload_color.html.erb:hand_wired" =>
-        "lc_avatar_upload publishes lc-avatar-upload#color for swatches of your own; no attribute does it",
-      "app/views/showcase/specimens/_avatar_upload_rotate.html.erb:hand_wired" =>
-        "lc_avatar_upload trigger: false publishes lc-avatar-upload#choose for a trigger of your own; a <label for> can't show the input's focus from inside the avatar",
-      "app/views/showcase/specimens/_snap_sheet.html.erb:hand_wired" =>
-        "lc_snap_sheet publishes lc-snap-sheet#settle with data-lc-snap-sheet-snap-param; no attribute does it"
+        "a switch row: lc_list_row as: :label wraps the bare switch input, and lc_switch renders a label of its own"
     }.freeze
 
     test "the docs app uses the kit as it asks" do

@@ -9,13 +9,24 @@ module Lostcoords::Ui
     # nothing else. A new class, slot, variable or event needs its name in its component's
     # declaration, and that line's diff is the change to say in CHANGELOG.md.
     test "the source uses exactly the names the components declare" do
-      Component::KINDS.each do |kind|
+      (Component::KINDS - %i[actions]).each do |kind|
         found = Source.public_send(kind)
         declared = Contract.public_send(kind)
         # A family declared as --lc-snap-sheet-* covers --lc-snap-sheet-peek.
         undeclared = kind == :variables ? found.reject { Contract.variable?(it) } : found - declared
         assert_equal [], undeclared, "#{kind} the source uses that no component declares"
         assert_equal [], declared - found, "#{kind} a component declares that the source never uses"
+      end
+    end
+
+    # An action is published for an element of the app's to call, so the source can't show it in use;
+    # its controller must define it.
+    test "each published action is a method of its controller" do
+      Contract.actions.each do |action|
+        identifier, method = action.split("#")
+        file = Engine.root.join("app/javascript/lostcoords/ui/controllers/#{identifier.tr("-", "_")}_controller.js")
+        assert file.exist?, "#{action}: no controller #{identifier}"
+        assert_match(/^  #{method}\(/, File.read(file), "#{action}: #{identifier} defines no #{method}()")
       end
     end
 

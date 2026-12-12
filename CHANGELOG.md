@@ -196,6 +196,9 @@ removed options have no deprecation period. Each one raises an error that names 
 
 ### Changes
 
+- The contract publishes `actions`: the controller actions an element of the app's may call
+  (`lc-snap-sheet#settle`, `lc-avatar-upload#choose`, `lc-avatar-upload#color`). `assert_lc_views`
+  accepts them and flags any other `lc-…#…` an app calls.
 - Strict options: a keyword that no option of a helper takes raises, naming the option meant, unless
   it is an attribute of the element it lands on. Each component declares that element.
 - `api.json` gives each helper its options with their values and defaults, its removed and
