@@ -1,7 +1,11 @@
 <% contents = lc_toc do |toc| %>
   <%= toc.link "Check what you use from the kit", "#contract" %>
+  <%= toc.link "Check your views", "#views" %>
   <%= toc.link "Check your stylesheet", "#stylesheet" %>
-  <%= toc.link "Page and work budgets", "#budgets" %>
+  <%= toc.link "Only the components you render", "#components" %>
+  <%= toc.link "Page budgets", "#budgets" %>
+  <%= toc.link "Work budgets", "#work" %>
+  <%= toc.link "Strict options", "#options" %>
   <%= toc.link "Deprecations", "#deprecations" %>
   <%= toc.link "System tests", "#system-tests" %>
   <%= toc.link "Wait for state, not time", "#waits" %>
@@ -9,12 +13,12 @@
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Testing your app", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      The gem ships checks for your app's own test suite. They fail when an upgrade removes a class or a hook you use, when your stylesheet makes Chromium restyle the whole page, and when you use an option that a later release removes. This guide also shows how a system test waits for the kit.
+      The gem ships checks for your app's own test suite, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, when your stylesheet makes Chromium restyle the whole page, when a page grows past its budget, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead. This guide also shows how a system test waits for the kit.
     <% end %>
-  </header>
+  <% end %>
 
   <%= lc_section title: "Check what you use from the kit", id: "contract", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -22,37 +26,109 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::CONTRACT, language: :ruby, id: "testing-contract", label: "Contract test" %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>allow:</code> names your app's own names that start with <code>lc-</code>. A name stays in the contract until a breaking release: the next minor while the version is 0.x, as <code>~&gt; 0.21.1</code> reads it. <code>CHANGELOG.md</code> says what replaced each removed name.
+      <code>allow:</code> names your app's own names that start with <code>lc-</code>. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as <code>~&gt; <%= DocsTesting::MINOR %></code> reads it, and the next major from 1.0. Each release keeps its contract in <code>test/contracts/&lt;version&gt;.json</code>, and the kit's <code>bin/contract-check</code> fails when a name one of them published is gone without that bump. <code>CHANGELOG.md</code>'s Upgrade checklist says what replaced each removed name.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Check your views", id: "views", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>assert_lc_views</code> reads your <code>app/</code> folder (views, helpers, scripts and stylesheets) for the kit's rules and the general web rules, and fails with one line per finding: the file and line, the rule and what to write instead. It reads ERB as Ruby, so a call that spans lines or passes <code>**options</code> counts. Every name it judges by, the classes each helper renders and the options it takes, comes from the installed kit, so a renamed option changes what it says.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::VIEWS, language: :ruby, id: "testing-views", label: "Views test" %>
+    <%= lc_table label: "The rules assert_lc_views checks" do %>
+      <thead><tr><th scope="col">Rule</th><th scope="col">What it finds</th></tr></thead>
+      <tbody>
+        <% Lostcoords::Ui::ViewCheck::RULES.each do |name, rule| %>
+          <tr><td class="align-top"><code><%= name %></code></td><td class="align-top text-muted-foreground"><%= rule %></td></tr>
+        <% end %>
+      </tbody>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>allow:</code> maps <code>"path:rule"</code>, <code>"path:line:rule"</code> (the path may be a glob) or a Regexp to the reason the finding may stay. An entry no finding needs any more is a finding itself, so the list can only shrink. <code>own:</code> names your app's own classes that start with <code>lc-</code>, as <code>assert_lc_contract</code>'s <code>allow:</code> does, <code>rules:</code> picks the rules to check, and <code>exclude:</code> takes globs of files to leave out. A rebuilt behaviour (<code>rebuilt</code>: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; <code>warnings: false</code> hides them. A plain Ruby script reads the same findings from <code>Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings</code>.
     <% end %>
   <% end %>
 
   <%= lc_section title: "Check your stylesheet", id: "stylesheet", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>assert_lc_stylesheet</code> builds <code>app/assets/tailwind/application.css</code> as <code>bin/rails tailwindcss:build</code> does. It fails with one line for each rule that makes Chromium restyle the page, with its fix. The kit's own layers and Tailwind's preflight are left out. <code>path:</code> reads a stylesheet you have built already.
+      The kit's stylesheet test ships with the gem. Add it to your app's tests, and it builds <code>app/assets/tailwind/application.css</code> as <code>bin/rails tailwindcss:build</code> does and fails with one line for each rule that makes Chromium restyle the page, with its fix. It leaves out the kit's own layers and Tailwind's preflight. Pass <code>path:</code> to read a stylesheet you have already built.
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::CHECK_TEST, language: :ruby, id: "testing-stylesheet", label: "Stylesheet test" %>
     <%= lc_text size: :small, tone: :muted do %>
-      The rake task prints the same findings and exits with an error when there are any, for a script or a CI step.
+      <code>bin/rails lostcoords_ui:check_stylesheet</code> prints the same findings and exits with an error when there are any, for a script or a CI step. Set <code>STYLESHEET=app/assets/builds/tailwind.css</code> to read a built stylesheet. A rule that has to stay goes in the allowlist with its reason; the test and the task both read it.
     <% end %>
-    <%= render "showcase/source_code", source: DocsTesting::CHECK_TASK, language: :shell, id: "testing-stylesheet-task", label: "Rake task" %>
+    <%= render "showcase/source_code", source: DocsPerformance::CHECK_ALLOW, language: :ruby, id: "testing-stylesheet-allow", label: "Allowed rules" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Both read the rules you keep, each with its reason, from <code>config.lostcoords_ui.stylesheet_allow</code>. The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains each finding and its fix.
+      A script in plain Ruby, such as a <code>bin/house-rules</code> that boots no Rails app, runs the same check with <code>StylesheetCheck.for_app</code>. With no app booted, it builds a copy of <code>application.css</code> whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. <code>allow:</code> then defaults to none.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::CHECK_PLAIN_RUBY, language: :ruby, id: "testing-stylesheet-plain-ruby", label: "Without Rails" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains each finding and its fix.
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Page and work budgets", id: "budgets", anchor: true do %>
+  <%= lc_section title: "Only the components you render", id: "components", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>assert_lc_page</code> in a Capybara system test, or <code>assertPage</code> in Playwright Test, holds a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and tasks of 50 ms or more as it loads, what keeps Back from a cache, and the priority of its largest image. Call it right after a full load of the page. The <%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %> explains each measure.
+      An app that imports only the stylesheets of the components it renders (<code>config.lostcoords_ui.components</code>, see <%= lc_link "Installation", installation_path(anchor: "styles") %>) keeps the list whole with <code>assert_lc_components</code>. It fails with each stylesheet your source asks for that the list leaves out, and the helper that brings it in.
     <% end %>
-    <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "testing-page-budgets", label: "Page budgets in a system test" %>
+    <%= render "showcase/source_code", source: DocsTesting::COMPONENTS, language: :ruby, id: "testing-components", label: "Components test" %>
+  <% end %>
+
+  <%= lc_section title: "Page budgets", id: "budgets", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      It also runs the work budgets, which count what Chromium restyles and lays out, so they give the same answer on any machine: <code>assert_lc_page_work</code> (<code>assertPageWork</code>) for an element added to the page and the page at rest, and <code>assert_lc_work</code> (<code>assertWork</code>) for what an interaction forces. The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains them. Every budget needs Chromium and <code>capybara-playwright-driver</code> or Playwright Test; in another browser the Ruby assertions skip the test, so keep budgets in tests of their own.
+      <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
     <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::PAGE_PLAYWRIGHT, language: :javascript, id: "testing-page-playwright", label: "Page budgets in Playwright" %>
+    <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "testing-page-capybara", label: "Page budgets in a system test" %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "htmlBytes, html_bytes" do %>The HTML as the server sent it, before compression. 100,000 by default.<% end %>
+      <%= list.item "elements" do %>Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.<% end %>
+      <%= list.item "controllers" do %>Stimulus controllers the page names in <code>data-controller</code>. 50 by default.<% end %>
+      <%= list.item "cls" do %>The layout shift score while the page loaded, to three decimals. 0 by default.<% end %>
+      <%= list.item "longTasks, long_tasks" do %>Tasks of 50 ms or more while the page loaded. 0 by default. The only measure that depends on the machine: set it where your tests run.<% end %>
+      <%= list.item "back" do %>Nothing keeps Back from a cache: no <code>turbo-cache-control</code> <code>no-cache</code>, no <code>unload</code> listener, no <code>Cache-Control: no-store</code> on the HTML. Playwright's Chromium never restores from the bfcache, so this checks what keeps a page out of it.<% end %>
+      <%= list.item "largestImage, largest_image" do %>The largest image in the first screen, if it covers a tenth of it, has <code>fetchpriority="high"</code> and no <code>loading="lazy"</code>.<% end %>
+      <%= list.item "work" do %>The page work budget: <code>true</code>, <code>false</code>, or its options (<code>newNode</code>, <code>atRest</code>).<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Set a budget to <code>null</code> or <code>nil</code> to skip it. Each check returns the measures, and a failure names each measure over its budget and what caused it:
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::PAGE_FAILURE, language: :text, id: "testing-page-failure", label: "A page over its budgets" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The <%= lc_link "Fast pages guide", fast_pages_path %> says what each measure means to the person using the page, and how to bring it down.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Work budgets", id: "work", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit's work budgets ship with the gem too, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. <code>assertPage</code> runs them as part of a page's budgets (<%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %>).
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A forced layout is the kit's when the script that read the layout runs through the kit's modules, and your app's when it runs through any other script of the page. Layouts that only Turbo or Stimulus force count for neither. A failure names the read and what made the work due: an inline style or attribute a script wrote, or a <code>:has()</code> an element matched.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::WORK_FAILURE, language: :text, id: "testing-work-failure", label: "Over the work budget" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With Playwright Test, import the module from the installed gem. It imports nothing itself and uses only the page you give it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::WORK_PLAYWRIGHT, language: :javascript, id: "testing-work-playwright", label: "Work budgets in Playwright" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      With Capybara and <code>capybara-playwright-driver</code>, include the Ruby assertions, which run the same checks. In WebKit or Firefox they skip the test, so keep budgets in tests of their own. Selenium can't read Chromium's trace. If your system tests use Selenium, put the budgets in a Playwright suite.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsPerformance::WORK_CAPYBARA, language: :ruby, id: "testing-work-capybara", label: "Work budgets in a system test" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>traceWork(page, action)</code> (<code>lc_trace_work { … }</code>) returns the restyles and layouts an action caused, for checks of your own.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Strict options", id: "options", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A helper raises on a keyword none of its options takes, unless it is an attribute of the element it renders (<code>id:</code>, <code>title:</code>, <code>data:</code>, <code>aria:</code> or any name with a hyphen), and on a value its option doesn't list. A renamed or removed option raises with its replacement. So a test that renders a view finds every option an upgrade renamed:
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::STRICT, language: :text, id: "testing-strict", label: "What a wrong option raises" %>
   <% end %>
 
   <%= lc_section title: "Deprecations", id: "deprecations", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.23.0; use size: :sm". The warning goes through <code>Rails.application.deprecators[:lostcoords_ui]</code>, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
+      Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui <%= DocsTesting::NEXT_MINOR %>; use size: :sm". The warning goes through <code>Rails.application.deprecators[:lostcoords_ui]</code>, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::DEPRECATIONS, language: :ruby, id: "testing-deprecations", label: "Deprecations raise in tests" %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -66,7 +142,7 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::SYSTEM_HELPER, language: :ruby, id: "testing-system-helper", label: "A helper that waits for the kit" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Call it after <code>visit</code>, and after an action that brings in new markup, such as a dialog loaded into a frame. Controllers load the same way: wait for what a controller does, as in the next section.
+      A press made before then is held and sent once the behaviour starts, so a person loses nothing, but a test should wait. Call it after <code>visit</code>, and after an action that brings in new markup, such as a dialog loaded into a frame. Controllers load the same way: wait for what a controller does, as in the next section.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::SYSTEM_TEST, language: :ruby, id: "testing-system-test", label: "A system test" %>
     <%= lc_text size: :small, tone: :muted do %>

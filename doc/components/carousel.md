@@ -1,0 +1,48 @@
+# Carousel
+
+Photos or cards in a row that swipes and snaps, with previous, next and dots.
+
+Online: https://ui.lostcoords.com/components/carousel
+
+## lc_carousel
+
+```ruby
+lc_carousel(label:, start: 0, dots: true, counter: false, viewport_attributes: {}, **attributes, &block)
+```
+
+- `counter:` Shows where the reader is, such as 2 / 5, between previous and next
+- `dots:` (true, false) A dot per slide between previous and next
+- `label:` Names the carousel, such as "Photos of Sagyo Cafe"
+- `start:` (HTML) The slide it opens at, counting from 0
+- `viewport_attributes:` Attributes for the row that scrolls
+
+Events: `lc-carousel:change`
+
+## Keyboard and ARIA
+
+Pattern: [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
+- `ArrowLeft` `ArrowRight`: Anywhere in the carousel but a field, moves to the previous or next slide in the reading direction
+- `aria-roledescription`: carousel on the carousel, named by label:, and slide on each slide
+- `role=group`: Each slide, named by its place, such as 2 of 5
+- `aria-current`: true on the dot of the slide shown
+- `aria-disabled`: On Previous at the first slide and Next at the last
+- `inert`: On each slide wholly out of view, so Tab and a screen reader reach only the slides a reader sees
+- `role=status`: Reads out the slide a button or an arrow key moved to; a swipe isn't read out
+
+## Examples
+
+Photos:
+
+```erb
+<%= lc_carousel label: "Photos of Sagyo Cafe", class: "w-full max-w-md" do |carousel| %>
+  <% [ [ "Counter seats by the window", "bg-warning-soft" ], [ "Long table with power outlets", "bg-primary-soft" ], [ "Pour-over at the bar", "bg-success-soft" ],
+       [ "The quiet room upstairs", "bg-accent" ], [ "Terrace in the afternoon", "bg-destructive-soft" ] ].each do |caption, fill| %>
+    <%= carousel.slide do %>
+      <figure class="flex flex-col gap-tight">
+        <div class="grid aspect-4/3 place-items-center rounded-2xl text-display <%= fill %>" role="img" aria-label="<%= caption %>">☕</div>
+        <figcaption class="text-caption text-muted-foreground"><%= caption %></figcaption>
+      </figure>
+    <% end %>
+  <% end %>
+<% end %>
+```

@@ -1,9 +1,9 @@
 <%= lc_docs_shell navigation: render("showcase/navigation"), menu_label: "Components" do %>
-  <div class="lc-stack lc-stack--section">
-    <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :section do %>
+    <%= lc_stack gap: :heading, as: :header do %>
       <%= lc_heading "Components", level: 1, size: :title %>
       <%= lc_text "Browse every component in the library, with examples and API reference.", tone: :muted %>
-    </header>
+    <% end %>
 
     <% rows = (@components.size / 2.0).ceil %>
     <div class="component-picker-frame">
@@ -22,5 +22,5 @@
         <% end %>
       </ul>
     </div>
-  </div>
+  <% end %>
 <% end %>

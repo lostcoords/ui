@@ -57,6 +57,41 @@ module DocsTheming
   # Every component's own --lc-* setting. Theme-wide ones are on the foundations page
   # (DocsFoundations::TOKENS and APPEARANCE); bin/house-rules checks that the two lists name every
   # public variable in the kit's contract once.
+  # How a page restyles or places a kit component, and what the rules forbid.
+  STYLING = <<~ERB.strip.freeze
+    <%# Options give the look; class: places it. %>
+    <%= lc_button "Save", variant: :secondary, size: :sm, class: "w-full sm:w-auto" %>
+
+    <%# A --lc-* variable restyles one component, or everything inside a wrapper. %>
+    <%= lc_dialog id: "export", title: "Export", label: "Export", class: "[--lc-dialog-width:40rem]" do %>…<% end %>
+
+    <%# Hide a kit control with the hidden attribute: its own display beats the hidden class. %>
+    <%= lc_button "Undo", hidden: !@undoable %>
+
+    <%# Your own element merges utilities with lc_tw, later classes winning. %>
+    <div class="<%= lc_tw("flex gap-related p-inset", @extra) %>">…</div>
+  ERB
+
+  ASSETS = <<~ERB.strip.freeze
+    <%# The dark logo loads only when a switch to dark is near, and the switch waits for it. %>
+    <%= image_tag "logo-dark.svg", alt: "Atlas", width: 96, height: 24, loading: "lazy", class: "hidden dark:block", data: { lc_theme_asset: "dark" } %>
+
+    <%# A page cached for every reader follows the device with no script. %>
+    <html data-theme="system" data-lc-theme-choice="system">
+
+    <%# The browser's bars take the page's background in every theme. %>
+    <%= lc_theme_color_meta_tag %>
+  ERB
+
+  DARK_TOKENS = <<~CSS.strip.freeze
+    /* Your own dark tokens answer data-theme="dark", and "system" on a dark device. */
+    html {
+      @variant lc-dark-tokens {
+        --brand: oklch(75% 0.14 155);
+      }
+    }
+  CSS
+
   SETTINGS = [
     Setting.new("Avatar", "--lc-avatar-size", "2rem", "Size of an avatar; size: sets it, and a stack sets it for every avatar inside"),
     Setting.new("Avatar", "--lc-avatar-bg", "a soft primary", "Fill behind initials; color: sets it from a name"),

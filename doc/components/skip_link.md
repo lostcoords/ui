@@ -1,0 +1,25 @@
+# Skip link
+
+Lets keyboard users jump past repeated navigation.
+
+Online: https://ui.lostcoords.com/components/skip_link
+
+## lc_skip_link
+
+```ruby
+lc_skip_link(target = "#main", label: "Skip to content", **attributes)
+```
+
+- `label:` Its text
+
+## Examples
+
+Skip link:
+
+```erb
+<%# The transformed frame holds the link's fixed position for this preview. In a layout the skip link comes first in the body, so it is the first thing Tab reaches, and it shows at the window's corner. %>
+<div class="relative flex min-h-32 w-full max-w-sm items-end rounded-2xl bg-background p-content transform-gpu">
+  <%= lc_skip_link "#examples" %>
+  <%= lc_text "Tab into this frame: the skip link shows in its corner while it has focus.", size: :small, tone: :muted %>
+</div>
+```

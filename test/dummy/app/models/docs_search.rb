@@ -48,7 +48,7 @@ module DocsSearch
       document.with(text: [ document.text, chunk[:text] ].compact_blank.join(" "))
     end
 
-    guides = [ installation_path, theming_path, performance_path, fast_pages_path, forms_path, requests_path, turbo_path, testing_path, browser_support_path, component_path(:foundations) ].flat_map do |url|
+    guides = [ *DocsGuides.paths, component_path(:foundations) ].flat_map do |url|
       page_title = chunks[url][url][:title]
       chunks.delete(url).map do |anchor, chunk|
         top = anchor == url
@@ -66,7 +66,8 @@ module DocsSearch
       Document.new(group: "Guides", title: "All components", detail: "Every component, A to Z.", url: components_path, featured: true),
       Document.new(group: "Guides", title: "Blocks", detail: "Composition examples to copy into your app.", url: blocks_path, featured: true),
       Document.new(group: "Guides", title: "api.json", detail: "The machine-readable reference for agents and tooling.", url: "/api.json", keywords: "json api agents llm"),
-      Document.new(group: "Guides", title: "llms.txt", detail: "The plain-text reference for language models.", url: "/llms.txt", keywords: "agents llm ai")
+      Document.new(group: "Guides", title: "llms.txt", detail: "An index of the docs for language models.", url: "/llms.txt", keywords: "agents llm ai"),
+      Document.new(group: "Guides", title: "llms-full.txt", detail: "Every guide and component page as Markdown, in one file.", url: "/llms-full.txt", keywords: "agents llm ai markdown")
     ]
     guides + extras + named
   end
@@ -105,7 +106,7 @@ module DocsSearch
 
   # Every page with prose: the guides, each component and each block.
   def self.pages(all)
-    [ installation_path, theming_path, performance_path, fast_pages_path, forms_path, requests_path, turbo_path, testing_path, browser_support_path, *all.map { component_path(it.id) }, *DocsBlocks.all.map(&:url) ]
+    [ *DocsGuides.paths, *all.map { component_path(it.id) }, *DocsBlocks.all.map(&:url) ]
   end
 
   # { url => { title:, text: } } for the page itself and each section on it. Each piece of text

@@ -78,7 +78,18 @@ class HomeController < ApplicationController
   end
 
   def llms
-    render plain: DocsReference.text, content_type: "text/plain"
+    render plain: DocsMarkdown.index, content_type: "text/plain"
+  end
+
+  def llms_full
+    render plain: DocsMarkdown.full, content_type: "text/plain"
+  end
+
+  def markdown
+    body = DocsMarkdown.files["#{params[:kind]}/#{params[:file]}"]
+    raise ActionController::RoutingError, "Not found" unless body
+
+    render plain: body, content_type: "text/markdown"
   end
 
   def search

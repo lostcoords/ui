@@ -6,38 +6,43 @@
   <%= toc.link "4. Use a component", "#first-component" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
-<div class="lc-stack lc-stack--section">
-  <header class="lc-stack lc-stack--heading">
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Installation", level: 1, size: :title %>
-    <p class="lc-text lc-text--muted text-pretty">Set up the gem once. Then call any component directly from ERB.</p>
-  </header>
+    <%= lc_text tone: :muted, class: "text-pretty" do %>Set up the gem once. Then call any component directly from ERB.<% end %>
+  <% end %>
   <%= lc_section title: "Before you start", id: "requirements", anchor: true do %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">Use Ruby 4.0 and Rails 8.1 or later with Propshaft, importmap, Stimulus and <code>tailwindcss-rails</code> 4.4 or later. Tailwind CSS v4 is required: it compiles the component styles and the utilities in your views. A Rails app created with Tailwind includes this setup.</p>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">The kit is built for <%= Lostcoords::Ui.browser_floor %> and later (<a href="<%= browser_support_path %>" class="lc-link">browser support</a>). <code>Lostcoords::Ui::BROWSERS</code> holds that list in the shape Rails' <code>allow_browser</code> takes, so an app can turn older browsers away with it:</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Use Ruby 4.0 and Rails 8.1 or later with Propshaft, importmap, Stimulus and <code>tailwindcss-rails</code> 4.4 or later. Tailwind CSS v4 is required: it compiles the component styles and the utilities in your views. A Rails app created with Tailwind includes this setup.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The kit is built for <%= Lostcoords::Ui.browser_floor %> and later (<%= lc_link "browser support", browser_support_path %>). <code>Lostcoords::Ui::BROWSERS</code> holds that list in the shape Rails' <code>allow_browser</code> takes, so an app can turn older browsers away with it:<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::ALLOW_BROWSER, language: :ruby, id: "install-browsers", label: "Supported browsers" %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">Rails' own <code>versions: :modern</code> also lets in <%= to_sentence(DocsInstallation.modern_lets_through, last_word_connector: " and ") %>, which the kit doesn't support. Chrome on an iPhone reports its own version rather than the version of iOS it runs on, so neither list turns it away on iOS before 17.5.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Rails' own <code>versions: :modern</code> also lets in <%= to_sentence(DocsInstallation.modern_lets_through, last_word_connector: " and ") %>, which the kit doesn't support. Chrome on an iPhone reports its own version rather than the version of iOS it runs on, so neither list turns it away on iOS before 17.5.<% end %>
   <% end %>
   <%= lc_section title: "1. Add the gem", id: "gem", anchor: true do %>
-    <p class="lc-text lc-text--small lc-text--muted">Add this to your <code>Gemfile</code>, then run <code>bundle install</code>.</p>
+    <%= lc_text size: :small, tone: :muted do %>Add this to your <code>Gemfile</code>, then run <code>bundle install</code>.<% end %>
     <%= render "showcase/source_code", source: %(gem "lostcoords-ui", "~> #{Lostcoords::Ui::VERSION.split(".").first(2).join(".")}.0"), language: :ruby, id: "install-gem", label: "Gemfile entry" %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">The engine makes all <code>lc_*</code> helpers available to views. There are no per-component Ruby or JavaScript imports. Commit <code>Gemfile.lock</code> to pin the version your app uses.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The engine makes all <code>lc_*</code> helpers available to views. There are no per-component Ruby or JavaScript imports. Commit <code>Gemfile.lock</code> to pin the version your app uses.<% end %>
   <% end %>
   <%= lc_section title: "2. Add the stylesheet", id: "styles", anchor: true do %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">For a new app, save the <a href="/starter.css" download="application.css" class="lc-link">starter stylesheet</a> as <code>app/assets/tailwind/application.css</code>. The engine import includes the default light and dark theme.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>For a new app, save the <%= lc_link "starter stylesheet", "/starter.css", download: "application.css" %> as <code>app/assets/tailwind/application.css</code>. The engine import includes the default light and dark theme.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation.stylesheet, language: :css, id: "install-starter", label: "Starter stylesheet" %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">For an existing app, keep your Tailwind imports and add the engine import after them:</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>For an existing app, keep your Tailwind imports and add the engine import after them:<% end %>
     <%= render "showcase/source_code", source: '@import "../builds/tailwind/lostcoords_ui.css";', language: :css, id: "install-styles", label: "Engine stylesheet import" %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">Run <code>bin/rails tailwindcss:build</code>. The build generates that import path from the installed gem. Components work with the defaults immediately. To customize colors or fonts, add overrides after the import using the <a href="<%= theming_path %>" class="lc-link">theming guide</a>.</p>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">An app that renders only some components can import only their stylesheets: name them by helper in <code>config.lostcoords_ui.components</code> (<code>bin/rails lostcoords_ui:used_components</code> prints the list for your app's source) and import <code>../builds/tailwind/lostcoords_ui_components.css</code> instead. <code>assert_lc_components(root: Rails.root)</code> in a test keeps the list whole.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Run <code>bin/rails tailwindcss:build</code>. The build generates that import path from the installed gem. Components work with the defaults immediately. To customize colors or fonts, add overrides after the import using the <%= lc_link "theming guide", theming_path %>.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>An app that renders only some components can import only their stylesheets: name them by helper in <code>config.lostcoords_ui.components</code> (<code>bin/rails lostcoords_ui:used_components</code> prints the list for your app's source) and import <code>../builds/tailwind/lostcoords_ui_components.css</code> instead. <code>assert_lc_components(root: Rails.root)</code> in a test keeps the list whole.<% end %>
   <% end %>
   <%= lc_section title: "3. Load the assets", id: "javascript", anchor: true do %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">Your layout needs the compiled Tailwind stylesheet and importmap tags. Keep your existing tags if they already load these assets.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Your layout needs the compiled Tailwind stylesheet and importmap tags. Keep your existing tags if they already load these assets. To fetch a page's modules in one round trip, use the preload tags in the <%= lc_link "Performance guide", performance_path(anchor: "modules") %> instead of <code>javascript_importmap_tags</code>.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::LAYOUT, id: "install-layout", label: "Layout asset tags" %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">The engine adds its Stimulus pins to the importmap. Load controllers with <code>lazyLoadControllersFrom("controllers", application)</code> in <code>controllers/index.js</code>, so each page downloads only the controllers it uses. Add <code>import "lostcoords/ui"</code> to <code>application.js</code>: it makes <code>aria-disabled</code> controls ignore a click and routes Turbo confirmations through <code>lc_confirm_dialog</code>. Render <code>lc_toast_region</code> and <code>lc_confirm_dialog</code> once in the layout.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The engine pins its modules and its controllers under your <code>controllers/*</code> key, so <code>lazyLoadControllersFrom("controllers", application)</code> registers them as <code>lc-dialog</code>, <code>lc-tabs</code> and so on, each fetched the first time its markup appears. A <code>pin</code> of yours with one of their names wins. The gem's modules have no comments, a third fewer bytes over the network; the <%= lc_link "repository's", "https://github.com/lostcoords/ui/tree/main/app/javascript/lostcoords/ui" %> have them.<% end %>
+    <%= render "showcase/source_code", source: DocsInstallation::CONTROLLERS, language: :javascript, id: "install-controllers", label: "application.js and controllers/index.js" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>import "lostcoords/ui"</code> is a small core (about 13 KB gzipped): it makes <code>aria-disabled</code> controls ignore a click, follows Turbo's requests (see <%= lc_link "Requests", requests_path %>), routes <code>data-turbo-confirm</code> through <code>lc_confirm_dialog</code>, copies from every <code>lc_copy_button</code>, marks Apple platforms for <code>lc_kbd</code>, and skips Turbo's writes of an unchanged <code>&lt;html lang&gt;</code> and <code>dir</code>. Every other behaviour (tooltips, menus, dialogs, live validation, unsaved changes, polling, the theme, hotkeys and more) loads the first time its markup is on the page, from the first load or a Turbo visit, frame or stream. A press on that markup while its module is on the way is held and sent once it has started.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Render these once in the layout. <code>lc_hotkeys_dialog</code> lists the page's shortcuts when a person presses <kbd>?</kbd> (see <%= lc_link "Hotkeys", turbo_path(anchor: "hotkeys") %>).<% end %>
+    <%= render "showcase/source_code", source: DocsInstallation::ONCE, id: "install-once", label: "Once in the layout" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The kit's text is translated under <code>lostcoords.ui.*</code> in English, Japanese and Spanish. A locale file of yours overrides any of it, and a locale the kit doesn't ship reads in English.<% end %>
   <% end %>
   <%= lc_section title: "4. Use a component", id: "first-component", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::FIRST_COMPONENT, id: "install-first-component", label: "First component" %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">Helpers render native HTML. Use <code>class:</code> for additional utilities, <code>data:</code> and <code>aria:</code> for attributes, and blocks for custom content. Browse the <a href="<%= component_path(:button) %>" class="lc-link">button examples</a> to see variants, sizes, links and Rails forms.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Helpers render native HTML. Use <code>class:</code> for additional utilities, <code>data:</code> and <code>aria:</code> for attributes, and blocks for custom content. Browse the <%= lc_link "button examples", component_path(:button) %> to see variants, sizes, links and Rails forms.<% end %>
   <% end %>
-</div>
+<% end %>
 <% end %>

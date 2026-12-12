@@ -5,12 +5,12 @@
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Browser support", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
       The kit is built for <%= to_sentence(DocsBrowserSupport::FLOOR.map { |browser, version| "#{browser} #{version}" }) %> and every later version: its floor. Where it uses something newer, a browser without it mostly gets a plainer version of the same component. Each feature below says what a person sees in a browser that lacks it.
     <% end %>
-  </header>
+  <% end %>
 
   <%= lc_section title: "The floor", id: "floor", anchor: true do %>
     <%= lc_description_list do |list| %>
@@ -22,7 +22,7 @@
       These versions came out between February and July 2024. On an iPhone or an iPad almost every browser uses Safari's engine, so there the version of iOS is the one that counts. Safari on iOS before 18.3 doesn't close a popover on a tap outside it. The kit doesn't rely on that: its menus, popovers, tooltips and combobox lists are manual popovers, and the kit closes them itself when a press starts outside them.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      An app can turn away older browsers with the same list: <code>allow_browser versions: Lostcoords::Ui::BROWSERS</code> in its <code>ApplicationController</code>. The <a href="<%= installation_path(anchor: "requirements") %>" class="lc-link">installation guide</a> says what Rails' <code>:modern</code> lets through.
+      An app can turn away older browsers with the same list: <code>allow_browser versions: Lostcoords::Ui::BROWSERS</code> in its <code>ApplicationController</code>. The <%= lc_link "installation guide", installation_path(anchor: "requirements") %> says what Rails' <code>:modern</code> lets through.
     <% end %>
   <% end %>
 
@@ -32,11 +32,11 @@
     <% end %>
     <%= lc_stack gap: :content do %>
       <% DocsBrowserSupport::FEATURES.each do |feature| %>
-        <div id="<%= feature.id %>" class="lc-stack">
+        <%= lc_stack id: feature.id do %>
           <%= lc_heading feature.name, level: 3, size: :subheading %>
           <%= lc_text size: :small do %><%= feature.since %><% end %>
           <%= lc_text size: :small, tone: :muted do %><%= feature.without %><% end %>
-        </div>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

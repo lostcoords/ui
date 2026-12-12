@@ -19,6 +19,7 @@ Gem::Specification.new do |spec|
     Dir[
       "app/**/*",
       "config/**/*",
+      "doc/**/*.md",
       "lib/**/*",
       "vendor/heroicons/**/*",
       "LICENSE",

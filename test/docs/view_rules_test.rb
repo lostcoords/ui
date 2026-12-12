@@ -22,11 +22,8 @@ module Lostcoords::Ui
         "lc_snap_sheet publishes lc-snap-sheet#settle with data-lc-snap-sheet-snap-param; no attribute does it"
     }.freeze
 
-    # The guides and component pages in home/ are left out until their rewrite lands.
-    EXCLUDE = %w[app/views/home/**/*].freeze
-
     test "the docs app uses the kit as it asks" do
-      warnings = assert_lc_views(root: Rails.root, own: OWN, allow: ALLOW, exclude: EXCLUDE)
+      warnings = assert_lc_views(root: Rails.root, own: OWN, allow: ALLOW)
       assert_empty warnings.map(&:to_s), "the docs app rebuilds a behaviour the kit has"
     end
   end

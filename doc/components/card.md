@@ -1,0 +1,60 @@
+# Card
+
+Surfaces for related content.
+
+Online: https://ui.lostcoords.com/components/card
+
+## lc_card
+
+```ruby
+lc_card(padding: :md, tone: :default, variant: :default, as: :div, **attributes, &block)
+```
+
+- `as:` The element
+- `padding:` (:md, :sm, :lg, :none) Its padding, and the gap between its children: md is --lc-card-padding (the theme's --spacing-inset by default), sm a step less and lg a step more, for a card that holds one roomy block; none drops the padding, the gap and the border and clips to the corners, so rows meet the edge
+- `tone:` (:default, :destructive) destructive tints the edge, for a danger zone
+- `variant:` (:default, :page) page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills
+
+## Examples
+
+Default:
+
+```erb
+<%= lc_card class: "w-full" do %>
+  <%= lc_section_header class: "items-start" do %>
+    <%= lc_stack gap: :tight do %>
+      <%= lc_heading "Project notes", level: 3, size: :subheading %>
+      <%= lc_text "Keep related content together.", size: :small, tone: :muted %>
+    <% end %>
+    <%= lc_button "Edit", variant: :secondary, size: :sm %>
+  <% end %>
+  <%= lc_text "Notes, links and files for the launch." %>
+  <%= lc_inline class: "justify-end" do %>
+    <%= lc_button "Archive", variant: :ghost %>
+    <%= lc_button "Share" %>
+  <% end %>
+<% end %>
+```
+
+Linked card:
+
+```erb
+<%= lc_card class: "w-full" do %>
+  <%= lc_stack gap: :tight do %>
+    <%= lc_heading level: 3, size: :subheading do %><%= lc_link "Design system", "/components/card.html", stretch: true %><% end %>
+    <%= lc_text "Open the project.", size: :small, tone: :muted %>
+  <% end %>
+<% end %>
+```
+
+Compact:
+
+```erb
+<%= lc_card padding: :sm, class: "w-full" do %>
+  <%= lc_stack gap: :tight do %>
+    <%= lc_heading "Compact card", level: 3, size: :subheading %>
+    <%= lc_text "Padding and gaps tighten together.", size: :small, tone: :muted %>
+  <% end %>
+  <%= lc_text "A compact summary.", size: :small %>
+<% end %>
+```

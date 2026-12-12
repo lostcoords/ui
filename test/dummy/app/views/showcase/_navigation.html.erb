@@ -7,13 +7,9 @@
     <%= nav.link "Theming", theming_path, current: (action_name == "theming" && :page) %>
   <% end %>
   <%= nav.group "Guides" do %>
-    <%= nav.link "Performance", performance_path, current: (action_name == "performance" && :page) %>
-    <%= nav.link "Fast pages", fast_pages_path, current: (action_name == "fast_pages" && :page) %>
-    <%= nav.link "Forms", forms_path, current: (action_name == "forms" && :page) %>
-    <%= nav.link "Requests", requests_path, current: (action_name == "requests" && :page) %>
-    <%= nav.link "Turbo", turbo_path, current: (action_name == "turbo" && :page) %>
-    <%= nav.link "Testing your app", testing_path, current: (action_name == "testing" && :page) %>
-    <%= nav.link "Browser support", browser_support_path, current: (action_name == "browser_support" && :page) %>
+    <% DocsGuides::ALL.drop(2).each do |guide| %>
+      <%= nav.link guide.title, guide.path, current: (action_name == guide.action && :page) %>
+    <% end %>
   <% end %>
   <%= nav.group "Components" do %>
     <% @sections.each do |section| %>

@@ -1,0 +1,270 @@
+# Theming
+
+The default light and dark themes use neutral surfaces and accents, with color available for statuses and avatars. The theme has eleven color roles. After [installation](https://ui.lostcoords.com/installation), no token file is required.
+
+## How it is styled
+
+Every element the kit renders carries an `lc-*` class, such as `lc-button lc-button--secondary`, and every part a `data-slot`. The rules sit in the cascade layer `components.lc`, below your own component rules and every utility, so a utility you pass wins without `!important`, and changes only what it sets. The kit needs no Tailwind scan of the gem and no typography plugin for `lc_prose`.
+
+- **Options give the look**: A look is `variant:`, a colour role `tone:` (the resting one is `:default`), a scale `size:`, a corner `shape:`. A state takes its ARIA name: `pressed:`, `selected:`, `checked:`, `current:`, `busy:`. A part's attributes are `<part>_attributes:`, such as `trigger_attributes:`, `panel_attributes:` or `input_attributes:`. Anything else you pass must be an HTML attribute of the element the helper renders; a keyword no option takes raises, naming the option you meant.
+- **class: places it**: `class:` lands on the outer element and sets width, margin, and flex or grid placement. A utility that sets a look (a colour, a font size, padding, a radius) fights the options: when none fits, ask the kit for an option rather than override.
+- **Variables restyle it**: Each component reads `--lc-*` settings (the table below). Set one with `class:` or on a wrapper. Don't write properties on `.lc-*` or `[data-slot]` selectors, and don't reach into a component's parts with arbitrary variants: those names are for the kit's own rules and change with its markup.
+- **Hide it with hidden**: Kit controls are `inline-flex`, which beats the `hidden` class: pass the `hidden` attribute. Hiding at a breakpoint (`hidden sm:inline-flex`) is fine.
+- **Helper first**: Write a kit class by hand only on an element no helper renders, such as a `form.submit` under a plain `form_with` (prefer `lc_form_with`, whose builder renders kit controls). For your own elements, `lc_tw("p-4", extra)` merges utility classes, later ones winning.
+
+```erb
+<%# Options give the look; class: places it. %>
+<%= lc_button "Save", variant: :secondary, size: :sm, class: "w-full sm:w-auto" %>
+
+<%# A --lc-* variable restyles one component, or everything inside a wrapper. %>
+<%= lc_dialog id: "export", title: "Export", label: "Export", class: "[--lc-dialog-width:40rem]" do %>…<% end %>
+
+<%# Hide a kit control with the hidden attribute: its own display beats the hidden class. %>
+<%= lc_button "Undo", hidden: !@undoable %>
+
+<%# Your own element merges utilities with lc_tw, later classes winning. %>
+<div class="<%= lc_tw("flex gap-related p-inset", @extra) %>">…</div>
+```
+
+`assert_lc_views` checks each of these in your views (see the [Testing guide](https://ui.lostcoords.com/testing#views)).
+
+## Change your colors
+
+Add overrides after the engine import in `app/assets/tailwind/application.css`. This example changes actions, links, selected states and keyboard focus to green. Soft backgrounds follow automatically. The default text color on primary buttons is white in light mode and dark in dark mode; set `--primary-foreground` if your color needs a different contrast.
+
+```css
+:root {
+  --primary: oklch(46% 0.14 155);
+}
+html[data-theme="dark"] {
+  --primary: oklch(75% 0.14 155);
+}
+```
+
+Use `--background` for the page, `--card` for cards (it follows `--muted` unless you set it), `--foreground` for text and `--muted-foreground` for hints. Matching utilities include `bg-muted`, `text-muted-foreground` and `border-border`.
+
+## Choose colors by purpose
+
+You only need to override the roles you want to change. Status colors control both text and soft feedback backgrounds.
+
+| CSS property | Used for |
+| --- | --- |
+| `--background` | Page background |
+| `--foreground` | Main text and headings |
+| `--card` | Cards and grouped content |
+| `--card-foreground` | Text on cards |
+| `--popover` | Menus, popovers and dialogs |
+| `--popover-foreground` | Text on menus, popovers and dialogs |
+| `--primary` | Primary actions, links, selected states and keyboard focus |
+| `--primary-foreground` | Text and icons on a solid primary background |
+| `--secondary` | Secondary buttons and pills; a card turns them to --accent |
+| `--secondary-foreground` | Text on secondary buttons |
+| `--muted` | Subtle backgrounds: badges and code |
+| `--muted-foreground` | Secondary text, hints and placeholders |
+| `--accent` | Hovered rows, menu items and inline code |
+| `--accent-foreground` | Text on accent backgrounds |
+| `--destructive` | Errors and destructive actions |
+| `--success` | Successful actions and positive feedback |
+| `--warning` | Warnings and items needing attention |
+| `--border` | Dividers and outlines, drawn one device pixel thick |
+| `--input` | Field borders: text fields, selects and text areas |
+| `--ring` | Keyboard focus ring; unset, it follows --primary |
+
+## Switch themes
+
+The dark theme and Tailwind's `dark:` variant follow `data-theme="dark"` on `<html>`. People choose light, dark or system, which follows the device's appearance. Put `lc_theme_script` in the layout's head, before the stylesheet: it applies the stored choice before the page first paints, so a dark page never flashes white. `lc_theme_switcher` renders the choice as three radios.
+
+```erb
+<%# app/views/layouts/application.html.erb, in <head> before the stylesheet %>
+<%= lc_theme_script %>
+
+<%# where people choose %>
+<%= lc_theme_switcher %>
+```
+
+A choice applies at once, with no transitions running while the page changes color, and is saved in the browser under `storage_key:` (`"lostcoords_ui:theme"` by default). `<html>` keeps `data-theme` (`light` or `dark`) and `data-lc-theme-choice` through Turbo visits and morphs, and every switcher on the page shows the current choice. While the choice is system, the page follows the device's appearance as it changes. Another tab's choice applies too. The kit writes an attribute only when its value changes, so a `data-theme` your server renders costs nothing.
+
+To keep the choice on your server, listen for `lc-theme:change`, which has `{ choice, theme }`. Pass the saved choice back to `lc_theme_script(choice:)` and `lc_theme_switcher(value:)`, and it wins over the browser's. The script takes the request's Content Security Policy nonce.
+
+```javascript
+// A choice made in a switcher comes from the switcher; the device's appearance and other tabs
+// change the theme from the document.
+document.addEventListener("lc-theme:change", ({ target, detail: { choice } }) => {
+  if (target === document) return
+  const body = new FormData()
+  body.append("theme", choice)
+  fetch("/settings/theme", {
+    method: "PATCH",
+    body,
+    headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content },
+  })
+})
+```
+
+For a control of your own, such as a menu item or one button, call `setTheme`. `lc_theme_switcher`'s variants (a segmented control, a menu, one toggle button, a switch row) are on the [theme page](https://ui.lostcoords.com/components/theme).
+
+```javascript
+import { resolveTheme, setTheme } from "lostcoords/ui/helpers/theme"
+
+// One button that flips between light and dark
+setTheme(resolveTheme() === "dark" ? "light" : "dark")
+```
+
+## Theme assets and server-rendered themes
+
+An image only one theme shows, such as a dark logo hidden and lazy in the light theme, carries `data-lc-theme-asset="dark"` (or `"light"`). A pointer over a switcher, or focus in one, starts loading it, and a switch into its theme waits until it has decoded, a second at most, so the logo is never blank.
+
+A server that keeps the choice and caches one page for every reader renders it with no script: `<html data-theme="system" data-lc-theme-choice="system">`. The kit's dark tokens and the `dark:` variant answer `data-theme="system"` on a dark device, so the stylesheet follows the device. Your own dark tokens take the same selector with the `lc-dark-tokens` variant. A pair of `theme-color` metas gets the chosen theme's colour, each keeping its own `media` while the choice is system, or one `lc_theme_color_meta_tag` takes the page's own background in every theme.
+
+```erb
+<%# The dark logo loads only when a switch to dark is near, and the switch waits for it. %>
+<%= image_tag "logo-dark.svg", alt: "Atlas", width: 96, height: 24, loading: "lazy", class: "hidden dark:block", data: { lc_theme_asset: "dark" } %>
+
+<%# A page cached for every reader follows the device with no script. %>
+<html data-theme="system" data-lc-theme-choice="system">
+
+<%# The browser's bars take the page's background in every theme. %>
+<%= lc_theme_color_meta_tag %>
+```
+
+```css
+/* Your own dark tokens answer data-theme="dark", and "system" on a dark device. */
+html {
+  @variant lc-dark-tokens {
+    --brand: oklch(75% 0.14 155);
+  }
+}
+```
+
+## Stack surfaces
+
+Both themes take their grays from one 12-step scale, `--lc-gray-1` to `--lc-gray-12` (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, text 11 and 12. Reach for a step, such as 7 for a stronger border, rather than mixing a new gray. In dark mode the page is darkest and each raised surface a step lighter; each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow. A surface of yours that holds kit components sets `--lc-surface` to its own colour, so cutouts (an avatar's ring) and sticky parts match it.
+
+## Fonts, corners and shadows
+
+Load your font, then set the body and heading families. The defaults use system fonts.
+
+```css
+:root {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+```
+
+Set radius variables on `body` for controls and cards. `rounded-full` buttons keep their pill shape. `--lc-shadow` controls the shared surface shadow.
+
+```css
+:root {
+  --radius: 0.375rem;
+  --lc-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+}
+
+html[data-theme="dark"] {
+  --lc-shadow: 0 2px 12px rgb(0 0 0 / 0.3);
+}
+```
+
+For one component, set its `--lc-*` setting (below). See [Foundations](https://ui.lostcoords.com/components/foundations) for typography, Japanese text and spacing.
+
+Browse the [color roles, typography, spacing and appearance settings](https://ui.lostcoords.com/components/foundations#tokens) for defaults, current theme values and page-scoped override names.
+
+## Component settings
+
+Each component reads a few `--lc-*` properties of its own. Set one on the component with `class:`, such as `[--lc-dialog-width:40rem]`, or on a wrapper for everything inside it. Names that start `--_lc-` are the kit's working values: they change without notice, so don't set or read them.
+
+| CSS property | Value | Used for |
+| --- | --- | --- |
+| Avatar |  |  |
+| `--lc-avatar-size` | `2rem` | Size of an avatar; size: sets it, and a stack sets it for every avatar inside |
+| `--lc-avatar-bg` | `a soft primary` | Fill behind initials; color: sets it from a name |
+| `--lc-avatar-color` | `a dark primary` | Initials |
+| `--lc-avatar-font-size` | `37.5% of the size` | Size of the initials |
+| `--lc-avatar-tracking` | `0.05em` | Letter spacing of the initials |
+| `--lc-avatar-border` | `0` | Width of the cutout around an avatar, in the fill of the surface it sits on; a stack sets it |
+| `--lc-avatar-ring-gap` | `2` | How far a ringed photo starts from the edge, in ring widths |
+| `--lc-avatar-stack-overlap` | `0.375rem` | How far each avatar in a stack covers the one before |
+| `--lc-avatar-stack-padding` | `0.25rem` | Padding around a stack's row |
+| Badge |  |  |
+| `--lc-badge-bg` | `the tone's soft fill; with the default tone, a card's tile fill or --muted` | Badge fill |
+| `--lc-badge-ink` | `the tone's text` | Badge text and icon |
+| Button |  |  |
+| `--lc-button-bg` | `the variant's fill` | Button and icon button fill |
+| `--lc-button-ink` | `the variant's text` | Button and icon button text and icon |
+| `--lc-button-hover-bg` | `the fill mixed 6% toward the text` | Fill while hovered or open |
+| `--lc-button-hover-ink` | `var(--lc-button-ink)` | Text while hovered or open |
+| Card |  |  |
+| `--lc-card-edge` | `var(--border)` | Color of the line around a card |
+| `--lc-card-edge-width` | `0` | Width of the line around a card; tone: :destructive draws one |
+| `--lc-card-padding` | `var(--spacing-inset)` | Padding of a card and the gap between its children at padding: :md, which it passes on as --spacing-inset; sm is 1rem and lg 1.5rem |
+| `--lc-card-shadow` | `none` | Shadow under a card |
+| Dialog |  |  |
+| `--lc-dialog-width` | `32rem` | Width of a dialog from sm up; size: sets it, and a context dialog is 22rem |
+| `--lc-dialog-origin` | `center` | Where a context dialog grows from as it opens |
+| Docs shell |  |  |
+| `--lc-docs-shell-sidebar-width` | `13rem` | Width of the sidebar, from lg |
+| `--lc-docs-shell-contents-width` | `11rem` | Width of the contents column, from xl |
+| Sheet |  |  |
+| `--lc-sheet-bg` | `var(--popover)` | Fill of a sheet; on a phone, --background |
+| `--lc-sheet-radius` | `2.25rem` | Top corners of a sheet on a phone |
+| Snap sheet |  |  |
+| `--lc-snap-sheet-*` | `6rem, 50dvh, the screen less its top edge` | Visible height at each rest, in a length: --lc-snap-sheet-peek, --lc-snap-sheet-half and --lc-snap-sheet-full |
+| Dock |  |  |
+| `--lc-dock-size` | `4rem` | Height of the dock and its action |
+| `--lc-dock-bottom` | `0.75rem or the safe area` | Distance from the bottom of the screen |
+| `--lc-dock-edge` | `1rem or the safe area` | Distance from the sides of the screen |
+| `--lc-dock-room` | `the dock's height and gaps` | Room the dock takes at the bottom, for the page's own bottom padding to read |
+| Emoji picker |  |  |
+| `--lc-emoji-cell` | `2.25rem; a touch target (2.75rem) on touch screens` | Smallest cell in the emoji grid |
+| Icon badge |  |  |
+| `--lc-icon-badge-size` | `2.5rem` | Size of an icon badge; size: sets it |
+| `--lc-icon-badge-font-size` | `half the size` | Size of the icon or emoji inside |
+| Navigation |  |  |
+| `--lc-nav-indicator` | `var(--accent)` | Fill that marks the current link and slides between links |
+| `--lc-nav-dock-indicator` | `var(--lc-nav-indicator)` | The same mark in the dock |
+| Menu and popover |  |  |
+| `--lc-panel-distance` | `0.25rem` | How far a menu or popover travels toward its trigger as it opens; it comes from the side it opens on |
+| `--lc-panel-scale` | `0.98` | The size a menu or popover grows from as it opens |
+| `--lc-panel-duration` | `var(--lc-motion-feedback)` | How long a menu or popover takes to open |
+| `--lc-panel-ease` | `var(--lc-ease-out-expo)` | The easing of its opening, such as a spring |
+| `--lc-panel-exit-duration` | `var(--lc-motion-feedback)` | How long it takes to close |
+| Progress and meter |  |  |
+| `--lc-progress-fill` | `var(--primary)` | Fill of a progress bar with the default tone |
+| `--lc-progress-track` | `a 12% text tint` | Track behind a progress bar or a meter |
+| `--lc-meter-fill` | `var(--primary)` | Fill of a meter without low:, high: or optimum: |
+| `--lc-meter-optimum` | `var(--success)` | Fill of a graded meter in its best range |
+| `--lc-meter-suboptimum` | `var(--warning)` | Fill of a graded meter in the range beside its best |
+| `--lc-meter-even-less-good` | `var(--destructive)` | Fill of a graded meter in its worst range |
+| Picker panel |  |  |
+| `--lc-picker-panel-width` | `22rem` | Width of a picker panel from sm up; size: :lg makes it 28rem |
+| Reveal |  |  |
+| `--lc-reveal-duration` | `600ms` | How long lc_reveal takes to rise and fade in |
+| `--lc-reveal-distance` | `1rem` | How far below its place lc_reveal starts |
+| Search |  |  |
+| `--lc-search-backdrop` | `var(--lc-scrim-veil)` | Veil over the blurred page behind an open search |
+| `--lc-search-bar-bg` | `glass; solid when anchored:` | Fill of the open search's field bar |
+| `--lc-search-bar-height` | `3.5rem, 4rem from sm; anchored:, its box's height` | Height of the open search's field bar |
+| `--lc-search-panel-bg` | `glass; solid when anchored:` | Fill of the results under the field |
+| Spinner |  |  |
+| `--lc-spinner-color` | `currentcolor` | The spinner's turning arc |
+| `--lc-spinner-track` | `transparent` | The quarter of the ring the arc leaves open |
+| Switch |  |  |
+| `--lc-switch-thumb` | `var(--background)` | Thumb of an unchecked switch; its track is --lc-switch-track |
+| `--lc-switch-checked-track` | `var(--primary)` | Track of a checked switch |
+| `--lc-switch-checked-thumb` | `var(--primary-foreground)` | Thumb of a checked switch |
+| Table |  |  |
+| `--lc-table-rule` | `var(--border)` | Color of the rules between rows |
+| `--lc-table-selected` | `a faint primary` | Fill of a selected row |
+| Toggle group |  |  |
+| `--lc-toggle-selected-bg` | `var(--background)` | Fill of the selected segment |
+| `--lc-toggle-selected-shadow` | `an edge and a small shadow` | Edge and shadow of the selected segment |
+| Rating |  |  |
+| `--lc-rating-color` | `var(--warning)` | Fill of the chosen and shown stars; the others are --input |
+| Carousel |  |  |
+| `--lc-carousel-slide-size` | `100%` | Width of a slide, as a share of the row; less shows the next slide's edge |
+| `--lc-carousel-gap` | `var(--spacing-related)` | Space between slides |
+
+## Motion
+
+Motion follows the device's reduced-motion setting, and your app's own: `<html data-motion="reduced">` stops the kit's movement (`motion-safe:` and `motion-reduce:`, the kit's and yours, answer it), and `data-motion="none"` also sets the kit's timings (`--lc-motion-quick`, `--lc-motion-control`, `--lc-motion-feedback`) to `0s`. Any other value leaves it to the device, and a device that asks for reduced motion keeps it whatever the app says. Your scripts read both through `prefersReducedMotion()` from `lostcoords/ui/helpers/viewport`. A spinner keeps turning everywhere: a still one reads as a page that has hung.
+
+Online: https://ui.lostcoords.com/theming

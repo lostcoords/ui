@@ -9,16 +9,20 @@
   <%= toc.link "View transitions", "#view-transitions" %>
   <%= toc.link "lang and dir", "#language" %>
   <%= toc.link "Preloads under a CSP nonce", "#csp" %>
-  <%= toc.link "Wait for the kit in a test", "#started" %>
+  <%= toc.link "Stimulus beside the kit", "#stimulus" %>
+  <%= toc.link "Dialogs, menus and popovers from your code", "#overlays" %>
+  <%= toc.link "Hotkeys", "#hotkeys" %>
+  <%= toc.link "In view", "#in-view" %>
+  <%= toc.link "The JavaScript API", "#javascript" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
-    <%= lc_heading "Turbo", level: 1, size: :title %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Turbo and Stimulus", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      The kit's components keep their state through Turbo's visits, morphs, frames and cache. This guide shows what the kit does at each of those points, and what your own code needs to do. Frames, polling and infinite scroll load pages from your server; their examples on these static docs load exported pages instead.
+      The kit's components keep their state through Turbo's visits, morphs, frames and cache, and wire their own Stimulus controllers. This guide shows what the kit does at each of those points, and what your own code needs to do. Frames, polling and infinite scroll load pages from your server; their examples on these static docs load exported pages instead.
     <% end %>
-  </header>
+  <% end %>
 
   <%= lc_section title: "The layout", id: "layout", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -42,11 +46,14 @@
 
   <%= lc_section title: "Dialogs in frames", id: "dialogs", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      A link with <code>data-turbo-frame</code> loads a page into a frame. When that page's frame holds an <code>lc_dialog</code> or <code>lc_sheet</code> with <code>open: true</code>, the dialog opens as it arrives. When it closes, it leaves the frame, and the frame forgets its <code>src</code>, so the same link loads it again. A visit straight to the page opens it too.
+      <code>lc_modal_frame</code> in the layout is the frame (<code>id: "modal"</code>) for dialogs that load over whatever page is showing. A link into it (<code>data-turbo-frame="modal"</code>) starts loading as it is pressed. When the answer's frame holds an <code>lc_dialog</code> or <code>lc_sheet</code> with <code>open: true</code>, the dialog opens as it arrives. When it closes, it plays its exit and leaves the frame, and the frame forgets its <code>src</code>, so the same link loads it again (<code>keep_in_frame: true</code> leaves it there for a trigger to open again).
     <% end %>
-    <%= render "showcase/source_code", source: DocsTurbo::DIALOG_FRAME, id: "turbo-dialog-frame", label: "A dialog loaded into a frame" %>
+    <%= render "showcase/source_code", source: DocsTurbo::DIALOG_FRAME, id: "turbo-dialog-frame", label: "A dialog loaded into the modal frame" %>
     <%= lc_text size: :small, tone: :muted do %>
-      A morph keeps the dialog open and modal. Back brings the page back with the dialog closed, and the frame doesn't load it again. The <%= lc_link "dialog page", component_path(:dialog) %> has a live example.
+      On a visit of the dialog's own address, render the page behind it with the frame filled in and <code>page_url:</code> that page: the address bar and Turbo take it, so a reload or a save's refresh shows that page and morphs. A frame a link filled keeps the address as it is. A context dialog (<code>variant: :context</code>) loaded into the frame opens beside the link that loaded it. A stream that empties or removes an open dialog that arrived (<code>turbo_stream.update "modal"</code> after a save) lets it play its exit first.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A morph keeps the dialog open and modal. Back brings the page back with the dialog closed, and the frame doesn't load it again. When a frame's answer replaces the dialog with the next step of the same task, each step hands focus back to what opened the first. The <%= lc_link "dialog page", component_path(:dialog) %> has a live example.
     <% end %>
   <% end %>
 
@@ -72,7 +79,10 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsTurbo::LAZY, id: "turbo-lazy", label: "A lazy frame and its page" %>
     <%= lc_text size: :small, tone: :muted do %>
-      A frame at <code>display: contents</code> has no box, so it never reaches the screen and never loads. The kit gives <code>lc_lazy_frame</code> <code>display: block</code>.
+      A frame at <code>display: contents</code> has no box, so it never reaches the screen and never loads. The kit gives <code>lc_lazy_frame</code> <code>display: block</code>. A plain <code>turbo_frame_tag loading: :lazy</code> needs the same.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      In an <code>lc_menu</code>, a lazy frame loads the menu's items as it first opens: its skeleton lines are shaped like items, and its answer is a frame of <code>lc_menu_option</code>s. A menu opened from the keyboard before they arrive gives focus to the first one that does.
     <% end %>
   <% end %>
 
@@ -82,27 +92,35 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsTurbo::INFINITE, id: "turbo-infinite", label: "Every page from one view" %>
     <%= lc_text size: :small, tone: :muted do %>
-      The address stays on the first page. A page refresh takes the new first page and keeps the pages loaded after it. Give each item an id, such as <code>dom_id(place)</code>, so an item that the new first page holds isn't shown twice.
+      The next page arrives in a frame the kit names for the list, so a controller asks <code>lc_infinite_scroll_page?("places")</code> rather than matching that name. The answer can be the whole page or only the list, plus any <code>&lt;turbo-stream&gt;</code> actions, which run once the items are in. An empty answer (<code>head :no_content</code>) ends the list.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::INFINITE_CONTROLLER, language: :ruby, id: "turbo-infinite-controller", label: "Only the list for the next page" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The address stays on the first page. Back to the list brings back every page loaded and the scroll position, from Turbo's cache; a reload starts again at the first page. A page refresh takes the new first page and keeps the pages loaded after it. Give each item an id, such as <code>dom_id(place)</code>, so an item that the new first page holds isn't shown twice.
     <% end %>
   <% end %>
 
   <%= lc_section title: "Polling", id: "polling", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      A <code>turbo-frame</code> with <code>data-lc-poll</code> reloads at that interval (<code>"15s"</code>, <code>"500ms"</code>, <code>"2m"</code>), all from one timer. It waits while the tab is hidden, the browser is offline, a modal dialog is open over it, or it holds an open dialog, an open popover or the field the person is typing in. When that ends, it reloads once. A failed reload raises no toast; the next one tries again.
+      A <code>turbo-frame</code> with <code>data-lc-poll</code> reloads at that interval (<code>"15s"</code>, <code>"500ms"</code>, <code>"2m"</code>), all from one timer. It waits while the tab is hidden, the browser is offline, a modal dialog is open over it, or it holds an open dialog, an open popover or the field the person is typing in. When that ends, it reloads once.
     <% end %>
     <%= render "showcase/source_code", source: DocsTurbo::POLL, id: "turbo-poll", label: "Polled frames" %>
     <%= lc_text size: :small, tone: :muted do %>
-      With <code>refresh: :morph</code> the reload morphs the frame, so what it holds keeps its focus and state. For changes that other people make, a broadcast refresh from your models reaches every open page at once and needs no timer.
+      With <code>refresh: :morph</code> the reload morphs the frame, so what it holds keeps its focus and state. <code>data-lc-poll</code> can also sit on an element inside the frame, where the answer renders it: the frame polls while its content holds one, and stops once an answer leaves it out.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::POLL_UNTIL, id: "turbo-poll-until", label: "Poll until it has finished" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A failed reload raises no toast; each failure in a row doubles the wait, up to 16 times the interval, and an answer resets it. An answer that redirected to a page without the frame (a sign-in, a record that is gone) becomes a visit to that page. For changes that other people make, a broadcast refresh from your models reaches every open page at once and needs no timer.
     <% end %>
   <% end %>
 
   <%= lc_section title: "View transitions", id: "view-transitions", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      With <code>lc_view_transition_meta_tag</code> in the <code>&lt;head&gt;</code> of both pages, Turbo runs each visit in a view transition and the page crossfades. Under reduced motion it cuts. An element with <code>data-lc-transition-name</code> moves into the element with the same name on the next page.
+      With <code>lc_view_transition_meta_tag</code> in the <code>&lt;head&gt;</code> of both pages, an element with <code>data-lc-transition-name</code> moves into the element with the same name on the next page. A visit with nothing named on screen swaps the page plainly, since a transition holds <code>turbo:load</code> until it ends; <code>crossfade: true</code> crossfades every visit instead. Under reduced motion no transition runs.
     <% end %>
     <%= render "showcase/source_code", source: DocsTurbo::TRANSITION, id: "turbo-transition", label: "A title that moves" %>
     <%= lc_text size: :small, tone: :muted do %>
-      The kit sets the CSS <code>view-transition-name</code> only while Turbo captures a page, only on an element on screen, and only on the first element with each name. It removes the names when the visit ends. Two elements with one name would cancel the transition, and a named element off screen would fly in from outside the window.
+      The kit sets the CSS <code>view-transition-name</code> only while Turbo captures a page, only on an element on screen and wholly inside any scroller that holds it, and only on the first element with each name. It removes the names when the visit ends. Two elements with one name would cancel the transition, and a named element off screen would fly in from outside the window. With <code>data-lc-transition-pressed-only</code>, an element is named on the page left only when the reader pressed it: of fifty results named alike, the one opened grows into the page.
     <% end %>
   <% end %>
 
@@ -122,9 +140,60 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Wait for the kit in a test", id: "started", anchor: true do %>
+  <%= lc_section title: "Stimulus beside the kit", id: "stimulus", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Most of the kit's behaviours load the first time their markup is on the page. <code>started()</code> resolves once every behaviour the page has asked for so far has started. A press made before then is held and sent once the behaviour starts, so a person loses nothing, but a system test should wait. The <%= lc_link "Testing guide", testing_path(anchor: "system-tests") %> shows how.
+      The kit attaches its own controllers: a helper renders the markup that starts its behaviour, and the behaviour loads the first time that markup is on the page. Don't write <code>data-controller="lc-…"</code> by hand or call a kit controller's methods. Open a dialog with <code>data-lc-dialog-open="&lt;id&gt;"</code> on any element, close it with <code>data-lc-dialog-close</code>, and reach a menu or popover through <code>panelFor(element)</code>. <code>assert_lc_views</code> flags hand wiring (see the <%= lc_link "Testing guide", testing_path(anchor: "views") %>). For your own controllers:
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "State in attributes" do %>Keep a controller's state in an attribute (<code>data-picked</code>, <code>aria-expanded</code>, <code>hidden</code>), not in a class or a variable: the stylesheet reads it with a variant, the server can render it, and <code>keepThroughMorph</code> keeps it through a refresh.<% end %>
+      <%= list.item "Clean up in disconnect" do %>Whatever <code>connect()</code> adds (a listener on the document or window, an observer, a timer, a <code>keepThroughMorph</code> or <code>registerDismissable</code> release) <code>disconnect()</code> removes. A morph, a frame and a visit connect and disconnect controllers many times.<% end %>
+      <%= list.item "One listener for many rows" do %>Put one controller on the list and read the row from <code>event.target.closest(…)</code>, rather than a controller on every row: rows a stream adds work at once, and the <%= lc_link "Performance guide", performance_path(anchor: "wiring") %> shows what it saves.<% end %>
+      <%= list.item "A late controller in a dialog" do %>Controllers load lazily, so one inside a dialog the kit opened (a frame's answer with <code>open: true</code>, <code>data-lc-dialog-open</code>) can connect after the dialog opened. Call <code>registerDialog</code> in <code>connect()</code> when <code>dialog.open</code>, and otherwise on <code>lc-dialog:open</code>.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::LATE_DIALOG, language: :javascript, id: "turbo-late-dialog", label: "A controller that connects after its dialog opened" %>
+  <% end %>
+
+  <%= lc_section title: "Dialogs, menus and popovers from your code", id: "overlays", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Everything that opens is in the browser's top layer, so nothing needs a <code>z-index</code>. Dialogs, sheets and picker panels are modal <code>&lt;dialog&gt;</code>s; menus, popovers and tooltips are <code>popover="manual"</code> panels placed beside their trigger, and run from the document (<code>data-lc-menu</code>, <code>data-lc-popover</code>), so a list with a menu on every row costs nothing until one is pressed. One dismiss stack orders them all: Escape, Back and a press outside close the overlay opened last, and only that one. A closed overlay hands focus back to what opened it. While a modal is open the page behind can't scroll (<code>html[data-lc-scroll-lock]</code>). From a controller, <code>openDialog</code>, <code>closeDialog</code> and <code>panelFor</code> reach the kit's overlays, and <code>registerDismissable</code> joins one of your own to the stack (see the table below).
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>trigger: false</code> renders a dialog, menu or popover without its trigger. A dialog opens from any element with <code>data-lc-dialog-open</code>. A menu or popover renders inside a host with <code>data-lc-menu</code> (<code>data-lc-popover</code>), and <code>lc_menu_trigger_attributes(id)</code> (<code>lc_popover_trigger_attributes</code>) gives any element in it the trigger's wiring, so one panel serves a whole list. The panel opens beside the trigger pressed, and <code>lc-menu:before-open</code> names it as <code>opener</code>, to fill the panel for it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::OPENERS, id: "turbo-openers", label: "Openers and one menu for every row" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc-dialog:open</code> and <code>:close</code>, <code>lc-menu:open</code>, <code>:close</code> and <code>:choose</code>, and <code>lc-popover:open</code> and <code>:close</code> bubble from the element; <code>lc:modal-change</code> fires on the document when the top modal changes. A sheet dispatches a cancelable <code>lc-sheet:before-close</code> with <code>{ value }</code> before every close.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Hotkeys", id: "hotkeys", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>data-lc-hotkey</code> takes <%= lc_link "@github/hotkey", "https://github.com/github/hotkey" %>'s syntax: a key (<code>"3"</code>), a sequence (<code>"g d"</code>), a combination (<code>"Mod+k"</code>, ⌘ on Apple platforms and Ctrl elsewhere) and alternatives after commas. One listener on the document clicks the element, or focuses it if it is a field, after a cancelable <code>lc-hotkey:fire</code>.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::HOTKEYS, id: "turbo-hotkeys", label: "Hotkeys" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      It skips an element that is hidden, disabled, inert or behind a modal dialog, and keys typed in a field, unless the element has <code>data-lc-hotkey-fields</code>. Each element gets <code>aria-keyshortcuts</code> in the reader's platform's keys; ARIA can't say a sequence, so a sequence gets none. <code>?</code> opens <code>lc_hotkeys_dialog</code>, which lists the shortcuts a person can use now, grouped by <code>data-lc-hotkey-group</code>; <code>data-lc-dialog-open="lc-hotkeys"</code> opens it too, even before the hotkeys code has loaded: the press waits for it.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "In view", id: "in-view", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>import "lostcoords/ui"</code> sets <code>data-lc-in-view</code> on any element with <code>data-lc-in-view-watch</code> while it is on screen (<code>data-lc-in-view-threshold</code>, <code>-margin</code>, <code>-once</code>), whether the server rendered it or a script added it, from one shared IntersectionObserver, and dispatches <code>lc-in-view:enter</code> and <code>:leave</code>. <code>lc_reveal</code> is built on it. Use it rather than an observer of your own.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::IN_VIEW, id: "turbo-in-view", label: "Fade in once on screen" %>
+  <% end %>
+
+  <%= lc_section title: "The JavaScript API", id: "javascript", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>import "lostcoords/ui"</code> is all most apps need. Your own controllers may also import these modules, by these names. They are in the contract (<code>javascript</code> in <%= lc_link "/contract.json", "/contract.json" %>), so a release keeps each until a breaking release removes it. Every other module under <code>lostcoords/ui/helpers</code>, and every other export of these, is the kit's own and may change in any release.
+    <% end %>
+    <%= lc_table label: "JavaScript modules" do %>
+      <thead><tr><th scope="col">Module</th><th scope="col">Exports</th></tr></thead>
+      <tbody>
+        <% DocsTurbo::JAVASCRIPT.each do |name, exports| %>
+          <tr><td class="align-top"><code><%= name %></code></td><td class="align-top text-muted-foreground"><%= exports %></td></tr>
+        <% end %>
+      </tbody>
     <% end %>
   <% end %>
 <% end %>

@@ -1,0 +1,55 @@
+# Table of contents
+
+An "On this page" list that marks the section the reader has scrolled to.
+
+Online: https://ui.lostcoords.com/components/toc
+
+## lc_toc
+
+```ruby
+lc_toc(label: "On this page", headings: nil, levels: 2..3, root: nil, list_attributes: {}, **attributes, &block)
+```
+
+- `headings:` Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block
+- `label:` Names the navigation
+- `levels:` The heading levels headings: lists, the deeper ones nested
+- `list_attributes:` Attributes for the list, such as an id a Turbo stream appends links to
+- `root:` A CSS selector for the element that scrolls the sections, when the page doesn't: the nearest element around them that matches it and scrolls, so "#sheet-body, #panel" follows whichever scrolls at the reader's width
+
+Parts:
+
+- `toc.link(label, url, indent: false, **attributes)`: `indent:` (only `link`) Nests the entry under the one above it
+
+## Keyboard and ARIA
+
+- `Enter`: On a link, goes to its section and moves focus there, as a skip link does, so reading and Tab go on from there
+- `<nav>`: Named by label:
+- `aria-current`: location, on the link to the section the reader has scrolled to
+
+## Examples
+
+Links you list:
+
+```erb
+<%= lc_toc label: "In this guide", class: "w-full max-w-56" do |toc| %>
+  <%= toc.link "Overview", "#overview" %>
+  <%= toc.link "Usage", "#usage" %>
+  <%= toc.link "Sizes", "#sizes", indent: true %>
+  <%= toc.link "API reference", "#api" %>
+<% end %>
+```
+
+From rendered headings:
+
+```erb
+<% article = capture do %>
+  <h2 id="getting-started">Getting started</h2>
+  <p>Markdown renderers such as Kiln give every heading an id.</p>
+  <h3 id="install">Install</h3>
+  <p>The list and the links come from the same HTML.</p>
+<% end %>
+<div class="flex w-full flex-col gap-section sm:flex-row-reverse sm:items-start">
+  <%= lc_toc label: "In this article", headings: article, class: "w-full sm:max-w-44" %>
+  <%= lc_prose(anchors: true) { article } %>
+</div>
+```

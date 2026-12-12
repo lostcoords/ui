@@ -8,12 +8,12 @@
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Fast pages", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
       What makes your app's pages feel fast, in the order a person notices it: a tap, the next page, the first load, then a page that stays still. Each part names what the kit does for it and the check that proves it. The numbers come from sagyocafe, an app built on the kit, measured on a phone at four times slower CPU; its blocked main thread at load went from 291 to 57 ms. What the kit's own components cost is in the <%= lc_link "Performance guide", performance_path %>.
     <% end %>
-  </header>
+  <% end %>
 
   <%= lc_section title: "A tap answers at once", id: "taps", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -93,26 +93,9 @@
 
   <%= lc_section title: "Check each page", id: "page-budgets", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
+      <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and long tasks as it loads, what keeps Back from a cache, and the priority of its largest image. Each "Check:" above names the measure. The <%= lc_link "Testing guide", testing_path(anchor: "budgets") %> sets them up.
     <% end %>
-    <%= render "showcase/source_code", source: DocsFastPages::PAGE_PLAYWRIGHT, language: :javascript, id: "fast-page-playwright", label: "Page budgets in Playwright" %>
-    <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "fast-page-capybara", label: "Page budgets in a system test" %>
-    <%= lc_description_list do |list| %>
-      <%= list.item "htmlBytes, html_bytes" do %>The HTML as the server sent it, before compression. 100,000 by default.<% end %>
-      <%= list.item "elements" do %>Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.<% end %>
-      <%= list.item "controllers" do %>Stimulus controllers the page names in <code>data-controller</code>. 50 by default.<% end %>
-      <%= list.item "cls" do %>The layout shift score while the page loaded, to three decimals. 0 by default.<% end %>
-      <%= list.item "longTasks, long_tasks" do %>Tasks of 50 ms or more while the page loaded. 0 by default. The only measure that depends on the machine: set it where your tests run.<% end %>
-      <%= list.item "back" do %>Nothing keeps Back from a cache: no <code>turbo-cache-control</code> <code>no-cache</code>, no <code>unload</code> listener, no <code>Cache-Control: no-store</code> on the HTML. Playwright's Chromium never restores from the bfcache, so this checks what keeps a page out of it.<% end %>
-      <%= list.item "largestImage, largest_image" do %>The largest image in the first screen, if it covers a tenth of it, has <code>fetchpriority="high"</code> and no <code>loading="lazy"</code>.<% end %>
-      <%= list.item "work" do %>The page work budget: <code>true</code>, <code>false</code>, or its options (<code>newNode</code>, <code>atRest</code>).<% end %>
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      Set a budget to <code>null</code> or <code>nil</code> to skip it. Each check returns the measures, and a failure names each measure over its budget and what caused it:
-    <% end %>
-    <%= render "showcase/source_code", source: DocsFastPages::PAGE_FAILURE, language: :text, id: "fast-page-failure", label: "A failure" %>
   <% end %>
-
   <%= lc_section title: "Measure in production", id: "field-data", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       The checks count what a page does in CI. How it felt to the people who used it is in field data: the largest paint (LCP), the response to input (INP) and layout shifts (CLS), each at the 75th percentile of page loads. A page is good at an LCP within 2.5 s, an INP within 200 ms and a CLS within 0.1. Read them from Chrome's user experience report or collect them with the <code>web-vitals</code> library; <code>notRestoredReasons</code> on the navigation entry says why a Back didn't come from the bfcache. Measure a production build, on a phone or with the CPU slowed four times, and time the taps people make, not only the first load.

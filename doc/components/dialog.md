@@ -1,0 +1,109 @@
+# Dialog
+
+A focused task, with a sheet layout on phones.
+
+Online: https://ui.lostcoords.com/components/dialog
+
+## lc_dialog
+
+```ruby
+lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: nil, variant: :modal, anchored: false, size: nil, detents: :fit, open: false, edge: nil, page_url: nil, keep_in_frame: false, close_label: nil, trigger_attributes: {}, **attributes, &block)
+```
+
+- `anchored:` Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does
+- `close_label:` Names the ✕
+- `description:` A line under the title that describes it
+- `detents:` (:fit, :large, %i[medium large]) As on lc_sheet
+- `edge:` (:start, :end) A drawer at every width, against the screen's start or end edge: a menu or a filter panel. sm wide unless size: says
+- `icon:` The trigger's Heroicon: the icon trigger's glyph, or beside the button trigger's label
+- `id:` The dialog's id
+- `keep_in_frame:` With open:, closing leaves it where it arrived, as on lc_sheet
+- `label:` Names the trigger; needed unless trigger: false or a trigger part renders your own
+- `open:` Opens it as it arrives: a dialog in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of (lc_modal_frame). Pair it with trigger: false
+- `page_url:` With open:, the address the page takes on a visit of its own, as on lc_sheet
+- `size:` (:sm, :md, :lg, :xl) Its width from sm up; below sm every dialog is a sheet as wide as the screen. A modal is md by default
+- `title:` The heading that names it
+- `trigger:` (:button, :icon, false, HTML) button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the dialog alone. Any element with data-lc-dialog-open="<id>" opens it too, and openDialog does
+- `trigger_attributes:` Attributes for the default trigger
+- `trigger_size:` (:sm, :md, :lg) The trigger's size
+- `trigger_variant:` (:primary, :secondary, :outline, :ghost, :glass, :inset) The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill
+- `variant:` (:modal, :context) context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does
+
+Parts:
+
+- `dialog.footer(**attributes, &block)`
+- `dialog.close(label = nil, **attributes)`
+
+Events: `lc-dialog:close`, `lc-dialog:open`
+
+## lc_confirm_dialog
+
+```ruby
+lc_confirm_dialog(**attributes)
+```
+
+## lc_sheet
+
+```ruby
+lc_sheet(detents: :fit, size: nil, open: false, edge: nil, page_url: nil, keep_in_frame: false, **attributes, &block)
+```
+
+- `detents:` (:fit, :large, %i[medium large]) Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it
+- `edge:` (:start, :end) A drawer at every width: full height against the screen's start or end edge, sliding in from it, at lc_dialog's width (sm by default). It has no detents
+- `keep_in_frame:` With open:, closing leaves it where it arrived, frame and all, for its trigger to open again
+- `open:` Opens it as it arrives: a sheet in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of
+- `page_url:` With open:, the address the page takes as the sheet arrives on a visit of its own: the page behind it, so a reload or a save's refresh shows that page. Loaded into a frame by a link, it leaves the address alone
+- `size:` (:sm, :md, :lg, :xl) Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours
+
+Events: `lc-sheet:before-close`, `lc-sheet:exit`
+
+## lc_modal_frame
+
+```ruby
+lc_modal_frame(id: "modal", **attributes, &block)
+```
+
+- `id:` The frame's id, which links name in data-turbo-frame
+
+## Keyboard and ARIA
+
+Pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+- `Escape`: Closes it and puts focus back on what opened it
+- `<dialog>`: Opened with showModal(), so the page behind it is inert; named by its title and described by description:
+- `aria-haspopup`: dialog, on its trigger, with aria-controls naming it
+
+## Keyboard and ARIA
+
+Pattern: [Alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/)
+- `Escape`: Cancels
+- `role=alertdialog`: The dialog, named by its title and described by its message
+
+## Keyboard and ARIA
+
+Pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+- `Escape`: Closes it
+- `<dialog>`: A modal dialog, named by aria: { label: } or { labelledby: }
+- `aria-expanded`: On the grabber of a sheet with two heights: true at the larger one
+
+## Keyboard and ARIA
+
+- `role=dialog`: What it holds: an lc_dialog with open:, named by its title. The frame adds no role of its own
+- `aria-busy`: true on the frame, set by Turbo, while a link's page loads into it
+
+## Examples
+
+Modal:
+
+```erb
+<%= lc_dialog id: "my-dialog-dialog", title: "Create project", description: "Projects group pages and members.", label: "New project" do |dialog| %>
+  <form method="dialog" class="flex flex-col gap-inset">
+    <%= lc_field label: "Project name", id: "my-dialog-dialog-name" do |field| %>
+      <%= lc_input name: "project[name]", **field %>
+    <% end %>
+    <%= dialog.footer do %>
+      <%= dialog.close %>
+      <%= lc_button "Create project", type: :submit %>
+    <% end %>
+  </form>
+<% end %>
+```

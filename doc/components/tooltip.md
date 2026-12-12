@@ -1,0 +1,38 @@
+# Tooltip
+
+A short hint on hover and keyboard focus.
+
+Online: https://ui.lostcoords.com/components/tooltip
+
+## lc_tooltip
+
+```ruby
+lc_tooltip(text, describes: false, id: nil, side: :top, **attributes, &block)
+```
+
+- `describes:` Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name
+- `id:` The tooltip's id; a random one by default, unique across Turbo renders
+- `side:` (:top, :bottom) Which side of the trigger it shows on
+
+## Keyboard and ARIA
+
+Pattern: [Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/)
+- `Escape`: Hides the tip; its trigger keeps focus
+- `role=tooltip`: The tip, with describes: true
+- `aria-describedby`: With describes: true, on the trigger, naming the tip; without it the tip is aria-hidden, since it repeats the trigger's name
+
+## Examples
+
+Tooltips:
+
+```erb
+<%= lc_inline gap: :content do %>
+  <%= lc_tooltip "Copy a link to this page", describes: true, id: "my-tooltip-copy-tip" do |tip| %>
+    <%= lc_icon_button "Copy link", icon: "link", **tip %>
+  <% end %>
+  <%= lc_icon_button "Delete", icon: "trash", tooltip: true %>
+  <%= lc_tooltip "Only owners can archive", describes: true, id: "my-tooltip-archive-tip", side: :bottom do |tip| %>
+    <%= lc_button "Archive", variant: :secondary, **tip %>
+  <% end %>
+<% end %>
+```

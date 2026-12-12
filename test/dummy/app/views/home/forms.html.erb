@@ -1,4 +1,5 @@
 <% contents = lc_toc do |toc| %>
+  <%= toc.link "The form builder", "#builder" %>
   <%= toc.link "Live validation", "#validation" %>
   <%= toc.link "The error summary", "#error-summary" %>
   <%= toc.link "Unsaved changes and drafts", "#unsaved" %>
@@ -12,12 +13,25 @@
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Forms", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
       <code>lc_form_with</code> is <code>form_with</code> with the kit's form builder. Its options turn on behaviours that the kit runs from <code>import "lostcoords/ui"</code>, with no controller of yours. This guide shows the view and the controller code each one needs. Most of them talk to your server, and these docs are static pages: the live examples on the component pages can't save, and say so.
     <% end %>
-  </header>
+  <% end %>
+
+  <%= lc_section title: "The form builder", id: "builder", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>form.text_field</code>, <code>form.select</code>, <code>form.check_box</code> and the rest render kit controls, with the model's name, value and errors. <code>form.field</code> adds the label, hint and the attribute's errors around one (<code>as:</code> picks the control), and <code>form.submit</code> takes <code>variant:</code>.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsForms::BUILDER, id: "forms-builder", label: "A form with the kit's builder" %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Errors" do %>A field's error is linked to its control with <code>aria-describedby</code> and starts with a hidden "Error: ". It is not a live region: <code>form.error_summary</code> is the one alert (below).<% end %>
+      <%= list.item "Disabled" do %><code>disabled: true</code> is the native state. <code>aria: { disabled: true }</code> keeps the control focusable, for a Save button that explains itself; the kit greys it and blocks its click.<% end %>
+      <%= list.item "Inputs" do %><code>lc_input(type:)</code> sets the keyboard, autocomplete and spelling defaults a type wants, and a date or time type takes a <code>Date</code> or <code>Time</code>. The <%= lc_link "input page", component_path(:input) %> lists the options, such as <code>numeric:</code>, <code>format:</code> and <code>leading:</code>.<% end %>
+      <%= list.item "A value that opens a chooser" do %><code>lc_select_trigger</code>: in an <code>lc_field</code> it is named by the field's label and its own value.<% end %>
+    <% end %>
+  <% end %>
 
   <%= lc_section title: "Live validation", id: "validation", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -34,7 +48,7 @@
     <%= lc_description_list do |list| %>
       <%= list.item "One at a time" do %>A form sends one validation at a time. What changes meanwhile goes in the next one. A real submit cancels the validation in flight.<% end %>
       <%= list.item "No files" do %>A validation leaves out file fields. The file goes with the real submit.<% end %>
-      <%= list.item "Events" do %>The form has <code>data-lc-validating</code> while a request runs. It dispatches <code>lc-validate:start</code> with <code>{ names }</code> (cancel it to skip the request) and <code>lc-validate:end</code> with <code>{ names, success, response, error }</code>.<% end %>
+      <%= list.item "Events" do %>Each request names the changed fields in <code>X-Lc-Validate</code> and every field changed so far in <code>X-Lc-Touched</code>. An error the answer makes appear is said once in a polite status region. The form has <code>data-lc-validating</code> while a request runs. It dispatches <code>lc-validate:start</code> with <code>{ names }</code> (cancel it to skip the request) and <code>lc-validate:end</code> with <code>{ names, success, response, error }</code>.<% end %>
       <%= list.item "Turbo 8.0.18" do %>Live validation needs Turbo 8.0.18 or newer, which made <code>Turbo.morphElements</code> public. With an older Turbo the browser console says so and nothing is sent.<% end %>
       <%= list.item "Saved by mistake" do %>An action that saves and redirects without checking <code>lc_validating?</code> logs an error in the console. Add the check before <code>save</code>.<% end %>
     <% end %>
@@ -60,10 +74,11 @@
     <%= lc_description_list do |list| %>
       <%= list.item "State" do %>The form has <code>data-lc-dirty</code> while a value differs from the one it rendered with, and dispatches <code>lc-unsaved:change</code> with <code>{ dirty }</code>. A restored draft dispatches <code>lc-draft:restore</code> with <code>{ names }</code>.<% end %>
       <%= list.item "Comboboxes and tags" do %>A combobox's choice and a tag input's tags live in hidden fields the kit owns, so they count: choosing or adding one marks the form dirty, and a draft puts the choice back with its label and the tags as chips.<% end %>
-      <%= list.item "Controls of your own" do %>A picker that keeps its value in hidden fields counts too when its root carries <code>data-lc-value</code>: <code>form.hidden_field :currency, track: true</code> renders one. Write the field, then dispatch <code>change</code> from it; a draft puts the values back and dispatches <code>change</code>.<% end %>
-      <%= list.item "In a dialog" do %>In <code>lc_dialog</code> or <code>lc_sheet</code> the form also asks before the dialog closes with changes, however it closes. Discard puts the form back and closes it; a submit that closes it doesn't ask.<% end %>
+      <%= list.item "Controls of your own" do %>A picker that keeps its value in hidden fields counts too when its root carries <code>data-lc-value</code> (the values it rendered, as a JSON array; each hidden input may carry <code>data-lc-label</code>, the text it shows): <code>form.hidden_field :currency, track: true</code> renders one. Write the field, then dispatch <code>change</code> from it; a draft puts the values back and dispatches <code>change</code>.<% end %>
+      <%= list.item "In a dialog" do %>In <code>lc_dialog</code> or <code>lc_sheet</code> the form also asks before the dialog closes with changes, however it closes ("Discard your changes?", or the string in <code>data-lc-warn-unsaved-discard</code>). A sheet dispatches a cancelable <code>lc-sheet:before-close</code> before every close, for code of your own. Discard puts the form back and closes it; a submit that closes it doesn't ask.<% end %>
       <%= list.item "A GET submit" do %>A lookup button with <code>formmethod="get"</code> into a frame saves nothing: the changes still count and the draft stays.<% end %>
       <%= list.item "Never kept" do %>Password and file fields are never kept in a draft. Other hidden fields, such as the CSRF token or <code>_method</code>, are never kept and don't count as changes.<% end %>
+      <%= list.item "Refreshes" do %>On a page that morphs, a <code>turbo_stream.refresh</code> keeps the form, so it doesn't ask; a link to the same page still does.<% end %>
       <%= list.item "Known limits" do %>A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace.<% end %>
     <% end %>
   <% end %>
@@ -107,6 +122,9 @@
     <%= render "showcase/source_code", source: DocsForms::STEPS, id: "forms-steps", label: "Sign-up in two steps" %>
     <%= lc_text size: :small, tone: :muted do %>
       The controller is an ordinary create action. Every step is in the one form, so the server gets every field at once. When the save fails, render the form with <code>status: :unprocessable_content</code>: it opens on the first step with an invalid field. <code>step:</code> opens on another, by its index from 0. Without JavaScript it is one long form with every step showing.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A disabled step (<code>disabled: true</code> on <code>steps.step</code>) is passed over by Next, Back and the stepper; <code>skip_if:</code> takes a CSS selector and disables the step while it matches inside the form, so a step that doesn't apply neither stops Next nor submits its fields. <code>steps.echo "order[address]"</code> shows what a field holds, for a confirm step. A button marked <code>data-lc-step-enter</code> is what Enter in its step's fields presses, such as a postcode lookup. An input method's Enter, which confirms Japanese or Chinese text, is left alone.
     <% end %>
   <% end %>
 

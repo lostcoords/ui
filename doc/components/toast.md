@@ -1,0 +1,47 @@
+# Toast
+
+Brief feedback after an action.
+
+Online: https://ui.lostcoords.com/components/toast
+
+## lc_toast
+
+```ruby
+lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: nil, undo_method: :post, undo_params: nil, **attributes, &block)
+```
+
+- `dismissible:` Adds a close button, which a toast that stays always has
+- `timeout:` Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive
+- `tone:` (:default, :primary, :success, :warning, :destructive) Its colour role and icon, as on lc_alert; success for an action that went through
+- `undo:` A path that reverses the action: an Undo button after the message submits to it through Turbo. The toast stays 10 seconds and closes only by its buttons
+- `undo_method:` (:post, :patch, :put, :delete) The HTTP method of the undo request
+- `undo_params:` Parameters the undo request sends, as button_to's params: (a list becomes name[] fields, such as ids: [3, 4])
+
+## lc_toast_region
+
+```ruby
+lc_toast_region(placement: :bottom_end, mobile_placement: nil, requests: false, **attributes, &block)
+```
+
+- `mobile_placement:` (:bottom_end, :bottom_center, :top_end, :top_center) The edge below the sm breakpoint; placement: by default
+- `placement:` (:bottom_end, :bottom_center, :top_end, :top_center) The edge toasts stack at
+- `requests:` Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), a 429 with no page of the app's own, and the browser going offline; a frame answered without the frame visits the page it got
+
+Events: `lc-request:failed`
+
+## Keyboard and ARIA
+
+- `aria-live`: Its text is read out through the region's live regions as it appears: politely, or assertively for a destructive toast. Its clock stops while it has focus
+
+## Keyboard and ARIA
+
+- `popover`: The region shows in the top layer while it holds toasts, so no dialog or sticky header covers them; while a modal dialog is open it moves inside it
+- `aria-live`: Two live regions, polite and assertive, kept on the page so every toast is heard
+
+## Examples
+
+Brief feedback:
+
+```erb
+<%= lc_toast "Project saved.", tone: :success, timeout: 0 %>
+```

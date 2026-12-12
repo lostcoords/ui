@@ -41,7 +41,6 @@ class BlocksTest < ActionDispatch::IntegrationTest
 
     get "/llms.txt"
     assert_response :success
-    assert_includes response.body, "Blocks are not importable library components"
-    DocsBlocks.all.each { |block| assert_includes response.body, block.url }
+    assert_includes response.body, "[Blocks](blocks): compositions to copy and adapt, not importable components"
   end
 end

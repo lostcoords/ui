@@ -1,0 +1,44 @@
+# Reorder
+
+A list put in order by dragging a row's handle or from the keyboard, sent as the form's hidden fields.
+
+Online: https://ui.lostcoords.com/components/reorder
+
+## lc_reorder
+
+```ruby
+lc_reorder(id:, label:, name: nil, submit: false, url: nil, method: :patch, orientation: :vertical, **attributes, &block)
+```
+
+- `id:` The id the instructions' id starts from
+- `label:` Names the list
+- `method:` (:patch, :post, :put) The HTTP method url: sends the order with
+- `name:` Each item's hidden field, such as "member_ids[]": the form around the list sends the values in their new order
+- `orientation:` (:vertical, :horizontal) Rows down the page, or items along a line that wraps, such as chips (the left and right arrows move them)
+- `submit:` Submits the form around the list after each move, through Turbo, so the new order saves as it is made
+- `url:` Sends the order here after each move, from a form of the list's own, so the list needs no form around it and its rows can hold forms of their own; needs name:
+
+Events: `lc-reorder:change`
+
+## Keyboard and ARIA
+
+- `ArrowUp` `ArrowDown`: Moves to the previous or next handle; with a row picked up, moves the row up or down
+- `ArrowLeft` `ArrowRight`: With orientation: :horizontal, the same along the line, flipped in right-to-left text
+- `Space` `Enter`: On a handle, picks its row up; with a row picked up, drops it where it is
+- `Home` `End`: With a row picked up, moves it to the top or the bottom
+- `Escape`: Puts a picked-up row back where it was
+- `role=list`: The list, named by label:
+- `aria-describedby`: On each handle, the instructions, read as it takes focus; the handles are one Tab stop
+- `role=status`: Reads out each pick-up, move and drop
+
+## Examples
+
+Drag a handle, or move from the keyboard:
+
+```erb
+<%= lc_reorder id: "my-reorder-members", label: "Members", name: "member_ids[]", class: "w-full max-w-md" do |list| %>
+  <% [ [ 1, "Aiko Tanaka", "Owner" ], [ 2, "Ben Ortiz", "Editor" ], [ 3, "Chiara Rossi", "Editor" ], [ 4, "Dmitri Volkov", "Viewer" ] ].each do |id, name, role| %>
+    <%= list.item name, value: id, subtitle: role, icon: lc_avatar(name, size: :sm) %>
+  <% end %>
+<% end %>
+```

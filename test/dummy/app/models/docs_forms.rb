@@ -1,5 +1,14 @@
 # The code on the forms guide: each feature's view, and the controller code it needs.
 module DocsForms
+  BUILDER = <<~ERB.strip.freeze
+    <%= lc_form_with model: @project do |form| %>
+      <%= form.error_summary %>
+      <%= form.field :name, hint: "Shown to everyone in the group" %>
+      <%= form.field :currency, as: :select, choices: Currency.codes %>
+      <%= form.submit variant: :primary %>
+    <% end %>
+  ERB
+
   VALIDATE_FORM = <<~ERB.strip.freeze
     <%# app/views/projects/_form.html.erb %>
     <%= lc_form_with model: @project, validate: true do |form| %>

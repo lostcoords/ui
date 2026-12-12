@@ -1,7 +1,38 @@
 # The code on the testing guide: the checks the gem ships for an app's own tests, the deprecation
 # setting, a system-test helper that waits for the kit, and the Gemfile lines bin/host-check reads.
+require "lostcoords/ui/view_check"
+
 module DocsTesting
   MINOR = "#{Lostcoords::Ui::VERSION.split(".").first(2).join(".")}.0".freeze
+  # The release after this one, which a deprecation warned of now would name.
+  NEXT_MINOR = Lostcoords::Ui::VERSION.split(".").first(2).then { |major, minor| "#{major}.#{minor.to_i + 1}.0" }.freeze
+
+  VIEWS = <<~RUBY.strip.freeze
+    # test/lib/ui_views_test.rb
+    require "test_helper"
+    require "lostcoords/ui/test/view_assertions"
+
+    class UiViewsTest < ActiveSupport::TestCase
+      include Lostcoords::Ui::Test::ViewAssertions
+
+      test "the app uses the kit as it asks" do
+        assert_lc_views(root: Rails.root, own: %w[lc-own-thing], allow: {
+          "app/views/maps/_pin.html.erb:restyle" => "the pin sits on a map tile the kit doesn't draw"
+        })
+      end
+    end
+  RUBY
+
+  COMPONENTS = <<~RUBY.strip.freeze
+    # test/lib/ui_stylesheet_test.rb, with Lostcoords::Ui::Test::StylesheetAssertions included
+    test("the stylesheet holds every component the app renders") { assert_lc_components(root: Rails.root) }
+  RUBY
+
+  STRICT = <<~TEXT.strip.freeze
+    lc_badge has no variant: option; did you mean tone: :primary?
+    loading: was removed in 0.24.0; use busy:
+    Invalid size: :xl for lc_button. Expected one of: :sm, :md, :lg
+  TEXT
 
   CONTRACT = <<~RUBY.strip.freeze
     # test/lib/ui_contract_test.rb
@@ -16,11 +47,6 @@ module DocsTesting
       end
     end
   RUBY
-
-  CHECK_TASK = <<~SH.strip.freeze
-    bin/rails lostcoords_ui:check_stylesheet
-    STYLESHEET=app/assets/builds/tailwind.css bin/rails lostcoords_ui:check_stylesheet
-  SH
 
   DEPRECATIONS = <<~RUBY.strip.freeze
     # config/environments/test.rb: every deprecation raises, Rails' own and the kit's.

@@ -1,5 +1,6 @@
-# The code on the Turbo guide: the layout's tags, a controller that keeps its state through a morph,
-# frames that load, scroll and poll, and a Content Security Policy with a nonce per request.
+# The code on the Turbo and Stimulus guide: the layout's tags, a controller that keeps its state
+# through a morph, frames that load, scroll and poll, Stimulus beside the kit, and a Content
+# Security Policy with a nonce per request.
 module DocsTurbo
   LAYOUT = <<~ERB.strip.freeze
     <%# app/views/layouts/application.html.erb %>
@@ -17,8 +18,10 @@ module DocsTurbo
     </head>
     <body>
       <%= yield %>
+      <%= lc_modal_frame { yield :modal } %>
       <%= lc_toast_region id: "toasts", requests: true %>
       <%= lc_confirm_dialog %>
+      <%= lc_hotkeys_dialog %>
       <%= lc_controller_preload_tags %>
     </body>
   ERB
@@ -51,16 +54,17 @@ module DocsTurbo
   JS
 
   DIALOG_FRAME = <<~ERB.strip.freeze
-    <%# The page: an empty frame, and a link that loads into it. %>
-    <turbo-frame id="modal"></turbo-frame>
+    <%# The layout renders lc_modal_frame { yield :modal } once. %>
     <%= link_to "Settings", edit_settings_path, data: { turbo_frame: "modal" } %>
 
-    <%# app/views/settings/edit.html.erb: the frame, with the dialog open. %>
-    <turbo-frame id="modal">
-      <%= lc_dialog id: "settings", title: "Settings", trigger: false, open: true do %>
+    <%# app/views/settings/edit.html.erb: the dialog, open as it arrives. On a visit of its own
+        the page behind it renders with the frame filled in, at that page's address. %>
+    <% content_for :modal, flush: true do %>
+      <%= lc_dialog id: "settings", title: "Settings", trigger: false, open: true, page_url: project_path do %>
         …
       <% end %>
-    </turbo-frame>
+    <% end %>
+    <%= turbo_frame_request? ? lc_modal_frame { yield :modal } : render(template: "projects/show") %>
   ERB
 
   CACHE = <<~ERB.strip.freeze
@@ -88,9 +92,24 @@ module DocsTurbo
     <% end %>
   ERB
 
+  INFINITE_CONTROLLER = <<~RUBY.strip.freeze
+    # app/controllers/places_controller.rb
+    def index
+      @pagy, @places = pagy(Place.order(:name))
+      render partial: "places/list" if lc_infinite_scroll_page?("places")
+    end
+  RUBY
+
   POLL = <<~ERB.strip.freeze
     <%= turbo_frame_tag "build", src: build_path, refresh: :morph, data: { lc_poll: "15s" } %>
     <%= lc_lazy_frame "queue", src: queue_path, poll: "1m" %>
+  ERB
+
+  POLL_UNTIL = <<~ERB.strip.freeze
+    <%# The frame polls while its content holds data-lc-poll, and stops once the import has finished. %>
+    <%= turbo_frame_tag "import", src: import_path(@import), refresh: :morph do %>
+      <%= tag.p @import.status, data: { lc_poll: ("5s" unless @import.finished?) } %>
+    <% end %>
   ERB
 
   TRANSITION = <<~ERB.strip.freeze
@@ -102,6 +121,91 @@ module DocsTurbo
     <%# On the project's page, the same name: %>
     <h1 data-lc-transition-name="project-<%= @project.id %>"><%= @project.name %></h1>
   ERB
+
+  # A controller that connects after its dialog opened: the kit opened it (a frame's answer with
+  # open: true, data-lc-dialog-open) before the controller's module arrived.
+  LATE_DIALOG = <<~JS.strip.freeze
+    // app/javascript/controllers/trip_form_controller.js, on a form inside an lc_dialog
+    import { Controller } from "@hotwired/stimulus"
+    import { registerDialog } from "lostcoords/ui/helpers/dialog"
+    import { ask } from "lostcoords/ui/helpers/confirm"
+
+    export default class extends Controller {
+      connect() {
+        this.dialog = this.element.closest("dialog")
+        this.dialog.addEventListener("lc-dialog:open", this.register)
+        if (this.dialog.open) this.register()
+      }
+
+      disconnect() {
+        this.dialog.removeEventListener("lc-dialog:open", this.register)
+      }
+
+      // Escape, the backdrop, a swipe and the ✕ now ask this close.
+      register = () => registerDialog(this.dialog, { close: this.close })
+
+      close = async () => {
+        if (this.element.hasAttribute("data-lc-dirty") && !(await ask("Discard this trip?", { accept: "Discard", destructive: true }))) return
+        this.dialog.close()
+      }
+    }
+  JS
+
+  OPENERS = <<~ERB.strip.freeze
+    <%# Any element opens a dialog by its id; the kit's own listener on the document does the rest. %>
+    <%= lc_dialog id: "invite", title: "Invite people", trigger: false do %>…<% end %>
+    <%= lc_button "Invite", data: { lc_dialog_open: "invite" } %>
+
+    <%# One menu for every row: the host runs it from the document, each row's button opens it. %>
+    <div data-lc-menu data-controller="rows" data-action="lc-menu:before-open->rows#fill">
+      <% @expenses.each do |expense| %>
+        <%= lc_icon_button "Actions for \#{expense.title}", icon: "ellipsis-horizontal", **lc_menu_trigger_attributes("expense-actions", data: { id: expense.id }) %>
+      <% end %>
+      <%= lc_menu id: "expense-actions", label: "Expense actions", trigger: false do %>
+        <%= lc_menu_option "Edit", data: { rows_target: "edit" } %>
+      <% end %>
+    </div>
+  ERB
+
+  HOTKEYS = <<~ERB.strip.freeze
+    <%= lc_button_link_to "Dashboard", dashboard_path, data: { lc_hotkey: "g d", lc_hotkey_group: "Go to" } %>
+    <%= lc_button_to "Good", grade_path(card, grade: 3), data: { lc_hotkey: "3" } %>
+    <%= lc_button "Send", type: :submit, data: { lc_hotkey: "Mod+Enter", lc_hotkey_fields: true } %>
+  ERB
+
+  IN_VIEW = <<~ERB.strip.freeze
+    <%# data-lc-in-view is on the element while it is on screen. %>
+    <div data-lc-in-view-watch data-lc-in-view-once class="motion-safe:opacity-0 motion-safe:in-data-lc-in-view:opacity-100 transition-opacity">…</div>
+  ERB
+
+  # What each module an app may import gives it. The contract lists the same modules (a test holds
+  # them equal); every other module under lostcoords/ui/helpers is the kit's own.
+  JAVASCRIPT = {
+    "lostcoords/ui" => "started(): resolves once every behaviour the page asked for has started",
+    "lostcoords/ui/helpers/announce" => "announce(text, politeness): says text to screen readers",
+    "lostcoords/ui/helpers/catalog_picker" => "CatalogPicker: a controller to extend for a picker over a long catalog, in an lc_picker_panel",
+    "lostcoords/ui/helpers/collapsible" => "delegateCollapsibles()",
+    "lostcoords/ui/helpers/confirm" => "ask(message, { description, accept, destructive, anchor }) resolves to whether the person accepted; confirm for Turbo.config.forms.confirm",
+    "lostcoords/ui/helpers/copy" => "delegateCopy()",
+    "lostcoords/ui/helpers/dialog" => "openDialog(dialog, { anchor }), closeDialog(dialog), showDialog, registerDialog(dialog, { close, restoreFocus }), anchorDialog",
+    "lostcoords/ui/helpers/disabled" => "guardDisabled()",
+    "lostcoords/ui/helpers/dismiss_stack" => "registerDismissable({ element, close }): Escape, Back and a press outside close it; returns the release",
+    "lostcoords/ui/helpers/drag" => "trackDrag(element, options) and project, nearest, rubberBand, pace, sheetDuration for a sheet of your own",
+    "lostcoords/ui/helpers/floating_panel" => "FloatingPanel: a controller to extend for a trigger and a panel beside it",
+    "lostcoords/ui/helpers/focus" => "currentOpener, returnFocus and settleFocus, for an overlay of your own",
+    "lostcoords/ui/helpers/in_view" => "delegateInView()",
+    "lostcoords/ui/helpers/modal_frame" => "showAddress(url): the address bar and Turbo take url as the page shown",
+    "lostcoords/ui/helpers/morph" => "keepThroughMorph(element, names): keeps attributes through a morph; returns the release",
+    "lostcoords/ui/helpers/panels" => "panelFor(element): the menu or popover around element (open, close, toggle, isOpen); delegatePanels()",
+    "lostcoords/ui/helpers/place" => "place(panel, anchor, options): places a panel beside its anchor; returns the release",
+    "lostcoords/ui/helpers/requests" => "reportRequestFailure(element, { kind, status, url, retry }); delegateRequests()",
+    "lostcoords/ui/helpers/root_language" => "guardRootLanguage()",
+    "lostcoords/ui/helpers/snap_sheet" => "isDrawnAsSheet(element), restingHeight(element)",
+    "lostcoords/ui/helpers/theme" => "setTheme(choice), themeChoice(), resolveTheme(choice)",
+    "lostcoords/ui/helpers/tooltip" => "delegateTooltips()",
+    "lostcoords/ui/helpers/top_layer" => "showPopover(element), hidePopover(element)",
+    "lostcoords/ui/helpers/viewport" => "isSheetViewport(), prefersReducedMotion()"
+  }.freeze
 
   CSP = <<~RUBY.strip.freeze
     # config/initializers/content_security_policy.rb

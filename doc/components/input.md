@@ -1,0 +1,37 @@
+# Input
+
+Native single-line input.
+
+Online: https://ui.lostcoords.com/components/input
+
+## lc_input
+
+```ruby
+lc_input(name: nil, value: nil, type: :text, size: :md, variant: :outline, numeric: nil, icon: nil, leading: nil, trailing: nil, format: nil, input_attributes: {}, **attributes)
+```
+
+- `format:` (:short, :medium, :long, :full) Writes a date or time field's value out under it in the page's locale (I18n.locale) as it changes, as Intl.DateTimeFormat's dateStyle: long is 2026年12月10日 in Japanese
+- `icon:` A leading Heroicon
+- `input_attributes:` Attributes for the <input> beyond its id, aria: and its own (placeholder:, autocomplete:, required:), which reach it as keywords, such as its data:. class: and the rest land on the outer element: the input, or the span around it with icon:, leading:, trailing: or format:
+- `leading:` Text or markup inside the field's start, such as a currency symbol
+- `name:` The form field's name
+- `numeric:` (:integer, :decimal) A number typed as text with the digit keyboard, so nothing spins, scrolls or rounds it
+- `size:` (:sm, :md, :lg) Height and padding
+- `trailing:` Text or markup inside the field's end, such as a unit or a clear button
+- `type:` (:text, :search, :email, :password, :tel, :url, :number, :date, :time, "datetime-local", :month, :week, :otp) The input type, with its keyboard and autofill defaults; otp is a one-time code in even, spaced digits
+- `value:` Its value; a Date or Time is written the way type: :date, :time, :datetime-local, :month or :week reads it, and so are min: and max:
+- `variant:` (:outline, :filled, :plain) outline; filled is a pill with no edge, for search in a picker or sheet; plain is text alone, for a row that draws the focus ring
+
+## Keyboard and ARIA
+
+- `aria-describedby`: With format:, names the <output> under the field that writes the date out in the page's language
+
+## Examples
+
+Sizes:
+
+```erb
+<%= lc_input name: "title", placeholder: "Small", size: :sm, class: "max-w-sm", aria: { label: "Small input" } %>
+<%= lc_input name: "title", placeholder: "Default", class: "max-w-sm", aria: { label: "Default input" } %>
+<%= lc_input name: "title", placeholder: "Large", size: :lg, class: "max-w-sm", aria: { label: "Large input" } %>
+```

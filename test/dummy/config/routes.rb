@@ -3,6 +3,9 @@ Rails.application.routes.draw do
   get "api", to: "home#api"
   get "contract", to: "home#contract"
   get "llms", to: "home#llms"
+  get "llms-full", to: "home#llms_full", as: :llms_full
+  # The Markdown the gem ships in doc/, as doc/guides/forms.md.
+  get "doc/:kind/:file", to: "home#markdown", as: :markdown, constraints: { kind: /guides|components/, file: /[\w-]+\.md/ }
   get "components", to: "home#components"
   get "components/:component", to: "home#component", as: :component
   get "blocks", to: "blocks#index"
@@ -20,7 +23,7 @@ Rails.application.routes.draw do
   get "turbo", to: "home#turbo"
   get "testing", to: "home#testing"
   get "browser-support", to: "home#browser_support", as: :browser_support
-  get "tokens", to: "home#theming"
+  get "tokens", to: redirect("/theming", status: 301)
   get "emoji-catalog", to: "home#emoji_catalog"
   get "examples/lazy-frame", to: "examples#lazy_frame", as: :example_lazy_frame
   get "examples/build-status", to: "examples#build_status", as: :example_build_status

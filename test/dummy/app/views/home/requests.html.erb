@@ -11,12 +11,12 @@
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Requests", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
       Turbo sends your links, forms and frames to the server. <code>import "lostcoords/ui"</code> follows each of those requests through listeners on the document. It marks what is waiting, keeps the screen when a request fails, and offers Retry. This guide shows what to render, and what to decide for each action.
     <% end %>
-  </header>
+  <% end %>
 
   <%= lc_section title: "Set up", id: "setup", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>

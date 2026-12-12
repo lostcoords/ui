@@ -1,0 +1,336 @@
+# Testing your app
+
+The gem ships checks for your app's own test suite, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, when your stylesheet makes Chromium restyle the whole page, when a page grows past its budget, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead. This guide also shows how a system test waits for the kit.
+
+## Check what you use from the kit
+
+The kit's contract lists every name an app may hook into: classes, variants, part slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events, the fixed ids of the dialogs it renders once (`lc-hotkeys`), and the JavaScript modules an app may import with the names each exports. It is published at [/contract.json](https://ui.lostcoords.com/contract.json). `assert_lc_contract` reads your `app/` folder and fails on each `lc-*` class, variable, attribute or event that the installed version doesn't list, with the file and line.
+
+```ruby
+# test/lib/ui_contract_test.rb
+require "test_helper"
+require "lostcoords/ui/test/contract_assertions"
+
+class UiContractTest < ActiveSupport::TestCase
+  include Lostcoords::Ui::Test::ContractAssertions
+
+  test "the app uses only what lostcoords-ui publishes" do
+    assert_lc_contract(root: Rails.root, allow: %w[lc-own-thing])
+  end
+end
+```
+
+`allow:` names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.24.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
+
+## Check your views
+
+`assert_lc_views` reads your `app/` folder (views, helpers, scripts and stylesheets) for the kit's rules and the general web rules, and fails with one line per finding: the file and line, the rule and what to write instead. It reads ERB as Ruby, so a call that spans lines or passes `**options` counts. Every name it judges by, the classes each helper renders and the options it takes, comes from the installed kit, so a renamed option changes what it says.
+
+```ruby
+# test/lib/ui_views_test.rb
+require "test_helper"
+require "lostcoords/ui/test/view_assertions"
+
+class UiViewsTest < ActiveSupport::TestCase
+  include Lostcoords::Ui::Test::ViewAssertions
+
+  test "the app uses the kit as it asks" do
+    assert_lc_views(root: Rails.root, own: %w[lc-own-thing], allow: {
+      "app/views/maps/_pin.html.erb:restyle" => "the pin sits on a map tile the kit doesn't draw"
+    })
+  end
+end
+```
+
+| Rule | What it finds |
+| --- | --- |
+| `kit_class` | 1. Helper first: a hand-written kit class |
+| `look_class` | 2. Options give the look, class: places it |
+| `unpublished` | 3. Only published names |
+| `private_variable` | 3. --_lc-* is private |
+| `hand_wired` | 4. The kit wires its own behaviour |
+| `restyle` | 5. Restyle through variables |
+| `hidden_class` | 6. Hide with the hidden attribute |
+| `rebuilt` | 7. Use the kit's behaviour (a warning) |
+| `img_alt` | An image without alt |
+| `img_size` | An image without dimensions |
+| `lazy_priority` | loading=lazy with fetchpriority=high |
+| `unlabelled` | A form control without a label |
+| `placeholder_label` | A placeholder as the only label |
+| `input_type` | An input without type |
+| `autocomplete` | A personal field without autocomplete |
+| `unnamed_icon` | An icon-only button or link without a name |
+| `viewport_zoom` | A viewport that stops zooming |
+| `paste_blocked` | Paste blocked |
+| `tabindex` | tabindex above 0 |
+| `transition_all` | transition: all |
+| `unload` | An unload listener |
+| `no_store` | Cache-Control: no-store on a page |
+
+`allow:` maps `"path:rule"`, `"path:line:rule"` (the path may be a glob) or a Regexp to the reason the finding may stay. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, as `assert_lc_contract`'s `allow:` does, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; `warnings: false` hides them. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
+
+## Check your stylesheet
+
+The kit's stylesheet test ships with the gem. Add it to your app's tests, and it builds `app/assets/tailwind/application.css` as `bin/rails tailwindcss:build` does and fails with one line for each rule that makes Chromium restyle the page, with its fix. It leaves out the kit's own layers and Tailwind's preflight. Pass `path:` to read a stylesheet you have already built.
+
+```ruby
+# test/lib/ui_stylesheet_test.rb
+require "test_helper"
+require "lostcoords/ui/test/stylesheet_assertions"
+
+class UiStylesheetTest < ActiveSupport::TestCase
+  include Lostcoords::Ui::Test::StylesheetAssertions
+
+  test "no rule in the app's stylesheet restyles the whole page" do
+    assert_lc_stylesheet(root: Rails.root)
+  end
+end
+```
+
+`bin/rails lostcoords_ui:check_stylesheet` prints the same findings and exits with an error when there are any, for a script or a CI step. Set `STYLESHEET=app/assets/builds/tailwind.css` to read a built stylesheet. A rule that has to stay goes in the allowlist with its reason; the test and the task both read it.
+
+```ruby
+# config/application.rb: each selector, as it reads in the built stylesheet, with why it stays.
+config.lostcoords_ui.stylesheet_allow = {
+  "::selection" => "the selection colour has to name every element"
+}
+```
+
+A script in plain Ruby, such as a `bin/house-rules` that boots no Rails app, runs the same check with `StylesheetCheck.for_app`. With no app booted, it builds a copy of `application.css` whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. `allow:` then defaults to none.
+
+```ruby
+# bin/house-rules: plain Ruby, no Rails app booted. It builds a copy of the entry and writes
+# nothing into the app.
+require "bundler/setup"
+require "lostcoords/ui/stylesheet_check"
+
+allow = { "::selection" => "the selection colour has to name every element" }
+findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Dir.pwd, allow:).findings
+abort findings.join("\n") if findings.any?
+```
+
+The [Performance guide](https://ui.lostcoords.com/performance#check-your-app) explains each finding and its fix.
+
+## Only the components you render
+
+An app that imports only the stylesheets of the components it renders (`config.lostcoords_ui.components`, see [Installation](https://ui.lostcoords.com/installation#styles)) keeps the list whole with `assert_lc_components`. It fails with each stylesheet your source asks for that the list leaves out, and the helper that brings it in.
+
+```ruby
+# test/lib/ui_stylesheet_test.rb, with Lostcoords::Ui::Test::StylesheetAssertions included
+test("the stylesheet holds every component the app renders") { assert_lc_components(root: Rails.root) }
+```
+
+## Page budgets
+
+`assertPage` in Playwright Test and `assert_lc_page` in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
+
+```javascript
+// e2e/pages.spec.mjs, for Playwright Test in Chromium
+import { execFileSync } from "node:child_process"
+import { test } from "@playwright/test"
+
+const gem = execFileSync("bundle", ["info", "--path", "lostcoords-ui"]).toString().trim()
+const { assertPage } = await import(`${gem}/lib/lostcoords/ui/test/page_budget.mjs`)
+
+test("the places page stays light", async ({ page }) => {
+  await page.goto("/places")
+  await assertPage(page, { htmlBytes: 60_000, elements: 1_200, controllers: 10 })
+})
+```
+
+```ruby
+# test/system/page_budget_test.rb, for Capybara with capybara-playwright-driver
+require "application_system_test_case"
+require "lostcoords/ui/test/page_assertions"
+
+class PageBudgetTest < ApplicationSystemTestCase
+  include Lostcoords::Ui::Test::PageAssertions
+
+  test "the places page stays light" do
+    visit places_path
+    assert_lc_page html_bytes: 60_000, elements: 1_200, controllers: 10
+  end
+end
+```
+
+- **htmlBytes, html_bytes**: The HTML as the server sent it, before compression. 100,000 by default.
+- **elements**: Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.
+- **controllers**: Stimulus controllers the page names in `data-controller`. 50 by default.
+- **cls**: The layout shift score while the page loaded, to three decimals. 0 by default.
+- **longTasks, long_tasks**: Tasks of 50 ms or more while the page loaded. 0 by default. The only measure that depends on the machine: set it where your tests run.
+- **back**: Nothing keeps Back from a cache: no `turbo-cache-control` `no-cache`, no `unload` listener, no `Cache-Control: no-store` on the HTML. Playwright's Chromium never restores from the bfcache, so this checks what keeps a page out of it.
+- **largestImage, largest_image**: The largest image in the first screen, if it covers a tenth of it, has `fetchpriority="high"` and no `loading="lazy"`.
+- **work**: The page work budget: `true`, `false`, or its options (`newNode`, `atRest`).
+
+Set a budget to `null` or `nil` to skip it. Each check returns the measures, and a failure names each measure over its budget and what caused it:
+
+```text
+Over the page budget on http://127.0.0.1:3000/places:
+- the HTML is 491,208 bytes, over the budget of 60,000; <ul id='places'> holds 94% of it in 60 children
+- the page names 182 Stimulus controllers, over the budget of 10: tooltip ×120, favorite ×60, map ×1, …
+- layout shifts while loading scored 0.084, over the budget of 0: <img class='place-photo'> moved at 412 ms (0.081)
+- Back can't use the bfcache: an unload listener, flush (controllers/analytics_controller.js:14)
+```
+
+The [Fast pages guide](https://ui.lostcoords.com/fast-pages) says what each measure means to the person using the page, and how to bring it down.
+
+## Work budgets
+
+The kit's work budgets ship with the gem too, for your own pages. `assertPageWork` adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. `assertWork` runs what you pass it and fails when scripts force more layouts than `layouts:` (0 by default), or when a restyle reaches more elements than `restyled:`. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. `assertPage` runs them as part of a page's budgets ([Fast pages guide](https://ui.lostcoords.com/fast-pages#page-budgets)).
+
+A forced layout is the kit's when the script that read the layout runs through the kit's modules, and your app's when it runs through any other script of the page. Layouts that only Turbo or Stimulus force count for neither. A failure names the read and what made the work due: an inline style or attribute a script wrote, or a `:has()` an element matched.
+
+```text
+Over the work budget on http://127.0.0.1:3000/groups/1:
+- the page at rest restyled in 30 of 30 frames, over the budget of 5, up to 1677 elements at once: <body class='antialiased'>: Inline CSS style declaration was mutated, by the app's tick (controllers/clock_controller.js:12)
+- forced 1 layout, over the budget of 0:
+  - the app's measure (controllers/filter_controller.js:31) read the layout after <main id='main'>: Inline CSS style declaration was mutated, by the app's measure (controllers/filter_controller.js:30)
+```
+
+With Playwright Test, import the module from the installed gem. It imports nothing itself and uses only the page you give it.
+
+```javascript
+// e2e/work.spec.mjs, for Playwright Test in Chromium
+import { execFileSync } from "node:child_process"
+import { test } from "@playwright/test"
+
+const gem = execFileSync("bundle", ["info", "--path", "lostcoords-ui"]).toString().trim()
+const { assertPageWork, assertWork } = await import(`${gem}/lib/lostcoords/ui/test/work_budget.mjs`)
+
+test("the group page stays at rest, and filtering forces no layout", async ({ page }) => {
+  await page.goto("/groups/1")
+  await assertPageWork(page)
+  await assertWork(page, async () => {
+    await page.getByRole("button", { name: "Filter" }).click()
+    await page.getByText("3 expenses").waitFor()
+  }, { layouts: 0, restyled: 50 })
+})
+```
+
+With Capybara and `capybara-playwright-driver`, include the Ruby assertions, which run the same checks. In WebKit or Firefox they skip the test, so keep budgets in tests of their own. Selenium can't read Chromium's trace. If your system tests use Selenium, put the budgets in a Playwright suite.
+
+```ruby
+# test/system/work_budget_test.rb, for Capybara with capybara-playwright-driver
+require "application_system_test_case"
+require "lostcoords/ui/test/work_assertions"
+
+class WorkBudgetTest < ApplicationSystemTestCase
+  include Lostcoords::Ui::Test::WorkAssertions
+
+  test "the group page stays at rest, and filtering forces no layout" do
+    visit group_path(groups(:trip))
+    assert_lc_page_work
+    assert_lc_work(layouts: 0, restyled: 50) do
+      click_on "Filter"
+      assert_text "3 expenses"
+    end
+  end
+end
+```
+
+`traceWork(page, action)` (`lc_trace_work { … }`) returns the restyles and layouts an action caused, for checks of your own.
+
+## Strict options
+
+A helper raises on a keyword none of its options takes, unless it is an attribute of the element it renders (`id:`, `title:`, `data:`, `aria:` or any name with a hyphen), and on a value its option doesn't list. A renamed or removed option raises with its replacement. So a test that renders a view finds every option an upgrade renamed:
+
+```text
+lc_badge has no variant: option; did you mean tone: :primary?
+loading: was removed in 0.24.0; use busy:
+Invalid size: :xl for lc_button. Expected one of: :sm, :md, :lg
+```
+
+## Deprecations
+
+Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.25.0; use size: :sm". The warning goes through `Rails.application.deprecators[:lostcoords_ui]`, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
+
+```ruby
+# config/environments/test.rb: every deprecation raises, Rails' own and the kit's.
+config.active_support.deprecation = :raise
+
+# Or the kit's alone:
+config.after_initialize { Rails.application.deprecators[:lostcoords_ui].behavior = :raise }
+```
+
+In the release the warning names, the option raises an `ArgumentError` with the same advice. The contract lists each deprecation under `deprecations`.
+
+## System tests
+
+`import "lostcoords/ui"` loads most behaviours the first time their markup is on the page: tooltips, live validation, unsaved changes, autosubmit, tag inputs and more. A test can act before a behaviour has started. The kit holds that first press or keystroke and sends it once the behaviour starts, but the test may check the page before then. `started()` resolves once every behaviour the page has asked for so far has started.
+
+```ruby
+# test/application_system_test_case.rb
+class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  driven_by :selenium, using: :headless_chrome
+
+  # Waits until every kit behaviour the page's markup has asked for has started.
+  def wait_for_lc_ui
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1]
+      import("lostcoords/ui").then((ui) => ui.started()).then(() => done())
+    JS
+  end
+end
+```
+
+A press made before then is held and sent once the behaviour starts, so a person loses nothing, but a test should wait. Call it after `visit`, and after an action that brings in new markup, such as a dialog loaded into a frame. Controllers load the same way: wait for what a controller does, as in the next section.
+
+```ruby
+test "a change asks before leaving" do
+  visit edit_post_path(posts(:draft))
+  wait_for_lc_ui
+
+  fill_in "Title", with: "A new title"
+  assert_selector "form[data-lc-dirty]"
+
+  click_on "Posts"
+  within("dialog[open]") { click_on "Cancel" }
+  assert_no_selector "dialog[open]"
+  assert_field "Title", with: "A new title"
+end
+```
+
+In Playwright, the same wait is `await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))`.
+
+## Wait for state, not time
+
+A `sleep` is too short on a busy machine and too long on a fast one. Wait for the state instead: Capybara's `assert_selector` and `assert_no_selector` retry until the page matches, up to `Capybara.default_max_wait_time`. The kit puts its states in attributes, so each one has a selector.
+
+```ruby
+assert_no_selector "html[aria-busy]"                 # Turbo's visit has rendered
+assert_no_selector "form[data-lc-pending]"           # the form's request has answered
+assert_no_selector "form[data-lc-validating]"        # live validation has answered
+assert_selector "turbo-frame#activity[complete]"     # a lazy frame has loaded
+assert_selector "[data-slot=toast]", text: "Saved"   # a toast has arrived
+```
+
+- **Overlays**: A dialog is open while it matches `dialog[open]`, a menu or popover while it matches `:popover-open`. Closing animates, so wait for `assert_no_selector "dialog[open]"` before you act on the page behind.
+- **Delays**: Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer, not for the delay.
+- **Motion**: Under reduced motion the kit's transitions finish at once. With Playwright, `emulate_media(reducedMotion: "reduce")` keeps elements from moving while the test clicks them.
+
+## Before a kit release
+
+This section is for the kit's maintainers. `bin/host-check` runs the apps that use the kit against a kit checkout. For each app it runs `bundle install`, `bin/lint`, and the unit and integration tests (`bin/test unit` and `bin/test integration`, or `bin/rails test`). With `--browser` it runs the system tests too.
+
+```shell
+bin/host-check                      # ../sagyocafe ../wariwari ../shirabe
+bin/host-check --dry-run            # print what it would run
+bin/host-check --browser shirabe    # with the app's system tests
+bin/host-check ~/apps/other         # a path is an app anywhere
+```
+
+Each command runs with `BUNDLE_GEMFILE` set to a Gemfile in a temporary folder. That Gemfile sets Bundler's `lostcoords_ui_path` to the checkout and evaluates the app's own Gemfile, which takes the kit from that path:
+
+```ruby
+# The app's Gemfile: the kit from a checkout when Bundler's lostcoords_ui_path is set.
+if (ui_path = Bundler.settings[:lostcoords_ui_path]) && !Bundler.settings[:deployment]
+  gem "lostcoords-ui", "~> 0.24.0", path: ui_path
+  lockfile ".bundle/Gemfile.local.lock"
+else
+  gem "lostcoords-ui", "~> 0.24.0"
+end
+```
+
+Nothing is written inside the app. If a step rewrites `Gemfile.lock` or `.bundle/`, the script puts them back. It fails if the app's working copy differs from before the run.
+
+Online: https://ui.lostcoords.com/testing

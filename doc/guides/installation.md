@@ -1,0 +1,93 @@
+# Installation
+
+Set up the gem once. Then call any component directly from ERB.
+
+## Before you start
+
+Use Ruby 4.0 and Rails 8.1 or later with Propshaft, importmap, Stimulus and `tailwindcss-rails` 4.4 or later. Tailwind CSS v4 is required: it compiles the component styles and the utilities in your views. A Rails app created with Tailwind includes this setup.
+
+The kit is built for Safari 17.5, Chrome 122, Firefox 128 and later ([browser support](https://ui.lostcoords.com/browser-support)). `Lostcoords::Ui::BROWSERS` holds that list in the shape Rails' `allow_browser` takes, so an app can turn older browsers away with it:
+
+```ruby
+class ApplicationController < ActionController::Base
+  allow_browser versions: Lostcoords::Ui::BROWSERS
+end
+```
+
+Rails' own `versions: :modern` also lets in Safari 17.2 to 17.4, Chrome 120 and 121, Firefox 121 to 127 and Opera 106 and 107, which the kit doesn't support. Chrome on an iPhone reports its own version rather than the version of iOS it runs on, so neither list turns it away on iOS before 17.5.
+
+## 1. Add the gem
+
+Add this to your `Gemfile`, then run `bundle install`.
+
+```ruby
+gem "lostcoords-ui", "~> 0.24.0"
+```
+
+The engine makes all `lc_*` helpers available to views. There are no per-component Ruby or JavaScript imports. Commit `Gemfile.lock` to pin the version your app uses.
+
+## 2. Add the stylesheet
+
+For a new app, save the [starter stylesheet](https://ui.lostcoords.com/starter.css) as `app/assets/tailwind/application.css`. The engine import includes the default light and dark theme.
+
+```css
+@import "tailwindcss";
+@import "../builds/tailwind/lostcoords_ui.css";
+```
+
+For an existing app, keep your Tailwind imports and add the engine import after them:
+
+```css
+@import "../builds/tailwind/lostcoords_ui.css";
+```
+
+Run `bin/rails tailwindcss:build`. The build generates that import path from the installed gem. Components work with the defaults immediately. To customize colors or fonts, add overrides after the import using the [theming guide](https://ui.lostcoords.com/theming).
+
+An app that renders only some components can import only their stylesheets: name them by helper in `config.lostcoords_ui.components` (`bin/rails lostcoords_ui:used_components` prints the list for your app's source) and import `../builds/tailwind/lostcoords_ui_components.css` instead. `assert_lc_components(root: Rails.root)` in a test keeps the list whole.
+
+## 3. Load the assets
+
+Your layout needs the compiled Tailwind stylesheet and importmap tags. Keep your existing tags if they already load these assets. To fetch a page's modules in one round trip, use the preload tags in the [Performance guide](https://ui.lostcoords.com/performance#modules) instead of `javascript_importmap_tags`.
+
+```erb
+<%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+<%= javascript_importmap_tags %>
+```
+
+The engine pins its modules and its controllers under your `controllers/*` key, so `lazyLoadControllersFrom("controllers", application)` registers them as `lc-dialog`, `lc-tabs` and so on, each fetched the first time its markup appears. A `pin` of yours with one of their names wins. The gem's modules have no comments, a third fewer bytes over the network; the [repository's](https://github.com/lostcoords/ui/tree/main/app/javascript/lostcoords/ui) have them.
+
+```javascript
+// app/javascript/application.js
+import "@hotwired/turbo-rails"
+import "controllers"
+import "lostcoords/ui"
+
+// app/javascript/controllers/index.js
+import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
+import { application } from "controllers/application"
+
+lazyLoadControllersFrom("controllers", application)
+```
+
+`import "lostcoords/ui"` is a small core (about 13 KB gzipped): it makes `aria-disabled` controls ignore a click, follows Turbo's requests (see [Requests](https://ui.lostcoords.com/requests)), routes `data-turbo-confirm` through `lc_confirm_dialog`, copies from every `lc_copy_button`, marks Apple platforms for `lc_kbd`, and skips Turbo's writes of an unchanged `<html lang>` and `dir`. Every other behaviour (tooltips, menus, dialogs, live validation, unsaved changes, polling, the theme, hotkeys and more) loads the first time its markup is on the page, from the first load or a Turbo visit, frame or stream. A press on that markup while its module is on the way is held and sent once it has started.
+
+Render these once in the layout. `lc_hotkeys_dialog` lists the page's shortcuts when a person presses `?` (see [Hotkeys](https://ui.lostcoords.com/turbo#hotkeys)).
+
+```erb
+<%# app/views/layouts/application.html.erb, before </body> %>
+<%= lc_toast_region %>
+<%= lc_confirm_dialog %>
+<%= lc_hotkeys_dialog %>  <%# on pages with keyboard shortcuts %>
+```
+
+The kit's text is translated under `lostcoords.ui.*` in English, Japanese and Spanish. A locale file of yours overrides any of it, and a locale the kit doesn't ship reads in English.
+
+## 4. Use a component
+
+```erb
+<%= lc_button "Create project", icon: "plus" %>
+```
+
+Helpers render native HTML. Use `class:` for additional utilities, `data:` and `aria:` for attributes, and blocks for custom content. Browse the [button examples](https://ui.lostcoords.com/components/button) to see variants, sizes, links and Rails forms.
+
+Online: https://ui.lostcoords.com/installation

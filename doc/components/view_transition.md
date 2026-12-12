@@ -1,0 +1,40 @@
+# View transitions
+
+Elements that move into their place on the next page as Turbo visits it.
+
+Online: https://ui.lostcoords.com/components/view_transition
+
+## lc_view_transition_meta_tag
+
+```ruby
+lc_view_transition_meta_tag(crossfade: false, **attributes)
+```
+
+- `crossfade:` Runs a transition on every visit, a crossfade of the whole page where nothing is named; by default a visit from a page with nothing named on screen swaps it plainly
+
+## Examples
+
+Across Turbo visits:
+
+```erb
+<%# In the layout's <head>: Turbo runs each visit in a view transition. %>
+<%= lc_view_transition_meta_tag %>
+<%= lc_card class: "max-w-xs" do %>
+  <%= lc_stack gap: :related do %>
+    <%= lc_heading "Theme switcher", level: 3, size: :subheading, data: { lc_transition_name: "theme-switcher" } %>
+    <%= lc_text "This heading moves into the switcher of the same name on the next page.", size: :small, tone: :muted %>
+    <%= lc_link "Open the theme switcher", "/components/theme" %>
+  <% end %>
+<% end %>
+```
+
+Only the one pressed:
+
+```erb
+<%# Of several elements with one name, only the one pressed moves into the next page. %>
+<%= lc_stack gap: :related, class: "max-w-xs" do %>
+  <% %w[Light Dark System].each do |choice| %>
+    <%= lc_link "Choose #{choice.downcase} on the theme page", "/components/theme", data: { lc_transition_name: "theme-switcher", lc_transition_pressed_only: "" } %>
+  <% end %>
+<% end %>
+```

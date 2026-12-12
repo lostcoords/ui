@@ -21,8 +21,8 @@
   <%= lc_card do %>
     <%= lc_heading "Styling and extension", level: 3, size: :subheading %>
     <div class="flex flex-col gap-content text-small text-muted-foreground">
-    <p>Options give the look: <code>variant:</code>, <code>tone:</code>, <code>size:</code> and the state's ARIA name. <code>class:</code> places the component (width, margin, flex or grid placement), native attributes carry your app's behavior, and the <%= lc_link "theming guide", theming_path %> covers the shared palette and each component's <code>--lc-*</code> variables. Write an <code>lc-*</code> class by hand only on an element no helper renders, such as <code>form.submit</code> under a plain <code>form_with</code>.</p>
-    <p><%= lc_link "API JSON", "/api.json" %> · <%= lc_link "LLM reference", "/llms.txt" %></p>
+    <p>Options give the look: <code>variant:</code>, <code>tone:</code>, <code>size:</code> and the state's ARIA name. <code>class:</code> places the component (width, margin, flex or grid placement), native attributes carry your app's behavior, and the <%= lc_link "theming guide", theming_path(anchor: "styling") %> covers the shared palette and each component's <code>--lc-*</code> variables. Write an <code>lc-*</code> class by hand only on an element no helper renders, such as <code>form.submit</code> under a plain <code>form_with</code>.</p>
+    <p><%= lc_link "This page as Markdown", "/doc/components/#{section.id}.md" %> · <%= lc_link "API JSON", "/api.json" %> · <%= lc_link "llms.txt", "/llms.txt" %></p>
     </div>
   <% end %>
 <% end %>

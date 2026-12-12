@@ -1,0 +1,46 @@
+# Snap sheet
+
+A sheet that stays on a phone's screen over a full-screen view, such as a map's results, and rests at peek, half or full.
+
+Online: https://ui.lostcoords.com/components/snap_sheet
+
+## lc_snap_sheet
+
+```ruby
+lc_snap_sheet(until: :sm, rests: [:peek, :half, :full], snap: nil, handle_attributes: {}, **attributes, &block)
+```
+
+- `handle_attributes:` Attributes for the handle; aria: { label: } names it
+- `rests:` (%i[peek half full], %i[peek full], %i[half full]) The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest
+- `snap:` (:peek, :half, :full) The rest it shows as the page loads; the lowest by default
+- `until:` (:sm, :md, :lg, false) The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width
+
+Events: `lc-snap-sheet:snap`
+
+## Keyboard and ARIA
+
+- `Enter` `Space`: On the handle, steps up through the rests and back to the lowest
+- `<button>`: The handle, named by handle_attributes: { aria: { label: } }
+
+## Examples
+
+Results over a map:
+
+```erb
+<%# The transformed frame holds the sheet's fixed position for this preview, and until: false makes it a sheet at every width; in an app it sits on the screen's bottom edge below until: (sm by default) and is your own panel from there up. Drag it, or press its handle. %>
+<div class="relative h-96 w-full max-w-sm overflow-hidden rounded-3xl bg-muted transform-gpu">
+  <%= lc_snap_sheet id: "my-snap_sheet-sheet", until: false, style: "--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem" do |sheet| %>
+    <div class="flex shrink-0 items-center justify-between gap-related px-inset pb-related">
+      <%= lc_heading "12 cafés nearby", size: :title, level: 3 %>
+      <%= lc_button "Show all", variant: :secondary, size: :sm, data: { action: "lc-snap-sheet#settle", lc_snap_sheet_snap_param: "full" } %>
+    </div>
+    <%= sheet.body class: "px-inset pb-inset" do %>
+      <%= lc_list_group do %>
+        <% [ "Sagyo Cafe Shibuya", "Komorebi Coffee", "Late Desk Ebisu", "Paper Moon Roasters", "Quiet Corner Daikanyama", "Window Seat Harajuku" ].each do |name| %>
+          <%= lc_list_row name, subtitle: "Power outlets, Wi-Fi", icon: "map-pin", href: "##{name.parameterize}" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
+```

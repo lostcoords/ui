@@ -3,6 +3,24 @@ module DocsInstallation
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   ERB
+  CONTROLLERS = <<~JS.strip.freeze
+    // app/javascript/application.js
+    import "@hotwired/turbo-rails"
+    import "controllers"
+    import "lostcoords/ui"
+
+    // app/javascript/controllers/index.js
+    import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
+    import { application } from "controllers/application"
+
+    lazyLoadControllersFrom("controllers", application)
+  JS
+  ONCE = <<~ERB.strip.freeze
+    <%# app/views/layouts/application.html.erb, before </body> %>
+    <%= lc_toast_region %>
+    <%= lc_confirm_dialog %>
+    <%= lc_hotkeys_dialog %>  <%# on pages with keyboard shortcuts %>
+  ERB
   FIRST_COMPONENT = '<%= lc_button "Create project", icon: "plus" %>'.freeze
   ALLOW_BROWSER = <<~RUBY.strip.freeze
     class ApplicationController < ActionController::Base

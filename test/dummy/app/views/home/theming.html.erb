@@ -1,25 +1,43 @@
 <% contents = lc_toc do |toc| %>
+  <%= toc.link "How it is styled", "#styling" %>
   <%= toc.link "Change your colors", "#colors" %>
   <%= toc.link "Choose colors by purpose", "#color-roles" %>
   <%= toc.link "Switch themes", "#dark-mode" %>
   <%= toc.link "Fonts, corners and shadows", "#advanced" %>
   <%= toc.link "Component settings", "#component-settings" %>
+  <%= toc.link "Motion", "#motion" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Theming", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      The default light and dark themes use neutral surfaces and accents, with color available for statuses and avatars. The theme has eleven color roles. After <a href="<%= installation_path %>" class="lc-link">installation</a>, no token file is required.
+      The default light and dark themes use neutral surfaces and accents, with color available for statuses and avatars. The theme has eleven color roles. After <%= lc_link "installation", installation_path %>, no token file is required.
     <% end %>
-  </header>
+  <% end %>
+  <%= lc_section title: "How it is styled", id: "styling", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Every element the kit renders carries an <code>lc-*</code> class, such as <code>lc-button lc-button--secondary</code>, and every part a <code>data-slot</code>. The rules sit in the cascade layer <code>components.lc</code>, below your own component rules and every utility, so a utility you pass wins without <code>!important</code>, and changes only what it sets. The kit needs no Tailwind scan of the gem and no typography plugin for <code>lc_prose</code>.
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Options give the look" do %>A look is <code>variant:</code>, a colour role <code>tone:</code> (the resting one is <code>:default</code>), a scale <code>size:</code>, a corner <code>shape:</code>. A state takes its ARIA name: <code>pressed:</code>, <code>selected:</code>, <code>checked:</code>, <code>current:</code>, <code>busy:</code>. A part's attributes are <code>&lt;part&gt;_attributes:</code>, such as <code>trigger_attributes:</code>, <code>panel_attributes:</code> or <code>input_attributes:</code>. Anything else you pass must be an HTML attribute of the element the helper renders; a keyword no option takes raises, naming the option you meant.<% end %>
+      <%= list.item "class: places it" do %><code>class:</code> lands on the outer element and sets width, margin, and flex or grid placement. A utility that sets a look (a colour, a font size, padding, a radius) fights the options: when none fits, ask the kit for an option rather than override.<% end %>
+      <%= list.item "Variables restyle it" do %>Each component reads <code>--lc-*</code> settings (the table below). Set one with <code>class:</code> or on a wrapper. Don't write properties on <code>.lc-*</code> or <code>[data-slot]</code> selectors, and don't reach into a component's parts with arbitrary variants: those names are for the kit's own rules and change with its markup.<% end %>
+      <%= list.item "Hide it with hidden" do %>Kit controls are <code>inline-flex</code>, which beats the <code>hidden</code> class: pass the <code>hidden</code> attribute. Hiding at a breakpoint (<code>hidden sm:inline-flex</code>) is fine.<% end %>
+      <%= list.item "Helper first" do %>Write a kit class by hand only on an element no helper renders, such as a <code>form.submit</code> under a plain <code>form_with</code> (prefer <code>lc_form_with</code>, whose builder renders kit controls). For your own elements, <code>lc_tw("p-4", extra)</code> merges utility classes, later ones winning.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTheming::STYLING, id: "theme-styling", label: "Look, placement, variables and hiding" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>assert_lc_views</code> checks each of these in your views (see the <%= lc_link "Testing guide", testing_path(anchor: "views") %>).
+    <% end %>
+  <% end %>
   <%= lc_section title: "Change your colors", id: "colors", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       Add overrides after the engine import in <code>app/assets/tailwind/application.css</code>. This example changes actions, links, selected states and keyboard focus to green. Soft backgrounds follow automatically. The default text color on primary buttons is white in light mode and dark in dark mode; set <code>--primary-foreground</code> if your color needs a different contrast.
     <% end %>
     <%= render "showcase/source_code", source: DocsTheming::COLORS, language: :css, id: "theme-colors", label: "Primary color overrides" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Use <code>--background</code> for the page, <code>--muted</code> for cards, <code>--foreground</code> for text and <code>--muted-foreground</code> for hints. Matching utilities include <code>bg-muted</code>, <code>text-muted-foreground</code> and <code>border-border</code>.
+      Use <code>--background</code> for the page, <code>--card</code> for cards (it follows <code>--muted</code> unless you set it), <code>--foreground</code> for text and <code>--muted-foreground</code> for hints. Matching utilities include <code>bg-muted</code>, <code>text-muted-foreground</code> and <code>border-border</code>.
     <% end %>
   <% end %>
   <%= lc_section title: "Choose colors by purpose", id: "color-roles", anchor: true do %>
@@ -41,13 +59,23 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsTheming::SAVE, language: :javascript, id: "theme-save", label: "Save the choice on the server" %>
     <%= lc_text size: :small, tone: :muted do %>
-      For a control of your own, such as a menu item or one button, call <code>setTheme</code>.
+      For a control of your own, such as a menu item or one button, call <code>setTheme</code>. <code>lc_theme_switcher</code>'s variants (a segmented control, a menu, one toggle button, a switch row) are on the <%= lc_link "theme page", component_path(:theme) %>.
     <% end %>
     <%= render "showcase/source_code", source: DocsTheming::OWN_SWITCH, language: :javascript, id: "theme-own-switch", label: "A switch of your own" %>
   <% end %>
+  <%= lc_section title: "Theme assets and server-rendered themes", id: "theme-assets", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      An image only one theme shows, such as a dark logo hidden and lazy in the light theme, carries <code>data-lc-theme-asset="dark"</code> (or <code>"light"</code>). A pointer over a switcher, or focus in one, starts loading it, and a switch into its theme waits until it has decoded, a second at most, so the logo is never blank.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A server that keeps the choice and caches one page for every reader renders it with no script: <code>&lt;html data-theme="system" data-lc-theme-choice="system"&gt;</code>. The kit's dark tokens and the <code>dark:</code> variant answer <code>data-theme="system"</code> on a dark device, so the stylesheet follows the device. Your own dark tokens take the same selector with the <code>lc-dark-tokens</code> variant. A pair of <code>theme-color</code> metas gets the chosen theme's colour, each keeping its own <code>media</code> while the choice is system, or one <code>lc_theme_color_meta_tag</code> takes the page's own background in every theme.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTheming::ASSETS, id: "theme-assets-code", label: "A theme asset, a cached page and the browser's bars" %>
+    <%= render "showcase/source_code", source: DocsTheming::DARK_TOKENS, language: :css, id: "theme-dark-tokens", label: "Your own dark tokens" %>
+  <% end %>
   <%= lc_section title: "Stack surfaces", id: "surfaces", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Both themes take their grays from one 12-step scale, <code>--lc-gray-1</code> to <code>--lc-gray-12</code> (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, text 11 and 12. Reach for a step, such as 7 for a stronger border, rather than mixing a new gray. In dark mode the page is darkest and each raised surface a step lighter; each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow.
+      Both themes take their grays from one 12-step scale, <code>--lc-gray-1</code> to <code>--lc-gray-12</code> (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, text 11 and 12. Reach for a step, such as 7 for a stronger border, rather than mixing a new gray. In dark mode the page is darkest and each raised surface a step lighter; each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow. A surface of yours that holds kit components sets <code>--lc-surface</code> to its own colour, so cutouts (an avatar's ring) and sticky parts match it.
     <% end %>
   <% end %>
   <%= lc_stack do %>
@@ -62,12 +90,12 @@
         <% end %>
         <%= render "showcase/source_code", source: DocsTheming::SHAPE, language: :css, id: "theme-shape", label: "Radius and shadow overrides" %>
         <%= lc_text size: :small, tone: :muted do %>
-          For one component, use <code>class:</code>. See <a href="<%= component_path(:foundations) %>" class="lc-link">Foundations</a> for typography, Japanese text and spacing.
+          For one component, set its <code>--lc-*</code> setting (below). See <%= lc_link "Foundations", component_path(:foundations) %> for typography, Japanese text and spacing.
         <% end %>
       <% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Browse the <a href="<%= component_path(:foundations, anchor: "tokens") %>" class="lc-link">color roles, typography, spacing and appearance settings</a> for defaults, current theme values and page-scoped override names.
+      Browse the <%= lc_link "color roles, typography, spacing and appearance settings", component_path(:foundations, anchor: "tokens") %> for defaults, current theme values and page-scoped override names.
     <% end %>
   <% end %>
   <%= lc_section title: "Component settings", id: "component-settings", anchor: true do %>
@@ -75,6 +103,11 @@
       Each component reads a few <code>--lc-*</code> properties of its own. Set one on the component with <code>class:</code>, such as <code>[--lc-dialog-width:40rem]</code>, or on a wrapper for everything inside it. Names that start <code>--_lc-</code> are the kit's working values: they change without notice, so don't set or read them.
     <% end %>
     <%= render "showcase/token_table", tokens: DocsTheming::SETTINGS, id: "theme-settings-table", caption: "Component settings" %>
+  <% end %>
+  <%= lc_section title: "Motion", id: "motion", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Motion follows the device's reduced-motion setting, and your app's own: <code>&lt;html data-motion="reduced"&gt;</code> stops the kit's movement (<code>motion-safe:</code> and <code>motion-reduce:</code>, the kit's and yours, answer it), and <code>data-motion="none"</code> also sets the kit's timings (<code>--lc-motion-quick</code>, <code>--lc-motion-control</code>, <code>--lc-motion-feedback</code>) to <code>0s</code>. Any other value leaves it to the device, and a device that asks for reduced motion keeps it whatever the app says. Your scripts read both through <code>prefersReducedMotion()</code> from <code>lostcoords/ui/helpers/viewport</code>. A spinner keeps turning everywhere: a still one reads as a page that has hung.
+    <% end %>
   <% end %>
 <% end %>
 <% end %>

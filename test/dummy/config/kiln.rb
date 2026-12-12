@@ -13,6 +13,7 @@ Kiln.pages do
   params :block, blocks
   params :block_preview, blocks
   params :example_changelog, -> { DocsChangelog.pages.map { { page: it } } }
+  params :markdown, -> { DocsMarkdown.files.keys.map { { kind: it.split("/").first, file: it.split("/").last } } }
   params :stress, -> { DocsStress::UNITS.map { { unit: it.id } } }
   skip :lostcoords_ui_emoji_catalog, reason: "the docs export their own copy at /emoji-catalog.html"
 end

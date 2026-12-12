@@ -1,0 +1,38 @@
+# Pagination
+
+Numbered pages of a list, with previous and next, from Pagy or a page and a count.
+
+Online: https://ui.lostcoords.com/components/pagination
+
+## lc_pagination
+
+```ruby
+lc_pagination(pagy = nil, page: nil, pages: nil, url: nil, slots: nil, label: "Pagination", **attributes, &block)
+```
+
+- `label:` Names the navigation
+- `page:` The current page, without a Pagy object
+- `pages:` How many pages there are, without a Pagy object
+- `slots:` (HTML) How many places the numbers and gaps take, as Pagy's slots: (its own, else 7); under 7 there is no first and last page and no gap
+- `url:` A URL with {page} where the number goes, such as projects_path(page: "{page}")
+
+## Examples
+
+Numbered pages:
+
+```erb
+<%= lc_pagination page: 3, pages: 8, url: "?page={page}" %>
+```
+
+In a narrow column:
+
+```erb
+<%= lc_pagination page: 9, pages: 36, url: "?page={page}", label: "Projects", class: "max-w-xs" %>
+```
+
+Many pages, with gaps:
+
+```erb
+<%# With a Pagy object, lc_pagination @pagy reads the page, the count, its slots: and page_url from it. label: tells two lists on a page apart. %>
+<%= lc_pagination(page: 9, pages: 36, label: "Search results") { |page| "?page=#{page}" } %>
+```

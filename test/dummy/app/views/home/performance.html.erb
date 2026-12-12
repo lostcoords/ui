@@ -5,17 +5,17 @@
   <%= toc.link "One listener for many components", "#wiring" %>
   <%= toc.link "Load modules at once", "#modules" %>
   <%= toc.link "How the kit checks itself", "#checks" %>
-  <%= toc.link "Check your app", "#check-your-app" %>
+  <%= toc.link "What the stylesheet check finds", "#check-your-app" %>
   <%= toc.link "Measure your own pages", "#measure" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
-  <header class="lc-stack lc-stack--heading">
+  <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Performance", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
       The kit's components restyle a few elements when something changes and lay the page out once when an overlay opens. Your app's own CSS and scripts can undo that for the whole page. Each rule below says what a pattern costs in Chromium and what to write instead. What makes your own pages fast, from the server's answer to a tap, is in the <%= lc_link "Fast pages guide", fast_pages_path %>.
     <% end %>
-  </header>
+  <% end %>
 
   <%= lc_section title: "Keep restyles small", id: "restyles", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -80,10 +80,10 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::MODULE_PRELOADS, id: "performance-modules", label: "Preloads in the layout" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Put them after the stylesheets. The head's adds the links from a small script, which waits for the stylesheets above it, so the modules don't share the network with the CSS the first paint needs. As plain <code>&lt;link rel="modulepreload"&gt;</code> tags the browser fetches them at once: with the network slowed to a phone's, a docs page painted 650 ms later. This way it paints as early as with no preloads and is ready about half a second sooner. The body's list is data, not a script: Turbo would run a body script again on every visit with the new response's nonce, which a per-request Content Security Policy refuses. The head's script reads the list once the parser has finished, on the first load, and <code>import "lostcoords/ui"</code> after each Turbo visit. It watches nothing while the page parses: a <code>MutationObserver</code> on the document checks every element the parser adds, which cost a phone 25 ms of script on the foundations page. A heavy module a page loads after its first paint on purpose, such as a map's library, takes <code>lc_module_preload_tags "controllers/map_controller", dynamic: true, after: :first_paint</code>, and <code>lc_controller_preload_tags except: %w[map]</code> leaves its controller out of the body's list.
+      Put them after the stylesheets. The head's adds the links from a small script, which waits for the stylesheets above it, so the modules don't share the network with the CSS the first paint needs. As plain <code>&lt;link rel="modulepreload"&gt;</code> tags the browser fetches them at once: with the network slowed to a phone's, a docs page painted 650 ms later. This way it paints as early as with no preloads and is ready about half a second sooner. The body's list is data, not a script: Turbo would run a body script again on every visit with the new response's nonce, which a per-request Content Security Policy refuses. The head's script reads the list once the parser has finished, on the first load, and <code>import "lostcoords/ui"</code> after each Turbo visit. It watches nothing while the page parses: a <code>MutationObserver</code> on the document checks every element the parser adds, which cost a phone 25 ms of script on the foundations page. A heavy module a page loads after its first paint on purpose, such as a map's library, takes <code>lc_module_preload_tags "controllers/map_controller", dynamic: true, after: :first_paint</code>, and <code>lc_controller_preload_tags except: %w[map]</code> leaves its controller out of the body's list. <code>lc_module_preload_tags "application", "admin"</code> takes more entry points, and <code>dynamic: true</code> follows <code>import("…")</code> too. <code>under:</code> names your loader's prefix if it isn't <code>"controllers"</code>, and an app with its own loader passes <code>resolve: -&gt;(identifier) { url }</code>. A module's imports are read once per process and digest. The head's script is <code>data-turbo-eval="false"</code>, so a visit never runs it again under the first response's policy.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      An emoji picker starts closed, so it starts its controller on first use, and so does a search with <code>lazy: true</code>: they render <code>data-lc-lazy-controller</code> rather than <code>data-controller</code>, and <code>import "lostcoords/ui"</code> adds the controller at the first press, focus or change inside one, or at search's shortcut, which works from the first load. The press waits for the controller and then does what it was meant to. <code>lc_controller_preload_tags</code> leaves them out of the page's list, so the emoji page of these docs fetches about 14 KB less gzipped script at load, and asks for each one's modules together as it starts, not one import after another. Until someone uses one, an outlet, a <code>[data-controller~=lc-emoji-picker]</code> selector or <code>getControllerForElementAndIdentifier</code> finds no controller: wait for <code>lc-emoji-picker:connect</code>.
+      A search and an emoji picker start closed, so they start their controllers on first use: <code>import "lostcoords/ui"</code> adds the controller at the first press, focus or change inside one, or at search's shortcut, which works from the first load, and the press then does what it was meant to. <code>lc_controller_preload_tags</code> leaves them out of the page's list, so the emoji page of these docs fetches about 14 KB less gzipped script at load, and asks for each one's modules together as it starts. Code that needs the controller waits for <code>lc-search:connect</code> or <code>lc-emoji-picker:connect</code>.
     <% end %>
   <% end %>
 
@@ -99,19 +99,10 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Check your app", id: "check-your-app", anchor: true do %>
+  <%= lc_section title: "What the stylesheet check finds", id: "check-your-app", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      The kit's stylesheet test ships with the gem. Add it to your app's tests, and it builds <code>app/assets/tailwind/application.css</code> as <code>bin/rails tailwindcss:build</code> does and fails with one line for each rule that makes Chromium restyle the page, with its fix. It leaves out the kit's own layers and Tailwind's preflight. Pass <code>path:</code> to read a stylesheet you have already built.
+      <code>assert_lc_stylesheet</code> holds your app's stylesheet to the same rules as the kit's (see the <%= lc_link "Testing guide", testing_path(anchor: "stylesheet") %>). Each finding, and its fix:
     <% end %>
-    <%= render "showcase/source_code", source: DocsPerformance::CHECK_TEST, language: :ruby, id: "performance-check-test", label: "Stylesheet test" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      <code>bin/rails lostcoords_ui:check_stylesheet</code> prints the same findings and exits with an error when there are any, for a script or a CI step. Set <code>STYLESHEET=app/assets/builds/tailwind.css</code> to read a built stylesheet. A rule that has to stay goes in the allowlist with its reason; the test and the task both read it.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsPerformance::CHECK_ALLOW, language: :ruby, id: "performance-check-allow", label: "Allowed rules" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A script in plain Ruby, such as a <code>bin/house-rules</code> that boots no Rails app, runs the same check with <code>StylesheetCheck.for_app</code>. With no app booted, it builds a copy of <code>application.css</code> whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. <code>allow:</code> then defaults to none.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsPerformance::CHECK_PLAIN_RUBY, language: :ruby, id: "performance-check-plain-ruby", label: "Without Rails" %>
     <%= lc_description_list do |list| %>
       <%= list.item "No key" do %>The last part of the rule names no class, id, attribute or element, so Chromium tries it on every element in every restyle. Write a plain selector list, put a class on the element, or use <code>gap</code> instead of <code>space-*</code> and <code>divide-*</code>.<% end %>
       <%= list.item "A :has() on the root" do %>Chromium checks it again across the page whenever an element it names changes anywhere. Set an attribute on <code>&lt;html&gt;</code> from the script, or keep the argument to a fixed depth, such as <code>html:has(&gt; body &gt; dialog[open])</code>.<% end %>
@@ -122,22 +113,9 @@
       Chromium's own notes explain how it <%= lc_link "matches rules to elements", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-calculation.md" %> and <%= lc_link "decides what a change restyles", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-invalidation.md" %>.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      The kit's work budgets ship with the gem too, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements, then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. <code>assertPage</code> runs them as part of a page's budgets (<%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %>).
+      The work budgets (<%= lc_link "Testing guide", testing_path(anchor: "work") %>) hold your pages to the kit's own: an added element restyles at most 10 elements, a page at rest restyles only what it animates, and an interaction forces no layout.
     <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A forced layout is the kit's when the script that read the layout runs through the kit's modules, and your app's when it runs through any other script of the page. Layouts that only Turbo or Stimulus force count for neither. A failure names the read and what made the work due: an inline style or attribute a script wrote, or a <code>:has()</code> an element matched.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsPerformance::WORK_FAILURE, language: :text, id: "performance-work-failure", label: "A failure" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      With Playwright Test, import the module from the installed gem. It imports nothing itself and uses only the page you give it.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsPerformance::WORK_PLAYWRIGHT, language: :javascript, id: "performance-work-playwright", label: "Work budgets in Playwright" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      With Capybara and <code>capybara-playwright-driver</code>, include the Ruby assertions, which run the same checks. In WebKit or Firefox they skip the test, so keep budgets in tests of their own. Selenium can't read Chromium's trace. If your system tests use Selenium, put the budgets in a Playwright suite.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsPerformance::WORK_CAPYBARA, language: :ruby, id: "performance-work-capybara", label: "Work budgets in a system test" %>
   <% end %>
-
   <%= lc_section title: "Measure your own pages", id: "measure", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       Measure a production build, on a phone or with the CPU slowed four times in Chrome's DevTools. In the Performance panel, a Recalculate Style event lists the elements it affected, and a layout a script forced is marked as a forced reflow with the line that caused it. Time the interactions people use, such as opening a menu, going Back or filtering a list, as well as the first load. To count controllers, run <code>document.querySelectorAll("[data-controller]").length</code> on a long page.

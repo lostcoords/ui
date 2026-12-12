@@ -93,11 +93,11 @@ class HomeTest < ActionDispatch::IntegrationTest
     end
     assert_equal KitTokens.names.map(&:to_s), reference.fetch("tokens").map(&:to_s)
 
-    get "/llms.txt"
+    get "/llms-full.txt"
 
     assert_response :success
     assert_equal "text/plain", response.media_type
-    KitComponents.all.each { |component| assert_includes response.body, component.signature }
+    KitComponents.all.each { |component| assert_includes response.body, component.signature if Showcase.owner(component.name) }
   end
 
   test "api.json describes each helper's options, removed options and element as plain, sorted data" do
@@ -157,16 +157,11 @@ class HomeTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "--syntax-"
   end
 
-  test "the old tokens URL serves the theming guide" do
-    get "/theming.html"
+  test "the old tokens URL moved to the theming guide" do
+    get "/tokens"
 
-    assert_response :success
-    guide = response.body
-
-    get "/tokens.html"
-
-    assert_response :success
-    assert_equal guide, response.body
+    assert_redirected_to "/theming"
+    assert_response :moved_permanently
   end
 
   test "theme colors and other style settings stay visible in separate groups" do

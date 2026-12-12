@@ -5,7 +5,7 @@ require "rake"
 # The Fast pages, Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
 # runs against the kit. A view sample renders with stand-ins for the app's models and routes.
 class GuidesTest < ActionDispatch::IntegrationTest
-  GUIDES = { "/fast-pages" => "Fast pages", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo", "/testing" => "Testing your app" }.freeze
+  GUIDES = { "/fast-pages" => "Fast pages", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo and Stimulus", "/testing" => "Testing your app" }.freeze
 
   # The app's models, as each sample uses them.
   def self.model(name, *attributes, &block)
@@ -26,14 +26,15 @@ class GuidesTest < ActionDispatch::IntegrationTest
   User = model("User", :name, :avatar, :remove_avatar)
   Comment = model("Comment", :body)
   Note = model("Note", :id, :title, :archived) { def archived? = archived; def persisted? = true }
-  Expense = model("Expense", :id) { def persisted? = true }
+  Expense = model("Expense", :id, :title) { def persisted? = true }
+  Project = model("Project", :name, :currency)
   Member = Data.define(:id, :name)
   Pagy = Data.define(:page, :next) { def page_url(_) = "/places?page=#{self.next}" }
 
   ROUTES = %i[
     posts_path settings_path places_path archive_note_path signups_path visits_path search_cafes_path reviews_path users_path
     schedule_path comments_path expense_restoration_path edit_settings_path activity_path build_path queue_path project_path
-    rails_direct_uploads_url
+    rails_direct_uploads_url import_path projects_path
   ].freeze
 
   test "each guide renders, linked from the sidebar, with a section for each entry in its contents" do
@@ -60,10 +61,15 @@ class GuidesTest < ActionDispatch::IntegrationTest
     end
 
     get "/llms.txt"
-    GUIDES.each { |path, title| assert_includes response.body, "#{title}: #{Kiln.config.url}#{path}" }
+    GUIDES.each { |path, title| assert_includes response.body, "[#{title}](doc/guides/#{path.delete_prefix("/")}.md)" }
   end
 
   test "the forms guide's views render the kit's controls" do
+    Object.const_set(:Currency, Module.new { def self.codes = %w[JPY EUR] })
+    builder = sample(DocsForms::BUILDER, project: Project.new)
+    assert_select_in builder, "form [data-slot=field] select[name='project[currency]']"
+    assert_select_in builder, "form input[type=submit].lc-button--primary, form button[type=submit].lc-button--primary"
+    Object.send(:remove_const, :Currency)
     assert_select_in sample(DocsForms::VALIDATE_FORM, project: DocsProject.invalid_example), "form[data-lc-validate] [data-slot=error-summary] a[href='#docs_project_name']"
     assert_select_in sample(DocsForms::UNSAVED, post: Post.new), "form[data-lc-warn-unsaved='Leave without saving your post?'][data-lc-draft] textarea[name='post[body]']"
     assert_select_in sample(DocsForms::AUTO_SUBMIT, settings: Settings.new), "form[data-lc-autosubmit][action='/settings_path'] input[type=checkbox][name='settings[weekly_digest]']"
@@ -106,7 +112,11 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
   test "the turbo guide's views render" do
     assert_select_in sample(DocsTurbo::LAYOUT), "head meta[name=turbo-refresh-method][content=morph] ~ meta[name=view-transition]"
-    assert_select_in sample(DocsTurbo::DIALOG_FRAME), "turbo-frame#modal dialog#settings"
+    assert_select_in sample(DocsTurbo::DIALOG_FRAME, frame: "modal"), "turbo-frame#modal dialog#settings[data-lc-sheet-open-value=true]"
+    assert_select_in sample(DocsTurbo::LAYOUT), "body turbo-frame#modal ~ #lc-hotkeys"
+    assert_select_in sample(DocsTurbo::OPENERS, expenses: [ Expense.new(id: 1) ]), "[data-lc-menu] [aria-controls=expense-actions]"
+    assert_select_in sample(DocsTurbo::OPENERS, expenses: []), "button[data-lc-dialog-open=invite]"
+    assert_select_in sample(DocsTurbo::POLL_UNTIL, import: Data.define(:status) { def finished? = false }.new("Running")), "turbo-frame#import p[data-lc-poll='5s']"
     assert_select_in sample(DocsTurbo::CACHE, locals: { notice: "Saved" }), "div[data-turbo-temporary]", text: "Saved"
     assert_select_in sample(DocsTurbo::LAZY, activities: []), "turbo-frame#activity.lc-lazy-frame[src='/activity_path'][loading=lazy]"
     assert_select_in sample(DocsTurbo::INFINITE, pagy: Pagy.new(1, 2), places: []), "[data-slot=infinite-scroll-next]"

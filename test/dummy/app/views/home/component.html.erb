@@ -19,20 +19,20 @@
   <%= toc.link "API reference", "#api" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components" do %>
-<div class="lc-stack lc-stack--section">
-  <header class="lc-stack lc-stack--heading">
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
     <div class="flex items-center justify-between gap-4">
       <%= lc_breadcrumb [ [ "Components", "/" ], @section.title ] %>
       <%= lc_pager **pages, label: "Previous and next component", variant: :icons %>
     </div>
     <%= lc_heading @section.title, level: 1, size: :title %>
-    <p class="lc-text lc-text--muted text-pretty"><%= Showcase.description(@section.id) %></p>
-  </header>
+    <%= lc_text tone: :muted, class: "text-pretty" do %><%= Showcase.description(@section.id) %><% end %>
+  <% end %>
   <%= render "showcase/foundations" if @section.id == :foundations %>
   <%= render "showcase/motion" if @section.id == :foundations %>
   <%= render "showcase/copy_button" if @section.id == :copy_button %>
   <%= lc_section title: "Usage", id: "usage", anchor: true do %>
-    <p class="lc-text lc-text--small lc-text--muted text-pretty">After the <a href="<%= installation_path %>" class="lc-link">one-time setup</a>, call the helper directly from ERB. No component import is needed.</p>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>After the <%= lc_link "one-time setup", installation_path %>, call the helper directly from ERB. No component import is needed.<% end %>
     <%= render "showcase/source_code", source: showcase_source(@section.examples.first, id: "my-component"), id: "usage-code", label: "#{@section.title} usage" %>
   <% end %>
   <%= lc_section title: "Examples", id: "examples", anchor: true do %>
@@ -45,5 +45,5 @@
   <%= render "showcase/accessibility", components: accessible if accessible.any? %>
   <%= render "showcase/api", section: @section %>
   <%= lc_pager **pages, label: "Previous and next component, end of page" %>
-</div>
+<% end %>
 <% end %>

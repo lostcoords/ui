@@ -1,0 +1,60 @@
+# Avatar
+
+Initials or an image representing a person.
+
+Online: https://ui.lostcoords.com/components/avatar
+
+## lc_avatar
+
+```ruby
+lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: false, as: :span, image_attributes: {}, **attributes, &block)
+```
+
+- `as:` (:span, :button) button makes the avatar the control, such as a picker's trigger; it needs a name
+- `color:` A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color
+- `image_attributes:` Attributes for the photo, such as loading: "lazy"
+- `initials:` Sets the initials, which otherwise come from the name
+- `ring:` A ring inside the avatar's own footprint, for the current person
+- `size:` (:xs, :sm, :md, :lg, :xl, "2xl", HTML) A name, or any step of the spacing scale (7); it sets --lc-avatar-size
+- `src:` A photo laid over the initials, which show while it loads and if it fails
+
+## lc_avatar_stack
+
+```ruby
+lc_avatar_stack(size: :md, overlap: :md, label: nil, row_attributes: {}, **attributes, &block)
+```
+
+- `label:` Names the group ("Alex, Sam and Jamie")
+- `overlap:` (:md, :sm) sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text
+- `row_attributes:` Attributes for the inner row that overlaps the avatars, such as a controller target
+- `size:` (:xs, :sm, :md, :lg, HTML) Pins its avatars to one size: a name or any step of the spacing scale
+
+## lc_avatar_badge
+
+```ruby
+lc_avatar_badge(icon, label: nil, as: :span, size: nil, **attributes)
+```
+
+- `as:` (:span, :button, :label) span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus
+- `label:` Names it; a control needs one, and a mark without one is hidden
+- `size:` (:sm, :md) sm for a mark, md for a control
+
+## Examples
+
+Initials and images:
+
+```erb
+<%= lc_avatar "Alex Lee" %>
+<%= lc_avatar "Sam Kim", size: :lg, ring: true %>
+<%= lc_avatar "山田 太郎" %>
+<%= lc_avatar "Morgan Kim", color: "#2f6fd6" %>
+<%= lc_avatar "Jamie Rivera", initials: "🦊" %>
+```
+
+Sizes:
+
+```erb
+<% [ :xs, :sm, 7, :md, 11, :lg, :xl, :"2xl" ].each do |size| %>
+  <%= lc_avatar "Alex Lee", size: size %>
+<% end %>
+```
