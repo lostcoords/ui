@@ -56,6 +56,18 @@ class WorkAssertionsTest < Minitest::Test
     assert_match(/a list item with classes in main restyled \d+ elements, over the budget of 10: <main id='main'>.*: Affected by :has\(\)/, failure.message)
   end
 
+  def test_a_large_first_element_in_main_hidden_and_shown_is_within_the_budget
+    visit "components/menu"
+    @page.evaluate(<<~JS)
+      () => {
+        const large = document.createElement("section")
+        large.innerHTML = "<p>Probe</p>".repeat(60)
+        document.querySelector("main").prepend(large)
+      }
+    JS
+    assert_lc_page_work(playwright: @page)
+  end
+
   def test_a_layout_the_app_forces_fails_naming_its_read_and_the_write_before_it
     visit "components/menu"
     with_app_module

@@ -107,10 +107,12 @@ module Lostcoords::Ui
           lc_wait_for_frames(playwright, 2)
           begin
             WorkPage::PROBES.each do |name, probe|
-              work = lc_trace_work(app:, playwright:) { playwright.evaluate(probe) }
+              own = 0
+              work = lc_trace_work(app:, playwright:) { own = playwright.evaluate(probe) || 0 }
               largest = work.restyles.select(&:forced).max_by(&:elements)
-              if largest && largest.elements > new_node
-                problems << "#{name} restyled #{largest.elements} elements, over the budget of #{new_node}#{WorkPage.because(largest.causes)}"
+              if largest && largest.elements - own > new_node
+                problems << "#{name} restyled #{largest.elements - own} elements#{" past its own #{own}" if own.positive?}, " \
+                  "over the budget of #{new_node}#{WorkPage.because(largest.causes)}"
               end
             end
           ensure
@@ -143,7 +145,9 @@ module Lostcoords::Ui
       MOVED = /\ANode was (?:inserted into|removed from) tree\z|\A(?:Added to|Removed from) layout\z/
 
       # Each adds its node to the page's <main> (or <body>), reads a style from it (the restyle
-      # that counts) and takes it away again.
+      # that counts) and takes it away again. One that changes a node already on the page returns
+      # the elements that node holds, itself among them, which its restyle reaches by right: only
+      # what it reaches past them counts.
       PROBES = {
         "an empty div in main" => <<~JS,
           () => {
@@ -171,6 +175,7 @@ module Lostcoords::Ui
             getComputedStyle(node).color
             node.hidden = !node.hidden
             getComputedStyle(node).color
+            return node.getElementsByTagName("*").length + 1
           }
         JS
         "an empty div at the end of the body" => <<~JS,

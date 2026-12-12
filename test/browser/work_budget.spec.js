@@ -55,6 +55,30 @@ test("an app's rule that restyles past an added node fails, naming the :has() it
   )
 })
 
+// wariwari #35: the probe that hides and shows main's first element restyles all of that element;
+// only what it reaches past it counts.
+const prependLarge = (page) =>
+  page.evaluate(() => {
+    const large = document.createElement("section")
+    large.innerHTML = "<p>Probe</p>".repeat(60)
+    document.querySelector("main").prepend(large)
+  })
+
+test("a large first element in main, hidden and shown, is within the budget", async ({ page }) => {
+  await visit(page, "components/menu")
+  await prependLarge(page)
+  await assertPageWork(page)
+})
+
+test("an app's rule that restyles past an element hidden and shown fails", async ({ page }) => {
+  await visit(page, "components/menu")
+  await prependLarge(page)
+  await page.addStyleTag({ content: "main:has(> [hidden]) { --probe: 1; }" })
+  await expect(assertPageWork(page)).rejects.toThrow(
+    /an element in main hidden and shown restyled \d+ elements past its own \d+, over the budget of 10: <main id='main'>.*: Affected by :has\(\)/,
+  )
+})
+
 test("a layout the app forces fails, naming its read and the write before it", async ({ page }) => {
   await visit(page, "components/menu")
   await withAppModule(page)
