@@ -43,6 +43,10 @@ They apply to the kit's examples too.
   the CHANGELOG and the jj log keep the history, and what it left undone moves to LCUI.
 - Each workstream runs in its own jj workspace (`../lostcoords-ui-bNN-<name>`) on `main`, touches
   its own files and lands on `main` alone. Tick its item in the plan when it lands.
+- A workstream runs only the checks that prove its change: the Ruby tests it touched, `bin/lint`,
+  `bin/size-budget`, `bin/contract-check` and the Chromium specs for what it changed (another
+  engine only for an engine-specific fix). The full `bin/test` and the three-engine browser run
+  happen once, at integration, after every workstream is on `main`.
 - A workstream that breaks an app adds its "find X → replace with Y" upgrade lines, with the app
   hits, to the plan's upgrade section. The CHANGELOG's Upgrade checklist is built from them.
 
