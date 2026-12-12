@@ -312,13 +312,13 @@ test.describe("a plain list with an item that doesn't drag", () => {
     await visit(page, "components/reorder")
   })
 
-  test("draws no list group, gives the fixed item no handle and the form its attributes", async ({
+  test("draws no list group, shows the fixed item no handle and gives the form its attributes", async ({
     page,
   }) => {
     const list = languages(page)
     await expect(list.locator(".lc-list-group, [data-slot=list-row]")).toHaveCount(0)
-    await expect(list.locator("[data-slot=reorder-handle]")).toHaveCount(2)
-    await expect(handle(list, "German")).toHaveCount(0)
+    await expect(list.locator("[data-slot=reorder-handle]:visible")).toHaveCount(2)
+    await expect(handle(list, "German")).toBeHidden()
     await expect(list.locator("form[data-slot=reorder-form]")).toHaveAttribute(
       "data-turbo-frame",
       "_top",
@@ -334,5 +334,26 @@ test.describe("a plain list with an item that doesn't drag", () => {
     await page.keyboard.press("Space")
     expect(await values(list)).toEqual(["fr", "en", "de"])
     await expect(list.locator("[data-slot=reorder-item][data-grabbed]")).toHaveCount(0)
+  })
+
+  test("data-fixed on an item, set or removed by a script, takes its handle away or gives it back", async ({
+    page,
+  }) => {
+    const list = languages(page)
+    const item = (name) => list.locator("[data-slot=reorder-item]", { hasText: name })
+    // English holds the Tab stop; fixed, it hands it to the next handle that moves.
+    await item("English").evaluate((li) => li.setAttribute("data-fixed", ""))
+    await expect(handle(list, "English")).toBeHidden()
+    await expect(handle(list, "French")).toHaveAttribute("tabindex", "0")
+
+    await item("German").evaluate((li) => li.removeAttribute("data-fixed"))
+    await expect(handle(list, "German")).toBeVisible()
+    await handle(list, "French").focus()
+    await page.keyboard.press("ArrowDown")
+    await expect(handle(list, "German")).toBeFocused()
+    await page.keyboard.press("Space")
+    await page.keyboard.press("ArrowUp")
+    await page.keyboard.press("Space")
+    expect(await values(list)).toEqual(["en", "de", "fr"])
   })
 })

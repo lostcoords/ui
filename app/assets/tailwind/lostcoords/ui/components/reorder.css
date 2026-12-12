@@ -57,8 +57,10 @@
       box-shadow: var(--lc-shadow);
     }
 
-    /* An item with no handle: the chip pads its start as it does its end. */
-    & [data-slot="reorder-chip"]:not(:has([data-slot="reorder-handle"])) { padding-inline-start: --spacing(3); }
+    /* An item that doesn't move (data-fixed) has no handle showing: the chip pads its start as it does its end. */
+    & [data-slot="reorder-item"][data-fixed] [data-slot="reorder-handle"] { display: none; }
+    & [data-slot="reorder-chip"]:not(:has([data-slot="reorder-handle"])),
+    & [data-slot="reorder-item"][data-fixed] > [data-slot="reorder-chip"] { padding-inline-start: --spacing(3); }
 
     /* variant: :plain has no group panel, so the held item is the one that lifts. */
     &.lc-reorder--plain [data-slot="reorder-item"][data-grabbed] {

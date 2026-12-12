@@ -76,15 +76,15 @@ module Lostcoords::Ui
       assert_equal 3, root.css("[data-slot=reorder-handle]").size
     end
 
-    test "draggable: false is an item with no handle, and the first handle left is the Tab stop" do
+    test "draggable: false is an item marked data-fixed, its handle hidden by the kit's CSS, and the first handle is the Tab stop" do
       root = fragment(view.lc_reorder(id: "m", label: "M", name: "ids[]") do |list|
         view.safe_join([ list.item("Fixed", value: 1, draggable: false), list.item("Free", value: 2), list.item("Free too", value: 3) ])
       end)
 
-      assert_equal [ 0, 2 ], root.css("li").map { |item| item.css("[data-slot=reorder-handle]").size }.then { |counts| [ counts.first, counts.sum ] }
-      assert_equal %w[0 -1], root.css("[data-slot=reorder-handle]").map { |handle| handle["tabindex"] }
+      assert_equal [ true, nil, nil ], root.css("li").map { |item| item["data-fixed"] ? true : nil }
+      assert_equal [ 1, 3 ], root.css("li").map { |item| item.css("[data-slot=reorder-handle]").size }.then { |counts| [ counts.first, counts.sum ] }
       assert_equal %w[1 2 3], root.css("input[data-slot=reorder-value]").map { |input| input["value"] }
-      assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X") { |list| list.item("A", value: 1, draggable: false) { list.handle } } }
+      assert fragment(view.lc_reorder(id: "x", label: "X") { |list| list.item("A", value: 1, draggable: false) { list.handle } }).at_css("li[data-fixed] [data-slot=reorder-handle]")
     end
 
     test "an item whose block places list.handle is the caller's own row, which can hold a form" do

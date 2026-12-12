@@ -445,7 +445,7 @@ module Lostcoords::Ui
       def item(title, **options, &block)
         Lostcoords::Ui::Reorder.parse(options, :item) => [ { value:, subtitle:, icon:, draggable: }, attributes ]
         view.send(:lc_label!, title, :title)
-        @title, @placed, @draggable = title, false, draggable
+        @title, @placed = title, false
         content = view.capture(&block) if block
         @items << Item.new(title, value, subtitle, icon, draggable, content, @placed, attributes)
         nil
@@ -456,8 +456,6 @@ module Lostcoords::Ui
       # The item's handle, where a row of the caller's own puts it: call it inside list.item's block.
       def handle(**attributes)
         raise ArgumentError, "list.handle goes inside a list.item block, once" if @title.nil? || @placed
-        raise ArgumentError, "list.handle: the item #{@title.inspect} has draggable: false, so it has no handle" unless @draggable
-
         @placed = true
         handle_for(@title, attributes)
       end

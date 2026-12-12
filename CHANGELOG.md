@@ -302,6 +302,9 @@ found. A breaking release: each renamed option raises with its replacement.
   what the kit doesn't do and a comparison with SWR, TanStack Query and htmx, each rule with its source. The Requests guide's
   failure, offline, Retry and save-once sections moved there (`/requests#failures`, `#offline`, `#retry` and `#idempotency` are
   now `/errors#failures`, `#retry` and `#idempotency`). The AGENTS block gains a line: a write never retries by itself.
+- `lc_reorder` `draggable: false` renders the item `data-fixed` with its handle hidden, in place of
+  no handle at all: a script that removes `data-fixed` lets the item move (a language switched
+  on) and one that sets it stops it, and the Tab stop follows.
 - `assert_lc_views` checks the form builder's controls (`f.select`, `f.choice`, `f.text_field` with
   `icon:` and the like, `form.field as:`) for a Stimulus target or action in `data:` that lands on
   the wrapper (`wrapped_data`), and an `@theme` block for a variable restated at the kit's value

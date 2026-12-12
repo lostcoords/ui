@@ -20,7 +20,7 @@ module Lostcoords::Ui
     argument :title, "The item's main line, which names its handle and the announcements", only: :item
     argument :block, "Content that trails the title, before the handle; or, with list.handle inside it, the whole row, the handle where it puts it", only: :item
     option :value, "The item's hidden field's value, such as its record's id", only: :item, required: true
-    option :draggable, "false makes an item with no handle: it stays in the list and its field is sent, but it can't be dragged or picked up; the others can move past it", [ true, false ], only: :item, default: true
+    option :draggable, "false makes an item that can't be dragged or picked up for now: it stays in the list and its field is sent, and the others can move past it. It renders data-fixed and its handle hidden; your script removes data-fixed to let it move (a language switched on) and sets it to stop it again", [ true, false ], only: :item, default: true
     option :subtitle, "As on lc_list_row", only: :item
     option :icon, "As on lc_list_row", only: :item
     key %w[ArrowUp ArrowDown], "Moves to the previous or next handle; with a row picked up, moves the row up or down"
@@ -73,7 +73,7 @@ module Lostcoords::Ui
       plain = variant == :plain
       items = list.items.map do |item|
         value = (hidden_field_tag(name, item.value, id: nil, form: form, data: { slot: "reorder-value" }) if name)
-        tag.li(lc_reorder_row(list, item, horizontal, plain, value), **lc_attributes({ data: { slot: "reorder-item", lc_reorder_target: "item", lc_reorder_title: item.title } }, item.attributes))
+        tag.li(lc_reorder_row(list, item, horizontal, plain, value), **lc_attributes({ data: { slot: "reorder-item", lc_reorder_target: "item", lc_reorder_title: item.title, fixed: (true unless item.draggable) } }, item.attributes))
       end
       root = { id: id, class: lc_class("lc-reorder", (:horizontal if horizontal), (:plain if plain)),
         data: { slot: "reorder", controller: "lc-reorder", lc_reorder_submit_value: (true if submit || url), lc_reorder_orientation_value: (orientation if horizontal), **messages } }
@@ -102,7 +102,7 @@ module Lostcoords::Ui
           return safe_join([ content, value ].compact)
         end
 
-        handle = list.handle_for(item.title) if item.draggable
+        handle = list.handle_for(item.title)
         if horizontal
           chip = tag.div(safe_join([ handle, tag.span(item.title, data: { slot: "list-item-title" }), item.content ].compact), data: { slot: "reorder-chip" })
           return safe_join([ chip, value ].compact)

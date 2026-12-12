@@ -41,26 +41,45 @@ export default class extends Controller {
 
   connect() {
     this.releases = this.handleTargets.map((handle) => keepThroughMorph(handle, ["tabindex"]))
+    // An item gets data-fixed or loses it as the page's script decides: the Tab stop follows.
+    this.watch = new MutationObserver(() => this.tabStop())
+    this.watch.observe(this.element, {
+      attributes: true,
+      attributeFilter: ["data-fixed"],
+      subtree: true,
+    })
+    this.tabStop()
   }
 
   disconnect() {
+    this.watch.disconnect()
     this.stopDrag()
     for (const release of this.releases) release()
+  }
+
+  // The handles of items that may move; one of them is the list's Tab stop.
+  get handles() {
+    return this.handleTargets.filter((handle) => !handle.closest(ITEM)?.hasAttribute("data-fixed"))
+  }
+
+  tabStop() {
+    const handles = this.handles
+    if (handles.length && !handles.some((handle) => handle.getAttribute("tabindex") === "0"))
+      rove(this.handleTargets, handles[0])
   }
 
   // ── Keyboard ─────────────────────────────────────────────────────────────
 
   key(event) {
     const handle = event.target.closest?.(HANDLE)
-    if (!handle || event.target !== handle || this.drag || !this.handleTargets.includes(handle))
-      return
+    if (!handle || event.target !== handle || this.drag || !this.handles.includes(handle)) return
     const held = this.held
     if (!held) {
       if (event.key === " " || event.key === "Enter") {
         event.preventDefault()
         this.pick(handle)
       } else {
-        const next = navigate(event, this.handleTargets, {
+        const next = navigate(event, this.handles, {
           orientation: this.across ? "horizontal" : "vertical",
           wrap: false,
         })
@@ -137,7 +156,7 @@ export default class extends Controller {
   grab(event) {
     const handle = event.target.closest?.(HANDLE)
     if (!handle || this.held || this.drag || !event.isPrimary || event.button !== 0) return
-    if (!this.handleTargets.includes(handle)) return
+    if (!this.handles.includes(handle)) return
     // No text selection, and no focus ring on the handle from a press.
     event.preventDefault()
     try {
