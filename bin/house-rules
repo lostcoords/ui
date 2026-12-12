@@ -421,9 +421,9 @@ end
 # host.keep, host.visit), so a host other than Turbo can carry them. `turbo:` and `Turbo.` stay in
 # helpers/hosts/ (Turbo's adapter and the Turbo half of each module that has one) and in the modules
 # that are Turbo's own: a feature with no counterpart elsewhere. Controllers still listening to Turbo
-# are listed until their conversion (B7, B9) moves them to lc:leave and lc:arrive.
+# are listed until their conversion (B9) moves them to lc:leave and lc:arrive.
 TURBO_OWN = %r{\Apackages/ui/js/helpers/(?:hosts/.*|poll|lazy_frame|stream_sync|validate|view_transition|modal_prefetch|module_preload)\.js\z}
-TURBO_PENDING = %r{\Apackages/ui/js/controllers/lc_(?:toast_region|snap_sheet)_controller\.js\z}
+TURBO_PENDING = %r{\Apackages/ui/js/controllers/lc_snap_sheet_controller\.js\z}
 TURBO_REFERENCE = /\bturbo:|\bTurbo\./
 def turbo_reference_violations(files)
   files.grep(%r{\Apackages/ui/js/.*\.js\z}).reject { |path| path.match?(TURBO_OWN) || path.match?(TURBO_PENDING) }.flat_map do |path|

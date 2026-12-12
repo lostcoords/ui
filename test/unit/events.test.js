@@ -160,7 +160,16 @@ function sitesOf(name) {
   return sites
 }
 
+// Events an app or a server sends and the kit only hears: no source dispatches them, one listens.
+const HEARD = ["lc:toast"]
+
 for (const [name, event] of Object.entries(declared)) {
+  if (HEARD.includes(name)) {
+    test(`${name}: the kit listens for it`, () => {
+      assert.ok(Object.values(sources).some((text) => text.includes(`addEventListener("${name}"`)))
+    })
+    continue
+  }
   test(`${name}: its detail keys, bubbling and cancelling are the declared ones`, () => {
     const sites = sitesOf(name)
     assert.ok(sites.length > 0, `no source dispatches ${name}`)

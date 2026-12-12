@@ -6,6 +6,7 @@ import { preloadModules } from "lostcoords/ui/helpers/module_preload"
 import { markPlatform } from "lostcoords/ui/helpers/platform"
 import { delegateRequests } from "lostcoords/ui/helpers/requests"
 import { guardRootLanguage } from "lostcoords/ui/helpers/root_language"
+import { showToast } from "lostcoords/ui/helpers/toast"
 
 export { started } from "lostcoords/ui/helpers/features"
 
@@ -26,5 +27,7 @@ guardDisabled()
 delegateCopy()
 guardRootLanguage()
 delegateRequests()
+// A toast from a script, or from a server's HX-Trigger: lc:toast on the document.
+document.addEventListener("lc:toast", ({ detail }) => showToast(detail))
 markPlatform()
 startFeatures()

@@ -1,0 +1,93 @@
+# toast: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: toast
+classes:
+- lc-toast
+- lc-toast--destructive
+- lc-toast--primary
+- lc-toast--success
+- lc-toast--warning
+slots:
+- toast
+- toast-action
+- toast-close
+- toast-message
+- toast-undo
+attributes:
+- data-lc-toast-announced
+- data-lc-toast-hint
+- data-lc-toast-hold
+- data-lc-toast-remaining
+- data-lc-toast-timeout
+controllers:
+- lc-toast
+elements:
+- tags:
+  - div
+arguments:
+- name: message
+  doc: What it says; or pass a block
+options:
+- name: tone
+  doc: Its colour role and icon, as on lc_alert; success for an action that went through
+  values:
+  - default
+  - primary
+  - success
+  - warning
+  - destructive
+- name: timeout
+  doc: Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until
+    closed) when destructive
+- name: dismissible
+  doc: Adds a close button, which a toast that stays always has
+- name: undo
+  doc: 'A path that reverses the action: an Undo button after the message submits
+    to it through Turbo. The toast stays 10 seconds and closes only by its buttons'
+- name: after_refresh
+  doc: 'Holds the toast in a template until the page refresh the same response asks
+    for renders (or 2 seconds, if none comes), so it lands with the change it names;
+    it keeps its place through that refresh''s morph. Give it an id: to choose the
+    one it is kept by'
+  flag: true
+- name: undo_method
+  doc: The HTTP method of the undo request
+  values:
+  - post
+  - patch
+  - put
+  - delete
+- name: undo_params
+  doc: 'Parameters the undo request sends, as button_to''s params: (a list becomes
+    name[] fields, such as ids: [3, 4])'
+events:
+- name: lc-request:failed
+  doc: A request failed; cancel it to show no toast
+  detail:
+    kind: server, network, timeout, session, too_large, throttled, unavailable or
+      page
+    status: The HTTP status, or null
+    url: The request's address
+    retry: A function that sends it again, or null
+    retryAfter: Seconds to wait, or null
+    attempts: How many were sent, or null
+    form: The form that sent it, or null
+  cancelable: true
+- name: lc:toast
+  doc: 'Shows a toast in the page''s region, on the document, from a script or a server''s
+    HX-Trigger header; with no region it does nothing. Text only: the message is never
+    HTML, and the detail has no target key'
+  detail:
+    message: What it says
+    tone: default, primary, success, warning or destructive; default when absent
+    timeout: Milliseconds it stays; by default 5 to 10 seconds by its length, and
+      0 (until closed) when destructive
+  bubbles: false
+- name: lc-toast-region:toggle
+  doc: A toast region opened or emptied
+  detail:
+    open: Whether a toast is showing or held
+  bubbles: false
+aria:
+- name: aria-live
+  doc: 'Its text is read out through the region''s live regions as it appears: politely,
+    or assertively for a destructive toast. Its clock stops while it has focus'

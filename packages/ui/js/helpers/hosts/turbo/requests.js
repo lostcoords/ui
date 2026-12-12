@@ -10,8 +10,8 @@ import {
   restorers,
   retryAfterOf,
   retryTargets,
-  TEMPLATE,
 } from "lostcoords/ui/helpers/requests"
+import { BASES } from "lostcoords/ui/helpers/toast"
 
 // Turbo's half of requests; the core is helpers/requests.
 // The kit's half of every Turbo request, through listeners on the document. `import "lostcoords/ui"`
@@ -521,16 +521,16 @@ function failed(request, detail) {
   reportRequestFailure(request.target, { ...detail, retry })
 }
 
-// A stream that updates the region (a flash toast in its place) replaces the template the failure
-// toasts come from, which has to stay a child of the region: it is put back.
+// A stream that updates the region (a flash toast in its place) replaces the template the toasts
+// come from, which has to stay a child of the region: it is put back.
 function keepTemplate(event) {
-  const template = document.querySelector(TEMPLATE)
-  if (!template) return
-  const region = template.parentElement
+  const kept = [...document.querySelectorAll(BASES)].map((t) => [t, t.parentElement])
+  if (kept.length === 0) return
   const render = event.detail.render
   event.detail.render = async (stream) => {
     await render(stream)
-    if (!template.isConnected && region.isConnected) region.prepend(template)
+    for (const [template, region] of kept)
+      if (!template.isConnected && region.isConnected) region.prepend(template)
   }
 }
 

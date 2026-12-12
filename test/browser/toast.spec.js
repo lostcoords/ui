@@ -29,7 +29,7 @@ test.describe("toast layer", () => {
   const toastOverModal = async (page) => {
     await page.evaluate(() => {
       const template = document.getElementById("example-1-toast")
-      template.content.firstElementChild.dataset.lcToastTimeoutValue = "0"
+      template.content.firstElementChild.dataset.lcToastTimeout = "0"
       const region = document.getElementById("example-1-toasts")
       const dialog = document.createElement("dialog")
       dialog.id = "layers-cover"
@@ -103,7 +103,11 @@ test.describe("toast layer", () => {
     await toastOverModal(page)
     await dropModal(page)
     await expect.poll(() => regionState(page)).toMatchObject({ insideModal: false, toasts: 1 })
-    expect(await region(page).evaluate((region) => region.childElementCount)).toBe(1)
+    expect(
+      await region(page).evaluate(
+        (region) => region.querySelectorAll(":scope > :not(template)").length,
+      ),
+    ).toBe(1)
   })
 
   // The dialog's close event comes a task later, so for a moment it is closed and still on the
@@ -112,7 +116,7 @@ test.describe("toast layer", () => {
     await page.evaluate(async () => {
       const { openDialog } = await import("lostcoords/ui/helpers/dialog")
       const template = document.getElementById("example-1-toast")
-      template.content.firstElementChild.dataset.lcToastTimeoutValue = "0"
+      template.content.firstElementChild.dataset.lcToastTimeout = "0"
       const dialog = document.createElement("dialog")
       document.body.append(dialog)
       openDialog(dialog)
@@ -160,9 +164,8 @@ test.describe("toast layer", () => {
   // OVERLAYS-16: a modal opened after the toast would cover it.
   test("a dialog that opens while a toast shows gets the region inside it", async ({ page }) => {
     await page.evaluate(() => {
-      document.getElementById(
-        "example-1-toast",
-      ).content.firstElementChild.dataset.lcToastTimeoutValue = "0"
+      document.getElementById("example-1-toast").content.firstElementChild.dataset.lcToastTimeout =
+        "0"
     })
     await page.getByRole("button", { name: "Save project" }).click()
     await expect.poll(async () => (await regionState(page)).toasts).toBe(1)
@@ -353,7 +356,7 @@ test.describe("an undo toast", () => {
           notice.querySelector("[data-slot=toast-message]").textContent = "Expense restored."
           notice.querySelector("[data-slot=toast-action]").remove()
           notice.removeAttribute("data-lc-toast-hint")
-          notice.dataset.lcToastTimeoutValue = "3000"
+          notice.dataset.lcToastTimeout = "3000"
           region.append(notice)
           return `<!DOCTYPE html>${parsed.documentElement.outerHTML}`
         },
@@ -399,7 +402,7 @@ test.describe("an undo toast", () => {
     await page.clock.install()
     await visit(page, "components/toast")
     await page.getByRole("button", { name: "Delete expense" }).click()
-    await expect(toast(page)).toHaveAttribute("data-lc-toast-timeout-value", "10000")
+    await expect(toast(page)).toHaveAttribute("data-lc-toast-timeout", "10000")
     await toast(page).hover()
     await page.clock.runFor(20_000)
     await expect(toast(page)).toBeVisible()
@@ -542,7 +545,7 @@ test.describe("a stacked toast region", () => {
     await page.evaluate(() => {
       const region = document.querySelector("[data-slot=toast-region][data-stack]")
       const toast = region.querySelector("[data-slot=toast]").cloneNode(true)
-      toast.dataset.lcToastTimeoutValue = "1500"
+      toast.dataset.lcToastTimeout = "1500"
       region.append(toast)
     })
     await expect(toasts(page)).toHaveCount(4)
@@ -632,5 +635,76 @@ test.describe("a toast held for its refresh", () => {
     await page.getByRole("button", { name: "Save expense" }).click()
     await expect(toasts(page)).toHaveCount(0)
     await expect(toasts(page)).toHaveCount(1, { timeout: 4000 })
+  })
+})
+
+// lc:toast on the document: a toast from a script, copied from the region's base for its tone.
+test.describe("the lc:toast event", () => {
+  const fire = (page, detail) =>
+    page.evaluate(
+      (detail) => document.dispatchEvent(new CustomEvent("lc:toast", { detail })),
+      detail,
+    )
+  const shown = (page) =>
+    page.locator("[data-slot=toast-region] > [data-slot=toast]:not([data-leaving])")
+
+  test("shows its message in the tone's toast, which stays or goes by its timeout", async ({
+    page,
+  }) => {
+    await visit(page, "components/toast")
+    await fire(page, { message: "Saved from a script", tone: "success", timeout: 0 })
+    const toast = shown(page).filter({ hasText: "Saved from a script" })
+    await expect(toast).toHaveCount(1)
+    await expect(toast).toHaveClass(/lc-toast--success/)
+    await expect(toast).toHaveAttribute("data-lc-toast-timeout", "0")
+    await expect(toast.locator("[data-slot=toast-close]")).toHaveCount(1)
+    await expect(toast.locator("[data-slot=toast-action]")).toHaveCount(0)
+
+    await fire(page, { message: "Gone soon", timeout: 300 })
+    const brief = shown(page).filter({ hasText: "Gone soon" })
+    await expect(brief).toHaveCount(1)
+    await expect(brief.locator("[data-slot=toast-close]")).toHaveCount(0)
+    await expect(brief).toHaveCount(0, { timeout: 3000 })
+  })
+
+  test("a destructive toast stays until closed, and a message with markup shows as text", async ({
+    page,
+  }) => {
+    await visit(page, "components/toast")
+    await fire(page, {
+      message: "<img src=x onerror=window.pwned=1><b>bold</b>",
+      tone: "destructive",
+    })
+    const toast = shown(page).filter({ hasText: "<b>bold</b>" })
+    await expect(toast).toHaveCount(1)
+    await expect(toast).toHaveAttribute("data-lc-toast-timeout", "0")
+    await expect(toast.locator("[data-slot=toast-message] > *")).toHaveCount(0)
+    expect(await page.evaluate(() => window.pwned)).toBeUndefined()
+  })
+
+  test("a target key is ignored, and a message without text or an unknown tone shows nothing", async ({
+    page,
+  }) => {
+    await visit(page, "components/toast")
+    const before = await shown(page).count()
+    await fire(page, { message: "Not in the body", tone: "success", timeout: 0, target: "body" })
+    await expect(shown(page).filter({ hasText: "Not in the body" })).toHaveCount(1)
+    await expect(page.locator("body > [data-slot=toast]")).toHaveCount(0)
+    await fire(page, { message: "", tone: "success" })
+    await fire(page, { message: "Odd tone", tone: "loud" })
+    await fire(page, null)
+    await expect(shown(page)).toHaveCount(before + 1)
+  })
+
+  test("with no region it does nothing and warns", async ({ page }) => {
+    await visit(page, "components/toast")
+    const warnings = []
+    page.on("console", (message) => message.type() === "warning" && warnings.push(message.text()))
+    await page.evaluate(() => {
+      for (const region of document.querySelectorAll("[data-slot=toast-region]")) region.remove()
+    })
+    await fire(page, { message: "Nowhere", timeout: 0 })
+    await expect.poll(() => warnings.join()).toContain("no lc_toast_region")
+    await expect(page.locator("[data-slot=toast]", { hasText: "Nowhere" })).toHaveCount(0)
   })
 })

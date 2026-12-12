@@ -1,6 +1,7 @@
-import { Controller } from "@hotwired/stimulus"
 import { announce, liveNode } from "lostcoords/ui/helpers/announce"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
+import { host } from "lostcoords/ui/helpers/host"
 import { hidePopover, showPopover } from "lostcoords/ui/helpers/top_layer"
 
 // Where each region lives in the page, while it sits in a modal dialog.
@@ -13,8 +14,8 @@ const LEAVING = ':scope > [data-slot="toast"][data-leaving]'
 // paints over them; each new toast, and each dialog that opens, raises it again. A modal dialog
 // makes the rest of the page inert, so while one is open the region moves inside it, which keeps
 // its toasts clickable, and moves back when it closes.
-export default class extends Controller {
-  connect() {
+export default class extends LcController {
+  setup() {
     // A page restored from Turbo's cache can bring the region back inside a dialog that is now closed.
     if (this.element.closest("dialog:not([open])")) return document.body.append(this.element)
 
@@ -30,19 +31,18 @@ export default class extends Controller {
       for (const toast of added) this.announce(toast)
     })
     this.observer.observe(this.element, { childList: true })
-    this.raiseAgain = () => {
+    this.listen(document, "lc:modal-change", () => {
       for (const politeness of ["polite", "assertive"]) liveNode(politeness)
       if (this.hasToasts) this.raise()
-    }
-    document.addEventListener("lc:modal-change", this.raiseAgain)
+    })
     // A morph (a refresh after a redirect to the same page) would match a toast that is fading out
     // to the page's new one, alike and without an id, and the new one would leave with it. The
     // morph reaches the region before its toasts, so those leaving go at once.
-    this.dropLeaving = ({ target }) => {
-      if (target !== this.element) return
+    this.unwatch = host.watch((element) => element === this.element)
+    this.listen(document, "lc:leave", ({ detail }) => {
+      if (detail.kind !== "morph" || detail.target !== this.element) return
       for (const toast of this.element.querySelectorAll(LEAVING)) toast.remove()
-    }
-    this.element.addEventListener("turbo:before-morph-element", this.dropLeaving)
+    })
     if (this.hasToasts) this.raise()
     // Toasts in the page's first HTML, such as a flash.
     for (const toast of this.element.querySelectorAll(TOASTS)) this.announce(toast)
@@ -62,15 +62,12 @@ export default class extends Controller {
       el.dispatchEvent(new CustomEvent("lc-toast-region:toggle", { detail: { open } }))
     }
     const mouse = (on) => (event) => event.pointerType === "mouse" && hold("pointer", on)
-    this.stack = new AbortController()
-    const { signal } = this.stack
-    el.addEventListener("pointerenter", mouse(true), { signal })
-    el.addEventListener("pointerleave", mouse(false), { signal })
-    el.addEventListener("focusin", () => hold("focus", true), { signal })
-    el.addEventListener("focusout", (e) => el.contains(e.relatedTarget) || hold("focus", false), {
-      signal,
-    })
-    el.addEventListener(
+    this.listen(el, "pointerenter", mouse(true))
+    this.listen(el, "pointerleave", mouse(false))
+    this.listen(el, "focusin", () => hold("focus", true))
+    this.listen(el, "focusout", (e) => el.contains(e.relatedTarget) || hold("focus", false))
+    this.listen(
+      el,
       "click",
       (event) => {
         if (el.hasAttribute("data-lc-toast-open") || !el.hasAttribute("data-lc-toast-count")) return
@@ -78,11 +75,9 @@ export default class extends Controller {
         event.preventDefault()
         hold("tap", true)
       },
-      { capture: true, signal },
+      { capture: true },
     )
-    document.addEventListener("pointerdown", (e) => el.contains(e.target) || hold("tap", false), {
-      signal,
-    })
+    this.listen(document, "pointerdown", (e) => el.contains(e.target) || hold("tap", false))
     this.resizer = new ResizeObserver(() => this.measure())
     this.layout()
   }
@@ -114,12 +109,10 @@ export default class extends Controller {
 
   // A modal removed right after closing (before its close event) takes the region with it; put
   // the region back in the page.
-  disconnect() {
+  teardown() {
     this.observer?.disconnect()
-    this.stack?.abort()
     this.resizer?.disconnect()
-    document.removeEventListener("lc:modal-change", this.raiseAgain)
-    this.element.removeEventListener("turbo:before-morph-element", this.dropLeaving)
+    this.unwatch?.()
     hidePopover(this.element)
     if (!this.element.isConnected) this.goHome()
   }

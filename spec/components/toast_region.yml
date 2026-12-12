@@ -1,0 +1,83 @@
+# toast_region: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: toast_region
+classes:
+- lc-toast-region
+slots:
+- toast-region
+variables:
+- "--lc-toast-action-fill"
+- "--lc-toast-close-ink"
+- "--lc-toast-destructive"
+- "--lc-toast-fill"
+- "--lc-toast-ink"
+- "--lc-toast-offset"
+- "--lc-toast-offset-bottom"
+- "--lc-toast-edge"
+- "--lc-toast-offset-top"
+- "--lc-toast-primary"
+- "--lc-toast-radius"
+- "--lc-toast-rim"
+- "--lc-toast-shadow"
+- "--lc-toast-solid"
+- "--lc-toast-success"
+- "--lc-toast-warning"
+attributes:
+- data-lc-request-action
+- data-lc-request-draft
+- data-lc-request-ready
+- data-lc-request-retriable
+- data-lc-request-retry
+- data-lc-request-toast
+- data-lc-request-toasts
+- data-lc-toast-base
+- data-lc-toast-bases
+- data-lc-toast-count
+- data-lc-toast-open
+- data-lc-toast-reading
+controllers:
+- lc-toast-region
+elements:
+- tags:
+  - div
+options:
+- name: placement
+  doc: The edge toasts stack at
+  values:
+  - bottom_end
+  - bottom_center
+  - top_end
+  - top_center
+- name: mobile_placement
+  doc: 'The edge below the sm breakpoint; placement: by default'
+  values:
+  - bottom_end
+  - bottom_center
+  - top_end
+  - top_center
+  default:
+- name: variant
+  doc: 'The look of every toast it shows, the kit''s request toasts too: glass is
+    the frosted pill; inverted is smoked glass, dark on a light page and a raised
+    light step on a dark one, the polarity of a tooltip'
+  values:
+  - glass
+  - inverted
+- name: stack
+  doc: With more than one toast, the older ones collapse behind the newest and fan
+    out to the column on hover, on focus within and on a tap, and their clocks wait
+    meanwhile; toasts then no longer replace each other
+  flag: true
+- name: requests
+  doc: Reports a Turbo request that fails (a toast with Retry, the screen kept as
+    it was), one that outlasts its timeout, an expired session, an answer too large
+    to send, a 429 or a 503 with Retry-After (the toast says how long to wait), an
+    error page that isn't the app's own, and the browser going offline; a frame answered
+    without the frame visits the page it got
+  flag: true
+aria:
+- name: popover
+  doc: The region shows in the top layer while it holds toasts, so no dialog or sticky
+    header covers them; while a modal dialog is open it moves inside it
+- name: aria-live
+  doc: Two live regions, polite and assertive, kept on the page so every toast is
+    heard

@@ -1,0 +1,3 @@
+<%# A script with no HTML to show fires lc:toast on the document: document.dispatchEvent(new CustomEvent("lc:toast", { detail: { message: "Copied.", tone: "success" } })). The toast is text only and takes its look from the layout's region (a server's HX-Trigger header sends the same); with no region it does nothing. A toast with an action or rich content is rendered with lc_toast instead. %>
+<%= lc_toast_region id: "EXAMPLE_ID-toasts" %>
+<%= lc_button "Copy link", variant: :secondary, data: { controller: "toast-demo", action: "toast-demo#fire" } %>

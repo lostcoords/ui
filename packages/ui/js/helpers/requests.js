@@ -1,4 +1,5 @@
 import { announceRequestFailure } from "lostcoords/ui/helpers/request_failure"
+import { makeToast } from "lostcoords/ui/helpers/toast"
 
 // The kit's half of every request that is no host's: the failure toasts with Retry, the offline
 // toast, the Idempotency-Key logic and the limits' parsing. What follows a host's requests (pending
@@ -61,7 +62,7 @@ export function reportRequestFailure(
   const event = announceRequestFailure(target, { kind, status, url, retry, retryAfter })
   return (
     !event.defaultPrevented &&
-    showToast(kind, retry, { retryAfter, draft: form?.hasAttribute("data-lc-draft") })
+    showRequestToast(kind, retry, { retryAfter, draft: form?.hasAttribute("data-lc-draft") })
   )
 }
 
@@ -69,7 +70,7 @@ export function reportRequestFailure(
 // calls it), for an app's own script that puts such a change back. Returns whether the page has a
 // region that reports requests. reportRequestFailure reports a request that failed.
 export function showRevertedToast() {
-  return showToast("reverted")
+  return showRequestToast("reverted")
 }
 
 // Shows a request toast of the layout's region: server, network, timeout, session, too_large,
@@ -77,7 +78,7 @@ export function showRevertedToast() {
 // the button is hidden. A throttled or unavailable one with retryAfter says how long to wait and
 // shows Retry once that has passed. A kind already showing takes the new retry instead of showing
 // twice. Returns whether the page has a region that reports requests.
-function showToast(kind, retry = null, { retryAfter = null, draft = false } = {}) {
+function showRequestToast(kind, retry = null, { retryAfter = null, draft = false } = {}) {
   const template = document.querySelector(TEMPLATE)
   if (!template) return false
   if (kind === "network" && showing(shown.offline)) {
@@ -129,21 +130,18 @@ function requestToast(template, kind, { draft = false, wait = 0 } = {}) {
   const line = template.content.querySelector(`[data-lc-request-toast="${kind}"]`)
   const base = line?.closest('[data-slot="toast"]')
   if (!base) return null
-  const toast = base.cloneNode(true)
-  const timeout = line.dataset.lcToastTimeoutValue
-  toast.dataset.lcRequestToast = kind
-  toast.dataset.lcToastTimeoutValue = timeout
   const message =
     draft && line.dataset.lcRequestDraft ? line.dataset.lcRequestDraft : line.textContent
-  toast.querySelector('[data-slot="toast-message"]').textContent = message.replace(
-    "{time}",
-    wait ? duration(wait) : "",
+  const toast = makeToast(
+    base,
+    message.replace("{time}", wait ? duration(wait) : ""),
+    Number(line.dataset.lcToastTimeout),
   )
+  toast.dataset.lcRequestToast = kind
   if (!line.hasAttribute("data-lc-request-retriable"))
     toast.querySelector('[data-slot="toast-action"]')?.remove()
   else if (line.dataset.lcRequestAction)
     toast.querySelector(RETRY).textContent = line.dataset.lcRequestAction
-  if (timeout !== "0") toast.querySelector('[data-slot="toast-close"]')?.remove()
   return toast
 }
 
@@ -266,7 +264,7 @@ function retryFromToast(event) {
 }
 
 function wentOffline() {
-  if (!showing(shown.offline)) showToast("offline")
+  if (!showing(shown.offline)) showRequestToast("offline")
 }
 
 function cameOnline() {
@@ -274,7 +272,7 @@ function cameOnline() {
   shown.offline = null
   const retry = retryOnline
   retryOnline = null
-  if (retry) showToast("network", retry)
+  if (retry) showRequestToast("network", retry)
 }
 
 // As lc-toast's dismiss: it fades, then leaves.

@@ -8,4 +8,13 @@ export default class extends Controller {
     const template = document.getElementById(this.templateValue)
     document.getElementById(this.regionValue)?.append(template.content.cloneNode(true))
   }
+
+  // What an app's script, or a server's HX-Trigger header, does: lc:toast on the document, text only.
+  fire() {
+    document.dispatchEvent(
+      new CustomEvent("lc:toast", {
+        detail: { message: "Copied to the clipboard.", tone: "success" },
+      }),
+    )
+  }
 }

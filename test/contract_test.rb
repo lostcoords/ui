@@ -23,7 +23,7 @@ module Lostcoords::Ui
     test "every event is published with what it carries, and only the lazy connect events are internal" do
       details = Contract.to_h.fetch(:event_details)
       assert_equal Contract.events, details.keys
-      assert_equal 51, details.size
+      assert_equal 52, details.size
       details.each do |name, event|
         assert_equal %i[bubbles cancelable detail doc internal], event.keys.sort, name
         assert event[:doc].present?, "#{name} has no description"
