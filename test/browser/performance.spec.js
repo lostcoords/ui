@@ -397,6 +397,11 @@ const INTERACTIONS = [
   {
     name: "A row is dragged past two others",
     path: "components/reorder",
+    // The list mid-viewport: near its edge a drag scrolls the page, which is not what this measures.
+    prepare: (page) =>
+      page
+        .locator("#example-0 .lc-reorder")
+        .evaluate((root) => root.scrollIntoView({ block: "center" })),
     target: (page) => page.locator("#example-0").getByRole("button", { name: "Move Aiko Tanaka" }),
     via: "pointer",
     act: async (page, { x }) => {
