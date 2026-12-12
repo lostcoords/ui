@@ -3,7 +3,7 @@
 @layer components.lc {
   /* form.file_field's bare input: the browser sizes it by its "No file chosen" text, wider than a
      phone's field, so it takes the field's width instead. */
-  input[data-slot="file-field"] {
+  input[data-slot="file-drop-field"] {
     inline-size: 100%;
     max-inline-size: 100%;
     min-inline-size: 0;

@@ -63,7 +63,7 @@ module Lostcoords::Ui
       input = html.at_css("label[data-slot=file-drop] input[type=file]")
 
       assert_equal %w[docs_project[name] .csv lc-sr-only], [ input["name"], input["accept"], input["class"] ]
-      assert_equal %w[true docs_project_name-error file-field], [ input["aria-invalid"], input["aria-describedby"], input["data-slot"] ]
+      assert_equal %w[true docs_project_name-error file-drop-field], [ input["aria-invalid"], input["aria-describedby"], input["data-slot"] ]
       assert_equal "true", html.at_css("label[data-slot=file-drop]")["data-invalid"]
       assert_equal "Error: Name can't be blank", html.at_css("#docs_project_name-error").text
     end

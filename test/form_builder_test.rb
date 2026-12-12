@@ -155,7 +155,7 @@ module Lostcoords::Ui
       html = form { |f| view.safe_join([ f.date_select(:name), f.file_field(:name), f.range_field(:email), f.color_field(:email) ]) }
 
       assert_equal 3, html.css("span.lc-select-group select").size
-      assert_equal %w[file-field true], html.at_css("input[type=file]").then { |input| [ input["data-slot"], input["aria-invalid"] ] }
+      assert_equal %w[file-drop-field true], html.at_css("input[type=file]").then { |input| [ input["data-slot"], input["aria-invalid"] ] }
       assert_equal "range-field", html.at_css("input[type=range]")["data-slot"]
       assert_equal "color-field", html.at_css("input[type=color]")["data-slot"]
     end
