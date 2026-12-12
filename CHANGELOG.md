@@ -5,9 +5,22 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ## 0.25.0
 
-The apps' asks from their 0.24 upgrades: options, variables and behaviours for what wariwari,
+The apps' asks from their 0.24 upgrades (options, variables and behaviours for what wariwari,
 sagyocafe and Shirabe kept their own allowances and controllers for, and the bugs those upgrades
-found. A breaking release: each renamed option raises with its replacement.
+found), and five larger pieces:
+- Motion: a Motion guide, one set of `--lc-duration-*` and `--lc-ease-*` tokens that every kit
+  transition uses, hover fills that are instant in, list motion through morphs, and
+  `assert_lc_motion`.
+- Error handling: a slow state and a timeout, expired sessions and foreign error pages that keep
+  the form, Retry-After, reads that retry by themselves, a stream that resyncs, `SavesOnce`, and an
+  Errors guide.
+- Sizing: section spacing that grows with the screen, a 22px heading and a fluid display, 32px
+  option rows, one surface radius, an 80px header and icon tokens.
+- Glass and toasts: one glass material on every glass surface, inverted toasts, and a stacked deck.
+- Sheets and reorder: sheets that follow the finger, and whole-row drag.
+
+A breaking release: each renamed option raises with its replacement, and each removed name is
+listed below.
 
 ### Upgrade
 
