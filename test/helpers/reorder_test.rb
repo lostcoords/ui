@@ -59,6 +59,34 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X", url: "/x") { |list| list.item("A", value: 1) } }
     end
 
+    test "form_attributes: land on the url: form" do
+      form = reorder(url: "/x", form_attributes: { data: { turbo_frame: "_top" }, class: "mine" }).at_css("form#members-form")
+
+      assert_equal [ "_top", "hidden", "mine" ], [ form["data-turbo-frame"], form["hidden"], form["class"] ]
+      assert_equal "reorder-form", form["data-slot"]
+    end
+
+    test "variant: :plain has no list group and no list row around the rows" do
+      root = reorder(variant: :plain).at_css(".lc-reorder")
+
+      assert_includes root["class"], "lc-reorder--plain"
+      assert_nil root.at_css("ul.lc-list-group")
+      assert_nil root.at_css("[data-slot=list-row]")
+      assert_equal 3, root.css("li[data-slot=reorder-item] > [data-slot=list-item]").size
+      assert_equal 3, root.css("[data-slot=reorder-handle]").size
+    end
+
+    test "draggable: false is an item with no handle, and the first handle left is the Tab stop" do
+      root = fragment(view.lc_reorder(id: "m", label: "M", name: "ids[]") do |list|
+        view.safe_join([ list.item("Fixed", value: 1, draggable: false), list.item("Free", value: 2), list.item("Free too", value: 3) ])
+      end)
+
+      assert_equal [ 0, 2 ], root.css("li").map { |item| item.css("[data-slot=reorder-handle]").size }.then { |counts| [ counts.first, counts.sum ] }
+      assert_equal %w[0 -1], root.css("[data-slot=reorder-handle]").map { |handle| handle["tabindex"] }
+      assert_equal %w[1 2 3], root.css("input[data-slot=reorder-value]").map { |input| input["value"] }
+      assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X") { |list| list.item("A", value: 1, draggable: false) { list.handle } } }
+    end
+
     test "an item whose block places list.handle is the caller's own row, which can hold a form" do
       html = fragment(view.lc_reorder(id: "members", label: "Members", name: "ids[]", url: "/order") do |list|
         list.item("Aiko", value: 1) { view.safe_join([ view.tag.span("Aiko"), view.form_with(url: "/members/1", method: :patch) { "" }, list.handle(class: "order-first") ]) }

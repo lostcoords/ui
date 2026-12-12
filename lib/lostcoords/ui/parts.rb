@@ -429,7 +429,7 @@ module Lostcoords::Ui
     end
 
     class Reorder < Base
-      Item = Data.define(:title, :value, :subtitle, :icon, :content, :row, :attributes)
+      Item = Data.define(:title, :value, :subtitle, :icon, :draggable, :content, :row, :attributes)
 
       attr_reader :items
 
@@ -437,16 +437,17 @@ module Lostcoords::Ui
         super(view)
         @instructions = instructions
         @items = []
+        @handles = 0
       end
 
       # Records an item; lc_reorder renders the list after the block. A block that calls handle is
       # the whole row.
       def item(title, **options, &block)
-        Lostcoords::Ui::Reorder.parse(options, :item) => [ { value:, subtitle:, icon: }, attributes ]
+        Lostcoords::Ui::Reorder.parse(options, :item) => [ { value:, subtitle:, icon:, draggable: }, attributes ]
         view.send(:lc_label!, title, :title)
-        @title, @placed = title, false
+        @title, @placed, @draggable = title, false, draggable
         content = view.capture(&block) if block
-        @items << Item.new(title, value, subtitle, icon, content, @placed, attributes)
+        @items << Item.new(title, value, subtitle, icon, draggable, content, @placed, attributes)
         nil
       ensure
         @title = nil
@@ -455,16 +456,19 @@ module Lostcoords::Ui
       # The item's handle, where a row of the caller's own puts it: call it inside list.item's block.
       def handle(**attributes)
         raise ArgumentError, "list.handle goes inside a list.item block, once" if @title.nil? || @placed
+        raise ArgumentError, "list.handle: the item #{@title.inspect} has draggable: false, so it has no handle" unless @draggable
 
         @placed = true
-        handle_for(@title, @items.size, attributes)
+        handle_for(@title, attributes)
       end
 
-      # The button that drags or picks up the item at index, named by its title. The first is the
-      # list's one Tab stop.
-      def handle_for(title, index, attributes = {})
+      # The button that drags or picks up an item, named by its title. The first is the list's one
+      # Tab stop.
+      def handle_for(title, attributes = {})
+        first = @handles.zero?
+        @handles += 1
         view.lc_icon_button(view.send(:lc_t, "lostcoords.ui.reorder.handle", item: title), icon: "bars-2", size: :sm,
-          **attrs({ tabindex: (index.zero? ? 0 : -1), aria: { describedby: @instructions }, data: { slot: "reorder-handle", lc_reorder_target: "handle" } }, attributes))
+          **attrs({ tabindex: (first ? 0 : -1), aria: { describedby: @instructions }, data: { slot: "reorder-handle", lc_reorder_target: "handle" } }, attributes))
       end
     end
 

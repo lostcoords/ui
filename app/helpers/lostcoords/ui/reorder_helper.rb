@@ -3,7 +3,7 @@ require_relative "list_group_helper"
 module Lostcoords::Ui
   module Reorder
     extend Component
-    component classes: %w[lc-reorder lc-reorder--horizontal],
+    component classes: %w[lc-reorder lc-reorder--horizontal lc-reorder--plain],
       slots: %w[reorder reorder-chip reorder-form reorder-handle reorder-instructions reorder-item reorder-list reorder-status reorder-value],
       attributes: %w[data-lc-reorder-title], controllers: %w[lc-reorder], events: %w[lc-reorder:change]
     element :div, only: :lc_reorder
@@ -14,10 +14,13 @@ module Lostcoords::Ui
     flag :submit, "Submits the form around the list after each move, through Turbo, so the new order saves as it is made"
     option :url, "Sends the order here after each move, from a form of the list's own, so the list needs no form around it and its rows can hold forms of their own; needs name:"
     option :method, "The HTTP method url: sends the order with", %i[patch post put], default: :patch
+    option :form_attributes, "With url:, attributes for the form the order is sent from, such as data: { turbo_frame: \"_top\" }", only: :lc_reorder, default: {}
+    option :variant, "plain draws no list group and wraps no row in a padded list row: the list is the items you give it, and class: on an item styles its row", %i[grouped plain], only: :lc_reorder
     option :orientation, "Rows down the page, or items along a line that wraps, such as chips (the left and right arrows move them)", %i[vertical horizontal]
     argument :title, "The item's main line, which names its handle and the announcements", only: :item
     argument :block, "Content that trails the title, before the handle; or, with list.handle inside it, the whole row, the handle where it puts it", only: :item
     option :value, "The item's hidden field's value, such as its record's id", only: :item, required: true
+    option :draggable, "false makes an item with no handle: it stays in the list and its field is sent, but it can't be dragged or picked up; the others can move past it", [ true, false ], only: :item, default: true
     option :subtitle, "As on lc_list_row", only: :item
     option :icon, "As on lc_list_row", only: :item
     key %w[ArrowUp ArrowDown], "Moves to the previous or next handle; with a row picked up, moves the row up or down"
@@ -48,10 +51,12 @@ module Lostcoords::Ui
     #   <% end %>
     #
     # An item whose block calls list.handle is a row of the caller's own, with the handle where the
-    # block puts it. orientation: :horizontal lays the items along a line (chips), and a list can sit
+    # block puts it. draggable: false is an item that has no handle. variant: :plain draws no list
+    # group and no padded list row around the rows; form_attributes: reach the form url: sends from.
+    # orientation: :horizontal lays the items along a line (chips), and a list can sit
     # inside another's row: each list moves only its own items.
     def lc_reorder(**options, &block)
-      Reorder.parse(options) => [ { id:, label:, name:, submit:, url:, method:, orientation: }, attributes ]
+      Reorder.parse(options) => [ { id:, label:, name:, submit:, url:, method:, form_attributes:, variant:, orientation: }, attributes ]
       lc_label!(id, :id)
       lc_label!(label, :label)
       raise ArgumentError, "url: sends the rows' hidden fields; give name:" if url && name.blank?
@@ -65,41 +70,48 @@ module Lostcoords::Ui
       messages = %i[picked moved dropped cancelled].to_h do |key|
         [ :"lc_reorder_#{key}_value", lc_t("lostcoords.ui.reorder.#{key}", item: "%{item}", position: "%{position}", count: "%{count}") ]
       end
-      items = list.items.each_with_index.map do |item, index|
+      plain = variant == :plain
+      items = list.items.map do |item|
         value = (hidden_field_tag(name, item.value, id: nil, form: form, data: { slot: "reorder-value" }) if name)
-        tag.li(lc_reorder_row(list, item, index, horizontal, value), **lc_attributes({ data: { slot: "reorder-item", lc_reorder_target: "item", lc_reorder_title: item.title } }, item.attributes))
+        tag.li(lc_reorder_row(list, item, horizontal, plain, value), **lc_attributes({ data: { slot: "reorder-item", lc_reorder_target: "item", lc_reorder_title: item.title } }, item.attributes))
       end
-      root = { id: id, class: lc_class("lc-reorder", (:horizontal if horizontal)),
+      root = { id: id, class: lc_class("lc-reorder", (:horizontal if horizontal), (:plain if plain)),
         data: { slot: "reorder", controller: "lc-reorder", lc_reorder_submit_value: (true if submit || url), lc_reorder_orientation_value: (orientation if horizontal), **messages } }
       tag.div(**lc_attributes(root, attributes)) do
         safe_join([
-          tag.ul(safe_join(items), class: ("lc-list-group" unless horizontal), role: "list", aria: { label: label },
+          tag.ul(safe_join(items), class: ("lc-list-group" unless horizontal || plain), role: "list", aria: { label: label },
             data: { slot: "reorder-list", lc_reorder_target: "list", action: "pointerdown->lc-reorder#grab keydown->lc-reorder#key focusout->lc-reorder#leave" }),
           tag.p(lc_t("lostcoords.ui.reorder.instructions"), id: instructions, hidden: true, data: { slot: "reorder-instructions" }),
           tag.span(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { slot: "reorder-status", lc_reorder_target: "status" }),
-          (form_with(url: url, method: method, id: form, data: { slot: "reorder-form" }, html: { hidden: true }) { "" } if url)
+          (lc_reorder_form(url, method, form, form_attributes) if url)
         ].compact)
       end
     end
 
     private
+      def lc_reorder_form(url, method, id, attributes)
+        form = lc_attributes({ id: id, hidden: true, data: { slot: "reorder-form" } }, attributes)
+        form_with(url: url, method: method, data: form[:data], html: form.except(:data)) { "" }
+      end
+
       # The row inside an item: the caller's own (its block placed the handle), a chip along a line,
       # or a list row with the handle at its end. The hidden field goes last.
-      def lc_reorder_row(list, item, index, horizontal, value)
+      def lc_reorder_row(list, item, horizontal, plain, value)
         if item.row
-          content = horizontal ? item.content : tag.div(item.content, class: "lc-list-row", data: { slot: "list-row" })
+          content = horizontal || plain ? item.content : tag.div(item.content, class: "lc-list-row", data: { slot: "list-row" })
           return safe_join([ content, value ].compact)
         end
 
-        handle = list.handle_for(item.title, index)
+        handle = list.handle_for(item.title) if item.draggable
         if horizontal
           chip = tag.div(safe_join([ handle, tag.span(item.title, data: { slot: "list-item-title" }), item.content ].compact), data: { slot: "reorder-chip" })
           return safe_join([ chip, value ].compact)
         end
 
-        tag.div(class: "lc-list-row lc-list-row--padding-none", data: { slot: "list-row" }) do
-          safe_join([ lc_list_item(item.title, subtitle: item.subtitle, icon: item.icon) { safe_join([ item.content, handle ].compact) }, value ].compact)
-        end
+        row = lc_list_item(item.title, subtitle: item.subtitle, icon: item.icon) { safe_join([ item.content, handle ].compact) }
+        return safe_join([ row, value ].compact) if plain
+
+        tag.div(class: "lc-list-row lc-list-row--padding-none", data: { slot: "list-row" }) { safe_join([ row, value ].compact) }
       end
   end
 end

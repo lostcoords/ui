@@ -363,7 +363,8 @@ module Showcase
       Section.new(:reorder, "Reorder", "A list put in order by dragging a row's handle or from the keyboard, sent as the form's hidden fields.", [
         Example.new(:reorder, "Drag a handle, or move from the keyboard", :panel),
         Example.new(:reorder_scroll, "A long list that scrolls while a row is dragged", :panel),
-        Example.new(:reorder_rows, "Rows of your own with their own forms, and chips in a row", :panel)
+        Example.new(:reorder_rows, "Rows of your own with their own forms, and chips in a row", :panel),
+        Example.new(:reorder_plain, "A plain list, an item that doesn't drag, and the form's attributes", :panel)
       ]),
       Section.new(:avatar_upload, "Avatar upload", "A person's photo: pick or drop one, crop it in the avatar's shape, and upload the crop.", [
         Example.new(:avatar_upload, "Pick, crop and preview", :panel),

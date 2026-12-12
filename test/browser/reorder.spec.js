@@ -298,3 +298,41 @@ test.describe("reorder rows of your own, and chips inside them", () => {
     await expect(dictionaries(page)).not.toHaveAttribute("data-dragging")
   })
 })
+
+// The plain example (#example-3): English, French and German, German with draggable: false, drawn
+// with no list group, its form given data-turbo-frame.
+test.describe("a plain list with an item that doesn't drag", () => {
+  const values = (list) =>
+    list
+      .locator("[data-slot=reorder-value]")
+      .evaluateAll((inputs) => inputs.map((input) => input.value))
+  const languages = (page) => page.locator("#example-3 .lc-reorder")
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/reorder")
+  })
+
+  test("draws no list group, gives the fixed item no handle and the form its attributes", async ({
+    page,
+  }) => {
+    const list = languages(page)
+    await expect(list.locator(".lc-list-group, [data-slot=list-row]")).toHaveCount(0)
+    await expect(list.locator("[data-slot=reorder-handle]")).toHaveCount(2)
+    await expect(handle(list, "German")).toHaveCount(0)
+    await expect(list.locator("form[data-slot=reorder-form]")).toHaveAttribute(
+      "data-turbo-frame",
+      "_top",
+    )
+    expect(await values(list)).toEqual(["en", "fr", "de"])
+  })
+
+  test("the handles still move their rows, from the keyboard and a drag", async ({ page }) => {
+    const list = languages(page)
+    await handle(list, "English").focus()
+    await page.keyboard.press("Space")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Space")
+    expect(await values(list)).toEqual(["fr", "en", "de"])
+    await expect(list.locator("[data-slot=reorder-item][data-grabbed]")).toHaveCount(0)
+  })
+})
