@@ -6,6 +6,7 @@ module Lostcoords::Ui
     option :id, "The id each tab's and panel's id starts from", required: true
     option :label, "Names the tab list", required: true
     option :value, "The value (or label) of the tab shown first; the first by default", only: :lc_tabs
+    option :tab_param, "A query parameter that keeps the open tab in the page's address, rewritten as a tab is chosen (Back doesn't walk through tabs), so a form in a panel that redirects back, or a reload, lands on the same tab; the tab shown first is the one the address names, unless value: says otherwise", only: :lc_tabs
     option :list_attributes, "Attributes for the tab list", default: {}
     argument :label, "The tab's text", only: :panel
     option :value, "What lc_tabs' value: and lc-tabs:change call it; its label by default", only: :panel
@@ -22,15 +23,20 @@ module Lostcoords::Ui
   module TabsHelper
     # Panels of one view behind a row of tabs. It yields a builder; each `tabs.panel "Label" do … end`
     # adds a tab and its panel. Arrow keys move between tabs and select as they go; Home and End
-    # jump to the ends. For pages with their own URLs, use lc_nav_list.
+    # jump to the ends. tab_param: keeps the open tab in the address. For pages with their own URLs, use lc_nav_list.
     def lc_tabs(**options, &block)
-      Tabs.parse(options) => [ { id:, label:, value:, list_attributes: }, attributes ]
+      Tabs.parse(options) => [ { id:, label:, value:, tab_param:, list_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(label, :label)
       tabs = Parts::Tabs.new(self)
       capture(tabs, &block) if block
       raise ArgumentError, "lc_tabs needs at least one panel" if tabs.panels.empty?
 
+      lc_label!(tab_param, :tab_param) unless tab_param.nil?
+      if value.nil? && tab_param
+        named = request&.query_parameters&.dig(tab_param)
+        value = named if tabs.panels.any? { |panel| panel.value == named }
+      end
       selected = (value || tabs.panels.first.value).to_s
       raise ArgumentError, "value: #{selected.inspect} names no panel" unless tabs.panels.any? { |panel| panel.value == selected }
 
@@ -50,7 +56,7 @@ module Lostcoords::Ui
           aria: { labelledby: "#{id}-#{index}-tab" }, data: { slot: "tabs-panel", lc_tabs_target: "panel" } }
         tag.div(panel.content, **lc_attributes(defaults, panel.attributes))
       end
-      tag.div(safe_join([ list, *panels ]), **lc_attributes({ id: id, class: "lc-tabs", data: { slot: "tabs", controller: "lc-tabs" } }, attributes))
+      tag.div(safe_join([ list, *panels ]), **lc_attributes({ id: id, class: "lc-tabs", data: { slot: "tabs", controller: "lc-tabs", lc_tabs_param_value: tab_param } }, attributes))
     end
   end
 end

@@ -56,3 +56,18 @@ test.describe("tabs keyboard", () => {
     expect(kept).toEqual([true, true, true, false])
   })
 })
+
+// tab_param: the open tab is written to the address over the current history entry.
+test.describe("tabs that keep the open tab in the address", () => {
+  test("Choosing a tab sets the parameter without adding a history entry", async ({ page }) => {
+    await visit(page, "components/tabs")
+    const tabs = page.locator("#example-1 [role=tab]")
+    const entries = await page.evaluate(() => history.length)
+    await tabs.nth(1).click()
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true")
+    await expect.poll(() => new URL(page.url()).searchParams.get("section")).toBe("billing")
+    await tabs.first().click()
+    await expect.poll(() => new URL(page.url()).searchParams.get("section")).toBe("profile")
+    expect(await page.evaluate(() => history.length)).toBe(entries)
+  })
+})

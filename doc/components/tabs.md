@@ -7,12 +7,13 @@ Online: https://ui.lostcoords.com/components/tabs
 ## lc_tabs
 
 ```ruby
-lc_tabs(id:, label:, value: nil, list_attributes: {}, **attributes, &block)
+lc_tabs(id:, label:, value: nil, tab_param: nil, list_attributes: {}, **attributes, &block)
 ```
 
 - `id:` The id each tab's and panel's id starts from
 - `label:` Names the tab list
 - `list_attributes:` Attributes for the tab list
+- `tab_param:` (only `lc_tabs`) A query parameter that keeps the open tab in the page's address, rewritten as a tab is chosen (Back doesn't walk through tabs), so a form in a panel that redirects back, or a reload, lands on the same tab; the tab shown first is the one the address names, unless value: says otherwise
 - `value:` (only `lc_tabs`) The value (or label) of the tab shown first; the first by default
 
 Parts:

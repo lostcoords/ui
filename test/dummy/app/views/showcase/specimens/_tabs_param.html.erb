@@ -1,0 +1,9 @@
+<%# tab_param: keeps the open tab in the address, over the current history entry, so a reload or a form that redirects back lands on the same tab. The page opens at the tab the address names. %>
+<%= lc_tabs id: "EXAMPLE_ID-tabs", label: "Account", tab_param: "section", class: "w-full" do |tabs| %>
+  <% tabs.panel "Profile", value: "profile" do %>
+    <%= lc_text "Your name and photo." %>
+  <% end %>
+  <% tabs.panel "Billing", value: "billing" do %>
+    <%= lc_text "Plan, invoices and card.", tone: :muted %>
+  <% end %>
+<% end %>

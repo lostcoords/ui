@@ -19,6 +19,20 @@ module Lostcoords::Ui
       assert_raises(ActionView::Template::Error) { render('<%= lc_tabs id: "t", label: "P", value: :x do |tabs| %><% tabs.panel "A" do %>1<% end %><% end %>') }
     end
 
+    test "tab_param: names the query parameter the controller writes, and the address picks the tab shown first" do
+      erb = '<%= lc_tabs id: "t", label: "P", tab_param: "view" do |tabs| %><% tabs.panel "A", value: "a" do %>1<% end %><% tabs.panel "B", value: "b" do %>2<% end %><% end %>'
+      assert_equal "view", render(erb).at_css("[data-slot=tabs]")["data-lc-tabs-param-value"]
+      assert_nil render(erb.sub(', tab_param: "view"', "")).at_css("[data-slot=tabs]")["data-lc-tabs-param-value"]
+
+      controller = ApplicationController.new
+      controller.request = ActionDispatch::TestRequest.create("QUERY_STRING" => "view=b")
+      assert_equal "B", fragment(controller.view_context.render(inline: erb)).at_css("[aria-selected=true]").text
+      controller.request = ActionDispatch::TestRequest.create("QUERY_STRING" => "view=gone")
+      assert_equal "A", fragment(controller.view_context.render(inline: erb)).at_css("[aria-selected=true]").text
+      controller.request = ActionDispatch::TestRequest.create("QUERY_STRING" => "view=b")
+      assert_equal "A", fragment(controller.view_context.render(inline: erb.sub("tab_param", "value: \"a\", tab_param"))).at_css("[aria-selected=true]").text
+    end
+
     test "tabs with japanese labels get distinct ids" do
       html = render('<%= lc_tabs id: "t", label: "期間" do |tabs| %><% tabs.panel "今月" do %>A<% end %><% tabs.panel "先月" do %>B<% end %><% tabs.panel "Team members", value: "team members!" do %>C<% end %><% end %>')
       tabs = html.css("[role=tab]")
