@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module FileDrop
     extend Component
     component classes: %w[lc-file-drop], slots: %w[file-drop file-drop-button file-drop-error file-drop-file file-drop-files file-drop-hint file-drop-name file-drop-remove file-drop-size file-drop-thumb file-drop-title],
-      variables: %w[--lc-upload-progress], attributes: %w[data-lc-uploading],
+      attributes: %w[data-lc-uploading],
       controllers: %w[lc-file-drop], events: %w[lc-file-drop:change], actions: %w[lc-file-drop#remove]
     element :label
     option :name, "Builds the input; a block renders your own instead (form.file_drop passes the form's), which must have class lc-sr-only"
@@ -40,7 +40,7 @@ module Lostcoords::Ui
 
       errors = Array(error).compact_blank
       error_id = "#{input_attributes[:id].presence || name.to_s.gsub(/[^\w-]+/, "_").delete_suffix("_")}-error" if name && errors.any?
-      input = { class: "lc-sr-only", accept: accept, multiple: multiple, disabled: disabled, aria: { invalid: (true if errors.any?), describedby: error_id } }
+      input = { class: "lc-sr-only", data: { lc_upload_label: lc_t("lostcoords.ui.file_drop.uploading") }, accept: accept, multiple: multiple, disabled: disabled, aria: { invalid: (true if errors.any?), describedby: error_id } }
       field = block ? capture(&block) : file_field_tag(name, **lc_attributes(input, input_attributes))
       wiring = { controller: "lc-file-drop", action: "dragover->lc-file-drop#over dragleave->lc-file-drop#leave drop->lc-file-drop#drop input->lc-file-drop#hold change->lc-file-drop#pick",
         **lc_file_drop_values(max_bytes, max_total, max_edge) }

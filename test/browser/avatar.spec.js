@@ -18,6 +18,7 @@ test.describe("avatar photo", () => {
   }) => {
     await visit(page, "components/avatar")
     const avatar = page.locator("#example-0 .lc-avatar:has(img)")
+    await expect(avatar).toHaveAttribute("data-lc-avatar-loaded", "")
     const fills = await avatar.evaluate((element) => {
       const photo = element.querySelector("[data-slot=avatar-image]")
       const background = getComputedStyle(document.body).backgroundColor
@@ -34,6 +35,53 @@ test.describe("avatar photo", () => {
     expect(fills.photo).toBe(fills.avatar)
     expect(fills.photo).toBe(fills.page)
     expect(fills.top).toBe("avatar-image")
+  })
+
+  // A copy of the example's avatar with a photo of its own, appended to the page.
+  const withPhoto = (page, src) =>
+    page.evaluate((src) => {
+      const avatar = document.querySelector("#example-0 .lc-avatar:has(img)").cloneNode(true)
+      avatar.id = "probe"
+      avatar.removeAttribute("data-lc-avatar-loaded")
+      avatar.removeAttribute("data-lc-avatar-failed")
+      avatar.querySelector("img").src = src
+      document.querySelector("#example-0").append(avatar)
+    }, src)
+
+  test("the initials and the colour show while a photo loads, and the fill comes once it has", async ({
+    page,
+  }) => {
+    await visit(page, "components/avatar")
+    let release
+    const gate = new Promise((resolve) => {
+      release = resolve
+    })
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==",
+      "base64",
+    )
+    await page.route("**/lc-test/slow.png", async (route) => {
+      await gate
+      route.fulfill({ contentType: "image/png", body: png })
+    })
+    await withPhoto(page, "/lc-test/slow.png")
+    const avatar = page.locator("#probe")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toBeVisible()
+    await expect(avatar).not.toHaveAttribute("data-lc-avatar-loaded", "")
+    await expect(avatar.locator("img")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+    release()
+    await expect(avatar).toHaveAttribute("data-lc-avatar-loaded", "")
+    await expect(avatar.locator("img")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+  })
+
+  test("a photo that fails leaves the initials", async ({ page }) => {
+    await visit(page, "components/avatar")
+    await page.route("**/lc-test/missing.png", (route) => route.fulfill({ status: 404 }))
+    await withPhoto(page, "/lc-test/missing.png")
+    const avatar = page.locator("#probe")
+    await expect(avatar).toHaveAttribute("data-lc-avatar-failed", "")
+    await expect(avatar.locator("img")).toBeHidden()
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toBeVisible()
   })
 })
 

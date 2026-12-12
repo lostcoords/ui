@@ -72,7 +72,7 @@ module Lostcoords::Ui
       error_id = "#{base}-error" if errors.any?
 
       input = file_field_tag(name, **lc_attributes({ id: base, class: "lc-sr-only", accept: accept, disabled: disabled, aria: { label: (label unless trigger == :button) },
-        data: { lc_avatar_upload_target: "input", action: "input->lc-avatar-upload#hold change->lc-avatar-upload#pick" } },
+        data: { lc_upload_label: lc_t("lostcoords.ui.file_drop.uploading"), lc_avatar_upload_target: "input", action: "input->lc-avatar-upload#hold change->lc-avatar-upload#pick" } },
         lc_attributes({ aria: { invalid: (true if errors.any?), describedby: error_id } }, input_attributes)))
       removal = check_box_tag(remove, "1", false, id: "#{base}-remove", class: "lc-sr-only", disabled: disabled, data: { lc_avatar_upload_target: "remove", action: ("lc-avatar-upload#remove" if trigger == :button) }) if remove
       own = capture(&block) if block

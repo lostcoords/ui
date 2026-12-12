@@ -373,7 +373,7 @@ export default class extends Controller {
     this.setFile(null)
     if (this.originalValue) this.showPhoto(this.originalValue)
     else {
-      this.photoElement?.remove()
+      this.dropPhoto()
       this.element.dataset.state = "empty"
       this.removeTarget.checked = false
     }
@@ -391,7 +391,7 @@ export default class extends Controller {
     this.applied = null
     this.setFile(null)
     this.removeTarget.checked = Boolean(this.originalValue)
-    if (!this.originalValue) this.photoElement?.remove()
+    if (!this.originalValue) this.dropPhoto()
     this.element.dataset.state = "empty"
     // A confirm dialog still sliding out hands focus back as it closes: move it after that.
     const leaving = document.querySelector("dialog[open][role=alertdialog]")
@@ -454,6 +454,12 @@ export default class extends Controller {
     return this.avatarElement?.querySelector("[data-slot=avatar-image]")
   }
 
+  dropPhoto() {
+    this.photoElement?.remove()
+    this.avatarElement?.removeAttribute("data-lc-avatar-loaded")
+    this.avatarElement?.removeAttribute("data-lc-avatar-failed")
+  }
+
   showPhoto(url) {
     let photo = this.photoElement
     if (!photo) {
@@ -463,6 +469,9 @@ export default class extends Controller {
       this.avatarElement.append(photo)
     }
     photo.src = url
+    // A photo made here is decoded already, and this page may not have loaded helpers/avatar_photo.
+    this.avatarElement.toggleAttribute("data-lc-avatar-loaded", true)
+    this.avatarElement.removeAttribute("data-lc-avatar-failed")
     this.element.dataset.state = "photo"
   }
 

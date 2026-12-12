@@ -16,7 +16,7 @@ lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: fals
 - `initials:` Sets the initials, which otherwise come from the name
 - `ring:` A ring inside the avatar's own footprint, for the current person
 - `size:` (:xs, :sm, :md, :lg, :xl, "2xl", HTML) A name, or any step of the spacing scale (7); it sets --lc-avatar-size
-- `src:` A photo, painted on the page's own fill and covering the initials and the colour, so a transparent photo shows neither
+- `src:` A photo. The initials and the colour show while it loads and stay if it fails; once it has loaded it paints on the page's own fill and covers them, so a transparent photo shows neither
 
 ## lc_avatar_stack
 

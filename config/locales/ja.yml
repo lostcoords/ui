@@ -137,6 +137,7 @@ ja:
         dropped: "%{item}を%{count}件中%{position}番目に置きました。"
         cancelled: "移動を取り消しました。%{item}は%{count}件中%{position}番目に戻りました。"
       file_drop:
+        uploading: "アップロード中"
         too_large: "{name}は{max}を超えています。"
         total_too_large: "{name}を加えると、ファイルの合計が{max}を超えます。"
         wrong_type: "{name}はこの項目で受け付けない種類のファイルです。"

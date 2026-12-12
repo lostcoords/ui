@@ -4,9 +4,15 @@
 // event's detail.fetchRequest, which Turbo reads in place of its own fetch). Turbo then handles it
 // as any other: a Turbo Stream renders, a redirect is visited, a 422 renders the form again, an
 // error reaches the kit's request failures. The form carries data-lc-uploading and
-// --lc-upload-progress (0 to 100) until the answer arrives, which the kit's stylesheet draws as a
-// bar along the form's bottom edge. `import "lostcoords/ui"` loads this once the page has a
+// --_lc-upload-progress (0 to 100) until the answer arrives, which the kit's stylesheet draws as a
+// bar along the form's bottom edge, and which a screen reader hears at the start, at each quarter
+// and at the end, in the words of a file input's data-lc-upload-label. The request carries the
+// headers Turbo's own would, X-Turbo-Request-Id included, which Turbo uses to leave alone the
+// refresh a broadcast makes for the person's own request. `import "lostcoords/ui"` loads this once the page has a
 // multipart form; calling delegateUploads again does nothing.
+
+import { Turbo } from "@hotwired/turbo-rails"
+import { announce } from "lostcoords/ui/helpers/announce"
 
 let delegated = false
 
@@ -31,13 +37,20 @@ function send(form, url, { method, headers, body, signal }) {
     const request = new XMLHttpRequest()
     const finish = () => {
       form.removeAttribute("data-lc-uploading")
-      form.style.removeProperty("--lc-upload-progress")
+      form.style.removeProperty("--_lc-upload-progress")
     }
     request.open(method, url)
-    for (const [name, value] of new Headers(headers)) request.setRequestHeader(name, value)
+    for (const [name, value] of turboHeaders(url, headers)) request.setRequestHeader(name, value)
+    const label = form.querySelector("input[type=file][data-lc-upload-label]")?.dataset
+      .lcUploadLabel
+    let said = 0
     request.upload.addEventListener("progress", ({ lengthComputable, loaded, total }) => {
-      if (lengthComputable)
-        form.style.setProperty("--lc-upload-progress", String((loaded / total) * 100))
+      if (!lengthComputable) return
+      const share = (loaded / total) * 100
+      form.style.setProperty("--_lc-upload-progress", String(share))
+      const quarter = Math.floor(share / 25) * 25
+      if (label && quarter > said) announce(`${label} ${quarter}%`)
+      said = Math.max(said, quarter)
     })
     request.addEventListener("load", () => {
       finish()
@@ -52,10 +65,30 @@ function send(form, url, { method, headers, body, signal }) {
       reject(new DOMException("The request was aborted.", "AbortError"))
     })
     signal?.addEventListener("abort", () => request.abort(), { once: true })
+    if (label) announce(label)
     form.setAttribute("data-lc-uploading", "")
-    form.style.setProperty("--lc-upload-progress", "0")
+    form.style.setProperty("--_lc-upload-progress", "0")
     request.send(body)
   })
+}
+
+// The headers Turbo's fetch sends for these: Turbo.fetch adds its own (X-Turbo-Request-Id, which it
+// also remembers) and hands them to window.fetch, so for the length of that call window.fetch
+// only takes them down.
+function turboHeaders(url, headers) {
+  if (typeof Turbo.fetch !== "function") return new Headers(headers)
+  const fetched = window.fetch
+  let sent = new Headers(headers)
+  window.fetch = (_url, init) => {
+    sent = new Headers(init?.headers)
+    return new Promise(() => {})
+  }
+  try {
+    Turbo.fetch(url, { headers })
+  } finally {
+    window.fetch = fetched
+  }
+  return sent
 }
 
 // What fetch would have answered: the status, headers and body, with the url the request ended at

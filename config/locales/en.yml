@@ -137,6 +137,7 @@ en:
         dropped: "%{item} dropped at position %{position} of %{count}."
         cancelled: "Move cancelled. %{item} is back at position %{position} of %{count}."
       file_drop:
+        uploading: "Uploading"
         too_large: "{name} is over {max}."
         total_too_large: "{name} would take the files past {max} together."
         wrong_type: "{name} isn't a type this field takes."

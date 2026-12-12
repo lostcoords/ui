@@ -50,6 +50,11 @@
     &[data-state="empty"] [data-slot="avatar-upload-remove"] { display: none; }
     &:has([data-slot="avatar-upload-remove"] > :checked) [data-slot="avatar-image"] { display: none; }
 
+    /* With the photo hidden the avatar is its initials and colour again. */
+    &:has([data-slot="avatar-upload-remove"] > :checked) [data-slot="avatar"][data-lc-avatar-loaded] {
+      background: var(--lc-avatar-bg, color-mix(in oklab, var(--primary) 12%, var(--background)));
+    }
+
     & [data-slot="avatar-upload-choose"], & [data-slot="avatar-upload-remove"] { cursor: pointer; }
 
     & [data-slot="avatar-upload-choose"]:has(:disabled), & [data-slot="avatar-upload-remove"]:has(:disabled) {

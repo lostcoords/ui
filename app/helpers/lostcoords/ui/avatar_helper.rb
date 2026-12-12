@@ -1,13 +1,13 @@
 module Lostcoords::Ui
   module Avatar
     extend Component
-    component classes: %w[lc-avatar lc-avatar--2xl lc-avatar--color lc-avatar--lg lc-avatar--ring lc-avatar--sm lc-avatar--xl lc-avatar--xs], slots: %w[avatar avatar-image avatar-initials],
+    component attributes: %w[data-lc-avatar-failed data-lc-avatar-loaded], classes: %w[lc-avatar lc-avatar--2xl lc-avatar--color lc-avatar--lg lc-avatar--ring lc-avatar--sm lc-avatar--xl lc-avatar--xs], slots: %w[avatar avatar-image avatar-initials],
       variables: %w[--lc-avatar-bg --lc-avatar-border --lc-avatar-color --lc-avatar-font-size --lc-avatar-ring-gap --lc-avatar-size --lc-avatar-tracking]
     element :span, option: :as
     argument :name, "The person's name: the accessible name, and where the initials come from"
     argument :block, "Its content in place of the initials, such as an emoji"
     option :initials, "Sets the initials, which otherwise come from the name"
-    option :src, "A photo, painted on the page's own fill and covering the initials and the colour, so a transparent photo shows neither"
+    option :src, "A photo. The initials and the colour show while it loads and stay if it fails; once it has loaded it paints on the page's own fill and covers them, so a transparent photo shows neither"
     option :color, "A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color"
     option :size, "A name, or any step of the spacing scale (7); it sets --lc-avatar-size", [ :xs, :sm, :md, :lg, :xl, :"2xl", Numeric ], default: :md
     flag :ring, "A ring inside the avatar's own footprint, for the current person"

@@ -162,7 +162,9 @@ test.describe("upload progress", () => {
     const waiting = new Promise((resolve) => {
       answer = resolve
     })
+    let headers
     await page.route("**/lc-test/photo", async (route) => {
+      headers = route.request().headers()
       await waiting
       route.fulfill({
         status: 200,
@@ -174,7 +176,7 @@ test.describe("upload progress", () => {
       const box = document.createElement("div")
       box.id = "fixture"
       box.innerHTML =
-        '<form id="fixture-form" action="/lc-test/photo" method="post" enctype="multipart/form-data"><input type="file" name="photo" aria-label="Photo"><button>Send</button></form>'
+        '<form id="fixture-form" action="/lc-test/photo" method="post" enctype="multipart/form-data"><input type="file" name="photo" aria-label="Photo" data-lc-upload-label="Uploading"><button>Send</button></form>'
       document.querySelector("main").append(box)
     })
     await ready(page)
@@ -183,6 +185,9 @@ test.describe("upload progress", () => {
       .setInputFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from("png") })
     await page.getByRole("button", { name: "Send" }).click()
     await expect(page.locator("#fixture-form")).toHaveAttribute("data-lc-uploading", "")
+    await expect(page.locator("#lc-toast-live-polite")).toContainText("Uploading")
+    expect(headers["x-turbo-request-id"]).toMatch(/[0-9a-f-]{36}/)
+    expect(headers.accept).toContain("text/vnd.turbo-stream.html")
     answer()
     await expect(page.locator("#sent")).toHaveText("Sent")
     await expect(page.locator("#fixture-form")).not.toHaveAttribute("data-lc-uploading", "")
@@ -196,7 +201,7 @@ test.describe("upload progress", () => {
     await page.evaluate(() => {
       const box = document.createElement("div")
       box.innerHTML =
-        '<form id="fixture-form" action="/lc-test/photo" method="post" enctype="multipart/form-data"><input type="file" name="photo" aria-label="Photo"><button>Send</button></form>'
+        '<form id="fixture-form" action="/lc-test/photo" method="post" enctype="multipart/form-data"><input type="file" name="photo" aria-label="Photo" data-lc-upload-label="Uploading"><button>Send</button></form>'
       document.querySelector("main").append(box)
     })
     await ready(page)

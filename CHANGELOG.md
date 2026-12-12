@@ -33,7 +33,7 @@ found. A breaking release: each renamed option raises with its replacement.
   letters, not one per word), 田中 is 田, and no name is `?`. An app with its own rule listens to
   `lc-avatar-upload:initials`: sagyocafe's `avatar_initials_controller.js` can go.
 - A test that expects `initials` text inside an avatar with a photo: the initials stay in the markup
-  under the photo, which now paints on `--background`; drop the workaround that left them out
+  under the photo, which once loaded paints on `--background`; drop the workaround that left them out
   (sagyocafe's `profile_avatar`).
 - A stylesheet or test that reads `[data-slot=file-drop-files]` as a `<span>` of comma-joined names
   → it is a `<ul>` with one `[data-slot=file-drop-file]` row per file. A multiple zone now
@@ -104,9 +104,11 @@ found. A breaking release: each renamed option raises with its replacement.
 - `lc_nav_list size: :sm` and `equal:`.
 - `lc_carousel` in a dialog takes the arrow keys from anywhere in it and announces its position on
   open; `previous_label:`, `next_label:` and `position_label:`.
-- A photo in `lc_avatar` paints on `--background` with no initials or `color:` showing through a
-  transparent one, in the crop preview too; a transparent crop encodes PNG where WebP isn't
-  available (JPEG stays for opaque crops).
+- An `lc_avatar` photo paints on `--background` once it has loaded, with no initials or `color:`
+  showing through a transparent one, in the crop preview too; while it loads the initials and the
+  colour show, and if it fails they stay (`data-lc-avatar-loaded` and `data-lc-avatar-failed`, set
+  by one listener on the document). A transparent crop encodes PNG where WebP isn't available
+  (JPEG stays for opaque crops).
 - Avatar initials are two Latin letters, or one grapheme for kanji, kana, other scripts and
   symbols, and `?` for no name, the same in Ruby and in `initials_from:`.
 - `form.avatar_upload` makes the form multipart; `class:` and attributes land on its root and
@@ -116,7 +118,8 @@ found. A breaking release: each renamed option raises with its replacement.
   removable list of the files, `preview:` thumbnails and an error line, and fires
   `lc-file-drop:change`.
 - A Turbo form that sends a file reports upload progress (`data-lc-uploading`,
-  `--lc-upload-progress`, drawn as a bar), and Turbo handles the answer as usual.
+  drawn as a bar and announced at the start, each quarter and the end), and Turbo handles the
+  answer as usual, with its own request headers.
 - `lc_tabs tab_param:` keeps the open tab in a query parameter.
 - Confirm: a question asked again before the last close event fired no longer answers Cancel
   (Chromium); wariwari can drop `keep_editing`'s wait.

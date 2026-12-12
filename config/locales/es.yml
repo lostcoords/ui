@@ -137,6 +137,7 @@ es:
         dropped: "%{item} soltado en la posición %{position} de %{count}."
         cancelled: "Movimiento cancelado. %{item} vuelve a la posición %{position} de %{count}."
       file_drop:
+        uploading: "Subiendo"
         too_large: "{name} supera {max}."
         total_too_large: "{name} haría que los archivos superaran {max} en total."
         wrong_type: "{name} no es un tipo que acepte este campo."

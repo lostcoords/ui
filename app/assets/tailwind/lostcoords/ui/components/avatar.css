@@ -27,16 +27,21 @@
     letter-spacing: var(--lc-avatar-tracking, 0.05em);
     user-select: none;
 
-    /* A photo paints on the page's own fill, as Primer's avatars do, and covers the initials and
-       the colour under it: a transparent photo, such as a logo or a cut-out, must not show them. */
-    &:has(> [data-slot="avatar-image"]) { background: var(--background); }
+    /* Once its photo has loaded (helpers/avatar_photo) the avatar paints on the page's own fill, as
+       Primer's avatars do, and the photo covers the initials and the colour: a transparent photo,
+       such as a logo or a cut-out, must not show them. While it loads the initials and the colour
+       show, and if it fails the photo is hidden and they stay. */
+    &[data-lc-avatar-loaded] { background: var(--background); }
+
+    &[data-lc-avatar-loaded] > [data-slot="avatar-image"] { background: var(--background); }
+
+    &[data-lc-avatar-failed] > [data-slot="avatar-image"] { display: none; }
 
     & > [data-slot="avatar-image"] {
       position: absolute;
       inset: 0;
       inline-size: 100%;
       block-size: 100%;
-      background: var(--background);
       object-fit: cover;
     }
 
