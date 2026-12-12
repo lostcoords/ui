@@ -176,6 +176,31 @@ module Lostcoords::Ui
       assert_match(/lands on its <span>, not on the control.*input_attributes: \{ data: \{ repeat_picker_target: … \} \}/, found.find { it.rule == :wrapped_data }.message)
     end
 
+    test "the form builder's controls are checked the same: html_options and choice keywords land on the wrapper" do
+      found = run_check("app/views/recurrences/_form.html.erb" => <<~ERB)
+        <%= lc_form_with model: @plan do |f| %>
+          <%= f.select :unit, units, {}, data: { repeat_picker_target: "unit" } %>
+          <%= f.text_field :q, icon: "magnifying-glass", data: { currency_picker_target: "search" } %>
+          <%= f.choice :include, "data-action": "change->split#toggle" %>
+          <%= f.field :unit, as: :select, choices: units, data: { unit_target: "x" } %>
+          <%= f.text_field :plain, data: { form_target: "plain" } %>
+          <%= f.select :ok, units, {}, input_attributes: { data: { repeat_picker_target: "unit" } } %>
+          <%= f.check_box :remember, data: { form_target: "remember" } %>
+        <% end %>
+      ERB
+
+      assert_equal [ 2, 3, 4, 5 ], lines(found, :wrapped_data)
+      assert_equal %w[repeat_picker_target currency_picker_target action unit_target], found.select { it.rule == :wrapped_data }.map(&:token)
+      assert_match(/on f\.select lands on its <span>/, found.find { it.rule == :wrapped_data }.message)
+    end
+
+    test "a finding about a field, a tabindex or an image takes its name, value or src as its token, to allow it apart from its neighbours" do
+      files = { "app/views/a.html.erb" => %(<input name="nick" type="text">\n<input name="city" type="text">\n<div tabindex="3"></div>\n<img src="/a.png">\n) }
+      found = run_check(files, rules: %i[unlabelled tabindex img_alt img_size])
+      assert_equal %w[nick city 3 /a.png /a.png], found.map(&:token)
+      assert_equal [ :unlabelled ], run_check(files, allow: { "app/views/a.html.erb:unlabelled:nick" => "a, b, c" }, rules: %i[unlabelled]).map(&:rule).uniq.then { it - [ :stale_allow ] }
+    end
+
     test "a script that reads the phone breakpoint or reduced motion itself, and one that looks up a removed controller" do
       # wariwari's house rules (WARI-87), which ViewCheck now holds for every app.
       sm = ViewCheck::Kit.phone_width
@@ -220,10 +245,11 @@ module Lostcoords::Ui
         }
         .card { #{same[0]}: #{same[1].first}; }
         html[data-theme="dark"] { #{same[0]}: #{same[1].first}; }
+        @theme { #{same[0]}: #{same[1].first}; #{darkens[0]}: #{darkens[1].first}; --color-brand: #123456; }
       CSS
 
-      assert_equal [ 2 ], lines(found, :restated_token)
-      assert_equal [ same[0] ], found.select { it.rule == :restated_token }.map(&:token)
+      assert_equal [ 2, 9 ], lines(found, :restated_token)
+      assert_equal [ same[0], same[0] ], found.select { it.rule == :restated_token }.map(&:token)
       assert_match(/is the kit's own value; delete it/, found.first.message)
     end
 

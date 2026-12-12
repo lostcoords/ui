@@ -58,8 +58,9 @@ module Lostcoords::Ui
     WARNINGS = %i[rebuilt].freeze
 
     # token: what triggered the finding (the class, attribute or name), for allow:'s "path:rule:token";
-    # the first `quoted` name in the message when a rule gives none. A finding that names nothing
-    # (a tabindex, a missing label) has none, and "path:rule" allows it.
+    # the first `quoted` name in the message when a rule gives none. A field's finding takes the field's
+    # name, a tabindex its value and an image its src; a finding that names nothing (a viewport, an
+    # unload listener) has none, and "path:rule" allows it.
     Finding = Data.define(:path, :line, :rule, :message, :token) do
       def initialize(path:, line:, rule:, message:, token: nil) = super(path:, line:, rule:, message:, token: token || message[/`([^`]+)`/, 1])
 
@@ -459,21 +460,21 @@ module Lostcoords::Ui
         found = []
         unless labelled
           found << if placeholder
-            finding(line, :placeholder_label, "#{kind}'s placeholder is its only label, and it goes as the person types; label it (lc_field, form.field, <label for>, or aria-label)")
+            finding(line, :placeholder_label, "#{kind}'s placeholder is its only label, and it goes as the person types; label it (lc_field, form.field, <label for>, or aria-label)", token: name&.to_s)
           else
-            finding(line, :unlabelled, "#{kind} has no label; label it (lc_field, form.field, <label for>, a wrapping <label>, aria-label or aria-labelledby)")
+            finding(line, :unlabelled, "#{kind} has no label; label it (lc_field, form.field, <label for>, a wrapping <label>, aria-label or aria-labelledby)", token: name&.to_s)
           end
         end
         wanted = autocomplete_for(type, name) unless %w[hidden submit button reset checkbox radio file range color search].include?(type.to_s)
         wanted = nil if kit_defaults && Kit.autocomplete_defaults.include?(type.to_s)
-        found << finding(line, :autocomplete, "#{kind} (#{[ type, name ].compact.join(" ")}) asks for personal data without autocomplete; add autocomplete=\"#{wanted}\" so the browser can fill it") if wanted && !autocomplete
+        found << finding(line, :autocomplete, "#{kind} (#{[ type, name ].compact.join(" ")}) asks for personal data without autocomplete; add autocomplete=\"#{wanted}\" so the browser can fill it", token: name&.to_s) if wanted && !autocomplete
         found
       end
 
       def check_tabindex(value, line)
         return [] unless value.to_s.strip.match?(/\A\d+\z/) && value.to_i.positive?
 
-        [ finding(line, :tabindex, "tabindex=\"#{value}\" moves the element ahead of the page's order; use 0 (or -1), and order the markup instead") ]
+        [ finding(line, :tabindex, "tabindex=\"#{value}\" moves the element ahead of the page's order; use 0 (or -1), and order the markup instead", token: value.to_s.strip) ]
       end
 
       def check_viewport(content, line)
@@ -557,6 +558,11 @@ module Lostcoords::Ui
         grouped_collection_select: "select", time_zone_select: "select", check_box: "checkbox", checkbox: "checkbox",
         radio_button: "radio", file_field: "file"
       }.freeze
+      # The kit helper whose wrapper a kit form builder's control takes its data: on.
+      BUILDER_HELPERS = FormBuilder::INPUTS.keys.to_h { [ it, :lc_input ] }.merge(
+        %i[select collection_select grouped_collection_select time_zone_select weekday_select].to_h { [ it, :lc_select ] },
+        choice: :lc_checkbox, switch: :lc_switch
+      ).freeze
       FORMS = %i[form_with form_for fields_for fields lc_form_with].freeze
       LABELLING = %i[label label_tag lc_field].freeze
       LINKS = %i[link_to button_to button_tag link_to_if link_to_unless].freeze
@@ -654,6 +660,7 @@ module Lostcoords::Ui
           end
           check_data(options, line)
           check_wrapper_data(call, options, component, line)
+          check_builder_wrapper_data(call, options, line) if kit_builder
           @findings.concat(@file.check_tabindex(literal(options["tabindex"]), line)) if options["tabindex"]
           @findings << finding(line, :paste_blocked, "onpaste blocks pasting, which password managers and people with motor impairments need; let paste through") if options["onpaste"]
           @findings << @file.lazy_priority(line) if literal(options["loading"]) == "lazy" && literal(options["fetchpriority"]) == "high"
@@ -696,18 +703,28 @@ module Lostcoords::Ui
 
         # A Stimulus target or action in the data: of a control whose data: lands on its wrapper (the
         # span of a select, the label of a checkbox, a grouped input's span): it binds to the wrapper.
-        def check_wrapper_data(call, options, component, line)
-          return unless component && (wrapper = component.wrapper(call.name, options.keys.map { it.tr("-", "_").to_sym }))
+        def check_wrapper_data(call, options, component, line, helper: call.name, shown: call.name)
+          return unless component && (wrapper = component.wrapper(helper, options.keys.map { it.tr("-", "_").to_sym }))
 
           component.wrapped_data(pairs(options["data"]).keys + options.keys.grep(/\Adata-/)).each do |name|
-            @findings << finding(line, :wrapped_data, "`data: { #{name}: … }` on #{call.name} lands on its <#{wrapper}>, not on the control, so a Stimulus target or action written for the control binds to the wrapper; pass it in `input_attributes: { data: { #{name}: … } }`, and allow it only where the wrapper is meant", token: name)
+            @findings << finding(line, :wrapped_data, "`data: { #{name}: … }` on #{shown} lands on its <#{wrapper}>, not on the control, so a Stimulus target or action written for the control binds to the wrapper; pass it in `input_attributes: { data: { #{name}: … } }`, and allow it only where the wrapper is meant", token: name)
           end
         end
 
+        # The same of a form builder's control, which renders the helper that FormBuilder names:
+        # f.select's html_options and f.choice's keywords land on the span or label, f.text_field's
+        # only with icon:, leading:, trailing: or format:. form.field renders the one as: names.
+        def check_builder_wrapper_data(call, options, line)
+          helper = BUILDER_HELPERS[call.name == :field ? (literal(options["as"]) || "text_field").to_sym : call.name] or return
+          component = Component.for(helper) or return
+          check_wrapper_data(call, options, component, line, helper:, shown: "#{call.receiver.slice}.#{call.name}")
+        end
+
         def check_image(call, options, line)
-          @findings << finding(line, :img_alt, "image_tag without alt:; describe the image, or alt: \"\" for a decorative one") unless options.key?("alt")
+          src = first_argument(call)
+          @findings << finding(line, :img_alt, "image_tag without alt:; describe the image, or alt: \"\" for a decorative one", token: src) unless options.key?("alt")
           sized = options.key?("size") || (options.key?("width") && options.key?("height")) || sized_by_class?(tokens(options["class"]).map(&:first))
-          @findings << finding(line, :img_size, "image_tag without width: and height: (or size:), so the page shifts as it loads; give its dimensions") unless sized
+          @findings << finding(line, :img_size, "image_tag without width: and height: (or size:), so the page shifts as it loads; give its dimensions", token: src) unless sized
         end
 
         def check_viewport_tag(call, options, line)
@@ -1019,10 +1036,11 @@ module Lostcoords::Ui
 
         def check_image(element)
           found = []
-          found << finding(element.line, :img_alt, "<img> without alt; describe the image, or alt=\"\" for a decorative one") unless element.attributes.key?("alt")
+          src = value(element, "src")
+          found << finding(element.line, :img_alt, "<img> without alt; describe the image, or alt=\"\" for a decorative one", token: src) unless element.attributes.key?("alt")
           sized = (element.attributes.key?("width") && element.attributes.key?("height")) || value(element, "style").to_s.match?(/width.*height|height.*width/m) ||
             ClassChecks.sized?(value(element, "class").to_s.split)
-          found << finding(element.line, :img_size, "<img> without width and height, so the page shifts as it loads; give its dimensions") unless sized
+          found << finding(element.line, :img_size, "<img> without width and height, so the page shifts as it loads; give its dimensions", token: src) unless sized
           found
         end
 
@@ -1153,7 +1171,7 @@ module Lostcoords::Ui
       def rules = @rules ||= parse
 
       private
-        # A custom property on :root or <html> that the kit's theme sets to that one value already:
+        # A custom property on :root, <html> or in an @theme block that the kit's theme sets to that one value already:
         # a second place to change it. Where the kit sets it differently in dark mode, the value is not its default.
         def restated(rule)
           return [] unless rule.selectors.all? { it.match?(/\A(?::root|html)\z/) }
@@ -1170,7 +1188,7 @@ module Lostcoords::Ui
           Kit.names_part?(subject.gsub(/\.(lc-[\w-]+)/) { @own.include?(Regexp.last_match(1)) ? "" : Regexp.last_match(0) })
         end
 
-        SKIPPED = /\A@(?:keyframes|-webkit-keyframes|font-face|property|theme|utility|custom-variant|variant|counter-style|page)\b/
+        SKIPPED = /\A@(?:keyframes|-webkit-keyframes|font-face|property|utility|custom-variant|variant|counter-style|page)\b/
 
         def parse
           @rules = []
@@ -1190,9 +1208,10 @@ module Lostcoords::Ui
             elsif char == "{"
               prelude = buffer.strip
               parent = stack.last
+              theme = prelude.match?(/\A@theme\b/) && parent.nil? # its variables are the page's, as :root's are
               stack.push({
                 at: prelude.start_with?("@"),
-                selectors: prelude.start_with?("@") ? parent&.dig(:selectors) : resolve(prelude, parent&.dig(:selectors)),
+                selectors: theme ? [ ":root" ] : (prelude.start_with?("@") ? parent&.dig(:selectors) : resolve(prelude, parent&.dig(:selectors))),
                 skip: prelude.match?(SKIPPED) || parent&.dig(:skip),
                 declarations: [],
                 line: line_at(start || index)

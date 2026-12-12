@@ -302,6 +302,11 @@ found. A breaking release: each renamed option raises with its replacement.
   what the kit doesn't do and a comparison with SWR, TanStack Query and htmx, each rule with its source. The Requests guide's
   failure, offline, Retry and save-once sections moved there (`/requests#failures`, `#offline`, `#retry` and `#idempotency` are
   now `/errors#failures`, `#retry` and `#idempotency`). The AGENTS block gains a line: a write never retries by itself.
+- `assert_lc_views` checks the form builder's controls (`f.select`, `f.choice`, `f.text_field` with
+  `icon:` and the like, `form.field as:`) for a Stimulus target or action in `data:` that lands on
+  the wrapper (`wrapped_data`), and an `@theme` block for a variable restated at the kit's value
+  (`restated_token`). A field's, tabindex's or image's finding takes its field name, value or `src`
+  as its token, so `"path:rule:token"` allows one apart from its neighbours.
 - `lc_theme_switcher persist_url:` has a live example (a stand-in server prints the PATCH it got);
   the theme specs find their switchers by the example's title, not by their place on the page.
 - `focus_on_load:` has a live example, a field loaded into a frame on demand, which takes focus as
