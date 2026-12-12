@@ -1,0 +1,4 @@
+<%# variant: :inverted on the region, so it reaches every toast it shows: the ones you append, flash, and the kit's request toasts. Smoked glass in the polarity of a tooltip: dark over a light page, a raised light step over a dark one. It restyles through the region's --lc-toast-fill, -solid, -ink, -success, -warning, -destructive, -primary, -action-fill, -close-ink, -radius and -shadow. %>
+<%= lc_toast_region id: "EXAMPLE_ID-toasts", variant: :inverted %>
+<template id="EXAMPLE_ID-toast"><%= lc_toast "Project saved.", tone: :success, timeout: 0 %></template>
+<%= lc_button "Save changes", data: { controller: "toast-demo", action: "toast-demo#show", toast_demo_template_value: "EXAMPLE_ID-toast", toast_demo_region_value: "EXAMPLE_ID-toasts" } %>

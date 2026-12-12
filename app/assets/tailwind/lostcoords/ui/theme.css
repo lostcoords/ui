@@ -304,23 +304,38 @@
       0 1px 3px rgb(0 0 0 / 0.06),
       0 24px 48px -12px rgb(0 0 0 / 0.18);
 
-    --lc-glass-fill: color-mix(in oklab, var(--background) 74%, transparent);
+    --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
     --lc-glass-edge: rgb(255 255 255 / 0.4);
     --lc-glass-bar-edge: var(--lc-glass-edge);
     --lc-glass-rim:
       inset 0 1px 0 rgb(255 255 255 / 0.6),
       inset 0 0 0 1px rgb(255 255 255 / 0.22);
     --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
+  }
 
-    --lc-glass-hud-fill:
-      linear-gradient(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 60%),
-      color-mix(in oklab, var(--background) 82%, transparent);
-    --lc-glass-hud-ink: var(--foreground);
-    --lc-glass-hud-solid: var(--background);
-    --lc-glass-hud-shadow:
-      inset 0 0 0 1px rgb(0 0 0 / 0.08),
-      0 1px 2px rgb(0 0 0 / 0.06),
-      0 6px 16px -6px rgb(0 0 0 / 0.16);
+  /* An inverted toast region (lc_toast_region variant: :inverted): smoked glass in the polarity of
+     a tooltip, the same recipe as every glass (fill, edge, rim, blur) with the polarity flipped.
+     Dark over a light page, a raised light step of the palette over a dark one. Over a white page
+     the dark fill still blends to about #404040 and over a black one the light step to about
+     #b0b0b0: text keeps 4.5:1 there and the icons 3:1 (test/toast_contrast_test.rb holds both). */
+  .lc-toast-region[data-variant="inverted"] {
+    --lc-toast-fill: color-mix(in oklab, oklch(21.3% 0 0deg) 84%, transparent);
+    --lc-toast-solid: oklch(21.3% 0 0deg);
+    --lc-toast-ink: oklch(96% 0 0deg);
+    --lc-toast-close-ink: oklch(84% 0 0deg);
+    --lc-toast-action-fill: color-mix(in oklab, white 16%, transparent);
+    --lc-toast-primary: oklch(96% 0 0deg);
+    --lc-toast-success: oklch(78% 0.089 144.3deg);
+    --lc-toast-warning: oklch(80% 0.110 86deg);
+    --lc-toast-destructive: oklch(78% 0.120 41.4deg);
+    --lc-toast-edge: rgb(255 255 255 / 0.1);
+    --lc-toast-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    --lc-toast-radius: 0.875rem;
+    --lc-toast-shadow:
+      0 1px 2px rgb(0 0 0 / 0.16),
+      0 8px 24px -6px rgb(0 0 0 / 0.32);
   }
 
   /* An app's "no motion" setting (<html data-motion="none">): the kit's timings are 0s, so what
@@ -388,19 +403,33 @@
         0 1px 3px rgb(0 0 0 / 0.2),
         0 24px 48px -12px rgb(0 0 0 / 0.55);
 
-      --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
-      --lc-glass-edge: transparent;
-      --lc-glass-rim: 0 0 #0000;
-      --lc-glass-bar-edge: rgb(255 255 255 / 0.06);
-      --lc-glass-shadow: 0 1px 3px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.03);
-      --lc-glass-hud-fill:
-        linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 60%),
-        color-mix(in oklab, var(--accent) 90%, transparent);
-      --lc-glass-hud-solid: var(--accent);
-      --lc-glass-hud-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.1),
-        inset 0 0 0 1px rgb(255 255 255 / 0.1),
-        0 8px 20px -8px rgb(0 0 0 / 0.6);
+      --lc-glass-fill: color-mix(in oklab, var(--background) 84%, transparent);
+
+      /* A hairline edge, a faint top highlight and a shadow that reads on a dark page, so glass over
+         dark cards has an outline and doesn't smear into them. */
+      --lc-glass-edge: rgb(255 255 255 / 0.12);
+      --lc-glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.08);
+      --lc-glass-bar-edge: var(--lc-glass-edge);
+      --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
+
+      .lc-toast-region[data-variant="inverted"] {
+        --lc-toast-fill: color-mix(in oklab, var(--lc-gray-11) 86%, transparent);
+        --lc-toast-solid: var(--lc-gray-11);
+        --lc-toast-ink: var(--lc-gray-1);
+        --lc-toast-close-ink: oklch(30% 0 0deg);
+        --lc-toast-action-fill: color-mix(in oklab, black 12%, transparent);
+        --lc-toast-primary: var(--lc-gray-1);
+        --lc-toast-success: oklch(40% 0.089 144.3deg);
+        --lc-toast-warning: oklch(40% 0.090 86deg);
+        --lc-toast-destructive: oklch(42% 0.151 41.4deg);
+        --lc-toast-edge: rgb(255 255 255 / 0.35);
+        --lc-toast-rim:
+          inset 0 1px 0 rgb(255 255 255 / 0.5),
+          inset 0 0 0 1px rgb(255 255 255 / 0.2);
+        --lc-toast-shadow:
+          0 1px 2px rgb(0 0 0 / 0.2),
+          0 8px 24px -6px rgb(0 0 0 / 0.6);
+      }
 
       /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
          card or list group in a dialog still shows, and so do hover and pills on it. Each role is

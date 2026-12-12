@@ -63,7 +63,7 @@ module Lostcoords::Ui
       docked = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal, dock_until: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
       plain = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal) { |nav| nav.link("All", "/all") }).at_css("nav")
 
-      assert_equal "lc-glass lc-glass--panel lc-glass--thick", docked.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
+      assert_equal "lc-glass lc-glass--panel", docked.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
       assert_equal "--_lc-transition-name: group-tabs; --_lc-nav-indicator-transition-name: group-tabs-indicator", docked["style"]
       assert_nil plain.at_css("[data-slot=nav-list-glass]")
       assert_nil plain["style"]

@@ -85,7 +85,8 @@
       &[aria-expanded="true"] > svg { rotate: 135deg; }
     }
 
-    /* The page dims and blurs behind an open menu. */
+    /* The page dims and blurs behind an open menu: a scrim, not a glass surface (the dock's own
+       surfaces are .lc-glass), so it keeps its own light blur. */
     & [data-slot="dock-scrim"] {
       position: fixed;
       inset: 0;

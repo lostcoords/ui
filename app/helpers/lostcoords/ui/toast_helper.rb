@@ -22,12 +22,16 @@ module Lostcoords::Ui
   module ToastRegion
     extend Component
     component classes: %w[lc-toast-region], slots: %w[toast-region], controllers: %w[lc-toast-region],
-      variables: %w[--lc-toast-offset --lc-toast-offset-bottom --lc-toast-offset-top],
-      attributes: %w[data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts], events: %w[lc-request:failed]
+      variables: %w[--lc-toast-action-fill --lc-toast-close-ink --lc-toast-destructive --lc-toast-fill --lc-toast-ink --lc-toast-offset
+        --lc-toast-offset-bottom --lc-toast-edge --lc-toast-offset-top --lc-toast-primary --lc-toast-radius --lc-toast-rim --lc-toast-shadow --lc-toast-solid
+        --lc-toast-success --lc-toast-warning],
+      attributes: %w[data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts data-lc-toast-count data-lc-toast-open], events: %w[lc-request:failed lc-toast-region:toggle]
     element :div
     PLACEMENTS = %i[bottom_end bottom_center top_end top_center].freeze
     option :placement, "The edge toasts stack at", PLACEMENTS
     option :mobile_placement, "The edge below the sm breakpoint; placement: by default", PLACEMENTS, default: nil
+    option :variant, "The look of every toast it shows, the kit's request toasts too: glass is the frosted pill; inverted is smoked glass, dark on a light page and a raised light step on a dark one, the polarity of a tooltip", %i[glass inverted]
+    flag :stack, "With more than one toast, the older ones collapse behind the newest and fan out to the column on hover, on focus within and on a tap, and their clocks wait meanwhile; toasts then no longer replace each other"
     flag :requests, "Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), a 429 with no page of the app's own, and the browser going offline; a frame answered without the frame visits the page it got"
     # The toasts it shows for a request, by kind: tone and whether it has Retry.
     REQUEST_TOASTS = { server: [ :destructive, true ], network: [ :warning, true ], throttled: [ :warning, false ], offline: [ :warning, false ], reverted: [ :warning, false ] }.freeze
@@ -70,7 +74,7 @@ module Lostcoords::Ui
       close = lc_icon_button(lc_t("lostcoords.ui.toast.dismiss"), icon: "x-mark", size: :sm, data: { slot: "toast-close", action: ("lc-toast#dismiss" if undo) }) if dismissible
       undo_button = lc_button_to(lc_t("lostcoords.ui.toast.undo"), undo, method: undo_method, params: undo_params, variant: :secondary, size: :sm, form_attributes: { data: { slot: "toast-undo" } }) if undo
       action = undo_button ? tag.span(undo_button, data: { slot: "toast-action" }) : parts.rendered_action
-      tag.div(**lc_attributes({ class: [ lc_class("lc-toast", tone), lc_glass_classes(:hud) ], data: data }, attributes)) do
+      tag.div(**lc_attributes({ class: [ lc_class("lc-toast", tone), lc_glass_classes(nil) ], data: data }, attributes)) do
         safe_join([ lc_alert_icon(tone), tag.span(message, data: { slot: "toast-message" }), action, close ].compact)
       end
     end
@@ -82,8 +86,9 @@ module Lostcoords::Ui
     # toasts `import "lostcoords/ui"` shows for a failed Turbo request and while the browser is
     # offline, in a <template> inside the region, which a stream's update of the region keeps.
     def lc_toast_region(**options, &block)
-      ToastRegion.parse(options) => [ { placement:, mobile_placement:, requests: }, attributes ]
-      data = { slot: "toast-region", controller: "lc-toast-region", placement: placement.to_s.dasherize, mobile_placement: mobile_placement&.to_s&.dasherize }
+      ToastRegion.parse(options) => [ { placement:, mobile_placement:, variant:, stack:, requests: }, attributes ]
+      data = { slot: "toast-region", controller: "lc-toast-region", placement: placement.to_s.dasherize, mobile_placement: mobile_placement&.to_s&.dasherize,
+        variant: (variant if variant == :inverted), stack: ("" if stack) }
       tag.div(**lc_attributes({ class: "lc-toast-region", data: data }, attributes, { popover: "manual" })) do
         safe_join([ (lc_request_toasts if requests), (capture(&block) if block) ].compact)
       end

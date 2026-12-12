@@ -11,7 +11,7 @@ lc_glass(variant: :bar, as: :div, **attributes, &block)
 ```
 
 - `as:` The element
-- `variant:` (:bar, :panel, :disc, :menu, :picker, :hud) Its look: bar a pill with a hairline, panel and menu rounded, disc a round button; menu and picker lift further and go solid on phones, hud is the inverted glass of a toast
+- `variant:` (:bar, :panel, :disc, :menu, :picker) Its look: bar a pill with a hairline, panel and menu rounded, disc a round button; menu and picker lift further and go solid on phones
 
 ## Examples
 

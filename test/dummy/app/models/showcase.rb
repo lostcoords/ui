@@ -307,7 +307,9 @@ module Showcase
         Example.new(:toast_region_placement, "Centred, at the top on phones", :panel),
         Example.new(:toast_undo, "Undo", :panel),
         Example.new(:toast_announce, "Read out a stream update", :panel),
-        Example.new(:toast_requests, "Failed requests and offline", :panel)
+        Example.new(:toast_requests, "Failed requests and offline", :panel),
+        Example.new(:toast_region_variant, "Inverted, smoked glass", :panel),
+        Example.new(:toast_region_stack, "A stacked deck", :panel)
       ], %i[lc_toast lc_toast_region]),
       Section.new(:hotkeys, "Hotkeys", "Keyboard shortcuts on links and buttons, and a dialog that lists them.", [
         Example.new(:hotkeys, "Shortcuts, sequences and the ? dialog", :panel),

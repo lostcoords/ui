@@ -73,6 +73,15 @@ found. A breaking release: each renamed option raises with its replacement.
   (7 literal durations, 11 over 400 ms, 3 moving keyframes) and shirabe 24 (4 hover fade-ins, 8
   literal durations, 4 over 400 ms, 2 moving keyframes, 6 forced `1ms` resets). `assert_lc_views`
   also fails a `data-motion` row with no `id` (`morph_without_id`; none in the three apps).
+- `--lc-glass-hud-fill`, `--lc-glass-hud-ink`, `--lc-glass-hud-shadow`, `--lc-glass-hud-solid` and
+  `lc_glass variant: :hud` (class `lc-glass--hud`) → delete them: a toast is plain glass now, the
+  one material of every glass surface. Restyle a toast through `--lc-glass-fill` as any glass, or
+  `--lc-toast-radius`, `--lc-toast-shadow` and `--lc-toast-ink`. shirabe `application.css:195-199`
+  sets the first, third and fourth; the toast's own look is `lc_toast_region variant:` now.
+- The class `lc-glass--thick` → delete it where the app writes it (the kit's dock, docked nav and
+  app header no longer emit it): glass has one fill, 80% of the page (84% in dark), where the dock
+  and header's phone fill was 90%. A host that wants a denser bar sets `--lc-glass-fill`. No hits
+  in sagyocafe, wariwari or shirabe.
 
 ### Changes
 
@@ -138,6 +147,17 @@ found. A breaking release: each renamed option raises with its replacement.
 - Lazy frames still waiting are skipped by the browser while off screen (`content-visibility`): 75% less
   restyling on 60 frames.
 - Chrome on iOS is judged by its iOS version against Safari's floor in `allow_browser`.
+- Glass is one material: every glass surface (nav pills, the app header, the dock, menus, popovers,
+  pickers, the search bar and panel, glass buttons, toasts) has the same fill, edge, rim and blur in
+  each theme (80% of the page, 84% in dark); a variant sets only its shape and elevation. The
+  search panel's own 82% fill, the thick phone fill and the toast's sheen gradient are gone.
+- `lc_toast_region variant: :inverted`: smoked glass in the polarity of a tooltip, dark over a light
+  page and a raised light step of the palette over a dark one, for every toast the region shows
+  (request toasts too); `--lc-toast-fill`, `-solid`, `-ink`, `-close-ink`, `-action-fill`,
+  `-success`, `-warning`, `-destructive`, `-primary`, `-edge`, `-rim`, `-radius` and `-shadow`.
+- `lc_toast_region stack: true`: older toasts collapse behind the newest (12px and 5% a step, the
+  third hidden) and fan out on hover, focus within and a tap; their clocks wait while open, and
+  toasts no longer replace each other there.
 - The Requests guide says Save once compares form fields; a `lc-copy:before-share` download example.
 - `assert_lc_views` flags a Stimulus target or action in the `data:` of a form control whose
   `data:` lands on its wrapper (`wrapped_data`), naming `input_attributes:`; the helpers log the

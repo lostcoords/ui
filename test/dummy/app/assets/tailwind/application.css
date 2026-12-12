@@ -106,8 +106,6 @@ html[data-theme="dark"] {
   --primary: color-mix(in oklab, var(--palette-primary) 85%, black);
   --border: color-mix(in oklab, var(--foreground) 12%, var(--background));
   --lc-glass-fill: color-mix(in oklab, var(--background) 88%, transparent);
-  --lc-glass-hud-solid: var(--background);
-  --lc-glass-hud-fill: var(--background);
 }
 
 :root[data-palette][data-theme="dark"] {

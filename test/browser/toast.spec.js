@@ -482,3 +482,130 @@ test.describe("turbo_stream.lc_announce", () => {
     )
   })
 })
+
+// stack: true. The example's button appends a success toast, a destructive one with Retry and an
+// Undo toast, none of which leaves by itself, at the bottom edge.
+test.describe("a stacked toast region", () => {
+  test.use({ viewport: { width: 1200, height: 800 } })
+
+  const region = (page) => page.locator("[data-slot=toast-region][data-stack]")
+  const toasts = (page) => region(page).locator("> [data-slot=toast]")
+  const rects = (page) =>
+    toasts(page).evaluateAll((all) => all.map((toast) => toast.getBoundingClientRect().toJSON()))
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/toast")
+    await page.getByRole("button", { name: "Show three toasts" }).click()
+    await expect(toasts(page)).toHaveCount(3)
+    // Nothing is under the pointer or focused: the deck rests collapsed.
+    await page.mouse.move(2, 2)
+    await page.evaluate(() => document.activeElement?.blur())
+    await settled(page)
+  })
+
+  test("the older toasts sit behind the newest, each step further from the edge", async ({
+    page,
+  }) => {
+    await expect(region(page)).toHaveAttribute("data-lc-toast-count", "3")
+    await expect(region(page)).not.toHaveAttribute("data-lc-toast-open")
+    const [oldest, middle, front] = await rects(page)
+    expect(front.bottom).toBeGreaterThan(middle.bottom)
+    expect(middle.bottom).toBeGreaterThan(oldest.bottom)
+    expect(front.bottom - middle.bottom).toBeLessThan(20)
+    expect(middle.width).toBeLessThan(front.width)
+    await expect(toasts(page).nth(0)).toHaveCSS("opacity", "0")
+    await expect(toasts(page).nth(1)).toHaveCSS("opacity", "1")
+    await expect(toasts(page).nth(2)).toHaveCSS("opacity", "1")
+  })
+
+  test("it fans out on hover and folds back when the pointer leaves", async ({ page }) => {
+    await toasts(page).nth(2).hover()
+    await expect(region(page)).toHaveAttribute("data-lc-toast-open", "")
+    await settled(page)
+    const [oldest, middle, front] = await rects(page)
+    expect(front.top).toBeGreaterThanOrEqual(middle.bottom)
+    expect(middle.top).toBeGreaterThanOrEqual(oldest.bottom)
+    await expect(toasts(page).nth(0)).toHaveCSS("opacity", "1")
+    await page.mouse.move(2, 2)
+    await expect(region(page)).not.toHaveAttribute("data-lc-toast-open")
+  })
+
+  test("it fans out while focus is inside", async ({ page }) => {
+    await toasts(page).nth(2).getByRole("button", { name: "Undo" }).focus()
+    await expect(region(page)).toHaveAttribute("data-lc-toast-open", "")
+    await page.evaluate(() => document.activeElement.blur())
+    await expect(region(page)).not.toHaveAttribute("data-lc-toast-open")
+  })
+
+  test("a toast's clock stops while the deck is open and goes on after", async ({ page }) => {
+    await page.clock.install()
+    await page.evaluate(() => {
+      const region = document.querySelector("[data-slot=toast-region][data-stack]")
+      const toast = region.querySelector("[data-slot=toast]").cloneNode(true)
+      toast.dataset.lcToastTimeoutValue = "1500"
+      region.append(toast)
+    })
+    await expect(toasts(page)).toHaveCount(4)
+    await toasts(page).nth(3).hover()
+    await expect(region(page)).toHaveAttribute("data-lc-toast-open", "")
+    await page.clock.runFor(4000)
+    await expect(toasts(page)).toHaveCount(4)
+    await page.mouse.move(2, 2)
+    await expect(region(page)).not.toHaveAttribute("data-lc-toast-open")
+    await page.clock.runFor(2000)
+    await expect(toasts(page)).toHaveCount(3)
+  })
+
+  test("closing the front toast brings the next one forward", async ({ page }) => {
+    await page.evaluate(() => document.activeElement?.blur())
+    await toasts(page).nth(2).hover()
+    await toasts(page).nth(2).getByRole("button", { name: "Dismiss" }).click()
+    await expect(toasts(page)).toHaveCount(2)
+    await page.mouse.move(2, 2)
+    await expect(region(page)).toHaveAttribute("data-lc-toast-count", "2")
+    await expect(toasts(page).nth(1)).toContainText("Upload failed.")
+    await expect(toasts(page).nth(1)).toHaveCSS("scale", "1")
+  })
+
+  test("the live regions announce each toast as it appears", async ({ page }) => {
+    await expect(page.locator("#lc-toast-live-assertive")).toContainText("Upload failed.")
+  })
+
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } })
+
+    test("the first tap fans the deck out and a tap elsewhere folds it", async ({ page }) => {
+      await toasts(page)
+        .nth(2)
+        .tap({ position: { x: 20, y: 10 } })
+      await expect(region(page)).toHaveAttribute("data-lc-toast-open", "")
+      await expect(toasts(page)).toHaveCount(3)
+      await page.touchscreen.tap(20, 20)
+      await expect(region(page)).not.toHaveAttribute("data-lc-toast-open")
+    })
+  })
+})
+
+test.describe("the inverted toast region", () => {
+  test.use({ viewport: { width: 1200, height: 800 } })
+
+  test("every toast it shows is dark on a light page and light on a dark one, request toasts too", async ({
+    page,
+  }) => {
+    await visit(page, "components/toast")
+    const region = page.locator("[data-slot=toast-region]:has(> template[data-lc-request-toasts])")
+    await region.evaluate((element) => {
+      element.dataset.variant = "inverted"
+    })
+    await page.getByRole("link", { name: "Load details" }).click()
+    const toast = page.locator("[data-lc-request-toast]:not([data-leaving])")
+    await expect(toast).toBeVisible({ timeout: 5000 })
+    const fill = () => toast.evaluate((element) => getComputedStyle(element).backgroundColor)
+    // The computed fill is oklab(L a b / alpha) or color(srgb r g b / alpha): its first number.
+    const lightness = async () => Number((await fill()).match(/[\d.]+/)[0])
+    await expect.poll(lightness).toBeLessThan(0.4)
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"))
+    await expect.poll(lightness).toBeGreaterThan(0.55)
+    await expect(toast).toHaveCSS("border-top-left-radius", "14px")
+  })
+})

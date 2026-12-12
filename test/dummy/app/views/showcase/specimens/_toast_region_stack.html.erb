@@ -1,0 +1,11 @@
+<%# stack: true keeps toasts side by side in time: with more than one, the older ones collapse behind the newest, and the deck fans out on hover, on focus within and on a tap, with every clock waiting while it is open. Without it a new toast replaces the last. %>
+<%= lc_toast_region id: "EXAMPLE_ID-toasts", stack: true, variant: :inverted %>
+<template id="EXAMPLE_ID-toast">
+  <%= lc_toast "Project saved.", tone: :success, timeout: 0 %>
+  <%= lc_toast tone: :destructive do |toast| %>
+    <% toast.action { lc_button("Retry", variant: :secondary, size: :sm) } %>
+    Upload failed.
+  <% end %>
+  <%= lc_toast "Expense deleted.", tone: :success, undo: "/expenses/42/restoration", timeout: 0 %>
+</template>
+<%= lc_button "Show three toasts", data: { controller: "toast-demo", action: "toast-demo#show", toast_demo_template_value: "EXAMPLE_ID-toast", toast_demo_region_value: "EXAMPLE_ID-toasts" } %>

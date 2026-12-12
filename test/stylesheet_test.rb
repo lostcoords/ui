@@ -42,7 +42,7 @@ module Lostcoords::Ui
 
       css = build(Rails.root.join("app/assets/tailwind/application.css").read, directory: Rails.root.join("app/assets/tailwind"))
       assert_includes css, ".lc-button--secondary"
-      assert_includes css, ".lc-glass--thick"
+      assert_includes css, ".lc-glass--menu"
     end
 
     # Chromium files a rule under the id, class, attribute or element of the compound it styles, and

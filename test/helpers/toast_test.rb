@@ -11,6 +11,12 @@ module Lostcoords::Ui
       assert_equal "bottom-center", region["data-placement"]
       assert_equal "top-center", region["data-mobile-placement"]
       assert_raises(ArgumentError) { view.lc_toast_region(placement: :middle) }
+      assert_raises(ArgumentError) { view.lc_toast_region(variant: :solid) }
+      attributes = ->(**options) { fragment(view.lc_toast_region(**options)).at_css("[data-slot=toast-region]").attributes.transform_values(&:value) }
+      assert_nil attributes.()["data-variant"], "glass is the default and marks nothing"
+      assert_nil attributes.()["data-stack"]
+      assert_equal "inverted", attributes.(variant: :inverted)["data-variant"]
+      assert_equal "", attributes.(stack: true)["data-stack"]
       assert_raises(ArgumentError) { view.lc_toast_region(mobile_placement: :left) }
     end
 
@@ -32,8 +38,8 @@ module Lostcoords::Ui
       assert_equal 10_000, timeout.("x" * 400)
       assert_equal 0, timeout.("Could not save", tone: :destructive)
       assert_equal 6000, timeout.("Could not save", tone: :destructive, timeout: 6000)
-      assert_equal %w[lc-toast lc-toast--destructive lc-glass lc-glass--hud], toast.("Failed", tone: :destructive)["class"].split
-      assert_equal %w[lc-toast lc-toast--default lc-glass lc-glass--hud], toast.("Saved")["class"].split, "a toast rests at the default tone"
+      assert_equal %w[lc-toast lc-toast--destructive lc-glass], toast.("Failed", tone: :destructive)["class"].split
+      assert_equal %w[lc-toast lc-toast--default lc-glass], toast.("Saved")["class"].split, "a toast rests at the default tone"
       assert_equal %w[click->lc-toast#dismiss true], toast.("Saved").then { |element| [ element["data-action"], element["data-turbo-temporary"] ] }
     end
 

@@ -1,7 +1,14 @@
 /* Glass — the floating control layer, used the way iOS uses it: only on chrome that floats over
    content (the nav pills, the phone dock, menus and popovers), never on cards or sections.
    Written once here because Safari drops custom properties inside -webkit-backdrop-filter, so the
-   blur needs literal values. */
+   blur needs literal values.
+
+   One material: every glass surface (nav pills, the app header's bar, the dock, menus, popovers,
+   pickers, the search bar and panel, glass buttons, toasts) has this fill, edge, rim and blur in
+   each theme. A variant sets only its shape (radius) and its elevation (shadow); the exceptions
+   are the solid fallback below and the phone menus and pickers, which cover rows that look like
+   their own options. A toast's variant: :inverted is the one sanctioned flip of polarity, as the
+   tooltip is, with the same blur, rim and edge logic in dark ink over light or the reverse. */
 @layer components.lc {
   /* In the top layer (a popover, a dialog) it doesn't inherit the page's ink, so it takes the
      theme's. Written with no specificity so a variant that sets its own ink, or an app's, wins. */
@@ -30,7 +37,7 @@
     }
 
     /* Solid for a reader who asked for less transparency or more contrast. --lc-glass-solid lets
-       inverted (HUD) glass fall back to its own colour. */
+       the inverted toast fall back to its own colour. */
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
       --_lc-glass-fill: var(--lc-glass-solid, var(--background));
 
@@ -65,24 +72,5 @@
 
   .lc-glass--picker {
     @variant max-sm { @variant dark { --lc-glass-fill: var(--accent); } } /* exception: as above */
-  }
-
-  .lc-glass--hud {
-    --lc-glass-fill: var(--lc-glass-hud-fill);
-    --lc-glass-shadow: var(--lc-glass-hud-shadow);
-    --lc-glass-solid: var(--lc-glass-hud-solid);
-
-    border-color: transparent;
-    border-radius: 1.375rem;
-    color: var(--lc-glass-hud-ink);
-  }
-
-  .lc-glass--thick {
-    /* exception: only phones set the fill; from sm up a host's --lc-glass-fill shows through. */
-    @variant max-sm {
-      --lc-glass-fill: color-mix(in oklab, var(--background) 90%, transparent);
-
-      @variant dark { --lc-glass-fill: color-mix(in oklab, var(--muted) 92%, transparent); }
-    }
   }
 }

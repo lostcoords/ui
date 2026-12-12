@@ -18,7 +18,7 @@ module Lostcoords::Ui
       assert_equal [ nil, nil ], [ header["data-controller"], header["data-action"] ], "the glass follows the scroll in CSS"
       assert_equal "max-w-5xl", bar["class"]
       assert_equal %w[span div b nav div], bar.element_children.map(&:name)
-      assert_equal %w[lc-glass\ lc-glass--thick true], bar.at_css("> span[data-slot=app-header-glass]").then { |glass| [ glass["class"], glass["aria-hidden"] ] }
+      assert_equal %w[lc-glass true], bar.at_css("> span[data-slot=app-header-glass]").then { |glass| [ glass["class"], glass["aria-hidden"] ] }
       assert_equal %w[gap-1 Studio], bar.at_css("[data-slot=app-header-start]").then { |start| [ start["class"], start.at_css("a").text ] }
       nav = bar.at_css("nav[data-slot=nav-list]")
       assert_equal %w[Main lc-nav-list--horizontal max-sm:hidden], [ nav["aria-label"], *nav["class"].split.values_at(1, -1) ]
@@ -29,7 +29,7 @@ module Lostcoords::Ui
     end
 
     test "variant: picks the scrolled bar's glass" do
-      assert_equal "lc-glass lc-glass--thick", render('<%= lc_app_header { "x" } %>').at_css("[data-slot=app-header-glass]")["class"]
+      assert_equal "lc-glass", render('<%= lc_app_header { "x" } %>').at_css("[data-slot=app-header-glass]")["class"]
       assert_equal "lc-glass lc-glass--bar", render('<%= lc_app_header(variant: :bar) { "x" } %>').at_css("[data-slot=app-header-glass]")["class"]
       assert_raises(ArgumentError) { view.lc_app_header(variant: :frosted) { "x" } }
       assert_equal "glass: was removed in 0.24.0; use variant:", assert_raises(ArgumentError) { view.lc_app_header(glass: :bar) { "x" } }.message

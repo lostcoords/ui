@@ -1,16 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
 
 // A toast leaves by itself after its timeout (0 stays until closed). The clock stops while the
-// pointer or focus is on the toast and while the tab is hidden. What is left of it is kept on the
+// pointer or focus is on the toast (or a stacked region is open) and while the tab is hidden. What is left of it is kept on the
 // element, so a toast moved with its region (into a modal dialog and back) carries on from there.
 export default class extends Controller {
   static values = { timeout: Number }
 
   connect() {
-    // One toast at a time: a new one replaces the last.
-    for (const sibling of this.element.parentElement?.children || []) {
-      if (sibling !== this.element)
-        this.application.getControllerForElementAndIdentifier(sibling, "lc-toast")?.dismiss()
+    // One toast at a time: a new one replaces the last, unless the region stacks them.
+    this.region = this.element.parentElement
+    if (!this.region?.hasAttribute("data-stack")) {
+      for (const sibling of this.region?.children || []) {
+        if (sibling !== this.element)
+          this.application.getControllerForElementAndIdentifier(sibling, "lc-toast")?.dismiss()
+      }
     }
 
     this.pause = () => this.stop()
@@ -21,6 +24,9 @@ export default class extends Controller {
     this.element.addEventListener("focusin", this.pause)
     this.element.addEventListener("focusout", this.resume)
     document.addEventListener("visibilitychange", this.visibility)
+    // The clock also waits while a stacked region is fanned out.
+    this.toggle = (event) => (event.detail.open ? this.stop() : this.start())
+    this.region?.addEventListener("lc-toast-region:toggle", this.toggle)
     if (!document.hidden) this.start()
   }
 
@@ -31,6 +37,7 @@ export default class extends Controller {
     this.element.removeEventListener("focusin", this.pause)
     this.element.removeEventListener("focusout", this.resume)
     document.removeEventListener("visibilitychange", this.visibility)
+    this.region?.removeEventListener("lc-toast-region:toggle", this.toggle)
   }
 
   get remaining() {
@@ -39,7 +46,7 @@ export default class extends Controller {
 
   start() {
     if (this.timer || this.timeoutValue === 0 || this.element.hasAttribute("data-leaving")) return
-    if (this.element.matches(":hover, :focus-within")) return
+    if (this.element.matches(":hover, :focus-within, [data-lc-toast-open] > *")) return
 
     this.startedAt = performance.now()
     this.timer = setTimeout(() => this.dismiss(), this.remaining)

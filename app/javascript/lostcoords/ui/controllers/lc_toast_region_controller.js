@@ -19,7 +19,9 @@ export default class extends Controller {
     if (this.element.closest("dialog:not([open])")) return document.body.append(this.element)
 
     for (const politeness of ["polite", "assertive"]) liveNode(politeness)
+    if (this.element.hasAttribute("data-stack")) this.connectStack()
     this.observer = new MutationObserver((records) => {
+      this.layout()
       const added = records
         .flatMap((record) => [...record.addedNodes])
         .filter((node) => node instanceof Element && node.localName !== "template")
@@ -46,6 +48,66 @@ export default class extends Controller {
     for (const toast of this.element.querySelectorAll(TOASTS)) this.announce(toast)
   }
 
+  // A stacked region keeps its toasts apart in time as well as in space: the deck is open while the
+  // pointer or focus is in the region or a tap has opened it (touch, where the first tap fans the
+  // deck out instead of pressing a toast), and every toast's clock waits while it is.
+  connectStack() {
+    const el = this.element
+    const holds = new Set()
+    const hold = (kind, on) => {
+      holds[on ? "add" : "delete"](kind)
+      const open = holds.size > 0
+      if (open === el.hasAttribute("data-lc-toast-open")) return
+      el.toggleAttribute("data-lc-toast-open", open)
+      el.dispatchEvent(new CustomEvent("lc-toast-region:toggle", { detail: { open } }))
+    }
+    const mouse = (on) => (event) => event.pointerType === "mouse" && hold("pointer", on)
+    this.stack = new AbortController()
+    const { signal } = this.stack
+    el.addEventListener("pointerenter", mouse(true), { signal })
+    el.addEventListener("pointerleave", mouse(false), { signal })
+    el.addEventListener("focusin", () => hold("focus", true), { signal })
+    el.addEventListener("focusout", (e) => el.contains(e.relatedTarget) || hold("focus", false), {
+      signal,
+    })
+    el.addEventListener(
+      "click",
+      (event) => {
+        if (el.hasAttribute("data-lc-toast-open") || !el.hasAttribute("data-lc-toast-count")) return
+        event.stopPropagation()
+        event.preventDefault()
+        hold("tap", true)
+      },
+      { capture: true, signal },
+    )
+    document.addEventListener("pointerdown", (e) => el.contains(e.target) || hold("tap", false), {
+      signal,
+    })
+    this.resizer = new ResizeObserver(() => this.measure())
+    this.layout()
+  }
+
+  // The deck: each toast's depth behind the newest, and how many there are (from two).
+  layout() {
+    if (!this.element.hasAttribute("data-stack")) return
+
+    const toasts = [...this.element.querySelectorAll(TOASTS)].filter(
+      (toast) => !toast.hasAttribute("data-leaving"),
+    )
+    toasts.reverse().forEach((toast, depth) => toast.style.setProperty("--_lc-depth", depth))
+    this.front = toasts[0]
+    this.element.toggleAttribute("data-lc-toast-count", toasts.length > 1)
+    if (toasts.length > 1) this.element.dataset.lcToastCount = toasts.length
+    this.resizer.disconnect()
+    if (this.front) this.resizer.observe(this.front)
+  }
+
+  // The older toasts take the front one's size, so none shows beyond it.
+  measure() {
+    this.element.style.setProperty("--_lc-front-inline", `${this.front.offsetWidth}px`)
+    this.element.style.setProperty("--_lc-front-block", `${this.front.offsetHeight}px`)
+  }
+
   get hasToasts() {
     return this.element.querySelector(TOASTS) !== null
   }
@@ -54,6 +116,8 @@ export default class extends Controller {
   // the region back in the page.
   disconnect() {
     this.observer?.disconnect()
+    this.stack?.abort()
+    this.resizer?.disconnect()
     document.removeEventListener("lc:modal-change", this.raiseAgain)
     this.element.removeEventListener("turbo:before-morph-element", this.dropLeaving)
     hidePopover(this.element)

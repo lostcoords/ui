@@ -255,7 +255,7 @@ module Lostcoords::Ui
         id ||= "#{label.parameterize.presence || 'dock'}-menu"
         actions = view.capture(DockMenu.new(view), &block)
         wiring = Lostcoords::Ui::Panel::WIRING[:menu]
-        trigger = { type: "button", class: view.send(:lc_glass_classes, :disc, thick: true), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
+        trigger = { type: "button", class: view.send(:lc_glass_classes, :disc), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
           data: { slot: "dock-button", **wiring[:trigger] } }
         view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", **wiring[:host] } }, attributes)) do
           view.safe_join([
@@ -271,7 +271,7 @@ module Lostcoords::Ui
       def action(label, **options)
         Lostcoords::Ui::Dock.parse(options, :action) => [ { icon:, href: }, attributes ]
         view.send(:lc_label!, label, :label)
-        defaults = { class: view.send(:lc_glass_classes, :disc, thick: true), aria: { label: label }, data: { slot: "dock-button" } }
+        defaults = { class: view.send(:lc_glass_classes, :disc), aria: { label: label }, data: { slot: "dock-button" } }
         content = view.lc_icon(icon)
         href ? view.link_to(content, href, **attrs(defaults, attributes)) : view.tag.button(content, **attrs(defaults.merge(type: "button"), attributes))
       end
@@ -292,7 +292,7 @@ module Lostcoords::Ui
         defaults = { role: "menuitem", tabindex: -1, style: "--_lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary), action: "click->lc-menu#close" } }
         content = view.safe_join([
           view.tag.span(label, data: { slot: "dock-action-label" }),
-          view.tag.span(view.lc_icon(icon), class: view.send(:lc_glass_classes, :disc, thick: true), data: { slot: "dock-action-icon" })
+          view.tag.span(view.lc_icon(icon), class: view.send(:lc_glass_classes, :disc), data: { slot: "dock-action-icon" })
         ])
         href ? view.link_to(content, href, **attrs(defaults, attributes)) : view.tag.button(content, **attrs(defaults.merge(type: "button"), attributes))
       end

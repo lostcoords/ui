@@ -57,7 +57,7 @@ module Lostcoords::Ui
       defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav", lc_current: ("" if links.current?) } }, named || {})
       tag.nav(**lc_attributes(defaults, attributes)) do
         safe_join([
-          (tag.span(class: lc_glass_classes(:panel, thick: true), aria: { hidden: true }, data: { slot: "nav-list-glass" }) if dock),
+          (tag.span(class: lc_glass_classes(:panel), aria: { hidden: true }, data: { slot: "nav-list-glass" }) if dock),
           tag.span(aria: { hidden: true }, data: { slot: "nav-list-indicator" }),
           list
         ].compact)

@@ -22,7 +22,7 @@ module Lostcoords::Ui
       assert dock.key?("data-lc-top-layer-floor"), "panels open above the dock"
       nav = dock.at_css("> nav[aria-label=Sections]")
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], nav["class"].split
-      assert_equal "lc-glass lc-glass--panel lc-glass--thick", nav.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
+      assert_equal "lc-glass lc-glass--panel", nav.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
       assert_equal %w[Create menu false create-menu lc-menu#toggle], [ trigger["aria-label"], trigger["aria-haspopup"], trigger["aria-expanded"], trigger["aria-controls"], trigger["data-action"] ]
       assert_equal %w[manual Create top end popover], [ panel["popover"], panel["aria-label"], panel["data-side"], panel["data-align"], panel["data-lc-menu-target"] ]
       assert_equal %w[true click->lc-menu#close], menu.at_css("> div[data-slot=dock-scrim]").then { |scrim| [ scrim["aria-hidden"], scrim["data-action"] ] }
@@ -38,7 +38,7 @@ module Lostcoords::Ui
       button = alone.at_css("> a[data-slot=dock-button]")
 
       assert_equal %w[lc-dock lc-dock--until-md], alone["class"].split
-      assert_equal [ "/groups/new", "New group", "lc-glass lc-glass--disc lc-glass--thick" ], [ button["href"], button["aria-label"], button["class"] ]
+      assert_equal [ "/groups/new", "New group", "lc-glass lc-glass--disc" ], [ button["href"], button["aria-label"], button["class"] ]
       assert_equal "button", render('<%= lc_dock do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock-button]").name
       assert_equal "lc-dock", render('<%= lc_dock(until: false) do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock]")["class"]
       assert_raises(ArgumentError) { view.lc_dock(until: :xl) { "" } }

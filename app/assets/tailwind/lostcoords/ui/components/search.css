@@ -116,7 +116,9 @@
     background: transparent;
     color: var(--foreground);
 
-    /* Safari drops custom properties inside -webkit-backdrop-filter, so the blur is literal. */
+    /* Safari drops custom properties inside -webkit-backdrop-filter, so the blur is literal. This is a
+       veil over the whole page, not a glass surface (the bar and panel are, with glass.css's own
+       blur), and it blurs the page harder so the field reads over it. */
     &::backdrop {
       background: var(--lc-search-backdrop, var(--lc-scrim-veil));
       -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -264,8 +266,6 @@
   }
 
   .lc-search-panel {
-    --lc-glass-fill: color-mix(in oklab, var(--background) 82%, transparent);
-
     min-block-size: 0;
     padding: --theme(--spacing-related inline);
     overflow-y: auto;
