@@ -108,9 +108,12 @@ export default class extends Controller {
   // A press on the trigger opens from the trigger: when this started on that press
   // (helpers/lazy_controllers), helpers/focus arrived after it and never saw it.
   open(event) {
-    if (this.closing) return
+    // Opened during its fade: the exit is called off and the search starts over, as a dialog's does.
+    if (this.closing) this.reset()
     if (this.dialogTarget.open) return this.inputTarget.focus()
-    const pressed = event?.currentTarget === this.triggerTarget
+    // A press of a person's: data-lc-search-open presses the trigger from a script, and what it
+    // returns focus to is the element that was pressed.
+    const pressed = event?.isTrusted && event.currentTarget === this.triggerTarget
     this.returnFocus = (pressed ? null : currentOpener(this.dialogTarget)) ?? this.triggerTarget
     if (this.anchoredValue) {
       this.place()
@@ -135,9 +138,11 @@ export default class extends Controller {
     this.dialogTarget.setAttribute("data-closing", "")
     if (this.dialogTarget.contains(document.activeElement)) document.activeElement.blur()
     this.fade()
-    Promise.allSettled(this.animations.map((animation) => animation.finished)).then(() =>
-      this.reset(),
-    )
+    const exit = this.animations
+    // A search opened again meanwhile has replaced the animations: this exit was called off.
+    Promise.allSettled(exit.map((animation) => animation.finished)).then(() => {
+      if (this.animations === exit) this.reset()
+    })
   }
 
   // Also runs before Turbo caches the page, so a restored page never shows search open.
@@ -169,6 +174,8 @@ export default class extends Controller {
   }
 
   closed() {
+    // A close event from an exit that open() called off, arriving after the new open.
+    if (this.dialogTarget.open) return
     this.reset()
     this.returnFocus?.focus({ preventScroll: true })
     this.returnFocus = null

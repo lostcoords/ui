@@ -75,10 +75,11 @@ module Lostcoords::Ui
       html = view.lc_search_group("People", id: "people") do
         view.lc_search_result("Alex <Lee>", "/people/1", detail: "Designer", icon: "user", keywords: "alex@example.com")
       end
-      group = fragment(html).at_css("section")
+      group = fragment(html).at_css("[role=group]")
       result = group.at_css("a")
 
       assert_equal "People", group["aria-label"]
+      assert_nil fragment(html).at_css("h1, h2, h3, h4, h5, h6, [role=heading]")
       assert_equal "people", group["id"]
       assert_equal "People", group.at_css("[data-slot=search-group-title]").text
       assert_equal "/people/1", result["href"]
@@ -123,6 +124,8 @@ module Lostcoords::Ui
       assert history.key?("hidden")
       assert_equal "search-results", history.next_element["data-slot"]
       assert_equal "Recent searches", fragment.at_css("##{history['aria-labelledby']}").text
+      assert_equal "group", history["role"]
+      assert_nil fragment.at_css("h1, h2, h3, h4, h5, h6, [role=heading]")
       assert_equal "lc-search#forget", history.at_css("[data-slot=search-history-clear]")["data-action"]
       row = Nokogiri::HTML.fragment(history.at_css("template[data-lc-search-target=historyRow]").inner_html).at_css("button")
       assert_equal "search-recent", row["data-slot"]

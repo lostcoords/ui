@@ -4,7 +4,7 @@ module Lostcoords::Ui
     component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger lc-search-trigger--plain],
       slots: %w[search search-cancel search-empty search-form search-history search-history-clear search-history-header search-history-list search-panel search-recent search-results search-shortcut search-trigger],
       variables: %w[--lc-search-backdrop --lc-search-bar-bg --lc-search-bar-height --lc-search-panel-bg],
-      attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:connect lc-search:query]
+      attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-open data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:connect lc-search:query]
     element :div
     option :label, "Names the dialog and the field", required: true
     option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"
@@ -36,7 +36,7 @@ module Lostcoords::Ui
   module SearchGroup
     extend Component
     component slots: %w[search-group search-group-title]
-    element :section
+    element :div
     argument :title, "The heading over its results"
   end
 
@@ -65,6 +65,10 @@ module Lostcoords::Ui
     # - Your own code: handle lc-search:query, call preventDefault and fill event.detail.results.
     #
     # The block also renders what shows before anything is typed.
+    #
+    # Any element with data-lc-search-open="<id>" opens it too, as the trigger does (an anchored
+    # search drops down from the trigger's box, a lazy one starts first), and focus goes back to that
+    # element when it closes.
     def lc_search(**options, &block)
       Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id:, history:, history_limit:, history_items:, anchored:, variant: }, attributes ]
       { label: label, trigger_label: trigger_label, param: param, id: id, empty: empty }.each { |name, value| lc_label!(value, name) }
@@ -92,8 +96,8 @@ module Lostcoords::Ui
     def lc_search_group(title, **options, &block)
       SearchGroup.parse(options) => [ _, attributes ]
       lc_label!(title, :title)
-      tag.section(**lc_attributes({ aria: { label: title }, data: { slot: "search-group" } }, attributes)) do
-        safe_join([ tag.h2(title, data: { slot: "search-group-title" }), (capture(&block) if block) ])
+      tag.div(**lc_attributes({ role: "group", aria: { label: title }, data: { slot: "search-group" } }, attributes)) do
+        safe_join([ tag.p(title, aria: { hidden: true }, data: { slot: "search-group-title" }), (capture(&block) if block) ])
       end
     end
 
@@ -136,7 +140,7 @@ module Lostcoords::Ui
       # field's list. A query's row is a button that searches it again; a result's is its link.
       def lc_search_history(id, items = :queries)
         title_id = "#{id}-history-title"
-        title = tag.h2(lc_t(items == :results ? "lostcoords.ui.search.recent_results" : "lostcoords.ui.search.recent"), id: title_id, data: { slot: "search-group-title" })
+        title = tag.p(lc_t(items == :results ? "lostcoords.ui.search.recent_results" : "lostcoords.ui.search.recent"), id: title_id, data: { slot: "search-group-title" })
         clear = lc_button(lc_t("lostcoords.ui.search.forget"), variant: :ghost, size: :sm,
           data: { slot: "search-history-clear", lc_search_target: "forget", action: "lc-search#forget" })
         text = items == :results ? safe_join([ tag.span(data: { slot: "search-result-title" }), tag.span(data: { slot: "search-result-detail" }) ]) : tag.span(data: { slot: "search-result-title" })
@@ -146,7 +150,7 @@ module Lostcoords::Ui
         else
           tag.button(content, type: "button", class: "lc-search-result", data: { slot: "search-recent", lc_search_target: "recent", action: "lc-search#recall" })
         end
-        tag.section(hidden: true, aria: { labelledby: title_id }, data: { slot: "search-history", lc_search_target: "history" }) do
+        tag.div(hidden: true, role: "group", aria: { labelledby: title_id }, data: { slot: "search-history", lc_search_target: "history" }) do
           safe_join([ tag.div(title + clear, data: { slot: "search-history-header" }), tag.div(data: { slot: "search-history-list", lc_search_target: "historyList" }),
             tag.template(row, data: { lc_search_target: "historyRow" }) ])
         end

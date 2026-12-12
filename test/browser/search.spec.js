@@ -108,6 +108,20 @@ test.describe("search", () => {
       })
     }
 
+    // The fade is the search's own code (160 ms): a key pressed while it plays opens it again, and
+    // the exit that was called off doesn't close the new one when it ends.
+    test("The shortcut during the fade opens search again, and it stays open", async ({ page }) => {
+      await pressShortcut(page)
+      await expect.poll(() => isOpen(page)).toBe(true)
+      await page.keyboard.press("Escape")
+      await expect(dialog(page)).toHaveAttribute("data-closing", "")
+      await pressShortcut(page)
+      await settled(page)
+      expect(await isOpen(page)).toBe(true)
+      await expect(dialog(page)).not.toHaveAttribute("data-closing")
+      await expect(input(page)).toBeFocused()
+    })
+
     test("Escape closes search", async ({ page }) => {
       await pressShortcut(page)
       await expect.poll(() => isOpen(page)).toBe(true)
@@ -353,6 +367,25 @@ test.describe("search", () => {
           (element) => getComputedStyle(element, "::backdrop").backdropFilter,
         ),
       ).toBe("none")
+    })
+
+    test("data-lc-search-open on another control opens it from the box, and focus returns to that control", async ({
+      page,
+    }) => {
+      await visit(page, "components/search")
+      const opener = page.locator("[data-lc-search-open]").first()
+      await opener.scrollIntoViewIfNeeded()
+      const id = await opener.getAttribute("data-lc-search-open")
+      await opener.click()
+      const stationSearch = page.locator(`dialog#${id}`)
+      await expect(stationSearch.getByRole("searchbox")).toBeFocused()
+      await settled(page)
+      const from = await box(page.locator(`[data-slot=search-trigger][aria-controls=${id}]`))
+      const bar = await box(stationSearch.locator(".lc-search-bar"))
+      expect(Math.abs(bar.top - from.top)).toBeLessThan(40)
+      await page.keyboard.press("Escape")
+      await expect(stationSearch).toBeHidden()
+      await expect(opener).toBeFocused()
     })
 
     test("A click on the page beside it closes it", async ({ page }) => {
