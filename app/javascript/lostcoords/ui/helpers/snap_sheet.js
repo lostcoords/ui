@@ -37,3 +37,14 @@ export function restingHeight(element) {
   probe.remove()
   return height
 }
+
+// Moves a snap sheet to a rest from a script, as openDialog opens a dialog: settleSheet(sheet,
+// "half"), or settleSheet(sheet, "half", { from: "peek" }) to move it only from that rest (a
+// string, or an array of them), as the lc-snap-sheet#settle action's from param does. Like the
+// action, it leaves a sheet that isn't drawn as one at this width alone. Returns whether the sheet
+// rests at rest afterwards.
+export function settleSheet(element, rest, { from } = {}) {
+  const detail = { snap: rest, from: Array.isArray(from) ? from.join(" ") : from }
+  element.dispatchEvent(new CustomEvent("lc-snap-sheet:settle", { detail }))
+  return element.dataset.snap === rest
+}

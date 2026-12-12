@@ -35,7 +35,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/place" => %w[place],
       "lostcoords/ui/helpers/requests" => %w[delegateRequests reportRequestFailure],
       "lostcoords/ui/helpers/root_language" => %w[guardRootLanguage],
-      "lostcoords/ui/helpers/snap_sheet" => %w[isDrawnAsSheet restingHeight],
+      "lostcoords/ui/helpers/snap_sheet" => %w[isDrawnAsSheet restingHeight settleSheet],
       "lostcoords/ui/helpers/theme" => %w[resolveTheme setTheme themeChoice],
       "lostcoords/ui/helpers/tooltip" => %w[delegateTooltips],
       "lostcoords/ui/helpers/top_layer" => %w[hidePopover showPopover],

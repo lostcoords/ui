@@ -22,6 +22,9 @@ export default class extends Controller {
     this.onSlide = this.onSlide.bind(this)
     this.handOn = this.handOn.bind(this)
     for (const type of SLIDE_EVENTS) this.element.addEventListener(type, this.onSlide)
+    // settleSheet (helpers/snap_sheet) asks from a script as the action does from markup.
+    this.onSettle = ({ detail }) => this.settle({ params: detail })
+    this.element.addEventListener("lc-snap-sheet:settle", this.onSettle)
     addEventListener("turbo:before-render", this.handOn)
     // A refresh keeps the rest the visitor chose.
     this.releaseMorph = keepThroughMorph(this.element, ["data-snap"])
@@ -38,6 +41,7 @@ export default class extends Controller {
 
   disconnect() {
     for (const type of SLIDE_EVENTS) this.element.removeEventListener(type, this.onSlide)
+    this.element.removeEventListener("lc-snap-sheet:settle", this.onSettle)
     removeEventListener("turbo:before-render", this.handOn)
     this.releaseMorph()
     this.stopDrag()
@@ -70,7 +74,7 @@ export default class extends Controller {
   }
 
   // Rests the sheet at a rest by name, settle("full"), or as an action at its snap param
-  // (data-lc-snap-sheet-snap-param). An action with a from param, a rest or several, moves the
+  // (data-lc-snap-sheet-snap-param), which settleSheet() sends too. An action with a from param, a rest or several, moves the
   // sheet only from those, and no action moves it where it isn't drawn as a sheet.
   settle(snapOrEvent) {
     const params = typeof snapOrEvent === "string" ? null : (snapOrEvent?.params ?? {})

@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module SnapSheet
     extend Component
     component classes: %w[lc-snap-sheet lc-snap-sheet--until-lg lc-snap-sheet--until-md lc-snap-sheet--until-sm lc-snap-sheet-body], variants: %w[lc-as-sheet],
-      slots: %w[snap-sheet snap-sheet-body snap-sheet-handle], variables: %w[--lc-snap-sheet-*], controllers: %w[lc-snap-sheet], events: %w[lc-snap-sheet:snap],
+      slots: %w[snap-sheet snap-sheet-body snap-sheet-handle], variables: %w[--lc-snap-sheet-*], controllers: %w[lc-snap-sheet], events: %w[lc-snap-sheet:settle lc-snap-sheet:snap],
       actions: %w[lc-snap-sheet#settle]
     element :div
     option :until, "The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width", [ :sm, :md, :lg, false ]
@@ -22,7 +22,8 @@ module Lostcoords::Ui
     # From until: up it is a plain element in your own frame. It yields a builder: sheet.body is
     # the part that scrolls at full, and what comes before it stays above. Set each rest's height
     # with --lc-snap-sheet-peek, -half and -full. lc-snap-sheet:snap reports each rest it moves to,
-    # and data-action="…->lc-snap-sheet#settle" with data-lc-snap-sheet-snap-param moves it.
+    # and data-action="…->lc-snap-sheet#settle" with data-lc-snap-sheet-snap-param moves it, as
+    # settleSheet(sheet, "half", { from: "peek" }) from lostcoords/ui/helpers/snap_sheet does from a script.
     def lc_snap_sheet(**options, &block)
       SnapSheet.parse(options) => [ { until: breakpoint, rests:, snap:, handle_attributes: }, attributes ]
       raise ArgumentError, "lc_snap_sheet needs a block" unless block

@@ -15,7 +15,7 @@ lc_snap_sheet(until: :sm, rests: [:peek, :half, :full], snap: nil, handle_attrib
 - `snap:` (:peek, :half, :full) The rest it shows as the page loads; the lowest by default
 - `until:` (:sm, :md, :lg, false) The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width
 
-Events: `lc-snap-sheet:snap`
+Events: `lc-snap-sheet:settle`, `lc-snap-sheet:snap`
 
 ## Keyboard and ARIA
 

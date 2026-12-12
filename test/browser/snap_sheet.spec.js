@@ -199,6 +199,26 @@ test.describe("a snap sheet", () => {
     expect(from).toBe("")
   })
 
+  test("settleSheet moves the sheet to a rest, only from the rests in from", async ({ page }) => {
+    const settle = (rest, from) =>
+      sheet(page).evaluate(
+        async (element, [rest, from]) => {
+          const { settleSheet } = await import("lostcoords/ui/helpers/snap_sheet")
+          return settleSheet(element, rest, { from })
+        },
+        [rest, from],
+      )
+    await recordSnaps(page)
+    expect(await settle("half", "full")).toBe(false)
+    await expect(sheet(page)).toHaveAttribute("data-snap", "peek")
+    expect(await settle("half", ["peek", "full"])).toBe(true)
+    await expect(sheet(page)).toHaveAttribute("data-snap", "half")
+    expect(await shown(page)).toBe(REST.half)
+    expect(await settle("full")).toBe(true)
+    expect(await settle("nowhere")).toBe(false)
+    expect(await page.evaluate(() => window.snaps)).toEqual(["half", "full"])
+  })
+
   test("the published helpers read its layout and its rest", async ({ page }) => {
     const read = await sheet(page).evaluate(async (element) => {
       const { isDrawnAsSheet, restingHeight } = await import("lostcoords/ui/helpers/snap_sheet")

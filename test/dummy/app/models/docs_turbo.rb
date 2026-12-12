@@ -200,7 +200,7 @@ module DocsTurbo
     "lostcoords/ui/helpers/place" => "place(panel, anchor, options): places a panel beside its anchor; returns the release",
     "lostcoords/ui/helpers/requests" => "reportRequestFailure(element, { kind, status, url, retry }); delegateRequests()",
     "lostcoords/ui/helpers/root_language" => "guardRootLanguage()",
-    "lostcoords/ui/helpers/snap_sheet" => "isDrawnAsSheet(element), restingHeight(element)",
+    "lostcoords/ui/helpers/snap_sheet" => "isDrawnAsSheet(element), restingHeight(element), settleSheet(element, rest, { from }): moves a snap sheet to a rest, only from the rests in from",
     "lostcoords/ui/helpers/theme" => "setTheme(choice), themeChoice(), resolveTheme(choice)",
     "lostcoords/ui/helpers/tooltip" => "delegateTooltips()",
     "lostcoords/ui/helpers/top_layer" => "showPopover(element), hidePopover(element)",

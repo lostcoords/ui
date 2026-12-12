@@ -249,7 +249,7 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)` |
 | `lostcoords/ui/helpers/requests` | `delegateRequests()`, `reportRequestFailure(element, { kind, status, url, retry })` |
 | `lostcoords/ui/helpers/root_language` | `guardRootLanguage()` |
-| `lostcoords/ui/helpers/snap_sheet` | `isDrawnAsSheet(element)`, `restingHeight(element)` |
+| `lostcoords/ui/helpers/snap_sheet` | `isDrawnAsSheet(element)`, `restingHeight(element)`, `settleSheet(element, rest, { from })` |
 | `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()`, `resolveTheme(choice)` |
 | `lostcoords/ui/helpers/tooltip` | `delegateTooltips()` |
 | `lostcoords/ui/helpers/top_layer` | `showPopover(element)`, `hidePopover(element)` |
