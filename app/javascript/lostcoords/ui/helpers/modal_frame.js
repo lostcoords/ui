@@ -1,5 +1,7 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { closeDialog, openDialog } from "lostcoords/ui/helpers/dialog"
+import { contextAnchor } from "lostcoords/ui/helpers/dialog_openers"
+import { currentOpener } from "lostcoords/ui/helpers/focus"
 import { finished } from "lostcoords/ui/helpers/top_layer"
 
 // A dialog that opens as it arrives (lc_dialog open:, lc_sheet open:), in a Turbo frame's answer, a
@@ -19,11 +21,13 @@ const arrivals = new Map()
 // Opens dialog as it arrives, or registers it if an app's controller has shown it already.
 // pageUrl: the address of the page behind the dialog, which the page takes when the dialog came
 // with a visit of its own address; a frame a link loaded (it has a src) leaves the address as it
-// is. keep: it stays in its frame when it closes.
+// is. keep: it stays in its frame when it closes. A context dialog in a frame a link loaded opens
+// beside that link, as one the link opened by its id would.
 export function arriveDialog(dialog, { pageUrl = "", keep = false } = {}) {
   if (!dialog.isConnected) return
-  if (pageUrl && !dialog.closest("turbo-frame")?.hasAttribute("src")) showAddress(pageUrl)
-  openDialog(dialog)
+  const linked = dialog.closest("turbo-frame")?.hasAttribute("src")
+  if (pageUrl && !linked) showAddress(pageUrl)
+  openDialog(dialog, { anchor: linked ? contextAnchor(dialog, currentOpener(dialog)) : null })
 
   // Turbo marks a frame complete a few repaints after it put the dialog in. A visit in between
   // copies the page for Back without the mark, and on Back the copy loads the frame again, which

@@ -43,6 +43,33 @@ test.describe("a dialog that arrives open", () => {
     await expect(dialog).toHaveCount(0)
   })
 
+  // wariwari #28: the merge dialog is a context dialog a row's link loads into the modal frame.
+  test("as a context dialog a link loaded into a frame opens beside that link", async ({
+    page,
+  }) => {
+    await page.route("**/fixture-context", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<html><body><turbo-frame id="fixture-frame"><dialog id="fixture-context" class="lc-sheet lc-dialog lc-dialog--context" aria-label="Merge" data-controller="lc-sheet" data-lc-sheet-open-value="true" data-lc-dialog-context><p>Body</p></dialog></turbo-frame></body></html>`,
+      }),
+    )
+    await deliver(
+      page,
+      `<a id="fixture-link" href="/fixture-context" data-turbo-frame="fixture-frame" style="position: fixed; top: 120px; left: 600px">Merge</a><turbo-frame id="fixture-frame"></turbo-frame>`,
+    )
+    await page.locator("#fixture-link").click()
+    const dialog = page.locator("#fixture-context")
+    await expect.poll(() => isOpen(dialog)).toBe(true)
+    await expect(dialog).toHaveAttribute("data-anchored")
+    const link = await page.locator("#fixture-link").boundingBox()
+    await expect
+      .poll(async () => {
+        const box = await dialog.boundingBox()
+        return Math.round(box.x + box.width - (link.x + link.width))
+      })
+      .toBe(0)
+  })
+
   // shirabe's sources dialog is all its frame holds, and its own trigger opens it again.
   test("with keep_in_frame: stays in its frame when it closes", async ({ page }) => {
     await deliver(

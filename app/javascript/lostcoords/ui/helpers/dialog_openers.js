@@ -26,8 +26,7 @@ function pressed(event) {
     if (!(dialog instanceof HTMLDialogElement) || isDisabled(opener)) return
     event.preventDefault()
     if (!isDialogOpen(dialog)) loadFrames(dialog)
-    const context = dialog.hasAttribute("data-lc-dialog-context")
-    openDialog(dialog, { anchor: context ? anchorFor(dialog, opener) : null })
+    openDialog(dialog, { anchor: contextAnchor(dialog, opener) })
   } else if (closer && !isDisabled(closer)) {
     requestClose(closer.closest("dialog"))
   }
@@ -45,14 +44,16 @@ function requestClose(dialog) {
   if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close()
 }
 
-// Beside the control pressed, unless it is going from the screen (an option in a menu or popover,
-// which closes as the dialog opens): then beside its own trigger, the opener that controls it, if it
-// shows.
-function anchorFor(dialog, opener) {
+// Where a context dialog (data-lc-dialog-context) opens: beside opener, the control that opened it,
+// unless that is going from the screen (an option in a menu or popover, which closes as the dialog
+// opens): then beside the dialog's own trigger, the opener that controls it, if it shows. null for
+// any other dialog, or with nothing to stand beside.
+export function contextAnchor(dialog, opener) {
+  if (!dialog.hasAttribute("data-lc-dialog-context")) return null
   const placeable = (element) =>
     element.getClientRects().length > 0 &&
     !element.closest('[data-slot="menu"], [data-slot="popover"]')
-  if (placeable(opener)) return opener
+  if (opener && placeable(opener)) return opener
   const id = CSS.escape(dialog.id)
   const own = document.querySelectorAll(`[data-lc-dialog-open="${id}"][aria-controls="${id}"]`)
   return [...own].find(placeable) ?? null
