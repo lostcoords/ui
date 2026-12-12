@@ -70,7 +70,7 @@ module Lostcoords::Ui
 
     # The component's file, as bin/spec --dump writes it, from its declarations.
     def dump(component)
-      surface = component.surface.reject { |_, names| names.empty? }.transform_keys(&:to_s)
+      surface = component.surface.except(:events).reject { |_, names| names.empty? }.transform_keys(&:to_s)
       data = {
         "component" => component.name.demodulize.underscore,
         "needs" => component.needs,
@@ -79,6 +79,7 @@ module Lostcoords::Ui
         "elements" => component.elements.map { { "tags" => it.tags, "option" => it.option&.to_s, "via" => it.via.presence, "only" => listed(it.only) }.compact },
         "arguments" => component.arguments.map { { "name" => it.name.to_s, "doc" => it.doc, "only" => listed(it.only) }.compact },
         "options" => component.options.map { dump_option(it) },
+        "events" => component.events.map { dump_event(it) },
         "removed" => component.removals.map { { "name" => it.name.to_s, "value" => it.value&.to_s, "instead" => it.instead, "version" => it.version }.compact },
         "deprecated" => component.deprecations.map { { "name" => it.name.to_s, "value" => it.value&.to_s, "instead" => it.instead, "version" => it.version }.compact },
         "pattern" => (component.pattern && { "slug" => component.pattern.slug, "title" => component.pattern.title }),
@@ -89,6 +90,11 @@ module Lostcoords::Ui
     end
 
     private
+      def dump_event(event)
+        { "name" => event.name, "doc" => event.doc, "detail" => event.detail.to_h { |key, doc| [ key.to_s, doc ] }.presence,
+          "bubbles" => (false unless event.bubbles), "cancelable" => (true if event.cancelable), "internal" => (true if event.internal) }.compact
+      end
+
       def symbols(value) = Array(value).map(&:to_sym)
       def listed(only) = only.map(&:to_s).presence
 

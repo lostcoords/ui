@@ -9,35 +9,34 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-file-drop max-w-md], drop["class"].split
       assert_equal "lc-file-drop", drop["data-controller"]
-      assert_includes drop["data-action"], "drop->lc-file-drop#drop"
       assert_equal %w[files .csv lc-sr-only], [ input["name"], input["accept"], input["class"] ]
       assert input.key?("multiple")
       assert_equal "change->upload#update", input["data-action"]
       assert_equal "Add files", drop.at_css("[data-slot=file-drop-title]").text
       assert_equal "Up to 10 MB", drop.at_css("[data-slot=file-drop-hint]").text
       assert_equal "true", drop.at_css("[data-slot=file-drop-button]")["aria-hidden"]
-      assert_equal "files", drop.at_css("[data-slot=file-drop-files]")["data-lc-file-drop-target"]
+      assert drop.at_css("[data-slot=file-drop-files]")
     end
 
     test "limits, a preview and the row to copy come with the zone" do
       drop = fragment(view.lc_file_drop(name: "photos", title: "Add photos", multiple: true, max_bytes: 5_000_000, max_total: 20_000_000, max_edge: 2048, preview: true)).at_css("label")
 
-      assert_equal "5000000", drop["data-lc-file-drop-max-bytes-value"]
-      assert_equal "20000000", drop["data-lc-file-drop-max-total-value"]
-      assert_equal "2048", drop["data-lc-file-drop-max-edge-value"]
-      assert_equal "{name} is over {max}.", drop["data-lc-file-drop-too-large-value"]
+      assert_equal "5000000", drop["data-lc-file-drop-max-bytes"]
+      assert_equal "20000000", drop["data-lc-file-drop-max-total"]
+      assert_equal "2048", drop["data-lc-file-drop-max-edge"]
+      assert_equal "{name} is over {max}.", drop["data-lc-file-drop-too-large"]
       assert_equal "alert", drop.at_css("[data-slot=file-drop-error][hidden]")["role"]
       assert_equal "ul", drop.at_css("[data-slot=file-drop-files]").name
-      row = drop.at_css("template[data-lc-file-drop-target=template]").children.first.then { Nokogiri::HTML5.fragment(_1.to_s) }
+      row = drop.at_css("template[data-slot=file-drop-template]").children.first.then { Nokogiri::HTML5.fragment(_1.to_s) }
       assert row.at_css("img[data-slot=file-drop-thumb][hidden]")
-      assert_equal "lc-file-drop#remove", row.at_css("button[data-slot=file-drop-remove]")["data-action"]
+      assert row.at_css("button[data-slot=file-drop-remove]")
     end
 
     test "without limits the zone carries none, and without preview: the row has no thumbnail" do
       drop = fragment(view.lc_file_drop(name: "files", title: "Add files")).at_css("label")
 
-      assert_nil drop["data-lc-file-drop-max-bytes-value"]
-      assert_nil drop["data-lc-file-drop-too-large-value"]
+      assert_nil drop["data-lc-file-drop-max-bytes"]
+      assert_nil drop["data-lc-file-drop-too-large"]
       assert_nil drop.at_css("template").inner_html[/file-drop-thumb/]
     end
 

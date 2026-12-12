@@ -101,7 +101,7 @@ module Lostcoords::Ui
     def file_field(method, options = {})
       options = options.to_h.symbolize_keys
       limits = options.extract!(:max_bytes, :max_total, :max_edge)
-      wiring = (@template.send(:lc_file_drop_values, *limits.values_at(:max_bytes, :max_total, :max_edge)).merge(controller: "lc-file-drop", action: "input->lc-file-drop#hold change->lc-file-drop#pick") if limits.compact.any?)
+      wiring = (@template.send(:lc_file_drop_options, *limits.values_at(:max_bytes, :max_total, :max_edge)).merge(controller: "lc-file-drop") if limits.compact.any?)
       super(method, control(method, options, "file-drop-field", nil, { data: { lc_upload_label: @template.send(:lc_t, "lostcoords.ui.file_drop.uploading"), **(wiring || {}) } }))
     end
 

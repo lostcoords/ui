@@ -1,4 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { accepts, carriesFiles, formatSize, shrink } from "lostcoords/ui/helpers/files"
 
 // A drop zone around a file input, or the input itself (form.file_field with limits). A dropped file
@@ -10,9 +10,8 @@ import { accepts, carriesFiles, formatSize, shrink } from "lostcoords/ui/helpers
 // fails is left out with a message; the others stay. A multiple input collects what arrives, and
 // each row of the list takes one file out again. The input's own input and change events stop at
 // the zone and fire again, once, when the files are settled, so a form hears the files it sends.
-export default class extends Controller {
-  static targets = ["files", "template", "error"]
-  static values = {
+export default class extends LcController {
+  static attrs = {
     maxBytes: Number,
     maxTotal: Number,
     maxEdge: Number,
@@ -21,15 +20,23 @@ export default class extends Controller {
     wrongType: String,
     removeLabel: String,
   }
+  static on = {
+    dragover: { "": "over" },
+    dragleave: { "": "leave" },
+    drop: { "": "drop" },
+    input: { "": "hold" },
+    change: { "": "pick" },
+    click: { "file-drop-remove": "remove" },
+  }
 
-  connect() {
+  setup() {
     this.chosen = [...this.input.files]
     this.urls = []
     this.queue = Promise.resolve()
     this.render()
   }
 
-  disconnect() {
+  teardown() {
     this.revoke()
   }
 
@@ -67,9 +74,9 @@ export default class extends Controller {
     this.adopt([...this.input.files])
   }
 
-  remove({ currentTarget }) {
-    const row = currentTarget.closest("[data-slot=file-drop-file]")
-    const at = [...this.filesTarget.children].indexOf(row)
+  remove(_event, button) {
+    const row = button.closest("[data-slot=file-drop-file]")
+    const at = [...this.part("file-drop-files").children].indexOf(row)
     this.adopt(
       null,
       this.chosen.filter((_, index) => index !== at),
@@ -94,21 +101,19 @@ export default class extends Controller {
         if (!fits) refused.push(this.say("wrongType", { name: file.name }))
         return fits
       })
-      if (this.maxEdgeValue)
+      if (this.maxEdge)
         arriving = await Promise.all(
-          arriving.map(async (file) => (await shrink(file, this.maxEdgeValue)) ?? file),
+          arriving.map(async (file) => (await shrink(file, this.maxEdge)) ?? file),
         )
       let total = kept.reduce((bytes, file) => bytes + file.size, 0)
       for (const file of arriving) {
-        if (this.maxBytesValue && file.size > this.maxBytesValue) {
-          refused.push(
-            this.say("tooLarge", { name: file.name, max: formatSize(this.maxBytesValue) }),
-          )
+        if (this.maxBytes && file.size > this.maxBytes) {
+          refused.push(this.say("tooLarge", { name: file.name, max: formatSize(this.maxBytes) }))
         } else if (kept.some((have) => same(have, file))) {
           // The same file twice is one.
-        } else if (this.maxTotalValue && total + file.size > this.maxTotalValue) {
+        } else if (this.maxTotal && total + file.size > this.maxTotal) {
           refused.push(
-            this.say("totalTooLarge", { name: file.name, max: formatSize(this.maxTotalValue) }),
+            this.say("totalTooLarge", { name: file.name, max: formatSize(this.maxTotal) }),
           )
         } else {
           kept.push(file)
@@ -130,7 +135,7 @@ export default class extends Controller {
   }
 
   say(key, values) {
-    return this[`${key}Value`].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "")
+    return this[key].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "")
   }
 
   write(files) {
@@ -139,13 +144,14 @@ export default class extends Controller {
     this.input.files = transfer.files
   }
 
-  // The refused files' messages in the zone's error target, or where the zone is the bare input, in
+  // The refused files' messages in the zone's error part, or where the zone is the bare input, in
   // the browser's own validation bubble.
   report(messages) {
     const text = messages.join(" ")
-    if (this.hasErrorTarget) {
-      this.errorTarget.textContent = text
-      this.errorTarget.hidden = !text
+    const error = this.part("file-drop-error")
+    if (error) {
+      error.textContent = text
+      error.hidden = !text
     } else if (text) {
       this.input.setCustomValidity(text)
       this.input.reportValidity()
@@ -155,14 +161,16 @@ export default class extends Controller {
 
   render() {
     this.element.toggleAttribute("data-filled", this.chosen.length > 0)
-    if (!this.hasFilesTarget || !this.hasTemplateTarget) return
+    const files = this.part("file-drop-files")
+    const template = this.part("file-drop-template")
+    if (!files || !template) return
     this.revoke()
     const rows = this.chosen.map((file) => {
-      const row = this.templateTarget.content.firstElementChild.cloneNode(true)
+      const row = template.content.firstElementChild.cloneNode(true)
       row.querySelector("[data-slot=file-drop-name]").textContent = file.name
       row.querySelector("[data-slot=file-drop-size]").textContent = formatSize(file.size)
       const remove = row.querySelector("[data-slot=file-drop-remove]")
-      remove.setAttribute("aria-label", this.removeLabelValue.replace("{name}", file.name))
+      remove.setAttribute("aria-label", this.removeLabel.replace("{name}", file.name))
       const thumb = row.querySelector("[data-slot=file-drop-thumb]")
       if (thumb && file.type.startsWith("image/")) {
         const url = URL.createObjectURL(file)
@@ -172,7 +180,7 @@ export default class extends Controller {
       }
       return row
     })
-    this.filesTarget.replaceChildren(...rows)
+    files.replaceChildren(...rows)
   }
 
   revoke() {

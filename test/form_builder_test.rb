@@ -312,8 +312,7 @@ module Lostcoords::Ui
       input = form { |f| f.file_field(:name, max_edge: 2048, max_bytes: 5_000_000, class: "x") }.at_css("input[type=file]")
 
       assert_equal "lc-file-drop", input["data-controller"]
-      assert_equal %w[2048 5000000], %w[max-edge max-bytes].map { input["data-lc-file-drop-#{_1}-value"] }
-      assert_includes input["data-action"], "change->lc-file-drop#pick"
+      assert_equal %w[2048 5000000], %w[max-edge max-bytes].map { input["data-lc-file-drop-#{_1}"] }
       assert_nil input["max_edge"]
       assert_nil form { |f| f.file_field(:name) }.at_css("input[type=file]")["data-controller"]
     end

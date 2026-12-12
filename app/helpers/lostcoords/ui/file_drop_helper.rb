@@ -1,27 +1,6 @@
 module Lostcoords::Ui
   module FileDrop
     extend Component
-    component classes: %w[lc-file-drop], slots: %w[file-drop file-drop-field file-drop-button file-drop-error file-drop-file file-drop-files file-drop-hint file-drop-name file-drop-remove file-drop-size file-drop-thumb file-drop-title],
-      attributes: %w[data-lc-upload-label data-lc-uploading],
-      controllers: %w[lc-file-drop], actions: %w[lc-file-drop#remove]
-    event "lc-file-drop:change", "Files are added or removed; the input holds them already", detail: { files: "The Files now chosen" }
-    element :label
-    option :name, "Builds the input; a block renders your own instead (form.file_drop passes the form's), which must have class lc-sr-only"
-    option :title, "The zone's heading, which names the input", required: true
-    option :hint, "A line under the title"
-    option :button, "A decorative button's text inside the label, which already names the input"
-    option :icon, "The badge's Heroicon", default: "arrow-up-tray"
-    option :accept, "The file types it takes"
-    flag :multiple, "Takes several files"
-    option :max_bytes, "The most one file may weigh, in bytes (10.megabytes); a larger one is refused with a message beside the list", [ Integer ], default: nil
-    option :max_total, "The most the files may weigh together, in bytes; a file that would pass it is refused", [ Integer ], default: nil
-    option :max_edge, "Shrinks a picked image to this longest side in pixels in the browser, which also leaves out the camera's EXIF (its position and device): JPEG, or PNG for a transparent one. A GIF, an SVG or an image the browser can't open goes as it is", [ Integer ], default: nil
-    flag :preview, "Shows a thumbnail of each picked image in the list"
-    option :error, "Marks the input invalid and shows under the zone"
-    flag :disabled, "Disables the input"
-    option :input_attributes, "Attributes for the input name: builds", default: {}
-    aria "aria-invalid", "On the file input while the field has errors, with aria-describedby naming them"
-    aria "role=alert", "Reads out the files the browser refused: too large, too many bytes together, or the wrong type"
   end
 
   module FileDropHelper
@@ -43,16 +22,15 @@ module Lostcoords::Ui
       error_id = "#{input_attributes[:id].presence || name.to_s.gsub(/[^\w-]+/, "_").delete_suffix("_")}-error" if name && errors.any?
       input = { class: "lc-sr-only", data: { lc_upload_label: lc_t("lostcoords.ui.file_drop.uploading") }, accept: accept, multiple: multiple, disabled: disabled, aria: { invalid: (true if errors.any?), describedby: error_id } }
       field = block ? capture(&block) : file_field_tag(name, **lc_attributes(input, input_attributes))
-      wiring = { controller: "lc-file-drop", action: "dragover->lc-file-drop#over dragleave->lc-file-drop#leave drop->lc-file-drop#drop input->lc-file-drop#hold change->lc-file-drop#pick",
-        **lc_file_drop_values(max_bytes, max_total, max_edge) }
+      wiring = { controller: "lc-file-drop", **lc_file_drop_options(max_bytes, max_total, max_edge) }
       zone = tag.label(**lc_attributes({ class: "lc-file-drop", data: { slot: "file-drop", invalid: (true if errors.any?), **wiring } }, attributes)) do
         safe_join([
           lc_icon_badge(icon: icon, size: :lg, shape: :round, tone: :primary, aria: { hidden: true }),
           tag.span(title, class: "lc-heading lc-heading--subheading", data: { slot: "file-drop-title" }),
           (tag.span(hint, class: "lc-text lc-text--small lc-text--muted", data: { slot: "file-drop-hint" }) if hint.present?),
           (tag.span(button, class: "lc-button lc-button--sm", aria: { hidden: true }, data: { slot: "file-drop-button" }) if button.present?),
-          tag.span(class: "lc-text lc-text--small lc-text--destructive", role: "alert", hidden: true, data: { slot: "file-drop-error", lc_file_drop_target: "error" }),
-          tag.ul(class: "lc-text lc-text--small", data: { slot: "file-drop-files", lc_file_drop_target: "files" }),
+          tag.span(class: "lc-text lc-text--small lc-text--destructive", role: "alert", hidden: true, data: { slot: "file-drop-error" }),
+          tag.ul(class: "lc-text lc-text--small", data: { slot: "file-drop-files" }),
           lc_file_drop_row(preview),
           field
         ].compact)
@@ -61,28 +39,28 @@ module Lostcoords::Ui
     end
 
     private
-      # The values lc-file-drop reads from its element: the limits, and the sentences that name a
+      # The options lc-file-drop reads from its element: the limits, and the sentences that name a
       # refusal, which hold {name} and {max} for the script to fill in.
-      def lc_file_drop_values(max_bytes, max_total, max_edge)
+      def lc_file_drop_options(max_bytes, max_total, max_edge)
         {
-          lc_file_drop_max_bytes_value: max_bytes, lc_file_drop_max_total_value: max_total, lc_file_drop_max_edge_value: max_edge,
-          lc_file_drop_too_large_value: (lc_t("lostcoords.ui.file_drop.too_large") if max_bytes),
-          lc_file_drop_total_too_large_value: (lc_t("lostcoords.ui.file_drop.total_too_large") if max_total),
-          lc_file_drop_wrong_type_value: lc_t("lostcoords.ui.file_drop.wrong_type"),
-          lc_file_drop_remove_label_value: lc_t("lostcoords.ui.file_drop.remove")
+          lc_file_drop_max_bytes: max_bytes, lc_file_drop_max_total: max_total, lc_file_drop_max_edge: max_edge,
+          lc_file_drop_too_large: (lc_t("lostcoords.ui.file_drop.too_large") if max_bytes),
+          lc_file_drop_total_too_large: (lc_t("lostcoords.ui.file_drop.total_too_large") if max_total),
+          lc_file_drop_wrong_type: lc_t("lostcoords.ui.file_drop.wrong_type"),
+          lc_file_drop_remove_label: lc_t("lostcoords.ui.file_drop.remove")
         }.compact
       end
 
       # What the script copies for each chosen file: its name and size, a remove button, and with
       # preview: a thumbnail.
       def lc_file_drop_row(preview)
-        tag.template(data: { lc_file_drop_target: "template" }) do
+        tag.template(data: { slot: "file-drop-template" }) do
           tag.li(data: { slot: "file-drop-file" }) do
             safe_join([
               (tag.img(alt: "", hidden: true, data: { slot: "file-drop-thumb" }) if preview),
               tag.span(data: { slot: "file-drop-name" }),
               tag.span(class: "lc-text--muted", data: { slot: "file-drop-size" }),
-              lc_icon_button(lc_t("lostcoords.ui.file_drop.remove"), icon: "x-mark", size: :sm, data: { slot: "file-drop-remove", action: "lc-file-drop#remove" })
+              lc_icon_button(lc_t("lostcoords.ui.file_drop.remove"), icon: "x-mark", size: :sm, data: { slot: "file-drop-remove" })
             ].compact)
           end
         end
