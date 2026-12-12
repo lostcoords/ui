@@ -74,8 +74,9 @@ module Lostcoords::Ui
       component.component
     end
 
-    # The component a helper belongs to.
-    def self.for(helper) = all.find { |component| component.helpers.include?(helper.to_sym) }
+    # The component a helper belongs to: the app's ejected copy where there is one (it registers
+    # after the kit's), so ViewCheck and the reference read the options the helper really takes.
+    def self.for(helper) = all.reverse_each.find { |component| component.helpers.include?(helper.to_sym) }
 
     # Every component's names of one kind, as Contract publishes them.
     def self.surface(kind) = all.flat_map { |component| component.surface.fetch(kind) }.uniq.sort

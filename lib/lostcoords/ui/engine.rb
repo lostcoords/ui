@@ -64,6 +64,15 @@ module Lostcoords::Ui
       end
     end
 
+    # An ejected helper file the app edits, or ejects while the server runs, loads on the next request.
+    initializer "lostcoords.ui.ejected_reloader" do |app|
+      next unless app.config.enable_reloading
+
+      copies = app.config.file_watcher.new([], app.root.join(Ejected::HELPERS).to_s => %w[rb]) { Ejected.reload(ActionView::Base, app.root.to_s) }
+      app.reloaders << copies
+      app.reloader.to_run { copies.execute_if_updated }
+    end
+
     # turbo_stream.lc_announce, where the app has turbo-rails.
     initializer "lostcoords.ui.turbo_streams" do
       ActiveSupport.on_load(:turbo_streams_tag_builder) { include Lostcoords::Ui::TurboStreams }

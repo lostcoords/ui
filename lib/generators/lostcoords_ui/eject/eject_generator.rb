@@ -39,8 +39,8 @@ module LostcoordsUi
         helpers = plan.components.flat_map(&:helpers).map(&:to_s).sort
         say "\nEjected #{helpers.join(", ")} (the helper file holds them all)."
         say "Edit #{Lostcoords::Ui::Ejected::HELPERS}/#{File.basename(plan.helper)}, #{plan.stylesheets.map { "#{Lostcoords::Ui::Ejected::STYLESHEETS}/#{File.basename(it)}.css" }.join(", ").presence || "no stylesheet"}"\
-          "#{" and app/javascript/controllers/#{plan.controllers.join(", ")}" if plan.controllers.any?}; restart the server after a change to the helper file."
-        say "The kit loads these in place of its own: its helpers include the copy last, the stylesheet imports it for the kit's, and a controller of the same name replaces the kit's. The helper's options are the copy's: it declares its own, so the contract and ViewCheck still read the kit's."
+          "#{" and app/javascript/controllers/#{plan.controllers.join(", ")}" if plan.controllers.any?}; a server that reloads code picks a change up on the next request."
+        say "The kit loads these in place of its own: its helpers include the copy last, the stylesheet imports it for the kit's, and a controller of the same name replaces the kit's. The helper's options are the copy's: it declares its own, which ViewCheck and the reference read in place of the kit's."
       end
 
       private

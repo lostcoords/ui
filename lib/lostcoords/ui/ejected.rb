@@ -8,7 +8,8 @@ module Lostcoords::Ui
   #
   # The copy of the helper file is the kit's with each module wrapped in Lostcoords::Ui::Ejected, so
   # it declares its own options (a second Badge, beside the kit's) and the kit's other helpers keep
-  # their own. Edit the copies; nothing else in the app changes.
+  # their own. Edit the copies; nothing else in the app changes. A server that reloads code loads an
+  # edited copy on the next request, and Component.for answers with the copy's options.
   module Ejected
     HELPERS = "lib/lostcoords_ui/ejected".freeze
     STYLESHEETS = "app/assets/tailwind/lostcoords_ui/ejected".freeze
@@ -40,13 +41,22 @@ module Lostcoords::Ui
     end
 
     # Includes the app's copies of helper files into base, after the kit's, so their helpers win.
+    # Loading them again (reload) redeclares their options and redefines their methods in the
+    # modules base already includes.
     def include_helpers(base, root = app_root)
       return unless root
 
       Dir[File.join(root, HELPERS, "*_helper.rb")].sort.each do |path|
-        require path
+        load path
         base.include const_get(File.basename(path, ".rb").camelize)
       end
+    end
+
+    # The copies as the app has them now, for a server that reloads code: an edited copy takes effect
+    # on the next request, and one that was ejected after the server started is picked up.
+    def reload(base, root = app_root)
+      Component.all.reject! { it.name.start_with?("#{name}::") }
+      include_helpers(base, root)
     end
 
     # The app's copy of a kit stylesheet ("components/badge"), if it took the component over.

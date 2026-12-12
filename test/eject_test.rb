@@ -86,7 +86,32 @@ class EjectTest < Rails::Generators::TestCase
     out, err, status = Open3.capture3("bundle", "exec", "ruby", "-e", script, chdir: KIT.to_s)
 
     assert status.success?, err
-    assert_equal "[true, false, true]", out.lines.last.strip
+    assert_equal "[true, true, true]", out.lines.last.strip
+  ensure
+    FileUtils.rm_rf(host) if host
+  end
+
+  test "an edited copy loads again without a restart, and Component.for answers with the copy's options" do
+    run_generator %w[lc_badge]
+    copy = File.join(destination_root, "lib/lostcoords_ui/ejected/badge_helper.rb")
+    host = Rails.root.join("lib/lostcoords_ui/ejected")
+    FileUtils.mkdir_p(host)
+    FileUtils.cp(copy, host.join("badge_helper.rb"))
+    script = <<~RUBY
+      ENV["RAILS_ENV"] = "test"
+      require #{Rails.root.join("config/environment").to_s.inspect}
+      path = #{host.join("badge_helper.rb").to_s.inspect}
+      render = -> { ApplicationController.render(inline: '<%= lc_badge "New" %>').include?('data-slot="own-badge"') }
+      before = [ render.call, Lostcoords::Ui::Component.for(:lc_badge).name ]
+      File.write(path, File.read(path).sub('data: { slot: "badge" }', 'data: { slot: "own-badge" }'))
+      Lostcoords::Ui::Ejected.reload(ActionView::Base, Rails.root)
+      count = Lostcoords::Ui::Component.all.count { it.helpers.include?(:lc_badge) }
+      puts [ before, render.call, count ].inspect
+    RUBY
+    out, err, status = Open3.capture3("bundle", "exec", "ruby", "-e", script, chdir: KIT.to_s)
+
+    assert status.success?, err
+    assert_equal '[[false, "Lostcoords::Ui::Ejected::Badge"], true, 2]', out.lines.last.strip
   ensure
     FileUtils.rm_rf(host) if host
   end
