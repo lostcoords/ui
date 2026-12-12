@@ -8,6 +8,8 @@
   "files": {
     "includes": [
       "packages/ui/js/**/*.js",
+      "packages/ui/html/**/*.{ts,tsx}",
+      "!packages/ui/html/generated",
       "test/dummy/app/javascript/**/*.js",
       "test/browser/**/*.js",
       "lib/**/*.mjs",
@@ -34,6 +36,21 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["packages/ui/html/**/*.{ts,tsx}"],
+      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+    },
+    {
+      "includes": ["packages/ui/html/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": { "noUnusedImports": "off" },
+          "a11y": { "noSvgWithoutTitle": "off" }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double",

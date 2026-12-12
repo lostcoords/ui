@@ -1,0 +1,76 @@
+/** @jsx h */
+/** @jsxFrag Fragment */
+/** @jsxRuntime classic */
+// What the components share, as the Ruby helpers' private methods and Rails' own helpers are:
+// link_to, button_to, the size and transition-name styles, and the label check.
+import { type Attrs, flat, merge } from "./attributes.ts"
+import { type Child, Html, h } from "./jsx.ts"
+
+export type { Attrs }
+
+/** Rails' link_to: an <a> to url with the attributes given. */
+export function linkTo(content: Child, url: string, attributes: Attrs = {}): Html {
+  return <a {...flat(merge({ href: url }, attributes))}>{content}</a>
+}
+
+/**
+ * Rails' button_to: a form with one button. `form` holds the form's attributes, `method` and `params`
+ * what Rails makes of them. The CSRF token is the host's to add (authenticity_token: writes one).
+ */
+export function formButton(content: Child, url: string, options: Attrs = {}): Html {
+  const {
+    form,
+    method,
+    params,
+    authenticity_token: token,
+    form_class: formClass,
+    ...attributes
+  } = options
+  const verb = String(method ?? "post").toLowerCase()
+  const hidden = (name: string, value: unknown) => (
+    <input type="hidden" name={name} value={String(value)} autocomplete="off" />
+  )
+  const fields = [
+    verb !== "get" && verb !== "post" ? hidden("_method", verb) : null,
+    ...Object.entries((params ?? {}) as Attrs).map(([name, value]) => hidden(name, value)),
+    typeof token === "string" ? hidden("authenticity_token", token) : null,
+  ]
+  const formAttributes = { class: formClass ?? "button_to", ...((form ?? {}) as Attrs) }
+  return (
+    <form {...flat({ ...formAttributes, action: url, method: verb === "get" ? "get" : "post" })}>
+      <button {...flat(merge({ type: "submit" }, attributes))}>{content}</button>
+      {fields}
+    </form>
+  )
+}
+
+/** A size the component's parse allowed: a name, or any step of the spacing scale. Returns [modifier, style]; one of the two is null. */
+export function lcSize(variable: string, size: unknown): [string | null, string | null] {
+  if (typeof size !== "number") return [size == null ? null : String(size), null]
+  if (!(size > 0)) throw new TypeError(`Invalid size: ${size}. A spacing step is positive`)
+  return [null, `${variable}: calc(var(--spacing) * ${size})`]
+}
+
+/** The style that names floating chrome for a view transition. */
+export function lcTransitionName(name: unknown): Attrs | null {
+  if (name == null) return null
+  if (!/^[a-z_][\w-]*$/i.test(String(name)) || name === "none")
+    throw new TypeError(
+      `Invalid transition_name: ${JSON.stringify(name)}. Expected a CSS identifier, such as "site-nav"`,
+    )
+  return { style: `--_lc-transition-name: ${name}` }
+}
+
+/** Raises unless value has something in it. */
+export function lcLabel(value: unknown, name: string): void {
+  if (value == null || value === false || (typeof value === "string" && value.trim() === ""))
+    throw new TypeError(`${name} must not be blank`)
+}
+
+/** Whether a child has anything to show: text, or Html with something in it. */
+export const present = (child: Child): boolean =>
+  child != null &&
+  child !== false &&
+  (child instanceof Html
+    ? child.value.trim() !== ""
+    : !(typeof child === "string" && child.trim() === ""))

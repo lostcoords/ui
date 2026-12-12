@@ -3,6 +3,7 @@
 #
 #   bin/spec --dump badge [alert ...]   # writes spec/components/badge.yml from the component's DSL, once
 #   bin/spec --cases badge [alert ...]  # writes a starting spec/cases/badge.yml, once; edit it
+#   bin/spec --generate                 # writes packages/ui/html/generated (the TypeScript core's types, validators, locales)
 #
 # After a dump, delete the component's DSL calls from its helper (keep `extend Component`): Component
 # then reads the file. The generated contract, api.json and llms.txt do not change. After cases are
@@ -15,6 +16,11 @@ require_relative "../test/dummy/config/environment"
 Dir.chdir(File.expand_path("..", __dir__))
 Ui = Lostcoords::Ui
 mode, *names = ARGV
+if mode == "--generate"
+  Ui::Typescript.write
+  puts Ui::Typescript.files.keys
+  exit
+end
 abort("Usage: bin/spec --dump|--cases <component>...") unless %w[--dump --cases].include?(mode) && names.any?
 
 names.each do |given|
