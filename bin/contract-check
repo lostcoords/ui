@@ -51,10 +51,11 @@ module ContractCheck
       Ui::Contract.names(read(release)).flat_map { |kind, names| (names - now.fetch(kind)).map { |name| "  #{kind}: #{name}" } }
     end
 
-    # Against the last release before this version, a breaking version may remove names; against this
-    # version's own file, when it is out, nothing may go.
+    # Against the last final release before this version, a breaking version may remove names; against
+    # this version's own file, when it is out, nothing may go. A release candidate (0.26.0.rc1) is not
+    # a base: 0.26.0 answers to 0.25.0, as its rc did.
     def removals
-      previous = snapshots.keys.select { |release| release < version }.max
+      previous = snapshots.keys.reject(&:prerelease?).select { |release| release < version }.max
       failures = []
       if previous && (names = gone(previous)).any?
         if Ui::Deprecation.breaking(previous) == Ui::Deprecation.breaking(version)

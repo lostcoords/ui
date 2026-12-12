@@ -8,7 +8,7 @@ class ChangelogTest < ActiveSupport::TestCase
   test "this version's entry names each name it removes from the last release's contract" do
     version = Gem::Version.new(Lostcoords::Ui::VERSION)
     snapshots = Dir[File.expand_path("contracts/*.json", __dir__)].to_h { [ Gem::Version.new(File.basename(it, ".json")), it ] }
-    previous = snapshots.keys.select { it < version }.max
+    previous = snapshots.keys.reject(&:prerelease?).select { it < version }.max
     now = Lostcoords::Ui::Contract.names(JSON.parse(Lostcoords::Ui::Contract.to_json))
     gone = Lostcoords::Ui::Contract.names(JSON.parse(File.read(snapshots.fetch(previous))))
       .flat_map { |kind, names| (names - now.fetch(kind)).map { "#{kind}: #{it}" } }

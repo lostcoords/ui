@@ -26,6 +26,8 @@ class ReadmeTest < ActiveSupport::TestCase
     assert line, "the README's Install section has a gem line with a ~> constraint"
     requirement = Gem::Requirement.new(line)
     version = Gem::Version.new(Lostcoords::Ui::VERSION)
+    # A release candidate isn't what an app installs: its README keeps the last final release's line.
+    return pass if version.prerelease?
     assert requirement.satisfied_by?(version), "#{line} does not allow #{version}"
     assert_equal version.segments.first(2), Gem::Version.new(line.delete_prefix("~> ")).segments.first(2),
       "#{line} names another minor than #{version}"
