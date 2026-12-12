@@ -80,7 +80,7 @@ const prepare = (klass, identifier) => {
         throw new Error(`${identifier}: on.${type} names ${method}, which is no method`)
 
   for (const [name, spec] of Object.entries(merged(klass, "attrs"))) {
-    const { type, default: fallback } = typeof spec === "function" ? { type: spec } : spec
+    const { type, default: fallback } = TYPES.has(spec) ? { type: spec } : spec
     if (!TYPES.has(type))
       throw new Error(`${identifier}: attr "${name}" is a String, Number or Boolean`)
     const taken = member(klass.prototype, name)
