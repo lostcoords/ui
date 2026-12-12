@@ -184,6 +184,25 @@ test.describe("registerDialog", () => {
       .toBe(false)
   })
 
+  // wariwari #32: Cancel on the discard question closes it, and its close event comes a task later.
+  // An Escape pressed before then goes to the dialog under it, not to the one that has closed.
+  test("Escape right after the top dialog's close() goes to the dialog under it", async ({
+    page,
+  }) => {
+    await register(page)
+    const result = await page.evaluate(() => {
+      const { stage } = window
+      const top = document.createElement("dialog")
+      document.body.append(top)
+      top.showModal()
+      stage.registerDialog(top)
+      top.close()
+      stage.pressEscape()
+      return { closes: stage.closes, topOpen: top.open }
+    })
+    expect(result).toEqual({ closes: 1, topOpen: false })
+  })
+
   // OVERLAYS-3: text selected by dragging out of the dialog ends with a click on the backdrop.
   test("A press inside the dialog released on the backdrop does not close it", async ({ page }) => {
     await register(page)

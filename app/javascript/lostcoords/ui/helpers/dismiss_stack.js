@@ -70,8 +70,10 @@ function unregister(entry) {
 // An overlay playing its exit where the browser can't transition one that has closed (Safari,
 // Firefox; helpers/top_layer.js): it stays open in its closed pose, and on the stack, until the exit
 // ends. It is gone as far as a person can tell, so nothing goes to it: not Escape, a press, Back,
-// a shortcut, a toast or a poll's pause.
-const leaving = (entry) => entry.element.hasAttribute("data-closing")
+// a shortcut, a toast or a poll's pause. So is a modal dialog close() has shut, until its close
+// event.
+const leaving = (entry) =>
+  entry.element.hasAttribute("data-closing") || (entry.modal && !entry.element.open)
 
 // The last one opened that isn't leaving: the one Escape, Back or its backdrop closes.
 const topEntry = () => stack.findLast((entry) => !leaving(entry))
