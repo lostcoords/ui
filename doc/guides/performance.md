@@ -175,4 +175,15 @@ The work budgets ([Testing guide](https://ui.lostcoords.com/testing#work)) hold 
 
 Measure a production build, on a phone or with the CPU slowed four times in Chrome's DevTools. In the Performance panel, a Recalculate Style event lists the elements it affected, and a layout a script forced is marked as a forced reflow with the line that caused it. Time the interactions people use, such as opening a menu, going Back or filtering a list, as well as the first load. To count controllers, run `document.querySelectorAll("[data-controller]").length` on a long page.
 
+To compare two versions of a page with a script, measure so the difference is real:
+
+- **Production mode**: Precompiled assets and eager loading. A development server measures unbundled modules.
+- **A real GPU**: Headless Chromium draws WebGL in software unless it starts with `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`, which can double the blocking time of a page with a map.
+- **Both widths**: A phone (four times slower CPU, 10 Mbit/s, 40 ms) and a desktop. Fix the cause at every width.
+- **Interleaved runs**: Alternate the two versions in fresh browser contexts, at least five pairs, and report the median, the range and the errors. Start both servers fresh and send each page 15 requests before measuring, since a server that has run longer answers faster.
+- **Marks inside the page**: Playwright's polling slows to every 500 ms and stalls while a canvas renders, so time "when did it appear" with a `MutationObserver` in the page.
+- **Interactions**: Time from the input to the frame after the result shows, and read INP from Event Timing entries with `durationThreshold: 16`.
+
+Before reporting a number, name what limits it, and confirm the change ran: the work happened, nothing errored, and the build was production.
+
 Online: https://ui.lostcoords.com/performance
