@@ -88,7 +88,9 @@ test.describe("a page of 60 copies", () => {
 // as it loads, with its work budgets. Each budget is the page's size today, rounded up: a change
 // that makes a docs page heavier says so in its commit, as it raises the number here.
 const PAGE_BUDGETS = {
-  "": { htmlBytes: 100_000, elements: 700, controllers: 16 },
+  // The landing page's bentos show about twenty components, composed: form steps, search, a carousel,
+  // a reorder list, an avatar upload, with the rest.
+  "": { htmlBytes: 135_000, elements: 1_050, controllers: 20 },
   "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
   "components/menu": { htmlBytes: 220_000, elements: 2_400, controllers: 22 },
   // One controller per carousel, as above.

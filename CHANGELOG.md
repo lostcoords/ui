@@ -76,6 +76,10 @@ found. A breaking release: each renamed option raises with its replacement.
 
 ### Changes
 
+- Docs: the Blocks pages are gone (no kit name changes; the dock and app header specs keep their pages as
+  fixtures), and the landing page gains bentos built from the kit's helpers: form steps, stats, search,
+  avatar upload, carousel, toast with undo and rating, reorder, search and a section row. The docs header is the
+  floating pill (`variant: :bar`), as wariwari's.
 - `lc_heading tone:` (with `lc_text`'s tones) and `size_from: { sm: :title }`, a size from a
   breakpoint up.
 - `lc_link size: :small`.
