@@ -20,7 +20,7 @@ class UiContractTest < ActiveSupport::TestCase
 end
 ```
 
-`allow:` names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.24.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
+`allow:` names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.25.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
 
 ## Check your views
 
@@ -242,7 +242,7 @@ Invalid size: :xl for lc_button. Expected one of: :sm, :md, :lg
 
 ## Deprecations
 
-Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.25.0; use size: :sm". The warning goes through `Rails.application.deprecators[:lostcoords_ui]`, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
+Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.26.0; use size: :sm". The warning goes through `Rails.application.deprecators[:lostcoords_ui]`, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
 
 ```ruby
 # config/environments/test.rb: every deprecation raises, Rails' own and the kit's.
@@ -340,10 +340,10 @@ Each command runs with `BUNDLE_GEMFILE` set to a Gemfile in a temporary folder. 
 ```ruby
 # The app's Gemfile: the kit from a checkout when Bundler's lostcoords_ui_path is set.
 if (ui_path = Bundler.settings[:lostcoords_ui_path]) && !Bundler.settings[:deployment]
-  gem "lostcoords-ui", "~> 0.24.0", path: ui_path
+  gem "lostcoords-ui", "~> 0.25.0", path: ui_path
   lockfile ".bundle/Gemfile.local.lock"
 else
-  gem "lostcoords-ui", "~> 0.24.0"
+  gem "lostcoords-ui", "~> 0.25.0"
 end
 ```
 

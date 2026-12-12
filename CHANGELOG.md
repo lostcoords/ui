@@ -3,6 +3,44 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.25.0
+
+The apps' asks from their 0.24 upgrades: options, variables and behaviours for what wariwari,
+sagyocafe and Shirabe kept their own allowances and controllers for, and the bugs those upgrades
+found. A breaking release: each renamed option raises with its replacement.
+
+### Upgrade
+
+1. Update the gem and run the app's tests. A renamed option raises with what to use instead, and
+   `assert_lc_contract` lists each removed class the app still writes.
+2. Work through the list below. Each line is "find X → replace with Y".
+
+- `lc_copy_button icon_only: :narrow` → `icon_only_until: :sm` (or `:md`, `:lg`); the class
+  `lc-copy--narrow` → `lc-copy--icon-until-sm`.
+- A test that counts headings around `lc_search`: group and history titles are a `<p>` in a
+  `div role=group`, not an `<h2>` (sagyocafe's `dialog#map-search` heading skip can go).
+
+### Changes
+
+- `lc_heading tone:` (with `lc_text`'s tones) and `size_from: { sm: :title }`, a size from a
+  breakpoint up.
+- `lc_link size: :small`.
+- `lc_text tone: :on_primary` for text on the primary fill, and `--lc-text-ink` for an app's own
+  ink; a `<strong>` in muted text keeps the full ink.
+- `lc_prose size: :large` and `tone: :default`; `--lc-reading-h1-size`, `--lc-reading-h2-size`,
+  `--lc-reading-h3-size` and `--lc-reading-marker`.
+- `data-lc-anchor-target` gives a plain section the heading anchor's scroll margin.
+- `lc_copy_button icon_only_until:` takes the breakpoint form.
+- `lc_search`: `data-lc-search-open="<id>"` opens a search from any element; group and history
+  titles add no headings; the shortcut during the fade opens it again.
+- `settleSheet(element, rest, { from })` in `helpers/snap_sheet`.
+- `lc_nav_list size: :sm` and `equal:`.
+- `lc_carousel` in a dialog takes the arrow keys from anywhere in it and announces its position on
+  open; `previous_label:`, `next_label:` and `position_label:`.
+- `lc_tabs tab_param:` keeps the open tab in a query parameter.
+- `lc_toc orientation: :horizontal`, a row of section tabs; `root:` accepts a clipping box (a snap
+  sheet's body); no focus ring after a tap; `toc.link` takes a block.
+
 ## 0.24.0
 
 A breaking release. The options use one vocabulary, every option is strict, dialogs open one way and

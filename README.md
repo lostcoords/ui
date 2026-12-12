@@ -31,7 +31,7 @@ feature the kit uses and what a person sees without it.
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.24.0"
+gem "lostcoords-ui", "~> 0.25.0"
 ```
 
 ```css
