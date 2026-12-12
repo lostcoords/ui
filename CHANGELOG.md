@@ -287,7 +287,7 @@ found. A breaking release: each renamed option raises with its replacement.
 - Lazy frames, infinite scroll pages and `lc_search`'s remote results try twice more (lazy frames, pages) or once
   more (search) by themselves when there was no answer, a 5xx or a timeout, after a wait drawn at random (full
   jitter, up to 1 s then 2 s), before they show their failure; a 4xx doesn't retry, and a frame or page that failed
-  loads again when the browser comes back online. Writes never retry by themselves.
+  loads again when the browser comes back online. Such a read dispatches `lc-request:failed` once, when it gives up, with `attempts` in its detail (3 for a lazy frame or page, 2 for search), and nothing when a retry works. Writes never retry by themselves.
 - `<html data-lc-stream-disconnected>` while a Turbo Stream source that was connected has been disconnected for
   more than 3 s, and one `Turbo.session.refresh()` when every source is connected again (a morphing page keeps its
   scroll and focus; a dialog or a focused field holds it until they end).

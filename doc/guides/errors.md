@@ -54,7 +54,7 @@ end
 
 A form, frame or visit whose request ends in a 5xx, no answer, a timeout or an answer that isn't your page leaves the screen as it was, with what the person typed. The region (`lc_toast_region requests: true`, rendered once in the layout) shows one toast with Retry. Left to Turbo, a 5xx replaces the page with the server's error page, and a visit with no answer reloads it.
 
-Before the toast, the form, the frame or `<html>` (for a visit) dispatches `lc-request:failed` with `{ kind, status, url, retry, retryAfter, form }`. `kind` is `"server"`, `"network"`, `"timeout"`, `"session"`, `"too_large"`, `"throttled"`, `"unavailable"` or `"page"` (a frame's answer without the frame, which the kit visits, with no toast; `preventDefault()` keeps the visit away). `status` is `null` when there was no answer, `retryAfter` is the seconds the server asked to wait, and `form` is the form whose submission failed, or `null` for a frame or a visit. A form that has left the page can't dispatch the event, so the document does. Call `preventDefault()` to show the failure your own way.
+Before the toast, the form, the frame or `<html>` (for a visit) dispatches `lc-request:failed` with `{ kind, status, url, retry, retryAfter, attempts, form }`. `kind` is `"server"`, `"network"`, `"timeout"`, `"session"`, `"too_large"`, `"throttled"`, `"unavailable"` or `"page"` (a frame's answer without the frame, which the kit visits, with no toast; `preventDefault()` keeps the visit away). `status` is `null` when there was no answer, `retryAfter` is the seconds the server asked to wait, `attempts` the loads a read took (1, or 3 for a lazy frame or page that tried again by itself), and `form` is the form whose submission failed, or `null` for a frame or a visit. A form that has left the page can't dispatch the event, so the document does. Call `preventDefault()` to show the failure your own way.
 
 ```javascript
 // The chat form shows its own message, with its own Retry, instead of the toast.
@@ -88,7 +88,7 @@ async function loadMarkers(map) {
 }
 ```
 
-The kit's lazy frames, infinite scroll and `lc_search` show their own failure, so they raise no toast, and they dispatch the event all the same, for your telemetry.
+The kit's lazy frames, infinite scroll and `lc_search` show their own failure, so they raise no toast, and they dispatch the event all the same, for your telemetry: once, when they give up, never for a load that worked on a retry.
 
 ## Timeouts
 
@@ -203,12 +203,14 @@ end
 
 ```javascript
 // Every request failure the kit reports, without form values: kind, status and the path.
+// A read the kit tried again reports once, when it gave up, with attempts: 3.
 document.addEventListener("lc-request:failed", ({ detail }) => {
-  const { kind, status, url } = detail
+  const { kind, status, url, attempts } = detail
   errorTracker.capture("request_failed", {
     kind,
     status,
     path: url ? new URL(url, location.href).pathname : null,
+    attempts,
     online: navigator.onLine,
   })
 })

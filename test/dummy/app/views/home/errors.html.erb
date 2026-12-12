@@ -44,7 +44,7 @@
       A form, frame or visit whose request ends in a 5xx, no answer, a timeout or an answer that isn't your page leaves the screen as it was, with what the person typed. The region (<code>lc_toast_region requests: true</code>, rendered once in the layout) shows one toast with Retry. Left to Turbo, a 5xx replaces the page with the server's error page, and a visit with no answer reloads it.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry, retryAfter, form }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code>, <code>"timeout"</code>, <code>"session"</code>, <code>"too_large"</code>, <code>"throttled"</code>, <code>"unavailable"</code> or <code>"page"</code> (a frame's answer without the frame, which the kit visits, with no toast; <code>preventDefault()</code> keeps the visit away). <code>status</code> is <code>null</code> when there was no answer, <code>retryAfter</code> is the seconds the server asked to wait, and <code>form</code> is the form whose submission failed, or <code>null</code> for a frame or a visit. A form that has left the page can't dispatch the event, so the document does. Call <code>preventDefault()</code> to show the failure your own way.
+      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry, retryAfter, attempts, form }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code>, <code>"timeout"</code>, <code>"session"</code>, <code>"too_large"</code>, <code>"throttled"</code>, <code>"unavailable"</code> or <code>"page"</code> (a frame's answer without the frame, which the kit visits, with no toast; <code>preventDefault()</code> keeps the visit away). <code>status</code> is <code>null</code> when there was no answer, <code>retryAfter</code> is the seconds the server asked to wait, <code>attempts</code> the loads a read took (1, or 3 for a lazy frame or page that tried again by itself), and <code>form</code> is the form whose submission failed, or <code>null</code> for a frame or a visit. A form that has left the page can't dispatch the event, so the document does. Call <code>preventDefault()</code> to show the failure your own way.
     <% end %>
     <%= render "showcase/source_code", source: DocsErrors::FAILED, language: :javascript, id: "errors-failed", label: "A failure shown in place" %>
     <%= lc_text size: :small, tone: :muted do %>
@@ -52,7 +52,7 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsErrors::REPORT, language: :javascript, id: "errors-report", label: "A request of your own" %>
     <%= lc_text size: :small, tone: :muted do %>
-      The kit's lazy frames, infinite scroll and <code>lc_search</code> show their own failure, so they raise no toast, and they dispatch the event all the same, for your telemetry.
+      The kit's lazy frames, infinite scroll and <code>lc_search</code> show their own failure, so they raise no toast, and they dispatch the event all the same, for your telemetry: once, when they give up, never for a load that worked on a retry.
     <% end %>
   <% end %>
 

@@ -360,6 +360,7 @@ export default class extends Controller {
           kind: error.status ? "server" : "network",
           status: error.status ?? null,
           url: url.href,
+          attempts: error.attempts,
         })
         this.failed = true
         this.loaded = query
@@ -382,7 +383,8 @@ export default class extends Controller {
         })
       } catch (error) {
         const answered = error.status && error.status < 500
-        if (error.name === "AbortError" || answered || attempt === 1) throw error
+        if (error.name === "AbortError" || answered || attempt === 1)
+          throw Object.assign(error, { attempts: attempt + 1 })
         await new Promise((resolve) => setTimeout(resolve, Math.random() * 1000))
       }
     }

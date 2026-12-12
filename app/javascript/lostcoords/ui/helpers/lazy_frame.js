@@ -44,6 +44,8 @@ const shown = new WeakSet()
 // Per frame, the loads it tried again by itself since it last loaded, and the timer of the next.
 const attempts = new WeakMap()
 const timers = new WeakMap()
+// Per frame, the failures reported since it last loaded.
+const reports = new WeakMap()
 const RETRIES = 2
 const LONGEST_WAIT = 8000
 let delegated = false
@@ -91,22 +93,35 @@ export function delegateLazyFrames() {
     if (shown.has(event.reason)) event.preventDefault()
   })
   document.addEventListener("turbo:frame-load", ({ target }) => {
-    attempts.delete(target)
+    forget(target)
     if (!retried.has(target)) return
     retried.delete(target)
     if (document.activeElement && document.activeElement !== document.body) return
     target.tabIndex = -1
     target.focus({ preventScroll: true })
   })
-  // Whatever failed, the frame says so itself. A request the kit ended at its timeout has no
-  // answer or error event, so it is counted here.
-  document.addEventListener("lc-request:failed", (event) => {
-    const { target } = event
-    if (!target.matches?.(`${LAZY}, ${NEXT}`)) return
-    event.preventDefault()
-    if (event.detail.kind === "timeout")
-      failed(target, target.matches(LAZY) ? fail : failNextOf, true)
-  })
+  // Whatever failed, the frame says so itself, so no toast. A read that is tried again tells the
+  // app once, when it gives up, with the number of loads in detail.attempts: the loads that fail
+  // on the way are counted here and held back, and one that works says nothing. A request the kit
+  // ended at its timeout has no answer or error event, so the frame counts it here.
+  document.addEventListener(
+    "lc-request:failed",
+    (event) => {
+      const { target } = event
+      if (!target.matches?.(`${LAZY}, ${NEXT}`)) return
+      const { kind, status } = event.detail
+      event.preventDefault()
+      if (kind === "timeout") failed(target, target.matches(LAZY) ? fail : failNextOf, true)
+      const counted = (reports.get(target) ?? 0) + 1
+      const again =
+        ["network", "timeout", "unavailable"].includes(kind) || (kind === "server" && status >= 500)
+      if (again && counted <= RETRIES && !polled(target)) {
+        reports.set(target, counted)
+        event.stopPropagation()
+      } else event.detail.attempts = counted
+    },
+    true,
+  )
   addEventListener("online", cameOnline)
   document.addEventListener("click", clicked)
   document.addEventListener("turbo:before-morph-element", ({ target, detail }) => {
@@ -124,7 +139,7 @@ function clicked(event) {
   const frame = retry?.closest(LAZY)
   if (frame) {
     retried.add(frame)
-    attempts.delete(frame)
+    forget(frame)
     frame.reload()
     return
   }
@@ -143,7 +158,7 @@ function clicked(event) {
   if (!loader.closest(ROOT)) return
   event.preventDefault()
   pressed.add(loader)
-  attempts.delete(loader)
+  forget(loader)
   loadNext(loader)
 }
 
@@ -270,8 +285,7 @@ function keepPages(root, incoming) {
 function failed(frame, show, retriable) {
   const tried = attempts.get(frame) ?? 0
   // A polled frame has its own backoff (helpers/poll).
-  const polled = frame.matches(`${POLLED}, :has(${POLLED})`)
-  if (!retriable || polled || tried >= RETRIES || !frame.isConnected) return show(frame)
+  if (!retriable || polled(frame) || tried >= RETRIES || !frame.isConnected) return show(frame)
   attempts.set(frame, tried + 1)
   clearTimeout(timers.get(frame))
   const wait = Math.random() * Math.min(LONGEST_WAIT, 1000 * 2 ** tried)
@@ -279,6 +293,13 @@ function failed(frame, show, retriable) {
     frame,
     setTimeout(() => again(frame), wait),
   )
+}
+
+const polled = (frame) => frame.matches(`${POLLED}, :has(${POLLED})`)
+
+function forget(frame) {
+  attempts.delete(frame)
+  reports.delete(frame)
 }
 
 function again(frame) {
@@ -290,7 +311,7 @@ function again(frame) {
 // A frame that is showing its failure loads again when the browser is back online.
 function cameOnline() {
   for (const frame of document.querySelectorAll(`:is(${LAZY}, ${NEXT})[data-state="error"]`)) {
-    attempts.delete(frame)
+    forget(frame)
     again(frame)
   }
 }

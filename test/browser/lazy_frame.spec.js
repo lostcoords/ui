@@ -120,6 +120,50 @@ test.describe("lazy frame", () => {
     expect(requests.count).toBe(3)
   })
 
+  test("A load tried again reports once, when it gives up, with its attempts", async ({ page }) => {
+    // The first load waits for the region, which the page adds once it has loaded.
+    let release
+    const ready = new Promise((resolve) => {
+      release = resolve
+    })
+    await page.route("**/examples/lazy-frame", async (route) => {
+      await ready
+      await route.abort("failed")
+    })
+    await visit(page, "components/lazy_frame")
+    await page.evaluate(() => {
+      window.reports = []
+      document.addEventListener("lc-request:failed", ({ detail }) =>
+        window.reports.push({ kind: detail.kind, attempts: detail.attempts }),
+      )
+    })
+    await reportRequests(page)
+    await frame(page).scrollIntoViewIfNeeded()
+    release()
+    await expect(frame(page)).toHaveAttribute("data-state", "error", { timeout: 10_000 })
+    await expect
+      .poll(() => page.evaluate(() => window.reports))
+      .toEqual([{ kind: "network", attempts: 3 }])
+  })
+
+  test("A 503 that clears on the second try reports nothing", async ({ page }) => {
+    let n = 0
+    await page.route("**/examples/lazy-frame", (route) =>
+      n++ === 0
+        ? route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
+        : route.continue(),
+    )
+    await visit(page, "components/lazy_frame")
+    await page.evaluate(() => {
+      window.reports = 0
+      document.addEventListener("lc-request:failed", () => window.reports++)
+    })
+    await reportRequests(page)
+    await frame(page).scrollIntoViewIfNeeded()
+    await expect(frame(page).getByText("added 3 photos to Kyoto")).toBeVisible()
+    expect(await page.evaluate(() => window.reports)).toBe(0)
+  })
+
   test("A 503 that clears on the second try shows the content, never the message", async ({
     page,
   }) => {
@@ -230,15 +274,15 @@ test.describe("lazy frame", () => {
     // The frame may have failed before the region was there: a retry fails with it.
     const before = (await requestFailures(page)).length
     await frame(page).getByRole("button", { name: "Try again" }).click()
-    // Each press is a load and the two the frame tries by itself.
+    // Each press is one report, however many loads the frame tried by itself.
     await expect
       .poll(async () => (await requestFailures(page)).length, { timeout: 10_000 })
-      .toBe(before + 3)
+      .toBe(before + 1)
     answer = (route) => route.abort("internetdisconnected")
     await frame(page).getByRole("button", { name: "Try again" }).click()
     await expect
       .poll(async () => (await requestFailures(page)).length, { timeout: 10_000 })
-      .toBe(before + 6)
+      .toBe(before + 2)
 
     expect(await requestFailures(page)).not.toContain(false)
     await expect(frame(page)).toHaveAttribute("data-state", "error")
@@ -399,12 +443,12 @@ test.describe("infinite scroll", () => {
     await reportRequests(page)
     await toEnd(page)
     await expect(status(page)).toHaveText("More items couldn't load. Try again.")
-    // The request that failed, and the two the page tried by itself.
-    await expect.poll(() => requestFailures(page)).toEqual([true, true, true])
+    // One report, once the page has given up.
+    await expect.poll(() => requestFailures(page)).toEqual([true])
 
     answer = (route) => route.abort("internetdisconnected")
     await more(page).click()
-    await expect.poll(() => requestFailures(page)).toHaveLength(6)
+    await expect.poll(() => requestFailures(page)).toHaveLength(2)
     await expect(requestToasts(page)).toHaveCount(0)
     await expect(items(page)).toHaveCount(8)
 

@@ -137,12 +137,14 @@ module DocsErrors
 
   TELEMETRY = <<~JS.strip.freeze
     // Every request failure the kit reports, without form values: kind, status and the path.
+    // A read the kit tried again reports once, when it gave up, with attempts: 3.
     document.addEventListener("lc-request:failed", ({ detail }) => {
-      const { kind, status, url } = detail
+      const { kind, status, url, attempts } = detail
       errorTracker.capture("request_failed", {
         kind,
         status,
         path: url ? new URL(url, location.href).pathname : null,
+        attempts,
         online: navigator.onLine,
       })
     })
