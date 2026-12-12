@@ -140,16 +140,18 @@ test.describe("file drop", () => {
   test("a file field with limits refuses and shrinks the same way", async ({ page }) => {
     const field = page.locator("#example-8 input[type=file]")
     await field.setInputFiles([await image(page, "big.png", 3200, 2400)])
-    expect(
-      await field.evaluate(async (element) => {
-        const file = element.files[0]
-        const bitmap = await createImageBitmap(file)
-        return [file.name, bitmap.width]
-      }),
-    ).toEqual(["big.jpg", 1600])
+    await expect
+      .poll(() =>
+        field.evaluate(async (element) => {
+          const file = element.files[0]
+          const bitmap = await createImageBitmap(file)
+          return [file.name, bitmap.width]
+        }),
+      )
+      .toEqual(["big.jpg", 1600])
     await field.setInputFiles([bytes("huge.gif", 6 * 1024 * 1024)])
+    await expect.poll(() => field.evaluate((element) => element.files[0].name)).toBe("big.jpg")
     expect(await field.evaluate((element) => element.files.length)).toBe(1)
-    expect(await field.evaluate((element) => element.files[0].name)).toBe("big.jpg")
   })
 })
 

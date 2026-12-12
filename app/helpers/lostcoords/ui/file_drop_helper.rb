@@ -1,8 +1,8 @@
 module Lostcoords::Ui
   module FileDrop
     extend Component
-    component classes: %w[lc-file-drop], slots: %w[file-drop file-drop-button file-drop-error file-drop-file file-drop-files file-drop-hint file-drop-name file-drop-remove file-drop-size file-drop-thumb file-drop-title],
-      attributes: %w[data-lc-uploading],
+    component classes: %w[lc-file-drop], slots: %w[file-field file-drop file-drop-button file-drop-error file-drop-file file-drop-files file-drop-hint file-drop-name file-drop-remove file-drop-size file-drop-thumb file-drop-title],
+      attributes: %w[data-lc-upload-label data-lc-uploading],
       controllers: %w[lc-file-drop], events: %w[lc-file-drop:change], actions: %w[lc-file-drop#remove]
     element :label
     option :name, "Builds the input; a block renders your own instead (form.file_drop passes the form's), which must have class lc-sr-only"

@@ -1,6 +1,14 @@
 /* lc_file_drop: a dashed zone that is a label around a hidden file input. A file dragged over it
    (data-dragging, set by lc-file-drop) looks like hover. */
 @layer components.lc {
+  /* form.file_field's bare input: the browser sizes it by its "No file chosen" text, wider than a
+     phone's field, so it takes the field's width instead. */
+  input[data-slot="file-field"] {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
   .lc-file-drop {
     display: grid;
     place-items: center;

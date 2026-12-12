@@ -76,7 +76,6 @@ function send(form, url, { method, headers, body, signal }) {
 // also remembers) and hands them to window.fetch, so for the length of that call window.fetch
 // only takes them down.
 function turboHeaders(url, headers) {
-  if (typeof Turbo.fetch !== "function") return new Headers(headers)
   const fetched = window.fetch
   let sent = new Headers(headers)
   window.fetch = (_url, init) => {
