@@ -24,7 +24,8 @@ It is built for Safari 17.5, Chrome 122, Firefox 128 and later, which `Lostcoord
 holds. Hand it to Rails in `ApplicationController` with
 `allow_browser versions: Lostcoords::Ui::BROWSERS`. Rails' `versions: :modern` also lets in Safari
 17.2 to 17.4, Chrome 120 and 121, Firefox 121 to 127 and Opera 106 and 107, which the kit doesn't
-support. The [Browser support guide](https://ui.lostcoords.com/browser-support) lists each newer
+support. Chrome, Firefox and Edge on iOS run the system WebKit, so the kit judges them by their iOS
+version against Safari's floor. The [Browser support guide](https://ui.lostcoords.com/browser-support) lists each newer
 feature the kit uses and what a person sees without it.
 
 ## Install
