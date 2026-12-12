@@ -129,7 +129,7 @@ found. A breaking release: each renamed option raises with its replacement.
 - `settleSheet(element, rest, { from })` in `helpers/snap_sheet`.
 - `lc_nav_list size: :sm` and `equal:`.
 - `lc_carousel` in a dialog takes the arrow keys from anywhere in it and announces its position on
-  open; `previous_label:`, `next_label:` and `position_label:`.
+  open, and `data-lc-carousel-show` reads the slide out wherever the carousel is; `previous_label:`, `next_label:` and `position_label:`.
 - An `lc_avatar` photo paints on `--background` once it has loaded, with no initials or `color:`
   showing through a transparent one, in the crop preview too; while it loads the initials and the
   colour show, and if it fails they stay (`data-lc-avatar-loaded` and `data-lc-avatar-failed`, set

@@ -32,7 +32,8 @@ const typing = (element) =>
 //
 // A carousel that is a dialog's content takes the arrow keys from anywhere in the dialog, which
 // has focus as it opens, not the carousel; and as the dialog opens (lc-dialog:open) the slide
-// shown is read out, as a button or a key's would be.
+// shown is read out, as a button or a key's would be. So is a slide that data-lc-carousel-show
+// jumps to anywhere else on the page.
 export default class extends Controller {
   static targets = ["viewport", "slide", "previous", "next", "dot", "counter", "status"]
   static values = { start: Number, counter: String }
@@ -142,11 +143,14 @@ export default class extends Controller {
     return target
   }
 
-  // Goes to a slide at once, without a word: the reader asked for that slide by opening it.
+  // Goes to a slide at once and reads it out, as it would for a button: a thumbnail pressed on the
+  // page lands on its slide silently for the eye only. In a closed dialog the dialog's opening
+  // reads it instead (the live region says nothing while the dialog is closed).
   jump(index) {
     this.pending = this.clamp(index)
     this.mark(this.pending)
     this.scrollPending()
+    if (!this.dialog || this.dialog.open) this.announce()
   }
 
   // A row that isn't laid out (in a closed dialog) has no width to scroll yet.

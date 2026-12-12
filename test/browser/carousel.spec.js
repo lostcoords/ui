@@ -30,6 +30,15 @@ test.describe("a carousel", () => {
     await expect(slides.nth(1)).toHaveAttribute("aria-roledescription", "slide")
   })
 
+  test("a button with data-lc-carousel-show goes to its slide and reads it out", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Show the last photo" }).click()
+    await expect(current(page)).toHaveAccessibleName("Slide 5")
+    await expect(carousel(page).locator("[data-slot=carousel-status]")).toHaveText("5 of 5")
+    await expect.poll(() => shown(page)).toBe(4)
+  })
+
   test("next and previous move a slide, read it out, and stop at the ends", async ({ page }) => {
     const previous = carousel(page).getByRole("button", { name: "Previous slide" })
     const next = carousel(page).getByRole("button", { name: "Next slide" })
