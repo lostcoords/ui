@@ -5,7 +5,7 @@ test.describe("recent searches", () => {
   const KEY = "lc-search:example-1-search"
   const dialog = (page) => page.getByRole("dialog", { name: "Search the team", exact: true })
   const field = (page) => dialog(page).getByRole("searchbox")
-  const history = (page) => dialog(page).getByRole("region", { name: "Recent searches" })
+  const history = (page) => dialog(page).getByRole("group", { name: "Recent searches" })
   const recent = (page) => dialog(page).locator("[data-slot=search-recent]")
   const stored = (page) => page.evaluate((key) => localStorage.getItem(key), KEY)
   const open = async (page) => {
@@ -118,7 +118,7 @@ test.describe("recent searches", () => {
 test.describe("recently opened results", () => {
   const KEY = "lc-search:example-2-search"
   const dialog = (page) => page.getByRole("dialog", { name: "Search cafes", exact: true })
-  const history = (page) => dialog(page).getByRole("region", { name: "Recently opened" })
+  const history = (page) => dialog(page).getByRole("group", { name: "Recently opened" })
   const recent = (page) => dialog(page).locator("[data-slot=search-recent]")
   const stored = (page) =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), KEY)

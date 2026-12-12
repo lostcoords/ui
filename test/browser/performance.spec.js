@@ -884,7 +884,7 @@ const INTERACTIONS = [
       await recentSearch(page).getByRole("searchbox").fill("a")
     },
     act: (page) => page.keyboard.press("Backspace"),
-    shown: (page) => recentSearch(page).getByRole("region", { name: "Recent searches" }),
+    shown: (page) => recentSearch(page).getByRole("group", { name: "Recent searches" }),
     layouts: 0,
     restyled: 50,
   },
