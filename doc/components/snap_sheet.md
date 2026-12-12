@@ -20,6 +20,8 @@ Events: `lc-snap-sheet:settle`, `lc-snap-sheet:snap`
 ## Keyboard and ARIA
 
 - `Enter` `Space`: On the handle, steps up through the rests and back to the lowest
+- `ArrowUp` `ArrowDown`: On the handle, moves to the next rest up or down, and stops at the ends
+- `Home` `End`: On the handle, moves to the lowest or the highest rest
 - `<button>`: The handle, named by handle_attributes: { aria: { label: } }
 
 ## Examples

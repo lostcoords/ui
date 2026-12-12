@@ -1,15 +1,16 @@
 # Reorder
 
-A list put in order by dragging a row's handle or from the keyboard, sent as the form's hidden fields.
+A list put in order by dragging a row's handle or the whole row, or from the keyboard, sent as the form's hidden fields.
 
 Online: https://ui.lostcoords.com/components/reorder
 
 ## lc_reorder
 
 ```ruby
-lc_reorder(id:, label:, name: nil, submit: false, url: nil, method: :patch, form_attributes: {}, variant: :grouped, orientation: :vertical, **attributes, &block)
+lc_reorder(id:, label:, name: nil, submit: false, url: nil, method: :patch, form_attributes: {}, variant: :grouped, drag: :handle, orientation: :vertical, **attributes, &block)
 ```
 
+- `drag:` (:handle, :row) handle: only a row's handle drags it. row: the whole row drags, the handle staying for the keyboard and screen readers: a mouse or pen drags after moving a few pixels, a finger after a long press (the page still scrolls under it), and a link, button or field in the row works as itself
 - `form_attributes:` (only `lc_reorder`) With url:, attributes for the form the order is sent from, such as data: { turbo_frame: "_top" }
 - `id:` The id the instructions' id starts from
 - `label:` Names the list
