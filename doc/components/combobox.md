@@ -14,7 +14,7 @@ lc_combobox(id:, name: nil, label: nil, choices: nil, src: nil, param: "q", valu
 - `empty:` The note when nothing matches; %{query} stands for the text
 - `free_text:` Keeps text that matches no option, and sends it as the value
 - `icon:` A leading Heroicon
-- `id:` The text field's id; its listbox, panel and results frame take it as their prefix
+- `id:` The text field's id; its listbox, panel and results take it as their prefix
 - `input_attributes:` Attributes for the text field beyond its aria: and its own (required:, disabled:, autofocus:), which reach it as keywords, such as its data:; class: and the rest place the root
 - `label:` Names the field and its options; inside lc_field, with the field's id, the field's label does
 - `multiple:` Chooses several, shown as chips that each remove

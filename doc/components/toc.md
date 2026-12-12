@@ -7,7 +7,7 @@ Online: https://ui.lostcoords.com/components/toc
 ## lc_toc
 
 ```ruby
-lc_toc(label: "On this page", orientation: :vertical, headings: nil, levels: 2..3, root: nil, list_attributes: {}, **attributes, &block)
+lc_toc(label: "On this page", orientation: :vertical, headings: nil, levels: 2..3, scroller: nil, list_attributes: {}, **attributes, &block)
 ```
 
 - `headings:` Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block
@@ -15,7 +15,7 @@ lc_toc(label: "On this page", orientation: :vertical, headings: nil, levels: 2..
 - `levels:` The heading levels headings: lists, the deeper ones nested
 - `list_attributes:` Attributes for the list, such as an id a Turbo stream appends links to
 - `orientation:` (:vertical, :horizontal) vertical is a column of links along a rule, with a bar that slides up and down; horizontal is one row of links, as section tabs, with an underline that slides sideways and a row that scrolls to keep the current link in view
-- `root:` A CSS selector for the element that scrolls the sections, when the page doesn't: the nearest element around them that matches it and scrolls, so "#sheet-body, #panel" follows whichever scrolls at the reader's width
+- `scroller:` A CSS selector for the element that scrolls the sections, when the page doesn't: the nearest element around them that matches it and scrolls, so "#sheet-body, #panel" follows whichever scrolls at the reader's width
 
 Parts:
 
