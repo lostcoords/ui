@@ -51,8 +51,18 @@ function fire(element, sequence) {
     detail: { hotkey: sequence.join(" ") },
   })
   if (!element.dispatchEvent(event)) return
-  if (isTextEntry(element)) element.focus()
+  if (isTextEntry(element)) focusField(element)
   else element.click()
+}
+
+// A dialog playing its exit where the browser can't (Safari, Firefox) is still modal until it
+// closes, and the page behind it is inert: a field can't take focus yet. It takes it once the
+// dialog has closed, a few hundred milliseconds on, without cutting the exit short.
+function focusField(field) {
+  const leaving = document.querySelector("dialog:modal[data-closing]")
+  if (!leaving || leaving.contains(field)) return field.focus()
+
+  leaving.addEventListener("close", () => field.focus(), { once: true })
 }
 
 function pressed(event) {

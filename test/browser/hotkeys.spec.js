@@ -184,6 +184,23 @@ test.describe("hotkeys", () => {
       await keysLandedDuringExit(page)
     })
 
+    test("a hotkey that focuses a field does so once the dialog has closed", async ({ page }) => {
+      await page.evaluate(() => {
+        const field = document.createElement("input")
+        field.id = "hotkey-field"
+        field.setAttribute("aria-label", "Hotkey field")
+        field.dataset.lcHotkey = "g"
+        document.body.append(field)
+      })
+      await page.keyboard.press("?")
+      await expect(dialog(page)).toBeVisible()
+      await settled(page)
+      await page.keyboard.press("Escape")
+      await page.keyboard.press("g")
+      await expect(page.locator("#hotkey-field")).toBeFocused()
+      await expect(dialog(page)).toBeHidden()
+    })
+
     test("? opens the list", async ({ page }) => {
       // A second lc_dialog, with no hotkeys of its own.
       await page.evaluate(() => {
