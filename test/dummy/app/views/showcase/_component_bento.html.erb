@@ -55,17 +55,17 @@ end %>
         <%= render "showcase/bento_header", id: "steps", title: "Set up a workspace", component: :stepper %>
         <%= lc_form_with url: "#", class: "w-full" do |form| %>
           <%= lc_form_steps id: "bento-steps-setup", label: "Setup progress", submit: "Create workspace" do |steps| %>
-            <%= steps.step "Name it" do %>
-              <%= lc_field label: "What is the workspace called?", id: "bento-steps-name", required: true do |field| %>
+            <%= steps.step "What is it called?", label: "Name" do %>
+              <%= lc_field label: "Workspace name", id: "bento-steps-name", required: true do |field| %>
                 <%= lc_input name: "workspace[name]", placeholder: "Design studio", **field %>
               <% end %>
             <% end %>
-            <%= steps.step "Invite" do %>
-              <%= lc_field label: "Who works with you?", id: "bento-steps-emails", hint: "Separate addresses with commas.", optional: true do |field| %>
+            <%= steps.step "Who works with you?", label: "People" do %>
+              <%= lc_field label: "Email addresses", id: "bento-steps-emails", hint: "Separate addresses with commas.", optional: true do |field| %>
                 <%= lc_textarea name: "workspace[emails]", rows: 3, **field %>
               <% end %>
             <% end %>
-            <%= steps.step "Launch" do %>
+            <%= steps.step "Ready to go?", label: "Launch" do %>
               <%= lc_checkbox "Send the invitations now", name: "workspace[send]", checked: true, id: "bento-steps-send" %>
             <% end %>
           <% end %>
