@@ -176,6 +176,70 @@ module Lostcoords::Ui
       assert_match(/lands on its <span>, not on the control.*input_attributes: \{ data: \{ repeat_picker_target: … \} \}/, found.find { it.rule == :wrapped_data }.message)
     end
 
+    test "a script that reads the phone breakpoint or reduced motion itself, and one that looks up a removed controller" do
+      # wariwari's house rules (WARI-87), which ViewCheck now holds for every app.
+      sm = ViewCheck::Kit.phone_width
+      found = run_check(
+        "app/javascript/controllers/hero_controller.js" => <<~JS,
+          const phone = window.matchMedia("(width < 40rem)").matches
+          if (window.innerWidth < #{sm}) this.compact()
+          if (width <= #{sm + 1}) this.compact()
+          const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+          if (window.innerWidth < #{sm + 384}) this.wide()
+          // window.innerWidth < #{sm}
+          window.matchMedia("(pointer: coarse)")
+          import { isSheetViewport, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
+        JS
+        "app/javascript/controllers/panel_controller.js" => <<~JS
+          const menu = this.application.getControllerForElementAndIdentifier(this.element.closest("[data-x]"), "lc-menu")
+          this.application.getControllerForElementAndIdentifier(this.element, "lc-avatar-upload")
+          this.application.getControllerForElementAndIdentifier(this.element, "own-thing")
+        JS
+      )
+
+      assert_equal [ 1, 2, 3, 4 ], lines(found, :own_viewport)
+      assert_equal %w[width width width prefers-reduced-motion], found.select { it.rule == :own_viewport }.map(&:token)
+      assert_match(/`matchMedia\("\(width < 40rem\)"\)` reads the phone breakpoint in the script; import \{ isSheetViewport, PHONE_QUERY, prefersReducedMotion \} from "lostcoords\/ui\/helpers\/viewport"/, found.first.message)
+      assert_equal [ [ "app/javascript/controllers/panel_controller.js", 1 ] ], where(found, :hand_wired)
+      assert_equal %w[lc-menu], found.select { it.rule == :hand_wired }.map(&:token)
+      assert_match(/panelFor/, found.find { it.rule == :hand_wired }.message)
+      %w[isSheetViewport PHONE_QUERY prefersReducedMotion].each { |name| assert_includes Engine.root.join("app/javascript/lostcoords/ui/helpers/viewport.js").read, "export #{name == "PHONE_QUERY" ? "const" : "function"} #{name}" }
+    end
+
+    test "a variable on :root set to the value the kit sets it to once is restated" do
+      tokens = ViewCheck::Kit.theme_tokens
+      same = tokens.find { |_, values| values.size == 1 && !values.first.include?("var(") }
+      darkens = tokens.find { |_, values| values.size > 1 }
+      assert same && darkens, "the theme has a variable of one value and one that changes in dark mode"
+      found = run_check("app/assets/tailwind/tokens.css" => <<~CSS)
+        :root {
+          #{same[0]}: #{same[1].first};
+          #{darkens[0]}: #{darkens[1].first};
+          --own-width: 40rem;
+          --lc-breakpoint-nothing: 1px;
+        }
+        .card { #{same[0]}: #{same[1].first}; }
+        html[data-theme="dark"] { #{same[0]}: #{same[1].first}; }
+      CSS
+
+      assert_equal [ 2 ], lines(found, :restated_token)
+      assert_equal [ same[0] ], found.select { it.rule == :restated_token }.map(&:token)
+      assert_match(/is the kit's own value; delete it/, found.first.message)
+    end
+
+    test "allow: keys the finding by its token, so an edit above it keeps it, and the other forms still work" do
+      files = { "app/views/a.html.erb" => %(\n\n<div tabindex="2"></div>\n<%= lc_select [], data: { unit_target: "x" } %>\n) }
+
+      assert_empty run_check(files, allow: { "app/views/a.html.erb:tabindex" => "a roving tab stop", "app/views/*.erb:wrapped_data:unit_target" => "the span is the target", "app/views/a.html.erb:unlabelled" => "labelled elsewhere" })
+      stale = run_check(files, allow: { "app/views/a.html.erb:3:tabindex" => "a", "app/views/*.erb:wrapped_data:other_target" => "b" }, rules: %i[tabindex wrapped_data])
+      assert_equal [ :wrapped_data, :stale_allow ], stale.map(&:rule)
+      assert_equal %w[wrapped_data unit_target], [ stale.first.rule.to_s, stale.first.token ]
+      assert_empty run_check(files, allow: { "app/views/a.html.erb:3:tabindex" => "a", "app/views/a.html.erb:wrapped_data" => "d", "app/views/a.html.erb:unlabelled" => "e" })
+      assert_equal "allow: \"app/views/a.html.erb:hand_wired_thing\" is not \"path:rule\", \"path:rule:token\" (the class or name in the finding, as `quoted` in its message), \"path:line:rule\" or a Regexp; the rules are #{ViewCheck::RULES.keys.join(", ")}",
+        assert_raises(ArgumentError) { run_check(files, allow: { "app/views/a.html.erb:hand_wired_thing" => "x" }) }.message
+      assert_raises(ArgumentError) { run_check(files, allow: { "app/views/a.html.erb:3:tabindex:2" => "x" }) }
+    end
+
     test "images need alt and dimensions, and the first one no lazy loading" do
       found = run_check("app/views/errors/show.html.erb" => <<~ERB)
         <img src="/a.png">

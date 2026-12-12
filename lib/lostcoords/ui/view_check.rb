@@ -14,8 +14,9 @@ module Lostcoords::Ui
   # and the markup around it blanked, so Prism parses a call that spans lines or passes **options,
   # and every node keeps its template line. The markup is read with the code masked.
   #
-  # allow: maps "path:rule", "path:line:rule" (path may be a glob) or a Regexp matched against the
-  # finding to the reason it may stay. An entry no finding needs any more is a finding itself
+  # allow: maps "path:rule", "path:rule:token" (the class, attribute or name that triggered the
+  # finding, which an edit above it doesn't move), "path:line:rule" (path may be a glob) or a Regexp
+  # matched against the finding to the reason it may stay. An entry no finding needs any more is a finding itself
   # (stale_allow), so an allowlist can only shrink. A warning (rule 7) is reported, never failed.
   # An app checks itself with assert_lc_views (lostcoords/ui/test/view_assertions).
   class ViewCheck
@@ -27,8 +28,10 @@ module Lostcoords::Ui
       private_variable: "3. --_lc-* is private",
       hand_wired: "4. The kit wires its own behaviour",
       restyle: "5. Restyle through variables",
+      restated_token: "5. A variable the kit already sets to that value is not restated",
       wrapped_data: "2. data: places the outer element; input_attributes: reaches the control",
       hidden_class: "6. Hide with the hidden attribute",
+      own_viewport: "7. Read the phone breakpoint and reduced motion from the kit's viewport helper",
       rebuilt: "7. Use the kit's behaviour (a warning)"
     }.freeze
 
@@ -54,7 +57,8 @@ module Lostcoords::Ui
     WARNINGS = %i[rebuilt].freeze
 
     # token: what triggered the finding (the class, attribute or name), for allow:'s "path:rule:token";
-    # the first `quoted` name in the message when a rule gives none.
+    # the first `quoted` name in the message when a rule gives none. A finding that names nothing
+    # (a tabindex, a missing label) has none, and "path:rule" allows it.
     Finding = Data.define(:path, :line, :rule, :message, :token) do
       def initialize(path:, line:, rule:, message:, token: nil) = super(path:, line:, rule:, message:, token: token || message[/`([^`]+)`/, 1])
 
@@ -70,6 +74,7 @@ module Lostcoords::Ui
     def initialize(root:, allow: {}, rules: RULES.keys, own: [], exclude: [])
       unexplained = allow.reject { |_, reason| reason.is_a?(String) && !reason.strip.empty? }.keys
       raise ArgumentError, "Give each allowed finding the reason it may stay: #{unexplained.map(&:inspect).join(", ")}" if unexplained.any?
+      allow.each_key { |key| allow_entry(key) }
       unknown = rules - RULES.keys
       raise ArgumentError, "Unknown rules: #{unknown.join(", ")}; the rules are #{RULES.keys.join(", ")}" if unknown.any?
 
@@ -103,12 +108,25 @@ module Lostcoords::Ui
     private
       def excluded?(path) = @exclude.any? { |glob| File.fnmatch?(glob, path, File::FNM_PATHNAME | File::FNM_EXTGLOB) }
 
+      ENTRY = /\A(?<path>[^:]+):(?:(?<line>\d+):)?(?<rule>[a-z_]+)(?::(?<token>.+))?\z/m
+
+      # The parts of an allow: key: path, line, rule and token; a Regexp has none.
+      def allow_entry(key)
+        return if key.is_a?(Regexp)
+
+        entry = ENTRY.match(key.to_s)
+        unless entry && RULES.key?(entry[:rule].to_sym) && !(entry[:line] && entry[:token])
+          raise ArgumentError, "allow: #{key.inspect} is not \"path:rule\", \"path:rule:token\" (the class or name in the finding, as `quoted` in its message), \"path:line:rule\" or a Regexp; the rules are #{RULES.keys.join(", ")}"
+        end
+        entry
+      end
+
       def allows?(key, finding)
         return key.match?(finding.to_s) if key.is_a?(Regexp)
 
-        *where, rule = key.to_s.split(":")
-        path, line = where
-        rule.to_s == finding.rule.to_s && File.fnmatch?(path.to_s, finding.path, File::FNM_PATHNAME | File::FNM_EXTGLOB) && (line.nil? || line.to_i == finding.line)
+        entry = allow_entry(key)
+        entry[:rule] == finding.rule.to_s && File.fnmatch?(entry[:path], finding.path, File::FNM_PATHNAME | File::FNM_EXTGLOB) &&
+          (entry[:line].nil? || entry[:line].to_i == finding.line) && (entry[:token].nil? || entry[:token] == finding.token)
       end
 
       def scan
@@ -151,6 +169,25 @@ module Lostcoords::Ui
       PANEL_ACTIONS = %w[lc-menu lc-popover].freeze
 
       def controller?(identifier) = Contract.controllers.include?(identifier) || REMOVED_CONTROLLERS.key?(identifier)
+
+      THEME = Engine.root.join("app/assets/tailwind/lostcoords/ui/theme.css")
+
+      # The phone layout's width in pixels, read from the --breakpoint-sm the kit's stylesheet sets
+      # and its viewport helper reads, so a script that tests the number itself is found whatever it is.
+      def phone_width
+        @phone_width ||= begin
+          size = theme_tokens.fetch("--breakpoint-sm").first
+          size.end_with?("rem") ? (size.to_f * 16).round : size.to_i
+        end
+      end
+
+      # Each custom property the kit's theme sets, with every value it sets it to (the dark theme's
+      # too): a property of one value is a default an app restates for nothing.
+      def theme_tokens
+        @theme_tokens ||= File.read(THEME).gsub(%r{/\*.*?\*/}m, "").scan(/^\s*(--[\w-]+)\s*:\s*([^;{}]+);/).each_with_object(Hash.new { |hash, key| hash[key] = Set.new }) do |(name, value), tokens|
+          tokens[name] << value.squish
+        end
+      end
 
       DISPLAY = /\A(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|contents|table|flow-root|list-item)\z/
 
@@ -382,10 +419,10 @@ module Lostcoords::Ui
       # from an element marked data-lc-menu or data-lc-popover.
       def check_controller(value, line)
         value.to_s.split.select { |identifier| Kit.controller?(identifier) }.map do |identifier|
-          next finding(line, :hand_wired, "data-controller=\"#{identifier}\" wires the kit's controller by hand; #{Kit::REMOVED_CONTROLLERS[identifier]}") unless Contract.controllers.include?(identifier)
+          next finding(line, :hand_wired, "data-controller=\"#{identifier}\" wires the kit's controller by hand; #{Kit::REMOVED_CONTROLLERS[identifier]}", token: identifier) unless Contract.controllers.include?(identifier)
 
           component = Kit.component_with(:controllers, identifier)
-          finding(line, :hand_wired, "data-controller=\"#{identifier}\" wires the kit's controller by hand; render #{Kit.helpers_of(component)}, which attaches it. Open a dialog with data-lc-dialog-open=\"<id>\" or openDialog, and reach a menu or popover through its host and panelFor")
+          finding(line, :hand_wired, "data-controller=\"#{identifier}\" wires the kit's controller by hand; render #{Kit.helpers_of(component)}, which attaches it. Open a dialog with data-lc-dialog-open=\"<id>\" or openDialog, and reach a menu or popover through its host and panelFor", token: identifier)
         end
       end
 
@@ -1029,11 +1066,35 @@ module Lostcoords::Ui
           end
           found << finding(line, :transition_all, "transition: all animates every property, layout ones too; name the properties") if text.match?(/transition(?:Property)?\s*=\s*["'`]all\b|(?<![\w-])transition-all(?![\w-])/) && classes.none?("transition-all")
           found.concat(rebuilt(text, line, registers))
+          found.concat(viewport(text, line))
+          found.concat(controller_lookup(text, line))
           found
         end
       end
 
       private
+        MEDIA_QUERY = /matchMedia\(\s*(["'`])[^"'`]*?(width|prefers-reduced-motion)[^"'`]*\1\s*\)/
+        WIDTH_TEST = /\b(?:innerWidth|clientWidth|viewport|width)\s*[<>]=?\s*(\d+)\b/
+
+        # The phone breakpoint and the motion preference, which the viewport helper reads from the same
+        # tokens the stylesheet's sm: and motion-reduce: variants use (and from data-motion on <html>).
+        def viewport(text, line)
+          found = text.to_enum(:scan, MEDIA_QUERY).map { [ Regexp.last_match(0), Regexp.last_match(2) ] }
+          found << [ text[WIDTH_TEST], "width" ] if (width = text[WIDTH_TEST, 1]) && (width.to_i - Kit.phone_width).abs <= 1
+          found.map do |match, kind|
+            finding(line, :own_viewport, "`#{match}` reads the #{kind == "prefers-reduced-motion" ? "reduced-motion preference" : "phone breakpoint"} in the script; import { isSheetViewport, PHONE_QUERY, prefersReducedMotion } from \"lostcoords/ui/helpers/viewport\", so JS and CSS agree on them", token: kind)
+          end
+        end
+
+        # A controller the kit removed, looked up as getControllerForElementAndIdentifier(el, "lc-menu").
+        def controller_lookup(text, line)
+          text.scan(/getControllerForElementAndIdentifier\(.*?,\s*["']([\w-]+)["']\s*\)/).flatten.filter_map do |identifier|
+            next unless (instead = Kit::REMOVED_CONTROLLERS[identifier])
+
+            finding(line, :hand_wired, "`getControllerForElementAndIdentifier(…, \"#{identifier}\")` looks up a controller that no longer exists; #{instead}", token: identifier)
+          end
+        end
+
         def rebuilt(text, line, registers)
           {
             /navigator\.share\b/ => "navigator.share: lc_share_button (or the kit's copy) shares with a fallback",
@@ -1063,6 +1124,7 @@ module Lostcoords::Ui
           found = rule.declarations.filter_map do |property, value, line|
             finding(line, :transition_all, "transition: all animates every property, layout ones too; name the properties") if property.match?(/\Atransition(?:-property)?\z/) && value.match?(/(?:\A|,)\s*all\b/)
           end
+          found.concat(restated(rule))
           # Setting a --lc-* variable is how to restyle; --_lc-* is rule 3's, and another custom
           # property the kit doesn't read changes nothing.
           restyled = rule.declarations.reject { |property, _, _| property.start_with?("--") }
@@ -1078,6 +1140,18 @@ module Lostcoords::Ui
       def rules = @rules ||= parse
 
       private
+        # A custom property on :root or <html> that the kit's theme sets to that one value already:
+        # a second place to change it. Where the kit sets it differently in dark mode, the value is not its default.
+        def restated(rule)
+          return [] unless rule.selectors.all? { it.match?(/\A(?::root|html)\z/) }
+
+          rule.declarations.filter_map do |property, value, line|
+            next unless property.start_with?("--") && Kit.theme_tokens.key?(property) && Kit.theme_tokens[property] == Set[value.squish]
+
+            finding(line, :restated_token, "`#{property}` is set to #{value.squish}, which is the kit's own value; delete it, and set the variable only where it differs", token: property)
+          end
+        end
+
         def kit_subject?(selector)
           subject = StylesheetCheck.split(selector, by: :combinator).last.to_s.gsub(/:(?:has|not)#{StylesheetCheck::PARENS}/, "")
           Kit.names_part?(subject.gsub(/\.(lc-[\w-]+)/) { @own.include?(Regexp.last_match(1)) ? "" : Regexp.last_match(0) })

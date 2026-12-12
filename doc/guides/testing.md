@@ -50,8 +50,10 @@ end
 | `private_variable` | 3. --_lc-* is private |
 | `hand_wired` | 4. The kit wires its own behaviour |
 | `restyle` | 5. Restyle through variables |
+| `restated_token` | 5. A variable the kit already sets to that value is not restated |
 | `wrapped_data` | 2. data: places the outer element; input_attributes: reaches the control |
 | `hidden_class` | 6. Hide with the hidden attribute |
+| `own_viewport` | 7. Read the phone breakpoint and reduced motion from the kit's viewport helper |
 | `rebuilt` | 7. Use the kit's behaviour (a warning) |
 | `img_alt` | An image without alt |
 | `img_size` | An image without dimensions |
@@ -68,7 +70,7 @@ end
 | `unload` | An unload listener |
 | `no_store` | Cache-Control: no-store on a page |
 
-`allow:` maps `"path:rule"`, `"path:line:rule"` (the path may be a glob) or a Regexp to the reason the finding may stay. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, as `assert_lc_contract`'s `allow:` does, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; `warnings: false` hides them. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
+`allow:` maps `"path:rule"`, `"path:rule:token"` (the class, attribute or name the finding quotes in backticks, such as `"app/views/a.html.erb:wrapped_data:unit_target"`, which an edit above it doesn't move), `"path:line:rule"` (the path may be a glob) or a Regexp to the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, as `assert_lc_contract`'s `allow:` does, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; `warnings: false` hides them. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
 
 ## Check your stylesheet
 
