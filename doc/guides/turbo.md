@@ -165,6 +165,13 @@ With `refresh: :morph` the reload morphs the frame, so what it holds keeps its f
 <% end %>
 ```
 
+An answer that redirected to a page without the frame (a sign-in, or the record the frame showed is done) becomes a visit to that page. Any other answer without the frame counts as a failure, and the frame keeps what it showed, unless the marker also has `data-lc-poll-visit`: then any answer without the frame becomes a visit to it, as Turbo's own `turbo:frame-missing` does. A reload still in flight when its marker leaves the page, because the frame is removed or an answer takes the marker out, is aborted.
+
+```erb
+<%# An answer without the frame, a redirect or not, becomes a visit to it: the import's page once it has finished. %>
+<%= turbo_frame_tag "import", src: import_path(@import), data: { lc_poll: "5s", lc_poll_visit: "" } %>
+```
+
 A failed reload raises no toast; each failure in a row doubles the wait, up to 16 times the interval, and an answer resets it. An answer that redirected to a page without the frame (a sign-in, a record that is gone) becomes a visit to that page. For changes that other people make, a broadcast refresh from your models reaches every open page at once and needs no timer.
 
 ## View transitions
@@ -278,7 +285,7 @@ It skips an element that is hidden, disabled, inert or behind a modal dialog, an
 
 ## In view
 
-`import "lostcoords/ui"` sets `data-lc-in-view` on any element with `data-lc-in-view-watch` while it is on screen (`data-lc-in-view-threshold`, `-margin`, `-once`), whether the server rendered it or a script added it, from one shared IntersectionObserver, and dispatches `lc-in-view:enter` and `:leave`. `lc_reveal` is built on it. Use it rather than an observer of your own.
+`import "lostcoords/ui"` sets `data-lc-in-view` on any element with `data-lc-in-view-watch` while it is on screen (`data-lc-in-view-threshold`, `-margin`, `-once`), whether the server rendered it or a script added it, from one shared IntersectionObserver, and dispatches `lc-in-view:enter` and `:leave`. `lc_reveal` is built on it. Use it rather than an observer of your own. The mark is a fact about the screen, so it is the same under reduced motion; add `data-lc-in-view-motion` to an element whose mark only starts motion (a picture that plays on entering view) and it isn't watched, so it never starts, when the device asks for reduced motion or `<html data-motion="reduced">` or `"none"` is set.
 
 ```erb
 <%# data-lc-in-view is on the element while it is on screen. %>
@@ -308,7 +315,7 @@ It skips an element that is hidden, disabled, inert or behind a modal dialog, an
 | `lostcoords/ui/helpers/morph` | keepThroughMorph(element, names): keeps attributes through a morph; returns the release |
 | `lostcoords/ui/helpers/panels` | panelFor(element): the menu or popover around element (open, close, toggle, isOpen); delegatePanels() |
 | `lostcoords/ui/helpers/place` | place(panel, anchor, options): places a panel beside its anchor; returns the release |
-| `lostcoords/ui/helpers/requests` | reportRequestFailure(element, { kind, status, url, retry }); delegateRequests() |
+| `lostcoords/ui/helpers/requests` | reportRequestFailure(element, { kind, status, url, retry }); showRevertedToast(); delegateRequests() |
 | `lostcoords/ui/helpers/root_language` | guardRootLanguage() |
 | `lostcoords/ui/helpers/snap_sheet` | isDrawnAsSheet(element), restingHeight(element), settleSheet(element, rest, { from }): moves a snap sheet to a rest, only from the rests in from |
 | `lostcoords/ui/helpers/theme` | setTheme(choice), themeChoice(), resolveTheme(choice) |

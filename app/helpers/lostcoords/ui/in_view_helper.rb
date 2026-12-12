@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module InView
     extend Component
     component helpers: %i[lc_reveal], classes: %w[lc-reveal], variables: %w[--lc-reveal-distance --lc-reveal-duration],
-      attributes: %w[data-lc-in-view data-lc-in-view-margin data-lc-in-view-once data-lc-in-view-threshold data-lc-in-view-watch],
+      attributes: %w[data-lc-in-view data-lc-in-view-margin data-lc-in-view-motion data-lc-in-view-once data-lc-in-view-threshold data-lc-in-view-watch],
       events: %w[lc-in-view:enter lc-in-view:leave]
     element :div, option: :as
     argument :block, "Its content"

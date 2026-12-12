@@ -20,13 +20,16 @@ import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 // in a row doubles the wait before the next, up to 16 times the interval; an answer resets it. An
 // answer that redirected to a page without the frame (a sign-in, or the record it showed is done)
 // becomes a visit to that page, as Turbo's own frame-missing does; any other answer without the
-// frame counts as a failure.
+// frame counts as a failure, unless the marker also has data-lc-poll-visit: then any answer without
+// the frame becomes that visit. A reload still in flight when the marker leaves the page (the frame
+// is removed, or an answer takes the marker out) is aborted.
 //
 // A frame's first reload is one interval after it appears. A frame still loading counts as
 // reloaded. Frames are found when Turbo renders: a visit, a frame load, a morph or a stream.
 // `import "lostcoords/ui"` loads this and calls startPolling; calling it again does nothing.
 
 const MARKER = "[data-lc-poll]"
+const VISIT = "data-lc-poll-visit"
 // Reloading more often than this is a mistake in the interval.
 const SHORTEST = 1000
 const UNITS = { ms: 1, s: 1000, m: 60_000 }
@@ -34,8 +37,9 @@ const UNITS = { ms: 1, s: 1000, m: 60_000 }
 const BACKOFF = 4
 const EDITING = "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
 
-// Per polled frame: its interval in milliseconds, when it is due, by performance.now(), and its
-// failures in a row.
+// Per polled frame: its interval in milliseconds, when it is due, by performance.now(), its
+// failures in a row, whether any answer without the frame is visited, whether its reload has
+// settled, and what aborts the reload in flight.
 const polls = new WeakMap()
 // The frames the last look found, so a frame that stops polling forgets when it was due.
 let polled = new Set()
@@ -61,13 +65,15 @@ export function startPolling() {
   document.addEventListener("close", soon, true)
   document.addEventListener("toggle", soon, true)
   document.addEventListener("lc-request:failed", (event) => {
-    if (polls.has(event.target)) event.preventDefault()
+    if (polls.has(event.target) && event.detail.kind !== "page") event.preventDefault()
   })
   // Each request settles once: a failed answer or no answer at all, an answer without the frame,
   // or the frame rendered. A successful answer can still lack the frame, so it settles on render.
-  document.addEventListener("turbo:before-fetch-request", ({ target }) => {
+  document.addEventListener("turbo:before-fetch-request", ({ target, detail }) => {
     const poll = polls.get(target)
-    if (poll) poll.settled = false
+    if (!poll) return
+    poll.settled = false
+    poll.abort = abortable(detail.fetchOptions)
   })
   document.addEventListener("turbo:before-fetch-response", ({ target, detail }) => {
     if (polls.has(target) && !detail.fetchResponse.succeeded) settle(target, false)
@@ -100,17 +106,23 @@ function tick() {
   clearTimeout(timer)
   timer = null
   const frames = pollingFrames()
-  for (const frame of polled) if (!frames.has(frame)) polls.delete(frame)
+  for (const frame of polled) {
+    if (frames.has(frame)) continue
+    const poll = polls.get(frame)
+    if (poll && !poll.settled) poll.abort?.()
+    polls.delete(frame)
+  }
   polled = new Set(frames.keys())
   if (document.hidden || !navigator.onLine) return
 
   const now = performance.now()
   const modal = topModalElement()
   let next = Number.POSITIVE_INFINITY
-  for (const [frame, every] of frames) {
+  for (const [frame, { every, visits }] of frames) {
     let poll = polls.get(frame)
     if (poll?.every !== every)
       polls.set(frame, (poll = { every, due: now + every, failures: 0, settled: true }))
+    poll.visits = visits
     if (poll.due <= now) {
       // It waits for the event that ends the pause, and isn't counted here.
       if (paused(frame, modal)) continue
@@ -122,15 +134,15 @@ function tick() {
   if (Number.isFinite(next)) timer = setTimeout(tick, next - now)
 }
 
-// Each polled frame and its interval: its own data-lc-poll, or else the first marker it holds that
-// is its own rather than a frame's inside it.
+// Each polled frame, with its interval and whether it visits any answer without the frame: its own
+// data-lc-poll, or else the first marker it holds that is its own rather than a frame's inside it.
 function pollingFrames() {
   const frames = new Map()
   for (const element of document.querySelectorAll(MARKER)) {
     const frame = element.localName === "turbo-frame" ? element : element.closest("turbo-frame")
     if (!frame || (frames.has(frame) && frame !== element)) continue
     const every = interval(element.dataset.lcPoll)
-    if (every) frames.set(frame, every)
+    if (every) frames.set(frame, { every, visits: element.hasAttribute(VISIT) })
   }
   return frames
 }
@@ -155,18 +167,30 @@ function settle(frame, succeeded) {
 }
 
 // A redirect to a page without the frame is where the server sends the reader now; the frame
-// can't show it, so the page goes there. Any other answer without the frame is a failure, and the
-// frame keeps what it showed.
+// can't show it, so the page goes there, as does any answer without the frame from a marker with
+// data-lc-poll-visit. Any other answer without the frame is a failure, and the frame keeps what it
+// showed.
 function missing(event) {
   const frame = event.target
-  if (!polls.has(frame)) return
+  const poll = polls.get(frame)
+  if (!poll) return
   event.preventDefault()
   const { response, visit } = event.detail
-  if (response.redirected && response.ok) {
+  if (poll.visits || (response.redirected && response.ok)) {
     polls.delete(frame)
     polled.delete(frame)
     visit(response)
   } else settle(frame, false)
+}
+
+// Lets the reload be aborted from here as well as by whoever started it; returns the abort.
+function abortable(fetchOptions) {
+  const controller = new AbortController()
+  const original = fetchOptions.signal
+  if (original?.aborted) controller.abort()
+  else original?.addEventListener("abort", () => controller.abort(), { once: true })
+  fetchOptions.signal = controller.signal
+  return () => controller.abort()
 }
 
 function paused(frame, modal) {

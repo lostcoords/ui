@@ -110,6 +110,10 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsTurbo::POLL_UNTIL, id: "turbo-poll-until", label: "Poll until it has finished" %>
     <%= lc_text size: :small, tone: :muted do %>
+      An answer that redirected to a page without the frame (a sign-in, or the record the frame showed is done) becomes a visit to that page. Any other answer without the frame counts as a failure, and the frame keeps what it showed, unless the marker also has <code>data-lc-poll-visit</code>: then any answer without the frame becomes a visit to it, as Turbo's own <code>turbo:frame-missing</code> does. A reload still in flight when its marker leaves the page, because the frame is removed or an answer takes the marker out, is aborted.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::POLL_VISIT, id: "turbo-poll-visit", label: "Visit whatever the server answers instead" %>
+    <%= lc_text size: :small, tone: :muted do %>
       A failed reload raises no toast; each failure in a row doubles the wait, up to 16 times the interval, and an answer resets it. An answer that redirected to a page without the frame (a sign-in, a record that is gone) becomes a visit to that page. For changes that other people make, a broadcast refresh from your models reaches every open page at once and needs no timer.
     <% end %>
   <% end %>
@@ -178,7 +182,7 @@
 
   <%= lc_section title: "In view", id: "in-view", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>import "lostcoords/ui"</code> sets <code>data-lc-in-view</code> on any element with <code>data-lc-in-view-watch</code> while it is on screen (<code>data-lc-in-view-threshold</code>, <code>-margin</code>, <code>-once</code>), whether the server rendered it or a script added it, from one shared IntersectionObserver, and dispatches <code>lc-in-view:enter</code> and <code>:leave</code>. <code>lc_reveal</code> is built on it. Use it rather than an observer of your own.
+      <code>import "lostcoords/ui"</code> sets <code>data-lc-in-view</code> on any element with <code>data-lc-in-view-watch</code> while it is on screen (<code>data-lc-in-view-threshold</code>, <code>-margin</code>, <code>-once</code>), whether the server rendered it or a script added it, from one shared IntersectionObserver, and dispatches <code>lc-in-view:enter</code> and <code>:leave</code>. <code>lc_reveal</code> is built on it. Use it rather than an observer of your own. The mark is a fact about the screen, so it is the same under reduced motion; add <code>data-lc-in-view-motion</code> to an element whose mark only starts motion (a picture that plays on entering view) and it isn't watched, so it never starts, when the device asks for reduced motion or <code>&lt;html data-motion="reduced"&gt;</code> or <code>"none"</code> is set.
     <% end %>
     <%= render "showcase/source_code", source: DocsTurbo::IN_VIEW, id: "turbo-in-view", label: "Fade in once on screen" %>
   <% end %>

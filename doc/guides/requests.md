@@ -38,9 +38,9 @@ A 4xx is your app's answer, such as a 422 form with errors, and Turbo renders it
 
 A 429 from a form or a frame with no page of its own, as `head :too_many_requests` or Rails' `rate_limit` answers, would show nothing. The region shows a toast that says to wait, without Retry, since sending again at once would be refused again. A 429 that renders a page, such as the form with a message, is your answer, and Turbo renders it. A visit's 429 is Turbo's.
 
-A Turbo frame whose answer doesn't contain the frame would show "Content missing". The kit visits the page instead when a redirect led there (a sign-in page once the session has ended) or when it is what the frame's own load found (the 404 of a record deleted meanwhile). A page that isn't a 2xx loads in full, under its own content security policy. Any other answer to a form without its frame keeps the frame as it was and shows the server toast.
+A Turbo frame whose answer doesn't contain the frame would show "Content missing". The kit visits the page instead when a redirect led there (a sign-in page once the session has ended) or when it is what the frame's own load found (the 404 of a record deleted meanwhile). The frame dispatches `lc-request:failed` with `kind: "page"` first, and `preventDefault()` keeps the visit away for your own handling; it shows no toast. A page that isn't a 2xx loads in full, under its own content security policy. Any other answer to a form without its frame keeps the frame as it was and shows the server toast.
 
-Before the toast, the form, the frame or `<html>` (for a visit) dispatches `lc-request:failed` with `{ kind, status, url, retry, form }`. `kind` is `"server"`, `"network"` or `"throttled"` (a 429), and `status` is `null` when there was no answer. `form` is the form whose submission failed, or `null` for a frame or a visit. A form that has left the page can't dispatch the event, so the document does, and `form` still tells your forms apart. Call `preventDefault()` to show the failure your own way.
+Before the toast, the form, the frame or `<html>` (for a visit) dispatches `lc-request:failed` with `{ kind, status, url, retry, form }`. `kind` is `"server"`, `"network"`, `"throttled"` (a 429) or `"page"` (a frame's answer without the frame, which the kit visits), and `status` is `null` when there was no answer. `form` is the form whose submission failed, or `null` for a frame or a visit. A form that has left the page can't dispatch the event, so the document does, and `form` still tells your forms apart. Call `preventDefault()` to show the failure your own way.
 
 ```javascript
 // The chat form shows its own message, with its own Retry, instead of the toast.
@@ -55,7 +55,7 @@ document.addEventListener("lc-request:failed", (event) => {
 })
 ```
 
-A request your own script sends with `fetch` can fail the same way: `reportRequestFailure` dispatches the event from the element you name and shows the toast, with Retry when you pass a `retry` function.
+A request your own script sends with `fetch` can fail the same way: `reportRequestFailure` dispatches the event from the element you name and shows the toast, with Retry when you pass a `retry` function. `showRevertedToast()`, from the same module, shows the toast an optimistic form shows when the server refuses a change it had already shown: use it when your own script puts a change back.
 
 ```javascript
 import { reportRequestFailure } from "lostcoords/ui/helpers/requests"
@@ -88,7 +88,7 @@ A form or a frame that left the page while its request ran has nothing to send a
 
 A request with no answer may still have reached the server and been saved. Retry then sends it again, and so does a person who presses Save a second time. Sending again is harmless for an update that sets values or for a delete, but it would save a create, a payment or a counted vote twice.
 
-So every Turbo form submission that isn't a GET sends an `Idempotency-Key` header, a random UUID. After no answer or a 5xx, the form's next submission goes under the same key while nothing in the form has changed, whether it comes from Retry or from Save pressed again. Once the server answers below 500, or the person changes the form, the next submission is a new write with a new key. `data-lc-idempotency="false"` on a form sends no key.
+So every Turbo form submission that isn't a GET sends an `Idempotency-Key` header, a random UUID. After no answer or a 5xx, the form's next submission goes under the same key while nothing in the form has changed, whether it comes from Retry or from Save pressed again. The kit compares the form's fields, not the raw request body: the CSRF token, which Rails masks afresh on each render, is left out, and a file counts by its name, size and date. Once the server answers below 500, or the person changes the form, the next submission is a new write with a new key. `data-lc-idempotency="false"` on a form sends no key.
 
 The key only helps if the server honours it. Keep it on the record with a unique index, and answer a key you have seen with the record it saved. `create_or_find_by` creates the record, or finds the one a first request saved, even while both run.
 

@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module LazyFrame
     extend Component
     component classes: %w[lc-lazy-frame lc-lazy-frame--padding-md lc-lazy-frame--padding-sm], slots: %w[lazy-frame lazy-frame-error lazy-frame-fallback lazy-frame-message lazy-frame-placeholder],
-      attributes: %w[data-lc-lazy-frame-retry data-lc-poll]
+      attributes: %w[data-lc-lazy-frame-retry data-lc-poll data-lc-poll-visit]
     element :"turbo-frame"
     argument :id, "The frame's id; the page at src: answers with a turbo-frame of the same id"
     argument :block, "A placeholder of your own, instead of the skeleton lines"

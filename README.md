@@ -248,7 +248,7 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)` |
 | `lostcoords/ui/helpers/panels` | `panelFor(element)`, `delegatePanels()` |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)` |
-| `lostcoords/ui/helpers/requests` | `delegateRequests()`, `reportRequestFailure(element, { kind, status, url, retry })` |
+| `lostcoords/ui/helpers/requests` | `delegateRequests()`, `reportRequestFailure(element, { kind, status, url, retry })`, `showRevertedToast()` |
 | `lostcoords/ui/helpers/root_language` | `guardRootLanguage()` |
 | `lostcoords/ui/helpers/snap_sheet` | `isDrawnAsSheet(element)`, `restingHeight(element)`, `settleSheet(element, rest, { from })` |
 | `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()`, `resolveTheme(choice)` |

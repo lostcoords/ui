@@ -112,6 +112,11 @@ module DocsTurbo
     <% end %>
   ERB
 
+  POLL_VISIT = <<~ERB.strip.freeze
+    <%# An answer without the frame, a redirect or not, becomes a visit to it: the import's page once it has finished. %>
+    <%= turbo_frame_tag "import", src: import_path(@import), data: { lc_poll: "5s", lc_poll_visit: "" } %>
+  ERB
+
   TRANSITION = <<~ERB.strip.freeze
     <%# On the list: %>
     <%= link_to project_path(project) do %>
@@ -198,7 +203,7 @@ module DocsTurbo
     "lostcoords/ui/helpers/morph" => "keepThroughMorph(element, names): keeps attributes through a morph; returns the release",
     "lostcoords/ui/helpers/panels" => "panelFor(element): the menu or popover around element (open, close, toggle, isOpen); delegatePanels()",
     "lostcoords/ui/helpers/place" => "place(panel, anchor, options): places a panel beside its anchor; returns the release",
-    "lostcoords/ui/helpers/requests" => "reportRequestFailure(element, { kind, status, url, retry }); delegateRequests()",
+    "lostcoords/ui/helpers/requests" => "reportRequestFailure(element, { kind, status, url, retry }); showRevertedToast(); delegateRequests()",
     "lostcoords/ui/helpers/root_language" => "guardRootLanguage()",
     "lostcoords/ui/helpers/snap_sheet" => "isDrawnAsSheet(element), restingHeight(element), settleSheet(element, rest, { from }): moves a snap sheet to a rest, only from the rests in from",
     "lostcoords/ui/helpers/theme" => "setTheme(choice), themeChoice(), resolveTheme(choice)",

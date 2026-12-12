@@ -722,6 +722,48 @@ test.describe("polling", () => {
     expect(await importPolls()).toBe(1)
   })
 
+  test("An answer without the frame is visited when the marker has data-lc-poll-visit, and fails without it", async ({
+    page,
+  }) => {
+    await open(page)
+    await page.route("**/examples/build-status", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "<!DOCTYPE html><html><head><title>Build moved</title></head><body><p>Moved</p></body></html>",
+      }),
+    )
+
+    // Without the opt-in an answer that didn't redirect counts as a failure; the frame stays.
+    await page.clock.runFor(POLL)
+    await expect.poll(() => polls(page)).toBe(2)
+    await expect(status(page)).not.toHaveAttribute("busy")
+    expect(await page.title()).not.toBe("Build moved")
+
+    await status(page).evaluate((frame) => frame.setAttribute("data-lc-poll-visit", ""))
+    await page.clock.runFor(POLL * 2)
+    await page.waitForFunction(() => document.title === "Build moved")
+  })
+
+  test("A reload still in flight when the frame leaves the page is aborted", async ({ page }) => {
+    await open(page)
+    const aborted = new Promise((resolve) =>
+      page.on("requestfailed", (request) => {
+        if (request.url().endsWith("/examples/build-status")) resolve(request.failure().errorText)
+      }),
+    )
+    // The answer never comes.
+    await page.route("**/examples/build-status", () => {})
+
+    await page.clock.runFor(POLL)
+    await expect.poll(() => polls(page)).toBe(2)
+    await expect(status(page)).toHaveAttribute("busy")
+    // A visit takes the frame away while it is loading.
+    await page.evaluate(() => window.Turbo.visit("/components/button"))
+    await page.waitForURL(/\/components\/button$/)
+    expect(await aborted).toMatch(/ABORTED/i)
+  })
+
   test("Typing in a field inside it holds it until focus leaves", async ({ page }) => {
     await open(page)
     await page.evaluate(() => {

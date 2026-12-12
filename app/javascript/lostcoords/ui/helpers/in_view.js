@@ -1,5 +1,6 @@
 import { whenPresent } from "lostcoords/ui/helpers/arrival"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // The in-view marker: every element with data-lc-in-view-watch, now and later, carries
 // data-lc-in-view while it is on screen, for a reveal (lc_reveal, or a variant of your own) or media
@@ -9,6 +10,10 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 //   data-lc-in-view-threshold  how much of the element must show, from 0 to 1 (0 by default)
 //   data-lc-in-view-margin     grows or shrinks the screen, as a CSS margin ("0px 0px -10% 0px")
 //   data-lc-in-view-once       keeps the mark once seen and stops watching
+//   data-lc-in-view-motion     the mark is only for motion (a picture that plays on entering view):
+//                              under reduced motion, the device's or the app's own
+//                              (<html data-motion="reduced"> or "none"), the element isn't watched
+//                              and never gets the mark, so it stays still
 //
 // The element dispatches lc-in-view:enter and lc-in-view:leave as the mark changes. The mark is a
 // fact about the screen, the same under reduced motion: what moves on it is for the stylesheet to
@@ -17,7 +22,12 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // delegateInView; calling it again does nothing.
 
 const SELECTOR = "[data-lc-in-view-watch]"
-const OPTIONS = ["data-lc-in-view-threshold", "data-lc-in-view-margin", "data-lc-in-view-once"]
+const OPTIONS = [
+  "data-lc-in-view-threshold",
+  "data-lc-in-view-margin",
+  "data-lc-in-view-once",
+  "data-lc-in-view-motion",
+]
 
 // One observer per threshold and margin; each element's settings, as the key of its observer.
 const observers = new Map()
@@ -31,6 +41,8 @@ export function delegateInView() {
 }
 
 function watch(element) {
+  if (element.hasAttribute("data-lc-in-view-motion") && prefersReducedMotion())
+    return unwatch(element)
   const once = element.hasAttribute("data-lc-in-view-once")
   const { threshold, margin } = settings(element)
   const key = `${threshold}|${margin}|${once}`

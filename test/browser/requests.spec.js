@@ -457,6 +457,53 @@ test.describe("Failed requests", () => {
     expect(new URL(page.url()).pathname).toBe("/lc-test/missing")
   })
 
+  test("A frame-missing visit dispatches lc-request:failed (page) first, and preventDefault keeps the visit", async ({
+    page,
+  }) => {
+    const elsewhere = await server(page, "/lc-test/signin", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "<!DOCTYPE html><html><head><title>Sign in</title></head><body><p>Sign in</p></body></html>",
+      }),
+    )
+    await withFixture(
+      page,
+      '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/signin" data-turbo-frame="fixture-frame">Load</a>',
+    )
+    await page.evaluate(() => {
+      window.pages = []
+      document.addEventListener("lc-request:failed", (event) => {
+        if (event.detail.kind !== "page") return
+        window.pages.push({ id: event.target.id, ...event.detail })
+        if (window.keepPage) event.preventDefault()
+      })
+    })
+    for (let n = 0; n < 8; n++) elsewhere.release()
+
+    await page.evaluate(() => {
+      window.keepPage = true
+    })
+    await page.locator("#fixture-link").click()
+    await expect.poll(() => page.evaluate(() => window.pages.length)).toBe(1)
+    expect(await page.evaluate(() => window.pages[0])).toMatchObject({
+      id: "fixture-frame",
+      kind: "page",
+      status: 200,
+      retry: null,
+      form: null,
+    })
+    expect(new URL(page.url()).pathname).not.toBe("/lc-test/signin")
+    await expect(requestToasts(page, "server")).toHaveCount(0)
+
+    await page.evaluate(() => {
+      window.keepPage = false
+    })
+    await page.locator("#fixture-link").click()
+    await page.waitForFunction(() => document.title === "Sign in")
+    expect(new URL(page.url()).pathname).toBe("/lc-test/signin")
+  })
+
   test("A form's answer without its frame keeps the frame and says so", async ({ page }) => {
     const save = await server(page, "/lc-test/save", (route) =>
       route.fulfill({ status: 422, contentType: "text/html", body: "<p>No frame here</p>" }),

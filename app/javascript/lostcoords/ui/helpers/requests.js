@@ -13,10 +13,12 @@ import { Turbo } from "@hotwired/turbo-rails"
 //   nothing to retry, and its toast has no Retry, and one that leaves while its toast shows takes
 //   the toast with it. A form's or a frame's 429 with no page of the app's own says to wait. A
 //   frame answered without the frame, where a redirect led or what its own load found (a sign-in
-//   page, a 404), becomes a visit to that page. The target dispatches lc-request:failed first with
-//   { kind: "server" | "network" | "throttled", status, url, retry, form }, form being the form
-//   whose submission failed, even once it has left the page, and null for a frame or a visit;
-//   preventDefault() keeps the toast away. While the browser is offline the region shows that
+//   page, a 404), becomes a visit to that page, after the frame dispatches lc-request:failed with
+//   kind "page": there is no toast, and preventDefault() keeps the visit away. The target
+//   dispatches lc-request:failed first with
+//   { kind: "server" | "network" | "throttled" | "page", status, url, retry, form }, form being
+//   the form whose submission failed, even once it has left the page, and null for a frame or a
+//   visit; preventDefault() keeps the toast away. While the browser is offline the region shows that
 //   instead. reportRequestFailure does the same for a request of the app's own. Turbo rejects a
 //   promise nobody holds for a request with no answer, which the browser logs as an unhandled
 //   "Failed to fetch": the kit handles it for each failure it reports. Without the region, Turbo's
@@ -115,8 +117,9 @@ export function reportRequestFailure(
   return !event.defaultPrevented && showToast(kind, retry)
 }
 
-// The toast an optimistic form shows when the server refused a change it had shown. The kit's
-// own: helpers/optimistic calls it. Apps report their own failures with reportRequestFailure.
+// The toast an optimistic form shows when the server refused a change it had shown (helpers/optimistic
+// calls it), for an app's own script that puts such a change back. Returns whether the page has a
+// region that reports requests. reportRequestFailure reports a request that failed.
 export function showRevertedToast() {
   return showToast("reverted")
 }
@@ -448,11 +451,24 @@ function frameMissing(event) {
   if (response.status === 429) {
     failed(request, { kind: "throttled", status: 429, url: response.url })
   } else if (response.status < 500 && (response.redirected || asker === event.target)) {
-    if (response.ok) Turbo.visit(response.url)
-    else location.assign(response.url)
+    pageFailed(event.target, asker, response)
   } else {
     failed(request, { kind: "server", status: response.status, url: response.url })
   }
+}
+
+// The page a frame's answer led to is visited, unless a listener of lc-request:failed (kind "page")
+// takes it over. A form that asked is the event's form.
+function pageFailed(frame, asker, response) {
+  const form = asker instanceof HTMLFormElement ? asker : null
+  const event = new CustomEvent("lc-request:failed", {
+    bubbles: true,
+    cancelable: true,
+    detail: { kind: "page", status: response.status, url: response.url, retry: null, form },
+  })
+  if (!frame.dispatchEvent(event)) return
+  if (response.ok) Turbo.visit(response.url)
+  else location.assign(response.url)
 }
 
 // A visit that will not render ends where it is: no progress bar, nothing busy. A frame whose load

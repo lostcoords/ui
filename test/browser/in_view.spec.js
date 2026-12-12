@@ -95,6 +95,52 @@ test.describe("the in-view marker", () => {
     await expect(ball).toHaveCSS("animation-name", "bounce")
   })
 
+  test("data-lc-in-view-motion isn't watched under reduced motion, the device's or the app's tier", async ({
+    page,
+  }) => {
+    const watchLater = () =>
+      page.evaluate(() => {
+        const element = document.createElement("div")
+        element.id = "motion-only"
+        element.textContent = "Plays"
+        element.setAttribute("data-lc-in-view-watch", "")
+        element.setAttribute("data-lc-in-view-motion", "")
+        // Added with it and watched by the same rules but this one: once it is marked, the page has
+        // looked at both.
+        const control = document.createElement("div")
+        control.id = "motion-control"
+        control.textContent = "Always"
+        control.setAttribute("data-lc-in-view-watch", "")
+        document.querySelector("main").prepend(element, control)
+      })
+    const watched = (id) =>
+      page.evaluate((id) => window.observed.flat().some((t) => t.id === id), id)
+
+    await recordObservers(page)
+    for (const tier of ["reduced", "none"]) {
+      await visit(page, "components/reveal")
+      await page.evaluate(
+        (tier) => document.documentElement.setAttribute("data-motion", tier),
+        tier,
+      )
+      await watchLater()
+      await expect(page.locator("#motion-control")).toHaveAttribute("data-lc-in-view", "")
+      expect(await watched("motion-only"), tier).toBe(false)
+      await expect(page.locator("#motion-only")).not.toHaveAttribute("data-lc-in-view")
+    }
+
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "components/reveal")
+    await watchLater()
+    await expect(page.locator("#motion-control")).toHaveAttribute("data-lc-in-view", "")
+    expect(await watched("motion-only")).toBe(false)
+
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    await visit(page, "components/reveal")
+    await watchLater()
+    await expect(page.locator("#motion-only")).toHaveAttribute("data-lc-in-view", "")
+  })
+
   test("An element added later is watched, with no controller", async ({ page }) => {
     await visit(page, "components/reveal")
     await top(page)
