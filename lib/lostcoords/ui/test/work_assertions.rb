@@ -46,17 +46,22 @@ module Lostcoords::Ui
       Work = Data.define(:restyles, :layouts)
 
       # An added node restyles at most new_node elements, and the page at rest restyles only what it
-      # animates: with nothing animating, in at most at_rest of frames frames.
-      def assert_lc_page_work(new_node: 10, at_rest: 5, frames: 30, app: nil, playwright: nil)
+      # animates: with nothing animating, in at most at_rest of frames frames. animating: a CSS
+      # selector for what a script of the page animates itself (a Lottie, a canvas loop, a
+      # requestAnimationFrame that writes styles): its visible elements and what is inside them count
+      # as animating, as the page's own CSS animations do.
+      def assert_lc_page_work(new_node: 10, at_rest: 5, frames: 30, app: nil, animating: nil, playwright: nil)
         playwright = lc_work_page(playwright)
-        lc_work_failure(playwright, lc_page_work_problems(new_node:, at_rest:, frames:, app:, playwright:))
+        lc_work_failure(playwright, lc_page_work_problems(new_node:, at_rest:, frames:, app:, animating:, playwright:))
       end
 
       # The work the block does: at most layouts forced by the app's or the kit's scripts and, given
       # restyled, no restyle past that many elements. The block should end when what it shows has
-      # settled (an assert_text waits for it); the trace runs two frames past it.
-      def assert_lc_work(layouts: 0, restyled: nil, app: nil, playwright: nil, &action)
+      # settled (an assert_text waits for it); the trace runs two frames past it. animating: as in
+      # assert_lc_page_work: a restyle may reach that many elements more.
+      def assert_lc_work(layouts: 0, restyled: nil, app: nil, animating: nil, playwright: nil, &action)
         playwright = lc_work_page(playwright)
+        animated = lc_animating_elements(playwright, animating)
         work = lc_trace_work(app:, playwright:) do
           action.call
           lc_wait_for_frames(playwright, 2)
@@ -67,8 +72,8 @@ module Lostcoords::Ui
           problems << "forced #{forced.size} layout#{"s" unless forced.one?}, over the budget of #{layouts}:" +
             forced.map { |entry| "\n  - #{entry.by} read the layout#{WorkPage.because(entry.causes, lead: " after ")}" }.join
         end
-        if restyled && (largest = work.restyles.max_by(&:elements)) && largest.elements > restyled
-          problems << "the largest restyle reached #{largest.elements} elements, over the budget of #{restyled}" \
+        if restyled && (largest = work.restyles.max_by(&:elements)) && largest.elements > restyled + animated
+          problems << "the largest restyle reached #{largest.elements} elements, over the budget of #{restyled}#{" and the #{animated} animating" if animated.positive?}" \
             "#{largest.forced ? ", forced by #{largest.by}" : ", in a frame"}#{WorkPage.because(largest.causes)}"
         end
         lc_work_failure(playwright, problems)
@@ -97,7 +102,7 @@ module Lostcoords::Ui
         end
 
         # assert_lc_page_work's findings, one line each.
-        def lc_page_work_problems(playwright:, new_node: 10, at_rest: 5, frames: 30, app: nil)
+        def lc_page_work_problems(playwright:, new_node: 10, at_rest: 5, frames: 30, app: nil, animating: nil)
           problems = []
           playwright.evaluate(<<~JS)
             () => import("lostcoords/ui").then((ui) => ui.started?.(), () => {})
@@ -120,7 +125,7 @@ module Lostcoords::Ui
           end
           lc_wait_for_frames(playwright, 2)
 
-          animated = playwright.evaluate(WorkPage::ANIMATED)
+          animated = playwright.evaluate(WorkPage::ANIMATED) + lc_animating_elements(playwright, animating)
           busy = lc_trace_work(app:, playwright:) { lc_wait_for_frames(playwright, frames) }.restyles.select { |entry| entry.elements > animated }
           allowed = animated.positive? ? 0 : at_rest
           if busy.size > allowed
@@ -129,6 +134,11 @@ module Lostcoords::Ui
               "#{WorkPage.because(busy.flat_map { |entry| entry.forced ? [ "forced by #{entry.by}" ] : entry.causes })}"
           end
           problems
+        end
+
+        # The elements a selector names that are on screen, and everything inside them.
+        def lc_animating_elements(playwright, selector)
+          selector ? playwright.evaluate(WorkPage::ANIMATING, arg: selector) : 0
         end
 
         def lc_wait_for_frames(playwright, count) = playwright.evaluate(WorkPage::FRAMES, arg: count)
@@ -205,6 +215,13 @@ module Lostcoords::Ui
       HOLD_ANIMATIONS = "() => { window.lcWorkHeld = #{RUNNING}; for (const animation of window.lcWorkHeld) animation.pause() }".freeze
       PLAY_ANIMATIONS = "() => { for (const animation of window.lcWorkHeld) animation.play() }".freeze
       ANIMATED = "() => new Set(#{RUNNING}.map((animation) => animation.effect.target).filter((target) => target?.checkVisibility())).size".freeze
+      ANIMATING = <<~JS.freeze
+        (selector) => new Set(
+          [...document.querySelectorAll(selector)]
+            .filter((element) => element.checkVisibility())
+            .flatMap((element) => [element, ...element.getElementsByTagName("*")])
+        ).size
+      JS
       FRAMES = <<~JS.freeze
         (count) => new Promise((done) => {
           let left = count

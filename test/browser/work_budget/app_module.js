@@ -7,6 +7,22 @@ export function tick() {
   requestAnimationFrame(tick)
 }
 
+// A Lottie's SVG stand-in (wariwari's landing): 40 paths that a script restyles in every frame,
+// inside #lottie, which no CSS animation tells the budget about.
+export function lottie() {
+  const box = document.createElement("div")
+  box.id = "lottie"
+  box.style.cssText = "width: 40px; height: 40px"
+  box.innerHTML = `<svg width="40" height="40">${"<path d='M0 0h1'/>".repeat(40)}</svg>`
+  document.querySelector("main").append(box)
+  const paths = box.querySelectorAll("path")
+  const frame = () => {
+    for (const path of paths) path.style.setProperty("--t", String(performance.now()))
+    requestAnimationFrame(frame)
+  }
+  frame()
+}
+
 // Writes a style, then reads the layout: a forced layout, the app's.
 export function measure() {
   const main = document.querySelector("main")

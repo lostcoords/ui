@@ -55,6 +55,35 @@ test("an app's rule that restyles past an added node fails, naming the :has() it
   )
 })
 
+// wariwari #36: a Lottie or a canvas loop is animation the page's own CSS can't name.
+test("a script's animation fails the page at rest, and passes where animating: names it", async ({
+  page,
+}) => {
+  await visit(page, "components/menu")
+  await withAppModule(page)
+  await page.evaluate(() => window.workProbe.lottie())
+  await expect(assertPageWork(page)).rejects.toThrow(
+    /the page at rest restyled in \d+ of 30 frames, over the budget of 5, up to \d+ elements at once/,
+  )
+  await assertPageWork(page, { animating: "#lottie" })
+  await expect(assertPageWork(page, { animating: "#other" })).rejects.toThrow(
+    /over the budget of 5/,
+  )
+})
+
+test("a restyle by an animating script counts past the budget only beyond what animates", async ({
+  page,
+}) => {
+  await visit(page, "components/menu")
+  await withAppModule(page)
+  await page.evaluate(() => window.workProbe.lottie())
+  const rest = () => page.waitForTimeout(100)
+  await expect(assertWork(page, rest, { restyled: 10 })).rejects.toThrow(
+    /the largest restyle reached \d+ elements, over the budget of 10, in a frame/,
+  )
+  await assertWork(page, rest, { restyled: 10, animating: "#lottie" })
+})
+
 // wariwari #35: the probe that hides and shows main's first element restyles all of that element;
 // only what it reaches past it counts.
 const prependLarge = (page) =>

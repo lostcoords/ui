@@ -163,7 +163,7 @@ end
 - **longTasks, long_tasks**: Tasks of 50 ms or more while the page loaded. 0 by default. The only measure that depends on the machine: set it where your tests run.
 - **back**: Nothing keeps Back from a cache: no `turbo-cache-control` `no-cache`, no `unload` listener, no `Cache-Control: no-store` on the HTML. Playwright's Chromium never restores from the bfcache, so this checks what keeps a page out of it.
 - **largestImage, largest_image**: The largest image in the first screen, if it covers a tenth of it, has `fetchpriority="high"` and no `loading="lazy"`.
-- **work**: The page work budget: `true`, `false`, or its options (`newNode`, `atRest`).
+- **work**: The page work budget: `true`, `false`, or its options (`newNode`, `atRest`, `animating`).
 
 Set a budget to `null` or `nil` to skip it. Each check returns the measures, and a failure names each measure over its budget and what caused it:
 
@@ -180,6 +180,8 @@ The [Fast pages guide](https://ui.lostcoords.com/fast-pages) says what each meas
 ## Work budgets
 
 The kit's work budgets ship with the gem too, for your own pages. `assertPageWork` adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. `assertWork` runs what you pass it and fails when scripts force more layouts than `layouts:` (0 by default), or when a restyle reaches more elements than `restyled:`. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. `assertPage` runs them as part of a page's budgets ([Fast pages guide](https://ui.lostcoords.com/fast-pages#page-budgets)).
+
+A page whose script animates it itself, such as a Lottie, a canvas or a `requestAnimationFrame` loop that writes styles, restyles in every frame, which no CSS animation accounts for. Pass `animating:` a selector for it (`assertPageWork(page, { animating: "#hero-lottie" })`, `assert_lc_page_work(animating: "#hero-lottie")`, or inside `work:` of a page budget): its visible elements and everything inside them count as animating, as the page's CSS animations do. `assertWork` and `assert_lc_work` take it too, and allow a restyle that many elements past `restyled:`. A selector that names nothing on screen counts nothing, so the budget fails as before.
 
 A forced layout is the kit's when the script that read the layout runs through the kit's modules, and your app's when it runs through any other script of the page. Layouts that only Turbo or Stimulus force count for neither. A failure names the read and what made the work due: an inline style or attribute a script wrote, or a `:has()` an element matched.
 

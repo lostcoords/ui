@@ -92,6 +92,25 @@ class WorkAssertionsTest < Minitest::Test
     assert_match(%r{forced 1 layout, over the budget of 0:\n  - the kit's \w+ \(lostcoords/ui/helpers/\w+\.js:\d+\) read the layout}, failure.message)
   end
 
+  def test_a_scripts_animation_fails_the_page_at_rest_and_passes_where_animating_names_it
+    visit "components/menu"
+    with_app_module
+    @page.evaluate("() => window.workProbe.lottie()")
+    failure = assert_raises(Minitest::Assertion) { assert_lc_page_work(playwright: @page) }
+    assert_match(/the page at rest restyled in \d+ of 30 frames, over the budget of 5/, failure.message)
+    assert_lc_page_work(animating: "#lottie", playwright: @page)
+    assert_raises(Minitest::Assertion) { assert_lc_page_work(animating: "#other", playwright: @page) }
+  end
+
+  def test_a_restyle_by_an_animating_script_counts_past_the_budget_only_beyond_what_animates
+    visit "components/menu"
+    with_app_module
+    @page.evaluate("() => window.workProbe.lottie()")
+    failure = assert_raises(Minitest::Assertion) { assert_lc_work(restyled: 10, playwright: @page) { @page.wait_for_timeout(100) } }
+    assert_match(/the largest restyle reached \d+ elements, over the budget of 10, in a frame/, failure.message)
+    assert_lc_work(restyled: 10, animating: "#lottie", playwright: @page) { @page.wait_for_timeout(100) }
+  end
+
   private
     def visit(path)
       @page.goto("#{BASE_URL}/#{path}.html")
