@@ -23,6 +23,15 @@ module Lostcoords::Ui
       assert_equal "Billing", billing.at_css("b").text
     end
 
+    test "size: sm and equal: are classes on a horizontal row, and equal: needs the row" do
+      row = ->(**options) { fragment(view.lc_nav_list(label: "Tabs", orientation: :horizontal, **options) { "" }).at_css("nav") }
+
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--sm lc-nav-list--equal], row.(size: :sm, equal: true)["class"].split
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill], row.()["class"].split
+      assert_match(/equal: needs orientation/, assert_raises(ArgumentError) { view.lc_nav_list(label: "Tabs", equal: true) { "" } }.message)
+      assert_raises(ArgumentError) { view.lc_nav_list(label: "Tabs", size: :lg) { "" } }
+    end
+
     test "a link is current when its URL is the page's, unless current: says otherwise" do
       controller = ApplicationController.new
       controller.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/members")

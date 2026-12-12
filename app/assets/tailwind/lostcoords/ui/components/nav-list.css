@@ -308,6 +308,27 @@
     }
   }
 
+  /* size: :sm, for a row that must fit a phone: the links give up their inline padding, and the
+     underline its inset, to the tight gap. */
+  .lc-nav-list--sm {
+    & [data-slot="nav-list-link"] { padding-inline: --theme(--spacing-tight inline); }
+
+    &.lc-nav-list--underline {
+      & [data-slot="nav-list-link"][aria-current="page"]::after, & > [data-slot="nav-list-indicator"]::after { inset-inline: --theme(--spacing-tight inline); }
+    }
+  }
+
+  /* equal: each link takes an equal share of the row, and a row too narrow for its links still
+     scrolls, as each share keeps its link's width. */
+  .lc-nav-list--equal {
+    & > ul > [data-slot="nav-list-item"] {
+      flex: 1 1 0;
+      min-inline-size: max-content;
+    }
+
+    & [data-slot="nav-list-link"] { inline-size: 100%; }
+  }
+
   /* The indicator is tied to the current link and slides when another becomes current; the link
      gives up its own mark to it. The list says it has a current link (data-lc-current, from
      lc_nav_list and lc-nav), rather than a :has() that searched the list for it in every restyle;

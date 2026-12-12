@@ -7,13 +7,15 @@ Online: https://ui.lostcoords.com/components/nav_list
 ## lc_nav_list
 
 ```ruby
-lc_nav_list(label:, orientation: :vertical, indicator: :fill, dock_until: nil, transition_name: nil, **attributes, &block)
+lc_nav_list(label:, orientation: :vertical, indicator: :fill, size: :md, equal: false, dock_until: nil, transition_name: nil, **attributes, &block)
 ```
 
 - `dock_until:` (:sm, :md, :lg, false) Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false
+- `equal:` Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal
 - `indicator:` (:fill, :underline) How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs
 - `label:` Names the navigation
 - `orientation:` (:vertical, :horizontal) vertical is a column of links; horizontal lays them in one row that scrolls sideways and keeps the current link in view
+- `size:` (:md, :sm) sm is the compact row, for links that must fit a phone: less space either side of each link's text
 - `transition_name:` Names it for a view transition while one runs (see lc_app_header)
 
 Parts:
@@ -42,16 +44,5 @@ Sidebar:
     <%= nav.link "Profile", "#profile" %>
     <%= nav.link "Notifications", "#notifications" %>
   <% end %>
-<% end %>
-```
-
-Underlined tabs that share the row:
-
-```erb
-<%= lc_nav_list label: "Inbox", orientation: :horizontal, indicator: :underline, class: "w-full" do |nav| %>
-  <%= nav.link "All", "#all", current: :page, count: 128 %>
-  <%= nav.link "Mentions", "#mentions", count: 12 %>
-  <%= nav.link "Replies", "#replies", count: 4 %>
-  <%= nav.link "Archived", "#archived" %>
 <% end %>
 ```

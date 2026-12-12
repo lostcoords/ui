@@ -265,3 +265,41 @@ test.describe("a row that overflows", () => {
     await expect.poll(fades).toEqual(["32px", true])
   })
 })
+
+// lc_nav_list equal: and size: :sm on a horizontal underlined row, on its docs page.
+test.describe("a row of tabs", () => {
+  const widths = (page, label) =>
+    page
+      .getByRole("navigation", { name: label })
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().width))
+
+  test("equal: gives each link the same share of the row", async ({ page }) => {
+    await visit(page, "components/nav_list")
+    const shares = await widths(page, "Inbox")
+    expect(shares.length).toBe(4)
+    expect(Math.max(...shares) - Math.min(...shares)).toBeLessThan(1)
+    const row = await page
+      .getByRole("navigation", { name: "Inbox" })
+      .evaluate((nav) => nav.getBoundingClientRect().width)
+    expect(shares.reduce((sum, width) => sum + width, 0)).toBeCloseTo(row, 0)
+  })
+
+  test("size: :sm fits four tabs in a phone's width, with no sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 })
+    await visit(page, "components/nav_list")
+    const nav = page.getByRole("navigation", { name: "Place sections" })
+    const fits = await nav.evaluate((element) => ({
+      scrolls: element.scrollWidth > element.clientWidth,
+      padding: getComputedStyle(element.querySelector("a")).paddingInlineStart,
+    }))
+    expect(fits.scrolls).toBe(false)
+    expect(Number.parseFloat(fits.padding)).toBeLessThan(
+      await page
+        .getByRole("navigation", { name: "Inbox" })
+        .evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element.querySelector("a")).paddingInlineStart),
+        ),
+    )
+  })
+})
