@@ -12,10 +12,11 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 //   when that changes.
 // - A dirty data-lc-warn-unsaved form asks before the page goes: the browser's own question before
 //   it unloads, lc_confirm_dialog with the form's question before a Turbo visit, Back and Forward
-//   among them. In a dialog, it asks lc_confirm_dialog's data-lc-warn-unsaved-discard question
-//   before the dialog closes, by any way (lc-sheet:before-close); Discard puts the form back as it
-//   was and closes it. It stops asking while it submits, and for good once Turbo says it saved. A
-//   GET submit saves nothing.
+//   among them, but not before a stream's refresh on a page that morphs, which keeps the form. In a
+//   dialog, it asks lc_confirm_dialog's data-lc-warn-unsaved-discard question before the dialog
+//   closes, by any way (lc-sheet:before-close); Discard puts the form back as it was and closes
+//   it. It stops asking while it submits, and for good once Turbo says it saved. A GET submit
+//   saves nothing.
 // - A data-lc-draft form keeps its changed values in the tab's sessionStorage, keyed by the page's
 //   URL and the form's id (or action), and puts them back when the person comes back to the page:
 //   Back or Forward, a reload or a Turbo restoration visit, never a fresh visit, which drops it. It
@@ -80,6 +81,10 @@ export function guardUnsaved() {
     guardUnload()
   })
 
+  document.addEventListener("turbo:before-stream-render", noteRefresh)
+  document.addEventListener("turbo:click", () => {
+    refreshTo = null
+  })
   document.addEventListener("turbo:before-visit", beforeVisit)
   // Before Turbo's own listener: a window's listeners run in the order they were added (in
   // Chromium, capture or not), and Turbo added its own as it started, so it goes after this one.
@@ -235,11 +240,31 @@ function beforeUnload(event) {
   event.returnValue = ""
 }
 
+// A stream's refresh (turbo_stream.refresh) on a page that morphs keeps the page and the form on
+// it, so it doesn't ask. Turbo starts the refresh's visit a moment after the stream renders, once no
+// other refresh follows, and its turbo:before-visit carries only the address, as a link to this
+// page's does, whose visit replaces the page: the next visit after a refresh, to its address, is
+// the refresh's, unless a link was clicked meanwhile.
+let refreshTo = null
+function noteRefresh(event) {
+  const stream = event.target
+  if (stream.getAttribute("action") !== "refresh") return
+  const meta = document.head.querySelector('meta[name="turbo-refresh-method"]')
+  if ((stream.getAttribute("method") || meta?.content) !== "morph") return
+  const { render } = event.detail
+  event.detail.render = (stream) => {
+    refreshTo = new URL(stream.baseURI).href
+    return render(stream)
+  }
+}
+
 function beforeVisit(event) {
-  const form = warning()
-  if (!form) return
-  event.preventDefault()
   const { url } = event.detail
+  const refresh = url === refreshTo
+  refreshTo = null
+  const form = warning()
+  if (!form || refresh) return
+  event.preventDefault()
   askToLeave(form).then((leave) => {
     if (leave) Turbo.visit(url)
   })

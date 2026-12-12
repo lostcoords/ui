@@ -64,6 +64,41 @@ test("A Turbo visit asks in the kit's dialog: Cancel stays, Leave goes", async (
   expect(await drafts(page)).toEqual([])
 })
 
+// wariwari #31: a turbo_stream.refresh on a page that morphs keeps the form, so it doesn't ask; a
+// visit to the same address replaces the page, and does.
+test.describe("on a page that morphs on refresh", () => {
+  const visits = (page) => page.evaluate(() => window.visits)
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/field")
+    await page.locator(FORM).getByLabel("Name").fill("Atlas")
+    await page.evaluate(() => {
+      window.visits = []
+      document.addEventListener("turbo:visit", ({ detail }) => window.visits.push(detail.action))
+    })
+  })
+
+  test("A stream's refresh doesn't ask", async ({ page }) => {
+    await page.evaluate(() =>
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<turbo-stream action="refresh"></turbo-stream>',
+      ),
+    )
+    await expect.poll(() => visits(page)).toEqual(["replace"])
+    await expect(page.locator("#lc-confirm")).toBeHidden()
+  })
+
+  test("A visit to the same address asks", async ({ page }) => {
+    await page.evaluate(async () => {
+      const { Turbo } = await import("@hotwired/turbo-rails")
+      Turbo.visit(location.href)
+    })
+    await expect(page.locator("#lc-confirm")).toBeVisible()
+    expect(await visits(page)).toEqual([])
+  })
+})
+
 test("Back and Forward ask too: Cancel stays, Leave goes", async ({ page }) => {
   await visit(page, "theming")
   await page
