@@ -11,11 +11,11 @@ module Lostcoords::Ui
       assert_equal "Search", input["aria-label"]
     end
 
-    test "sizes, types and variants are strict, and plain: says what replaced it" do
+    test "sizes, types and variants are strict, and wrapper_attributes: says what replaced it" do
       assert_raises(ArgumentError) { view.lc_input(size: :xl) }
       assert_raises(ArgumentError) { view.lc_input(type: :checkbox) }
       assert_raises(ArgumentError) { view.lc_input(variant: :ghost) }
-      assert_equal "plain: was removed in 0.18.0; use variant: :plain", assert_raises(ArgumentError) { view.lc_input(plain: true) }.message
+      assert_match(/wrapper_attributes: was removed in 0\.24\.0; class: and the span's other attributes go on lc_input itself/, assert_raises(ArgumentError) { view.lc_input(wrapper_attributes: {}) }.message)
       assert_equal %w[lc-input lc-input--plain], fragment(view.lc_input(variant: :plain)).at_css("input")["class"].split
     end
 
@@ -41,13 +41,16 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_input(type: :number, numeric: :integer) }
     end
 
-    test "an icon, leading: or trailing: makes the field a span around the input" do
-      html = fragment(view.lc_input(name: "amount", numeric: :decimal, size: :sm, leading: "¥", trailing: view.tag.button("Clear", type: "button"), id: "amount", class: "tabular-nums", wrapper_attributes: { class: "max-w-40" }))
+    test "an icon, leading: or trailing: makes the field a span around the input, which class: places" do
+      html = fragment(view.lc_input(name: "amount", numeric: :decimal, size: :sm, leading: "¥", trailing: view.tag.button("Clear", type: "button"), id: "amount", required: true,
+        aria: { label: "Amount" }, class: "max-w-40", data: { role: "box" }, input_attributes: { class: "tabular-nums", data: { role: "field" } }))
       group = html.at_css("span[data-slot=input-group]")
       input = group.at_css("input#amount")
 
       assert_equal %w[lc-input-group lc-input-group--outline lc-input-group--sm max-w-40], group["class"].split
-      assert_equal "tabular-nums", input["class"]
+      assert_equal %w[box field], [ group["data-role"], input["data-role"] ]
+      assert_equal [ "tabular-nums", "amount", "Amount", "decimal" ], [ input["class"], input["name"], input["aria-label"], input["inputmode"] ]
+      assert input.key?("required")
       assert_equal %w[input-leading input input-trailing], group.element_children.map { |child| child["data-slot"] }
       assert_equal "¥", group.at_css("[data-slot=input-leading]").text
       assert_equal "Clear", group.at_css("[data-slot=input-trailing] button").text
@@ -91,6 +94,9 @@ module Lostcoords::Ui
         assert_equal "input", input["data-lc-date-format-target"]
         assert_includes input["class"].split, "lc-input"
       end
+      placed = fragment(view.lc_input(type: :date, name: "due", format: :long, class: "w-40", hidden: true, input_attributes: { data: { role: "field" } })).at_css("span.lc-input-format")
+      assert_equal [ %w[lc-input-format w-40], true ], [ placed["class"].split, placed.key?("hidden") ]
+      assert_equal [ "field", false ], placed.at_css("input").then { [ it["data-role"], it["class"].split.include?("w-40") ] }
       assert_raises(ArgumentError) { view.lc_input(type: :text, format: :long) }
       assert_raises(ArgumentError) { view.lc_input(type: :date, format: :huge) }
     end

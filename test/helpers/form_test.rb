@@ -11,15 +11,16 @@ module Lostcoords::Ui
       assert_equal "lc-input lc-input--outline lc-input--md", form.at_css("input[name=code]")["class"]
     end
 
-    test "card: makes the form the card and gap: makes it a stack" do
-      card = fragment(view.lc_form_with(url: "/codes", card: true, padding: :sm) { "" }).at_css("form")
+    test "variant: :card makes the form the card and gap: makes it a stack" do
+      card = fragment(view.lc_form_with(url: "/codes", variant: :card, padding: :sm) { "" }).at_css("form")
       assert_equal %w[lc-form lc-card lc-card--padding-sm lc-stack lc-stack--inset], card["class"].split
       assert_equal "card", card["data-slot"]
 
       stack = fragment(view.lc_form_with(url: "/codes", gap: :content) { "" }).at_css("form")
       assert_equal %w[lc-form lc-stack], stack["class"].split
       assert_raises(ArgumentError) { view.lc_form_with(url: "/codes", gap: :huge) { "" } }
-      assert_raises(ArgumentError) { view.lc_form_with(url: "/codes", card: true, padding: :xl) { "" } }
+      assert_raises(ArgumentError) { view.lc_form_with(url: "/codes", variant: :card, padding: :xl) { "" } }
+      assert_equal "card: was removed in 0.24.0; use variant: :card", assert_raises(ArgumentError) { view.lc_form_with(url: "/codes", card: true) { "" } }.message
     end
 
     test "lc_form_with takes form_with's own options, html: among them" do

@@ -11,34 +11,37 @@ module Lostcoords::Ui
       component.option :unchecked_value, "Submitted while unchecked, as Rails' check_box does; nil omits it", default: "0", allow_nil: true if value
       component.option :hint, "A line under the label that describes the control"
       component.option :error, "As hint:, and marks the control invalid"
+      component.option :input_attributes, "Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label", default: {}
     end
   end
 
   module Checkbox
     extend Component
     component classes: %w[lc-checkbox lc-checkbox--round], slots: %w[checkbox-input]
-    element :input
+    element :label, :input
     argument :label, "The label's text; nil renders the control in a label that is only its hit area, which then needs aria: { label: }"
     argument :block, "Content under the label of a card, such as a preview"
     Choice.input_options(self, value: "1")
-    flag :card, "Draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label"
+    option :variant, "card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label", %i[default card]
     option :shape, "round is a 22px circle, for rows you include or select", %i[square round]
+    removed :card, "use variant: :card", "0.24.0"
   end
 
   module Radio
     extend Component
     component classes: %w[lc-radio], slots: %w[radio-input]
-    element :input
+    element :label, :input
     argument :label, "As on lc_checkbox"
     argument :block, "As on lc_checkbox"
     Choice.input_options(self, value: nil)
-    flag :card, "As on lc_checkbox"
+    option :variant, "As on lc_checkbox", Checkbox.values(:variant)
+    removed :card, "use variant: :card", "0.24.0"
   end
 
   module Switch
     extend Component
     component classes: %w[lc-switch], variables: %w[--lc-switch-checked-thumb --lc-switch-checked-track --lc-switch-thumb --lc-switch-track]
-    element :input
+    element :label, :input
     argument :label, "The label's text"
     Choice.input_options(self, value: "1")
   end
@@ -51,24 +54,26 @@ module Lostcoords::Ui
   end
 
   module ChoiceHelper
-    # A native checkbox with its label. The control is named by the label's text alone when it has
-    # an id: or a name:. A nil label is for a row selector the row labels.
+    # A native checkbox in its label. The control is named by the label's text alone when it has
+    # an id: or a name:. A nil label is for a row selector the row labels. class: places the label;
+    # the input's own attributes, id: and aria: reach the input (Control).
     def lc_checkbox(label, **options, &block)
-      Checkbox.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, card:, shape: }, attributes ]
+      Checkbox.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, variant:, shape:, input_attributes: }, attributes ]
       input = { type: "checkbox", name: name, value: value, checked: checked, class: lc_class("lc-checkbox", (shape unless shape == :square)) }
-      lc_choice("checkbox", label, input, attributes, hint: hint, error: error, card: card, unchecked_value: unchecked_value, &block)
+      lc_choice("checkbox", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, unchecked_value: unchecked_value, &block)
     end
 
     def lc_radio(label, **options, &block)
-      Radio.parse(options) => [ { name:, value:, checked:, hint:, error:, card: }, attributes ]
-      lc_choice("radio", label, { type: "radio", name: name, value: value, checked: checked, class: "lc-radio" }, attributes, hint: hint, error: error, card: card, &block)
+      Radio.parse(options) => [ { name:, value:, checked:, hint:, error:, variant:, input_attributes: }, attributes ]
+      input = { type: "radio", name: name, value: value, checked: checked, class: "lc-radio" }
+      lc_choice("radio", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, &block)
     end
 
     # A checkbox drawn as a switch. It submits with the form, like a checkbox.
     def lc_switch(label, **options)
-      Switch.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error: }, attributes ]
+      Switch.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, input_attributes: }, attributes ]
       input = { type: "checkbox", role: "switch", name: name, value: value, checked: checked, class: "lc-switch" }
-      lc_choice("switch", label, input, attributes, hint: hint, error: error, unchecked_value: unchecked_value)
+      lc_choice("switch", label, input, attributes, input_attributes, hint: hint, error: error, unchecked_value: unchecked_value)
     end
 
     # lc_fieldset with its checkboxes, radios or switches stacked.
@@ -80,14 +85,15 @@ module Lostcoords::Ui
     end
 
     private
-      def lc_choice(slot, label, input, attributes, hint: nil, error: nil, card: false, unchecked_value: nil, &block)
-        input = lc_attributes(input.merge(data: { slot: "#{slot}-input" }), attributes)
+      def lc_choice(slot, label, input, attributes, input_attributes, hint: nil, error: nil, variant: :default, unchecked_value: nil, &block)
+        box, control = lc_control_attributes(attributes, :input, input_attributes)
+        input = lc_attributes(input.merge(data: { slot: "#{slot}-input" }), control)
         lc_label!(label || input.dig(:aria, :label) || input.dig(:aria, :labelledby), :label)
         name = input[:name]
         base = input[:id].presence || ("#{name}_#{input[:value]}".gsub(/[^\w-]+/, "_").delete_suffix("_") if name)
         hidden = hidden_field_tag(name, unchecked_value, id: nil, disabled: input[:disabled]) if name && !unchecked_value.nil?
         content = capture(&block) if block
-        lc_choice_label(slot, label, input, base, hint: hint, errors: Array(error).compact_blank, card: card, content: content) do |wired|
+        lc_choice_label(slot, label, input, base, hint: hint, errors: Array(error).compact_blank, variant: variant, content: content, **box) do |wired|
           safe_join([ hidden, tag.input(**wired) ].compact)
         end
       end
@@ -95,12 +101,12 @@ module Lostcoords::Ui
       # The label around a choice. It yields the input's attributes wired to the label's parts, so
       # Lostcoords::Ui::FormBuilder can render Rails' own input with them. base is the id the parts'
       # ids start from; without one the label's whole text names the control. content: goes under
-      # the label.
-      def lc_choice_label(slot, label, input, base, hint: nil, errors: [], card: false, content: nil, **attributes)
+      # the label; attributes are the label's.
+      def lc_choice_label(slot, label, input, base, hint: nil, errors: [], variant: :default, content: nil, **attributes)
         described = [ ("#{base}-hint" if base && hint.present?), ("#{base}-error" if base && errors.any?) ].compact
-        wiring = { aria: { labelledby: ("#{base}-label" if base && label), describedby: described.join(" ").presence, invalid: (true if errors.any?) } }
+        wiring = { aria: { labelledby: ("#{base}-label" if base && label), describedby: described.join(" ").presence, invalid: (true if errors.any?) }.compact }
         control = tag.span(yield(lc_attributes(input, wiring)), data: { slot: "choice-control" })
-        classes = lc_class("lc-choice", (:card if card), (:bare unless label))
+        classes = lc_class("lc-choice", (variant unless variant == :default), (:bare unless label))
         tag.label(**lc_attributes({ class: classes, data: { slot: slot } }, attributes)) do
           next control unless label
 

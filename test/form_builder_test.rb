@@ -95,7 +95,7 @@ module Lostcoords::Ui
     end
 
     test "inputs take the kit's options, which never reach the HTML" do
-      html = form { |f| view.safe_join([ f.search_field(:name, variant: :filled, icon: "magnifying-glass", size: :sm), f.text_field(:email, size: 20), f.text_field(:name, numeric: :decimal, trailing: "kg") ]) }
+      html = form { |f| view.safe_join([ f.search_field(:name, variant: :filled, icon: "magnifying-glass", size: :sm), f.text_field(:email, input_attributes: { size: 20 }), f.text_field(:name, numeric: :decimal, trailing: "kg", class: "w-40") ]) }
       search, sized, weight = html.css("input")
 
       assert_equal %w[lc-input-group lc-input-group--filled lc-input-group--sm], html.at_css("span[data-slot=input-group]")["class"].split
@@ -105,6 +105,9 @@ module Lostcoords::Ui
       assert_equal %w[lc-input lc-input--outline lc-input--md], sized["class"].split
       assert_equal %w[decimal kg], [ weight["inputmode"], weight.ancestors("span").first.at_css("[data-slot=input-trailing]").text ]
       assert_nil weight["numeric"]
+      assert_equal [ "lc-input-group lc-input-group--outline lc-input-group--md w-40", nil ], [ weight.ancestors("span").first["class"], weight["class"] ]
+      assert_match(/the HTML size attribute goes in input_attributes: \{ size: 20 \}/, assert_raises(ArgumentError) { form { |f| f.text_field(:email, size: 20) } }.message)
+      assert_match(/wrapper_attributes: was removed in 0\.24\.0/, assert_raises(ArgumentError) { form { |f| f.text_field(:email, wrapper_attributes: {}) } }.message)
     end
 
     test "both spellings of the textarea and checkbox helpers render the kit's controls" do
@@ -123,7 +126,7 @@ module Lostcoords::Ui
     test "every select helper is wrapped, sized and marked invalid" do
       html = form do |f|
         view.safe_join([
-          f.select(:name, %w[One Two], { include_blank: true }, { size: :sm, class: "w-40" }),
+          f.select(:name, %w[One Two], { include_blank: true }, { size: :sm, class: "w-40", input_attributes: { class: "tabular-nums" } }),
           f.collection_select(:name, [ %w[1 One] ], :first, :last),
           f.time_zone_select(:name),
           f.weekday_select(:name)
@@ -132,8 +135,8 @@ module Lostcoords::Ui
       wrappers = html.css("span[data-slot=select-wrapper]")
 
       assert_equal 4, wrappers.size
-      assert_equal %w[lc-select lc-select--sm], wrappers.first["class"].split
-      assert_equal %w[w-40 select true], wrappers.first.at_css("select").then { |select| [ select["class"], select["data-slot"], select["aria-invalid"] ] }
+      assert_equal %w[lc-select lc-select--sm w-40], wrappers.first["class"].split
+      assert_equal %w[tabular-nums select true], wrappers.first.at_css("select").then { |select| [ select["class"], select["data-slot"], select["aria-invalid"] ] }
       assert_equal [ "", "One", "Two" ], wrappers.first.css("option").map { |option| option["value"] }
       assert_equal %w[true] * 4, wrappers.map { |wrapper| wrapper.at_css("select")["aria-invalid"] }
     end
@@ -161,8 +164,9 @@ module Lostcoords::Ui
       assert_equal "Error: Public must be on", label.at_css("#docs_project_public-error").text
       assert_equal "0", html.at_css("input[type=hidden][name='docs_project[public]']")["value"]
 
-      choice = form { |f| f.choice(:public, label: "Make public", id: "public_choice") }.at_css("label[data-slot=checkbox]")
-      assert_equal %w[public_choice lc-checkbox], choice.at_css("input[type=checkbox]").then { |input| [ input["id"], input["class"] ] }
+      choice = form { |f| f.choice(:public, label: "Make public", id: "public_choice", class: "col-span-2", input_attributes: { data: { role: "box" } }) }.at_css("label[data-slot=checkbox]")
+      assert_equal %w[lc-choice col-span-2], choice["class"].split
+      assert_equal %w[public_choice lc-checkbox box], choice.at_css("input[type=checkbox]").then { |input| [ input["id"], input["class"], input["data-role"] ] }
       assert_equal "Make public", choice.at_css("[data-slot=choice-label]").text
     end
 

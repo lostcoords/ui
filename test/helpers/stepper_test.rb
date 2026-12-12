@@ -71,13 +71,15 @@ module Lostcoords::Ui
       assert_equal "hidden", form_steps.css("fieldset").last.at_css("[data-slot=form-steps-nav]")["hidden"]
     end
 
-    test "current: opens a later step, and the labels translate" do
-      html = I18n.with_locale(:ja) { form_steps(current: 1) }
+    test "step: opens a later step, and the labels translate" do
+      html = I18n.with_locale(:ja) { form_steps(step: 1) }
 
       assert_equal "1", html.at_css(".lc-form-steps")["data-lc-form-steps-current-value"]
       assert_equal %w[done current upcoming], html.css("ol.lc-stepper > li").map { |step| step["data-state"] }
       assert_equal %w[戻る 次へ], html.css("#signup-2 button").map(&:text)
-      assert_raises(ArgumentError) { form_steps(current: 3) }
+      assert_raises(ArgumentError) { form_steps(step: 3) }
+      assert_raises(ArgumentError) { form_steps(step: "1") }
+      assert_equal "current: was removed in 0.24.0; use step:, the index of the step it opens on", assert_raises(ArgumentError) { form_steps(current: 1) }.message
       assert_raises(ArgumentError) { view.lc_form_steps(id: "x", label: "Steps") { "" } }
     end
 

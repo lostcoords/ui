@@ -1,5 +1,5 @@
 <%= lc_container do %>
-  <%= lc_form_with model: @project, url: docs_projects_path, id: "project-form", validate: true, warn_unsaved: true, card: true do |form| %>
+  <%= lc_form_with model: @project, url: docs_projects_path, id: "project-form", validate: true, warn_unsaved: true, variant: :card do |form| %>
     <%= form.error_summary %>
     <%= form.field :name, hint: "Shown to members.", required: true %>
     <%= form.field :email, as: :email_field %>

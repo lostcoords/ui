@@ -31,6 +31,18 @@ module Lostcoords::Ui
     option :title, "The alert's title", default: -> { Support.t("lostcoords.ui.error_summary.title") }
   end
 
+  # The keywords of a form control the kit draws a box around (lc_checkbox's label, lc_select's
+  # span, a grouped lc_input's span, lc_combobox's and lc_tag_input's root) split between the two:
+  # class:, style:, hidden:, data: and the box's other attributes place and mark the box; the
+  # control's id, aria:, its element's own attributes (name:, disabled:, required:, autocomplete:,
+  # placeholder:) and the global attributes that work it (autofocus:, inputmode:, tabindex:) reach
+  # the control, so lc_field's `**field` wires it. input_attributes: takes the control's others.
+  module Control
+    GLOBAL = %w[id aria autofocus autocapitalize autocorrect enterkeyhint inputmode spellcheck tabindex writingsuggestions].to_set.freeze
+
+    def self.control?(key, tag) = GLOBAL.include?(key.to_s) || Component::Html::ELEMENTS.fetch(tag.to_s).include?(key.to_s)
+  end
+
   module FieldHelper
     # A label, a control, a hint and the control's errors. It yields the control's attributes; splat
     # them into the control with `**field`.
@@ -91,6 +103,12 @@ module Lostcoords::Ui
     end
 
     private
+      # [box, control]: a form control's keywords split as Control says, input_attributes on the control's.
+      def lc_control_attributes(attributes, tag, input_attributes = {})
+        control, box = lc_normalize_attributes(attributes).partition { |key, _| Control.control?(key, tag) }.map(&:to_h)
+        [ box, lc_attributes(control, input_attributes) ]
+      end
+
       # A control inside lc_field with the field's id reads it here: lc_select_trigger names itself from
       # the field's label and its own value. A nested field restores the outer one.
       def lc_within_field(field)

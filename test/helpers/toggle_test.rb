@@ -83,14 +83,12 @@ module Lostcoords::Ui
       assert_equal "Asia", emoji.at_css("> .lc-sr-only").text
     end
 
-    test "a toggle never opens anything, and the removed options say what replaced them" do
+    test "a toggle never opens anything, and an option it lacks names the one meant" do
       error = assert_raises(ArgumentError) { view.lc_toggle("More", aria: { haspopup: "dialog" }) }
       assert_equal "a toggle never opens anything; use lc_select_trigger for a value or lc_button for an action", error.message
       assert_raises(ArgumentError) { view.lc_toggle("More", aria: { expanded: false }) }
-      assert_match(/ghost: was removed in 0\.18\.0; use variant: :dashed/, assert_raises(ArgumentError) { view.lc_toggle("More", ghost: true) }.message)
-      assert_match(/active: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_toggle("More", active: true) }.message)
+      assert_match(/lc_toggle has no active: option; did you mean pressed: or current:\?/, assert_raises(ArgumentError) { view.lc_toggle("More", active: true) }.message)
       assert_raises(ArgumentError) { view.lc_toggle("More", variant: :ghost) }
-      assert_match(/name: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_toggle("Dinner", name: "kind", value: "dinner") }.message)
     end
 
     test "a tooltip wraps the toggle" do

@@ -5,7 +5,7 @@
   <%= lc_menu_radio "USD", checked: false %>
 <% end %>
 <%= lc_menu id: "EXAMPLE_ID-period", label: "Period", align: :start do |menu| %>
-  <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, active: true, **attrs } %>
+  <% menu.trigger { |attrs| lc_select_trigger "This month", label: "Period", popup: :menu, size: :sm, selected: true, **attrs } %>
   <%= lc_menu_radio "All time", checked: false %>
   <%= lc_menu_radio "This month", checked: true %>
 <% end %>

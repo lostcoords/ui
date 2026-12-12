@@ -16,8 +16,8 @@ module Lostcoords::Ui
     option :leading, "Text or markup inside the field's start, such as a currency symbol"
     option :trailing, "Text or markup inside the field's end, such as a unit or a clear button"
     option :format, "Writes a date or time field's value out under it in the page's locale (I18n.locale) as it changes, as Intl.DateTimeFormat's dateStyle: long is 2026年12月10日 in Japanese", %i[short medium long full], default: nil
-    option :wrapper_attributes, "With icon:, leading: or trailing: the field is a span around the input: these go to it, and hidden: moves to it", default: {}
-    removed :plain, "use variant: :plain", "0.18.0"
+    option :input_attributes, "Attributes for the <input> beyond its id, aria: and its own (placeholder:, autocomplete:, required:), which reach it as keywords, such as its data:. class: and the rest land on the outer element: the input, or the span around it with icon:, leading:, trailing: or format:", default: {}
+    removed :wrapper_attributes, "class: and the span's other attributes go on lc_input itself; input_attributes: always reaches the <input>", "0.24.0"
     # What each type means for the keyboard and for autofill; a caller's attributes win.
     TYPE_DEFAULTS = {
       email: { autocapitalize: "none", spellcheck: false, autocomplete: "email" },
@@ -34,12 +34,14 @@ module Lostcoords::Ui
     DATE_VALUES = { date: "%Y-%m-%d", month: "%Y-%m", week: "%G-W%V", time: "%H:%M", "datetime-local": "%Y-%m-%dT%H:%M" }.freeze
     FORMATTED = %i[date month time datetime-local].freeze
     # The options that shape the field around an input, which the form builder takes too.
-    FIELD = %i[size variant numeric icon leading trailing format wrapper_attributes].freeze
+    FIELD = %i[size variant numeric icon leading trailing format input_attributes].freeze
     aria "aria-describedby", "With format:, names the <output> under the field that writes the date out in the page's language"
   end
 
   module InputHelper
-    # A text field. class: and the other attributes reach the <input>.
+    # A text field. class: lands on its outer element: the <input>, or the span around it with
+    # icon:, leading:, trailing: or format:; the input's own attributes, id: and aria: always reach
+    # the <input> (Control).
     def lc_input(**options)
       Input.parse(options) => [ { name:, value:, type: } => field, attributes ]
       if (pattern = Input::DATE_VALUES[type])
@@ -53,11 +55,10 @@ module Lostcoords::Ui
       # The field around an <input> that the block renders from the attributes it is given. Shared
       # with Lostcoords::Ui::FormBuilder, whose inputs come from Rails.
       def lc_input_control(type, attributes, **field)
-        Input.parse(field) => [ { size:, variant:, numeric:, icon:, leading:, trailing:, format:, wrapper_attributes: }, _ ]
+        Input.parse(field) => [ { size:, variant:, numeric:, icon:, leading:, trailing:, format:, input_attributes: }, _ ]
         raise ArgumentError, "numeric: types a number as text; drop type:" if numeric && type != :text
         raise ArgumentError, "pass icon: or leading:, not both" if icon && leading
         raise ArgumentError, "format: writes out a date or time; type: is #{type}" if format && !Input::FORMATTED.include?(type)
-        return lc_input_formatted(type, format, attributes) { |control| lc_input_control(type, control, **field.except(:format)) { |input| yield(input) } } if format
 
         preset = numeric ? Input::NUMERIC.fetch(numeric) : Input::TYPE_DEFAULTS.fetch(type, {})
         leading = lc_icon(icon) if icon
@@ -65,31 +66,42 @@ module Lostcoords::Ui
         raise ArgumentError, "a :plain input has no field to hold an icon, leading: or trailing:" if grouped && variant == :plain
 
         look = lc_class((grouped ? "lc-input-group" : "lc-input"), variant, (size unless variant == :plain), (:otp if type == :otp))
-        attributes = lc_attributes({ type: type, data: { slot: "input" } }.merge(preset), attributes)
-        return yield(lc_attributes({ class: look }, attributes)) unless grouped
-
-        wrapper = lc_attributes({ class: look, hidden: attributes.delete(:hidden), data: { slot: "input-group" } }, wrapper_attributes)
-        tag.span(**wrapper) do
-          safe_join([
-            (tag.span(leading, data: { slot: "input-leading" }) if leading.present?),
-            yield(attributes),
-            (tag.span(trailing, data: { slot: "input-trailing" }) if trailing.present?)
-          ].compact)
+        box, control = lc_control_attributes(attributes, :input, input_attributes)
+        control = lc_attributes({ type: type, data: { slot: "input" } }.merge(preset), control)
+        output = lc_input_output_id(control) if format
+        control = lc_attributes(control, { aria: { describedby: output }, data: { lc_date_format_target: "input" } }) if format
+        # The outer element takes box: the format: span, else the group's span, else the input.
+        outer = format ? {} : box
+        field = if grouped
+          tag.span(**lc_attributes({ class: look, data: { slot: "input-group" } }, outer)) do
+            safe_join([
+              (tag.span(leading, data: { slot: "input-leading" }) if leading.present?),
+              yield(control),
+              (tag.span(trailing, data: { slot: "input-trailing" }) if trailing.present?)
+            ].compact)
+          end
+        else
+          yield(lc_attributes(lc_attributes({ class: look }, outer), control))
         end
+        format ? lc_input_formatted(type, format, output, field, box) : field
       end
 
-      # A field with its value written out under it, which describes it. The output's id follows the
-      # input's id, else its name, so a page renders the same each time. lc-date-format writes it in
+      # The id of the <output> under a format: field: the input's id, else its name, so a page
+      # renders the same each time.
+      def lc_input_output_id(control)
+        base = control[:id] || control[:name]&.to_s&.gsub(/\]\[|[^-\w]/, "_")&.sub(/_+\z/, "").presence || "lc-input-#{SecureRandom.alphanumeric(8)}"
+        "#{base}-format"
+      end
+
+      # A field with its value written out under it, which describes it. lc-date-format writes it in
       # the browser (Intl.DateTimeFormat), on connect, as the value changes and after a morph puts
       # the server's empty one back.
-      def lc_input_formatted(type, format, attributes)
-        base = attributes[:id] || attributes[:name]&.to_s&.gsub(/\]\[|[^-\w]/, "_")&.sub(/_+\z/, "").presence || "lc-input-#{SecureRandom.alphanumeric(8)}"
-        output = "#{base}-format"
-        control = lc_attributes(attributes.except(:hidden), { aria: { describedby: output }, data: { lc_date_format_target: "input" } })
+      def lc_input_formatted(type, format, output, field, box)
         values = { lc_date_format_type_value: type, lc_date_format_style_value: format, lc_date_format_locale_value: I18n.locale.to_s }
         action = "input->lc-date-format#render change->lc-date-format#render turbo:morph@document->lc-date-format#render"
-        tag.span(class: "lc-input-format", hidden: attributes[:hidden], data: { slot: "input-format", controller: "lc-date-format", action: action, **values }) do
-          yield(control) + tag.output(id: output, data: { slot: "input-format-output", lc_date_format_target: "output" })
+        root = { class: "lc-input-format", data: { slot: "input-format", controller: "lc-date-format", action: action, **values } }
+        tag.span(**lc_attributes(root, box)) do
+          field + tag.output(id: output, data: { slot: "input-format-output", lc_date_format_target: "output" })
         end
       end
   end

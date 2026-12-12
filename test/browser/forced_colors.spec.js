@@ -15,7 +15,7 @@ test.describe("forced colors", () => {
         const style = getComputedStyle(trigger)
         return {
           variant: trigger.dataset.variant,
-          active: trigger.hasAttribute("data-active"),
+          selected: trigger.hasAttribute("data-selected"),
           width: Number.parseFloat(style.borderTopWidth),
           color: style.borderTopColor,
           fill: style.backgroundColor,
@@ -42,15 +42,18 @@ test.describe("forced colors", () => {
     }
   })
 
-  test("a picked filter trigger (data-active) is filled and edged in Highlight", async ({
+  test("a picked filter trigger (data-selected) is filled and edged in Highlight", async ({
     page,
   }) => {
     await visit(page, "components/button")
     const highlight = await resolveColor(page, "Highlight")
-    const active = (await triggers(page)).filter((trigger) => trigger.active)
-    expect(active.length).toBeGreaterThan(0)
-    for (const trigger of active) {
-      expect([trigger.color, trigger.fill], JSON.stringify(active)).toEqual([highlight, highlight])
+    const selected = (await triggers(page)).filter((trigger) => trigger.selected)
+    expect(selected.length).toBeGreaterThan(0)
+    for (const trigger of selected) {
+      expect([trigger.color, trigger.fill], JSON.stringify(selected)).toEqual([
+        highlight,
+        highlight,
+      ])
     }
   })
 

@@ -1,3 +1,5 @@
+require_relative "toggle_helper"
+
 module Lostcoords::Ui
   module ToggleGroup
     extend Component
@@ -27,14 +29,13 @@ module Lostcoords::Ui
     element :a, :label, :button
     argument :label, "Its text; or pass a block"
     option :value, "In a named or button group: its value; the label by default"
-    option :selected, "In a button group: starts selected; by default it is selected when its value is the group's"
-    option :checked, "In a named group: starts checked; by default it is checked when its value is the group's"
+    option :selected, "In a button group: starts selected; by default it is selected when its value is the group's", [ true, false ], default: nil
+    option :checked, "In a named group: starts checked; by default it is checked when its value is the group's", [ true, false ], default: nil
     option :href, "In a nav group: where it links"
-    option :current, "In a nav group: as on lc_toggle"
+    option :current, "In a nav group: as on lc_toggle", Toggle.values(:current), default: nil
     option :icon, "As on lc_toggle"
     flag :icon_only, "As on lc_toggle"
     option :input_attributes, "In a named group: attributes for the radio", default: {}
-    removed :active, "use selected: in a button group, checked: in a named one, current: in a nav", "0.18.0"
   end
 
   module ToggleGroupHelper

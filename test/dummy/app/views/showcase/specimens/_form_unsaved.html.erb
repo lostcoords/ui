@@ -1,4 +1,4 @@
-<%= lc_form_with model: DocsProject.new, url: "/projects", id: "EXAMPLE_ID-form", namespace: "EXAMPLE_ID", warn_unsaved: true, draft: true, card: true, class: "w-full max-w-sm" do |form| %>
+<%= lc_form_with model: DocsProject.new, url: "/projects", id: "EXAMPLE_ID-form", namespace: "EXAMPLE_ID", warn_unsaved: true, draft: true, variant: :card, class: "w-full max-w-sm" do |form| %>
   <%= form.field :name, hint: "Type, then reload or follow a link." %>
   <%= form.field :email, as: :email_field %>
   <%= form.field :owner_id, label: "Owner", as: :combobox, choices: [ [ "Alex Lee", 1 ], [ "Sam Kim", 2 ], [ "Yuki Tanaka", 3 ] ], placeholder: "Who owns it?" %>

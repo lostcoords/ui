@@ -39,11 +39,24 @@ module Lostcoords::Ui
     end
 
     test "a card choice is a tile whose block sits under the label" do
-      label = render('<%= lc_radio("Dark", name: "theme", value: "dark", card: true) do %><img alt="" src="/dark.png"><% end %>').at_css("label")
+      label = render('<%= lc_radio("Dark", name: "theme", value: "dark", variant: :card) do %><img alt="" src="/dark.png"><% end %>').at_css("label")
 
       assert_equal %w[lc-choice lc-choice--card], label["class"].split
       assert label.at_css("[data-slot=choice-body] > [data-slot=choice-content] img")
       assert_equal "theme_dark-label", label.at_css("input")["aria-labelledby"]
+      assert_equal "card: was removed in 0.24.0; use variant: :card", assert_raises(ArgumentError) { view.lc_checkbox("Dark", name: "theme", card: true) }.message
+    end
+
+    test "class: places the label, and the input takes its own attributes, id:, aria: and input_attributes:" do
+      label = fragment(view.lc_switch("Public", name: "public", id: "public", class: "col-span-2", data: { role: "row" }, disabled: true, form: "settings",
+        aria: { describedby: "public-note" }, input_attributes: { data: { action: "change->settings#save" } })).at_css("label")
+      input = label.at_css("input[type=checkbox]")
+
+      assert_equal [ %w[lc-choice col-span-2], "row" ], [ label["class"].split, label["data-role"] ]
+      assert_equal %w[public settings change->settings#save], [ input["id"], input["form"], input["data-action"] ]
+      assert_equal "public-note", input["aria-describedby"]
+      assert input.key?("disabled")
+      assert_nil label["data-action"]
     end
 
     test "a checkbox with no label is a hit area around the box and needs a name" do

@@ -260,7 +260,7 @@ test.describe("buttons", () => {
 
       test(`${theme}: a picked filter trigger fills with primary-soft`, async ({ page }) => {
         const rest = await atRest(page, theme)
-        const picked = await look(stage(page).locator("[data-slot=select-trigger][data-active]"))
+        const picked = await look(stage(page).locator("[data-slot=select-trigger][data-selected]"))
         expect(picked.fill, JSON.stringify(picked)).not.toBe(rest.fill)
         expect(picked.fill, JSON.stringify(picked)).not.toBe(picked.primary)
       })

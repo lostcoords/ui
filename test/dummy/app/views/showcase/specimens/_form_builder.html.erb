@@ -1,4 +1,4 @@
-<%= lc_form_with model: DocsProject.invalid_example, url: "#", card: true, class: "w-full max-w-sm" do |form| %>
+<%= lc_form_with model: DocsProject.invalid_example, url: "#", variant: :card, class: "w-full max-w-sm" do |form| %>
   <%= form.error_summary autofocus: false %>
   <%= form.field :name, hint: "Shown to members.", required: true %>
   <%= form.field :email, as: :email_field, size: :sm, label: "Email (compact)" %>

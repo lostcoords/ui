@@ -15,7 +15,8 @@ module Lostcoords::Ui
     flag :block, "Fills the width of its row"
     option :icon, "A leading Heroicon"
     flag :required, "Set by a required lc_field's **field, which gives it aria-required: a button takes no required attribute"
-    flag :active, "Marks an applied filter (data-active): no ARIA state says that, so it reads from the value itself"
+    flag :selected, "Marks a filter whose value is chosen, not its rest state (data-selected): a button takes no aria-selected, so the value itself says it"
+    removed :active, "use selected:", "0.24.0"
   end
 
   module SelectTriggerHelper
@@ -23,10 +24,10 @@ module Lostcoords::Ui
     # content, a string that truncates; a block renders its own, such as a flag and a code. Inside
     # lc_field, with the field's id, aria-labelledby reads the field's label, then the value.
     def lc_select_trigger(value = nil, **options, &content)
-      SelectTrigger.parse(options) => [ { label:, popup:, variant:, size:, block:, icon:, active: }, attributes ]
+      SelectTrigger.parse(options) => [ { label:, popup:, variant:, size:, block:, icon:, selected: }, attributes ]
       raise ArgumentError, "lc_select_trigger takes a value or a block, not both" if value.present? && content
       raise ArgumentError, "lc_select_trigger needs a value or a block" if value.blank? && !content
-      raise ArgumentError, "active: marks an applied filter; a :field trigger holds a form value" if active && variant == :field
+      raise ArgumentError, "selected: marks a chosen filter; a :field trigger holds a form value" if selected && variant == :field
 
       aria = lc_normalize_attributes(attributes).fetch(:aria, {})
       raise ArgumentError, "a select trigger opens something; it never takes aria-pressed" if aria.key?(:pressed)
@@ -50,7 +51,7 @@ module Lostcoords::Ui
       chevron = lc_icon("chevron-down", variant: :mini, data: { icon: "inline-end" })
       defaults = { type: "button", class: lc_class("lc-select-trigger", variant, size, (:block if block)),
         aria: { haspopup: popup, expanded: (false if popup == :menu), labelledby: ("#{field[:label_id]} #{value_id}" if field) },
-        data: { slot: "select-trigger", active: (true if active) } }
+        data: { slot: "select-trigger", selected: (true if selected) } }
       tag.button(safe_join([ name, glyph, body, chevron ].compact), **lc_attributes(defaults, attributes))
     end
   end

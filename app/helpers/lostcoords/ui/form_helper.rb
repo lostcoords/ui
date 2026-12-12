@@ -13,9 +13,10 @@ module Lostcoords::Ui
       events: %w[lc-validate:start lc-validate:end lc-unsaved:change lc-draft:restore lc-optimistic:reverted]
     element :form, via: :form_with
     argument :attributes, "form_with's own options, such as model: and url:"
-    flag :card, "Makes the form the card, so it needs no wrapper element"
-    option :padding, "The card's padding, as on lc_card", Card.values(:padding)
+    option :variant, "card makes the form the card, so it needs no wrapper element", %i[default card]
+    option :padding, "With variant: :card, the card's padding, as on lc_card", Card.values(:padding)
     option :gap, "Makes the form a stack with this gap, as on lc_stack; inset on a card by default", Stack::GAPS, default: nil
+    removed :card, "use variant: :card", "0.24.0"
     option :html, "The form's attributes, as form_with takes them", default: {}
     option :validate, "Validates on the server as a person leaves a field they changed (true) or as they type (:input), and updates only that field; the action renders the form again when lc_validating?", [ false, true, :input ]
     option :warn_unsaved, "Asks before a person leaves the page with changes the form hasn't saved, or closes the dialog the form is in; a string is the question", [ false, true, String ]
@@ -34,7 +35,8 @@ module Lostcoords::Ui
     FORM_ATTRIBUTES = %i[class data aria id style].freeze
 
     def lc_form_with(**options, &block)
-      Form.parse(options) => [ { card:, padding:, gap:, html:, validate:, warn_unsaved:, draft:, auto_submit:, optimistic: }, options ]
+      Form.parse(options) => [ { variant:, padding:, gap:, html:, validate:, warn_unsaved:, draft:, auto_submit:, optimistic: }, options ]
+      card = variant == :card
       raise ArgumentError, "auto_submit: takes true or a nonnegative number of milliseconds" if auto_submit.is_a?(Integer) && auto_submit.negative?
       raise ArgumentError, "optimistic: takes { selector => { attribute => value } }" unless optimistic.nil? || (optimistic.is_a?(Hash) && optimistic.values.all?(Hash))
       gap ||= :inset if card

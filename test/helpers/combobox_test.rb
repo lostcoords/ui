@@ -5,7 +5,7 @@ module Lostcoords::Ui
     CHOICES = [ [ "Alex", 1 ], [ "Sam", 2, { detail: "sam@example.com", keywords: "samuel" } ], "Yuki" ].freeze
 
     test "choices render a native select for no JavaScript and a hidden field that takes over" do
-      html = fragment(view.lc_combobox(id: "payer", name: "expense[payer_id]", label: "Paid by", choices: CHOICES, value: 2, class: "w-72", wrapper_attributes: { class: "max-w-md" }))
+      html = fragment(view.lc_combobox(id: "payer", name: "expense[payer_id]", label: "Paid by", choices: CHOICES, value: 2, class: "max-w-md", input_attributes: { class: "w-72" }))
       root = html.at_css("[data-slot=combobox]")
       select = root.at_css("[data-slot=combobox-fallback] select")
       input = root.at_css("input[role=combobox]")

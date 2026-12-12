@@ -32,6 +32,13 @@ module Lostcoords::Ui
       assert_nil field["name"]
     end
 
+    test "class: places the box, and input_attributes: reach the text field" do
+      root = tag_input(name: "tags", class: "w-64", data: { role: "box" }, input_attributes: { data: { role: "field" } })
+      assert_equal [ %w[lc-tag-input w-64], "box" ], [ root["class"].split, root["data-role"] ]
+      assert_equal [ "field", "tags" ], root.at_css("input[data-slot=tag-input-field]").then { [ it["data-role"], it["id"] ] }
+      assert_match(/wrapper_attributes: was removed in 0\.24\.0/, assert_raises(ArgumentError) { view.lc_tag_input(name: "tags", wrapper_attributes: {}) }.message)
+    end
+
     test "suggestions are a datalist, and max: is the root's" do
       root = tag_input(name: "tags", suggestions: %w[terrace outlets], max: 3)
       assert_equal "tags-suggestions", root.at_css("[data-slot=tag-input-field]")["list"]

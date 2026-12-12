@@ -21,7 +21,8 @@ module Lostcoords::Ui
     element :span, only: :echo
     option :id, "The id each step's fieldset id starts from (\"<id>-1\"), which the URL's hash names", required: true
     option :label, "Names the stepper above the steps", required: true
-    option :current, "The step the form opens on, from 0, such as the step a failed submit's errors are in; without one it opens on the step the URL's hash names, or on the first step with an invalid field, or the first"
+    option :step, "The index of the step the form opens on, from 0, such as the step a failed submit's errors are in; without one it opens on the step the URL's hash names, or on the first step with an invalid field, or the first", [ Integer ], default: nil
+    removed :current, "use step:, the index of the step it opens on", "0.24.0"
     option :submit, "The text of a submit button at the end of the last step; leave it out to put your own in the last step"
     option :back_label, "The Back button's text", default: -> { Support.t("lostcoords.ui.form_steps.back") }
     option :next_label, "The Next button's text", default: -> { Support.t("lostcoords.ui.form_steps.next") }
@@ -83,7 +84,7 @@ module Lostcoords::Ui
     #     <% end %>
     #   <% end %>
     def lc_form_steps(**options, &block)
-      FormSteps.parse(options) => [ { id:, label:, current:, submit:, back_label:, next_label: }, attributes ]
+      FormSteps.parse(options) => [ { id:, label:, step: opening, submit:, back_label:, next_label: }, attributes ]
       lc_label!(id, :id)
       lc_label!(label, :label)
       steps = Parts::FormSteps.new(self)
@@ -92,8 +93,8 @@ module Lostcoords::Ui
 
       raise ArgumentError, "the last step of lc_form_steps can't have skip_if:" if steps.steps.last.skip_if
       count = steps.steps.size
-      index = current.nil? ? 0 : Integer(current)
-      raise ArgumentError, "current: #{current.inspect} is not a step" unless (0...count).cover?(index)
+      index = opening || 0
+      raise ArgumentError, "step: #{opening} is not a step of lc_form_steps, which counts them from 0 to #{count - 1}" unless (0...count).cover?(index)
 
       indicators = steps.steps.each_with_index.map { |step, n| Parts::Stepper::Step.new(step.title, step.title, "##{id}-#{n + 1}", {}) }
       stepper = lc_stepper_list(indicators, index, label, { data: { lc_form_steps_target: "stepper", action: "click->lc-form-steps#jump" } })
@@ -111,7 +112,7 @@ module Lostcoords::Ui
         fieldset = lc_attributes({ id: "#{id}-#{n + 1}", tabindex: -1, data: { slot: "form-step", lc_form_steps_target: "step", lc_skip_if: step.skip_if } }, step.attributes)
         lc_fieldset(legend: step.title, hint: step.hint, **fieldset) { safe_join([ step.content, nav ].compact) }
       end
-      root = { id: id, class: "lc-form-steps", data: { slot: "form-steps", controller: "lc-form-steps", lc_form_steps_current_value: (index unless current.nil?),
+      root = { id: id, class: "lc-form-steps", data: { slot: "form-steps", controller: "lc-form-steps", lc_form_steps_current_value: opening,
         action: "keydown->lc-form-steps#enter invalid->lc-form-steps#reveal:capture" } }
       tag.div(safe_join([ stepper, *fieldsets ]), **lc_attributes(root, attributes))
     end

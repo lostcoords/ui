@@ -7,7 +7,7 @@ module Lostcoords::Ui
       slots: %w[combobox combobox-chip combobox-chip-label combobox-chip-remove combobox-chips combobox-empty combobox-fallback combobox-field combobox-listbox
         combobox-results combobox-spinner combobox-status combobox-toggle combobox-value],
       controllers: %w[lc-combobox], events: %w[lc-combobox:change]
-    element :input
+    element :div, :input
     option :id, "The text field's id; its listbox, panel and results frame take it as their prefix", required: true
     option :name, "The form field's name, which the chosen option's value is sent under; multiple: adds []"
     option :label, "Names the field and its options; inside lc_field, with the field's id, the field's label does"
@@ -21,7 +21,8 @@ module Lostcoords::Ui
     option :empty, "The note when nothing matches; %{query} stands for the text", default: -> { Support.t("lostcoords.ui.combobox.empty") }
     option :icon, "A leading Heroicon"
     option :size, "The field's height", Button.values(:size), default: :md
-    option :wrapper_attributes, "Attributes for the element that hosts the controller", default: {}
+    option :input_attributes, "Attributes for the text field beyond its aria: and its own (required:, disabled:, autofocus:), which reach it as keywords, such as its data:; class: and the rest place the root", default: {}
+    removed :wrapper_attributes, "class: and the root's other attributes go on lc_combobox itself; input_attributes: takes the text field's", "0.24.0"
     pattern "combobox"
     key "ArrowDown", "Opens the list, or marks the next option"
     key "ArrowUp", "Opens the list, or marks the previous option"
@@ -63,15 +64,16 @@ module Lostcoords::Ui
     # popup. Options come from choices:, filtered in the browser, or from src:, which the field loads
     # into a Turbo frame with the text in param: as the person pauses typing, and which answers with
     # lc_combobox_results. The chosen option's value goes into a hidden input under name:, and the
-    # field shows its label. class: and the other attributes reach the text field, so lc_field's
-    # `**field` splats into it. With name:, the root's data-lc-value lists the values it rendered,
+    # field shows its label. class: places the root; aria: and the text field's own attributes reach
+    # the field (Control), so lc_field's `**field` splats into it. With name:, the root's data-lc-value lists the values it rendered,
     # so unsaved changes counts a choice and a draft brings it back.
     #
     # Without JavaScript, choices: are a native select and src: is a text field that sends what is
     # typed under name:.
     def lc_combobox(**options)
-      Combobox.parse(options) => [ { id:, name:, label:, choices:, src:, param:, value:, placeholder:, free_text:, multiple:, empty:, icon:, size:, wrapper_attributes: }, attributes ]
+      Combobox.parse(options) => [ { id:, name:, label:, choices:, src:, param:, value:, placeholder:, free_text:, multiple:, empty:, icon:, size:, input_attributes: }, attributes ]
       lc_label!(id, :id)
+      box, attributes = lc_control_attributes(attributes, :input, input_attributes)
       raise ArgumentError, "lc_combobox takes choices: or src:, not both" if choices && src
       raise ArgumentError, "lc_combobox needs choices: or src:" if choices.nil? && src.blank?
 
@@ -96,7 +98,7 @@ module Lostcoords::Ui
         lc_combobox_panel(id, options, chosen, multiple, named),
         tag.p(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { slot: "combobox-status", lc_combobox_target: "status" })
       ].compact)
-      tag.div(content, **lc_attributes({ class: "lc-combobox" }, wrapper_attributes, { data: root }))
+      tag.div(content, **lc_attributes({ class: "lc-combobox" }, box, { data: root }))
     end
 
     # One option: its label, an optional line of detail and leading content, and a check while it is

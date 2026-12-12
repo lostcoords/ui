@@ -350,7 +350,7 @@ module Lostcoords::Ui
         @matching = matching
         @matching_name = matching_name
         @selectable = true
-        box = { aria: { label: view.send(:lc_t, "lostcoords.ui.table.select_all") }, data: { lc_table_target: "all" } }
+        box = { aria: { label: view.send(:lc_t, "lostcoords.ui.table.select_all") }, input_attributes: { data: { lc_table_target: "all" } } }
         view.tag.th(view.lc_checkbox(nil, **box), **attrs({ scope: "col", data: { slot: "table-select" } }, attributes))
       end
 
@@ -362,7 +362,7 @@ module Lostcoords::Ui
         @rows = true
         @checked += 1 if checked
         box = { name: @select_name, value: value, checked: checked, unchecked_value: nil, form: actions_form,
-          aria: { label: view.send(:lc_t, "lostcoords.ui.table.select", label: label) }, data: { lc_table_target: "row" } }
+          aria: { label: view.send(:lc_t, "lostcoords.ui.table.select", label: label) }, input_attributes: { data: { lc_table_target: "row" } } }
         view.tag.td(view.lc_checkbox(nil, **box), **attrs({ data: { slot: "table-select" } }, attributes))
       end
 

@@ -106,7 +106,7 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsForms::STEPS, id: "forms-steps", label: "Sign-up in two steps" %>
     <%= lc_text size: :small, tone: :muted do %>
-      The controller is an ordinary create action. Every step is in the one form, so the server gets every field at once. When the save fails, render the form with <code>status: :unprocessable_content</code>: it opens on the first step with an invalid field. <code>current:</code> names another step. Without JavaScript it is one long form with every step showing.
+      The controller is an ordinary create action. Every step is in the one form, so the server gets every field at once. When the save fails, render the form with <code>status: :unprocessable_content</code>: it opens on the first step with an invalid field. <code>step:</code> opens on another, by its index from 0. Without JavaScript it is one long form with every step showing.
     <% end %>
   <% end %>
 

@@ -1,7 +1,7 @@
 /* lc_select_trigger: a button that shows a value and opens a menu or a dialog to change it. Its
    content is the current value, then a chevron that turns while the popup is open (aria-expanded).
    It never takes aria-pressed and never turns primary while open. At rest it fills like a chip
-   (--lc-pill-bg, toggle.css); an applied filter (data-active) fills with primary-soft. */
+   (--lc-pill-bg, toggle.css); a chosen filter (data-selected) fills with primary-soft. */
 @layer components.lc {
   .lc-select-trigger {
     --lc-button-bg: var(--lc-pill-bg, var(--accent));
@@ -59,7 +59,7 @@
 
     & > [data-slot="select-trigger-content"] { display: contents; }
 
-    &[data-active] {
+    &[data-selected] {
       --lc-button-bg: color-mix(in oklab, var(--primary) 12%, var(--background));
       --lc-button-ink: color-mix(in oklab, var(--primary) 72%, var(--foreground));
 
@@ -99,7 +99,7 @@
     --lc-button-bg: transparent;
     --lc-button-hover-bg: var(--accent);
 
-    &[data-active] { --lc-button-hover-bg: initial; }
+    &[data-selected] { --lc-button-hover-bg: initial; }
 
     @variant lc-disabled { --lc-button-bg: transparent; }
   }

@@ -26,10 +26,11 @@ module Lostcoords::Ui
       assert_equal %w[lc-select-trigger lc-select-trigger--ghost lc-select-trigger--sm lc-select-trigger--block], button["class"].split
     end
 
-    test "active: marks an applied filter" do
-      assert_equal "true", fragment(view.lc_select_trigger("Food", label: "Category", popup: :menu, active: true)).at_css("button")["data-active"]
-      assert_nil fragment(view.lc_select_trigger("All", label: "Category", popup: :menu)).at_css("button")["data-active"]
-      assert_raises(ArgumentError) { view.lc_select_trigger("Food", label: "Category", popup: :menu, variant: :field, active: true) }
+    test "selected: marks a chosen filter" do
+      assert_equal "true", fragment(view.lc_select_trigger("Food", label: "Category", popup: :menu, selected: true)).at_css("button")["data-selected"]
+      assert_nil fragment(view.lc_select_trigger("All", label: "Category", popup: :menu)).at_css("button")["data-selected"]
+      assert_raises(ArgumentError) { view.lc_select_trigger("Food", label: "Category", popup: :menu, variant: :field, selected: true) }
+      assert_equal "active: was removed in 0.24.0; use selected:", assert_raises(ArgumentError) { view.lc_select_trigger("Food", label: "Category", popup: :menu, active: true) }.message
     end
 
     test "inside a field with its id, the field's label names it" do

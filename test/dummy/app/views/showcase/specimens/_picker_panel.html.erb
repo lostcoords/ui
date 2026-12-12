@@ -2,7 +2,7 @@
 <%= lc_button "Choose a colour", variant: :secondary, aria: { haspopup: "dialog", controls: "EXAMPLE_ID-colours" }, data: { lc_dialog_open: "EXAMPLE_ID-colours" } %>
 <%= lc_picker_panel id: "EXAMPLE_ID-colours", label: "Colours" do |panel| %>
   <%= panel.search do %>
-    <%= lc_input type: :search, variant: :filled, icon: "magnifying-glass", placeholder: "Search colours", aria: { label: "Search colours" }, wrapper_attributes: { class: "flex-1" } %>
+    <%= lc_input type: :search, variant: :filled, icon: "magnifying-glass", placeholder: "Search colours", aria: { label: "Search colours" }, class: "flex-1" %>
   <% end %>
   <%= panel.body do %>
     <%= lc_list_group do %>

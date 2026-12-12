@@ -10,10 +10,12 @@ module Lostcoords::Ui
   #   <% end %>
   #
   # Every standard helper keeps its Rails signature and also takes the kit's options, which reach the
-  # kit's renderer and never the HTML: on inputs variant:, numeric:, icon:, leading:, trailing: and
-  # wrapper_attributes:, and a symbol size: (:sm, :md, :lg; an integer still sets the HTML size
-  # attribute). A control whose attribute has errors gets aria-invalid; while a request only
-  # validates (Lostcoords::Ui::Validation), only the fields the person has changed show theirs.
+  # kit's renderer and never the HTML: on inputs variant:, numeric:, icon:, leading:, trailing:,
+  # format: and input_attributes:, and on inputs and selects size: (:sm, :md, :lg; the HTML size
+  # attribute goes in input_attributes:). As on lc_input and lc_select, class: places the control's
+  # outer element and its own attributes, id: and aria: reach it. A control whose attribute has
+  # errors gets aria-invalid; while a request only validates (Lostcoords::Ui::Validation), only the
+  # fields the person has changed show theirs.
   # Rails wraps an invalid control in <div class="field_with_errors">. The kit's controls show their
   # own errors, so inside an lc_form_with form the kit's CSS takes that div's box away.
   class FormBuilder < ActionView::Helpers::FormBuilder
@@ -24,6 +26,8 @@ module Lostcoords::Ui
       datetime_local_field: :"datetime-local", month_field: :month, week_field: :week
     }.freeze
     INPUT_OPTIONS = Input::FIELD - %i[size]
+    # Rails' own options for a field's tag, which reach Rails and never the HTML.
+    RAILS_OPTIONS = %i[namespace index include_hidden].freeze
     # Rails' own options for a select, as form.field passes them on.
     SELECT_OPTIONS = %i[include_blank prompt selected disabled].freeze
     BUTTON_OPTIONS = %i[variant tone size block].freeze
@@ -32,8 +36,10 @@ module Lostcoords::Ui
 
     INPUTS.each do |helper, type|
       define_method(helper) do |method, options = {}|
+        options = Input.refuse_removed!(options.to_h.symbolize_keys)
         kit = options.slice(*INPUT_OPTIONS).merge(size: control_size!(options))
-        @template.send(:lc_input_control, type, invalid(method, options.except(*INPUT_OPTIONS)), **kit) { |input| super(method, input) }
+        rails = options.slice(*RAILS_OPTIONS)
+        @template.send(:lc_input_control, type, invalid(method, options.except(*INPUT_OPTIONS, *RAILS_OPTIONS)), **kit) { |input| super(method, input.merge(rails)) }
       end
     end
 
@@ -90,17 +96,18 @@ module Lostcoords::Ui
       super(method, tag_value, control(method, options, "radio-input", "lc-radio"))
     end
 
-    # A checkbox with its label beside it.
+    # A checkbox in its label. As on lc_checkbox, class: places the label, and the input's own
+    # attributes, id:, aria: and input_attributes: reach the input.
     def choice(method, label: nil, hint: nil, checked_value: "1", unchecked_value: "0", **options)
-      choice_label("checkbox", method, label, hint) do |wired|
-        rails_check_box(method, control(method, wired, "checkbox-input", "lc-checkbox", options), checked_value, unchecked_value)
+      choice_label("checkbox", method, label, hint, options) do |wired, input|
+        rails_check_box(method, control(method, wired, "checkbox-input", "lc-checkbox", input), checked_value, unchecked_value)
       end
     end
 
-    # A checkbox drawn as a switch, with its label beside it.
+    # A checkbox drawn as a switch, in its label.
     def switch(method, label: nil, hint: nil, checked_value: "1", unchecked_value: "0", **options)
-      choice_label("switch", method, label, hint) do |wired|
-        rails_check_box(method, control(method, wired, "switch-input", "lc-switch", { role: "switch" }.merge(options)), checked_value, unchecked_value)
+      choice_label("switch", method, label, hint, options) do |wired, input|
+        rails_check_box(method, control(method, wired, "switch-input", "lc-switch", { role: "switch" }.merge(input)), checked_value, unchecked_value)
       end
     end
 
@@ -243,9 +250,12 @@ module Lostcoords::Ui
         @template.send(:lc_attributes, @template.send(:lc_button_root, **look), options.except(*BUTTON_OPTIONS))
       end
 
-      # A symbol or word size: is the kit's; an integer is the HTML attribute and stays.
+      # size: is the control's height; the HTML attribute, a number, goes in input_attributes:.
       def control_size!(options)
-        options[:size].is_a?(Symbol) || options[:size].to_s.match?(/\A[a-z]+\z/) ? options.delete(:size).to_sym : :md
+        size = options.delete(:size)
+        raise ArgumentError, "size: is the control's height, :sm, :md or :lg; the HTML size attribute goes in input_attributes: { size: #{size} }" if size.to_s.match?(/\A\d+\z/)
+
+        size.nil? ? :md : size.to_sym
       end
 
       # aria-invalid for an attribute with errors, unless the caller set it either way.
@@ -262,15 +272,23 @@ module Lostcoords::Ui
         invalid(method, @template.send(:lc_attributes, { class: classes, data: { slot: slot } }, options))
       end
 
+      # lc_select's span around Rails' <select>, html_options split between them as on lc_select.
       def select_wrapper(method, html_options)
-        html_options = html_options.dup
+        html_options = html_options.to_h.symbolize_keys
+        Select.refuse_removed!(html_options.slice(:wrapper_attributes))
         size = control_size!(html_options)
-        attributes = control(method, html_options.except(:wrapper_attributes), "select", nil)
-        @template.send(:lc_select_wrapper, size, attributes, html_options.fetch(:wrapper_attributes, {})) { |select| yield select }
+        rails = html_options.slice(*RAILS_OPTIONS)
+        box, select = @template.send(:lc_control_attributes, html_options.except(:input_attributes, *RAILS_OPTIONS), :select, html_options.fetch(:input_attributes, {}))
+        @template.send(:lc_select_wrapper, size, box, control(method, select, "select", nil)) { |html| yield html.merge(rails) }
       end
 
-      def choice_label(slot, method, text, hint, &input)
-        @template.send(:lc_choice_label, slot, text || label_text(method), {}, field_id(method), hint: hint, errors: errors_for(method), &input)
+      # The label around a choice, with options split between it and the input, which the block
+      # gets with the label's wiring.
+      def choice_label(slot, method, text, hint, options)
+        options = options.to_h.symbolize_keys
+        box, input = @template.send(:lc_control_attributes, options.except(:input_attributes, *RAILS_OPTIONS), :input, options.fetch(:input_attributes, {}))
+        input = input.merge(options.slice(*RAILS_OPTIONS))
+        @template.send(:lc_choice_label, slot, text || label_text(method), {}, field_id(method), hint: hint, errors: errors_for(method), **box) { |wired| yield wired, input }
       end
 
       # The URL of an Active Storage attachment the record has saved; a file a failed save attached
