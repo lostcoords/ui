@@ -25,6 +25,12 @@ import { COMPONENT_PAGES, expect, ready, settled, test, visit } from "./support.
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chromium's trace counts the work")
 
+// A docs example by its title, not its position: a new example above it shifts the numbers.
+const example = (page, title) =>
+  page
+    .locator("section[id^='example-']")
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
+
 const kitForced = (entries) => entries.filter((entry) => entry.forced && entry.kit)
 const describe = (entries) =>
   JSON.stringify(entries.map(({ elements, where }) => ({ elements, where })))
@@ -614,12 +620,16 @@ const INTERACTIONS = [
   {
     name: "A form saves itself as a switch changes",
     path: "components/field",
-    target: (page) => page.locator("#example-8").getByRole("switch"),
+    target: (page) => example(page, "Saved as you type").getByRole("switch"),
     act: async (page) => {
       await page.mouse.down()
       await page.mouse.up()
-      await expect(page.locator("#example-8 form[data-lc-pending]")).toBeVisible()
-      await expect(page.locator("#example-8 form[data-lc-pending]")).toHaveCount(0)
+      await expect(
+        example(page, "Saved as you type").locator("form[data-lc-pending]"),
+      ).toBeVisible()
+      await expect(example(page, "Saved as you type").locator("form[data-lc-pending]")).toHaveCount(
+        0,
+      )
     },
     via: "pointer",
     layouts: 0,
@@ -677,12 +687,16 @@ const INTERACTIONS = [
   {
     name: "An optimistic form sets its attributes and puts them back",
     path: "components/field",
-    target: (page) => page.locator("#example-9").getByRole("button", { name: "Archive" }),
+    target: (page) => example(page, "Optimistic changes").getByRole("button", { name: "Archive" }),
     act: async (page) => {
       await page.mouse.down()
       await page.mouse.up()
-      await expect(page.locator("#example-9-note[data-archived]")).toBeVisible()
-      await expect(page.locator("#example-9-note[data-archived]")).toHaveCount(0)
+      await expect(
+        example(page, "Optimistic changes").locator("[id$='-note'][data-archived]"),
+      ).toBeVisible()
+      await expect(
+        example(page, "Optimistic changes").locator("[id$='-note'][data-archived]"),
+      ).toHaveCount(0)
     },
     via: "pointer",
     layouts: 1,
