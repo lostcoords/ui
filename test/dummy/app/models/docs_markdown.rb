@@ -137,8 +137,7 @@ module DocsMarkdown
     lines += [ "## Guides", "", *DocsGuides::ALL.map { "- [#{it.title}](doc/guides/#{it.slug}.md): #{it.summary}" }, "" ]
     lines += [ "## Components", "", "Each page and its helpers (lc_<page> alone when unnamed); online at #{url("/components/")}<page>.", "",
       *Showcase.sections.map { "- [#{it.title}](doc/components/#{it.id}.md)#{": #{it.components.join(", ")}" unless it.components == [ :"lc_#{it.id}" ]}" }, "" ]
-    lines += [ "## More", "", "- [Everything above in one file](llms-full.txt)", "- [Blocks](blocks): compositions to copy and adapt, not importable components",
-      "- [api.json](api.json): each helper's options, parts and examples", "- [contract.json](contract.json): every name an app may use",
+    lines += [ "## More", "", "- [Everything above in one file](llms-full.txt)", "- [api.json](api.json): each helper's options, parts and examples", "- [contract.json](contract.json): every name an app may use",
       "- The installed gem holds the same Markdown for its version: `$(bundle info --path lostcoords-ui)/doc/`", "" ]
     lines.join("\n")
   end

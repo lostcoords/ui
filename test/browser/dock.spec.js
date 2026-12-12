@@ -4,7 +4,7 @@ test.describe("dock on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test.beforeEach(async ({ page }) => {
-    await visit(page, "blocks/mobile_navigation/preview")
+    await visit(page, "fixtures/shell")
   })
 
   test("The dock sits fixed at the bottom of a phone screen", async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe("dock on a phone", () => {
     await expect(actions).toBeVisible()
     await page.getByRole("menuitem", { name: "Add a note" }).click()
     await expect(actions).toBeHidden()
-    await expect(page.locator("[data-blocks-mobile-navigation-target=status]")).toContainText(
+    await expect(page.locator("[data-fixture-navigation-target=status]")).toContainText(
       "A new thought added",
     )
   })
@@ -72,13 +72,13 @@ test.describe("dock on a desktop", () => {
   test("The dock leaves the layout from sm up, and the page keeps no room for it", async ({
     page,
   }) => {
-    await visit(page, "blocks/mobile_navigation/preview")
+    await visit(page, "fixtures/shell")
     await expect(page.locator("[data-slot=dock]")).toBeHidden()
     expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px")
   })
 
   test("A nav list docked below sm is a row of tabs where it is rendered", async ({ page }) => {
-    await visit(page, "blocks/section_tabs/preview")
+    await visit(page, "fixtures/tabs")
     const nav = page.getByRole("navigation", { name: "Project" })
     expect(await nav.evaluate((element) => getComputedStyle(element).position)).not.toBe("fixed")
     await expect(nav.locator("[data-slot=nav-list-glass]")).toBeHidden()
@@ -91,7 +91,7 @@ test.describe("docked nav list on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test.beforeEach(async ({ page }) => {
-    await visit(page, "blocks/section_tabs/preview")
+    await visit(page, "fixtures/tabs")
   })
 
   test("It sits fixed at the bottom, leaves room for the create button and keeps the page's end clear", async ({

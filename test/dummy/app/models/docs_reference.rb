@@ -33,16 +33,6 @@ module DocsReference
   end
 
   def self.json
-    JSON.pretty_generate({ library: "lostcoords-ui", adapter: "Rails", components: components, html_attributes: html_attributes, blocks: blocks, tokens: KitTokens.names, color_roles: KitTokens::COLORS, styles: KitBuilders.all.map(&:signature), browsers: Lostcoords::Ui::BROWSERS }) + "\n"
-  end
-
-  def self.blocks
-    DocsBlocks.all.map do |block|
-      {
-        id: block.id, title: block.title, description: block.description, docs_only: true,
-        url: "#{Kiln.config.url}#{block.url}", components: block.components, notes: block.notes,
-        files: block.sources.map { |source| { path: source.label, language: source.language, source: source.content } }
-      }
-    end
+    JSON.pretty_generate({ library: "lostcoords-ui", adapter: "Rails", components: components, html_attributes: html_attributes, tokens: KitTokens.names, color_roles: KitTokens::COLORS, styles: KitBuilders.all.map(&:signature), browsers: Lostcoords::Ui::BROWSERS }) + "\n"
   end
 end

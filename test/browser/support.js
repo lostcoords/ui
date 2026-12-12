@@ -44,7 +44,7 @@ export async function ready(page) {
   await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))
 }
 
-// Opens a docs page ("components/menu", "blocks/app_shell/preview", "") and waits until it is ready.
+// Opens a docs page ("components/menu", "fixtures/shell", "") and waits until it is ready.
 export async function visit(page, path = "") {
   const clean = path.replace(/^\//, "").replace(/\.html$/, "")
   await page.goto(clean ? `/${clean}.html` : "/")

@@ -47,12 +47,7 @@ const late = (fetches) => {
     .map(({ path }) => path)
 }
 
-for (const path of [
-  "",
-  "components/dialog",
-  "components/emoji",
-  "blocks/application_header/preview",
-]) {
+for (const path of ["", "components/dialog", "components/emoji", "fixtures/header"]) {
   test(`/${path} asks for every module in one round trip`, async ({ page }) => {
     await recordPreloads(page)
     await slow(page, "**/assets/**/*.js")

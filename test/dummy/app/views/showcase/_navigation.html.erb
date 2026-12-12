@@ -3,7 +3,6 @@
     <%= nav.link "Installation", installation_path, current: (action_name == "installation" && :page) %>
     <%= nav.link "Foundations", component_path(:foundations), current: (@section&.id == :foundations && :page) %>
     <%= nav.link "Components", components_path, current: (action_name == "components" && :page) %>
-    <%= nav.link "Blocks", blocks_path, current: (controller_name == "blocks" && :page) %>
     <%= nav.link "Theming", theming_path, current: (action_name == "theming" && :page) %>
   <% end %>
   <%= nav.group "Guides" do %>

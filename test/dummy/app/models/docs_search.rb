@@ -2,7 +2,7 @@
 # The documents behind the docs search dialog, served as /search.json. MiniSearch indexes
 # them in the browser, so search works the same on the dev server and the static export.
 #
-# Named entries (components, helpers, examples, blocks, color roles) come from the models.
+# Named entries (components, helpers, examples, color roles) come from the models.
 # Their text and every other section's come from the rendered pages, through Kiln.render: each
 # element with an id that holds a heading is one section, and its visible text is what search
 # matches. During a build each page renders once, shared with the build.
@@ -14,7 +14,6 @@ module DocsSearch
     "Components" => "squares-2x2",
     "Helpers" => "code-bracket",
     "Examples" => "eye",
-    "Blocks" => "rectangle-group",
     "Color roles" => "swatch"
   }.freeze
 
@@ -56,7 +55,7 @@ module DocsSearch
       end
     end
 
-    # Whatever is left on component and block pages (usage notes, extra sections) belongs to the page's own entry.
+    # Whatever is left on component pages (usage notes, extra sections) belongs to the page's own entry.
     named = named.map do |document|
       rest = chunks.delete(document.url)&.values&.map { |chunk| "#{chunk[:title]} #{chunk[:text]}" }
       rest ? document.with(text: [ document.text, *rest ].compact_blank.join(" ")) : document
@@ -64,7 +63,6 @@ module DocsSearch
 
     extras = [
       Document.new(group: "Guides", title: "All components", detail: "Every component, A to Z.", url: components_path, featured: true),
-      Document.new(group: "Guides", title: "Blocks", detail: "Composition examples to copy into your app.", url: blocks_path, featured: true),
       Document.new(group: "Guides", title: "api.json", detail: "The machine-readable reference for agents and tooling.", url: "/api.json", keywords: "json api agents llm"),
       Document.new(group: "Guides", title: "llms.txt", detail: "An index of the docs for language models.", url: "/llms.txt", keywords: "agents llm ai"),
       Document.new(group: "Guides", title: "llms-full.txt", detail: "Every guide and component page as Markdown, in one file.", url: "/llms-full.txt", keywords: "agents llm ai markdown")
@@ -95,18 +93,15 @@ module DocsSearch
           Document.new(group: "Examples", title: example.title, detail: section.title, url: component_path(section.id, anchor: "example-#{index}"), keywords: [ section.title, *helpers.(example) ].join(" "))
         end
       end,
-      *DocsBlocks.all.map do |block|
-        Document.new(group: "Blocks", title: block.title, detail: block.description, url: block.url, keywords: block.components.join(" "), text: block.notes.join(" "))
-      end,
       *KitTokens::COLORS.map do |name, description|
         Document.new(group: "Color roles", title: name.to_s, detail: description, url: theming_path(anchor: "color-roles"), keywords: "color token")
       end
     ]
   end
 
-  # Every page with prose: the guides, each component and each block.
+  # Every page with prose: the guides and each component.
   def self.pages(all)
-    [ *DocsGuides.paths, *all.map { component_path(it.id) }, *DocsBlocks.all.map(&:url) ]
+    [ *DocsGuides.paths, *all.map { component_path(it.id) } ]
   end
 
   # { url => { title:, text: } } for the page itself and each section on it. Each piece of text

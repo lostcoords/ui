@@ -36,7 +36,7 @@ export default defineConfig({
     { name: "chromium", testMatch: kit, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "webkit", testMatch: kit, use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
     { name: "firefox", testMatch: kit, use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
-    // The docs site's own features: its picker, palette, blocks and search.
+    // The docs site's own features: its picker, palette and search.
     { name: "docs", testMatch: docs, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: process.env.BASE_URL

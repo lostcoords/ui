@@ -1103,7 +1103,7 @@ test.describe("a Turbo visit to a page with a dock", () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test(`restyles the page once, and leaves the root's dock room as it was`, async ({ page }) => {
-    await visit(page, "blocks/section_tabs/preview")
+    await visit(page, "fixtures/tabs")
     await page.evaluate(() => {
       window.dockRoomChanges = []
       new MutationObserver((records) => window.dockRoomChanges.push(...records)).observe(

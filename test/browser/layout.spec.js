@@ -16,7 +16,7 @@ const opener = (selector) => async (page) => {
 
 // Each page, and how to open its surface: the dialog, sheet or picker its checks look inside.
 const PAGES = {
-  shell: { path: "blocks/mobile_navigation/preview" },
+  shell: { path: "fixtures/shell" },
   dialog: {
     path: "components/dialog",
     open: opener("#example-2 [data-example-preview] button[data-lc-dialog-open]"),

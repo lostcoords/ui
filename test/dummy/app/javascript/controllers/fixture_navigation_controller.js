@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The preview's sections are panels on one page, so the section links switch panels instead of visiting pages.
+// The fixture pages' sections are panels on one page, so the section links switch panels instead of visiting pages.
 export default class extends Controller {
   static targets = ["panel", "status", "projects", "notes", "draft"]
 

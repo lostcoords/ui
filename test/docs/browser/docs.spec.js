@@ -133,8 +133,6 @@ test.describe("docs page layout", () => {
     { path: "/browser-support.html", sidebars: true, sections: true },
     { path: "/components/button.html", sidebars: true, sections: true },
     { path: "/components/foundations.html", sidebars: true, sections: true },
-    { path: "/blocks.html", sidebars: false, sections: false },
-    { path: "/blocks/application_header.html", sidebars: false, sections: true },
   ]
   const open = async (page, path, width) => {
     await page.setViewportSize({ width, height: 1000 })

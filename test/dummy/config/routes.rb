@@ -8,9 +8,6 @@ Rails.application.routes.draw do
   get "doc/:kind/:file", to: "home#markdown", as: :markdown, constraints: { kind: /guides|components/, file: /[\w-]+\.md/ }
   get "components", to: "home#components"
   get "components/:component", to: "home#component", as: :component
-  get "blocks", to: "blocks#index"
-  get "blocks/:block/preview", to: "blocks#preview", as: :block_preview
-  get "blocks/:block", to: "blocks#show", as: :block
   get "wada-license", to: "home#palette_license"
   get "installation", to: "home#installation"
   get "starter", to: "home#starter"
@@ -36,5 +33,7 @@ Rails.application.routes.draw do
   get "examples/project/edit", to: "home#example_project_edit", as: :edit_example_project
   get "combobox/cafes", to: "home#combobox_cafes"
   # 60 copies of one example in a bare page, for the performance spec; in no navigation or search.
+  # Whole pages for the dock and app header specs; in no navigation or search.
+  get "fixtures/:page", to: "fixtures#show", as: :fixture
   get "stress/:unit", to: "stress#show", as: :stress
 end
