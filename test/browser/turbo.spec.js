@@ -268,8 +268,13 @@ test.describe("Turbo navigation in the docs shell", () => {
   const marked = (page) => page.evaluate(() => window.turboVisitMarker === true)
   // Scrolls the sidebar, then follows its Button link. Returns where the sidebar was.
   const visitButton = async (page) => {
+    // Scrolled so the Button link sits just inside the sidebar's bottom edge: the restored position
+    // shows it, so the kit has no reason to reveal it, and the page above is scrolled away. A fixed
+    // scrollTop broke each time the sidebar gained a row.
     await page.locator(sidebar).evaluate((aside) => {
-      aside.scrollTop = 400
+      aside.scrollTop = 0
+      const link = aside.querySelector('a[href="/components/button"]').getBoundingClientRect()
+      aside.scrollTop = link.bottom - aside.getBoundingClientRect().bottom + 24
     })
     const before = await scrollTop(page)
     await mark(page)

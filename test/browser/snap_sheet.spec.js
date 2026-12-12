@@ -219,7 +219,7 @@ test.describe("a snap sheet", () => {
       next.dataset.snap = "peek"
       next.removeAttribute("style")
       newBody.append(next)
-      window.dispatchEvent(new CustomEvent("turbo:before-render", { detail: { newBody } }))
+      document.dispatchEvent(new CustomEvent("turbo:before-render", { detail: { newBody } }))
       return next.style.getPropertyValue("--_lc-snap-sheet-from")
     })
     expect(from).toBe("var(--_lc-snap-sheet-half)")
@@ -230,7 +230,7 @@ test.describe("a snap sheet", () => {
       const newBody = document.createElement("body")
       const next = element.cloneNode(false)
       newBody.append(next)
-      window.dispatchEvent(
+      document.dispatchEvent(
         new CustomEvent("turbo:before-render", { detail: { newBody, renderMethod: "morph" } }),
       )
       return next.style.getPropertyValue("--_lc-snap-sheet-from")

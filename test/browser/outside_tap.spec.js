@@ -26,7 +26,11 @@ test.describe("an outside tap on a touch screen", () => {
             if (
               !hit ||
               hit.closest(
-                "a, button, input, select, textarea, label, summary, [tabindex], [popover], dialog",
+                // The app header too: it changes with the page's scroll, so a link can move under the finger.
+                // tabindex="-1" (the docs' main) takes focus only from script, not from a tap. Left in,
+                // it rules out the whole page but the header, where touch adjustment snaps a tap onto
+                // the nearest link.
+                'a, button, input, select, textarea, label, summary, [tabindex]:not([tabindex="-1"]), [popover], dialog',
               )
             )
               continue
@@ -77,6 +81,9 @@ test.describe("an outside tap on a touch screen", () => {
     await field.tap()
     const list = page.locator(".lc-combobox-panel:popover-open")
     await expect(list).toBeVisible()
+    // The list fetches its options once open; the page settles when they are in, and only then is a
+    // quiet point still quiet when the tap lands.
+    await expect(list.getByRole("option").first()).toBeVisible()
     await tapsOutside(page, list, field)
   })
 })
