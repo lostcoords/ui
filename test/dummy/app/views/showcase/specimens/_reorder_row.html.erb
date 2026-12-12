@@ -1,0 +1,8 @@
+<%# drag: :row makes the whole row the thing to drag. A link or a button in it still works as itself; the handle stays for the keyboard and screen readers. %>
+<%= lc_reorder id: "EXAMPLE_ID-bookmarks", label: "Bookmarks", name: "bookmark_ids[]", drag: :row, class: "w-full max-w-md" do |list| %>
+  <% [ [ 1, "Release notes", "/docs" ], [ 2, "Style guide", "/docs" ], [ 3, "Roadmap", "/docs" ] ].each do |id, title, path| %>
+    <%= list.item title, value: id do %>
+      <%= link_to "Open", path, class: "text-sm underline" %>
+    <% end %>
+  <% end %>
+<% end %>

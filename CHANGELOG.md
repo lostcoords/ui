@@ -371,6 +371,14 @@ found. A breaking release: each renamed option raises with its replacement.
 - `lc_reorder` `draggable: false` renders the item `data-fixed` with its handle hidden, in place of
   no handle at all: a script that removes `data-fixed` lets the item move (a language switched
   on) and one that sets it stops it, and the Tab stop follows.
+- `lc_reorder drag: :row` makes the whole row the thing to drag, beside its handle (which stays for
+  the keyboard and screen readers). A mouse or pen drags after moving a few pixels; a finger drags
+  after a long press (400 ms, with a small lift), so the page still scrolls under it; a link or button
+  in the row still works as itself, and a press in a field is the field's own.
+- A lifted `lc_reorder` row takes a full radius of its own, animating to it, in place of keeping the
+  group's square top or bottom corners; the row that ends up first or last takes the group's.
+- `lc_reorder` moves a row to the first or last place by dragging: the row held against the list's
+  end now counts as having reached the end row's centre, where it had to pass it and never could.
 - `assert_lc_views` checks the form builder's controls (`f.select`, `f.choice`, `f.text_field` with
   `icon:` and the like, `form.field as:`) for a Stimulus target or action in `data:` that lands on
   the wrapper (`wrapped_data`), and an `@theme` block for a variable restated at the kit's value

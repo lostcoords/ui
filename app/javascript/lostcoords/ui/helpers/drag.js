@@ -115,7 +115,7 @@ export function trackDrag(
   }
 }
 
-function swallowNextClick() {
+export function swallowNextClick() {
   const swallow = (event) => {
     event.preventDefault()
     event.stopImmediatePropagation()

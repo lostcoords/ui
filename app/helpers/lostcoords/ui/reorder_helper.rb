@@ -16,6 +16,7 @@ module Lostcoords::Ui
     option :method, "The HTTP method url: sends the order with", %i[patch post put], default: :patch
     option :form_attributes, "With url:, attributes for the form the order is sent from, such as data: { turbo_frame: \"_top\" }", only: :lc_reorder, default: {}
     option :variant, "plain draws no list group and wraps no row in a padded list row: the list is the items you give it, and class: on an item styles its row", %i[grouped plain], only: :lc_reorder
+    option :drag, "handle: only a row's handle drags it. row: the whole row drags, the handle staying for the keyboard and screen readers: a mouse or pen drags after moving a few pixels, a finger after a long press (the page still scrolls under it), and a link, button or field in the row works as itself", %i[handle row], default: :handle
     option :orientation, "Rows down the page, or items along a line that wraps, such as chips (the left and right arrows move them)", %i[vertical horizontal]
     argument :title, "The item's main line, which names its handle and the announcements", only: :item
     argument :block, "Content that trails the title, before the handle; or, with list.handle inside it, the whole row, the handle where it puts it", only: :item
@@ -53,10 +54,11 @@ module Lostcoords::Ui
     # An item whose block calls list.handle is a row of the caller's own, with the handle where the
     # block puts it. draggable: false is an item that has no handle. variant: :plain draws no list
     # group and no padded list row around the rows; form_attributes: reach the form url: sends from.
-    # orientation: :horizontal lays the items along a line (chips), and a list can sit
+    # drag: :row lets a person drag a row from anywhere in it (a long press on touch), the handle
+    # staying for the keyboard. orientation: :horizontal lays the items along a line (chips), and a list can sit
     # inside another's row: each list moves only its own items.
     def lc_reorder(**options, &block)
-      Reorder.parse(options) => [ { id:, label:, name:, submit:, url:, method:, form_attributes:, variant:, orientation: }, attributes ]
+      Reorder.parse(options) => [ { id:, label:, name:, submit:, url:, method:, form_attributes:, variant:, orientation:, drag: }, attributes ]
       lc_label!(id, :id)
       lc_label!(label, :label)
       raise ArgumentError, "url: sends the rows' hidden fields; give name:" if url && name.blank?
@@ -76,7 +78,7 @@ module Lostcoords::Ui
         tag.li(lc_reorder_row(list, item, horizontal, plain, value), **lc_attributes({ data: { slot: "reorder-item", lc_reorder_target: "item", lc_reorder_title: item.title, fixed: (true unless item.draggable) } }, item.attributes))
       end
       root = { id: id, class: lc_class("lc-reorder", (:horizontal if horizontal), (:plain if plain)),
-        data: { slot: "reorder", controller: "lc-reorder", lc_reorder_submit_value: (true if submit || url), lc_reorder_orientation_value: (orientation if horizontal), **messages } }
+        data: { slot: "reorder", controller: "lc-reorder", lc_reorder_submit_value: (true if submit || url), lc_reorder_orientation_value: (orientation if horizontal), lc_reorder_drag_value: (drag if drag == :row), **messages } }
       tag.div(**lc_attributes(root, attributes)) do
         safe_join([
           tag.ul(safe_join(items), class: ("lc-list-group" unless horizontal || plain), role: "list", aria: { label: label },

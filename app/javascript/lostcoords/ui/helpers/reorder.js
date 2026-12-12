@@ -1,13 +1,15 @@
 // The arithmetic of dragging one item through a vertical list, for lc-reorder. Each function is
 // pure: the controller reads every box once, as the drag begins, and these work from those numbers.
 
-// Where the dragged item lands: the furthest item past whose centre the dragged item's centre has
-// moved, or where it started. centres are every item's centre at rest, the dragged one's included.
+// Where the dragged item lands: the furthest item whose centre the dragged item's centre has
+// reached, or where it started. centres are every item's centre at rest, the dragged one's included.
+// Reached, not passed: held against the list's end, the dragged item's centre is only as far as the
+// end item's, never past it.
 export function slotIndex(centres, from, centre) {
   let to = from
   for (let index = from + 1; index < centres.length; index++)
-    if (centre > centres[index]) to = index
-  for (let index = from - 1; index >= 0; index--) if (centre < centres[index]) to = index
+    if (centre >= centres[index]) to = index
+  for (let index = from - 1; index >= 0; index--) if (centre <= centres[index]) to = index
   return to
 }
 

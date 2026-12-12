@@ -22,6 +22,13 @@ describe("slotIndex", () => {
     assert.equal(slotIndex(centres, 1, 29), 0)
   })
 
+  test("a centre held against the list's end has reached the end item's, which is as far as it goes", () => {
+    // Equal-height rows: the dragged row at the very top has its centre on the first row's.
+    assert.equal(slotIndex(centres, 1, 30), 0)
+    assert.equal(slotIndex(centres, 2, 216), 3)
+    assert.equal(slotIndex(centres, 1, 92), 1)
+  })
+
   test("past the last centre it lands at the end, before the first at the start", () => {
     assert.equal(slotIndex(centres, 0, 400), 3)
     assert.equal(slotIndex(centres, 3, -50), 0)

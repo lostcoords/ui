@@ -26,6 +26,15 @@ module Lostcoords::Ui
       assert_equal "editor", items[2]["data-role"]
     end
 
+    test "drag: :row tells the controller the whole row drags; the handle stays" do
+      root = reorder(drag: :row).at_css("div#members")
+
+      assert_equal "row", root["data-lc-reorder-drag-value"]
+      assert_equal 3, root.css("button[data-slot=reorder-handle]").size
+      assert_nil reorder.at_css("div#members")["data-lc-reorder-drag-value"]
+      assert_raises(ArgumentError) { reorder(drag: :anywhere) }
+    end
+
     test "each handle is named by its row and described by the instructions, one Tab stop for all" do
       root = reorder
       handles = root.css("button[data-slot=reorder-handle]")

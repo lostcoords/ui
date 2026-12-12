@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { swallowNextClick } from "lostcoords/ui/helpers/drag"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import {
   edgeSpeed,
@@ -16,6 +17,15 @@ const ITEM = '[data-slot="reorder-item"]'
 const VALUE = '[data-slot="reorder-value"]'
 // A press that moves less than this is not yet a drag.
 const SLOP = 4
+// drag: "row" starts from anywhere in the row, so a link or a button in it must still be a click:
+// the mouse drags after moving this far; a finger lifts the row after resting HOLD ms (the long
+// press of iOS's and Android's lists) and a finger that moves more than TOLERANCE first is
+// scrolling.
+const ROW_SLOP = 6
+const HOLD = 400
+const TOLERANCE = 8
+// A press on these is the field's own, to place a caret or select, not the row's.
+const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
 
 // lc_reorder: a list put in order by dragging a row's handle (mouse, touch or pen), or from the
 // keyboard: Space picks the row up, the arrow keys, Home and End move it, Space drops it and
@@ -23,6 +33,10 @@ const SLOP = 4
 // all of them. A pointer drag reads every row's box once, as it begins, and then only writes
 // transforms; near the edge of what scrolls, the list scrolls from a frame loop, never a scroll
 // listener. The order is the rows' order in the document, so their hidden fields carry it.
+//
+// drag: "row" makes the whole row the thing to drag, beside its handle (which stays for the keyboard
+// and screen readers): a mouse or pen drags after moving a few pixels, a finger after a long press,
+// so the page still scrolls under it.
 //
 // orientation: "horizontal" lays the items along a line that may wrap: the left and right arrows
 // (flipped in right-to-left text) move them, and a drag follows the pointer both ways, the items it
@@ -32,6 +46,7 @@ export default class extends Controller {
   static targets = ["list", "item", "handle", "status"]
   static values = {
     orientation: { type: String, default: "vertical" },
+    drag: { type: String, default: "handle" },
     submit: Boolean,
     picked: String,
     moved: String,
@@ -154,54 +169,111 @@ export default class extends Controller {
   // ── Pointer ──────────────────────────────────────────────────────────────
 
   grab(event) {
+    if (this.held || this.drag || !event.isPrimary || event.button !== 0 || event.defaultPrevented)
+      return
     const handle = event.target.closest?.(HANDLE)
-    if (!handle || this.held || this.drag || !event.isPrimary || event.button !== 0) return
-    if (!this.handles.includes(handle)) return
-    // No text selection, and no focus ring on the handle from a press.
-    event.preventDefault()
-    try {
-      handle.setPointerCapture(event.pointerId)
-    } catch {
-      // A pointer the browser no longer tracks has nothing to capture; the drag goes on without.
+    if (handle) {
+      if (!this.handles.includes(handle)) return
+      // No text selection, and no focus ring on the handle from a press.
+      event.preventDefault()
+      this.arm(event, handle.closest(ITEM), handle)
+    } else if (this.dragValue === "row") {
+      const item = this.rowOf(event.target)
+      if (!item || item.hasAttribute("data-fixed") || event.target.closest(FIELD)) return
+      this.arm(event, item, null)
     }
-    const item = handle.closest(ITEM)
+  }
+
+  // The row of this list a press landed in, not one of a list inside it.
+  rowOf(target) {
+    const item = target.closest?.(ITEM)
+    const owner = target.closest?.('[data-controller~="lc-reorder"]')
+    return item && owner === this.element && this.itemTargets.includes(item) ? item : null
+  }
+
+  // A press that may become a drag. handle: the handle pressed, which drags at once; none, a press
+  // in the row, which waits to see whether it is a click, a scroll or a drag.
+  arm(event, item, handle) {
+    const touch = event.pointerType === "touch"
+    if (handle) this.capture(handle, event.pointerId)
     this.drag = {
       handle,
       item,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      slop: handle ? SLOP : ROW_SLOP,
+      // A finger on the row waits for the long press; one on the handle drags as it moves.
+      hold: !handle && touch,
       started: false,
     }
+    const drag = this.drag
     this.onMove = (moved) => this.follow(moved)
     this.onUp = (up) => this.finish(up)
-    this.onCancel = () => this.abandon()
+    this.onCancel = (cancelled) => {
+      if (cancelled.pointerId === drag.pointerId) this.abandon()
+    }
     this.onEscape = (pressed) => {
       if (pressed.key !== "Escape") return
       pressed.preventDefault()
       pressed.stopPropagation()
       this.abandon()
     }
-    handle.addEventListener("pointermove", this.onMove)
-    handle.addEventListener("pointerup", this.onUp)
-    handle.addEventListener("pointercancel", this.onCancel)
+    // The browser's own drag of a link, and a long press's menu, are not the row's.
+    this.onNative = (native) => native.preventDefault()
+    // Once lifted, a finger's move is the row's: scrolling can't be taken back after it starts, so
+    // this is cancelled from the first move.
+    this.onTouchMove = (moved) => drag.started && moved.cancelable && moved.preventDefault()
+    window.addEventListener("pointermove", this.onMove)
+    window.addEventListener("pointerup", this.onUp)
+    window.addEventListener("pointercancel", this.onCancel)
     window.addEventListener("keydown", this.onEscape, true)
+    if (!handle) {
+      window.addEventListener("dragstart", this.onNative, true)
+      window.addEventListener("contextmenu", this.onNative, true)
+      window.addEventListener("touchmove", this.onTouchMove, { passive: false })
+    }
+    if (drag.hold) drag.timer = setTimeout(() => this.lift(), HOLD)
+  }
+
+  capture(element, pointerId) {
+    try {
+      element.setPointerCapture(pointerId)
+    } catch {
+      // A pointer the browser no longer tracks has nothing to capture; the drag goes on without.
+    }
+  }
+
+  // The long press has held: the row comes up under the finger where it rests.
+  lift() {
+    const drag = this.drag
+    if (!drag || drag.started) return
+    drag.timer = null
+    drag.startX = drag.x
+    drag.startY = drag.y
+    this.across ? this.beginAcross() : this.begin()
+    this.render()
+    navigator.vibrate?.(10)
   }
 
   follow(event) {
     const drag = this.drag
     if (!drag || event.pointerId !== drag.pointerId) return
-    if (!drag.started) {
-      const moved = Math.max(
-        Math.abs(event.clientY - drag.startY),
-        this.across ? Math.abs(event.clientX - drag.startX) : 0,
-      )
-      if (moved < SLOP) return
-      if (this.across) this.beginAcross()
-      else this.begin()
-    }
     drag.x = event.clientX
     drag.y = event.clientY
+    if (!drag.started) {
+      const [dx, dy] = [
+        Math.abs(event.clientX - drag.startX),
+        Math.abs(event.clientY - drag.startY),
+      ]
+      // A finger that moves before the long press is scrolling the page.
+      if (drag.hold) return Math.max(dx, dy) > TOLERANCE ? this.stopDrag() : undefined
+      if (Math.max(dy, this.across ? dx : 0) < drag.slop) return
+      this.capture(drag.item, drag.pointerId)
+      this.across ? this.beginAcross() : this.begin()
+    }
     this.render()
   }
 
@@ -345,6 +417,7 @@ export default class extends Controller {
     const drag = this.drag
     if (!drag || event.pointerId !== drag.pointerId) return
     if (!drag.started) return this.stopDrag()
+    if (!drag.handle) swallowNextClick()
     // A frame not yet run holds the pointer's last moves: the row lands where they put it. Writes
     // only, like the frame's.
     if (drag.frame) {
@@ -380,10 +453,14 @@ export default class extends Controller {
     if (!drag) return
     this.drag = null
     cancelAnimationFrame(drag.frame)
-    drag.handle.removeEventListener("pointermove", this.onMove)
-    drag.handle.removeEventListener("pointerup", this.onUp)
-    drag.handle.removeEventListener("pointercancel", this.onCancel)
+    clearTimeout(drag.timer)
+    window.removeEventListener("pointermove", this.onMove)
+    window.removeEventListener("pointerup", this.onUp)
+    window.removeEventListener("pointercancel", this.onCancel)
     window.removeEventListener("keydown", this.onEscape, true)
+    window.removeEventListener("dragstart", this.onNative, true)
+    window.removeEventListener("contextmenu", this.onNative, true)
+    window.removeEventListener("touchmove", this.onTouchMove)
     if (!drag.started) return
     this.element.removeAttribute("data-dragging")
     drag.item.removeAttribute("data-grabbed")

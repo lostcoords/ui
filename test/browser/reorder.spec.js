@@ -7,6 +7,9 @@ const queue = (page) => page.locator("#example-1 .lc-reorder")
 const order = (list) =>
   list.locator("input[type=hidden]").evaluateAll((inputs) => inputs.map((input) => input.value))
 const handle = (list, name) => list.getByRole("button", { name: `Move ${name}` })
+// The list in the middle of the viewport: near its edge a drag scrolls the page, and a pointer
+// outside it goes nowhere in some engines.
+const inView = (list) => list.evaluate((root) => root.scrollIntoView({ block: "center" }))
 const status = (list) => list.locator("[role=status]")
 
 // Presses the handle, moves the pointer to y in steps and lets go.
@@ -18,6 +21,8 @@ async function dragTo(page, from, y, { hold } = {}) {
   await page.mouse.move(x, y, { steps: 12 })
   await hold?.()
   await page.mouse.up()
+  // The dropped row slides into its place; the next press waits for it to rest.
+  await expect(page.locator("[data-dropping]")).toHaveCount(0)
 }
 
 test.describe("reorder from the keyboard", () => {
@@ -56,6 +61,30 @@ test.describe("reorder from the keyboard", () => {
     })
     expect(await order(list)).toEqual(["2", "3", "1", "4"])
     await expect(list.locator("[data-grabbed]")).toHaveCount(0)
+  })
+
+  test("a held second row moves to the top with ArrowUp or Home, and to the bottom with ArrowDown", async ({
+    page,
+  }) => {
+    const list = members(page)
+    await handle(list, "Ben Ortiz").focus()
+    await page.keyboard.press("Space")
+    await page.keyboard.press("ArrowUp")
+    await page.keyboard.press("Space")
+    expect(await order(list)).toEqual(["2", "1", "3", "4"])
+
+    await handle(list, "Chiara Rossi").focus()
+    await page.keyboard.press("Space")
+    await page.keyboard.press("Home")
+    await page.keyboard.press("Space")
+    expect(await order(list)).toEqual(["3", "2", "1", "4"])
+
+    await handle(list, "Dmitri Volkov").focus()
+    await page.keyboard.press("Space")
+    await page.keyboard.press("ArrowUp")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Space")
+    expect(await order(list)).toEqual(["3", "2", "1", "4"])
   })
 
   test("End moves a held row to the bottom, and Escape puts it back", async ({ page }) => {
@@ -123,6 +152,7 @@ test.describe("reorder from the keyboard", () => {
 test.describe("reorder with a pointer", () => {
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/reorder")
+    await inView(members(page))
   })
 
   test("a row dragged by its handle past others lands where it is let go", async ({ page }) => {
@@ -132,6 +162,58 @@ test.describe("reorder with a pointer", () => {
     expect(await order(list)).toEqual(["2", "3", "1", "4"])
     await expect(status(list)).toHaveText("Aiko Tanaka dropped at position 3 of 4.")
     await expect(list).not.toHaveAttribute("data-dragging")
+  })
+
+  test("the second row dragged to the top lands first, and the next to last lands last", async ({
+    page,
+  }) => {
+    const list = members(page)
+    const items = list.locator("[data-slot=reorder-item]")
+    const top = await items.first().boundingBox()
+    await dragTo(page, handle(list, "Ben Ortiz"), top.y + 3)
+    expect(await order(list)).toEqual(["2", "1", "3", "4"])
+
+    const bottom = await items.last().boundingBox()
+    await dragTo(page, handle(list, "Ben Ortiz"), bottom.y + bottom.height - 3)
+    expect(await order(list)).toEqual(["1", "3", "4", "2"])
+
+    // Past either end of the list is the end.
+    await dragTo(page, handle(list, "Dmitri Volkov"), top.y - 60)
+    expect(await order(list)).toEqual(["4", "1", "3", "2"])
+  })
+
+  test("a lifted row has all four corners round, and the group's corners go to the row that ends first", async ({
+    page,
+  }) => {
+    const list = members(page)
+    const items = list.locator("[data-slot=reorder-item]")
+    const radius = (item) =>
+      item.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.borderTopLeftRadius,
+          style.borderTopRightRadius,
+          style.borderBottomLeftRadius,
+          style.borderBottomRightRadius,
+        ]
+      })
+    const top = await items.first().boundingBox()
+    const box = await handle(list, "Aiko Tanaka").boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2, box.y + 30, { steps: 5 })
+    await expect(items.first()).toHaveAttribute("data-grabbed", "")
+    const group = await list
+      .locator("[data-slot=reorder-list]")
+      .evaluate((ul) => getComputedStyle(ul).borderTopLeftRadius)
+    await expect.poll(() => radius(items.first())).toEqual([group, group, group, group])
+    const lifted = await radius(items.first())
+    await page.mouse.move(box.x + box.width / 2, top.y + top.height * 1.6, { steps: 8 })
+    await page.mouse.up()
+    expect(await order(list)).toEqual(["2", "1", "3", "4"])
+    await expect.poll(async () => (await radius(items.first()))[0]).toBe(lifted[0])
+    expect((await radius(items.first()))[2]).toBe("0px")
+    expect((await radius(items.nth(1)))[0]).toBe("0px")
   })
 
   test("a press without a drag moves nothing", async ({ page }) => {
@@ -174,28 +256,168 @@ test.describe("reorder by touch", () => {
   )
   test.use({ hasTouch: true })
 
+  // Touches through the DevTools protocol: moves from the point where the finger went down to
+  // each y in turn, then lifts.
+  async function finger(page, x, y) {
+    const client = await page.context().newCDPSession(page)
+    const touch = (type, at) =>
+      client.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x, y: Math.round(at) }],
+      })
+    return {
+      down: () => touch("touchStart", y),
+      move: async (to, steps = 10) => {
+        for (let step = 1; step <= steps; step++)
+          await touch("touchMove", y + ((to - y) * step) / steps)
+        y = to
+      },
+      up: () => touch("touchEnd", y),
+    }
+  }
+
   test("a finger on the handle drags the row and doesn't scroll the page", async ({ page }) => {
     await visit(page, "components/reorder")
     const list = members(page)
+    await inView(list)
     const from = await handle(list, "Aiko Tanaka").boundingBox()
     const target = await list.locator("[data-slot=reorder-item]").nth(1).boundingBox()
-    const x = from.x + from.width / 2
     const scrollY = await page.evaluate(() => window.scrollY)
-    const client = await page.context().newCDPSession(page)
-    const touch = (type, y) =>
-      client.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: type === "touchEnd" ? [] : [{ x, y: Math.round(y) }],
-      })
-    await touch("touchStart", from.y + from.height / 2)
-    for (let step = 1; step <= 10; step++)
-      await touch(
-        "touchMove",
-        from.y + from.height / 2 + ((target.y + target.height * 0.8 - from.y) * step) / 10,
-      )
-    await touch("touchEnd")
+    const touch = await finger(page, from.x + from.width / 2, from.y + from.height / 2)
+    await touch.down()
+    await touch.move(target.y + target.height * 0.8)
+    await touch.up()
     await expect.poll(() => order(list)).toEqual(["2", "1", "3", "4"])
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
+  })
+
+  test("a finger on the handle moves the second row to the top and the next to last to the bottom", async ({
+    page,
+  }) => {
+    await visit(page, "components/reorder")
+    const list = members(page)
+    await inView(list)
+    const items = list.locator("[data-slot=reorder-item]")
+    const [top, bottom] = [await items.first().boundingBox(), await items.last().boundingBox()]
+    const grip = await handle(list, "Ben Ortiz").boundingBox()
+    const touch = await finger(page, grip.x + grip.width / 2, grip.y + grip.height / 2)
+    await touch.down()
+    await touch.move(top.y + 3)
+    await touch.up()
+    await expect.poll(() => order(list)).toEqual(["2", "1", "3", "4"])
+
+    const again = await handle(list, "Ben Ortiz").boundingBox()
+    const second = await finger(page, again.x + again.width / 2, again.y + again.height / 2)
+    await second.down()
+    await second.move(bottom.y + bottom.height - 3)
+    await second.up()
+    await expect.poll(() => order(list)).toEqual(["1", "3", "4", "2"])
+  })
+})
+
+// The bookmarks example (#example-4): drag: :row, each row with a link.
+test.describe("reorder by the whole row", () => {
+  const bookmarks = (page) => page.locator("#example-4 .lc-reorder")
+  const row = (list, name) => list.locator("[data-slot=reorder-item]", { hasText: name })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/reorder")
+    await bookmarks(page).scrollIntoViewIfNeeded()
+  })
+
+  test("a mouse drags a row by its title, and a press on its link is still a click", async ({
+    page,
+  }) => {
+    const list = bookmarks(page)
+    const [from, to] = [
+      await row(list, "Release notes").locator("[data-slot=list-item-title]").boundingBox(),
+      await row(list, "Roadmap").boundingBox(),
+    ]
+    await page.mouse.move(from.x + 4, from.y + from.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(from.x + 4, to.y + to.height * 0.75, { steps: 12 })
+    await page.mouse.up()
+    expect(await order(list)).toEqual(["2", "3", "1"])
+
+    const link = await row(list, "Roadmap").getByRole("link", { name: "Open" }).boundingBox()
+    await page.mouse.move(link.x + 3, link.y + link.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(link.x + 3, link.y - 60, { steps: 8 })
+    await page.mouse.up()
+    expect(await order(list)).toEqual(["3", "2", "1"])
+    await expect(page).toHaveURL(/components\/reorder/)
+  })
+
+  test("a click on a link in a row follows it and moves nothing", async ({ page }) => {
+    const list = bookmarks(page)
+    await row(list, "Release notes").getByRole("link", { name: "Open" }).click()
+    await expect(page).toHaveURL(/\/docs/)
+  })
+
+  test("a press in a field is the field's own", async ({ page }) => {
+    const list = bookmarks(page)
+    await list.evaluate((root) => {
+      const field = Object.assign(document.createElement("input"), { value: "note" })
+      root.querySelector("[data-slot=reorder-item]").append(field)
+    })
+    const field = await list.locator("input[type=text], input:not([type])").first().boundingBox()
+    await page.mouse.move(field.x + 5, field.y + field.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(field.x + 5, field.y + 90, { steps: 8 })
+    await page.mouse.up()
+    expect(await order(list)).toEqual(["1", "2", "3"])
+  })
+
+  test.describe("by touch", () => {
+    test.skip(
+      ({ browserName }) => browserName !== "chromium",
+      "touch input through the DevTools protocol",
+    )
+    test.use({ hasTouch: true })
+
+    // A finger on a row's title: down, then each step of the way to y, then up. between runs once
+    // the finger is down, before it moves.
+    async function press(page, row, { to, between = async () => {} }) {
+      const from = await row.locator("[data-slot=list-item-title]").boundingBox()
+      const client = await page.context().newCDPSession(page)
+      const x = from.x + 6
+      const y = from.y + from.height / 2
+      const touch = (type, at) =>
+        client.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: type === "touchEnd" ? [] : [{ x, y: Math.round(at) }],
+        })
+      await touch("touchStart", y)
+      await between()
+      for (let step = 1; step <= 10; step++) await touch("touchMove", y + ((to - y) * step) / 10)
+      await touch("touchEnd", to)
+    }
+
+    test("a long press lifts the row and moves it, without scrolling the page", async ({
+      page,
+    }) => {
+      const list = bookmarks(page)
+      const top = await row(list, "Release notes").boundingBox()
+      const scrollY = await page.evaluate(() => window.scrollY)
+      await press(page, row(list, "Roadmap"), {
+        to: top.y + 3,
+        between: () => expect(row(list, "Roadmap")).toHaveAttribute("data-grabbed", ""),
+      })
+      await expect.poll(() => order(list)).toEqual(["3", "1", "2"])
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
+    })
+
+    test("a finger that moves at once is scrolling: the row never lifts", async ({ page }) => {
+      const list = bookmarks(page)
+      const roadmap = row(list, "Roadmap")
+      await page.clock.install()
+      const from = await roadmap.boundingBox()
+      await press(page, roadmap, { to: from.y - 120 })
+      // Past the long press's time, with the finger up.
+      await page.clock.runFor(1000)
+      await expect(roadmap).not.toHaveAttribute("data-grabbed")
+      expect(await order(list)).toEqual(["1", "2", "3"])
+    })
   })
 })
 
