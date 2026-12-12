@@ -58,7 +58,7 @@ module Lostcoords::Ui
     Pattern = Data.define(:slug, :title) do
       def url = "https://www.w3.org/WAI/ARIA/apg/patterns/#{slug}/"
     end
-    KINDS = %i[classes utilities variants slots variables attributes controllers events].freeze
+    KINDS = %i[classes utilities variants slots variables attributes controllers events ids].freeze
 
     def self.all = @all ||= []
 

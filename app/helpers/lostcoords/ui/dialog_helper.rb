@@ -44,7 +44,7 @@ module Lostcoords::Ui
 
   module ConfirmDialog
     extend Component
-    component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message]
+    component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message], ids: %w[lc-confirm]
     element :dialog
     pattern "alertdialog", "Alert dialog"
     key "Escape", "Cancels"

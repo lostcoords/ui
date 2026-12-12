@@ -302,7 +302,7 @@ test.describe("hotkeys", () => {
     await expect(bold(page)).toBeFocused()
   })
 
-  test("? in a field is typed, and a button with data-lc-hotkeys-open opens the list", async ({
+  test("? in a field is typed, and a button with data-lc-dialog-open='lc-hotkeys' opens the list, filled", async ({
     page,
   }) => {
     const field = page.getByRole("textbox", { name: "Message" })
@@ -313,6 +313,7 @@ test.describe("hotkeys", () => {
 
     await page.getByRole("button", { name: "Keyboard shortcuts" }).click()
     await expect(dialog(page)).toBeVisible()
+    await expect(dialog(page).getByText("Bold")).toBeVisible()
     await settled(page)
     await dialog(page).getByRole("button", { name: "Close Keyboard shortcuts" }).click()
     await expect(dialog(page)).toBeHidden()

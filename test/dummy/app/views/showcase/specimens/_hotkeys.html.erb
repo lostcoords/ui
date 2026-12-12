@@ -1,4 +1,4 @@
-<%# In the layout, once: ? opens it, listing the shortcuts a person can use now. A button of yours opens it with data-lc-hotkeys-open. %>
+<%# In the layout, once: ? opens it, listing the shortcuts a person can use now. A button of yours opens it with data-lc-dialog-open="lc-hotkeys", its fixed id. %>
 <%= lc_hotkeys_dialog %>
 
 <div class="flex flex-wrap items-center gap-content">
@@ -10,5 +10,5 @@
     <%= lc_link "Inbox", "#inbox", data: { lc_hotkey: "g i" } %>
     <%= lc_link "Archive", "#archive", data: { lc_hotkey: "g a" } %>
   <% end %>
-  <%= lc_button "Keyboard shortcuts", variant: :secondary, aria: { haspopup: "dialog", keyshortcuts: "?" }, data: { lc_hotkeys_open: true } %>
+  <%= lc_button "Keyboard shortcuts", variant: :secondary, aria: { haspopup: "dialog", controls: "lc-hotkeys", keyshortcuts: "?" }, data: { lc_dialog_open: "lc-hotkeys" } %>
 </div>

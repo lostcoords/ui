@@ -22,7 +22,7 @@ module Lostcoords::Ui
     test "every class Ruby and JavaScript emit has a rule" do
       sources = Dir[Engine.root.join("{app/helpers,app/views,lib,app/javascript}/**/*.{rb,erb,js}")].map { |path| Source.code(File.read(path)) }.join("\n")
       emitted = sources.scan(/(?<![\w-])(lc-[a-z][a-z0-9-]*[a-z0-9])(?![\w#:(-])/).flatten.uniq
-      emitted -= Contract.controllers + Contract.slots + Contract.events.map { |event| event.split(":").first } + %w[lc-confirm lc-hotkeys lc-search lc-toast-live-polite lc-toast-live-assertive lc-catalog-picker lc-visual-diff]
+      emitted -= Contract.controllers + Contract.slots + Contract.events.map { |event| event.split(":").first } + Contract.ids + %w[lc-search lc-toast-live-polite lc-toast-live-assertive lc-catalog-picker lc-visual-diff]
       unstyled = emitted.reject { |name| (Contract.classes + Contract.utilities).any? { |known| known == name || known.start_with?("#{name}--") } }
 
       assert_equal [], unstyled.sort
@@ -86,6 +86,9 @@ module Lostcoords::Ui
         found = (css + javascript + ruby).scan(/(?<![\w-])(data-lc-[a-z][\w-]*[\w])/).flatten + ruby.scan(/(?<![\w"])(lc_[a-z_]+): /).flatten.map { |name| "data-#{name.tr('_', '-')}" } + dataset
         found.uniq.reject { |name| Contract.wiring?(name) }.sort
       end
+
+      # The fixed ids of the dialogs the kit renders once, which its Ruby and JavaScript name as ID.
+      def ids = (ruby + javascript).scan(/\b[A-Z_]*ID = "(lc-[a-z][\w-]*)"/).flatten.uniq.sort
 
       def controllers = controller_files.map { |path| File.basename(path, "_controller.js").tr("_", "-") }.sort
 

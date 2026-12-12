@@ -7,7 +7,7 @@ module Lostcoords::Ui
       dialog = html.element_children.sole
       assert_equal "lc-hotkeys", dialog["id"]
 
-      assert dialog, "the dialog alone, which ? and data-lc-hotkeys-open open"
+      assert dialog, "the dialog alone, which ? and data-lc-dialog-open=\"lc-hotkeys\" open"
       assert_nil dialog["open"]
       assert_equal "Keyboard shortcuts", dialog.at_css("#lc-hotkeys-title").text
       assert_equal "lc-hotkeys-title", dialog["aria-labelledby"]

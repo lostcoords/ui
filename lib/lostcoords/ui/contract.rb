@@ -2,7 +2,8 @@ require "json"
 
 module Lostcoords::Ui
   # What an app may hook into from its own markup, CSS and JavaScript: the kit's classes and
-  # utilities, part slots, --lc-* variables, data-lc-* attributes, controllers and events, and the
+  # utilities, part slots, --lc-* variables, data-lc-* attributes, controllers and events, the fixed
+  # ids of the dialogs it renders once (data-lc-dialog-open="lc-hotkeys"), and the
   # JavaScript modules it may import. It is the surface every component declares
   # (Lostcoords::Ui::Component), which a test holds to the names the source uses, and the docs
   # publish it at /contract.json. An app checks itself against it with assert_lc_contract
@@ -78,7 +79,7 @@ module Lostcoords::Ui
     # assert_lc_views read it.
     def unpublished(root:, allow: [])
       root = root.to_s
-      known = to_h.values_at(:classes, :utilities, :variants, :controllers, :variables, :attributes, :events).flatten.to_set + allow
+      known = to_h.values_at(:classes, :utilities, :variants, :controllers, :variables, :attributes, :events, :ids).flatten.to_set + allow
       Dir[File.join(root, APP_SOURCES)].reject { |path| path.include?("/assets/builds/") }.sort.flat_map do |path|
         # In a stylesheet a colon starts a pseudo-class; elsewhere it may name an event.
         event = path.end_with?(".css") ? "" : "(?::[a-z]+(?:-[a-z]+)*)?"

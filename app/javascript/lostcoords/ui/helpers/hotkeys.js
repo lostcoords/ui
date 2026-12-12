@@ -108,7 +108,7 @@ export function delegateHotkeys() {
   if (delegated) return
   delegated = true
   document.addEventListener("keydown", pressed)
-  document.addEventListener("click", clicked)
+  document.addEventListener("click", clicked, true)
   labelWithin(document.documentElement)
   new MutationObserver(relabel).observe(document.documentElement, {
     childList: true,
@@ -221,8 +221,8 @@ function fill(dialog, groups) {
 }
 
 // Opens lc_hotkeys_dialog, listing the shortcuts a person can use now, grouped by the
-// data-lc-hotkey-group of each or of an element around it. ? opens it while there are shortcuts, and
-// a button with data-lc-hotkeys-open opens it. Returns whether it opened.
+// data-lc-hotkey-group of each or of an element around it. ? opens it while there are shortcuts.
+// Returns whether it opened.
 export function showHotkeys({ unlessEmpty = false } = {}) {
   const dialog = document.getElementById(DIALOG_ID)
   if (!dialog || isDialogOpen(dialog)) return false
@@ -234,7 +234,13 @@ export function showHotkeys({ unlessEmpty = false } = {}) {
   return true
 }
 
+// A button with data-lc-dialog-open="lc-hotkeys" opens the dialog as it opens any other
+// (helpers/dialog_openers); this fills it first with what can be pressed behind it, in the capture
+// phase, so before the document's click listeners whichever of them started first.
 function clicked(event) {
-  if (event.defaultPrevented || !event.target.closest?.("[data-lc-hotkeys-open]")) return
-  if (showHotkeys()) event.preventDefault()
+  if (event.defaultPrevented) return
+  const opener = event.target.closest?.(`[data-lc-dialog-open="${DIALOG_ID}"]`)
+  const dialog = document.getElementById(DIALOG_ID)
+  if (!opener || !dialog || isDialogOpen(dialog) || isDisabled(opener)) return
+  fill(dialog, shortcutGroups(topModalElement(), dialog))
 }
