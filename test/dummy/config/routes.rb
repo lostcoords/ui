@@ -20,6 +20,7 @@ Rails.application.routes.draw do
   get "turbo", to: "home#turbo"
   get "testing", to: "home#testing"
   get "motion", to: "home#motion", as: :motion
+  get "errors", to: "home#errors", as: :errors
   get "browser-support", to: "home#browser_support", as: :browser_support
   get "tokens", to: redirect("/theming", status: 301)
   get "emoji-catalog", to: "home#emoji_catalog"

@@ -94,7 +94,7 @@ The controller needs nothing new. Redirect after a save: when Turbo reports the 
 
 ## Saving as it changes
 
-`auto_submit: true` submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (`auto_submit: 500` waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the [Requests guide](https://ui.lostcoords.com/requests#failures)) and the form carries `data-lc-pending` while it saves, which the `in-lc-pending:` variant can show.
+`auto_submit: true` submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (`auto_submit: 500` waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the [Errors guide](https://ui.lostcoords.com/errors#failures)) and the form carries `data-lc-pending` while it saves, which the `in-lc-pending:` variant can show.
 
 ```erb
 <%# app/views/settings/show.html.erb %>

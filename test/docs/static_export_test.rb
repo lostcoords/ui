@@ -9,7 +9,8 @@ class StaticExportTest < ActiveSupport::TestCase
   # Modules no docs page loads, each with the reason.
   # Modules no docs page loads, with why.
   UNPRELOADED_MODULES = {
-    "lostcoords/ui/helpers/autofocus" => "focus_on_load: would take focus from the docs page that showed it"
+    "lostcoords/ui/helpers/autofocus" => "focus_on_load: would take focus from the docs page that showed it",
+    "lostcoords/ui/helpers/stream_sync" => "the docs have no Action Cable server, so no page renders a stream source"
   }.freeze
 
   test "the docs export is complete and repeatable" do
@@ -28,7 +29,7 @@ class StaticExportTest < ActiveSupport::TestCase
       # The examples' own pages: a lazy frame's, a polled frame's, the modal frame's dialog, the
       # items a menu loads and each page of the infinite list.
       examples = 4 + DocsChangelog.pages.count
-      assert_equal Showcase.sections.size + 15 + FixturesController::PAGES.size + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
+      assert_equal Showcase.sections.size + 16 + FixturesController::PAGES.size + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
       # The old tokens page is a redirect, not a copy of the theming guide.
       assert_includes directory.join("_redirects").read, "/tokens /theming 301"
       # The stress pages are for the performance spec, not for readers.

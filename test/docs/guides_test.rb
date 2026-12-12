@@ -5,7 +5,7 @@ require "rake"
 # The Fast pages, Motion, Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
 # runs against the kit. A view sample renders with stand-ins for the app's models and routes.
 class GuidesTest < ActionDispatch::IntegrationTest
-  GUIDES = { "/fast-pages" => "Fast pages", "/motion" => "Motion", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo and Stimulus", "/testing" => "Testing your app" }.freeze
+  GUIDES = { "/fast-pages" => "Fast pages", "/motion" => "Motion", "/errors" => "Errors", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo and Stimulus", "/testing" => "Testing your app" }.freeze
 
   # The app's models, as each sample uses them.
   def self.model(name, *attributes, &block)
@@ -142,6 +142,16 @@ class GuidesTest < ActionDispatch::IntegrationTest
     end
     get "/motion"
     DocsMotion::SOURCES.each_value { |_, url| assert_select "a[href=?]", url }
+  end
+
+  test "the errors guide's code parses, and it links each source" do
+    [ DocsErrors::CONTROLLER, DocsErrors::ERROR_PAGES, DocsErrors::IDEMPOTENT ].each do |ruby|
+      assert RubyVM::InstructionSequence.compile(ruby), "does not parse: #{ruby[0, 60]}"
+    end
+    assert_select_in sample(DocsErrors::STREAM_STATE), "p.in-data-lc-stream-disconnected\\:block"
+    get "/errors"
+    DocsErrors::SOURCES.each_value { |_, url| assert_select "a[href=?]", url }
+    assert_select "[id=failures]"
   end
 
   test "the page budgets exist as the fast pages guide names them" do

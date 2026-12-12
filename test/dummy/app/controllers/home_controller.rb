@@ -51,6 +51,10 @@ class HomeController < ApplicationController
     @sections = Showcase.sections
   end
 
+  def errors
+    @sections = Showcase.sections
+  end
+
   def motion
     @sections = Showcase.sections
   end

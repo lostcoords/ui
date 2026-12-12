@@ -296,6 +296,11 @@ found. A breaking release: each renamed option raises with its replacement.
   does), and live validation and the background prefetches stay silent.
 - `lc_search`'s opening and closing animation read `--lc-duration-sheet`, `--lc-duration-exit-sm` and the ease tokens,
   so `html[data-motion="none"]` and an app's retuned tokens reach them (the close fade was 160 ms, now 120 ms).
+- A new Errors guide (`/errors`, `doc/guides/errors.md`, in llms.txt and search): what to answer by status, timeouts, expired
+  sessions, `lc_rate_limited`, offline and Retry, save once, streams, error pages, telemetry (forwarding `lc-request:failed`),
+  what the kit doesn't do and a comparison with SWR, TanStack Query and htmx, each rule with its source. The Requests guide's
+  failure, offline, Retry and save-once sections moved there (`/requests#failures`, `#offline`, `#retry` and `#idempotency` are
+  now `/errors#failures`, `#retry` and `#idempotency`). The AGENTS block gains a line: a write never retries by itself.
 
 ## 0.24.0
 

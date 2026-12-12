@@ -1,0 +1,164 @@
+<% src = ->(key, label) { lc_link(label, DocsErrors::SOURCES.fetch(key).last) } %>
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "What to answer", "#answer" %>
+  <%= toc.link "When a request fails", "#failures" %>
+  <%= toc.link "Timeouts", "#timeouts" %>
+  <%= toc.link "Expired sessions", "#sessions" %>
+  <%= toc.link "Too many requests", "#rate-limits" %>
+  <%= toc.link "Offline and Retry", "#retry" %>
+  <%= toc.link "Save once", "#idempotency" %>
+  <%= toc.link "Streams", "#streams" %>
+  <%= toc.link "Error pages", "#pages" %>
+  <%= toc.link "Telemetry", "#telemetry" %>
+  <%= toc.link "What the kit doesn't do", "#limits" %>
+  <%= toc.link "Compared with other libraries", "#compared" %>
+  <%= toc.link "Sources", "#sources" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Errors", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      What goes wrong between a person and your server, what your app answers, and what the kit does about it, each rule with its reason and its source. The kit keeps the screen and what was typed, says what happened once, and offers the one next step that can work. It never sends a write again by itself, and each failure has one documented path. Pending states, optimistic updates and Undo are in the <%= lc_link "Requests guide", requests_path %>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "What to answer", id: "answer", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "422 with the form, for what the person can fix" do %>Render the form again with its errors and status 422. Turbo renders it, with what was typed; the kit leaves it alone (<%= src.(:turbo_forms, "Turbo") %>, <%= src.(:semantics, "RFC 9110") %>). Redirect after a success with 303.<% end %>
+      <%= list.item "409 for a stale edit, and show what changed" do %>Use 409 when the record changed since the person opened it (an optimistic lock): render the form again with the other person's values and a line that says so. A 409 is the app's own answer, so Turbo renders it. The kit retries a 409 only when it says <code>Lc-Failure: processing</code>, which <code>saves_once</code> sends for a key whose first request is still running.<% end %>
+      <%= list.item "413 from the proxy is reported, never rendered" do %>The proxy answers before your app sees the request, with a page that isn't yours (kamal-proxy's default limit applies, <%= src.(:kamal_proxy, "kamal-proxy") %>). The kit keeps the form and says it is too large to send, without Retry, since the same body would be refused again. Check size in the browser first (<code>max_bytes:</code> on a file field).<% end %>
+      <%= list.item "429 with Retry-After, through lc_rate_limited" do %>Say how long to wait (<%= src.(:retry_after, "RFC 9110") %>). The toast shows the time and offers Retry once it has passed; polled frames wait at least that long. The kit reads delay-seconds and HTTP dates, kept between 1 s and 10 min. The draft RateLimit headers are not read: their syntax is still changing.<% end %>
+      <%= list.item "503 for maintenance, with Retry-After" do %>kamal-proxy's paused service or a read-only release. With Retry-After the kit reports <code>unavailable</code>: the toast says how long and offers Retry then. Without it a 503 is a server failure, as any 5xx.<% end %>
+      <%= list.item "Sign-in: redirect, don't answer 401 or 403 to a page" do %>A frame or form whose answer redirects to the sign-in page becomes a visit to it. A 401 or 403 with no page of yours is reported as an expired session, with Reload.<% end %>
+      <%= list.item "5xx: let it be" do %>Don't catch a failure to render a friendly page into a form's answer. The kit keeps the screen and shows the server toast with Retry; the error page is for a visit.<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Which the kit reports and which Turbo renders: an answer below 500 that is a page of yours (it holds the layout's toast region) is Turbo's. One that isn't (<code>public/422.html</code>, a proxy's 413 or 408, an empty body) is reported and the form or frame stays as it was; a visit's is Turbo's, since it has nothing typed. A 5xx, no answer and a timeout are always reported.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::CONTROLLER, language: :ruby, id: "errors-controller", label: "The answers in a controller" %>
+  <% end %>
+
+  <%= lc_section title: "When a request fails", id: "failures", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A form, frame or visit whose request ends in a 5xx, no answer, a timeout or an answer that isn't your page leaves the screen as it was, with what the person typed. The region (<code>lc_toast_region requests: true</code>, rendered once in the layout) shows one toast with Retry. Left to Turbo, a 5xx replaces the page with the server's error page, and a visit with no answer reloads it.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry, retryAfter, form }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code>, <code>"timeout"</code>, <code>"session"</code>, <code>"too_large"</code>, <code>"throttled"</code>, <code>"unavailable"</code> or <code>"page"</code> (a frame's answer without the frame, which the kit visits, with no toast; <code>preventDefault()</code> keeps the visit away). <code>status</code> is <code>null</code> when there was no answer, <code>retryAfter</code> is the seconds the server asked to wait, and <code>form</code> is the form whose submission failed, or <code>null</code> for a frame or a visit. A form that has left the page can't dispatch the event, so the document does. Call <code>preventDefault()</code> to show the failure your own way.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::FAILED, language: :javascript, id: "errors-failed", label: "A failure shown in place" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A request your own script sends with <code>fetch</code> can fail the same way: <code>reportRequestFailure</code> dispatches the event from the element you name and shows the toast, with Retry when you pass a <code>retry</code> function. <code>showRevertedToast()</code>, from the same module, shows the toast an optimistic form shows when the server refuses a change it had already shown.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::REPORT, language: :javascript, id: "errors-report", label: "A request of your own" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit's lazy frames, infinite scroll and <code>lc_search</code> show their own failure, so they raise no toast, and they dispatch the event all the same, for your telemetry.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Timeouts", id: "timeouts", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Turbo has none, so the kit sets 40 s" do %>A request that hangs (a stalled mobile connection) leaves the form pending, with its button inert, until the browser gives up after minutes. After 40 s the kit cancels it and reports <code>kind: "timeout"</code> with Retry, under the same Idempotency-Key as the first attempt. The number sits above the proxy's: kamal-proxy answers at 30 s (<%= src.(:kamal_proxy, "kamal-proxy") %>), so a server that is only slow gets its own 504, and the client's timeout is for the request the server never answered.<% end %>
+      <%= list.item "Say it is slow at 10 s" do %>After 10 s a link, form or frame carries <code>data-lc-slow</code>, which the <code>lc-slow:</code> variant styles. Ten seconds is the limit for keeping a person's attention (<%= src.(:nng_limits, "NN/g") %>); Turbo's progress bar covers the seconds before.<% end %>
+      <%= list.item "Raise it where the work is long, and say none for uploads" do %><code>data-lc-timeout="90s"</code> on a form, link or frame (or what holds it) sets the limit, and <code>"none"</code> removes it. A form that sends a file has none by default, because fetch can't tell a slow upload from a hung answer. Raise the proxy's timeout first when you raise this one, and prefer a background job and a polled frame to a long request.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Expired sessions", id: "sessions", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Include RequestFailures in ApplicationController" do %>A tab left open overnight sends a form with an expired CSRF token, which Rails answers with a 422 that renders <code>public/422.html</code>. Turbo would show that page in place of the form and what was typed is gone. <code>Lostcoords::Ui::RequestFailures</code> answers a Turbo request with an empty 422 and <code>Lc-Failure: session</code>; the toast says the session expired and offers Reload. Without the concern the kit still recognises a 422, 401 or 403 whose page isn't yours, and keeps the form.<% end %>
+      <%= list.item "Give long forms a draft" do %><code>lc_form_with draft: true</code> keeps the values in the tab and puts them back after the reload. The toast says what comes back, and for a form without a draft it says what is lost: copy it first.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Too many requests", id: "rate-limits", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Rails' <code>rate_limit</code> answers a bare 429 and no Retry-After by default (<%= src.(:rate_limit, "Rails API") %>). <code>with: :lc_rate_limited</code> sets Retry-After to the limit's window, answers a frame or a stream request with a bare 429 (which the page reports without losing the form), and a visit with the page you name or <code>public/429.html</code>. An app that renders its own page for the form keeps doing so.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Offline and Retry", id: "retry", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      While the browser is offline, the region shows a toast that says changes can't be sent, and it goes when the connection comes back. A request that failed meanwhile shows its Retry then, once. Nothing is queued: the person decides whether to send again.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back, so Retry sends what failed. <code>event.detail.retry()</code> does the same from your own handler. A form or a frame that left the page has nothing to send again: its toast has no Retry and goes when the form does.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Save once", id: "idempotency", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Every form write carries a key" do %>A request with no answer may still have been saved, and Retry (or Save pressed again) sends it again. So each Turbo form submission that isn't a GET sends <code>Idempotency-Key: "…"</code>, a random UUID in the draft's quoted string form (<%= src.(:idempotency, "IETF draft") %>), and the form's next submission goes under the same key while nothing in it changed and the server hasn't answered below 500. <code>data-lc-idempotency="false"</code> sends none.<% end %>
+      <%= list.item "Keep the answer under the key: saves_once" do %><code>include Lostcoords::Ui::SavesOnce</code> and <code>saves_once only: :create</code>. The first request claims the key and keeps its status, Location and body; the same request again is answered with those and <code>Idempotent-Replayed: true</code> (<%= src.(:stripe, "Stripe") %>); the same key with another request is a 422; receipts expire after 24 hours, Stripe's floor. A 5xx or an error gives the key back.<% end %>
+      <%= list.item "A key still running is a 409 the kit retries once" do %>A second request while the first runs gets 409 with <code>Retry-After: 1</code> and <code>Lc-Failure: processing</code>. The kit sends the form once more under the same key after that wait. It is the only write the kit sends again by itself, because the draft allows it and nothing can have been saved twice.<% end %>
+      <%= list.item "Your own fetch uses the kit's key" do %><code>idempotencyKeyFor(scope, body)</code> returns the header's value, and <code>idempotencyKeyDone(scope)</code> forgets it once the answer is below 500.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::RECEIPTS, language: :shell, id: "errors-receipts", label: "The receipts table" %>
+    <%= render "showcase/source_code", source: DocsErrors::OWN_FETCH, language: :javascript, id: "errors-own-fetch", label: "A fetch of your own, under the form's key" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Without <code>saves_once</code>, keep the key on the record with a unique index and answer a key you have seen with the record it saved:
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::IDEMPOTENT, language: :ruby, id: "errors-idempotent", label: "A create that runs once, without the concern" %>
+  <% end %>
+
+  <%= lc_section title: "Streams", id: "streams", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "A disconnect is flagged after 3 s" do %>Action Cable reconnects by itself (<%= src.(:cable_monitor, "ConnectionMonitor") %>), but nothing replays what was broadcast while it was down. While a stream source that was connected has been down for 3 s, <code>&lt;html&gt;</code> carries <code>data-lc-stream-disconnected</code>. The kit shows nothing by default: the offline toast covers the common case.<% end %>
+      <%= list.item "One refresh when every source is back" do %>The kit calls <code>Turbo.session.refresh()</code> once. A page with <code>turbo_refreshes_with method: :morph</code> keeps its scroll and focus (<%= src.(:turbo_refreshes, "Turbo") %>). A page with an open dialog or a focused field waits for it to end.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::STREAM_STATE, id: "errors-stream-state", label: "Showing it" %>
+  <% end %>
+
+  <%= lc_section title: "Error pages", id: "pages", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "public/*.html, in the app's look, when the page is static" do %>Copy the stylesheet and the brand into <code>public/404.html</code>, <code>422.html</code> and <code>500.html</code>. They load with no database and no session, which is what a 500 needs. They hold no toast region, so the kit treats an answer that is one of them as not the app's and keeps the form.<% end %>
+      <%= list.item "exceptions_app with a controller, to use the layout" do %>Route the exceptions to a controller that renders in the layout (<%= src.(:exceptions_app, "Rails guides") %>). The page then holds the toast region, so a form that gets it is answered by the app and Turbo shows it. Right for a 404 that links around the app; keep the 500 static.<% end %>
+      <%= list.item "RFC 9457 for an API, not for a page" do %>An endpoint that answers JSON takes problem details (<%= src.(:problem, "RFC 9457") %>). The kit's requests are HTML.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::ERROR_PAGES, language: :ruby, id: "errors-pages", label: "Error pages in the layout" %>
+  <% end %>
+
+  <%= lc_section title: "Telemetry", id: "telemetry", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc-request:failed</code> is the one place an app hears about a failed request, including lazy frames, infinite scroll and <code>lc_search</code>. Forward it to your error tracker or analytics: the kind, the status and the path, never form values or the query string. Live validation and background prefetches stay silent, since nobody waits on them.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsErrors::TELEMETRY, language: :javascript, id: "errors-telemetry", label: "Forwarding every failure" %>
+  <% end %>
+
+  <%= lc_section title: "What the kit doesn't do", id: "limits", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "No automatic retry of a write" do %>A write that was sent may have been saved, and the person decides. Retry stays their choice (<%= src.(:tanstack_mutations, "TanStack mutations retry 0") %>), under the same key. The one exception is the 409 that says it is still processing.<% end %>
+      <%= list.item "Reads retry, with jitter" do %>A lazy frame or an infinite scroll page that failed with no answer, a 5xx or a timeout tries twice more, after a wait drawn between nothing and 1 s, then 2 s: full jitter, so pages that failed together don't come back together (<%= src.(:jitter, "AWS") %>, <%= src.(:retries, "AWS Builders' Library") %>). <code>lc_search</code> tries once more. A 4xx doesn't retry. Polling's backoff takes jitter too, and any of them loads again when the browser comes back online.<% end %>
+      <%= list.item "No client circuit breaker" do %>One browser sends a few requests, and the person is the breaker. The server's <code>rate_limit</code> and the proxy shed the load.<% end %>
+      <%= list.item "No revalidation on focus" do %>A Turbo page has nothing cached to revalidate, and polling and streams already keep a page fresh.<% end %>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Compared with other libraries", id: "compared", anchor: true do %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-start text-sm">
+        <thead><tr><th class="py-2 pe-4 text-start">Behaviour</th><th class="py-2 pe-4 text-start">The kit</th><th class="py-2 pe-4 text-start">SWR</th><th class="py-2 pe-4 text-start">TanStack Query</th><th class="py-2 text-start">htmx</th></tr></thead>
+        <tbody class="text-muted-foreground">
+          <tr><td class="py-1 pe-4">Reads retry</td><td class="pe-4">Twice, full jitter</td><td class="pe-4">Backoff, on by default (<%= src.(:swr, "docs") %>)</td><td class="pe-4">3, backoff (<%= src.(:tanstack_retries, "docs") %>)</td><td>No</td></tr>
+          <tr><td class="py-1 pe-4">Writes retry</td><td class="pe-4">Never, except a 409 still processing</td><td class="pe-4">No</td><td class="pe-4">0</td><td>No</td></tr>
+          <tr><td class="py-1 pe-4">Slow state, timeout</td><td class="pe-4">10 s, 40 s</td><td class="pe-4">3 s slow, no timeout</td><td class="pe-4">No timeout</td><td>Set by <code>timeout</code> (<%= src.(:htmx_events, "events") %>)</td></tr>
+          <tr><td class="py-1 pe-4">Retry-After</td><td class="pe-4">Read, shown</td><td class="pe-4">No</td><td class="pe-4">No</td><td>No</td></tr>
+          <tr><td class="py-1 pe-4">Idempotency key</td><td class="pe-4">Sent and kept</td><td class="pe-4">No</td><td class="pe-4">No</td><td>No</td></tr>
+          <tr><td class="py-1 pe-4">Refetch on reconnect</td><td class="pe-4">Reads and streams</td><td class="pe-4">Yes</td><td class="pe-4">Yes</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <%= lc_section title: "Sources", id: "sources", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Read for this guide in December 2026. Where the kit's number is not in a source (10 s, 40 s, the three tries) the line says it is the kit's choice inside what the sources give.
+    <% end %>
+    <ul class="list-disc ps-5 text-sm text-muted-foreground">
+      <% DocsErrors::SOURCES.each_value do |title, url| %>
+        <li><%= lc_link title, url %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
+<% end %>

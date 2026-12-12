@@ -2,9 +2,6 @@
   <%= toc.link "Set up", "#setup" %>
   <%= toc.link "While a request runs", "#pending" %>
   <%= toc.link "When a request fails", "#failures" %>
-  <%= toc.link "Offline", "#offline" %>
-  <%= toc.link "Retry", "#retry" %>
-  <%= toc.link "Save once", "#idempotency" %>
   <%= toc.link "Update at once, or wait", "#at-once-or-wait" %>
   <%= toc.link "Undo", "#undo" %>
   <%= toc.link "Tell screen readers", "#announce" %>
@@ -40,55 +37,7 @@
 
   <%= lc_section title: "When a request fails", id: "failures", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      A form, frame or visit whose request ends in a 5xx, or gets no answer, leaves the screen as it was, with what the person typed. The region shows one toast with Retry. Left to Turbo, a 5xx replaces the page with the server's error page, and a visit with no answer reloads it.
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A 4xx is your app's answer, such as a 422 form with errors, and Turbo renders it. The kit's lazy and polled frames show their own error, so they raise no toast.
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A 429 from a form or a frame with no page of its own, as <code>head :too_many_requests</code> or Rails' <code>rate_limit</code> answers, would show nothing. The region shows a toast that says to wait, without Retry, since sending again at once would be refused again. A 429 that renders a page, such as the form with a message, is your answer, and Turbo renders it. A visit's 429 is Turbo's.
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A Turbo frame whose answer doesn't contain the frame would show "Content missing". The kit visits the page instead when a redirect led there (a sign-in page once the session has ended) or when it is what the frame's own load found (the 404 of a record deleted meanwhile). The frame dispatches <code>lc-request:failed</code> with <code>kind: "page"</code> first, and <code>preventDefault()</code> keeps the visit away for your own handling; it shows no toast. A page that isn't a 2xx loads in full, under its own content security policy. Any other answer to a form without its frame keeps the frame as it was and shows the server toast.
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry, form }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code>, <code>"throttled"</code> (a 429) or <code>"page"</code> (a frame's answer without the frame, which the kit visits), and <code>status</code> is <code>null</code> when there was no answer. <code>form</code> is the form whose submission failed, or <code>null</code> for a frame or a visit. A form that has left the page can't dispatch the event, so the document does, and <code>form</code> still tells your forms apart. Call <code>preventDefault()</code> to show the failure your own way.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::FAILED, language: :javascript, id: "requests-failed", label: "A failure shown in place" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A request your own script sends with <code>fetch</code> can fail the same way: <code>reportRequestFailure</code> dispatches the event from the element you name and shows the toast, with Retry when you pass a <code>retry</code> function. <code>showRevertedToast()</code>, from the same module, shows the toast an optimistic form shows when the server refuses a change it had already shown: use it when your own script puts a change back.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::REPORT, language: :javascript, id: "requests-report", label: "A request of your own" %>
-  <% end %>
-
-  <%= lc_section title: "Offline", id: "offline", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted do %>
-      While the browser is offline, the region shows a toast that says changes can't be sent. It goes when the connection comes back. A request that failed meanwhile shows its Retry then, once. Nothing is queued: the person decides whether to send again.
-    <% end %>
-  <% end %>
-
-  <%= lc_section title: "Retry", id: "retry", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted do %>
-      Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back as the request failed, so Retry sends what failed. <code>event.detail.retry()</code> does the same from your own handler.
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A form or a frame that left the page while its request ran has nothing to send again: a review card's grade form, say, already replaced by the next card. Its toast still says the request failed, without Retry, and <code>event.detail.retry</code> is <code>null</code>. A toast whose form or frame leaves the page later, while it shows, goes with it.
-    <% end %>
-  <% end %>
-
-  <%= lc_section title: "Save once", id: "idempotency", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted do %>
-      A request with no answer may still have reached the server and been saved. Retry then sends it again, and so does a person who presses Save a second time. Sending again is harmless for an update that sets values or for a delete, but it would save a create, a payment or a counted vote twice.
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      So every Turbo form submission that isn't a GET sends an <code>Idempotency-Key</code> header, a random UUID. After no answer or a 5xx, the form's next submission goes under the same key while nothing in the form has changed, whether it comes from Retry or from Save pressed again. The kit compares the form's fields, not the raw request body: the CSRF token, which Rails masks afresh on each render, is left out, and a file counts by its name, size and date. Once the server answers below 500, or the person changes the form, the next submission is a new write with a new key. <code>data-lc-idempotency="false"</code> on a form sends no key.
-    <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
-      The key only helps if the server honours it. Keep it on the record with a unique index, and answer a key you have seen with the record it saved. <code>create_or_find_by</code> creates the record, or finds the one a first request saved, even while both run.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::IDEMPOTENT, language: :ruby, id: "requests-idempotent", label: "A create that runs once" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      For many actions, keep the keys in a table of their own with the answer each one got, and replay that answer. Without either, Retry after a lost answer may save a create twice, so honour the key in each action where that matters. A form sent without JavaScript has no key, but it has no Retry either.
+      A request that fails (a 5xx, no answer, a timeout, an expired session) leaves the screen as it was and shows one toast with Retry. What each status should answer, Retry, offline, timeouts and Save once are in the <%= lc_link "Errors guide", errors_path %>.
     <% end %>
   <% end %>
 

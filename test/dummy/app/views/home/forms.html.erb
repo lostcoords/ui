@@ -85,7 +85,7 @@
 
   <%= lc_section title: "Saving as it changes", id: "auto-submit", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>auto_submit: true</code> submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the <%= lc_link "Requests guide", requests_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
+      <code>auto_submit: true</code> submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the <%= lc_link "Errors guide", errors_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
     <% end %>
     <%= render "showcase/source_code", source: DocsForms::AUTO_SUBMIT, id: "forms-auto-submit", label: "A settings page that saves itself" %>
     <%= lc_text size: :small, tone: :muted do %>
