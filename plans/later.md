@@ -9,29 +9,10 @@ Checked against v0.23.0 and against 0.24's main; lines are main's. wariwari quot
 installed gem, whose comments are stripped. #31 to #33 are confirmed by reading the code, not yet in
 a browser. None waits on 0.24: they go into 0.24.x and 0.25, after the apps adopt 0.24.
 
-### Bugs, for 0.24.x
+### Bugs: moved into 0.24 (David, December 12)
 
-- **#33** Moved into 0.24 (B3c; David, December 12): `Parts::Sheet#close` (`parts.rb:60-62`) renders
-  a ✕ without `data-lc-dialog-close`, so it closes nothing, and 0.24 removes the `lc-sheet#close`
-  wariwari wires by hand (`groups/_transaction_modal_header.html.erb:31`).
-- **#32** A dialog `close()` has already shut stays on top of the dismiss stack until its `close`
-  event (about 25 ms), and an Escape then is lost: `topEntry` skips only `[data-closing]`
-  (`dismiss_stack.js:74-77`, :132-134). Fix: an entry is leaving when `data-closing` or a modal that is
-  no longer `.open`. wariwari waits it out in `test/system/transaction_form_test.rb:443-450`.
-- **#31** `warn_unsaved` asks "leave this page?" before a `turbo_stream.refresh`, which keeps the
-  form: the refresh is a `replace` visit whose `turbo:before-visit` carries only the URL
-  (`unsaved.js:238-246`), and Leave then turns it into a full visit (:244). Fix: don't ask for a visit
-  to the same URL on a page that morphs on refresh. wariwari: `transaction_form_controller.js:737-746`.
-- **#28** (anchoring) A context dialog that arrives in a modal frame opens unanchored: `arriveDialog`
-  (`modal_frame.js:26`) calls `openDialog` without an anchor and `dialog.js:26` clears it. Fix: anchor
-  it beside the link that loaded the frame, by the rule of `dialog_openers.js:51-59`. wariwari:
-  `member_merge_controller.js:43-60`. The race half of #28 is no kit bug: `registerDialog` lets a late
-  caller replace the close (`dialog.js:111-115`); the docs should say to call it in `connect` when
-  `dialog.open`, otherwise on `lc-dialog:open`.
-- **#35** (the check) The work budgets' hide-and-show probe toggles `main > *`
-  (`work_assertions.rb:166-175`, `work_budget.mjs:142`) and every probe shares one `new_node` budget
-  (:50, :112), so the probe measures that subtree. Fix: subtract the toggled node's own elements or
-  probe a leaf. wariwari: `test/system/work_budget_test.rb:10-21`.
+#33 (B3c), and #32, #31, #28's anchoring and #35 (B13, plans/0.24.md), with their evidence there. The
+race half of #28 is a docs line in B10.
 
 ### Features, for 0.25
 
