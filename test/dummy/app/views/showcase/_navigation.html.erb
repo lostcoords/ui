@@ -8,6 +8,7 @@
   <% end %>
   <%= nav.group "Guides" do %>
     <%= nav.link "Performance", performance_path, current: action_name == "performance" %>
+    <%= nav.link "Fast pages", fast_pages_path, current: action_name == "fast_pages" %>
     <%= nav.link "Forms", forms_path, current: action_name == "forms" %>
     <%= nav.link "Requests", requests_path, current: action_name == "requests" %>
     <%= nav.link "Turbo", turbo_path, current: action_name == "turbo" %>

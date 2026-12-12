@@ -15,6 +15,7 @@
 import { readdirSync } from "node:fs"
 // The trace reader and the page checks ship with the gem for an app's own pages, and the kit holds
 // its pages to the same ones.
+import { assertPage } from "../../lib/lostcoords/ui/test/page_budget.mjs"
 import {
   assertPageWork,
   waitForFrames as frames,
@@ -79,6 +80,28 @@ test.describe("a page of 60 copies", () => {
         ),
       ).toHaveLength(controllers)
       await probeAndRest(page)
+    })
+  }
+})
+
+// Page budgets (assertPage, which an app runs on its own pages): what a page sends, holds and does
+// as it loads, with its work budgets. Each budget is the page's size today, rounded up: a change
+// that makes a docs page heavier says so in its commit, as it raises the number here.
+const PAGE_BUDGETS = {
+  "": { htmlBytes: 100_000, elements: 700, controllers: 16 },
+  "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
+  "components/menu": { htmlBytes: 220_000, elements: 2_400, controllers: 22 },
+  // One controller per carousel, as above.
+  "stress/carousel": { htmlBytes: 300_000, elements: 2_400, controllers: 60 },
+}
+
+test.describe("a docs page's budgets", () => {
+  for (const [path, budget] of Object.entries(PAGE_BUDGETS)) {
+    test(`${path || "home"}: within its page budgets, with no layout shift, long task or bar to Back`, async ({
+      page,
+    }) => {
+      await visit(page, path)
+      await assertPage(page, { ...budget, work: { newNode: NEW_NODE_BUDGET } })
     })
   }
 })

@@ -1,0 +1,122 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "A tap answers at once", "#taps" %>
+  <%= toc.link "The next page is on its way", "#next-page" %>
+  <%= toc.link "The first load is light", "#first-load" %>
+  <%= toc.link "It stays still and smooth", "#smooth" %>
+  <%= toc.link "Check each page", "#page-budgets" %>
+  <%= toc.link "Measure in production", "#field-data" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <header class="lc-stack lc-stack--heading">
+    <%= lc_heading "Fast pages", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      What makes your app's pages feel fast, in the order a person notices it: a tap, the next page, the first load, then a page that stays still. Each part names what the kit does for it and the check that proves it. The numbers come from sagyocafe, an app built on the kit, measured on a phone at four times slower CPU; its blocked main thread at load went from 291 to 57 ms. What the kit's own components cost is in the <%= lc_link "Performance guide", performance_path %>.
+    <% end %>
+  </header>
+
+  <%= lc_section title: "A tap answers at once", id: "taps", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A press should change something on the screen within 100 ms, even when the work it starts takes longer. Change what was pressed first, then give the browser a moment to draw it, then do the rest. A handler that filters a long list before it returns leaves the button looking unpressed until it ends.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::YIELD, language: :javascript, id: "fast-yield", label: "Feedback, then the work" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      For a change the server has to save, decide whether the page changes at once or waits for the answer (the <%= lc_link "Requests guide", requests_path(anchor: "at-once-or-wait") %> has the rule). At once suits a small change the server almost never refuses and that the person can see undone: a star, archive, a switch. <code>lc_form_with optimistic:</code> changes the page as the form submits and puts it back if the request fails. Wait for anything the server checks, a payment, a change other people see, or a create whose record the next screen needs.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      While it waits, the link, form or frame has <code>data-lc-pending</code>, which the <code>lc-pending:</code> and <code>in-lc-pending:</code> variants style. A spinner that appears for 50 ms is a flash, not feedback: show it only after a short delay, and once shown keep it long enough to read.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::PENDING_DELAY, id: "fast-pending", label: "A pending state that doesn't flash" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      An answer within 150 ms shows nothing; a slower one shows "Posting…" until 400 ms after it arrives. When a request fails, the toast region keeps the screen as it was and offers Retry, and the <code>Idempotency-Key</code> the kit sends lets your server save a retried create once.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>assertWork</code> fails when the press forces a layout, in your tests. A person's taps show up as INP in field data.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "The next page is on its way", id: "next-page", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Prefetch on hover" do %>Turbo 8 fetches a link's page once the pointer has rested on it for 100 ms, at low priority, and uses that answer if the link is clicked within 10 seconds. A touch screen has no hover. Mark a link with <code>data-turbo-prefetch="false"</code> when its GET does something, such as counting a view.<% end %>
+      <%= list.item "Dialogs" do %><code>lc_modal_frame</code> starts loading a link's dialog as the press starts, which gives it the length of a tap as a head start, on touch screens too.<% end %>
+      <%= list.item "Refreshes that morph" do %>With <code>turbo_refresh_method_tag :morph</code>, a redirect back to the same page changes only what differs and keeps open panels open, and <code>turbo_refresh_scroll_tag :preserve</code> keeps the scroll position. See the <%= lc_link "Turbo guide", turbo_path(anchor: "morphs") %>.<% end %>
+      <%= list.item "Back" do %>After a Turbo visit, Back shows Turbo's copy of the page at once, unless the page has <code>&lt;meta name="turbo-cache-control" content="no-cache"&gt;</code>. Back across a full page load uses the browser's back-forward cache (bfcache), which shows the page as it was left. An <code>unload</code> listener keeps a page out of Firefox's bfcache, and <code>Cache-Control: no-store</code> on the HTML has long kept pages out in every browser. Turbo itself listens for <code>pagehide</code>, which is safe; use it for your own code too.<% end %>
+      <%= list.item "Speculation rules" do %>Chromium's speculation rules prefetch or prerender a page for a full page load only. Turbo fetches the next page itself with <code>fetch()</code>, which doesn't use a speculated page, so for links Turbo handles they add a request the visit doesn't use. They help on links Turbo doesn't handle, such as links to another site or with <code>data-turbo="false"</code>.<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>assertPage</code> fails when the page opts out of Turbo's cache, has an <code>unload</code> listener or sends <code>no-store</code>, and names the listener's script and line.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "The first load is light", id: "first-load", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The first paint waits for the HTML. Make the server's answer fast: cache fragments, load associations in the query that needs them, and read where the time goes in the <code>Server-Timing</code> header.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::SERVER, language: :ruby, id: "fast-server", label: "Server time, and no N+1" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Rails 8 runs Puma behind Thruster, which compresses responses with gzip. The default <code>production.rb</code> gives every file in <code>public/</code> a cache lifetime of a year, and Propshaft's digested names change when a file does. Thruster has no Early Hints option, so test that a 103 reaches the browser (<code>curl -v</code>) before you count on it. Rails' tag helpers send their hints while the layout renders, which is after your view has rendered: send early ones from a <code>before_action</code> with <code>request.send_early_hints</code>.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Render the first screen and load the rest when it is needed. sagyocafe's home rendered 60 result cards, 490 KB of HTML and 2,946 elements. It now renders 20 and loads the rest in a lazy frame: the server answers in 53 ms instead of 106, and the page has 54% fewer elements. <code>lc_lazy_frame</code> and <code>lc_infinite_scroll</code> load as the reader nears them. A frame needs a box to load: a common <code>turbo-frame { display: contents }</code> rule, which sagyocafe had, stops a lazy <code>turbo_frame_tag</code> from ever loading. <code>lc_lazy_frame</code> sets <code>display: block</code> on its frame, so it loads either way. A long list that stays on the page gets <code>content-visibility: auto</code> with a <code>contain-intrinsic-size</code> on each item, so the browser skips the items off screen (<%= lc_link "Off-screen cards", performance_path(anchor: "restyles") %>).
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::COLLECTION, id: "fast-collection", label: "Twenty cards, cached, and the rest later" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Scripts: <code>lc_module_preload_tags</code> asks for every module <code>application.js</code> imports at once, rather than one round trip after another, and sagyocafe's Stimulus started about 300 ms sooner. A heavy library, such as a map, loads after the first paint with <code>after: :first_paint</code> (<%= lc_link "Load modules at once", performance_path(anchor: "modules") %>).
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Images: give each one its width and height, offer sizes with <code>srcset</code> and <code>sizes</code>, and AVIF or WebP. The largest image in the first screen is usually what the browser counts as the page's largest paint: give it <code>fetchpriority="high"</code> and never <code>loading="lazy"</code>. Every image below the first screen gets <code>loading="lazy"</code>.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::IMAGES, id: "fast-images", label: "Images" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Fonts: serve your own copy, cut to the characters you use, preload the one the first screen needs, and give the fallback the same size so the swap moves nothing. Before you blame fonts for a slow paint, block them and measure again: with every font blocked, sagyocafe's first paint didn't move, since it waited for the stylesheet and one layout of the page.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::FONTS, language: :css, id: "fast-fonts", label: "A font and its fallback" %>
+    <%= render "showcase/source_code", source: DocsFastPages::FONT_PRELOAD, id: "fast-font-preload", label: "Preload the font" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>assertPage</code> fails on HTML bytes, elements or controllers over the page's budget, a task of 50 ms or more as it loads, and a lazy largest image or one without high priority. The kit's module preload spec fails when a page waits on a module it didn't ask for at once.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "It stays still and smooth", id: "smooth", anchor: true do %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "Nothing moves" do %>Keep the layout shift score at 0: reserve the space of anything that arrives late, such as an image (its <code>width</code> and <code>height</code>), a lazy frame (a <code>min-height</code>) or a banner. A shift that follows a tap within half a second doesn't count, since the person caused it.<% end %>
+      <%= list.item "Animate transform and opacity" do %>They animate without laying out the page. A height, a width or a margin lays out the element and everything after it in every frame.<% end %>
+      <%= list.item "Selectors with a key" do %>A <code>:has()</code> on <code>html</code> or <code>body</code>, a rule like <code>.toolbar &gt; *</code>, and Tailwind's <code>group-*</code> variants on a large container make the browser restyle the whole page when one element changes. A root <code>:has()</code> fixed in sagyocafe cut its blocked time 19% and took scrolling from 30 to 60 frames a second. <code>assert_lc_stylesheet</code> finds each one.<% end %>
+      <%= list.item "Reads before writes" do %>Read sizes and positions before you change the page; a read after a write lays the page out again. Follow the scroll with an <code>IntersectionObserver</code>, not by measuring in a scroll listener.<% end %>
+      <%= list.item "One listener for many rows" do %>A Stimulus controller on each of 60 cards is 60 sets of actions and observers, built again on every visit and Back. One listener on the document serves them all; sagyocafe's Back went from 243 to 192 ms when the kit's tooltips, copy buttons and collapsibles did this.<% end %>
+      <%= list.item "No write of the same value" do %>Chromium restyles the whole page when <code>lang</code> or <code>dir</code> is written, even to the value it has. Turbo writes <code>&lt;html lang&gt;</code> on every visit; the kit skips the write when the value is the same. Do the same in your own scripts.<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Check: <code>assertPage</code> fails on a layout shift as the page loads and names what moved. It also runs <code>assertPageWork</code>, which fails when an added element restyles more than 10 elements or the page restyles while nothing animates.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Check each page", id: "page-budgets", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::PAGE_PLAYWRIGHT, language: :javascript, id: "fast-page-playwright", label: "Page budgets in Playwright" %>
+    <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "fast-page-capybara", label: "Page budgets in a system test" %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "htmlBytes, html_bytes" do %>The HTML as the server sent it, before compression. 100,000 by default.<% end %>
+      <%= list.item "elements" do %>Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.<% end %>
+      <%= list.item "controllers" do %>Stimulus controllers the page names in <code>data-controller</code>. 50 by default.<% end %>
+      <%= list.item "cls" do %>The layout shift score while the page loaded, to three decimals. 0 by default.<% end %>
+      <%= list.item "longTasks, long_tasks" do %>Tasks of 50 ms or more while the page loaded. 0 by default. The only measure that depends on the machine: set it where your tests run.<% end %>
+      <%= list.item "back" do %>Nothing keeps Back from a cache: no <code>turbo-cache-control</code> <code>no-cache</code>, no <code>unload</code> listener, no <code>Cache-Control: no-store</code> on the HTML. Playwright's Chromium never restores from the bfcache, so this checks what keeps a page out of it.<% end %>
+      <%= list.item "largestImage, largest_image" do %>The largest image in the first screen, if it covers a tenth of it, has <code>fetchpriority="high"</code> and no <code>loading="lazy"</code>.<% end %>
+      <%= list.item "work" do %>The page work budget: <code>true</code>, <code>false</code>, or its options (<code>newNode</code>, <code>atRest</code>).<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Set a budget to <code>null</code> or <code>nil</code> to skip it. Each check returns the measures, and a failure names each measure over its budget and what caused it:
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::PAGE_FAILURE, language: :text, id: "fast-page-failure", label: "A failure" %>
+  <% end %>
+
+  <%= lc_section title: "Measure in production", id: "field-data", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The checks count what a page does in CI. How it felt to the people who used it is in field data: the largest paint (LCP), the response to input (INP) and layout shifts (CLS), each at the 75th percentile of page loads. A page is good at an LCP within 2.5 s, an INP within 200 ms and a CLS within 0.1. Read them from Chrome's user experience report or collect them with the <code>web-vitals</code> library; <code>notRestoredReasons</code> on the navigation entry says why a Back didn't come from the bfcache. Measure a production build, on a phone or with the CPU slowed four times, and time the taps people make, not only the first load.
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

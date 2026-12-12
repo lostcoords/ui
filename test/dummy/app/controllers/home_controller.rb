@@ -31,6 +31,10 @@ class HomeController < ApplicationController
     @sections = Showcase.sections
   end
 
+  def fast_pages
+    @sections = Showcase.sections
+  end
+
   def forms
     @sections = Showcase.sections
   end

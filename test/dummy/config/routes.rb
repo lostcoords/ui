@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   get "search", to: "home#search"
   get "theming", to: "home#theming"
   get "performance", to: "home#performance"
+  get "fast-pages", to: "home#fast_pages", as: :fast_pages
   get "forms", to: "home#forms"
   get "requests", to: "home#requests"
   get "turbo", to: "home#turbo"

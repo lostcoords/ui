@@ -124,6 +124,7 @@ test.describe("docs page layout", () => {
     { path: "/installation.html", sidebars: true, sections: true },
     { path: "/theming.html", sidebars: true, sections: true },
     { path: "/performance.html", sidebars: true, sections: true },
+    { path: "/fast-pages.html", sidebars: true, sections: true },
     { path: "/forms.html", sidebars: true, sections: true },
     { path: "/requests.html", sidebars: true, sections: true },
     { path: "/turbo.html", sidebars: true, sections: true },

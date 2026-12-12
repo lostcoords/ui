@@ -2,10 +2,10 @@ require "test_helper"
 require "lostcoords/ui/test/contract_assertions"
 require "rake"
 
-# The Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
+# The Fast pages, Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
 # runs against the kit. A view sample renders with stand-ins for the app's models and routes.
 class GuidesTest < ActionDispatch::IntegrationTest
-  GUIDES = { "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo", "/testing" => "Testing your app" }.freeze
+  GUIDES = { "/fast-pages" => "Fast pages", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo", "/testing" => "Testing your app" }.freeze
 
   # The app's models, as each sample uses them.
   def self.model(name, *attributes, &block)
@@ -114,6 +114,25 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select_in sample(DocsTurbo::POLL), "turbo-frame#queue[data-lc-poll='1m']"
     project = Data.define(:id, :name).new(5, "Atlas")
     assert_select_in sample(DocsTurbo::TRANSITION, project: project, locals: { project: project }), "h1[data-lc-transition-name=project-5]"
+  end
+
+  test "the fast pages guide's views render" do
+    pending = sample(DocsFastPages::PENDING_DELAY, comment: Comment.new)
+    assert_select_in pending, "form p.opacity-0.delay-400.in-lc-pending\\:opacity-100.in-lc-pending\\:delay-150", text: "Posting…"
+    images = sample(DocsFastPages::IMAGES)
+    assert_select_in images, "picture img[fetchpriority=high][width='1600'][height='900'][sizes]:not([loading])"
+    assert_select_in images, "img[loading=lazy][width='400'][height='300']"
+    assert_select_in sample(DocsFastPages::FONT_PRELOAD), "link[rel=preload][as=font][type='font/woff2'][crossorigin=anonymous]"
+  end
+
+  test "the page budgets exist as the fast pages guide names them" do
+    require "lostcoords/ui/test/page_assertions"
+    budget = File.read(Lostcoords::Ui::Engine.root.join("lib/lostcoords/ui/test/page_budget.mjs"))
+    assert_includes budget, "export async function assertPage(page, budget = {})"
+    assert Lostcoords::Ui::Test::PageAssertions.method_defined?(:assert_lc_page)
+    assert_equal %i[html_bytes elements controllers cls long_tasks back largest_image work], Lostcoords::Ui::Test::PageAssertions::BUDGET.keys
+    assert Lostcoords::Ui::Test::PageAssertions::MEASURE.start_with?("async function measurePage(budget)")
+    assert Lostcoords::Ui::Test::PageAssertions::BACK.start_with?("async function backProblems(listeners)")
   end
 
   test "the CSP sample gives each response its own nonce" do

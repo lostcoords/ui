@@ -13,7 +13,7 @@
   <header class="lc-stack lc-stack--heading">
     <%= lc_heading "Performance", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      The kit's components restyle a few elements when something changes and lay the page out once when an overlay opens. Your app's own CSS and scripts can undo that for the whole page. Each rule below says what a pattern costs in Chromium and what to write instead.
+      The kit's components restyle a few elements when something changes and lay the page out once when an overlay opens. Your app's own CSS and scripts can undo that for the whole page. Each rule below says what a pattern costs in Chromium and what to write instead. What makes your own pages fast, from the server's answer to a tap, is in the <%= lc_link "Fast pages guide", fast_pages_path %>.
     <% end %>
   </header>
 
@@ -122,7 +122,7 @@
       Chromium's own notes explain how it <%= lc_link "matches rules to elements", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-calculation.md" %> and <%= lc_link "decides what a change restyles", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-invalidation.md" %>.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      The kit's work budgets ship with the gem too, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements, then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine.
+      The kit's work budgets ship with the gem too, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements, then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. <code>assertPage</code> runs them as part of a page's budgets (<%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %>).
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       A forced layout is the kit's when the script that read the layout runs through the kit's modules, and your app's when it runs through any other script of the page. Layouts that only Turbo or Stimulus force count for neither. A failure names the read and what made the work due: an inline style or attribute a script wrote, or a <code>:has()</code> an element matched.

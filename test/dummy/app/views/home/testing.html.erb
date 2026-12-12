@@ -1,6 +1,7 @@
 <% contents = lc_toc do |toc| %>
   <%= toc.link "Check what you use from the kit", "#contract" %>
   <%= toc.link "Check your stylesheet", "#stylesheet" %>
+  <%= toc.link "Page and work budgets", "#budgets" %>
   <%= toc.link "Deprecations", "#deprecations" %>
   <%= toc.link "System tests", "#system-tests" %>
   <%= toc.link "Wait for state, not time", "#waits" %>
@@ -36,6 +37,16 @@
     <%= render "showcase/source_code", source: DocsTesting::CHECK_TASK, language: :shell, id: "testing-stylesheet-task", label: "Rake task" %>
     <%= lc_text size: :small, tone: :muted do %>
       Both read the rules you keep, each with its reason, from <code>config.lostcoords_ui.stylesheet_allow</code>. The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains each finding and its fix.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Page and work budgets", id: "budgets", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>assert_lc_page</code> in a Capybara system test, or <code>assertPage</code> in Playwright Test, holds a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and tasks of 50 ms or more as it loads, what keeps Back from a cache, and the priority of its largest image. Call it right after a full load of the page. The <%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %> explains each measure.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "testing-page-budgets", label: "Page budgets in a system test" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      It also runs the work budgets, which count what Chromium restyles and lays out, so they give the same answer on any machine: <code>assert_lc_page_work</code> (<code>assertPageWork</code>) for an element added to the page and the page at rest, and <code>assert_lc_work</code> (<code>assertWork</code>) for what an interaction forces. The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains them. Every budget needs Chromium and <code>capybara-playwright-driver</code> or Playwright Test; in another browser the Ruby assertions skip the test, so keep budgets in tests of their own.
     <% end %>
   <% end %>
 

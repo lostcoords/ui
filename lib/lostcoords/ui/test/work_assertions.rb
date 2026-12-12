@@ -49,35 +49,7 @@ module Lostcoords::Ui
       # animates: with nothing animating, in at most at_rest of frames frames.
       def assert_lc_page_work(new_node: 10, at_rest: 5, frames: 30, app: nil, playwright: nil)
         playwright = lc_work_page(playwright)
-        problems = []
-        playwright.evaluate(<<~JS)
-          () => import("lostcoords/ui").then((ui) => ui.started?.(), () => {})
-        JS
-        lc_wait_for_frames(playwright, 10)
-        playwright.evaluate(WorkPage::HOLD_ANIMATIONS)
-        lc_wait_for_frames(playwright, 2)
-        begin
-          WorkPage::PROBES.each do |name, probe|
-            work = lc_trace_work(app:, playwright:) { playwright.evaluate(probe) }
-            largest = work.restyles.select(&:forced).max_by(&:elements)
-            if largest && largest.elements > new_node
-              problems << "#{name} restyled #{largest.elements} elements, over the budget of #{new_node}#{WorkPage.because(largest.causes)}"
-            end
-          end
-        ensure
-          playwright.evaluate(WorkPage::PLAY_ANIMATIONS)
-        end
-        lc_wait_for_frames(playwright, 2)
-
-        animated = playwright.evaluate(WorkPage::ANIMATED)
-        busy = lc_trace_work(app:, playwright:) { lc_wait_for_frames(playwright, frames) }.restyles.select { |entry| entry.elements > animated }
-        allowed = animated.positive? ? 0 : at_rest
-        if busy.size > allowed
-          problems << "the page at rest restyled in #{busy.size} of #{frames} frames, over the budget of #{allowed}" \
-            "#{" with #{animated} elements animating" if animated.positive?}, up to #{busy.map(&:elements).max} elements at once" \
-            "#{WorkPage.because(busy.flat_map { |entry| entry.forced ? [ "forced by #{entry.by}" ] : entry.causes })}"
-        end
-        lc_work_failure(playwright, problems)
+        lc_work_failure(playwright, lc_page_work_problems(new_node:, at_rest:, frames:, app:, playwright:))
       end
 
       # The work the block does: at most layouts forced by the app's or the kit's scripts and, given
@@ -122,6 +94,39 @@ module Lostcoords::Ui
           playwright ||= page.driver.with_playwright_page(&:itself)
           skip "Chromium's trace counts the work" unless playwright.context.browser.browser_type.name == "chromium"
           playwright
+        end
+
+        # assert_lc_page_work's findings, one line each.
+        def lc_page_work_problems(playwright:, new_node: 10, at_rest: 5, frames: 30, app: nil)
+          problems = []
+          playwright.evaluate(<<~JS)
+            () => import("lostcoords/ui").then((ui) => ui.started?.(), () => {})
+          JS
+          lc_wait_for_frames(playwright, 10)
+          playwright.evaluate(WorkPage::HOLD_ANIMATIONS)
+          lc_wait_for_frames(playwright, 2)
+          begin
+            WorkPage::PROBES.each do |name, probe|
+              work = lc_trace_work(app:, playwright:) { playwright.evaluate(probe) }
+              largest = work.restyles.select(&:forced).max_by(&:elements)
+              if largest && largest.elements > new_node
+                problems << "#{name} restyled #{largest.elements} elements, over the budget of #{new_node}#{WorkPage.because(largest.causes)}"
+              end
+            end
+          ensure
+            playwright.evaluate(WorkPage::PLAY_ANIMATIONS)
+          end
+          lc_wait_for_frames(playwright, 2)
+
+          animated = playwright.evaluate(WorkPage::ANIMATED)
+          busy = lc_trace_work(app:, playwright:) { lc_wait_for_frames(playwright, frames) }.restyles.select { |entry| entry.elements > animated }
+          allowed = animated.positive? ? 0 : at_rest
+          if busy.size > allowed
+            problems << "the page at rest restyled in #{busy.size} of #{frames} frames, over the budget of #{allowed}" \
+              "#{" with #{animated} elements animating" if animated.positive?}, up to #{busy.map(&:elements).max} elements at once" \
+              "#{WorkPage.because(busy.flat_map { |entry| entry.forced ? [ "forced by #{entry.by}" ] : entry.causes })}"
+          end
+          problems
         end
 
         def lc_wait_for_frames(playwright, count) = playwright.evaluate(WorkPage::FRAMES, arg: count)
