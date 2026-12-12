@@ -37,7 +37,10 @@ They apply to the kit's examples too.
 
 ## Plans
 
-- Each version has a plan in `plans/<version>.md`; `plans/later.md` holds what waits.
+- Future work, kit bugs and releases are issues in vostro project LCUI (`vostro next`). An
+  app's adoption of a release is an issue in that app's project, blocked by the release.
+- A release in progress has a plan in `plans/<version>.md`. Delete it when the release ships:
+  the CHANGELOG and the jj log keep the history, and what it left undone moves to LCUI.
 - Each workstream runs in its own jj workspace (`../lostcoords-ui-bNN-<name>`) on `main`, touches
   its own files and lands on `main` alone. Tick its item in the plan when it lands.
 - A workstream that breaks an app adds its "find X → replace with Y" upgrade lines, with the app

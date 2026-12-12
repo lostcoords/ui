@@ -2,9 +2,9 @@
 # zlib's default level. A measure fails past its budget plus the tolerance, which absorbs a
 # Tailwind or zlib upgrade (zlib on macOS and on Linux differ by a few bytes).
 #
-# Set at 0.21.1 with room for 0.22's planned components (plans/0.22.md: about fifteen new
-# stylesheets and a dozen new behaviours): +40% on the stylesheet, +45% on the modules and on
-# lostcoords/ui (W1, W3, W4, W6 and W7 start document-wide behaviours there), and +15% on each
+# Set at 0.21.1 with room for 0.22's planned components (about fifteen new stylesheets and a
+# dozen new behaviours): +40% on the stylesheet, +45% on the modules and on lostcoords/ui (W1, W3,
+# W4, W6 and W7 start document-wide behaviours there), and +15% on each
 # existing controller, which 0.22 changes in places (W1 dialogs in frames, W4 search history). A new
 # controller fits under js.controller, the size of the heaviest that pull in the floating panel.
 # Raise a line on purpose, in a commit that says why.
