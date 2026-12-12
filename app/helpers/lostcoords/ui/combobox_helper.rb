@@ -4,12 +4,12 @@ module Lostcoords::Ui
   module Combobox
     extend Component
     component classes: %w[lc-combobox lc-combobox-chip lc-combobox-field lc-combobox-field--lg lc-combobox-field--sm lc-combobox-panel],
-      slots: %w[combobox combobox-chip combobox-chip-label combobox-chip-remove combobox-chips combobox-empty combobox-fallback combobox-field combobox-listbox
+      slots: %w[combobox combobox-chip combobox-chip-label combobox-chip-remove combobox-chips combobox-empty combobox-chip-template combobox-fallback combobox-field combobox-listbox combobox-panel
         combobox-results combobox-spinner combobox-status combobox-toggle combobox-value],
       controllers: %w[lc-combobox]
     event "lc-combobox:change", "A choice is made or removed; the field holds it already", detail: { value: "The chosen value (single choice)", label: "Its label (single choice)", values: "Every chosen value (multiple choice)", option: "The option element, or null", data: "The option's own data-* attributes" }
     element :div, :input
-    option :id, "The text field's id; its listbox, panel and results frame take it as their prefix", required: true
+    option :id, "The text field's id; its listbox, panel and results take it as their prefix", required: true
     option :name, "The form field's name, which the chosen option's value is sent under; multiple: adds []"
     option :label, "Names the field and its options; inside lc_field, with the field's id, the field's label does"
     option :choices, "Options filtered in the browser: strings, [label, value], or [label, value, { detail:, keywords:, leading:, data: }], where data: and other attributes reach the option. Without JavaScript they are a native select"
@@ -62,9 +62,9 @@ module Lostcoords::Ui
 
   module ComboboxHelper
     # A text field that suggests options as the person types: the ARIA combobox with a listbox
-    # popup. Options come from choices:, filtered in the browser, or from src:, which the field loads
-    # into a Turbo frame with the text in param: as the person pauses typing, and which answers with
-    # lc_combobox_results. The chosen option's value goes into a hidden input under name:, and the
+    # popup. Options come from choices:, filtered in the browser, or from src:, which the field asks
+    # for, with the text in param: as the person pauses typing (naming the results' id in Turbo-Frame),
+    # and which answers with lc_combobox_results. The chosen option's value goes into a hidden input under name:, and the
     # field shows its label. class: places the root; aria: and the text field's own attributes reach
     # the field (Control), so lc_field's `**field` splats into it. With name:, the root's data-lc-value lists the values it rendered,
     # so unsaved changes counts a choice and a draft brings it back.
@@ -85,19 +85,19 @@ module Lostcoords::Ui
       chosen = lc_combobox_chosen(value, options, multiple)
       named = field ? { labelledby: field[:label_id] } : { label: label }
 
-      root = { slot: "combobox", controller: "lc-combobox", action: "focusout->lc-combobox#leave turbo:before-cache@document->lc-combobox#reset",
-        lc_combobox_src_value: src.presence, lc_combobox_param_value: param, lc_combobox_free_text_value: free_text, lc_combobox_multiple_value: multiple,
-        lc_combobox_empty_value: empty, lc_combobox_error_value: lc_t("lostcoords.ui.combobox.error"),
-        lc_combobox_one_value: lc_t("lostcoords.ui.combobox.results.one", count: "%{count}"), lc_combobox_other_value: lc_t("lostcoords.ui.combobox.results.other", count: "%{count}"),
+      root = { slot: "combobox", controller: "lc-combobox",
+        lc_combobox_src: src.presence, lc_combobox_param: param, lc_combobox_free_text: free_text, lc_combobox_multiple: multiple,
+        lc_combobox_empty: empty, lc_combobox_error_text: lc_t("lostcoords.ui.combobox.error"),
+        lc_combobox_one: lc_t("lostcoords.ui.combobox.results.one", count: "%{count}"), lc_combobox_other: lc_t("lostcoords.ui.combobox.results.other", count: "%{count}"),
         lc_value: (chosen.map(&:last).to_json if name) }
       content = safe_join([
         (lc_combobox_fallback(id, name, options, chosen, multiple, named, attributes) if options),
         lc_combobox_field(id, name, src, chosen, placeholder, multiple, icon, size, attributes, (label unless field), hidden: !options.nil?),
-        (tag.input(type: "hidden", name: name, value: chosen.first&.last, disabled: true, data: { slot: "combobox-value", lc_combobox_target: "value", lc_label: chosen.first&.first }) unless multiple),
+        (tag.input(type: "hidden", name: name, value: chosen.first&.last, disabled: true, data: { slot: "combobox-value", lc_label: chosen.first&.first }) unless multiple),
         (tag.input(type: "hidden", name: name, value: "", data: { slot: "combobox-value" }) if multiple && name),
         (lc_combobox_chip_template(name) if multiple),
         lc_combobox_panel(id, options, chosen, multiple, named),
-        tag.p(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { slot: "combobox-status", lc_combobox_target: "status" })
+        tag.p(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { slot: "combobox-status" })
       ].compact)
       tag.div(content, **lc_attributes({ class: "lc-combobox" }, box, { data: root }))
     end
@@ -117,8 +117,8 @@ module Lostcoords::Ui
       tag.div(body, **lc_attributes(defaults, attributes, { role: "option", aria: { selected: selected ? "true" : "false" } }))
     end
 
-    # The answer to a combobox's request: its options in the Turbo frame the field loads. The frame
-    # is the one the request names, or id:'s. Render it alone (layout: false is enough), with the
+    # The answer to a combobox's request: its options in an element with the id of the results the field loads. It is
+    # the one the request names in Turbo-Frame, or id:'s. Render it alone (layout: false is enough), with the
     # options that match params[:q]; with none, the field says nothing matched.
     #
     #   <%= lc_combobox_results do %>
@@ -127,7 +127,7 @@ module Lostcoords::Ui
     def lc_combobox_results(**options, &block)
       ComboboxResults.parse(options) => [ { id: }, attributes ]
       frame = id ? "#{id}-results" : (request.headers["Turbo-Frame"] if respond_to?(:request) && request)
-      raise ArgumentError, "lc_combobox_results needs id: outside a Turbo frame request" if frame.blank?
+      raise ArgumentError, "lc_combobox_results needs id: outside a combobox request" if frame.blank?
 
       content_tag("turbo-frame", (capture(&block) if block), **lc_attributes({ data: { slot: "combobox-results" } }, attributes, { id: frame }))
     end
@@ -165,7 +165,7 @@ module Lostcoords::Ui
         blank = tag.option("", value: "", label: " ") unless multiple
         select = tag.select(safe_join([ blank, rows ].compact), id: "#{id}-select", name: name, multiple: multiple, required: attributes[:required], disabled: attributes[:disabled],
           aria: aria.merge(named), data: { slot: "select" })
-        tag.span(select, class: lc_class("lc-select", (:list if multiple)), data: { slot: "combobox-fallback", lc_combobox_target: "fallback" })
+        tag.span(select, class: lc_class("lc-select", (:list if multiple)), data: { slot: "combobox-fallback" })
       end
 
       # The field: chips for a multiple choice, the text input and what marks it as a list. With
@@ -174,43 +174,41 @@ module Lostcoords::Ui
       def lc_combobox_field(id, name, src, chosen, placeholder, multiple, icon, size, attributes, label, hidden:)
         text = chosen.first&.first unless multiple
         input = lc_attributes({ type: "text", name: (name if src.present?), value: text, placeholder: placeholder, autocomplete: "off", autocapitalize: "off", spellcheck: false, data: { slot: "input" } }, attributes,
-          { id: id, role: "combobox", aria: { label: label, autocomplete: "list", expanded: false, controls: "#{id}-listbox" },
-            data: { lc_combobox_target: "input", action: "input->lc-combobox#input compositionend->lc-combobox#input keydown->lc-combobox#keydown click->lc-combobox#show" } })
-        chips = tag.ul(safe_join(chosen.map { |label, value| lc_combobox_chip(name, label, value, disabled: src.blank?) }), data: { slot: "combobox-chips", lc_combobox_target: "chips" }) if multiple
+          { id: id, role: "combobox", aria: { label: label, autocomplete: "list", expanded: false, controls: "#{id}-listbox" } })
+        chips = tag.ul(safe_join(chosen.map { |label, value| lc_combobox_chip(name, label, value, disabled: src.blank?) }), data: { slot: "combobox-chips" }) if multiple
         trailing = src.present? ? lc_spinner(size: :sm, label: nil, data: { slot: "combobox-spinner" }) : lc_icon("chevron-up-down", variant: :mini, data: { slot: "combobox-toggle" })
         look = lc_class("lc-combobox-field", (size unless size == :md))
         tag.span(safe_join([ (lc_icon(icon, data: { slot: "input-leading" }) if icon), chips, tag.input(**input), trailing ].compact),
-          class: "lc-input-group #{look}", hidden: hidden, data: { slot: "combobox-field", lc_combobox_target: "field" })
+          class: "lc-input-group #{look}", hidden: hidden, data: { slot: "combobox-field" })
       end
 
       # A chosen value of a multiple combobox: its label, a button that removes it, and the hidden
       # input that sends it.
       def lc_combobox_chip(name, label, value, disabled: false)
         remove = tag.button(lc_icon("x-mark", variant: :micro), type: "button", aria: { label: lc_t("lostcoords.ui.combobox.remove", label: label) },
-          data: { slot: "combobox-chip-remove", action: "lc-combobox#remove" })
+          data: { slot: "combobox-chip-remove" })
         tag.li(safe_join([ tag.span(label, data: { slot: "combobox-chip-label" }), remove, tag.input(type: "hidden", name: name, value: value, disabled: (true if disabled), data: { lc_label: label }) ]),
           class: "lc-combobox-chip", data: { slot: "combobox-chip", value: value })
       end
 
       # The chip lc-combobox copies for each choice; %{label} stands for the chosen label.
       def lc_combobox_chip_template(name)
-        tag.template(lc_combobox_chip(name, "%{label}", ""), data: { lc_combobox_target: "chip" })
+        tag.template(lc_combobox_chip(name, "%{label}", ""), data: { slot: "combobox-chip-template" })
       end
 
       # The popup: a listbox in a top-layer panel placed under the field, and the note for no
-      # options or a failed load. With src: the options arrive in a Turbo frame inside the listbox.
+      # options or a failed load. With src: the options arrive in the results element inside the listbox.
       def lc_combobox_panel(id, options, chosen, multiple, named)
         values = chosen.map(&:last)
         rows = if options
           safe_join(options.map { |label, value, extra| lc_combobox_option(label, value, **extra.symbolize_keys, selected: values.include?(value)) })
         else
-          content_tag("turbo-frame", nil, id: "#{id}-results", data: { slot: "combobox-results", lc_combobox_target: "results",
-            action: "turbo:before-fetch-response->lc-combobox#response turbo:fetch-request-error->lc-combobox#requestFailed turbo:frame-missing->lc-combobox#missing turbo:frame-load->lc-combobox#arrived lc-request:failed->lc-combobox#keepToastAway" })
+          tag.div(id: "#{id}-results", data: { slot: "combobox-results" })
         end
         listbox = tag.div(rows, id: "#{id}-listbox", role: "listbox", aria: named.merge(multiselectable: (true if multiple)),
-          data: { slot: "combobox-listbox", lc_combobox_target: "listbox", action: "click->lc-combobox#choose" })
-        note = tag.p(hidden: true, data: { slot: "combobox-empty", lc_combobox_target: "empty" })
-        tag.div(listbox + note, id: "#{id}-panel", popover: "manual", class: "lc-panel lc-combobox-panel #{lc_glass_classes(:menu)}", data: { side: "bottom", align: "start", lc_combobox_target: "panel", action: "mousedown->lc-combobox#hold" })
+          data: { slot: "combobox-listbox" })
+        note = tag.p(hidden: true, data: { slot: "combobox-empty" })
+        tag.div(listbox + note, id: "#{id}-panel", popover: "manual", class: "lc-panel lc-combobox-panel #{lc_glass_classes(:menu)}", data: { slot: "combobox-panel", side: "bottom", align: "start" })
       end
   end
 end

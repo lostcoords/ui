@@ -79,7 +79,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select_in sample(DocsForms::STEPS, signup: Signup.new), "form fieldset input[name='signup[email]'][required]"
     comboboxes = sample(DocsForms::COMBOBOX, visit: Visit.new(payer_id: 2), group: Data.define(:members).new([ Member.new(1, "Aiko"), Member.new(2, "Ben") ]))
     assert_select_in comboboxes, ".lc-combobox input[type=hidden][name='visit[payer_id]'][value='2']"
-    assert_select_in comboboxes, ".lc-combobox[data-lc-combobox-src-value='/search_cafes_path']"
+    assert_select_in comboboxes, ".lc-combobox[data-lc-combobox-src='/search_cafes_path']"
     assert_select_in sample(DocsForms::COMBOBOX_RESULTS, frame: "visit_cafe_id-results", cafes: [ Data.define(:id, :name, :area).new(1, "Fuglen", "Tomigaya") ]), "[role=option]", text: /Fuglen/
     with_tags do
       choices = sample(DocsForms::CHOICES, review: Review.new(stars: 4, tags: "coffee,wifi"))

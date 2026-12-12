@@ -30,7 +30,7 @@ test.describe("the emoji picker's trigger semantics", () => {
   // The emoji picker opens a dialog and says so.
   test("The emoji picker's trigger declares the dialog it opens", async ({ page }) => {
     await visit(page, "components/emoji")
-    await expect(page.locator("[data-lc-emoji-picker-target=trigger]").first()).toHaveAttribute(
+    await expect(page.locator("[data-slot=picker-trigger]").first()).toHaveAttribute(
       "aria-haspopup",
       "dialog",
     )
@@ -38,7 +38,7 @@ test.describe("the emoji picker's trigger semantics", () => {
 })
 
 test.describe("emoji picker focus", () => {
-  const trigger = (page) => page.locator("[data-slot=emoji-picker-trigger]").first()
+  const trigger = (page) => page.locator("[data-slot=picker-trigger]").first()
   const openPanel = (page) => page.locator("dialog.lc-picker-panel[open]:not([data-closing])")
   const openByMouse = async (page) => {
     await trigger(page).click()
@@ -139,13 +139,13 @@ test.describe("emoji picker focus", () => {
   test("a search says how many emoji it found, and that it found none", async ({ page }) => {
     await openByMouse(page)
     await expect(openPanel(page).locator("[data-picker-catalog] button").first()).toBeVisible()
-    const status = openPanel(page).locator("[role=status][data-lc-emoji-picker-target=status]")
+    const status = openPanel(page).locator("[role=status][data-slot=picker-status]")
     await openPanel(page).locator("input[type=search]").fill("sushi")
     await expect(status).toHaveText(/^\d+ emoji found$/)
     await expect(openPanel(page).locator("nav")).toBeHidden()
     await openPanel(page).locator("input[type=search]").fill("zzzzzz")
     await expect(status).toHaveText("No emoji found.")
-    await expect(openPanel(page).locator("[data-slot=emoji-picker-empty]")).toBeVisible()
+    await expect(openPanel(page).locator("[data-slot=picker-empty]")).toBeVisible()
   })
 
   test("a catalog that fails to load says so and loads on Try again", async ({ page }) => {
@@ -153,7 +153,7 @@ test.describe("emoji picker focus", () => {
     await page.route("**/emoji-catalog*", (route) => (fail ? route.abort() : route.continue()))
     await visit(page, "components/emoji")
     await openByMouse(page)
-    const error = openPanel(page).locator("[data-slot=emoji-picker-error]")
+    const error = openPanel(page).locator("[data-slot=picker-error]")
     await expect(error).toBeVisible()
     fail = false
     await error.getByRole("button", { name: "Try again" }).click()
@@ -200,7 +200,9 @@ test.describe("emoji picker focus", () => {
     await expect(thumbs).toHaveText("👍🏽")
     await openPanel(page).locator("input[type=search]").fill("thumbs up")
     await expect(
-      openPanel(page).locator('[data-lc-emoji-picker-target=resultsGrid] button[data-emoji="👍"]'),
+      openPanel(page).locator(
+        '[data-slot=emoji-picker-section]:not([data-section]) [data-slot=emoji-picker-grid] button[data-emoji="👍"]',
+      ),
     ).toHaveText("👍🏽")
 
     await visit(page, "components/emoji")
@@ -296,7 +298,7 @@ test.describe("emoji picker keyboard", () => {
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/emoji")
-    await page.locator("[data-slot=emoji-picker-trigger]").first().focus()
+    await page.locator("[data-slot=picker-trigger]").first().focus()
     await page.keyboard.press("Enter")
     await expect(search(page)).toBeVisible()
     // The checks compare positions, so the panel has to be done growing and animating in.

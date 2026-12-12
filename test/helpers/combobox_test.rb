@@ -74,18 +74,17 @@ module Lostcoords::Ui
       html = fragment(view.lc_combobox(id: "cafe", name: "visit[cafe_id]", label: "Cafe", src: "/cafes", param: "name", value: [ "Kohi Kobo", "7" ], icon: "magnifying-glass"))
       root = html.at_css("[data-slot=combobox]")
       input = root.at_css("input[role=combobox]")
-      frame = root.at_css("[role=listbox] > turbo-frame")
+      results = root.at_css("[role=listbox] > [data-slot=combobox-results]")
 
       assert_nil root.at_css("select")
       assert_nil root.at_css("[data-slot=combobox-field]")["hidden"]
       assert_equal "visit[cafe_id]", input["name"]
       assert_equal "Kohi Kobo", input["value"]
       assert_equal "7", root.at_css("input[type=hidden][name='visit[cafe_id]']")["value"]
-      assert_equal "/cafes", root["data-lc-combobox-src-value"]
-      assert_equal "name", root["data-lc-combobox-param-value"]
-      assert_equal "cafe-results", frame["id"]
-      assert_nil frame["src"], "the field loads the frame as the person types"
-      assert_includes frame["data-action"], "turbo:frame-load->lc-combobox#arrived"
+      assert_equal "/cafes", root["data-lc-combobox-src"]
+      assert_equal "name", root["data-lc-combobox-param"]
+      assert_equal [ "div", "cafe-results" ], [ results.name, results["id"] ]
+      assert_nil results["src"], "the field asks for the options as the person types"
       assert root.at_css("[data-slot=combobox-spinner]")
       assert root.at_css("svg[data-slot=input-leading]")
       assert_raises(ArgumentError) { view.lc_combobox(id: "cafe", label: "Cafe", src: "/cafes", value: "7") }
@@ -103,7 +102,7 @@ module Lostcoords::Ui
       assert_equal "true", html.at_css("[role=listbox]")["aria-multiselectable"]
       assert_equal "", html.at_css("[data-slot=combobox-field] ~ input[type=hidden][name='expense[member_ids][]']")["value"]
       assert_equal "Remove %{label}", html.at_css("template").children.at_css("button")["aria-label"]
-      assert_nil html.at_css("input[type=hidden][data-lc-combobox-target=value]")
+      assert_equal "", html.at_css("input[type=hidden][data-slot=combobox-value]")["value"]
     end
 
     test "inside lc_field the field's label names the field, the select and the listbox" do
@@ -160,8 +159,8 @@ module Lostcoords::Ui
       I18n.with_locale(:ja) do
         root = fragment(view.lc_combobox(id: "x", label: "支払った人", choices: [ "田中" ], value: "田中", multiple: true)).at_css("[data-slot=combobox]")
         assert_equal "田中を削除", root.at_css("[data-slot=combobox-chip-remove]")["aria-label"]
-        assert_equal "一致するものがありません", root["data-lc-combobox-empty-value"]
-        assert_equal "候補%{count}件", root["data-lc-combobox-other-value"]
+        assert_equal "一致するものがありません", root["data-lc-combobox-empty"]
+        assert_equal "候補%{count}件", root["data-lc-combobox-other"]
       end
     end
   end

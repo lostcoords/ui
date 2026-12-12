@@ -99,7 +99,7 @@ class ComboboxResultsIntegrationTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "input[role=combobox]#cafe[name='visit[cafe_id]'][aria-controls=cafe-listbox]"
-    assert_select "[data-lc-combobox-src-value='/combobox/cafes.html'] #cafe-listbox > turbo-frame#cafe-results:not([src])"
+    assert_select "[data-lc-combobox-src='/combobox/cafes.html'] #cafe-listbox > div#cafe-results"
   end
 end
 

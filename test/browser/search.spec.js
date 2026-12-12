@@ -219,7 +219,7 @@ test.describe("search", () => {
               contentType: "text/html",
               body:
                 query === "field" || query === ""
-                  ? '<a data-slot="search-result" data-lc-search-target="result" href="#fieldwork">Fieldwork</a>'
+                  ? '<a data-slot="search-result" href="#fieldwork">Fieldwork</a>'
                   : "",
             })
           },
@@ -227,7 +227,7 @@ test.describe("search", () => {
         await page.evaluate(() => {
           document.querySelector(
             "[data-slot=search]:has(dialog[aria-label='Search the workspace'])",
-          ).dataset.lcSearchSrcValue = "/remote-search"
+          ).dataset.lcSearchSrc = "/remote-search"
         })
         const arrived = async (query) => {
           if (!held.has(query)) await new Promise((resolve) => asked.set(query, resolve))

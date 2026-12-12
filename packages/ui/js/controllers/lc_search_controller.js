@@ -1,4 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
@@ -10,7 +10,7 @@ import {
   rememberQuery,
   rememberResult,
 } from "lostcoords/ui/helpers/recent_queries"
-import { announceRequestFailure } from "lostcoords/ui/helpers/request_failure"
+import { announceRequestFailure, fetchHtml } from "lostcoords/ui/helpers/request_failure"
 import { isShortcut, parseShortcut } from "lostcoords/ui/helpers/shortcut"
 import { motionToken, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
@@ -29,33 +29,12 @@ import { motionToken, prefersReducedMotion } from "lostcoords/ui/helpers/viewpor
 //
 // lc_search starts it on first use (data-lc-lazy-controller): the page fetches this once someone
 // presses, focuses or types the shortcut. It dispatches lc-search:connect as it connects.
-export default class extends Controller {
-  static targets = [
-    "trigger",
-    "dialog",
-    "stack",
-    "bar",
-    "glyph",
-    "input",
-    "clear",
-    "cancel",
-    "panel",
-    "results",
-    "result",
-    "empty",
-    "status",
-    "hint",
-    "history",
-    "historyList",
-    "historyRow",
-    "recent",
-    "forget",
-  ]
-  static values = {
+export default class extends LcController {
+  static attrs = {
     src: String,
     param: { type: String, default: "q" },
     empty: String,
-    error: String,
+    errorText: String,
     one: String,
     other: String,
     shortcut: String,
@@ -64,67 +43,137 @@ export default class extends Controller {
     historyItems: { type: String, default: "queries" },
     anchored: Boolean,
   }
+  static on = {
+    click: {
+      "search-trigger": "open",
+      "search-bar": "focusInput",
+      "search-clear": "clear",
+      "search-cancel": "close",
+      "search-history-clear": "forget",
+      "search-recent": "recall",
+      "search-dialog": "dismiss",
+    },
+    input: { "search-input": "input" },
+    compositionend: { "search-input": "input" },
+    submit: { "search-form": "submit" },
+    close: { "search-dialog": "closed" },
+    keydown: { "search-dialog": "navigate" },
+    focusin: { "search-dialog": "track" },
+  }
 
-  connect() {
+  get #trigger() {
+    return this.part("search-trigger")
+  }
+  get #dialog() {
+    return this.part("search-dialog")
+  }
+  get #stack() {
+    return this.part("search-stack")
+  }
+  get #bar() {
+    return this.part("search-bar")
+  }
+  get #glyph() {
+    return this.part("search-glyph")
+  }
+  get #field() {
+    return this.part("search-input")
+  }
+  get #clearButton() {
+    return this.part("search-clear")
+  }
+  get #cancelButton() {
+    return this.part("search-cancel")
+  }
+  get #panel() {
+    return this.part("search-panel")
+  }
+  get #results() {
+    return this.part("search-results")
+  }
+  get #emptyNote() {
+    return this.part("search-empty")
+  }
+  get #status() {
+    return this.part("search-status")
+  }
+  get #hint() {
+    return this.part("search-shortcut")
+  }
+  get #historyBox() {
+    return this.part("search-history")
+  }
+  get #historyList() {
+    return this.part("search-history-list")
+  }
+  get #historyRow() {
+    return this.part("search-history-row")
+  }
+
+  setup() {
     this.animations = []
     this.placed = () => this.place()
     this.observer = new MutationObserver(() => {
       this.refresh()
       this.keepFocus()
     })
-    this.observer.observe(this.resultsTarget, { childList: true, subtree: true })
+    this.observer.observe(this.#results, { childList: true, subtree: true })
     this.bindShortcut()
     // A search that starts on first use (helpers/lazy_controllers) holds the press until this.
     this.dispatch("connect", { cancelable: false })
   }
 
-  disconnect() {
+  teardown() {
     this.observer.disconnect()
-    document.removeEventListener("keydown", this.shortcutPressed)
     clearTimeout(this.timeout)
     this.request?.abort()
     this.returnFocus = null
     this.reset()
   }
 
+  // Before the page is cached, so a restored page never shows search open.
+  pageLeaving() {
+    this.reset()
+  }
+
   // The page-wide key that opens search, or refocuses its field while it is open. The trigger
   // announces it through aria-keyshortcuts and shows it in the reader's own notation.
   bindShortcut() {
-    if (!this.shortcutValue) return
-    const shortcut = parseShortcut(this.shortcutValue)
-    this.triggerTarget.setAttribute("aria-keyshortcuts", shortcut.aria)
-    if (this.hasHintTarget) this.hintTarget.textContent = shortcut.hint
+    if (!this.shortcut) return
+    const shortcut = parseShortcut(this.shortcut)
+    this.#trigger.setAttribute("aria-keyshortcuts", shortcut.aria)
+    if (this.#hint) this.#hint.textContent = shortcut.hint
     this.shortcutPressed = (event) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return
       if (!isShortcut(event, shortcut)) return
       const modal = topModalElement()
-      if (modal && modal !== this.dialogTarget) return
-      if (this.triggerTarget.closest("[inert]")) return
+      if (modal && modal !== this.#dialog) return
+      if (this.#trigger.closest("[inert]")) return
       event.preventDefault()
       this.open()
     }
-    document.addEventListener("keydown", this.shortcutPressed)
+    this.listen(document, "keydown", this.shortcutPressed)
   }
 
   // A press on the trigger opens from the trigger: when this started on that press
   // (helpers/lazy_controllers), helpers/focus arrived after it and never saw it.
-  open(event) {
+  open(event, part) {
     // Opened during its fade: the exit is called off and the search starts over, as a dialog's does.
     if (this.closing) this.reset()
-    if (this.dialogTarget.open) return this.inputTarget.focus()
+    if (this.#dialog.open) return this.#field.focus()
     // A press of a person's: data-lc-search-open presses the trigger from a script, and what it
     // returns focus to is the element that was pressed.
-    const pressed = event?.isTrusted && event.currentTarget === this.triggerTarget
-    this.returnFocus = (pressed ? null : currentOpener(this.dialogTarget)) ?? this.triggerTarget
-    if (this.anchoredValue) {
+    const pressed = event?.isTrusted && part === this.#trigger
+    this.returnFocus = (pressed ? null : currentOpener(this.#dialog)) ?? this.#trigger
+    if (this.anchored) {
       this.place()
       addEventListener("resize", this.placed, { passive: true })
     }
     this.element.dataset.open = ""
-    this.dialogTarget.showModal()
-    this.unregisterDialog = registerDialog(this.dialogTarget, { close: () => this.close() })
-    this.inputTarget.focus({ preventScroll: true })
-    this.inputTarget.select()
+    this.#dialog.showModal()
+    this.unregisterDialog = registerDialog(this.#dialog, { close: () => this.close() })
+    this.#field.focus({ preventScroll: true })
+    this.#field.select()
     if (this.searched !== this.query) this.search()
     this.showHistory()
     this.refresh()
@@ -132,12 +181,12 @@ export default class extends Controller {
   }
 
   close() {
-    if (!this.dialogTarget.open || this.closing) return
+    if (!this.#dialog.open || this.closing) return
     this.closing = true
     // Leaving, as a dialog playing its exit is (helpers/dismiss_stack): the page's shortcuts work
     // while it fades, and a key typed then isn't typed into the query.
-    this.dialogTarget.setAttribute("data-closing", "")
-    if (this.dialogTarget.contains(document.activeElement)) document.activeElement.blur()
+    this.#dialog.setAttribute("data-closing", "")
+    if (this.#dialog.contains(document.activeElement)) document.activeElement.blur()
     this.fade()
     const exit = this.animations
     // A search opened again meanwhile has replaced the animations: this exit was called off.
@@ -146,13 +195,12 @@ export default class extends Controller {
     })
   }
 
-  // Also runs before Turbo caches the page, so a restored page never shows search open.
   reset() {
     this.animations.forEach((animation) => animation.cancel())
     this.animations = []
-    if (this.hasDialogTarget) {
-      this.dialogTarget.removeAttribute("data-closing")
-      this.dialogTarget.close()
+    if (this.#dialog) {
+      this.#dialog.removeAttribute("data-closing")
+      this.#dialog.close()
     }
     this.unregisterDialog?.()
     this.unregisterDialog = null
@@ -164,10 +212,10 @@ export default class extends Controller {
   // Where the anchored stack goes: the box's top, inline start, width and height, the start
   // counted from the right in right-to-left text.
   place() {
-    const anchor = this.triggerTarget.closest("[data-lc-search-anchor]") ?? this.triggerTarget
+    const anchor = this.#trigger.closest("[data-lc-search-anchor]") ?? this.#trigger
     const box = anchor.getBoundingClientRect()
     const rtl = getComputedStyle(anchor).direction === "rtl"
-    const style = this.dialogTarget.style
+    const style = this.#dialog.style
     style.setProperty("--_lc-search-top", `${box.top}px`)
     style.setProperty("--_lc-search-start", rtl ? `calc(100% - ${box.right}px)` : `${box.left}px`)
     style.setProperty("--_lc-search-width", `${box.width}px`)
@@ -176,7 +224,7 @@ export default class extends Controller {
 
   closed() {
     // A close event from an exit that open() called off, arriving after the new open.
-    if (this.dialogTarget.open) return
+    if (this.#dialog.open) return
     this.reset()
     this.returnFocus?.focus({ preventScroll: true })
     this.returnFocus = null
@@ -188,7 +236,7 @@ export default class extends Controller {
   // visits that keep it.
   dismiss(event) {
     const { target } = event
-    if (target === this.dialogTarget || target.hasAttribute("data-lc-search-dismiss")) this.close()
+    if (target === this.#dialog || target.hasAttribute("data-lc-search-dismiss")) this.close()
     else {
       const chosen = target.closest("[data-slot=search-result], a[data-slot=search-recent]")
       if (!chosen) return
@@ -199,43 +247,43 @@ export default class extends Controller {
 
   // The query searched with, or the result opened, by historyItems.
   remember(row) {
-    if (!this.historyValue) return
-    if (this.historyItemsValue !== "results")
-      return rememberQuery(this.historyValue, this.query, this.historyLimitValue)
+    if (!this.history) return
+    if (this.historyItems !== "results")
+      return rememberQuery(this.history, this.query, this.historyLimit)
     const text = (slot) => row.querySelector(`[data-slot=${slot}]`)?.textContent ?? ""
     rememberResult(
-      this.historyValue,
+      this.history,
       {
         url: row.getAttribute("href") ?? "",
         title: text("search-result-title") || row.textContent,
         detail: text("search-result-detail"),
       },
-      this.historyLimitValue,
+      this.historyLimit,
     )
   }
 
   // Where focus is in the dialog, so a swap of the results knows whether it took it.
   track(event) {
-    this.inResults = this.resultsTarget.contains(event.target)
+    this.inResults = this.#results.contains(event.target)
   }
 
   // New results replaced the row a reader had arrowed to: focus goes to the first new row, or back
   // to the field when the answer has none, instead of falling to the page.
   keepFocus() {
-    if (!this.inResults || !this.dialogTarget.open) return
-    if (this.resultsTarget.contains(document.activeElement)) return
-    const first = this.visibleResults()[0] ?? this.inputTarget
+    if (!this.inResults || !this.#dialog.open) return
+    if (this.#results.contains(document.activeElement)) return
+    const first = this.visibleResults()[0] ?? this.#field
     first.focus({ preventScroll: true })
   }
 
   // The bar around the field is the field's to click.
   focusInput(event) {
-    if (!event.target.closest("button")) this.inputTarget.focus()
+    if (!event.target.closest("button")) this.#field.focus()
   }
 
   clear() {
-    this.inputTarget.value = ""
-    this.inputTarget.focus()
+    this.#field.value = ""
+    this.#field.focus()
     this.input()
   }
 
@@ -243,11 +291,11 @@ export default class extends Controller {
   // compositionend here.
   input(event) {
     if (event?.isComposing) return
-    this.clearTarget.hidden = !this.inputTarget.value
+    this.#clearButton.hidden = !this.#field.value
     this.showHistory()
     clearTimeout(this.timeout)
     // The server answers each query, so it waits for a pause in typing.
-    if (this.srcValue) this.timeout = setTimeout(() => this.search(), 150)
+    if (this.src) this.timeout = setTimeout(() => this.search(), 150)
     else this.search()
   }
 
@@ -260,38 +308,41 @@ export default class extends Controller {
   // form's: openFirst().
   navigate(event) {
     const options = [...this.visibleRecent(), ...this.visibleResults()]
-    if (event.target === this.inputTarget) fieldKeydown(event, options, { enter: false })
-    else if (options.includes(event.target)) optionKeydown(event, options, this.inputTarget)
+    if (event.target === this.#field) fieldKeydown(event, options, { enter: false })
+    else if (options.includes(event.target)) optionKeydown(event, options, this.#field)
   }
 
   // A recent query goes back in the field and is searched again. A recent result is a link.
-  recall(event) {
-    const query = event.currentTarget.querySelector("[data-slot=search-result-title]").textContent
-    this.inputTarget.value = query
-    this.inputTarget.focus()
-    this.inputTarget.setSelectionRange(query.length, query.length)
+  recall(event, row) {
+    // A recent result is a link: choosing it is dismiss()'s.
+    if (row.matches("a")) return this.dismiss(event)
+
+    const query = row.querySelector("[data-slot=search-result-title]").textContent
+    this.#field.value = query
+    this.#field.focus()
+    this.#field.setSelectionRange(query.length, query.length)
     this.input()
   }
 
   forget() {
-    forgetQueries(this.historyValue)
-    this.inputTarget.focus()
+    forgetQueries(this.history)
+    this.#field.focus()
     this.showHistory()
   }
 
   // The recent queries or results show while the field is empty, and only then.
   showHistory() {
-    if (!this.historyValue || !this.hasHistoryTarget) return
-    const results = this.historyItemsValue === "results"
-    const recent = this.inputTarget.value.trim()
+    if (!this.history || !this.#historyBox) return
+    const results = this.historyItems === "results"
+    const recent = this.#field.value.trim()
       ? []
       : results
-        ? recentResults(this.historyValue)
-        : recentQueries(this.historyValue).map((query) => ({ title: query }))
-    const entries = recent.slice(0, this.historyLimitValue)
+        ? recentResults(this.history)
+        : recentQueries(this.history).map((query) => ({ title: query }))
+    const entries = recent.slice(0, this.historyLimit)
     const key = ({ url, title, detail }) => [url, title, detail].join("\t")
     const text = (row, slot) => row.querySelector(`[data-slot=${slot}]`)?.textContent
-    const shown = this.recentTargets.map((row) =>
+    const shown = this.parts("search-recent").map((row) =>
       key({
         url: results ? row.getAttribute("href") : null,
         title: text(row, "search-result-title"),
@@ -299,9 +350,9 @@ export default class extends Controller {
       }),
     )
     if (entries.map(key).join("\n") !== shown.join("\n")) {
-      this.historyListTarget.replaceChildren(
+      this.#historyList.replaceChildren(
         ...entries.map(({ url, title, detail }) => {
-          const row = this.historyRowTarget.content.firstElementChild.cloneNode(true)
+          const row = this.#historyRow.content.firstElementChild.cloneNode(true)
           row.querySelector("[data-slot=search-result-title]").textContent = title
           if (results) {
             row.setAttribute("href", url)
@@ -311,30 +362,30 @@ export default class extends Controller {
         }),
       )
     }
-    if (this.historyTarget.hidden === entries.length > 0) {
-      this.historyTarget.hidden = entries.length === 0
+    if (this.#historyBox.hidden === entries.length > 0) {
+      this.#historyBox.hidden = entries.length === 0
       this.refresh()
     }
   }
 
   visibleRecent() {
-    if (!this.hasHistoryTarget || this.historyTarget.hidden) return []
-    return this.recentTargets
+    if (!this.#historyBox || this.#historyBox.hidden) return []
+    return this.parts("search-recent")
   }
 
   get query() {
-    return this.inputTarget.value.normalize("NFKC").trim()
+    return this.#field.value.normalize("NFKC").trim()
   }
 
   search() {
     const query = this.query
     this.searched = query
     const event = this.dispatch("query", {
-      detail: { query, results: this.resultsTarget },
+      detail: { query, results: this.#results },
       cancelable: true,
     })
     if (event.defaultPrevented) return
-    if (this.srcValue) this.load(query)
+    if (this.src) this.load(query)
     else this.filter(query)
   }
 
@@ -342,18 +393,19 @@ export default class extends Controller {
     this.request?.abort()
     const request = new AbortController()
     this.request = request
-    const url = new URL(this.srcValue, location.href)
-    url.searchParams.set(this.paramValue, query)
+    const url = new URL(this.src, location.href)
+    url.searchParams.set(this.param, query)
     this.failed = false
     this.busy(true)
-    this.loading = this.fetchResults(url, request.signal)
+    this.loading = fetchHtml(url, { signal: request.signal })
       .then((html) => {
         if (this.request !== request) return
         this.loaded = query
         this.busy(false)
-        this.resultsTarget.innerHTML = html
+        this.#results.innerHTML = html
       })
-      // A failed search shows no stale results under the new query: the panel says so.
+      // A failed search shows no stale results under the new query: the panel says so, and the app
+      // hears it through lc-request:failed.
       .catch((error) => {
         if (error.name === "AbortError" || this.request !== request) return
         announceRequestFailure(this.element, {
@@ -364,42 +416,22 @@ export default class extends Controller {
         })
         this.failed = true
         this.loaded = query
-        this.resultsTarget.replaceChildren()
+        this.#results.replaceChildren()
         this.busy(false)
       })
     return this.loading
   }
 
-  // The results, asked for again once when there was no answer or a 5xx, after up to a second at
-  // random (full jitter). Any other answer is the server's word, and a failure here is the
-  // panel's own inline note, which tells the app through lc-request:failed.
-  async fetchResults(url, signal) {
-    for (let attempt = 0; ; attempt++) {
-      try {
-        const response = await fetch(url, { headers: { Accept: "text/html" }, signal })
-        if (response.ok) return await response.text()
-        throw Object.assign(new Error(`${url} answered ${response.status}`), {
-          status: response.status,
-        })
-      } catch (error) {
-        const answered = error.status && error.status < 500
-        if (error.name === "AbortError" || answered || attempt === 1)
-          throw Object.assign(error, { attempts: attempt + 1 })
-        await new Promise((resolve) => setTimeout(resolve, Math.random() * 1000))
-      }
-    }
-  }
-
   // While the server answers, the empty and prompt notes wait, so they never flash before results.
   busy(pending) {
     this.pending = pending
-    if (pending) this.panelTarget.setAttribute("aria-busy", "true")
-    else this.panelTarget.removeAttribute("aria-busy")
+    if (pending) this.#panel.setAttribute("aria-busy", "true")
+    else this.#panel.removeAttribute("aria-busy")
     this.refresh()
   }
 
   filter(query) {
-    for (const result of this.resultTargets) {
+    for (const result of this.parts("search-result")) {
       result.hidden = !matches(
         `${result.dataset.lcSearchKeywords ?? ""} ${result.textContent}`,
         query,
@@ -412,7 +444,7 @@ export default class extends Controller {
   // query, it waits for that answer.
   openFirst() {
     clearTimeout(this.timeout)
-    if (this.srcValue && this.loaded !== this.query) {
+    if (this.src && this.loaded !== this.query) {
       const query = this.query
       if (this.searched !== query) this.search()
       this.loading?.then(() => this.loaded === query && this.openFirst())
@@ -422,13 +454,13 @@ export default class extends Controller {
   }
 
   visibleResults() {
-    return this.resultTargets.filter((result) => result.checkVisibility())
+    return this.parts("search-result").filter((result) => result.checkVisibility())
   }
 
   // Groups without a visible result hide, the note shows for a query with no results or a search
   // that failed, and the status announces the count or the note.
   refresh() {
-    for (const group of this.resultsTarget.querySelectorAll("[data-slot=search-group]")) {
+    for (const group of this.#results.querySelectorAll("[data-slot=search-group]")) {
       group.hidden = ![...group.querySelectorAll("[data-slot=search-result]")].some(
         (result) => !result.hidden,
       )
@@ -436,21 +468,21 @@ export default class extends Controller {
     // A result counts unless it, or something between it and the results, is hidden. The panel
     // is outside them: it hides while there is nothing to show, and results that arrive later
     // must still count to show it again.
-    const count = this.resultTargets.filter(
-      (result) => !this.resultsTarget.contains(result.closest("[hidden]")),
+    const count = this.parts("search-result").filter(
+      (result) => !this.#results.contains(result.closest("[hidden]")),
     ).length
     const none = showMatches(
-      { status: this.statusTarget, empty: this.emptyTarget },
+      { status: this.#status, empty: this.#emptyNote },
       {
         count,
         searching: !this.pending && (this.failed || Boolean(this.query)),
-        one: this.oneValue,
-        other: this.otherValue,
-        note: this.failed ? this.errorValue : this.emptyValue.replace("%{query}", this.query),
+        one: this.one,
+        other: this.other,
+        note: this.failed ? this.errorText : this.empty.replace("%{query}", this.query),
       },
     )
-    const recent = this.hasHistoryTarget && !this.historyTarget.hidden
-    this.panelTarget.hidden = count === 0 && !none && !recent
+    const recent = this.#historyBox && !this.#historyBox.hidden
+    this.#panel.hidden = count === 0 && !none && !recent
   }
 
   // The bar grows out of the trigger and the glyph slides from the trigger's icon to its
@@ -470,18 +502,18 @@ export default class extends Controller {
     ]
     // Anchored, the field is already where the box was: only the results drop in under it, and
     // nothing is measured once the dialog shows.
-    if (this.anchoredValue) {
-      this.animations = [this.panelTarget.animate(fade, { ...timing, delay: 60 })]
+    if (this.anchored) {
+      this.animations = [this.#panel.animate(fade, { ...timing, delay: 60 })]
       return
     }
-    const from = this.triggerTarget.getBoundingClientRect()
-    const to = this.barTarget.getBoundingClientRect()
-    const glyph = this.glyphTarget.getBoundingClientRect()
-    const icon = this.triggerTarget.querySelector("svg").getBoundingClientRect()
+    const from = this.#trigger.getBoundingClientRect()
+    const to = this.#bar.getBoundingClientRect()
+    const glyph = this.#glyph.getBoundingClientRect()
+    const icon = this.#trigger.querySelector("svg").getBoundingClientRect()
     const insetY = Math.max((to.height - from.height) / 2, 0)
     const shiftY = from.top + from.height / 2 - (to.top + to.height / 2)
     this.animations = [
-      this.barTarget.animate(
+      this.#bar.animate(
         [
           {
             clipPath: `inset(${insetY}px ${Math.max(to.right - from.right, 0)}px ${insetY}px ${Math.max(from.left - to.left, 0)}px round 999px)`,
@@ -491,17 +523,17 @@ export default class extends Controller {
         ],
         timing,
       ),
-      this.glyphTarget.animate(
+      this.#glyph.animate(
         [
           { translate: `${icon.left + (icon.width - glyph.width) / 2 - glyph.left}px 0` },
           { translate: "0 0" },
         ],
         timing,
       ),
-      this.inputTarget.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, delay: 120 }),
-      this.panelTarget.animate(fade, { ...timing, delay: 60 }),
-      this.cancelTarget.animate(fade, timing),
-      this.dialogTarget.animate([{ opacity: 0 }, { opacity: 1 }], {
+      this.#field.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, delay: 120 }),
+      this.#panel.animate(fade, { ...timing, delay: 60 }),
+      this.#cancelButton.animate(fade, timing),
+      this.#dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
         ...timing,
         pseudoElement: "::backdrop",
       }),
@@ -519,8 +551,8 @@ export default class extends Controller {
       fill: "both",
     }
     this.animations = [
-      this.stackTarget.animate([{ opacity: 1 }, { opacity: 0 }], timing),
-      this.dialogTarget.animate([{ opacity: 1 }, { opacity: 0 }], {
+      this.#stack.animate([{ opacity: 1 }, { opacity: 0 }], timing),
+      this.#dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
         ...timing,
         pseudoElement: "::backdrop",
       }),

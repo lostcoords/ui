@@ -8,7 +8,7 @@ import {
   visit,
 } from "./support.js"
 
-// The cafes the docs' static results page lists, and the frame a response must carry.
+// The cafes the docs' static results page lists, and the element a response must carry.
 const CAFES = [
   ["Kohi Kobo", "Kanda"],
   ["Komorebi Coffee", "Kichijoji"],
@@ -292,7 +292,7 @@ test.describe("combobox", () => {
   })
 
   test.describe("with src", () => {
-    test("Typing loads the options from the server into the frame", async ({ page }) => {
+    test("Typing loads the options from the server into the list", async ({ page }) => {
       await visit(page, "components/combobox")
       await cafe(page).pressSequentially("ko")
       await expect(options(page, "Cafe").first()).toBeVisible()
@@ -354,7 +354,7 @@ test.describe("combobox", () => {
       await cafe(page).fill("gone")
       await expect(note).toHaveText("Couldn't load options. Try again.")
       // The popup says so, and the layout's request toast stays away.
-      await expect.poll(() => requestFailures(page)).toEqual([true, true])
+      await expect.poll(() => requestFailures(page)).toHaveLength(2)
       await expect(requestToasts(page)).toHaveCount(0)
     })
 

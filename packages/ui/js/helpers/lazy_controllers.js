@@ -15,10 +15,11 @@ import { isShortcut, parseShortcut } from "lostcoords/ui/helpers/shortcut"
 // lc_controller_preload_tags lists each such controller's modules for the moment it starts
 // (helpers/module_preload), so they arrive at once rather than one import after another.
 //
-// A shortcut is the controller's own shortcut value (data-<identifier>-shortcut-value, "mod+k" as
+// A shortcut is the controller's own shortcut option (data-<identifier>-shortcut, "mod+k" as
 // lc_search takes it, helpers/shortcut): it works from the first load, and is announced at once on
-// the element's trigger target (aria-keyshortcuts) and hint target (its keys, as the reader's
-// platform names them), as the controller does once it connects. `import "lostcoords/ui"` loads
+// the element's trigger part (aria-keyshortcuts) and shortcut part (its keys, as the reader's
+// platform names them), as the controller does once it connects. The parts are the slots
+// "<name>-trigger" and "<name>-shortcut", the identifier without its lc- (search-trigger). `import "lostcoords/ui"` loads
 // this when the page has such an element and calls delegateLazyControllers; calling it again does
 // nothing.
 const LAZY = "[data-lc-lazy-controller]"
@@ -85,7 +86,7 @@ function shortcutted(event) {
 // Each identifier's shortcut on the element, parsed.
 function shortcuts(element) {
   return identifiers(element).flatMap((identifier) => {
-    const text = element.getAttribute(`data-${identifier}-shortcut-value`)
+    const text = element.getAttribute(`data-${identifier}-shortcut`)
     return text ? [{ identifier, shortcut: parseShortcut(text) }] : []
   })
 }
@@ -122,9 +123,10 @@ function claims(elements, event) {
 // The element's shortcut, on its trigger and hint, before the controller is there to say it.
 function announce(element) {
   for (const { identifier, shortcut } of shortcuts(element)) {
-    const target = (name) => element.querySelector(`[data-${identifier}-target~=${name}]`)
-    target("trigger")?.setAttribute("aria-keyshortcuts", shortcut.aria)
-    const hint = target("hint")
+    const part = (name) =>
+      element.querySelector(`[data-slot="${identifier.replace(/^lc-/, "")}-${name}"]`)
+    part("trigger")?.setAttribute("aria-keyshortcuts", shortcut.aria)
+    const hint = part("shortcut")
     if (hint) hint.textContent = shortcut.hint
   }
 }

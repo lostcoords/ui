@@ -37,7 +37,7 @@ test.describe("axe", () => {
   const TRIGGERS = `${EXAMPLES} :is([aria-haspopup][data-action], [popovertarget])`
   // The emoji grid is 1,923 buttons of one kind in nine sections, and axe compares each with its
   // neighbours: the whole grid takes minutes. The first section stands for the other eight.
-  const REPEATS = "[data-lc-emoji-picker-target=panel] [data-section] ~ [data-section]"
+  const REPEATS = "[data-slot=picker-panel] [data-section] ~ [data-section]"
 
   const open = async (page, path, theme) => {
     await page.addInitScript((theme) => localStorage.setItem("lostcoords-ui:theme", theme), theme)

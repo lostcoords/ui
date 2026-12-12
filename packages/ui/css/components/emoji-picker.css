@@ -125,9 +125,9 @@
     & [data-slot="emoji-picker-section"][data-section="recent"] { display: none; }
   }
 
-  [data-slot="emoji-picker-loading"]:not([hidden]),
-  [data-slot="emoji-picker-error"]:not([hidden]),
-  [data-slot="emoji-picker-empty"]:not([hidden]) {
+  [data-slot="picker-loading"]:not([hidden]),
+  [data-slot="picker-error"]:not([hidden]),
+  [data-slot="picker-empty"]:not([hidden]) {
     display: flex;
     flex-direction: column;
     align-items: center;

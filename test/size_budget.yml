@@ -40,21 +40,24 @@ js:
   # 0.26 B1: helpers/controller, host and hosts/turbo (about 9 KB, 3.5 KB gzip), and the controllers that
   # import helpers/morph now import host with it (about 1.7 KB each: sheet, snap-sheet, nav, tabs, toc,
   # combobox, avatar-upload).
-  modules: { bytes: 584000, gzip: 211000 }
+  # 0.26 B11: lc-search, lc-emoji-picker and catalog_picker carry their slot lookups and static on maps (597249 B).
+  modules: { bytes: 598000, gzip: 213000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
   controller: { bytes: 52000, gzip: 20000 }
   # Each controller with what it imports (0.21.1 plus 15%).
   controllers:
-    lc-emoji-picker: { bytes: 84400, gzip: 30800 }
+    # 0.26 B11: lc-emoji-picker and lc-search on LcController carry controller.js and host.js
+    # (about 8 KB, 3 KB gzip) and the slot lookups that replace their targets.
+    lc-emoji-picker: { bytes: 86600, gzip: 32000 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 77500, gzip: 28500 }
+    lc-search: { bytes: 85500, gzip: 31900 }
     lc-sheet: { bytes: 35500, gzip: 12800 }
     lc-snap-sheet: { bytes: 28200, gzip: 10700 }
     lc-nav: { bytes: 29200, gzip: 11600 }
-    lc-dock: { bytes: 22600, gzip: 9200 }
+    lc-dock: { bytes: 14400, gzip: 5900 }
     lc-selection: { bytes: 20400, gzip: 8200 }
     lc-tabs: { bytes: 19300, gzip: 7700 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
@@ -66,7 +69,8 @@ js:
     lc-toast: { bytes: 3100, gzip: 1150 }
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.
-    lc-combobox: { bytes: 66900, gzip: 24200 }
+    # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
+    lc-combobox: { bytes: 77200, gzip: 28800 }
     lc-file-drop: { bytes: 10400, gzip: 4100 }
     lc-scroll-keeper: { bytes: 11100, gzip: 4600 }
     lc-toggle: { bytes: 10800, gzip: 4600 }

@@ -16,25 +16,25 @@ module Lostcoords::Ui
       assert_equal [ %w[project[emoji] ✨ sparkles], %w[project[emoji] 🍣 sushi] ], radios.map { |radio| [ radio["name"], radio["value"], radio["aria-label"] ] }
       assert_equal [ true, false ], radios.map { |radio| radio.key?("checked") }
       assert_nil radios.first["id"]
-      custom = root.at_css("> input[type=radio][hidden][data-lc-emoji-picker-target=custom]")
+      custom = root.at_css("> input[type=radio][hidden][data-slot=emoji-picker-custom]")
       assert_equal [ "project[emoji]", "", false ], [ custom["name"], custom["value"], custom.key?("checked") ]
-      assert_match %r{\A/lostcoords/ui/emoji/en/}, root["data-lc-emoji-picker-catalog-url-value"]
-      assert_equal "/own", picker(catalog_url: "/own").at_css(".lc-emoji-picker")["data-lc-emoji-picker-catalog-url-value"]
+      assert_match %r{\A/lostcoords/ui/emoji/en/}, root["data-lc-emoji-picker-catalog-url"]
+      assert_equal "/own", picker(catalog_url: "/own").at_css(".lc-emoji-picker")["data-lc-emoji-picker-catalog-url"]
     end
 
     test "the trigger is named by the label and the picked emoji, and opens the panel" do
-      plain = picker(quick: %w[✨ 🍣]).at_css("button[data-slot=emoji-picker-trigger]")
+      plain = picker(quick: %w[✨ 🍣]).at_css("button[data-slot=picker-trigger]")
       assert_equal [ "＋", "Icon", "false", "dialog", "project-emoji-picker-panel", nil ],
         [ plain.text, plain["aria-label"], plain["aria-pressed"], plain["aria-haspopup"], plain["aria-controls"], plain["data-action"] ]
 
       html = picker(quick: %w[✨ 🍣], value: "🐱", trigger_attributes: { class: "size-12" })
-      picked = html.at_css("button[data-slot=emoji-picker-trigger]")
+      picked = html.at_css("button[data-slot=picker-trigger]")
       assert_equal [ "🐱", "Icon: cat face", "true" ], [ picked.text, picked["aria-label"], picked["aria-pressed"] ]
       assert_equal %w[lc-emoji-picker-choice size-12], picked["class"].split
-      assert_equal [ "🐱", true ], html.at_css("[data-lc-emoji-picker-target=custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
-      assert_equal [ "", true ], picker.at_css("[data-lc-emoji-picker-target=custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
+      assert_equal [ "🐱", true ], html.at_css("[data-slot=emoji-picker-custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
+      assert_equal [ "", true ], picker.at_css("[data-slot=emoji-picker-custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
 
-      alone = picker(value: "🐱").at_css("button[data-slot=emoji-picker-trigger]")
+      alone = picker(value: "🐱").at_css("button[data-slot=picker-trigger]")
       assert_equal [ "🐱", "Icon: cat face", nil ], [ alone.text, alone["aria-label"], alone["aria-pressed"] ]
     end
 
@@ -43,7 +43,7 @@ module Lostcoords::Ui
       panel = html.at_css("#project-emoji-picker > dialog#project-emoji-picker-panel[data-slot=picker-panel]")
 
       assert_equal %w[lc-sheet lc-picker-panel lc-picker-panel--lg lc-glass lc-glass--picker host], panel["class"].split
-      assert_equal [ "Icon", "panel", "lc-sheet" ], [ panel["aria-label"], panel["data-lc-emoji-picker-target"], panel["data-controller"] ]
+      assert_equal [ "Icon", "picker-panel", "lc-sheet" ], [ panel["aria-label"], panel["data-slot"], panel["data-controller"] ]
       assert_equal %w[picker-panel-search picker-panel-tabs picker-panel-body picker-panel-footer], panel.css("> [data-slot^=picker-]").map { |part| part["data-slot"] }
       assert_equal "Search emoji", panel.at_css("[data-slot=picker-panel-search] input[type=search]")["aria-label"]
       assert_equal %w[Default Light Medium-light Medium Medium-dark Dark], panel.css("[role=menuitemradio]").map { |tone| tone.text.strip.delete_prefix("✋").sub(/\A\p{Emoji_Modifier}/, "").strip }
@@ -52,10 +52,10 @@ module Lostcoords::Ui
       assert_equal [ "Recently used", "recent" ], [ tabs.first["aria-label"], tabs.first["data-target-section"] ]
       recent = panel.at_css("[role=listbox][aria-label=Icon] > section[data-section=recent]")
       assert_equal [ [ "🐱", "cat face", "-1" ], [ "🍣", "sushi", "-1" ] ], recent.css("button[role=option]").map { |option| [ option["data-emoji"], option["aria-label"], option["tabindex"] ] }
-      assert panel.at_css("section[data-lc-emoji-picker-target=results][hidden] [data-lc-emoji-picker-target=resultsGrid]")
+      assert panel.at_css("section[data-slot=emoji-picker-section]:not([data-section])[hidden] [data-slot=emoji-picker-grid]")
       assert_equal "%{count} emoji found", panel.at_css("p[role=status]")["data-template"]
-      assert panel.at_css("[data-slot=emoji-picker-loading][hidden] [role=status]")
-      assert_equal "Try again", panel.at_css("[data-slot=emoji-picker-error][hidden] button").text.strip
+      assert panel.at_css("[data-slot=picker-loading][hidden] [role=status]")
+      assert_equal "Try again", panel.at_css("[data-slot=picker-error][hidden] button").text.strip
 
       empty = picker
       assert empty.at_css("section[data-section=recent]").key?("hidden"), "an empty recent section still renders, for recents the browser remembers"

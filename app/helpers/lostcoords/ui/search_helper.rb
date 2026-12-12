@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module Search
     extend Component
     component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger lc-search-trigger--plain],
-      slots: %w[search search-cancel search-empty search-form search-history search-history-clear search-history-header search-history-list search-panel search-recent search-results search-shortcut search-trigger],
+      slots: %w[search search-bar search-cancel search-clear search-dialog search-empty search-form search-glyph search-history search-history-clear search-history-header search-history-list search-history-row search-input search-panel search-recent search-results search-shortcut search-stack search-status search-trigger],
       variables: %w[--lc-search-backdrop --lc-search-bar-bg --lc-search-bar-height --lc-search-panel-bg],
       attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-open data-lc-search-keywords], controllers: %w[lc-search]
     event "lc-search:connect", "The lazily loaded search is ready", internal: true
@@ -81,15 +81,15 @@ module Lostcoords::Ui
       placeholder ||= label
       lc_search_shortcut!(shortcut) if shortcut
 
-      hint = tag.kbd(lc_search_shortcut_hint(shortcut), aria: { hidden: true }, data: { slot: "search-shortcut", lc_search_target: "hint" }) if shortcut
+      hint = tag.kbd(lc_search_shortcut_hint(shortcut), aria: { hidden: true }, data: { slot: "search-shortcut" }) if shortcut
       glyph = lc_icon("magnifying-glass") unless variant == :plain
       trigger = tag.button(safe_join([ glyph, tag.span(trigger_label), hint ].compact), type: "button", class: lc_class("lc-search-trigger", (variant unless variant == :default)),
-        aria: { haspopup: "dialog", controls: id }, data: { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" })
-      root = { slot: "search", lc_lazy_controller: "lc-search", action: "turbo:before-cache@document->lc-search#reset", lc_search_src_value: src, lc_search_param_value: param, lc_search_shortcut_value: shortcut,
-        lc_search_empty_value: empty, lc_search_error_value: lc_t("lostcoords.ui.search.error"),
-        lc_search_one_value: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other_value: lc_t("lostcoords.ui.search.results.other", count: "%{count}"),
-        lc_search_history_value: (history if history), lc_search_history_limit_value: (history_limit if history),
-        lc_search_history_items_value: (history_items if history && history_items != :queries), lc_search_anchored_value: (true if anchored) }
+        aria: { haspopup: "dialog", controls: id }, data: { slot: "search-trigger" })
+      root = { slot: "search", lc_lazy_controller: "lc-search", lc_search_src: src, lc_search_param: param, lc_search_shortcut: shortcut,
+        lc_search_empty: empty, lc_search_error_text: lc_t("lostcoords.ui.search.error"),
+        lc_search_one: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other: lc_t("lostcoords.ui.search.results.other", count: "%{count}"),
+        lc_search_history: (history if history), lc_search_history_limit: (history_limit if history),
+        lc_search_history_items: (history_items if history && history_items != :queries), lc_search_anchored: (true if anchored) }
       history = (lc_search_history(id, history_items) if history)
       tag.div(trigger + lc_search_dialog(id, label, src, param, placeholder, (capture(&block) if block), history, anchored), **lc_attributes({ class: "lc-search-host", data: root }, attributes))
     end
@@ -109,7 +109,7 @@ module Lostcoords::Ui
       SearchResult.parse(options) => [ { detail:, icon:, keywords: }, attributes ]
       lc_label!(url, :url)
       lc_label!(title, :title) unless block
-      defaults = { class: "lc-search-result", data: { slot: "search-result", lc_search_target: "result", lc_search_keywords: keywords.presence } }
+      defaults = { class: "lc-search-result", data: { slot: "search-result", lc_search_keywords: keywords.presence } }
       tag.a(**lc_attributes(defaults, attributes, { href: url })) do
         body = block ? capture(&block) : tag.span(data: { slot: "search-result-text" }) do
           safe_join([ tag.span(title, data: { slot: "search-result-title" }), tag.span(detail, data: { slot: "search-result-detail" }) ])
@@ -123,18 +123,18 @@ module Lostcoords::Ui
       # field and its clear button. A click on it focuses the field.
       def lc_search_dialog(id, label, src, param, placeholder, content, history = nil, anchored = false)
         field = tag.input(type: "search", name: param, class: "lc-search-input", placeholder: placeholder, autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "search",
-          aria: { label: label }, data: { lc_search_target: "input", action: "input->lc-search#input compositionend->lc-search#input" })
-        clear = lc_icon_button(lc_t("lostcoords.ui.search.clear"), icon: "x-circle", size: :sm, shape: :round, hidden: true, data: { lc_search_target: "clear", action: "lc-search#clear" })
-        bar = tag.div(safe_join([ lc_icon("magnifying-glass", data: { lc_search_target: "glyph" }), field, clear ]), class: "lc-search-bar #{lc_glass_classes}",
-          data: { lc_search_target: "bar", action: "click->lc-search#focusInput" })
-        cancel = lc_button(lc_t("lostcoords.ui.search.cancel"), variant: :ghost, size: :sm, data: { slot: "search-cancel", lc_search_target: "cancel", action: "lc-search#close" })
-        panel = tag.div(class: "lc-search-panel #{lc_glass_classes(:panel)}", data: { lc_search_target: "panel", slot: "search-panel" }) do
-          safe_join([ history, tag.div(content, data: { lc_search_target: "results", slot: "search-results" }), tag.p(hidden: true, data: { lc_search_target: "empty", slot: "search-empty" }) ].compact)
+          aria: { label: label }, data: { slot: "search-input" })
+        clear = lc_icon_button(lc_t("lostcoords.ui.search.clear"), icon: "x-circle", size: :sm, shape: :round, hidden: true, data: { slot: "search-clear" })
+        bar = tag.div(safe_join([ lc_icon("magnifying-glass", data: { slot: "search-glyph" }), field, clear ]), class: "lc-search-bar #{lc_glass_classes}",
+          data: { slot: "search-bar" })
+        cancel = lc_button(lc_t("lostcoords.ui.search.cancel"), variant: :ghost, size: :sm, data: { slot: "search-cancel" })
+        panel = tag.div(class: "lc-search-panel #{lc_glass_classes(:panel)}", data: { slot: "search-panel" }) do
+          safe_join([ history, tag.div(content, data: { slot: "search-results" }), tag.p(hidden: true, data: { slot: "search-empty" }) ].compact)
         end
-        status = tag.p(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { lc_search_target: "status" })
-        form = tag.form(bar + cancel, action: src, method: :get, role: "search", data: { slot: "search-form", action: "submit->lc-search#submit" })
-        tag.dialog(tag.div(form + panel + status, class: "lc-search-stack", data: { lc_search_target: "stack", lc_search_dismiss: "" }), id: id, class: lc_class("lc-search", (:anchored if anchored)), aria: { label: label },
-          data: { lc_search_target: "dialog", action: "close->lc-search#closed keydown->lc-search#navigate click->lc-search#dismiss focusin->lc-search#track" })
+        status = tag.p(class: "lc-sr-only", role: "status", aria: { atomic: true }, data: { slot: "search-status" })
+        form = tag.form(bar + cancel, action: src, method: :get, role: "search", data: { slot: "search-form" })
+        tag.dialog(tag.div(form + panel + status, class: "lc-search-stack", data: { slot: "search-stack", lc_search_dismiss: "" }), id: id, class: lc_class("lc-search", (:anchored if anchored)), aria: { label: label },
+          data: { slot: "search-dialog" })
       end
 
       # The recent queries or results, which lc-search fills from the device while the field is
@@ -144,17 +144,17 @@ module Lostcoords::Ui
         title_id = "#{id}-history-title"
         title = tag.p(lc_t(items == :results ? "lostcoords.ui.search.recent_results" : "lostcoords.ui.search.recent"), id: title_id, data: { slot: "search-group-title" })
         clear = lc_button(lc_t("lostcoords.ui.search.forget"), variant: :ghost, size: :sm,
-          data: { slot: "search-history-clear", lc_search_target: "forget", action: "lc-search#forget" })
+          data: { slot: "search-history-clear" })
         text = items == :results ? safe_join([ tag.span(data: { slot: "search-result-title" }), tag.span(data: { slot: "search-result-detail" }) ]) : tag.span(data: { slot: "search-result-title" })
         content = safe_join([ lc_icon("clock"), tag.span(text, data: { slot: "search-result-text" }), lc_icon("arrow-turn-down-left", data: { slot: "search-result-enter" }) ])
         row = if items == :results
-          tag.a(content, href: "#", class: "lc-search-result", data: { slot: "search-recent", lc_search_target: "recent" })
+          tag.a(content, href: "#", class: "lc-search-result", data: { slot: "search-recent" })
         else
-          tag.button(content, type: "button", class: "lc-search-result", data: { slot: "search-recent", lc_search_target: "recent", action: "lc-search#recall" })
+          tag.button(content, type: "button", class: "lc-search-result", data: { slot: "search-recent" })
         end
-        tag.div(hidden: true, role: "group", aria: { labelledby: title_id }, data: { slot: "search-history", lc_search_target: "history" }) do
-          safe_join([ tag.div(title + clear, data: { slot: "search-history-header" }), tag.div(data: { slot: "search-history-list", lc_search_target: "historyList" }),
-            tag.template(row, data: { lc_search_target: "historyRow" }) ])
+        tag.div(hidden: true, role: "group", aria: { labelledby: title_id }, data: { slot: "search-history" }) do
+          safe_join([ tag.div(title + clear, data: { slot: "search-history-header" }), tag.div(data: { slot: "search-history-list" }),
+            tag.template(row, data: { slot: "search-history-row" }) ])
         end
       end
 

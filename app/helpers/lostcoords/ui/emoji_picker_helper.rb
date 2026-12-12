@@ -4,7 +4,7 @@ module Lostcoords::Ui
   module EmojiPicker
     extend Component
     component classes: %w[lc-emoji-picker lc-emoji-picker-choice lc-emoji-picker-preview lc-emoji-picker-search lc-emoji-picker-tones],
-      slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-empty emoji-picker-error emoji-picker-grid emoji-picker-loading emoji-picker-options emoji-picker-section emoji-picker-trigger],
+      slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-custom emoji-picker-grid emoji-picker-options emoji-picker-preview-emoji emoji-picker-preview-name emoji-picker-section emoji-picker-tone-glyph picker-empty picker-error picker-loading picker-search-input picker-status picker-trigger],
       attributes: %w[data-lc-lazy-controller], variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker]
     event "lc-emoji-picker:change", "An emoji is chosen; its radio is checked already", detail: { value: "The emoji" }
     event "lc-emoji-picker:connect", "The lazily loaded picker is ready", internal: true
@@ -62,11 +62,11 @@ module Lostcoords::Ui
         tag.label(radio + tag.span(emoji, aria: { hidden: true }), class: "lc-emoji-picker-choice", data: { slot: "emoji-picker-choice" })
       end
       # The chosen emoji when it isn't a quick choice: one more radio of the set, never shown.
-      other = radio_button_tag(name, (custom ? selected : ""), custom, id: nil, hidden: true, data: { lc_emoji_picker_target: "custom" })
+      other = radio_button_tag(name, (custom ? selected : ""), custom, id: nil, hidden: true, data: { slot: "emoji-picker-custom" })
       trigger = tag.button((custom && selected.present? ? selected : "＋"), **lc_attributes(
         { type: "button", class: "lc-emoji-picker-choice", aria: { label: [ label, (selected_name if custom) ].compact.join(": "), haspopup: "dialog", controls: id, pressed: (custom && selected.present? if quick.any?) },
-          data: { slot: "emoji-picker-trigger", label: label, default_label: "＋", lc_emoji_picker_target: "trigger" } }, trigger_attributes))
-      data = { slot: "emoji-picker", lc_lazy_controller: "lc-emoji-picker", lc_emoji_picker_auto_submit_value: auto_submit, lc_emoji_picker_catalog_url_value: catalog_url, lc_emoji_picker_recent_scope_value: recent_scope }
+          data: { slot: "picker-trigger", label: label, default_label: "＋" } }, trigger_attributes))
+      data = { slot: "emoji-picker", lc_lazy_controller: "lc-emoji-picker", lc_emoji_picker_auto_submit: (true if auto_submit), lc_emoji_picker_catalog_url: catalog_url, lc_emoji_picker_recent_scope: recent_scope }
       tag.div(**lc_attributes({ class: "lc-emoji-picker", role: "group", aria: { label: label }, data: data }, attributes)) do
         safe_join([ *choices, other, trigger, lc_emoji_picker_panel(id, label, size, selected, selected_name, Array(recent).uniq, panel_attributes) ])
       end
@@ -76,56 +76,55 @@ module Lostcoords::Ui
       def lc_emoji_picker_panel(id, label, size, selected, selected_name, recent, panel_attributes)
         catalog = EmojiCatalog
         t = ->(key, **options) { lc_t("lostcoords.ui.emoji_picker.#{key}", **options) }
-        # The picker hears its parts' events itself (lc_emoji_picker_controller heard()), so they carry no actions.
-        lc_picker_panel(**lc_attributes({ data: { lc_emoji_picker_target: "panel" } }, panel_attributes, { id: id, label: label, size: size })) do |panel|
+        # The picker hears its parts by their slots, so they carry no actions.
+        lc_picker_panel(**lc_attributes(panel_attributes, { id: id, label: label, size: size })) do |panel|
           safe_join([
             panel.search do
               lc_input(type: :search, variant: :filled, icon: "magnifying-glass", autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "search",
                 placeholder: t.("search_placeholder"), aria: { label: t.("search_label") }, class: "lc-emoji-picker-search",
-                input_attributes: { data: { lc_emoji_picker_target: "searchInput" } }) +
-                lc_menu(id: "#{id}-tones", label: t.("skin_tone"), trigger: tag.span("✋", data: { lc_emoji_picker_target: "toneGlyph" }), trigger_attributes: { class: "lc-emoji-picker-tones" }) do
+                input_attributes: { data: { slot: "picker-search-input" } }) +
+                lc_menu(id: "#{id}-tones", label: t.("skin_tone"), trigger: tag.span("✋", data: { slot: "emoji-picker-tone-glyph" }), trigger_attributes: { class: "lc-emoji-picker-tones" }) do
                   safe_join(catalog::TONE_NAMES.each_with_index.map do |tone, index|
-                    lc_menu_radio(t.("skin_tones.#{tone}"), checked: index.zero?, value: index, leading: "✋#{catalog::TONE_MODIFIERS[index]}", data: { lc_emoji_picker_target: "tone" })
+                    lc_menu_radio(t.("skin_tones.#{tone}"), checked: index.zero?, value: index, leading: "✋#{catalog::TONE_MODIFIERS[index]}")
                   end)
                 end
             end,
             panel.tabs do
-              lc_toggle_group(label: t.("categories_nav"), as: :nav, scroll: true, data: { lc_emoji_picker_target: "tabs" }) do
-                tab = { lc_emoji_picker_target: "tab" }
+              lc_toggle_group(label: t.("categories_nav"), as: :nav, scroll: true) do
                 safe_join([
-                  lc_toggle_group_item("🕘", href: "#", hidden: recent.empty?, aria: { label: t.("recently_used") }, data: tab.merge(target_section: "recent")),
-                  *catalog.localized_groups.map { |group| lc_toggle_group_item(group[:icon], href: "#", aria: { label: group[:name] }, data: tab.merge(target_section: group[:key])) }
+                  lc_toggle_group_item("🕘", href: "#", hidden: recent.empty?, aria: { label: t.("recently_used") }, data: { target_section: "recent" }),
+                  *catalog.localized_groups.map { |group| lc_toggle_group_item(group[:icon], href: "#", aria: { label: group[:name] }, data: { target_section: group[:key] }) }
                 ])
               end
             end,
-            panel.body(data: { lc_emoji_picker_target: "body" }) do
+            panel.body do
               safe_join([
                 tag.div(role: "listbox", aria: { label: label }, data: { slot: "emoji-picker-options" }) do
-                  lc_emoji_picker_section("recent", t.("recently_used"), recent.size, hidden: recent.empty?, data: { lc_emoji_picker_target: "recent" }) do
+                  lc_emoji_picker_section("recent", t.("recently_used"), recent.size, hidden: recent.empty?) do
                     safe_join(recent.map do |emoji|
                       name = catalog.search_name_for(emoji, locale: I18n.locale)
                       tag.button(emoji, type: "button", role: "option", tabindex: -1, title: name, aria: { selected: emoji == selected, label: name }, data: { emoji: emoji, search: emoji, search_name: name })
                     end)
                   end +
-                    lc_emoji_picker_section(nil, t.("search_results"), 0, target: "results", hidden: true, data: { lc_emoji_picker_target: "results" })
+                    lc_emoji_picker_section(nil, t.("search_results"), 0, hidden: true)
                 end,
-                tag.div(lc_spinner(label: t.("loading")), hidden: true, data: { slot: "emoji-picker-loading", lc_emoji_picker_target: "loading" }),
-                tag.p(safe_join([ t.("load_error"), " ", lc_button(t.("retry"), variant: :secondary, size: :sm) ]), hidden: true, data: { slot: "emoji-picker-error", lc_emoji_picker_target: "error" }),
-                tag.p(t.("no_results"), hidden: true, data: { slot: "emoji-picker-empty", lc_emoji_picker_target: "empty" }),
-                tag.p(class: "lc-sr-only", role: "status", data: { lc_emoji_picker_target: "status", template: t.("results", count: "%{count}") })
+                tag.div(lc_spinner(label: t.("loading")), hidden: true, data: { slot: "picker-loading" }),
+                tag.p(safe_join([ t.("load_error"), " ", lc_button(t.("retry"), variant: :secondary, size: :sm) ]), hidden: true, data: { slot: "picker-error" }),
+                tag.p(t.("no_results"), hidden: true, data: { slot: "picker-empty" }),
+                tag.p(class: "lc-sr-only", role: "status", data: { slot: "picker-status", template: t.("results", count: "%{count}") })
               ])
             end,
             panel.footer(class: "lc-emoji-picker-preview") do
-              tag.span(selected, data: { lc_emoji_picker_target: "previewEmoji" }) + tag.span(selected_name, data: { lc_emoji_picker_target: "previewName" })
+              tag.span(selected, data: { slot: "emoji-picker-preview-emoji" }) + tag.span(selected_name, data: { slot: "emoji-picker-preview-name" })
             end
           ])
         end
       end
 
       # A titled run of options. The heading is for the eye: the group is named by aria-label.
-      def lc_emoji_picker_section(key, title, count, target: nil, **attributes, &block)
+      def lc_emoji_picker_section(key, title, count, **attributes, &block)
         tag.section(**lc_attributes({ role: "group", aria: { label: title }, data: { slot: "emoji-picker-section", section: key } }, attributes)) do
-          tag.header(tag.h3(title) + tag.span(count, data: { slot: "emoji-picker-count", lc_emoji_picker_target: ("#{target}Count" if target) }), aria: { hidden: true }) + tag.div(data: { slot: "emoji-picker-grid", lc_emoji_picker_target: ("#{target}Grid" if target) }, &block)
+          tag.header(tag.h3(title) + tag.span(count, data: { slot: "emoji-picker-count" }), aria: { hidden: true }) + tag.div(data: { slot: "emoji-picker-grid" }, &block)
         end
       end
   end

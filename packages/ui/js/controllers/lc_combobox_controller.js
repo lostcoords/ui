@@ -1,9 +1,10 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
 import { matches, showMatches } from "lostcoords/ui/helpers/listbox"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { anchorsWork, place } from "lostcoords/ui/helpers/place"
+import { announceRequestFailure, fetchHtml } from "lostcoords/ui/helpers/request_failure"
 import { afterExit, hidePopover, isPopoverOpen, showPopover } from "lostcoords/ui/helpers/top_layer"
 
 const OPTION = '[role="option"]'
@@ -15,87 +16,108 @@ const KIT_DATA = new Set(["slot", "value", "highlighted", "lcComboboxKeywords"])
 // The ARIA combobox: a text field that keeps focus while a listbox popup suggests options. The
 // arrows, Home and End move aria-activedescendant through the options, Enter chooses the one
 // marked, Escape closes the popup and then clears the field, and Tab moves on without choosing.
-// Typing filters the rendered options (choices:), or loads the src: page into the Turbo frame in
-// the listbox with the text in param: (a newer query cancels the one in flight). The chosen value
+// Typing filters the rendered options (choices:), or asks the server for src: with the text in
+// param: and puts the answer in the listbox's results (a newer query cancels the one in flight;
+// the request names the results' id in Turbo-Frame, and the answer wraps its options in an element
+// with that id). The chosen value
 // goes into a hidden input; the field shows its label. Each change dispatches lc-combobox:change
 // with { value, label } (multiple: { values }) and input and change events from the hidden input,
 // which unsaved changes counts and a form's draft brings back (helpers/hidden_value). A change a
 // person made by choosing an option also carries the option and its own data-* attributes as data,
 // so a choice can fill other fields without asking the server again; any other change carries
 // option: null and data: {}.
-export default class extends Controller {
-  static targets = [
-    "input",
-    "field",
-    "fallback",
-    "value",
-    "chips",
-    "chip",
-    "panel",
-    "listbox",
-    "results",
-    "empty",
-    "status",
-  ]
-  static values = {
+export default class extends LcController {
+  static attrs = {
     src: String,
     param: { type: String, default: "q" },
     freeText: Boolean,
     multiple: Boolean,
     empty: String,
-    error: String,
+    errorText: String,
     one: String,
     other: String,
   }
 
-  connect() {
+  static on = {
+    focusout: { "": "leave" },
+    input: { input: "input" },
+    compositionend: { input: "input" },
+    keydown: { input: "keydown" },
+    click: { input: "show", "combobox-listbox": "choose", "combobox-chip-remove": "remove" },
+    mousedown: { "combobox-panel": "hold" },
+  }
+
+  setup() {
     this.enhance()
     // The label the chosen value shows, which the field returns to when the person leaves it.
-    this.chosenLabel = this.multipleValue ? "" : this.inputTarget.value
-    this.chosenValue = this.hasValueTarget ? this.valueTarget.value : ""
+    this.chosenLabel = this.multiple ? "" : this.textField.value
+    this.chosenValue = this.part("combobox-value")?.value ?? ""
     this.releaseDrafts = takeDrafts(this.element, (_root, entries) => this.restore(entries))
   }
 
-  disconnect() {
+  teardown() {
     this.releaseDrafts()
     clearTimeout(this.timeout)
+    this.request?.abort()
     this.close({ immediate: true })
-    for (const release of this.kept ?? []) release()
+  }
+
+  // The page is going to the cache: closed, so a restored page never shows the popup open.
+  pageLeaving() {
+    this.close({ immediate: true })
+  }
+
+  get textField() {
+    return this.part("input")
+  }
+
+  get fieldBox() {
+    return this.part("combobox-field")
+  }
+
+  get panel() {
+    return this.part("combobox-panel")
+  }
+
+  get listbox() {
+    return this.part("combobox-listbox")
+  }
+
+  get results() {
+    return this.part("combobox-results")
   }
 
   // Without JavaScript, choices: are a native select and src: a text field that sends its text.
   // Here the field takes over: the select is disabled and hidden, and the hidden inputs carry
   // the value. A refresh morphs against the server's HTML, so the swap is kept through it.
   enhance() {
-    const kept = []
-    if (this.hasFallbackTarget) {
-      const select = this.fallbackTarget.querySelector("select")
+    const fallback = this.part("combobox-fallback")
+    if (fallback) {
+      const select = fallback.querySelector("select")
       select.disabled = true
-      this.fallbackTarget.hidden = true
-      this.fieldTarget.hidden = false
-      kept.push(
-        keepThroughMorph(select, ["disabled"]),
-        keepThroughMorph(this.fallbackTarget, ["hidden"]),
-        keepThroughMorph(this.fieldTarget, ["hidden"]),
-      )
+      fallback.hidden = true
+      this.fieldBox.hidden = false
+      this.keepAttributes(select, ["disabled"])
+      this.keepAttributes([fallback, this.fieldBox], ["hidden"])
     }
-    if (this.inputTarget.hasAttribute("name")) {
-      this.inputTarget.removeAttribute("name")
-      kept.push(keepThroughMorph(this.inputTarget, ["name"]))
+    if (this.textField.hasAttribute("name")) {
+      this.textField.removeAttribute("name")
+      this.keepAttributes(this.textField, ["name"])
     }
-    for (const input of this.hiddenInputs()) input.disabled = false
-    for (const input of this.hiddenInputs()) kept.push(keepThroughMorph(input, ["disabled"]))
-    kept.push(keepThroughMorph(this.inputTarget, ["aria-expanded", "aria-activedescendant"]))
-    this.kept = kept
+    const hidden = this.hiddenInputs()
+    for (const input of hidden) input.disabled = false
+    this.keepAttributes(hidden, ["disabled"])
+    this.keepAttributes(this.textField, ["aria-expanded", "aria-activedescendant"])
   }
 
   hiddenInputs() {
-    if (!this.multipleValue) return this.hasValueTarget ? [this.valueTarget] : []
-    return this.hasChipsTarget ? [...this.chipsTarget.querySelectorAll("input[type=hidden]")] : []
+    if (!this.multiple) return [this.part("combobox-value")].filter(Boolean)
+    const chips = this.part("combobox-chips")
+    return chips ? [...chips.querySelectorAll("input[type=hidden]")] : []
   }
 
   get options() {
-    return [...this.listboxTarget.querySelectorAll(OPTION)]
+    return [...this.listbox.querySelectorAll(OPTION)]
   }
 
   get shownOptions() {
@@ -105,7 +127,7 @@ export default class extends Controller {
   }
 
   get query() {
-    return this.inputTarget.value.normalize("NFKC").trim()
+    return this.textField.value.normalize("NFKC").trim()
   }
 
   // What the options are filtered by: nothing while the field shows the chosen label, so opening
@@ -115,7 +137,7 @@ export default class extends Controller {
   }
 
   get isOpen() {
-    return Boolean(this.release) && isPopoverOpen(this.panelTarget)
+    return Boolean(this.release) && isPopoverOpen(this.panel)
   }
 
   // Chrome's last input event of a composition still reports isComposing, so the field also
@@ -123,21 +145,21 @@ export default class extends Controller {
   input(event) {
     if (event?.isComposing) return
     this.typed = true
-    if (!this.multipleValue) {
-      if (this.freeTextValue) this.setValue(this.inputTarget.value.trim(), null)
+    if (!this.multiple) {
+      if (this.freeText) this.setValue(this.textField.value.trim(), null)
       else if (!this.query) this.setValue("", "")
     }
     this.mark(null)
     // Emptied, the field closes its list; a click or ArrowDown opens it on every option.
-    if (this.srcValue) this.queue()
+    if (this.src) this.queue()
     else this.filter({ open: Boolean(this.query) })
   }
 
   // A click in the field shows the options it has: all of them for choices:.
   show() {
     if (this.isOpen) return
-    if (this.srcValue && !this.loadedQuery) return
-    if (!this.srcValue) this.filter()
+    if (this.src && !this.loadedQuery) return
+    if (!this.src) this.filter()
     else this.refresh()
   }
 
@@ -178,21 +200,21 @@ export default class extends Controller {
           event.preventDefault()
           return this.close()
         }
-        if (!this.inputTarget.value) return
+        if (!this.textField.value) return
         event.preventDefault()
-        this.inputTarget.value = ""
+        this.textField.value = ""
         return this.input()
       case "Tab":
         return this.close()
       case "Backspace":
-        if (this.multipleValue && !this.inputTarget.value) this.removeChip(this.chips().at(-1))
+        if (this.multiple && !this.textField.value) this.removeChip(this.chips().at(-1))
         return
     }
   }
 
   // The option that is the value, so the arrows start from it.
   chosenOption(options) {
-    return this.multipleValue
+    return this.multiple
       ? null
       : options.find((option) => option.dataset.value === this.chosenValue && this.chosenValue)
   }
@@ -214,32 +236,27 @@ export default class extends Controller {
     if (event.relatedTarget && this.element.contains(event.relatedTarget)) return
     this.close()
     this.typed = false
-    if (this.multipleValue) {
-      this.inputTarget.value = ""
-    } else if (!this.freeTextValue && this.query && this.inputTarget.value !== this.chosenLabel) {
-      this.inputTarget.value = this.chosenLabel
+    if (this.multiple) {
+      this.textField.value = ""
+    } else if (!this.freeText && this.query && this.textField.value !== this.chosenLabel) {
+      this.textField.value = this.chosenLabel
     }
-  }
-
-  // Before Turbo caches the page: closed, so a restored page never shows the popup open.
-  reset() {
-    this.close({ immediate: true })
   }
 
   pick(option) {
     const value = option.dataset.value ?? ""
     const label = this.labelOf(option)
-    if (this.multipleValue) {
+    if (this.multiple) {
       const chip = this.chips().find((chip) => chip.dataset.value === value)
       if (chip) this.removeChip(chip, option)
       else this.addChip(label, value, option)
-      this.inputTarget.value = ""
+      this.textField.value = ""
       this.mark(option)
-      if (this.srcValue) return
+      if (this.src) return
       this.filter()
       return this.mark(option.hidden ? null : option)
     }
-    this.inputTarget.value = label
+    this.textField.value = label
     this.typed = false
     this.setValue(value, label, option)
     this.close()
@@ -255,9 +272,10 @@ export default class extends Controller {
     if (label !== null) this.chosenLabel = label
     if (value === this.chosenValue) return
     this.chosenValue = value
-    if (this.hasValueTarget) {
-      this.valueTarget.value = value
-      this.valueTarget.dataset.lcLabel = label ?? value
+    const field = this.part("combobox-value")
+    if (field) {
+      field.value = value
+      field.dataset.lcLabel = label ?? value
     }
     this.markChosen()
     this.changed({ value, label }, option)
@@ -273,23 +291,24 @@ export default class extends Controller {
 
   // A draft's [[value, label], …], put back as the person left them.
   restore(entries) {
-    if (!this.multipleValue) {
+    if (!this.multiple) {
       const [value, label] = entries[0] ?? ["", ""]
-      this.inputTarget.value = label
+      this.textField.value = label
       this.typed = false
       // Firefox and Safari put a reloaded page's hidden value back themselves, without its label.
       this.chosenValue = null
       return this.setValue(value, label)
     }
-    if (!this.hasChipsTarget) return
+    const list = this.part("combobox-chips")
+    if (!list) return
     for (const chip of this.chips()) chip.remove()
-    this.chipsTarget.append(...entries.map(([value, label]) => this.chip(label, value)))
+    list.append(...entries.map(([value, label]) => this.chip(label, value)))
     this.markChosen()
     this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
   }
 
   markChosen() {
-    const values = this.multipleValue
+    const values = this.multiple
       ? this.chips().map((chip) => chip.dataset.value)
       : [this.chosenValue]
     for (const option of this.options) {
@@ -300,19 +319,17 @@ export default class extends Controller {
   }
 
   chips() {
-    return this.hasChipsTarget
-      ? [...this.chipsTarget.querySelectorAll("[data-slot=combobox-chip]")]
-      : []
+    return this.parts("combobox-chip")
   }
 
   addChip(label, value, option = null) {
-    this.chipsTarget.append(this.chip(label, value))
+    this.part("combobox-chips").append(this.chip(label, value))
     this.markChosen()
     this.changed({ values: this.chips().map((chip) => chip.dataset.value) }, option)
   }
 
   chip(label, value) {
-    const chip = this.chipTarget.content.firstElementChild.cloneNode(true)
+    const chip = this.part("combobox-chip-template").content.firstElementChild.cloneNode(true)
     chip.dataset.value = value
     chip.querySelector("[data-slot=combobox-chip-label]").textContent = label
     const remove = chip.querySelector("[data-slot=combobox-chip-remove]")
@@ -327,7 +344,7 @@ export default class extends Controller {
   // A chip's button removes it; focus goes to the field.
   remove(event) {
     this.removeChip(event.target.closest("[data-slot=combobox-chip]"))
-    this.inputTarget.focus()
+    this.textField.focus()
   }
 
   removeChip(chip, option = null) {
@@ -355,8 +372,9 @@ export default class extends Controller {
     const query = this.query
     if (!query) {
       // No text, no request: the one in flight is cancelled and the options go.
-      this.resultsTarget.removeAttribute("src")
-      this.resultsTarget.replaceChildren()
+      this.request?.abort()
+      this.request = null
+      this.results.replaceChildren()
       this.requested = null
       this.loadedQuery = null
       this.error = false
@@ -367,31 +385,38 @@ export default class extends Controller {
     this.timeout = setTimeout(() => this.load(query), PAUSE)
   }
 
-  // Turbo cancels the frame's request in flight when its src changes.
+  // The options for the text, asked of the server in place of a frame: the request names the
+  // results' id, as a frame's would, and the answer wraps its options in an element with it.
   load(query) {
-    const url = new URL(this.srcValue, location.href)
-    url.searchParams.set(this.paramValue, query)
+    const url = new URL(this.src, location.href)
+    url.searchParams.set(this.param, query)
     this.requested = query
     this.error = false
     this.busy(true)
-    this.resultsTarget.src = url.href
-  }
-
-  // A response that isn't a success is an error, and renders nothing.
-  response(event) {
-    if (event.detail.fetchResponse.succeeded) return
-    event.preventDefault()
-    this.fail()
-  }
-
-  requestFailed() {
-    this.fail()
-  }
-
-  // A response without the frame renders nothing, and Turbo leaves the page alone.
-  missing(event) {
-    event.preventDefault()
-    this.fail()
+    this.request?.abort()
+    const request = new AbortController()
+    this.request = request
+    const { id } = this.results
+    fetchHtml(url, { signal: request.signal, headers: { "Turbo-Frame": id } })
+      .then((html) => {
+        if (this.request !== request) return
+        const template = document.createElement("template")
+        template.innerHTML = html
+        const answer = template.content.getElementById(id)
+        // An answer without the results' id is not this request's.
+        if (!answer) return this.fail({ kind: "server", url })
+        this.results.replaceChildren(...answer.childNodes)
+        this.arrived()
+      })
+      .catch((error) => {
+        if (error.name === "AbortError" || this.request !== request) return
+        this.fail({
+          kind: error.status ? "server" : "network",
+          status: error.status,
+          url,
+          attempts: error.attempts,
+        })
+      })
   }
 
   arrived() {
@@ -402,16 +427,12 @@ export default class extends Controller {
     this.refresh({ searching: true })
   }
 
-  // The popup says a load failed, so the layout's request-failure toast stays away.
-  keepToastAway(event) {
-    event.preventDefault()
-  }
-
   // A failed load shows no stale options under the new text: the popup says so.
-  fail() {
+  fail({ kind, status = null, url, attempts = 1 }) {
+    announceRequestFailure(this.element, { kind, status, url: url.href, attempts })
     this.loadedQuery = this.requested
     this.error = true
-    this.resultsTarget.replaceChildren()
+    this.results.replaceChildren()
     this.busy(false)
     this.refresh({ searching: true })
   }
@@ -419,17 +440,17 @@ export default class extends Controller {
   busy(pending) {
     this.pending = pending
     if (pending) {
-      this.listboxTarget.setAttribute("aria-busy", "true")
+      this.listbox.setAttribute("aria-busy", "true")
       this.element.dataset.busy = ""
     } else {
-      this.listboxTarget.removeAttribute("aria-busy")
+      this.listbox.removeAttribute("aria-busy")
       delete this.element.dataset.busy
     }
   }
 
   // aria-activedescendant needs ids; the server's options needn't carry them.
   identify() {
-    const prefix = `${this.listboxTarget.id}-option`
+    const prefix = `${this.listbox.id}-option`
     this.options.forEach((option, index) => {
       if (!option.id) option.id = `${prefix}-${index}`
     })
@@ -440,17 +461,17 @@ export default class extends Controller {
   refresh({ searching = Boolean(this.filterText), open = true } = {}) {
     const count = this.shownOptions.length
     const none = showMatches(
-      { status: this.statusTarget, empty: this.emptyTarget },
+      { status: this.part("combobox-status"), empty: this.part("combobox-empty") },
       {
         count,
         searching: !this.pending && (this.error || searching),
-        one: this.oneValue,
-        other: this.otherValue,
-        note: this.error ? this.errorValue : this.emptyValue.replace("%{query}", this.query),
+        one: this.one,
+        other: this.other,
+        note: this.error ? this.errorText : this.empty.replace("%{query}", this.query),
       },
     )
     if (this.active && !this.shownOptions.includes(this.active)) this.mark(null)
-    if (open && (count > 0 || none) && document.activeElement === this.inputTarget) this.open()
+    if (open && (count > 0 || none) && document.activeElement === this.textField) this.open()
     else if (!open || (count === 0 && !none)) this.close()
   }
 
@@ -459,16 +480,16 @@ export default class extends Controller {
     if (this.active === option) return
     this.active?.removeAttribute("data-highlighted")
     this.active = option ?? null
-    if (!option) return this.inputTarget.removeAttribute("aria-activedescendant")
+    if (!option) return this.textField.removeAttribute("aria-activedescendant")
     this.identify()
     option.setAttribute("data-highlighted", "")
-    this.inputTarget.setAttribute("aria-activedescendant", option.id)
+    this.textField.setAttribute("aria-activedescendant", option.id)
     if (!this.opening) this.reveal(option)
   }
 
   // Scrolls the panel just enough to show option: every read before the write.
   reveal(option) {
-    const panel = this.panelTarget
+    const panel = this.panel
     const top = option.offsetTop
     const bottom = top + option.offsetHeight
     const { scrollTop, clientHeight } = panel
@@ -481,8 +502,8 @@ export default class extends Controller {
   // lays the page out once.
   open() {
     if (this.isOpen) return
-    const width = this.fieldTarget.offsetWidth
-    const panel = this.panelTarget
+    const width = this.fieldBox.offsetWidth
+    const panel = this.panel
     panel.style.setProperty("--_lc-combobox-width", `${width}px`)
     showPopover(panel)
     this.opening = true
@@ -497,7 +518,7 @@ export default class extends Controller {
         laidOut.disconnect()
         this.opening = false
       },
-      place(panel, this.fieldTarget),
+      place(panel, this.fieldBox),
       anchorsWork() ? () => {} : holdScroll(),
       keepThroughMorph(panel, ["style", "data-placed", "data-closing"]),
       registerDismissable({
@@ -510,16 +531,16 @@ export default class extends Controller {
       this.release = null
       for (const release of releases) release()
     }
-    this.inputTarget.setAttribute("aria-expanded", "true")
+    this.textField.setAttribute("aria-expanded", "true")
   }
 
   close({ immediate = false } = {}) {
     if (!this.release) return
-    const panel = this.panelTarget
+    const panel = this.panel
     this.release()
     this.mark(null)
     if (immediate) hidePopover(panel)
     else afterExit(panel, () => hidePopover(panel))
-    this.inputTarget.setAttribute("aria-expanded", "false")
+    this.textField.setAttribute("aria-expanded", "false")
   }
 }

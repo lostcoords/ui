@@ -31,7 +31,7 @@ const PAGES = {
   },
   picker: {
     path: "components/emoji",
-    open: opener("[data-slot=emoji-picker-trigger]"),
+    open: opener("[data-slot=picker-trigger]"),
     surface: "dialog.lc-picker-panel[open]",
     // The catalog loads once it opens; its spinner runs until then.
     ready: "dialog.lc-picker-panel[open] [data-picker-catalog] button",

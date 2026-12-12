@@ -2,13 +2,6 @@ import { CatalogPicker } from "lostcoords/ui/helpers/catalog_picker"
 
 const TONE_MODIFIERS = ["", "\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"]
 const TONE_STORAGE_KEY = "lostcoords_ui:lc-emoji-picker:tone"
-// The events the picker's parts answer, each heard once on the picker (see heard()).
-const HEARD = ["click", "change", "input", "keydown", "focusin", "pointerover", "lc-menu:choose"]
-// One reset listener for every picker on the page.
-const connected = new Set()
-document.addEventListener("reset", (event) => {
-  for (const picker of connected) picker.formReset(event)
-})
 
 function option(emoji, name, selected) {
   const button = document.createElement("button")
@@ -29,30 +22,63 @@ function option(emoji, name, selected) {
 // trigger shows that picked emoji and, beside quick choices, is pressed while it is the value. A
 // choice dispatches lc-emoji-picker:change with { value }, and a native change on the radio.
 export default class extends CatalogPicker {
-  static targets = ["custom", "recent", "previewEmoji", "previewName", "tone", "toneGlyph"]
-  static values = {
+  static attrs = {
     autoSubmit: Boolean,
     recentLimit: { type: Number, default: 12 },
     recentScope: String,
   }
+  // On top of the picker's own (helpers/catalog_picker): an emoji in the panel, a radio, a tone.
+  static on = {
+    click: { "picker-panel": "select" },
+    change: { "emoji-picker-choice": "choose", "emoji-picker-custom": "choose" },
+    "lc-menu:choose": { "picker-panel": "selectTone" },
+  }
 
   static optionKey = "emoji"
-  static previewTargets = ["previewEmoji", "previewName"]
+  static previewSlots = ["emoji-picker-preview-emoji", "emoji-picker-preview-name"]
 
   // A field, not set in connect: an outlet's owner may set the value before this connects.
   names = new Map()
 
-  connect() {
-    super.connect()
+  // The field that carries a picked emoji, for an outlet that disables or reads it.
+  get custom() {
+    return this.part("emoji-picker-custom")
+  }
+
+  get recent() {
+    return this.body.querySelector('[data-slot="emoji-picker-section"][data-section="recent"]')
+  }
+
+  // The section the search fills: the one without a catalog key.
+  get results() {
+    return this.body.querySelector('[data-slot="emoji-picker-section"]:not([data-section])')
+  }
+
+  get resultsGrid() {
+    return this.results.querySelector('[data-slot="emoji-picker-grid"]')
+  }
+
+  get resultsCount() {
+    return this.results.querySelector('[data-slot="emoji-picker-count"]')
+  }
+
+  get toneGlyph() {
+    return this.part("emoji-picker-tone-glyph")
+  }
+
+  get toneItems() {
+    return [...this.panel.querySelectorAll('[role="menuitemradio"]')]
+  }
+
+  setup() {
+    super.setup()
     for (const button of this.element.querySelectorAll("button[data-emoji][data-search-name]"))
       this.names.set(button.dataset.emoji, button.dataset.searchName)
     this.initialRecent = this.recentButtons.map((button) => button.dataset.emoji)
     this.tone = this.readTone()
     this.syncTones()
-    this.hear = (event) => this.heard(event)
-    for (const type of HEARD) this.element.addEventListener(type, this.hear)
-    this.initialCustom = this.customTarget.value
-    connected.add(this)
+    this.initialCustom = this.custom.value
+    this.listen(document, "reset", (event) => this.formReset(event))
     // The picker starts on first use (helpers/lazy_controllers), so someone has reached for it:
     // the catalog of every emoji loads now, and the press that started it is held until
     // lc-emoji-picker:connect. Opening the panel waits for the same request.
@@ -60,54 +86,12 @@ export default class extends CatalogPicker {
     this.dispatch("connect", { cancelable: false })
   }
 
-  disconnect() {
-    for (const type of HEARD) this.element.removeEventListener(type, this.hear)
-    connected.delete(this)
-    super.disconnect()
-  }
-
-  // The picker's parts carry no actions: each event is heard once here and handed to the part it
-  // came from, which is what an action on that part did.
-  heard(event) {
-    const { target } = event
-    const inPanel = this.panelTarget.contains(target)
-    switch (event.type) {
-      case "click": {
-        if (this.triggerTarget.contains(target)) return this.toggle(event, this.triggerTarget)
-        if (!inPanel) return
-        const tab = target.closest("[data-lc-emoji-picker-target~=tab]")
-        if (tab) this.jumpTo(event, tab)
-        else if (target.closest("[data-slot=emoji-picker-error] button")) this.retry()
-        return this.select(event)
-      }
-      case "change":
-        if (this.radios.includes(target)) this.choose()
-        return
-      case "input":
-        if (target === this.searchInputTarget) this.filter()
-        return
-      case "keydown":
-        if (target === this.searchInputTarget) this.onSearchKeydown(event)
-        else if (this.bodyTarget.contains(target)) this.navigateGrid(event)
-        return
-      case "focusin":
-        if (this.bodyTarget.contains(target)) this.trackGridFocus(event)
-        if (inPanel) this.preview(event)
-        return
-      case "pointerover":
-        if (inPanel) this.preview(event)
-        return
-      case "lc-menu:choose":
-        if (inPanel) this.selectTone(event)
-    }
-  }
-
   // A reset restores which radio is checked, not the emoji this one was given since; the trigger
   // follows once it has.
   formReset(event) {
-    if (event.target !== this.customTarget.form) return
+    if (event.target !== this.custom.form) return
     setTimeout(() => {
-      this.customTarget.value = this.initialCustom
+      this.custom.value = this.initialCustom
       this.syncOptions()
     })
   }
@@ -137,20 +121,20 @@ export default class extends CatalogPicker {
     this.syncOptions()
     this.dispatch("change", { cancelable: false, detail: { value } })
     await this.close()
-    if (this.autoSubmitValue) this.customTarget.form?.requestSubmit()
+    if (this.autoSubmit) this.custom.form?.requestSubmit()
   }
 
   syncOptions() {
     const value = this.value
     // Only the options that change are written: each write restyles its option.
-    for (const button of this.bodyTarget.querySelectorAll("button[data-emoji]")) {
+    for (const button of this.body.querySelectorAll("button[data-emoji]")) {
       const selected = String(this.tonedValue(button) === value)
       if (button.getAttribute("aria-selected") !== selected)
         button.setAttribute("aria-selected", selected)
     }
 
-    const trigger = this.triggerTarget
-    const picked = this.customTarget.checked && value !== ""
+    const trigger = this.trigger
+    const picked = this.custom.checked && value !== ""
     trigger.textContent = picked ? value : trigger.dataset.defaultLabel
     if (trigger.hasAttribute("aria-pressed")) trigger.setAttribute("aria-pressed", String(picked))
     const name = picked ? this.names.get(value) : null
@@ -174,7 +158,7 @@ export default class extends CatalogPicker {
   closed() {
     this.gridResize?.disconnect()
     this.gridResize = null
-    super.closed()
+    return super.closed()
   }
 
   // The catalog's grids are laid out only near the screen (content-visibility in the CSS); one
@@ -239,16 +223,15 @@ export default class extends CatalogPicker {
     this.storeTone(this.tone)
     this.syncTones()
     this.applyToneToCatalog()
-    for (const button of this.resultsGridTarget.querySelectorAll("button[data-tone]"))
+    for (const button of this.resultsGrid.querySelectorAll("button[data-tone]"))
       button.textContent = this.applyTone(button.dataset.emoji, this.tone)
     this.syncOptions()
   }
 
   syncTones() {
     const glyph = `✋${TONE_MODIFIERS[this.tone]}`
-    if (this.hasToneGlyphTarget && this.toneGlyphTarget.textContent !== glyph)
-      this.toneGlyphTarget.textContent = glyph
-    this.toneTargets.forEach((tone, index) => {
+    if (this.toneGlyph && this.toneGlyph.textContent !== glyph) this.toneGlyph.textContent = glyph
+    this.toneItems.forEach((tone, index) => {
       const checked = String(index === this.tone)
       if (tone.getAttribute("aria-checked") !== checked) tone.setAttribute("aria-checked", checked)
     })
@@ -300,7 +283,7 @@ export default class extends CatalogPicker {
 
     const recent = [emoji, ...this.recentEmojis.filter((value) => value !== emoji)]
     try {
-      const kept = JSON.stringify(recent.slice(0, this.recentLimitValue))
+      const kept = JSON.stringify(recent.slice(0, this.recentLimit))
       window.localStorage.setItem(this.recentStorageKey, kept)
     } catch {}
   }
@@ -309,10 +292,10 @@ export default class extends CatalogPicker {
   // by the catalog once that has loaded, and by the server's markup until then.
   renderRecent() {
     const emojis = this.recentEmojis
-    const section = this.recentTarget
+    const section = this.recent
     const value = this.value
     section.hidden = emojis.length === 0
-    for (const tab of this.tabTargets)
+    for (const tab of this.tabs)
       if (tab.dataset.targetSection === "recent") tab.hidden = section.hidden
     section
       .querySelector("[data-slot=emoji-picker-grid]")
@@ -328,7 +311,7 @@ export default class extends CatalogPicker {
 
   // Sets the value without announcing a change: a quick choice when it is one, else the picked emoji.
   set value(value) {
-    const radio = this.quickRadios.find((quick) => quick.value === value) ?? this.customTarget
+    const radio = this.quickRadios.find((quick) => quick.value === value) ?? this.custom
     radio.value = value
     radio.checked = true
     this.syncOptions()
@@ -339,7 +322,7 @@ export default class extends CatalogPicker {
   }
 
   get radios() {
-    return [...this.quickRadios, this.customTarget]
+    return [...this.quickRadios, this.custom]
   }
 
   get quickRadios() {
@@ -347,18 +330,15 @@ export default class extends CatalogPicker {
   }
 
   get recentButtons() {
-    return [...this.recentTarget.querySelectorAll("button[data-emoji]")]
+    return [...this.recent.querySelectorAll("button[data-emoji]")]
   }
 
   get catalogAnchor() {
-    return this.recentTarget
+    return this.recent
   }
 
   get recentEmojis() {
-    return [...new Set([...this.storedRecent, ...this.initialRecent])].slice(
-      0,
-      this.recentLimitValue,
-    )
+    return [...new Set([...this.storedRecent, ...this.initialRecent])].slice(0, this.recentLimit)
   }
 
   get storedRecent() {
@@ -373,6 +353,6 @@ export default class extends CatalogPicker {
   }
 
   get recentStorageKey() {
-    return this.recentScopeValue ? `lostcoords_ui:emoji-picker:${this.recentScopeValue}` : null
+    return this.recentScope ? `lostcoords_ui:emoji-picker:${this.recentScope}` : null
   }
 }
