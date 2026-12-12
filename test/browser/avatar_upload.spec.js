@@ -181,6 +181,14 @@ test.describe("avatar upload", () => {
     const zoom = Number(await slider.inputValue())
     await page.mouse.wheel(0, -300)
     await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(zoom)
+    // The wheel listener can cancel the page's own scroll: it is not passive.
+    expect(
+      await stage(page).evaluate((element) => {
+        const wheel = new WheelEvent("wheel", { deltaY: 10, bubbles: true, cancelable: true })
+        element.dispatchEvent(wheel)
+        return wheel.defaultPrevented
+      }),
+    ).toBe(true)
   })
 
   test("Escape and Cancel leave the input and the avatar as they were", async ({ page }) => {

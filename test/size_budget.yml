@@ -76,4 +76,4 @@ js:
     lc-scroll-keeper: { bytes: 11100, gzip: 4600 }
     lc-toggle: { bytes: 10800, gzip: 4600 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 79200, gzip: 28700 }
+    lc-avatar-upload: { bytes: 86700, gzip: 31800 }

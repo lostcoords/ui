@@ -1,5 +1,5 @@
-import { Controller } from "@hotwired/stimulus"
 import { ask } from "lostcoords/ui/helpers/confirm"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import {
   centred,
   clamp,
@@ -28,51 +28,99 @@ const LATIN = /^\p{Script=Latin}\p{M}*$/u
 //
 // The pick's own input and change events stop at the input, and so do the sliders': the form hears
 // a change only when the input holds a crop, so a form that saves on change saves the crop.
-export default class extends Controller {
-  static targets = [
-    "input",
-    "avatar",
-    "remove",
-    "dialog",
-    "stage",
-    "image",
-    "zoom",
-    "straighten",
-    "message",
-  ]
-  static values = {
+export default class extends LcController {
+  static attrs = {
     cropSize: { type: Number, default: 512 },
     original: String,
     initialsFrom: String,
     removeConfirm: String,
   }
+  static on = {
+    dragover: { "": "over" },
+    dragleave: { "": "leave" },
+    drop: { "": "drop" },
+    input: {
+      "avatar-upload-input": "hold",
+      "avatar-upload-toggle": "remove",
+      "avatar-upload-zoom-slider": "zoom",
+      "avatar-upload-straighten": "straighten",
+    },
+    change: {
+      "avatar-upload-input": "pick",
+      "avatar-upload-zoom-slider": "hold",
+      "avatar-upload-straighten": "hold",
+    },
+    click: {
+      "avatar-upload-menu-change": "choose",
+      "avatar-upload-menu-remove": "discard",
+      "avatar-upload-zoom-out": "zoomOut",
+      "avatar-upload-zoom-in": "zoomIn",
+      "avatar-upload-turn-left": "turnLeft",
+      "avatar-upload-turn-right": "turnRight",
+      "avatar-upload-apply": "apply",
+    },
+    pointerdown: { "avatar-upload-stage": "press" },
+    keydown: { "avatar-upload-stage": "nudge" },
+    wheel: { "avatar-upload-stage": "wheel" },
+  }
 
-  connect() {
-    if (!this.initialsFromValue) return
+  setup() {
+    if (!this.initialsFrom) return
     // What a blank name field goes back to: the initials and name the avatar was rendered with.
     const avatar = this.avatarElement
     this.rendered = {
       initials: avatar?.querySelector("[data-slot=avatar-initials]")?.textContent ?? "",
       label: avatar?.getAttribute("aria-label"),
     }
-    this.onType = ({ target }) => {
-      if (target.id === this.initialsFromValue) this.follow(target.value)
-    }
-    document.addEventListener("input", this.onType)
+    this.listen(document, "input", ({ target }) => {
+      if (target.id === this.initialsFrom) this.follow(target.value)
+    })
   }
 
-  disconnect() {
+  teardown() {
     this.stopPress()
     this.unregister?.()
-    if (this.onType) document.removeEventListener("input", this.onType)
     for (const url of [this.pickedUrl, this.previewUrl]) if (url) URL.revokeObjectURL(url)
+  }
+
+  get input() {
+    return this.part("avatar-upload-input")
+  }
+
+  get stage() {
+    return this.part("avatar-upload-stage")
+  }
+
+  get dialog() {
+    return this.stage?.closest("dialog")
+  }
+
+  get image() {
+    return this.part("avatar-upload-image")
+  }
+
+  get message() {
+    return this.part("avatar-upload-message")
+  }
+
+  get zoomSlider() {
+    return this.part("avatar-upload-zoom-slider")
+  }
+
+  get straightener() {
+    return this.part("avatar-upload-straighten")
+  }
+
+  // The Remove photo checkbox, in the actions' toggle or the badge's menu's hidden span.
+  get removeBox() {
+    return this.part("avatar-upload-remove")?.querySelector("input[type=checkbox]") ?? null
   }
 
   // ── Picking ──────────────────────────────────────────────────────────────
 
   // The button, menu item or link that opens the file picker.
   choose() {
-    if (!this.inputTarget.disabled) this.inputTarget.click()
+    if (!this.input.disabled) this.input.click()
   }
 
   // Keeps an event of the crop's own controls from the form.
@@ -81,7 +129,7 @@ export default class extends Controller {
   }
 
   over(event) {
-    if (this.inputTarget.disabled || !carriesFiles(event)) return
+    if (this.input.disabled || !carriesFiles(event)) return
     event.preventDefault()
     this.element.toggleAttribute("data-dragging", true)
   }
@@ -91,11 +139,11 @@ export default class extends Controller {
   }
 
   drop(event) {
-    if (this.inputTarget.disabled || !carriesFiles(event)) return
+    if (this.input.disabled || !carriesFiles(event)) return
     event.preventDefault()
     this.element.removeAttribute("data-dragging")
     const file = [...event.dataTransfer.files].find((dropped) =>
-      accepts(this.inputTarget.accept, dropped),
+      accepts(this.input.accept, dropped),
     )
     if (file) this.load(file)
   }
@@ -103,13 +151,13 @@ export default class extends Controller {
   pick(event) {
     if (this.announcing) return
     event.stopPropagation()
-    const file = this.inputTarget.files[0]
+    const file = this.input.files[0]
     if (file) this.load(file)
     else this.setFile(this.applied)
   }
 
   async load(file) {
-    this.messageTarget.textContent = ""
+    this.message.textContent = ""
     const url = URL.createObjectURL(file)
     const image = new Image()
     image.src = url
@@ -121,7 +169,7 @@ export default class extends Controller {
       URL.revokeObjectURL(url)
       this.setFile(file)
       this.applied = file
-      this.messageTarget.textContent = this.messageTarget.dataset.unreadable
+      this.message.textContent = this.message.dataset.unreadable
       this.announce()
       return
     }
@@ -132,15 +180,15 @@ export default class extends Controller {
     this.picked = { image, name: file.name }
     this.photo = { width: image.naturalWidth, height: image.naturalHeight }
     this.turns = 0
-    if (this.hasStraightenTarget) this.straightenTarget.value = "0"
+    if (this.straightener) this.straightener.value = "0"
     this.crop = centred(this.photo)
     const { width, height } = placement(this.photo, this.crop)
-    Object.assign(this.imageTarget.style, { width, height })
-    this.imageTarget.src = url
+    Object.assign(this.image.style, { width, height })
+    this.image.src = url
     this.render()
-    if (!isDialogOpen(this.dialogTarget))
-      this.unregister = openDialog(this.dialogTarget, { close: () => this.cancel() })
-    this.stageTarget.focus({ preventScroll: true })
+    if (!isDialogOpen(this.dialog))
+      this.unregister = openDialog(this.dialog, { close: () => this.cancel() })
+    this.stage.focus({ preventScroll: true })
   }
 
   // ── The crop ─────────────────────────────────────────────────────────────
@@ -148,23 +196,23 @@ export default class extends Controller {
   press(event) {
     if (!this.photo || (event.pointerType === "mouse" && event.button !== 0)) return
     event.preventDefault()
-    this.stageTarget.focus({ preventScroll: true })
+    this.stage.focus({ preventScroll: true })
     try {
-      this.stageTarget.setPointerCapture(event.pointerId)
+      this.stage.setPointerCapture(event.pointerId)
     } catch {
       // A pointer the browser no longer tracks has nothing to capture.
     }
     if (!this.pointers) {
       // The stage's box, read once per gesture, before it writes anything.
-      const box = this.stageTarget.getBoundingClientRect()
+      const box = this.stage.getBoundingClientRect()
       this.pointers = new Map()
       this.box = { left: box.left, top: box.top, size: box.width }
       this.onMove = (moved) => this.move(moved)
       this.onUp = (up) => this.lift(up)
-      this.stageTarget.addEventListener("pointermove", this.onMove)
-      this.stageTarget.addEventListener("pointerup", this.onUp)
-      this.stageTarget.addEventListener("pointercancel", this.onUp)
-      this.stageTarget.toggleAttribute("data-panning", true)
+      this.stage.addEventListener("pointermove", this.onMove)
+      this.stage.addEventListener("pointerup", this.onUp)
+      this.stage.addEventListener("pointercancel", this.onUp)
+      this.stage.toggleAttribute("data-panning", true)
     }
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
@@ -219,17 +267,17 @@ export default class extends Controller {
   stopPress() {
     if (!this.pointers) return
     this.pointers = null
-    this.stageTarget.removeEventListener("pointermove", this.onMove)
-    this.stageTarget.removeEventListener("pointerup", this.onUp)
-    this.stageTarget.removeEventListener("pointercancel", this.onUp)
-    this.stageTarget.removeAttribute("data-panning")
+    this.stage.removeEventListener("pointermove", this.onMove)
+    this.stage.removeEventListener("pointerup", this.onUp)
+    this.stage.removeEventListener("pointercancel", this.onUp)
+    this.stage.removeAttribute("data-panning")
   }
 
   // A wheel, or a trackpad's pinch (which arrives as a wheel with ctrlKey), zooms about the pointer.
   wheel(event) {
     if (!this.photo) return
     event.preventDefault()
-    const box = this.stageTarget.getBoundingClientRect()
+    const box = this.stage.getBoundingClientRect()
     const lines = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1
     const zoom = this.crop.zoom * Math.exp(-event.deltaY * lines * (event.ctrlKey ? 0.01 : 0.002))
     const at = {
@@ -260,7 +308,7 @@ export default class extends Controller {
     } else if (event.key === "0") {
       this.crop = centred(this.photo)
       this.turns = 0
-      if (this.hasStraightenTarget) this.straightenTarget.value = "0"
+      if (this.straightener) this.straightener.value = "0"
     } else {
       return
     }
@@ -270,7 +318,7 @@ export default class extends Controller {
 
   zoom(event) {
     this.hold(event)
-    if (this.photo) this.crop = zoomAt(this.photo, this.crop, Number(this.zoomTarget.value))
+    if (this.photo) this.crop = zoomAt(this.photo, this.crop, Number(this.zoomSlider.value))
     this.render({ slider: false })
   }
 
@@ -302,7 +350,7 @@ export default class extends Controller {
   straighten(event) {
     if (event) this.hold(event)
     if (!this.photo) return
-    const tilt = this.hasStraightenTarget ? Number(this.straightenTarget.value) : 0
+    const tilt = this.straightener ? Number(this.straightener.value) : 0
     this.crop = rotate(this.photo, this.crop, (this.turns ?? 0) * 90 + tilt)
     this.render()
   }
@@ -310,18 +358,15 @@ export default class extends Controller {
   render({ slider = true } = {}) {
     if (!this.photo) return
     this.crop = clamp(this.photo, this.crop)
-    this.imageTarget.style.transform = placement(this.photo, this.crop).transform
-    if (slider) this.zoomTarget.value = String(this.crop.zoom)
+    this.image.style.transform = placement(this.photo, this.crop).transform
+    if (slider) this.zoomSlider.value = String(this.crop.zoom)
   }
 
   // ── Finishing ────────────────────────────────────────────────────────────
 
   async apply() {
     if (!this.photo) return
-    const edge = outputSize(
-      side(this.photo, this.crop.zoom, this.crop.rotation),
-      this.cropSizeValue,
-    )
+    const edge = outputSize(side(this.photo, this.crop.zoom, this.crop.rotation), this.cropSize)
     const canvas = document.createElement("canvas")
     canvas.width = canvas.height = edge
     const context = canvas.getContext("2d")
@@ -331,7 +376,7 @@ export default class extends Controller {
     context.resetTransform()
     // Safari encodes no WebP: an opaque crop goes up as a JPEG, a transparent one as a PNG.
     const blob = await encodeCanvas(canvas)
-    if (!blob || !this.dialogTarget.open) return
+    if (!blob || !this.dialog.open) return
 
     const extension = { "image/webp": "webp", "image/png": "png" }[blob.type] ?? "jpg"
     const name = `${this.picked.name.replace(/\.[^.]*$/, "") || "avatar"}.${extension}`
@@ -341,7 +386,7 @@ export default class extends Controller {
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl)
     this.previewUrl = URL.createObjectURL(file)
     this.showPhoto(this.previewUrl)
-    if (this.hasRemoveTarget) this.removeTarget.checked = false
+    if (this.removeBox) this.removeBox.checked = false
     this.close()
     this.dispatch("change", { cancelable: false, detail: { file } })
     this.announce()
@@ -356,10 +401,10 @@ export default class extends Controller {
   close() {
     this.stopPress()
     this.photo = null
-    closeDialog(this.dialogTarget).then(() => {
+    closeDialog(this.dialog).then(() => {
       this.refocus()
       if (this.photo) return
-      this.imageTarget.removeAttribute("src")
+      this.image.removeAttribute("src")
       if (this.pickedUrl) URL.revokeObjectURL(this.pickedUrl)
       this.pickedUrl = null
     })
@@ -368,37 +413,37 @@ export default class extends Controller {
   // Remove photo: the stylesheet hides the photo while it is checked. A cropped photo not yet sent
   // goes, and the avatar shows the photo the server has, if any, should the box be unchecked.
   remove() {
-    if (!this.removeTarget.checked) return
+    if (!this.removeBox.checked) return
     this.applied = null
     this.setFile(null)
-    if (this.originalValue) this.showPhoto(this.originalValue)
+    if (this.original) this.showPhoto(this.original)
     else {
       this.dropPhoto()
       this.element.dataset.state = "empty"
-      this.removeTarget.checked = false
+      this.removeBox.checked = false
     }
     this.dispatch("change", { cancelable: false, detail: { file: null } })
   }
 
   // The badge menu's Remove: after remove_confirm:'s question, if any, the photo goes and the badge
   // picks a new one. The checkbox's change tells the form.
-  async discard({ currentTarget }) {
-    if (this.removeConfirmValue) {
-      const accept = currentTarget.textContent.trim()
-      const options = { destructive: true, accept, anchor: this.avatarTarget }
-      if (!(await ask(this.removeConfirmValue, options))) return
+  async discard(_event, option) {
+    if (this.removeConfirm) {
+      const accept = option.textContent.trim()
+      const options = { destructive: true, accept, anchor: this.part("avatar-upload-avatar") }
+      if (!(await ask(this.removeConfirm, options))) return
     }
     this.applied = null
     this.setFile(null)
-    this.removeTarget.checked = Boolean(this.originalValue)
-    if (!this.originalValue) this.dropPhoto()
+    this.removeBox.checked = Boolean(this.original)
+    if (!this.original) this.dropPhoto()
     this.element.dataset.state = "empty"
     // A confirm dialog still sliding out hands focus back as it closes: move it after that.
     const leaving = document.querySelector("dialog[open][role=alertdialog]")
     if (leaving) leaving.addEventListener("close", () => this.refocus(), { once: true })
     else this.refocus()
-    this.removeTarget.dispatchEvent(new Event("input", { bubbles: true }))
-    this.removeTarget.dispatchEvent(new Event("change", { bubbles: true }))
+    this.removeBox.dispatchEvent(new Event("input", { bubbles: true }))
+    this.removeBox.dispatchEvent(new Event("change", { bubbles: true }))
     this.dispatch("change", { cancelable: false, detail: { file: null } })
   }
 
@@ -450,7 +495,7 @@ export default class extends Controller {
   // ── The avatar ───────────────────────────────────────────────────────────
 
   get avatarElement() {
-    return this.avatarTarget.querySelector("[data-slot=avatar]")
+    return this.part("avatar-upload-avatar").querySelector("[data-slot=avatar]")
   }
 
   get photoElement() {
@@ -484,16 +529,18 @@ export default class extends Controller {
   refocus() {
     const active = document.activeElement
     const shown = (element) => element?.getClientRects().length > 0
-    const badge = this.avatarTarget.querySelector("[data-slot=avatar-upload-icon]")
+    const badge = this.part("avatar-upload-avatar").querySelector("[data-slot=avatar-upload-icon]")
     const stranded =
       !active ||
       active === document.body ||
       !shown(active) ||
-      (active === this.inputTarget && badge && !shown(badge))
+      (active === this.input && badge && !shown(badge))
     if (!stranded) return
     const next = [
-      this.avatarTarget.querySelector("[data-slot=avatar-upload-menu] [aria-haspopup]"),
-      this.inputTarget,
+      this.part("avatar-upload-avatar").querySelector(
+        "[data-slot=avatar-upload-menu] [aria-haspopup]",
+      ),
+      this.input,
     ].find((control) => shown(control) && control !== active)
     next?.focus({ preventScroll: true })
   }
@@ -501,15 +548,15 @@ export default class extends Controller {
   setFile(file) {
     const transfer = new DataTransfer()
     if (file) transfer.items.add(file)
-    this.inputTarget.files = transfer.files
+    this.input.files = transfer.files
   }
 
   // The input and change a pick would fire, now that the input holds what goes with the form.
   announce() {
     this.announcing = true
     try {
-      this.inputTarget.dispatchEvent(new Event("input", { bubbles: true }))
-      this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
+      this.input.dispatchEvent(new Event("input", { bubbles: true }))
+      this.input.dispatchEvent(new Event("change", { bubbles: true }))
     } finally {
       this.announcing = false
     }

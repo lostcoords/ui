@@ -7,8 +7,7 @@ module Lostcoords::Ui
       input = root.at_css("label[data-slot=avatar-upload-choose] > input[type=file]")
       dialog = root.at_css("dialog#user_avatar-crop")
 
-      assert_equal %w[empty 512], [ root["data-state"], root["data-lc-avatar-upload-crop-size-value"] ]
-      assert_includes root["data-action"], "drop->lc-avatar-upload#drop"
+      assert_equal %w[empty 512], [ root["data-state"], root["data-lc-avatar-upload-crop-size"] ]
       assert_equal "Alex Lee", root.at_css("[data-slot=avatar]")["aria-label"]
       assert_nil root.at_css("[data-slot=avatar-image]")
       assert_equal %w[user[avatar] user_avatar image/* lc-sr-only], [ input["name"], input["id"], input["accept"], input["class"] ]
@@ -23,7 +22,6 @@ module Lostcoords::Ui
 
       assert_equal %w[application 0 user_avatar-crop-hint], [ stage["role"], stage["tabindex"], stage["aria-describedby"] ]
       assert stage.key?("data-lc-sheet-no-drag")
-      assert_includes stage["data-action"], "wheel->lc-avatar-upload#wheel:!passive"
       assert_equal "", stage.at_css("img[data-slot=avatar-upload-image]")["alt"]
       zoom = stage.parent.at_css("[data-slot=avatar-upload-zoom] input[type=range]")
       assert_equal %w[1 4 Zoom], [ zoom["min"], zoom["max"], zoom["aria-label"] ]
@@ -33,7 +31,7 @@ module Lostcoords::Ui
       root = fragment(view.lc_avatar_upload(name: "user[avatar]", person: "Sam", src: "/sam.webp", remove: "user[remove_avatar]", crop_size: 256, size: :lg)).at_css(".lc-avatar-upload")
       remove = root.at_css("label[data-slot=avatar-upload-remove] > input[type=checkbox]")
 
-      assert_equal %w[photo /sam.webp 256], [ root["data-state"], root["data-lc-avatar-upload-original-value"], root["data-lc-avatar-upload-crop-size-value"] ]
+      assert_equal %w[photo /sam.webp 256], [ root["data-state"], root["data-lc-avatar-upload-original"], root["data-lc-avatar-upload-crop-size"] ]
       assert_equal "/sam.webp", root.at_css("[data-slot=avatar] > img[data-slot=avatar-image]")["src"]
       assert_includes root.at_css("[data-slot=avatar]")["class"].split, "lc-avatar--lg"
       assert_equal %w[user[remove_avatar] 1], [ remove["name"], remove["value"] ]
@@ -69,12 +67,12 @@ module Lostcoords::Ui
 
     test "trigger: :icon puts a label badge for the input on the avatar, and with remove: a menu of Change and Remove" do
       root = fragment(view.lc_avatar_upload(name: "user[avatar]", person: "Mia", src: "/mia.webp", trigger: :icon, remove: "user[remove_avatar]", remove_confirm: "Remove it?")).at_css(".lc-avatar-upload")
-      avatar = root.at_css("[data-slot=avatar-upload-avatar][data-lc-avatar-upload-target=avatar]")
+      avatar = root.at_css("[data-slot=avatar-upload-avatar]")
       menu = avatar.at_css("[data-slot=avatar-upload-menu]")
       badge = avatar.at_css("label[data-slot=avatar-upload-icon]")
 
       assert_nil root.at_css("[data-slot=avatar-upload-actions]")
-      assert_equal "Remove it?", root["data-lc-avatar-upload-remove-confirm-value"]
+      assert_equal "Remove it?", root["data-lc-avatar-upload-remove-confirm"]
       assert_equal %w[user_avatar Choose\ a\ photo], [ badge["for"], badge.text ]
       # The input follows its badge, so the badge shows the input's focus, and is named without it.
       assert_equal "user_avatar", badge.next_element["id"]
@@ -82,10 +80,9 @@ module Lostcoords::Ui
       assert_equal "Profile photo", menu.at_css("button.lc-avatar-badge[aria-haspopup=menu]")["aria-label"]
       items = menu.css("[role=menuitem]")
       assert_equal [ "Change photo", "Remove photo" ], items.map { |item| item.text.strip }
-      assert_includes items.first["data-action"], "lc-avatar-upload#choose"
-      assert_includes items.last["data-action"], "lc-avatar-upload#discard"
+      assert_equal %w[avatar-upload-menu-change avatar-upload-menu-remove], items.map { |item| item["data-slot"] }
       remove = avatar.at_css("[data-slot=avatar-upload-remove][hidden] > input[type=checkbox][name='user[remove_avatar]']")
-      assert_nil remove["data-action"]
+      assert_nil remove["data-slot"], "only the buttons' Remove photo toggle is heard for its own input"
     end
 
     test "trigger: :badge is trigger: :icon now" do
@@ -111,7 +108,7 @@ module Lostcoords::Ui
       assert_includes avatar["class"].split, "lc-avatar--color"
       assert_includes avatar["style"], "--lc-avatar-bg: #1f3a5f"
       assert_includes avatar["style"], "--lc-avatar-color: black"
-      assert_equal "user_name", root["data-lc-avatar-upload-initials-from-value"]
+      assert_equal "user_name", root["data-lc-avatar-upload-initials-from"]
 
       own = fragment(view.lc_avatar_upload(name: "photo", person: "Ana") { view.lc_avatar("Pick a colour", as: :button) }).at_css(".lc-avatar-upload")
       assert_equal "Pick a colour", own.at_css("[data-slot=avatar-upload-avatar] > button[data-slot=avatar]")["aria-label"]
