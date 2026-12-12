@@ -40,11 +40,11 @@
 
     & svg {
       flex-shrink: 0;
-      inline-size: 1.1em;
-      block-size: 1.1em;
+      inline-size: var(--spacing-icon);
+      block-size: var(--spacing-icon);
     }
 
-    & > span[data-icon] { font-size: 1.1em; line-height: 1; }
+    & > span[data-icon] { font-size: var(--spacing-icon); line-height: 1; }
 
     @variant lc-selected {
       --lc-button-bg: var(--primary);

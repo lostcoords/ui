@@ -439,7 +439,7 @@ test.describe("a menu that loads its items as it opens", () => {
       const probe = document.createElement("div")
       probe.style.blockSize = matchMedia("(pointer: coarse)").matches
         ? "var(--spacing-target)"
-        : "var(--spacing-control-md)"
+        : "var(--spacing-control-sm)"
       panel.append(probe)
       const row = probe.getBoundingClientRect().height
       probe.remove()
@@ -550,5 +550,32 @@ test.describe("a menu's motion", () => {
     await trigger.click()
     await expect(menu).toBeVisible()
     await expect.poll(motion).toEqual({ transform: "none", duration: "0.28s", ease: "linear" })
+  })
+})
+
+test.describe("menu items on a mouse", () => {
+  test("are 32px rows with 16px corners, concentric with the 8px padded 24px panel", async ({
+    page,
+  }) => {
+    await visit(page, "components/menu")
+    await page.getByRole("button", { name: "Project actions", exact: true }).click()
+    const panel = page.getByRole("menu", { name: "Project actions" })
+    await expect(panel).toBeVisible()
+    await settled(page)
+    const { heights, radius, panelRadius, padding } = await panel.evaluate((element) => {
+      const item = element.querySelector("[role=menuitem]")
+      const style = getComputedStyle(item)
+      return {
+        heights: [...element.querySelectorAll("[role=menuitem]")].map((row) =>
+          Math.round(row.getBoundingClientRect().height),
+        ),
+        radius: Number.parseFloat(style.borderTopLeftRadius),
+        panelRadius: Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
+        padding: Number.parseFloat(getComputedStyle(element).paddingLeft),
+      }
+    })
+    for (const height of heights) expect(height, JSON.stringify(heights)).toBeGreaterThanOrEqual(32)
+    expect(Math.min(...heights), JSON.stringify(heights)).toBe(32)
+    expect(radius).toBeCloseTo(panelRadius - padding, 0)
   })
 })

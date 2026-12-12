@@ -116,7 +116,9 @@
 
     @media (pointer: coarse) { min-block-size: var(--spacing-target); }
     border: 0;
-    border-radius: --theme(--radius-xl inline);
+
+    /* Concentric with the panel's 32px corner less the 12px its body is padded. */
+    border-radius: --theme(--radius-2xl inline);
     background: transparent;
     color: var(--muted-foreground);
     font-size: var(--text-sm);

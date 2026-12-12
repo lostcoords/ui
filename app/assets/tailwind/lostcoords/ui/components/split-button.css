@@ -28,8 +28,8 @@
       border-inline-start: thin solid color-mix(in oklab, currentcolor 24%, transparent);
 
       & svg {
-        inline-size: --spacing(4);
-        block-size: --spacing(4);
+        inline-size: var(--spacing-icon);
+        block-size: var(--spacing-icon);
       }
     }
   }

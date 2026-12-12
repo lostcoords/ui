@@ -129,7 +129,7 @@
       pointer-events: none;
 
       & a, & button, & input, & select, & label { pointer-events: auto; }
-      & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+      & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
     }
 
     &:has([data-slot="input"]:focus-visible) { @apply lc-focus-ring; }
@@ -189,7 +189,7 @@
     inline-size: 100%;
     min-inline-size: 0;
     max-inline-size: 100%;
-    min-block-size: --spacing(9);
+    min-block-size: var(--spacing-control-sm);
     padding: 0;
     border: 0;
     outline: none;
@@ -207,7 +207,7 @@
   @media (pointer: coarse) {
     .lc-input--plain {
       min-block-size: var(--spacing-target);
-      margin-block: calc((--spacing(9) - var(--spacing-target)) / 2);
+      margin-block: calc((var(--spacing-control-sm) - var(--spacing-target)) / 2);
     }
   }
 

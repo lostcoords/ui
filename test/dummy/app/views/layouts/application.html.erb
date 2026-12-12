@@ -36,7 +36,7 @@
   <body class="antialiased" data-controller="showcase palette-split" data-action="submit->showcase#preventExampleSubmit palette-split:choose->showcase#choosePalette">
     <%= lc_skip_link %>
     <% links = [ [ "Docs", installation_path, action_name == "installation" ], [ "Foundations", component_path(:foundations), @section&.id == :foundations ], [ "Components", components_path, action_name == "components" || (@section && @section.id != :foundations) ], [ "Theming", theming_path, action_name == "theming" ] ] %>
-    <%= lc_app_header variant: :bar, transition_name: "site-nav", class: "[--lc-app-header-bar-width:calc(--spacing(330)-2*var(--spacing-gutter))] md:[--lc-app-header-padding-block-start:--spacing(4)]" do |header| %>
+    <%= lc_app_header variant: :bar, transition_name: "site-nav", class: "[--lc-app-header-bar-width:calc(--spacing(330)-2*var(--spacing-gutter))]" do |header| %>
       <%= header.start do %>
         <%= link_to root_path, aria: { label: "lostcoords / ui home" } do %>
           <%= image_tag "/icon.svg", width: 28, height: 28, alt: "" %>

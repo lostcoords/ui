@@ -123,6 +123,45 @@ found. A breaking release: each renamed option raises with its replacement.
   app header no longer emit it): glass has one fill, 80% of the page (84% in dark), where the dock
   and header's phone fill was 90%. A host that wants a denser bar sets `--lc-glass-fill`. No hits
   in sagyocafe, wariwari or shirabe.
+- Sizing (B17), all of it from the audit: the UIs breathe more and are denser where a mouse is.
+  Each default below moves; the line says how to keep the old value.
+  - `--spacing-section` (`gap: :section`, `gap-section`) is 32px on a phone growing to 48px by a
+    1040px screen: keep 32px with `@theme { --spacing-section: 2rem; }`. sagyocafe 32 hits,
+    wariwari 5, shirabe 0. The new `--spacing-group` (24px, `gap: :group`) sits between content and
+    section and `--spacing-page` (64px to 96px, `gap: :page`) is for a marketing region: the docs
+    landing uses it, so an app's landing may too.
+  - The heading role is 22/28 (was 20/28) so it parts from the subheading: keep it with
+    `@theme { --text-heading: 1.25rem; }`. sagyocafe 16 uses of `size: :heading`, wariwari 1,
+    shirabe 9. The display role is fluid, 36/40px on a phone to 48/52px on a desktop (was 36/40
+    everywhere): keep it with `--text-display: 2.25rem; --text-display--line-height: 2.5rem;`.
+    sagyocafe 3 uses, shirabe 1.
+  - Japanese heading line heights follow the size: display 1.2, title 1.3, heading and subheading
+    1.4 (all were 1.4), and `lc_prose` h1 and h2 1.3. Keep one value with
+    `--text-title--line-height: 1.4` (and the others) under `[lang]:lang(ja)`, or
+    `--lc-reading-heading-leading` in a prose. sagyocafe and wariwari render Japanese.
+  - `lc_text size: :label` and the label role are weight 500 (`lc-text--label` forced 600): add
+    `font-semibold` where 600 was meant. A field's label and the list group's labels stay 600.
+    sagyocafe 6 uses, wariwari 23, shirabe 33.
+  - Menu items, combobox options and a plain list field's row are 32px on a mouse (menu items were
+    40px, a field row 36px) and 44px on touch, as picker options already were. There is no
+    variable (one density): an app that wants 40px writes `min-block-size: var(--spacing-control-md)`
+    on `.lc-menu-item` and `.lc-combobox-option`. sagyocafe 16 menus, selects and pickers, wariwari
+    111, shirabe 64; a test that measures an item's height changes.
+  - Corners: `lc-list-group` is 24px like a card (it was 32px), a menu item and a combobox option
+    are 16px, concentric in their 24px panel and its 8px padding (they were 21px), and a picker
+    option is 21px in the 32px panel (it was 16px). Keep a 32px group with
+    `.lc-list-group { border-radius: --theme(--radius-3xl inline); }`. sagyocafe 28 list groups,
+    wariwari 15, shirabe 16.
+  - Icons are on the new `--spacing-icon` (16px) and `--spacing-icon-lg` (20px) tokens: a button's
+    icon is 16px (20px on a large button) in place of `1.1em` (15 to 18px), an icon button's 20px
+    (16px small), and rows, menu items, nav links, field adornments and list icons 20px or 16px
+    where they were 18px. An app that sized an icon in a button, row or menu itself can use the
+    tokens (`size-icon`, `size-icon-lg`).
+  - The app header's bar is 56px (was 64px) with 12px below it (was 16px), so the header is 80px, the
+    `--lc-sticky-offset` it has always reported: keep the old box with `--lc-app-header-padding-block-end:
+    1rem` and a `min-block-size: 4rem` on the bar (shirabe `application.css:2153` already restyles it).
+    shirabe `home/index.html.erb:23` → delete `-0.75rem` from the hero's `min-h`, since the header
+    is its sticky offset now. wariwari's `md:pt-4` on both headers makes them 84px: drop it for 80px.
 
 ### Changes
 
@@ -334,6 +373,13 @@ found. A breaking release: each renamed option raises with its replacement.
   the theme specs find their switchers by the example's title, not by their place on the page.
 - `focus_on_load:` has a live example, a field loaded into a frame on demand, which takes focus as
   it arrives and leaves the docs page's own focus alone.
+- Sizing: `lc_stack` and `lc_inline` take `gap: :group` (24px) and `gap: :page` (64px to 96px) beside
+  the section step, which grows from 32px to 48px; icons, the heading and display roles, the
+  header bar, option rows and the radii in the Upgrade checklist are one scale: `--spacing-icon`,
+  `--spacing-icon-lg`, a 22/28 heading, a fluid display, a 56px header bar, 32px menu, option and
+  field rows on a mouse (44px on touch), one 24px surface radius and concentric menu items, line
+  heights for Japanese headings by size, and one label weight. The docs article's prose runs at the
+  reading measure and the landing uses the page step.
 
 ## 0.24.0
 

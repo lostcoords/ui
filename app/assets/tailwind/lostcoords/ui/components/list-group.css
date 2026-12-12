@@ -50,7 +50,9 @@
     min-inline-size: 0;
     margin: 0;
     padding: 0;
-    border-radius: --theme(--radius-3xl inline);
+
+    /* The card's radius, as :root computes it: a group beside a card has the same corners. */
+    border-radius: var(--radius-3xl);
     list-style: none;
 
     /* A row a stream removed, or a hidden one, leaves no gap. */
@@ -163,8 +165,8 @@
       &::-webkit-details-marker { display: none; }
 
       & > [data-slot="collapsible-indicator"] {
-        inline-size: --spacing(5);
-        block-size: --spacing(5);
+        inline-size: var(--spacing-icon-lg);
+        block-size: var(--spacing-icon-lg);
       }
     }
 
@@ -221,7 +223,7 @@
     border-radius: --theme(--radius-pill inline);
     background: var(--lc-tile-bg, var(--muted));
 
-    & > svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+    & > svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
   }
 
   [data-slot="list-item-text"] {
@@ -251,8 +253,8 @@
 
     & > [data-slot="list-choice-check"] {
       flex-shrink: 0;
-      inline-size: --spacing(4);
-      block-size: --spacing(4);
+      inline-size: var(--spacing-icon);
+      block-size: var(--spacing-icon);
       margin-inline-start: auto;
       color: var(--primary);
       visibility: hidden;
@@ -303,7 +305,7 @@
       grid-template-columns: --spacing(5) minmax(0, 1fr);
       align-items: center;
       gap: --theme(--spacing-related inline) --theme(--spacing-heading inline);
-      min-block-size: --spacing(9);
+      min-block-size: var(--spacing-control-sm);
 
       @variant @md { grid-template-columns: 8rem minmax(0, 1fr); }
     }
@@ -321,15 +323,15 @@
 
       & svg {
         flex-shrink: 0;
-        inline-size: --spacing(5);
-        block-size: --spacing(5);
+        inline-size: var(--spacing-icon-lg);
+        block-size: var(--spacing-icon-lg);
       }
 
       /* In a narrow row only the icon shows, and the text stays the label's accessible name. */
       & > [data-slot="list-field-text"] { @apply sr-only; }
 
       @variant @md {
-        & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+        & svg { inline-size: var(--spacing-icon); block-size: var(--spacing-icon); }
         & > [data-slot="list-field-text"] { @apply not-sr-only; }
       }
     }

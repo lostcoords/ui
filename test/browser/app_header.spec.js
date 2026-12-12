@@ -99,3 +99,20 @@ test.describe("the app header's glass", () => {
     expect(padding).toBeGreaterThanOrEqual(bar)
   })
 })
+
+test.describe("the app header's size", () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test("is a 56px bar between 12px of padding: 80px in all", async ({ page }) => {
+    await visit(page, "components/button")
+    const header = page.locator("body > header")
+    const [bar, outer] = await Promise.all([
+      header
+        .locator("[data-slot=app-header-bar]")
+        .evaluate((node) => node.getBoundingClientRect().height),
+      header.evaluate((node) => node.getBoundingClientRect().height),
+    ])
+    expect(bar).toBe(56)
+    expect(outer).toBe(80)
+  })
+})

@@ -47,7 +47,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-index-sticky);
-    padding-block: var(--lc-app-header-padding-block-start, max(--spacing(3), env(safe-area-inset-top))) var(--lc-app-header-padding-block-end, --spacing(4));
+    padding-block: var(--lc-app-header-padding-block-start, max(--spacing(3), env(safe-area-inset-top))) var(--lc-app-header-padding-block-end, --spacing(3));
     padding-inline: max(var(--spacing-gutter), env(safe-area-inset-left)) max(var(--spacing-gutter), env(safe-area-inset-right));
 
     & > [data-slot="app-header-bar"] {
@@ -58,9 +58,9 @@
       gap: --theme(--spacing-related inline);
       inline-size: 100%;
       max-inline-size: var(--lc-app-header-bar-width, var(--container-page));
-      min-block-size: --spacing(16);
+      min-block-size: --spacing(14);
       margin-inline: auto;
-      padding-block: --spacing(2);
+      padding-block: --spacing(1.5);
       padding-inline:
         calc(var(--_lc-bar-padding, --spacing(3)) + var(--lc-app-header-bar-inset-start, 0 * var(--spacing)) * var(--lc-app-header-scrolled))
         calc(var(--_lc-bar-padding, --spacing(3)) + var(--lc-app-header-bar-inset-end, 0 * var(--spacing)) * var(--lc-app-header-scrolled));

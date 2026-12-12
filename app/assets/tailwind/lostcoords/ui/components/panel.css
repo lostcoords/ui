@@ -115,7 +115,7 @@
     }
 
     & > [data-slot="lazy-frame-placeholder"] > .lc-skeleton {
-      --_lc-menu-skeleton-row: var(--spacing-control-md);
+      --_lc-menu-skeleton-row: var(--spacing-control-sm);
 
       grid-column: 1 / -1;
       inline-size: auto;
@@ -140,12 +140,14 @@
     grid-template-columns: subgrid;
     align-items: center;
     inline-size: 100%;
-    min-block-size: var(--spacing-control-md);
+    min-block-size: var(--spacing-control-sm);
     padding: --spacing(1.5) --spacing(3);
 
     @media (pointer: coarse) { min-block-size: var(--spacing-target); }
     border: 0;
-    border-radius: --theme(--radius-2xl inline);
+
+    /* Concentric with the panel: its 24px corner less the 8px it is padded (--radius-xl is 16px). */
+    border-radius: --theme(--radius-xl inline);
     background: transparent;
     color: var(--foreground);
     font-family: var(--font-sans);
@@ -170,14 +172,14 @@
       display: grid;
       grid-column: 1;
       place-items: center;
-      min-inline-size: --spacing(5);
+      min-inline-size: var(--spacing-icon-lg);
       margin-inline-end: --spacing(3);
-      font-size: calc(var(--spacing) * 4.5);
+      font-size: var(--spacing-icon-lg);
       line-height: 1;
 
       & > svg {
-        inline-size: --spacing(5);
-        block-size: --spacing(5);
+        inline-size: var(--spacing-icon-lg);
+        block-size: var(--spacing-icon-lg);
         color: var(--muted-foreground);
       }
     }
@@ -197,8 +199,8 @@
 
     & > [data-slot="menu-item-check"] {
       grid-column: 3;
-      inline-size: --spacing(4);
-      block-size: --spacing(4);
+      inline-size: var(--spacing-icon);
+      block-size: var(--spacing-icon);
       margin-inline-start: --spacing(3);
       color: var(--primary);
       visibility: hidden;

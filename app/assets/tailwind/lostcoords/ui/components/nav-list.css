@@ -158,8 +158,8 @@
 
       & svg {
         flex-shrink: 0;
-        inline-size: --spacing(4.5);
-        block-size: --spacing(4.5);
+        inline-size: var(--spacing-icon-lg);
+        block-size: var(--spacing-icon-lg);
       }
 
       &:hover {

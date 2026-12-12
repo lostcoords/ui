@@ -17,14 +17,14 @@
     @apply lc-press;
 
     /* The icon keeps about the same share of the button at every size; icon_size: picks another tier. */
-    & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+    & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
   }
 
   .lc-icon-button--sm {
     inline-size: var(--spacing-control-sm);
     block-size: var(--spacing-control-sm);
 
-    & svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
+    & svg { inline-size: var(--spacing-icon); block-size: var(--spacing-icon); }
   }
 
   .lc-icon-button--lg {
@@ -34,8 +34,8 @@
     & svg { inline-size: --spacing(6); block-size: --spacing(6); }
   }
 
-  .lc-icon-button--icon-sm svg { inline-size: --spacing(4.5); block-size: --spacing(4.5); }
-  .lc-icon-button--icon-md svg { inline-size: --spacing(5); block-size: --spacing(5); }
+  .lc-icon-button--icon-sm svg { inline-size: var(--spacing-icon); block-size: var(--spacing-icon); }
+  .lc-icon-button--icon-md svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
   .lc-icon-button--icon-lg svg { inline-size: --spacing(6); block-size: --spacing(6); }
 
   .lc-icon-button--square { border-radius: var(--lc-button-radius, --theme(--radius-xl inline)); }

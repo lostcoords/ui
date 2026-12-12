@@ -7,7 +7,7 @@ test.describe("the sticky layer", () => {
     await visit(page, "components/button")
     const target = await page.evaluate(() => {
       const code = document.querySelector("pre")
-      const top = Math.round(code.getBoundingClientRect().top + window.scrollY - 40)
+      const top = Math.round(code.getBoundingClientRect().top + window.scrollY - 20)
       window.scrollTo(0, top)
       return top
     })

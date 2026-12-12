@@ -54,8 +54,8 @@
         content: "";
         position: absolute;
         inset: 0;
-        inline-size: 1.1em;
-        block-size: 1.1em;
+        inline-size: var(--_lc-button-icon);
+        block-size: var(--_lc-button-icon);
         margin: auto;
         border: calc(var(--spacing) * 0.5) solid var(--_lc-press-ink, var(--lc-button-ink));
         border-block-start-color: transparent;
@@ -72,6 +72,7 @@
     gap: --theme(--spacing-related inline);
     block-size: var(--spacing-control-md);
     --_lc-button-padding: var(--lc-button-padding, --spacing(4));
+    --_lc-button-icon: var(--spacing-icon);
 
     padding-inline: var(--_lc-button-padding);
     border-radius: var(--lc-button-radius, --theme(--radius-pill inline));
@@ -84,7 +85,7 @@
 
     &:has(> [data-icon="inline-start"]) { padding-inline-start: calc(var(--_lc-button-padding) - --spacing(0.5)); }
     &:has(> [data-icon="inline-end"]) { padding-inline-end: calc(var(--_lc-button-padding) - --spacing(0.5)); }
-    & svg { inline-size: 1.1em; block-size: 1.1em; }
+    & svg { inline-size: var(--_lc-button-icon); block-size: var(--_lc-button-icon); }
     &:active { box-shadow: none; }
 
     /* A button lifts a pixel under the pointer and sinks one as it is pressed. The lift moves the
@@ -136,8 +137,8 @@
         content: "";
         position: absolute;
         inset: 0;
-        inline-size: 1.1em;
-        block-size: 1.1em;
+        inline-size: var(--_lc-button-icon, var(--spacing-icon));
+        block-size: var(--_lc-button-icon, var(--spacing-icon));
         margin: auto;
         border: calc(var(--spacing) * 0.5) solid var(--_lc-press-ink, var(--lc-button-ink));
         border-block-start-color: transparent;
@@ -250,6 +251,8 @@
   .lc-button--lg {
     --_lc-button-padding: var(--lc-button-padding, --spacing(5));
 
+    --_lc-button-icon: var(--spacing-icon-lg);
+
     block-size: var(--spacing-control-lg);
     font-weight: 500;
 
@@ -283,7 +286,7 @@
 
     @apply text-caption;
 
-    & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+    & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
   }
 
   .lc-button--adaptive.lc-button {
@@ -302,7 +305,7 @@
 
       @apply text-caption;
 
-      & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+      & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
     }
   }
 

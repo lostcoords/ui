@@ -57,8 +57,8 @@
 
       & svg {
         flex-shrink: 0;
-        inline-size: 1.1em;
-        block-size: 1.1em;
+        inline-size: var(--spacing-icon);
+        block-size: var(--spacing-icon);
       }
 
       @variant lc-enabled {
@@ -152,7 +152,7 @@
 
     @apply text-caption;
 
-    & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+    & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
   }
 
   /* Full width, and stacked only while the group itself is narrow. */
@@ -172,7 +172,7 @@
 
         @apply text-caption;
 
-        & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+        & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
       }
     }
   }

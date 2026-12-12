@@ -23,8 +23,8 @@
 
     & > [data-slot="input-leading"] {
       flex-shrink: 0;
-      inline-size: --spacing(4.5);
-      block-size: --spacing(4.5);
+      inline-size: var(--spacing-icon-lg);
+      block-size: var(--spacing-icon-lg);
       color: var(--muted-foreground);
       pointer-events: none;
     }
@@ -136,9 +136,11 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    min-block-size: var(--spacing-control-md);
+    min-block-size: var(--spacing-control-sm);
     padding: --spacing(1.5) --spacing(3);
-    border-radius: --theme(--radius-2xl inline);
+
+    /* Concentric with the panel (menu items do the same). */
+    border-radius: --theme(--radius-xl inline);
     color: var(--foreground);
     cursor: pointer;
 

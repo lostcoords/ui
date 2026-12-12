@@ -345,3 +345,19 @@ test.describe("plain rows", () => {
     )
   })
 })
+
+test.describe("a list group beside a card", () => {
+  test("have the same corners", async ({ page }) => {
+    await visit(page, "components/list_group")
+    const radius = (selector) =>
+      page.evaluate(
+        (selector) =>
+          Number.parseFloat(getComputedStyle(document.querySelector(selector)).borderTopLeftRadius),
+        selector,
+      )
+    await visit(page, "components/card")
+    const card = await radius(".lc-card")
+    await visit(page, "components/list_group")
+    expect(await radius("[data-slot=list-group]")).toBe(card)
+  })
+})

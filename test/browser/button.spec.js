@@ -858,3 +858,21 @@ test.describe("an icon button with a count", () => {
     ).toHaveCount(0)
   })
 })
+
+test.describe("button icons", () => {
+  test("a button's icon is 16px, a large one's 20px", async ({ page }) => {
+    await visit(page, "components/button")
+    const sizes = await page.evaluate(() =>
+      ["lc-button", "lc-button lc-button--lg"].map((classes) => {
+        const button = document.createElement("button")
+        button.className = classes
+        button.innerHTML = '<svg data-icon="inline-start" viewBox="0 0 24 24"></svg>Label'
+        document.body.append(button)
+        const width = button.querySelector("svg").getBoundingClientRect().width
+        button.remove()
+        return width
+      }),
+    )
+    expect(sizes).toEqual([16, 20])
+  })
+})
