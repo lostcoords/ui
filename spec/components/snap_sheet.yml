@@ -1,0 +1,91 @@
+# snap_sheet: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: snap_sheet
+classes:
+- lc-snap-sheet
+- lc-snap-sheet--until-lg
+- lc-snap-sheet--until-md
+- lc-snap-sheet--until-sm
+- lc-snap-sheet-body
+variants:
+- lc-as-sheet
+slots:
+- snap-sheet
+- snap-sheet-body
+- snap-sheet-handle
+variables:
+- "--lc-snap-sheet-*"
+attributes:
+- data-lc-snap-sheet-rests
+controllers:
+- lc-snap-sheet
+actions:
+- lc-snap-sheet#settle
+elements:
+- tags:
+  - div
+arguments:
+- name: attributes
+  doc: Attributes for the body
+  only:
+  - body
+options:
+- name: until
+  doc: The breakpoint from which it is a plain element in your own frame, or false
+    for a sheet at every width
+  values:
+  - sm
+  - md
+  - lg
+  - false
+- name: rests
+  doc: 'The heights it rests at, lowest first: the handle steps through them and a
+    drag lands on the nearest'
+  values:
+  - - peek
+    - half
+    - full
+  - - peek
+    - full
+  - - half
+    - full
+- name: snap
+  doc: The rest it shows as the page loads; the lowest by default
+  values:
+  - peek
+  - half
+  - full
+  default:
+- name: handle_attributes
+  doc: 'Attributes for the handle; aria: { label: } names it'
+  default: {}
+events:
+- name: lc-snap-sheet:settle
+  doc: Asks the sheet to move to a rest (settleSheet sends it)
+  detail:
+    snap: The rest to move to
+    from: The rests it moves from, or undefined
+  bubbles: false
+- name: lc-snap-sheet:snap
+  doc: The sheet came to rest
+  detail:
+    snap: The rest it settled at
+keyboard:
+- keys:
+  - Enter
+  - Space
+  action: On the handle, steps up through the rests and back to the lowest
+- keys:
+  - ArrowUp
+  - ArrowDown
+  action: On the handle, moves to the next rest up or down, and stops at the ends
+- keys:
+  - Home
+  - End
+  action: On the handle, moves to the lowest or the highest rest
+aria:
+- name: "<button>"
+  doc: 'The handle, named by handle_attributes: { aria: { label: } }'
+- name: aria-expanded
+  doc: 'On the handle: false at the lowest rest, true at any higher one. A change
+    the visitor makes, by drag or keys, is announced as "Sheet at half height" in
+    the page''s language'

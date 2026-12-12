@@ -9,7 +9,7 @@ module Lostcoords::Ui
     end
 
     test "the caller's attributes win, and classes, token lists and styles add up" do
-      defaults = { class: "lc-sheet", style: "--lc-sheet-width: 20rem", rel: "noopener", data: { controller: "lc-sheet", action: "click->lc-sheet#open", lc_sheet_detents_value: "fit" }, aria: { expanded: false, describedby: "hint" } }
+      defaults = { class: "lc-sheet", style: "--lc-sheet-width: 20rem", rel: "noopener", data: { controller: "lc-sheet", action: "click->lc-sheet#open", lc_sheet_detents: "fit" }, aria: { expanded: false, describedby: "hint" } }
       custom = { "class" => [ "p-4", { "font-bold" => true, "hidden" => false } ], "style" => "color: red;", "rel" => "nofollow",
         "data" => { "controller" => "analytics lc-sheet", "action" => "click->analytics#track click->lc-sheet#open" }, "aria" => { "label" => "Details", "describedby" => "error" } }
       merged = view.send(:lc_attributes, defaults, custom)
@@ -19,7 +19,7 @@ module Lostcoords::Ui
       assert_equal "noopener nofollow", merged[:rel]
       assert_equal "lc-sheet analytics", merged.dig(:data, :controller)
       assert_equal "click->lc-sheet#open click->analytics#track", merged.dig(:data, :action)
-      assert_equal "fit", merged.dig(:data, :lc_sheet_detents_value)
+      assert_equal "fit", merged.dig(:data, :lc_sheet_detents)
       assert_equal false, merged.dig(:aria, :expanded)
       assert_equal "Details", merged.dig(:aria, :label)
       assert_equal "hint error", merged.dig(:aria, :describedby)
@@ -45,13 +45,13 @@ module Lostcoords::Ui
     end
 
     test "flat and nested HTML attributes share one merge boundary" do
-      defaults = { data: { controller: "lc-sheet", lc_sheet_detents_value: "fit" }, aria: { label: "Default" } }
-      custom = { "data-controller" => "analytics", data: { "lc-sheet-detents-value" => "large" }, "aria-label" => "Custom" }
+      defaults = { data: { controller: "lc-sheet", lc_sheet_detents: "fit" }, aria: { label: "Default" } }
+      custom = { "data-controller" => "analytics", data: { "lc-sheet-detents" => "large" }, "aria-label" => "Custom" }
       merged = view.send(:lc_attributes, defaults, custom)
       html = view.tag.div(**merged)
 
       assert_equal "lc-sheet analytics", merged.dig(:data, :controller)
-      assert_equal "large", merged.dig(:data, :lc_sheet_detents_value)
+      assert_equal "large", merged.dig(:data, :lc_sheet_detents)
       assert_equal "Custom", fragment(html).at_css("div")["aria-label"]
       assert_equal 1, html.scan("aria-label=").size
       refute merged.key?(:"data-controller")

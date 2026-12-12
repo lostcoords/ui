@@ -7,7 +7,7 @@ test.describe("the app header behind a phone sheet", () => {
     page,
   }) => {
     await visit(page, "components/dialog")
-    const sheet = page.locator('dialog[data-lc-sheet-detents-value="medium large"]')
+    const sheet = page.locator('dialog[data-lc-sheet-detents="medium large"]')
     const trigger = page.locator(`[data-lc-dialog-open="${await sheet.getAttribute("id")}"]`)
     await trigger.evaluate((element) => element.scrollIntoView())
     expect(await page.evaluate(() => window.scrollY), "the page is scrolled").toBeGreaterThan(0)

@@ -110,8 +110,8 @@ test.describe("a sheet by touch", () => {
         element.className = "lc-snap-sheet lc-snap-sheet--until-lg"
         element.dataset.controller = "lc-snap-sheet"
         element.dataset.snap = "peek"
-        element.innerHTML = `<button type="button" data-slot="snap-sheet-handle" data-lc-snap-sheet-target="handle" data-action="lc-snap-sheet#cycle" aria-label="Resize"></button>
-          <div class="lc-snap-sheet-body" data-slot="snap-sheet-body" data-lc-snap-sheet-target="body">${Array.from({ length: 40 }, (_, index) => `<p style="padding:12px">Cafe ${index}</p>`).join("")}</div>`
+        element.innerHTML = `<button type="button" data-slot="snap-sheet-handle" aria-label="Resize"></button>
+          <div class="lc-snap-sheet-body" data-slot="snap-sheet-body">${Array.from({ length: 40 }, (_, index) => `<p style="padding:12px">Cafe ${index}</p>`).join("")}</div>`
         document.body.append(element)
         await new Promise((resolve) => {
           const connected = () =>
@@ -244,7 +244,7 @@ test.describe("a sheet by touch", () => {
     test("a sheet moves by its transform: no height and no transition while the finger is down", async ({
       page,
     }) => {
-      const dialog = await open(page, '[data-lc-sheet-detents-value="medium large"]')
+      const dialog = await open(page, '[data-lc-sheet-detents="medium large"]')
       const id = await dialog.getAttribute("id")
       const rest = await top(dialog)
       await watch(page, `#${id}`)
@@ -257,7 +257,7 @@ test.describe("a sheet by touch", () => {
     })
 
     test("a medium sheet's release goes to the detent its speed projects", async ({ page }) => {
-      const dialog = await open(page, '[data-lc-sheet-detents-value="medium large"]')
+      const dialog = await open(page, '[data-lc-sheet-detents="medium large"]')
       const medium = await top(dialog)
       // A slow lift of 60px stays at medium; a fling of 150px reaches large.
       await swipe(page, { y: medium + 40, by: -60, hold: 200 })
@@ -278,7 +278,7 @@ test.describe("a sheet by touch", () => {
     })
 
     test("a short flick up from medium goes to large", async ({ page }) => {
-      const dialog = await open(page, '[data-lc-sheet-detents-value="medium large"]')
+      const dialog = await open(page, '[data-lc-sheet-detents="medium large"]')
       const medium = await top(dialog)
       await swipe(page, { y: medium + 40, by: -30, steps: 3, wait: 0, paced: false })
       await expect.poll(() => top(dialog)).toBeLessThan(medium - 100)

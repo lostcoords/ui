@@ -8,7 +8,7 @@ module Lostcoords::Ui
       header = dialog.at_css("> [data-slot=dialog-content] > header[data-slot=dialog-header]")
 
       assert_equal %w[lc-sheet lc-dialog lc-dialog--md], dialog["class"].split
-      assert_equal %w[d-title d-description lc-sheet fit], [ dialog["aria-labelledby"], dialog["aria-describedby"], dialog["data-controller"], dialog["data-lc-sheet-detents-value"] ]
+      assert_equal %w[d-title d-description lc-sheet fit], [ dialog["aria-labelledby"], dialog["aria-describedby"], dialog["data-controller"], dialog["data-lc-sheet-detents"] ]
       assert_equal %w[Create dialog-title], header.at_css("h2#d-title").then { |title| [ title.text, title["data-slot"] ] }
       assert_equal "Name it", header.at_css("p#d-description[data-slot=dialog-description]").text
       assert_equal [ "Close Create", "", "dialog-dismiss" ], header.at_css("> button").then { |close| [ close["aria-label"], close["data-lc-dialog-close"], close["data-slot"] ] }
@@ -109,7 +109,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-sheet lc-dialog lc-dialog--context print:hidden], dialog["class"].split
       assert_equal %w[alertdialog lc-confirm-message lc-confirm-description true -1], [ dialog["role"], dialog["aria-labelledby"], dialog["aria-describedby"], dialog["data-turbo-permanent"], dialog["tabindex"] ]
       assert_nil dialog["data-controller"], "the first confirm attaches lc-sheet, so a page that asks nothing loads none of its code"
-      assert_equal "fit", dialog["data-lc-sheet-detents-value"]
+      assert_equal "fit", dialog["data-lc-sheet-detents"]
       assert dialog.at_css("#lc-confirm-message[data-slot=confirm-dialog-message]")
       assert dialog.at_css("#lc-confirm-description[data-slot=confirm-dialog-description][hidden]")
       assert_equal "dialog", dialog.at_css("form[data-slot=confirm-dialog-content]")["method"]
@@ -180,7 +180,7 @@ module Lostcoords::Ui
 
     test "page_url: and keep_in_frame: ride on a dialog that arrives open" do
       dialog = fragment(view.lc_dialog(id: "edit", title: "Edit", trigger: false, open: true, page_url: "/groups/1", keep_in_frame: true) { "Form" }).at_css("dialog#edit")
-      assert_equal [ "true", "/groups/1", "true" ], %w[data-lc-sheet-open-value data-lc-sheet-page-url-value data-lc-sheet-keep-in-frame-value].map { dialog[it] }
+      assert_equal [ "true", "/groups/1", "true" ], %w[data-lc-sheet-open data-lc-sheet-page-url data-lc-sheet-keep-in-frame].map { dialog[it] }
       assert_match(/are for a sheet that arrives open:/, assert_raises(ArgumentError) { view.lc_dialog(id: "x", title: "X", label: "X", page_url: "/") }.message)
     end
 

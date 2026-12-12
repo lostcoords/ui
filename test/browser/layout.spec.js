@@ -24,10 +24,8 @@ const PAGES = {
   },
   sheet: {
     path: "components/dialog",
-    open: opener(
-      "[data-slot=dialog-trigger]:has(+ dialog[data-lc-sheet-detents-value='medium large'])",
-    ),
-    surface: "dialog[data-lc-sheet-detents-value='medium large']",
+    open: opener("[data-slot=dialog-trigger]:has(+ dialog[data-lc-sheet-detents='medium large'])"),
+    surface: "dialog[data-lc-sheet-detents='medium large']",
   },
   picker: {
     path: "components/emoji",

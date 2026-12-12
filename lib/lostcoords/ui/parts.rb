@@ -500,7 +500,7 @@ module Lostcoords::Ui
     class SnapSheet < Base
       # The part that scrolls once the sheet is open fully; below that a drag on it moves the sheet.
       def body(**attributes, &block)
-        view.tag.div(**attrs({ class: "lc-snap-sheet-body", data: { slot: "snap-sheet-body", lc_snap_sheet_target: "body" } }, attributes), &block)
+        view.tag.div(**attrs({ class: "lc-snap-sheet-body", data: { slot: "snap-sheet-body" } }, attributes), &block)
       end
     end
   end

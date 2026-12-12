@@ -10,7 +10,7 @@ const deliver = (page, html) =>
   page.evaluate((html) => document.body.insertAdjacentHTML("beforeend", html), html)
 
 const sheet = (id, body = "<p>Body</p>", attributes = "") =>
-  `<dialog id="${id}" class="lc-sheet lc-dialog lc-dialog--sm" aria-label="${id}" data-controller="lc-sheet" data-lc-sheet-open-value="true" ${attributes}>${body}</dialog>`
+  `<dialog id="${id}" class="lc-sheet lc-dialog lc-dialog--sm" aria-label="${id}" data-controller="lc-sheet" data-lc-sheet-open="true" ${attributes}>${body}</dialog>`
 
 test.beforeEach(async ({ page }) => {
   await visit(page, "components/dialog")
@@ -50,7 +50,7 @@ test.describe("a dialog that arrives open", () => {
     await page.route("**/fixture-context", (route) =>
       route.fulfill({
         contentType: "text/html",
-        body: `<html><body><turbo-frame id="fixture-frame"><dialog id="fixture-context" class="lc-sheet lc-dialog lc-dialog--context" aria-label="Merge" data-controller="lc-sheet" data-lc-sheet-open-value="true" data-lc-dialog-context><p>Body</p></dialog></turbo-frame></body></html>`,
+        body: `<html><body><turbo-frame id="fixture-frame"><dialog id="fixture-context" class="lc-sheet lc-dialog lc-dialog--context" aria-label="Merge" data-controller="lc-sheet" data-lc-sheet-open="true" data-lc-dialog-context><p>Body</p></dialog></turbo-frame></body></html>`,
       }),
     )
     await deliver(
@@ -74,7 +74,7 @@ test.describe("a dialog that arrives open", () => {
   test("with keep_in_frame: stays in its frame when it closes", async ({ page }) => {
     await deliver(
       page,
-      `<turbo-frame id="fixture-kept">${sheet("fixture-keep", "<p>Body</p>", 'data-lc-sheet-keep-in-frame-value="true"')}</turbo-frame>`,
+      `<turbo-frame id="fixture-kept">${sheet("fixture-keep", "<p>Body</p>", 'data-lc-sheet-keep-in-frame="true"')}</turbo-frame>`,
     )
     const dialog = page.locator("#fixture-keep")
     await expect.poll(() => isOpen(dialog)).toBe(true)
@@ -97,7 +97,7 @@ test.describe("a dialog that replaces the last step in its frame", () => {
       const frame = Object.assign(document.createElement("turbo-frame"), { id: "fixture-steps" })
       const step = (n) =>
         open === "kit"
-          ? `<dialog id="fixture-step-${n}" class="lc-sheet lc-dialog lc-dialog--sm" aria-label="Step ${n}" data-controller="lc-sheet" data-lc-sheet-open-value="true"><button type="button">Next</button></dialog>`
+          ? `<dialog id="fixture-step-${n}" class="lc-sheet lc-dialog lc-dialog--sm" aria-label="Step ${n}" data-controller="lc-sheet" data-lc-sheet-open="true"><button type="button">Next</button></dialog>`
           : `<dialog id="fixture-step-${n}" aria-label="Step ${n}"><button type="button">Next</button></dialog>`
       // An app's controller opens each step as it connects, before the stack has seen the last
       // step leave.

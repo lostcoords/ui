@@ -1294,11 +1294,11 @@ test.describe("A dialog delivered into a Turbo frame", () => {
       const dialog = document.getElementById("project-settings")
       const server = dialog.cloneNode(true)
       server.removeAttribute("open")
-      server.setAttribute("data-lc-sheet-open-value", "true")
+      server.setAttribute("data-lc-sheet-open", "true")
       window.Turbo.morphElements(dialog, server)
     })
     expect(await dialog(page).evaluate((dialog) => dialog.matches(":modal"))).toBe(true)
-    await expect(dialog(page)).not.toHaveAttribute("data-lc-sheet-open-value")
+    await expect(dialog(page)).not.toHaveAttribute("data-lc-sheet-open")
   })
 
   test("comes back from Back closed, and doesn't open itself again", async ({ page }) => {

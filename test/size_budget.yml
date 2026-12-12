@@ -40,6 +40,8 @@ js:
   # 0.26 B1: helpers/controller, host and hosts/turbo (about 9 KB, 3.5 KB gzip), and the controllers that
   # import helpers/morph now import host with it (about 1.7 KB each: sheet, snap-sheet, nav, tabs, toc,
   # combobox, avatar-upload).
+  # 0.26 B9: lc-sheet 36800 to 45500 bytes and 13300 to 16600 gzip, lc-snap-sheet 29400 to 36800 and 11200 to 14000: each carries
+  # controller.js and host.js (about 7 KB) now that it is an LcController.
   # 0.26 B11: lc-search, lc-emoji-picker and catalog_picker carry their slot lookups and static on maps (597249 B).
   # 0.26 B2: host grew by watch, keepIf, adapters and address (about 1.4 KB), which helpers/focus now
   # imports for host.keep, so every controller that imports focus carries it; the Turbo half of each split
@@ -58,8 +60,8 @@ js:
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
     lc-search: { bytes: 88300, gzip: 32700 }
-    lc-sheet: { bytes: 36800, gzip: 13300 }
-    lc-snap-sheet: { bytes: 29400, gzip: 11200 }
+    lc-sheet: { bytes: 45500, gzip: 16600 }
+    lc-snap-sheet: { bytes: 36800, gzip: 14000 }
     lc-nav: { bytes: 30500, gzip: 12100 }
     lc-dock: { bytes: 23900, gzip: 9600 }
     lc-selection: { bytes: 21800, gzip: 8600 }

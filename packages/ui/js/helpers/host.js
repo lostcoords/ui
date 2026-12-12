@@ -4,7 +4,7 @@
 // listener does on leave must be safe to repeat. The default host needs no framework (pagehide,
 // pageshow, location.assign); helpers/hosts/turbo.js is Turbo's.
 //
-// leave's detail.kind: "unload", "cache", "render" (detail.incoming is the new body), "frame" or
+// leave's detail.kind: "unload", "cache", "render" (detail.incoming is the new body, detail.renderMethod "replace" or "morph"), "frame" or
 // "morph" (an element a module watches; cancelling the event holds it, and leave returns false).
 // arrive's: "restore", "load", "render" (before the paint), "morph", "frame" or "stream".
 const kept = new WeakMap()

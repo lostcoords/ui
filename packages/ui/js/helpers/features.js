@@ -50,7 +50,7 @@ export const FEATURES = [
   { "selector": "[data-lc-hotkey], #lc-hotkeys, [data-lc-dialog-open='lc-hotkeys']", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
   { "selector": "turbo-frame[data-lc-modal-frame]", "module": "lostcoords/ui/helpers/modal_prefetch", "start": "delegateModalPrefetch" },
-  { "selector": "dialog[data-lc-sheet-open-value]", "module": "lostcoords/ui/helpers/modal_frame" },
+  { "selector": "dialog[data-lc-sheet-open]", "module": "lostcoords/ui/helpers/modal_frame" },
   { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["request", "click"] },
   { "selector": "[data-lc-lazy-controller]", "module": "lostcoords/ui/helpers/lazy_controllers", "start": "delegateLazyControllers", "hold": ["click", "change", "keydown"] },
   { "selector": "[data-lc-list-motion], [data-lc-roll]", "module": "lostcoords/ui/helpers/list_motion", "start": "delegateListMotion" },

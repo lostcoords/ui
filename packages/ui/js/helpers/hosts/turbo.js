@@ -14,8 +14,8 @@ export const HALVES = ["autosubmit", "dialog_openers", "modal_frame", "optimisti
 const on = (type, handler) => document.addEventListener(type, handler)
 
 on("turbo:before-cache", () => host.leave({ kind: "cache" }))
-on("turbo:before-render", ({ detail: { newBody } }) =>
-  host.leave({ kind: "render", incoming: newBody }),
+on("turbo:before-render", ({ detail: { newBody, renderMethod } }) =>
+  host.leave({ kind: "render", incoming: newBody, renderMethod }),
 )
 on("turbo:before-frame-render", ({ target }) => host.leave({ target, kind: "frame" }))
 // Turbo fires this for every element of a page morph: only an element a module watches

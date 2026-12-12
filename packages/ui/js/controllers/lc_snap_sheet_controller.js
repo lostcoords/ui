@@ -1,10 +1,8 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { landing, pace, rubberBand, trackDrag } from "lostcoords/ui/helpers/drag"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { isDrawnAsSheet } from "lostcoords/ui/helpers/snap_sheet"
 
 const RUBBER_ROOM = 120
-const SLIDE_EVENTS = ["transitionrun", "transitionend", "transitioncancel"]
 
 // lc_snap_sheet: a sheet that stays on a phone's screen and rests at named heights, such as a list
 // over a map. The stylesheet owns every rest and the motion between them: the element shows its
@@ -12,45 +10,44 @@ const SLIDE_EVENTS = ["transitionrun", "transitionend", "transitioncancel"]
 // This follows the finger and picks where to land, with lc_sheet's gesture: the first move decides
 // whether a drag belongs to the sheet or to its scrolling body, and a release carries the finger's
 // speed into the nearest rest. It dispatches lc-snap-sheet:snap with { snap }.
-export default class extends Controller {
-  static targets = ["handle", "body"]
+export default class extends LcController {
   // The rests, lowest first.
-  static values = { rests: { type: String, default: "peek half full" } }
-
-  connect() {
-    this.slides = 0
-    this.onSlide = this.onSlide.bind(this)
-    this.handOn = this.handOn.bind(this)
-    for (const type of SLIDE_EVENTS) this.element.addEventListener(type, this.onSlide)
+  static attrs = { rests: { type: String, default: "peek half full" } }
+  static on = {
+    click: { "snap-sheet-handle": "cycle" },
+    keydown: { "snap-sheet-handle": "key" },
+    focusin: { "": "reveal" },
+    transitionrun: { "": "onSlide" },
+    transitionend: { "": "onSlide" },
+    transitioncancel: { "": "onSlide" },
     // settleSheet (helpers/snap_sheet) asks from a script as the action does from markup.
-    this.onSettle = ({ detail }) => this.settle({ params: detail })
-    this.element.addEventListener("lc-snap-sheet:settle", this.onSettle)
-    addEventListener("turbo:before-render", this.handOn)
+    "lc-snap-sheet:settle": { "": "asked" },
+  }
+
+  setup() {
+    this.slides = 0
+    this.listen(document, "lc:leave", (event) => this.handOn(event))
     // A refresh keeps the rest the visitor chose.
-    this.releaseMorph = keepThroughMorph(this.element, ["data-snap"])
+    this.keepAttributes(this.element, "data-snap")
     this.stopDrag = trackDrag(this.element, {
       enabled: () => isDrawnAsSheet(this.element),
       owns: ({ target }) => this.owns(target),
       claims: (move) => this.claims(move),
       // A mouse drags by the handle only; the body keeps its clicks and text selection.
-      grip: (event) => this.hasHandleTarget && this.handleTarget.contains(event.target),
+      grip: (event) => this.part("snap-sheet-handle")?.contains(event.target) ?? false,
       start: () => this.startDrag(),
       move: (dy) => this.follow(dy),
       end: (velocity) => this.release(velocity),
     })
   }
 
-  disconnect() {
-    for (const type of SLIDE_EVENTS) this.element.removeEventListener(type, this.onSlide)
-    this.element.removeEventListener("lc-snap-sheet:settle", this.onSettle)
-    removeEventListener("turbo:before-render", this.handOn)
-    this.releaseMorph()
+  teardown() {
     this.stopDrag()
     this.drag = null
   }
 
   get names() {
-    return this.restsValue.split(/\s+/)
+    return this.rests.split(/\s+/)
   }
 
   get snap() {
@@ -85,9 +82,9 @@ export default class extends Controller {
   // Says the rest the visitor chose, as a drag, the handle or a key does, in the page's language.
   // A script's settle() is the page's own doing and is left to it.
   announce() {
-    if (!this.hasHandleTarget) return
-    const label =
-      this.handleTarget.dataset[`label${this.snap[0].toUpperCase()}${this.snap.slice(1)}`]
+    const handle = this.part("snap-sheet-handle")
+    if (!handle) return
+    const label = handle.dataset[`label${this.snap[0].toUpperCase()}${this.snap.slice(1)}`]
     // Loaded as it is first needed: the live regions and what they import are heavier than this sheet.
     import("lostcoords/ui/helpers/announce").then(({ announce }) => announce(label))
   }
@@ -96,11 +93,14 @@ export default class extends Controller {
   // screen. A Tab lands only where tabindex is 0 or more: focus anywhere else is a script's, such
   // as a new page's heading, which browsers mark :focus-visible even after a tap.
   reveal({ target }) {
-    if (!isDrawnAsSheet(this.element) || !this.hasBodyTarget || !this.bodyTarget.contains(target))
-      return
+    if (!isDrawnAsSheet(this.element) || !this.#inBody(target)) return
     const highest = this.names.at(-1)
     if (this.snap !== highest && target.tabIndex >= 0 && target.matches(":focus-visible"))
       this.settle(highest)
+  }
+
+  asked({ detail }) {
+    this.settle({ params: detail })
   }
 
   // Rests the sheet at a rest by name, settle("full"), or as an action at its snap param
@@ -123,8 +123,7 @@ export default class extends Controller {
   place(snap) {
     const style = this.element.style
     this.element.dataset.snap = snap
-    if (this.hasHandleTarget)
-      this.handleTarget.setAttribute("aria-expanded", String(snap !== this.names[0]))
+    this.part("snap-sheet-handle")?.setAttribute("aria-expanded", String(snap !== this.names[0]))
     style.transform = ""
     style.transition = ""
     this.dispatch("snap", { cancelable: false, detail: { snap } })
@@ -134,9 +133,10 @@ export default class extends Controller {
   // where this one is and slides there (snap-sheet.css). At rest that is this rest by name, which
   // needs no layout: Turbo has just restyled the whole old page, and a measurement here would pay
   // for that on a page about to go. Only a sheet on the move measures. A morph keeps this sheet.
-  handOn({ detail: { newBody, renderMethod } }) {
-    if (renderMethod === "morph" || !this.element.id || !isDrawnAsSheet(this.element)) return
-    const next = newBody.querySelector(`#${CSS.escape(this.element.id)}`)
+  handOn({ detail: { kind, incoming, renderMethod } }) {
+    if (kind !== "render" || renderMethod === "morph") return
+    if (!this.element.id || !isDrawnAsSheet(this.element)) return
+    const next = incoming.querySelector(`#${CSS.escape(this.element.id)}`)
     if (!next?.classList.contains("lc-snap-sheet")) return
     const moving = this.slides > 0 || this.drag
     const from = moving ? `${this.visibleHeight()}px` : `var(--_lc-snap-sheet-${this.snap})`
@@ -163,11 +163,11 @@ export default class extends Controller {
   // At the highest rest the body scrolls, and the sheet only takes a pull down once the body is
   // at its top.
   claims({ dy, target }) {
-    return this.owns(target) || (dy > 0 && this.bodyTarget.scrollTop <= 0)
+    return this.owns(target) || (dy > 0 && this.part("snap-sheet-body").scrollTop <= 0)
   }
 
   #inBody(target) {
-    return this.hasBodyTarget && this.bodyTarget.contains(target)
+    return this.part("snap-sheet-body")?.contains(target)
   }
 
   // A mouse press on the handle starts a drag at once, and may be a tap: the drag measures on its

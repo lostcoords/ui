@@ -1,4 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import {
   landing,
   pace,
@@ -7,7 +7,6 @@ import {
   trackDrag,
   unrubberBand,
 } from "lostcoords/ui/helpers/drag"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { afterExit, finished } from "lostcoords/ui/helpers/top_layer"
 import { isSheetViewport, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
@@ -28,16 +27,19 @@ const DRAWER = ".lc-sheet--start, .lc-sheet--end"
 // its exit, so the dialog leaves the top layer only once it has slid or faded away. One rendered
 // with open: opens as it arrives (see arrive). A drawer (edge:, lc-sheet--start, lc-sheet--end) is
 // never a bottom sheet: it has no detents and no drag.
-export default class extends Controller {
-  static values = {
+export default class extends LcController {
+  static attrs = {
     detents: { type: String, default: "fit" },
     open: Boolean,
     pageUrl: String,
     keepInFrame: Boolean,
   }
-  static targets = ["grabber"]
+  static on = {
+    click: { "sheet-grabber": "toggleDetent" },
+    submit: { "": "submitted" },
+  }
 
-  connect() {
+  setup() {
     this.stopDrag = trackDrag(this.element, {
       enabled: (event) => this.isSheet && this.element.open && !event.target.closest(NO_DRAG),
       owns: ({ target }) => this.owns(target),
@@ -54,7 +56,7 @@ export default class extends Controller {
     this.observer = new MutationObserver(() => this.sync())
     this.observer.observe(this.element, { attributes: true, attributeFilter: ["open"] })
     this.sync()
-    if (this.openValue) this.arrive()
+    if (this.open) this.arrive()
   }
 
   // A dialog a Turbo frame's response or a stream delivers opens as it arrives, once: the value is
@@ -64,15 +66,15 @@ export default class extends Controller {
   // such a sheet appears, alongside this controller and not after it.
   arrive() {
     const dialog = this.element
-    dialog.removeAttribute("data-lc-sheet-open-value")
-    keepThroughMorph(dialog, ["data-lc-sheet-open-value"])
-    const options = { pageUrl: this.pageUrlValue, keep: this.keepInFrameValue }
+    dialog.removeAttribute("data-lc-sheet-open")
+    this.keepAttributes(dialog, "data-lc-sheet-open")
+    const options = { pageUrl: this.pageUrl, keep: this.keepInFrame }
     import("lostcoords/ui/helpers/modal_frame").then(({ arriveDialog }) =>
       arriveDialog(dialog, options),
     )
   }
 
-  disconnect() {
+  teardown() {
     this.observer.disconnect()
     this.stopDrag()
     this.releaseClose()
@@ -93,7 +95,7 @@ export default class extends Controller {
     if (!this.isSheet) return
 
     this.pinFloor()
-    const detents = this.detents()
+    const detents = this.measureDetents()
     this.rest(detents[0], detents)
   }
 
@@ -121,7 +123,7 @@ export default class extends Controller {
 
     this.element.style.blockSize = ""
     this.pinFloor()
-    const detents = this.detents()
+    const detents = this.measureDetents()
     this.rest(detents.find((detent) => detent.large === this.detent?.large) ?? detents[0], detents)
   }
 
@@ -137,9 +139,9 @@ export default class extends Controller {
 
   // The grabber says whether the sheet is at its large detent, and is no use to a sheet with one.
   markGrabber(detents) {
-    if (!this.hasGrabberTarget) return
+    const grabber = this.part("sheet-grabber")
+    if (!grabber) return
 
-    const grabber = this.grabberTarget
     const large = Boolean(this.detent?.large)
     grabber.hidden = detents.length < 2
     grabber.setAttribute("aria-expanded", String(large))
@@ -151,7 +153,7 @@ export default class extends Controller {
 
   // Dragging is not the only way between two detents: the grabber is a button.
   toggleDetent() {
-    const detents = this.detents()
+    const detents = this.measureDetents()
     if (detents.length < 2) return
 
     this.element.style.removeProperty("--lc-duration-sheet")
@@ -184,14 +186,14 @@ export default class extends Controller {
     const scroller = this.scrollerFor(target)
     if (!scroller) return true
     if (dy > 0) return scroller.scrollTop <= 0
-    return this.visibleHeight() < this.detents().at(-1).height - 1
+    return this.visibleHeight() < this.measureDetents().at(-1).height - 1
   }
 
   // A sheet moves by its transform alone, so a drag never makes the page lay out: it is laid out
   // once at its largest detent (lift) and slid down from there, and lays out at its own detent
   // again once it rests (unlift, rest). The start is read once, here.
   startDrag() {
-    const detents = this.detents()
+    const detents = this.measureDetents()
     const largest = detents.at(-1).height
     const visible = this.visibleHeight()
     this.settling = null
@@ -242,7 +244,7 @@ export default class extends Controller {
   }
 
   // Eases the lifted sheet to a detent, then lays it out there and hands it back to the stylesheet.
-  settle(detent, detents = this.detents()) {
+  settle(detent, detents = this.measureDetents()) {
     this.detent = detent
     this.markGrabber(detents)
     const style = this.element.style
@@ -260,7 +262,7 @@ export default class extends Controller {
   // asking whether to discard changes): then the sheet settles back.
   dismiss() {
     this.element.requestClose()
-    if (this.element.open && !this.exiting) this.settle(this.detent || this.detents()[0])
+    if (this.element.open && !this.exiting) this.settle(this.detent || this.measureDetents()[0])
   }
 
   // The keyboard rises over the sheet; nothing moves to make room for it. But Safari scrolls the
@@ -306,21 +308,22 @@ export default class extends Controller {
       dialog.dispatchEvent(cancel)
       if (!cancel.defaultPrevented) dialog.close(value)
     }
-    this.submitted = (event) => {
-      const method = event.submitter?.getAttribute("formmethod") || event.target.method
-      if (method !== "dialog" || event.target.closest("dialog") !== dialog) return
+  }
 
-      event.preventDefault()
-      dialog.close(event.submitter?.value)
-    }
-    dialog.addEventListener("submit", this.submitted)
+  // A form method=dialog closes through the exit too, whichever it is in the dialog.
+  submitted(event) {
+    const dialog = this.element
+    const method = event.submitter?.getAttribute("formmethod") || event.target.method
+    if (method !== "dialog" || event.target.closest("dialog") !== dialog) return
+
+    event.preventDefault()
+    dialog.close(event.submitter?.value)
   }
 
   releaseClose() {
     delete this.element.close
     delete this.element.requestClose
     delete this.element.showModal
-    this.element.removeEventListener("submit", this.submitted)
     if (this.exiting) {
       this.element.removeAttribute("data-closing")
       this.closeNow()
@@ -349,8 +352,9 @@ export default class extends Controller {
     afterExit(dialog, () => this.closeNow(value))
   }
 
-  detents() {
-    const names = this.detentsValue.split(/\s+/)
+  // The heights the sheet rests at, as its detents option names them.
+  measureDetents() {
+    const names = this.detents.split(/\s+/)
     // Read before fitHeight writes: a phone's innerHeight waits on a clean layout.
     const screen = window.innerHeight
     const large = Number.parseFloat(getComputedStyle(this.element).maxBlockSize) || screen

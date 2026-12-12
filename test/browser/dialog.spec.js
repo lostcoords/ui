@@ -17,7 +17,7 @@ test.describe("a dialog on a phone", () => {
   })
 
   test("Dialog owns the mobile height options", async ({ page }) => {
-    await expect(await open(page)).toHaveAttribute("data-lc-sheet-detents-value", "medium large")
+    await expect(await open(page)).toHaveAttribute("data-lc-sheet-detents", "medium large")
   })
 
   test("Mobile dialogs retain native modal semantics", async ({ page }) => {
@@ -653,7 +653,7 @@ test.describe("dialogs as phone sheets", () => {
   test.describe("a dialog sheet's title bar", () => {
     // Where the close button, the title and the title bar sit in the open sheet.
     const titleBar = async (page) => {
-      const sheet = page.locator('dialog[data-lc-sheet-detents-value="medium large"]')
+      const sheet = page.locator('dialog[data-lc-sheet-detents="medium large"]')
       const trigger = page.locator(`[data-lc-dialog-open="${await sheet.getAttribute("id")}"]`)
       await trigger.evaluate((element) => element.scrollIntoView())
       await trigger.click()

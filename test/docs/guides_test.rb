@@ -112,7 +112,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
   test "the turbo guide's views render" do
     assert_select_in sample(DocsTurbo::LAYOUT), "head meta[name=turbo-refresh-method][content=morph] ~ meta[name=view-transition]"
-    assert_select_in sample(DocsTurbo::DIALOG_FRAME, frame: "modal"), "turbo-frame#modal dialog#settings[data-lc-sheet-open-value=true]"
+    assert_select_in sample(DocsTurbo::DIALOG_FRAME, frame: "modal"), "turbo-frame#modal dialog#settings[data-lc-sheet-open=true]"
     assert_select_in sample(DocsTurbo::LAYOUT), "body turbo-frame#modal ~ #lc-hotkeys"
     assert_select_in sample(DocsTurbo::OPENERS, expenses: [ Expense.new(id: 1) ]), "[data-lc-menu] [aria-controls=expense-actions]"
     assert_select_in sample(DocsTurbo::OPENERS, expenses: []), "button[data-lc-dialog-open=invite]"

@@ -141,7 +141,7 @@ test.describe("on the dialog page", () => {
     const framed = (text) => `
       <button type="button" data-lc-dialog-open="fixture-framed">Open framed</button>
       <dialog id="fixture-framed" class="lc-sheet lc-dialog lc-dialog--sm" aria-label="Framed"
-        data-controller="lc-sheet" data-lc-sheet-detents-value="fit">
+        data-controller="lc-sheet" data-lc-sheet-detents="fit">
         <p>${text}</p><button type="button" data-lc-dialog-close>Close framed</button>
       </dialog>`
     await page.evaluate(

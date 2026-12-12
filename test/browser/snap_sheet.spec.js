@@ -31,8 +31,8 @@ const addSheet = (page, { until = "lg", snap = "half" } = {}) =>
       element.dataset.controller = "lc-snap-sheet"
       element.dataset.snap = snap
       element.style.cssText = "--lc-snap-sheet-peek: 5rem; --lc-snap-sheet-half: 12rem"
-      element.innerHTML = `<button type="button" data-slot="snap-sheet-handle" data-lc-snap-sheet-target="handle" data-action="lc-snap-sheet#cycle" aria-label="Resize"></button>
-        <div class="lc-snap-sheet-body" data-slot="snap-sheet-body" data-lc-snap-sheet-target="body"><p>Results</p></div>`
+      element.innerHTML = `<button type="button" data-slot="snap-sheet-handle" aria-label="Resize"></button>
+        <div class="lc-snap-sheet-body" data-slot="snap-sheet-body"><p>Results</p></div>`
       document.body.append(element)
       return new Promise((resolve) => {
         const connected = () =>
@@ -103,6 +103,9 @@ test.describe("a snap sheet", () => {
     await expect(page.locator("#lc-toast-live-polite")).toHaveText("Sheet at full height")
     await page.keyboard.press("Home")
     await expect(handle(page)).toHaveAttribute("aria-expanded", "false")
+    // The announcement lands a beat after the rest: clearing before it did would find it written
+    // over the empty region below.
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Sheet at peek height")
     // A script's settle is the page's own doing: nothing is said.
     await page.evaluate(() => {
       document.querySelector("#lc-toast-live-polite").textContent = ""

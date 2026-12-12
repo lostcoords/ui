@@ -1,0 +1,93 @@
+# sheet: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: sheet
+classes:
+- lc-sheet
+- lc-sheet--end
+- lc-sheet--start
+- lc-sheet-close
+slots:
+- sheet
+- sheet-close
+- sheet-footer
+- sheet-grabber
+- sheet-header
+variables:
+- "--lc-sheet-bg"
+- "--lc-duration-sheet"
+- "--lc-duration-sheet-exit"
+- "--lc-sheet-padding-block-end"
+- "--lc-sheet-radius"
+attributes:
+- data-lc-sheet-detents
+- data-lc-sheet-keep-in-frame
+- data-lc-sheet-no-drag
+- data-lc-sheet-open
+- data-lc-sheet-page-url
+controllers:
+- lc-sheet
+elements:
+- tags:
+  - dialog
+options:
+- name: detents
+  doc: 'Where a phone sheet rests: fit is its content''s height, large fills the screen,
+    %i[medium large] rests at half and drags, or steps with its grabber, to all of
+    it'
+  values:
+  - fit
+  - large
+  - - medium
+    - large
+- name: size
+  doc: Draws the dialog's frame at lc_dialog's width from sm up; without it the frame
+    is yours
+  values:
+  - sm
+  - md
+  - lg
+  - xl
+  default:
+- name: open
+  doc: 'Opens it as it arrives: a sheet in a Turbo frame''s response or a stream opens
+    by itself, and once closed leaves a frame it is all the contents of'
+  flag: true
+- name: edge
+  doc: 'A drawer at every width: full height against the screen''s start or end edge,
+    sliding in from it, at lc_dialog''s width (sm by default). It has no detents'
+  values:
+  - start
+  - end
+  default:
+- name: page_url
+  doc: 'With open:, the address the page takes as the sheet arrives on a visit of
+    its own: the page behind it, so a reload or a save''s refresh shows that page.
+    Loaded into a frame by a link, it leaves the address alone'
+- name: keep_in_frame
+  doc: With open:, closing leaves it where it arrived, frame and all, for its trigger
+    to open again
+  flag: true
+events:
+- name: lc-sheet:before-close
+  doc: The sheet is about to close; cancel it to keep it open
+  detail:
+    value: What closed it, such as the button's value
+  cancelable: true
+- name: lc-sheet:exit
+  doc: The sheet has finished leaving
+  bubbles: false
+removed:
+- name: side
+  instead: 'use edge: :start or edge: :end'
+  version: 0.24.0
+pattern:
+  slug: dialog-modal
+  title: Dialog (modal)
+keyboard:
+- keys:
+  - Escape
+  action: Closes it
+aria:
+- name: "<dialog>"
+  doc: 'A modal dialog, named by aria: { label: } or { labelledby: }'
+- name: aria-expanded
+  doc: 'On the grabber of a sheet with two heights: true at the larger one'

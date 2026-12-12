@@ -23,7 +23,7 @@ test.describe("sheets", () => {
     // Every phone sheet spans the screen and sits on its bottom edge; the page stays put behind it.
     test.describe("a dialog with a medium and a large detent", () => {
       const openSheet = async (page) => {
-        const sheet = page.locator('dialog[data-lc-sheet-detents-value="medium large"]')
+        const sheet = page.locator('dialog[data-lc-sheet-detents="medium large"]')
         const trigger = page.locator(`[data-lc-dialog-open="${await sheet.getAttribute("id")}"]`)
         await trigger.evaluate((element) => element.scrollIntoView())
         await trigger.click()
