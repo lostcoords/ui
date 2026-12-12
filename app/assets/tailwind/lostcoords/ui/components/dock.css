@@ -1,4 +1,4 @@
-/* lc_dock, and a nav list with dock:: a bar floating at the bottom of a phone's screen. Its
+/* lc_dock, and a nav list with dock_until:: a bar floating at the bottom of a phone's screen. Its
    distances are on the root, so the page can read them: --lc-dock-edge from the sides (clear of
    the screen's corners in either direction), --lc-dock-bottom from the bottom (clear of the home
    indicator), --lc-dock-size its height. While a dock shows, --lc-dock-room is the room it takes

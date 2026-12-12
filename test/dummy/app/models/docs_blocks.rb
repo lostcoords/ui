@@ -41,7 +41,7 @@ module DocsBlocks
         "lc_dock keeps the safe-area spacing, reserves room at the end of the page and hides while the keyboard is open. The panel switching in this preview is the example's own controller."
       ]),
       Block.new(:section_tabs, "Section tabs", "Tabs under the title on wider screens that become the phone's dock, beside a create button.", [
-        "lc_nav_list with dock: :sm renders where you put it: a row of tabs from sm up, and the fixed dock below sm, with the same glass, safe-area spacing and keyboard hiding as lc_dock.",
+        "lc_nav_list with dock_until: :sm renders where you put it: a row of tabs from sm up, and the fixed dock below sm, with the same glass, safe-area spacing and keyboard hiding as lc_dock.",
         "An lc_dock holding only a menu sits at the dock's end; the docked nav list leaves room for its button."
       ])
     ]

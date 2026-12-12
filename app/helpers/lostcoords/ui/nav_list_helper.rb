@@ -9,7 +9,7 @@ module Lostcoords::Ui
     option :label, "Names the navigation", required: true
     option :orientation, "vertical is a column of links; horizontal lays them in one row that scrolls sideways and keeps the current link in view", %i[vertical horizontal]
     option :indicator, "How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs", %i[fill underline]
-    option :dock, "A row that is the phone's dock below this breakpoint (true: at every width), wherever it is rendered", [ :sm, :md, :lg, true ], default: nil
+    option :dock_until, "Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false", [ :sm, :md, :lg, false ], default: nil
     option :transition_name, "Names it for a view transition while one runs (see lc_app_header)"
     argument :label, "The link's text; or pass the URL alone and a block", only: :link
     argument :url, "Where it goes", only: :link
@@ -19,6 +19,7 @@ module Lostcoords::Ui
     argument :title, "Names the group, above its links", only: :group
     removed :layout, "use orientation: :horizontal for layout: :row, or leave it out for :column", "0.24.0"
     removed :current, "use current: :page", "0.24.0", value: true
+    removed :dock, "use dock_until: with the same breakpoint, or dock_until: false for dock: true, a dock at every width", "0.24.0"
     aria "<nav>", "Named by label:"
     aria "aria-current", "page, on the link to the page shown, and on a link as soon as it is pressed"
   end
@@ -36,12 +37,13 @@ module Lostcoords::Ui
     # (--lc-dock-room) and hides while the on-screen keyboard is open. From the breakpoint up it is
     # an ordinary row.
     def lc_nav_list(**options, &block)
-      NavList.parse(options) => [ { label:, orientation:, indicator:, dock:, transition_name: }, attributes ]
+      NavList.parse(options) => [ { label:, orientation:, indicator:, dock_until:, transition_name: }, attributes ]
       lc_label!(label, :label)
-      raise ArgumentError, "dock: needs orientation: :horizontal" if dock && orientation != :horizontal
+      dock = !dock_until.nil?
+      raise ArgumentError, "dock_until: needs orientation: :horizontal" if dock && orientation != :horizontal
       raise ArgumentError, "lc_nav_list needs a block" unless block
 
-      classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (dock == true ? :dock : :"dock-#{dock}" if dock))
+      classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (dock_until ? :"dock-#{dock_until}" : :dock if dock))
       # Named, its indicator is named too, so a view transition slides it from the last page's link.
       named = lc_transition_name(transition_name)&.then { |style| { style: "#{style[:style]}; --_lc-nav-indicator-transition-name: #{transition_name}-indicator" } }
       links = Parts::NavList.new(self)

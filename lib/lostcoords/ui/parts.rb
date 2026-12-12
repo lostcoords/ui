@@ -238,7 +238,7 @@ module Lostcoords::Ui
     class Dock < Base
       # The primary destinations, each icon above its label; yields the lc_nav_list builder.
       def nav(**options, &block)
-        view.lc_nav_list(orientation: :horizontal, dock: true, **options, &block)
+        view.lc_nav_list(orientation: :horizontal, dock_until: false, **options, &block)
       end
 
       # A round button at the end of the dock whose actions fan out above it. It yields a builder:

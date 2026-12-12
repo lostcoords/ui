@@ -1,6 +1,6 @@
-<%# dock: :sm renders the tabs where you put them from sm up, and makes them the fixed phone dock below sm, with the dock's glass and keyboard hiding. dock: true is the dock at every width. The transformed frame holds the fixed dock for this preview. %>
+<%# dock_until: :sm renders the tabs where you put them from sm up, and makes them the fixed phone dock below sm, with the dock's glass and keyboard hiding. dock_until: false is the dock at every width, as lc_dock until: false is. The transformed frame holds the fixed dock for this preview. %>
 <div class="relative h-40 w-full max-w-sm overflow-hidden rounded-3xl bg-background transform-gpu">
-  <%= lc_nav_list label: "Group", orientation: :horizontal, dock: true do |nav| %>
+  <%= lc_nav_list label: "Group", orientation: :horizontal, dock_until: false do |nav| %>
     <%= nav.link "Overview", "#overview", icon: "document-text", current: :page %>
     <%= nav.link "Members", "#members", icon: "users" %>
     <%= nav.link "Activity", "#activity", icon: "clock" %>

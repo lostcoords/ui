@@ -27,7 +27,7 @@ module Lostcoords::Ui
     # While it shows, the page's end keeps its room (--lc-dock-room), so the last content scrolls
     # clear of it. It keeps clear of the home indicator and the screen's corners, hides while the
     # on-screen keyboard is open, and the page's scroll padding keeps focused controls above it.
-    # A nav list with dock: rendered elsewhere, such as a section's tabs, docks beside its button.
+    # A nav list with dock_until: rendered elsewhere, such as a section's tabs, docks beside its button.
     def lc_dock(**options, &block)
       Dock.parse(options) => [ { until: breakpoint, transition_name: }, attributes ]
       raise ArgumentError, "lc_dock needs a block" unless block

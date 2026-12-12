@@ -46,12 +46,12 @@ module Lostcoords::Ui
       classes = ->(**options) { fragment(view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: :page) }).at_css("nav")["class"].split }
 
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--underline], classes.(orientation: :horizontal, indicator: :underline)
-      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock-sm], classes.(orientation: :horizontal, dock: :sm)
-      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], classes.(orientation: :horizontal, dock: true)
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock-sm], classes.(orientation: :horizontal, dock_until: :sm)
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], classes.(orientation: :horizontal, dock_until: false)
     end
 
     test "a docked nav list brings the dock's glass, and transition_name: names it for a view transition" do
-      docked = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal, dock: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
+      docked = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal, dock_until: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
       plain = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal) { |nav| nav.link("All", "/all") }).at_css("nav")
 
       assert_equal "lc-glass lc-glass--panel lc-glass--thick", docked.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
@@ -65,8 +65,9 @@ module Lostcoords::Ui
 
       assert_raises(ArgumentError) { link.(orientation: :grid) }
       assert_raises(ArgumentError) { link.(indicator: true) }
-      assert_raises(ArgumentError) { link.(dock: :xl, orientation: :horizontal) }
-      assert_raises(ArgumentError) { link.(dock: :sm) }
+      assert_raises(ArgumentError) { link.(dock_until: :xl, orientation: :horizontal) }
+      assert_raises(ArgumentError) { link.(dock_until: :sm) }
+      assert_match(/dock: was removed in 0\.24\.0; use dock_until: with the same breakpoint, or dock_until: false/, assert_raises(ArgumentError) { link.(dock: true, orientation: :horizontal) }.message)
       assert_raises(ArgumentError) { view.lc_nav_list(label: "", orientation: :horizontal) { "" } }
       assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") }
       assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("All", nil) } }

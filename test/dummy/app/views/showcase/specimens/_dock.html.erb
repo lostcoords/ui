@@ -1,4 +1,4 @@
-<%# The transformed frame holds the dock's fixed parts for this preview; in an app they sit on the screen. While a dock shows, the body's end keeps --lc-dock-room clear. Tabs elsewhere on the page with dock: :sm become the dock's destinations below sm; an lc_dock then holds only the menu. %>
+<%# The transformed frame holds the dock's fixed parts for this preview; in an app they sit on the screen. While a dock shows, the body's end keeps --lc-dock-room clear. Tabs elsewhere on the page with dock_until: :sm become the dock's destinations below sm; an lc_dock then holds only the menu. %>
 <div class="relative h-80 w-full max-w-sm overflow-hidden rounded-3xl bg-background transform-gpu">
   <%= lc_dock until: false do |dock| %>
     <%= dock.nav label: "Sections" do |nav| %>
