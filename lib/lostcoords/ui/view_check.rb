@@ -1022,7 +1022,7 @@ module Lostcoords::Ui
           {
             /navigator\.share\b/ => "navigator.share: lc_share_button (or the kit's copy) shares with a fallback",
             /navigator\.clipboard\.write/ => "a clipboard write: lc_copy_button and delegateCopy copy with feedback",
-            /new IntersectionObserver\b/ => "an IntersectionObserver: lc_in_view, lc_lazy_frame and lc_infinite_scroll watch the viewport (delegateInView)",
+            /new IntersectionObserver\b/ => "an IntersectionObserver: mark the element data-lc-in-view-watch (it gets data-lc-in-view and lc-in-view:enter / :leave events, from one shared observer), or render lc_reveal, lc_lazy_frame or lc_infinite_scroll, which use it",
             /localStorage.*theme|theme.*localStorage/i => "a theme kept in localStorage: lc_theme_switcher and setTheme keep it",
             /createElement\(\s*["']progress["']/ => "a hand-made <progress>: use lc_progress",
             /\.showModal\(\)/ => (registers ? nil : "showModal() without registerDialog: the dialog never joins the kit's dismiss stack; open it with openDialog, or registerDialog it")

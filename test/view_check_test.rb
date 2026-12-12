@@ -148,6 +148,10 @@ module Lostcoords::Ui
 
       assert_equal [ [ "app/javascript/helpers/receipt.js", 1 ], [ "app/javascript/helpers/receipt.js", 2 ], [ "app/javascript/helpers/receipt.js", 3 ], [ "app/javascript/helpers/receipt.js", 4 ], [ "app/views/groups/_create_form.html.erb", 1 ], [ "app/views/groups/_create_form.html.erb", 3 ] ], where(found, :rebuilt)
       assert found.all?(&:warning?)
+      # wariwari and sagyocafe searched the contract for the name the message gave (lc_in_view, which no helper renders).
+      observer = found.find { |finding| finding.message.start_with?("an IntersectionObserver") }.message
+      assert_includes observer, "data-lc-in-view-watch"
+      observer.scan(/\blc_\w+/).each { |helper| assert Component.for(helper), "#{helper} is no helper of the kit" }
       in_app(files) do |root|
         assert_output(nil, /warning: app\/javascript\/helpers\/receipt.js:1: rebuilt: navigator.share/) { assert_equal 6, assert_lc_views(root:).size }
       end
