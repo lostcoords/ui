@@ -470,7 +470,7 @@ test.describe("sharing files and laying the button out", () => {
     expect(Math.abs(button.width - row)).toBeLessThan(1)
   })
 
-  test("icon_only: :narrow is a square of its icon on a phone, and keeps its name", async ({
+  test("icon_only_until: :sm is a square of its icon on a phone, and keeps its name", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 })

@@ -64,24 +64,11 @@
     gap: inherit;
   }
 
-  /* icon_only: :narrow. Below sm the button is a square of its icon; the label stays its name. */
-  .lc-copy.lc-copy--narrow {
-    /* exception: the label shows by default; only a narrow screen leaves the icon alone. */
-    @variant max-sm {
-      /* Above an icon's trimmed padding, which has the weight of two classes. */
-      & > .lc-button {
-        aspect-ratio: 1;
-        padding-inline: 0;
-      }
-
-      & [data-slot="copy-text"] { display: none; }
-
-      /* The other states' labels hold the width of a label that isn't there. */
-      & [data-slot="copy-content"] {
-        &::before, &::after { display: none; }
-      }
-    }
-  }
+  /* icon_only_until:. Below the breakpoint the button is a square of its icon; the label stays its name.
+     exception: the label shows by default; only a screen below the breakpoint leaves the icon alone. */
+  .lc-copy--icon-until-sm { @apply max-sm:lc-copy-icon; }
+  .lc-copy--icon-until-md { @apply max-md:lc-copy-icon; }
+  .lc-copy--icon-until-lg { @apply max-lg:lc-copy-icon; }
 
   .lc-copy path[data-copy-state] { display: none; }
   .lc-copy[data-state="idle"] path[data-copy-state="idle"],
@@ -95,4 +82,19 @@
 
 @keyframes lc-copy-swap-b {
   from { opacity: 0; transform: translateY(0.2rem) scale(0.96); }
+}
+
+@utility lc-copy-icon {
+  /* Above an icon's trimmed padding, which has the weight of two classes. */
+  & > .lc-button {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+
+  & [data-slot="copy-text"] { display: none; }
+
+  /* The other states' labels hold the width of a label that isn't there. */
+  & [data-slot="copy-content"] {
+    &::before, &::after { display: none; }
+  }
 }

@@ -92,7 +92,7 @@ module Lostcoords::Ui
       assert_nil content["data-copied"]
       assert_nil content["data-error"]
       assert_equal "Link copied", root.at_css("[role=status]")["data-copied"]
-      assert_nothing_raised { view.lc_copy_button("Share", value: "a", keep_label: true, icon_only: :narrow) }
+      assert_nothing_raised { view.lc_copy_button("Share", value: "a", keep_label: true, icon_only_until: :sm) }
       assert_raises(ArgumentError) { view.lc_copy_button("Share", value: "a", keep_label: true, icon_only: true) }
     end
 
@@ -102,15 +102,23 @@ module Lostcoords::Ui
       assert_equal %w[lc-copy lc-copy--block], root["class"].split
       assert_equal %w[lc-button lc-button--primary lc-button--md lc-button--block], root.at_css("button")["class"].split
       assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", block: true, icon_only: true) }
-      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", block: true, icon_only: :narrow) }
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", block: true, icon_only_until: :sm) }
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", icon_only: true, icon_only_until: :sm) }
+      error = assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", icon_only: :narrow) }
+      assert_includes error.message, "icon_only_until: :sm"
     end
 
-    test "icon: picks the resting icon, and icon_only: :narrow keeps the label for wider screens" do
-      root = fragment(view.lc_copy_button("Invite", share: { url: "https://example.com/join" }, icon: "user-plus", icon_only: :narrow)).at_css("[data-slot=copy]")
+    test "icon_only_until: names the breakpoint" do
+      %i[sm md lg].each { |bp| assert_includes fragment(view.lc_copy_button("Copy", value: "a", icon_only_until: bp)).at_css("[data-slot=copy]")["class"].split, "lc-copy--icon-until-#{bp}" }
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", icon_only_until: :xl) }
+    end
+
+    test "icon: picks the resting icon, and icon_only_until: keeps the label for wider screens" do
+      root = fragment(view.lc_copy_button("Invite", share: { url: "https://example.com/join" }, icon: "user-plus", icon_only_until: :sm)).at_css("[data-slot=copy]")
       button = root.at_css("button")
       idle = root.at_css("path[data-copy-state=idle]")
 
-      assert_equal %w[lc-copy lc-copy--narrow], root["class"].split
+      assert_equal %w[lc-copy lc-copy--icon-until-sm], root["class"].split
       assert_equal %w[lc-button lc-button--secondary lc-button--md], button["class"].split
       assert_equal "Invite", button["aria-label"]
       assert_equal "Invite", root.at_css("[data-slot=copy-text]").text

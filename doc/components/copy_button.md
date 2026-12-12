@@ -7,7 +7,7 @@ Online: https://ui.lostcoords.com/components/copy_button
 ## lc_copy_button
 
 ```ruby
-lc_copy_button(label = nil, value: nil, source: nil, share: nil, copied_label: "Copied", copied_status: nil, error_label: "Retry", reset_after: 2000, icon_only: false, icon: nil, block: false, keep_label: false, variant: nil, size: :md, button_attributes: {}, **attributes)
+lc_copy_button(label = nil, value: nil, source: nil, share: nil, copied_label: "Copied", copied_status: nil, error_label: "Retry", reset_after: 2000, icon_only: false, icon_only_until: nil, icon: nil, block: false, keep_label: false, variant: nil, size: :md, button_attributes: {}, **attributes)
 ```
 
 - `block:` Fills the width of its row
@@ -16,7 +16,8 @@ lc_copy_button(label = nil, value: nil, source: nil, share: nil, copied_label: "
 - `copied_status:` What a screen reader hears once copied, such as "Link copied"; copied_label: by default. The button holds the width of its longest label, so a long status here keeps it narrow
 - `error_label:` What it says when copying failed
 - `icon:` The Heroicon it rests on; document-duplicate to copy, arrow-up-on-square to share
-- `icon_only:` (false, true, :narrow) true for an icon button, ghost unless variant: says otherwise; :narrow shows only the icon below the sm breakpoint, as a square button; the label stays its name
+- `icon_only:` true for an icon button, ghost unless variant: says otherwise; the label stays its name
+- `icon_only_until:` (:sm, :md, :lg) Shows only the icon, as a square button, below this breakpoint, where icon_only: does at every width; the label stays its name
 - `keep_label:` Shows its label in every state, the icon alone saying copied or failed and the status saying it in words, so the button keeps its label's width
 - `reset_after:` Milliseconds before it reads as before
 - `share:` { title:, text:, url: } for the device's share sheet, where the browser has one; elsewhere it copies value:, which is url: or text: by default
