@@ -39,7 +39,7 @@ rather than the version of iOS it runs on, so neither list turns it away on iOS 
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.23.0"
+gem "lostcoords-ui", "~> 0.24.0"
 ```
 
 ```css

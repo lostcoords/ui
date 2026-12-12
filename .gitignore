@@ -1,4 +1,4 @@
-/node_modules/
+/node_modules
 /pkg/
 /test/dummy/tmp/
 /test/dummy/log/
