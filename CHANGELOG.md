@@ -25,6 +25,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 ### Changes
 
+- A host script at a kit module's logical path (`helpers/drag.js`, `index.js`) now stops the app at boot with the file it hides: since the move to `packages/ui/js` it would be served in the module's place. A host `controllers/lc_*.js` still replaces the kit's controller.
 - The kit's sources moved: `app/assets/tailwind/lostcoords/ui` to `packages/ui/css`,
   `app/javascript/lostcoords/ui` to `packages/ui/js` and `vendor/heroicons` to `packages/ui/icons`
   (LCUI-78). An app's imports, importmap names and host-file overrides are unchanged;

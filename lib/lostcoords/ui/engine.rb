@@ -28,6 +28,32 @@ module Lostcoords::Ui
       app.config.assets.paths << root.join("packages/ui/js")
     end
 
+    # The kit's modules are served under their own logical paths (helpers/drag.js, index.js), so a
+    # host script at the same path would be served in a kit module's place and break it without a
+    # word. Each must resolve to the kit's file. A controller is the exception: a host's
+    # controllers/lc_*.js replaces the kit's on purpose.
+    config.after_initialize do |app|
+      next unless app.respond_to?(:assets) && app.assets.respond_to?(:load_path)
+
+      shadowed = Engine.shadowed_scripts(app.assets.load_path)
+      next if shadowed.empty?
+
+      raise "lostcoords-ui: these host scripts take the place of the kit's modules of the same name; rename them:\n" \
+        "#{shadowed.map { |host, kit| "  #{host} (the kit's #{kit})" }.join("\n")}"
+    end
+
+    # [host file, logical path] for each kit module, other than a controller, that load_path finds
+    # somewhere else first.
+    def self.shadowed_scripts(load_path, scripts = root.join("packages/ui/js"))
+      Dir[scripts.join("**/*.js")].sort.filter_map do |file|
+        logical = Pathname(file).relative_path_from(scripts).to_s
+        next if logical.start_with?("controllers/")
+
+        found = load_path.find(logical)
+        [ found.path.to_s, logical ] if found && found.path.to_s != file
+      end
+    end
+
     initializer "lostcoords.ui.importmap", before: "importmap" do |app|
       next unless app.config.respond_to?(:importmap)
 

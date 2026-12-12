@@ -79,7 +79,7 @@ module Lostcoords::Ui
         - `assert_lc_page`: a page's budgets (rule 10), in a system test.
         - `assert_lc_agents(root: Rails.root)`: this block is the installed version's.
 
-        A kit error or failure names its fix: do what it says. An unknown option raises with the one meant. An `allow:` entry needs a reason.
+        Kit errors and failures name their fix: do it. An unknown option raises with the one meant. An `allow:` entry needs a reason.
 
         ### Docs index
 
