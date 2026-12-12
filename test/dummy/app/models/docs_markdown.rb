@@ -19,6 +19,19 @@ module DocsMarkdown
     guides.merge(components)
   end
 
+  # "guides/forms.md", "components/button.md", …: the files, without rendering them.
+  def self.paths = DocsGuides::ALL.map { "guides/#{it.slug}.md" } + Showcase.sections.map { "components/#{it.id}.md" }
+
+  # One file, rendered alone: the docs app serves each on its own, and rendering all of them per
+  # request made the export's build quadratic.
+  def self.file(path)
+    kind, name = path.delete_suffix(".md").split("/", 2)
+    case kind
+    when "guides" then DocsGuides::ALL.find { it.slug == name }&.then { guide(it) }
+    when "components" then Showcase.sections.find { it.id.to_s == name }&.then { component(it) }
+    end
+  end
+
   def self.write(root = ROOT)
     FileUtils.rm_rf(Dir[File.join(root, "{guides,components}")])
     files.each do |path, body|

@@ -1,7 +1,12 @@
 module DocsReference
   singleton_class.include Rails.application.routes.url_helpers
 
-  def self.components
+  # Every component's reference. It reads every example of every page, so it is built once per
+  # process: api.json, llms-full.txt and each of doc/components/*.md need it, and building it for
+  # each of those made the docs export take minutes. A reload in development drops the module.
+  def self.components = @components ||= build_components
+
+  def self.build_components
     usages = Showcase.sections.flat_map { |section| section.examples.map { [ section, it, it.builders ] } }
     KitComponents.all.map do |component|
       examples = usages.filter_map do |section, example, builders|

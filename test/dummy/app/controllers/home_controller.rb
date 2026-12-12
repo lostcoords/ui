@@ -86,7 +86,7 @@ class HomeController < ApplicationController
   end
 
   def markdown
-    body = DocsMarkdown.files["#{params[:kind]}/#{params[:file]}"]
+    body = DocsMarkdown.file("#{params[:kind]}/#{params[:file]}")
     raise ActionController::RoutingError, "Not found" unless body
 
     render plain: body, content_type: "text/markdown"

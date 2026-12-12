@@ -16,7 +16,7 @@ class StaticExportTest < ActiveSupport::TestCase
       assert_equal DocsBlocks.all.size, reference.fetch("blocks").size
       assert_includes directory.join("llms.txt").read, "lc_button_to"
       assert_includes directory.join("llms-full.txt").read, "## lc_button_to"
-      assert_equal DocsMarkdown.files.fetch("guides/forms.md"), directory.join("doc/guides/forms.md").read
+      assert_equal DocsMarkdown.file("guides/forms.md"), directory.join("doc/guides/forms.md").read
       assert_includes Nokogiri::HTML(directory.join("installation.html").read).text, "app/assets/tailwind/application.css"
       assert_includes directory.join("starter.css").read, '@import "../builds/tailwind/lostcoords_ui.css"'
       DocsGuides::ALL.each do |guide|
