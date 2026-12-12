@@ -44,3 +44,14 @@ race half of #28 is a docs line in B10.
   state through `aria-pressed`; a name that changes with it is read twice. wariwari keeps "Dark".
 - **#29** A download fallback inside the kit (the `before-share` hook covers it), and publishing
   `data-lc-copy-share`/`-value`: wiring the helper writes, not API (rules 1 and 4).
+
+## Options the kit's own examples needed (B8, December 12)
+
+B8 dropped these overrides from the docs examples; each is a small option for 0.25 if an app asks:
+
+- A switch input without its own label, for a row that is the label (`_list_group` writes `lc-switch`
+  by hand, allowed with a reason).
+- An anchor target for a plain section, without `lc_section` (`lc-anchor-target` is `lc_heading`'s).
+- Equal-width tabs for `lc_nav_list indicator: :underline` (`[&_li]:flex-1` dropped).
+- A skeleton height option or `--lc-skeleton-*` variable.
+- `--lc-button-radius` (the code block's expand button sits in a padded wrapper instead).
