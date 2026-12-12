@@ -50,6 +50,7 @@ end
 | `private_variable` | 3. --_lc-* is private |
 | `hand_wired` | 4. The kit wires its own behaviour |
 | `restyle` | 5. Restyle through variables |
+| `wrapped_data` | 2. data: places the outer element; input_attributes: reaches the control |
 | `hidden_class` | 6. Hide with the hidden attribute |
 | `rebuilt` | 7. Use the kit's behaviour (a warning) |
 | `img_alt` | An image without alt |

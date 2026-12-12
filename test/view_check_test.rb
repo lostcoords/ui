@@ -157,6 +157,25 @@ module Lostcoords::Ui
       end
     end
 
+    test "a Stimulus target or action in the data: of a control whose data: lands on its wrapper names input_attributes:" do
+      # wariwari's upgrade to 0.24 (WARI-87): five controls bound to a <span> or <label>, found by system tests.
+      found = run_check("app/views/recurrences/_form.html.erb" => <<~ERB)
+        <%= lc_select units, name: "unit", data: { repeat_picker_target: "unit" } %>
+        <%= lc_input name: "q", type: :search, icon: "magnifying-glass", data: { lc_currency_picker_target: "search", action: "input->currency-picker#filter" } %>
+        <%= lc_input name: "amount", icon: "banknotes", data: { form_target: "amount" } %>
+        <%= lc_checkbox "Include", name: "split[include]", "data-action": "change->split#toggle" %>
+        <%= lc_switch "Select all", data: { "bulk-selection-target": "all" } %>
+        <%= lc_select units, name: "ok", input_attributes: { data: { repeat_picker_target: "unit" } } %>
+        <%= lc_input name: "plain", data: { form_target: "plain" } %>
+        <%= lc_checkbox "Mine", data: { controller: "toggle", action: "change->toggle#flip", slot: "mine" } %>
+        <%= lc_button "Go", data: { form_target: "go", action: "form#go" } %>
+      ERB
+
+      assert_equal [ 1, 2, 2, 3, 4, 5 ], lines(found, :wrapped_data)
+      assert_equal %w[repeat_picker_target lc_currency_picker_target action form_target action bulk_selection_target], found.select { it.rule == :wrapped_data }.map(&:token)
+      assert_match(/lands on its <span>, not on the control.*input_attributes: \{ data: \{ repeat_picker_target: … \} \}/, found.find { it.rule == :wrapped_data }.message)
+    end
+
     test "images need alt and dimensions, and the first one no lazy loading" do
       found = run_check("app/views/errors/show.html.erb" => <<~ERB)
         <img src="/a.png">

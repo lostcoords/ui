@@ -42,4 +42,16 @@ module Lostcoords::Ui
   def self.deprecate(what, removed_in, instead)
     Deprecation.deprecator.warn("#{what} is deprecated and will be removed in lostcoords-ui #{removed_in}; #{instead}")
   end
+
+  # Whether a check that costs a lookup per render is skipped: in production.
+  def self.quiet? = !defined?(Rails) || Rails.env.production?
+
+  # Logs a mistake the kit can see at render time and cannot raise for, once per message. Nothing
+  # in production.
+  def self.misuse(message)
+    return if quiet?
+
+    @misused ||= Set.new
+    Rails.logger.warn("lostcoords-ui: #{message}") if @misused.add?(message)
+  end
 end

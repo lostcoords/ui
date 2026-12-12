@@ -27,6 +27,7 @@ module Lostcoords::Ui
       private_variable: "3. --_lc-* is private",
       hand_wired: "4. The kit wires its own behaviour",
       restyle: "5. Restyle through variables",
+      wrapped_data: "2. data: places the outer element; input_attributes: reaches the control",
       hidden_class: "6. Hide with the hidden attribute",
       rebuilt: "7. Use the kit's behaviour (a warning)"
     }.freeze
@@ -52,7 +53,11 @@ module Lostcoords::Ui
     RULES = KIT_RULES.merge(WEB_RULES).freeze
     WARNINGS = %i[rebuilt].freeze
 
-    Finding = Data.define(:path, :line, :rule, :message) do
+    # token: what triggered the finding (the class, attribute or name), for allow:'s "path:rule:token";
+    # the first `quoted` name in the message when a rule gives none.
+    Finding = Data.define(:path, :line, :rule, :message, :token) do
+      def initialize(path:, line:, rule:, message:, token: nil) = super(path:, line:, rule:, message:, token: token || message[/`([^`]+)`/, 1])
+
       def warning? = WARNINGS.include?(rule)
       def to_s = "#{path}#{":#{line}" if line}: #{rule}: #{message}"
     end
@@ -326,7 +331,7 @@ module Lostcoords::Ui
         @line_starts.bsearch_index { |start| start > offset } || @line_starts.size
       end
 
-      def finding(line, rule, message) = Finding.new(path: @path, line:, rule:, message:)
+      def finding(line, rule, message, token: nil) = Finding.new(path: @path, line:, rule:, message:, token:)
     end
 
     # The checks on class tokens, on a kit helper's class: or an element's own.
@@ -610,6 +615,7 @@ module Lostcoords::Ui
             end
           end
           check_data(options, line)
+          check_wrapper_data(call, options, component, line)
           @findings.concat(@file.check_tabindex(literal(options["tabindex"]), line)) if options["tabindex"]
           @findings << finding(line, :paste_blocked, "onpaste blocks pasting, which password managers and people with motor impairments need; let paste through") if options["onpaste"]
           @findings << @file.lazy_priority(line) if literal(options["loading"]) == "lazy" && literal(options["fetchpriority"]) == "high"
@@ -648,6 +654,16 @@ module Lostcoords::Ui
 
           @findings.concat(@file.check_action(string(action), line))
           @findings << finding(line, :unload, "an unload listener keeps the page out of the back-forward cache; listen for pagehide") if string(action).to_s.match?(/(?:\A|\s)(?:before)?unload@window/)
+        end
+
+        # A Stimulus target or action in the data: of a control whose data: lands on its wrapper (the
+        # span of a select, the label of a checkbox, a grouped input's span): it binds to the wrapper.
+        def check_wrapper_data(call, options, component, line)
+          return unless component && (wrapper = component.wrapper(call.name, options.keys.map { it.tr("-", "_").to_sym }))
+
+          component.wrapped_data(pairs(options["data"]).keys + options.keys.grep(/\Adata-/)).each do |name|
+            @findings << finding(line, :wrapped_data, "`data: { #{name}: … }` on #{call.name} lands on its <#{wrapper}>, not on the control, so a Stimulus target or action written for the control binds to the wrapper; pass it in `input_attributes: { data: { #{name}: … } }`, and allow it only where the wrapper is meant", token: name)
+          end
         end
 
         def check_image(call, options, line)

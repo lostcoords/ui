@@ -181,7 +181,36 @@ module Lostcoords::Ui
         value = option.default.respond_to?(:call) ? option.default.call : option.default if value.nil? && !(option.allow_nil && given.key?(option.name))
         [ option.name, check(option, value, taker) ]
       end
-      [ options, refuse_unknown!(given.except(*declared.map(&:name)), options, taker) ]
+      rest = refuse_unknown!(given.except(*declared.map(&:name)), options, taker)
+      warn_wrapped_data(taker, options, rest)
+      [ options, rest ]
+    end
+
+    # The elements a form control's keywords may be given beside: what its data: lands on is the
+    # wrapper around the control, and only input_attributes: reaches the control itself.
+    CONTROLS = %w[input select textarea].freeze
+    # Options that put a wrapper around a lone <input>: lc_input's icon:, leading:, trailing: and format:.
+    WRAPPING = %i[icon leading trailing format].freeze
+
+    # The tag of the wrapper a helper's data: lands on instead of its control, or nil when data: reaches
+    # the control (or the helper has no control). Read from its declarations: an input_attributes: option,
+    # an element that is the control, and for a lone <input> the options that wrap it, as given.
+    def wrapper(taker, given = [])
+      return unless options_for(taker).any? { it.name == :input_attributes }
+
+      tags = element_for(taker)&.tags or return
+      controls = tags & CONTROLS
+      return if controls.empty?
+
+      (tags - controls).first || ("span" if (WRAPPING & given & options_for(taker).map(&:name)).any?)
+    end
+
+    # The Stimulus targets and actions in a control's data:, which bind to the wrapper that holds
+    # them: the keys of data: and of written-out data-* attributes. A controller on the same wrapper
+    # owns its action, so only the targets of that wrapper are the control's.
+    def wrapped_data(keys)
+      names = keys.map { it.to_s.delete_prefix("data-").tr("-", "_") }
+      names.reject { |name| name == "action" && names.include?("controller") }.select { it == "action" || it.end_with?("_target") }
     end
 
     # The helper's or part's surface as plain data, for api.json: its options and removed options,
@@ -216,6 +245,18 @@ module Lostcoords::Ui
     end
 
     private
+      # Logs, outside production and once per message, a target or action in data: on a control whose
+      # data: lands on its wrapper: it binds to the span, not to the control.
+      def warn_wrapped_data(taker, options, rest)
+        return if Lostcoords::Ui.quiet? || rest.empty?
+
+        data = rest[:data].is_a?(Hash) ? rest[:data].keys : []
+        found = wrapped_data(data + rest.keys.select { it.to_s.start_with?("data-") })
+        return if found.empty? || !(tag = wrapper(taker, options.compact_blank.keys))
+
+        Lostcoords::Ui.misuse("#{taker} puts data: { #{found.join(', ')} } on its <#{tag}>, not on the control; pass it in input_attributes: { data: { … } }")
+      end
+
       def warn_deprecated(given, taker)
         @deprecations.each { |old| Lostcoords::Ui.deprecate("#{taker} #{written(old)}", old.version, old.instead) if given?(old, given) }
       end
