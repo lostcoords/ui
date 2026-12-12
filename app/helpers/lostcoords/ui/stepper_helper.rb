@@ -18,29 +18,6 @@ module Lostcoords::Ui
 
   module FormSteps
     extend Component
-    component classes: %w[lc-form-steps], slots: %w[form-steps form-steps-back form-steps-echo form-steps-nav form-steps-next form-steps-step form-steps-submit], controllers: %w[lc-form-steps],
-      attributes: %w[data-lc-skip-if data-lc-ready-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled]
-    element :div, only: :lc_form_steps
-    element :fieldset, only: :step
-    element :span, only: :echo
-    option :id, "The id each step's fieldset id starts from (\"<id>-1\"), which the URL's hash names", required: true
-    option :label, "Names the stepper above the steps", required: true
-    option :step, "The index of the step the form opens on, from 0, such as the step a failed submit's errors are in; without one it opens on the step the URL's hash names, or on the first step with an invalid field, or the first", [ Integer ], default: nil
-    removed :current, "use step:, the index of the step it opens on", "0.24.0"
-    option :submit, "The text of a submit button at the end of the last step; leave it out to put your own in the last step"
-    option :back_label, "The Back button's text", default: -> { Support.t("lostcoords.ui.form_steps.back") }
-    option :next_label, "The Next button's text", default: -> { Support.t("lostcoords.ui.form_steps.next") }
-    argument :title, "The step's name: its fieldset's legend and its entry in the stepper", only: :step
-    argument :block, "The step's fields", only: :step
-    option :label, "The step's name in the stepper, when the title is too long for it; the title stays the legend", only: :step, default: nil
-    option :hint, "As on lc_fieldset, but before the fields", only: :step
-    option :skip_if, "A CSS selector: while it matches inside the form, the step is disabled, so its fields neither stop Next nor submit, and Next, Back and the stepper pass over it. Not on the last step. To pass over one part of a step, put data-lc-skip-if on any element in it, or skip_if: on an lc_fieldset", only: :step, default: nil
-    option :ready_if, "A CSS selector: Next is disabled, and the stepper's links don't go past the step, until it matches inside the form. Whatever the page does to make it match (an element a search renders, an attribute a script sets) is the step becoming ready", only: :step, default: nil
-    argument :name, "The name of the field whose answer it shows, such as \"signup[email]\"", only: :echo
-    option :blank, "What it shows while the field has no answer", only: :echo, default: nil
-    option :filled, "What it shows in place of the answer once there is one, such as \"Yes\"", only: :echo, default: nil
-    key "Enter", "In a field, presses the step's data-lc-step-enter button; without one, on a step before the last, goes to the next step instead of submitting the form"
-    aria "aria-current", "step, on the step shown in the stepper"
   end
 
   module StepperHelper
@@ -109,25 +86,24 @@ module Lostcoords::Ui
       raise ArgumentError, "step: #{opening} is not a step of lc_form_steps, which counts them from 0 to #{count - 1}" unless (0...count).cover?(index)
 
       indicators = steps.steps.each_with_index.map { |step, n| Parts::Stepper::Step.new(step.label, step.label, "##{id}-#{n + 1}", {}) }
-      stepper = lc_stepper_list(indicators, index, label, { data: { lc_form_steps_target: "stepper", action: "click->lc-form-steps#jump" } })
+      stepper = lc_stepper_list(indicators, index, label, {})
       fieldsets = steps.steps.each_with_index.map do |step, n|
         last = n == count - 1
         # The Back and Next buttons only work with the controller, which shows them; the last step's
         # submit works without it.
-        nav = tag.div(hidden: (true unless last && submit), data: { slot: "form-steps-nav", lc_form_steps_target: "nav" }) do
+        nav = tag.div(hidden: (true unless last && submit), data: { slot: "form-steps-nav" }) do
           safe_join([
-            (lc_button(back_label, variant: :secondary, hidden: true, data: { slot: "form-steps-back", lc_form_steps_target: "back", action: "lc-form-steps#back" }) unless n.zero?),
-            (lc_button(next_label, hidden: true, data: { slot: "form-steps-next", lc_form_steps_target: "next", action: "lc-form-steps#next" }) unless last),
+            (lc_button(back_label, variant: :secondary, hidden: true, data: { slot: "form-steps-back" }) unless n.zero?),
+            (lc_button(next_label, hidden: true, data: { slot: "form-steps-next" }) unless last),
             (lc_button(submit, type: :submit, data: { slot: "form-steps-submit" }) if last && submit)
           ].compact)
         end
         step_id = "#{id}-#{n + 1}"
         fieldset = lc_attributes({ id: step_id, tabindex: -1, aria: { describedby: ("#{step_id}-hint" if step.hint.present?) },
-          data: { slot: "form-steps-step", lc_form_steps_target: "step", current: (true if n == index), lc_skip_if: step.skip_if, lc_ready_if: step.ready_if } }, step.attributes)
+          data: { slot: "form-steps-step", current: (true if n == index), lc_skip_if: step.skip_if, lc_ready_if: step.ready_if } }, step.attributes)
         lc_fieldset(legend: step.title, **fieldset) { safe_join([ *lc_field_messages(step_id, step.hint, []), step.content, nav ].compact) }
       end
-      root = { id: id, class: "lc-form-steps", data: { slot: "form-steps", controller: "lc-form-steps", lc_form_steps_current_value: opening,
-        action: "keydown->lc-form-steps#enter invalid->lc-form-steps#reveal:capture" } }
+      root = { id: id, class: "lc-form-steps", data: { slot: "form-steps", controller: "lc-form-steps", lc_form_steps_current: opening } }
       tag.div(safe_join([ stepper, *fieldsets ]), **lc_attributes(root, attributes))
     end
 

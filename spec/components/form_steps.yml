@@ -1,0 +1,117 @@
+# form_steps: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: form_steps
+classes:
+- lc-form-steps
+slots:
+- form-steps
+- form-steps-back
+- form-steps-echo
+- form-steps-nav
+- form-steps-next
+- form-steps-step
+- form-steps-submit
+attributes:
+- data-lc-form-steps-current
+- data-lc-skip-if
+- data-lc-ready-if
+- data-lc-step-enter
+- data-lc-echo
+- data-lc-echo-blank
+- data-lc-echo-filled
+controllers:
+- lc-form-steps
+elements:
+- tags:
+  - div
+  only:
+  - lc_form_steps
+- tags:
+  - fieldset
+  only:
+  - step
+- tags:
+  - span
+  only:
+  - echo
+arguments:
+- name: title
+  doc: 'The step''s name: its fieldset''s legend and its entry in the stepper'
+  only:
+  - step
+- name: block
+  doc: The step's fields
+  only:
+  - step
+- name: name
+  doc: The name of the field whose answer it shows, such as "signup[email]"
+  only:
+  - echo
+options:
+- name: id
+  doc: The id each step's fieldset id starts from ("<id>-1"), which the URL's hash
+    names
+  required: true
+- name: label
+  doc: Names the stepper above the steps
+  required: true
+- name: step
+  doc: The index of the step the form opens on, from 0, such as the step a failed
+    submit's errors are in; without one it opens on the step the URL's hash names,
+    or on the first step with an invalid field, or the first
+  values:
+  - type: integer
+  default:
+- name: submit
+  doc: The text of a submit button at the end of the last step; leave it out to put
+    your own in the last step
+- name: back_label
+  doc: The Back button's text
+  default:
+    t: lostcoords.ui.form_steps.back
+- name: next_label
+  doc: The Next button's text
+  default:
+    t: lostcoords.ui.form_steps.next
+- name: label
+  doc: The step's name in the stepper, when the title is too long for it; the title
+    stays the legend
+  only:
+  - step
+- name: hint
+  doc: As on lc_fieldset, but before the fields
+  only:
+  - step
+- name: skip_if
+  doc: 'A CSS selector: while it matches inside the form, the step is disabled, so
+    its fields neither stop Next nor submit, and Next, Back and the stepper pass over
+    it. Not on the last step. To pass over one part of a step, put data-lc-skip-if
+    on any element in it, or skip_if: on an lc_fieldset'
+  only:
+  - step
+- name: ready_if
+  doc: 'A CSS selector: Next is disabled, and the stepper''s links don''t go past
+    the step, until it matches inside the form. Whatever the page does to make it
+    match (an element a search renders, an attribute a script sets) is the step becoming
+    ready'
+  only:
+  - step
+- name: blank
+  doc: What it shows while the field has no answer
+  only:
+  - echo
+- name: filled
+  doc: What it shows in place of the answer once there is one, such as "Yes"
+  only:
+  - echo
+removed:
+- name: current
+  instead: use step:, the index of the step it opens on
+  version: 0.24.0
+keyboard:
+- keys:
+  - Enter
+  action: In a field, presses the step's data-lc-step-enter button; without one, on
+    a step before the last, goes to the next step instead of submitting the form
+aria:
+- name: aria-current
+  doc: step, on the step shown in the stepper

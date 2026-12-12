@@ -1,5 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 
 // lc_form_steps: one form, a step on screen at a time. Next checks the shown step's fields with
@@ -15,49 +14,49 @@ import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 // the stepper's links past it, until that selector matches inside the form, checked as the form
 // changes. The shown step carries data-current. Showing a step fills each data-lc-echo element with what the form says for the field of
 // that name. The step shown dispatches lc-form-steps:shown, and the step left lc-form-steps:left.
-export default class extends Controller {
-  static targets = ["step", "stepper", "nav", "back", "next"]
-  static values = { current: Number }
+export default class extends LcController {
+  static attrs = { current: { type: Number, default: -1 } }
+  static on = {
+    click: { "stepper-link": "jump", "form-steps-back": "back", "form-steps-next": "next" },
+    keydown: { "": "enter" },
+    invalid: { "": "reveal" },
+  }
 
   disabledBy = new WeakMap()
 
-  connect() {
+  setup() {
     this.form = this.element.closest("form") ?? this.element
-    const buttons = [...this.navTargets, ...this.backTargets, ...this.nextTargets]
-    this.releases = [
-      ...[...this.stepTargets, ...buttons].map((element) => keepThroughMorph(element, ["hidden"])),
-      ...this.items.map((item) => keepThroughMorph(item, ["data-state", "hidden"])),
-      ...this.links.map((link) => keepThroughMorph(link, ["aria-current"])),
-      ...this.stepTargets.map((step) => keepThroughMorph(step, ["data-current"])),
-    ]
+    this.steps = this.parts("form-steps-step")
+    const buttons = ["form-steps-nav", "form-steps-back", "form-steps-next"].flatMap((slot) =>
+      this.parts(slot),
+    )
+    this.keepAttributes([...this.steps, ...buttons], ["hidden"])
+    this.keepAttributes(this.items, ["data-state", "hidden"])
+    this.keepAttributes(this.links, ["aria-current"])
+    this.keepAttributes(this.steps, ["data-current"])
     for (const button of buttons) button.hidden = false
     this.index = undefined
     this.skip()
     this.show(this.start(), { focus: false })
-    this.settle = () => {
+    // A failed submit's response, morphed in, marks its fields invalid; show the first of them.
+    this.listen(document, "lc:arrive", ({ detail }) => {
+      if (detail.kind !== "morph" || detail.target !== document) return
+      this.steps = this.parts("form-steps-step")
       this.skip()
       const invalid = this.firstInvalidStep()
       if (invalid >= 0) this.show(invalid, { focus: false })
-    }
-    // A failed submit's response, morphed in, marks its fields invalid; show the first of them.
-    document.addEventListener("turbo:morph", this.settle)
+    })
     // Whatever makes a step ready (a field filled, an element a search rendered) changes the form.
     this.watch = new MutationObserver(() => this.hold())
     this.watch.observe(this.form, { subtree: true, childList: true, attributes: true })
-    this.form.addEventListener("input", this.holder)
-    this.form.addEventListener("change", this.holder)
+    this.listen(this.form, "input", () => this.hold())
+    this.listen(this.form, "change", () => this.hold())
     this.hold()
   }
 
-  disconnect() {
-    document.removeEventListener("turbo:morph", this.settle)
+  teardown() {
     this.watch.disconnect()
-    this.form.removeEventListener("input", this.holder)
-    this.form.removeEventListener("change", this.holder)
-    for (const release of this.releases) release()
   }
-
-  holder = () => this.hold()
 
   next() {
     if (!this.ready(this.index)) return
@@ -76,14 +75,15 @@ export default class extends Controller {
 
   // A link in the stepper: back to a done step at once, forward only past steps whose fields are
   // valid, stopping at the first that isn't.
-  jump(event) {
-    const link = event.target.closest?.('a[data-slot="stepper-link"]')
-    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return
+  jump(event, link) {
+    if (link.localName !== "a" || link.closest('[data-slot="stepper"]') !== this.part("stepper"))
+      return
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey) return
     const target = this.indexFor(link.hash)
     if (target < 0) return
     event.preventDefault()
     this.skip()
-    if (this.stepTargets[target].disabled) return
+    if (this.steps[target].disabled) return
     for (let index = this.index; index < target; index++) {
       if (!this.ready(index)) {
         this.show(index, { focus: false })
@@ -106,7 +106,7 @@ export default class extends Controller {
     if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return
     if (event.keyCode === 229) return
     if (!(event.target instanceof HTMLInputElement) || !isTextEntry(event.target)) return
-    const button = this.stepTargets[this.index].querySelector("[data-lc-step-enter]")
+    const button = this.steps[this.index].querySelector("[data-lc-step-enter]")
     if (button) {
       event.preventDefault()
       return button.click()
@@ -124,14 +124,14 @@ export default class extends Controller {
     setTimeout(() => {
       this.revealing = false
     })
-    const index = this.stepTargets.findIndex((step) => step.contains(event.target))
+    const index = this.steps.findIndex((step) => step.contains(event.target))
     if (index >= 0 && index !== this.index) this.show(index, { focus: false })
   }
 
   show(index, { focus = true } = {}) {
     const previous = this.index
     this.index = index
-    this.stepTargets.forEach((step, position) => {
+    this.steps.forEach((step, position) => {
       if (step.hidden !== (position !== index)) step.hidden = position !== index
       if (step.hasAttribute("data-current") !== (position === index))
         step.toggleAttribute("data-current", position === index)
@@ -148,10 +148,10 @@ export default class extends Controller {
     this.echo()
     if (previous === index) return
 
-    const step = this.stepTargets[index]
+    const step = this.steps[index]
     const detail = { index, id: step.id }
     if (previous !== undefined) {
-      const left = this.stepTargets[previous]
+      const left = this.steps[previous]
       this.dispatch("left", {
         cancelable: false,
         target: left,
@@ -171,20 +171,20 @@ export default class extends Controller {
   // step out of the stepper, numbering the rest.
   skip() {
     const form = this.form
-    for (const step of this.stepTargets) {
+    for (const step of this.steps) {
       const selector = step.dataset.lcSkipIf
       if (!selector) continue
       const skipped = Boolean(form.querySelector(selector))
       if (step.disabled !== skipped) step.disabled = skipped
     }
     for (const part of this.element.querySelectorAll("[data-lc-skip-if]")) {
-      if (this.stepTargets.includes(part)) continue
+      if (this.steps.includes(part)) continue
       this.skipPart(part, Boolean(form.querySelector(part.dataset.lcSkipIf)))
     }
     const items = this.items
     let number = 0
     items.forEach((item, position) => {
-      const skipped = this.stepTargets[position]?.disabled ?? false
+      const skipped = this.steps[position]?.disabled ?? false
       if (item.hidden !== skipped) item.hidden = skipped
       if (skipped) return
       number++
@@ -216,13 +216,13 @@ export default class extends Controller {
 
   // Whether a step's data-lc-ready-if matches inside the form; a step with none is always ready.
   ready(index) {
-    const selector = this.stepTargets[index].dataset.lcReadyIf
+    const selector = this.steps[index].dataset.lcReadyIf
     return !selector || Boolean(this.form.querySelector(selector))
   }
 
   // Next is disabled while its step isn't ready.
   hold() {
-    this.stepTargets.forEach((step, index) => {
+    this.steps.forEach((step, index) => {
       const next = step.querySelector('[data-slot="form-steps-next"]')
       if (next && next.disabled !== !this.ready(index)) next.disabled = !this.ready(index)
     })
@@ -230,8 +230,8 @@ export default class extends Controller {
 
   // From index on, in direction, the first step that isn't disabled, or -1.
   nearest(index, direction) {
-    for (; index >= 0 && index < this.stepTargets.length; index += direction)
-      if (!this.stepTargets[index].disabled) return index
+    for (; index >= 0 && index < this.steps.length; index += direction)
+      if (!this.steps[index].disabled) return index
     return -1
   }
 
@@ -254,9 +254,8 @@ export default class extends Controller {
   start() {
     const invalid = this.firstInvalidStep()
     if (invalid >= 0) return invalid
-    const last = this.stepTargets.length - 1
-    if (this.hasCurrentValue)
-      return this.nearestShown(Math.max(0, Math.min(this.currentValue, last)))
+    const last = this.steps.length - 1
+    if (this.current >= 0) return this.nearestShown(Math.min(this.current, last))
     const target = this.indexFor(location.hash)
     if (target < 0) return this.nearestShown(0)
     for (let index = 0; index < target; index++) if (this.firstInvalidField(index)) return index
@@ -269,14 +268,14 @@ export default class extends Controller {
   }
 
   firstInvalidStep() {
-    return this.stepTargets.findIndex(
+    return this.steps.findIndex(
       (step) => !step.disabled && step.querySelector('[aria-invalid="true"]'),
     )
   }
 
   // validity, not checkValidity(): reading it fires no invalid event.
   firstInvalidField(index) {
-    return [...this.stepTargets[index].elements].find(
+    return [...this.steps[index].elements].find(
       (field) => field.willValidate && !field.validity.valid,
     )
   }
@@ -284,13 +283,13 @@ export default class extends Controller {
   indexFor(hash) {
     if (!hash || hash.length < 2) return -1
     const element = document.getElementById(decodeURIComponent(hash.slice(1)))
-    return element ? this.stepTargets.findIndex((step) => step.contains(element)) : -1
+    return element ? this.steps.findIndex((step) => step.contains(element)) : -1
   }
 
   get items() {
-    return this.hasStepperTarget
-      ? [...this.stepperTarget.querySelectorAll(':scope > [data-slot="stepper-step"]')]
-      : []
+    return [
+      ...(this.part("stepper")?.querySelectorAll(':scope > [data-slot="stepper-step"]') ?? []),
+    ]
   }
 
   get links() {

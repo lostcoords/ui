@@ -51,7 +51,6 @@ module Lostcoords::Ui
       root = html.at_css("div#signup.lc-form-steps[data-controller=lc-form-steps]")
       fieldsets = root.css("> fieldset[data-slot=form-steps-step]")
 
-      assert_includes root["data-action"], "invalid->lc-form-steps#reveal:capture"
       assert_equal %w[signup-1 signup-2 signup-3], fieldsets.map { |fieldset| fieldset["id"] }
       assert_equal [ "true", nil, nil ], fieldsets.map { |fieldset| fieldset["data-current"] }
       assert_equal %w[Account Profile Confirm], fieldsets.map { |fieldset| fieldset.at_css("> legend").text }
@@ -60,7 +59,7 @@ module Lostcoords::Ui
       assert_equal fieldsets[0].at_css("> legend").next_element["data-slot"], "field-description"
       assert_equal "Sign-up progress", root.at_css("ol.lc-stepper")["aria-label"]
       assert_equal %w[current upcoming upcoming], root.css("ol.lc-stepper > li").map { |step| step["data-state"] }
-      assert_nil root["data-lc-form-steps-current-value"]
+      assert_nil root["data-lc-form-steps-current"]
     end
 
     test "step: marks the step the form opens on current" do
@@ -99,7 +98,7 @@ module Lostcoords::Ui
     test "step: opens a later step, and the labels translate" do
       html = I18n.with_locale(:ja) { form_steps(step: 1) }
 
-      assert_equal "1", html.at_css(".lc-form-steps")["data-lc-form-steps-current-value"]
+      assert_equal "1", html.at_css(".lc-form-steps")["data-lc-form-steps-current"]
       assert_equal %w[done current upcoming], html.css("ol.lc-stepper > li").map { |step| step["data-state"] }
       assert_equal %w[戻る 次へ], html.css("#signup-2 button").map(&:text)
       assert_raises(ArgumentError) { form_steps(step: 3) }
