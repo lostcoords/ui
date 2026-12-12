@@ -146,8 +146,9 @@
     @media (pointer: coarse) { min-block-size: var(--spacing-target); }
     border: 0;
 
-    /* Concentric with the panel: its 24px corner less the 8px it is padded (--radius-xl is 16px). */
-    border-radius: --theme(--radius-xl inline);
+    /* Concentric with the panel: its corner (lc-glass--menu's --radius-3xl) less its padding
+       (--spacing-related), from the same tokens, so it holds with or without squircles. */
+    border-radius: calc(var(--radius-3xl) - var(--spacing-related));
     background: transparent;
     color: var(--foreground);
     font-family: var(--font-sans);
