@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { settleFocus } from "lostcoords/ui/helpers/focus"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
 // How far above the screen the observed regions reach: a section above it all is still above.
@@ -9,6 +10,8 @@ const NUDGE = 0.01
 
 const targetOf = (link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))
 const scrolls = (element) => /auto|scroll|overlay/.test(getComputedStyle(element).overflowY)
+// A box that clips scrolls for a script and a jump to an anchor, if not for the reader.
+const clips = (element) => scrolls(element) || getComputedStyle(element).overflowY === "hidden"
 
 // Marks the link to the section the reader has scrolled to with aria-current="location" and slides
 // the indicator to it. A section is current once its top passes its own scroll margin, which is
@@ -16,8 +19,14 @@ const scrolls = (element) => /auto|scroll|overlay/.test(getComputedStyle(element
 //
 // The sections scroll with the page, or with the element root (a CSS selector) names: the nearest
 // element around them that matches it and scrolls, so a list that scrolls in a sheet on phones and
-// in a panel on desktops names both. A link added to the list later, streamed in or rendered by a
-// script, is followed as soon as it connects.
+// in a panel on desktops names both. An element that clips (overflow: hidden) scrolls too, as
+// lc_snap_sheet's body does below its highest rest: a script and a link's jump move it. The toc
+// looks again whenever a snap sheet settles (lc-snap-sheet:snap), as the element that scrolls
+// changes with it. A link added to the list later, streamed in or rendered by a script, is
+// followed as soon as it connects.
+//
+// Horizontal (orientation: :horizontal), the list is a row that scrolls sideways, with an
+// underline that slides under the current link, and the row scrolls to keep that link in view.
 //
 // Nothing is measured as the page scrolls, or when the sections move. IntersectionObservers answer
 // every question, as part of the browser's own layout: a section's top past its line (an observer
@@ -29,7 +38,7 @@ const scrolls = (element) => /auto|scroll|overlay/.test(getComputedStyle(element
 // size changes: a ResizeObserver's callback, right after the browser has laid the page out.
 export default class extends Controller {
   static targets = ["link", "indicator"]
-  static values = { root: String }
+  static values = { root: String, orientation: { type: String, default: "vertical" } }
 
   connect() {
     this.connected = true
@@ -61,6 +70,7 @@ export default class extends Controller {
       })
     }
     addEventListener("resize", this.resized, { passive: true })
+    addEventListener("lc-snap-sheet:snap", this.resized)
     this.sizes = new ResizeObserver(() => this.measure())
     this.sizes.observe(this.element)
     // A scroller that changes height without the window (a sheet pulled up) moves its lines too.
@@ -75,6 +85,7 @@ export default class extends Controller {
     this.sizes.disconnect()
     this.rootSizes.disconnect()
     removeEventListener("resize", this.resized)
+    removeEventListener("lc-snap-sheet:snap", this.resized)
     cancelAnimationFrame(this.frame)
     this.frame = null
     this.unobserve()
@@ -112,8 +123,8 @@ export default class extends Controller {
 
   // The last sections can't scroll up to the top, so at the end of the page the clicked one stays
   // current. Focus moves to the section, as a skip link's does (and Turbo's same-page visit's), so
-  // reading and Tab go on from there; the browser's own scroll to it is left as it is, and whether
-  // it shows a ring is the browser's call, as for any focus a script moves after a click.
+  // reading and Tab go on from there; the browser's own scroll to it is left as it is. The section
+  // shows no ring after a tap or a click (settleFocus), as a skip link's doesn't.
   select(event) {
     this.chosen = event.currentTarget
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -121,6 +132,7 @@ export default class extends Controller {
     if (!target) return
     if (!target.hasAttribute("tabindex") && target.tabIndex < 0) target.tabIndex = -1
     target.focus({ preventScroll: true })
+    settleFocus()
   }
 
   // The element that scrolls the sections: root's nearest match around the first one that
@@ -128,7 +140,7 @@ export default class extends Controller {
   findRoot(targets) {
     if (!this.rootValue || !targets.length) return null
     for (let box = targets[0].parentElement; box && box !== document.body; box = box.parentElement)
-      if (box.matches(this.rootValue) && scrolls(box)) return box
+      if (box.matches(this.rootValue) && clips(box)) return box
     return null
   }
 
@@ -309,13 +321,13 @@ export default class extends Controller {
       }
     }
     this.place(current, bar, { animate })
-    if (scroll) scroll.box.scrollTop += scroll.by
+    if (scroll) scroll.box[this.horizontal ? "scrollLeft" : "scrollTop"] += scroll.by
   }
 
   // Where each link sits in the toc, and what scrolls it, if anything does: never the sections'
   // own scroller, which a sticky toc inside it stays in view of anyway.
   measure({ place = true } = {}) {
-    this.bars = new Map(this.linkTargets.map((link) => [link, [link.offsetTop, link.offsetHeight]]))
+    this.bars = new Map(this.linkTargets.map((link) => [link, this.barOf(link)]))
     let box = this.element.parentElement
     while (box && box !== document.body && box !== this.root) {
       if (scrolls(box) && box.scrollHeight > box.clientHeight) break
@@ -326,12 +338,28 @@ export default class extends Controller {
       this.place(this.current, this.bars.get(this.current), { animate: true })
   }
 
+  get horizontal() {
+    return this.orientationValue === "horizontal"
+  }
+
+  // Where the indicator goes for a link, and how long: down the column, or along the row from the
+  // inline start, which is the right edge in right-to-left text.
+  barOf(link) {
+    if (!this.horizontal) return [link.offsetTop, link.offsetHeight]
+    const end = link.offsetLeft + link.offsetWidth
+    const rtl = getComputedStyle(this.element).direction === "rtl"
+    return [rtl ? end - this.element.clientWidth : link.offsetLeft, link.offsetWidth]
+  }
+
   place(link, bar, { animate }) {
     if (!this.hasIndicatorTarget) return
 
     const style = this.indicatorTarget.style
     style.transition = animate ? "" : "none"
-    if (bar) {
+    if (bar && this.horizontal) {
+      style.translate = `${bar[0]}px 0`
+      style.width = `${bar[1]}px`
+    } else if (bar) {
       style.translate = `0 ${bar[0]}px`
       style.height = `${bar[1]}px`
     }
@@ -345,6 +373,7 @@ export default class extends Controller {
   // How far to scroll a scrolling sidebar to keep the current link inside it, without scrolling
   // the page.
   revealing(link) {
+    if (this.horizontal) return this.revealingInRow(link)
     const box = this.scroller
     if (!link || !box) return 0
 
@@ -352,6 +381,17 @@ export default class extends Controller {
     const frame = box.getBoundingClientRect()
     if (linkBox.top < frame.top) return { box, by: linkBox.top - frame.top }
     if (linkBox.bottom > frame.bottom) return { box, by: linkBox.bottom - frame.bottom }
+    return 0
+  }
+
+  // A row that scrolls sideways keeps the current link in view: the row's own scroll.
+  revealingInRow(link) {
+    const row = this.element
+    if (!link || row.scrollWidth <= row.clientWidth) return 0
+    const box = link.getBoundingClientRect()
+    const frame = row.getBoundingClientRect()
+    if (box.left < frame.left) return { box: row, by: box.left - frame.left }
+    if (box.right > frame.right) return { box: row, by: box.right - frame.right }
     return 0
   }
 }

@@ -2,5 +2,9 @@
   <%= toc.link "Overview", "#overview" %>
   <%= toc.link "Usage", "#usage" %>
   <%= toc.link "Sizes", "#sizes", indent: true %>
-  <%= toc.link "API reference", "#api" %>
+  <%# A block replaces the text, for entries with content of your own. %>
+  <%= toc.link "#api", class: "flex flex-col" do %>
+    <span>API reference</span>
+    <span class="text-caption">Every option</span>
+  <% end %>
 <% end %>

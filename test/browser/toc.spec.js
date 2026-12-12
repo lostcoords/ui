@@ -232,3 +232,104 @@ test.describe("a table of contents for a scrolling panel", () => {
     await expect.poll(() => current(page)).toEqual(["#example-2-lunch"])
   })
 })
+
+// lc_toc orientation: :horizontal on its docs page: section tabs in a row that sticks to the top of
+// the panel that scrolls the sections.
+test.describe("a table of contents as a row of section tabs", () => {
+  const panel = (page) => page.locator("#example-3-panel")
+  const nav = (page) => page.getByRole("navigation", { name: "Sections of this place" })
+  const current = (page) =>
+    nav(page)
+      .locator("[aria-current=location]")
+      .evaluateAll((links) => links.map((link) => link.hash))
+  const scrollTo = (page, id) =>
+    panel(page).evaluate((box, id) => {
+      const section = box.querySelector(id)
+      box.scrollTop += section.getBoundingClientRect().top - box.getBoundingClientRect().top - 60
+    }, id)
+  // Whether the underline sits under the current link, as wide as it and on its bottom edge.
+  const underline = (page) =>
+    nav(page).evaluate((element) => {
+      const bar = element.querySelector("[data-slot=toc-indicator]").getBoundingClientRect()
+      const link = element.querySelector("[aria-current=location]")?.getBoundingClientRect()
+      // Within a pixel: the bar is placed from the link's rounded offsets.
+      const near = (a, b) => Math.abs(a - b) <= 1
+      return link
+        ? near(bar.left, link.left) && near(bar.width, link.width) && near(bar.bottom, link.bottom)
+        : false
+    })
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/toc")
+    await panel(page).evaluate((box) => {
+      box.style.scrollBehavior = "auto"
+    })
+    await panel(page).scrollIntoViewIfNeeded()
+  })
+
+  test("The links are one row and the underline slides under the section in view", async ({
+    page,
+  }) => {
+    const tops = await nav(page)
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)))
+    expect(new Set(tops).size).toBe(1)
+    await scrollTo(page, "#example-3-photos")
+    await expect.poll(() => current(page)).toEqual(["#example-3-photos"])
+    await expect.poll(() => underline(page)).toBe(true)
+    await scrollTo(page, "#example-3-reviews")
+    await expect.poll(() => current(page)).toEqual(["#example-3-reviews"])
+    await expect.poll(() => underline(page)).toBe(true)
+  })
+
+  test("A row too narrow for its links scrolls to keep the current one in view", async ({
+    page,
+  }) => {
+    await panel(page).evaluate((box) => {
+      box.style.width = "14rem"
+    })
+    await scrollTo(page, "#example-3-nearby")
+    await expect.poll(() => current(page)).toEqual(["#example-3-nearby"])
+    await expect
+      .poll(() =>
+        nav(page).evaluate((element) => {
+          const link = element.querySelector("[aria-current=location]").getBoundingClientRect()
+          const row = element.getBoundingClientRect()
+          return element.scrollLeft > 0 && link.left >= row.left - 1 && link.right <= row.right + 1
+        }),
+      )
+      .toBe(true)
+  })
+
+  test("A tap on a tab scrolls to its section without ringing it", async ({ page }) => {
+    await nav(page).getByRole("link", { name: "Hours" }).click()
+    const hours = page.locator("#example-3-hours")
+    await expect(hours).toBeFocused()
+    await expect(hours).not.toHaveCSS("outline-style", "solid")
+    await expect.poll(() => current(page)).toEqual(["#example-3-hours"])
+  })
+
+  const settle = (page, overflow) =>
+    panel(page).evaluate((box, overflow) => {
+      box.style.overflowY = overflow
+      document.dispatchEvent(new CustomEvent("lc-snap-sheet:snap", { bubbles: true }))
+    }, overflow)
+
+  test("A panel that clips, as a snap sheet's body does below full, still scrolls the sections", async ({
+    page,
+  }) => {
+    await settle(page, "hidden")
+    await scrollTo(page, "#example-3-reviews")
+    await expect.poll(() => current(page)).toEqual(["#example-3-reviews"])
+  })
+
+  test("The scroller is found again when a snap sheet settles", async ({ page }) => {
+    // The panel no longer scrolls: the sections go by with the page.
+    await settle(page, "visible")
+    await panel(page).evaluate((box) => {
+      const top = box.querySelector("#example-3-nearby").getBoundingClientRect().top
+      scrollBy({ top: top - 40, behavior: "instant" })
+    })
+    await expect.poll(() => current(page)).toEqual(["#example-3-nearby"])
+  })
+})

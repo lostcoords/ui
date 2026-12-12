@@ -175,7 +175,8 @@ module Showcase
         Example.new(:alert_details, "Title and actions", :panel)
       ]),
       Section.new(:tabs, "Tabs", "Panels of related content behind one tab list, with arrow key navigation.", [
-        Example.new(:tabs, "Tabs", :bare)
+        Example.new(:tabs, "Tabs", :bare),
+        Example.new(:tabs_param, "The open tab in the address", :bare)
       ]),
       Section.new(:breadcrumb, "Breadcrumb", "The path to the current page.", [
         Example.new(:breadcrumb, "Breadcrumb", :panel)
@@ -184,13 +185,15 @@ module Showcase
         Example.new(:nav_list, "Sidebar", :panel),
         Example.new(:nav_list_row, "Row", :bare),
         Example.new(:nav_list_tabs, "Underlined tabs that share the row", :bare),
+        Example.new(:nav_list_compact, "A compact row that fits a phone", :bare),
         Example.new(:nav_list_tabs_scroll, "A row that scrolls when it overflows", :bare),
         Example.new(:nav_list_dock, "Tabs that become the phone's dock", :panel)
       ]),
       Section.new(:toc, "Table of contents", "An \"On this page\" list that marks the section the reader has scrolled to.", [
         Example.new(:toc, "Links you list", :panel),
         Example.new(:toc_headings, "From rendered headings", :bare),
-        Example.new(:toc_root, "Sections that scroll in a panel", :bare)
+        Example.new(:toc_root, "Sections that scroll in a panel", :bare),
+        Example.new(:toc_tabs, "Section tabs in a row", :bare)
       ]),
       Section.new(:docs_shell, "Docs shell", "A documentation page: a sidebar of pages, the page and a contents column, with a menu on phones.", [
         Example.new(:docs_shell, "Sidebar, page and contents", :bare)

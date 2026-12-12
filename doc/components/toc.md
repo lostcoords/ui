@@ -7,18 +7,19 @@ Online: https://ui.lostcoords.com/components/toc
 ## lc_toc
 
 ```ruby
-lc_toc(label: "On this page", headings: nil, levels: 2..3, root: nil, list_attributes: {}, **attributes, &block)
+lc_toc(label: "On this page", orientation: :vertical, headings: nil, levels: 2..3, root: nil, list_attributes: {}, **attributes, &block)
 ```
 
 - `headings:` Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block
 - `label:` Names the navigation
 - `levels:` The heading levels headings: lists, the deeper ones nested
 - `list_attributes:` Attributes for the list, such as an id a Turbo stream appends links to
+- `orientation:` (:vertical, :horizontal) vertical is a column of links along a rule, with a bar that slides up and down; horizontal is one row of links, as section tabs, with an underline that slides sideways and a row that scrolls to keep the current link in view
 - `root:` A CSS selector for the element that scrolls the sections, when the page doesn't: the nearest element around them that matches it and scrolls, so "#sheet-body, #panel" follows whichever scrolls at the reader's width
 
 Parts:
 
-- `toc.link(label, url, indent: false, **attributes)`: `indent:` (only `link`) Nests the entry under the one above it
+- `toc.link(label, url = nil, indent: false, **attributes, &block)`: `indent:` (only `link`) Nests the entry under the one above it
 
 ## Keyboard and ARIA
 
@@ -35,7 +36,11 @@ Links you list:
   <%= toc.link "Overview", "#overview" %>
   <%= toc.link "Usage", "#usage" %>
   <%= toc.link "Sizes", "#sizes", indent: true %>
-  <%= toc.link "API reference", "#api" %>
+  <%# A block replaces the text, for entries with content of your own. %>
+  <%= toc.link "#api", class: "flex flex-col" do %>
+    <span>API reference</span>
+    <span class="text-caption">Every option</span>
+  <% end %>
 <% end %>
 ```
 

@@ -49,8 +49,11 @@ js:
     lc-selection: { bytes: 12500, gzip: 4900 }
     lc-tabs: { bytes: 11600, gzip: 4700 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
-    # added later and focus on a link's section (15576 B, 5257 B gzip).
-    lc-toc: { bytes: 16000, gzip: 5400 }
+    # added later and focus on a link's section (15576 B, 5257 B gzip). 0.25 B6: a horizontal row
+    # (the underline, the row scrolling to the current link) and settleFocus after a link's focus
+    # move, which brings helpers/focus and roving_focus into its imports; the page loads both
+    # for its dialogs and menus anyway (28210 B, 10008 B gzip).
+    lc-toc: { bytes: 29200, gzip: 10400 }
     lc-toast: { bytes: 2900, gzip: 1100 }
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.

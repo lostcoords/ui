@@ -1,0 +1,18 @@
+<%# orientation: :horizontal lays the links in one row, as section tabs, under an underline that slides to the section in view; the row scrolls to keep it in view. root: names the panel that scrolls the sections, and the row sticks to its top. %>
+<div id="EXAMPLE_ID-panel" class="h-72 w-full overflow-y-auto rounded-2xl border border-border bg-background">
+  <%= lc_toc label: "Sections of this place", orientation: :horizontal, root: "#EXAMPLE_ID-panel", class: "sticky top-0 z-10 bg-background" do |toc| %>
+    <%= toc.link "Overview", "#EXAMPLE_ID-overview" %>
+    <%= toc.link "Hours", "#EXAMPLE_ID-hours" %>
+    <%= toc.link "Photos", "#EXAMPLE_ID-photos" %>
+    <%= toc.link "Reviews", "#EXAMPLE_ID-reviews" %>
+    <%= toc.link "Nearby", "#EXAMPLE_ID-nearby" %>
+  <% end %>
+  <div class="flex flex-col gap-section p-content">
+    <% [ [ "overview", "Overview" ], [ "hours", "Hours" ], [ "photos", "Photos" ], [ "reviews", "Reviews" ], [ "nearby", "Nearby" ] ].each do |id, title| %>
+      <section class="flex flex-col gap-tight">
+        <h3 id="EXAMPLE_ID-<%= id %>" class="text-subheading scroll-mt-14"><%= title %></h3>
+        <% 3.times do %><p class="text-small text-muted-foreground">Sagyo Cafe keeps long hours, a quiet room upstairs and a bar that pours until four.</p><% end %>
+      </section>
+    <% end %>
+  </div>
+</div>

@@ -208,13 +208,16 @@ module Lostcoords::Ui
     end
 
     class Toc < Base
-      def link(label, url, **options)
+      # A block replaces the text, as in `toc.link("#usage") { … }`: a word card, say. The link takes
+      # class: and other attributes as any link does.
+      def link(label, url = nil, **options, &block)
         Lostcoords::Ui::Toc.parse(options, :link) => [ { indent: }, attributes ]
-        view.send(:lc_label!, label, :label)
+        url = label if block
+        view.send(:lc_label!, label, :label) unless block
         raise ArgumentError, "toc link needs an anchor URL, such as \"#usage\"" unless url.to_s.match?(/#./)
 
         defaults = { data: { slot: "toc-link", indent: (true if indent), lc_toc_target: "link", action: "lc-toc#select" } }
-        view.tag.li(view.link_to(label, url, **attrs(defaults, attributes)), data: { slot: "toc-item" })
+        view.tag.li(view.link_to(block ? view.capture(&block) : label, url, **attrs(defaults, attributes)), data: { slot: "toc-item" })
       end
     end
 
