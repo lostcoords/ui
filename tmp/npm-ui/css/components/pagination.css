@@ -1,0 +1,103 @@
+/* lc_pagination: numbered pages between previous and next. The nav is a container: while it is
+   narrow it shows previous, "Page 3 of 12" and next, each arrow named by its hidden word; from
+   @md it shows the numbers, and from @xl the words beside the arrows. The current page is filled
+   --primary, and Highlight in forced colours. Arrows point the reading direction's way. */
+@layer components.lc {
+  /* A container measures its own width, so it fills its row, flex item or not. */
+  .lc-pagination {
+    container-type: inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+
+    & > [data-slot="pagination-list"] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: --theme(--spacing-tight inline);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @variant @md { justify-content: center; }
+    }
+  }
+
+  [data-slot="pagination-link"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: --theme(--spacing-tight inline);
+    min-inline-size: var(--spacing-control-md);
+    block-size: var(--spacing-control-md);
+    padding-inline: --spacing(2);
+    border-radius: --theme(--radius-xl inline);
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+
+    @apply text-label lc-row-press lc-target;
+
+    & svg {
+      flex-shrink: 0;
+      inline-size: --spacing(4);
+      block-size: --spacing(4);
+
+      &:dir(rtl) { scale: -1 1; }
+    }
+
+    &[aria-current="page"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+
+      @apply lc-selected-fill;
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--muted-foreground);
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  /* The arrows' words are their names; they show once there is room. */
+  [data-slot="pagination-word"] {
+    position: absolute;
+    overflow: hidden;
+    inline-size: calc(var(--spacing) * 0.25);
+    block-size: calc(var(--spacing) * 0.25);
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    @variant @xl {
+      position: static;
+      overflow: visible;
+      inline-size: auto;
+      block-size: auto;
+      clip-path: none;
+    }
+  }
+
+  /* Numbers and gaps wait for room; the count stands in for them until then. */
+  [data-slot="pagination-page"], [data-slot="pagination-gap"] {
+    display: none;
+
+    @variant @md { display: block; }
+  }
+
+  [data-slot="pagination-gap"] {
+    min-inline-size: --spacing(6);
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+
+  [data-slot="pagination-status"] {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+
+    @apply text-label;
+
+    @variant @md { display: none; }
+  }
+}

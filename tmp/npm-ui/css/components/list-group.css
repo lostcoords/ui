@@ -1,0 +1,371 @@
+/* lc_list_group and its rows, as in iOS settings: each row is its own card-coloured panel, a
+   hairline apart, and the first and last rows take the group's corners, so a row's hover fill and
+   its inset focus ring round with it. The group doesn't clip: a clip would cut that ring off at
+   the corners. A row is a card surface: muted fills inside it switch to the page background. The section and
+   the group are containers: a row is padded for the room it has (wide from 36rem, @xl), so a
+   group in a desktop sheet lays out as it does on a phone. A container takes no width from its
+   content, so in a parent that sizes to its content (a flex row item, a popover, w-fit) it is
+   20rem wide; give it a width there. */
+@layer components.lc {
+  .lc-list-section {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 20rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: --theme(--spacing-related inline);
+    min-inline-size: 0;
+
+    & > [data-slot="list-section-heading"], & > [data-slot="list-section-footnote"] {
+      margin: 0;
+      padding-inline: --theme(--spacing-content inline);
+      color: var(--muted-foreground);
+
+      @variant @xl { padding-inline: var(--spacing-inset); }
+    }
+
+    & > [data-slot="list-section-heading"] {
+      @apply text-label;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+    }
+
+    & > [data-slot="list-section-footnote"] {
+      @apply text-small;
+
+      & a {
+        color: var(--foreground);
+        text-decoration: underline;
+        text-underline-offset: var(--spacing);
+      }
+    }
+  }
+
+  .lc-list-group {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 20rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 0.5);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+
+    /* The card's radius, as :root computes it: a group beside a card has the same corners. */
+    border-radius: var(--radius-3xl);
+    list-style: none;
+
+    /* A row a stream removed, or a hidden one, leaves no gap. */
+    & > li:empty { display: none; }
+    & > li { min-inline-size: 0; }
+
+    /* The first and last rows that show take the group's corners, and what fills each row (the row,
+       its item, a choice, a field) takes the row's. A row clips what runs to its edge, such as a
+       photo in a row with no padding; an inset ring is inside that clip. */
+    & > li:nth-child(1 of :not(:empty, [hidden])) {
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+
+    & > li:nth-last-child(1 of :not(:empty, [hidden])) {
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+
+    & > li > .lc-list-row {
+      overflow: clip;
+      border-radius: inherit;
+    }
+
+    & > li > .lc-list-field {
+      overflow: clip;
+      border-radius: inherit;
+    }
+
+    /* Forced-colors mode drops the rows' fills, so the group and its rows draw edges. */
+    @media (forced-colors: active) {
+      gap: 0;
+      border: thin solid CanvasText;
+
+      & > li + li { border-block-start: thin solid CanvasText; }
+    }
+  }
+
+  /* variant: :plain. The rows lie on the surface around the group, a hairline apart, with no panel of
+     their own: a list in a popover, a dialog or a card. A row that presses fills with rounded corners,
+     as a menu item does. */
+  .lc-list-group--plain {
+    gap: 0;
+    border-radius: 0;
+
+    & > li + li { @apply lc-hairline-t; }
+
+    & > li > .lc-list-row {
+      --lc-surface: inherit;
+      --lc-tile-bg: inherit;
+
+      overflow: visible;
+      border-radius: --theme(--radius-xl inline);
+      background: transparent;
+      color: inherit;
+    }
+
+    @media (forced-colors: active) { border: 0; }
+  }
+
+  .lc-list-row {
+    --lc-surface: var(--card);
+    --lc-tile-bg: var(--background);
+
+    display: block;
+    min-inline-size: 0;
+    padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
+    background: var(--lc-surface);
+    color: var(--card-foreground);
+    text-decoration: none;
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
+
+    @variant @xl { padding-inline: var(--spacing-inset); }
+  }
+
+  /* padding: :sm and :lg move only the block padding: the sides line the row's text up with the
+     group's other rows and the section's heading. */
+  .lc-list-row--padding-sm { padding-block: --spacing(2); }
+  .lc-list-row--padding-lg { padding-block: --theme(--spacing-content inline); }
+  .lc-list-row--padding-none { padding: 0; }
+
+  /* A row that is a link, or that holds a stretched link, presses like a menu item. */
+
+  /* The class is outside the :is(), so Chromium files the rule under it; the weight is the same. */
+  .lc-list-row:is(a, :has(.lc-link--stretch)) { @apply lc-row-press; }
+  a.lc-list-row:focus-visible, .lc-list-row:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring-inset; }
+
+  /* A row that deletes or leaves. */
+  .lc-list-row--destructive, .lc-list-item--destructive {
+    color: var(--destructive);
+
+    & [data-slot="list-item-icon"] { color: currentcolor; }
+  }
+
+  /* An invalid control marks its row, as it marks a card's edge. A closed menu or popover in the
+     row is not the row's own content. */
+  .lc-list-row:is([aria-invalid="true"], :has([aria-invalid="true"]:not([data-slot="menu"] *, [data-slot="popover"] *))),
+  .lc-list-field:has([aria-invalid="true"]) {
+    --lc-surface: var(--color-destructive-soft);
+
+    background: var(--lc-surface);
+  }
+
+  /* A row that opens: its item is the summary, with a chevron that turns, and what opens below
+     keeps the row's padding. */
+  .lc-list-row.lc-collapsible {
+    & > summary {
+      list-style: none;
+
+      &::-webkit-details-marker { display: none; }
+
+      & > [data-slot="collapsible-indicator"] {
+        inline-size: var(--spacing-icon-lg);
+        block-size: var(--spacing-icon-lg);
+      }
+    }
+
+    /* Open, the summary sits over what opened, so only its top corners take the row's. */
+    &[open] > summary {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    & > [data-slot="collapsible-content"] {
+      padding: 0 --theme(--spacing-content inline) --theme(--spacing-content inline);
+
+      @variant @xl { padding-inline: var(--spacing-inset); }
+    }
+  }
+
+  /* An item that is one action fills its row and hovers like a link row. */
+  :is(button, summary).lc-list-item {
+    inline-size: 100%;
+    border-radius: inherit;
+    color: inherit;
+    cursor: pointer;
+    @apply lc-row-press;
+
+    &:focus-visible { @apply lc-focus-ring-inset; }
+  }
+
+  /* It presses in the destructive tint. */
+  button.lc-list-item--destructive {
+    --lc-row-hover-bg: var(--color-destructive-soft);
+
+    color: var(--destructive);
+  }
+
+  /* The row layout: an icon, the title over its subtitle, then whatever trails. */
+  .lc-list-item {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    min-inline-size: 0;
+    min-block-size: --spacing(16);
+    padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
+    text-align: start;
+
+    @variant @xl { padding-inline: var(--spacing-inset); }
+  }
+
+  [data-slot="list-item-icon"] {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: --spacing(10);
+    block-size: --spacing(10);
+    border-radius: --theme(--radius-pill inline);
+    background: var(--lc-tile-bg, var(--muted));
+
+    & > svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
+  }
+
+  [data-slot="list-item-text"] {
+    display: grid;
+    flex: 1;
+    gap: calc(var(--spacing) * 0.5);
+    min-inline-size: 0;
+  }
+
+  [data-slot="list-item-title"] { font-weight: 600; }
+
+  [data-slot="list-item-subtitle"] {
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+
+    @apply text-small;
+  }
+
+  /* A label around a hidden radio or checkbox: it presses like a link row, and the chosen row
+     fills, bolds and shows a trailing check, as a menuitemradio does. The row shows the focus ring while its input has focus. */
+  .lc-list-choice {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+    cursor: pointer;
+    @apply lc-row-press;
+
+    & > [data-slot="list-choice-check"] {
+      flex-shrink: 0;
+      inline-size: var(--spacing-icon);
+      block-size: var(--spacing-icon);
+      margin-inline-start: auto;
+      color: var(--primary);
+      visibility: hidden;
+    }
+
+    &:has(:checked) {
+      font-weight: 600;
+
+      @apply bg-primary-soft;
+      @apply lc-selected-fill;
+    }
+
+    /* The check follows the row's own input, so it is matched from that input: under :has() it would
+       put data-slot into what Chromium restyles whenever any :has() on the page changes. */
+    & > :checked ~ [data-slot="list-choice-check"] { visibility: visible; }
+
+    &:has(:focus-visible) { @apply lc-focus-ring-inset; }
+
+    &:has(:disabled) {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  /* A form row: the label column, then the control. In a narrow row the label is its icon alone. */
+  .lc-list-field {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 20rem;
+    display: block;
+    min-inline-size: 0;
+    margin: 0;
+    padding: --spacing(2.5) --theme(--spacing-content inline);
+    border: 0;
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
+
+    @variant @xl { padding-inline: var(--spacing-inset); }
+
+    /* Text fields always show focus, so the row answers :focus: WebKit's date field holds focus on
+       an inner segment and never matches :focus-visible. */
+    &:has(.lc-input--plain:focus) {
+      background: var(--accent);
+
+      @apply lc-focus-ring-inset;
+    }
+
+    & > [data-slot="list-field-grid"] {
+      display: grid;
+      grid-template-columns: --spacing(5) minmax(0, 1fr);
+      align-items: center;
+      gap: --theme(--spacing-related inline) --theme(--spacing-heading inline);
+      min-block-size: var(--spacing-control-sm);
+
+      @variant @md { grid-template-columns: 8rem minmax(0, 1fr); }
+    }
+
+    & [data-slot="list-field-label"] {
+      display: flex;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      color: var(--muted-foreground);
+
+      @apply text-label;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+
+      & svg {
+        flex-shrink: 0;
+        inline-size: var(--spacing-icon-lg);
+        block-size: var(--spacing-icon-lg);
+      }
+
+      /* In a narrow row only the icon shows, and the text stays the label's accessible name. */
+      & > [data-slot="list-field-text"] { @apply sr-only; }
+
+      @variant @md {
+        & svg { inline-size: var(--spacing-icon); block-size: var(--spacing-icon); }
+        & > [data-slot="list-field-text"] { @apply not-sr-only; }
+      }
+    }
+  }
+
+  /* A plain date or time in a form row is as wide as its value, with room to fill on hover and
+     focus. The picker's indicator covers it unseen, so a press anywhere on the value opens the
+     picker, as the row's icon promises. */
+  .lc-list-field .lc-input--plain:is([type="date"], [type="time"]) {
+    position: relative;
+    inline-size: auto;
+    padding-inline: --spacing(2);
+    border-radius: --theme(--radius-xl inline);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    field-sizing: content; /* browser-compat: enhancement */
+    transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
+
+    &:is(:hover, :focus-visible, :active) { background: var(--lc-tile-bg, var(--muted)); transition-duration: 0s; }
+
+    &::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+  }
+
+  /* A group of controls: the label sits at the top of the row, a control's height tall. */
+  fieldset.lc-list-field [data-slot="list-field-label"] {
+    align-self: start;
+    min-block-size: var(--spacing-control-sm);
+  }
+}

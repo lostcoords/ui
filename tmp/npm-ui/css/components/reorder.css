@@ -1,0 +1,126 @@
+/* lc_reorder: an lc_list_group whose rows a handle moves. While a pointer drags (data-dragging on
+   the root) the held row follows it and the rows it passes slide aside, all by transform; a row
+   held from the keyboard (data-holding) is lifted where it is. data-grabbed marks the held row,
+   data-dropping the row sliding into its place after a drop. lc-reorder--horizontal lays the
+   items along a line that wraps: chips, each its handle and title, or the caller's own. A lifted row
+   takes a full radius of its own, animating to it, whatever corners the group gave it; the row that
+   comes to be first or last afterwards takes the group's. drag: "row" (data-lc-reorder-drag-value)
+   makes the row the thing to grab, and a row lifted by a long press grows a little. */
+@layer components.lc {
+  .lc-reorder {
+    display: grid;
+    min-inline-size: 0;
+
+    & [data-slot="reorder-item"] { position: relative; }
+
+    & [data-slot="reorder-handle"] {
+      flex-shrink: 0;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    &[data-dragging] {
+      cursor: grabbing;
+      user-select: none;
+
+      & [data-slot="reorder-handle"] { cursor: grabbing; }
+      & [data-slot="reorder-item"] { transition: transform var(--lc-duration-hover-out) var(--lc-ease-standard); }
+    }
+
+    /* The held row rides above the others, and moves with the pointer at once. */
+    & [data-slot="reorder-list"] > [data-slot="reorder-item"][data-grabbed] {
+      z-index: var(--z-index-raised);
+      border-radius: var(--radius-3xl);
+      transition:
+        border-radius var(--lc-duration-hover-out) var(--lc-ease-standard),
+        scale var(--lc-duration-hover-out) var(--lc-ease-standard);
+
+      & > .lc-list-row {
+        background: var(--accent);
+        box-shadow: var(--lc-shadow);
+      }
+    }
+
+    /* On a squircle group, the lifted row is one too. */
+    @supports (corner-shape: squircle) {
+      & [data-slot="reorder-list"] > [data-slot="reorder-item"][data-grabbed] {
+        corner-shape: squircle;
+
+        & > .lc-list-row { corner-shape: squircle; }
+      }
+    }
+
+    & [data-slot="reorder-item"][data-dropping] {
+      transition:
+        transform var(--lc-duration-hover-out) var(--lc-ease-standard),
+        border-radius var(--lc-duration-hover-out) var(--lc-ease-standard);
+    }
+
+    &[data-lc-reorder-drag-value="row"] {
+      & [data-slot="reorder-item"] { cursor: grab; }
+
+      & [data-slot="reorder-item"][data-fixed] { cursor: auto; }
+
+      & [data-slot="reorder-item"][data-grabbed] { scale: 1.02; }
+
+      /* A finger's long press opens the system's text selection and link menu: not on a row. */
+      @media (pointer: coarse) {
+        & [data-slot="reorder-item"] {
+          -webkit-touch-callout: none;
+          user-select: none;
+        }
+      }
+    }
+
+    & [data-slot="reorder-chip"] {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 0.5);
+      max-inline-size: 100%;
+      padding-inline: 0 --spacing(3);
+      border-radius: --theme(--radius-lg inline);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+
+      @apply text-label;
+    }
+
+    & [data-slot="reorder-item"][data-grabbed] > [data-slot="reorder-chip"] {
+      background: var(--accent);
+      box-shadow: var(--lc-shadow);
+    }
+
+    /* An item that doesn't move (data-fixed) has no handle showing: the chip pads its start as it does its end. */
+    & [data-slot="reorder-item"][data-fixed] [data-slot="reorder-handle"] { display: none; }
+    & [data-slot="reorder-chip"]:not(:has([data-slot="reorder-handle"])),
+    & [data-slot="reorder-item"][data-fixed] > [data-slot="reorder-chip"] { padding-inline-start: --spacing(3); }
+
+    /* variant: :plain has no group panel, so the held item is the one that lifts. */
+    &.lc-reorder--plain [data-slot="reorder-item"][data-grabbed] {
+      border-radius: --theme(--radius-lg inline);
+      background: var(--accent);
+      box-shadow: var(--lc-shadow);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-dragging] [data-slot="reorder-item"], & [data-slot="reorder-item"][data-dropping] { transition: none; }
+      & [data-slot="reorder-list"] > [data-slot="reorder-item"][data-grabbed] { transition: none; }
+      &[data-lc-reorder-drag-value="row"] [data-slot="reorder-item"][data-grabbed] { scale: none; }
+    }
+
+    @media (forced-colors: active) {
+      & [data-slot="reorder-item"][data-grabbed] > .lc-list-row { outline: thin solid Highlight; }
+      & [data-slot="reorder-chip"] { border: thin solid CanvasText; }
+      & [data-slot="reorder-item"][data-grabbed] > [data-slot="reorder-chip"] { outline: thin solid Highlight; }
+    }
+  }
+
+  .lc-reorder--horizontal > [data-slot="reorder-list"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: --theme(--spacing-related inline);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

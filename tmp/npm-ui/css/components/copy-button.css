@@ -1,0 +1,100 @@
+/* lc_copy_button. One content shows the state (data-state: idle, copied, error): its <svg> holds
+   each state's icon and shows the state's, and its label is the state's, which helpers/copy.js
+   writes. The other two labels are laid out unseen in the same grid cell, as wide as the label
+   with the icon before it, so the button keeps the width of the widest state and its label swaps in
+   place. Each new state rises and fades in (data-lc-copy-swap, which alternates to restart it). */
+@layer components.lc {
+  /* One row: the button, and before it the fallback field once the clipboard has refused. */
+  .lc-copy {
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-items: center;
+    column-gap: --theme(--spacing-related inline);
+  }
+
+  .lc-copy > .lc-button { display: inline-grid; }
+
+  /* block: the root and its button fill the row, even in a flex or grid row that aligns its items to
+     the start; the fallback field takes the row and leaves the button its own width. */
+  .lc-copy--block {
+    display: grid;
+    inline-size: 100%;
+    grid-auto-columns: minmax(0, 1fr) auto;
+  }
+
+  /* The text the clipboard refused, to copy by hand: as wide as a link needs, short of the screen. */
+  .lc-copy > [data-slot="copy-fallback"] {
+    inline-size: min(--spacing(64), 60vw);
+    text-overflow: ellipsis;
+  }
+
+  .lc-copy--block > [data-slot="copy-fallback"] { inline-size: 100%; }
+
+  .lc-copy [data-slot="copy-content"] {
+    display: inline-grid;
+    place-items: center;
+    gap: inherit;
+
+    /* The other states' labels, with room for the icon (an lc-button's icon, then its gap). */
+    &::before, &::after {
+      grid-area: 1 / 1;
+      block-size: 0;
+      padding-inline-start: calc(var(--_lc-button-icon, var(--spacing-icon)) + --theme(--spacing-related inline));
+      overflow: hidden;
+      visibility: hidden;
+      white-space: nowrap;
+    }
+
+    &[data-copied]::before { content: attr(data-copied); }
+    &[data-error]::after { content: attr(data-error); }
+
+    @variant motion-safe {
+      &[data-lc-copy-swap="a"] { animation: lc-copy-swap-a var(--lc-duration-enter-sm) var(--lc-ease-decelerate); }
+      &[data-lc-copy-swap="b"] { animation: lc-copy-swap-b var(--lc-duration-enter-sm) var(--lc-ease-decelerate); }
+    }
+  }
+
+  .lc-copy[data-state="copied"] [data-slot="copy-content"][data-idle]::before { content: attr(data-idle); }
+  .lc-copy[data-state="error"] [data-slot="copy-content"][data-idle]::after { content: attr(data-idle); }
+
+  .lc-copy [data-slot="copy-label"] {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+  }
+
+  /* icon_only_until:. Below the breakpoint the button is a square of its icon; the label stays its name.
+     exception: the label shows by default; only a screen below the breakpoint leaves the icon alone. */
+  .lc-copy--icon-until-sm { @apply max-sm:lc-copy-icon; }
+  .lc-copy--icon-until-md { @apply max-md:lc-copy-icon; }
+  .lc-copy--icon-until-lg { @apply max-lg:lc-copy-icon; }
+
+  .lc-copy path[data-copy-state] { display: none; }
+  .lc-copy[data-state="idle"] path[data-copy-state="idle"],
+  .lc-copy[data-state="copied"] path[data-copy-state="copied"],
+  .lc-copy[data-state="error"] path[data-copy-state="error"] { display: inline; }
+}
+
+@keyframes lc-copy-swap-a {
+  from { opacity: 0; transform: translateY(0.2rem) scale(0.96); }
+}
+
+@keyframes lc-copy-swap-b {
+  from { opacity: 0; transform: translateY(0.2rem) scale(0.96); }
+}
+
+@utility lc-copy-icon {
+  /* Above an icon's trimmed padding, which has the weight of two classes. */
+  & > .lc-button {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+
+  & [data-slot="copy-text"] { display: none; }
+
+  /* The other states' labels hold the width of a label that isn't there. */
+  & [data-slot="copy-content"] {
+    &::before, &::after { display: none; }
+  }
+}

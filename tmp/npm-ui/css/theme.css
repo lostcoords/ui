@@ -1,0 +1,500 @@
+/* The kit's two layers sit inside Tailwind's components layer, which always exists, so the order holds
+   whether or not the host writes a layer statement: a host rule in @layer components and every utility
+   beat the kit. components.lc holds each component; components.lc-context holds the rules where one
+   component restyles another. */
+@layer components.lc, components.lc-context;
+
+/* Every public setting lives in this file. Hosts override the plain custom
+   properties in :root or html[data-theme="dark"] after importing the library;
+   the @theme blocks only map those properties to Tailwind utilities. */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  /* Muted fills that a card switches to stay visible on it (card.css): bg-tile for choice tiles,
+     alerts, neutral badges, skeletons and key hints; bg-track for toggle group tracks. */
+  --color-tile: var(--lc-tile-bg, var(--muted));
+  --color-track: var(--lc-toggle-track);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+
+  /* Unset by default, so the ring follows a scoped --primary at full strength. */
+  --color-ring: var(--ring, var(--primary));
+
+  --color-primary-soft: color-mix(in oklab, var(--primary) 12%, var(--background));
+
+  /* Text on primary-soft: the primary pulled a quarter toward the text color, so a mid-tone
+     brand primary (a sky blue) still reaches 4.5:1 on its own soft fill in both themes. */
+  --color-primary-soft-foreground: color-mix(in oklab, var(--primary) 72%, var(--foreground));
+  --color-success-soft: color-mix(in oklab, var(--success) 12%, var(--background));
+  --color-warning-soft: color-mix(in oklab, var(--warning) 12%, var(--background));
+  --color-destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--background));
+
+  /* One --radius drives every corner, as in shadcn. The default reproduces
+     Tailwind's own scale, so host rounded-* classes keep their sizes until the
+     knob moves. rounded-pill collapses to square corners when --radius is 0.
+     --_lc-squircle is 1 except on a squircle (utilities.css), whose radius grows by a third. */
+  --radius-sm: calc(var(--radius) * 0.5 * var(--_lc-squircle, 1));
+  --radius-md: calc(var(--radius) * 0.75 * var(--_lc-squircle, 1));
+  --radius-lg: calc(var(--radius) * var(--_lc-squircle, 1));
+  --radius-xl: calc(var(--radius) * 1.5 * var(--_lc-squircle, 1));
+  --radius-2xl: calc(var(--radius) * 2 * var(--_lc-squircle, 1));
+  --radius-3xl: calc(var(--radius) * 3 * var(--_lc-squircle, 1));
+  --radius-pill: calc(var(--radius) * 1000);
+
+  /* Semantic spacing: gap-related, p-inset, gap-section and so on. Components
+     never set outer margin; these gaps belong to the layout around them. */
+  --spacing-tight: var(--spacing);
+  --spacing-related: calc(var(--spacing) * 2);
+  --spacing-heading: calc(var(--spacing) * 3);
+  --spacing-content: calc(var(--spacing) * 4);
+
+  /* Between content blocks that belong together (16) and sections (32 on a phone). */
+  --spacing-group: calc(var(--spacing) * 6);
+
+  /* Sections grow from 32px on a phone to 48px on a desktop; a marketing region (a landing's hero,
+     its feature rows) takes the region step, 64px to 96px (it is not named page: a --spacing-page would also be max-w-page and beat an app's --container-page). */
+  --spacing-section: clamp(calc(var(--spacing) * 8), calc(var(--spacing) * 4.8 + 2vw), calc(var(--spacing) * 12));
+  --spacing-region: clamp(calc(var(--spacing) * 16), calc(var(--spacing) * 11.6 + 4vw), calc(var(--spacing) * 24));
+
+}
+
+/* Tailwind's own breakpoints, written out so the page carries them: helpers/viewport.js reads
+   --breakpoint-sm, so JS and CSS agree on where the phone layout ends. */
+@theme static {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
+@theme {
+  /* Set where they are used, not inlined: a card that sets --spacing-inset pads and gaps its
+     content with it, and a host overrides a control height in one place. */
+  --spacing-inset: calc(var(--spacing) * 5);
+  --spacing-gutter: clamp(1rem, 3vw, 1.5rem);
+
+  /* Buttons, inputs, selects and icon buttons share these heights, on every pointer. */
+  --spacing-control-sm: calc(var(--spacing) * 8);
+  --spacing-control-md: calc(var(--spacing) * 10);
+  --spacing-control-lg: calc(var(--spacing) * 12);
+
+  /* The smallest thing a finger hits: Apple's 44pt. On a touch screen a smaller control keeps its
+     drawn size and is hit over an invisible layer this size (lc-target), as a Material chip is
+     drawn 32dp and hit at 48dp; rows and fields grow to it. */
+  --spacing-target: 2.75rem;
+
+  /* Icons, on whole pixels: 16px beside 14px text (buttons, chips, menu checks) and 20px in a row
+     or a large control (list rows, menu leading icons, a 16px label). An icon tile or a map
+     marker sets its own size. */
+  --spacing-icon: 1rem;
+  --spacing-icon-lg: 1.25rem;
+
+  /* In-page layers: z-raised lifts content over its neighbours, z-sticky keeps app chrome above
+     content. Overlays open in the browser's top layer and need no z-index. */
+  --z-index-raised: 1;
+  --z-index-sticky: 20;
+
+  --font-display: var(--font-sans);
+  --font-eyebrow: var(--font-mono);
+  --font-japanese: "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", ui-sans-serif, system-ui, sans-serif;
+
+  /* Type roles. Each sets size, line height, tracking and weight together. */
+  --text-display: clamp(2.25rem, 1.92rem + 1.35vw, 3rem);
+  --text-display--line-height: clamp(2.5rem, 2.17rem + 1.35vw, 3.25rem);
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 700;
+  --text-title: 1.875rem;
+  --text-title--line-height: 2.25rem;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: 700;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.75rem;
+  --text-heading--letter-spacing: -0.02em;
+  --text-heading--font-weight: 700;
+  --text-subheading: 1.125rem;
+  --text-subheading--line-height: 1.5rem;
+  --text-subheading--letter-spacing: -0.015em;
+  --text-subheading--font-weight: 650;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.1em;
+  --text-eyebrow--font-weight: 500;
+
+  --container-page: 75rem;
+  --container-reading: 65ch;
+  --container-form: 32rem;
+}
+
+/* Dark: the page's dark theme, or the device's appearance where the server rendered
+   data-theme="system" and left the theme to the stylesheet (lc_theme_script isn't on the page). */
+@custom-variant dark {
+  &:where(html[data-theme="dark"], html[data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(html[data-theme="system"], html[data-theme="system"] *) {
+      @slot;
+    }
+  }
+}
+
+/* The dark token blocks' selector, on <html>: data-theme="dark", or "system" on a dark device. */
+@custom-variant lc-dark-tokens {
+  &[data-theme="dark"] {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &[data-theme="system"] {
+      @slot;
+    }
+  }
+}
+
+@layer theme {
+  :root {
+    --radius: 0.5rem;
+
+    /* The motion tokens: every duration and easing the kit and an app use (guides/motion). Hover
+       and press fills are instant in (--lc-duration-instant) and fade out over --lc-duration-hover-out. */
+    --lc-duration-instant: 0ms;
+    --lc-duration-feedback: 100ms;
+    --lc-duration-hover-out: 150ms;
+    --lc-duration-enter-sm: 180ms;
+    --lc-duration-exit-sm: 120ms;
+    --lc-duration-row: 280ms;
+    --lc-duration-modal-in: 250ms;
+    --lc-duration-modal-out: 180ms;
+    --lc-duration-sheet: 420ms;
+    --lc-duration-sheet-exit: 300ms;
+    --lc-duration-highlight: 1200ms;
+    --lc-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --lc-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --lc-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --lc-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --lc-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --lc-ease-spring-subtle: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --lc-press-scale: 0.96;
+    --lc-shadow-sheet: 0 -8px 40px -12px rgb(0 0 0 / 0.28);
+    --_lc-sheet-offscreen: calc(100% + 2rem);
+
+    /* Distance from the screen edge to the toast region, on top of the safe area.
+       --lc-toast-offset-top and --lc-toast-offset-bottom override one edge. */
+    --lc-toast-offset: var(--spacing-gutter);
+
+    /* One 12-step gray scale, Radix Colors' gray 3.0 converted exactly to OKLCH (each renders
+       its published hex). The dark token block swaps in the dark scale; the roles below map
+       onto it once, the same way in both themes.
+       Each step has one job: 1 the page, 2 cards and subtle fills, 3 hover and secondary
+       buttons, 4–5 stronger fills, 6 borders and dividers, 7 field borders, 9–10 solid fills,
+       11 secondary text, 12 text. Step 8 has no job here, so it is left out. */
+    --lc-gray-1: oklch(99.11% 0 0deg);
+    --lc-gray-2: oklch(98.21% 0 0deg);
+    --lc-gray-3: oklch(95.51% 0 0deg);
+    --lc-gray-4: oklch(93.10% 0 0deg);
+    --lc-gray-5: oklch(90.67% 0 0deg);
+    --lc-gray-6: oklch(88.53% 0 0deg);
+    --lc-gray-7: oklch(85.14% 0 0deg);
+    --lc-gray-9: oklch(64.34% 0 0deg);
+    --lc-gray-10: oklch(61.00% 0 0deg);
+    --lc-gray-11: oklch(50.32% 0 0deg);
+    --lc-gray-12: oklch(24.35% 0 0deg);
+
+    /* Surfaces. The light page is white, as in Radix Themes, so a step 2 card reads as a
+       card; the dark page sits between steps 1 and 2 (the dark token block). */
+    --background: oklch(100% 0 0deg);
+    --card: var(--muted);
+    --popover: var(--background);
+    --muted: var(--lc-gray-2);
+    --accent: var(--lc-gray-3);
+
+    /* Text. */
+    --foreground: var(--lc-gray-12);
+    --muted-foreground: var(--lc-gray-11);
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --accent-foreground: var(--foreground);
+
+    /* Controls. Fields are filled, not outlined: the tiles' fill on a card, --lc-field-fill
+       elsewhere, and --input (step 9, 3:1 against the page and a card) is the edge a hovered
+       field shows. Secondary buttons, chips and select triggers fill with --secondary, one step
+       above --accent, so a resting chip never matches a hovered row. */
+    --primary: var(--lc-gray-12);
+    --primary-foreground: var(--lc-gray-1);
+    --secondary: var(--lc-gray-4);
+    --secondary-foreground: var(--foreground);
+    --input: var(--lc-gray-9);
+
+    /* A field's fill where no card gives one (--lc-tile-bg): a wash of the ink, so a field with no
+       outline still shows on the page, in a dialog or on a sheet. */
+    --lc-field-fill: color-mix(in oklab, var(--foreground) 6%, transparent);
+
+    /* The segmented control's track is a tint of the text color rather than a gray, so it is
+       one step darker (lighter in dark) than whatever it sits on: the page, a card or a sheet.
+       Its selected item is raised on it and takes the primary colour (toggle-group.css). */
+    --lc-toggle-track: color-mix(in oklab, var(--foreground) 6%, transparent);
+
+
+    /* Lines, drawn as hairlines (--lc-hairline). */
+    --border: var(--lc-gray-6);
+
+    /* Status: text and soft fills. */
+    --destructive: oklch(50% 0.151 41.4deg);
+    --success: oklch(48% 0.089 144.3deg);
+    --warning: oklch(48% 0.090 86deg);
+
+    /* A solid destructive fill and the ink on it, for a primary button that deletes. */
+    --destructive-solid: color-mix(in oklab, var(--destructive) 60%, black);
+    --destructive-foreground: #fff;
+
+    --lc-scrim: color-mix(in oklab, var(--foreground) 55%, transparent);
+    --lc-scrim-soft: color-mix(in oklab, var(--foreground) 12%, transparent);
+    --lc-scrim-sheet: rgb(0 0 0 / 0.28);
+
+    /* Behind full-screen search: a light veil, so the blurred page still shows through. */
+    --lc-scrim-veil: color-mix(in oklab, var(--background) 35%, transparent);
+
+    /* The unchecked switch track is a translucent tint, not a fill, so it shows on the page,
+       a card or any host surface, even one that matches --input. At 55% of the ink it keeps 3:1
+       against the page and a card, and so does the page-coloured thumb on it (WCAG 1.4.11): at
+       20% it was about 1.5:1, barely a shape on a card. */
+    --lc-switch-track: color-mix(in oklab, var(--foreground) 55%, transparent);
+
+    /* A divider or outline is one device pixel on the screens that have whole ones: 0.5px at
+       2x and a third of a pixel at 3x, where 1px is drawn two or three pixels thick and looks
+       coarse. Any other ratio, a zoomed page included, keeps 1px. Chromium rounds a border
+       under 1px up to 1px, so lines this thin are drawn as shadows (the lc-hairline utilities). */
+    --lc-hairline: 1px;
+
+    @media (resolution: 2dppx) {
+      --lc-hairline: 0.5px;
+    }
+
+    @media (resolution: 3dppx) {
+      --lc-hairline: calc(1px / 3);
+    }
+
+    --lc-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+    --lc-shadow:
+      0 1px 3px rgb(0 0 0 / 0.05),
+      0 8px 24px -8px rgb(0 0 0 / 0.09);
+    --lc-shadow-lg:
+      0 1px 3px rgb(0 0 0 / 0.06),
+      0 24px 48px -12px rgb(0 0 0 / 0.18);
+
+    --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
+    --lc-glass-edge: rgb(255 255 255 / 0.4);
+    --lc-glass-bar-edge: var(--lc-glass-edge);
+    --lc-glass-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
+  }
+
+  /* An inverted toast region (lc_toast_region variant: :inverted): smoked glass in the polarity of
+     a tooltip, the same recipe as every glass (fill, edge, rim, blur) with the polarity flipped.
+     Dark over a light page, a raised light step of the palette over a dark one. Over a white page
+     the dark fill still blends to about #404040 and over a black one the light step to about
+     #b0b0b0: text keeps 4.5:1 there and the icons 3:1 (test/toast_contrast_test.rb holds both). */
+  .lc-toast-region[data-variant="inverted"] {
+    --lc-toast-fill: color-mix(in oklab, oklch(21.3% 0 0deg) 84%, transparent);
+    --lc-toast-solid: oklch(21.3% 0 0deg);
+    --lc-toast-ink: oklch(96% 0 0deg);
+    --lc-toast-close-ink: oklch(84% 0 0deg);
+    --lc-toast-action-fill: color-mix(in oklab, white 16%, transparent);
+    --lc-toast-primary: oklch(96% 0 0deg);
+    --lc-toast-success: oklch(78% 0.089 144.3deg);
+    --lc-toast-warning: oklch(80% 0.110 86deg);
+    --lc-toast-destructive: oklch(78% 0.120 41.4deg);
+    --lc-toast-edge: rgb(255 255 255 / 0.1);
+    --lc-toast-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    --lc-toast-radius: 0.875rem;
+    --lc-toast-shadow:
+      0 1px 2px rgb(0 0 0 / 0.16),
+      0 8px 24px -6px rgb(0 0 0 / 0.32);
+  }
+
+  /* Reduced motion (the device's, or an app's html[data-motion="reduced"]): what still fades does it
+     in the feedback time. The movement is dropped by each component, in motion-safe: or a
+     motion-reduce: rule. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --lc-duration-hover-out: var(--lc-duration-feedback);
+      --lc-duration-enter-sm: var(--lc-duration-feedback);
+      --lc-duration-exit-sm: var(--lc-duration-feedback);
+      --lc-duration-row: var(--lc-duration-feedback);
+      --lc-duration-modal-in: var(--lc-duration-feedback);
+      --lc-duration-modal-out: var(--lc-duration-feedback);
+      --lc-duration-sheet: var(--lc-duration-feedback);
+      --lc-duration-sheet-exit: var(--lc-duration-feedback);
+    }
+  }
+
+  html[data-motion="reduced"] {
+    --lc-duration-hover-out: var(--lc-duration-feedback);
+    --lc-duration-enter-sm: var(--lc-duration-feedback);
+    --lc-duration-exit-sm: var(--lc-duration-feedback);
+    --lc-duration-row: var(--lc-duration-feedback);
+    --lc-duration-modal-in: var(--lc-duration-feedback);
+    --lc-duration-modal-out: var(--lc-duration-feedback);
+    --lc-duration-sheet: var(--lc-duration-feedback);
+    --lc-duration-sheet-exit: var(--lc-duration-feedback);
+  }
+
+  /* An app's "no motion" setting (<html data-motion="none">): the kit's timings are 0s, so what
+     they time happens at once; motion-reduce (utilities.css) undoes the movement. */
+  html[data-motion="none"] {
+    --lc-duration-instant: 0s;
+    --lc-duration-feedback: 0s;
+    --lc-duration-hover-out: 0s;
+    --lc-duration-enter-sm: 0s;
+    --lc-duration-exit-sm: 0s;
+    --lc-duration-row: 0s;
+    --lc-duration-modal-in: 0s;
+    --lc-duration-modal-out: 0s;
+    --lc-duration-sheet: 0s;
+    --lc-duration-sheet-exit: 0s;
+    --lc-duration-highlight: 0s;
+  }
+
+  /* The dark theme: html[data-theme="dark"], and html[data-theme="system"] on a dark device for a
+     server that renders "system" and leaves it to the stylesheet (lc-dark-tokens). */
+  html {
+    @variant lc-dark-tokens {
+      /* The dark scale. Every role follows it; the surfaces, text, status colors and what
+         isn't a plain color (scrims, shadows, glass) need their own dark value. */
+      --lc-gray-1: oklch(17.76% 0 0deg);
+      --lc-gray-2: oklch(21.34% 0 0deg);
+      --lc-gray-3: oklch(25.20% 0 0deg);
+      --lc-gray-4: oklch(28.50% 0 0deg);
+      --lc-gray-5: oklch(31.32% 0 0deg);
+      --lc-gray-6: oklch(34.85% 0 0deg);
+      --lc-gray-7: oklch(40.17% 0 0deg);
+      --lc-gray-9: oklch(53.82% 0 0deg);
+      --lc-gray-10: oklch(58.29% 0 0deg);
+      --lc-gray-11: oklch(76.99% 0 0deg);
+      --lc-gray-12: oklch(94.91% 0 0deg);
+
+      /* Dark surfaces sit halfway (in OKLab) between their step and the next one up, and text
+         eases off step 12, so the page is a softer near-black and its text doesn't glow: page
+         #151515, card #1d1d1d, border #414141, text #e5e5e5, secondary text #bcbdbd. Text keeps
+         APCA Lc 88 or more on the page, a card and a card in a sheet; secondary text Lc 60 or more. */
+      --background: color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2));
+      --muted: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
+      --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
+      --accent: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+      --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+      --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
+      --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
+      --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
+      --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
+      --destructive: oklch(78% 0.120 41.4deg);
+      --success: oklch(78% 0.089 144.3deg);
+      --warning: oklch(80% 0.110 86deg);
+
+      --lc-scrim: rgb(0 0 0 / 0.6);
+      --lc-scrim-soft: rgb(0 0 0 / 0.32);
+      --lc-scrim-veil: rgb(0 0 0 / 0.4);
+
+      --lc-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
+      --lc-shadow:
+        0 1px 2px rgb(0 0 0 / 0.16),
+        0 8px 24px -8px rgb(0 0 0 / 0.32);
+      --lc-shadow-lg:
+        0 1px 3px rgb(0 0 0 / 0.2),
+        0 24px 48px -12px rgb(0 0 0 / 0.55);
+
+      --lc-glass-fill: color-mix(in oklab, var(--background) 84%, transparent);
+
+      /* A hairline edge, a faint top highlight and a shadow that reads on a dark page, so glass over
+         dark cards has an outline and doesn't smear into them. */
+      --lc-glass-edge: rgb(255 255 255 / 0.12);
+      --lc-glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.08);
+      --lc-glass-bar-edge: var(--lc-glass-edge);
+      --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
+
+      .lc-toast-region[data-variant="inverted"] {
+        --lc-toast-fill: color-mix(in oklab, var(--foreground) 92%, transparent);
+        --lc-toast-solid: var(--foreground);
+        --lc-toast-ink: var(--lc-gray-1);
+        --lc-toast-close-ink: oklch(38% 0 0deg);
+        --lc-toast-action-fill: color-mix(in oklab, black 12%, transparent);
+        --lc-toast-primary: var(--lc-gray-1);
+        --lc-toast-success: oklch(40% 0.089 144.3deg);
+        --lc-toast-warning: oklch(40% 0.090 86deg);
+        --lc-toast-destructive: oklch(42% 0.151 41.4deg);
+        --lc-toast-edge: rgb(255 255 255 / 0.35);
+        --lc-toast-rim:
+          inset 0 1px 0 rgb(255 255 255 / 0.5),
+          inset 0 0 0 1px rgb(255 255 255 / 0.2);
+        --lc-toast-shadow:
+          0 1px 2px rgb(0 0 0 / 0.2),
+          0 8px 24px -6px rgb(0 0 0 / 0.6);
+      }
+
+      /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
+         card or list group in a dialog still shows, and so do hover and pills on it. Each role is
+         set here, since a role that points at another is resolved where it's set. */
+      & :where(dialog), & :where([popover]) {
+        --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+        --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
+        --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+        --secondary: color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6));
+      }
+    }
+  }
+
+  /* Wherever the language is Japanese, the page or a lang="ja" passage in another page, text and
+     headings take the Japanese stack. --font-display is set here too: it points at --font-sans,
+     and a variable that points at another is resolved where it's set, so a passage would keep
+     the page's display stack. */
+  :where(html):lang(ja), :where([lang]):lang(ja) {
+    --font-sans: var(--font-japanese);
+    --font-display: var(--font-japanese);
+  }
+
+  /* Japanese headings (W3C JLReq, the Digital Agency's DADS): no negative tracking, which
+     squeezes kana and kanji together (tracking-tight is none for the same reason), and a line height
+     that eases as the size grows: 1.4 up to 22px, 1.3 for 24 to 36px, 1.2 above. Set where the
+     language changes, so a heading role used anywhere in Japanese text follows it. */
+  [lang]:lang(ja) {
+    --text-display--line-height: 1.2;
+    --text-display--letter-spacing: 0em;
+    --text-title--line-height: 1.3;
+    --text-title--letter-spacing: 0em;
+    --text-heading--line-height: 1.4;
+    --text-heading--letter-spacing: 0em;
+    --text-subheading--line-height: 1.4;
+    --text-subheading--letter-spacing: 0em;
+    --tracking-tight: 0em;
+  }
+}

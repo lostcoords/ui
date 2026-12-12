@@ -1,0 +1,74 @@
+/* lc_spinner, lc_skeleton and lc_empty_state. */
+@layer components.lc {
+  /* An arc in --lc-spinner-color (the text colour) over a quarter in --lc-spinner-track (clear). */
+  .lc-spinner {
+    display: inline-block;
+    inline-size: --spacing(6);
+    block-size: --spacing(6);
+    border: calc(var(--spacing) * 0.5) solid var(--lc-spinner-color, currentcolor);
+    border-block-start-color: var(--lc-spinner-track, transparent);
+    border-radius: --theme(--radius-pill inline);
+
+    @apply animate-spin;
+  }
+
+  .lc-spinner--sm { inline-size: --spacing(4); block-size: --spacing(4); }
+
+  .lc-spinner--lg {
+    inline-size: --spacing(8);
+    block-size: --spacing(8);
+    border-width: calc(var(--spacing) * 0.75);
+  }
+
+  /* One line of text, full width; a caller sizes its width with utilities, and its height and corners
+     by height: and shape:, which set --lc-skeleton-height and --lc-skeleton-radius (a host may too). Its fill is a card's tile fill
+     (--lc-tile-bg), and elsewhere --lc-field-fill, a wash of the ink, which shows on any surface: the
+     page, a dialog or a sheet, even where a host's --muted is that surface's own colour. */
+  .lc-skeleton {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--lc-skeleton-height, --spacing(4));
+    border-radius: var(--lc-skeleton-radius, --theme(--radius-xl inline));
+    background: var(--lc-tile-bg, var(--lc-field-fill));
+
+    @variant motion-safe { @apply animate-pulse; }
+
+    @media (forced-colors: active) { border: thin solid GrayText; }
+  }
+
+  .lc-skeleton--round { --lc-skeleton-radius: --theme(--radius-pill inline); }
+
+  /* As wide as it is tall, and it keeps that in a flex row. */
+  .lc-skeleton--circle {
+    --lc-skeleton-radius: --theme(--radius-pill inline);
+
+    inline-size: var(--lc-skeleton-height, --spacing(4));
+    flex-shrink: 0;
+  }
+
+  .lc-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: --theme(--spacing-content inline);
+    padding: --theme(--spacing-section inline) --theme(--spacing-content inline);
+    text-align: center;
+
+    &.lc-empty-state--padding-md { padding: var(--spacing-inset); }
+    &.lc-empty-state--padding-none { padding: 0; }
+
+    /* media: an illustration of the host's, centred and never wider than the state. */
+    & > [data-slot="empty-state-media"] {
+      display: grid;
+      place-items: center;
+      max-inline-size: 100%;
+    }
+
+    & > [data-slot="empty-state-heading"] {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+      max-inline-size: var(--container-md);
+    }
+  }
+}

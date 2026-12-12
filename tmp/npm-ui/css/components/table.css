@@ -1,0 +1,216 @@
+/* lc_table. Rules are hairlines (--lc-hairline) in --lc-table-rule, drawn as shadows, so they take
+   no room and every row keeps a whole-pixel height: under the header, between rows (not under a
+   group title), and above each further body and the footer. Forced-colors mode and print drop shadows, so there they are thin
+   borders. */
+@layer components.lc {
+  /* The table scrolls inside its own region, never the page. */
+  .lc-table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+
+    &:focus-visible { @apply lc-focus-ring-inset; }
+  }
+
+  /* variant: :framed. The region rounds its corners, which it clips the table to, and draws a
+     hairline outside them in the table's rule colour, as a card draws its edge. */
+  .lc-table-scroll--framed {
+    border-radius: --theme(--radius-2xl inline);
+    box-shadow: 0 0 0 var(--lc-hairline) var(--lc-table-rule, var(--border));
+
+    @media (forced-colors: active) { border: thin solid CanvasText; }
+  }
+
+  /* padding: :none. The first and last columns drop their outer padding, so the table's text lines
+     up with the text around it, as in a padded card under its heading. */
+  .lc-table--padding-none {
+    & th:first-child, & td:first-child { padding-inline-start: 0; }
+    & th:last-child, & td:last-child { padding-inline-end: 0; }
+    & caption { padding-inline: 0; }
+  }
+
+  .lc-table {
+    --lc-table-rule: var(--border);
+    --lc-table-selected: color-mix(in oklab, var(--primary) 8%, transparent);
+    --_lc-table-cell-block: --theme(--spacing-heading inline);
+    --_lc-table-cell-inline: --theme(--spacing-content inline);
+
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: start;
+
+    @apply text-small;
+
+    & th, & td { padding: var(--_lc-table-cell-block) var(--_lc-table-cell-inline); }
+
+    & th {
+      font-weight: 600;
+      text-align: inherit;
+    }
+
+    /* A column header stays on one line, so a narrow table scrolls and never stacks its headers a
+       character at a time. */
+    & thead th {
+      color: var(--muted-foreground);
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: inset 0 calc(var(--lc-hairline) * -1) 0 0 var(--lc-table-rule);
+
+      @apply text-caption;
+    }
+
+    & tbody tr + tr > th, & tbody tr + tr > td, & tbody + tbody tr:first-child > th,
+    & tbody + tbody tr:first-child > td, & tfoot tr:first-child > th, & tfoot tr:first-child > td {
+      box-shadow: inset 0 var(--lc-hairline) 0 0 var(--lc-table-rule);
+    }
+
+    /* A group title: a row of one <th scope="rowgroup" colspan> across the columns, in the column
+       headers' ink, close over the rows it heads. A rule above it parts it from the group before; its
+       rows start under it with none. colspan tells it from a header that spans its rows (rowspan).
+       Only attributes in the :has(), which a selection's restyle never wakes. */
+    & tbody th[scope="rowgroup"][colspan] {
+      padding-block-end: 0;
+      color: var(--muted-foreground);
+      font-weight: 500;
+
+      @apply text-caption;
+    }
+
+    & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > th,
+    & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > td { box-shadow: none; }
+
+    @media (forced-colors: active), print {
+      & thead th { border-block-end: thin solid var(--lc-table-rule); }
+
+      & tbody tr + tr > th, & tbody tr + tr > td, & tbody + tbody tr:first-child > th,
+      & tbody + tbody tr:first-child > td, & tfoot tr:first-child > th, & tfoot tr:first-child > td {
+        border-block-start: thin solid var(--lc-table-rule);
+      }
+
+      & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > th,
+      & tbody tr:has(> th[scope="rowgroup"][colspan]) + tr > td { border-block-start: 0; }
+    }
+
+    /* Only a row that leads somewhere answers the pointer. A tint, not --accent, so it shows on any
+       surface the table sits on. */
+    & tbody tr:has(a[href], button) {
+      transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
+
+      &:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); transition-duration: 0s; }
+    }
+
+    & caption {
+      padding: 0 var(--_lc-table-cell-inline) var(--_lc-table-cell-block);
+      color: var(--muted-foreground);
+      text-align: start;
+    }
+
+    /* A sort header is a link to the page in that order. The sorted column reads in full ink, its
+       arrow says which way; the others show a faint up-and-down mark. */
+    & th[aria-sort] { color: var(--foreground); }
+
+    & [data-slot="table-sort"] {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: --spacing(1);
+      border-radius: --theme(--radius-sm inline);
+      color: inherit;
+      font-weight: inherit;
+      text-decoration: none;
+      transition: color var(--lc-duration-hover-out) var(--lc-ease-standard);
+
+      @apply lc-target;
+
+      &:hover { color: var(--foreground); transition-duration: 0s; }
+      &:focus-visible { @apply lc-focus-ring-inset; }
+
+      & > .lc-icon {
+        flex: none;
+        inline-size: --spacing(4);
+        block-size: --spacing(4);
+      }
+    }
+
+    & th:not([aria-sort]) > [data-slot="table-sort"] > .lc-icon { opacity: 0.5; }
+
+    /* The checkbox column takes only the checkbox's room; its label is the target. Shift-click
+       selects rows, not the text between them. */
+    & [data-slot="table-select"] {
+      inline-size: var(--spacing-control-sm);
+      padding-block: 0;
+      padding-inline-end: 0;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    /* data-lc-selected is set by the lc-table controller from the row's checkbox. */
+    & tbody tr[data-lc-selected] {
+      background: var(--lc-table-selected);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+
+  /* padding: :sm and :lg, a step less and more on every cell. After .lc-table, which they override. */
+  .lc-table--padding-sm {
+    --_lc-table-cell-block: --spacing(2);
+    --_lc-table-cell-inline: --theme(--spacing-heading inline);
+  }
+
+  .lc-table--padding-lg {
+    --_lc-table-cell-block: --theme(--spacing-content inline);
+    --_lc-table-cell-inline: --spacing(5);
+  }
+
+  /* The bar floats at the bottom of the screen while the table is on it, above a dock and the
+     home indicator, and comes to rest under the table. */
+  .lc-table-bar {
+    position: sticky;
+    inset-block-end: max(--spacing(3), env(safe-area-inset-bottom), var(--lc-dock-room, 0rem));
+    z-index: var(--z-index-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --spacing(2);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-start: --spacing(3);
+    margin-inline: auto;
+    padding-block: --spacing(1);
+    padding-inline: --spacing(4) --spacing(1);
+    opacity: 1;
+    translate: none;
+    transition: opacity var(--lc-duration-enter-sm) var(--lc-ease-decelerate), translate var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
+
+    @apply text-small;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 --spacing(2);
+    }
+
+    @variant motion-reduce { transition-property: opacity; }
+
+    &[hidden] { display: none; }
+
+    & > [data-slot="table-count"] {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* "Select all 1,234" shows only while every row on the page is selected (the controller). */
+    & > [data-slot="table-matching"][hidden] { display: none; }
+
+    & > [data-slot="table-actions"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: --spacing(2);
+    }
+  }
+}

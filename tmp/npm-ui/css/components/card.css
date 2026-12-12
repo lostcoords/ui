@@ -1,0 +1,99 @@
+/* lc_card: a surface. It pads with --spacing-inset and stacks its children with the same gap, and
+   sets --spacing-inset for everything inside it, so one rhythm runs through it: --lc-card-padding at
+   padding: :md (the theme's --spacing-inset by default), a step less at sm and more at lg. It is a
+   flex column: a `flex` utility leaves the direction alone, so a row needs `flex-row`. --lc-surface
+   is its fill: cutouts and sticky headers inside read it. Hosts may set --lc-surface,
+   --lc-card-padding, --lc-card-padding-end (the inline-end padding, for a card whose action sits
+   flush at that edge), --lc-card-radius, --lc-card-edge, --lc-card-edge-width and --lc-card-shadow.
+   variant: :interactive is a card that is one link or button: it fills with --accent, takes a shadow
+   and lifts under the pointer, and the same while it has data-hovered, for a card an app's own
+   control (a map pin) hovers. */
+@layer components.lc {
+  .lc-card {
+    --lc-surface: var(--card);
+
+    /* Fills that are muted on the page (choice tiles, alerts, default badges, skeletons) switch to
+       the page background, so they stay visible on the card, and outlined fields take the same fill. */
+    --lc-tile-bg: var(--background);
+    /* stylelint-disable-next-line custom-property-no-missing-var-function -- --theme() reads the theme's value; var() would read this one, a cycle. */
+    --spacing-inset: var(--lc-card-padding, --theme(--spacing-inset inline));
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-inset);
+    padding: var(--spacing-inset);
+    padding-inline-end: var(--lc-card-padding-end, var(--spacing-inset));
+
+    /* Transparent, so forced-colors mode, which drops fills and shadows, still outlines the card. */
+    border: thin solid transparent;
+
+    /* The token as :root computes it: a card keeps its radius where the kit's squircles grow theirs. */
+    border-radius: var(--lc-card-radius, var(--radius-3xl));
+    background: var(--lc-surface);
+    color: var(--card-foreground);
+
+    /* The edge is a hairline outside the card, --lc-card-edge-width thick (none by default), so it
+       takes no room and a flush image can't cover it. */
+    box-shadow:
+      0 0 0 var(--lc-card-edge-width, 0) var(--lc-card-edge, var(--border)),
+      var(--lc-card-shadow, 0 0 transparent);
+    transition:
+      background-color var(--lc-duration-hover-out) var(--lc-ease-standard),
+      box-shadow var(--lc-duration-hover-out) var(--lc-ease-standard),
+      translate var(--lc-duration-hover-out) var(--lc-ease-standard);
+  }
+
+  /* A card in the page's colour, on a muted band: its tiles and fields take the page's fills. */
+  .lc-card--page {
+    --lc-surface: var(--background);
+    --lc-tile-bg: initial;
+  }
+
+  /* A card that is one link or button. Under the pointer, or with data-hovered, it fills with
+     --accent, takes the shadow and lifts. The lift moves the card, so the pointer resting on its
+     bottom edge would leave it and drop it back every frame: while hovered a ::before, which lifts
+     with the card, covers the strip the card left. */
+  .lc-card--interactive {
+    cursor: pointer;
+
+    &:is([data-hovered], :hover) {
+      --lc-surface: var(--accent);
+      --lc-card-shadow: var(--lc-shadow);
+      transition-duration: 0s;
+    }
+
+    @variant motion-safe {
+      &:is([data-hovered], :hover) { translate: 0 calc(var(--spacing) * -0.5); }
+
+      &:hover::before {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        block-size: calc(var(--spacing) * 1);
+      }
+    }
+  }
+
+  .lc-card--padding-sm { --spacing-inset: --theme(--spacing-content inline); }
+  .lc-card--padding-lg { --spacing-inset: calc(var(--spacing) * 6); }
+
+  .lc-card--padding-none {
+    gap: 0;
+    padding: 0;
+    overflow: clip;
+    border: 0;
+
+    /* Its content runs to the edge, so the border that outlines a card returns only where fills go. */
+    @media (forced-colors: active) { border: thin solid transparent; }
+  }
+
+  /* An invalid control or a destructive alert tints the card's edge, and so does a danger card.
+     A closed menu or popover inside the card is not the card's own content. */
+  .lc-card--destructive,
+  .lc-card:has(:is([aria-invalid="true"], .lc-alert--destructive):not([data-slot="menu"] *, [data-slot="popover"] *)) {
+    --lc-card-edge: color-mix(in oklab, var(--destructive) 30%, var(--border));
+    --lc-card-edge-width: max(var(--lc-hairline), calc(var(--spacing) * 0.25));
+  }
+
+}

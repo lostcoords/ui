@@ -1,0 +1,95 @@
+/* lc_icon_button: a round or square control that is only an icon. Its colours and variants are the
+   button's, in button.css, where ghost is its default. */
+@layer components.lc {
+  .lc-icon-button {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--spacing-control-md);
+    block-size: var(--spacing-control-md);
+    padding: 0;
+    border-radius: var(--lc-button-radius, --theme(--radius-pill inline));
+    transition-property: background-color, color, transform;
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
+
+    @apply lc-press;
+
+    /* The icon keeps about the same share of the button at every size; icon_size: picks another tier. */
+    & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
+  }
+
+  .lc-icon-button--sm {
+    inline-size: var(--spacing-control-sm);
+    block-size: var(--spacing-control-sm);
+
+    & svg { inline-size: var(--spacing-icon); block-size: var(--spacing-icon); }
+  }
+
+  .lc-icon-button--lg {
+    inline-size: var(--spacing-control-lg);
+    block-size: var(--spacing-control-lg);
+
+    & svg { inline-size: --spacing(6); block-size: --spacing(6); }
+  }
+
+  .lc-icon-button--icon-sm svg { inline-size: var(--spacing-icon); block-size: var(--spacing-icon); }
+  .lc-icon-button--icon-md svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
+  .lc-icon-button--icon-lg svg { inline-size: --spacing(6); block-size: --spacing(6); }
+
+  .lc-icon-button--square { border-radius: var(--lc-button-radius, --theme(--radius-xl inline)); }
+
+  /* count: a number on the top corner at the end, cut out of the surface it sits on. It is for the
+     eye, drawn from data-count so the button holds no text its name leaves out: the button's
+     description says it. */
+  .lc-icon-button > [data-slot="icon-button-count"] {
+    position: absolute;
+    inset-block-start: calc(var(--spacing) * -0.5);
+    inset-inline-end: calc(var(--spacing) * -0.5);
+    display: grid;
+    place-items: center;
+    min-inline-size: --spacing(5);
+    block-size: --spacing(5);
+    padding-inline: var(--spacing);
+    border-radius: --theme(--radius-pill inline);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 0 0 calc(var(--spacing) * 0.5) var(--lc-surface, var(--background));
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+
+    @apply text-caption;
+
+    @media (forced-colors: active) { border: thin solid CanvasText; }
+
+    &::before { content: attr(data-count); }
+  }
+
+  /* A glass icon button is the floating action button: it lifts off the page with the large shadow.
+     The app positions it. */
+  .lc-icon-button--glass {
+    --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
+
+    border-radius: --theme(--radius-pill inline);
+  }
+
+  /* A row action that stays out of the way until it is hovered, focused or open: its icon grows then. */
+  .lc-icon-button--quiet {
+    &:is(:focus-visible, [aria-expanded="true"]) { color: var(--foreground); }
+
+    @variant motion-safe {
+      & svg {
+        transition: scale var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
+      }
+
+      &:is(:focus-visible, [aria-expanded="true"]) svg { scale: 1.25; }
+
+      @variant lc-enabled {
+        &:hover svg { scale: 1.25; }
+      }
+    }
+  }
+}

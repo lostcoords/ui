@@ -1,0 +1,376 @@
+/* lc_input, lc_textarea and lc_select: the kit's text fields. --lc-field-edge is the edge a field
+   rests with (none by default; an app that wants a stronger one sets it, such as var(--input)) and
+   --lc-field-font-size its text, 1rem by default so iOS doesn't zoom in on focus, apart from the
+   control's height, which size: sets. Their fill marks them, not an outline: on a card or list (which set --lc-tile-bg) the tiles' fill, so a field and a choice tile
+   in one card match, and elsewhere --lc-field-fill, a wash of the ink that shows on the page, in a
+   dialog and on a sheet. The --input edge comes back on hover; an invalid field keeps a red one. An
+   input with an icon, leading: or trailing: is a span (lc-input-group) that draws the field around
+   a bare input. */
+@layer components.lc {
+  /* A :plain input is left out of the field's rules altogether; it has its own below. */
+  .lc-input:where(:not(.lc-input--plain)), .lc-input-group, .lc-textarea, .lc-select select, .lc-select-group select {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding-inline: --spacing(3);
+    border: thin solid var(--lc-field-edge, transparent);
+    border-radius: --theme(--radius-xl inline);
+    background: var(--lc-tile-bg, var(--lc-field-fill));
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--lc-field-font-size, 1rem);
+    line-height: 1.5;
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
+
+    &::placeholder { color: var(--muted-foreground); }
+  }
+
+  .lc-input:where(:not(.lc-input--plain)), .lc-textarea, .lc-select select, .lc-select-group select {
+    &[aria-invalid="true"] {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
+    }
+
+    /* Read-only text can be selected and copied but not edited: the disabled fill with normal ink. */
+    &[readonly] {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      cursor: default;
+    }
+  }
+
+  /* The states with no attribute of their own, once per kind of field: nested under the list above
+     they would be an :is() list, which Chromium tries on every element. Each selector weighs a class
+     and an element, as the list did, so the filled variants below still lose to them. */
+  input.lc-input:where(:not(.lc-input--plain)) {
+    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+
+    @variant lc-disabled {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
+       and says it was filled with a tint. */
+    &:autofill {
+      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
+      -webkit-text-fill-color: var(--foreground);
+    }
+  }
+
+  textarea.lc-textarea {
+    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+
+    @variant lc-disabled {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
+       and says it was filled with a tint. */
+    &:autofill {
+      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
+      -webkit-text-fill-color: var(--foreground);
+    }
+  }
+
+  :is(.lc-select, .lc-select-group) select {
+    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+
+    @variant lc-disabled {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+
+    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
+       and says it was filled with a tint. */
+    &:autofill {
+      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
+      -webkit-text-fill-color: var(--foreground);
+    }
+  }
+
+  /* The group is the field; its input is text and nothing else, and the group shows the input's
+     states. An adornment lets a click through unless it is a control itself. */
+  .lc-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    cursor: text;
+
+    & [data-slot="input"] {
+      flex: 1;
+      align-self: stretch;
+      min-inline-size: 0;
+      padding: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+
+      &::placeholder { color: var(--muted-foreground); }
+      &:autofill { -webkit-text-fill-color: var(--foreground); }
+    }
+
+    & [data-slot="input-leading"], & [data-slot="input-trailing"] {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      color: var(--muted-foreground);
+      pointer-events: none;
+
+      & a, & button, & input, & select, & label { pointer-events: auto; }
+      & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }
+    }
+
+    &:has([data-slot="input"]:focus-visible) { @apply lc-focus-ring; }
+    &:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"], [readonly])) { border-color: var(--input); }
+
+    &:has([aria-invalid="true"]) {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
+    }
+
+    &:has([data-slot="input"][readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill))); }
+
+    &:has([data-slot="input"]:disabled) {
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      color: color-mix(in oklab, var(--foreground) 38%, transparent);
+      cursor: not-allowed;
+    }
+  }
+
+  .lc-input:where(:not(.lc-input--plain)), .lc-input-group, .lc-select select { block-size: var(--spacing-control-md); }
+  .lc-input--sm, .lc-input-group--sm, .lc-select--sm select { block-size: var(--spacing-control-sm); }
+  .lc-input--lg, .lc-input-group--lg, .lc-select--lg select { block-size: var(--spacing-control-lg); }
+
+  /* The filled pill: a search field inside a picker or a sheet. It takes the tile fill, so it shows
+     on a card too. */
+  .lc-input--filled, .lc-input-group--filled {
+    border-color: transparent;
+    border-radius: --theme(--radius-pill inline);
+    background: var(--lc-tile-bg, var(--muted));
+  }
+
+  .lc-input--filled {
+    @variant lc-enabled {
+      &:hover:not([aria-invalid="true"]) {
+        border-color: transparent;
+        background: var(--accent);
+      }
+    }
+  }
+
+  .lc-input-group--filled {
+    padding-inline-end: --spacing(4);
+
+    @variant lc-enabled {
+      &:hover:not([aria-invalid="true"]) {
+        border-color: transparent;
+        background: var(--accent);
+      }
+    }
+  }
+
+  .lc-input-group:has([data-slot="input-leading"]) { padding-inline-start: --spacing(3.5); }
+  .lc-input-group--filled:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: transparent; background: var(--accent); }
+
+  /* Text and nothing else, for a control in a row that draws the focus ring itself. */
+  .lc-input--plain {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--spacing-control-sm);
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--lc-field-font-size, 1rem);
+    line-height: 1.5;
+
+    &::placeholder { color: var(--muted-foreground); }
+    &[aria-invalid="true"]::placeholder { color: var(--destructive); }
+  }
+
+  /* A :plain field on a touch screen is a 44px target that doesn't make its row taller. */
+  @media (pointer: coarse) {
+    .lc-input--plain {
+      min-block-size: var(--spacing-target);
+      margin-block: calc((var(--spacing-control-sm) - var(--spacing-target)) / 2);
+    }
+  }
+
+  /* Native date and time fields. The browser writes the value in the person's own regional format
+     (Chrome and Safari the system's, Firefox its own language's), whatever the page's lang, and
+     opens its own calendar; the kit lines the text up with the other fields, keeps WebKit's value
+     box and the picker indicator inside the field, draws the indicator in the muted ink (it
+     follows color-scheme, so it shows in dark mode) and marks a value outside min: and max: once
+     the person has changed it. */
+  .lc-input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+    appearance: none;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &::-webkit-date-and-time-value {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-align: start;
+      text-overflow: ellipsis;
+    }
+
+    &::-webkit-datetime-edit, &::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+
+    &::-webkit-calendar-picker-indicator {
+      flex: 0 0 auto;
+      margin-inline-start: --spacing(1);
+      padding: 0;
+      border-radius: --theme(--radius-sm inline);
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity var(--lc-duration-hover-out) var(--lc-ease-standard);
+    }
+
+    &::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+    /* WebKit focuses a part of the field (the month, the day) and never matches :focus-visible on
+       the field itself; a text field shows its ring on any focus, so this one does too. */
+    &:focus:not([data-lc-focus-quiet]) {
+      @apply lc-focus-ring;
+
+      @media (forced-colors: active) { outline-color: Highlight; }
+    }
+
+    &:user-invalid:not([aria-invalid="false"]) {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
+    }
+  }
+
+  /* lc_input(format:): the value written out in the page's locale, under the field. */
+  .lc-input-format {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-tight inline);
+    min-inline-size: 0;
+
+    & > [data-slot="input-format-output"] {
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+
+      @apply text-caption;
+
+      &:empty { display: none; }
+    }
+  }
+
+  /* char_count: the number of characters the field holds, under it at its end. It keeps its line
+     until the controller writes it, so the field doesn't jump. */
+  .lc-char-count {
+    display: flex;
+    flex-direction: column;
+    gap: --theme(--spacing-tight inline);
+    min-inline-size: 0;
+
+    & > [data-slot="char-count-output"] {
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+
+      @apply text-caption;
+
+      &:empty::before { content: "\200b"; }
+    }
+  }
+
+  /* A one-time code (type: :otp): centred, in even digits, spaced so each reads alone. */
+  .lc-input--otp, .lc-input-group--otp [data-slot="input"] {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3em;
+    text-align: center;
+  }
+
+  .lc-textarea {
+    min-block-size: --spacing(28);
+    padding-block: --spacing(2);
+    resize: vertical;
+  }
+
+  /* The field grows with its text where the browser can size it by content. */
+  @supports (field-sizing: content) {
+    .lc-textarea--autogrow {
+      field-sizing: content;
+      resize: none;
+    }
+  }
+
+  /* The span draws the chevron in the field's own ink, so it follows the theme and the direction.
+     The chevron is the flex item after the select, pulled back over the select's end padding, so
+     it stays on the select when a caller's class makes the select narrower than the span. */
+  .lc-select {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    & select {
+      appearance: none;
+      padding-inline-end: --spacing(10);
+      cursor: pointer;
+    }
+
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: --spacing(5);
+      block-size: --spacing(5);
+      margin-inline: --spacing(-8) --spacing(3);
+      background: var(--muted-foreground);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+      pointer-events: none;
+
+      @media (forced-colors: active) { background: CanvasText; }
+    }
+
+    &:has(select:disabled)::after { opacity: 0.5; }
+  }
+
+  /* A multiple or sized select is a list: as tall as its options, with no chevron. */
+  .lc-select--list {
+    & select {
+      block-size: auto;
+      padding: --spacing(1);
+    }
+
+    &::after { content: none; }
+  }
+
+  /* Rails' date and time selects: a row of selects, each with the browser's own arrow. */
+  .lc-select-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+
+    & select {
+      inline-size: auto;
+      block-size: var(--spacing-control-md);
+      cursor: pointer;
+    }
+  }
+}

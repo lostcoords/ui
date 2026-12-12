@@ -1,0 +1,164 @@
+/* lc_picker_panel: a search field over tabs over a scrolling body of options. A modal <dialog>:
+   a sheet on phones (sheet.css), and from sm up a panel beside its trigger, where place() puts
+   it, over a backdrop that shows the page as it is. Its height is set, not fitted: the options
+   arrive after it opens, and a panel that grew would jump. */
+@layer components.lc {
+  .lc-picker-panel {
+    --lc-picker-panel-width: 22rem;
+
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    color: var(--popover-foreground);
+
+    &[open] { display: flex; }
+
+    /* exception: the frame is a dialog's, which is a sheet below sm; what is inside it asks nothing
+       of the viewport. */
+    @variant sm {
+      --_lc-picker-panel-from: translateY(calc(var(--spacing) * -1)) scale(0.98);
+
+      inline-size: min(var(--lc-picker-panel-width), calc(100vw - --spacing(8)));
+      block-size: min(28rem, calc(100dvh - --spacing(24)));
+      margin: auto;
+      border-radius: --theme(--radius-3xl inline);
+      opacity: 0;
+      transform: var(--_lc-picker-panel-from);
+      transform-origin: top;
+      transition:
+        opacity var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+        transform var(--lc-duration-modal-out) var(--lc-ease-accelerate),
+        display var(--lc-duration-modal-out) allow-discrete,
+        overlay var(--lc-duration-modal-out) allow-discrete;
+
+      /* Beside its trigger once place() has put it there; in the middle of the screen until then. */
+      &[data-placed] {
+        inset: auto;
+        margin: 0;
+      }
+
+      &[data-placed="top"] {
+        --_lc-picker-panel-from: translateY(var(--spacing)) scale(0.98);
+
+        transform-origin: bottom;
+      }
+
+      &[open]:not([data-closing]) {
+        opacity: 1;
+        transform: none;
+        transition-duration: var(--lc-duration-modal-in);
+        transition-timing-function: var(--lc-ease-decelerate);
+
+        @starting-style {
+          opacity: 0;
+          transform: var(--_lc-picker-panel-from);
+        }
+      }
+
+      &::backdrop { background: transparent; }
+
+      /* The panel still fades; it no longer moves or grows. */
+      @variant motion-reduce { --_lc-picker-panel-from: none; }
+    }
+
+    & > [data-slot="picker-panel-search"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      padding: --spacing(3) --spacing(3) --spacing(2);
+    }
+
+    & > [data-slot="picker-panel-tabs"] {
+      flex-shrink: 0;
+      padding: 0 --spacing(3) --spacing(2);
+    }
+
+    /* Options fade out at the edges they scroll under. */
+    & > [data-slot="picker-panel-body"] {
+      position: relative;
+      flex: 1;
+      min-block-size: 0;
+      padding: 0 --spacing(3) --spacing(3);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      mask-image: linear-gradient(to bottom, transparent, black --spacing(2), black calc(100% - --spacing(5)), transparent);
+
+      @variant motion-safe { scroll-behavior: smooth; }
+    }
+
+    & > [data-slot="picker-panel-footer"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      min-block-size: --spacing(11);
+      padding: --spacing(1.5) --spacing(4);
+
+      @apply lc-hairline-t;
+    }
+
+    /* A search hides the tabs: its results are one list. */
+    &[data-searching] > [data-slot="picker-panel-tabs"] { display: none; }
+  }
+
+  .lc-picker-panel--lg { --lc-picker-panel-width: 28rem; }
+
+  /* An option in a picker's list (role="option"): your layout inside, the kit's states around it.
+     It hovers and takes focus in --accent and is filled while aria-selected. */
+  .lc-picker-option {
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    inline-size: 100%;
+    min-block-size: var(--spacing-control-sm);
+    padding: --spacing(2);
+
+    @media (pointer: coarse) { min-block-size: var(--spacing-target); }
+    border: 0;
+
+    /* Concentric with the panel's 32px corner less the 12px its body is padded. */
+    border-radius: --theme(--radius-2xl inline);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    text-align: start;
+    cursor: pointer;
+    @apply lc-row-press;
+
+    /* An option left goes dark as the next one lights. */
+    transition: none;
+
+    &:is(:hover, :active, :focus-visible) { color: var(--foreground); }
+    &:focus-visible { background: var(--accent); @apply lc-focus-ring-inset; }
+
+    &[aria-selected="true"] {
+      color: var(--foreground);
+
+      @apply bg-primary-soft lc-selected-fill;
+    }
+  }
+}
+
+@layer components.lc-context {
+  /* exception: the panel is a sheet below sm, as sheet.css makes it. */
+  @variant max-sm {
+    .lc-picker-panel.lc-sheet {
+      block-size: min(calc(var(--_lc-sheet-floor, 100svh) * 0.72), 34rem);
+      overflow: hidden;
+    }
+  }
+
+  /* A catalog picker's loading, error and empty notes, in place of its results. */
+  [data-slot="picker-panel-loading"]:not([hidden]),
+  [data-slot="picker-panel-error"]:not([hidden]),
+  [data-slot="picker-panel-empty"]:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    padding: --spacing(8) --spacing(4);
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+}

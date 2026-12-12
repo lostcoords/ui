@@ -1,0 +1,39 @@
+/* lc_icon_badge: a tile around an icon or an emoji. --lc-icon-badge-size sets its size, from the
+   helper's size: or from a host; the glyph is half of it, or --lc-icon-badge-font-size. */
+@layer components.lc {
+  .lc-icon-badge {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--lc-icon-badge-size, --spacing(10));
+    block-size: var(--lc-icon-badge-size, --spacing(10));
+    border: thin solid transparent;
+    border-radius: --theme(--radius-2xl inline);
+    background: var(--lc-tile-bg, var(--muted));
+    color: var(--foreground);
+    font-size: var(--lc-icon-badge-font-size, calc(var(--lc-icon-badge-size, --spacing(10)) * 0.5));
+    line-height: 1;
+
+    & svg { inline-size: 1em; block-size: 1em; }
+  }
+
+  .lc-icon-badge--sm { --lc-icon-badge-size: --spacing(6.5); }
+  .lc-icon-badge--lg { --lc-icon-badge-size: --spacing(12); }
+  .lc-icon-badge--xl { --lc-icon-badge-size: --spacing(14); }
+  .lc-icon-badge--round { border-radius: --theme(--radius-pill inline); }
+
+  /* No tile: the glyph is the badge. It is as tall as the glyph (1lh at line-height 1), not the
+     tile it replaces, so in a row of text it doesn't make the row taller. */
+  .lc-icon-badge--plain {
+    block-size: 1lh;
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--lc-icon-badge-font-size, calc(var(--lc-icon-badge-size, --spacing(10)) * 0.875));
+  }
+
+  /* The soft fills are mixed from the tone and the page (theme.css), so they follow a scoped tone. */
+  .lc-icon-badge--primary { @apply bg-primary-soft text-primary-soft-foreground; }
+  .lc-icon-badge--success { @apply bg-success-soft text-success; }
+  .lc-icon-badge--warning { @apply bg-warning-soft text-warning; }
+  .lc-icon-badge--destructive { @apply bg-destructive-soft text-destructive; }
+}

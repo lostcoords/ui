@@ -1,0 +1,97 @@
+/* lc_toc: an "On this page" list along a rule. A bar on the rule slides to the section the reader
+   has scrolled to. */
+@layer components.lc {
+  .lc-toc {
+    position: relative;
+
+    & > ul {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @apply lc-hairline-s;
+    }
+
+    & [data-slot="toc-link"] {
+      position: relative;
+      display: block;
+      padding: --theme(--spacing-tight inline);
+      padding-inline-start: --theme(--spacing-content inline);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: none;
+
+      @apply text-small;
+
+      &[data-indent] { padding-inline-start: calc(--theme(--spacing-content inline) * 2); }
+      &:hover { color: var(--foreground); }
+
+      &[aria-current="location"] {
+        color: var(--foreground);
+        font-weight: 500;
+      }
+    }
+
+    /* orientation: :horizontal: one row of links over a rule, as section tabs. The row scrolls
+       sideways inside the nav (a scroller clips, so the focus ring is drawn inside), and the
+       indicator is an underline that scrolls with it. */
+    &.lc-toc--horizontal {
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      @apply lc-hairline-b;
+
+      & > ul {
+        flex-direction: row;
+        inline-size: max-content;
+        min-inline-size: 100%;
+        --_lc-hairline-start: 0 0 transparent;
+      }
+
+      & [data-slot="toc-link"] {
+        flex-shrink: 0;
+        padding: --theme(--spacing-content inline);
+        white-space: nowrap;
+
+        /* The weight stays, so a link keeps the width the underline was measured at. */
+        &[aria-current="location"] { font-weight: inherit; }
+        &:focus-visible { @apply lc-focus-ring-inset; }
+      }
+
+      & > [data-slot="toc-indicator"] {
+        inset-block: auto 0;
+        inset-inline-start: 0;
+        inline-size: 0;
+        block-size: var(--spacing);
+
+        /* exception: inline-size takes the current link's width, as the vertical bar's block-size
+           takes its height; the indicator is an absolute box with no children. */
+        transition: translate var(--lc-duration-row) var(--lc-ease-standard), inline-size var(--lc-duration-row) var(--lc-ease-standard), opacity var(--lc-duration-row) var(--lc-ease-standard);
+
+        @variant motion-reduce { transition: none; }
+      }
+    }
+
+    & > [data-slot="toc-indicator"] {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: calc(var(--spacing) * -0.25);
+      inline-size: calc(var(--spacing) * 0.5);
+      block-size: 0;
+      border-radius: --theme(--radius-pill inline);
+      background: var(--primary);
+      opacity: 0;
+      pointer-events: none;
+
+      /* exception: block-size takes the current link's height; the indicator is an absolute box with no
+         children, so a frame lays out little beyond it. */
+      transition: translate var(--lc-duration-row) var(--lc-ease-standard), block-size var(--lc-duration-row) var(--lc-ease-standard), opacity var(--lc-duration-row) var(--lc-ease-standard);
+
+      @apply lc-selected-mark;
+
+      @variant motion-reduce { transition: none; }
+    }
+  }
+}

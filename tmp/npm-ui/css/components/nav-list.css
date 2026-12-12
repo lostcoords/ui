@@ -1,0 +1,367 @@
+/* lc_nav_list: links to the pages of a section. The current link is marked by a fill (or, with
+   --underline, a bar under it) and its text in the primary colour, never an edge. Where anchor
+   positioning works, one indicator tied to the current link carries that mark and slides to
+   whichever link becomes current; elsewhere the current link paints its own. --lc-nav-indicator
+   colours the mark. */
+
+/* A phone's dock: fixed at the bottom, equal cells in a glass pill, each icon over its label. Cells share the
+   width (minmax(0, 1fr)), so the dock always fits: a label too long for its cell wraps between
+   words, hyphenates a word that can't fit, keeps Japanese words whole and never truncates. Written
+   once here and applied below each breakpoint. */
+@utility lc-nav-dock {
+  /* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
+
+  /* The dock's place: fixed at the bottom, inside the dock's edges, and short of an lc_dock's
+     button when one is on the page. lc_dock's own nav sits in its row instead (dock.css). */
+  position: fixed;
+  inset-block-end: var(--lc-dock-bottom);
+  inset-inline: var(--lc-dock-edge);
+  z-index: var(--z-index-sticky);
+  isolation: isolate;
+  overflow: visible;
+  border-radius: --theme(--radius-pill inline);
+  mask-image: none;
+
+  /* Room for an lc_dock's button while an lc_dock is on the page, shown or not (html[data-lc-dock],
+     helpers/dock_room), so the tabs keep one width as the button comes and goes. */
+  :root[data-lc-dock~="button"] &:not(.lc-dock > *) {
+    inset-inline-end: calc(var(--lc-dock-edge) + var(--lc-dock-size) + --spacing(3));
+  }
+
+  /* The on-screen keyboard is open (helpers/keyboard): nothing floats over the field. */
+  :root[data-lc-keyboard-open] & { display: none; }
+
+  /* The glass is a layer behind the links, not the nav itself: the nav carries the indicator. */
+  & > [data-slot="nav-list-glass"] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  & > ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: calc(var(--spacing) * 0.5);
+    inline-size: auto;
+    padding: --theme(--spacing-tight inline);
+  }
+
+  /* The links are the grid's items, so a wrapped label grows every cell, and a hidden link leaves
+     no cell. */
+  & [data-slot="nav-list-item"] { display: contents; }
+
+  & [data-slot="nav-list-link"] {
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(var(--spacing) * 0.5);
+    min-block-size: --spacing(14);
+    padding: 0;
+    border-radius: --theme(--radius-pill inline);
+    corner-shape: round;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+    hyphens: auto;
+    overflow-wrap: break-word;
+
+    @apply text-caption;
+
+    /* After the role, whose own weight is lighter. */
+    font-weight: 600;
+
+    &:lang(ja) { word-break: keep-all; }
+    &:hover { background: transparent; }
+    &:focus-visible { @apply lc-focus-ring; }
+    & > span { max-inline-size: 100%; }
+
+    & svg {
+      inline-size: --spacing(6);
+      block-size: --spacing(6);
+    }
+
+  }
+
+  & > [data-slot="nav-list-indicator"] {
+    border-radius: --theme(--radius-pill inline);
+    corner-shape: round;
+    background: var(--lc-nav-dock-indicator, var(--lc-nav-indicator, var(--accent)));
+  }
+  /* stylelint-enable no-invalid-position-declaration */
+}
+
+@property --_lc-nav-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_lc-nav-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes lc-nav-fade-start {
+  to { --_lc-nav-fade-start: 2rem; }
+}
+
+@keyframes lc-nav-fade-end {
+  from { --_lc-nav-fade-end: 2rem; }
+}
+
+@layer components.lc {
+  .lc-nav-list {
+    /* The current link's ink: on --accent, a mid-tone brand primary is pulled a little toward the
+       text to keep 4.5:1 in light mode; dark mode's --accent leaves it room. */
+    --_lc-nav-current-ink: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+
+    position: relative;
+    min-inline-size: 0;
+
+    @variant dark { --_lc-nav-current-ink: var(--primary); }
+
+    /* A docked list's glass shows only while it is the dock. */
+    & > [data-slot="nav-list-glass"] { display: none; }
+
+    & ul {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 0.25);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-slot="nav-list-link"] {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+      min-inline-size: 0;
+      min-block-size: var(--spacing-control-md);
+      padding: --spacing(1.5) --spacing(3);
+
+      @media (pointer: coarse) { min-block-size: var(--spacing-target); }
+      border-radius: --theme(--radius-xl inline);
+      color: var(--muted-foreground);
+      text-decoration: none;
+
+      /* The current link changes at once: the one left goes dark as the next lights. */
+      transition: none;
+
+      @apply text-label;
+
+      & svg {
+        flex-shrink: 0;
+        inline-size: var(--spacing-icon-lg);
+        block-size: var(--spacing-icon-lg);
+      }
+
+      &:hover {
+        background: var(--accent);
+        color: var(--foreground);
+      }
+
+      &[aria-current="page"] {
+        background: var(--lc-nav-indicator, var(--accent));
+        color: var(--_lc-nav-current-ink);
+        font-weight: 600;
+
+        /* Forced-colors mode drops the fill, so the current link is underlined. */
+        @media (forced-colors: active) { text-decoration: underline; }
+      }
+    }
+
+    & [data-slot="nav-list-count"] {
+      color: var(--muted-foreground);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* One mark for the whole list, under the links (anchor positioning, below). */
+    & > [data-slot="nav-list-indicator"] {
+      display: none;
+      position: absolute;
+      border-radius: --theme(--radius-xl inline);
+      background: var(--lc-nav-indicator, var(--accent));
+      pointer-events: none;
+
+      /* exception: inset follows the current link through anchor positioning; the indicator is an
+         absolute box with no children, so a frame lays out little beyond it. */
+      @variant motion-safe { transition: inset var(--lc-duration-row) var(--lc-ease-standard); }
+    }
+
+    /* Squircles, except in a dock, whose links are pills. */
+    @supports (corner-shape: squircle) {
+      & [data-slot="nav-list-link"], & [data-slot="nav-list-indicator"] {
+        --_lc-squircle: 1.333;
+
+        corner-shape: squircle;
+      }
+    }
+
+    & [data-slot="nav-list-group"] {
+      display: flex;
+      flex-direction: column;
+      gap: --theme(--spacing-tight inline);
+
+      &:not(:first-child) { padding-block-start: --theme(--spacing-section inline); }
+    }
+
+    & [data-slot="nav-list-group-title"] {
+      padding: 0 --spacing(3) --theme(--spacing-tight inline);
+      color: var(--foreground);
+
+      @apply text-caption;
+
+      /* After the role, whose own weight is lighter. */
+      font-weight: 600;
+    }
+  }
+
+  /* One line of links. A row too long for its place scrolls sideways and fades at whichever edge
+     has more to show (lc-nav marks the edges); a scroller clips, so the focus ring is drawn inside. */
+  .lc-nav-list--horizontal {
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);
+
+    /* The fades follow the row's own scroll: the start one grows over its first 2rem and the end
+       one shrinks over its last. A row that doesn't scroll has no timeline, so no fade. */
+    @supports (animation-timeline: scroll()) {
+      animation: lc-nav-fade-start linear both, lc-nav-fade-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range: 0 2rem, calc(100% - 2rem) 100%;
+    }
+
+    &:dir(rtl) {
+      mask-image: linear-gradient(to left, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);
+    }
+
+    & > ul {
+      flex-direction: row;
+      align-items: center;
+      gap: --theme(--spacing-tight inline);
+      inline-size: max-content;
+      min-inline-size: 100%;
+    }
+
+    & [data-slot="nav-list-link"] {
+      flex-shrink: 0;
+      justify-content: center;
+      white-space: nowrap;
+
+      &:focus-visible { @apply lc-focus-ring-inset; }
+    }
+  }
+
+  /* A row of tabs over a rule, each a link to its own page. */
+  .lc-nav-list--underline {
+    @apply lc-hairline-b;
+
+    & > ul { gap: 0; }
+
+    & [data-slot="nav-list-link"] {
+      gap: --theme(--spacing-tight inline);
+      padding: --theme(--spacing-content inline);
+      border-radius: 0;
+
+      @apply text-small;
+
+      &[aria-current="page"] { background: transparent; }
+
+      &[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        inset-inline: --theme(--spacing-content inline);
+        inset-block-end: 0;
+        block-size: var(--spacing);
+        border-radius: --theme(--radius-pill inline);
+        background: var(--lc-nav-indicator, var(--primary));
+      }
+    }
+
+    & > [data-slot="nav-list-indicator"] {
+      border-radius: 0;
+      background: transparent;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: --theme(--spacing-content inline);
+        inset-block-end: 0;
+        block-size: var(--spacing);
+        border-radius: --theme(--radius-pill inline);
+        background: var(--lc-nav-indicator, var(--primary));
+      }
+    }
+
+
+    /* Forced-colors mode drops backgrounds, so the bar is drawn in the highlight colour. */
+    @media (forced-colors: active) {
+      & [data-slot="nav-list-link"][aria-current="page"] { text-decoration: none; }
+
+      & [data-slot="nav-list-link"][aria-current="page"]::after, & > [data-slot="nav-list-indicator"]::after { @apply lc-selected-mark; }
+    }
+  }
+
+  /* size: :sm, for a row that must fit a phone: the links give up their inline padding, and the
+     underline its inset, to the tight gap. */
+  .lc-nav-list--sm {
+    & [data-slot="nav-list-link"] { padding-inline: --theme(--spacing-tight inline); }
+
+    &.lc-nav-list--underline {
+      & [data-slot="nav-list-link"][aria-current="page"]::after, & > [data-slot="nav-list-indicator"]::after { inset-inline: --theme(--spacing-tight inline); }
+    }
+  }
+
+  /* equal: each link takes an equal share of the row, and a row too narrow for its links still
+     scrolls, as each share keeps its link's width. */
+  .lc-nav-list--equal {
+    & > ul > [data-slot="nav-list-item"] {
+      flex: 1 1 0;
+      min-inline-size: max-content;
+    }
+
+    & [data-slot="nav-list-link"] { inline-size: 100%; }
+  }
+
+  /* The indicator is tied to the current link and slides when another becomes current; the link
+     gives up its own mark to it. The list says it has a current link (data-lc-current, from
+     lc_nav_list and lc-nav), rather than a :has() that searched the list for it in every restyle;
+     a list without it leaves the current link its own mark. Named (transition_name:), a view
+     transition carries it from the last page's current link to this one's. */
+  @supports (anchor-name: --a) and (anchor-scope: all) {
+    .lc-nav-list {
+      anchor-scope: --_lc-nav-current;
+
+      & [data-slot="nav-list-link"][aria-current="page"] { anchor-name: --_lc-nav-current; }
+    }
+
+    /* :where() keeps each rule as specific as it was before the list said so. */
+    .lc-nav-list:where([data-lc-current]) [data-slot="nav-list-link"][aria-current="page"] {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .lc-nav-list[data-lc-current] > [data-slot="nav-list-indicator"] {
+      display: block;
+      position-anchor: --_lc-nav-current;
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    }
+
+    .lc-nav-list--underline:where([data-lc-current]) [data-slot="nav-list-link"][aria-current="page"]::after { content: none; }
+  }
+
+  .lc-nav-list--dock { @apply lc-nav-dock; }
+
+  /* exception: dock_until: names the breakpoint the nav list is a dock below. */
+  .lc-nav-list--dock-until-sm { @apply max-sm:lc-nav-dock; }
+  .lc-nav-list--dock-until-md { @apply max-md:lc-nav-dock; }
+  .lc-nav-list--dock-until-lg { @apply max-lg:lc-nav-dock; }
+}

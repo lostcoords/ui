@@ -1,0 +1,233 @@
+@layer components.lc {
+  /* The region is a popover="manual" element that lc-toast-region shows while it holds toasts;
+     these rules also undo the popover defaults, which would centre it. A mobile placement sets
+     every edge, so it fully replaces the desktop one. Only its toasts take the pointer. */
+  .lc-toast-region {
+    /* Clear of the app header (--lc-sticky-offset) and the dock (--lc-dock-room) while they are on
+       the page, and of the notch and the home indicator otherwise. */
+    --_lc-toast-top: calc(var(--lc-toast-offset-top, var(--lc-toast-offset)) + var(--lc-sticky-offset, env(safe-area-inset-top)));
+    --_lc-toast-bottom: calc(var(--lc-toast-offset-bottom, var(--lc-toast-offset)) + var(--lc-dock-room, env(safe-area-inset-bottom)));
+
+    /* Which way a stacked deck's older toasts peek out from behind the newest, and where the
+       column puts the newest: at the edge the region sits at. */
+    --_lc-toast-gap: --theme(--spacing-related inline);
+    --_lc-toast-dir: -1;
+    --_lc-toast-origin: bottom;
+    --_lc-toast-flow: column;
+    --_lc-toast-pull: calc(-1 * (var(--_lc-front-block) + var(--_lc-toast-gap)));
+    --_lc-toast-pull-start: 0;
+    --_lc-toast-pull-end: var(--_lc-toast-pull);
+
+    position: fixed;
+    inset-block: auto var(--_lc-toast-bottom);
+    inset-inline: auto var(--lc-toast-offset);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--_lc-toast-gap);
+    inline-size: fit-content;
+    max-inline-size: calc(100vw - var(--lc-toast-offset) * 2);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+    pointer-events: none;
+
+    &:popover-open { display: flex; }
+
+    &[data-placement^="top"] {
+      --_lc-toast-dir: 1;
+      --_lc-toast-origin: top;
+      --_lc-toast-flow: column-reverse;
+      --_lc-toast-pull-start: var(--_lc-toast-pull);
+      --_lc-toast-pull-end: 0;
+
+      inset-block: var(--_lc-toast-top) auto;
+    }
+
+    &[data-placement$="center"] {
+      inset-inline: var(--lc-toast-offset);
+      margin-inline: auto;
+      align-items: center;
+    }
+
+    /* exception: data-mobile-placement is the placement below sm. */
+    @variant max-sm {
+      &[data-mobile-placement^="top"] {
+        --_lc-toast-dir: 1;
+        --_lc-toast-origin: top;
+        --_lc-toast-flow: column-reverse;
+        --_lc-toast-pull-start: var(--_lc-toast-pull);
+        --_lc-toast-pull-end: 0;
+
+        inset-block: var(--_lc-toast-top) auto;
+      }
+
+      &[data-mobile-placement^="bottom"] {
+        --_lc-toast-dir: -1;
+        --_lc-toast-origin: bottom;
+        --_lc-toast-flow: column;
+        --_lc-toast-pull-start: 0;
+        --_lc-toast-pull-end: var(--_lc-toast-pull);
+
+        inset-block: auto var(--_lc-toast-bottom);
+      }
+
+      &[data-mobile-placement$="center"] {
+        inset-inline: var(--lc-toast-offset);
+        margin-inline: auto;
+        align-items: center;
+      }
+
+      &[data-mobile-placement$="end"] {
+        inset-inline: auto var(--lc-toast-offset);
+        margin-inline: 0;
+        align-items: flex-end;
+      }
+    }
+  }
+
+  /* In an open modal dialog (the region moves inside it) the toasts sit at the dialog's top edge, at
+     either placement, so a footer's Save and Cancel stay clear; a stack peeks downward from there. */
+  dialog > .lc-toast-region:is([data-placement], [data-mobile-placement]) {
+    --_lc-toast-dir: 1;
+    --_lc-toast-origin: top;
+    --_lc-toast-flow: column-reverse;
+    --_lc-toast-pull-start: var(--_lc-toast-pull);
+    --_lc-toast-pull-end: 0;
+
+    inset-block: calc(var(--lc-toast-offset-top, var(--lc-toast-offset)) + env(safe-area-inset-top)) auto;
+  }
+
+  /* lc_toast: glass (its shape and elevation are its own) with its tone's icon, the message, then an action and a close button. */
+  .lc-toast {
+    --lc-glass-shadow: var(--lc-glass-rim), var(--lc-toast-shadow, var(--lc-shadow-lg));
+
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    max-inline-size: 100%;
+    padding: --theme(--spacing-heading inline) --theme(--spacing-content inline);
+    border-radius: var(--lc-toast-radius, 1.375rem);
+    color: var(--lc-toast-ink, var(--foreground));
+    pointer-events: auto;
+    transition: opacity var(--lc-duration-enter-sm) var(--lc-ease-decelerate), translate var(--lc-duration-enter-sm) var(--lc-ease-decelerate), scale var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
+
+    @apply text-label;
+
+    /* After the role, whose own weight is lighter. */
+    font-weight: 600;
+
+    /* It rises from the region's edge as it arrives. */
+    @starting-style {
+      opacity: 0;
+      translate: 0 --spacing(2);
+    }
+
+    &[data-leaving] {
+      opacity: 0;
+      transition-duration: var(--lc-duration-exit-sm);
+      transition-timing-function: var(--lc-ease-accelerate);
+    }
+
+    /* It fades in place, without the rise. */
+    @variant motion-reduce { transition-property: opacity; }
+
+    & > [data-slot="alert-icon"] {
+      flex-shrink: 0;
+      inline-size: --spacing(5);
+      block-size: --spacing(5);
+      color: var(--muted-foreground);
+    }
+
+    & > [data-slot="toast-message"] {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+
+    & > [data-slot="toast-action"] { flex-shrink: 0; }
+
+    & > [data-slot="toast-close"] {
+      flex-shrink: 0;
+      margin-block: --spacing(-1);
+      margin-inline-end: --spacing(-2);
+      color: inherit;
+    }
+  }
+
+  .lc-toast-region[data-placement^="top"] > .lc-toast { @starting-style { translate: 0 --spacing(-2); } }
+
+  .lc-toast--primary > [data-slot="alert-icon"] { color: var(--primary); }
+  .lc-toast--success > [data-slot="alert-icon"] { color: var(--success); }
+  .lc-toast--warning > [data-slot="alert-icon"] { color: var(--warning); }
+  .lc-toast--destructive > [data-slot="alert-icon"] { color: var(--destructive); }
+
+  /* variant: :inverted is smoked glass, the polarity of a tooltip: the same blur as every glass
+     (the toast's glass, its fill, rim and edge swapped below), dark over a light page and a raised
+     light step of the palette over a dark one. The region's --lc-toast-* variables retune it; they reach every
+     toast it shows, the request toasts too. Over a white page the dark fill still blends to
+     about #404040 and over a black one the light step to about #b0b0b0, and the ink keeps 4.5:1
+     there, the icons 3:1 (test/toast_contrast_test.rb holds both). The toast's own roles are
+     remapped inside it, so its icon, its buttons and its close button follow without a rule each. */
+  .lc-toast-region[data-variant="inverted"] > .lc-toast {
+    --lc-glass-fill: var(--lc-toast-fill);
+    --lc-glass-solid: var(--lc-toast-solid);
+    --lc-glass-edge: var(--lc-toast-edge);
+    --lc-glass-rim: var(--lc-toast-rim);
+    --primary: var(--lc-toast-primary);
+    --success: var(--lc-toast-success);
+    --warning: var(--lc-toast-warning);
+    --destructive: var(--lc-toast-destructive);
+    --muted-foreground: var(--lc-toast-close-ink);
+    --secondary: var(--lc-toast-action-fill);
+    --secondary-foreground: var(--lc-toast-ink);
+    --accent: var(--lc-toast-action-fill);
+
+    padding-block: --spacing(2.5);
+    padding-inline: --spacing(4) --spacing(2.5);
+  }
+
+  /* stack: with more than one toast the older ones sit behind the newest, each step back
+     --_lc-toast-dir 12px towards the far side of the region and 5% smaller; the third is gone and
+     the older ones show only their edge. The controller numbers them (--_lc-depth, 0 at the front),
+     sizes them to the front toast and sets data-lc-toast-count while there are two or more; the deck fans out to the column
+     while data-lc-toast-open is on, so the region's gap holds the pointer between toasts. */
+  .lc-toast-region[data-stack] {
+    flex-direction: var(--_lc-toast-flow);
+
+    &[data-lc-toast-count] { pointer-events: auto; }
+
+    &:not([data-lc-toast-open]) > .lc-toast {
+      --_lc-depth: 0;
+
+      transform-origin: var(--_lc-toast-origin) center;
+      translate: 0 calc(var(--_lc-toast-dir) * --spacing(3) * var(--_lc-depth));
+      scale: calc(1 - 0.05 * var(--_lc-depth));
+      opacity: clamp(0, calc(2 - var(--_lc-depth)), 1);
+
+      &[data-leaving] { opacity: 0; }
+
+      & > [data-slot] { opacity: clamp(0, calc(1 - var(--_lc-depth)), 1); }
+
+      &:not(:last-child) {
+        inline-size: var(--_lc-front-inline);
+        block-size: var(--_lc-front-block);
+        overflow: hidden;
+
+        /* The edge that shows behind the newest reads in every look: the ink's own tint, as a
+           hairline and a short shadow on the side that peeks out. */
+        --lc-glass-edge: color-mix(in oklab, currentcolor 24%, transparent);
+        --lc-glass-shadow: 0 calc(var(--_lc-toast-dir) * --spacing(-0.5)) --spacing(1.5) --spacing(-0.5) color-mix(in oklab, currentcolor 30%, transparent);
+
+        margin-block: var(--_lc-toast-pull-start) var(--_lc-toast-pull-end);
+        pointer-events: none;
+      }
+    }
+
+    @variant motion-reduce {
+      & > .lc-toast { transition-property: opacity; }
+    }
+  }
+}
