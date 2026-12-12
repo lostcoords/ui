@@ -31,20 +31,21 @@ module DocsTheming
     <%# where people choose %>
     <%= lc_theme_switcher %>
   ERB
-  SAVE = <<~JS.strip.freeze
-    // A choice made in a switcher comes from the switcher; the device's appearance and other tabs
-    // change the theme from the document.
-    document.addEventListener("lc-theme:change", ({ target, detail: { choice } }) => {
-      if (target === document) return
-      const body = new FormData()
-      body.append("theme", choice)
-      fetch("/settings/theme", {
-        method: "PATCH",
-        body,
-        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content },
-      })
-    })
-  JS
+  SAVE = <<~ERB.strip.freeze
+    <%# A pick applies at once, then goes to this address as a PATCH of theme=light, dark or system. %>
+    <%= lc_theme_switcher persist_url: settings_theme_path, value: Current.user.theme %>
+  ERB
+  SAVE_CONTROLLER = <<~RUBY.strip.freeze
+    # config/routes.rb: resource :theme, only: :update, path: "settings/theme"
+    class ThemesController < ApplicationController
+      def update
+        theme = params[:theme].to_s.presence_in(%w[system light dark]) || "system"
+        cookies.permanent[:theme] = theme
+        Current.user&.update!(theme: theme)
+        head :no_content
+      end
+    end
+  RUBY
   OWN_SWITCH = <<~JS.strip.freeze
     import { resolveTheme, setTheme } from "lostcoords/ui/helpers/theme"
 

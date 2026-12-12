@@ -1,4 +1,4 @@
-import { expect, ready, test, visit } from "./support.js"
+import { expect, ready, reportRequests, test, visit } from "./support.js"
 
 // The docs layout applies the theme with lc_theme_script(storage_key: "lostcoords-ui:theme") and
 // colours the browser's bars with a theme-color pair for light and dark; the theme page shows two
@@ -624,6 +624,104 @@ test.describe("one theme-color", () => {
     )
     await expect.poll(() => pageColor(page)).toBe(await background(page))
     expect(await pageColor(page)).not.toBe(dark)
+  })
+})
+
+test.describe("data-lc-theme-color-source", () => {
+  const withPageColor = (html) =>
+    html.replace(
+      "<head>",
+      '<head><meta name="theme-color" content="#ffffff" data-lc-theme-color="">',
+    )
+  const pageColor = (page) =>
+    page.evaluate(() => document.head.querySelector("meta[data-lc-theme-color]").content)
+
+  test("The bars follow the named element's background, not the body's, in each theme", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await rewrite(page, "components/theme", withPageColor)
+    await visit(page, PAGE)
+    await page.evaluate(() => {
+      const hero = document.createElement("div")
+      hero.setAttribute("data-lc-theme-color-source", "")
+      hero.style.cssText = "background-color: var(--primary); block-size: 2rem"
+      document.querySelector("main").prepend(hero)
+    })
+    const hero = () =>
+      page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector("[data-lc-theme-color-source]")).backgroundColor,
+      )
+    const body = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+    // The page asks again, as the next frame after a switch does.
+    await choose(page, "Light").click()
+    await expect.poll(async () => (await pageColor(page)) === (await hero())).toBe(true)
+    expect(await hero()).not.toBe(await body())
+    const light = await hero()
+
+    await choose(page, "Dark").click()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await expect.poll(async () => (await pageColor(page)) === (await hero())).toBe(true)
+    expect(await pageColor(page)).not.toBe(await body())
+    expect(await hero()).not.toBe(light)
+  })
+})
+
+test.describe("lc_theme_switcher persist_url", () => {
+  const URL = "/lc-test/preferences/theme"
+
+  test("A pick applies at once, then goes to the server as a PATCH of theme", async ({ page }) => {
+    await visit(page, PAGE)
+    const sent = []
+    await page.route(`**${URL}`, async (route) => {
+      const request = route.request()
+      sent.push({
+        method: request.method(),
+        body: request.postData(),
+        accept: request.headers().accept,
+      })
+      await route.fulfill({ status: 204 })
+    })
+    await page.evaluate((url) => {
+      for (const group of document.querySelectorAll("main [data-lc-theme-switcher]"))
+        group.setAttribute("data-lc-theme-persist-url", url)
+    }, URL)
+
+    await choose(page, "Dark").click()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await expect.poll(() => sent.length).toBe(1)
+    expect(sent[0].method).toBe("PATCH")
+    expect(sent[0].body).toContain('name="theme"')
+    expect(sent[0].body).toContain("dark")
+    expect(sent[0].accept).toContain("text/vnd.turbo-stream.html")
+
+    await choose(page, "System").click()
+    await expect.poll(() => sent.length).toBe(2)
+    expect(sent[1].body).toContain("system")
+  })
+
+  test("A failed save shows the request toast, and Retry sends it again", async ({ page }) => {
+    await visit(page, PAGE)
+    await reportRequests(page)
+    let answer = 503
+    let calls = 0
+    await page.route(`**${URL}`, (route) => {
+      calls++
+      return route.fulfill({ status: answer, body: "" })
+    })
+    await page.evaluate((url) => {
+      for (const group of document.querySelectorAll("main [data-lc-theme-switcher]"))
+        group.setAttribute("data-lc-theme-persist-url", url)
+    }, URL)
+
+    await choose(page, "Dark").click()
+    await expect(page.locator('[data-lc-request-toast="server"]')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark")
+    answer = 204
+    await page.locator('[data-lc-request-toast="server"] [data-lc-request-retry]').click()
+    await expect.poll(() => calls).toBe(2)
   })
 })
 

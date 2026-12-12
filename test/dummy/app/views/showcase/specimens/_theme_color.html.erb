@@ -1,3 +1,5 @@
 <%# In the layout's <head>: the browser's bars take the page's background in every theme. %>
 <%= lc_theme_color_meta_tag %>
+<%# A page whose top is a colour of its own, a hero, names it, and the bars follow its background instead of the body's: %>
+<%# <section data-lc-theme-color-source class="bg-primary">…</section> %>
 <%= lc_text "The kit reads the page's background once a theme has drawn it and writes it here, so no colour is kept twice.", size: :small, tone: :muted %>

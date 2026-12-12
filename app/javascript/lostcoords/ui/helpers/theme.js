@@ -29,9 +29,21 @@
 // an app can also save the choice on the server, or from the document when the device, another
 // tab, a visit or setTheme() changed it.
 //
+// A switcher with data-lc-theme-persist-url (lc_theme_switcher persist_url:) also saves what a
+// person picks on the server, for an app whose anonymous HTML is cached and so can't render the
+// choice: the page changes at once, and then the choice is sent in the background as a PATCH of
+// `theme=<choice>` to that address, with the CSRF token when the page has one and the cookies of
+// the page. A failure raises the request-failure toast, with Retry, once the layout has one.
+//
+// A page whose theme-color is one lc_theme_color_meta_tag can name the element whose background
+// the bars follow, instead of the body's: data-lc-theme-color-source on a hero. The page's own
+// element wins while it is on the page, read once per theme like the body.
+//
 // An app that runs its own theme switch is left alone: without lc_theme_script on the page and a
 // switcher, nothing here writes to <html>. `import "lostcoords/ui"` loads this and calls
 // delegateTheme; calling it again does nothing.
+
+import { reportRequestFailure } from "lostcoords/ui/helpers/requests"
 
 export const CHOICES = ["system", "light", "dark"]
 
@@ -40,6 +52,7 @@ const TOGGLE = 'button[data-lc-theme-switcher="toggle"]'
 const SWITCH = '[data-lc-theme-switcher="switch"]'
 const THEME_COLOR = 'meta[name="theme-color"][media]'
 const PAGE_COLOR = 'meta[name="theme-color"][data-lc-theme-color]'
+const COLOR_SOURCE = "[data-lc-theme-color-source]"
 const FORCED = 'meta[name="lc-theme"]'
 const SCRIPT = "script[data-lc-theme-key]"
 const SCHEME = /prefers-color-scheme:\s*(light|dark)/
@@ -53,7 +66,9 @@ const root = document.documentElement
 const appearance = matchMedia("(prefers-color-scheme: dark)")
 // The server rendered "system" and left it to the stylesheet: no script resolved it before this.
 const keepsSystem = root.getAttribute("data-theme") === "system"
+// The background found in each theme, for the body and for each element that was the source.
 const pageColors = new Map()
+const sourceColors = new WeakMap()
 let delegated = false
 let shown
 let measuring = false
@@ -76,21 +91,19 @@ export function delegateTheme() {
     const input = event.target
     if (input.type !== "radio" || !CHOICES.includes(input.value)) return
     const switcher = input.closest(SWITCHER)
-    if (switcher) setTheme(input.value, { from: switcher })
+    if (switcher) pick(input.value, switcher)
   })
   document.addEventListener("lc-menu:choose", (event) => {
     const switcher = event.target.closest?.(SWITCHER)
-    if (switcher && CHOICES.includes(event.detail.value))
-      setTheme(event.detail.value, { from: switcher })
+    if (switcher && CHOICES.includes(event.detail.value)) pick(event.detail.value, switcher)
   })
   document.addEventListener("lc-menu:check", (event) => {
     const item = event.target.closest?.(SWITCH)
-    if (item) setTheme(event.detail.checked ? "dark" : "light", { from: item })
+    if (item) pick(event.detail.checked ? "dark" : "light", item)
   })
   document.addEventListener("click", (event) => {
     const toggle = event.target.closest?.(TOGGLE)
-    if (toggle && !toggle.disabled)
-      setTheme(showing() === "dark" ? "light" : "dark", { from: toggle })
+    if (toggle && !toggle.disabled) pick(showing() === "dark" ? "light" : "dark", toggle)
   })
   appearance.addEventListener("change", () => {
     if (root.getAttribute(CHOICE) === "system") apply("system", document)
@@ -144,6 +157,38 @@ export function setTheme(choice, { from = document } = {}) {
     throw new Error(`Unknown theme ${JSON.stringify(choice)}; expected ${CHOICES.join(", ")}`)
   store(choice)
   return Promise.resolve(apply(choice, from))
+}
+
+// A person's pick in a switcher: applied, then sent to the server where the switcher has an address
+// for it.
+function pick(choice, switcher) {
+  const applied = setTheme(choice, { from: switcher })
+  const url = switcher.closest("[data-lc-theme-persist-url]")?.dataset.lcThemePersistUrl
+  if (url) applied.then(() => persist(switcher, url, choice))
+}
+
+// The choice goes to the server as a form field, as a form of the app's own would send it; the
+// request outlives a visit that follows it.
+async function persist(switcher, url, choice) {
+  const body = new FormData()
+  body.set("theme", choice)
+  const headers = { Accept: "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+  const token = document.querySelector('meta[name="csrf-token"]')?.content
+  if (token) headers["X-CSRF-Token"] = token
+  const retry = () => persist(switcher, url, choice)
+  try {
+    const response = await fetch(url, { method: "PATCH", body, headers, keepalive: true })
+    if (response.ok) return
+    const status = response.status
+    reportRequestFailure(switcher, {
+      kind: status === 429 ? "throttled" : "server",
+      status,
+      url,
+      retry,
+    })
+  } catch {
+    reportRequestFailure(switcher, { kind: "network", url, retry })
+  }
 }
 
 // A switch to a theme whose own images haven't loaded waits for them, up to ASSET_WAIT; a later
@@ -275,10 +320,21 @@ function syncThemeColor(choice) {
 // costs no restyle; after that, a switch or a visit writes the colour it knows at once.
 function syncPageColor() {
   const meta = document.head.querySelector(PAGE_COLOR)
-  const color = pageColors.get(showing())
   if (!meta) return
+  const color = colors().get(showing())
   if (!color) return measurePageColor()
   if (meta.content !== color) meta.content = color
+}
+
+// The element the bars follow, and the colours known for it: the page's own source, or the body.
+function colorSource() {
+  return document.querySelector(COLOR_SOURCE) ?? document.body
+}
+
+function colors(source = colorSource()) {
+  if (source === document.body) return pageColors
+  if (!sourceColors.has(source)) sourceColors.set(source, new Map())
+  return sourceColors.get(source)
 }
 
 function measurePageColor() {
@@ -287,9 +343,10 @@ function measurePageColor() {
   requestAnimationFrame(() =>
     setTimeout(() => {
       measuring = false
-      const color = getComputedStyle(document.body).backgroundColor
+      const source = colorSource()
+      const color = getComputedStyle(source).backgroundColor
       if (color === "rgba(0, 0, 0, 0)" || color === "transparent") return
-      pageColors.set(showing(), color)
+      colors(source).set(showing(), color)
       syncPageColor()
     }),
   )

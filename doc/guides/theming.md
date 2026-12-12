@@ -84,21 +84,23 @@ The dark theme and Tailwind's `dark:` variant follow `data-theme="dark"` on `<ht
 
 A choice applies at once, with no transitions running while the page changes color, and is saved in the browser under `storage_key:` (`"lostcoords_ui:theme"` by default). `<html>` keeps `data-theme` (`light` or `dark`) and `data-lc-theme-choice` through Turbo visits and morphs, and every switcher on the page shows the current choice. While the choice is system, the page follows the device's appearance as it changes. Another tab's choice applies too. The kit writes an attribute only when its value changes, so a `data-theme` your server renders costs nothing.
 
-To keep the choice on your server, listen for `lc-theme:change`, which has `{ choice, theme }`. Pass the saved choice back to `lc_theme_script(choice:)` and `lc_theme_switcher(value:)`, and it wins over the browser's. The script takes the request's Content Security Policy nonce.
+To keep the choice on your server, give the switcher `persist_url:`: a pick applies at once and is then sent to that address as a PATCH of `theme`, with the CSRF token when the page has one (an app whose anonymous HTML is cached has none to render, and keeps the theme in a cookie and its prefs). A request that fails shows the request toast, with Retry. Pass the saved choice back to `lc_theme_script(choice:)` and `lc_theme_switcher(value:)`, and it wins over the browser's. The script takes the request's Content Security Policy nonce. For anything else, listen for `lc-theme:change`, which has `{ choice, theme }` and is dispatched from the switcher a person used, and from the document when the device, another tab or a visit changed the theme.
 
-```javascript
-// A choice made in a switcher comes from the switcher; the device's appearance and other tabs
-// change the theme from the document.
-document.addEventListener("lc-theme:change", ({ target, detail: { choice } }) => {
-  if (target === document) return
-  const body = new FormData()
-  body.append("theme", choice)
-  fetch("/settings/theme", {
-    method: "PATCH",
-    body,
-    headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content },
-  })
-})
+```erb
+<%# A pick applies at once, then goes to this address as a PATCH of theme=light, dark or system. %>
+<%= lc_theme_switcher persist_url: settings_theme_path, value: Current.user.theme %>
+```
+
+```ruby
+# config/routes.rb: resource :theme, only: :update, path: "settings/theme"
+class ThemesController < ApplicationController
+  def update
+    theme = params[:theme].to_s.presence_in(%w[system light dark]) || "system"
+    cookies.permanent[:theme] = theme
+    Current.user&.update!(theme: theme)
+    head :no_content
+  end
+end
 ```
 
 For a control of your own, such as a menu item or one button, call `setTheme`. `lc_theme_switcher`'s variants (a segmented control, a menu, one toggle button, a switch row) are on the [theme page](https://ui.lostcoords.com/components/theme).
@@ -114,7 +116,7 @@ setTheme(resolveTheme() === "dark" ? "light" : "dark")
 
 An image only one theme shows, such as a dark logo hidden and lazy in the light theme, carries `data-lc-theme-asset="dark"` (or `"light"`). A pointer over a switcher, or focus in one, starts loading it, and a switch into its theme waits until it has decoded, a second at most, so the logo is never blank.
 
-A server that keeps the choice and caches one page for every reader renders it with no script: `<html data-theme="system" data-lc-theme-choice="system">`. The kit's dark tokens and the `dark:` variant answer `data-theme="system"` on a dark device, so the stylesheet follows the device. Your own dark tokens take the same selector with the `lc-dark-tokens` variant. A pair of `theme-color` metas gets the chosen theme's colour, each keeping its own `media` while the choice is system, or one `lc_theme_color_meta_tag` takes the page's own background in every theme.
+A server that keeps the choice and caches one page for every reader renders it with no script: `<html data-theme="system" data-lc-theme-choice="system">`. The kit's dark tokens and the `dark:` variant answer `data-theme="system"` on a dark device, so the stylesheet follows the device. Your own dark tokens take the same selector with the `lc-dark-tokens` variant. A pair of `theme-color` metas gets the chosen theme's colour, each keeping its own `media` while the choice is system, or one `lc_theme_color_meta_tag` takes the page's own background in every theme. A page whose top is a colour of its own, such as a hero over a white body, puts `data-lc-theme-color-source` on that element, and the bars follow its background instead of the body's.
 
 ```erb
 <%# The dark logo loads only when a switch to dark is near, and the switch waits for it. %>

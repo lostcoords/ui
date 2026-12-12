@@ -7,12 +7,13 @@ Online: https://ui.lostcoords.com/components/theme
 ## lc_theme_switcher
 
 ```ruby
-lc_theme_switcher(label: nil, value: nil, name: nil, variant: :segmented, icon_only: false, **attributes)
+lc_theme_switcher(label: nil, value: nil, name: nil, persist_url: nil, variant: :segmented, icon_only: false, **attributes)
 ```
 
 - `icon_only:` (only `lc_theme_switcher`) Shows each choice as its icon, its label kept for assistive technology
 - `label:` (only `lc_theme_switcher`) Names the group; toggle and switch are named Dark theme by default
 - `name:` (only `lc_theme_switcher`) Its radios' name, for a form of yours; numbered by default, so two switchers on a page stay two groups; the menu's id starts with it
+- `persist_url:` (only `lc_theme_switcher`) Where a pick is also saved: the choice goes to it as a PATCH of theme=<choice>, with the CSRF token when the page has one, for an app that keeps the theme in a cookie or its server prefs because its anonymous HTML is cached; a failure shows the request toast
 - `value:` (:system, :light, :dark; only `lc_theme_switcher`) The choice your server knows; without one the browser checks the stored choice
 - `variant:` (:segmented, :menu, :toggle, :switch; only `lc_theme_switcher`) segmented shows the three choices; menu is one icon button, the choice's icon, that opens them as a menu; toggle is one icon button, pressed while the page is dark, that flips light and dark; switch is a menu item (in an lc_menu) that does the same
 

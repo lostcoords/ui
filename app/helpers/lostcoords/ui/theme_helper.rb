@@ -4,7 +4,7 @@ module Lostcoords::Ui
   module Theme
     extend Component
     component helpers: %i[lc_theme_script lc_theme_switcher lc_theme_color_meta_tag], classes: %w[lc-theme-icon], variants: %w[lc-dark-tokens],
-      attributes: %w[data-lc-theme-asset data-lc-theme-choice data-lc-theme-color data-lc-theme-dark-reader data-lc-theme-default data-lc-theme-icon data-lc-theme-key data-lc-theme-media data-lc-theme-switcher],
+      attributes: %w[data-lc-theme-asset data-lc-theme-choice data-lc-theme-color data-lc-theme-color-source data-lc-theme-dark-reader data-lc-theme-default data-lc-theme-icon data-lc-theme-key data-lc-theme-media data-lc-theme-persist-url data-lc-theme-switcher],
       events: %w[lc-theme:change]
     element :script, only: :lc_theme_script
     element :div, :button, via: %i[lc_toggle_group lc_menu lc_menu_checkbox lc_icon_button], only: :lc_theme_switcher
@@ -23,6 +23,7 @@ module Lostcoords::Ui
     option :label, "Names the group; toggle and switch are named Dark theme by default", default: nil, only: :lc_theme_switcher
     option :value, "The choice your server knows; without one the browser checks the stored choice", CHOICES.keys.map(&:to_sym), default: nil, only: :lc_theme_switcher
     option :name, "Its radios' name, for a form of yours; numbered by default, so two switchers on a page stay two groups; the menu's id starts with it", only: :lc_theme_switcher
+    option :persist_url, "Where a pick is also saved: the choice goes to it as a PATCH of theme=<choice>, with the CSRF token when the page has one, for an app that keeps the theme in a cookie or its server prefs because its anonymous HTML is cached; a failure shows the request toast", default: nil, only: :lc_theme_switcher
     option :variant, "segmented shows the three choices; menu is one icon button, the choice's icon, that opens them as a menu; toggle is one icon button, pressed while the page is dark, that flips light and dark; switch is a menu item (in an lc_menu) that does the same", %i[segmented menu toggle switch], default: :segmented, only: :lc_theme_switcher
     flag :icon_only, "Shows each choice as its icon, its label kept for assistive technology", only: :lc_theme_switcher
     option :content, "The colour the browser's bars take before the script reads the page's background", default: "#ffffff", only: :lc_theme_color_meta_tag
@@ -62,24 +63,28 @@ module Lostcoords::Ui
     # showing the choice's icon, that opens the choices as an lc_menu of radios. variant: :toggle is
     # an icon button that flips the page between light and dark in one press, a moon while light
     # and a sun while dark; variant: :switch is the same choice as a switch row inside an lc_menu.
+    # persist_url: also saves each pick on the server, for an app whose anonymous HTML is cached
+    # (see lc_theme_color_meta_tag's page-level source and helpers/theme).
     def lc_theme_switcher(**options)
-      Theme.parse(options, :lc_theme_switcher) => [ { label:, value:, name:, variant:, icon_only: }, attributes ]
-      return lc_theme_toggle(label, value&.to_s, variant, attributes) if %i[toggle switch].include?(variant)
+      Theme.parse(options, :lc_theme_switcher) => [ { label:, value:, name:, persist_url:, variant:, icon_only: }, attributes ]
+      return lc_theme_toggle(label, value&.to_s, variant, persist_url, attributes) if %i[toggle switch].include?(variant)
 
       # Numbered within the render, so a page renders the same every time. A switcher that a frame
       # or a stream renders apart from the page needs a name: of its own.
       name ||= "lc-theme-#{@_lc_theme_switchers = (@_lc_theme_switchers || 0) + 1}"
       label ||= lc_t("lostcoords.ui.theme.label")
-      return lc_theme_menu(label, value&.to_s, name, attributes) if variant == :menu
+      return lc_theme_menu(label, value&.to_s, name, persist_url, attributes) if variant == :menu
 
-      lc_toggle_group(label: label, name: name, value: value&.to_s, **lc_attributes({ data: { lc_theme_switcher: "" } }, attributes)) do
+      lc_toggle_group(label: label, name: name, value: value&.to_s, **lc_attributes({ data: { lc_theme_switcher: "", lc_theme_persist_url: persist_url } }, attributes)) do
         safe_join(Theme::CHOICES.map { |choice, icon| lc_toggle_group_item(lc_t("lostcoords.ui.theme.#{choice}"), value: choice, icon: icon, icon_only: icon_only) })
       end
     end
 
     # In the layout's <head>: one theme-color the kit keeps on the page's background (the body's
     # computed background-color) in every theme, so the browser's bars match the page with no
-    # colour written twice. content: is what they show until the script has read it.
+    # colour written twice. content: is what they show until the script has read it. A page whose top
+    # is its own colour (a hero) puts data-lc-theme-color-source on that element, and the bars follow
+    # its background instead of the body's.
     def lc_theme_color_meta_tag(**options)
       Theme.parse(options, :lc_theme_color_meta_tag) => [ { content: }, attributes ]
       tag.meta(**lc_attributes({ name: "theme-color", content: content, data: { lc_theme_color: "" } }, attributes))
@@ -87,24 +92,24 @@ module Lostcoords::Ui
 
     private
       # The trigger holds every choice's icon, and the stylesheet shows the one <html> names.
-      def lc_theme_menu(label, value, name, attributes)
+      def lc_theme_menu(label, value, name, persist_url, attributes)
         icons = safe_join(Theme::CHOICES.map { |choice, icon| lc_icon(icon, class: "lc-theme-icon", data: { lc_theme_icon: choice }) })
-        lc_menu(id: "#{name}-menu", label: label, trigger: icons, **lc_attributes({ data: { lc_theme_switcher: "" } }, attributes)) do
+        lc_menu(id: "#{name}-menu", label: label, trigger: icons, **lc_attributes({ data: { lc_theme_switcher: "", lc_theme_persist_url: persist_url } }, attributes)) do
           safe_join(Theme::CHOICES.map { |choice, icon| lc_menu_radio(lc_t("lostcoords.ui.theme.#{choice}"), value: choice, checked: value == choice, icon: icon) })
         end
       end
 
       # One name, Dark theme, and its state: pressed or checked while the page is dark. The button
       # holds a moon and a sun, and the stylesheet shows the one <html>'s theme calls for.
-      def lc_theme_toggle(label, value, variant, attributes)
+      def lc_theme_toggle(label, value, variant, persist_url, attributes)
         label ||= lc_t("lostcoords.ui.theme.dark_theme")
         dark = (value == "dark").to_s
         if variant == :switch
-          return lc_menu_checkbox(label, icon: "moon", variant: :switch, checked: value == "dark", **lc_attributes({ data: { lc_theme_switcher: "switch" } }, attributes))
+          return lc_menu_checkbox(label, icon: "moon", variant: :switch, checked: value == "dark", **lc_attributes({ data: { lc_theme_switcher: "switch", lc_theme_persist_url: persist_url } }, attributes))
         end
 
         attributes = lc_normalize_attributes(attributes)
-        wiring = lc_attributes({ aria: { pressed: dark }, data: { lc_theme_switcher: "toggle" } }, attributes.delete(:button_attributes) || {})
+        wiring = lc_attributes({ aria: { pressed: dark }, data: { lc_theme_switcher: "toggle", lc_theme_persist_url: persist_url } }, attributes.delete(:button_attributes) || {})
         lc_icon_button(label, **attributes, button_attributes: wiring) do
           safe_join(%w[moon sun].map { |icon| lc_icon(icon, class: "lc-theme-icon", data: { lc_theme_icon: icon }) })
         end

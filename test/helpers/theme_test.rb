@@ -63,6 +63,16 @@ module Lostcoords::Ui
       assert_equal "Dark theme", item.text.strip
     end
 
+    test "persist_url: sits on the element of each variant that a pick comes from" do
+      url = "/preferences/theme"
+
+      assert_equal url, fragment(view.lc_theme_switcher(persist_url: url)).at_css("[data-lc-theme-switcher]")["data-lc-theme-persist-url"]
+      assert_equal url, fragment(view.lc_theme_switcher(variant: :menu, persist_url: url)).at_css("[data-lc-theme-switcher]")["data-lc-theme-persist-url"]
+      assert_equal url, fragment(view.lc_theme_switcher(variant: :toggle, persist_url: url)).at_css("button[data-lc-theme-switcher]")["data-lc-theme-persist-url"]
+      assert_equal url, render("<%= lc_menu(id: 'settings', label: 'Settings') { lc_theme_switcher(variant: :switch, persist_url: '#{url}') } %>").at_css("[data-lc-theme-switcher=switch]")["data-lc-theme-persist-url"]
+      assert_nil fragment(view.lc_theme_switcher).at_css("[data-lc-theme-switcher]")["data-lc-theme-persist-url"]
+    end
+
     test "the theme-color meta the kit keeps on the page's background" do
       meta = fragment(view.lc_theme_color_meta_tag).at_css("meta")
 
