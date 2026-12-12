@@ -91,7 +91,7 @@ test.describe("a page of 60 copies", () => {
 const PAGE_BUDGETS = {
   // The landing page's bentos show about twenty components, composed: form steps, search, a carousel,
   // a reorder list, an avatar upload, with the rest.
-  "": { htmlBytes: 135_000, elements: 1_050, controllers: 20 },
+  "": { htmlBytes: 129_000, elements: 1_050, controllers: 20 },
   "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
   "components/menu": { htmlBytes: 220_000, elements: 2_400, controllers: 22 },
   // One controller per carousel, as above. Each copy is the docs example, whose "Show the last
