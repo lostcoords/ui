@@ -1,0 +1,41 @@
+# link: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: link
+needs: markup
+classes:
+- lc-link
+- lc-link--muted
+- lc-link--primary
+- lc-link--small
+- lc-link--stretch
+slots:
+- link
+elements:
+- tags:
+  - a
+arguments:
+- name: content
+  doc: Its text; or pass a block
+- name: url
+  doc: Where it goes; with a block it is the first argument
+options:
+- name: tone
+  doc: 'Its colour: default is the text''s own, or muted or primary'
+  values:
+  - default
+  - muted
+  - primary
+- name: size
+  doc: 'Its type size: the text''s own by default, or small for a citation or a secondary
+    link under body text'
+  values:
+  - default
+  - small
+- name: stretch
+  doc: Covers the card or list row it sits in, which shows its focus ring; its text
+    stays the name, and other controls stay above it
+  flag: true
+removed:
+- name: tone
+  value: inherit
+  instead: 'use tone: :default'
+  version: 0.24.0

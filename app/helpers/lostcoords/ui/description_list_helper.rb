@@ -1,10 +1,6 @@
 module Lostcoords::Ui
   module DescriptionList
     extend Component
-    component classes: %w[lc-description-list], slots: %w[description-list description-list-detail description-list-item description-list-term]
-    element :dl
-    argument :term, "The term", only: :item
-    argument :detail, "Its detail; or pass a block", only: :item
   end
 
   module DescriptionListHelper

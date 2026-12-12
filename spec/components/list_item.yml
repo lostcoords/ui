@@ -1,0 +1,40 @@
+# list_item: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: list_item
+needs: markup
+classes:
+- lc-list-item
+- lc-list-item--destructive
+slots:
+- list-item
+- list-item-icon
+- list-item-link
+- list-item-subtitle
+- list-item-text
+- list-item-title
+elements:
+- tags:
+  - div
+  option: as
+arguments:
+- name: title
+  doc: Its main line
+- name: block
+  doc: Its trailing content
+options:
+- name: subtitle
+  doc: As on lc_list_row
+- name: icon
+  doc: As on lc_list_row
+- name: link
+  doc: Links the title to this URL and stretches the link over the row it sits in
+- name: link_attributes
+  doc: Attributes for the title's link
+  default: {}
+- name: tone
+  doc: As on lc_list_row
+  values:
+  - default
+  - destructive
+- name: as
+  doc: The element; :button makes it one action filling its row
+  default: div

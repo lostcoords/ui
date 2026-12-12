@@ -1,0 +1,29 @@
+# spinner: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: spinner
+needs: markup
+classes:
+- lc-spinner
+- lc-spinner--lg
+- lc-spinner--sm
+slots:
+- spinner
+variables:
+- "--lc-spinner-color"
+- "--lc-spinner-track"
+elements:
+- tags:
+  - span
+options:
+- name: size
+  doc: Its size
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: label
+  doc: Announced with role="status"; nil hides the spinner, for one beside text that
+    says what is loading
+  allow_nil: true
+  default:
+    t: lostcoords.ui.spinner.label

@@ -1,0 +1,21 @@
+# icon: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: icon
+needs: markup
+classes:
+- lc-icon
+elements:
+- tags:
+  - svg
+arguments:
+- name: name
+  doc: The Heroicon's name, such as "check"
+options:
+- name: variant
+  doc: 'The Heroicons set: outline 24px, solid 24px, mini 20px, micro 16px'
+  values:
+  - outline
+  - solid
+  - mini
+  - micro
+- name: label
+  doc: Names it, so it is an image a screen reader announces; without one it is decoration

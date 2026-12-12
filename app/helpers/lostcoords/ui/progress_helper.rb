@@ -1,37 +1,10 @@
 module Lostcoords::Ui
   module Progress
     extend Component
-    component classes: %w[lc-progress lc-progress--destructive lc-progress--lg lc-progress--sm lc-progress--success lc-progress--warning],
-      slots: %w[progress progress-bar progress-header progress-label progress-sweep progress-track progress-value], variables: %w[--lc-progress-fill --lc-progress-track]
-    element :div
-    option :label, "Names the bar, above it, and to a screen reader", required: true
-    option :value, "How far it has got; nil is indeterminate, for work whose length is unknown", [ Numeric ], default: nil
-    option :max, "The value when it is done", [ Numeric ], default: 100
-    option :value_text, "What the value reads, beside the label and to a screen reader, such as \"3 of 10 lessons\"; the percentage by default, false for none", default: nil, allow_nil: true
-    option :tone, "The fill's colour role", %i[default success warning destructive]
-    option :size, "The bar's thickness", %i[md sm lg], default: :md
-    flag :hide_label, "Shows no label above the bar, which a screen reader still names by it, for a bar whose name its surroundings show"
-    option :label_attributes, "Attributes of the label", default: {}
-    option :bar_attributes, "Attributes of the <progress>", default: {}
   end
 
   module Meter
     extend Component
-    component classes: %w[lc-meter lc-meter--graded lc-meter--lg lc-meter--sm], slots: %w[meter meter-bar meter-header meter-label meter-value],
-      variables: %w[--lc-meter-fill --lc-meter-optimum --lc-meter-suboptimum --lc-meter-even-less-good]
-    element :div
-    option :label, "Names the gauge, above it, and to a screen reader", required: true
-    option :value, "The measurement", [ Numeric ], required: true
-    option :min, "The lowest value", [ Numeric ], default: 0
-    option :max, "The highest value", [ Numeric ], default: 100
-    option :low, "Values up to it are low", [ Numeric ], default: nil
-    option :high, "Values from it are high", [ Numeric ], default: nil
-    option :optimum, "The best value: in the low, middle or high range. With low:, high: or optimum: the fill is success in the best range, warning next to it and destructive beyond", [ Numeric ], default: nil
-    option :value_text, "What the value reads, beside the label and to a screen reader, such as \"¥82,000 of ¥100,000\"; the percentage by default, false for none", default: nil, allow_nil: true
-    option :size, "The bar's thickness", Progress.values(:size), default: :md
-    flag :hide_label, "Shows no label above the gauge, which a screen reader still names by it, for a gauge whose name its surroundings show"
-    option :label_attributes, "Attributes of the label", default: {}
-    option :bar_attributes, "Attributes of the <meter>", default: {}
   end
 
   module ProgressHelper

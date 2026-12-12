@@ -85,12 +85,14 @@ module Lostcoords::Ui
       end
     end
 
+    # What it needs besides HTML: "markup" for nothing (every renderer gets it from the cases), nil for a controller or script.
+    attr_accessor :needs
     attr_reader :helpers, :surface, :options, :arguments, :removals, :deprecations, :keyboard, :elements
 
     # Starts the declarations over: a component's own, or none, as extend finds them.
     def reset
       @options, @arguments, @removals, @deprecations, @keyboard, @aria, @elements = Array.new(7) { [] }
-      @pattern = @options_for = @element_for = nil
+      @pattern = @options_for = @element_for = @needs = nil
       component
     end
 

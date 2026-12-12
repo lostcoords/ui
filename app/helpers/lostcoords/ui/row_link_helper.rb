@@ -1,13 +1,6 @@
 module Lostcoords::Ui
   module RowLink
     extend Component
-    component classes: %w[lc-row-link lc-row-link--bleed], slots: %w[row-link]
-    element :a, :button, option: :as
-    argument :href, "Where it goes; without one it is a button"
-    option :current, "On a link, its aria-current: true marks the chosen one of its set, page the page the reader is on, and auto marks page when the link's URL is the page's", [ false, true, :page, :auto ]
-    option :pressed, "On a button: true or false makes it a toggle; pass false to the other rows of the set, and leave it out on a row that only opens something", [ true, false ], default: nil
-    flag :bleed, "Pulls the row out by its own padding, so its text lines up with a padded card's and its hover has room"
-    option :as, "label wraps a control, such as a radio, that the row picks; a link with href, a button without by default", %i[a button label], default: nil
   end
 
   module RowLinkHelper

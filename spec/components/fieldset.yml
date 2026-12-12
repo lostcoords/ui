@@ -1,0 +1,29 @@
+# fieldset: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: fieldset
+needs: markup
+classes:
+- lc-fieldset
+- lc-fieldset--sm
+slots:
+- fieldset
+elements:
+- tags:
+  - fieldset
+options:
+- name: legend
+  doc: Names the group
+  required: true
+- name: id
+  doc: With an id, aria-describedby points at the hint and error
+- name: hint
+  doc: As on lc_field
+- name: error
+  doc: As on lc_field; marks the fieldset data-invalid
+- name: size
+  doc: As on lc_field
+  values:
+  - md
+  - sm
+- name: skip_if
+  doc: 'A CSS selector: inside lc_form_steps, while it matches in the form the fieldset
+    is hidden and disabled, so its fields neither stop Next nor submit'

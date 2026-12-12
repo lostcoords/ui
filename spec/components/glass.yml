@@ -1,0 +1,53 @@
+# glass: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: glass
+needs: markup
+classes:
+- lc-glass
+- lc-glass--bar
+- lc-glass--disc
+- lc-glass--menu
+- lc-glass--panel
+- lc-glass--picker
+slots:
+- glass
+variables:
+- "--lc-glass-bar-edge"
+- "--lc-glass-edge"
+- "--lc-glass-fill"
+- "--lc-glass-rim"
+- "--lc-glass-shadow"
+- "--lc-glass-solid"
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: variant
+  doc: 'Its look: bar a pill with a hairline, panel and menu rounded, disc a round
+    button; menu and picker lift further and go solid on phones'
+  values:
+  - bar
+  - panel
+  - disc
+  - menu
+  - picker
+- name: as
+  doc: The element
+  default: div
+removed:
+- name: shape
+  instead: 'use variant:'
+  version: 0.24.0
+- name: variant
+  value: regular
+  instead: drop it
+  version: 0.24.0
+- name: variant
+  value: thick
+  instead: set --lc-glass-fill for a denser fill, such as max-sm:[--lc-glass-fill:…]
+  version: 0.24.0
+- name: variant
+  value: hud
+  instead: 'drop it: a toast is plain glass, and lc_toast_region variant: sets its
+    look'
+  version: 0.25.0

@@ -1,0 +1,22 @@
+# container: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: container
+needs: markup
+classes:
+- lc-container
+- lc-container--form
+- lc-container--reading
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: size
+  doc: page pads its sides with the gutter or the safe-area inset, whichever is wider;
+    reading and form are narrower measures
+  values:
+  - page
+  - reading
+  - form
+- name: as
+  doc: The element
+  default: div

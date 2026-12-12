@@ -1,12 +1,6 @@
 module Lostcoords::Ui
   module Pager
     extend Component
-    component classes: %w[lc-pager lc-pager--icons], slots: %w[pager pager-direction pager-next pager-previous pager-title]
-    element :nav
-    option :previous, "The page before, as [title, url]; nil for none"
-    option :next, "The page after, as [title, url]; nil for none"
-    option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.pager.label") }
-    option :variant, "cards shows each page's title; icons is a pair of arrow buttons named by the pages, for a page's header", %i[cards icons]
 
     # Each side's arrow and link attributes.
     LINKS = {

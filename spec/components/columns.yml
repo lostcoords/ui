@@ -1,0 +1,19 @@
+# columns: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: columns
+needs: markup
+classes:
+- lc-columns
+- lc-columns--3
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: count
+  doc: 2 from lg, or 3 from xl (2 from md)
+  values:
+  - 2
+  - 3
+- name: as
+  doc: The element
+  default: div

@@ -3,29 +3,6 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module IconButton
     extend Component
-    component helpers: %i[lc_icon_button lc_icon_button_link_to lc_icon_button_to],
-      classes: %w[lc-icon-button lc-icon-button--destructive lc-icon-button--elevated lc-icon-button--ghost lc-icon-button--glass lc-icon-button--icon-lg lc-icon-button--icon-md lc-icon-button--icon-sm lc-icon-button--inset lc-icon-button--lg lc-icon-button--outline lc-icon-button--primary lc-icon-button--quiet lc-icon-button--secondary lc-icon-button--sm lc-icon-button--square],
-      slots: %w[icon-button icon-button-count]
-    element :button, only: :lc_icon_button
-    element :a, only: :lc_icon_button_link_to
-    element :button, via: :button_to, only: :lc_icon_button_to
-    argument :label, "Its accessible name"
-    argument :url, "Where it goes, as for link_to and button_to", only: %i[lc_icon_button_link_to lc_icon_button_to]
-    argument :content, "Its content in place of icon:"
-    option :icon, "A Heroicon name; a block renders other content instead, such as an avatar"
-    option :size, "The button's size", Button.values(:size), default: :md
-    option :icon_size, "The icon's size; size: by default", Button.values(:size), default: nil
-    option :shape, "Its corners: round is a circle, square the kit's radius", %i[round square]
-    option :variant, "As on lc_button", Button.values(:variant), default: :ghost
-    option :tone, "As on lc_button", Button.values(:tone)
-    flag :elevated, "As on lc_button, a shadow and the page's fill for a ghost or outline one, for a control over a map or a photo"
-    option :tooltip, "true shows the label on hover and keyboard focus; text shows that text and describes the button with it. The lc-tooltip span around the button is then its outer element, which class: and the other attributes land on"
-    option :button_attributes, "Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element", default: {}
-    option :form_attributes, "Attributes for button_to's form", default: {}, only: :lc_icon_button_to
-    option :count, "A number in a badge on its corner, such as the filters that are on or the requests waiting; 0 shows none, and past 99 it reads 99+", [ Integer ], default: nil
-    option :count_label, "What a screen reader hears for the count, which describes the button, %{count} standing for it; the number by default"
-    aria "aria-describedby", "With count:, names the badge, so a screen reader says the count after the button's name"
-    removed :shape, "use shape: :round", "0.24.0", value: :circle
   end
 
   module IconButtonHelper

@@ -1,14 +1,6 @@
 module Lostcoords::Ui
   module ListMotion
     extend Component
-    component helpers: %i[lc_list_motion], variables: %w[--lc-motion-gap --lc-motion-lit],
-      attributes: %w[data-lc-leaving data-lc-list-motion data-lc-motion data-lc-roll data-lc-roll-from data-lc-roll-to data-lc-rolling]
-    element :ul, option: :as
-    argument :block, "Its rows"
-    option :as, "The element", default: :ul
-    option :item, "A CSS selector for the rows that close when a refresh drops them, where they are not the list's own children (\"li:has(> h3), h3 + ul > li\")"
-    aria "inert", "A row that is closing is inert, so focus and the pointer pass it by; one that comes back loses it"
-    aria "aria-hidden", "The old value of a figure that is rolling to a new one, until the roll has played"
   end
 
   module ListMotionHelper

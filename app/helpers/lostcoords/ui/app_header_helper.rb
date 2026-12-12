@@ -1,14 +1,6 @@
 module Lostcoords::Ui
   module AppHeader
     extend Component
-    component classes: %w[lc-app-header], slots: %w[app-header app-header-actions app-header-bar app-header-glass app-header-start],
-      variables: %w[--lc-app-header-bar-inset-end --lc-app-header-bar-inset-start --lc-app-header-bar-width --lc-app-header-padding-block-end --lc-app-header-padding-block-start --lc-app-header-scrolled --lc-sticky-offset]
-    element :header
-    option :variant, "The scrolled bar's look: glass for a bar as wide as the page, bar for one narrower, which reads as a floating pill", %i[thick bar]
-    option :bar_attributes, "Attributes for the bar, such as a max width", default: {}
-    option :transition_name, "Names it for a view transition while one runs, so it stays put as the page changes; a named element is a backdrop root, so the name applies only then"
-    argument :attributes, "lc_nav_list's options; the label is \"Main\" unless given", only: :nav
-    removed :glass, "use variant:", "0.24.0"
   end
 
   module AppHeaderHelper

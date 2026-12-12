@@ -1,0 +1,40 @@
+# avatar_stack: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: avatar_stack
+needs: markup
+classes:
+- lc-avatar-stack
+- lc-avatar-stack--lg
+- lc-avatar-stack--overlap-sm
+- lc-avatar-stack--sm
+- lc-avatar-stack--xs
+slots:
+- avatar-stack
+- avatar-stack-row
+variables:
+- "--lc-avatar-stack-overlap"
+- "--lc-avatar-stack-padding"
+elements:
+- tags:
+  - span
+options:
+- name: size
+  doc: 'Pins its avatars to one size: a name or any step of the spacing scale'
+  values:
+  - xs
+  - sm
+  - md
+  - lg
+  - type: number
+  default: md
+- name: overlap
+  doc: sm tucks each avatar further under the one before and drops the row's padding,
+    for a stack in a line of text
+  values:
+  - md
+  - sm
+- name: label
+  doc: Names the group ("Alex, Sam and Jamie")
+- name: row_attributes
+  doc: Attributes for the inner row that overlaps the avatars, such as a controller
+    target
+  default: {}

@@ -1,0 +1,38 @@
+# rating: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: rating
+needs: markup
+classes:
+- lc-rating
+- lc-rating--display
+- lc-rating-input
+slots:
+- rating
+- rating-clear
+- rating-items
+- rating-star
+variables:
+- "--lc-rating-color"
+elements:
+- tags:
+  - span
+  - fieldset
+  via:
+  - lc_fieldset
+options:
+- name: value
+  doc: With name:, the whole number of stars checked to start with; without it, the
+    rating shown, such as 4.5
+- name: name
+  doc: 'The radios'' name, which makes it an input; without one it only shows value:'
+- name: label
+  doc: 'Names the stars: the legend of an input, which needs one; a shown rating reads
+    "4.5 out of 5" unless it is given'
+- name: max
+  doc: How many stars
+  values:
+  - type: integer
+  default: 5
+- name: clearable
+  doc: An input starts with a choice of no stars, which submits "", so a rating can
+    be taken back
+  flag: true

@@ -1,0 +1,38 @@
+# section: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: section
+needs: markup
+classes:
+- lc-section
+- lc-section--header-from-sm
+elements:
+- tags:
+  - section
+options:
+- name: title
+  doc: The heading
+  required: true
+- name: level
+  doc: The heading's level
+  values:
+  - 2
+  - 1
+  - 3
+  - 4
+  - 5
+  - 6
+- name: actions
+  doc: Content, or a callable, for the end of the heading row
+- name: anchor
+  doc: Links the heading to the section's id:, for pages readers link into
+  flag: true
+- name: header_from
+  doc: The breakpoint from which the heading row shows, for content that explains
+    itself on a phone; below it the heading stays for screen readers. nil shows it
+    at every width
+  values:
+  - sm
+  default:
+removed:
+- name: header
+  instead: 'use header_from: :sm for header: :from_sm, or leave it out for :visible'
+  version: 0.24.0

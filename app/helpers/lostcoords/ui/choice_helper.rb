@@ -1,57 +1,22 @@
 module Lostcoords::Ui
   module Choice
     extend Component
-    component helpers: [], classes: %w[lc-choice lc-choice--bare lc-choice--card], slots: %w[choice-body choice-content choice-control choice-label]
-
-    # What a checkbox, a radio and a switch share.
-    def self.input_options(component, value:)
-      component.option :name, "The input's name", required: !value
-      component.option :value, "The input's value", default: value, required: !value
-      component.flag :checked, "Starts checked"
-      component.option :unchecked_value, "Submitted while unchecked, as Rails' check_box does; nil omits it", default: "0", allow_nil: true if value
-      component.option :hint, "A line under the label that describes the control"
-      component.option :error, "As hint:, and marks the control invalid"
-      component.option :input_attributes, "Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label", default: {}
-    end
   end
 
   module Checkbox
     extend Component
-    component classes: %w[lc-checkbox lc-checkbox--round], slots: %w[checkbox-input]
-    element :label, :input
-    argument :label, "The label's text; nil renders the control in a label that is only its hit area, which then needs aria: { label: }"
-    argument :block, "Content under the label of a card, such as a preview"
-    Choice.input_options(self, value: "1")
-    option :variant, "card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label", %i[default card]
-    option :shape, "round is a 22px circle, for rows you include or select", %i[square round]
-    removed :card, "use variant: :card", "0.24.0"
   end
 
   module Radio
     extend Component
-    component classes: %w[lc-radio], slots: %w[radio-input]
-    element :label, :input
-    argument :label, "As on lc_checkbox"
-    argument :block, "As on lc_checkbox"
-    Choice.input_options(self, value: nil)
-    option :variant, "As on lc_checkbox", Checkbox.values(:variant)
-    removed :card, "use variant: :card", "0.24.0"
   end
 
   module Switch
     extend Component
-    component classes: %w[lc-switch], slots: %w[switch-input], variables: %w[--lc-switch-checked-thumb --lc-switch-checked-track --lc-switch-thumb --lc-switch-track]
-    element :label, :input
-    argument :label, "The label's text; nil renders the control in a label that is only its hit area, as on lc_checkbox, or with bare: only the input"
-    Choice.input_options(self, value: "1")
-    flag :bare, "Renders only the <input role=\"switch\">, for a row that is already the label, such as lc_list_row as: :label; label is nil, and class: and the rest land on the input, which the row's text names. No hint: or error:"
   end
 
   module ChoiceGroup
     extend Component
-    component slots: %w[choice-group choice-group-items]
-    element :fieldset, via: :lc_fieldset
-    option :legend, "Names the group; the rest is lc_fieldset's", required: true
   end
 
   module ChoiceHelper

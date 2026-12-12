@@ -1,0 +1,18 @@
+# skip_link: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: skip_link
+needs: markup
+classes:
+- lc-skip-link
+slots:
+- skip-link
+elements:
+- tags:
+  - a
+arguments:
+- name: target
+  doc: The id it skips to; "#main" by default
+options:
+- name: label
+  doc: Its text
+  default:
+    t: lostcoords.ui.skip_link.label

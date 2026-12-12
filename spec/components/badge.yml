@@ -1,5 +1,6 @@
 # badge: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: badge
+needs: markup
 classes:
 - lc-badge
 - lc-badge--destructive

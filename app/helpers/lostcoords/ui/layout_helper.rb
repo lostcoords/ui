@@ -4,62 +4,31 @@ module Lostcoords::Ui
   # Space between things belongs to the layout helpers; components never set outer margin.
   module Stack
     extend Component
-    component classes: %w[lc-stack lc-stack--group lc-stack--heading lc-stack--inset lc-stack--region lc-stack--related lc-stack--section lc-stack--tight]
-    element :div, option: :as
     GAPS = %i[tight related heading content group inset section region].freeze
-    option :gap, "The space between its children", GAPS, default: :content
-    option :as, "The element, such as :section, :ul or :form, for layout that carries meaning", default: :div
   end
 
   module Inline
     extend Component
-    component classes: %w[lc-inline lc-inline--content lc-inline--group lc-inline--heading lc-inline--inset lc-inline--region lc-inline--section lc-inline--tight]
-    element :div, option: :as
-    option :gap, "The space between its children", Stack::GAPS, default: :related
-    option :as, "The element", default: :div
   end
 
   module Split
     extend Component
-    component classes: %w[lc-split lc-split--aside-lg lc-split--aside-sm]
-    element :div, option: :as
-    option :aside, "The aside's width from lg: 16rem, 20rem or 24rem", %i[sm md lg], default: :md
-    option :as, "The element", default: :div
   end
 
   module Columns
     extend Component
-    component classes: %w[lc-columns lc-columns--3]
-    element :div, option: :as
-    option :count, "2 from lg, or 3 from xl (2 from md)", [ 2, 3 ]
-    option :as, "The element", default: :div
   end
 
   module Container
     extend Component
-    component classes: %w[lc-container lc-container--form lc-container--reading]
-    element :div, option: :as
-    option :size, "page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures", %i[page reading form]
-    option :as, "The element", default: :div
   end
 
   module Section
     extend Component
-    component classes: %w[lc-section lc-section--header-from-sm]
-    element :section
-    option :title, "The heading", required: true
-    option :level, "The heading's level", Heading.values(:level)
-    option :actions, "Content, or a callable, for the end of the heading row"
-    flag :anchor, "Links the heading to the section's id:, for pages readers link into"
-    option :header_from, "The breakpoint from which the heading row shows, for content that explains itself on a phone; below it the heading stays for screen readers. nil shows it at every width", [ :sm ], default: nil
-    removed :header, "use header_from: :sm for header: :from_sm, or leave it out for :visible", "0.24.0"
   end
 
   module SectionHeader
     extend Component
-    component classes: %w[lc-section-header]
-    element :header, option: :as
-    option :as, "The element", default: :header
   end
 
   module LayoutHelper

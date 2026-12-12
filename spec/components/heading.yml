@@ -1,0 +1,87 @@
+# heading: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: heading
+needs: markup
+classes:
+- lc-heading
+- lc-heading--display
+- lc-heading--subheading
+- lc-heading--title
+- lc-anchor
+- lc-anchor-target
+- lc-heading--sm-heading
+- lc-heading--sm-display
+- lc-heading--sm-title
+- lc-heading--sm-subheading
+- lc-heading--md-heading
+- lc-heading--md-display
+- lc-heading--md-title
+- lc-heading--md-subheading
+- lc-heading--lg-heading
+- lc-heading--lg-display
+- lc-heading--lg-title
+- lc-heading--lg-subheading
+- lc-heading--destructive
+- lc-heading--muted
+- lc-heading--on-primary
+- lc-heading--primary
+- lc-heading--success
+- lc-heading--warning
+slots:
+- heading-anchor
+variables:
+- "--lc-anchor-gap"
+attributes:
+- data-lc-anchor-target
+elements:
+- tags:
+  - h1
+  - h2
+  - h3
+  - h4
+  - h5
+  - h6
+  option: as
+arguments:
+- name: content
+  doc: Its text; or pass a block
+options:
+- name: level
+  doc: Its place in the outline, 1 to 6
+  values:
+  - 2
+  - 1
+  - 3
+  - 4
+  - 5
+  - 6
+- name: size
+  doc: Its look, apart from its level
+  values:
+  - heading
+  - display
+  - title
+  - subheading
+- name: size_from
+  doc: 'A look from a breakpoint up, such as { sm: :title } for a heading that grows
+    from sm; the keys are sm, md and lg'
+  values:
+  - type: hash
+  default:
+- name: tone
+  doc: Its colour role, as lc_text's tone:; default is the foreground
+  values:
+  - default
+  - muted
+  - primary
+  - success
+  - warning
+  - destructive
+  - on_primary
+- name: anchor
+  doc: true links it to itself (it needs id:); an id links it to an element around
+    it, such as its <section>, which a plain element takes as data-lc-anchor-target
+    to keep sticky chrome off its top edge when the link scrolls to it
+  default: false
+- name: as
+  doc: Sets text in a heading role without making it a heading, such as an amount
+    in a row (:span)

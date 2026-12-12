@@ -1,0 +1,33 @@
+# skeleton: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: skeleton
+needs: markup
+classes:
+- lc-skeleton
+- lc-skeleton--circle
+- lc-skeleton--round
+slots:
+- skeleton
+variables:
+- "--lc-skeleton-height"
+- "--lc-skeleton-radius"
+elements:
+- tags:
+  - span
+options:
+- name: shape
+  doc: 'line is a rounded bar, round a pill, circle a pill as wide as it is tall (an
+    avatar); line and round are full width unless class: sizes them'
+  values:
+  - line
+  - round
+  - circle
+- name: height
+  doc: 'How tall it is: a line of text by default; a number of --spacing steps (14
+    is 3.5rem), or sm, md or lg for the height of a control of that size, to stand
+    where one will be'
+  values:
+  - type: number
+  - sm
+  - md
+  - lg
+  default:

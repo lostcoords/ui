@@ -1,0 +1,44 @@
+# radio: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: radio
+needs: markup
+classes:
+- lc-radio
+slots:
+- radio-input
+elements:
+- tags:
+  - label
+  - input
+arguments:
+- name: label
+  doc: As on lc_checkbox
+- name: block
+  doc: As on lc_checkbox
+options:
+- name: name
+  doc: The input's name
+  required: true
+- name: value
+  doc: The input's value
+  required: true
+- name: checked
+  doc: Starts checked
+  flag: true
+- name: hint
+  doc: A line under the label that describes the control
+- name: error
+  doc: As hint:, and marks the control invalid
+- name: input_attributes
+  doc: 'Attributes for the <input> beyond its id, aria: and its own (disabled:, required:,
+    form:), which reach it as keywords, such as its data:; class: and the rest place
+    the label'
+  default: {}
+- name: variant
+  doc: As on lc_checkbox
+  values:
+  - default
+  - card
+removed:
+- name: card
+  instead: 'use variant: :card'
+  version: 0.24.0

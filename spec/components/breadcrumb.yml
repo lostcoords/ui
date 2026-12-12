@@ -1,0 +1,20 @@
+# breadcrumb: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: breadcrumb
+needs: markup
+classes:
+- lc-breadcrumb
+slots:
+- breadcrumb
+- breadcrumb-item
+elements:
+- tags:
+  - nav
+arguments:
+- name: items
+  doc: The trail, as [label, url] pairs; the last is the current page and needs no
+    URL
+options:
+- name: label
+  doc: Names the navigation
+  default:
+    t: lostcoords.ui.breadcrumb.label

@@ -2,10 +2,11 @@ require "test_helper"
 
 module Lostcoords::Ui
   class SpecTest < ActiveSupport::TestCase
-    teardown { Component.all.delete_if { it.name.to_s.start_with?("Lostcoords::Ui::Probe") } }
+    # Components of the test's own, out of the registry again after each test.
+    teardown { (@probes || []).each { Component.all.delete(it) } }
 
     def probe(name)
-      Module.new.tap { |component| component.define_singleton_method(:name) { "Lostcoords::Ui::#{name}" } }.extend(Component)
+      Module.new.tap { |component| component.define_singleton_method(:name) { "Lostcoords::Ui::#{name}" } }.extend(Component).tap { (@probes ||= []) << it }
     end
 
     def declare(component)

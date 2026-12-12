@@ -1,0 +1,44 @@
+# row_link: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: row_link
+needs: markup
+classes:
+- lc-row-link
+- lc-row-link--bleed
+slots:
+- row-link
+elements:
+- tags:
+  - a
+  - button
+  option: as
+arguments:
+- name: href
+  doc: Where it goes; without one it is a button
+options:
+- name: current
+  doc: 'On a link, its aria-current: true marks the chosen one of its set, page the
+    page the reader is on, and auto marks page when the link''s URL is the page''s'
+  values:
+  - false
+  - true
+  - page
+  - auto
+- name: pressed
+  doc: 'On a button: true or false makes it a toggle; pass false to the other rows
+    of the set, and leave it out on a row that only opens something'
+  values:
+  - true
+  - false
+  default:
+- name: bleed
+  doc: Pulls the row out by its own padding, so its text lines up with a padded card's
+    and its hover has room
+  flag: true
+- name: as
+  doc: label wraps a control, such as a radio, that the row picks; a link with href,
+    a button without by default
+  values:
+  - a
+  - button
+  - label
+  default:

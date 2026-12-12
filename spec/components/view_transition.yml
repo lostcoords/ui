@@ -1,0 +1,19 @@
+# view_transition: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: view_transition
+needs: markup
+helpers:
+- lc_view_transition_meta_tag
+attributes:
+- data-lc-transition-live
+- data-lc-transition-name
+- data-lc-transition-pressed-only
+- data-lc-view-transition
+elements:
+- tags:
+  - meta
+options:
+- name: crossfade
+  doc: Runs a transition on every visit, a crossfade of the whole page where nothing
+    is named; by default a visit from a page with nothing named on screen swaps it
+    plainly
+  flag: true

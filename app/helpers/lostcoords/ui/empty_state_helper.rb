@@ -3,16 +3,6 @@ require_relative "typography_helper"
 module Lostcoords::Ui
   module EmptyState
     extend Component
-    component classes: %w[lc-empty-state lc-empty-state--padding-md lc-empty-state--padding-none], slots: %w[empty-state empty-state-description empty-state-heading empty-state-icon empty-state-media empty-state-title]
-    element :div
-    option :title, "The heading"
-    option :text, "A line of muted text under it"
-    option :icon, "A Heroicon in a round badge above"
-    option :media, "Your own markup above in place of icon:, such as an illustration or a mascot"
-    option :level, "The heading's level", Heading.values(:level)
-    option :padding, "Its padding: lg is a section's, md the page's inset all round, for one that sits in a list, none for one inside a container that pads", %i[lg md none]
-    option :variant, "card puts it on an lc_card, which class: and the other attributes then land on", %i[plain card]
-    removed :card, "use variant: :card", "0.24.0"
   end
 
   module EmptyStateHelper

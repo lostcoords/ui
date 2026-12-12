@@ -1,0 +1,22 @@
+# description_list: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: description_list
+needs: markup
+classes:
+- lc-description-list
+slots:
+- description-list
+- description-list-detail
+- description-list-item
+- description-list-term
+elements:
+- tags:
+  - dl
+arguments:
+- name: term
+  doc: The term
+  only:
+  - item
+- name: detail
+  doc: Its detail; or pass a block
+  only:
+  - item

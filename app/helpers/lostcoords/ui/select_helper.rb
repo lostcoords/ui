@@ -1,17 +1,6 @@
 module Lostcoords::Ui
   module Select
     extend Component
-    component classes: %w[lc-select lc-select--lg lc-select--list lc-select--sm lc-select-group], slots: %w[select select-group select-wrapper]
-    element :span, :select
-    argument :choices, "The options, as for options_for_select; or a block renders the <option>s"
-    option :name, "The form field's name"
-    option :value, "The chosen value, among choices"
-    option :prompt, "A first option with no value, such as \"Choose a plan\""
-    option :include_blank, "true adds an empty first option; a string names it", default: false
-    option :size, "The control's height", %i[sm md lg], default: :md
-    option :input_attributes, "Attributes for the <select> beyond its id, aria: and its own (multiple:, disabled:, required:), which reach it as keywords, such as its data: or the rows of a list (size:); class: and the rest place the span", default: {}
-    removed :selected, "use value:", "0.24.0"
-    removed :wrapper_attributes, "class: and the span's other attributes go on lc_select itself; input_attributes: takes the <select>'s", "0.24.0"
   end
 
   module SelectHelper

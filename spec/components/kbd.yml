@@ -1,0 +1,19 @@
+# kbd: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: kbd
+needs: markup
+classes:
+- lc-kbd
+slots:
+- kbd
+- kbd-apple
+- kbd-key
+- kbd-other
+attributes:
+- data-lc-platform
+elements:
+- tags:
+  - kbd
+arguments:
+- name: keys
+  doc: A key or a combination joined by +, such as "mod+k", "shift+enter" or "esc";
+    mod is ⌘ on Apple platforms and Ctrl elsewhere

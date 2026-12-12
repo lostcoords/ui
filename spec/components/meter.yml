@@ -1,0 +1,77 @@
+# meter: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: meter
+needs: markup
+classes:
+- lc-meter
+- lc-meter--graded
+- lc-meter--lg
+- lc-meter--sm
+slots:
+- meter
+- meter-bar
+- meter-header
+- meter-label
+- meter-value
+variables:
+- "--lc-meter-fill"
+- "--lc-meter-optimum"
+- "--lc-meter-suboptimum"
+- "--lc-meter-even-less-good"
+elements:
+- tags:
+  - div
+options:
+- name: label
+  doc: Names the gauge, above it, and to a screen reader
+  required: true
+- name: value
+  doc: The measurement
+  values:
+  - type: number
+  required: true
+- name: min
+  doc: The lowest value
+  values:
+  - type: number
+  default: 0
+- name: max
+  doc: The highest value
+  values:
+  - type: number
+  default: 100
+- name: low
+  doc: Values up to it are low
+  values:
+  - type: number
+  default:
+- name: high
+  doc: Values from it are high
+  values:
+  - type: number
+  default:
+- name: optimum
+  doc: 'The best value: in the low, middle or high range. With low:, high: or optimum:
+    the fill is success in the best range, warning next to it and destructive beyond'
+  values:
+  - type: number
+  default:
+- name: value_text
+  doc: What the value reads, beside the label and to a screen reader, such as "¥82,000
+    of ¥100,000"; the percentage by default, false for none
+  allow_nil: true
+- name: size
+  doc: The bar's thickness
+  values:
+  - md
+  - sm
+  - lg
+- name: hide_label
+  doc: Shows no label above the gauge, which a screen reader still names by it, for
+    a gauge whose name its surroundings show
+  flag: true
+- name: label_attributes
+  doc: Attributes of the label
+  default: {}
+- name: bar_attributes
+  doc: Attributes of the <meter>
+  default: {}

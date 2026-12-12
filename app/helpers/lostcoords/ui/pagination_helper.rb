@@ -1,16 +1,6 @@
 module Lostcoords::Ui
   module Pagination
     extend Component
-    component classes: %w[lc-pagination],
-      slots: %w[pagination pagination-gap pagination-link pagination-list pagination-next pagination-page pagination-previous pagination-status pagination-word]
-    element :nav
-    argument :pagy, "A Pagy object, or anything with page and last (or pages); without a block or url:, its page_url(n) builds the links"
-    argument :block, "Takes a page number and returns its URL"
-    option :page, "The current page, without a Pagy object"
-    option :pages, "How many pages there are, without a Pagy object"
-    option :url, "A URL with {page} where the number goes, such as projects_path(page: \"{page}\")"
-    option :slots, "How many places the numbers and gaps take, as Pagy's slots: (its own, else 7); under 7 there is no first and last page and no gap", [ Integer ], default: nil
-    option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.pagination.label") }
 
     SLOTS = 7
     # Each end's chevron, rel and slot.

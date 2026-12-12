@@ -1,35 +1,14 @@
 module Lostcoords::Ui
   module Field
     extend Component
-    component classes: %w[lc-field lc-field--sm lc-label lc-label--sm], slots: %w[field field-description field-error field-label field-optional]
-    element :div
-    option :label, "The label", required: true
-    option :id, "The control's id, which the label, hint and error follow", required: true
-    option :hint, "A line under the control that describes it"
-    option :error, "A message or a list of them, such as record.errors.full_messages_for(:name); marks the control invalid"
-    flag :required, "Marks the control required"
-    flag :optional, "Says \"(optional)\" after the label, for a form whose fields are mostly required"
-    option :size, "sm is the compact field for dense forms, with a caption label closer to its control", %i[md sm]
   end
 
   module Fieldset
     extend Component
-    component classes: %w[lc-fieldset lc-fieldset--sm], slots: %w[fieldset]
-    element :fieldset
-    option :legend, "Names the group", required: true
-    option :id, "With an id, aria-describedby points at the hint and error"
-    option :hint, "As on lc_field"
-    option :error, "As on lc_field; marks the fieldset data-invalid"
-    option :size, "As on lc_field", Field.values(:size)
-    option :skip_if, "A CSS selector: inside lc_form_steps, while it matches in the form the fieldset is hidden and disabled, so its fields neither stop Next nor submit", default: nil
   end
 
   module ErrorSummary
     extend Component
-    component slots: %w[error-summary error-summary-list]
-    element :div
-    argument :errors, "A list of [message, control_id], a model's errors, or plain messages"
-    option :title, "The alert's title", default: -> { Support.t("lostcoords.ui.error_summary.title") }
   end
 
   # The keywords of a form control the kit draws a box around (lc_checkbox's label, lc_select's

@@ -1,0 +1,34 @@
+# alert: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: alert
+needs: markup
+classes:
+- lc-alert
+- lc-alert--destructive
+- lc-alert--primary
+- lc-alert--success
+- lc-alert--warning
+slots:
+- alert
+- alert-actions
+- alert-body
+- alert-description
+- alert-icon
+- alert-title
+elements:
+- tags:
+  - div
+arguments:
+- name: message
+  doc: What it says; a block adds content below it
+options:
+- name: title
+  doc: A bold first line above the message
+- name: tone
+  doc: 'Its colour role and icon: default is a note in the text''s own colour; destructive,
+    for an error, is role="alert", announced at once, the others role="status"'
+  values:
+  - default
+  - primary
+  - success
+  - warning
+  - destructive

@@ -1,0 +1,15 @@
+# choice_group: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: choice_group
+needs: markup
+slots:
+- choice-group
+- choice-group-items
+elements:
+- tags:
+  - fieldset
+  via:
+  - lc_fieldset
+options:
+- name: legend
+  doc: Names the group; the rest is lc_fieldset's
+  required: true

@@ -1,0 +1,39 @@
+# prose: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: prose
+needs: markup
+classes:
+- lc-prose
+- lc-prose--default
+- lc-prose--large
+slots:
+- prose
+variables:
+- "--lc-reading-flow"
+- "--lc-reading-h1-size"
+- "--lc-reading-h2-size"
+- "--lc-reading-h3-size"
+- "--lc-reading-heading-leading"
+- "--lc-reading-leading"
+- "--lc-reading-marker"
+- "--lc-reading-measure"
+- "--lc-reading-size"
+elements:
+- tags:
+  - div
+options:
+- name: size
+  doc: 'Its text size: large for an answer or an introduction that reads bigger than
+    a page''s body; --lc-reading-size sets any other'
+  values:
+  - body
+  - large
+- name: tone
+  doc: 'Its ink: muted, or default for the foreground, with the list markers following
+    --lc-reading-marker'
+  values:
+  - muted
+  - default
+- name: anchors
+  doc: Links every h2, h3 and h4 with an id to itself, as rendered Markdown's headings
+    do
+  flag: true

@@ -1,0 +1,13 @@
+# choice: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: choice
+needs: markup
+helpers: []
+classes:
+- lc-choice
+- lc-choice--bare
+- lc-choice--card
+slots:
+- choice-body
+- choice-content
+- choice-control
+- choice-label

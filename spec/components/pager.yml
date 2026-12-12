@@ -1,0 +1,30 @@
+# pager: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: pager
+needs: markup
+classes:
+- lc-pager
+- lc-pager--icons
+slots:
+- pager
+- pager-direction
+- pager-next
+- pager-previous
+- pager-title
+elements:
+- tags:
+  - nav
+options:
+- name: previous
+  doc: The page before, as [title, url]; nil for none
+- name: next
+  doc: The page after, as [title, url]; nil for none
+- name: label
+  doc: Names the navigation
+  default:
+    t: lostcoords.ui.pager.label
+- name: variant
+  doc: cards shows each page's title; icons is a pair of arrow buttons named by the
+    pages, for a page's header
+  values:
+  - cards
+  - icons

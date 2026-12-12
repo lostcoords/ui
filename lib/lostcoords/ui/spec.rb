@@ -6,6 +6,7 @@ module Lostcoords::Ui
   # file, for the rest). A file is the DSL's calls in order:
   #
   #   component: badge                 # the module's name, underscored
+  #   needs: markup                    # markup: HTML alone (a case in spec/cases is required); omitted: it has behaviour
   #   helpers: [lc_badge]              # omitted: lc_<component>
   #   classes: [lc-badge]              # each surface kind (Component::KINDS) is a list of names
   #   elements: [{ tags: [span], only: lc_badge }]   # Component#element: tags, option, via, only
@@ -29,7 +30,7 @@ module Lostcoords::Ui
     extend self
 
     DIRECTORY = File.expand_path("../../../spec/components", __dir__)
-    TYPES = { "integer" => Integer, "number" => Numeric, "string" => String, "html" => ActiveSupport::SafeBuffer }.freeze
+    TYPES = { "integer" => Integer, "number" => Numeric, "string" => String, "hash" => Hash, "html" => ActiveSupport::SafeBuffer }.freeze
 
     # The component's file: an ejected copy's own (Ejected::SPECS in the app) or the kit's.
     def path(name)
@@ -48,6 +49,7 @@ module Lostcoords::Ui
       surface = Component::KINDS.to_h { |kind| [ kind, data[kind.to_s] ] }.compact
       helpers = data.key?("helpers") ? data["helpers"].map(&:to_sym) : [ :"lc_#{data.fetch('component')}" ]
       component.component(helpers:, **surface)
+      component.needs = data["needs"]
       Array(data["elements"]).each do |element|
         component.element(*element.fetch("tags"), option: element["option"]&.to_sym, via: element["via"], only: symbols(element["only"]))
       end
@@ -65,6 +67,7 @@ module Lostcoords::Ui
       surface = component.surface.reject { |_, names| names.empty? }.transform_keys(&:to_s)
       data = {
         "component" => component.name.demodulize.underscore,
+        "needs" => component.needs,
         "helpers" => (component.helpers.map(&:to_s) if component.helpers != [ :"lc_#{component.name.demodulize.underscore}" ]),
         **surface,
         "elements" => component.elements.map { { "tags" => it.tags, "option" => it.option&.to_s, "via" => it.via.presence, "only" => listed(it.only) }.compact },
@@ -75,7 +78,7 @@ module Lostcoords::Ui
         "pattern" => (component.pattern && { "slug" => component.pattern.slug, "title" => component.pattern.title }),
         "keyboard" => component.keyboard.map { { "keys" => it.keys.map(&:to_s), "action" => it.action } },
         "aria" => component.aria.map { { "name" => it.name, "doc" => it.doc } }
-      }.compact.reject { |_, value| value.respond_to?(:empty?) && value.empty? }
+      }.compact.reject { |key, value| key != "helpers" && value.respond_to?(:empty?) && value.empty? }
       "# #{component.name.demodulize.underscore}: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)\n" + YAML.dump(data).delete_prefix("---\n")
     end
 

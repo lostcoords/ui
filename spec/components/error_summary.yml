@@ -1,0 +1,17 @@
+# error_summary: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: error_summary
+needs: markup
+slots:
+- error-summary
+- error-summary-list
+elements:
+- tags:
+  - div
+arguments:
+- name: errors
+  doc: A list of [message, control_id], a model's errors, or plain messages
+options:
+- name: title
+  doc: The alert's title
+  default:
+    t: lostcoords.ui.error_summary.title

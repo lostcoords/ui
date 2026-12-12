@@ -1,0 +1,38 @@
+# list_choice: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: list_choice
+needs: markup
+classes:
+- lc-list-choice
+slots:
+- list-choice-check
+elements:
+- tags:
+  - label
+arguments:
+- name: title
+  doc: The row's main line; or pass a block
+options:
+- name: name
+  doc: The input's name
+  required: true
+- name: value
+  doc: The input's value
+  required: true
+- name: checked
+  doc: Starts chosen
+  flag: true
+- name: type
+  doc: A radio, or a checkbox for a choice of several
+  values:
+  - radio
+  - checkbox
+- name: subtitle
+  doc: As on lc_list_row
+- name: icon
+  doc: As on lc_list_row
+- name: disabled
+  doc: Disables its hidden input
+  flag: true
+- name: input_attributes
+  doc: Attributes for the hidden input
+  default: {}

@@ -1,0 +1,72 @@
+# select_trigger: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: select_trigger
+needs: markup
+classes:
+- lc-select-trigger
+- lc-select-trigger--block
+- lc-select-trigger--field
+- lc-select-trigger--ghost
+- lc-select-trigger--lg
+- lc-select-trigger--sm
+- lc-select-trigger--subheading
+slots:
+- select-trigger
+- select-trigger-content
+- select-trigger-label
+- select-trigger-value
+elements:
+- tags:
+  - button
+arguments:
+- name: value
+  doc: The value it shows, which truncates
+- name: content
+  doc: Its content in place of the value, such as a flag and a code
+options:
+- name: label
+  doc: 'What the value is ("Currency"), so the name reads "Currency: EUR"; inside
+    lc_field the field''s label names it instead'
+- name: popup
+  doc: 'What opens: menu for a short list that applies at once (aria-expanded), dialog
+    for a long or searchable one'
+  values:
+  - menu
+  - dialog
+  required: true
+- name: variant
+  doc: filled is the picker pill, for a toolbar, header or sheet; field reads as a
+    form field; ghost has no fill until hovered or open, for a title or nav label
+  values:
+  - filled
+  - field
+  - ghost
+- name: size
+  doc: Height and padding
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: text
+  doc: label is its own small type; subheading sets the value at the subheading size,
+    for a trigger that is also the title of the sheet or page it sits in
+  values:
+  - label
+  - subheading
+- name: block
+  doc: Fills the width of its row
+  flag: true
+- name: icon
+  doc: A leading Heroicon
+- name: required
+  doc: 'Set by a required lc_field''s **field, which gives it aria-required: a button
+    takes no required attribute'
+  flag: true
+- name: selected
+  doc: 'Marks a filter whose value is chosen, not its rest state (data-selected):
+    a button takes no aria-selected, so the value itself says it'
+  flag: true
+removed:
+- name: active
+  instead: 'use selected:'
+  version: 0.24.0

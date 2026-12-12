@@ -1,0 +1,50 @@
+# select: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: select
+needs: markup
+classes:
+- lc-select
+- lc-select--lg
+- lc-select--list
+- lc-select--sm
+- lc-select-group
+slots:
+- select
+- select-group
+- select-wrapper
+elements:
+- tags:
+  - span
+  - select
+arguments:
+- name: choices
+  doc: The options, as for options_for_select; or a block renders the <option>s
+options:
+- name: name
+  doc: The form field's name
+- name: value
+  doc: The chosen value, among choices
+- name: prompt
+  doc: A first option with no value, such as "Choose a plan"
+- name: include_blank
+  doc: true adds an empty first option; a string names it
+  default: false
+- name: size
+  doc: The control's height
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: input_attributes
+  doc: 'Attributes for the <select> beyond its id, aria: and its own (multiple:, disabled:,
+    required:), which reach it as keywords, such as its data: or the rows of a list
+    (size:); class: and the rest place the span'
+  default: {}
+removed:
+- name: selected
+  instead: 'use value:'
+  version: 0.24.0
+- name: wrapper_attributes
+  instead: 'class: and the span''s other attributes go on lc_select itself; input_attributes:
+    takes the <select>''s'
+  version: 0.24.0

@@ -1,0 +1,57 @@
+# checkbox: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: checkbox
+needs: markup
+classes:
+- lc-checkbox
+- lc-checkbox--round
+slots:
+- checkbox-input
+elements:
+- tags:
+  - label
+  - input
+arguments:
+- name: label
+  doc: 'The label''s text; nil renders the control in a label that is only its hit
+    area, which then needs aria: { label: }'
+- name: block
+  doc: Content under the label of a card, such as a preview
+options:
+- name: name
+  doc: The input's name
+- name: value
+  doc: The input's value
+  default:
+    string: '1'
+- name: checked
+  doc: Starts checked
+  flag: true
+- name: unchecked_value
+  doc: Submitted while unchecked, as Rails' check_box does; nil omits it
+  allow_nil: true
+  default:
+    string: '0'
+- name: hint
+  doc: A line under the label that describes the control
+- name: error
+  doc: As hint:, and marks the control invalid
+- name: input_attributes
+  doc: 'Attributes for the <input> beyond its id, aria: and its own (disabled:, required:,
+    form:), which reach it as keywords, such as its data:; class: and the rest place
+    the label'
+  default: {}
+- name: variant
+  doc: card draws the whole label as a selectable tile, for plan or theme pickers;
+    a block adds content under the label
+  values:
+  - default
+  - card
+- name: shape
+  doc: round is a 22px circle, for rows you include or select
+  values:
+  - square
+  - round
+removed:
+- name: card
+  instead: 'use variant: :card'
+  version: 0.24.0

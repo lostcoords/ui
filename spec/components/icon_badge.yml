@@ -1,0 +1,66 @@
+# icon_badge: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: icon_badge
+needs: markup
+classes:
+- lc-icon-badge
+- lc-icon-badge--destructive
+- lc-icon-badge--lg
+- lc-icon-badge--plain
+- lc-icon-badge--primary
+- lc-icon-badge--round
+- lc-icon-badge--sm
+- lc-icon-badge--success
+- lc-icon-badge--warning
+- lc-icon-badge--xl
+slots:
+- icon-badge
+variables:
+- "--lc-icon-badge-font-size"
+- "--lc-icon-badge-size"
+elements:
+- tags:
+  - span
+arguments:
+- name: content
+  doc: An emoji or a short text; or pass icon:, or a block
+options:
+- name: icon
+  doc: A Heroicon name; content or a block takes an emoji or a glyph of your own
+- name: size
+  doc: A name, or any step of the spacing scale (7); it sets --lc-icon-badge-size
+    and the glyph is a share of it
+  values:
+  - sm
+  - md
+  - lg
+  - xl
+  - type: number
+  default: md
+- name: shape
+  doc: 'Its corners: square keeps the kit''s radius, round is a circle'
+  values:
+  - square
+  - round
+- name: variant
+  doc: plain drops the tile, so the glyph is the badge, as at the start of a list
+    row
+  values:
+  - default
+  - plain
+- name: tone
+  doc: Its colour role
+  values:
+  - default
+  - primary
+  - success
+  - warning
+  - destructive
+removed:
+- name: shape
+  value: circle
+  instead: 'use shape: :round'
+  version: 0.24.0
+- name: shape
+  value: plain
+  instead: 'use variant: :plain'
+  version: 0.24.0

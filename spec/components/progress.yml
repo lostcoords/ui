@@ -1,0 +1,65 @@
+# progress: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: progress
+needs: markup
+classes:
+- lc-progress
+- lc-progress--destructive
+- lc-progress--lg
+- lc-progress--sm
+- lc-progress--success
+- lc-progress--warning
+slots:
+- progress
+- progress-bar
+- progress-header
+- progress-label
+- progress-sweep
+- progress-track
+- progress-value
+variables:
+- "--lc-progress-fill"
+- "--lc-progress-track"
+elements:
+- tags:
+  - div
+options:
+- name: label
+  doc: Names the bar, above it, and to a screen reader
+  required: true
+- name: value
+  doc: How far it has got; nil is indeterminate, for work whose length is unknown
+  values:
+  - type: number
+  default:
+- name: max
+  doc: The value when it is done
+  values:
+  - type: number
+  default: 100
+- name: value_text
+  doc: What the value reads, beside the label and to a screen reader, such as "3 of
+    10 lessons"; the percentage by default, false for none
+  allow_nil: true
+- name: tone
+  doc: The fill's colour role
+  values:
+  - default
+  - success
+  - warning
+  - destructive
+- name: size
+  doc: The bar's thickness
+  values:
+  - md
+  - sm
+  - lg
+- name: hide_label
+  doc: Shows no label above the bar, which a screen reader still names by it, for
+    a bar whose name its surroundings show
+  flag: true
+- name: label_attributes
+  doc: Attributes of the label
+  default: {}
+- name: bar_attributes
+  doc: Attributes of the <progress>
+  default: {}

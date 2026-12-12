@@ -1,0 +1,22 @@
+# split: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: split
+needs: markup
+classes:
+- lc-split
+- lc-split--aside-lg
+- lc-split--aside-sm
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: aside
+  doc: 'The aside''s width from lg: 16rem, 20rem or 24rem'
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: as
+  doc: The element
+  default: div

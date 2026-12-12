@@ -1,0 +1,37 @@
+# list_field: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: list_field
+needs: markup
+classes:
+- lc-list-field
+slots:
+- list-field
+- list-field-grid
+- list-field-label
+- list-field-text
+elements:
+- tags:
+  - div
+  option: as
+arguments:
+- name: label
+  doc: The label column's text, which names the control
+- name: block
+  doc: The control
+options:
+- name: icon
+  doc: Stands for the label in a narrow row; the label stays the accessible name
+- name: id
+  doc: Makes the label a <label> for the control with this id
+- name: variant
+  doc: plain drops the row's panel, for a field drawn inside another element, such
+    as a collapsible's summary
+  values:
+  - surface
+  - plain
+- name: as
+  doc: fieldset names a group of controls with a legend; span sits inside phrasing
+    content
+  values:
+  - div
+  - fieldset
+  - span

@@ -1,0 +1,13 @@
+# section_header: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: section_header
+needs: markup
+classes:
+- lc-section-header
+elements:
+- tags:
+  - header
+  option: as
+options:
+- name: as
+  doc: The element
+  default: header

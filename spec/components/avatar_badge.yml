@@ -1,0 +1,33 @@
+# avatar_badge: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: avatar_badge
+needs: markup
+classes:
+- lc-avatar-badge
+- lc-avatar-badge--control
+- lc-avatar-badge--md
+- lc-avatar-badge--sm
+slots:
+- avatar-badge
+elements:
+- tags:
+  - span
+  option: as
+arguments:
+- name: icon
+  doc: A Heroicon name
+options:
+- name: label
+  doc: Names it; a control needs one, and a mark without one is hidden
+- name: as
+  doc: 'span is a mark; button and label are 44px controls, and a label needs for:
+    and shows the ring while the hidden input after it has focus'
+  values:
+  - span
+  - button
+  - label
+- name: size
+  doc: sm for a mark, md for a control
+  values:
+  - sm
+  - md
+  default:

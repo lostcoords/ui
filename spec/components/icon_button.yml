@@ -1,0 +1,125 @@
+# icon_button: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: icon_button
+needs: markup
+helpers:
+- lc_icon_button
+- lc_icon_button_link_to
+- lc_icon_button_to
+classes:
+- lc-icon-button
+- lc-icon-button--destructive
+- lc-icon-button--elevated
+- lc-icon-button--ghost
+- lc-icon-button--glass
+- lc-icon-button--icon-lg
+- lc-icon-button--icon-md
+- lc-icon-button--icon-sm
+- lc-icon-button--inset
+- lc-icon-button--lg
+- lc-icon-button--outline
+- lc-icon-button--primary
+- lc-icon-button--quiet
+- lc-icon-button--secondary
+- lc-icon-button--sm
+- lc-icon-button--square
+slots:
+- icon-button
+- icon-button-count
+elements:
+- tags:
+  - button
+  only:
+  - lc_icon_button
+- tags:
+  - a
+  only:
+  - lc_icon_button_link_to
+- tags:
+  - button
+  via:
+  - button_to
+  only:
+  - lc_icon_button_to
+arguments:
+- name: label
+  doc: Its accessible name
+- name: url
+  doc: Where it goes, as for link_to and button_to
+  only:
+  - lc_icon_button_link_to
+  - lc_icon_button_to
+- name: content
+  doc: 'Its content in place of icon:'
+options:
+- name: icon
+  doc: A Heroicon name; a block renders other content instead, such as an avatar
+- name: size
+  doc: The button's size
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: icon_size
+  doc: 'The icon''s size; size: by default'
+  values:
+  - sm
+  - md
+  - lg
+  default:
+- name: shape
+  doc: 'Its corners: round is a circle, square the kit''s radius'
+  values:
+  - round
+  - square
+- name: variant
+  doc: As on lc_button
+  values:
+  - primary
+  - secondary
+  - outline
+  - ghost
+  - glass
+  - inset
+  default: ghost
+- name: tone
+  doc: As on lc_button
+  values:
+  - default
+  - destructive
+- name: elevated
+  doc: As on lc_button, a shadow and the page's fill for a ghost or outline one, for
+    a control over a map or a photo
+  flag: true
+- name: tooltip
+  doc: 'true shows the label on hover and keyboard focus; text shows that text and
+    describes the button with it. The lc-tooltip span around the button is then its
+    outer element, which class: and the other attributes land on'
+- name: button_attributes
+  doc: 'Attributes for the button itself (the link of lc_icon_button_link_to), such
+    as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when
+    the button is the outer element'
+  default: {}
+- name: form_attributes
+  doc: Attributes for button_to's form
+  default: {}
+  only:
+  - lc_icon_button_to
+- name: count
+  doc: A number in a badge on its corner, such as the filters that are on or the requests
+    waiting; 0 shows none, and past 99 it reads 99+
+  values:
+  - type: integer
+  default:
+- name: count_label
+  doc: What a screen reader hears for the count, which describes the button, %{count}
+    standing for it; the number by default
+removed:
+- name: shape
+  value: circle
+  instead: 'use shape: :round'
+  version: 0.24.0
+aria:
+- name: aria-describedby
+  doc: With count:, names the badge, so a screen reader says the count after the button's
+    name

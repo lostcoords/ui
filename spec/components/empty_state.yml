@@ -1,0 +1,52 @@
+# empty_state: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: empty_state
+needs: markup
+classes:
+- lc-empty-state
+- lc-empty-state--padding-md
+- lc-empty-state--padding-none
+slots:
+- empty-state
+- empty-state-description
+- empty-state-heading
+- empty-state-icon
+- empty-state-media
+- empty-state-title
+elements:
+- tags:
+  - div
+options:
+- name: title
+  doc: The heading
+- name: text
+  doc: A line of muted text under it
+- name: icon
+  doc: A Heroicon in a round badge above
+- name: media
+  doc: Your own markup above in place of icon:, such as an illustration or a mascot
+- name: level
+  doc: The heading's level
+  values:
+  - 2
+  - 1
+  - 3
+  - 4
+  - 5
+  - 6
+- name: padding
+  doc: 'Its padding: lg is a section''s, md the page''s inset all round, for one that
+    sits in a list, none for one inside a container that pads'
+  values:
+  - lg
+  - md
+  - none
+- name: variant
+  doc: 'card puts it on an lc_card, which class: and the other attributes then land
+    on'
+  values:
+  - plain
+  - card
+removed:
+- name: card
+  instead: 'use variant: :card'
+  version: 0.24.0

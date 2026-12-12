@@ -1,0 +1,52 @@
+# card: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: card
+needs: markup
+classes:
+- lc-card
+- lc-card--destructive
+- lc-card--interactive
+- lc-card--padding-lg
+- lc-card--padding-none
+- lc-card--padding-sm
+- lc-card--page
+slots:
+- card
+variables:
+- "--lc-card-edge"
+- "--lc-card-edge-width"
+- "--lc-card-padding"
+- "--lc-card-padding-end"
+- "--lc-card-radius"
+- "--lc-card-shadow"
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: padding
+  doc: 'Its padding, and the gap between its children: md is --lc-card-padding (the
+    theme''s --spacing-inset by default), sm a step less and lg a step more, for a
+    card that holds one roomy block; none drops the padding, the gap and the border
+    and clips to the corners, so rows meet the edge'
+  values:
+  - md
+  - sm
+  - lg
+  - none
+- name: tone
+  doc: destructive tints the edge, for a danger zone
+  values:
+  - default
+  - destructive
+- name: variant
+  doc: page fills it with the page's colour, for a card on a muted band; its tiles
+    and fields then take the page's fills; interactive is a card that is one link
+    or button, which fills, takes a shadow and lifts under the pointer and while it
+    has data-hovered
+  values:
+  - default
+  - page
+  - interactive
+- name: as
+  doc: The element
+  default: div

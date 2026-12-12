@@ -1,0 +1,32 @@
+# inline: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: inline
+needs: markup
+classes:
+- lc-inline
+- lc-inline--content
+- lc-inline--group
+- lc-inline--heading
+- lc-inline--inset
+- lc-inline--region
+- lc-inline--section
+- lc-inline--tight
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: gap
+  doc: The space between its children
+  values:
+  - tight
+  - related
+  - heading
+  - content
+  - group
+  - inset
+  - section
+  - region
+  default: related
+- name: as
+  doc: The element
+  default: div

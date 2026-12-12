@@ -1,0 +1,39 @@
+# separator: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: separator
+needs: markup
+classes:
+- lc-separator
+- lc-separator--destructive
+- lc-separator--primary
+- lc-separator--success
+- lc-separator--vertical
+- lc-separator--warning
+slots:
+- separator
+- separator-label
+elements:
+- tags:
+  - div
+  - hr
+arguments:
+- name: label
+  doc: Text centred on the line, such as "or"; nil draws only the line
+options:
+- name: orientation
+  doc: A line across the row, or a line between items in a row
+  values:
+  - horizontal
+  - vertical
+- name: tone
+  doc: 'Its colour role: the line and its label in the tone''s ink, such as primary
+    above what''s new'
+  values:
+  - default
+  - primary
+  - success
+  - warning
+  - destructive
+- name: decorative
+  doc: Only draws the line, which assistive technology skips; by default it is a separator
+    a screen reader announces
+  flag: true

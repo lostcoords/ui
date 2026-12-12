@@ -1,10 +1,6 @@
 module Lostcoords::Ui
   module Skeleton
     extend Component
-    component classes: %w[lc-skeleton lc-skeleton--circle lc-skeleton--round], slots: %w[skeleton], variables: %w[--lc-skeleton-height --lc-skeleton-radius]
-    element :span
-    option :shape, "line is a rounded bar, round a pill, circle a pill as wide as it is tall (an avatar); line and round are full width unless class: sizes them", %i[line round circle]
-    option :height, "How tall it is: a line of text by default; a number of --spacing steps (14 is 3.5rem), or sm, md or lg for the height of a control of that size, to stand where one will be", [ Numeric, :sm, :md, :lg ], default: nil
   end
 
   module SkeletonHelper

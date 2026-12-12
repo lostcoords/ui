@@ -1,0 +1,32 @@
+# stack: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: stack
+needs: markup
+classes:
+- lc-stack
+- lc-stack--group
+- lc-stack--heading
+- lc-stack--inset
+- lc-stack--region
+- lc-stack--related
+- lc-stack--section
+- lc-stack--tight
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: gap
+  doc: The space between its children
+  values:
+  - tight
+  - related
+  - heading
+  - content
+  - group
+  - inset
+  - section
+  - region
+  default: content
+- name: as
+  doc: The element, such as :section, :ul or :form, for layout that carries meaning
+  default: div

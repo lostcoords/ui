@@ -3,21 +3,6 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module SelectTrigger
     extend Component
-    component classes: %w[lc-select-trigger lc-select-trigger--block lc-select-trigger--field lc-select-trigger--ghost lc-select-trigger--lg lc-select-trigger--sm lc-select-trigger--subheading],
-      slots: %w[select-trigger select-trigger-content select-trigger-label select-trigger-value]
-    element :button
-    argument :value, "The value it shows, which truncates"
-    argument :content, "Its content in place of the value, such as a flag and a code"
-    option :label, "What the value is (\"Currency\"), so the name reads \"Currency: EUR\"; inside lc_field the field's label names it instead"
-    option :popup, "What opens: menu for a short list that applies at once (aria-expanded), dialog for a long or searchable one", %i[menu dialog], required: true
-    option :variant, "filled is the picker pill, for a toolbar, header or sheet; field reads as a form field; ghost has no fill until hovered or open, for a title or nav label", %i[filled field ghost]
-    option :size, "Height and padding", Button.values(:size), default: :md
-    option :text, "label is its own small type; subheading sets the value at the subheading size, for a trigger that is also the title of the sheet or page it sits in", %i[label subheading]
-    flag :block, "Fills the width of its row"
-    option :icon, "A leading Heroicon"
-    flag :required, "Set by a required lc_field's **field, which gives it aria-required: a button takes no required attribute"
-    flag :selected, "Marks a filter whose value is chosen, not its rest state (data-selected): a button takes no aria-selected, so the value itself says it"
-    removed :active, "use selected:", "0.24.0"
   end
 
   module SelectTriggerHelper

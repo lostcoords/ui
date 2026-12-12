@@ -1,5 +1,6 @@
 # button: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: button
+needs: markup
 helpers:
 - lc_button
 - lc_button_link_to

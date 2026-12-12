@@ -1,0 +1,27 @@
+# list_section: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: list_section
+needs: markup
+classes:
+- lc-list-section
+slots:
+- list-section
+- list-section-footnote
+- list-section-heading
+elements:
+- tags:
+  - section
+arguments:
+- name: heading
+  doc: The heading over the group
+options:
+- name: footnote
+  doc: A note under the group
+- name: level
+  doc: The heading's level
+  values:
+  - 2
+  - 1
+  - 3
+  - 4
+  - 5
+  - 6

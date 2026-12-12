@@ -1,0 +1,35 @@
+# list_motion: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: list_motion
+needs: markup
+variables:
+- "--lc-motion-gap"
+- "--lc-motion-lit"
+attributes:
+- data-lc-leaving
+- data-lc-list-motion
+- data-lc-motion
+- data-lc-roll
+- data-lc-roll-from
+- data-lc-roll-to
+- data-lc-rolling
+elements:
+- tags:
+  - ul
+  option: as
+arguments:
+- name: block
+  doc: Its rows
+options:
+- name: as
+  doc: The element
+  default: ul
+- name: item
+  doc: A CSS selector for the rows that close when a refresh drops them, where they
+    are not the list's own children ("li:has(> h3), h3 + ul > li")
+aria:
+- name: inert
+  doc: A row that is closing is inert, so focus and the pointer pass it by; one that
+    comes back loses it
+- name: aria-hidden
+  doc: The old value of a figure that is rolling to a new one, until the roll has
+    played

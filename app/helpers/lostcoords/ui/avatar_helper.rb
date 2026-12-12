@@ -1,41 +1,16 @@
 module Lostcoords::Ui
   module Avatar
     extend Component
-    component attributes: %w[data-lc-avatar-failed data-lc-avatar-loaded], classes: %w[lc-avatar lc-avatar--2xl lc-avatar--color lc-avatar--lg lc-avatar--ring lc-avatar--sm lc-avatar--xl lc-avatar--xs], slots: %w[avatar avatar-image avatar-initials],
-      variables: %w[--lc-avatar-bg --lc-avatar-border --lc-avatar-color --lc-avatar-font-size --lc-avatar-ring-gap --lc-avatar-size --lc-avatar-tracking]
-    element :span, option: :as
-    argument :name, "The person's name: the accessible name, and where the initials come from"
-    argument :block, "Its content in place of the initials, such as an emoji"
-    option :initials, "Sets the initials, which otherwise come from the name"
-    option :src, "A photo. The initials and the colour show while it loads and stay if it fails; once it has loaded it paints on the page's own fill and covers them, so a transparent photo shows neither"
-    option :color, "A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color"
-    option :size, "A name, or any step of the spacing scale (7); it sets --lc-avatar-size", [ :xs, :sm, :md, :lg, :xl, :"2xl", Numeric ], default: :md
-    flag :ring, "A ring inside the avatar's own footprint, for the current person"
-    option :as, "button makes the avatar the control, such as a picker's trigger; it needs a name", %i[span button]
-    option :image_attributes, "Attributes for the photo, such as loading: \"lazy\"", default: {}
     # A Latin letter with its accents, as one grapheme.
     LATIN = /\A\p{Latin}\p{M}*\z/
   end
 
   module AvatarStack
     extend Component
-    component classes: %w[lc-avatar-stack lc-avatar-stack--lg lc-avatar-stack--overlap-sm lc-avatar-stack--sm lc-avatar-stack--xs], slots: %w[avatar-stack avatar-stack-row],
-      variables: %w[--lc-avatar-stack-overlap --lc-avatar-stack-padding]
-    element :span
-    option :size, "Pins its avatars to one size: a name or any step of the spacing scale", [ :xs, :sm, :md, :lg, Numeric ], default: :md
-    option :overlap, "sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text", %i[md sm]
-    option :label, "Names the group (\"Alex, Sam and Jamie\")"
-    option :row_attributes, "Attributes for the inner row that overlaps the avatars, such as a controller target", default: {}
   end
 
   module AvatarBadge
     extend Component
-    component classes: %w[lc-avatar-badge lc-avatar-badge--control lc-avatar-badge--md lc-avatar-badge--sm], slots: %w[avatar-badge]
-    element :span, option: :as
-    argument :icon, "A Heroicon name"
-    option :label, "Names it; a control needs one, and a mark without one is hidden"
-    option :as, "span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus", %i[span button label]
-    option :size, "sm for a mark, md for a control", %i[sm md], default: nil
   end
 
   module AvatarHelper

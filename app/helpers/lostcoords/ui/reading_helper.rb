@@ -1,12 +1,6 @@
 module Lostcoords::Ui
   module Prose
     extend Component
-    component classes: %w[lc-prose lc-prose--default lc-prose--large], slots: %w[prose],
-      variables: %w[--lc-reading-flow --lc-reading-h1-size --lc-reading-h2-size --lc-reading-h3-size --lc-reading-heading-leading --lc-reading-leading --lc-reading-marker --lc-reading-measure --lc-reading-size]
-    element :div
-    option :size, "Its text size: large for an answer or an introduction that reads bigger than a page's body; --lc-reading-size sets any other", %i[body large]
-    option :tone, "Its ink: muted, or default for the foreground, with the list markers following --lc-reading-marker", %i[muted default]
-    flag :anchors, "Links every h2, h3 and h4 with an id to itself, as rendered Markdown's headings do"
   end
 
   module ReadingHelper

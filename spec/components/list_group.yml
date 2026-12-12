@@ -1,0 +1,18 @@
+# list_group: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: list_group
+needs: markup
+classes:
+- lc-list-group
+- lc-list-group--plain
+slots:
+- list-group
+elements:
+- tags:
+  - ul
+options:
+- name: variant
+  doc: 'plain drops the rows'' panels: rows on the surface around them, a hairline
+    apart, for a list inside a popover, a dialog or a card'
+  values:
+  - grouped
+  - plain

@@ -1,0 +1,69 @@
+# avatar: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: avatar
+needs: markup
+classes:
+- lc-avatar
+- lc-avatar--2xl
+- lc-avatar--color
+- lc-avatar--lg
+- lc-avatar--ring
+- lc-avatar--sm
+- lc-avatar--xl
+- lc-avatar--xs
+slots:
+- avatar
+- avatar-image
+- avatar-initials
+variables:
+- "--lc-avatar-bg"
+- "--lc-avatar-border"
+- "--lc-avatar-color"
+- "--lc-avatar-font-size"
+- "--lc-avatar-ring-gap"
+- "--lc-avatar-size"
+- "--lc-avatar-tracking"
+attributes:
+- data-lc-avatar-failed
+- data-lc-avatar-loaded
+elements:
+- tags:
+  - span
+  option: as
+arguments:
+- name: name
+  doc: 'The person''s name: the accessible name, and where the initials come from'
+- name: block
+  doc: Its content in place of the initials, such as an emoji
+options:
+- name: initials
+  doc: Sets the initials, which otherwise come from the name
+- name: src
+  doc: A photo. The initials and the colour show while it loads and stay if it fails;
+    once it has loaded it paints on the page's own fill and covers them, so a transparent
+    photo shows neither
+- name: color
+  doc: A fixed CSS colour for the fill, with white initials; a light one, or a theme
+    colour that turns light in dark mode, needs its own --lc-avatar-color
+- name: size
+  doc: A name, or any step of the spacing scale (7); it sets --lc-avatar-size
+  values:
+  - xs
+  - sm
+  - md
+  - lg
+  - xl
+  - 2xl
+  - type: number
+  default: md
+- name: ring
+  doc: A ring inside the avatar's own footprint, for the current person
+  flag: true
+- name: as
+  doc: button makes the avatar the control, such as a picker's trigger; it needs a
+    name
+  values:
+  - span
+  - button
+- name: image_attributes
+  doc: 'Attributes for the photo, such as loading: "lazy"'
+  default: {}

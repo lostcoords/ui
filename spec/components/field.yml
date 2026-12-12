@@ -1,0 +1,41 @@
+# field: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: field
+needs: markup
+classes:
+- lc-field
+- lc-field--sm
+- lc-label
+- lc-label--sm
+slots:
+- field
+- field-description
+- field-error
+- field-label
+- field-optional
+elements:
+- tags:
+  - div
+options:
+- name: label
+  doc: The label
+  required: true
+- name: id
+  doc: The control's id, which the label, hint and error follow
+  required: true
+- name: hint
+  doc: A line under the control that describes it
+- name: error
+  doc: A message or a list of them, such as record.errors.full_messages_for(:name);
+    marks the control invalid
+- name: required
+  doc: Marks the control required
+  flag: true
+- name: optional
+  doc: Says "(optional)" after the label, for a form whose fields are mostly required
+  flag: true
+- name: size
+  doc: sm is the compact field for dense forms, with a caption label closer to its
+    control
+  values:
+  - md
+  - sm
