@@ -35,7 +35,7 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_docs_shell(navigation: nil) { "" } }
       assert_raises(ArgumentError) { view.lc_docs_shell(navigation: "Links") }
       error = assert_raises(ArgumentError) { view.lc_docs_shell(navigation: "Links", main: { class: "x" }) { "" } }
-      assert_includes error.message, "main_attributes:"
+      assert_match(/lc_docs_shell has no main: option.*main_attributes:/, error.message)
     end
   end
 end

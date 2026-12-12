@@ -30,7 +30,7 @@ module Lostcoords::Ui
     test "a pager needs a page" do
       assert_raises(ArgumentError) { view.lc_pager }
       error = assert_raises(ArgumentError) { view.lc_pager(next: [ "Card", "/card" ], compact: true) }
-      assert_includes error.message, "variant: :icons"
+      assert_match(/lc_pager has no compact: option/, error.message)
     end
   end
 end

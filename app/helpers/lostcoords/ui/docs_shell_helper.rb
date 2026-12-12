@@ -10,7 +10,6 @@ module Lostcoords::Ui
     option :menu_label, "Names the menu that holds the navigation below lg", default: -> { Support.t("lostcoords.ui.docs_shell.menu") }
     option :sidebar_label, "Names the sidebar", default: -> { Support.t("lostcoords.ui.docs_shell.sidebar") }
     option :main_attributes, "Attributes for the <main>, such as a max width for a reading page", default: {}
-    removed :main, "use main_attributes:", "0.20.0"
     aria "<aside>", "Each sidebar, named and in the Tab order, so the keyboard can scroll it"
   end
 

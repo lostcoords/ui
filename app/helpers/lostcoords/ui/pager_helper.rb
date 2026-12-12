@@ -7,7 +7,6 @@ module Lostcoords::Ui
     option :next, "The page after, as [title, url]; nil for none"
     option :label, "Names the navigation", default: -> { Support.t("lostcoords.ui.pager.label") }
     option :variant, "cards shows each page's title; icons is a pair of arrow buttons named by the pages, for a page's header", %i[cards icons]
-    removed :compact, "use variant: :icons", "0.20.0"
 
     # Each side's arrow and link attributes.
     LINKS = {
