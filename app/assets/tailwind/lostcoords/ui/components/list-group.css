@@ -126,6 +126,10 @@
     @variant @xl { padding-inline: var(--spacing-inset); }
   }
 
+  /* padding: :sm and :lg move only the block padding: the sides line the row's text up with the
+     group's other rows and the section's heading. */
+  .lc-list-row--padding-sm { padding-block: --spacing(2); }
+  .lc-list-row--padding-lg { padding-block: --theme(--spacing-content inline); }
   .lc-list-row--padding-none { padding: 0; }
 
   /* A row that is a link, or that holds a stretched link, presses like a menu item. */

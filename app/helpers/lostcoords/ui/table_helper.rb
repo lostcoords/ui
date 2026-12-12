@@ -1,7 +1,7 @@
 module Lostcoords::Ui
   module Table
     extend Component
-    component classes: %w[lc-table lc-table--padding-none lc-table-bar lc-table-scroll lc-table-scroll--framed],
+    component classes: %w[lc-table lc-table--padding-lg lc-table--padding-none lc-table--padding-sm lc-table-bar lc-table-scroll lc-table-scroll--framed],
       slots: %w[table table-actions table-bar table-count table-matching table-scroll table-select table-selection table-sort table-status],
       variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table], events: %w[lc-table:change]
     element :div, :table, only: :lc_table
@@ -11,7 +11,7 @@ module Lostcoords::Ui
     option :label, "Names the scrolling region; or pass aria: { labelledby: } for a heading on the page"
     option :scroll, "false renders the bare table, for one that always fits", [ true, false ]
     option :variant, "framed rounds the region that scrolls and draws a hairline around it, for a table on its own on the page", %i[default framed]
-    option :padding, "The outer padding of its first and last columns: none lines its text up with the text around it, as in a padded card", %i[md none]
+    option :padding, "Its cells' padding: sm a step less, for a dense table, lg a step more; none keeps the cells' and drops the first and last columns' outer padding, so its text lines up with the text around it, as in a padded card", %i[md sm lg none]
     option :table_attributes, "Attributes for the <table>; class: and the rest land on the outer element: the selection's wrapper, else the region that scrolls, else the table", default: {}
     option :sort_param, "The query parameter a sort link sets to its column's key", default: "sort"
     option :direction_param, "The query parameter a sort link sets to asc or desc", default: "direction"
@@ -54,7 +54,7 @@ module Lostcoords::Ui
     def lc_table(**options, &block)
       Table.parse(options) => [ { label:, scroll:, variant:, padding:, table_attributes:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
       attributes = lc_attributes({}, attributes)
-      table_attributes = lc_attributes({ class: lc_class("lc-table", (:"padding-none" if padding == :none)), data: { slot: "table" } }, table_attributes)
+      table_attributes = lc_attributes({ class: lc_class("lc-table", (:"padding-#{padding}" unless padding == :md)), data: { slot: "table" } }, table_attributes)
       labelledby = attributes[:aria]&.delete(:labelledby) if scroll
       raise ArgumentError, "a scrolling table needs label: or aria: { labelledby: }" if scroll && label.blank? && labelledby.blank?
       raise ArgumentError, "variant: :framed frames the scrolling region; scroll: false has none" if !scroll && variant == :framed

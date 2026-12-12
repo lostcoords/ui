@@ -168,6 +168,8 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-table-scroll lc-table-scroll--framed], html.at_css("[data-slot=table-scroll]")["class"].split
       assert_equal %w[lc-table lc-table--padding-none], html.at_css("table")["class"].split
+      assert_equal %w[lc-table lc-table--padding-sm], fragment(view.lc_table(label: "History", padding: :sm) { "" }).at_css("table")["class"].split
+      assert_equal %w[lc-table lc-table--padding-lg], fragment(view.lc_table(label: "History", padding: :lg) { "" }).at_css("table")["class"].split
       assert_equal %w[lc-table], fragment(view.lc_table(label: "History") { "" }).at_css("table")["class"].split
       assert_raises(ArgumentError) { view.lc_table(scroll: false, variant: :framed) { "" } }
     end

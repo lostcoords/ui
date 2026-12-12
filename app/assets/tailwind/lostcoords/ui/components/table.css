@@ -32,6 +32,8 @@
   .lc-table {
     --lc-table-rule: var(--border);
     --lc-table-selected: color-mix(in oklab, var(--primary) 8%, transparent);
+    --_lc-table-cell-block: --theme(--spacing-heading inline);
+    --_lc-table-cell-inline: --theme(--spacing-content inline);
 
     inline-size: 100%;
     border-collapse: collapse;
@@ -39,7 +41,7 @@
 
     @apply text-small;
 
-    & th, & td { padding: --theme(--spacing-heading inline) --theme(--spacing-content inline); }
+    & th, & td { padding: var(--_lc-table-cell-block) var(--_lc-table-cell-inline); }
 
     & th {
       font-weight: 600;
@@ -98,7 +100,7 @@
     }
 
     & caption {
-      padding: 0 --theme(--spacing-content inline) --theme(--spacing-heading inline);
+      padding: 0 var(--_lc-table-cell-inline) var(--_lc-table-cell-block);
       color: var(--muted-foreground);
       text-align: start;
     }
@@ -152,6 +154,17 @@
         color: HighlightText;
       }
     }
+  }
+
+  /* padding: :sm and :lg, a step less and more on every cell. After .lc-table, which they override. */
+  .lc-table--padding-sm {
+    --_lc-table-cell-block: --spacing(2);
+    --_lc-table-cell-inline: --theme(--spacing-heading inline);
+  }
+
+  .lc-table--padding-lg {
+    --_lc-table-cell-block: --theme(--spacing-content inline);
+    --_lc-table-cell-inline: --spacing(5);
   }
 
   /* The bar floats at the bottom of the screen while the table is on it, above a dock and the

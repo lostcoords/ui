@@ -19,7 +19,7 @@ module Lostcoords::Ui
 
   module ListRow
     extend Component
-    component classes: %w[lc-list-row lc-list-row--destructive lc-list-row--padding-none],
+    component classes: %w[lc-list-row lc-list-row--destructive lc-list-row--padding-lg lc-list-row--padding-none lc-list-row--padding-sm],
       slots: %w[list-row]
     element :div, :details, option: :as
     argument :title, "The row's main line; without one the block is the whole row"
@@ -28,7 +28,7 @@ module Lostcoords::Ui
     option :icon, "A Heroicon name, or your own markup such as a logo"
     option :href, "Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a>"
     option :link_attributes, "With a title and href:, attributes for the title's link, such as data: { turbo_frame: \"_top\" }", default: {}
-    option :padding, "none drops the row's padding, for content that pads itself", %i[md none]
+    option :padding, "Its padding above and below: sm a step less, for a dense list, lg a step more; its sides stay, so its text lines up with the group's other rows and heading. none drops it all, for content that pads itself", %i[md sm lg none]
     option :tone, "destructive is the row that deletes or leaves: destructive ink, and a destructive hover on a link or button", %i[default destructive]
     flag :collapsible, "Makes a titled row a disclosure: the row is its summary with a chevron that turns, and the block opens below it"
     flag :open, "Starts a collapsible row open"
@@ -118,7 +118,7 @@ module Lostcoords::Ui
       return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, link_attributes: link_attributes, tone: tone, as: as, **lc_attributes({ class: "lc-list-row", data: { slot: "list-row" } }, row), &block) } if title.present?
       raise ArgumentError, "a row with no title is the link itself; drop as:" if href && as != :div
 
-      classes = lc_class("lc-list-row", (:"padding-none" if padding == :none), (tone unless tone == :default))
+      classes = lc_class("lc-list-row", (:"padding-#{padding}" unless padding == :md), (tone unless tone == :default))
       lc_list_li(attributes) do |row|
         content_tag((href ? :a : as), (lc_list_within(false) { capture(&block) } if block), **lc_attributes({ href: href, class: classes, data: { slot: "list-row" } }, row))
       end

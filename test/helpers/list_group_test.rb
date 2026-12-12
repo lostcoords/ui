@@ -91,6 +91,9 @@ module Lostcoords::Ui
 
     test "padding: :none drops the row's padding, and the removed options say what replaced them" do
       assert_equal %w[lc-list-row lc-list-row--padding-none], fragment(view.lc_list_row(padding: :none) { "" }).at_css("div")["class"].split
+      assert_equal %w[lc-list-row lc-list-row--padding-sm], fragment(view.lc_list_row(padding: :sm) { "" }).at_css("div")["class"].split
+      assert_equal %w[lc-list-row lc-list-row--padding-lg], fragment(view.lc_list_row(padding: :lg) { "" }).at_css("div")["class"].split
+      assert_equal %w[lc-list-row], fragment(view.lc_list_row(padding: :md) { "" }).at_css("div")["class"].split
       assert_raises(ArgumentError) { view.lc_list_row(padded: false) { "" } }
       assert_raises(ArgumentError) { view.lc_list_row("A", choice: :radio) }
       assert_raises(ArgumentError) { view.lc_list_field("A", surface: false) { "" } }
