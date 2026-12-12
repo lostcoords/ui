@@ -149,6 +149,7 @@ removed options have no deprecation period. Each one raises an error that names 
 - `lc_nav_list dock: :sm` → `dock_until: :sm` (wariwari `groups/_tabs.html.erb:10`);
   `dock: true` → `dock_until: false`.
 - `lc_section header: :from_sm` → `header_from: :sm` (wariwari `_spend.html.erb:20`).
+- `lc_pager compact: true` → `variant: :icons`; `lc_docs_shell main:` → `main_attributes:`.
 
 #### Search
 
@@ -164,6 +165,8 @@ removed options have no deprecation period. Each one raises an error that names 
 
 - `lc-badge--pill` → `lc_badge shape: :round`; `lc-icon-badge--circle` →
   `lc_icon_badge shape: :round`; `lc-nav-list--row` → `lc_nav_list orientation: :horizontal`.
+- `lc-nav-list--dock-sm`, `lc-nav-list--dock-md`, `lc-nav-list--dock-lg` →
+  `lc-nav-list--dock-until-sm`, `-md`, `-lg`, which `lc_nav_list dock_until:` writes.
 - `[data-slot]` selectors (rule 5 asks for variables instead) and tests that find a part by its
   slot:
   - `list-title`, `list-subtitle`, `list-icon`, `list-text`, `list-link` → `list-item-title`,
@@ -255,6 +258,22 @@ removed options have no deprecation period. Each one raises an error that names 
 - The unchecked switch track had a 1.5:1 contrast. It now has 3:1 on the page and on a card
   (WCAG 1.4.11).
 - A card inside a `padding: :sm` card keeps its own padding.
+- An Escape pressed just after a dialog's `close()`, before its `close` event, was lost to that
+  dialog (wariwari #32).
+- `warn_unsaved` asked "leave this page?" before a `turbo_stream.refresh` on a page that morphs,
+  which keeps the form; a link to the same page still asks (wariwari #31).
+- A context dialog loaded into `lc_modal_frame` opened unanchored; it opens beside the link that
+  loaded it (wariwari #28).
+- The work budgets' hide-and-show probe counted the toggled element's whole subtree; it counts
+  only what it restyles past that element (wariwari #35). A failure reads "restyled N elements past
+  its own M".
+- The hotkeys dialog's button, pressed before the hotkeys code had loaded, opened an empty list; the
+  press now waits for it.
+
+wariwari can delete `keepThroughRefresh` (`transaction_form_controller.js:734-746`), `anchor()` and
+`openMergeFrom` (`member_merge_controller.js`, `member_row_actions_controller.js:2,68`), the
+`keep_editing` wait (`transaction_form_test.rb:443-450`) and `new_node: 350/150`
+(`work_budget_test.rb:10-21`).
 
 ## 0.23.0
 
