@@ -12,6 +12,31 @@ test.describe("avatar sizes", () => {
   })
 })
 
+test.describe("avatar photo", () => {
+  test("a photo paints on the page's fill, so a transparent one shows no initials or colour", async ({
+    page,
+  }) => {
+    await visit(page, "components/avatar")
+    const avatar = page.locator("#example-0 .lc-avatar:has(img)")
+    const fills = await avatar.evaluate((element) => {
+      const photo = element.querySelector("[data-slot=avatar-image]")
+      const background = getComputedStyle(document.body).backgroundColor
+      return {
+        avatar: getComputedStyle(element).backgroundColor,
+        photo: getComputedStyle(photo).backgroundColor,
+        page: background,
+        top: document.elementFromPoint(
+          element.getBoundingClientRect().x + 16,
+          element.getBoundingClientRect().y + 16,
+        ).dataset.slot,
+      }
+    })
+    expect(fills.photo).toBe(fills.avatar)
+    expect(fills.photo).toBe(fills.page)
+    expect(fills.top).toBe("avatar-image")
+  })
+})
+
 test.describe("avatar identity colours", () => {
   test("Avatar identities retain color in both themes", async ({ page }) => {
     await visit(page, "components/avatar")

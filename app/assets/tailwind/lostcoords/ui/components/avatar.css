@@ -27,12 +27,16 @@
     letter-spacing: var(--lc-avatar-tracking, 0.05em);
     user-select: none;
 
-    /* The photo covers the initials, which stay underneath for a photo that fails. */
+    /* A photo paints on the page's own fill, as Primer's avatars do, and covers the initials and
+       the colour under it: a transparent photo, such as a logo or a cut-out, must not show them. */
+    &:has(> [data-slot="avatar-image"]) { background: var(--background); }
+
     & > [data-slot="avatar-image"] {
       position: absolute;
       inset: 0;
       inline-size: 100%;
       block-size: 100%;
+      background: var(--background);
       object-fit: cover;
     }
 

@@ -87,6 +87,37 @@ test.describe("avatar upload", () => {
     await expect(upload(page).locator("[data-slot=avatar-image]")).toHaveAttribute("src", /^blob:/)
   })
 
+  test("a transparent crop keeps its alpha, and an opaque one is a WebP, or a JPEG where there is none", async ({
+    page,
+    browserName,
+  }) => {
+    const transparent = await page.evaluate(() => {
+      const canvas = document.createElement("canvas")
+      canvas.width = 800
+      canvas.height = 600
+      const context = canvas.getContext("2d")
+      context.fillStyle = "rgb(0, 0, 255)"
+      context.fillRect(400, 0, 400, 600)
+      return canvas.toDataURL("image/png").split(",")[1]
+    })
+    await input(page).setInputFiles({
+      name: "logo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(transparent, "base64"),
+    })
+    await dialog(page).getByRole("button", { name: "Use photo" }).click()
+    await expect(dialog(page)).toBeHidden()
+    const logo = await uploaded(page)
+    expect(logo.type).toBe(browserName === "webkit" ? "image/png" : "image/webp")
+    expect([logo.left, logo.right]).toEqual(["clear", "blue"])
+
+    await input(page).setInputFiles(await photo(page))
+    await dialog(page).getByRole("button", { name: "Use photo" }).click()
+    await expect(dialog(page)).toBeHidden()
+    const opaque = await uploaded(page)
+    expect(opaque.type).toBe(browserName === "webkit" ? "image/jpeg" : "image/webp")
+  })
+
   test("the keyboard zooms and moves the crop, and the upload is what the stage shows", async ({
     page,
   }) => {

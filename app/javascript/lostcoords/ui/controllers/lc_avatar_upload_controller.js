@@ -331,17 +331,12 @@ export default class extends Controller {
     context.drawImage(this.picked.image, 0, 0)
     context.resetTransform()
     let blob = await encode(canvas, "image/webp")
-    // Safari encodes no WebP and hands back a PNG; a JPEG is a tenth of its size. A JPEG has no
-    // transparency, so a transparent photo gets the page's white behind it, as most apps show it.
-    if (blob?.type !== "image/webp") {
-      context.globalCompositeOperation = "destination-over"
-      context.fillStyle = "white"
-      context.fillRect(0, 0, edge, edge)
-      blob = await encode(canvas, "image/jpeg")
-    }
+    // Safari encodes no WebP and hands back a PNG, which is ten times the size of a JPEG. An opaque
+    // crop is sent as a JPEG; a crop with transparent pixels stays a PNG, which keeps them.
+    if (blob?.type !== "image/webp" && !hasAlpha(context, edge)) blob = await encode(canvas, "image/jpeg")
     if (!blob || !this.dialogTarget.open) return
 
-    const extension = blob.type === "image/webp" ? "webp" : "jpg"
+    const extension = { "image/webp": "webp", "image/png": "png" }[blob.type] ?? "jpg"
     const name = `${this.picked.name.replace(/\.[^.]*$/, "") || "avatar"}.${extension}`
     const file = new File([blob], name, { type: blob.type, lastModified: Date.now() })
     this.applied = file
@@ -526,3 +521,10 @@ function initials(name) {
 }
 
 const encode = (canvas, type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.9))
+
+// Whether any pixel of the square canvas is not fully opaque.
+function hasAlpha(context, edge) {
+  const { data } = context.getImageData(0, 0, edge, edge)
+  for (let at = 3; at < data.length; at += 4) if (data[at] !== 255) return true
+  return false
+}
