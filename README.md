@@ -92,10 +92,9 @@ These rules are for the people and agents who write an app's views. `assert_lc_v
    server checks, a payment, a change other people see, or a create whose record the next screen
    needs. ([Requests](https://ui.lostcoords.com/requests))
 9. **Follow the general web rules**, from WCAG, the HTML spec and Vercel's Web Interface
-   Guidelines: images with `alt` and dimensions, labelled inputs with a `type` (and `autocomplete` on personal
-   fields),
-   named icon buttons, zoom and paste allowed, no `tabindex` above 0, no `transition-all`, no
-   `unload` listener and no `Cache-Control: no-store` on HTML.
+   Guidelines: images with `alt` and dimensions, labelled inputs with a `type` (and `autocomplete`
+   on personal fields), named icon buttons, zoom and paste allowed, no `tabindex` above 0, no
+   `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
    ([Testing](https://ui.lostcoords.com/testing))
 10. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load
     is light and the page stays still. ([Fast pages](https://ui.lostcoords.com/fast-pages))

@@ -1,0 +1,55 @@
+# Working on lostcoords-ui
+
+The kit's own rules for agents and people who change it. The README has the rules an app follows.
+They apply to the kit's examples too.
+
+## Checks
+
+- Run the narrowest check that proves a change: `bin/test <files>`, `bin/lint`,
+  `bin/browser-test --project=chromium <spec>`, `bin/contract-check`, `bin/size-budget`.
+- `bin/ci` runs every check on a clean working copy at `main`, and on success it **pushes `main`**
+  and signs the commit off on GitHub. Run it only when a push is intended.
+- `bin/lint` runs RuboCop, Biome, Stylelint and `bin/house-rules`. A house rule that allows a
+  reason takes an `exception:` comment on the line or just above it, such as a `max-*` viewport
+  query or a transition of a layout property. Write why, not just `exception:`.
+- `bin/size-budget` holds the built CSS and each module's JavaScript to `test/size_budget.yml`.
+  Make the change lighter, or raise the line it names and say why in the commit.
+- `bin/browser-test` builds the docs export and runs `test/browser` in Chromium, WebKit and
+  Firefox. `RERUN_FAILED=1` runs a failed test once more. A test that passes only on the rerun is
+  flaky: `test/dummy/tmp/flaky/tests.tsv` keeps it with its traces, to fix. In parallel
+  workspaces, give each run its own `PORT` (4318 by default) and a lower `WORKERS`.
+- `bin/contract-check` fails when a name the last release published is gone without a breaking
+  version. In a breaking release it prints each removal, and the CHANGELOG entry names each one
+  (`test/changelog_test.rb` checks).
+
+## The kit's examples
+
+- Every helper has a showcase example: `Showcase.sections` in `test/dummy/app/models/showcase.rb`,
+  and specimens in `test/dummy/app/views/showcase/specimens/`. Each helper is documented on exactly
+  one page.
+- The examples are what `api.json`, `llms.txt` and the bundled Markdown teach, so they keep the
+  README's rules. Check them as an app would, with
+  `Lostcoords::Ui::ViewCheck.new(root: "test/dummy")` or `assert_lc_views`.
+- Options are strict. Each component declares its options and the element that `class:` and
+  attributes land on. A renamed option gets a `removed` line naming its replacement.
+- `docs/` is a build product (`bin/rails kiln:build`, which `bin/browser-test` runs). Don't edit or
+  commit it.
+
+## Plans
+
+- Each version has a plan in `plans/<version>.md`; `plans/later.md` holds what waits.
+- Each workstream runs in its own jj workspace (`../lostcoords-ui-bNN-<name>`) on `main`, touches
+  its own files and lands on `main` alone. Tick its item in the plan when it lands.
+- A workstream that breaks an app adds its "find X → replace with Y" upgrade lines, with the app
+  hits, to the plan's upgrade section. The CHANGELOG's Upgrade checklist is built from them.
+
+## Release
+
+1. Bump `lib/lostcoords/ui/version.rb` and the README's install line.
+2. `bin/contract-check --write` writes `test/contracts/<version>.json`.
+3. `bin/host-check` runs sagyocafe, wariwari and shirabe's lint and tests against this checkout
+   (`--browser` adds their system tests).
+4. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
+5. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`.
+
+Use jj, not Git. Commit descriptions say what changed and why, in one paragraph.
