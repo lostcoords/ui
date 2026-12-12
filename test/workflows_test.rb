@@ -14,4 +14,19 @@ class WorkflowsTest < ActiveSupport::TestCase
       end
     end
   end
+
+  # GitHub rejects the `secrets` context in a step's `if`, so the release maps NPM_TOKEN into the
+  # job's env and the npm steps test that: with no token they are skipped, and a tag still
+  # releases the gem.
+  test "release.yml publishes to npm only when NPM_TOKEN is set, and never reads secrets in an if" do
+    release = YAML.load_file(File.expand_path("../.github/workflows/release.yml", __dir__))
+    job = release.dig("jobs", "publish")
+    assert_equal "${{ secrets.NPM_TOKEN }}", job.dig("env", "NPM_TOKEN")
+    steps = job.fetch("steps")
+    assert_empty steps.select { it["if"].to_s.include?("secrets.") }
+    publish = steps.select { it["run"].to_s.include?("npm publish") || it["uses"].to_s.start_with?("actions/setup-node") }
+    assert_equal 2, publish.size
+    assert_equal [ "env.NPM_TOKEN != ''" ], publish.map { it["if"] }.uniq
+    assert_operator steps.index { it["run"].to_s.include?("bin/build-npm") }, :<, steps.index { it["run"].to_s.include?("gem push") }
+  end
 end

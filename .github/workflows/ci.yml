@@ -52,6 +52,20 @@ jobs:
       - run: bin/contract-check${{ github.ref_type == 'tag' && ' --release' || '' }}
       - run: bin/size-budget
       - run: node --test "test/unit/*.test.js"
+      - uses: oven-sh/setup-bun@v2
+      - name: Bundle the npm package in an empty Bun project
+        # What an app does with @lostcoords/ui: install the packed tarball, import the entry and a
+        # helper, and build with splitting. test/build_npm_test.rb holds the package's own checks.
+        run: |
+          work=$(mktemp -d)
+          bin/build-npm --output "$work/pkg"
+          (cd "$work/pkg" && npm pack --silent --pack-destination "$work")
+          mkdir "$work/app"
+          cd "$work/app"
+          echo '{"name":"app","type":"module"}' > package.json
+          bun add "$work"/lostcoords-ui-*.tgz @hotwired/turbo-rails
+          printf 'import "@lostcoords/ui"\nimport "@lostcoords/ui/helpers/morph"\n' > entry.js
+          bun build entry.js --splitting --target browser --outdir out
 
   browser:
     needs: signoff

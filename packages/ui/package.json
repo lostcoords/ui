@@ -1,0 +1,36 @@
+{
+  "name": "@lostcoords/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Lost Coords UI kit's CSS, behaviour (Stimulus controllers and helpers) and icons.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lostcoords/ui.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": "./js/index.js",
+    "./css": "./css/index.css",
+    "./css/*": "./css/*",
+    "./helpers/*": "./js/helpers/*.js",
+    "./controllers/*": "./js/controllers/*.js",
+    "./icons": "./icons/icons.json",
+    "./check/*": "./check/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["css", "js", "icons", "check", "README.md", "LICENSE"],
+  "dependencies": {
+    "@hotwired/stimulus": "3.2.2"
+  },
+  "peerDependencies": {
+    "@hotwired/turbo-rails": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "@hotwired/turbo-rails": { "optional": true }
+  }
+}

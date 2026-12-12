@@ -1,0 +1,115 @@
+require "test_helper"
+require "json"
+require "open3"
+require "tmpdir"
+load File.expand_path("../bin/build-npm", __dir__)
+
+# @lostcoords/ui is built from the gem's sources (bin/build-npm). What it publishes must work in an
+# app with no importmap: each import resolves, and what package.json exports exists.
+class BuildNpmTest < ActiveSupport::TestCase
+  ROOT = Pathname(BuildNpm::ROOT)
+
+  DIST = Pathname(Dir.mktmpdir("build-npm")).tap { |dir| BuildNpm.run([ "--output", dir.to_s ]) }
+  Minitest.after_run { FileUtils.rm_rf(DIST) }
+
+  def dist = DIST
+
+  # The module specifiers a file imports: static imports and re-exports start a line (or a `} from`
+  # line), dynamic ones are `import("...")`. Comment lines are left out.
+  def specifiers(path)
+    File.readlines(path).reject { it.lstrip.start_with?("//", "*", "/*") }.join.scan(
+      /^(?:import|export)\b[^"';]*?\bfrom\s*["']([^"']+)["']|^import\s*["']([^"']+)["']|^\s*\}\s*from\s*["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']/m
+    ).flatten.compact
+  end
+
+  test "a gem's prerelease is semver for npm, in one place" do
+    {
+      "0.26.0.rc1" => "0.26.0-rc.1", "0.26.0.rc.2" => "0.26.0-rc.2", "0.27.0.beta10" => "0.27.0-beta.10",
+      "0.26.0.alpha" => "0.26.0-alpha", "0.26.0" => "0.26.0", "1.0.0" => "1.0.0"
+    }.each { |gem_version, npm| assert_equal npm, BuildNpm.npm_version(gem_version) }
+    assert_raises(ArgumentError) { BuildNpm.npm_version("1.0") }
+    assert_match(/\A\d+\.\d+\.\d+(-[\w.]+)?\z/, JSON.parse((dist / "package.json").read).fetch("version"))
+    assert_equal BuildNpm.npm_version(Lostcoords::Ui::VERSION), JSON.parse((dist / "package.json").read).fetch("version")
+  end
+
+  test "the built package is public and carries no private flag" do
+    package = JSON.parse((dist / "package.json").read)
+    assert_equal "@lostcoords/ui", package["name"]
+    refute package.key?("private")
+    assert_equal "3.2.2", package.dig("dependencies", "@hotwired/stimulus")
+    assert package.dig("peerDependenciesMeta", "@hotwired/turbo-rails", "optional")
+  end
+
+  test "specifiers become relative paths" do
+    assert_equal 'import { x } from "./y.js"', BuildNpm.relative_specifiers('import { x } from "lostcoords/ui/helpers/y"', from: "helpers/z.js")
+    assert_equal 'import("../helpers/y.js")', BuildNpm.relative_specifiers('import("lostcoords/ui/helpers/y")', from: "controllers/c.js")
+    assert_equal 'import "../index.js"', BuildNpm.relative_specifiers('import "lostcoords/ui"', from: "helpers/z.js")
+    assert_equal 'import "./helpers/y.js"', BuildNpm.relative_specifiers("import 'lostcoords/ui/helpers/y'".tr("'", '"'), from: "index.js")
+  end
+
+  test "every import in the build resolves, and no bare lostcoords/ui specifier is left" do
+    bare = []
+    missing = []
+    Dir[dist / "{js,check}/**/*.{js,mjs}"].each do |path|
+      specifiers(path).each do |specifier|
+        # check/ imports "lostcoords/ui" inside the page under test, where an importmap names it.
+        next if specifier == "lostcoords/ui" && path.include?("/check/")
+        bare << "#{path}: #{specifier}" if specifier.match?(%r{\Alostcoords/ui(/|\z)})
+        missing << "#{path}: #{specifier}" if specifier.start_with?(".") && !File.file?(File.expand_path(specifier, File.dirname(path)))
+      end
+    end
+    assert_empty bare
+    assert_empty missing
+    assert_operator Dir[dist / "js/**/*.js"].sum { specifiers(it).size }, :>, 100
+  end
+
+  test "the other imports are Stimulus, Turbo, Node or the package's own" do
+    allowed = %r{\A(@hotwired/(stimulus|turbo-rails)|node:.+|\.{1,2}/.+)\z}
+    others = Dir[dist / "{js,check}/**/*.{js,mjs}"].flat_map { specifiers(it) }.reject { it.match?(allowed) || it == "lostcoords/ui" }
+    assert_empty others.uniq
+  end
+
+  test "every CSS import resolves" do
+    css = Dir[dist / "css/**/*.css"]
+    assert_operator css.size, :>, 50
+    css.each do |path|
+      File.read(path).scan(/@import\s+["']([^"']+)["']/) do |(file)|
+        assert File.file?(File.expand_path(file, File.dirname(path))), "#{path} imports #{file}"
+      end
+    end
+    assert_includes (dist / "css/index.css").read, '@import "./theme.css"'
+  end
+
+  test "each export names a file the build holds, and npm pack lists them" do
+    package = JSON.parse((dist / "package.json").read)
+    targets = package.fetch("exports").flat_map do |name, target|
+      pattern = target.sub("*", "**")
+      files = Dir[dist / pattern].select { File.file?(it) }.map { Pathname(it).relative_path_from(dist).to_s }
+      assert_not_empty files, "#{name} => #{target} matches nothing"
+      files
+    end
+    out, error, status = Open3.capture3("npm", "pack", "--dry-run", "--json", chdir: dist.to_s)
+    assert status.success?, error
+    packed = JSON.parse(out).first.fetch("files").map { it.fetch("path") }
+    assert_empty targets - packed
+    assert_includes packed, "README.md"
+    assert_includes packed, "LICENSE"
+  end
+
+  test "the budgets in check/ find the package's own modules" do
+    assert_empty Dir[dist / "check/*.mjs"].select { File.read(it).include?("../packages/") }
+    assert_includes (dist / "check/work_budget.mjs").read, '"../js/"'
+  end
+
+  test "the hosts are not exported until they exist" do
+    exports = JSON.parse((dist / "package.json").read).fetch("exports").keys
+    assert_empty exports.grep(%r{hosts})
+  end
+
+  test "the gem ships neither the built package nor its package.json" do
+    spec = Gem::Specification.load(ROOT.join("lostcoords-ui.gemspec").to_s)
+    shipped = spec.files
+    assert_empty shipped.grep(%r{\Apackages/ui/(dist|package\.json|README)})
+    refute_empty shipped.grep(%r{\Apackages/ui/js/})
+  end
+end

@@ -1,0 +1,99 @@
+#!/usr/bin/env ruby
+# Builds @lostcoords/ui, the package the release publishes to npm, from the sources the gem ships:
+#
+#   dist/css/      packages/ui/css, with index.css (engine.css's import list) as the entry
+#   dist/js/       packages/ui/js with its comments taken out (as bin/build-gem does) and each
+#                  `lostcoords/ui/...` specifier rewritten to a relative path, which every bundler
+#                  and every browser resolves with no configuration
+#   dist/icons/    packages/ui/icons
+#   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets
+#   dist/package.json  packages/ui/package.json with the version of lib/lostcoords/ui/version.rb
+#
+# Publish the dist directory, not packages/ui. The hosts (./hosts/turbo, ./hosts/htmx) are not
+# exported yet: B2 and B12 build them and add their entries to packages/ui/package.json.
+#
+#   bin/build-npm                      # packages/ui/dist
+#   bin/build-npm --output tmp/npm
+require "fileutils"
+require "json"
+require_relative "../lib/lostcoords/ui/version"
+load File.expand_path("build-gem", __dir__)
+
+module BuildNpm
+  ROOT = File.expand_path("..", __dir__)
+  PACKAGE = File.join(ROOT, "packages/ui")
+  ENGINE_CSS = File.join(ROOT, "app/assets/tailwind/lostcoords_ui/engine.css")
+
+  extend self
+
+  # The gem's version as semver, in the one place that maps them: "0.26.0.rc1" is "0.26.0-rc.1",
+  # "0.26.0" stays. RubyGems reads the prerelease as segments (0, 26, 0, "rc", 1).
+  def npm_version(gem_version)
+    segments = Gem::Version.new(gem_version).segments
+    release, prerelease = segments.partition.with_index { |_, index| segments[0..index].all?(Integer) }
+    raise ArgumentError, "#{gem_version} is not major.minor.patch with a prerelease" unless release.size == 3
+    prerelease.empty? ? release.join(".") : "#{release.join(".")}-#{prerelease.join(".")}"
+  end
+
+  def run(arguments)
+    output = File.expand_path(arguments.fetch(arguments.index("--output") + 1), ROOT) if arguments.include?("--output")
+    output ||= File.join(PACKAGE, "dist")
+    FileUtils.rm_rf(output)
+    FileUtils.mkdir_p(output)
+
+    copy_css(output)
+    copy_js(output)
+    FileUtils.cp_r(File.join(PACKAGE, "icons"), output)
+    FileUtils.mkdir_p(File.join(output, "check"))
+    copy_check(output)
+    FileUtils.cp([ File.join(ROOT, "LICENSE"), File.join(PACKAGE, "README.md") ], output)
+    write_package(output)
+    output
+  end
+
+  # Specifiers in a module at js/helpers/x.js: "lostcoords/ui/helpers/y" is "./y.js", and
+  # "lostcoords/ui" is "../index.js".
+  def relative_specifiers(source, from:)
+    source.gsub(%r{(["'])lostcoords/ui(?:/([\w/]+))?\1}) do
+      quote = $1
+      target = $2 ? "#{$2}.js" : "index.js"
+      relative = Pathname(target).relative_path_from(Pathname(File.dirname(from))).to_s
+      "#{quote}#{relative.start_with?(".") ? relative : "./#{relative}"}#{quote}"
+    end
+  end
+
+  private
+    def copy_css(output)
+      FileUtils.cp_r(File.join(PACKAGE, "css"), output)
+      entry = File.read(ENGINE_CSS).gsub("../../../../packages/ui/css/", "./").sub(/\A\/\*.*?\*\/\n/m, "/* @lostcoords/ui: the kit's stylesheet. */\n")
+      File.write(File.join(output, "css/index.css"), entry)
+    end
+
+    def copy_js(output)
+      Dir[File.join(PACKAGE, "js/**/*.js")].each do |path|
+        relative = path.delete_prefix("#{PACKAGE}/js/")
+        source = BuildGem::JavaScriptComments.strip(File.read(path))
+        target = File.join(output, "js", relative)
+        FileUtils.mkdir_p(File.dirname(target))
+        File.write(target, relative_specifiers(source, from: relative))
+      end
+    end
+
+    # The budgets read the kit's module names from its sources: in the package that is js/.
+    # Their `import("lostcoords/ui")` runs in the page under test, where an importmap names it.
+    def copy_check(output)
+      Dir[File.join(ROOT, "lib/lostcoords/ui/test/*.mjs")].each do |path|
+        source = File.read(path).gsub("../../../../packages/ui/js/", "../js/")
+        File.write(File.join(output, "check", File.basename(path)), source)
+      end
+    end
+
+    def write_package(output)
+      package = JSON.parse(File.read(File.join(PACKAGE, "package.json")))
+      package["version"] = npm_version(Lostcoords::Ui::VERSION)
+      package.delete("private")
+      File.write(File.join(output, "package.json"), JSON.pretty_generate(package) + "\n")
+    end
+end
+
+puts BuildNpm.run(ARGV) if $PROGRAM_NAME == __FILE__

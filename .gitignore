@@ -8,3 +8,4 @@
 /.docs.kiln-build/
 /test-results/
 /playwright-report/
+/packages/ui/dist/

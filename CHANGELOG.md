@@ -28,6 +28,12 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 ### Changes
 
 - The browser floor is Safari 17.5, Chrome 122 and Firefox 130. Firefox 130 has `<details name>`, so a collapsible group no longer carries a script fallback for Firefox 128 and 129 (14 lines of `helpers/collapsible.js`), and the Browser support guide no longer lists `@starting-style` and `<details name>` as newer features.
+- `@lostcoords/ui` on npm (LCUI-56): the kit's CSS (`@lostcoords/ui/css`), its Stimulus controllers
+  and helpers (`/controllers/*`, `/helpers/*`), the icons (`/icons`) and the page and work budgets
+  (`/check/*`) for apps that are not Rails, built by `bin/build-npm` with each `lostcoords/ui/...`
+  import rewritten to a relative path. The version is the gem's (`0.26.0.rc1` is `0.26.0-rc.1`).
+  The Release workflow publishes it only when an `NPM_TOKEN` secret is set; nothing is published
+  yet. The hosts (`./hosts/htmx`, `./hosts/turbo`) are exported once B2 and B12 build them.
 - A host script at a kit module's logical path (`helpers/drag.js`, `index.js`) now stops the app at boot with the file it hides: since the move to `packages/ui/js` it would be served in the module's place. A host `controllers/lc_*.js` still replaces the kit's controller.
 - The kit's sources moved: `app/assets/tailwind/lostcoords/ui` to `packages/ui/css`,
   `app/javascript/lostcoords/ui` to `packages/ui/js` and `vendor/heroicons` to `packages/ui/icons`
