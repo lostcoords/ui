@@ -11,10 +11,9 @@ a browser. None waits on 0.24: they go into 0.24.x and 0.25, after the apps adop
 
 ### Bugs, for 0.24.x
 
-- **#33** `Parts::Sheet#close` (`parts.rb:60-62`) renders a ✕ without `data-lc-dialog-close`, so it
-  closes nothing; `lc_dialog` passes the attribute itself (`dialog_helper.rb:90`), which hid it.
-  wariwari's `lc-sheet#close` (`groups/_transaction_modal_header.html.erb:31`) stops working on 0.24,
-  where B1 removed it. Fix: `lc_dialog_close: ""` in `Sheet#close`'s defaults.
+- **#33** Moved into 0.24 (B3c; David, December 12): `Parts::Sheet#close` (`parts.rb:60-62`) renders
+  a ✕ without `data-lc-dialog-close`, so it closes nothing, and 0.24 removes the `lc-sheet#close`
+  wariwari wires by hand (`groups/_transaction_modal_header.html.erb:31`).
 - **#32** A dialog `close()` has already shut stays on top of the dismiss stack until its `close`
   event (about 25 ms), and an Escape then is lost: `topEntry` skips only `[data-closing]`
   (`dismiss_stack.js:74-77`, :132-134). Fix: an entry is leaving when `data-closing` or a modal that is
