@@ -4,7 +4,7 @@ module Lostcoords::Ui
     component classes: %w[lc-table lc-table--padding-none lc-table-bar lc-table-scroll lc-table-scroll--framed],
       slots: %w[table table-actions table-bar table-count table-matching table-scroll table-select table-selection table-sort table-status],
       variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table], events: %w[lc-table:change]
-    element :table, only: :lc_table
+    element :div, :table, only: :lc_table
     element :th, only: %i[sort select_all]
     element :td, only: :select
     argument :block, "The table's rows; it yields a builder for sort links, row selection and the actions bar"
@@ -12,7 +12,7 @@ module Lostcoords::Ui
     option :scroll, "false renders the bare table, for one that always fits", [ true, false ]
     option :variant, "framed rounds the region that scrolls and draws a hairline around it, for a table on its own on the page", %i[default framed]
     option :padding, "The outer padding of its first and last columns: none lines its text up with the text around it, as in a padded card", %i[md none]
-    option :scroll_attributes, "HTML attributes for the region that scrolls, such as data:", default: {}
+    option :table_attributes, "Attributes for the <table>; class: and the rest land on the outer element: the selection's wrapper, else the region that scrolls, else the table", default: {}
     option :sort_param, "The query parameter a sort link sets to its column's key", default: "sort"
     option :direction_param, "The query parameter a sort link sets to asc or desc", default: "direction"
     option :page_param, "The query parameter a sort link drops, so the new order starts on its first page; nil keeps it", default: "page", allow_nil: true
@@ -38,43 +38,47 @@ module Lostcoords::Ui
     aria "aria-sort", "On the header of the column the table is sorted by: ascending or descending"
     aria "role=group", "The selection bar, named by its count"
     aria "role=status", "Reads out how many rows are selected"
+    removed :scroll_attributes, "pass them to lc_table, whose attributes land on the region that scrolls, or table_attributes: for the <table>", "0.24.0"
   end
 
   module TableHelper
     # A table in a region that scrolls sideways when the table is wider than its container, so a wide
     # table never scrolls the page. The region is focusable, so the keyboard can scroll it. class:
-    # and the other attributes reach the <table>.
+    # and the other attributes land on the outer element (the selection's wrapper, the region, or the
+    # bare table); table_attributes: reach the <table>.
     #
     # The block gets a builder (Parts::Table): table.sort renders a header that links to the page
     # sorted by its column, which the server does. table.select_all and table.select put a checkbox in
     # the header and in each row, and table.actions fills the bar that shows while rows are selected.
     # A selectable table sits in a wrapper with the lc-table controller, one per table, never per row.
     def lc_table(**options, &block)
-      Table.parse(options) => [ { label:, scroll:, variant:, padding:, scroll_attributes:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
-      attributes = lc_attributes({ class: lc_class("lc-table", (:"padding-none" if padding == :none)), data: { slot: "table" } }, attributes)
+      Table.parse(options) => [ { label:, scroll:, variant:, padding:, table_attributes:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
+      attributes = lc_attributes({}, attributes)
+      table_attributes = lc_attributes({ class: lc_class("lc-table", (:"padding-none" if padding == :none)), data: { slot: "table" } }, table_attributes)
       labelledby = attributes[:aria]&.delete(:labelledby) if scroll
       raise ArgumentError, "a scrolling table needs label: or aria: { labelledby: }" if scroll && label.blank? && labelledby.blank?
-      raise ArgumentError, "scroll_attributes: needs the scrolling region; scroll: false has none" if !scroll && scroll_attributes.present?
       raise ArgumentError, "variant: :framed frames the scrolling region; scroll: false has none" if !scroll && variant == :framed
 
-      id = (attributes[:id] || label&.parameterize.presence || labelledby).to_s
+      id = (attributes[:id] || table_attributes[:id] || label&.parameterize.presence || labelledby).to_s
       builder = Parts::Table.new(self, id, sort: [ sort_param.to_s, direction_param.to_s, page_param&.to_s ], select_name: select_name)
       content = capture(builder, &block) if block
       raise ArgumentError, "a table with row selection needs label: or id:, which its bar's ids start from" if builder.selectable && id.blank?
 
-      table = scroll ? tag.table(content, **attributes) : tag.table(content, **lc_attributes(attributes, { aria: { label: label } }))
+      table_attributes = lc_attributes(table_attributes, { aria: { label: label } }) unless scroll
+      outer = builder.selectable ? {} : attributes
+      table = scroll ? tag.table(content, **table_attributes) : tag.table(content, **lc_attributes(table_attributes, outer))
       if scroll
         region = { class: lc_class("lc-table-scroll", (:framed if variant == :framed)), role: "region", tabindex: 0, aria: { label: label, labelledby: labelledby }, data: { slot: "table-scroll" } }
-        table = tag.div(table, **lc_attributes(region, scroll_attributes))
+        table = tag.div(table, **lc_attributes(region, outer))
       end
-      builder.selectable ? lc_table_selection(table, builder) : table
+      builder.selectable ? lc_table_selection(table, builder, attributes) : table
     end
 
     private
       # The table with the bar its selection shows and the polite status that reads the count out.
       # The count is the server's until the controller connects, so a page rendered with rows
       # selected opens with its bar.
-      def lc_table_selection(table, builder)
+      def lc_table_selection(table, builder, attributes)
         one, other = %w[one other].map { |form| lc_t("lostcoords.ui.table.selected.#{form}", count: "%{count}") }
         count = builder.checked
         bar = tag.div(hidden: count.zero?, role: "group", class: "lc-table-bar #{lc_glass_classes(:bar)}", aria: { labelledby: "#{builder.id}-count" },
@@ -88,10 +92,10 @@ module Lostcoords::Ui
         end
         status = tag.span(class: "lc-sr-only", role: "status", data: { slot: "table-status", lc_table_target: "status" })
         all = (lc_t("lostcoords.ui.table.all_selected", count: number_with_delimiter(builder.matching)) if builder.matching)
-        tag.div(safe_join([ table, bar, status ]), data: {
-          slot: "table-selection", controller: "lc-table", lc_table_one_value: one, lc_table_other_value: other, lc_table_all_value: all,
+        tag.div(safe_join([ table, bar, status ]), **lc_attributes({ data: { slot: "table-selection" } }, attributes, { data: {
+          controller: "lc-table", lc_table_one_value: one, lc_table_other_value: other, lc_table_all_value: all,
           lc_table_matching_value: builder.matching, action: "change->lc-table#change click->lc-table#pick keydown->lc-table#key"
-        })
+        } }))
       end
 
       # "Select all 1,234": a toggle the bar shows once every row on the page is selected and more

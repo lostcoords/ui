@@ -10,7 +10,7 @@
           <p class="text-sm text-muted-foreground">It follows the <%= lc_link "#{pattern.title} pattern", pattern.url %> of the WAI-ARIA Authoring Practices.</p>
         <% end %>
         <% if component.keyboard.any? %>
-          <%= lc_table label: "#{name} keys", class: "min-w-80" do %>
+          <%= lc_table label: "#{name} keys", table_attributes: { class: "min-w-80" } do %>
             <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
             <tbody>
               <% component.keyboard.each do |row| %>
@@ -20,7 +20,7 @@
           <% end %>
         <% end %>
         <% if component.aria.any? %>
-          <%= lc_table label: "#{name} roles and attributes", class: "min-w-80" do %>
+          <%= lc_table label: "#{name} roles and attributes", table_attributes: { class: "min-w-80" } do %>
             <thead><tr><th scope="col">Role or attribute</th><th scope="col">Where and what it says</th></tr></thead>
             <tbody>
               <% component.aria.each do |row| %>

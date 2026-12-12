@@ -2,9 +2,11 @@ require "test_helper"
 
 module Lostcoords::Ui
   class FeedbackTest < HelperTest
-    test "an alert shows its tone's icon, and a destructive one interrupts" do
-      alert = fragment(view.lc_alert("<b>Card declined</b>", data: { test: "alert" })).at_css("[data-slot=alert]")
+    test "an alert rests at the default tone, shows its tone's icon, and a destructive one interrupts" do
+      note = fragment(view.lc_alert("Changes apply tomorrow.")).at_css("[data-slot=alert]")
+      assert_equal [ %w[lc-alert lc-alert--default], "status" ], [ note["class"].split, note["role"] ]
 
+      alert = fragment(view.lc_alert("<b>Card declined</b>", tone: :destructive, data: { test: "alert" })).at_css("[data-slot=alert]")
       assert_equal %w[lc-alert lc-alert--destructive], alert["class"].split
       assert_equal "alert", alert["role"]
       assert_equal "alert", alert["data-test"]
@@ -67,10 +69,14 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_empty_state(title: "Nothing", icon: "inbox", media: view.tag.span("x")) }
     end
 
-    test "an empty state without a title is its block, and card: puts it on a card" do
-      html = render("<%= lc_empty_state(card: true) do %><p>Nothing here</p><% end %>")
+    test "an empty state without a title is its block, and variant: :card puts it on a card, which class: lands on" do
+      html = render('<%= lc_empty_state(variant: :card, id: "none", class: "w-full") do %><p>Nothing here</p><% end %>')
+      card = html.at_css("#none[data-slot=card]")
 
-      assert_equal "Nothing here", html.at_css("[data-slot=card] > [data-slot=empty-state] > p").text
+      assert_equal "Nothing here", card.at_css("> [data-slot=empty-state] > p").text
+      assert_includes card["class"].split, "w-full"
+      assert_equal "lc-empty-state", card.at_css("> [data-slot=empty-state]")["class"]
+      assert_equal "card: was removed in 0.24.0; use variant: :card", assert_raises(ActionView::Template::Error) { render("<%= lc_empty_state(card: true) { 'x' } %>") }.message
     end
   end
 end

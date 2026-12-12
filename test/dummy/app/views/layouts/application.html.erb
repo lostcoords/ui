@@ -43,7 +43,7 @@
         <% end %>
       <% end %>
       <%= header.nav class: "max-lg:hidden" do |nav| %>
-        <% links.each do |text, url, current| %><%= nav.link text, url, current: %><% end %>
+        <% links.each do |text, url, current| %><%= nav.link text, url, current: (current && :page) %><% end %>
       <% end %>
       <%= header.actions do %>
         <%= render "showcase/search" %>

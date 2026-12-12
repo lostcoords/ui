@@ -5,7 +5,7 @@ module Lostcoords::Ui
     test "the dock holds the destinations and an action menu" do
       html = render(<<~ERB)
         <%= lc_dock id: "dock" do |dock| %>
-          <%= dock.nav label: "Sections" do |nav| %><%= nav.link "Home", "/", icon: "home", current: true %><% end %>
+          <%= dock.nav label: "Sections" do |nav| %><%= nav.link "Home", "/", icon: "home", current: :page %><% end %>
           <%= dock.menu label: "Create" do |menu| %>
             <%= menu.action "New note", icon: "pencil-square", primary: true, data: { action: "notes#add" } %>
             <%= menu.action "New project", icon: "rectangle-stack", href: "/projects/new" %>
@@ -21,7 +21,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-dock lc-dock--until-sm], dock["class"].split
       assert dock.key?("data-lc-top-layer-floor"), "panels open above the dock"
       nav = dock.at_css("> nav[aria-label=Sections]")
-      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock], nav["class"].split
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], nav["class"].split
       assert_equal "lc-glass lc-glass--panel lc-glass--thick", nav.at_css("> span[data-slot=nav-glass][aria-hidden=true]")["class"]
       assert_equal %w[Create menu false create-menu lc-menu#toggle], [ trigger["aria-label"], trigger["aria-haspopup"], trigger["aria-expanded"], trigger["aria-controls"], trigger["data-action"] ]
       assert_equal %w[manual Create top end popover], [ panel["popover"], panel["aria-label"], panel["data-side"], panel["data-align"], panel["data-lc-menu-target"] ]

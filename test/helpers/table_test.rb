@@ -2,12 +2,12 @@ require "test_helper"
 
 module Lostcoords::Ui
   class TableTest < HelperTest
-    test "a table sits in a focusable, named region that scrolls" do
-      html = render('<%= lc_table(label: "Recent activity", id: "activity", class: "min-w-80") do %><tbody><tr><td>One</td></tr></tbody><% end %>')
-      region = html.at_css("div[data-slot=table-scroll]")
-      table = region.at_css("> table#activity")
+    test "a table sits in a focusable, named region that scrolls, which class: lands on" do
+      html = render('<%= lc_table(label: "Recent activity", id: "activity", class: "mt-4", table_attributes: { class: "min-w-80" }) do %><tbody><tr><td>One</td></tr></tbody><% end %>')
+      region = html.at_css("div#activity[data-slot=table-scroll]")
+      table = region.at_css("> table")
 
-      assert_equal %w[lc-table-scroll region 0 Recent\ activity], [ region["class"], region["role"], region["tabindex"], region["aria-label"] ]
+      assert_equal [ %w[lc-table-scroll mt-4], "region", "0", "Recent activity" ], [ region["class"].split, region["role"], region["tabindex"], region["aria-label"] ]
       assert_equal %w[lc-table min-w-80], table["class"].split
       assert_equal "One", table.at_css("td").text
     end
@@ -148,14 +148,19 @@ module Lostcoords::Ui
       assert_equal "cards-count", html.at_css("[data-slot=table-count]")["id"]
     end
 
-    test "scroll_attributes: reach the region that scrolls, which scroll: false doesn't have" do
-      html = fragment(view.lc_table(label: "History", scroll_attributes: { class: "border-t", data: { app: "history" } }) { "" })
-      region = html.at_css("[data-slot=table-scroll]")
-
+    test "the attributes land on the outer element: the region, the bare table, or the selection's wrapper" do
+      region = fragment(view.lc_table(label: "History", class: "border-t", data: { app: "history" }) { "" }).at_css("[data-slot=table-scroll]")
       assert_equal %w[lc-table-scroll border-t], region["class"].split
       assert_equal [ "history", "region" ], [ region["data-app"], region["role"] ]
-      assert_nil html.at_css("table")["data-app"]
-      assert_raises(ArgumentError) { view.lc_table(scroll: false, scroll_attributes: { class: "border-t" }) { "" } }
+      assert_nil region.at_css("table")["data-app"]
+
+      bare = fragment(view.lc_table(scroll: false, label: "Totals", class: "min-w-max", table_attributes: { data: { app: "totals" } }) { "" }).at_css("table")
+      assert_equal [ %w[lc-table min-w-max], "totals" ], [ bare["class"].split, bare["data-app"] ]
+
+      wrapper = render('<%= lc_table(label: "Expenses", class: "mt-2", data: { app: "x" }) do |table| %><tbody><tr><%= table.select 7, label: "Lunch" %></tr></tbody><% end %>').children.first
+      assert_equal [ "table-selection", "mt-2", "x", "lc-table" ], [ wrapper["data-slot"], wrapper["class"], wrapper["data-app"], wrapper["data-controller"] ]
+      assert_nil wrapper.at_css("[data-slot=table-scroll]")["class"][/mt-2/]
+      assert_match(/scroll_attributes: was removed in 0\.24\.0/, assert_raises(ArgumentError) { view.lc_table(label: "History", scroll_attributes: { class: "border-t" }) { "" } }.message)
     end
 
     test "variant: :framed frames the region that scrolls, and padding: :none drops the outer columns' padding" do

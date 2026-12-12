@@ -21,8 +21,6 @@ module Lostcoords::Ui
     option :available_at, "The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so", only: %i[lc_button lc_button_to]
     option :waiting_label, "What it says while it waits, %{seconds} standing for the seconds left and %{time} for them as m:ss (1:30); \"<content> in %{seconds} s\" by default, and \"<content> in %{time}\" for a wait of a minute or more", only: %i[lc_button lc_button_to]
     removed :loading, "use busy:", "0.24.0"
-    removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
-    removed :expanded_icon, "render the icon in the block", "0.18.0"
     aria "aria-busy", "With busy: true, on the disabled button"
     aria "aria-disabled", "With available_at:, while it counts down: it keeps focus, and a press does nothing"
     aria "role=status", "With available_at:, says once the button can be pressed"

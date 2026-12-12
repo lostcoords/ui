@@ -80,7 +80,7 @@ test.describe("a dock with long labels", () => {
 })
 
 test.describe("nav list layouts", () => {
-  const row = "main nav.lc-nav-list--row.lc-nav-list--fill:not(.lc-nav-list--dock)"
+  const row = "main nav.lc-nav-list--horizontal.lc-nav-list--fill:not(.lc-nav-list--dock)"
   const tabs = "main nav.lc-nav-list--underline"
   const dock = "main nav.lc-nav-list--dock"
   // Where anchor positioning works, the indicator's box is the current link's box; elsewhere the

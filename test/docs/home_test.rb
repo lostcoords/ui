@@ -125,7 +125,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_equal({ "tags" => %w[button], "option" => nil, "via" => %w[button_to] }, button["element"])
     size = button["options"].find { it["name"] == "size" }
     assert_equal({ "name" => "size", "doc" => "Height and padding", "flag" => false, "required" => false, "default" => "md", "values" => %w[sm md lg], "only" => [] }, size)
-    assert_includes button["removed"], { "name" => "variant", "value" => "destructive", "instead" => "use tone: :destructive", "removed_in" => "0.18.0" }
+    assert_includes button["removed"], { "name" => "loading", "value" => nil, "instead" => "use busy:", "removed_in" => "0.24.0" }
     assert_equal({ "tags" => %w[div], "option" => "as", "via" => [] }, components.dig("lc_stack", "element"))
     link = components.dig("lc_nav_list", "parts").find { it["name"] == "nav.link" }
     assert_equal %w[a], link.dig("element", "tags")

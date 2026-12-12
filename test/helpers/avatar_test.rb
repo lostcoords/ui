@@ -59,7 +59,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-avatar], classes.(size: nil)["class"].split, "nil takes the default size"
       assert_raises(ArgumentError) { classes.(size: :huge) }
       assert_raises(ArgumentError) { classes.(size: 0) }
-      assert_equal 'size: :xxl was removed in 0.18.0; use size: :"2xl"', assert_raises(ArgumentError) { classes.(size: :xxl) }.message
+      assert_raises(ArgumentError) { classes.(size: :xxl) }
     end
 
     test "color: fills the avatar and ring: rings it" do
@@ -80,11 +80,11 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_avatar("Alex Lee", as: :a) }
     end
 
-    test "the options 0.18.0 removed say what replaced them" do
-      assert_match(/alt: was removed/, assert_raises(ArgumentError) { view.lc_avatar("AL", alt: "Alex Lee") }.message)
-      assert_match(/ink: was removed/, assert_raises(ArgumentError) { view.lc_avatar("AL", ink: true) }.message)
-      assert_match(/linked: was removed in 0\.18\.0; use ring: true/, assert_raises(ArgumentError) { view.lc_avatar("AL", linked: true) }.message)
-      assert_match(/compact: was removed/, assert_raises(ArgumentError) { view.lc_avatar_stack(compact: true) }.message)
+    test "the options 0.18.0 removed are no options" do
+      assert_raises(ArgumentError) { view.lc_avatar("AL", alt: "Alex Lee") }
+      assert_raises(ArgumentError) { view.lc_avatar("AL", ink: true) }
+      assert_raises(ArgumentError) { view.lc_avatar("AL", linked: true) }
+      assert_raises(ArgumentError) { view.lc_avatar_stack(compact: true) }
       assert_match(/lc_avatar_stack has no row: option; did you mean row_attributes:\?/, assert_raises(ArgumentError) { view.lc_avatar_stack(row: { id: "x" }) }.message)
     end
 

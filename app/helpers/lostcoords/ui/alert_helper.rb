@@ -6,11 +6,11 @@ module Lostcoords::Ui
     element :div
     argument :message, "What it says; a block adds content below it"
     ICONS = {
-      destructive: "exclamation-circle", default: "information-circle", primary: "information-circle",
-      success: "check-circle", warning: "exclamation-triangle"
+      default: "information-circle", primary: "information-circle", success: "check-circle",
+      warning: "exclamation-triangle", destructive: "exclamation-circle"
     }.freeze
     option :title, "A bold first line above the message"
-    option :tone, "Its colour role and icon; destructive is role=\"alert\", announced at once, the others role=\"status\"", ICONS.keys
+    option :tone, "Its colour role and icon: default is a note in the text's own colour; destructive, for an error, is role=\"alert\", announced at once, the others role=\"status\"", ICONS.keys
   end
 
   module AlertHelper

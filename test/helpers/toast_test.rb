@@ -33,6 +33,7 @@ module Lostcoords::Ui
       assert_equal 0, timeout.("Could not save", tone: :destructive)
       assert_equal 6000, timeout.("Could not save", tone: :destructive, timeout: 6000)
       assert_equal %w[lc-toast lc-toast--destructive lc-glass lc-glass--hud], toast.("Failed", tone: :destructive)["class"].split
+      assert_equal %w[lc-toast lc-toast--default lc-glass lc-glass--hud], toast.("Saved")["class"].split, "a toast rests at the default tone"
       assert_equal %w[click->lc-toast#dismiss true], toast.("Saved").then { |element| [ element["data-action"], element["data-turbo-temporary"] ] }
     end
 

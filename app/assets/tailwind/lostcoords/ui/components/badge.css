@@ -31,7 +31,7 @@
     & svg { flex-shrink: 0; }
   }
 
-  .lc-badge--pill {
+  .lc-badge--round {
     padding-inline: calc(var(--spacing) * 2.25);
     border-radius: --theme(--radius-pill inline);
   }

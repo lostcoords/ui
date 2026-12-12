@@ -8,9 +8,9 @@
     <div class="flex flex-col gap-2"><%= lc_text "Brand refresh", size: :caption, tone: :muted %><h1 class="text-4xl font-semibold tracking-tight">Finding a fresh perspective.</h1></div>
 
     <%# Tabs under the title from sm up; below sm the same nav list is the dock, beside the create button. %>
-    <%= lc_nav_list label: "Project", layout: :row, dock: :sm do |nav| %>
+    <%= lc_nav_list label: "Project", orientation: :horizontal, dock: :sm do |nav| %>
       <% [ [ "Overview", "projects", "rectangle-stack" ], [ "Notes", "notes", "document-text" ], [ "People", "people", "users" ] ].each do |label, id, icon| %>
-        <%= nav.link label, "##{id}", icon:, current: id == "projects", data: { action: "blocks-mobile-navigation#select" } %>
+        <%= nav.link label, "##{id}", icon:, current: (id == "projects" && :page), data: { action: "blocks-mobile-navigation#select" } %>
       <% end %>
     <% end %>
     <p class="text-sm text-muted-foreground" role="status" aria-live="polite" data-blocks-mobile-navigation-target="status"></p>

@@ -26,7 +26,7 @@ module Lostcoords::Ui
       raise ArgumentError, "lc_docs_shell needs navigation:" if navigation.blank?
       raise ArgumentError, "lc_docs_shell needs a block" unless block
 
-      menu = tag.div(lc_collapsible(title: menu_label, indicator: :chevron, card: false) { navigation }, data: { slot: "docs-shell-menu" })
+      menu = tag.div(lc_collapsible(title: menu_label, indicator: :chevron, variant: :plain) { navigation }, data: { slot: "docs-shell-menu" })
       main = tag.main(**lc_attributes({ id: "main", tabindex: -1, data: { slot: "docs-shell-main" } }, main_attributes)) do
         safe_join([ menu, tag.div(capture(&block), data: { slot: "docs-shell-page" }) ])
       end

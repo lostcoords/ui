@@ -1,5 +1,5 @@
-<%= lc_nav_list label: "Inbox", layout: :row, indicator: :underline, class: "w-full [&_li]:flex-1" do |nav| %>
-  <%= nav.link "All", "#all", current: true, count: 128 %>
+<%= lc_nav_list label: "Inbox", orientation: :horizontal, indicator: :underline, class: "w-full [&_li]:flex-1" do |nav| %>
+  <%= nav.link "All", "#all", current: :page, count: 128 %>
   <%= nav.link "Mentions", "#mentions", count: 12 %>
   <%= nav.link "Replies", "#replies", count: 4 %>
   <%= nav.link "Archived", "#archived" %>

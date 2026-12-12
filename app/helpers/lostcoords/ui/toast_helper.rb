@@ -10,7 +10,7 @@ module Lostcoords::Ui
     argument :message, "What it says; or pass a block"
     # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
     READING_TIME = { base: 2000, per_character: 70, min: 5000, max: 10_000 }.freeze
-    option :tone, "Its colour role and icon", Alert::ICONS.keys, default: :success
+    option :tone, "Its colour role and icon, as on lc_alert; success for an action that went through", Alert::ICONS.keys
     option :timeout, "Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive"
     option :dismissible, "Adds a close button, which a toast that stays always has"
     option :undo, "A path that reverses the action: an Undo button after the message submits to it through Turbo. The toast stays 10 seconds and closes only by its buttons"

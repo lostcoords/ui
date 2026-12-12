@@ -13,7 +13,7 @@
       <div class="flex flex-col gap-4" data-blocks-mobile-navigation-target="projects">
         <% [ [ "Brand refresh", "Finding a fresh perspective.", "swatch", :primary, "In progress" ], [ "Field notes", "Small observations, collected.", "book-open", :success, "Taking shape" ], [ "Summer collection", "Objects for everyday moments.", "sun", :default, "Just getting started" ] ].each do |title, description, icon, tone, status| %>
           <%= lc_card class: "flex flex-col gap-content" do %>
-            <div class="flex items-center justify-between gap-3"><%= lc_icon_badge shape: :circle, icon: icon, size: :lg, tone: tone%><%= lc_badge status %></div>
+            <div class="flex items-center justify-between gap-3"><%= lc_icon_badge shape: :round, icon: icon, size: :lg, tone: tone%><%= lc_badge status %></div>
             <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p></div>
             <div class="flex items-center gap-2 text-sm text-muted-foreground"><%= lc_avatar initials: "AL", size: :sm, class: "bg-background text-muted-foreground" %><span>You and your collaborators</span></div>
           <% end %>
@@ -42,7 +42,7 @@
   <%= lc_dock do |dock| %>
     <%= dock.nav label: "Studio sections" do |nav| %>
       <% [ [ "Projects", "projects", "rectangle-stack" ], [ "Notes", "notes", "document-text" ], [ "People", "people", "users" ] ].each do |label, id, icon| %>
-        <%= nav.link label, "##{id}", icon:, current: id == "projects", data: { action: "blocks-mobile-navigation#select" } %>
+        <%= nav.link label, "##{id}", icon:, current: (id == "projects" && :page), data: { action: "blocks-mobile-navigation#select" } %>
       <% end %>
     <% end %>
     <%= dock.menu label: "Create something", id: "studio-create-menu" do |menu| %>

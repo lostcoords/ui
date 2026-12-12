@@ -1,5 +1,5 @@
-<%= lc_nav_list label: "Project", layout: :row, class: "w-full" do |nav| %>
-  <%= nav.link "Overview", "#overview", icon: "document-text", current: true %>
+<%= lc_nav_list label: "Project", orientation: :horizontal, class: "w-full" do |nav| %>
+  <%= nav.link "Overview", "#overview", icon: "document-text", current: :page %>
   <%= nav.link "Activity", "#activity", icon: "clock" %>
   <%= nav.link "Files", "#files", icon: "paper-clip" %>
   <%= nav.link "Settings", "#settings", icon: "cog-6-tooth" %>

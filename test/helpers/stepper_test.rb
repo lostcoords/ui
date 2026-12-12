@@ -8,8 +8,8 @@ module Lostcoords::Ui
       end)
     end
 
-    test "a stepper is an ordered list: the steps before current are done, current is aria-current=step" do
-      list = stepper(current: 1).at_css("ol.lc-stepper[data-slot=stepper]")
+    test "a stepper is an ordered list: the steps before step: are done, step: is aria-current=step" do
+      list = stepper(step: 1).at_css("ol.lc-stepper[data-slot=stepper]")
       steps = list.css("> li[data-slot=stepper-step]")
 
       assert_equal "Progress", list["aria-label"]
@@ -22,14 +22,18 @@ module Lostcoords::Ui
       assert_equal "Cart (completed)", steps[0].at_css("a").text.delete_prefix("1").strip
     end
 
-    test "current: is an index, a step's value or its title" do
-      assert_equal "current", stepper(current: "ship").css("li")[1]["data-state"]
-      assert_equal "current", stepper(current: "Payment").css("li")[2]["data-state"]
-      assert_equal "current", stepper(current: 0).css("li")[0]["data-state"]
-      assert_raises(ArgumentError) { stepper(current: "Review") }
-      assert_raises(ArgumentError) { stepper(current: 3) }
-      assert_raises(ArgumentError) { view.lc_stepper(label: "Progress", current: 0) }
-      assert_raises(ArgumentError) { view.lc_stepper(current: 0) { |s| s.step("A") } }
+    test "step: is an index, value: a step's value or its title" do
+      assert_equal "current", stepper(value: "ship").css("li")[1]["data-state"]
+      assert_equal "current", stepper(value: "Payment").css("li")[2]["data-state"]
+      assert_equal "current", stepper(step: 0).css("li")[0]["data-state"]
+      assert_equal "value: \"Review\" is not a step", assert_raises(ArgumentError) { stepper(value: "Review") }.message
+      assert_equal "step: 3 is not a step", assert_raises(ArgumentError) { stepper(step: 3) }.message
+      assert_raises(ArgumentError) { stepper(step: "ship") }
+      assert_raises(ArgumentError) { stepper(step: 0, value: "ship") }
+      assert_raises(ArgumentError) { stepper }
+      assert_raises(ArgumentError) { view.lc_stepper(label: "Progress", step: 0) }
+      assert_raises(ArgumentError) { view.lc_stepper(step: 0) { |s| s.step("A") } }
+      assert_match(/current: was removed in 0\.24\.0; use step: for its index, or value:/, assert_raises(ArgumentError) { stepper(current: 1) }.message)
     end
 
     def form_steps(**options)

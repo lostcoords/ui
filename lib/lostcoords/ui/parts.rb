@@ -178,7 +178,7 @@ module Lostcoords::Ui
         url = label if block
         raise ArgumentError, "nav link needs a URL" if url.blank?
 
-        current = view.request.present? && view.current_page?(url) if current == :auto
+        current = (:page if view.request.present? && view.current_page?(url)) if current == :auto
         @current ||= current
         content = if block
           view.capture(&block)
@@ -190,7 +190,7 @@ module Lostcoords::Ui
             (view.tag.span(count, data: { slot: "nav-count" }) unless count.nil?)
           ].compact)
         end
-        defaults = { aria: { current: ("page" if current) }, data: { slot: "nav-link", lc_nav_target: "link", action: "lc-nav#select" } }
+        defaults = { aria: { current: current.presence&.to_s }, data: { slot: "nav-link", lc_nav_target: "link", action: "lc-nav#select" } }
         view.tag.li(view.link_to(content, url, **attrs(defaults, attributes)), data: { slot: "nav-item" })
       end
 
@@ -226,7 +226,7 @@ module Lostcoords::Ui
       # A row of links with a sliding indicator; yields the lc_nav_list builder. Hide it on phones
       # with class: "max-sm:hidden" when a dock or menu carries the same links.
       def nav(**options, &block)
-        view.lc_nav_list(label: view.send(:lc_t, "lostcoords.ui.app_header.navigation"), layout: :row, **options, &block)
+        view.lc_nav_list(label: view.send(:lc_t, "lostcoords.ui.app_header.navigation"), orientation: :horizontal, **options, &block)
       end
 
       # Controls at the end of the bar, such as search, a theme switch or an account menu.
@@ -238,7 +238,7 @@ module Lostcoords::Ui
     class Dock < Base
       # The primary destinations, each icon above its label; yields the lc_nav_list builder.
       def nav(**options, &block)
-        view.lc_nav_list(layout: :row, dock: true, **options, &block)
+        view.lc_nav_list(orientation: :horizontal, dock: true, **options, &block)
       end
 
       # A round button at the end of the dock whose actions fan out above it. It yields a builder:
@@ -251,7 +251,7 @@ module Lostcoords::Ui
         id ||= "#{label.parameterize.presence || 'dock'}-menu"
         actions = view.capture(DockMenu.new(view), &block)
         wiring = Lostcoords::Ui::Panel::WIRING[:menu]
-        trigger = { type: "button", class: view.send(:lc_glass_classes, :disc, :thick), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
+        trigger = { type: "button", class: view.send(:lc_glass_classes, :disc, thick: true), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
           data: { slot: "dock-button", **wiring[:trigger] } }
         view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", **wiring[:host] } }, attributes)) do
           view.safe_join([
@@ -267,7 +267,7 @@ module Lostcoords::Ui
       def action(label, **options)
         Lostcoords::Ui::Dock.parse(options, :action) => [ { icon:, href: }, attributes ]
         view.send(:lc_label!, label, :label)
-        defaults = { class: view.send(:lc_glass_classes, :disc, :thick), aria: { label: label }, data: { slot: "dock-button" } }
+        defaults = { class: view.send(:lc_glass_classes, :disc, thick: true), aria: { label: label }, data: { slot: "dock-button" } }
         content = view.lc_icon(icon)
         href ? view.link_to(content, href, **attrs(defaults, attributes)) : view.tag.button(content, **attrs(defaults.merge(type: "button"), attributes))
       end
@@ -288,7 +288,7 @@ module Lostcoords::Ui
         defaults = { role: "menuitem", tabindex: -1, style: "--_lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary), action: "click->lc-menu#close" } }
         content = view.safe_join([
           view.tag.span(label, data: { slot: "dock-action-label" }),
-          view.tag.span(view.lc_icon(icon), class: view.send(:lc_glass_classes, :disc, :thick), data: { slot: "dock-action-icon" })
+          view.tag.span(view.lc_icon(icon), class: view.send(:lc_glass_classes, :disc, thick: true), data: { slot: "dock-action-icon" })
         ])
         href ? view.link_to(content, href, **attrs(defaults, attributes)) : view.tag.button(content, **attrs(defaults.merge(type: "button"), attributes))
       end

@@ -13,10 +13,6 @@ module Lostcoords::Ui
     flag :ring, "A ring inside the avatar's own footprint, for the current person"
     option :as, "button makes the avatar the control, such as a picker's trigger; it needs a name", %i[span button]
     option :image_attributes, "Attributes for the photo, such as loading: \"lazy\"", default: {}
-    removed :alt, "the name is the first argument", "0.18.0"
-    removed :ink, "use color:", "0.18.0"
-    removed :linked, "use ring: true", "0.18.0"
-    removed :size, 'use size: :"2xl"', "0.18.0", value: :xxl
     # Scripts written without spaces between words, where one character stands for the name.
     UNSPACED = /\p{Han}|\p{Hiragana}|\p{Katakana}|\p{Hangul}/
   end
@@ -30,7 +26,6 @@ module Lostcoords::Ui
     option :overlap, "sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text", %i[md sm]
     option :label, "Names the group (\"Alex, Sam and Jamie\")"
     option :row_attributes, "Attributes for the inner row that overlaps the avatars, such as a controller target", default: {}
-    removed :compact, "use size: :sm", "0.18.0"
   end
 
   module AvatarBadge

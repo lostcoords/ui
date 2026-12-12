@@ -1,6 +1,6 @@
 <%# Keys typed in a field are the field's. data-lc-hotkey-fields lets a shortcut work there too, such as Mod+Enter (⌘ Enter on a Mac, Ctrl Enter elsewhere) to send. %>
 <%= lc_toast_region id: "EXAMPLE_ID-toasts" %>
-<template id="EXAMPLE_ID-toast"><%= lc_toast "Message sent." %></template>
+<template id="EXAMPLE_ID-toast"><%= lc_toast "Message sent.", tone: :success %></template>
 <div class="flex w-full max-w-sm flex-col gap-related">
   <%= lc_field label: "Message", id: "EXAMPLE_ID-message" do |field| %>
     <%= lc_textarea name: "message", **field %>

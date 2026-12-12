@@ -5,7 +5,7 @@ module Lostcoords::Ui
     test "a nav list is a labelled nav of links with one indicator" do
       html = render(<<~ERB)
         <%= lc_nav_list(label: "Settings", id: "settings", class: "w-60") do |nav| %>
-          <%= nav.link "General", "/general", current: true, icon: "cog-6-tooth" %>
+          <%= nav.link "General", "/general", current: :page, icon: "cog-6-tooth" %>
           <%= nav.link "Members", "/members", count: 12, class: "max-sm:hidden", data: { turbo_action: "advance" } %>
           <%= nav.link("/billing", current: false) { tag.b("Billing") } %>
         <% end %>
@@ -13,7 +13,7 @@ module Lostcoords::Ui
       nav = html.at_css("nav#settings[data-slot=nav-list]")
       general, members, billing = nav.css("> ul[role=list] > li[data-slot=nav-item] > a[data-slot=nav-link]")
 
-      assert_equal %w[lc-nav-list lc-nav-list--column lc-nav-list--fill w-60], nav["class"].split
+      assert_equal %w[lc-nav-list lc-nav-list--fill w-60], nav["class"].split
       assert_equal %w[Settings lc-nav], [ nav["aria-label"], nav["data-controller"] ]
       assert_equal [ "true", nil ], nav.at_css("> span[data-slot=nav-indicator]").then { |mark| [ mark["aria-hidden"], mark["data-lc-nav-target"] ] }
       assert_equal %w[/general page link lc-nav#select], [ general["href"], general["aria-current"], general["data-lc-nav-target"], general["data-action"] ]
@@ -42,17 +42,17 @@ module Lostcoords::Ui
       assert_equal "/profile", group.at_css("ul a")["href"]
     end
 
-    test "a row can be underlined tabs, and a dock below a breakpoint" do
-      classes = ->(**options) { fragment(view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: true) }).at_css("nav")["class"].split }
+    test "a horizontal list can be underlined tabs, and a dock below a breakpoint" do
+      classes = ->(**options) { fragment(view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: :page) }).at_css("nav")["class"].split }
 
-      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--underline], classes.(layout: :row, indicator: :underline)
-      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock-sm], classes.(layout: :row, dock: :sm)
-      assert_equal %w[lc-nav-list lc-nav-list--row lc-nav-list--fill lc-nav-list--dock], classes.(layout: :row, dock: true)
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--underline], classes.(orientation: :horizontal, indicator: :underline)
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock-sm], classes.(orientation: :horizontal, dock: :sm)
+      assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], classes.(orientation: :horizontal, dock: true)
     end
 
     test "a docked nav list brings the dock's glass, and transition_name: names it for a view transition" do
-      docked = fragment(view.lc_nav_list(label: "Group", layout: :row, dock: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
-      plain = fragment(view.lc_nav_list(label: "Group", layout: :row) { |nav| nav.link("All", "/all") }).at_css("nav")
+      docked = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal, dock: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
+      plain = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal) { |nav| nav.link("All", "/all") }).at_css("nav")
 
       assert_equal "lc-glass lc-glass--panel lc-glass--thick", docked.at_css("> span[data-slot=nav-glass][aria-hidden=true]")["class"]
       assert_equal "--_lc-transition-name: group-tabs; --_lc-nav-indicator-transition-name: group-tabs-indicator", docked["style"]
@@ -60,19 +60,19 @@ module Lostcoords::Ui
       assert_nil plain["style"]
     end
 
-    test "nav lists reject unknown options, links without a URL and the 0.17 options" do
-      link = ->(**options) { view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: true) } }
+    test "nav lists reject unknown options, links without a URL and the 0.23 names" do
+      link = ->(**options) { view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: :page) } }
 
-      assert_raises(ArgumentError) { link.(layout: :grid) }
+      assert_raises(ArgumentError) { link.(orientation: :grid) }
       assert_raises(ArgumentError) { link.(indicator: true) }
-      assert_raises(ArgumentError) { link.(dock: :xl, layout: :row) }
+      assert_raises(ArgumentError) { link.(dock: :xl, orientation: :horizontal) }
       assert_raises(ArgumentError) { link.(dock: :sm) }
-      assert_raises(ArgumentError) { view.lc_nav_list(label: "", layout: :row) { "" } }
+      assert_raises(ArgumentError) { view.lc_nav_list(label: "", orientation: :horizontal) { "" } }
       assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") }
       assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("All", nil) } }
       assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("", "/all") } }
-      assert_match(/compact: was removed in 0\.18\.0/, assert_raises(ArgumentError) { link.(compact: true) }.message)
-      assert_match(/indent: was removed in 0\.18\.0; use lc_toc/, assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("All", "/all", indent: true) } }.message)
+      assert_match(/layout: was removed in 0\.24\.0; use orientation: :horizontal/, assert_raises(ArgumentError) { link.(layout: :row) }.message)
+      assert_match(/current: true was removed in 0\.24\.0; use current: :page/, assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") { |nav| nav.link("All", "/all", current: true) } }.message)
     end
   end
 end

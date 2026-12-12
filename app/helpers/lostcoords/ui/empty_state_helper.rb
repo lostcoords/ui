@@ -10,7 +10,8 @@ module Lostcoords::Ui
     option :icon, "A Heroicon in a round badge above"
     option :media, "Your own markup above in place of icon:, such as an illustration or a mascot"
     option :level, "The heading's level", Heading.values(:level)
-    flag :card, "Puts it on an lc_card"
+    option :variant, "card puts it on an lc_card, which class: and the other attributes then land on", %i[plain card]
+    removed :card, "use variant: :card", "0.24.0"
   end
 
   module EmptyStateHelper
@@ -18,7 +19,7 @@ module Lostcoords::Ui
     # heading and a line of muted text, then the block, such as an action. Without them the block is
     # the whole content.
     def lc_empty_state(**options, &block)
-      EmptyState.parse(options) => [ { title:, text:, icon:, media:, level:, card: }, attributes ]
+      EmptyState.parse(options) => [ { title:, text:, icon:, media:, level:, variant: }, attributes ]
       raise ArgumentError, "Pass icon: or media:, not both" if icon && media
       extra = capture(&block) if block
       heading = [
@@ -26,13 +27,15 @@ module Lostcoords::Ui
         (lc_text(text, size: :small, tone: :muted, data: { slot: "empty-state-description" }) if text.present?)
       ].compact
       content = safe_join([
-        (lc_icon_badge(icon: icon, shape: :circle, size: :lg, data: { slot: "empty-state-icon" }) if icon),
+        (lc_icon_badge(icon: icon, shape: :round, size: :lg, data: { slot: "empty-state-icon" }) if icon),
         (tag.div(media, data: { slot: "empty-state-media" }) if media.present?),
         (tag.div(safe_join(heading), data: { slot: "empty-state-heading" }) if heading.any?),
         extra
       ].compact)
-      state = tag.div(content, **lc_attributes({ class: "lc-empty-state", data: { slot: "empty-state" } }, attributes))
-      card ? lc_card { state } : state
+      state = { class: "lc-empty-state", data: { slot: "empty-state" } }
+      return tag.div(content, **lc_attributes(state, attributes)) unless variant == :card
+
+      lc_card(**attributes) { tag.div(content, **state) }
     end
   end
 end

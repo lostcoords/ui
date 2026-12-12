@@ -7,7 +7,7 @@
     </a>
   <% end %>
     <%= header.nav label: "Workspace", class: "max-sm:hidden" do |nav| %>
-      <%= nav.link "Overview", "#overview", current: true %>
+      <%= nav.link "Overview", "#overview", current: :page %>
       <%= nav.link "Projects", "#projects" %>
       <%= nav.link "People", "#people" %>
     <% end %>
@@ -46,7 +46,7 @@
       <div class="flex min-h-11 items-center justify-between gap-3"><h2 class="text-xl font-semibold">In the studio</h2><%= lc_badge "3 featured" %></div>
       <% [ [ "Brand refresh", "A fresh look for a familiar idea.", "swatch", :primary, "In progress" ], [ "Summer collection", "Objects made for everyday moments.", "sun", :default, "Taking shape" ], [ "Field notes", "Small observations, collected together.", "book-open", :primary, "Ready to share" ] ].each do |title, description, icon, tone, status| %>
         <%= lc_card class: "flex items-center gap-4" do %>
-          <%= lc_icon_badge shape: :circle, icon: icon, tone: tone, size: :sm%>
+          <%= lc_icon_badge shape: :round, icon: icon, tone: tone, size: :sm%>
           <div class="flex min-w-0 flex-1 flex-col gap-1"><h3 class="font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p></div>
           <span class="hidden text-xs text-muted-foreground sm:block"><%= status %></span>
         <% end %>

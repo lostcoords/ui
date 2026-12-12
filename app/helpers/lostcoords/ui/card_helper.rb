@@ -8,8 +8,6 @@ module Lostcoords::Ui
     option :tone, "destructive tints the edge, for a danger zone", %i[default destructive]
     option :variant, "page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills", %i[default page]
     option :as, "The element", default: :div
-    removed :href, "use lc_link(title, url, stretch: true) inside the card", "0.18.0"
-    removed :interactive, "use lc_link(…, stretch: true) inside the card", "0.18.0"
   end
 
   module CardHelper

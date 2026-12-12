@@ -2,7 +2,7 @@
 <div class="flex flex-wrap items-center gap-content">
   <%= lc_dialog id: "EXAMPLE_ID-menu", title: "Atlas", label: "Menu", trigger: :icon, icon: "bars-3", edge: :start do %>
     <%= lc_nav_list label: "Sections" do |nav| %>
-      <%= nav.link "Overview", "#", current: true %>
+      <%= nav.link "Overview", "#", current: :page %>
       <%= nav.link "Pages", "#" %>
       <%= nav.link "Members", "#" %>
     <% end %>

@@ -5,12 +5,11 @@ module Lostcoords::Ui
     element :div, only: %i[lc_tabs panel]
     option :id, "The id each tab's and panel's id starts from", required: true
     option :label, "Names the tab list", required: true
-    option :selected, "The value (or label) of the tab shown first; the first by default"
+    option :value, "The value (or label) of the tab shown first; the first by default", only: :lc_tabs
     option :list_attributes, "Attributes for the tab list", default: {}
     argument :label, "The tab's text", only: :panel
-    option :value, "What selected: and lc-tabs:change call it; its label by default", only: :panel
-    removed :orientation, "tabs are horizontal", "0.18.0"
-    removed :activation, "tabs activate on focus", "0.18.0"
+    option :value, "What lc_tabs' value: and lc-tabs:change call it; its label by default", only: :panel
+    removed :selected, "use value:", "0.24.0"
     pattern "tabs"
     key %w[ArrowLeft ArrowRight], "Selects the previous or next tab and shows its panel; past either end it wraps round, and in right-to-left text the arrows swap"
     key %w[Home End], "Selects the first or the last tab"
@@ -25,15 +24,15 @@ module Lostcoords::Ui
     # adds a tab and its panel. Arrow keys move between tabs and select as they go; Home and End
     # jump to the ends. For pages with their own URLs, use lc_nav_list.
     def lc_tabs(**options, &block)
-      Tabs.parse(options) => [ { id:, label:, selected:, list_attributes: }, attributes ]
+      Tabs.parse(options) => [ { id:, label:, value:, list_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(label, :label)
       tabs = Parts::Tabs.new(self)
       capture(tabs, &block) if block
       raise ArgumentError, "lc_tabs needs at least one panel" if tabs.panels.empty?
 
-      selected = (selected || tabs.panels.first.value).to_s
-      raise ArgumentError, "selected tab #{selected.inspect} has no panel" unless tabs.panels.any? { |panel| panel.value == selected }
+      selected = (value || tabs.panels.first.value).to_s
+      raise ArgumentError, "value: #{selected.inspect} names no panel" unless tabs.panels.any? { |panel| panel.value == selected }
 
       # Ids come from each panel's place, so any label works (Japanese, emoji, punctuation); the value
       # stays in data-value. One tab is always selected, so the list draws its sliding fill

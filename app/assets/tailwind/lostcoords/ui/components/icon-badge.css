@@ -20,7 +20,7 @@
   .lc-icon-badge--sm { --lc-icon-badge-size: --spacing(6.5); }
   .lc-icon-badge--lg { --lc-icon-badge-size: --spacing(12); }
   .lc-icon-badge--xl { --lc-icon-badge-size: --spacing(14); }
-  .lc-icon-badge--circle { border-radius: --theme(--radius-pill inline); }
+  .lc-icon-badge--round { border-radius: --theme(--radius-pill inline); }
 
   /* No tile: the glyph is the badge. It is as tall as the glyph (1lh at line-height 1), not the
      tile it replaces, so in a row of text it doesn't make the row taller. */

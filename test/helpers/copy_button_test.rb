@@ -33,7 +33,7 @@ module Lostcoords::Ui
     end
 
     test "icon_only: is an icon button, ghost by default, that keeps its name and state" do
-      root = fragment(view.lc_copy_button(source: "snippet", icon_only: true, size: :sm, disabled: true, aria: { label: "Copy snippet" })).at_css("[data-slot=copy-button]")
+      root = fragment(view.lc_copy_button("Copy snippet", source: "snippet", icon_only: true, size: :sm, button_attributes: { disabled: true })).at_css("[data-slot=copy-button]")
       button = root.at_css("button")
 
       assert_equal "snippet", root["data-lc-copy-source"]
@@ -125,8 +125,17 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", source: "b") }
       assert_raises(ArgumentError) { view.lc_copy_button("Copy", source: "") }
       assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", reset_after: 0) }
-      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", aria: { label: "" }) }
+      assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", button_attributes: { aria: { label: "" } }) }
       assert_equal "Copy", fragment(view.lc_copy_button(value: "a")).at_css("button")["aria-label"]
+    end
+
+    test "class: and the other attributes land on the root, and button_attributes: on the button" do
+      root = fragment(view.lc_copy_button("Copy", value: "a", id: "copy", class: "ms-auto", lang: "ja", button_attributes: { class: "w-full", form: "f" })).at_css("#copy")
+
+      assert_equal %w[copy-button ja], [ root["data-slot"], root["lang"] ]
+      assert_equal %w[lc-copy ms-auto], root["class"].split
+      assert_equal %w[f w-full], root.at_css("button").then { [ it["form"], it["class"].split.last ] }
+      assert_match(/lc_copy_button has no disabled: option/, assert_raises(ArgumentError) { view.lc_copy_button("Copy", value: "a", disabled: true) }.message)
     end
 
     test "labels follow the view locale" do

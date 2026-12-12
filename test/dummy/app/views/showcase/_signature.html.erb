@@ -3,7 +3,7 @@
   <%= lc_heading title, level:, size: :subheading, id:, anchor: true, class: "font-mono text-sm font-medium" %>
   <%= render "showcase/source_code", source: signature, id: "#{id}-signature", language: :ruby, label: "#{title} signature" %>
   <% if inputs.any? %>
-    <%= lc_table label: "#{title} inputs", class: "min-w-80" do %>
+    <%= lc_table label: "#{title} inputs", table_attributes: { class: "min-w-80" } do %>
         <thead><tr><th scope="col">Input</th><th scope="col">Default</th><th scope="col">Values</th><th scope="col">Description</th></tr></thead>
         <tbody>
           <% inputs.each do |input| %>

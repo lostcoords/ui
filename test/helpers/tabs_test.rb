@@ -13,10 +13,10 @@ module Lostcoords::Ui
       assert_equal "Project", html.at_css("[role=tablist]")["aria-label"]
       assert_equal "lc-tabs", html.at_css("[data-slot=tabs]")["data-controller"]
 
-      selected = render('<%= lc_tabs id: "t", label: "P", selected: "b" do |tabs| %><% tabs.panel "A" do %>1<% end %><% tabs.panel "B", value: "b" do %>2<% end %><% end %>')
+      selected = render('<%= lc_tabs id: "t", label: "P", value: "b" do |tabs| %><% tabs.panel "A" do %>1<% end %><% tabs.panel "B", value: "b" do %>2<% end %><% end %>')
       assert_equal "B", selected.at_css("[aria-selected=true]").text
       assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P") { } }
-      assert_raises(ActionView::Template::Error) { render('<%= lc_tabs id: "t", label: "P", selected: :x do |tabs| %><% tabs.panel "A" do %>1<% end %><% end %>') }
+      assert_raises(ActionView::Template::Error) { render('<%= lc_tabs id: "t", label: "P", value: :x do |tabs| %><% tabs.panel "A" do %>1<% end %><% end %>') }
     end
 
     test "tabs with japanese labels get distinct ids" do
@@ -30,9 +30,8 @@ module Lostcoords::Ui
       assert_raises(ActionView::Template::Error) { render('<%= lc_tabs id: "t", label: "P" do |tabs| %><% tabs.panel "今月" do %>1<% end %><% tabs.panel "今月" do %>2<% end %><% end %>') }
     end
 
-    test "tabs are horizontal and activate on focus; the removed options say so" do
-      assert_match(/orientation: was removed in 0\.18\.0; tabs are horizontal/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", orientation: :vertical) { |tabs| tabs.panel("A") { "1" } } }.message)
-      assert_match(/activation: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", activation: :manual) { |tabs| tabs.panel("A") { "1" } } }.message)
+    test "value: picks the tab shown first; selected: names it" do
+      assert_match(/selected: was removed in 0\.24\.0; use value:/, assert_raises(ArgumentError) { view.lc_tabs(id: "t", label: "P", selected: "A") { |tabs| tabs.panel("A") { "1" } } }.message)
     end
 
     test "tabs pass list_attributes: to the tab list and the rest to the root" do

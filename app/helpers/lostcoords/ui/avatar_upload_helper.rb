@@ -17,10 +17,10 @@ module Lostcoords::Ui
     option :initials, "The avatar's initials, which otherwise come from person:, as on lc_avatar"
     option :color, "The avatar's fill under the initials, as on lc_avatar, such as the member's colour"
     option :avatar_attributes, "Attributes for the avatar, such as a style that sets --lc-avatar-color for a light colour", default: {}
-    option :trigger, "button: a button beside the avatar picks a photo, and one removes it; badge: a camera badge on the avatar picks one, and opens a menu of Change and Remove while there is a photo and remove:; false: no trigger, for your own <label for> the input or an element inside with data-action=\"lc-avatar-upload#choose\"", [ :button, :badge, false ]
+    option :trigger, "button: a button beside the avatar picks a photo, and one removes it; icon: a camera icon on the avatar's corner, named by label:, picks one, and opens a menu of Change and Remove while there is a photo and remove:; false: no trigger, for your own <label for> the input or an element inside with data-action=\"lc-avatar-upload#choose\"", [ :button, :icon, false ]
     option :label, "The text of the button that picks a photo, which names the file input", default: -> { Support.t("lostcoords.ui.avatar_upload.choose") }
     option :remove, "The name of a checkbox that asks the server to remove the photo, such as \"user[remove_avatar]\"; shown while there is one"
-    option :remove_confirm, "A question the badge menu's Remove asks first, in the kit's confirm dialog, such as \"Remove your photo?\""
+    option :remove_confirm, "A question the icon's menu's Remove asks first, in the kit's confirm dialog, such as \"Remove your photo?\""
     option :initials_from, "The id of a text field, such as the name field, whose value the initials follow as it is typed"
     option :accept, "The file types it takes", default: "image/*"
     option :crop_size, "The width and height of the cropped image it uploads, in pixels; a smaller photo is never scaled up", [ Integer ], default: 512
@@ -29,6 +29,7 @@ module Lostcoords::Ui
     option :error, "As on lc_field; marks the input invalid"
     flag :disabled, "Disables picking and removing"
     option :input_attributes, "Attributes for the file input, such as direct_upload: true", default: {}
+    removed :trigger, "use trigger: :icon", "0.24.0", value: :badge
     key %w[ArrowLeft ArrowRight ArrowUp ArrowDown], "On the photo, moves it as a drag would"
     key %w[Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown], "Moves the photo five times as far"
     key %w[+ -], "Zooms in or out"
@@ -78,7 +79,7 @@ module Lostcoords::Ui
 
       parts = case trigger
       when :button then [ tag.div(avatar, data: { slot: "avatar-upload-avatar", lc_avatar_upload_target: "avatar" }), lc_avatar_upload_buttons(input, removal, label) ]
-      when :badge then [ lc_avatar_upload_badge(base, avatar, input, removal, label, disabled) ]
+      when :icon then [ lc_avatar_upload_badge(base, avatar, input, removal, label, disabled) ]
       else [ tag.div(avatar, data: { slot: "avatar-upload-avatar", lc_avatar_upload_target: "avatar" }), input, (tag.span(removal, hidden: true, data: { slot: "avatar-upload-remove" }) if removal) ]
       end
       root = { class: "lc-avatar-upload", data: { slot: "avatar-upload", state: (src.present? ? "photo" : "empty"), invalid: (true if errors.any?), controller: "lc-avatar-upload",

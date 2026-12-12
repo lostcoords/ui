@@ -56,7 +56,7 @@ module Lostcoords::Ui
     private
       def lc_carousel_controls(count, start, dots, counter)
         step = ->(direction, icon, disabled) do
-          lc_icon_button(lc_t("lostcoords.ui.carousel.#{direction}"), icon: icon, variant: :secondary, shape: :circle, aria: { disabled: (true if disabled) },
+          lc_icon_button(lc_t("lostcoords.ui.carousel.#{direction}"), icon: icon, variant: :secondary, shape: :round, aria: { disabled: (true if disabled) },
             data: { slot: "carousel-#{direction}", lc_carousel_target: direction, action: "lc-carousel##{direction}" })
         end
         dot_row = if dots

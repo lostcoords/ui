@@ -51,11 +51,12 @@ module Lostcoords::Ui
     end
 
     test "a section can keep its heading row for screen readers only on phones" do
-      section = fragment(view.lc_section(title: "Balances", header: :from_sm, actions: "Edit") { "" }).at_css("section")
+      section = fragment(view.lc_section(title: "Balances", header_from: :sm, actions: "Edit") { "" }).at_css("section")
 
       assert_equal %w[lc-section lc-section--header-from-sm], section["class"].split
       assert_equal "Balances", section.at_css("header h2").text
-      assert_raises(ArgumentError) { view.lc_section(title: "Balances", header: :hidden) { "" } }
+      assert_raises(ArgumentError) { view.lc_section(title: "Balances", header_from: :xl) { "" } }
+      assert_equal "header: was removed in 0.24.0; use header_from: :sm for header: :from_sm, or leave it out for :visible", assert_raises(ArgumentError) { view.lc_section(title: "Balances", header: :from_sm) { "" } }.message
     end
 
     test "blank titles and invalid heading levels are rejected" do

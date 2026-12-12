@@ -25,8 +25,8 @@
   @supports (corner-shape: squircle) {
     /* A plain list, not :is(): Chromium files each selector under its class, and nothing else in this
        layer sets these, so the lower specificity changes nothing. */
-    .lc-icon-button--square, .lc-select-trigger--field, .lc-card, .lc-alert, .lc-badge:not(.lc-badge--pill),
-    .lc-icon-badge:not(.lc-icon-badge--circle, .lc-icon-badge--plain),
+    .lc-icon-button--square, .lc-select-trigger--field, .lc-card, .lc-alert, .lc-badge:not(.lc-badge--round),
+    .lc-icon-badge:not(.lc-icon-badge--round, .lc-icon-badge--plain),
     .lc-input:not(.lc-input--filled, .lc-input--plain), .lc-input-group:not(.lc-input-group--filled), .lc-textarea, .lc-select select,
     button.lc-emoji-picker-choice:not([aria-pressed]),
     .lc-choice--card, .lc-list-group, .lc-row-link, .lc-panel, .lc-menu-item,

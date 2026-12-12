@@ -15,7 +15,7 @@ module Lostcoords::Ui
     option :icon, "A Heroicon name; a block renders other content instead, such as an avatar"
     option :size, "The button's size", Button.values(:size), default: :md
     option :icon_size, "The icon's size; size: by default", Button.values(:size), default: nil
-    option :shape, "Its outline", %i[circle square]
+    option :shape, "Its corners: round is a circle, square the kit's radius", %i[round square]
     option :variant, "As on lc_button", Button.values(:variant), default: :ghost
     option :tone, "As on lc_button", Button.values(:tone)
     option :tooltip, "true shows the label on hover and keyboard focus; text shows that text and describes the button with it"
@@ -23,7 +23,7 @@ module Lostcoords::Ui
     option :count, "A number in a badge on its corner, such as the filters that are on or the requests waiting; 0 shows none, and past 99 it reads 99+", [ Integer ], default: nil
     option :count_label, "What a screen reader hears for the count, which describes the button, %{count} standing for it; the number by default"
     aria "aria-describedby", "With count:, names the badge, so a screen reader says the count after the button's name"
-    removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
+    removed :shape, "use shape: :round", "0.24.0", value: :circle
   end
 
   module IconButtonHelper
@@ -57,7 +57,7 @@ module Lostcoords::Ui
         IconButton.parse(look) => [ { size:, icon_size:, shape:, variant:, tone: }, _ ]
         icon_size ||= size
         classes = lc_class("lc-icon-button", variant, (tone unless tone == :default), size, ("icon-#{icon_size}" unless icon_size == size),
-          (shape unless shape == :circle), (:quiet if quiet))
+          (shape unless shape == :round), (:quiet if quiet))
         [ classes, (lc_glass_classes(:bar) if variant == :glass) ].compact.join(" ")
       end
 

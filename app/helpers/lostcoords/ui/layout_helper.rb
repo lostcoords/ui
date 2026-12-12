@@ -51,7 +51,8 @@ module Lostcoords::Ui
     option :level, "The heading's level", Heading.values(:level)
     option :actions, "Content, or a callable, for the end of the heading row"
     flag :anchor, "Links the heading to the section's id:, for pages readers link into"
-    option :header, "from_sm shows the heading row from sm up, for content that explains itself on a phone; the heading stays for screen readers", %i[visible from_sm]
+    option :header_from, "The breakpoint from which the heading row shows, for content that explains itself on a phone; below it the heading stays for screen readers. nil shows it at every width", [ :sm ], default: nil
+    removed :header, "use header_from: :sm for header: :from_sm, or leave it out for :visible", "0.24.0"
   end
 
   module SectionHeader
@@ -96,11 +97,11 @@ module Lostcoords::Ui
 
     # A titled section: the heading row, then the block in a stack.
     def lc_section(**options, &block)
-      Section.parse(options) => [ { title:, level:, actions:, anchor:, header: }, attributes ]
+      Section.parse(options) => [ { title:, level:, actions:, anchor:, header_from: }, attributes ]
       lc_label!(title, :title)
       raise ArgumentError, "anchor: true needs an id" if anchor && attributes[:id].blank?
 
-      classes = [ lc_class("lc-section", (:"header-from-sm" if header == :from_sm)), ("lc-anchor-target" if anchor) ]
+      classes = [ lc_class("lc-section", (:"header-from-#{header_from}" if header_from)), ("lc-anchor-target" if anchor) ]
       tag.section(**lc_attributes({ class: classes }, attributes)) do
         heading = lc_heading(title, level: level, size: :heading, anchor: (attributes[:id] if anchor))
         action_content = actions.respond_to?(:call) ? capture(&actions) : actions

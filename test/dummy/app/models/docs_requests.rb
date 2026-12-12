@@ -74,7 +74,7 @@ module DocsRequests
     <%# app/views/expenses/destroy.turbo_stream.erb %>
     <%= turbo_stream.remove @expense %>
     <%= turbo_stream.append "toasts" do %>
-      <%= lc_toast "Expense deleted.", undo: expense_restoration_path(@expense) %>
+      <%= lc_toast "Expense deleted.", tone: :success, undo: expense_restoration_path(@expense) %>
     <% end %>
   ERB
 

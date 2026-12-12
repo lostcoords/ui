@@ -19,6 +19,8 @@ module Lostcoords::Ui
       glass = fragment(view.lc_icon_button("Add", icon: "plus", variant: :glass)).at_css("button")
       assert_equal %w[lc-icon-button lc-icon-button--glass lc-icon-button--md lc-glass lc-glass--bar], glass["class"].split
       assert_raises(ArgumentError) { view.lc_icon_button("Add", icon: "plus", shape: :star) }
+      assert_equal %w[lc-icon-button lc-icon-button--ghost lc-icon-button--md], fragment(view.lc_icon_button("Add", icon: "plus", shape: :round)).at_css("button")["class"].split
+      assert_equal "shape: :circle was removed in 0.24.0; use shape: :round", assert_raises(ArgumentError) { view.lc_icon_button("Add", icon: "plus", shape: :circle) }.message
       assert_raises(ArgumentError) { view.lc_icon_button("Add", icon: "plus", icon_size: :xl) }
     end
 

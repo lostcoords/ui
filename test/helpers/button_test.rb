@@ -25,9 +25,7 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_button("Save", size: :xl) }
       assert_raises(ArgumentError) { view.lc_button("Save", icon: "plus", icon_position: :top) }
       error = assert_raises(ArgumentError) { view.lc_button("Delete", variant: :destructive) }
-      assert_equal "variant: :destructive was removed in 0.18.0; use tone: :destructive", error.message
-      error = assert_raises(ArgumentError) { view.lc_button("More", expanded_icon: "x-mark") }
-      assert_match(/expanded_icon: was removed in 0\.18\.0/, error.message)
+      assert_equal "Invalid variant: :destructive for lc_button. Expected one of: :primary, :secondary, :outline, :ghost, :glass, :inset", error.message
     end
 
     test "an icon sits before or after the content and says which side it is on" do

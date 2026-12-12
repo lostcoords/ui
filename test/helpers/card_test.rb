@@ -32,8 +32,8 @@ module Lostcoords::Ui
       link = card.at_css("h3 a.lc-link--stretch")
       assert_equal "/projects/1", link["href"]
       assert_equal "Design system", link.text
-      assert_match(/href: was removed in 0\.18\.0; use lc_link\(title, url, stretch: true\)/, assert_raises(ArgumentError) { view.lc_card(href: "/x") { "" } }.message)
-      assert_match(/interactive: was removed/, assert_raises(ArgumentError) { view.lc_card(interactive: true) { "" } }.message)
+      assert_raises(ArgumentError) { view.lc_card(href: "/x") { "" } }
+      assert_raises(ArgumentError) { view.lc_card(interactive: true) { "" } }
     end
   end
 end

@@ -120,7 +120,7 @@ module Lostcoords::Ui
       def lc_search_dialog(id, label, src, param, placeholder, content, history = nil, anchored = false)
         field = tag.input(type: "search", name: param, class: "lc-search-input", placeholder: placeholder, autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "search",
           aria: { label: label }, data: { lc_search_target: "input", action: "input->lc-search#input compositionend->lc-search#input" })
-        clear = lc_icon_button(lc_t("lostcoords.ui.search.clear"), icon: "x-circle", size: :sm, shape: :circle, hidden: true, data: { lc_search_target: "clear", action: "lc-search#clear" })
+        clear = lc_icon_button(lc_t("lostcoords.ui.search.clear"), icon: "x-circle", size: :sm, shape: :round, hidden: true, data: { lc_search_target: "clear", action: "lc-search#clear" })
         bar = tag.div(safe_join([ lc_icon("magnifying-glass", data: { lc_search_target: "glyph" }), field, clear ]), class: "lc-search-bar #{lc_glass_classes}",
           data: { lc_search_target: "bar", action: "click->lc-search#focusInput" })
         cancel = lc_button(lc_t("lostcoords.ui.search.cancel"), variant: :ghost, size: :sm, data: { slot: "search-cancel", lc_search_target: "cancel", action: "lc-search#close" })

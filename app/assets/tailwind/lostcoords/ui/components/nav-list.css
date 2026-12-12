@@ -224,7 +224,7 @@
 
   /* One line of links. A row too long for its place scrolls sideways and fades at whichever edge
      has more to show (lc-nav marks the edges); a scroller clips, so the focus ring is drawn inside. */
-  .lc-nav-list--row {
+  .lc-nav-list--horizontal {
     overflow-x: auto;
     scrollbar-width: none;
     mask-image: linear-gradient(to right, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);

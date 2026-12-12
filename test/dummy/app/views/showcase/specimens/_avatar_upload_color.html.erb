@@ -1,7 +1,7 @@
 <%# Until there is a photo the avatar is the person's initials on their colour. Here the avatar is a popover's button, passed as the block, with swatches whose data-action="lc-avatar-upload#color" fills it as they are picked. initials_from: names the field the initials follow as the name is typed, and the button's name, which says its initials, follows them. %>
 <% colors = { "Navy" => "#1f3a5f", "Olive" => "#6e7a4f", "Brick" => "#a94e3b", "Plum" => "#7a5d86", "Teal" => "#4f7f78", "Sand" => "#d4a574" } %>
 <div class="grid justify-items-center gap-content">
-  <%= lc_avatar_upload name: "user[avatar]", person: "Ana Ruiz", trigger: :badge, initials_from: "EXAMPLE_ID-name", input_attributes: { id: "EXAMPLE_ID-avatar" } do %>
+  <%= lc_avatar_upload name: "user[avatar]", person: "Ana Ruiz", trigger: :icon, initials_from: "EXAMPLE_ID-name", input_attributes: { id: "EXAMPLE_ID-avatar" } do %>
     <%= lc_popover id: "EXAMPLE_ID-colors", label: "Avatar colour", align: :start do |popover| %>
       <% popover.trigger do |attributes| %>
         <%= lc_avatar "AR, avatar colour", initials: "AR", color: colors["Navy"], size: :"2xl", as: :button, **attributes %>

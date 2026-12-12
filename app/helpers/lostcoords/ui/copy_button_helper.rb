@@ -5,7 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-copy lc-copy--block lc-copy--narrow], slots: %w[copy-button copy-content copy-fallback copy-label copy-text], events: %w[lc-copy:before-share lc-copy:copied lc-copy:error lc-copy:shared],
       attributes: %w[data-lc-copy-reset-after data-lc-copy-share data-lc-copy-source data-lc-copy-status data-lc-copy-swap data-lc-copy-value]
-    element :button
+    element :span
     # Its icons, one per state, drawn in one <svg>: the stylesheet shows the state's.
     ICONS = { idle: "document-duplicate", copied: "check", error: "arrow-path" }.freeze
     SHARE_ICON = "arrow-up-on-square"
@@ -24,6 +24,7 @@ module Lostcoords::Ui
     flag :keep_label, "Shows its label in every state, the icon alone saying copied or failed and the status saying it in words, so the button keeps its label's width"
     option :variant, "As on lc_button; secondary, or ghost with icon_only:", Button.values(:variant), default: nil
     option :size, "As on lc_button", Button.values(:size), default: :md
+    option :button_attributes, "Attributes for the <button> inside, such as disabled: or form:; class: and the rest land on the root around it and the fallback field", default: {}
     aria "role=status", "Reads out that the text was copied, or that copying failed"
     aria "aria-busy", "On the button while it copies, or while the share sheet is open"
     aria "readonly", "Where the clipboard refuses, a read-only field beside the button holds the text, selected, until the next press"
@@ -34,7 +35,7 @@ module Lostcoords::Ui
     # `import "lostcoords/ui"` copies from one click listener on the document, and the button holds
     # one content, whose icon and label follow its data-state.
     def lc_copy_button(label = nil, **options)
-      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, copied_status:, error_label:, reset_after:, icon_only:, icon:, block:, keep_label:, variant:, size: }, attributes ]
+      CopyButton.parse(options) => [ { value:, source:, share:, copied_label:, copied_status:, error_label:, reset_after:, icon_only:, icon:, block:, keep_label:, variant:, size:, button_attributes: }, attributes ]
       share = lc_copy_share!(share) unless share.nil?
       value = share[:url] || share[:text] if share && value.nil? && source.nil?
       raise ArgumentError, "Provide either value: or source:" unless value.nil? != source.nil?
@@ -47,7 +48,7 @@ module Lostcoords::Ui
       only_icon = icon_only == true
       variant ||= only_icon ? :ghost : :secondary
       look = only_icon ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root(variant: variant, tone: :default, size: size, block: block)
-      button = lc_attributes(lc_attributes(look, { type: "button", aria: { label: label } }), attributes, { type: "button" })
+      button = lc_attributes(lc_attributes(look, { type: "button", aria: { label: label } }), button_attributes, { type: "button" })
       raise ArgumentError, "A copy button requires a nonblank accessible label" if button.dig(:aria, :label).blank?
 
       # One content: the state's icon and, with a label, the state's label beside it. The labels of
@@ -67,7 +68,7 @@ module Lostcoords::Ui
       # source: is on the page already, and copy.js selects it instead.
       fallback = tag.input(type: "text", readonly: true, hidden: true, autocomplete: "off", spellcheck: false, class: lc_class("lc-input", (size unless size == :md)),
         aria: { label: lc_t("lostcoords.ui.copy_button.fallback") }, data: { slot: "copy-fallback" }) if source.nil?
-      tag.span(safe_join([ fallback, tag.button(content, **button), status ].compact), **root)
+      tag.span(safe_join([ fallback, tag.button(content, **button), status ].compact), **lc_attributes(root, attributes))
     end
 
     private

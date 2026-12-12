@@ -5,10 +5,12 @@ module Lostcoords::Ui
     element :ol, only: :lc_stepper
     element :li, only: :step
     option :label, "Names the list, such as \"Sign-up progress\"", required: true
-    option :current, "The step the person is on: its index from 0, or its value or title; the steps before it are done", required: true
+    option :step, "The step the person is on, by its index from 0; the steps before it are done. Or pass value:", [ Integer ], default: nil, only: :lc_stepper
+    option :value, "The step the person is on, by its value or title, in place of step:", only: :lc_stepper
     argument :title, "The step's name", only: :step
-    option :value, "What current: calls it; its title by default", only: :step
+    option :value, "What lc_stepper's value: calls it; its title by default", only: :step
     option :href, "Links the step, such as a done step back to its page", only: :step
+    removed :current, "use step: for its index, or value: for its value or title", "0.24.0"
   end
 
   module FormSteps
@@ -38,24 +40,25 @@ module Lostcoords::Ui
   end
 
   module StepperHelper
-    # Where a person is in a sequence: an ordered list of steps, those before current: done, current:
-    # marked aria-current="step", the rest upcoming. data-state on each step says which. A done step
-    # with href: links back.
+    # Where a person is in a sequence: an ordered list of steps, those before the current one done,
+    # the current one (step: or value:) marked aria-current="step", the rest upcoming. data-state on
+    # each step says which. A done step with href: links back.
     #
-    #   <%= lc_stepper label: "Sign-up progress", current: 1 do |stepper| %>
+    #   <%= lc_stepper label: "Sign-up progress", step: 1 do |stepper| %>
     #     <%= stepper.step "Account", href: account_path %>
     #     <%= stepper.step "Profile" %>
     #     <%= stepper.step "Confirm" %>
     #   <% end %>
     def lc_stepper(**options, &block)
-      Stepper.parse(options) => [ { label:, current: }, attributes ]
+      Stepper.parse(options) => [ { label:, step:, value: }, attributes ]
       lc_label!(label, :label)
+      raise ArgumentError, "lc_stepper needs step: (an index) or value:, not both" unless step.nil? != value.nil?
       stepper = Parts::Stepper.new(self)
       capture(stepper, &block) if block
       raise ArgumentError, "lc_stepper needs at least one step" if stepper.steps.empty?
 
-      index = lc_stepper_index(stepper.steps, current)
-      raise ArgumentError, "current step #{current.inspect} is not a step" unless index
+      index = step ? (step if (0...stepper.steps.size).cover?(step)) : stepper.steps.index { it.value == value.to_s }
+      raise ArgumentError, "#{step ? "step: #{step}" : "value: #{value.inspect}"} is not a step" unless index
 
       lc_stepper_list(stepper.steps, index, label, attributes)
     end
@@ -118,12 +121,6 @@ module Lostcoords::Ui
     end
 
     private
-      def lc_stepper_index(steps, current)
-        return current if current.is_a?(Integer) && (0...steps.size).cover?(current)
-
-        steps.index { |step| step.value == current.to_s }
-      end
-
       def lc_stepper_list(steps, index, label, attributes)
         done_text = lc_t("lostcoords.ui.stepper.done")
         items = steps.each_with_index.map do |step, n|

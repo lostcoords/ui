@@ -9,6 +9,8 @@ module Lostcoords::Ui
       assert_equal "lc-link", fragment(view.lc_link("Guide", "/guide")).at_css("a")["class"]
       assert_raises(ArgumentError) { view.lc_link("Guide", nil) }
       assert_raises(ArgumentError) { view.lc_link("Guide", "/", tone: :loud) }
+      assert_equal "lc-link", fragment(view.lc_link("Guide", "/guide", tone: :default)).at_css("a")["class"]
+      assert_equal "tone: :inherit was removed in 0.24.0; use tone: :default", assert_raises(ArgumentError) { view.lc_link("Guide", "/", tone: :inherit) }.message
     end
 
     test "a block is the link's content" do

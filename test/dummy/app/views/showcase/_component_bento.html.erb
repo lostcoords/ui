@@ -15,7 +15,7 @@ end %>
               <%= render_example.call(:avatar, :avatar_stack, "bento-workspace-avatars") %>
               <div class="min-w-0"><p class="truncate text-sm font-medium">Alex, Sam and Jamie</p><p class="text-xs text-muted-foreground">Design team</p></div>
             </div>
-            <%= lc_icon_badge shape: :circle, tone: :primary, icon: "squares-2x2", size: :sm%>
+            <%= lc_icon_badge shape: :round, tone: :primary, icon: "squares-2x2", size: :sm%>
           </div>
           <form class="flex flex-col gap-4" data-action="submit->showcase#save">
             <%= lc_field label: "Name", id: "bento-workspace-name" do |field| %>
@@ -53,7 +53,7 @@ end %>
   <div class="flex min-w-0 flex-col gap-4">
     <article class="min-w-0">
       <%= lc_card as: :section, class: "lc-stack", aria: { labelledby: "bento-invite-title" } do %>
-        <%= lc_icon_badge shape: :circle, icon: "user-plus", tone: :primary, size: :lg%>
+        <%= lc_icon_badge shape: :round, icon: "user-plus", tone: :primary, size: :lg%>
         <%= render "showcase/bento_header", id: "invite", title: "Invite a teammate", component: :field %>
         <p class="text-sm text-muted-foreground">Invite someone to your workspace.</p>
         <form class="flex flex-col gap-3" data-action="submit->showcase#save">
@@ -86,7 +86,7 @@ end %>
       <%= lc_card as: :section, class: "flex w-full flex-col gap-4", aria: { labelledby: "bento-feedback-title" } do %>
         <%= render "showcase/bento_header", id: "feedback", title: "Feedback and loading", component: :alert %>
         <div class="flex flex-1 flex-col justify-between gap-3">
-          <div class="flex flex-wrap gap-2"><%= lc_alert "Changes saved.", tone: :success %><%= lc_alert "That name is already taken." %></div>
+          <div class="flex flex-wrap gap-2"><%= lc_alert "Changes saved.", tone: :success %><%= lc_alert "That name is already taken.", tone: :destructive %></div>
           <div class="flex items-center justify-between gap-3 rounded-2xl bg-background p-3"><div class="flex items-center gap-3"><%= lc_spinner size: :sm, label: "Saving changes" %><span class="text-sm text-muted-foreground">Saving project…</span></div><%= lc_badge "In progress", tone: :warning %></div>
           <%= render_example.call(:skeleton, :skeleton, "bento-feedback-skeleton") %>
           <%= render_example.call(:toast, :toast, "bento-feedback-toast") %>

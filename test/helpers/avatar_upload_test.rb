@@ -67,8 +67,8 @@ module Lostcoords::Ui
       assert html.at_css("#docs_project_name-error")
     end
 
-    test "trigger: :badge puts a label badge for the input on the avatar, and with remove: a menu of Change and Remove" do
-      root = fragment(view.lc_avatar_upload(name: "user[avatar]", person: "Mia", src: "/mia.webp", trigger: :badge, remove: "user[remove_avatar]", remove_confirm: "Remove it?")).at_css(".lc-avatar-upload")
+    test "trigger: :icon puts a label badge for the input on the avatar, and with remove: a menu of Change and Remove" do
+      root = fragment(view.lc_avatar_upload(name: "user[avatar]", person: "Mia", src: "/mia.webp", trigger: :icon, remove: "user[remove_avatar]", remove_confirm: "Remove it?")).at_css(".lc-avatar-upload")
       avatar = root.at_css("[data-slot=avatar-upload-avatar][data-lc-avatar-upload-target=avatar]")
       menu = avatar.at_css("[data-slot=avatar-upload-menu]")
       badge = avatar.at_css("label[data-slot=avatar-upload-badge]")
@@ -88,8 +88,12 @@ module Lostcoords::Ui
       assert_nil remove["data-action"]
     end
 
+    test "trigger: :badge is trigger: :icon now" do
+      assert_equal "trigger: :badge was removed in 0.24.0; use trigger: :icon", assert_raises(ArgumentError) { view.lc_avatar_upload(name: "photo", trigger: :badge) }.message
+    end
+
     test "without remove: the badge only picks, and trigger: false leaves the picking to the caller" do
-      badge = fragment(view.lc_avatar_upload(name: "photo", trigger: :badge)).at_css(".lc-avatar-upload")
+      badge = fragment(view.lc_avatar_upload(name: "photo", trigger: :icon)).at_css(".lc-avatar-upload")
       assert badge.at_css("label[data-slot=avatar-upload-badge]")
       assert_nil badge.at_css("[data-slot=avatar-upload-menu]")
 
@@ -127,7 +131,7 @@ module Lostcoords::Ui
 
     test "form.avatar_upload keeps the upload's options and its block from the input" do
       html = fragment(view.lc_form_with(model: DocsProject.invalid_example, url: "/x") do |f|
-        f.avatar_upload(:name, trigger: :badge, color: "teal", initials_from: "x", rotate: true) { view.lc_avatar("Own") }
+        f.avatar_upload(:name, trigger: :icon, color: "teal", initials_from: "x", rotate: true) { view.lc_avatar("Own") }
       end)
       input = html.at_css("input[type=file]")
 

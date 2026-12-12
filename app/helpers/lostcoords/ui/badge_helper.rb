@@ -1,12 +1,14 @@
 module Lostcoords::Ui
   module Badge
     extend Component
-    component classes: %w[lc-badge lc-badge--destructive lc-badge--pill lc-badge--primary lc-badge--success lc-badge--warning], slots: %w[badge badge-label],
+    component classes: %w[lc-badge lc-badge--destructive lc-badge--primary lc-badge--round lc-badge--success lc-badge--warning], slots: %w[badge badge-label],
       variables: %w[--lc-badge-bg --lc-badge-ink]
     element :span
     argument :content, "Its text, which truncates; or pass a block"
     option :tone, "Its colour role", %i[default primary success warning destructive]
-    option :shape, "Rounded corners, or a pill", %i[rounded pill]
+    option :shape, "Its corners: square keeps the kit's small radius, round is a pill", %i[square round]
+    removed :shape, "use shape: :square", "0.24.0", value: :rounded
+    removed :shape, "use shape: :round", "0.24.0", value: :pill
   end
 
   module BadgeHelper
@@ -16,7 +18,7 @@ module Lostcoords::Ui
     def lc_badge(content = nil, **options, &block)
       Badge.parse(options) => [ { tone:, shape: }, attributes ]
       body = block ? capture(&block) : tag.span(content, data: { slot: "badge-label" })
-      tag.span(body, **lc_attributes({ class: lc_class("lc-badge", tone, shape), data: { slot: "badge" } }, attributes))
+      tag.span(body, **lc_attributes({ class: lc_class("lc-badge", tone, (shape unless shape == :square)), data: { slot: "badge" } }, attributes))
     end
   end
 end

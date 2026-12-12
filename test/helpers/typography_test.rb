@@ -46,7 +46,7 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_heading("x", level: "2") }
       assert_raises(ArgumentError) { view.lc_text("x", size: :heading) }
       assert_raises(ArgumentError) { view.lc_text("x", tone: :neutral) }
-      assert_match(/trim: was removed/, assert_raises(ArgumentError) { view.lc_text("x", trim: true) }.message)
+      assert_raises(ArgumentError) { view.lc_text("x", trim: true) }
     end
 
     test "anchored headings link to their target" do

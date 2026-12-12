@@ -47,7 +47,7 @@ module Lostcoords::Ui
       refute rows[2].key?("hidden")
       assert_nil rows[2].at_css("[data-slot=list-text]"), "without a title the block is the whole row"
       assert_equal "/docs", rows[3]["href"]
-      assert_match(/as: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_list_group(as: :ul) { "" } }.message)
+      assert_raises(ArgumentError) { view.lc_list_group(as: :ul) { "" } }
       assert_match(/put role: on an element around it/, assert_raises(ArgumentError) { view.lc_list_group(role: "radiogroup") { "" } }.message)
     end
 
@@ -91,9 +91,9 @@ module Lostcoords::Ui
 
     test "padding: :none drops the row's padding, and the removed options say what replaced them" do
       assert_equal %w[lc-list-row lc-list-row--padding-none], fragment(view.lc_list_row(padding: :none) { "" }).at_css("div")["class"].split
-      assert_match(/padded: was removed in 0\.18\.0; use padding: :none/, assert_raises(ArgumentError) { view.lc_list_row(padded: false) { "" } }.message)
-      assert_match(/choice: was removed in 0\.18\.0; use lc_list_choice/, assert_raises(ArgumentError) { view.lc_list_row("A", choice: :radio) }.message)
-      assert_match(/surface: was removed in 0\.18\.0; use variant: :plain/, assert_raises(ArgumentError) { view.lc_list_field("A", surface: false) { "" } }.message)
+      assert_raises(ArgumentError) { view.lc_list_row(padded: false) { "" } }
+      assert_raises(ArgumentError) { view.lc_list_row("A", choice: :radio) }
+      assert_raises(ArgumentError) { view.lc_list_field("A", surface: false) { "" } }
     end
 
     test "a list choice is a label around a hidden radio with a trailing check" do
@@ -203,7 +203,15 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { state.(current: true) }
       assert_raises(ArgumentError) { state.("/a", pressed: true) }
       assert_raises(ArgumentError) { state.("/a", current: :location) }
-      assert_match(/picked: was removed in 0\.18\.0/, assert_raises(ArgumentError) { state.("/a", picked: true) }.message)
+      assert_raises(ArgumentError) { state.("/a", picked: true) }
+    end
+
+    test "a row link's current: :auto marks the page the reader is on" do
+      controller = ApplicationController.new
+      controller.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/members")
+      rows = fragment(controller.view_context.render(inline: '<%= lc_row_link("/members", current: :auto) { "A" } %><%= lc_row_link("/plans", current: :auto) { "B" } %>')).css("a")
+
+      assert_equal [ "page", nil ], rows.map { it["aria-current"] }
     end
   end
 end

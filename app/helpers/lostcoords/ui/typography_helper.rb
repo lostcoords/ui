@@ -9,7 +9,6 @@ module Lostcoords::Ui
     option :size, "Its look, apart from its level", %i[heading display title subheading]
     option :anchor, "true links it to itself (it needs id:); an id links it to an element around it, such as its <section>", default: false
     option :as, "Sets text in a heading role without making it a heading, such as an amount in a row (:span)", default: nil
-    removed :trim, "set text-box in your own CSS", "0.18.0"
   end
 
   module Text
@@ -20,7 +19,6 @@ module Lostcoords::Ui
     option :size, "Its type role", %i[body small label caption eyebrow]
     option :tone, "Its colour role", %i[default muted primary success warning destructive]
     option :as, "The element, such as :span inside a row", default: :p
-    removed :trim, "set text-box in your own CSS", "0.18.0"
   end
 
   module TypographyHelper

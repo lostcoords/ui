@@ -1,24 +1,24 @@
 module Lostcoords::Ui
   module NavList
     extend Component
-    component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-lg lc-nav-list--dock-md lc-nav-list--dock-sm lc-nav-list--row lc-nav-list--underline],
+    component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-lg lc-nav-list--dock-md lc-nav-list--dock-sm lc-nav-list--horizontal lc-nav-list--underline],
       slots: %w[nav-list nav-count nav-glass nav-group nav-group-title nav-indicator nav-item nav-label nav-link],
       utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-current data-lc-nav-initial], controllers: %w[lc-nav]
     element :nav, only: :lc_nav_list
     element :a, only: :link
     option :label, "Names the navigation", required: true
-    option :layout, "row lays the links in one line that scrolls sideways and keeps the current link in view", %i[column row]
+    option :orientation, "vertical is a column of links; horizontal lays them in one row that scrolls sideways and keeps the current link in view", %i[vertical horizontal]
     option :indicator, "How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs", %i[fill underline]
     option :dock, "A row that is the phone's dock below this breakpoint (true: at every width), wherever it is rendered", [ :sm, :md, :lg, true ], default: nil
     option :transition_name, "Names it for a view transition while one runs (see lc_app_header)"
     argument :label, "The link's text; or pass the URL alone and a block", only: :link
     argument :url, "Where it goes", only: :link
     option :icon, "A Heroicon before the label", only: :link
-    option :current, "Marks the page the reader is on with aria-current=\"page\"; auto does when the link's URL is the page's", [ :auto, true, false ], only: :link
+    option :current, "aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never", [ :auto, :page, false ], only: :link
     option :count, "A muted number after the label", only: :link
     argument :title, "Names the group, above its links", only: :group
-    removed :compact, "use size: :sm", "0.18.0"
-    removed :indent, "use lc_toc for an indented list", "0.18.0"
+    removed :layout, "use orientation: :horizontal for layout: :row, or leave it out for :column", "0.24.0"
+    removed :current, "use current: :page", "0.24.0", value: true
     aria "<nav>", "Named by label:"
     aria "aria-current", "page, on the link to the page shown, and on a link as soon as it is pressed"
   end
@@ -36,12 +36,12 @@ module Lostcoords::Ui
     # (--lc-dock-room) and hides while the on-screen keyboard is open. From the breakpoint up it is
     # an ordinary row.
     def lc_nav_list(**options, &block)
-      NavList.parse(options) => [ { label:, layout:, indicator:, dock:, transition_name: }, attributes ]
+      NavList.parse(options) => [ { label:, orientation:, indicator:, dock:, transition_name: }, attributes ]
       lc_label!(label, :label)
-      raise ArgumentError, "dock: needs layout: :row" if dock && layout != :row
+      raise ArgumentError, "dock: needs orientation: :horizontal" if dock && orientation != :horizontal
       raise ArgumentError, "lc_nav_list needs a block" unless block
 
-      classes = lc_class("lc-nav-list", layout, indicator, (dock == true ? :dock : :"dock-#{dock}" if dock))
+      classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (dock == true ? :dock : :"dock-#{dock}" if dock))
       # Named, its indicator is named too, so a view transition slides it from the last page's link.
       named = lc_transition_name(transition_name)&.then { |style| { style: "#{style[:style]}; --_lc-nav-indicator-transition-name: #{transition_name}-indicator" } }
       links = Parts::NavList.new(self)
@@ -52,7 +52,7 @@ module Lostcoords::Ui
       defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav", lc_current: ("" if links.current?) } }, named || {})
       tag.nav(**lc_attributes(defaults, attributes)) do
         safe_join([
-          (tag.span(class: lc_glass_classes(:panel, :thick), aria: { hidden: true }, data: { slot: "nav-glass" }) if dock),
+          (tag.span(class: lc_glass_classes(:panel, thick: true), aria: { hidden: true }, data: { slot: "nav-glass" }) if dock),
           tag.span(aria: { hidden: true }, data: { slot: "nav-indicator" }),
           list
         ].compact)

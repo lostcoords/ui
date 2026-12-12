@@ -33,7 +33,7 @@ module Lostcoords::Ui
       wiring = { controller: "lc-file-drop", action: "dragover->lc-file-drop#over dragleave->lc-file-drop#leave drop->lc-file-drop#drop change->lc-file-drop#list" }
       zone = tag.label(**lc_attributes({ class: "lc-file-drop", data: { slot: "file-drop", invalid: (true if errors.any?), **wiring } }, attributes)) do
         safe_join([
-          lc_icon_badge(icon: icon, size: :lg, shape: :circle, tone: :primary, aria: { hidden: true }),
+          lc_icon_badge(icon: icon, size: :lg, shape: :round, tone: :primary, aria: { hidden: true }),
           tag.span(title, class: "lc-heading lc-heading--subheading", data: { slot: "file-drop-title" }),
           (tag.span(hint, class: "lc-text lc-text--small lc-text--muted", data: { slot: "file-drop-hint" }) if hint.present?),
           (tag.span(button, class: "lc-button lc-button--sm", aria: { hidden: true }, data: { slot: "file-drop-button" }) if button.present?),

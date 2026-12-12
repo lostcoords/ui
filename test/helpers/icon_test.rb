@@ -32,7 +32,7 @@ module Lostcoords::Ui
     test "unknown icons, variants and the removed options: raise" do
       assert_raises(ArgumentError) { view.lc_icon("not-an-icon") }
       assert_raises(ArgumentError) { view.lc_icon("plus", variant: :duotone) }
-      assert_match(/options: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_icon("plus", options: { class: "size-4" }) }.message)
+      assert_raises(ArgumentError) { view.lc_icon("plus", options: { class: "size-4" }) }
     end
   end
 end

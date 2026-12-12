@@ -87,7 +87,7 @@
   /* On a phone the heading stays for screen readers only, out of the section's gap, and the
      actions go. */
   .lc-section--header-from-sm > .lc-section-header {
-    /* exception: header: :from_sm means hidden below sm. */
+    /* exception: header_from: :sm means hidden below sm. */
     @variant max-sm {
       position: absolute;
       inline-size: calc(var(--spacing) * 0.25);

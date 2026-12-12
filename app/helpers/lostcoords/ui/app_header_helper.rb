@@ -4,10 +4,11 @@ module Lostcoords::Ui
     component classes: %w[lc-app-header], slots: %w[app-header app-header-actions app-header-bar app-header-glass app-header-start],
       variables: %w[--lc-app-header-scrolled --lc-sticky-offset]
     element :header
-    option :glass, "The scrolled bar's glass: thick for a bar as wide as the page, bar for one narrower, which reads as a floating pill", %i[thick bar]
+    option :variant, "The scrolled bar's look: thick glass for a bar as wide as the page, bar for one narrower, which reads as a floating pill", %i[thick bar]
     option :bar_attributes, "Attributes for the bar, such as a max width", default: {}
     option :transition_name, "Names it for a view transition while one runs, so it stays put as the page changes; a named element is a backdrop root, so the name applies only then"
     argument :attributes, "lc_nav_list's options; the label is \"Main\" unless given", only: :nav
+    removed :glass, "use variant:", "0.24.0"
   end
 
   module AppHeaderHelper
@@ -18,7 +19,7 @@ module Lostcoords::Ui
     # --lc-sticky-offset and the page's scroll padding clear it, so anchors and focused controls
     # never land under it.
     def lc_app_header(**options, &block)
-      AppHeader.parse(options) => [ { glass:, bar_attributes:, transition_name: }, attributes ]
+      AppHeader.parse(options) => [ { variant:, bar_attributes:, transition_name: }, attributes ]
       raise ArgumentError, "lc_app_header needs a block" unless block
 
       content = capture(Parts::AppHeader.new(self), &block)
@@ -26,7 +27,7 @@ module Lostcoords::Ui
       defaults = lc_attributes({ class: "lc-app-header", data: data }, lc_transition_name(transition_name) || {})
       tag.header(**lc_attributes(defaults, attributes)) do
         tag.div(**lc_attributes({ data: { slot: "app-header-bar" } }, bar_attributes)) do
-          safe_join([ tag.span(class: lc_class("lc-glass", glass), aria: { hidden: true }, data: { slot: "app-header-glass" }), content ])
+          safe_join([ tag.span(class: lc_class("lc-glass", variant), aria: { hidden: true }, data: { slot: "app-header-glass" }), content ])
         end
       end
     end

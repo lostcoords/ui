@@ -1,4 +1,4 @@
 <%# undo: renders an Undo button that posts to the path through Turbo, and the toast closes as it does. It stays 10 seconds, longer while the pointer or focus is on it, and a press on its message doesn't close it. %>
 <%= lc_toast_region id: "EXAMPLE_ID-toasts" %>
-<template id="EXAMPLE_ID-toast"><%= lc_toast "Expense deleted.", undo: "/expenses/42/restoration" %></template>
+<template id="EXAMPLE_ID-toast"><%= lc_toast "Expense deleted.", tone: :success, undo: "/expenses/42/restoration" %></template>
 <%= lc_button "Delete expense", tone: :destructive, data: { controller: "toast-demo", action: "toast-demo#show", toast_demo_template_value: "EXAMPLE_ID-toast", toast_demo_region_value: "EXAMPLE_ID-toasts" } %>

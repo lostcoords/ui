@@ -11,7 +11,7 @@ module Lostcoords::Ui
 
     test "collapsibles take a custom summary without a card" do
       html = render(<<~ERB)
-        <%= lc_collapsible card: false, indicator: :chevron, summary_attributes: { class: "px-3 hover:bg-muted" }, data: { form_target: "split" } do |collapsible| %>
+        <%= lc_collapsible variant: :plain, indicator: :chevron, summary_attributes: { class: "px-3 hover:bg-muted" }, data: { form_target: "split" } do |collapsible| %>
           <% collapsible.summary data: { form_target: "summary" } do %><span>Language</span><span>English</span><% end %>
           <p>Options</p>
         <% end %>
@@ -44,9 +44,11 @@ module Lostcoords::Ui
       assert_equal %w[lc-card lc-collapsible lc-collapsible--none], fragment(view.lc_collapsible(title: "Invite", indicator: :none)).at_css("details")["class"].split
     end
 
-    test "the removed options say what replaced them" do
-      assert_match(/summary_class: was removed in 0\.18\.0; use summary_attributes: \{ class: \}/, assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", summary_class: "w-fit") }.message)
-      assert_match(/button: was removed in 0\.18\.0/, assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", button: { variant: :secondary }) }.message)
+    test "card: is variant: now, and the 0.17 options are no options" do
+      assert_equal "card: was removed in 0.24.0; use variant: :plain for card: false; variant: :card is the default", assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", card: false) }.message
+      assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", variant: :ghost) }
+      assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", summary_class: "w-fit") }
+      assert_raises(ArgumentError) { view.lc_collapsible(title: "Invite", button: { variant: :secondary }) }
     end
 
     test "collapsibles in a group share a details name" do

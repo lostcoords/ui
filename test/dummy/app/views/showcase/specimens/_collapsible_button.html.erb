@@ -1,4 +1,4 @@
-<%= lc_collapsible card: false, indicator: :none, summary_attributes: { class: "lc-button lc-button--secondary lc-button--sm w-fit" }, class: "w-full max-w-80" do |collapsible| %>
+<%= lc_collapsible variant: :plain, indicator: :none, summary_attributes: { class: "lc-button lc-button--secondary lc-button--sm w-fit" }, class: "w-full max-w-80" do |collapsible| %>
   <% collapsible.summary do %>
     <%= lc_icon "user-plus", **{ "aria-hidden": true } %>
     <span>Invite people</span>

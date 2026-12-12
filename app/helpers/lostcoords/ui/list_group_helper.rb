@@ -15,7 +15,6 @@ module Lostcoords::Ui
     component classes: %w[lc-list-group lc-list-group--plain], slots: %w[list-group]
     element :ul
     option :variant, "plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card", %i[grouped plain]
-    removed :as, "a list group is always a list", "0.18.0"
   end
 
   module ListRow
@@ -34,8 +33,6 @@ module Lostcoords::Ui
     flag :collapsible, "Makes a titled row a disclosure: the row is its summary with a chevron that turns, and the block opens below it"
     flag :open, "Starts a collapsible row open"
     option :as, "The row's element otherwise, such as :label around a switch or :button for a row that is one action", default: :div
-    removed :choice, "use lc_list_choice", "0.18.0"
-    removed :padded, "use padding: :none", "0.18.0"
   end
 
   module ListChoice
@@ -63,7 +60,6 @@ module Lostcoords::Ui
     option :id, "Makes the label a <label> for the control with this id"
     option :variant, "plain drops the row's panel, for a field drawn inside another element, such as a collapsible's summary", %i[surface plain]
     option :as, "fieldset names a group of controls with a legend; span sits inside phrasing content", %i[div fieldset span]
-    removed :surface, "use variant: :plain", "0.18.0"
   end
 
   module ListItem
