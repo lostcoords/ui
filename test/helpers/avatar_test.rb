@@ -13,11 +13,20 @@ module Lostcoords::Ui
       assert_equal "true", avatar.at_css("[data-slot=avatar-initials]")["aria-hidden"]
     end
 
-    test "initials are the first letters of two words, or one character of a CJK name" do
+    test "initials are two Latin letters, or one grapheme of another script, or ? for no name" do
       initials = ->(name) { fragment(view.lc_avatar(name)).at_css("[data-slot=avatar-initials]").text }
 
-      assert_equal "A", initials.("alex")
-      assert_equal "AL", initials.("alex lee van der berg")
+      assert_equal "AL", initials.("alex")
+      assert_equal "DA", initials.("Dav")
+      assert_equal "HA", initials.("Haruka Yamada")
+      assert_equal "A", initials.("a b")
+      assert_equal "ÉL", initials.("élodie")
+      assert_equal "田", initials.("田中")
+      assert_equal "さ", initials.("さくら")
+      assert_equal "🦊", initials.("🦊 Fox")
+      assert_equal "🇯🇵", initials.("🇯🇵 Japan")
+      assert_equal "?", initials.(nil)
+      assert_equal "?", initials.("  ")
       assert_equal "山", initials.("山田 太郎")
       assert_equal "김", initials.("김민준")
       assert_equal "🦊", fragment(view.lc_avatar("Alex Lee", initials: "🦊")).at_css("[data-slot=avatar-initials]").text

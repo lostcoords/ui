@@ -7,14 +7,14 @@ module Lostcoords::Ui
     argument :name, "The person's name: the accessible name, and where the initials come from"
     argument :block, "Its content in place of the initials, such as an emoji"
     option :initials, "Sets the initials, which otherwise come from the name"
-    option :src, "A photo laid over the initials, which show while it loads and if it fails"
+    option :src, "A photo, painted on the page's own fill and covering the initials and the colour, so a transparent photo shows neither"
     option :color, "A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color"
     option :size, "A name, or any step of the spacing scale (7); it sets --lc-avatar-size", [ :xs, :sm, :md, :lg, :xl, :"2xl", Numeric ], default: :md
     flag :ring, "A ring inside the avatar's own footprint, for the current person"
     option :as, "button makes the avatar the control, such as a picker's trigger; it needs a name", %i[span button]
     option :image_attributes, "Attributes for the photo, such as loading: \"lazy\"", default: {}
-    # Scripts written without spaces between words, where one character stands for the name.
-    UNSPACED = /\p{Han}|\p{Hiragana}|\p{Katakana}|\p{Hangul}/
+    # A Latin letter with its accents, as one grapheme.
+    LATIN = /\A\p{Latin}\p{M}*\z/
   end
 
   module AvatarStack
@@ -39,8 +39,9 @@ module Lostcoords::Ui
   end
 
   module AvatarHelper
-    # A person's mark. name is the accessible name and gives the initials: the first letters of its
-    # first two words, or the first character of a Chinese, Japanese or Korean name. A block renders
+    # A person's mark. name is the accessible name and gives the initials: its first two Latin letters in capitals
+    # ("Haruka Yamada" is HA), or its first character where the name starts with another script or a
+    # symbol (田中 is 田), or ? for no name. A block renders
     # anything else, such as an emoji. Without color: the fill is --lc-avatar-bg (--primary-soft by
     # default) with its own ink.
     def lc_avatar(name = nil, **options, &block)
@@ -49,7 +50,7 @@ module Lostcoords::Ui
       style = [ style, ("--lc-avatar-bg: #{color}" if color) ].compact.join("; ").presence
       defaults = { class: lc_class("lc-avatar", (size unless size == :md), (:color if color), (:ring if ring)), style: style, data: { slot: "avatar" } }
       named = lc_attributes(defaults, attributes).dig(:aria, :label).present? || name.present?
-      mark = block ? capture(&block) : (initials || lc_avatar_initials(name))
+      mark = block ? capture(&block) : (initials || (lc_avatar_initials(name) unless src.present? && name.blank?))
       content = safe_join([
         (tag.span(mark, aria: { hidden: (true if named) }, data: { slot: "avatar-initials" }) if mark.present?),
         (tag.img(**lc_attributes({ alt: "", decoding: "async", data: { slot: "avatar-image" } }, image_attributes, { src: src })) if src)
@@ -98,11 +99,11 @@ module Lostcoords::Ui
 
     private
       def lc_avatar_initials(name)
-        name = name.to_s.strip
-        return if name.empty?
-        return name[0] if name.match?(Avatar::UNSPACED)
+        letters = name.to_s.strip.each_grapheme_cluster.first(2)
+        return "?" if letters.empty?
+        return letters.first unless letters.first.match?(Avatar::LATIN)
 
-        name.split.first(2).map { |word| word[0] }.join.upcase
+        letters.take_while { _1.match?(Avatar::LATIN) }.join.upcase
       end
   end
 end

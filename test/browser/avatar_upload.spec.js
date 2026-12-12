@@ -321,8 +321,14 @@ test.describe("avatar upload", () => {
 
     const name = page.locator("#example-3").getByLabel("Name")
     await name.fill("zoe park")
-    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("ZP")
-    await expect(avatar).toHaveAccessibleName("ZP, avatar colour")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("ZO")
+    await expect(avatar).toHaveAccessibleName("ZO, avatar colour")
+    await name.fill("さくら")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("さ")
+    await name.fill("Élodie")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("ÉL")
+    await name.fill("a b")
+    await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("A")
     await name.fill("春子")
     await expect(avatar.locator("[data-slot=avatar-initials]")).toHaveText("春")
     // A blank name brings back the initials the avatar was rendered with.

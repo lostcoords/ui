@@ -17,9 +17,8 @@ import { accepts, carriesFiles } from "lostcoords/ui/helpers/files"
 // A press of an arrow key moves the photo by this share of what shows; with Shift, five times as far.
 const NUDGE = 0.02
 const ZOOM_STEP = 1.1
-// Scripts written without spaces between words, where one character stands for the name, as
-// lc_avatar reads them.
-const UNSPACED = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Hangul}/u
+// A Latin letter with its accents, as one grapheme.
+const LATIN = /^\p{Script=Latin}\p{M}*$/u
 
 // lc_avatar_upload. A picked or dropped image opens the crop dialog; Use photo draws the crop to a
 // canvas and puts that image in the file input in place of the picked file, so the form, and Active
@@ -507,17 +506,13 @@ export default class extends Controller {
   }
 }
 
-// The initials lc_avatar gives a name: the first letters of its first two words, or the first
-// character of a Chinese, Japanese or Korean name.
+// The initials lc_avatar gives a name: its first two Latin letters in capitals, its first character
+// where it starts with another script or a symbol, or ? for no name.
 function initials(name) {
-  if (!name) return ""
-  if (UNSPACED.test(name)) return Array.from(name)[0]
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0])
-    .join("")
-    .toUpperCase()
+  const letters = Array.from(new Intl.Segmenter().segment(name.trim()), ({ segment }) => segment).slice(0, 2)
+  if (!letters.length) return "?"
+  if (!LATIN.test(letters[0])) return letters[0]
+  return letters.filter((letter, at) => at === 0 || LATIN.test(letter)).join("").toUpperCase()
 }
 
 const encode = (canvas, type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.9))
