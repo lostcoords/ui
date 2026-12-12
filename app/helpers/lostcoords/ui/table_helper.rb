@@ -1,45 +1,6 @@
 module Lostcoords::Ui
   module Table
     extend Component
-    component classes: %w[lc-table lc-table--padding-lg lc-table--padding-none lc-table--padding-sm lc-table-bar lc-table-scroll lc-table-scroll--framed],
-      slots: %w[table table-actions table-bar table-count table-matching table-scroll table-select table-selection table-sort table-status],
-      variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table]
-    event "lc-table:change", "The selected rows changed", detail: { values: "The selected rows' values", matching: "Whether every row the filter matches is selected" }
-    element :div, :table, only: :lc_table
-    element :th, only: %i[sort select_all]
-    element :td, only: :select
-    argument :block, "The table's rows; it yields a builder for sort links, row selection and the actions bar"
-    option :label, "Names the scrolling region; or pass aria: { labelledby: } for a heading on the page"
-    option :scroll, "false renders the bare table, for one that always fits", [ true, false ]
-    option :variant, "framed rounds the region that scrolls and draws a hairline around it, for a table on its own on the page", %i[default framed]
-    option :padding, "Its cells' padding: sm a step less, for a dense table, lg a step more; none keeps the cells' and drops the first and last columns' outer padding, so its text lines up with the text around it, as in a padded card", %i[md sm lg none]
-    option :table_attributes, "Attributes for the <table>; class: and the rest land on the outer element: the selection's wrapper, else the region that scrolls, else the table", default: {}
-    option :sort_param, "The query parameter a sort link sets to its column's key", default: "sort"
-    option :direction_param, "The query parameter a sort link sets to asc or desc", default: "direction"
-    option :page_param, "The query parameter a sort link drops, so the new order starts on its first page; nil keeps it", default: "page", allow_nil: true
-    option :select_name, "The name each row's checkbox submits its value under", default: "ids[]"
-    argument :label, "The column's heading", only: :sort
-    argument :key, "What the sort parameter says for this column", only: :sort
-    option :default, "Marks the column the page is sorted by when the request names no sort, in this direction", %i[asc desc], default: nil, only: :sort
-    option :first, "The order a press on the column asks for while it isn't the sort: desc for dates and amounts, newest or largest first", %i[asc desc], default: :asc, only: :sort
-    option :direction, "Sorts the column one way only: every press asks for this order, never the reverse", %i[asc desc], default: nil, only: :sort
-    option :matching, "How many rows match across every page: once every row shown is selected, the bar offers to select them all", [ Integer ], default: nil, only: :select_all
-    option :matching_name, "The hidden field the actions form sends, with the value true, while every matching row is selected", default: "all_matching", only: :select_all
-    argument :value, "What the row's checkbox submits, such as the record's id", only: :select
-    option :label, "Names the row's checkbox: \"Select <label>\"", required: true, only: :select
-    flag :checked, "Starts selected", only: :select
-    argument :url, "Where the actions bar's form submits; a button's formaction: sends one elsewhere", only: :actions
-    argument :block, "The submit buttons, each sending the selected rows' values", only: :actions
-    argument :attributes, "form_with's options, such as method:", only: :actions
-    pattern "table"
-    key "Space", "On a row's checkbox, selects or clears the row"
-    key "Shift+Space", "On a row's checkbox, gives every row from the last one chosen to this one its state, as a Shift-click does"
-    key "Escape", "Clears the selection"
-    aria "role=region", "The wrapper that scrolls a wide table, named by label: and in the Tab order, so the keyboard can scroll it"
-    aria "aria-sort", "On the header of the column the table is sorted by: ascending or descending"
-    aria "role=group", "The selection bar, named by its count"
-    aria "role=status", "Reads out how many rows are selected"
-    removed :scroll_attributes, "pass them to lc_table, whose attributes land on the region that scrolls, or table_attributes: for the <table>", "0.24.0"
   end
 
   module TableHelper
@@ -83,19 +44,18 @@ module Lostcoords::Ui
         one, other = %w[one other].map { |form| lc_t("lostcoords.ui.table.selected.#{form}", count: "%{count}") }
         count = builder.checked
         bar = tag.div(hidden: count.zero?, role: "group", class: "lc-table-bar #{lc_glass_classes(:bar)}", aria: { labelledby: "#{builder.id}-count" },
-          data: { slot: "table-bar", lc_table_target: "bar" }) do
+          data: { slot: "table-bar" }) do
           safe_join([
-            tag.span(lc_t("lostcoords.ui.table.selected", count: count), id: "#{builder.id}-count", data: { slot: "table-count", lc_table_target: "count" }),
+            tag.span(lc_t("lostcoords.ui.table.selected", count: count), id: "#{builder.id}-count", data: { slot: "table-count" }),
             lc_table_matching(builder),
             builder.rendered_actions,
-            lc_icon_button(lc_t("lostcoords.ui.table.clear"), icon: "x-mark", size: :sm, data: { action: "lc-table#clear" })
+            lc_icon_button(lc_t("lostcoords.ui.table.clear"), icon: "x-mark", size: :sm, data: { slot: "table-clear" })
           ].compact)
         end
-        status = tag.span(class: "lc-sr-only", role: "status", data: { slot: "table-status", lc_table_target: "status" })
+        status = tag.span(class: "lc-sr-only", role: "status", data: { slot: "table-status" })
         all = (lc_t("lostcoords.ui.table.all_selected", count: number_with_delimiter(builder.matching)) if builder.matching)
         tag.div(safe_join([ table, bar, status ]), **lc_attributes({ data: { slot: "table-selection" } }, attributes, { data: {
-          controller: "lc-table", lc_table_one_value: one, lc_table_other_value: other, lc_table_all_value: all,
-          lc_table_matching_value: builder.matching, action: "change->lc-table#change click->lc-table#pick keydown->lc-table#key"
+          controller: "lc-table", lc_table_one: one, lc_table_other: other, lc_table_all: all, lc_table_matching: builder.matching
         } }))
       end
 
@@ -106,8 +66,8 @@ module Lostcoords::Ui
         return unless builder.matching
 
         toggle = lc_button(lc_t("lostcoords.ui.table.matching", count: number_with_delimiter(builder.matching)), variant: :ghost, size: :sm, hidden: true,
-          aria: { pressed: false }, data: { slot: "table-matching", lc_table_target: "matching", action: "lc-table#matchAll" })
-        field = hidden_field_tag(builder.matching_name, true, id: nil, disabled: true, form: builder.actions_form, data: { lc_table_target: "matchingField" })
+          aria: { pressed: false }, data: { slot: "table-matching" })
+        field = hidden_field_tag(builder.matching_name, true, id: nil, disabled: true, form: builder.actions_form, data: { slot: "table-matching-field" })
         toggle + field
       end
   end

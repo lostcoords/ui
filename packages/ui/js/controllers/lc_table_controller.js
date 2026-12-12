@@ -1,4 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 
 // Row selection in an lc_table: one controller on the table's wrapper, never one per row. The
 // selected rows are a set of their checkboxes' values, which every change writes back to the page:
@@ -13,41 +13,53 @@ import { Controller } from "@hotwired/stimulus"
 // every row shown is selected, to select them all: a toggle in the bar (aria-pressed) that turns
 // on a hidden field for the server and makes the count "All 1,234 selected". Clearing any row, the
 // header checkbox or the selection turns it off; a row that arrives meanwhile is selected too.
-const REFRESHES = ["turbo:morph", "turbo:morph-element", "turbo:frame-render"]
+const ROWS = "td[data-slot=table-select] input[type=checkbox]"
+const HEADER = "th[data-slot=table-select] input[type=checkbox]"
 
-export default class extends Controller {
-  static targets = ["row", "all", "bar", "count", "status", "matching", "matchingField"]
-  static values = { one: String, other: String, all: String, matching: Number }
+export default class extends LcController {
+  static attrs = { one: String, other: String, all: String, matching: Number }
+  static on = {
+    change: { "": "change" },
+    click: { "": "pick", "table-clear": "clear", "table-matching": "matchAll" },
+    keydown: { "": "key" },
+  }
 
   initialize() {
     this.selected = new Set()
     this.anchor = null
     this.matchingAll = false
-    // A morph or a frame render that reaches the table, from around it or inside it.
-    this.refresh = ({ target }) => {
-      if (target.contains(this.element) || this.element.contains(target)) this.schedule()
-    }
+    this.rows = []
+    this.header = null
   }
 
-  connect() {
-    for (const type of REFRESHES) document.addEventListener(type, this.refresh)
+  setup() {
     this.announced = this.selected.size
+    this.scan()
     this.update()
+    // Rows come and go in batches (the first render, a page of a list, a stream): one update
+    // follows each batch. The bar's own text changes are not rows.
+    this.rowWatch = new MutationObserver((records) => {
+      if (records.some((record) => [...record.addedNodes, ...record.removedNodes].some(isElement)))
+        this.schedule()
+    })
+    this.rowWatch.observe(this.element, { childList: true, subtree: true })
+    // A morph or a frame render that reaches the table, from around it or inside it.
+    this.listen(document, "lc:arrive", ({ detail: { target } }) => {
+      if (target.contains(this.element) || this.element.contains(target)) this.schedule()
+    })
   }
 
-  disconnect() {
-    for (const type of REFRESHES) document.removeEventListener(type, this.refresh)
+  teardown() {
+    this.rowWatch.disconnect()
   }
 
-  // A row rendered selected starts selected. Rows come and go in batches (the first render, a
-  // page of a list, a stream): one update follows each batch.
-  rowTargetConnected(box) {
-    if (box.checked) this.selected.add(box.value)
-    this.schedule()
-  }
-
-  rowTargetDisconnected() {
-    this.schedule()
+  // The table's own checkboxes: a row rendered selected starts selected.
+  scan() {
+    const own = (box) => box.closest(`[data-controller~="${this.identifier}"]`) === this.element
+    const known = new Set(this.rows)
+    this.rows = [...this.element.querySelectorAll(ROWS)].filter(own)
+    for (const box of this.rows) if (box.checked && !known.has(box)) this.selected.add(box.value)
+    this.header = [...this.element.querySelectorAll(HEADER)].find(own) ?? null
   }
 
   // Escape clears. Shift+Space on a row extends like a shift-click: Firefox's click from the
@@ -63,7 +75,7 @@ export default class extends Controller {
     const box = event.target
     const extend = event.shiftKey || this.extending === box
     this.extending = null
-    if (!extend || !this.rowTargets.includes(box)) return
+    if (!extend || !this.rows.includes(box)) return
 
     const rows = this.selectable
     const [from, to] = [rows.indexOf(this.anchor), rows.indexOf(box)].sort((a, b) => a - b)
@@ -73,10 +85,10 @@ export default class extends Controller {
 
   change(event) {
     const box = event.target
-    if (this.hasAllTarget && box === this.allTarget) {
+    if (this.header && box === this.header) {
       for (const row of this.selectable) this.mark(row.value, box.checked)
       this.anchor = null
-    } else if (this.rowTargets.includes(box)) {
+    } else if (this.rows.includes(box)) {
       this.mark(box.value, box.checked)
       this.anchor = box
     } else return
@@ -93,14 +105,13 @@ export default class extends Controller {
     if (event.type === "keydown") event.preventDefault()
 
     const focused =
-      event.type === "click" ||
-      (this.hasBarTarget && this.barTarget.contains(document.activeElement))
+      event.type === "click" || this.part("table-bar")?.contains(document.activeElement)
     this.selected.clear()
     this.anchor = null
     this.matchingAll = false
     this.update()
     this.changed()
-    if (focused) (this.hasAllTarget ? this.allTarget : this.rowTargets[0])?.focus()
+    if (focused) (this.header ?? this.rows[0])?.focus()
   }
 
   // The bar's "Select all 1,234": on, every matching row; pressed again, the rows shown. The
@@ -121,7 +132,9 @@ export default class extends Controller {
     this.scheduled = true
     queueMicrotask(() => {
       this.scheduled = false
-      if (this.element.isConnected) this.update()
+      if (!this.element.isConnected) return
+      this.scan()
+      this.update()
     })
   }
 
@@ -131,7 +144,7 @@ export default class extends Controller {
     const present = new Set()
     let shown = 0
     let shownSelected = 0
-    for (const box of this.rowTargets) {
+    for (const box of this.rows) {
       if (this.matchingAll && selectable(box)) this.selected.add(box.value)
       const on = this.selected.has(box.value)
       present.add(box.value)
@@ -150,37 +163,39 @@ export default class extends Controller {
     if (this.matchingAll && !all) this.matchingAll = false
     this.updateMatching(all, shown)
 
-    if (this.hasAllTarget) {
-      if (this.allTarget.checked !== all) this.allTarget.checked = all
-      if (this.allTarget.indeterminate !== (count > 0 && !all))
-        this.allTarget.indeterminate = count > 0 && !all
-      if (this.allTarget.disabled !== (shown === 0)) this.allTarget.disabled = shown === 0
+    const header = this.header
+    if (header) {
+      if (header.checked !== all) header.checked = all
+      if (header.indeterminate !== (count > 0 && !all)) header.indeterminate = count > 0 && !all
+      if (header.disabled !== (shown === 0)) header.disabled = shown === 0
     }
     const text = this.matchingAll
-      ? this.allValue
-      : (count === 1 ? this.oneValue : this.otherValue).replace("%{count}", count)
-    if (this.hasCountTarget && this.countTarget.textContent !== text)
-      this.countTarget.textContent = text
-    if (this.hasBarTarget && this.barTarget.hidden !== (count === 0))
-      this.barTarget.hidden = count === 0
+      ? this.all
+      : (count === 1 ? this.one : this.other).replace("%{count}", count)
+    const counter = this.part("table-count")
+    if (counter && counter.textContent !== text) counter.textContent = text
+    const bar = this.part("table-bar")
+    if (bar && bar.hidden !== (count === 0)) bar.hidden = count === 0
     const said = this.matchingAll ? -1 : count
-    if (this.hasStatusTarget && said !== this.announced) {
+    const status = this.part("table-status")
+    if (status && said !== this.announced) {
       this.announced = said
-      this.statusTarget.textContent = text
+      status.textContent = text
     }
   }
 
   // The toggle shows while every row shown is selected and more rows match than show; its field
   // goes with the form only while it is pressed.
   updateMatching(all, shown) {
-    if (!this.hasMatchingTarget) return
-    const offered = this.matchingAll || (all && this.matchingValue > shown)
-    if (this.matchingTarget.hidden === offered) this.matchingTarget.hidden = !offered
+    const toggle = this.part("table-matching")
+    if (!toggle) return
+    const offered = this.matchingAll || (all && this.matching > shown)
+    if (toggle.hidden === offered) toggle.hidden = !offered
     const pressed = String(this.matchingAll)
-    if (this.matchingTarget.getAttribute("aria-pressed") !== pressed)
-      this.matchingTarget.setAttribute("aria-pressed", pressed)
-    if (this.hasMatchingFieldTarget && this.matchingFieldTarget.disabled === this.matchingAll)
-      this.matchingFieldTarget.disabled = !this.matchingAll
+    if (toggle.getAttribute("aria-pressed") !== pressed)
+      toggle.setAttribute("aria-pressed", pressed)
+    const field = this.part("table-matching-field")
+    if (field && field.disabled === this.matchingAll) field.disabled = !this.matchingAll
   }
 
   changed() {
@@ -192,9 +207,11 @@ export default class extends Controller {
 
   // The rows a range and the header checkbox reach: enabled, in a row that isn't hidden.
   get selectable() {
-    return this.rowTargets.filter(selectable)
+    return this.rows.filter(selectable)
   }
 }
+
+const isElement = (node) => node.nodeType === Node.ELEMENT_NODE
 
 function selectable(box) {
   return !box.disabled && !box.closest("tr[hidden], tbody[hidden]")

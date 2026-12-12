@@ -101,8 +101,7 @@ module Lostcoords::Ui
       form = html.at_css("form[data-slot=table-actions]")
 
       assert_equal [ "table-selection", "lc-table" ], [ root["data-slot"], root["data-controller"] ]
-      assert_includes root["data-action"], "keydown->lc-table#key"
-      assert_equal "%{count} selected", root["data-lc-table-other-value"]
+      assert_equal "%{count} selected", root["data-lc-table-other"]
       assert_equal [ "table-scroll", "table-bar", "table-status" ], root.element_children.map { |child| child["data-slot"] }
       assert_equal 1, html.css("[data-controller]").size, "one controller, never one per row"
       assert_equal %w[ids[] ids[]], boxes.map { |box| box["name"] }
@@ -121,10 +120,10 @@ module Lostcoords::Ui
       bar = html.at_css("[data-slot=table-bar]")
       status = html.at_css("[data-slot=table-status]")
 
-      assert_equal [ "Select all rows", "all", nil ], [ all["aria-label"], all["data-lc-table-target"], all["name"] ]
+      assert_equal [ "Select all rows", nil ], [ all["aria-label"], all["name"] ]
       assert_nil bar["hidden"], "a row rendered selected shows the bar"
       assert_equal [ "group", "1 selected" ], [ bar["role"], bar.at_css("##{bar['aria-labelledby']}").text ]
-      assert bar.at_css("button[aria-label='Clear selection'][data-action='lc-table#clear']")
+      assert bar.at_css("button[aria-label='Clear selection'][data-slot=table-clear]")
       assert_equal [ "status", "" ], [ status["role"], status.text ]
 
       assert render(SELECTABLE.sub(", checked: true", "")).at_css("[data-slot=table-bar][hidden]"), "with nothing selected the bar waits hidden"
@@ -190,13 +189,13 @@ module Lostcoords::Ui
       toggle = html.at_css("[data-slot=table-bar] button[data-slot=table-matching]")
       field = html.at_css("[data-slot=table-bar] input[type=hidden][name=all_matching]")
 
-      assert_equal [ "1234", "All 1,234 selected" ], [ root["data-lc-table-matching-value"], root["data-lc-table-all-value"] ]
-      assert_equal [ "Select all 1,234", "false", "hidden", "lc-table#matchAll" ], [ toggle.text.strip, toggle["aria-pressed"], toggle["hidden"], toggle["data-action"] ]
-      assert_equal [ "true", "disabled", html.at_css("form[data-slot=table-actions]")["id"] ], [ field["value"], field["disabled"], field["form"] ]
+      assert_equal [ "1234", "All 1,234 selected" ], [ root["data-lc-table-matching"], root["data-lc-table-all"] ]
+      assert_equal [ "Select all 1,234", "false", "hidden" ], [ toggle.text.strip, toggle["aria-pressed"], toggle["hidden"] ]
+      assert_equal [ "true", "disabled", html.at_css("form[data-slot=table-actions]")["id"], "table-matching-field" ], [ field["value"], field["disabled"], field["form"], field["data-slot"] ]
 
       plain = render(SELECTABLE)
       assert_nil plain.at_css("[data-slot=table-matching]")
-      assert_nil plain.children.first["data-lc-table-matching-value"]
+      assert_nil plain.children.first["data-lc-table-matching"]
 
       named = render('<%= lc_table(label: "Cards") do |table| %><tr><%= table.select_all matching: 40, matching_name: "every" %></tr><tr><%= table.select 1, label: "One" %></tr><% end %>')
       assert_nil named.at_css("input[name=every]")["form"], "without actions the field belongs to the form around the table"
@@ -206,8 +205,8 @@ module Lostcoords::Ui
     test "labels and counts follow the locale" do
       html = I18n.with_locale(:ja) { render(SELECTABLE) }
 
-      assert_equal "すべての行を選択", html.at_css("[data-lc-table-target=all]")["aria-label"]
-      assert_equal "Lunchを選択", html.at_css("[data-lc-table-target=row]")["aria-label"]
+      assert_equal "すべての行を選択", html.at_css("th[data-slot=table-select] input")["aria-label"]
+      assert_equal "Lunchを選択", html.at_css("td[data-slot=table-select] input")["aria-label"]
       assert_equal "1件を選択中", html.at_css("[data-slot=table-count]").text
     end
 

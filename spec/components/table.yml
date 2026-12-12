@@ -1,0 +1,209 @@
+# table: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: table
+classes:
+- lc-table
+- lc-table--padding-lg
+- lc-table--padding-none
+- lc-table--padding-sm
+- lc-table-bar
+- lc-table-scroll
+- lc-table-scroll--framed
+slots:
+- table
+- table-actions
+- table-bar
+- table-clear
+- table-count
+- table-matching
+- table-matching-field
+- table-scroll
+- table-select
+- table-selection
+- table-sort
+- table-status
+variables:
+- "--lc-table-rule"
+- "--lc-table-selected"
+attributes:
+- data-lc-selected
+- data-lc-table-all
+- data-lc-table-matching
+- data-lc-table-one
+- data-lc-table-other
+controllers:
+- lc-table
+elements:
+- tags:
+  - div
+  - table
+  only:
+  - lc_table
+- tags:
+  - th
+  only:
+  - sort
+  - select_all
+- tags:
+  - td
+  only:
+  - select
+arguments:
+- name: block
+  doc: The table's rows; it yields a builder for sort links, row selection and the
+    actions bar
+- name: label
+  doc: The column's heading
+  only:
+  - sort
+- name: key
+  doc: What the sort parameter says for this column
+  only:
+  - sort
+- name: value
+  doc: What the row's checkbox submits, such as the record's id
+  only:
+  - select
+- name: url
+  doc: 'Where the actions bar''s form submits; a button''s formaction: sends one elsewhere'
+  only:
+  - actions
+- name: block
+  doc: The submit buttons, each sending the selected rows' values
+  only:
+  - actions
+- name: attributes
+  doc: 'form_with''s options, such as method:'
+  only:
+  - actions
+options:
+- name: label
+  doc: 'Names the scrolling region; or pass aria: { labelledby: } for a heading on
+    the page'
+- name: scroll
+  doc: false renders the bare table, for one that always fits
+  values:
+  - true
+  - false
+- name: variant
+  doc: framed rounds the region that scrolls and draws a hairline around it, for a
+    table on its own on the page
+  values:
+  - default
+  - framed
+- name: padding
+  doc: 'Its cells'' padding: sm a step less, for a dense table, lg a step more; none
+    keeps the cells'' and drops the first and last columns'' outer padding, so its
+    text lines up with the text around it, as in a padded card'
+  values:
+  - md
+  - sm
+  - lg
+  - none
+- name: table_attributes
+  doc: 'Attributes for the <table>; class: and the rest land on the outer element:
+    the selection''s wrapper, else the region that scrolls, else the table'
+  default: {}
+- name: sort_param
+  doc: The query parameter a sort link sets to its column's key
+  default:
+    string: sort
+- name: direction_param
+  doc: The query parameter a sort link sets to asc or desc
+  default:
+    string: direction
+- name: page_param
+  doc: The query parameter a sort link drops, so the new order starts on its first
+    page; nil keeps it
+  allow_nil: true
+  default:
+    string: page
+- name: select_name
+  doc: The name each row's checkbox submits its value under
+  default:
+    string: ids[]
+- name: default
+  doc: Marks the column the page is sorted by when the request names no sort, in this
+    direction
+  values:
+  - asc
+  - desc
+  default:
+  only:
+  - sort
+- name: first
+  doc: 'The order a press on the column asks for while it isn''t the sort: desc for
+    dates and amounts, newest or largest first'
+  values:
+  - asc
+  - desc
+  only:
+  - sort
+- name: direction
+  doc: 'Sorts the column one way only: every press asks for this order, never the
+    reverse'
+  values:
+  - asc
+  - desc
+  default:
+  only:
+  - sort
+- name: matching
+  doc: 'How many rows match across every page: once every row shown is selected, the
+    bar offers to select them all'
+  values:
+  - type: integer
+  default:
+  only:
+  - select_all
+- name: matching_name
+  doc: The hidden field the actions form sends, with the value true, while every matching
+    row is selected
+  default:
+    string: all_matching
+  only:
+  - select_all
+- name: label
+  doc: 'Names the row''s checkbox: "Select <label>"'
+  required: true
+  only:
+  - select
+- name: checked
+  doc: Starts selected
+  flag: true
+  only:
+  - select
+events:
+- name: lc-table:change
+  doc: The selected rows changed
+  detail:
+    values: The selected rows' values
+    matching: Whether every row the filter matches is selected
+removed:
+- name: scroll_attributes
+  instead: 'pass them to lc_table, whose attributes land on the region that scrolls,
+    or table_attributes: for the <table>'
+  version: 0.24.0
+pattern:
+  slug: table
+  title: Table
+keyboard:
+- keys:
+  - Space
+  action: On a row's checkbox, selects or clears the row
+- keys:
+  - Shift+Space
+  action: On a row's checkbox, gives every row from the last one chosen to this one
+    its state, as a Shift-click does
+- keys:
+  - Escape
+  action: Clears the selection
+aria:
+- name: role=region
+  doc: 'The wrapper that scrolls a wide table, named by label: and in the Tab order,
+    so the keyboard can scroll it'
+- name: aria-sort
+  doc: 'On the header of the column the table is sorted by: ascending or descending'
+- name: role=group
+  doc: The selection bar, named by its count
+- name: role=status
+  doc: Reads out how many rows are selected
