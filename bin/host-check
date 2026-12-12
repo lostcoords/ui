@@ -107,6 +107,10 @@ module HostCheck
       <<~RUBY
         # Written by lostcoords-ui's bin/host-check for one run.
         Bundler.settings.temporary(lostcoords_ui_path: #{ROOT.dump})
+        # The app asks for the release it runs (~> 0.24.0); this checkout is the next one.
+        def gem(name, *requirements, **options)
+          super(name, *(requirements unless name == "lostcoords-ui"), **options)
+        end
         eval_gemfile #{File.join(app, "Gemfile").dump}
         lockfile #{lockfile.dump}
       RUBY
