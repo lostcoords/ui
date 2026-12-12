@@ -254,6 +254,22 @@ config.after_initialize { Rails.application.deprecators[:lostcoords_ui].behavior
 
 In the release the warning names, the option raises an `ArgumentError` with the same advice. The contract lists each deprecation under `deprecations`.
 
+## Keep AGENTS.md current
+
+`bin/rails g lostcoords_ui:agents` keeps a block in your `AGENTS.md` for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. `assert_lc_agents` fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was.
+
+```ruby
+# test/lib/ui_agents_test.rb
+require "test_helper"
+require "lostcoords/ui/test/agents_assertions"
+
+class UiAgentsTest < ActiveSupport::TestCase
+  include Lostcoords::Ui::Test::AgentsAssertions
+
+  test("AGENTS.md has the kit's block for this version") { assert_lc_agents(root: Rails.root) }
+end
+```
+
 ## System tests
 
 `import "lostcoords/ui"` loads most behaviours the first time their markup is on the page: tooltips, live validation, unsaved changes, autosubmit, tag inputs and more. A test can act before a behaviour has started. The kit holds that first press or keystroke and sends it once the behaviour starts, but the test may check the page before then. `started()` resolves once every behaviour the page has asked for so far has started.

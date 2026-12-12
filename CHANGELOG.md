@@ -30,6 +30,10 @@ removed options have no deprecation period. Each one raises an error that names 
   `lostcoords/ui/test/view_assertions`, beside `assert_lc_contract`. Delete the checks it covers
   (wariwari `gem_component_class`, `view_class_builder`, `hand_wired_sheet`, `gem_class_selector`,
   `hand_registered_dialog`, `viewport`, `gem_token_restatement`).
+- Kit rules written by hand in `AGENTS.md` → run `bin/rails g lostcoords_ui:agents`, delete the
+  hand-written rules its block replaces, and add `assert_lc_agents(root: Rails.root)` from
+  `lostcoords/ui/test/agents_assertions` (sagyocafe `AGENTS.md:117-119`, wariwari `:60-61`,
+  shirabe `:99-103`, which says to write the kit's classes).
 - Code that reads `api.json`'s `parts[]` as strings → read `parts[].signature`. Each part is now an
   object.
 - Code that matches the kit's error texts → match the new texts, such as
@@ -211,6 +215,11 @@ removed options have no deprecation period. Each one raises an error that names 
 - `assert_lc_page` and `assertPage` (`page_budget.mjs`) hold a page to budgets for HTML bytes,
   elements, Stimulus controllers, layout shift, long tasks, Back from the cache and the largest
   image's priority.
+- `bin/rails g lostcoords_ui:agents` writes a block of at most 8 KB into the app's `AGENTS.md`, or
+  replaces the one there: read the installed version's Markdown before using a helper or option,
+  the README's rules, the option vocabulary, the Turbo and Stimulus rules, the checks to keep and an
+  index of every helper's file in the gem. `assert_lc_agents` fails while the block is missing or
+  from another version.
 - New guide: [Fast pages](https://ui.lostcoords.com/fast-pages), on what makes an app's own pages
   feel fast, each item with the kit's tool and its check.
 - `data-lc-dialog-open="<id>"` on any element opens `dialog#<id>`: `lc_dialog` with or without a

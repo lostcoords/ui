@@ -48,6 +48,18 @@ module DocsTesting
     end
   RUBY
 
+  AGENTS = <<~RUBY.strip.freeze
+    # test/lib/ui_agents_test.rb
+    require "test_helper"
+    require "lostcoords/ui/test/agents_assertions"
+
+    class UiAgentsTest < ActiveSupport::TestCase
+      include Lostcoords::Ui::Test::AgentsAssertions
+
+      test("AGENTS.md has the kit's block for this version") { assert_lc_agents(root: Rails.root) }
+    end
+  RUBY
+
   DEPRECATIONS = <<~RUBY.strip.freeze
     # config/environments/test.rb: every deprecation raises, Rails' own and the kit's.
     config.active_support.deprecation = :raise

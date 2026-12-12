@@ -90,4 +90,12 @@ The kit's text is translated under `lostcoords.ui.*` in English, Japanese and Sp
 
 Helpers render native HTML. Use `class:` for additional utilities, `data:` and `aria:` for attributes, and blocks for custom content. Browse the [button examples](https://ui.lostcoords.com/components/button) to see variants, sizes, links and Rails forms.
 
+## 5. Tell your agents
+
+If coding agents write your views, run the generator. It writes a block into `AGENTS.md`, and creates the file if there is none. The block tells an agent to read the installed version's docs before using a helper or option, and holds the kit's rules, the checks to keep and an index of every helper's Markdown in the gem. Run it again after each upgrade. `assert_lc_agents` fails until you do (see [Testing](https://ui.lostcoords.com/testing#agents)).
+
+```shell
+bin/rails g lostcoords_ui:agents
+```
+
 Online: https://ui.lostcoords.com/installation

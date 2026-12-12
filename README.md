@@ -201,11 +201,14 @@ end
   same answer on any machine: `assert_lc_page_work`, `assert_lc_work` and `lc_trace_work` in Ruby
   (`lostcoords/ui/test/work_assertions`), and `assertPageWork`, `assertWork` and `traceWork` in
   `lib/lostcoords/ui/test/work_budget.mjs` for Playwright.
-- `bin/rails g lostcoords_ui:agents` (coming in 0.24.0) writes and updates a marked block in the
-  app's `AGENTS.md`: the rules above, the Hotwire rules, the checks to keep in the test suite and an
-  index of every helper that points at its Markdown in the installed gem. The kit's
-  `bin/host-check` runs sagyocafe, wariwari and shirabe's lint and tests against a kit checkout
-  before each release.
+- `bin/rails g lostcoords_ui:agents` writes a marked block into the app's `AGENTS.md`, or replaces
+  the one there, and leaves the rest of the file alone. The block, under 8 KB, tells an agent to read
+  the installed version's Markdown before using a helper or option it hasn't used. It holds the
+  rules above, the option vocabulary, the Turbo and Stimulus rules, the checks to keep in the test
+  suite and an index of every helper's Markdown file. Run it again after each upgrade:
+  `assert_lc_agents(root: Rails.root)` (`lostcoords/ui/test/agents_assertions`) fails while the
+  block is missing or from another version. The kit's `bin/host-check` runs sagyocafe, wariwari and
+  shirabe's lint and tests against a kit checkout before each release.
 - The gem bundles its docs as Markdown for the installed version: `doc/components/<slug>.md` for
   each component page and `doc/guides/<slug>.md` for each guide, under
   `$(bundle info --path lostcoords-ui)`.

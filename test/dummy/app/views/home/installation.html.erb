@@ -4,6 +4,7 @@
   <%= toc.link "2. Add the stylesheet", "#styles" %>
   <%= toc.link "3. Load the assets", "#javascript" %>
   <%= toc.link "4. Use a component", "#first-component" %>
+  <%= toc.link "5. Tell your agents", "#agents" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -43,6 +44,10 @@
   <%= lc_section title: "4. Use a component", id: "first-component", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::FIRST_COMPONENT, id: "install-first-component", label: "First component" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Helpers render native HTML. Use <code>class:</code> for additional utilities, <code>data:</code> and <code>aria:</code> for attributes, and blocks for custom content. Browse the <%= lc_link "button examples", component_path(:button) %> to see variants, sizes, links and Rails forms.<% end %>
+  <% end %>
+  <%= lc_section title: "5. Tell your agents", id: "agents", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>If coding agents write your views, run the generator. It writes a block into <code>AGENTS.md</code>, and creates the file if there is none. The block tells an agent to read the installed version's docs before using a helper or option, and holds the kit's rules, the checks to keep and an index of every helper's Markdown in the gem. Run it again after each upgrade. <code>assert_lc_agents</code> fails until you do (see <%= lc_link "Testing", testing_path(anchor: "agents") %>).<% end %>
+    <%= render "showcase/source_code", source: "bin/rails g lostcoords_ui:agents", language: :shell, id: "install-agents", label: "AGENTS.md block" %>
   <% end %>
 <% end %>
 <% end %>

@@ -7,6 +7,7 @@
   <%= toc.link "Work budgets", "#work" %>
   <%= toc.link "Strict options", "#options" %>
   <%= toc.link "Deprecations", "#deprecations" %>
+  <%= toc.link "Keep AGENTS.md current", "#agents" %>
   <%= toc.link "System tests", "#system-tests" %>
   <%= toc.link "Wait for state, not time", "#waits" %>
   <%= toc.link "Before a kit release", "#host-check" %>
@@ -134,6 +135,13 @@
     <%= lc_text size: :small, tone: :muted do %>
       In the release the warning names, the option raises an <code>ArgumentError</code> with the same advice. The contract lists each deprecation under <code>deprecations</code>.
     <% end %>
+  <% end %>
+
+  <%= lc_section title: "Keep AGENTS.md current", id: "agents", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>bin/rails g lostcoords_ui:agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. <code>assert_lc_agents</code> fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::AGENTS, language: :ruby, id: "testing-agents", label: "AGENTS.md test" %>
   <% end %>
 
   <%= lc_section title: "System tests", id: "system-tests", anchor: true do %>
