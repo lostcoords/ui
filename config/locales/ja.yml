@@ -40,6 +40,9 @@ ja:
         collapse: "縮める"
       snap_sheet:
         resize: "シートの高さを変える"
+        peek: "シートは最小の高さ"
+        half: "シートは半分の高さ"
+        full: "シートは全体の高さ"
       toast:
         dismiss: "閉じる"
         undo: "元に戻す"

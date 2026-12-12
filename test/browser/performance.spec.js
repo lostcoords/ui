@@ -439,7 +439,9 @@ const INTERACTIONS = [
     restyled: 50,
   },
   // The drag reads every rest and where the sheet is in one layout on its first move, then only
-  // writes a transform a move.
+  // writes a transform a move. Landing at a rest changes the body's touch-action (none below full,
+  // pan-y at full), which a browser holds as the effective action of everything in the body, so
+  // that one restyle reaches the body's subtree: 71 elements in the example, once a drag.
   {
     name: "A snap sheet is dragged to its next rest",
     path: "components/snap_sheet",
@@ -452,7 +454,7 @@ const INTERACTIONS = [
     },
     shown: (page) => page.locator("#example-0-sheet[data-snap=full]"),
     layouts: 1,
-    restyled: 50,
+    restyled: 100,
   },
   // Along a line the drag reads every chip's box and the line's gap once, as it starts, and then
   // only writes transforms; it never scrolls.

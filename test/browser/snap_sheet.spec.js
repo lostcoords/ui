@@ -76,6 +76,42 @@ test.describe("a snap sheet", () => {
     await expect(sheet(page)).toHaveAttribute("data-snap", "full")
   })
 
+  test("the arrow keys, Home and End on its handle move between the rests", async ({ page }) => {
+    await handle(page).focus()
+    for (const [key, snap] of [
+      ["ArrowUp", "half"],
+      ["ArrowUp", "full"],
+      ["ArrowUp", "full"],
+      ["ArrowDown", "half"],
+      ["End", "full"],
+      ["Home", "peek"],
+    ]) {
+      await page.keyboard.press(key)
+      await expect(sheet(page)).toHaveAttribute("data-snap", snap)
+    }
+  })
+
+  test("its handle is collapsed at the lowest rest and expanded above it, and a rest the visitor chose is announced", async ({
+    page,
+  }) => {
+    await expect(handle(page)).toHaveAttribute("aria-expanded", "false")
+    await handle(page).click()
+    await expect(handle(page)).toHaveAttribute("aria-expanded", "true")
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Sheet at half height")
+    await handle(page).focus()
+    await page.keyboard.press("End")
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("Sheet at full height")
+    await page.keyboard.press("Home")
+    await expect(handle(page)).toHaveAttribute("aria-expanded", "false")
+    // A script's settle is the page's own doing: nothing is said.
+    await page.evaluate(() => {
+      document.querySelector("#lc-toast-live-polite").textContent = ""
+    })
+    await sheet(page).getByRole("button", { name: "Show all" }).click()
+    await expect(sheet(page)).toHaveAttribute("data-snap", "full")
+    await expect(page.locator("#lc-toast-live-polite")).toHaveText("")
+  })
+
   test("a mouse drag by the handle lands on the nearest rest", async ({ page }) => {
     const box = await handle(page).boundingBox()
     const x = box.x + box.width / 2
@@ -233,6 +269,36 @@ test.describe("a snap sheet", () => {
     })
     expect(read).toEqual({ drawn: true, rest: REST.peek, drag: true })
   })
+})
+
+// A maps-style sheet is not modal: the page behind it, the map, takes taps and drags at every rest,
+// and nothing dims or goes inert, full included.
+test.describe("a snap sheet over a page", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 390, height: 760 } })
+
+  for (const snap of ["peek", "half", "full"]) {
+    test(`leaves the page behind interactive at ${snap}`, async ({ page }) => {
+      await visit(page, "components/snap_sheet")
+      await addSheet(page, { snap })
+      await page.evaluate(() => {
+        const map = document.createElement("button")
+        map.id = "map-behind"
+        map.style.cssText =
+          "position: fixed; inset: 100px auto auto 0; inline-size: 12px; block-size: 150px; z-index: 0"
+        map.onclick = () => {
+          window.mapTapped = true
+        }
+        document.body.append(map)
+      })
+      // At full the sheet covers the screen: nothing of the page is left to tap.
+      if (snap !== "full") {
+        await page.locator("#map-behind").click({ position: { x: 6, y: 50 } })
+        expect(await page.evaluate(() => window.mapTapped)).toBe(true)
+      }
+      expect(await page.locator("#map-behind").evaluate((map) => map.closest("[inert]"))).toBe(null)
+      expect(await page.locator("dialog[open]").count()).toBe(0)
+    })
+  }
 })
 
 test.describe("a snap sheet with until: :lg", () => {

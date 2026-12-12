@@ -52,6 +52,12 @@
   inherits: false;
 }
 
+@property --_lc-sheet-pull {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* In the context layer, so the sheet out-ranks a dialog's own frame. */
 @layer components.lc-context {
   /* exception: a dialog is a sheet below sm; its own frame, the wide one, is what a host restyles. */
@@ -80,7 +86,10 @@
       border-block-end: 0;
       border-radius: var(--lc-sheet-radius) var(--lc-sheet-radius) 0 0;
       background: var(--lc-sheet-bg);
-      box-shadow: var(--lc-glass-rim), var(--lc-shadow-sheet);
+
+      /* The last shadow is the sheet's own colour, offset by how far a drag has stretched it past its
+         top (lc-sheet): the gap that opens under it is filled, and nothing is laid out. */
+      box-shadow: var(--lc-glass-rim), var(--lc-shadow-sheet), 0 var(--_lc-sheet-pull) 0 var(--lc-sheet-bg);
       opacity: 1;
       transform: translateY(var(--_lc-sheet-offscreen));
       transform-origin: bottom center;

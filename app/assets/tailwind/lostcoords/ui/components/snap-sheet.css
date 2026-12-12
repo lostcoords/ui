@@ -54,6 +54,10 @@
       transform: translateY(calc(100% - var(--_lc-snap-sheet-rest)));
       transition: transform var(--lc-duration-sheet) var(--lc-ease-sheet);
 
+      /* The sheet follows a drag itself (lc-snap-sheet), so the browser leaves the touch alone
+         except in a body that scrolls, at the top rest. */
+      touch-action: none;
+
       &[data-snap="half"] { --_lc-snap-sheet-rest: var(--_lc-snap-sheet-half); }
       &[data-snap="full"] { --_lc-snap-sheet-rest: var(--_lc-snap-sheet-full); }
 
@@ -103,6 +107,7 @@
         overscroll-behavior: contain;
       }
 
+      &[data-snap="full"] .lc-snap-sheet-body { touch-action: pan-y; }
       &:not([data-snap="full"]) .lc-snap-sheet-body { overflow: hidden; }
     }
   }

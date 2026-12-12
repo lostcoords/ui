@@ -11,7 +11,10 @@ module Lostcoords::Ui
     option :handle_attributes, "Attributes for the handle; aria: { label: } names it", default: {}
     argument :attributes, "Attributes for the body", only: :body
     key %w[Enter Space], "On the handle, steps up through the rests and back to the lowest"
+    key %w[ArrowUp ArrowDown], "On the handle, moves to the next rest up or down, and stops at the ends"
+    key %w[Home End], "On the handle, moves to the lowest or the highest rest"
     aria "<button>", "The handle, named by handle_attributes: { aria: { label: } }"
+    aria "aria-expanded", "On the handle: false at the lowest rest, true at any higher one. A change the visitor makes, by drag or keys, is announced as \"Sheet at half height\" in the page's language"
   end
 
   module SnapSheetHelper
@@ -33,14 +36,15 @@ module Lostcoords::Ui
       defaults = { class: classes, data: { slot: "snap-sheet", controller: "lc-snap-sheet", snap: snap || rests.first, action: "focusin->lc-snap-sheet#reveal",
         lc_snap_sheet_rests_value: (rests.join(" ") unless rests == SnapSheet.values(:rests).first) } }
       tag.div(**lc_attributes(defaults, attributes)) do
-        safe_join([ lc_snap_sheet_handle(handle_attributes), capture(Parts::SnapSheet.new(self), &block) ])
+        safe_join([ lc_snap_sheet_handle(handle_attributes, expanded: (snap || rests.first) != rests.first), capture(Parts::SnapSheet.new(self), &block) ])
       end
     end
 
     private
-      def lc_snap_sheet_handle(attributes)
-        defaults = { type: "button", aria: { label: lc_t("lostcoords.ui.snap_sheet.resize") },
-          data: { slot: "snap-sheet-handle", lc_snap_sheet_target: "handle", action: "lc-snap-sheet#cycle" } }
+      def lc_snap_sheet_handle(attributes, expanded:)
+        labels = %i[peek half full].to_h { |rest| [ :"label_#{rest}", lc_t("lostcoords.ui.snap_sheet.#{rest}") ] }
+        defaults = { type: "button", aria: { label: lc_t("lostcoords.ui.snap_sheet.resize"), expanded: expanded },
+          data: { slot: "snap-sheet-handle", lc_snap_sheet_target: "handle", action: "lc-snap-sheet#cycle keydown->lc-snap-sheet#key", **labels } }
         tag.button(**lc_attributes(defaults, attributes))
       end
   end

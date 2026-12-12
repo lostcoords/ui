@@ -1,5 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
-import { nearest, pace, project, rubberBand, trackDrag } from "lostcoords/ui/helpers/drag"
+import {
+  landing,
+  pace,
+  project,
+  rubberBand,
+  trackDrag,
+  unrubberBand,
+} from "lostcoords/ui/helpers/drag"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { afterExit, finished } from "lostcoords/ui/helpers/top_layer"
 import { isSheetViewport, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
@@ -33,17 +40,11 @@ export default class extends Controller {
   connect() {
     this.stopDrag = trackDrag(this.element, {
       enabled: (event) => this.isSheet && this.element.open && !event.target.closest(NO_DRAG),
+      owns: ({ target }) => this.owns(target),
       claims: (move) => this.claims(move),
       grip: (event) => event.clientY - this.element.getBoundingClientRect().top <= DRAG_ZONE,
       start: () => this.startDrag(),
-      move: (dy) =>
-        this.show(
-          rubberBand(this.drag.visible - dy, {
-            max: this.drag.largest,
-            room: window.innerHeight - this.drag.largest + 24,
-          }),
-          this.drag.detents,
-        ),
+      move: (dy) => this.follow(dy),
       end: (velocity) => this.release(velocity),
       tap: (event) => this.focusInPlace(event),
     })
@@ -124,10 +125,13 @@ export default class extends Controller {
     this.rest(detents.find((detent) => detent.large === this.detent?.large) ?? detents[0], detents)
   }
 
-  // Sits the sheet at a detent, with no motion.
+  // Sits the sheet at a detent, with no motion: its own height, and no transform.
   rest(detent, detents) {
     this.detent = detent
-    if (detents.length > 1 || detent.large) this.element.style.blockSize = `${detent.height}px`
+    this.unlift()
+    const resizes = detents.length > 1 || detent.large
+    this.element.style.blockSize = resizes ? `${detent.height}px` : ""
+    this.element.style.touchAction = this.scrollsAt(detent, detents) ? "" : "none"
     this.markGrabber(detents)
   }
 
@@ -151,10 +155,27 @@ export default class extends Controller {
     if (detents.length < 2) return
 
     this.element.style.removeProperty("--lc-duration-sheet")
+    this.lift(detents)
     this.settle(
       detents.find((detent) => detent.large !== this.detent?.large),
       detents,
     )
+  }
+
+  // Only the largest detent's content scrolls, and only if it is taller than the sheet. Everywhere
+  // else the sheet owns the touch, and touch-action: none lets pointer events follow it from the
+  // first pixel (see trackDrag's owns). A scroller inside the content keeps its own scrolling.
+  scrollsAt(detent, detents) {
+    const element = this.element
+    return (
+      detent.height === detents.at(-1).height && element.scrollHeight > element.clientHeight + 1
+    )
+  }
+
+  owns(target) {
+    if (this.element.style.touchAction !== "none") return false
+    const scroller = this.scrollerFor(target)
+    return !scroller || scroller === this.element
   }
 
   // A drag over a scroller is the sheet's when the scroller can't use it: a pull down with the
@@ -166,43 +187,72 @@ export default class extends Controller {
     return this.visibleHeight() < this.detents().at(-1).height - 1
   }
 
+  // A sheet moves by its transform alone, so a drag never makes the page lay out: it is laid out
+  // once at its largest detent (lift) and slid down from there, and lays out at its own detent
+  // again once it rests (unlift, rest). The start is read once, here.
   startDrag() {
     const detents = this.detents()
-    this.drag = { detents, largest: detents.at(-1).height, visible: this.visibleHeight() }
+    const largest = detents.at(-1).height
+    const visible = this.visibleHeight()
     this.settling = null
-    this.element.style.transition = "none"
+    this.lift(detents, visible)
     this.element.style.willChange = "transform"
+    this.drag = { detents, largest, shown: visible, room: window.innerHeight - largest + 24 }
+    // The finger moves a sheet already stretched past its top from where it is, not from where
+    // the stretch's own resistance would put it.
+    this.drag.start = unrubberBand(visible, { max: largest, room: this.drag.room })
 
     const field = document.activeElement
     if (this.element.contains(field) && field.matches("input, textarea, select")) field.blur()
   }
 
+  follow(dy) {
+    const { start, largest, room } = this.drag
+    this.drag.shown = rubberBand(start - dy, { max: largest, room })
+    this.slide(this.drag.shown)
+  }
+
   release(velocity) {
-    const { detents } = this.drag
-    const visible = this.visibleHeight()
-    const projected = project(visible, velocity)
+    const { detents, shown } = this.drag
+    const projected = project(shown, velocity)
     if (velocity >= 0 && projected < detents[0].height * 0.6) return this.dismiss()
 
-    const target = nearest(detents, projected)
+    const target = landing(detents, this.detent, shown, velocity)
     // A fling away from the target, or a lift in place, gets the full beat.
-    const toward = Math.sign(visible - target.height) === Math.sign(velocity)
-    pace(this.element, visible - target.height, toward ? velocity : 0)
+    const toward = Math.sign(shown - target.height) === Math.sign(velocity)
+    pace(this.element, shown - target.height, toward ? velocity : 0)
     this.settle(target, detents)
   }
 
-  // Eases the sheet to a detent, then hands it back to the stylesheet.
+  // Lays the sheet out at its largest detent, slid down to where it shows now.
+  lift(detents, visible = this.visibleHeight()) {
+    const style = this.element.style
+    this.span = detents.at(-1).height
+    style.transition = "none"
+    style.blockSize = `${this.span}px`
+    style.transform = `translateY(${this.span - visible}px)`
+  }
+
+  // Puts `shown` pixels of the lifted sheet on screen. Past its top the sheet rises off its
+  // bottom edge, and the stylesheet's pull fills the gap under it.
+  slide(shown) {
+    const style = this.element.style
+    style.transform = `translateY(${this.span - shown}px)`
+    style.setProperty("--_lc-sheet-pull", `${Math.max(0, shown - this.span)}px`)
+  }
+
+  // Eases the lifted sheet to a detent, then lays it out there and hands it back to the stylesheet.
   settle(detent, detents = this.detents()) {
     this.detent = detent
     this.markGrabber(detents)
-    const timing = prefersReducedMotion() ? "0s" : TIMING
     const style = this.element.style
-    style.transition = `transform ${timing}, block-size ${timing}`
-    this.show(detent.height, detents)
+    style.transition = `transform ${prefersReducedMotion() ? "0s" : TIMING}`
+    this.slide(detent.height)
+    style.setProperty("--_lc-sheet-pull", "0px")
     const settling = (this.settling = finished(this.element).then(() => {
       if (this.settling !== settling) return
-      style.transition = ""
-      style.willChange = ""
       style.removeProperty("--lc-duration-sheet")
+      this.rest(detent, detents)
     }))
   }
 
@@ -316,32 +366,15 @@ export default class extends Controller {
     ]
   }
 
-  // Between detents the sheet resizes, so a pinned footer stays on screen; below the smallest it
-  // slides down whole; past the largest it stretches against resistance.
-  show(visible, detents) {
-    const smallest = detents[0].height
-    const resizes = detents.length > 1 || detents[0].large
-    const style = this.element.style
-
-    if (visible < smallest) {
-      style.transform = `translateY(${smallest - visible}px)`
-      if (resizes) style.blockSize = `${smallest}px`
-    } else {
-      style.transform = ""
-      if (resizes || visible > detents.at(-1).height) style.blockSize = `${visible}px`
-    }
-  }
-
   // The sheet's height less however far it is slid down off its resting place.
   visibleHeight() {
     const transform = getComputedStyle(this.element).transform
     const slid = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42
-    return this.element.getBoundingClientRect().height - slid
+    return this.element.offsetHeight - slid
   }
 
-  // Only a settle's inline transition animates block-size, so only that one is paused. Touching
-  // the transition as the sheet opens would cancel its @starting-style slide-up and it would pop
-  // into place.
+  // Touching the transition as the sheet opens would cancel its @starting-style slide-up and it
+  // would pop into place, so only a sheet that has a transition inline pauses it.
   fitHeight() {
     const style = this.element.style
     const saved = [style.blockSize, style.transition]
@@ -352,12 +385,21 @@ export default class extends Controller {
     return height
   }
 
-  resetSurface() {
+  // Hands the sheet's placement back to the stylesheet.
+  unlift() {
     const style = this.element.style
     this.settling = null
     style.transition = ""
     style.transform = ""
     style.willChange = ""
+    style.removeProperty("--_lc-sheet-pull")
+    style.removeProperty("--lc-duration-sheet")
+  }
+
+  resetSurface() {
+    const style = this.element.style
+    this.unlift()
+    style.touchAction = ""
     style.blockSize = ""
     style.removeProperty("--_lc-sheet-floor")
     style.removeProperty("--lc-duration-sheet")

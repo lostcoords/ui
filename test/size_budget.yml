@@ -36,7 +36,7 @@ js:
   # 0.25 B13: helpers/list_motion (list motion through morphs) and helpers/toast_hold, and the
   # lc-nav controller carries an indicator across a render: about 13 KB and 4.5 KB gzip together.
   # 0.25 B15: the failure kinds, the timeout, the key helper, the stream sync and the lazy retries.
-  modules: { bytes: 566000, gzip: 202000 }
+  modules: { bytes: 584000, gzip: 202000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
@@ -47,8 +47,8 @@ js:
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
     lc-search: { bytes: 77500, gzip: 28500 }
-    lc-sheet: { bytes: 28500, gzip: 10500 }
-    lc-snap-sheet: { bytes: 22500, gzip: 9000 }
+    lc-sheet: { bytes: 34000, gzip: 12000 }
+    lc-snap-sheet: { bytes: 27000, gzip: 9800 }
     lc-nav: { bytes: 20000, gzip: 8000 }
     lc-dock: { bytes: 14400, gzip: 5900 }
     lc-selection: { bytes: 12500, gzip: 4900 }

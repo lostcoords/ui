@@ -172,6 +172,18 @@ found. A breaking release: each renamed option raises with its replacement.
 
 ### Changes
 
+- Sheets follow the finger (LCUI-76): `lc_sheet` and `lc_snap_sheet` start a drag after 6px and
+  keep their edge on the finger from the press, where Chromium's held-back first touchmoves made
+  the sheet start about 20px late and stay 20px behind. A touch the sheet owns (below the top
+  detent or rest, and off any scroller) is followed by pointer events under `touch-action: none`;
+  the release speed is the finger's over its last 100ms; a drag moves the sheet by its transform
+  alone (a `lc_sheet` with detents is laid out at its largest and slid, then laid out at its
+  detent again at rest), and a sheet pulled past its top rubber-bands from where it is, comes
+  back on release and no longer steps down as the next drag begins. A release faster than 0.4px a
+  millisecond moves at least one detent or rest the way it was flung. The handle of `lc_snap_sheet`
+  answers the arrow keys, Home and End, has `aria-expanded` (false at the lowest rest) and
+  announces the rest the visitor chose ("Sheet at half height", in en, es and ja). The sheet is
+  not modal: the page behind it stays interactive at every rest.
 - Docs: the Blocks pages are gone (no kit name changes; the dock and app header specs keep their pages as
   fixtures), and the landing page gains bentos built from the kit's helpers: form steps, stats, search,
   avatar upload, carousel, toast with undo and rating, reorder, search and a section row. The docs header is the

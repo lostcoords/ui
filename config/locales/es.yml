@@ -40,6 +40,9 @@ es:
         collapse: "Reducir"
       snap_sheet:
         resize: "Cambiar el tamaño de la hoja"
+        peek: "Hoja a la altura mínima"
+        half: "Hoja a media altura"
+        full: "Hoja a toda altura"
       toast:
         dismiss: "Cerrar"
         undo: "Deshacer"

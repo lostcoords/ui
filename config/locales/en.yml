@@ -40,6 +40,9 @@ en:
         collapse: "Collapse"
       snap_sheet:
         resize: "Resize the sheet"
+        peek: "Sheet at peek height"
+        half: "Sheet at half height"
+        full: "Sheet at full height"
       toast:
         dismiss: "Dismiss"
         undo: "Undo"

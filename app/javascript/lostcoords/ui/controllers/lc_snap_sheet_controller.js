@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { nearest, pace, project, rubberBand, trackDrag } from "lostcoords/ui/helpers/drag"
+import { landing, pace, rubberBand, trackDrag } from "lostcoords/ui/helpers/drag"
 import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { isDrawnAsSheet } from "lostcoords/ui/helpers/snap_sheet"
 
@@ -30,6 +30,7 @@ export default class extends Controller {
     this.releaseMorph = keepThroughMorph(this.element, ["data-snap"])
     this.stopDrag = trackDrag(this.element, {
       enabled: () => isDrawnAsSheet(this.element),
+      owns: ({ target }) => this.owns(target),
       claims: (move) => this.claims(move),
       // A mouse drags by the handle only; the body keeps its clicks and text selection.
       grip: (event) => this.hasHandleTarget && this.handleTarget.contains(event.target),
@@ -60,6 +61,35 @@ export default class extends Controller {
   cycle() {
     const names = this.names
     this.settle(names[(names.indexOf(this.snap) + 1) % names.length])
+    this.announce()
+  }
+
+  // The arrow keys step between the rests and stop at the ends, and Home and End go to the lowest
+  // and the highest: a drag has a keyboard equivalent that moves one rest at a time.
+  key(event) {
+    const names = this.names
+    const at = names.indexOf(this.snap)
+    const to = {
+      ArrowUp: () => names[at + 1],
+      ArrowDown: () => names[at - 1],
+      Home: () => names[0],
+      End: () => names.at(-1),
+    }[event.key]
+    if (!to) return
+    event.preventDefault()
+    if (!to()) return
+    this.settle(to())
+    this.announce()
+  }
+
+  // Says the rest the visitor chose, as a drag, the handle or a key does, in the page's language.
+  // A script's settle() is the page's own doing and is left to it.
+  announce() {
+    if (!this.hasHandleTarget) return
+    const label =
+      this.handleTarget.dataset[`label${this.snap[0].toUpperCase()}${this.snap.slice(1)}`]
+    // Loaded as it is first needed: the live regions and what they import are heavier than this sheet.
+    import("lostcoords/ui/helpers/announce").then(({ announce }) => announce(label))
   }
 
   // Tabbing into the body opens the sheet to its highest rest, so the focused element is on
@@ -93,6 +123,8 @@ export default class extends Controller {
   place(snap) {
     const style = this.element.style
     this.element.dataset.snap = snap
+    if (this.hasHandleTarget)
+      this.handleTarget.setAttribute("aria-expanded", String(snap !== this.names[0]))
     style.transform = ""
     style.transition = ""
     this.dispatch("snap", { detail: { snap } })
@@ -122,18 +154,26 @@ export default class extends Controller {
     this.element.style.removeProperty("--_lc-snap-sheet-from")
   }
 
-  // Below its highest rest the body can't scroll, so every vertical drag is the sheet's. At the
-  // highest the body scrolls, and the sheet only takes a pull down once the body is at its top.
+  // Below its highest rest the body can't scroll, so every vertical drag is the sheet's, and so
+  // is any drag outside the body: the stylesheet gives those touch-action: none.
+  owns(target) {
+    return this.snap !== this.names.at(-1) || !this.#inBody(target)
+  }
+
+  // At the highest rest the body scrolls, and the sheet only takes a pull down once the body is
+  // at its top.
   claims({ dy, target }) {
-    const inBody = this.hasBodyTarget && this.bodyTarget.contains(target)
-    if (this.snap !== this.names.at(-1) || !inBody) return true
-    return dy > 0 && this.bodyTarget.scrollTop <= 0
+    return this.owns(target) || (dy > 0 && this.bodyTarget.scrollTop <= 0)
+  }
+
+  #inBody(target) {
+    return this.hasBodyTarget && this.bodyTarget.contains(target)
   }
 
   // A mouse press on the handle starts a drag at once, and may be a tap: the drag measures on its
   // first move.
   startDrag() {
-    this.drag = { moved: false }
+    this.drag = { moved: false, from: this.snap }
   }
 
   // Reads every rest's height and where the sheet is in one layout, before the drag writes.
@@ -155,7 +195,7 @@ export default class extends Controller {
 
     element.style.removeProperty("--lc-duration-sheet")
     element.style.transition = "none"
-    Object.assign(this.drag, { rests, height, visible, moved: true })
+    Object.assign(this.drag, { rests, height, visible, shown: visible, moved: true })
   }
 
   follow(dy) {
@@ -167,20 +207,26 @@ export default class extends Controller {
       max: rests.at(-1).height,
       room: RUBBER_ROOM,
     })
+    this.drag.shown = shown
     this.element.style.transform = `translateY(${height - shown}px)`
   }
 
   // A press on the handle that never moved is a tap, which cycle() answers.
   release(velocity) {
-    const { moved, rests, height } = this.drag
+    const { moved, rests, from, shown: visible } = this.drag
     this.drag = null
     if (!moved) return
-    const visible = height - this.slid()
-    const target = nearest(rests, project(visible, velocity))
+    const target = landing(
+      rests,
+      rests.find((rest) => rest.snap === from),
+      visible,
+      velocity,
+    )
     // A fling toward the rest keeps the finger's speed; a slow lift gets the full beat.
     const toward = Math.sign(visible - target.height) === Math.sign(velocity)
     pace(this.element, visible - target.height, toward ? velocity : 0)
     this.place(target.snap)
+    this.announce()
   }
 
   // How far the sheet is slid down off the screen.
