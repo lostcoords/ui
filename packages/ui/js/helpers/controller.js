@@ -33,11 +33,27 @@ const CAPTURE = new Set([
   "close",
   "cancel",
   "invalid",
+  "abort",
+  "loadstart",
+  "loadeddata",
+  "canplay",
+  "play",
+  "pause",
+  "ended",
+  "timeupdate",
+  "progress",
+  "volumechange",
   "mouseenter",
   "mouseleave",
   "pointerenter",
   "pointerleave",
 ])
+
+// These name a crossing of one element's edge: a capture listener hears them for every descendant
+// entered too, so each matches only the element it was fired at, as an action on that element did.
+const EDGE = new Set(["mouseenter", "mouseleave", "pointerenter", "pointerleave"])
+
+const TYPES = new Set([String, Number, Boolean])
 
 // A subclass adds to its parent's maps: `static on` in a subclass replaces the property, so the
 // maps are merged up the chain, as Stimulus merges `values` and `targets`.
@@ -65,6 +81,8 @@ const prepare = (klass, identifier) => {
 
   for (const [name, spec] of Object.entries(merged(klass, "attrs"))) {
     const { type, default: fallback } = typeof spec === "function" ? { type: spec } : spec
+    if (!TYPES.has(type))
+      throw new Error(`${identifier}: attr "${name}" is a String, Number or Boolean`)
     const taken = member(klass.prototype, name)
     if (taken?.get?.attr === spec) continue // a parent's registration defined it, the same
     if (taken && !taken.get?.attr)
@@ -119,13 +137,26 @@ export class LcController extends Controller {
   // The nearest part the map names. A part inside a nested controller of the same kind is that
   // controller's, and an event inside one reaches only this element's own entry, which hears
   // everything that reaches it, as an action on it did.
+  //
+  // The walk follows the event's path as it was dispatched, not the tree as it is now, so a part a
+  // listener below removed or replaced is still heard.
   handleEvent(event) {
     const slots = this.constructor.events[event.type]
-    const nested = event.target.closest(`[data-controller~="${this.identifier}"]`) !== this.element
-    for (let node = event.target; node instanceof Element; node = node.parentElement) {
-      if (node === this.element) return slots[""] && this[slots[""]](event, node)
-      if (!nested && slots[node.dataset.slot]) return this[slots[node.dataset.slot]](event, node)
+    const path = event.composedPath()
+    const end = path.indexOf(this.element)
+    if (end < 0) return
+    const below = path.slice(0, end).filter((node) => node instanceof Element)
+    const nested = below.some((node) => node.matches(`[data-controller~="${this.identifier}"]`))
+    const edge = EDGE.has(event.type)
+    if (!nested) {
+      for (const node of below) {
+        const slot = node.dataset.slot
+        if (slot && Object.hasOwn(slots, slot) && (!edge || node === event.target))
+          return this[slots[slot]](event, node)
+      }
     }
+    if (Object.hasOwn(slots, "") && (!edge || event.target === this.element))
+      return this[slots[""]](event, this.element)
   }
 
   listen(target, type, handler, options) {
@@ -142,8 +173,11 @@ export class LcController extends Controller {
     )
   }
 
+  // elements: an element, an array or a NodeList; attributeNames: a name or an array of names.
   keepAttributes(elements, attributeNames) {
-    for (const element of [elements].flat())
-      if (element) this.abort.signal.addEventListener("abort", host.keep(element, attributeNames))
+    const names = [attributeNames].flat()
+    const list = elements instanceof Element ? [elements] : [...(elements ?? [])]
+    for (const element of list)
+      if (element) this.abort.signal.addEventListener("abort", host.keep(element, names))
   }
 }

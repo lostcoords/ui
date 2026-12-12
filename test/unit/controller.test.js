@@ -221,3 +221,61 @@ test("a controller registered after its element is on the page has its attrs and
   })
   assert.deepEqual(seen, [4, "hit"])
 })
+
+test("a part a listener below removed during the event is still heard, by the path the event took", async () => {
+  const heard = await run(async () => {
+    window.removed = []
+    application.register("lc-r", class extends LcController {
+      static on = { click: { row: "pick" } }
+      pick(_event, part) { window.removed.push(part.id) }
+    })
+    await mount(`<ul data-controller="lc-r"><li id="one" data-slot="row"><button>x</button></li></ul>`)
+    const button = document.querySelector("button")
+    button.addEventListener("click", () => document.getElementById("one").remove())
+    button.click()
+    return window.removed
+  })
+  assert.deepEqual(heard, ["one"])
+})
+
+test("an edge event (mouseenter) reaches only the element it was fired at, not each descendant entered", async () => {
+  const heard = await run(async () => {
+    window.entered = []
+    application.register("lc-e", class extends LcController {
+      static on = { mouseenter: { "": "self", card: "card" } }
+      self() { window.entered.push("self") }
+      card(_event, part) { window.entered.push(part.id) }
+    })
+    await mount(`<div id="root" data-controller="lc-e"><div id="c" data-slot="card"><span id="inner"></span></div></div>`)
+    const enter = (id) => document.getElementById(id).dispatchEvent(new MouseEvent("mouseenter"))
+    enter("inner")
+    enter("c")
+    enter("root")
+    return window.entered
+  })
+  assert.deepEqual(heard, ["c", "self"])
+})
+
+test("an attr of another type, a slot named like an Object member, and keepAttributes with one name and a NodeList", async () => {
+  const result = await run(async () => {
+    let typeError = null
+    try {
+      application.register("lc-t", class extends LcController { static attrs = { items: Array } })
+    } catch (error) {
+      typeError = error.message
+    }
+    window.calls = 0
+    application.register("lc-k", class extends LcController {
+      static on = { click: { "": "own" } }
+      own() { window.calls++ }
+      setup() { this.keepAttributes(this.element.querySelectorAll("p"), "aria-expanded") }
+    })
+    await mount(`<div data-controller="lc-k"><p data-slot="constructor" aria-expanded="true"></p><p></p></div>`)
+    document.querySelector("p").click()
+    const [first, second] = document.querySelectorAll("p")
+    return { typeError, calls: window.calls, kept: [host.kept(first, "aria-expanded"), host.kept(second, "aria-expanded"), host.kept(first, "a")] }
+  })
+  assert.match(result.typeError, /lc-t: attr "items" is a String, Number or Boolean/)
+  assert.equal(result.calls, 1)
+  assert.deepEqual(result.kept, [true, true, false])
+})
