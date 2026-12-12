@@ -117,7 +117,7 @@ test.describe("lazy: true", () => {
     page,
   }) => {
     const release = await holdBack(page, "lc_emoji_picker_controller")
-    await picker(page).locator("[data-slot=picker-trigger]").click()
+    await picker(page).locator("[data-slot=picker-panel-trigger]").click()
     await expect(picker(page)).toHaveAttribute("data-controller", "lc-emoji-picker")
     await expect(openPanel(page)).toHaveCount(0)
 

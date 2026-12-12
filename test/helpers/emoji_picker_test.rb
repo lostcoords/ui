@@ -23,18 +23,18 @@ module Lostcoords::Ui
     end
 
     test "the trigger is named by the label and the picked emoji, and opens the panel" do
-      plain = picker(quick: %w[✨ 🍣]).at_css("button[data-slot=picker-trigger]")
+      plain = picker(quick: %w[✨ 🍣]).at_css("button[data-slot=picker-panel-trigger]")
       assert_equal [ "＋", "Icon", "false", "dialog", "project-emoji-picker-panel", nil ],
         [ plain.text, plain["aria-label"], plain["aria-pressed"], plain["aria-haspopup"], plain["aria-controls"], plain["data-action"] ]
 
       html = picker(quick: %w[✨ 🍣], value: "🐱", trigger_attributes: { class: "size-12" })
-      picked = html.at_css("button[data-slot=picker-trigger]")
+      picked = html.at_css("button[data-slot=picker-panel-trigger]")
       assert_equal [ "🐱", "Icon: cat face", "true" ], [ picked.text, picked["aria-label"], picked["aria-pressed"] ]
       assert_equal %w[lc-emoji-picker-choice size-12], picked["class"].split
       assert_equal [ "🐱", true ], html.at_css("[data-slot=emoji-picker-custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
       assert_equal [ "", true ], picker.at_css("[data-slot=emoji-picker-custom]").then { |custom| [ custom["value"], custom.key?("checked") ] }
 
-      alone = picker(value: "🐱").at_css("button[data-slot=picker-trigger]")
+      alone = picker(value: "🐱").at_css("button[data-slot=picker-panel-trigger]")
       assert_equal [ "🐱", "Icon: cat face", nil ], [ alone.text, alone["aria-label"], alone["aria-pressed"] ]
     end
 
@@ -54,8 +54,8 @@ module Lostcoords::Ui
       assert_equal [ [ "🐱", "cat face", "-1" ], [ "🍣", "sushi", "-1" ] ], recent.css("button[role=option]").map { |option| [ option["data-emoji"], option["aria-label"], option["tabindex"] ] }
       assert panel.at_css("section[data-slot=emoji-picker-section]:not([data-section])[hidden] [data-slot=emoji-picker-grid]")
       assert_equal "%{count} emoji found", panel.at_css("p[role=status]")["data-template"]
-      assert panel.at_css("[data-slot=picker-loading][hidden] [role=status]")
-      assert_equal "Try again", panel.at_css("[data-slot=picker-error][hidden] button").text.strip
+      assert panel.at_css("[data-slot=picker-panel-loading][hidden] [role=status]")
+      assert_equal "Try again", panel.at_css("[data-slot=picker-panel-error][hidden] button").text.strip
 
       empty = picker
       assert empty.at_css("section[data-section=recent]").key?("hidden"), "an empty recent section still renders, for recents the browser remembers"

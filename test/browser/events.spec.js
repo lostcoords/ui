@@ -44,7 +44,7 @@ test.describe("a component with a value has it in its field when its event fires
       "lc-emoji-picker:change",
       () => document.querySelector(".lc-emoji-picker input[type=radio]:checked")?.value,
     )
-    await page.locator("[data-slot=picker-trigger]").first().click()
+    await page.locator("[data-slot=picker-panel-trigger]").first().click()
     const panel = page.locator("dialog.lc-picker-panel[open]:not([data-closing])")
     await expect(panel).toBeVisible()
     const emoji = await panel

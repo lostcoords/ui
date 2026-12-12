@@ -311,7 +311,7 @@ const INTERACTIONS = [
   {
     name: "The emoji picker opens",
     path: "components/emoji",
-    target: (page) => page.locator("[data-slot=picker-trigger]").first(),
+    target: (page) => page.locator("[data-slot=picker-panel-trigger]").first(),
     act: "click",
     shown: (page) => page.locator("dialog.lc-picker-panel[open]:not([data-closing])"),
     layouts: 10,

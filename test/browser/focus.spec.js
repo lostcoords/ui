@@ -132,7 +132,7 @@ test.describe("focus returns to the control that opened a panel", () => {
   test.describe("an emoji picker", () => {
     test("choosing an emoji with the mouse returns focus without a ring", async ({ page }) => {
       await visit(page, "components/emoji")
-      const picker = page.locator("[data-slot=picker-trigger]").first()
+      const picker = page.locator("[data-slot=picker-panel-trigger]").first()
       await picker.click()
       await page.locator("[data-slot=picker-panel-body] button[data-emoji]").first().click()
       await expect(page.locator("dialog.lc-picker-panel[open]")).toHaveCount(0)

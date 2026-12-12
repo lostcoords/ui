@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module PickerPanel
     extend Component
     component classes: %w[lc-picker-panel lc-picker-panel--lg lc-picker-option],
-      slots: %w[picker-panel picker-panel-body picker-panel-footer picker-panel-search picker-panel-tabs], variables: %w[--lc-picker-panel-width]
+      slots: %w[picker-panel picker-panel-body picker-panel-empty picker-panel-error picker-panel-footer picker-panel-loading picker-panel-search picker-panel-search-input picker-panel-status picker-panel-tabs picker-panel-trigger], variables: %w[--lc-picker-panel-width]
     element :dialog
     option :id, "The dialog's id, which data-lc-dialog-open=\"<id>\" on an element opens it by", required: true
     option :label, "Names the dialog", required: true

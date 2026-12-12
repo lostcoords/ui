@@ -31,9 +31,16 @@ export class CatalogPicker extends LcController {
   // would run twice. The panel and its body have theirs from lc_picker_panel, and a tab is a
   // toggle group item (lc_toggle_group_item) in the panel's tabs.
   static on = {
-    click: { "picker-trigger": "toggle", "toggle-group-item": "jumpTo", "picker-error": "retry" },
-    input: { "picker-search-input": "filter" },
-    keydown: { "picker-search-input": "onSearchKeydown", "picker-panel-body": "navigateGrid" },
+    click: {
+      "picker-panel-trigger": "toggle",
+      "toggle-group-item": "jumpTo",
+      "picker-panel-error": "retry",
+    },
+    input: { "picker-panel-search-input": "filter" },
+    keydown: {
+      "picker-panel-search-input": "onSearchKeydown",
+      "picker-panel-body": "navigateGrid",
+    },
     focusin: { "picker-panel": "focused" },
     pointerover: { "picker-panel": "preview" },
   }
@@ -55,7 +62,7 @@ export class CatalogPicker extends LcController {
 
   // The parts, by slot (null when the markup has none), for a subclass to read.
   get trigger() {
-    return this.part("picker-trigger")
+    return this.part("picker-panel-trigger")
   }
 
   get panel() {
@@ -67,7 +74,7 @@ export class CatalogPicker extends LcController {
   }
 
   get searchInput() {
-    return this.part("picker-search-input")
+    return this.part("picker-panel-search-input")
   }
 
   get tabs() {
@@ -78,31 +85,31 @@ export class CatalogPicker extends LcController {
   }
 
   get results() {
-    return this.part("picker-results")
+    return this.part("picker-panel-results")
   }
 
   get resultsGrid() {
-    return this.part("picker-results-grid")
+    return this.part("picker-panel-results-grid")
   }
 
   get resultsCount() {
-    return this.part("picker-results-count")
+    return this.part("picker-panel-results-count")
   }
 
   get empty() {
-    return this.part("picker-empty")
+    return this.part("picker-panel-empty")
   }
 
   get loading() {
-    return this.part("picker-loading")
+    return this.part("picker-panel-loading")
   }
 
   get error() {
-    return this.part("picker-error")
+    return this.part("picker-panel-error")
   }
 
   get status() {
-    return this.part("picker-status")
+    return this.part("picker-panel-status")
   }
 
   // control: the button pressed, when the event was heard above it.

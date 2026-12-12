@@ -4,7 +4,7 @@ module Lostcoords::Ui
   module EmojiPicker
     extend Component
     component classes: %w[lc-emoji-picker lc-emoji-picker-choice lc-emoji-picker-preview lc-emoji-picker-search lc-emoji-picker-tones],
-      slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-custom emoji-picker-grid emoji-picker-options emoji-picker-preview-emoji emoji-picker-preview-name emoji-picker-section emoji-picker-tone-glyph picker-empty picker-error picker-loading picker-search-input picker-status picker-trigger],
+      slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-custom emoji-picker-grid emoji-picker-options emoji-picker-preview-emoji emoji-picker-preview-name emoji-picker-section emoji-picker-tone-glyph],
       attributes: %w[data-lc-lazy-controller data-lc-emoji-picker-auto-submit data-lc-emoji-picker-catalog-url data-lc-emoji-picker-recent-scope],
       variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker]
     event "lc-emoji-picker:change", "An emoji is chosen; its radio is checked already", detail: { value: "The emoji" }
@@ -66,7 +66,7 @@ module Lostcoords::Ui
       other = radio_button_tag(name, (custom ? selected : ""), custom, id: nil, hidden: true, data: { slot: "emoji-picker-custom" })
       trigger = tag.button((custom && selected.present? ? selected : "＋"), **lc_attributes(
         { type: "button", class: "lc-emoji-picker-choice", aria: { label: [ label, (selected_name if custom) ].compact.join(": "), haspopup: "dialog", controls: id, pressed: (custom && selected.present? if quick.any?) },
-          data: { slot: "picker-trigger", label: label, default_label: "＋" } }, trigger_attributes))
+          data: { slot: "picker-panel-trigger", label: label, default_label: "＋" } }, trigger_attributes))
       data = { slot: "emoji-picker", lc_lazy_controller: "lc-emoji-picker", lc_emoji_picker_auto_submit: (true if auto_submit), lc_emoji_picker_catalog_url: catalog_url, lc_emoji_picker_recent_scope: recent_scope }
       tag.div(**lc_attributes({ class: "lc-emoji-picker", role: "group", aria: { label: label }, data: data }, attributes)) do
         safe_join([ *choices, other, trigger, lc_emoji_picker_panel(id, label, size, selected, selected_name, Array(recent).uniq, panel_attributes) ])
@@ -83,7 +83,7 @@ module Lostcoords::Ui
             panel.search do
               lc_input(type: :search, variant: :filled, icon: "magnifying-glass", autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "search",
                 placeholder: t.("search_placeholder"), aria: { label: t.("search_label") }, class: "lc-emoji-picker-search",
-                input_attributes: { data: { slot: "picker-search-input" } }) +
+                input_attributes: { data: { slot: "picker-panel-search-input" } }) +
                 lc_menu(id: "#{id}-tones", label: t.("skin_tone"), trigger: tag.span("✋", data: { slot: "emoji-picker-tone-glyph" }), trigger_attributes: { class: "lc-emoji-picker-tones" }) do
                   safe_join(catalog::TONE_NAMES.each_with_index.map do |tone, index|
                     lc_menu_radio(t.("skin_tones.#{tone}"), checked: index.zero?, value: index, leading: "✋#{catalog::TONE_MODIFIERS[index]}")
@@ -109,10 +109,10 @@ module Lostcoords::Ui
                   end +
                     lc_emoji_picker_section(nil, t.("search_results"), 0, hidden: true)
                 end,
-                tag.div(lc_spinner(label: t.("loading")), hidden: true, data: { slot: "picker-loading" }),
-                tag.p(safe_join([ t.("load_error"), " ", lc_button(t.("retry"), variant: :secondary, size: :sm) ]), hidden: true, data: { slot: "picker-error" }),
-                tag.p(t.("no_results"), hidden: true, data: { slot: "picker-empty" }),
-                tag.p(class: "lc-sr-only", role: "status", data: { slot: "picker-status", template: t.("results", count: "%{count}") })
+                tag.div(lc_spinner(label: t.("loading")), hidden: true, data: { slot: "picker-panel-loading" }),
+                tag.p(safe_join([ t.("load_error"), " ", lc_button(t.("retry"), variant: :secondary, size: :sm) ]), hidden: true, data: { slot: "picker-panel-error" }),
+                tag.p(t.("no_results"), hidden: true, data: { slot: "picker-panel-empty" }),
+                tag.p(class: "lc-sr-only", role: "status", data: { slot: "picker-panel-status", template: t.("results", count: "%{count}") })
               ])
             end,
             panel.footer(class: "lc-emoji-picker-preview") do
