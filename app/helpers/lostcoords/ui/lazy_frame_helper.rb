@@ -1,7 +1,7 @@
 module Lostcoords::Ui
   module LazyFrame
     extend Component
-    component classes: %w[lc-lazy-frame], slots: %w[lazy-frame lazy-frame-error lazy-frame-fallback lazy-frame-message lazy-frame-placeholder],
+    component classes: %w[lc-lazy-frame lc-lazy-frame--padding-md lc-lazy-frame--padding-sm], slots: %w[lazy-frame lazy-frame-error lazy-frame-fallback lazy-frame-message lazy-frame-placeholder],
       attributes: %w[data-lc-lazy-frame-retry data-lc-poll]
     element :"turbo-frame"
     argument :id, "The frame's id; the page at src: answers with a turbo-frame of the same id"
@@ -10,7 +10,8 @@ module Lostcoords::Ui
     option :skeleton, "How many skeleton lines stand in for the content", [ Integer ], default: 3
     option :poll, "Reloads it this often, such as \"15s\" or 15.seconds; nil never does", default: nil
     option :link_label, "The link to src: that stands in for the frame without JavaScript", default: -> { Support.t("lostcoords.ui.lazy_frame.open") }
-    option :error_attributes, "HTML attributes for the row a failed load shows, its message and retry, such as class: \"p-4\" where the frame sits flush in a tile", default: {}
+    option :padding, "Pads what the frame shows of its own until its content arrives (the placeholder, the message and retry a failed load shows, the link without JavaScript), not the content: sm or md, as a card pads, where the frame sits flush in a tile", %i[none sm md]
+    option :error_attributes, "HTML attributes for the row a failed load shows, its message and retry, such as data:", default: {}
     aria "aria-busy", "true on the frame until its content arrives"
     aria "role=alert", "The message a failed load shows, with a button that tries again"
   end
@@ -21,14 +22,14 @@ module Lostcoords::Ui
     # Without JavaScript it shows a link to src: instead. `import "lostcoords/ui"` handles the
     # failure, and reloads a frame with data-lc-poll.
     def lc_lazy_frame(id, **options, &block)
-      LazyFrame.parse(options) => [ { src:, skeleton:, poll:, link_label:, error_attributes: }, attributes ]
+      LazyFrame.parse(options) => [ { src:, skeleton:, poll:, link_label:, padding:, error_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(src, :src)
       lc_label!(link_label, :link_label)
       raise ArgumentError, "skeleton: must be 0 or more lines" if skeleton.negative?
 
       placeholder = block ? capture(&block) : safe_join(Array.new(skeleton) { lc_skeleton })
-      frame = { id: id, src: src, loading: "lazy", class: "lc-lazy-frame", aria: { busy: true }, data: { slot: "lazy-frame", lc_poll: lc_poll_interval(poll) } }
+      frame = { id: id, src: src, loading: "lazy", class: lc_class("lc-lazy-frame", (:"padding-#{padding}" unless padding == :none)), aria: { busy: true }, data: { slot: "lazy-frame", lc_poll: lc_poll_interval(poll) } }
       content_tag("turbo-frame", **lc_attributes(frame, attributes)) do
         tag.div(placeholder + tag.span(lc_t("lostcoords.ui.lazy_frame.loading"), class: "lc-sr-only"), data: { slot: "lazy-frame-placeholder" }) +
           tag.p(lc_link(link_label, src), data: { slot: "lazy-frame-fallback" }) +

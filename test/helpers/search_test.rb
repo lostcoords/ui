@@ -2,22 +2,22 @@ require "test_helper"
 
 module Lostcoords::Ui
   class SearchTest < HelperTest
-    test "the trigger takes the attributes and opens a labelled full-screen dialog" do
+    test "the root takes the attributes, and its trigger opens a labelled full-screen dialog" do
       fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search <projects>", class: "w-96", data: { turbo: false }) { view.tag.p("Recent") })
       root = fragment.at_css("[data-slot=search]")
       trigger = fragment.at_css("[data-slot=search-trigger]")
       dialog = fragment.at_css("dialog")
       input = dialog.at_css("input[type=search]")
 
-      assert_equal [ "lc-search", nil ], [ root["data-controller"], root["data-lc-lazy-controller"] ], "its controller starts with the page, as in 0.22.0"
-      lazy = Nokogiri::HTML.fragment(view.lc_search(label: "Search", lazy: true)).at_css("[data-slot=search]")
-      assert_equal [ nil, "lc-search" ], [ lazy["data-controller"], lazy["data-lc-lazy-controller"] ], "lazy: true starts it on first use"
+      assert_equal [ nil, "lc-search" ], [ root["data-controller"], root["data-lc-lazy-controller"] ], "its controller starts on first use"
       assert_equal "button", trigger["type"]
       assert_nil trigger["aria-label"], "the trigger is named by its text"
       assert_equal "Search…", trigger.at_css("span").text
       assert_equal "div", dialog.at_css("[data-lc-search-target=bar]").name
-      assert_includes trigger["class"].split, "w-96"
-      assert_equal "false", trigger["data-turbo"]
+      assert_equal %w[lc-search-host w-96], root["class"].split, "class: places the root, which the trigger fills"
+      assert_equal "false", root["data-turbo"]
+      assert_equal %w[lc-search-trigger], trigger["class"].split
+      assert_nil trigger["data-turbo"]
       assert_equal "dialog", trigger["aria-haspopup"]
       assert_equal dialog["id"], trigger["aria-controls"]
       assert_equal "mod+k", root["data-lc-search-shortcut-value"]
@@ -31,6 +31,22 @@ module Lostcoords::Ui
       assert_equal "status", dialog.at_css("[data-lc-search-target=status]")["role"]
       assert_equal [ "%{count} result", "%{count} results" ], [ root["data-lc-search-one-value"], root["data-lc-search-other-value"] ]
       assert_nil fragment.at_css("script, projects")
+    end
+
+    test "variant: :plain is the trigger's text alone, and lazy: is gone" do
+      trigger = fragment(view.lc_search(label: "Search", trigger_label: "Area", variant: :plain, shortcut: nil)).at_css("[data-slot=search-trigger]")
+
+      assert_equal %w[lc-search-trigger lc-search-trigger--plain], trigger["class"].split
+      assert_nil trigger.at_css("svg")
+      assert_equal "Area", trigger.text
+      error = assert_raises(ArgumentError) { view.lc_search(label: "Search", lazy: true) }
+      assert_match "search always starts its controller on first use", error.message
+    end
+
+    test "data-action given to it joins the root's own" do
+      root = fragment(view.lc_search(label: "Search", data: { action: "click->app#remember" })).at_css("[data-slot=search]")
+
+      assert_equal "turbo:before-cache@document->lc-search#reset click->app#remember", root["data-action"]
     end
 
     # history: false is the default, and a false in the panel's parts rendered the word "false"

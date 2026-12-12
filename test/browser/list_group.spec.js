@@ -1,7 +1,7 @@
 import { expect, test, visit } from "./support.js"
 
 test.describe("list group rows", () => {
-  // The group's own corners, which clip its rows, and the gaps between its list items.
+  // The group's own corners, which its first and last rows take, and the gaps between its list items.
   const rows = (page) =>
     page.evaluate(() => {
       const group = document.querySelector("[data-slot=list-group]")
@@ -19,7 +19,10 @@ test.describe("list group rows", () => {
         clips: style.overflow,
         rowCorners: items
           .flatMap((item) => [...item.children])
-          .map((row) => Number.parseFloat(getComputedStyle(row).borderTopLeftRadius)),
+          .map((row) => {
+            const { borderTopLeftRadius, borderBottomLeftRadius } = getComputedStyle(row)
+            return [borderTopLeftRadius, borderBottomLeftRadius].map(Number.parseFloat)
+          }),
       }
     })
   const linked = (page) =>
@@ -73,12 +76,65 @@ test.describe("list group rows", () => {
     expect(new Set(children)).toEqual(new Set(["li"]))
   })
 
-  test("the group rounds and clips its corners, and its rows are square", async ({ page }) => {
+  test("the group rounds its corners without clipping, its first and last rows take them, and the rows between are square", async ({
+    page,
+  }) => {
     const { corners, clips, rowCorners } = await rows(page)
-    expect(Math.min(...corners)).toBeGreaterThan(0)
-    expect(clips).toBe("clip")
-    expect(Math.max(...rowCorners)).toBe(0)
+    const [radius] = corners
+    expect(radius).toBeGreaterThan(0)
+    expect(clips).toBe("visible")
+    expect(rowCorners[0]).toEqual([radius, 0])
+    expect(rowCorners.at(-1)).toEqual([0, radius])
+    for (const corner of rowCorners.slice(1, -1)) expect(corner).toEqual([0, 0])
   })
+
+  // A clip on the group cut the inset ring off at its corners (wariwari restyled its rows for it).
+  // The ring is an outline, which follows its element's corners, inset or (a row with a stretched
+  // link) outside it; nothing around it clips, or what does has the same corners.
+  for (const [where, row] of [
+    ["first", "Recovery codes"],
+    ["last", "Delete account"],
+  ]) {
+    test(`the focus ring of the ${where} row follows the group's corners, unclipped`, async ({
+      page,
+    }) => {
+      const ring = await page.evaluate(
+        ({ where, row }) => {
+          const group = document.querySelector("[data-slot=list-group]")
+          const item = [...group.children].find((li) => li.textContent.includes(row))
+          if (where === "first") group.prepend(item)
+          const control = item.querySelector("a, button")
+          control.focus()
+          const focused = item.querySelector(":focus-visible, :has(:focus-visible)")
+          const ringed = control.matches(".lc-list-item") ? control : item.firstElementChild
+          const corner = where === "first" ? "borderTopLeftRadius" : "borderBottomLeftRadius"
+          const clippers = []
+          for (
+            let node = ringed.parentElement;
+            node !== group.parentElement;
+            node = node.parentElement
+          ) {
+            const style = getComputedStyle(node)
+            if (style.overflow !== "visible") clippers.push(Number.parseFloat(style[corner]))
+          }
+          const style = getComputedStyle(ringed)
+          return {
+            focused: Boolean(focused),
+            outline: style.outlineStyle,
+            corner: Number.parseFloat(style[corner]),
+            group: Number.parseFloat(getComputedStyle(group)[corner]),
+            clippers,
+          }
+        },
+        { where, row },
+      )
+      const detail = JSON.stringify(ring)
+      expect(ring.focused, detail).toBe(true)
+      expect(ring.outline, detail).toBe("solid")
+      expect(ring.corner, detail).toBe(ring.group)
+      for (const clipper of ring.clippers) expect(clipper, detail).toBe(ring.group)
+    })
+  }
 
   test("a click anywhere in a linked row follows its title", async ({ page }) => {
     await linked(page).click({ position: { x: 8, y: 8 } })

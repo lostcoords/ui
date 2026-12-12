@@ -1,15 +1,25 @@
 /* lc_search: a trigger, an icon button on phones and a pill from sm up, that opens a full-screen search over a
-   blurred page. The controller animates it open and closed. */
+   blurred page. The controller animates it open and closed. A host restyles the open search through
+   --lc-search-backdrop (the veil over the page), --lc-search-bar-bg and --lc-search-bar-height (the
+   field's bar) and --lc-search-panel-bg (the results under it). */
 @layer components.lc {
-  .lc-search-host { display: contents; }
+  /* The root is the box the layout places, which class: sizes; the trigger fills it. The dialog in
+     it opens in the top layer, so it takes no room here. */
+  .lc-search-host {
+    display: inline-flex;
+    min-inline-size: 0;
+    vertical-align: middle;
+  }
 
   .lc-search-trigger {
     position: relative;
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
     justify-content: center;
     gap: --theme(--spacing-related inline);
     inline-size: var(--spacing-control-sm);
+    min-inline-size: 0;
     min-block-size: var(--spacing-control-sm);
     border: 0;
     border-radius: --theme(--radius-pill inline);
@@ -70,6 +80,28 @@
     }
   }
 
+  /* variant: :plain. Its text at every width, in the ink and size around it, with no icon and no
+     fill of its own: a trigger inside a search bar the app draws, which the root fills. */
+  .lc-search-trigger--plain {
+    justify-content: normal;
+    inline-size: 100%;
+    min-block-size: var(--spacing-control-md);
+    padding-inline: --theme(--spacing-heading inline);
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+
+    & > span {
+      flex: 1;
+      overflow: hidden;
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      @apply not-sr-only;
+    }
+  }
+
   .lc-search {
     position: fixed;
     inset: 0;
@@ -86,7 +118,7 @@
 
     /* Safari drops custom properties inside -webkit-backdrop-filter, so the blur is literal. */
     &::backdrop {
-      background: var(--lc-scrim-veil);
+      background: var(--lc-search-backdrop, var(--lc-scrim-veil));
       -webkit-backdrop-filter: blur(20px) saturate(160%);
       backdrop-filter: blur(20px) saturate(160%);
     }
@@ -134,7 +166,7 @@
     & .lc-search-bar {
       --_lc-glass-fill: var(--background);
 
-      min-block-size: var(--_lc-search-height, --spacing(14));
+      min-block-size: var(--lc-search-bar-height, var(--_lc-search-height, --spacing(14)));
       box-shadow: var(--lc-shadow-lg);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -184,11 +216,12 @@
     align-items: center;
     gap: --theme(--spacing-heading inline);
     min-inline-size: 0;
-    min-block-size: --spacing(14);
+    min-block-size: var(--lc-search-bar-height, --spacing(14));
     padding-inline: --spacing(5) --spacing(2);
+    background: var(--lc-search-bar-bg, var(--_lc-glass-fill));
     cursor: text;
 
-    @variant sm { min-block-size: --spacing(16); }
+    @variant sm { min-block-size: var(--lc-search-bar-height, --spacing(16)); }
 
     & > svg {
       flex-shrink: 0;
@@ -236,6 +269,7 @@
     min-block-size: 0;
     padding: --theme(--spacing-related inline);
     overflow-y: auto;
+    background: var(--lc-search-panel-bg, var(--_lc-glass-fill));
     overscroll-behavior: contain;
 
     @variant sm { max-block-size: min(60dvh, calc(var(--spacing) * 136)); }

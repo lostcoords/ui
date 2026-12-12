@@ -257,8 +257,10 @@
     --lc-scrim-veil: color-mix(in oklab, var(--background) 35%, transparent);
 
     /* The unchecked switch track is a translucent tint, not a fill, so it shows on the page,
-       a card or any host surface, even one that matches --input. */
-    --lc-switch-track: color-mix(in oklab, var(--foreground) 20%, transparent);
+       a card or any host surface, even one that matches --input. At 55% of the ink it keeps 3:1
+       against the page and a card, and so does the page-coloured thumb on it (WCAG 1.4.11): at
+       20% it was about 1.5:1, barely a shape on a card. */
+    --lc-switch-track: color-mix(in oklab, var(--foreground) 55%, transparent);
 
     /* A divider or outline is one device pixel on the screens that have whole ones: 0.5px at
        2x and a third of a pixel at 3x, where 1px is drawn two or three pixels thick and looks

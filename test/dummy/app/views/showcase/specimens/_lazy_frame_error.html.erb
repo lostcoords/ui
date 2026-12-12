@@ -1,9 +1,7 @@
-<%# A frame flush in a tile: the placeholder pads itself, and error_attributes: pads the message and Try again. %>
+<%# A frame flush in a tile: padding: pads its placeholder, and the message and Try again a failed load shows, as a card pads. %>
 <div class="w-full max-w-sm rounded-2xl bg-tile">
-  <%= lc_lazy_frame "team-activity", src: "/examples/team-activity", error_attributes: { class: "p-4" } do %>
-    <div class="flex flex-col gap-related p-4">
-      <%= lc_skeleton %>
-      <%= lc_skeleton class: "w-3/5" %>
-    </div>
+  <%= lc_lazy_frame "team-activity", src: "/examples/team-activity", padding: :sm do %>
+    <%= lc_skeleton %>
+    <%= lc_skeleton class: "w-3/5" %>
   <% end %>
 </div>

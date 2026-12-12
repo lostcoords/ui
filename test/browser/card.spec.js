@@ -203,3 +203,44 @@ test.describe("fills that follow the surface", () => {
     expect(fill).not.toBe("rgba(0, 0, 0, 0)")
   })
 })
+
+// Padding and the gap inside follow one value: --lc-card-padding at md, a step either side at sm and
+// lg. A card inside another keeps its own (the outer card's --spacing-inset used to reach it).
+test.describe("card padding", () => {
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/card")
+  })
+
+  test("sm, md and lg pad and gap in steps, --lc-card-padding sets md, and a nested card keeps its own", async ({
+    page,
+  }) => {
+    const sizes = await page.evaluate(() => {
+      const host = document.createElement("div")
+      host.innerHTML = `
+        <div class="lc-card lc-card--padding-sm"><p>a</p><div class="lc-card"><p>b</p><p>c</p></div></div>
+        <div class="lc-card"><p>a</p><p>b</p></div>
+        <div class="lc-card lc-card--padding-lg"><p>a</p><p>b</p></div>
+        <div class="lc-card" style="--lc-card-padding: 2rem"><p>a</p><p>b</p></div>`
+      document.querySelector("main").append(host)
+      const read = (card) => {
+        const { paddingTop, rowGap } = getComputedStyle(card)
+        return [paddingTop, rowGap].map(Number.parseFloat)
+      }
+      const [sm, md, lg, custom] = host.children
+      return {
+        sm: read(sm),
+        nested: read(sm.querySelector(".lc-card")),
+        md: read(md),
+        lg: read(lg),
+        custom: read(custom),
+      }
+    })
+    expect(sizes).toEqual({
+      sm: [16, 16],
+      nested: [20, 20],
+      md: [20, 20],
+      lg: [24, 24],
+      custom: [32, 32],
+    })
+  })
+})

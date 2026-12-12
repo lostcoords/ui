@@ -101,16 +101,16 @@ module Lostcoords::Ui
       assert_empty (preloaded(search) + preloaded(picker)) & (body + preloaded(html.at_css("script"))), "what the page preloads isn't asked for again"
     end
 
-    test "a search and an emoji picker rendered as they were in 0.22.0 are preloaded with the page" do
+    test "an emoji picker rendered as it was in 0.22.0 is preloaded with the page, and a search always waits for its first use" do
       html = render(<<~ERB)
         <%= lc_search label: "Search" %><%= lc_emoji_picker name: "icon", label: "Icon" %>
         <%= lc_controller_preload_tags %>
       ERB
       body = preloaded(html.at_css("template[data-lc-preload-modules]:not([data-lc-preload-after])"))
 
-      assert_includes body, "controllers/lc_search_controller"
+      assert_not_includes body, "controllers/lc_search_controller"
       assert_includes body, "controllers/lc_emoji_picker_controller"
-      assert_empty html.css("template[data-lc-preload-after=use]")
+      assert_equal %w[lc-search], html.css("template[data-lc-preload-after=use]").map { it["data-lc-preload-controller"] }
     end
 
     test "except: leaves a controller out, and resolve: finds controllers through an app's own loader" do

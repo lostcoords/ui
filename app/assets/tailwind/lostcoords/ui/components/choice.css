@@ -76,9 +76,12 @@
     }
   }
 
-  /* The thumb is a gradient on the input itself, so the switch needs no extra element. */
+  /* The thumb is a gradient on the input itself, so the switch needs no extra element. Off, it
+     paints --lc-switch-track and --lc-switch-thumb; on, --lc-switch-checked-track and
+     --lc-switch-checked-thumb. */
   .lc-switch {
-    --lc-switch-thumb: var(--background);
+    --_lc-switch-track: var(--lc-switch-track);
+    --_lc-switch-thumb: var(--lc-switch-thumb, var(--background));
 
     appearance: none;
     flex: none;
@@ -86,8 +89,8 @@
     block-size: --spacing(5.5);
     margin: 0;
     border-radius: --theme(--radius-pill inline);
-    background-color: var(--lc-switch-track);
-    background-image: radial-gradient(circle closest-side, var(--lc-switch-thumb) calc(100% - var(--spacing) * 0.375), transparent 100%);
+    background-color: var(--_lc-switch-track);
+    background-image: radial-gradient(circle closest-side, var(--_lc-switch-thumb) calc(100% - var(--spacing) * 0.375), transparent 100%);
     background-size: --spacing(5.5) --spacing(5.5);
     background-repeat: no-repeat;
     background-position: left center;
@@ -97,9 +100,9 @@
       background-position var(--lc-motion-control) var(--lc-ease-out);
 
     &:checked {
-      --lc-switch-thumb: var(--primary-foreground);
+      --_lc-switch-track: var(--lc-switch-checked-track, var(--primary));
+      --_lc-switch-thumb: var(--lc-switch-checked-thumb, var(--primary-foreground));
 
-      background-color: var(--primary);
       background-position: right center;
     }
 

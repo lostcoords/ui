@@ -1,4 +1,4 @@
-<%= lc_table label: "Cards to review", scroll_attributes: { class: "rounded-lg border" } do |table| %>
+<%= lc_table label: "Cards to review", variant: :framed do |table| %>
   <% table.actions "/cards/bulk", method: :patch do %>
     <%= lc_button "Suspend", type: :submit, size: :sm, name: "status", value: "suspended" %>
   <% end %>

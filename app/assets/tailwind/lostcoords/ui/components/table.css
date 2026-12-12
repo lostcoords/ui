@@ -12,6 +12,23 @@
     &:focus-visible { @apply lc-focus-ring-inset; }
   }
 
+  /* variant: :framed. The region rounds its corners, which it clips the table to, and draws a
+     hairline outside them in the table's rule colour, as a card draws its edge. */
+  .lc-table-scroll--framed {
+    border-radius: --theme(--radius-2xl inline);
+    box-shadow: 0 0 0 var(--lc-hairline) var(--lc-table-rule, var(--border));
+
+    @media (forced-colors: active) { border: thin solid CanvasText; }
+  }
+
+  /* padding: :none. The first and last columns drop their outer padding, so the table's text lines
+     up with the text around it, as in a padded card under its heading. */
+  .lc-table--padding-none {
+    & th:first-child, & td:first-child { padding-inline-start: 0; }
+    & th:last-child, & td:last-child { padding-inline-end: 0; }
+    & caption { padding-inline: 0; }
+  }
+
   .lc-table {
     --lc-table-rule: var(--border);
     --lc-table-selected: color-mix(in oklab, var(--primary) 8%, transparent);

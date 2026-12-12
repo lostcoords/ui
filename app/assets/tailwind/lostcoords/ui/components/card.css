@@ -1,8 +1,9 @@
-/* lc_card: a surface. It pads with --spacing-inset and stacks its children with the same gap, so a
-   card that sets --spacing-inset passes one rhythm to everything inside it. It is a flex column: a
-   `flex` utility leaves the direction alone, so a row needs `flex-row`. --lc-surface is its
-   fill: cutouts and sticky headers inside read it. Hosts may set --lc-surface, --lc-card-edge,
-   --lc-card-edge-width and --lc-card-shadow. */
+/* lc_card: a surface. It pads with --spacing-inset and stacks its children with the same gap, and
+   sets --spacing-inset for everything inside it, so one rhythm runs through it: --lc-card-padding at
+   padding: :md (the theme's --spacing-inset by default), a step less at sm and more at lg. It is a
+   flex column: a `flex` utility leaves the direction alone, so a row needs `flex-row`. --lc-surface
+   is its fill: cutouts and sticky headers inside read it. Hosts may set --lc-surface,
+   --lc-card-padding, --lc-card-edge, --lc-card-edge-width and --lc-card-shadow. */
 @layer components.lc {
   .lc-card {
     --lc-surface: var(--card);
@@ -10,6 +11,8 @@
     /* Fills that are muted on the page (choice tiles, alerts, default badges, skeletons) switch to
        the page background, so they stay visible on the card, and outlined fields take the same fill. */
     --lc-tile-bg: var(--background);
+    /* stylelint-disable-next-line custom-property-no-missing-var-function -- --theme() reads the theme's value; var() would read this one, a cycle. */
+    --spacing-inset: var(--lc-card-padding, --theme(--spacing-inset inline));
 
     position: relative;
     display: flex;
@@ -42,6 +45,7 @@
   }
 
   .lc-card--padding-sm { --spacing-inset: --theme(--spacing-content inline); }
+  .lc-card--padding-lg { --spacing-inset: calc(var(--spacing) * 6); }
 
   .lc-card--padding-none {
     gap: 0;

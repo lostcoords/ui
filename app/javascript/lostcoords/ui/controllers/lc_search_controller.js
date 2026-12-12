@@ -26,9 +26,8 @@ import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 // data-lc-search-anchor: the stylesheet places the stack from the box, which open() measures
 // before it shows anything and a resize measures again.
 //
-// lc_search lazy: true renders it on first use (data-lc-lazy-controller): the page fetches this
-// once someone presses, focuses or types the shortcut. It dispatches lc-search:connect as it
-// connects.
+// lc_search starts it on first use (data-lc-lazy-controller): the page fetches this once someone
+// presses, focuses or types the shortcut. It dispatches lc-search:connect as it connects.
 export default class extends Controller {
   static targets = [
     "trigger",

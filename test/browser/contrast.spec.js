@@ -89,6 +89,19 @@ test.describe("contrast floors", () => {
       const fill = paint(behind, css.backgroundColor)
       return [{ control: "current page", ratio: contrast(paint(fill, css.color), fill) }]
     }
+    // An unchecked switch is found by its track, and its state read from its thumb on that track
+    // (WCAG 1.4.11): each is 3:1 against what it sits on.
+    if (kind === "switch") {
+      const input = stage.querySelector(".lc-switch:not(:checked):not(:disabled)")
+      const track = paint(behind, getComputedStyle(input).backgroundColor)
+      // The thumb's colour as the input computes it, resolved beside it: an input holds no probe.
+      const color = getComputedStyle(input).getPropertyValue("--_lc-switch-thumb")
+      const thumb = paint(track, resolve(color, input.parentElement))
+      return [
+        { control: "unchecked track", ratio: contrast(track, behind) },
+        { control: "unchecked thumb", ratio: contrast(thumb, track) },
+      ]
+    }
     if (kind === "badge") {
       const badge = stage.querySelector(".lc-badge--primary")
       const css = getComputedStyle(badge)
@@ -98,11 +111,11 @@ test.describe("contrast floors", () => {
     return []
   }
 
-  // Every way the first example of a page falls short of the floor, across themes, primaries and
-  // surfaces, with how many controls were measured.
-  const shortfalls = async (page, path, kind, floor) => {
+  // Every way an example of a page (the second, by default) falls short of the floor, across
+  // themes, primaries and surfaces, with how many controls were measured.
+  const shortfalls = async (page, path, kind, floor, example = 1) => {
     await visit(page, `components/${path}`)
-    const stage = page.locator("#example-1 [data-example-preview]")
+    const stage = page.locator(`#example-${example} [data-example-preview]`)
     await expect(stage).toBeVisible()
     // A key press puts the page in keyboard modality, so a scripted focus shows the ring.
     await page.keyboard.press("Shift")
@@ -144,6 +157,13 @@ test.describe("contrast floors", () => {
     ["toggle_group", "segment", 4.5, "The chosen segment's ink is 4.5:1 on its fill"],
     ["nav_list", "nav", 4.5, "A nav list's current link ink is 4.5:1 on its fill"],
     ["badge", "badge", 4.5, "Primary badge ink is 4.5:1 on its soft fill"],
+    [
+      "switch",
+      "switch",
+      3,
+      "An unchecked switch's track is 3:1 on the page and a card, and its thumb 3:1 on the track",
+      0,
+    ],
     ["pagination", "current", 4.5, "The current page's number is 4.5:1 on its fill"],
   ]
 
@@ -151,9 +171,9 @@ test.describe("contrast floors", () => {
     await installColor(page)
   })
 
-  for (const [path, kind, floor, sentence] of floors) {
+  for (const [path, kind, floor, sentence, example] of floors) {
     test(sentence, async ({ page }) => {
-      const { failures, measured, lowest } = await shortfalls(page, path, kind, floor)
+      const { failures, measured, lowest } = await shortfalls(page, path, kind, floor, example)
       expect(measured).toBeGreaterThan(0)
       expect(failures, `lowest ${lowest.toFixed(2)}:1`).toEqual([])
     })

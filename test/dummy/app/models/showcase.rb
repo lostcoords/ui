@@ -16,7 +16,7 @@ module Showcase
     def note
       case specimen
       when :button_custom_icon
-        'For custom SVGs and spinners, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
+        'For custom SVGs, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
       when :form_validate
         "The action validates and renders the form again without saving when the request only validates: return render :new, status: :unprocessable_content if lc_validating?(@project) || !@project.save. It needs Turbo 8.0.18 or newer. These docs are static pages, so here the server never answers."
       end
@@ -61,7 +61,7 @@ module Showcase
         Example.new(:button_sizes, "Sizes", :panel),
         Example.new(:button_with_icon, "With an icon", :panel),
         Example.new(:button_custom_icon, "Custom icons and content", :panel),
-        Example.new(:button_loading, "Loading", :panel),
+        Example.new(:button_busy, "Busy", :panel),
         Example.new(:button_disabled, "Disabled", :panel),
         Example.new(:button_link, "As a link", :panel),
         Example.new(:button_form, "HTTP actions", :panel),
@@ -111,7 +111,8 @@ module Showcase
         Example.new(:card_form, "With form controls", :bare),
         Example.new(:card_validation, "Validation feedback", :bare),
         Example.new(:card_page, "In the page's colour, on a muted band", :bare),
-        Example.new(:card_row, "Content in a row", :bare)
+        Example.new(:card_row, "Content in a row", :bare),
+        Example.new(:card_roomy, "Roomy", :bare)
       ]),
       Section.new(:glass, "Glass", "A translucent surface for controls floating over content.", [
         Example.new(:glass, "Search bar", :bare)
@@ -295,7 +296,8 @@ module Showcase
       Section.new(:search, "Search", "A full-screen search with grouped results.", [
         Example.new(:search, "Filtered in the browser", :panel),
         Example.new(:search_history, "Recent searches", :panel),
-        Example.new(:search_anchored, "A dropdown from its box", :panel)
+        Example.new(:search_anchored, "A dropdown from its box", :panel),
+        Example.new(:search_plain, "Inside a bar of your own", :panel)
       ], %i[lc_search lc_search_group lc_search_result]),
       Section.new(:combobox, "Combobox", "A field that suggests options as you type, from a list or from your server.", [
         Example.new(:combobox, "Who paid", :panel),

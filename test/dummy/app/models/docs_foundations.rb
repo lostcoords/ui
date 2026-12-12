@@ -12,7 +12,7 @@ module DocsFoundations
     Token.new("Controls", "--spacing-control-md", "2.5rem", "Default control height (h-control-md), on every pointer"),
     Token.new("Controls", "--spacing-control-lg", "3rem", "Large control height (h-control-lg), on every pointer"),
     Token.new("Controls", "--spacing-target", "2.75rem", "Smallest touch target: a smaller control is hit over an invisible layer this size on touch screens (lc-target)"),
-    Token.new("Controls", "--lc-switch-track", nil, "Unchecked switch track; a translucent tint that shows on any surface"),
+    Token.new("Controls", "--lc-switch-track", nil, "Track of an unchecked switch: a tint of the text color, 3:1 against the page and a card"),
     Token.new("Controls", "--lc-toggle-track", nil, "Track of a segmented control: a tint of the text color, one step off whatever it sits on"),
     Token.new("Controls", "--lc-field-fill", nil, "Fill of a text field and a skeleton line where no card gives one (--lc-tile-bg): a wash of the text color, so they show on any surface"),
     Token.new("Controls", "--lc-pill-bg", "var(--accent)", "Resting fill of chips and filled select triggers; cards, list groups, dialogs and popovers set it to --secondary"),

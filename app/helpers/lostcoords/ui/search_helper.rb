@@ -1,15 +1,17 @@
 module Lostcoords::Ui
   module Search
     extend Component
-    component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger],
+    component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger lc-search-trigger--plain],
       slots: %w[search search-cancel search-empty search-form search-history search-history-clear search-history-header search-history-list search-panel search-recent search-results search-shortcut search-trigger],
+      variables: %w[--lc-search-backdrop --lc-search-bar-bg --lc-search-bar-height --lc-search-panel-bg],
       attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:connect lc-search:query]
-    element :button
+    element :div
     option :label, "Names the dialog and the field", required: true
     option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"
     option :param, "The query's parameter", default: "q"
     option :placeholder, "The field's placeholder; label: by default"
     option :trigger_label, "The trigger's text, which names it", default: -> { Support.t("lostcoords.ui.search.trigger") }
+    option :variant, "The trigger's look: default is an icon button on phones and a filled pill with its text from sm up; plain is its icon-less text at every width, with no fill, filling the box it is placed in, for a trigger inside a bar of your own", %i[default plain]
     option :empty, "The note for a query with no results; %{query} stands for the query", default: -> { Support.t("lostcoords.ui.search.empty") }
     option :shortcut, "The page-wide key that opens it: a letter or digit with a modifier, mod being ⌘ on Apple platforms and Ctrl elsewhere; nil drops it", default: "mod+k", allow_nil: true
     option :id, "The dialog's id, for a page with two searches", default: "lc-search"
@@ -17,7 +19,7 @@ module Lostcoords::Ui
     option :history_limit, "How many recent queries history: keeps", [ Integer ], default: 5
     option :history_items, "What history: keeps: the queries searched with, which a press searches again, or the results opened (each one's link, title and detail), which a press opens again", %i[queries results]
     flag :anchored, "Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top"
-    option :lazy, "Starts its controller on first use (data-lc-lazy-controller): the page fetches its code at the first press or focus on the trigger, or at the shortcut, which works from the load, instead of with the page. For a page where nothing reaches the controller before someone opens search (an outlet, a [data-controller~=lc-search] selector)", [ false, true ]
+    removed :lazy, "drop it: search always starts its controller on first use", "0.24.0"
     removed :prompt, "render the note in the block", "0.18.0"
     removed :trigger, "use trigger_label:", "0.18.0"
     # The names a shortcut's modifiers take in the hint a server renders.
@@ -52,9 +54,12 @@ module Lostcoords::Ui
   end
 
   module SearchHelper
-    # A search trigger that opens a full-screen search over the page. Attributes go to the trigger,
-    # which is what sits in your layout; its text, trigger_label:, names it. label: names the
-    # dialog and the field. Results come from one of three places:
+    # A search trigger that opens a full-screen search over the page. class: and the other attributes
+    # go to its root, the box that sits in your layout and that the trigger fills; its text,
+    # trigger_label:, names the trigger. label: names the dialog and the field. Its controller
+    # starts on first use (data-lc-lazy-controller): the page fetches its code at the first press or
+    # focus on the trigger, or at the shortcut, which works from the load. Results come from one of
+    # three places:
     #
     # - src: the server renders them. As the user types, the field requests src with the query in
     #   param and shows the HTML it answers, built from lc_search_group and lc_search_result.
@@ -63,7 +68,7 @@ module Lostcoords::Ui
     #
     # The block also renders what shows before anything is typed.
     def lc_search(**options, &block)
-      Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id:, history:, history_limit:, history_items:, anchored:, lazy: }, attributes ]
+      Search.parse(options) => [ { label:, src:, param:, placeholder:, trigger_label:, empty:, shortcut:, id:, history:, history_limit:, history_items:, anchored:, variant: }, attributes ]
       { label: label, trigger_label: trigger_label, param: param, id: id, empty: empty }.each { |name, value| lc_label!(value, name) }
       raise ArgumentError, "history_limit: must be a positive number" unless history_limit.positive?
       lc_label!(history, :history) if history.is_a?(String)
@@ -73,15 +78,16 @@ module Lostcoords::Ui
       lc_search_shortcut!(shortcut) if shortcut
 
       hint = tag.kbd(lc_search_shortcut_hint(shortcut), aria: { hidden: true }, data: { slot: "search-shortcut", lc_search_target: "hint" }) if shortcut
-      required = { type: "button", aria: { haspopup: "dialog", controls: id }, data: { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" } }
-      trigger = tag.button(safe_join([ lc_icon("magnifying-glass"), tag.span(trigger_label), hint ]), **lc_attributes({ class: "lc-search-trigger" }, attributes, required))
-      root = { slot: "search", controller: ("lc-search" unless lazy), lc_lazy_controller: ("lc-search" if lazy), action: "turbo:before-cache@document->lc-search#reset", lc_search_src_value: src, lc_search_param_value: param, lc_search_shortcut_value: shortcut,
+      glyph = lc_icon("magnifying-glass") unless variant == :plain
+      trigger = tag.button(safe_join([ glyph, tag.span(trigger_label), hint ].compact), type: "button", class: lc_class("lc-search-trigger", (variant unless variant == :default)),
+        aria: { haspopup: "dialog", controls: id }, data: { lc_search_target: "trigger", action: "lc-search#open", slot: "search-trigger" })
+      root = { slot: "search", lc_lazy_controller: "lc-search", action: "turbo:before-cache@document->lc-search#reset", lc_search_src_value: src, lc_search_param_value: param, lc_search_shortcut_value: shortcut,
         lc_search_empty_value: empty, lc_search_error_value: lc_t("lostcoords.ui.search.error"),
         lc_search_one_value: lc_t("lostcoords.ui.search.results.one", count: "%{count}"), lc_search_other_value: lc_t("lostcoords.ui.search.results.other", count: "%{count}"),
         lc_search_history_value: (history if history), lc_search_history_limit_value: (history_limit if history),
         lc_search_history_items_value: (history_items if history && history_items != :queries), lc_search_anchored_value: (true if anchored) }
       history = (lc_search_history(id, history_items) if history)
-      tag.div(trigger + lc_search_dialog(id, label, src, param, placeholder, (capture(&block) if block), history, anchored), class: "lc-search-host", data: root)
+      tag.div(trigger + lc_search_dialog(id, label, src, param, placeholder, (capture(&block) if block), history, anchored), **lc_attributes({ class: "lc-search-host", data: root }, attributes))
     end
 
     # A titled group of results.

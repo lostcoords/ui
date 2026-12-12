@@ -319,7 +319,7 @@ test.describe("every matching row", () => {
     await expect(all(page)).toBeChecked()
   })
 
-  test("a one-way column asks for its own order while it is the sort, and the scroller takes the caller's class", async ({
+  test("a one-way column asks for its own order while it is the sort, and variant: :framed rounds and edges the scroller", async ({
     page,
   }) => {
     const added = example(page).locator("thead th").nth(2)
@@ -328,7 +328,14 @@ test.describe("every matching row", () => {
     expect(new URL(await link.getAttribute("href"), page.url()).search).toBe(
       "?direction=desc&sort=created",
     )
-    await expect(example(page).locator("[data-slot=table-scroll]")).toHaveClass(/\bborder\b/)
+    const frame = await example(page)
+      .locator("[data-slot=table-scroll]")
+      .evaluate((region) => {
+        const { borderTopLeftRadius, boxShadow } = getComputedStyle(region)
+        return { radius: Number.parseFloat(borderTopLeftRadius), edged: boxShadow !== "none" }
+      })
+    expect(frame.radius).toBeGreaterThan(0)
+    expect(frame.edged).toBe(true)
   })
 })
 

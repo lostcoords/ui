@@ -3,6 +3,8 @@
   /* A turbo-frame is an unknown element, inline unless styled. Turbo loads a lazy one when it
      intersects the screen, and one at display: contents has no box, so it never would. */
   .lc-lazy-frame {
+    --_lc-lazy-frame-padding: 0;
+
     display: block;
   }
 
@@ -41,6 +43,17 @@
     gap: --theme(--spacing-related inline);
     color: var(--muted-foreground);
     font-size: var(--text-sm);
+  }
+
+  /* padding: pads the frame's own parts, as a card pads, for a frame flush in a tile; the content
+     that arrives replaces them and pads itself. */
+  .lc-lazy-frame--padding-sm { --_lc-lazy-frame-padding: --theme(--spacing-content inline); }
+  .lc-lazy-frame--padding-md { --_lc-lazy-frame-padding: var(--spacing-inset); }
+
+  .lc-lazy-frame > [data-slot="lazy-frame-placeholder"],
+  .lc-lazy-frame > [data-slot="lazy-frame-fallback"],
+  .lc-lazy-frame > [data-slot="lazy-frame-error"] {
+    padding: var(--_lc-lazy-frame-padding);
   }
 
   /* A failed request (data-state="error", set by the kit's script) swaps the placeholder for the

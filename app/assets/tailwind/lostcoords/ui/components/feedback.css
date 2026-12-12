@@ -1,11 +1,12 @@
 /* lc_spinner, lc_skeleton and lc_empty_state. */
 @layer components.lc {
+  /* An arc in --lc-spinner-color (the text colour) over a quarter in --lc-spinner-track (clear). */
   .lc-spinner {
     display: inline-block;
     inline-size: --spacing(6);
     block-size: --spacing(6);
-    border: calc(var(--spacing) * 0.5) solid currentcolor;
-    border-block-start-color: transparent;
+    border: calc(var(--spacing) * 0.5) solid var(--lc-spinner-color, currentcolor);
+    border-block-start-color: var(--lc-spinner-track, transparent);
     border-radius: --theme(--radius-pill inline);
 
     @apply animate-spin;

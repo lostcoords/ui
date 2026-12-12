@@ -92,8 +92,9 @@
     }
 
     /* A spinner keeps turning: it says the page is working, and a still one reads as a page that
-       has hung. It is one small turn, and only while something loads. */
-    .lc-spinner {
+       has hung. It is one small turn, and only while something loads. A pending button's spinner
+       is its ::after (button.css). */
+    .lc-spinner, .lc-button::after, .lc-icon-button::after {
       animation-duration: 1s !important;
       animation-iteration-count: infinite !important;
     }

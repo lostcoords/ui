@@ -5,9 +5,3 @@
   } %>
   Download report
 <% end %>
-
-<%= lc_button disabled: true, aria: { busy: true } do %>
-  <%= lc_spinner size: :sm, label: nil,
-      data: { icon: "inline-start" } %>
-  Loading report…
-<% end %>

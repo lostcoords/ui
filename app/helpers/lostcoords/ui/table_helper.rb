@@ -1,7 +1,7 @@
 module Lostcoords::Ui
   module Table
     extend Component
-    component classes: %w[lc-table lc-table-bar lc-table-scroll],
+    component classes: %w[lc-table lc-table--padding-none lc-table-bar lc-table-scroll lc-table-scroll--framed],
       slots: %w[table table-actions table-bar table-count table-matching table-scroll table-select table-selection table-sort table-status],
       variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table], events: %w[lc-table:change]
     element :table, only: :lc_table
@@ -10,7 +10,9 @@ module Lostcoords::Ui
     argument :block, "The table's rows; it yields a builder for sort links, row selection and the actions bar"
     option :label, "Names the scrolling region; or pass aria: { labelledby: } for a heading on the page"
     option :scroll, "false renders the bare table, for one that always fits", [ true, false ]
-    option :scroll_attributes, "HTML attributes for the region that scrolls, such as class:", default: {}
+    option :variant, "framed rounds the region that scrolls and draws a hairline around it, for a table on its own on the page", %i[default framed]
+    option :padding, "The outer padding of its first and last columns: none lines its text up with the text around it, as in a padded card", %i[md none]
+    option :scroll_attributes, "HTML attributes for the region that scrolls, such as data:", default: {}
     option :sort_param, "The query parameter a sort link sets to its column's key", default: "sort"
     option :direction_param, "The query parameter a sort link sets to asc or desc", default: "direction"
     option :page_param, "The query parameter a sort link drops, so the new order starts on its first page; nil keeps it", default: "page", allow_nil: true
@@ -48,11 +50,12 @@ module Lostcoords::Ui
     # the header and in each row, and table.actions fills the bar that shows while rows are selected.
     # A selectable table sits in a wrapper with the lc-table controller, one per table, never per row.
     def lc_table(**options, &block)
-      Table.parse(options) => [ { label:, scroll:, scroll_attributes:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
-      attributes = lc_attributes({ class: "lc-table", data: { slot: "table" } }, attributes)
+      Table.parse(options) => [ { label:, scroll:, variant:, padding:, scroll_attributes:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
+      attributes = lc_attributes({ class: lc_class("lc-table", (:"padding-none" if padding == :none)), data: { slot: "table" } }, attributes)
       labelledby = attributes[:aria]&.delete(:labelledby) if scroll
       raise ArgumentError, "a scrolling table needs label: or aria: { labelledby: }" if scroll && label.blank? && labelledby.blank?
       raise ArgumentError, "scroll_attributes: needs the scrolling region; scroll: false has none" if !scroll && scroll_attributes.present?
+      raise ArgumentError, "variant: :framed frames the scrolling region; scroll: false has none" if !scroll && variant == :framed
 
       id = (attributes[:id] || label&.parameterize.presence || labelledby).to_s
       builder = Parts::Table.new(self, id, sort: [ sort_param.to_s, direction_param.to_s, page_param&.to_s ], select_name: select_name)
@@ -61,7 +64,7 @@ module Lostcoords::Ui
 
       table = scroll ? tag.table(content, **attributes) : tag.table(content, **lc_attributes(attributes, { aria: { label: label } }))
       if scroll
-        region = { class: "lc-table-scroll", role: "region", tabindex: 0, aria: { label: label, labelledby: labelledby }, data: { slot: "table-scroll" } }
+        region = { class: lc_class("lc-table-scroll", (:framed if variant == :framed)), role: "region", tabindex: 0, aria: { label: label, labelledby: labelledby }, data: { slot: "table-scroll" } }
         table = tag.div(table, **lc_attributes(region, scroll_attributes))
       end
       builder.selectable ? lc_table_selection(table, builder) : table

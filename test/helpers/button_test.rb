@@ -44,15 +44,17 @@ module Lostcoords::Ui
       assert_equal "Add", block.at_css("strong").text
     end
 
-    test "a loading button is disabled, busy and leads with a spinner" do
-      button = fragment(view.lc_button("Saving", loading: true, icon: "check")).at_css("button")
+    test "a busy button is disabled and busy, and keeps its content, which its stylesheet covers with a spinner" do
+      button = fragment(view.lc_button("Saving", busy: true, icon: "check")).at_css("button")
 
       assert button.key?("disabled")
       assert_equal "true", button["aria-busy"]
-      assert_equal "spinner", button.children.first["data-slot"]
-      assert_equal "inline-start", button.children.first["data-icon"]
-      assert_nil button.at_css("svg"), "the spinner replaces the icon"
+      assert_equal "Saving", button.text
+      assert button.at_css("svg[data-icon=inline-start]"), "its icon stays, so its width holds"
+      assert_nil button.at_css("[data-slot=spinner]")
       assert_nil fragment(view.lc_button("Save")).at_css("button")["aria-busy"]
+      error = assert_raises(ArgumentError) { view.lc_button("Save", loading: true) }
+      assert_match "use busy:", error.message
     end
 
     test "a button link is a link that can't be disabled" do

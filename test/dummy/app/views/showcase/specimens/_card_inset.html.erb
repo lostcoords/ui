@@ -1,7 +1,7 @@
-<%= lc_card class: "w-full [--spacing-inset:var(--spacing-section)]" do %>
+<%= lc_card class: "w-full [--lc-card-padding:var(--spacing-section)]" do %>
   <%= lc_stack gap: :tight do %>
     <%= lc_heading "Welcome", level: 3, size: :subheading %>
-    <%= lc_text "Padding and the gap between children both follow --spacing-inset.", size: :small, tone: :muted %>
+    <%= lc_text "Padding and the gap between children both follow --lc-card-padding.", size: :small, tone: :muted %>
   <% end %>
   <%= lc_inline class: "justify-end" do %>
     <%= lc_button "Get started" %>

@@ -45,20 +45,17 @@ const isApple = (page) =>
     ),
   )
 
-test.describe("without lazy:", () => {
-  test("a search starts its controller with the page, which preloads it", async ({ page }) => {
+test.describe("search", () => {
+  test("a page of searches fetches no search controller until someone reaches for one", async ({
+    page,
+  }) => {
     await visit(page, "components/search")
     const example = page.locator(
       "[data-slot=search]:has(dialog[aria-label='Search the workspace'])",
     )
-    await expect(example).toHaveAttribute("data-controller", "lc-search")
-    await expect(example).not.toHaveAttribute("data-lc-lazy-controller")
-    expect(
-      await example.evaluate((element) =>
-        Boolean(window.Stimulus.getControllerForElementAndIdentifier(element, "lc-search")),
-      ),
-    ).toBe(true)
-    expect(await asked(page)).toContain("lc_search_controller")
+    await expect(example).toHaveAttribute("data-lc-lazy-controller", "lc-search")
+    await expect(example).not.toHaveAttribute("data-controller", /lc-search/)
+    expect(await asked(page)).not.toContain("lc_search_controller")
   })
 })
 

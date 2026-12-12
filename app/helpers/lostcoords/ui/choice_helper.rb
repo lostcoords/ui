@@ -37,7 +37,7 @@ module Lostcoords::Ui
 
   module Switch
     extend Component
-    component classes: %w[lc-switch], variables: %w[--lc-switch-thumb --lc-switch-track]
+    component classes: %w[lc-switch], variables: %w[--lc-switch-checked-thumb --lc-switch-checked-track --lc-switch-thumb --lc-switch-track]
     element :input
     argument :label, "The label's text"
     Choice.input_options(self, value: "1")

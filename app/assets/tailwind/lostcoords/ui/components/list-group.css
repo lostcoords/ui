@@ -1,6 +1,7 @@
 /* lc_list_group and its rows, as in iOS settings: each row is its own card-coloured panel, a
-   hairline apart, and the group rounds and clips its corners, so a row's hover fill rounds with
-   it. A row is a card surface: muted fills inside it switch to the page background. The section and
+   hairline apart, and the first and last rows take the group's corners, so a row's hover fill and
+   its inset focus ring round with it. The group doesn't clip: a clip would cut that ring off at
+   the corners. A row is a card surface: muted fills inside it switch to the page background. The section and
    the group are containers: a row is padded for the room it has (wide from 36rem, @xl), so a
    group in a desktop sheet lays out as it does on a phone. A container takes no width from its
    content, so in a parent that sizes to its content (a flex row item, a popover, w-fit) it is
@@ -49,13 +50,35 @@
     min-inline-size: 0;
     margin: 0;
     padding: 0;
-    overflow: clip;
     border-radius: --theme(--radius-3xl inline);
     list-style: none;
 
     /* A row a stream removed, or a hidden one, leaves no gap. */
     & > li:empty { display: none; }
     & > li { min-inline-size: 0; }
+
+    /* The first and last rows that show take the group's corners, and what fills each row (the row,
+       its item, a choice, a field) takes the row's. A row clips what runs to its edge, such as a
+       photo in a row with no padding; an inset ring is inside that clip. */
+    & > li:nth-child(1 of :not(:empty, [hidden])) {
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+    }
+
+    & > li:nth-last-child(1 of :not(:empty, [hidden])) {
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+
+    & > li > .lc-list-row {
+      overflow: clip;
+      border-radius: inherit;
+    }
+
+    & > li > .lc-list-field {
+      overflow: clip;
+      border-radius: inherit;
+    }
 
     /* Forced-colors mode drops the rows' fills, so the group and its rows draw edges. */
     @media (forced-colors: active) {
@@ -71,7 +94,6 @@
      as a menu item does. */
   .lc-list-group--plain {
     gap: 0;
-    overflow: visible;
     border-radius: 0;
 
     & > li + li { @apply lc-hairline-t; }
@@ -80,6 +102,7 @@
       --lc-surface: inherit;
       --lc-tile-bg: inherit;
 
+      overflow: visible;
       border-radius: --theme(--radius-xl inline);
       background: transparent;
       color: inherit;
@@ -139,6 +162,12 @@
         inline-size: --spacing(5);
         block-size: --spacing(5);
       }
+    }
+
+    /* Open, the summary sits over what opened, so only its top corners take the row's. */
+    &[open] > summary {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
     }
 
     & > [data-slot="collapsible-content"] {

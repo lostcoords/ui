@@ -1,10 +1,10 @@
 module Lostcoords::Ui
   module Card
     extend Component
-    component classes: %w[lc-card lc-card--destructive lc-card--padding-none lc-card--padding-sm lc-card--page], slots: %w[card],
-      variables: %w[--lc-card-edge --lc-card-edge-width --lc-card-shadow]
+    component classes: %w[lc-card lc-card--destructive lc-card--padding-lg lc-card--padding-none lc-card--padding-sm lc-card--page], slots: %w[card],
+      variables: %w[--lc-card-edge --lc-card-edge-width --lc-card-padding --lc-card-shadow]
     element :div, option: :as
-    option :padding, "sm tightens --spacing-inset, and with it the gaps inside; none drops the padding, the gap and the border and clips to the corners, so rows meet the edge", %i[md sm none]
+    option :padding, "Its padding, and the gap between its children: md is --lc-card-padding (the theme's --spacing-inset by default), sm a step less and lg a step more, for a card that holds one roomy block; none drops the padding, the gap and the border and clips to the corners, so rows meet the edge", %i[md sm lg none]
     option :tone, "destructive tints the edge, for a danger zone", %i[default destructive]
     option :variant, "page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills", %i[default page]
     option :as, "The element", default: :div

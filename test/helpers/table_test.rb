@@ -158,6 +158,15 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_table(scroll: false, scroll_attributes: { class: "border-t" }) { "" } }
     end
 
+    test "variant: :framed frames the region that scrolls, and padding: :none drops the outer columns' padding" do
+      html = fragment(view.lc_table(label: "History", variant: :framed, padding: :none) { "" })
+
+      assert_equal %w[lc-table-scroll lc-table-scroll--framed], html.at_css("[data-slot=table-scroll]")["class"].split
+      assert_equal %w[lc-table lc-table--padding-none], html.at_css("table")["class"].split
+      assert_equal %w[lc-table], fragment(view.lc_table(label: "History") { "" }).at_css("table")["class"].split
+      assert_raises(ArgumentError) { view.lc_table(scroll: false, variant: :framed) { "" } }
+    end
+
     test "direction: sorts a column one way: every press asks for that order, and the sorted column keeps it" do
       erb = '<%= lc_table(label: "Cards") do |table| %><tr><%= table.sort "Newest", :created, direction: :desc %></tr><% end %>'
       header = ->(query_string) { render_with_request("/cards", query_string, erb).at_css("th") }

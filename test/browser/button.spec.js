@@ -352,8 +352,16 @@ test.describe("buttons", () => {
         const look = () => {
           getComputedStyle(button).color
           for (const animation of button.getAnimations()) animation.finish()
-          const { backgroundColor, color, cursor } = getComputedStyle(button)
-          return { backgroundColor, color, cursor }
+          const { backgroundColor, color, cursor, width } = getComputedStyle(button)
+          const spinner = getComputedStyle(button, "::after")
+          return {
+            backgroundColor,
+            color,
+            cursor,
+            width,
+            spinner: spinner.animationName,
+            arc: spinner.borderInlineStartColor,
+          }
         }
         const busy = look()
         button.removeAttribute("aria-busy")
@@ -363,11 +371,18 @@ test.describe("buttons", () => {
         return { busy, disabled, enabled }
       })
 
-    test("a disabled, busy button keeps its enabled look with a progress cursor", async ({
+    test("a busy button keeps its fill and width, clears its content and turns a spinner in its ink", async ({
       page,
     }) => {
       const { busy, enabled } = await pending(page)
-      expect(busy, JSON.stringify({ busy, enabled })).toEqual({ ...enabled, cursor: "progress" })
+      const detail = JSON.stringify({ busy, enabled })
+      expect(busy.backgroundColor, detail).toBe(enabled.backgroundColor)
+      expect(busy.width, detail).toBe(enabled.width)
+      expect(busy.cursor).toBe("progress")
+      expect(busy.color).toBe("rgba(0, 0, 0, 0)")
+      expect(busy.spinner).toBe("spin")
+      expect(busy.arc, detail).toBe(enabled.color)
+      expect(enabled.spinner).toBe("none")
     })
 
     test("a disabled button that is not busy still reads as unavailable", async ({ page }) => {
@@ -376,6 +391,29 @@ test.describe("buttons", () => {
         enabled.backgroundColor,
       )
       expect(disabled.cursor).toBe("not-allowed")
+      expect(disabled.spinner).toBe("none")
+    })
+
+    test("the submit button of a form Turbo is sending and a link in flight show the same spinner", async ({
+      page,
+    }) => {
+      const spinners = await page.evaluate(() => {
+        const form = document.createElement("form")
+        form.setAttribute("aria-busy", "true")
+        form.innerHTML = '<button class="lc-button" disabled>Save</button>'
+        const link = document.createElement("a")
+        link.className = "lc-button lc-button--secondary"
+        link.href = "#"
+        link.textContent = "Load"
+        link.dataset.lcPending = ""
+        document.body.append(form, link)
+        const turning = (element) => getComputedStyle(element, "::after").animationName
+        const result = [turning(form.querySelector("button")), turning(link)]
+        form.remove()
+        link.remove()
+        return result
+      })
+      expect(spinners).toEqual(["spin", "spin"])
     })
   })
 })

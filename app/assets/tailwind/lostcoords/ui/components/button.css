@@ -5,7 +5,10 @@
    press, and keeps that fill while what it opens is open (aria-expanded). A variant with no fill to
    darken names its hover fill in --lc-button-hover-bg. A disabled button (:disabled or
    aria-disabled="true") drops its colours for a faint tint and dim ink, so it reads as unavailable on
-   any surface; a pending one (aria-busy) keeps its look and only its cursor tells. */
+   any surface. A pending one (lc_button busy:, the submit button of a form Turbo is sending, or a
+   link whose request is in flight, the lc-pending variant) keeps its look: its content turns clear,
+   so its width and its name hold, and a spinner turns in its middle in its ink. The spinner is its
+   ::after, the layer that pays back the hover lift, which a pending button doesn't take. */
 @layer components.lc {
   /* A plain list, and each class's states in its own block below: Chromium files a selector under
      its class, but tries an :is() list (which nesting under a list becomes) on every element. No
@@ -40,7 +43,24 @@
       cursor: not-allowed;
     }
 
-    @variant lc-pending { cursor: progress; }
+    @variant lc-pending {
+      color: transparent;
+      cursor: progress;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        inline-size: 1.1em;
+        block-size: 1.1em;
+        margin: auto;
+        border: calc(var(--spacing) * 0.5) solid var(--_lc-press-ink, var(--lc-button-ink));
+        border-block-start-color: transparent;
+        border-radius: --theme(--radius-pill inline);
+
+        @apply animate-spin;
+      }
+    }
 
     /* Height comes from the shared control sizes; an icon trims the padding on its side. */
     display: inline-flex;
@@ -102,7 +122,24 @@
       cursor: not-allowed;
     }
 
-    @variant lc-pending { cursor: progress; }
+    @variant lc-pending {
+      color: transparent;
+      cursor: progress;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        inline-size: 1.1em;
+        block-size: 1.1em;
+        margin: auto;
+        border: calc(var(--spacing) * 0.5) solid var(--_lc-press-ink, var(--lc-button-ink));
+        border-block-start-color: transparent;
+        border-radius: --theme(--radius-pill inline);
+
+        @apply animate-spin;
+      }
+    }
   }
 
   .lc-button--primary, .lc-icon-button--primary {

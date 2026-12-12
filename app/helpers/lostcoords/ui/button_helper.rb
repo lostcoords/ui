@@ -16,22 +16,23 @@ module Lostcoords::Ui
     flag :block, "Fills the width of its row"
     option :icon, "A Heroicon name beside the content"
     option :icon_position, "Which side of the content the icon sits on", %i[start end]
-    flag :loading, "Disables it and marks it busy, with a spinner; it keeps its enabled look, so it does not flash grey", only: :lc_button
+    flag :busy, "Disables it and marks it busy (aria-busy): it keeps its look, and a spinner turns over its content, as on the submit button of a form that is sending", only: :lc_button
     option :form_attributes, "Attributes for button_to's form, which the kit gives display: contents", default: {}, only: :lc_button_to
     option :available_at, "The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so", only: %i[lc_button lc_button_to]
     option :waiting_label, "What it says while it waits, %{seconds} standing for the seconds left and %{time} for them as m:ss (1:30); \"<content> in %{seconds} s\" by default, and \"<content> in %{time}\" for a wait of a minute or more", only: %i[lc_button lc_button_to]
+    removed :loading, "use busy:", "0.24.0"
     removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
     removed :expanded_icon, "render the icon in the block", "0.18.0"
-    aria "aria-busy", "With loading: true, on the disabled button"
+    aria "aria-busy", "With busy: true, on the disabled button"
     aria "aria-disabled", "With available_at:, while it counts down: it keeps focus, and a press does nothing"
     aria "role=status", "With available_at:, says once the button can be pressed"
   end
 
   module ButtonHelper
     def lc_button(content = nil, **options, &content_block)
-      Button.parse(options) => [ { icon:, icon_position:, loading:, available_at:, waiting_label: } => look, attributes ]
-      root = lc_button_root(**look).merge(type: "button", disabled: (true if loading), aria: { busy: (true if loading) })
-      content = lc_button_content(content, icon, icon_position, loading, &content_block)
+      Button.parse(options) => [ { icon:, icon_position:, busy:, available_at:, waiting_label: } => look, attributes ]
+      root = lc_button_root(**look).merge(type: "button", disabled: (true if busy), aria: { busy: (true if busy) })
+      content = lc_button_content(content, icon, icon_position, &content_block)
       root, content = lc_button_wait(root, content, available_at, waiting_label) if available_at
       tag.button(content, **lc_attributes(root, attributes))
     end
@@ -60,14 +61,10 @@ module Lostcoords::Ui
         { class: [ classes, (lc_glass_classes(:bar) if variant == :glass) ].compact.join(" "), data: { slot: "button" } }
       end
 
-      def lc_button_content(content, icon, icon_position, loading = false, &content_block)
-        glyph = if loading
-          lc_spinner(size: :sm, label: nil, data: { icon: "inline-start" })
-        elsif icon
-          lc_icon(icon, data: { icon: "inline-#{icon_position}" })
-        end
+      def lc_button_content(content, icon, icon_position, &content_block)
+        glyph = lc_icon(icon, data: { icon: "inline-#{icon_position}" }) if icon
         content = capture(&content_block) if content_block
-        safe_join((icon_position == :end && !loading ? [ content, glyph ] : [ glyph, content ]).compact)
+        safe_join((icon_position == :end ? [ content, glyph ] : [ glyph, content ]).compact)
       end
 
       # A button that can't be pressed until available_at. While it waits it is aria-disabled, so it
