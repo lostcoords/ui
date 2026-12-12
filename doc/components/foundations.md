@@ -11,7 +11,7 @@ lc_stack(gap: :content, as: :div, **attributes, &block)
 ```
 
 - `as:` The element, such as :section, :ul or :form, for layout that carries meaning
-- `gap:` (:tight, :related, :heading, :content, :group, :inset, :section, :page) The space between its children
+- `gap:` (:tight, :related, :heading, :content, :group, :inset, :section, :region) The space between its children
 
 ## lc_inline
 

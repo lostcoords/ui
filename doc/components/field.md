@@ -47,7 +47,7 @@ lc_form_with(variant: :default, padding: :md, gap: nil, html: {}, validate: fals
 
 - `auto_submit:` (false, true, HTML, :change, :connect) Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back
 - `draft:` Keeps what a person types in the tab's session storage and puts it back after Back or a reload, until the form saves; never a password or a file
-- `gap:` (:tight, :related, :heading, :content, :group, :inset, :section, :page) Makes the form a stack with this gap, as on lc_stack; inset on a card by default
+- `gap:` (:tight, :related, :heading, :content, :group, :inset, :section, :region) Makes the form a stack with this gap, as on lc_stack; inset on a card by default
 - `html:` The form's attributes, as form_with takes them
 - `optimistic:` Attributes to set as it submits and put back if it fails, { selector => { attribute => value } }; :scope is the form, nil removes. A second submit waits
 - `padding:` (:md, :sm, :lg, :none) With variant: :card, the card's padding, as on lc_card

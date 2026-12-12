@@ -50,7 +50,7 @@ Nothing you can see: in Firefox 128 and 129 the kit closes the other collapsible
 
 Chrome 125 (anchor-scope 131), Safari 26, Firefox 147
 
-A menu, popover, tooltip, combobox list or emoji picker is placed beside its trigger by a script as it opens, and the page holds still while it is open. The indicator of a nav list's current link, of a segmented toggle group's choice and of the selected tab doesn't slide: the item draws its own mark.
+A menu, popover, tooltip, combobox list or emoji picker is placed beside its trigger by a script as it opens, and the page holds still while it is open. The indicator of a nav list's current link, of a segmented toggle group's choice and of the selected tab doesn't slide: the item draws its own mark. Firefox places by anchor but moves an anchored inset at once rather than through its transition, so there (-moz-appearance tells it apart) a nav list slides its indicator by script.
 
 ### Scroll-driven animations
 

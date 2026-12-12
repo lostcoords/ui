@@ -23,6 +23,7 @@ Events: `lc-snap-sheet:settle`, `lc-snap-sheet:snap`
 - `ArrowUp` `ArrowDown`: On the handle, moves to the next rest up or down, and stops at the ends
 - `Home` `End`: On the handle, moves to the lowest or the highest rest
 - `<button>`: The handle, named by handle_attributes: { aria: { label: } }
+- `aria-expanded`: On the handle: false at the lowest rest, true at any higher one. A change the visitor makes, by drag or keys, is announced as "Sheet at half height" in the page's language
 
 ## Examples
 
