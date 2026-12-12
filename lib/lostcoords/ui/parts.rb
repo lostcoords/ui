@@ -191,7 +191,7 @@ module Lostcoords::Ui
             (view.tag.span(count, data: { slot: "nav-list-count" }) unless count.nil?)
           ].compact)
         end
-        defaults = { aria: { current: current.presence&.to_s }, data: { slot: "nav-list-link", lc_nav_target: "link", action: "lc-nav#select" } }
+        defaults = { aria: { current: current.presence&.to_s }, data: { slot: "nav-list-link" } }
         view.tag.li(view.link_to(content, url, **attrs(defaults, attributes)), data: { slot: "nav-list-item" })
       end
 
@@ -216,7 +216,7 @@ module Lostcoords::Ui
         view.send(:lc_label!, label, :label) unless block
         raise ArgumentError, "toc link needs an anchor URL, such as \"#usage\"" unless url.to_s.match?(/#./)
 
-        defaults = { data: { slot: "toc-link", indent: (true if indent), lc_toc_target: "link", action: "lc-toc#select" } }
+        defaults = { data: { slot: "toc-link", indent: (true if indent) } }
         view.tag.li(view.link_to(block ? view.capture(&block) : label, url, **attrs(defaults, attributes)), data: { slot: "toc-item" })
       end
     end

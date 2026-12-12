@@ -40,12 +40,12 @@ module Lostcoords::Ui
 
     test "start: opens at a slide, rendered as current" do
       root = carousel(3, start: 2)
-      assert_equal "2", root["data-lc-carousel-start-value"]
+      assert_equal "2", root["data-lc-carousel-start"]
       controls = root.at_css("[data-slot=carousel-controls]")
       assert_nil controls.at_css("[data-slot=carousel-previous]")["aria-disabled"]
       assert_equal "true", controls.at_css("[data-slot=carousel-next]")["aria-disabled"]
       assert_equal [ nil, nil, "true" ], controls.css("[data-slot=carousel-dot]").map { |dot| dot["aria-current"] }
-      assert_nil carousel["data-lc-carousel-start-value"]
+      assert_nil carousel["data-lc-carousel-start"]
       assert_raises(ActionView::Template::Error) { carousel(3, start: 3) }
       assert_raises(ActionView::Template::Error) { carousel(3, start: -1) }
     end
@@ -56,12 +56,8 @@ module Lostcoords::Ui
       counter = controls.at_css("[data-slot=carousel-counter]")
       assert_equal [ "2 / 4", "true" ], [ counter.text, counter["aria-hidden"] ]
       assert_equal %w[carousel-previous carousel-counter carousel-next], controls.element_children.map { |child| child["data-slot"] }.first(3)
-      assert_equal "%{index} / 4", carousel(4, counter: true)["data-lc-carousel-counter-value"]
-      assert_nil carousel["data-lc-carousel-counter-value"]
-    end
-
-    test "the arrow keys are the carousel's" do
-      assert_includes carousel["data-action"], "keydown->lc-carousel#key"
+      assert_equal "%{index} / 4", carousel(4, counter: true)["data-lc-carousel-counter"]
+      assert_nil carousel["data-lc-carousel-counter"]
     end
 
     test "one slide has nothing to move between" do

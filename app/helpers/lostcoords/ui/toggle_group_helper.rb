@@ -65,7 +65,7 @@ module Lostcoords::Ui
       defaults = { class: classes, style: ("--_lc-toggle-columns: #{columns}" if columns), data: { slot: "toggle-group", lc_selected: ("" if group[:selected] && selection == :kit) } }
       return tag.nav(content, **lc_attributes(defaults, attributes, { aria: { label: label } })) if mode == :links
 
-      defaults[:data].merge!(controller: "lc-selection", action: "click->lc-selection#select keydown->lc-selection#navigate", lc_selection_value_value: value) if mode == :buttons && selection == :kit
+      defaults[:data].merge!(controller: "lc-selection", lc_selection_value_value: value) if mode == :buttons && selection == :kit
       tag.div(content, **lc_attributes(defaults, attributes, { role: "radiogroup", aria: { label: label } }))
     end
 
@@ -96,7 +96,7 @@ module Lostcoords::Ui
 
       selected = group[:value] == value.to_s if selected.nil?
       group[:selected] ||= selected
-      required = { type: "button", role: "radio", data: ({ lc_selection_target: "option" } if group[:selection] == :kit).to_h.merge(value: value) }
+      required = { type: "button", role: "radio", data: { value: value } }
       tag.button(content, **lc_attributes(defaults.merge(aria: { checked: selected || false }), attributes, required))
     end
 

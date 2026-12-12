@@ -1,6 +1,6 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { settleFocus } from "lostcoords/ui/helpers/focus"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 
 // How far above the screen the observed regions reach: a section above it all is still above.
 const FAR = 1_000_000
@@ -17,13 +17,13 @@ const clips = (element) => scrolls(element) || getComputedStyle(element).overflo
 // the indicator to it. A section is current once its top passes its own scroll margin, which is
 // where a click on its link puts it.
 //
-// The sections scroll with the page, or with the element root (a CSS selector) names: the nearest
+// The sections scroll with the page, or with the element scroller (a CSS selector) names: the nearest
 // element around them that matches it and scrolls, so a list that scrolls in a sheet on phones and
 // in a panel on desktops names both. An element that clips (overflow: hidden) scrolls too, as
 // lc_snap_sheet's body does below its highest rest: a script and a link's jump move it. The toc
 // looks again whenever a snap sheet settles (lc-snap-sheet:snap), as the element that scrolls
 // changes with it. A link added to the list later, streamed in or rendered by a script, is
-// followed as soon as it connects.
+// followed as soon as it is added.
 //
 // Horizontal (orientation: :horizontal), the list is a row that scrolls sideways, with an
 // underline that slides under the current link, and the row scrolls to keep that link in view.
@@ -36,20 +36,16 @@ const clips = (element) => scrolls(element) || getComputedStyle(element).overflo
 // measurement there would lay the page out again; the controller keeps what each entry says
 // instead. The links are measured, for the indicator and a scrolling sidebar, when the toc's own
 // size changes: a ResizeObserver's callback, right after the browser has laid the page out.
-export default class extends Controller {
-  static targets = ["link", "indicator"]
-  static values = { root: String, orientation: { type: String, default: "vertical" } }
+export default class extends LcController {
+  static attrs = { scroller: String, orientation: { type: String, default: "vertical" } }
+  static on = { click: { "toc-link": "select" } }
 
-  connect() {
-    this.connected = true
+  setup() {
     // The server renders no current link, so a refresh's morph leaves the mark and the bar alone.
-    this.releases = new Map(
-      this.linkTargets.map((link) => [link, keepThroughMorph(link, ["aria-current"])]),
-    )
-    this.releaseIndicator = this.hasIndicatorTarget
-      ? keepThroughMorph(this.indicatorTarget, ["style"])
-      : null
-    this.releaseSelf = keepThroughMorph(this.element, ["data-lc-stuck"])
+    this.releases = new Map()
+    this.syncLinks()
+    this.keepAttributes(this.part("toc-indicator"), ["style"])
+    this.keepAttributes(this.element, ["data-lc-stuck"])
     // The first answer places the bar where it belongs, without sliding it there.
     this.animate = false
     this.changed = () => {
@@ -69,44 +65,51 @@ export default class extends Controller {
         this.observe()
       })
     }
-    addEventListener("resize", this.resized, { passive: true })
-    addEventListener("lc-snap-sheet:snap", this.resized)
+    this.listen(window, "resize", this.resized, { passive: true })
+    this.listen(window, "lc-snap-sheet:snap", this.resized)
     this.sizes = new ResizeObserver(() => this.measure())
     this.sizes.observe(this.element)
     // A scroller that changes height without the window (a sheet pulled up) moves its lines too.
     this.rootSizes = new ResizeObserver(([entry]) => {
       if (entry.target.clientHeight !== this.height) this.resized()
     })
+    // A link added to the list or taken out of it later changes the list.
+    this.members = new MutationObserver(() => this.syncLinks())
+    this.members.observe(this.element, { childList: true, subtree: true })
     this.observe()
   }
 
-  disconnect() {
-    this.connected = false
+  teardown() {
+    this.members.disconnect()
     this.sizes.disconnect()
     this.rootSizes.disconnect()
-    removeEventListener("resize", this.resized)
-    removeEventListener("lc-snap-sheet:snap", this.resized)
     cancelAnimationFrame(this.frame)
     this.frame = null
     this.unobserve()
     for (const release of this.releases.values()) release()
-    this.releaseIndicator?.()
-    this.releaseSelf()
   }
 
-  // Stimulus reports the links rendered with the toc before connect(), and all of them again
-  // after disconnect(): only one added or removed in between changes the list.
-  linkTargetConnected(link) {
-    if (!this.connected) return
-    this.releases.set(link, keepThroughMorph(link, ["aria-current"]))
-    this.relist()
+  get links() {
+    return this.parts("toc-link")
   }
 
-  linkTargetDisconnected(link) {
-    if (!this.connected) return
-    this.releases.get(link)?.()
-    this.releases.delete(link)
-    this.relist()
+  // The links the toc keeps through a morph are the ones in it now: only one added or removed
+  // after setup changes the list.
+  syncLinks() {
+    const links = this.links
+    let changed = false
+    for (const [link, release] of this.releases)
+      if (!links.includes(link)) {
+        release()
+        this.releases.delete(link)
+        changed = true
+      }
+    for (const link of links)
+      if (!this.releases.has(link)) {
+        this.releases.set(link, host.keep(link, ["aria-current"]))
+        changed = true
+      }
+    if (changed && this.observers) this.relist()
   }
 
   // A stream that appends twenty links looks again once.
@@ -115,7 +118,7 @@ export default class extends Controller {
     this.relisting = true
     queueMicrotask(() => {
       this.relisting = false
-      if (!this.connected) return
+      if (this.abort.signal.aborted) return
       this.bars = null
       this.observe()
     })
@@ -125,22 +128,22 @@ export default class extends Controller {
   // current. Focus moves to the section, as a skip link's does (and Turbo's same-page visit's), so
   // reading and Tab go on from there; the browser's own scroll to it is left as it is. The section
   // shows no ring after a tap or a click (settleFocus), as a skip link's doesn't.
-  select(event) {
-    this.chosen = event.currentTarget
+  select(event, link) {
+    this.chosen = link
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    const target = targetOf(event.currentTarget)
+    const target = targetOf(link)
     if (!target) return
     if (!target.hasAttribute("tabindex") && target.tabIndex < 0) target.tabIndex = -1
     target.focus({ preventScroll: true })
     settleFocus()
   }
 
-  // The element that scrolls the sections: root's nearest match around the first one that
+  // The element that scrolls the sections: scroller's nearest match around the first one that
   // scrolls, or the page.
   findRoot(targets) {
-    if (!this.rootValue || !targets.length) return null
+    if (!this.scroller || !targets.length) return null
     for (let box = targets[0].parentElement; box && box !== document.body; box = box.parentElement)
-      if (box.matches(this.rootValue) && clips(box)) return box
+      if (box.matches(this.scroller) && clips(box)) return box
     return null
   }
 
@@ -161,10 +164,10 @@ export default class extends Controller {
   // padding (the sticky header) and its own scroll margin.
   observe() {
     this.unobserve()
-    const targets = this.linkTargets.map(targetOf).filter(Boolean)
+    const targets = this.links.map(targetOf).filter(Boolean)
     const element = this.findRoot(targets)
     const root = element ?? document.documentElement
-    this.root = element
+    this.sectionScroller = element
     const padding = Number.parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
     // The regions are the scroller's box (root.clientHeight tall) with its edges moved.
     const height = root.clientHeight
@@ -174,7 +177,7 @@ export default class extends Controller {
       rootMargin: `${FAR}px 0px ${bottom - height}px 0px`,
     })
 
-    this.sections = this.linkTargets.flatMap((link) => {
+    this.sections = this.links.flatMap((link) => {
       const target = targetOf(link)
       if (!target) return []
       const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0
@@ -293,7 +296,7 @@ export default class extends Controller {
   update() {
     // A section rendered after the toc, or replaced, is looked for whenever the answer is; the new
     // observers answer for it.
-    const targets = this.linkTargets.map(targetOf).filter(Boolean)
+    const targets = this.links.map(targetOf).filter(Boolean)
     const moved = targets.some((target, i) => target !== this.sections[i]?.target)
     if (moved || targets.length !== this.sections.length) return this.observe()
 
@@ -315,7 +318,7 @@ export default class extends Controller {
 
     if (current !== this.current) {
       this.current = current
-      for (const link of this.linkTargets) {
+      for (const link of this.links) {
         if (link === current) link.setAttribute("aria-current", "location")
         else link.removeAttribute("aria-current")
       }
@@ -327,19 +330,19 @@ export default class extends Controller {
   // Where each link sits in the toc, and what scrolls it, if anything does: never the sections'
   // own scroller, which a sticky toc inside it stays in view of anyway.
   measure({ place = true } = {}) {
-    this.bars = new Map(this.linkTargets.map((link) => [link, this.barOf(link)]))
+    this.bars = new Map(this.links.map((link) => [link, this.barOf(link)]))
     let box = this.element.parentElement
-    while (box && box !== document.body && box !== this.root) {
+    while (box && box !== document.body && box !== this.sectionScroller) {
       if (scrolls(box) && box.scrollHeight > box.clientHeight) break
       box = box.parentElement
     }
-    this.scroller = box && box !== document.body && box !== this.root ? box : null
+    this.sidebar = box && box !== document.body && box !== this.sectionScroller ? box : null
     if (place && this.current)
       this.place(this.current, this.bars.get(this.current), { animate: true })
   }
 
   get horizontal() {
-    return this.orientationValue === "horizontal"
+    return this.orientation === "horizontal"
   }
 
   // Where the indicator goes for a link, and how long: down the column, or along the row from the
@@ -352,9 +355,10 @@ export default class extends Controller {
   }
 
   place(link, bar, { animate }) {
-    if (!this.hasIndicatorTarget) return
+    const indicator = this.part("toc-indicator")
+    if (!indicator) return
 
-    const style = this.indicatorTarget.style
+    const style = indicator.style
     style.transition = animate ? "" : "none"
     if (bar && this.horizontal) {
       style.translate = `${bar[0]}px 0`
@@ -365,7 +369,7 @@ export default class extends Controller {
     }
     style.opacity = link ? "1" : "0"
     if (!animate) {
-      this.indicatorTarget.offsetWidth
+      indicator.offsetWidth
       style.transition = ""
     }
   }
@@ -374,7 +378,7 @@ export default class extends Controller {
   // the page.
   revealing(link) {
     if (this.horizontal) return this.revealingInRow(link)
-    const box = this.scroller
+    const box = this.sidebar
     if (!link || !box) return 0
 
     const linkBox = link.getBoundingClientRect()

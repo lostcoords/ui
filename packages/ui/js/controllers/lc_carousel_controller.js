@@ -1,5 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // Any element with data-lc-carousel-show="<a carousel's id>" shows the slide its
@@ -34,56 +33,60 @@ const typing = (element) =>
 // has focus as it opens, not the carousel; and as the dialog opens (lc-dialog:open) the slide
 // shown is read out, as a button or a key's would be. So is a slide that data-lc-carousel-show
 // jumps to anywhere else on the page.
-export default class extends Controller {
-  static targets = ["viewport", "slide", "previous", "next", "dot", "counter", "status"]
-  static values = { start: Number, counter: String }
-
-  initialize() {
-    this.keyed = (event) => this.key(event)
-    this.opened = () => this.announce()
+export default class extends LcController {
+  static attrs = { start: Number, counter: String }
+  static on = {
+    click: { "carousel-previous": "previous", "carousel-next": "next", "carousel-dot": "go" },
+    keydown: { "": "key" },
   }
 
-  connect() {
+  setup() {
     if (!carousels.size) document.addEventListener("click", showFromElsewhere)
     carousels.add(this)
-    this.index = this.startValue
+    this.index = this.start
     this.dialog = this.element.closest("dialog")
-    this.dialog?.addEventListener("keydown", this.keyed)
-    this.dialog?.addEventListener("lc-dialog:open", this.opened)
+    if (this.dialog) {
+      this.listen(this.dialog, "keydown", (event) => this.key(event))
+      this.listen(this.dialog, "lc-dialog:open", () => this.announce())
+    }
+    // A refresh's morph writes the server's counter back, and the reader's slide goes in again.
+    this.listen(document, "lc:arrive", ({ detail }) => detail.kind === "morph" && this.count())
     this.ratios = new Map()
     // The server renders the start slide as current; a refresh's morph keeps where the reader is.
-    this.releases = [
-      ...[...this.dotTargets, ...this.stepTargets].map((element) =>
-        keepThroughMorph(element, ["aria-current", "aria-disabled"]),
-      ),
-      ...this.slideTargets.map((slide) => keepThroughMorph(slide, ["inert"])),
-    ]
+    this.keepAttributes([...this.dots, ...this.steps], ["aria-current", "aria-disabled"])
+    this.keepAttributes(this.slides, ["inert"])
     this.observer = new IntersectionObserver((entries) => this.observed(entries), {
-      root: this.viewportTarget,
+      root: this.viewport,
       threshold: [0, 0.25, 0.5, 0.75, 1],
     })
-    for (const slide of this.slideTargets) this.observer.observe(slide)
+    for (const slide of this.slides) this.observer.observe(slide)
     if (this.index) {
       this.pending = this.index
       this.scrollPending()
     }
   }
 
-  disconnect() {
+  teardown() {
     carousels.delete(this)
     if (!carousels.size) document.removeEventListener("click", showFromElsewhere)
-    this.dialog?.removeEventListener("keydown", this.keyed)
-    this.dialog?.removeEventListener("lc-dialog:open", this.opened)
     cancelAnimationFrame(this.announcing)
     this.observer.disconnect()
-    for (const release of this.releases) release()
   }
 
-  get stepTargets() {
-    return [
-      ...(this.hasPreviousTarget ? [this.previousTarget] : []),
-      ...(this.hasNextTarget ? [this.nextTarget] : []),
-    ]
+  get viewport() {
+    return this.part("carousel-viewport")
+  }
+
+  get slides() {
+    return this.parts("carousel-slide")
+  }
+
+  get dots() {
+    return this.parts("carousel-dot")
+  }
+
+  get steps() {
+    return [this.part("carousel-previous"), this.part("carousel-next")].filter(Boolean)
   }
 
   previous() {
@@ -94,8 +97,8 @@ export default class extends Controller {
     this.show(this.index + 1)
   }
 
-  go(event) {
-    this.show(this.dotTargets.indexOf(event.currentTarget))
+  go(_event, dot) {
+    this.show(this.dots.indexOf(dot))
   }
 
   // Left and right in the reading direction, anywhere in the carousel but a field. On a dot, focus
@@ -107,39 +110,43 @@ export default class extends Controller {
     event.preventDefault()
     const forward = (event.key === "ArrowRight") !== this.element.matches(":dir(rtl)")
     const target = this.show(this.index + (forward ? 1 : -1))
-    if (this.dotTargets.includes(event.target)) this.dotTargets[target]?.focus()
+    const dots = this.dots
+    if (dots.includes(event.target)) dots[target]?.focus()
   }
 
   // Reads out the slide shown, once the page has settled on it: a live region changed while its
   // dialog is still closed says nothing, so it is emptied and filled a frame later.
   announce() {
-    if (!this.hasStatusTarget) return
+    const status = this.part("carousel-status")
+    if (!status) return
     cancelAnimationFrame(this.announcing)
-    this.statusTarget.textContent = ""
+    status.textContent = ""
     this.announcing = requestAnimationFrame(() => {
-      this.statusTarget.textContent = this.slideTargets[this.index].getAttribute("aria-label")
+      status.textContent = this.slides[this.index].getAttribute("aria-label")
     })
   }
 
-  // A refresh's morph leaves the counter as the reader has it.
-  keep(event) {
-    if (event.target === event.currentTarget) event.preventDefault()
+  // The counter says which slide is shown, out of the server's "%{index}" template.
+  count() {
+    const counter = this.part("carousel-counter")
+    const text = this.counter.replace("%{index}", this.index + 1)
+    if (counter && counter.textContent !== text) counter.textContent = text
   }
 
   clamp(index) {
-    return Math.max(0, Math.min(index, this.slideTargets.length - 1))
+    return Math.max(0, Math.min(index, this.slides.length - 1))
   }
 
   // Scrolls the row so the slide starts at the viewport's start. Offsets are read in one go and
   // nothing is written before them. In right-to-left text the row scrolls to negative offsets,
   // which the slide's offset from the first slide already is. Returns the slide it goes to.
   show(index) {
-    const slides = this.slideTargets
+    const slides = this.slides
     const target = this.clamp(index)
     if (target === this.index) return target
     const left = slides[target].offsetLeft - slides[0].offsetLeft
     this.asked = target
-    this.viewportTarget.scrollTo({ left, behavior: prefersReducedMotion() ? "instant" : "smooth" })
+    this.viewport.scrollTo({ left, behavior: prefersReducedMotion() ? "instant" : "smooth" })
     return target
   }
 
@@ -155,11 +162,11 @@ export default class extends Controller {
 
   // A row that isn't laid out (in a closed dialog) has no width to scroll yet.
   scrollPending() {
-    if (this.pending == null || !this.viewportTarget.clientWidth) return false
-    const slides = this.slideTargets
+    if (this.pending == null || !this.viewport.clientWidth) return false
+    const slides = this.slides
     const left = slides[this.pending].offsetLeft - slides[0].offsetLeft
     this.pending = null
-    this.viewportTarget.scrollTo({ left, behavior: "instant" })
+    this.viewport.scrollTo({ left, behavior: "instant" })
     return true
   }
 
@@ -171,7 +178,7 @@ export default class extends Controller {
     let best = this.index
     let most = -1
     let lost = false
-    this.slideTargets.forEach((slide, index) => {
+    this.slides.forEach((slide, index) => {
       const ratio = this.ratios.get(slide) ?? 0
       if (ratio > most + 0.001) {
         best = index
@@ -183,25 +190,24 @@ export default class extends Controller {
       slide.inert = out
     })
     // Focus in a slide that left the view stays in the carousel, on the row.
-    if (lost) this.viewportTarget.focus({ preventScroll: true })
+    if (lost) this.viewport.focus({ preventScroll: true })
     if (most > 0) this.mark(best)
   }
 
   mark(index) {
     if (index === this.index) return
     this.index = index
-    this.dotTargets.forEach((dot, i) => {
+    this.dots.forEach((dot, i) => {
       if (i === index) dot.setAttribute("aria-current", "true")
       else dot.removeAttribute("aria-current")
     })
-    const last = this.slideTargets.length - 1
-    this.toggleDisabled(this.hasPreviousTarget && this.previousTarget, index === 0)
-    this.toggleDisabled(this.hasNextTarget && this.nextTarget, index === last)
-    if (this.hasCounterTarget)
-      this.counterTarget.textContent = this.counterValue.replace("%{index}", index + 1)
+    this.toggleDisabled(this.part("carousel-previous"), index === 0)
+    this.toggleDisabled(this.part("carousel-next"), index === this.slides.length - 1)
+    this.count()
     // A smooth scroll passes the slides between: only the one asked for is read out.
-    if (index === this.asked && this.hasStatusTarget) {
-      this.statusTarget.textContent = this.slideTargets[index].getAttribute("aria-label")
+    const status = this.part("carousel-status")
+    if (index === this.asked && status) {
+      status.textContent = this.slides[index].getAttribute("aria-label")
       this.asked = null
     }
     this.dispatch("change", { cancelable: false, detail: { index } })

@@ -1,7 +1,7 @@
 module Lostcoords::Ui
   module Tabs
     extend Component
-    component classes: %w[lc-tabs], slots: %w[tabs tabs-list tabs-panel tabs-trigger], controllers: %w[lc-tabs]
+    component classes: %w[lc-tabs], slots: %w[tabs tabs-list tabs-panel tabs-trigger], attributes: %w[data-lc-tabs-param], controllers: %w[lc-tabs]
     event "lc-tabs:change", "A tab is selected", detail: { value: "The tab's data-value" }
     element :div, only: %i[lc_tabs panel]
     option :id, "The id each tab's and panel's id starts from", required: true
@@ -49,15 +49,15 @@ module Lostcoords::Ui
           active = panel.value == selected
           tag.button(panel.label, type: "button", role: "tab", id: "#{id}-#{index}-tab", tabindex: (active ? 0 : -1),
             aria: { selected: active, controls: "#{id}-#{index}-panel" },
-            data: { slot: "tabs-trigger", value: panel.value, lc_tabs_target: "tab", action: "click->lc-tabs#select keydown->lc-tabs#navigate" })
+            data: { slot: "tabs-trigger", value: panel.value })
         end)
       end
       panels = tabs.panels.each_with_index.map do |panel, index|
         defaults = { role: "tabpanel", id: "#{id}-#{index}-panel", tabindex: 0, hidden: (panel.value != selected),
-          aria: { labelledby: "#{id}-#{index}-tab" }, data: { slot: "tabs-panel", lc_tabs_target: "panel" } }
+          aria: { labelledby: "#{id}-#{index}-tab" }, data: { slot: "tabs-panel" } }
         tag.div(panel.content, **lc_attributes(defaults, panel.attributes))
       end
-      tag.div(safe_join([ list, *panels ]), **lc_attributes({ id: id, class: "lc-tabs", data: { slot: "tabs", controller: "lc-tabs", lc_tabs_param_value: tab_param } }, attributes))
+      tag.div(safe_join([ list, *panels ]), **lc_attributes({ id: id, class: "lc-tabs", data: { slot: "tabs", controller: "lc-tabs", lc_tabs_param: tab_param } }, attributes))
     end
   end
 end

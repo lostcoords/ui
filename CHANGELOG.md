@@ -25,6 +25,26 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 - Firefox 128 and 129 are below the floor (`Lostcoords::Ui::BROWSERS` says `firefox: 130`). An app that passes `allow_browser versions: Lostcoords::Ui::BROWSERS` (sagyocafe, wariwari, shirabe) changes nothing; one that writes `firefox: 128` by hand → `firefox: 130`.
 
+- `lc_toc` renames `root:` to `scroller:` (`removed :root` names it), and `data-lc-toc-root-value` is
+  `data-lc-toc-scroller`; `lc_toc`'s own `root` was also the element the controller found, which is
+  why it could not stay an option. Find `lc_toc(root:` → replace with `lc_toc(scroller:`. No app
+  passes it.
+- A link of your own in an `lc-toc` takes `data-slot="toc-link"`, not `data-lc-toc-target="link"`
+  (`lc_toc_target: "link"`). Find `lc_toc_target: "link"` → replace with `slot: "toc-link"`
+  (wariwari `app/views/shared/_marketing_nav.html.erb:3`).
+- The wiring of `lc-toggle`, `lc-selection`, `lc-tabs`, `lc-nav`, `lc-toc`, `lc-carousel`,
+  `lc-char-count`, `lc-date-format` and `lc-scroll-keeper` is gone from their markup, so a
+  selector, test or script that reads it needs the new name. Find `data-lc-<name>-<option>-value` →
+  replace with `data-lc-<name>-<option>` (`data-lc-tabs-param`, `data-lc-carousel-start`,
+  `data-lc-carousel-counter`, `data-lc-toc-orientation`, `data-lc-date-format-type`, `-style` and
+  `-locale`, `data-lc-scroll-keeper-key`); `data-lc-selection-value-value` stays, as lc-selection
+  keeps its Stimulus value. Find `data-lc-<name>-target="<part>"` → replace with the part's
+  `data-slot` (`tabs-trigger`, `tabs-panel`, `toggle-group-item`, `nav-list-link`, `toc-link`,
+  `toc-indicator`, `carousel-slide`, `carousel-viewport`, `carousel-previous`, `carousel-next`,
+  `carousel-dot`, `carousel-counter`, `carousel-status`). The three apps write none of them
+  (checked in `app/` and `test/`); `data-lc-selection-target="option"` was read by
+  `test/browser/toggle_group.spec.js` only.
+
 ### Changes
 
 - The browser floor is Safari 17.5, Chrome 122 and Firefox 130. Firefox 130 has `<details name>`, so a collapsible group no longer carries a script fallback for Firefox 128 and 129 (14 lines of `helpers/collapsible.js`), and the Browser support guide no longer lists `@starting-style` and `<details name>` as newer features.
@@ -81,6 +101,16 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `host.js`; the budget lines rose to match. `LcController` prepares its class at connect: Stimulus
   calls `afterLoad` after it has connected the elements already on the page, so a lazily loaded
   controller found its attrs and `on` map unset.
+- `lc-tabs`, `lc-selection`, `lc-nav`, `lc-toc` and `lc-carousel` are on `LcController` (LCUI-62), with
+  no `data-action`, `-target` or `-value` in `lc_tabs`, `lc_toggle_group`, `lc_nav_list`, `lc_toc`
+  or `lc_carousel`; each part is found by its `data-slot`. lc-selection keeps its Stimulus value
+  (`data-lc-selection-value-value`). lc-nav keeps its indicator carry across a render and its
+  Firefox guard, now noted on `lc:leave` (a render with an incoming page, or a frame) and dropped on
+  `lc:arrive`. lc-toc follows links added to its list with a `MutationObserver` instead of
+  Stimulus's target callbacks. The carousel's counter is written again on `lc:arrive` after a
+  morph, which replaces its `turbo:before-morph-element` action and the `keep` method. The five
+  modules weigh 8 KB more each (3 KB gzip) for `controller.js` and `host.js`: their budget lines
+  rose to match, and the carousel stress page's `htmlBytes` fell from 305,000 to 265,000.
 
 ## 0.25.0
 

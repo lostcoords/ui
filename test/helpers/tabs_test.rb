@@ -21,8 +21,8 @@ module Lostcoords::Ui
 
     test "tab_param: names the query parameter the controller writes, and the address picks the tab shown first" do
       erb = '<%= lc_tabs id: "t", label: "P", tab_param: "view" do |tabs| %><% tabs.panel "A", value: "a" do %>1<% end %><% tabs.panel "B", value: "b" do %>2<% end %><% end %>'
-      assert_equal "view", render(erb).at_css("[data-slot=tabs]")["data-lc-tabs-param-value"]
-      assert_nil render(erb.sub(', tab_param: "view"', "")).at_css("[data-slot=tabs]")["data-lc-tabs-param-value"]
+      assert_equal "view", render(erb).at_css("[data-slot=tabs]")["data-lc-tabs-param"]
+      assert_nil render(erb.sub(', tab_param: "view"', "")).at_css("[data-slot=tabs]")["data-lc-tabs-param"]
 
       controller = ApplicationController.new
       controller.request = ActionDispatch::TestRequest.create("QUERY_STRING" => "view=b")

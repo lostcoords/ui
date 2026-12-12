@@ -1,7 +1,6 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { dockWidth, holdDockRoom } from "lostcoords/ui/helpers/dock_room"
 import { watchKeyboard } from "lostcoords/ui/helpers/keyboard"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 
 // Marks the link pressed current at once, before its page arrives, and keeps a row's current link
 // in view. The indicator is tied to the current link in CSS (anchor positioning), so it slides to
@@ -42,15 +41,20 @@ function noteIndicators() {
   }
   carried = { at: performance.now(), boxes }
 }
-for (const type of ["turbo:before-render", "turbo:before-frame-render"])
-  document.addEventListener(type, (event) => {
-    if (event.detail?.renderMethod !== "morph") noteIndicators()
-  })
+// A page or a frame replaced (its render has an incoming body, or it is a region), not the page
+// leaving for another visit that may yet stop. A morph keeps its lists, so the arrival drops the
+// notes, which every render's arrival does: a list that connected in the render has used them.
+document.addEventListener("lc:leave", ({ detail }) => {
+  if (detail.incoming || detail.target !== document) noteIndicators()
+})
+document.addEventListener("lc:arrive", () => {
+  carried = { at: 0, boxes: new Map() }
+})
 
-export default class extends Controller {
-  static targets = ["link"]
+export default class extends LcController {
+  static on = { click: { "nav-list-link": "select" } }
 
-  connect() {
+  setup() {
     this.releases = [
       // A docked nav list hides with the dock while the on-screen keyboard is open, and one that
       // isn't an lc_dock's own keeps the page's room for itself (helpers/dock_room).
@@ -58,12 +62,12 @@ export default class extends Controller {
       this.element.matches("[class*='lc-nav-list--dock']:not(.lc-dock *)")
         ? holdDockRoom(this.element, dockWidth(this.element))
         : () => {},
-      ...this.linkTargets.map((link) => keepThroughMorph(link, ["data-lc-nav-initial"])),
     ]
+    this.keepAttributes(this.links, ["data-lc-nav-initial"])
     // The link the server marked keeps a data attribute, so a page restored from Turbo's cache
     // marks it again instead of the link clicked before leaving. A click on a link to the same
     // page, such as an anchor, keeps the clicked link current.
-    const initial = this.linkTargets.find((link) => link.hasAttribute("data-lc-nav-initial"))
+    const initial = this.links.find((link) => link.hasAttribute("data-lc-nav-initial"))
     if (initial) this.mark(initial)
     else {
       this.currentLink?.setAttribute("data-lc-nav-initial", "")
@@ -73,13 +77,12 @@ export default class extends Controller {
     this.carryIndicator()
   }
 
-  disconnect() {
+  teardown() {
     for (const release of this.releases) release()
   }
 
   // A link that opens elsewhere leaves this page as it is, so its current link stays.
-  select(event) {
-    const link = event.currentTarget
+  select(event, link) {
     if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return
     if (link.origin !== location.origin) return
@@ -90,7 +93,7 @@ export default class extends Controller {
   mark(current, { slide = false } = {}) {
     const indicator = slide && MOVES_AT_ONCE && this.indicator
     const from = indicator?.offsetParent && insetsOf(this.element, indicator)
-    for (const link of this.linkTargets) {
+    for (const link of this.links) {
       if (link === current) link.setAttribute("aria-current", "page")
       else link.removeAttribute("aria-current")
     }
@@ -105,12 +108,16 @@ export default class extends Controller {
       this.element.toggleAttribute("data-lc-current", current)
   }
 
+  get links() {
+    return this.parts("nav-list-link")
+  }
+
   get currentLink() {
-    return this.linkTargets.find((link) => link.getAttribute("aria-current") === "page")
+    return this.links.find((link) => link.getAttribute("aria-current") === "page")
   }
 
   get indicator() {
-    return this.element.querySelector(':scope > [data-slot="nav-list-indicator"]')
+    return this.part("nav-list-indicator")
   }
 
   // Starts the indicator where the list it replaces had it, and moves it to its link.

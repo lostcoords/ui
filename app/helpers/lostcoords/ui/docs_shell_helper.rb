@@ -1,7 +1,7 @@
 module Lostcoords::Ui
   module DocsShell
     extend Component
-    component classes: %w[lc-docs-shell], controllers: %w[lc-scroll-keeper],
+    component classes: %w[lc-docs-shell], attributes: %w[data-lc-scroll-keeper-key], controllers: %w[lc-scroll-keeper],
       slots: %w[docs-shell docs-shell-contents docs-shell-main docs-shell-menu docs-shell-page docs-shell-sidebar],
       variables: %w[--lc-docs-shell-contents-width --lc-docs-shell-sidebar-width]
     element :div

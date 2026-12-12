@@ -4,7 +4,7 @@ module Lostcoords::Ui
   module Input
     extend Component
     component classes: %w[lc-input lc-input--filled lc-input--lg lc-input--otp lc-input--plain lc-input--sm lc-char-count lc-input-format lc-input-group lc-input-group--filled lc-input-group--lg lc-input-group--otp lc-input-group--sm],
-      slots: %w[char-count char-count-output input input-format input-format-output input-group input-leading input-trailing], controllers: %w[lc-char-count lc-date-format], attributes: %w[data-lc-autofocus], variables: %w[--lc-field-edge --lc-field-font-size]
+      slots: %w[char-count char-count-output input input-format input-format-output input-group input-leading input-trailing], controllers: %w[lc-char-count lc-date-format], attributes: %w[data-lc-autofocus data-lc-date-format-locale data-lc-date-format-style data-lc-date-format-type], variables: %w[--lc-field-edge --lc-field-font-size]
     element :input
     option :name, "The form field's name"
     option :value, "Its value; a Date or Time is written the way type: :date, :time, :datetime-local, :month or :week reads it, and so are min: and max:"

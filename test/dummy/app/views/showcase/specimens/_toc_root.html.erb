@@ -1,8 +1,8 @@
-<%# root: follows sections that scroll inside an element, here the panel, instead of the page. The toc sticks to the panel's top beside them and is data-lc-stuck while it stays there; a link moves focus to its section. %>
+<%# scroller: follows sections that scroll inside an element, here the panel, instead of the page. The toc sticks to the panel's top beside them and is data-lc-stuck while it stays there; a link moves focus to its section. %>
 <div id="EXAMPLE_ID-panel" class="h-72 w-full overflow-y-auto rounded-2xl border border-border bg-background p-content">
   <p class="pb-content text-label">A day at Sagyo Cafe</p>
   <div class="grid grid-cols-[8rem_1fr] gap-content">
-    <%= lc_toc label: "In this panel", root: "#EXAMPLE_ID-panel", class: "sticky top-0 self-start" do |toc| %>
+    <%= lc_toc label: "In this panel", scroller: "#EXAMPLE_ID-panel", class: "sticky top-0 self-start" do |toc| %>
       <%= toc.link "Morning", "#EXAMPLE_ID-morning" %>
       <%= toc.link "Lunch", "#EXAMPLE_ID-lunch" %>
       <%= toc.link "Afternoon", "#EXAMPLE_ID-afternoon" %>

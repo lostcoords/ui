@@ -5,7 +5,7 @@ test.describe("toggle group selection", () => {
     page
       .locator('main section[id^="example-"]')
       .first()
-      .locator('[data-lc-selection-target="option"][aria-checked="true"]')
+      .locator('[data-slot="toggle-group-item"][aria-checked="true"]')
   const item = (page, text) =>
     page.locator('label[data-slot="toggle-group-item"]', { hasText: text })
   const checkedBilling = (page) => page.locator('input[name="billing"]:checked')
@@ -119,7 +119,7 @@ test.describe("toggle group selection", () => {
 test.describe("toggle group keyboard", () => {
   test("Toggle group arrows wrap and keep one Tab stop", async ({ page }) => {
     await visit(page, "components/toggle_group")
-    const options = page.locator('#example-0 [data-lc-selection-target="option"]')
+    const options = page.locator('#example-0 [data-slot="toggle-group-item"]')
     await options.first().focus()
     await page.keyboard.press("ArrowLeft")
     await expect(options.last()).toHaveAttribute("aria-checked", "true")
@@ -130,7 +130,7 @@ test.describe("toggle group keyboard", () => {
 
   test("Arrow Down and Arrow Up choose as Arrow Right and Arrow Left do", async ({ page }) => {
     await visit(page, "components/toggle_group")
-    const options = page.locator('#example-0 [data-lc-selection-target="option"]')
+    const options = page.locator('#example-0 [data-slot="toggle-group-item"]')
     await options.first().focus()
     await page.keyboard.press("ArrowDown")
     await expect(options.nth(1)).toHaveAttribute("aria-checked", "true")

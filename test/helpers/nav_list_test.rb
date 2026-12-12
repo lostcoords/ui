@@ -16,7 +16,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-nav-list lc-nav-list--fill w-60], nav["class"].split
       assert_equal %w[Settings lc-nav], [ nav["aria-label"], nav["data-controller"] ]
       assert_equal [ "true", nil ], nav.at_css("> span[data-slot=nav-list-indicator]").then { |mark| [ mark["aria-hidden"], mark["data-lc-nav-target"] ] }
-      assert_equal %w[/general page link lc-nav#select], [ general["href"], general["aria-current"], general["data-lc-nav-target"], general["data-action"] ]
+      assert_equal [ "/general", "page", "nav-list-link", nil ], [ general["href"], general["aria-current"], general["data-slot"], general["data-action"] ]
       assert_equal "General", general.at_css("svg[aria-hidden=true] + span[data-slot=nav-list-label]").text
       assert_nil members["aria-current"]
       assert_equal %w[max-sm:hidden advance 12], [ members["class"], members["data-turbo-action"], members.at_css("[data-slot=nav-list-count]").text ]

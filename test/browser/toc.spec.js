@@ -157,7 +157,7 @@ test.describe("table of contents", () => {
   })
 })
 
-// lc_toc root: on its docs page: sections that scroll in a panel, the toc sticky beside them.
+// lc_toc scroller: on its docs page: sections that scroll in a panel, the toc sticky beside them.
 test.describe("a table of contents for a scrolling panel", () => {
   const panel = (page) => page.locator("#example-2-panel")
   const nav = (page) => page.getByRole("navigation", { name: "In this panel" })

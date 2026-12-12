@@ -1,6 +1,6 @@
-<%# orientation: :horizontal lays the links in one row, as section tabs, under an underline that slides to the section in view; the row scrolls to keep it in view. root: names the panel that scrolls the sections, and the row sticks to its top. %>
+<%# orientation: :horizontal lays the links in one row, as section tabs, under an underline that slides to the section in view; the row scrolls to keep it in view. scroller: names the panel that scrolls the sections, and the row sticks to its top. %>
 <div id="EXAMPLE_ID-panel" class="h-72 w-full overflow-y-auto rounded-2xl border border-border bg-background">
-  <%= lc_toc label: "Sections of this place", orientation: :horizontal, root: "#EXAMPLE_ID-panel", class: "sticky top-0 z-10 bg-background" do |toc| %>
+  <%= lc_toc label: "Sections of this place", orientation: :horizontal, scroller: "#EXAMPLE_ID-panel", class: "sticky top-0 z-10 bg-background" do |toc| %>
     <%= toc.link "Overview", "#EXAMPLE_ID-overview" %>
     <%= toc.link "Hours", "#EXAMPLE_ID-hours" %>
     <%= toc.link "Photos", "#EXAMPLE_ID-photos" %>

@@ -96,7 +96,7 @@ const PAGE_BUDGETS = {
   "components/menu": { htmlBytes: 220_000, elements: 2_400, controllers: 22 },
   // One controller per carousel, as above. Each copy is the docs example, whose "Show the last
   // photo" button (data-lc-carousel-show, 0.25) is 60 buttons of the page.
-  "stress/carousel": { htmlBytes: 305_000, elements: 2_400, controllers: 60 },
+  "stress/carousel": { htmlBytes: 265_000, elements: 2_400, controllers: 60 },
 }
 
 test.describe("a docs page's budgets", () => {
@@ -862,7 +862,7 @@ const INTERACTIONS = [
     shown: (page) => page.getByRole("dialog", { name: "Search documentation", exact: true }),
     layouts: 2,
   },
-  // A toc with root: follows a panel's sections from its observers: the panel's scroll measures
+  // A toc with scroller: follows a panel's sections from its observers: the panel's scroll measures
   // nothing, and the mark and its bar move as they do on the page.
   {
     name: "A toc in a panel marks the section the panel scrolls to",

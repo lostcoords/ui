@@ -152,7 +152,7 @@ test.describe("a carousel's keys, counter and slides out of view", () => {
     await page.evaluate(() => {
       const copy = document.querySelector("#example-0 .lc-carousel").cloneNode(true)
       copy.setAttribute("aria-label", "Started")
-      copy.dataset.lcCarouselStartValue = "3"
+      copy.dataset.lcCarouselStart = "3"
       document.querySelector("#example-0").append(copy)
     })
     const started = page.getByRole("region", { name: "Started" })

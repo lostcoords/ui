@@ -1,4 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
 import { navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 
@@ -6,42 +6,44 @@ import { navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 // first option is the Tab stop. Setting the value from outside (data-lc-selection-value-value)
 // moves the selection; a choice by the person dispatches lc-selection:change with { value }. The
 // group has data-lc-selected while an option is selected, which a segmented track draws its fill by.
-export default class extends Controller {
-  static targets = ["option"]
+export default class extends LcController {
   static values = { value: String }
+  static on = {
+    click: { "toggle-group-item": "select" },
+    keydown: { "toggle-group-item": "navigate" },
+  }
 
   // A group rendered with an item already checked and no value takes that item's.
   initialize() {
     if (this.hasValueValue) return
-    const checked = this.optionTargets.find((option) => option.ariaChecked === "true")
+    const checked = this.items.find((option) => option.ariaChecked === "true")
     if (checked) this.valueValue = checked.dataset.value
   }
 
-  connect() {
-    this.initial = this.valueValue
-    this.form = this.element.closest("form")
-    this.onReset = () => {
-      this.valueValue = this.initial
-    }
-    this.form?.addEventListener("reset", this.onReset)
+  setup() {
+    const initial = this.valueValue
+    const form = this.element.closest("form")
+    if (form)
+      this.listen(form, "reset", () => {
+        this.valueValue = initial
+      })
   }
 
-  disconnect() {
-    this.form?.removeEventListener("reset", this.onReset)
+  get items() {
+    return this.parts("toggle-group-item")
   }
 
   valueValueChanged() {
-    const selected = this.optionTargets.find((option) => option.dataset.value === this.valueValue)
+    const selected = this.items.find((option) => option.dataset.value === this.valueValue)
     const stop = selected ?? this.options[0]
     if (this.element.hasAttribute("data-lc-selected") !== Boolean(selected))
       this.element.toggleAttribute("data-lc-selected", Boolean(selected))
-    for (const option of this.optionTargets)
+    for (const option of this.items)
       option.setAttribute("aria-checked", String(option === selected))
-    rove(this.optionTargets, stop)
+    rove(this.items, stop)
   }
 
-  select(event) {
-    const option = event.target.closest('[data-lc-selection-target~="option"]')
+  select(_event, option) {
     if (this.options.includes(option)) this.choose(option)
   }
 
@@ -59,6 +61,6 @@ export default class extends Controller {
   }
 
   get options() {
-    return this.optionTargets.filter((option) => !isDisabled(option))
+    return this.items.filter((option) => !isDisabled(option))
   }
 }
