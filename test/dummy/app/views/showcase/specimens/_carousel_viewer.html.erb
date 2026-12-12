@@ -1,4 +1,4 @@
-<%# A thumbnail opens the viewer at its photo: data-lc-dialog-open opens the dialog and data-lc-carousel-show with data-lc-carousel-index shows that slide. counter: true and dots: false suit a long run of photos; the arrow keys step through them, and only the photo in view takes part in Tab. %>
+<%# A thumbnail opens the viewer at its photo: data-lc-dialog-open opens the dialog and data-lc-carousel-show with data-lc-carousel-index shows that slide. counter: true and dots: false suit a long run of photos; previous_label:, next_label: and position_label: name the buttons and slides for photos, and the dialog opening reads out the one shown; the arrow keys step through them from anywhere in the dialog, and only the photo in view takes part in Tab. %>
 <% photos = [ [ "Counter seats by the window", "bg-warning-soft" ], [ "Long table with power outlets", "bg-primary-soft" ], [ "Pour-over at the bar", "bg-success-soft" ],
               [ "The quiet room upstairs", "bg-accent" ], [ "Terrace in the afternoon", "bg-destructive-soft" ] ] %>
 <div class="flex w-full max-w-md flex-col gap-related">
@@ -9,7 +9,8 @@
     <% end %>
   </div>
   <%= lc_dialog id: "EXAMPLE_ID-viewer", title: "Photos of Sagyo Cafe", label: "All photos", trigger_variant: :secondary, size: :lg do %>
-    <%= lc_carousel label: "Photos of Sagyo Cafe", id: "EXAMPLE_ID-photos", dots: false, counter: true do |carousel| %>
+    <%= lc_carousel label: "Photos of Sagyo Cafe", id: "EXAMPLE_ID-photos", dots: false, counter: true,
+      previous_label: "Previous photo", next_label: "Next photo", position_label: "Photo %{index} of %{count}" do |carousel| %>
       <% photos.each do |caption, fill| %>
         <%= carousel.slide do %>
           <figure class="flex flex-col gap-tight">

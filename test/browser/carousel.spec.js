@@ -197,9 +197,9 @@ test.describe("a photo viewer opened at a photo", () => {
       "inert",
       "",
     )
-    await photos(page).getByRole("button", { name: "Next slide" }).click()
+    await photos(page).getByRole("button", { name: "Next photo" }).click()
     await expect(counter(page)).toHaveText("5 / 5")
-    await expect(photos(page).getByRole("button", { name: "Next slide" })).toHaveAttribute(
+    await expect(photos(page).getByRole("button", { name: "Next photo" })).toHaveAttribute(
       "aria-disabled",
       "true",
     )
@@ -213,6 +213,30 @@ test.describe("a photo viewer opened at a photo", () => {
     await page.keyboard.press("ArrowRight")
     await expect(counter(page)).toHaveText("4 / 5")
     await expect(photos(page).locator("[data-slot=carousel-viewport]")).toBeFocused()
+  })
+
+  test("The arrow keys work as the dialog opens, with focus on the dialog", async ({ page }) => {
+    await page.locator("#example-2").getByRole("button", { name: "Pour-over at the bar" }).click()
+    await expect(counter(page)).toHaveText("3 / 5")
+    await expect(viewer(page)).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await expect(counter(page)).toHaveText("4 / 5")
+    await page.keyboard.press("ArrowLeft")
+    await expect(counter(page)).toHaveText("3 / 5")
+    await page.keyboard.press("ArrowLeft")
+    await expect(counter(page)).toHaveText("2 / 5")
+  })
+
+  test("Its buttons and slides take the carousel's own words, and the position is read out on open", async ({
+    page,
+  }) => {
+    await page
+      .locator("#example-2")
+      .getByRole("button", { name: "The quiet room upstairs" })
+      .click()
+    await expect(photos(page).getByRole("button", { name: "Previous photo" })).toBeVisible()
+    await expect(photos(page).getByRole("group", { name: "Photo 4 of 5" })).toBeAttached()
+    await expect(photos(page).locator("[data-slot=carousel-status]")).toHaveText("Photo 4 of 5")
   })
 })
 

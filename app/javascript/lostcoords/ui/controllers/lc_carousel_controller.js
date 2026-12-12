@@ -29,14 +29,26 @@ const typing = (element) =>
 //
 // It opens at start, and jump() goes to a slide at once: in a dialog the same press opens, the row
 // isn't laid out yet, so the slide waits for the observer's first answer once it is.
+//
+// A carousel that is a dialog's content takes the arrow keys from anywhere in the dialog, which
+// has focus as it opens, not the carousel; and as the dialog opens (lc-dialog:open) the slide
+// shown is read out, as a button or a key's would be.
 export default class extends Controller {
   static targets = ["viewport", "slide", "previous", "next", "dot", "counter", "status"]
   static values = { start: Number, counter: String }
+
+  initialize() {
+    this.keyed = (event) => this.key(event)
+    this.opened = () => this.announce()
+  }
 
   connect() {
     if (!carousels.size) document.addEventListener("click", showFromElsewhere)
     carousels.add(this)
     this.index = this.startValue
+    this.dialog = this.element.closest("dialog")
+    this.dialog?.addEventListener("keydown", this.keyed)
+    this.dialog?.addEventListener("lc-dialog:open", this.opened)
     this.ratios = new Map()
     // The server renders the start slide as current; a refresh's morph keeps where the reader is.
     this.releases = [
@@ -59,6 +71,9 @@ export default class extends Controller {
   disconnect() {
     carousels.delete(this)
     if (!carousels.size) document.removeEventListener("click", showFromElsewhere)
+    this.dialog?.removeEventListener("keydown", this.keyed)
+    this.dialog?.removeEventListener("lc-dialog:open", this.opened)
+    cancelAnimationFrame(this.announcing)
     this.observer.disconnect()
     for (const release of this.releases) release()
   }
@@ -92,6 +107,17 @@ export default class extends Controller {
     const forward = (event.key === "ArrowRight") !== this.element.matches(":dir(rtl)")
     const target = this.show(this.index + (forward ? 1 : -1))
     if (this.dotTargets.includes(event.target)) this.dotTargets[target]?.focus()
+  }
+
+  // Reads out the slide shown, once the page has settled on it: a live region changed while its
+  // dialog is still closed says nothing, so it is emptied and filled a frame later.
+  announce() {
+    if (!this.hasStatusTarget) return
+    cancelAnimationFrame(this.announcing)
+    this.statusTarget.textContent = ""
+    this.announcing = requestAnimationFrame(() => {
+      this.statusTarget.textContent = this.slideTargets[this.index].getAttribute("aria-label")
+    })
   }
 
   // A refresh's morph leaves the counter as the reader has it.

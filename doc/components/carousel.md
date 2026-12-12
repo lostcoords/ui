@@ -7,12 +7,15 @@ Online: https://ui.lostcoords.com/components/carousel
 ## lc_carousel
 
 ```ruby
-lc_carousel(label:, start: 0, dots: true, counter: false, viewport_attributes: {}, **attributes, &block)
+lc_carousel(label:, start: 0, dots: true, previous_label: "Previous slide", next_label: "Next slide", position_label: "%{index} of %{count}", counter: false, viewport_attributes: {}, **attributes, &block)
 ```
 
 - `counter:` Shows where the reader is, such as 2 / 5, between previous and next
 - `dots:` (true, false) A dot per slide between previous and next
 - `label:` Names the carousel, such as "Photos of Sagyo Cafe"
+- `next_label:` Names the next button
+- `position_label:` Names each slide by its place, and is what the status reads out; %{index} and %{count} stand for the slide and the number of slides
+- `previous_label:` Names the previous button
 - `start:` (HTML) The slide it opens at, counting from 0
 - `viewport_attributes:` Attributes for the row that scrolls
 
@@ -21,13 +24,13 @@ Events: `lc-carousel:change`
 ## Keyboard and ARIA
 
 Pattern: [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
-- `ArrowLeft` `ArrowRight`: Anywhere in the carousel but a field, moves to the previous or next slide in the reading direction
+- `ArrowLeft` `ArrowRight`: Anywhere in the carousel but a field, moves to the previous or next slide in the reading direction; in a dialog, anywhere in the dialog but a field
 - `aria-roledescription`: carousel on the carousel, named by label:, and slide on each slide
 - `role=group`: Each slide, named by its place, such as 2 of 5
 - `aria-current`: true on the dot of the slide shown
 - `aria-disabled`: On Previous at the first slide and Next at the last
 - `inert`: On each slide wholly out of view, so Tab and a screen reader reach only the slides a reader sees
-- `role=status`: Reads out the slide a button or an arrow key moved to; a swipe isn't read out
+- `role=status`: Reads out the slide a button or an arrow key moved to, and the slide shown as the dialog around the carousel opens; a swipe isn't read out
 
 ## Examples
 

@@ -7,16 +7,19 @@ module Lostcoords::Ui
     option :label, "Names the carousel, such as \"Photos of Sagyo Cafe\"", required: true
     option :start, "The slide it opens at, counting from 0", [ Integer ], default: 0
     option :dots, "A dot per slide between previous and next", [ true, false ]
+    option :previous_label, "Names the previous button", default: -> { Support.t("lostcoords.ui.carousel.previous") }
+    option :next_label, "Names the next button", default: -> { Support.t("lostcoords.ui.carousel.next") }
+    option :position_label, "Names each slide by its place, and is what the status reads out; %{index} and %{count} stand for the slide and the number of slides", default: -> { Support.t("lostcoords.ui.carousel.position", index: "%{index}", count: "%{count}") }
     flag :counter, "Shows where the reader is, such as 2 / 5, between previous and next"
     option :viewport_attributes, "Attributes for the row that scrolls", default: {}
     pattern "carousel"
-    key %w[ArrowLeft ArrowRight], "Anywhere in the carousel but a field, moves to the previous or next slide in the reading direction"
+    key %w[ArrowLeft ArrowRight], "Anywhere in the carousel but a field, moves to the previous or next slide in the reading direction; in a dialog, anywhere in the dialog but a field"
     aria "aria-roledescription", "carousel on the carousel, named by label:, and slide on each slide"
     aria "role=group", "Each slide, named by its place, such as 2 of 5"
     aria "aria-current", "true on the dot of the slide shown"
     aria "aria-disabled", "On Previous at the first slide and Next at the last"
     aria "inert", "On each slide wholly out of view, so Tab and a screen reader reach only the slides a reader sees"
-    aria "role=status", "Reads out the slide a button or an arrow key moved to; a swipe isn't read out"
+    aria "role=status", "Reads out the slide a button or an arrow key moved to, and the slide shown as the dialog around the carousel opens; a swipe isn't read out"
   end
 
   module CarouselHelper
@@ -30,8 +33,9 @@ module Lostcoords::Ui
     # same press opens. It never moves on its own. Without JavaScript the row still scrolls and
     # snaps, and the buttons stay hidden.
     def lc_carousel(**options, &block)
-      Carousel.parse(options) => [ { label:, start:, dots:, counter:, viewport_attributes: }, attributes ]
-      lc_label!(label, :label)
+      Carousel.parse(options) => [ { label:, start:, dots:, counter:, previous_label:, next_label:, position_label:, viewport_attributes: }, attributes ]
+      { label: label, previous_label: previous_label, next_label: next_label, position_label: position_label }.each { |name, value| lc_label!(value, name) }
+      raise ArgumentError, "position_label: needs %{index} and %{count}, as in \"%{index} of %{count}\"" unless %w[%{index} %{count}].all? { |name| position_label.include?(name) }
       parts = Parts::Carousel.new(self)
       capture(parts, &block) if block
       raise ArgumentError, "lc_carousel needs at least one slide" if parts.slides.empty?
@@ -40,7 +44,7 @@ module Lostcoords::Ui
       raise ArgumentError, "start: must be a slide, from 0 to #{count - 1}" unless (0...count).cover?(start)
 
       slides = parts.slides.each_with_index.map do |(content, slide_attributes), index|
-        defaults = { role: "group", aria: { roledescription: lc_t("lostcoords.ui.carousel.slide"), label: lc_t("lostcoords.ui.carousel.position", index: index + 1, count: count) },
+        defaults = { role: "group", aria: { roledescription: lc_t("lostcoords.ui.carousel.slide"), label: position_label.sub("%{index}", (index + 1).to_s).sub("%{count}", count.to_s) },
           data: { slot: "carousel-slide", lc_carousel_target: "slide" } }
         tag.div(content, **lc_attributes(defaults, slide_attributes))
       end
@@ -49,14 +53,14 @@ module Lostcoords::Ui
         data: { slot: "carousel", controller: "lc-carousel", action: "keydown->lc-carousel#key", lc_carousel_start_value: (start if start.positive?),
           lc_carousel_counter_value: (lc_t("lostcoords.ui.carousel.counter", index: "%{index}", count: count) if counter) } }
       tag.section(**lc_attributes(root, attributes)) do
-        safe_join([ viewport, (lc_carousel_controls(count, start, dots, counter) if count > 1) ].compact)
+        safe_join([ viewport, (lc_carousel_controls(count, start, dots, counter, previous_label, next_label) if count > 1) ].compact)
       end
     end
 
     private
-      def lc_carousel_controls(count, start, dots, counter)
+      def lc_carousel_controls(count, start, dots, counter, previous_label, next_label)
         step = ->(direction, icon, disabled) do
-          lc_icon_button(lc_t("lostcoords.ui.carousel.#{direction}"), icon: icon, variant: :secondary, shape: :round, aria: { disabled: (true if disabled) },
+          lc_icon_button((direction == :previous ? previous_label : next_label), icon: icon, variant: :secondary, shape: :round, aria: { disabled: (true if disabled) },
             data: { slot: "carousel-#{direction}", lc_carousel_target: direction, action: "lc-carousel##{direction}" })
         end
         dot_row = if dots

@@ -19,6 +19,15 @@ module Lostcoords::Ui
       assert_equal "0", root.at_css("[data-slot=carousel-viewport]")["tabindex"]
     end
 
+    test "previous_label:, next_label: and position_label: name the buttons and the slides" do
+      root = carousel(3, previous_label: "Previous photo", next_label: "Next photo", position_label: "Photo %{index} of %{count}")
+
+      assert_equal [ "Previous photo", "Next photo" ], root.css("[data-slot=carousel-previous], [data-slot=carousel-next]").map { |button| button["aria-label"] }
+      assert_equal [ "Photo 1 of 3", "Photo 3 of 3" ], root.css("[data-slot=carousel-slide]").to_a.values_at(0, 2).map { |slide| slide["aria-label"] }
+      assert_raises(ActionView::Template::Error) { carousel(3, position_label: "Photo") }
+      assert_raises(ActionView::Template::Error) { carousel(3, next_label: "") }
+    end
+
     test "previous, next and a dot per slide, with the first slide current" do
       controls = carousel.at_css("[data-slot=carousel-controls]")
       assert_equal "true", controls.at_css("button[data-slot=carousel-previous]")["aria-disabled"]
