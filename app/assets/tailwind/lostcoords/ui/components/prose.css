@@ -2,7 +2,9 @@
    typography plugin. Every rule stops at .not-prose, for an app control embedded in an
    article, and has no specificity in the component layer: a class or a utility on a paragraph or
    a heading wins. --lc-reading-size, --lc-reading-leading, --lc-reading-measure,
-   --lc-reading-flow (the space between blocks) and --lc-reading-heading-leading tune it. */
+   --lc-reading-flow (the space between blocks), --lc-reading-heading-leading, --lc-reading-h1-size,
+   --lc-reading-h2-size, --lc-reading-h3-size (headings, in em of the text) and --lc-reading-marker (the
+   list markers' colour) tune it. size: :large and tone: :default set the text's size and ink. */
 @layer components.lc {
   .lc-prose {
     --_lc-prose-flow: var(--lc-reading-flow, 1.25em);
@@ -12,6 +14,9 @@
     color: var(--muted-foreground);
     font-size: var(--lc-reading-size, 1rem);
     line-height: var(--lc-reading-leading, 1.75);
+
+    &.lc-prose--large { font-size: var(--lc-reading-size, 1.125rem); }
+    &.lc-prose--default { color: var(--foreground); }
 
     &:lang(ja) {
       letter-spacing: 0.02em;
@@ -52,16 +57,16 @@
     }
 
     & :where(h1):not(:where(.not-prose, .not-prose *)) {
-      font-size: 2.25em;
+      font-size: var(--lc-reading-h1-size, 2.25em);
       font-weight: 800;
     }
 
     & :where(h2):not(:where(.not-prose, .not-prose *)) {
-      font-size: 1.5em;
+      font-size: var(--lc-reading-h2-size, 1.5em);
       font-weight: 700;
     }
 
-    & :where(h3):not(:where(.not-prose, .not-prose *)) { font-size: 1.25em; }
+    & :where(h3):not(:where(.not-prose, .not-prose *)) { font-size: var(--lc-reading-h3-size, 1.25em); }
 
     /* The first block has no space above it. The elements named are the ones these rules give a top
        margin; a :first-child of any element would be tried on every element of the page. */
@@ -106,7 +111,7 @@
       margin-block: 0.5em;
       padding-inline-start: 0.375em;
 
-      &::marker { color: var(--muted-foreground); }
+      &::marker { color: var(--lc-reading-marker, var(--muted-foreground)); }
       & > p, & > ul, & > ol { margin-block-start: calc(var(--_lc-prose-flow) * 0.5); }
     }
 

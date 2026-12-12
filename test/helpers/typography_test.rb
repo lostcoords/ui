@@ -61,5 +61,19 @@ module Lostcoords::Ui
       assert_equal "#example-1", linked.at_css("a")["href"]
       assert_raises(ArgumentError) { view.lc_heading("Usage", anchor: true) }
     end
+
+    test "headings take a tone and a size from a breakpoint up" do
+      heading = fragment(view.lc_heading("+¥1,200", as: :span, tone: :success, size_from: { sm: :title, lg: "display" })).at_css("span")
+      assert_equal %w[lc-heading lc-heading--success lc-heading--sm-title lc-heading--lg-display], heading["class"].split
+      assert_equal "lc-heading", fragment(view.lc_heading("x", tone: :default)).at_css("h2")["class"]
+      assert_raises(ArgumentError) { view.lc_heading("x", tone: :neutral) }
+      assert_raises(ArgumentError) { view.lc_heading("x", size_from: { xl: :title }) }
+      assert_raises(ArgumentError) { view.lc_heading("x", size_from: { sm: :body }) }
+      assert_raises(ArgumentError) { view.lc_heading("x", size_from: :title) }
+    end
+
+    test "text on the primary fill has a tone" do
+      assert_equal %w[lc-text lc-text--on-primary], fragment(view.lc_text("Hi", tone: :on_primary)).at_css("p")["class"].split
+    end
   end
 end

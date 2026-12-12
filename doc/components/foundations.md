@@ -72,13 +72,15 @@ lc_section_header(as: :header, **attributes, &block)
 ## lc_heading
 
 ```ruby
-lc_heading(content = nil, level: 2, size: :heading, anchor: false, as: nil, **attributes, &block)
+lc_heading(content = nil, level: 2, size: :heading, size_from: nil, tone: :default, anchor: false, as: nil, **attributes, &block)
 ```
 
-- `anchor:` true links it to itself (it needs id:); an id links it to an element around it, such as its <section>
+- `anchor:` true links it to itself (it needs id:); an id links it to an element around it, such as its <section>, which a plain element takes as data-lc-anchor-target to keep sticky chrome off its top edge when the link scrolls to it
 - `as:` Sets text in a heading role without making it a heading, such as an amount in a row (:span)
 - `level:` (2, 1, 3, 4, 5, 6) Its place in the outline, 1 to 6
 - `size:` (:heading, :display, :title, :subheading) Its look, apart from its level
+- `size_from:` (HTML) A look from a breakpoint up, such as { sm: :title } for a heading that grows from sm; the keys are sm, md and lg
+- `tone:` (:default, :muted, :primary, :success, :warning, :destructive, :on_primary) Its colour role, as lc_text's tone:; default is the foreground
 
 ## lc_text
 
@@ -88,15 +90,17 @@ lc_text(content = nil, size: :body, tone: :default, as: :p, **attributes, &block
 
 - `as:` The element, such as :span inside a row
 - `size:` (:body, :small, :label, :caption, :eyebrow) Its type role
-- `tone:` (:default, :muted, :primary, :success, :warning, :destructive) Its colour role
+- `tone:` (:default, :muted, :primary, :success, :warning, :destructive, :on_primary) Its colour role. default is --lc-text-ink, which an app sets on the text or around it for an ink of its own, such as an unknown value's. on_primary is for text on the primary fill, a little softer than a heading. A <strong> in muted text keeps the full ink
 
 ## lc_prose
 
 ```ruby
-lc_prose(anchors: false, **attributes, &block)
+lc_prose(size: :body, tone: :muted, anchors: false, **attributes, &block)
 ```
 
 - `anchors:` Links every h2, h3 and h4 with an id to itself, as rendered Markdown's headings do
+- `size:` (:body, :large) Its text size: large for an answer or an introduction that reads bigger than a page's body; --lc-reading-size sets any other
+- `tone:` (:muted, :default) Its ink: muted, or default for the foreground, with the list markers following --lc-reading-marker
 
 ## Examples
 

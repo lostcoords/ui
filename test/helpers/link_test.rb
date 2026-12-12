@@ -24,5 +24,12 @@ module Lostcoords::Ui
       assert_equal %w[lc-link lc-link--stretch], link["class"].split
       assert_equal "Design system", link.text
     end
+
+    test "size: small sets a citation under body text" do
+      link = fragment(view.lc_link("Terms", "/terms", size: :small, tone: :muted)).at_css("a")
+      assert_equal %w[lc-link lc-link--muted lc-link--small], link["class"].split
+      assert_equal "lc-link", fragment(view.lc_link("Terms", "/terms", size: :default)).at_css("a")["class"]
+      assert_raises(ArgumentError) { view.lc_link("Terms", "/terms", size: :large) }
+    end
   end
 end

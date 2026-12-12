@@ -51,7 +51,9 @@ module Showcase
         Example.new(:motion_controls, "Hover and press", :panel),
         Example.new(:motion_feedback, "Motion feedback", :panel),
         Example.new(:layout_split, "Main column and aside", :bare),
-        Example.new(:layout_columns, "Balanced columns", :bare)
+        Example.new(:layout_columns, "Balanced columns", :bare),
+        Example.new(:typography_tones, "Tones, breakpoint sizes and anchor targets", :panel),
+        Example.new(:reading_large, "Large reading", :bare)
       ], %i[lc_stack lc_inline lc_container lc_split lc_columns lc_section lc_section_header lc_heading lc_text lc_prose]),
       Section.new(:button, "Button", "Actions, links and native Rails forms.", [
         Example.new(:button, "Default", :panel),

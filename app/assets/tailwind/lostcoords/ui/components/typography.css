@@ -18,9 +18,23 @@
   .lc-heading--title { @apply text-title; }
   .lc-heading--subheading { @apply text-subheading; }
 
+  /* size_from: { sm: :title } sets the role from sm up. */
+  .lc-heading--sm-heading { @variant sm { @apply text-heading; } }
+  .lc-heading--sm-display { @variant sm { @apply text-display; } }
+  .lc-heading--sm-title { @variant sm { @apply text-title; } }
+  .lc-heading--sm-subheading { @variant sm { @apply text-subheading; } }
+  .lc-heading--md-heading { @variant md { @apply text-heading; } }
+  .lc-heading--md-display { @variant md { @apply text-display; } }
+  .lc-heading--md-title { @variant md { @apply text-title; } }
+  .lc-heading--md-subheading { @variant md { @apply text-subheading; } }
+  .lc-heading--lg-heading { @variant lg { @apply text-heading; } }
+  .lc-heading--lg-display { @variant lg { @apply text-display; } }
+  .lc-heading--lg-title { @variant lg { @apply text-title; } }
+  .lc-heading--lg-subheading { @variant lg { @apply text-subheading; } }
+
   .lc-text {
     margin: 0;
-    color: var(--foreground);
+    color: var(--lc-text-ink, var(--foreground));
     overflow-wrap: anywhere;
 
     @apply text-body;
@@ -49,15 +63,23 @@
     }
   }
 
-  .lc-text--muted { color: var(--muted-foreground); }
-  .lc-text--primary { color: var(--primary); }
-  .lc-text--success { color: var(--success); }
-  .lc-text--warning { color: var(--warning); }
-  .lc-text--destructive { color: var(--destructive); }
+  /* The tones, for text and for headings. */
+  :is(.lc-text, .lc-heading) {
+    &.lc-text--muted, &.lc-heading--muted { color: var(--muted-foreground); }
+    &.lc-text--primary, &.lc-heading--primary { color: var(--primary); }
+    &.lc-text--success, &.lc-heading--success { color: var(--success); }
+    &.lc-text--warning, &.lc-heading--warning { color: var(--warning); }
+    &.lc-text--destructive, &.lc-heading--destructive { color: var(--destructive); }
+    &.lc-heading--on-primary { color: var(--primary-foreground); }
+    &.lc-text--on-primary { color: color-mix(in oklab, var(--primary-foreground) 85%, transparent); }
+  }
+
+  /* Emphasis in muted text reads at the full ink. */
+  .lc-text--muted strong, .lc-text--muted b { color: var(--foreground); }
 
   /* Headings and sections a link can point to. The page's scroll padding already clears sticky
      chrome (--lc-sticky-offset), so the target only keeps a gap below it. */
-  .lc-anchor-target {
+  .lc-anchor-target, [data-lc-anchor-target] {
     scroll-margin-block-start: var(--lc-anchor-gap, 1.5rem);
   }
 

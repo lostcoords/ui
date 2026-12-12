@@ -1,9 +1,11 @@
 module Lostcoords::Ui
   module Prose
     extend Component
-    component classes: %w[lc-prose], slots: %w[prose],
-      variables: %w[--lc-reading-flow --lc-reading-heading-leading --lc-reading-leading --lc-reading-measure --lc-reading-size]
+    component classes: %w[lc-prose lc-prose--default lc-prose--large], slots: %w[prose],
+      variables: %w[--lc-reading-flow --lc-reading-h1-size --lc-reading-h2-size --lc-reading-h3-size --lc-reading-heading-leading --lc-reading-leading --lc-reading-marker --lc-reading-measure --lc-reading-size]
     element :div
+    option :size, "Its text size: large for an answer or an introduction that reads bigger than a page's body; --lc-reading-size sets any other", %i[body large]
+    option :tone, "Its ink: muted, or default for the foreground, with the list markers following --lc-reading-marker", %i[muted default]
     flag :anchors, "Links every h2, h3 and h4 with an id to itself, as rendered Markdown's headings do"
   end
 
@@ -13,10 +15,10 @@ module Lostcoords::Ui
     # inside opts out, for an app control embedded in an article. Pass the same HTML to
     # lc_toc(headings:) for an "On this page" list.
     def lc_prose(**options, &block)
-      Prose.parse(options) => [ { anchors: }, attributes ]
+      Prose.parse(options) => [ { size:, tone:, anchors: }, attributes ]
       content = capture(&block) if block
       content = lc_anchor_headings(content) if anchors && content
-      tag.div(content, **lc_attributes({ class: "lc-prose", data: { slot: "prose" } }, attributes))
+      tag.div(content, **lc_attributes({ class: lc_class("lc-prose", (size unless size == :body), (tone unless tone == :muted)), data: { slot: "prose" } }, attributes))
     end
 
     private

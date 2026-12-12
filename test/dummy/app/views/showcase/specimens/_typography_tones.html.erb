@@ -1,0 +1,16 @@
+<div class="grid gap-5">
+  <%= lc_text tone: :muted do %>Settled by <strong>Aiko</strong>, who covered the taxi.<% end %>
+  <%= lc_heading "+¥1,200", as: :span, size: :subheading, tone: :success %>
+  <%# size_from: the role from a breakpoint up. %>
+  <%= lc_heading "A heading that grows", level: 3, size: :heading, size_from: { sm: :title } %>
+  <%# --lc-text-ink: the ink of a text of your own, such as an unknown answer. %>
+  <%= lc_text "Unknown", style: "--lc-text-ink: var(--warning)" %>
+  <div class="rounded-xl bg-primary p-4">
+    <%= lc_heading "Welcome back", level: 3, tone: :on_primary %>
+    <%= lc_text "Your trips are where you left them.", tone: :on_primary %>
+  </div>
+  <%# A plain section the heading's anchor points at takes data-lc-anchor-target. %>
+  <section id="kyoto-days" data-lc-anchor-target>
+    <%= lc_heading "Days in Kyoto", level: 3, size: :subheading, anchor: "kyoto-days" %>
+  </section>
+</div>

@@ -150,3 +150,59 @@ test.describe("foundations page", () => {
     })
   })
 })
+
+test.describe("type and text options", () => {
+  const tones = (page) =>
+    page.locator("[data-example-preview]").filter({ has: page.locator("#kyoto-days") })
+  const css = (locator, property) =>
+    locator.evaluate((element, name) => getComputedStyle(element)[name], property)
+
+  test("strong keeps the full ink in muted text, and --lc-text-ink sets a text's own", async ({
+    page,
+  }) => {
+    await visit(page, "components/foundations")
+    const stage = tones(page)
+    const foreground = await css(stage.locator("p", { hasText: "Unknown" }).first(), "color")
+    expect(await css(stage.locator("p strong").first(), "color")).not.toBe(
+      await css(stage.locator("p.lc-text--muted").first(), "color"),
+    )
+    expect(await css(stage.locator("p strong").first(), "color")).toBe(
+      await css(stage.locator("h3.lc-heading").first(), "color"),
+    )
+    expect(foreground).not.toBe(await css(stage.locator("p.lc-text--on-primary").first(), "color"))
+  })
+
+  test("size_from: grows a heading from sm up, and a tone colours it", async ({ page }) => {
+    await visit(page, "components/foundations")
+    const heading = tones(page).locator(".lc-heading--sm-title")
+    await page.setViewportSize({ width: 375, height: 800 })
+    expect(await css(heading, "fontSize")).toBe("20px")
+    await page.setViewportSize({ width: 1024, height: 800 })
+    expect(await css(heading, "fontSize")).toBe("30px")
+    expect(await css(tones(page).locator(".lc-heading--success"), "color")).not.toBe(
+      await css(heading, "color"),
+    )
+  })
+
+  test("data-lc-anchor-target keeps a gap above the section", async ({ page }) => {
+    await visit(page, "components/foundations")
+    expect(await css(tones(page).locator("#kyoto-days"), "scrollMarginBlockStart")).toBe("24px")
+  })
+
+  test("a small link and a large prose with its own heading and marker variables", async ({
+    page,
+  }) => {
+    await visit(page, "components/link")
+    const small = page.locator(".lc-link--small").first()
+    expect(await css(small, "fontSize")).toBe("14px")
+    await visit(page, "components/foundations")
+    const prose = page.locator(".lc-prose--large")
+    expect(await css(prose, "fontSize")).toBe("18px")
+    expect(await css(prose.locator("h2"), "fontSize")).toBe("22.5px")
+    const marker = await prose
+      .locator("li")
+      .first()
+      .evaluate((li) => getComputedStyle(li, "::marker").color)
+    expect(marker).not.toBe(await css(prose, "color"))
+  })
+})

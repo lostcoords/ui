@@ -40,5 +40,11 @@ module Lostcoords::Ui
       assert_not_includes prose["class"], "--lc-reading-size"
       assert_not_includes prose["class"], "--lc-reading-leading"
     end
+
+    test "size and tone are options" do
+      assert_equal %w[lc-prose lc-prose--large lc-prose--default], fragment(view.lc_prose(size: :large, tone: :default) { "x" }).at_css("div")["class"].split
+      assert_equal "lc-prose", fragment(view.lc_prose(size: :body, tone: :muted) { "x" }).at_css("div")["class"]
+      assert_raises(ArgumentError) { view.lc_prose(size: :huge) { "x" } }
+    end
   end
 end

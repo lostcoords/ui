@@ -20,6 +20,7 @@
   }
 
   .lc-link--primary { color: var(--primary); }
+  .lc-link--small { @apply text-small; }
 
   /* The link covers the surface it sits in, which is its target. */
   .lc-link--stretch {
