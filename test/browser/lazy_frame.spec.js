@@ -909,7 +909,8 @@ test.describe("polling", () => {
     // A visit takes the frame away while it is loading.
     await page.evaluate(() => window.Turbo.visit("/components/button"))
     await page.waitForURL(/\/components\/button$/)
-    expect(await aborted).toMatch(/ABORTED/i)
+    // Chromium and Firefox name an aborted request ABORTED, WebKit "cancelled".
+    expect(await aborted).toMatch(/ABORTED|cancelled/i)
   })
 
   test("Typing in a field inside it holds it until focus leaves", async ({ page }) => {

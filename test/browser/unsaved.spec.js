@@ -226,7 +226,11 @@ const attach = (form) =>
     buffer: Buffer.from("photo"),
   })
 
-test("A file the form sent counts as saved: its redirect doesn't ask", async ({ page }) => {
+test("A file the form sent counts as saved: its redirect doesn't ask", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "Playwright's WebKit can't fulfill a redirect status")
   await page.route("**/projects", (route) =>
     route.fulfill({ status: 303, headers: { location: "/theming" } }),
   )

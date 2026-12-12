@@ -564,7 +564,8 @@ test.describe("a stacked toast region", () => {
     await page.mouse.move(2, 2)
     await expect(region(page)).toHaveAttribute("data-lc-toast-count", "2")
     await expect(toasts(page).nth(1)).toContainText("Upload failed.")
-    await expect(toasts(page).nth(1)).toHaveCSS("scale", "1")
+    // Full size: "1" in the deck, "none" when the pointer left over it after the click fans it out.
+    await expect(toasts(page).nth(1)).toHaveCSS("scale", /^(1|none)$/)
   })
 
   test("the live regions announce each toast as it appears", async ({ page }) => {
