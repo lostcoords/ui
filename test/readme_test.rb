@@ -13,6 +13,14 @@ class ReadmeTest < ActiveSupport::TestCase
     end
   end
 
+  test "the README's component table lists every helper under the page that documents it" do
+    section = README[/^## Components\n(.*?)^## /m, 1]
+    assert section, "the README has a Components section"
+    listed = section.scan(%r{\[[^\]]+\]\(https://ui\.lostcoords\.com/components/(\w+)\): ((?:`lc_\w+`(?:, )?)+)})
+      .to_h { |id, helpers| [ id.to_sym, helpers.scan(/lc_\w+/).map(&:to_sym) ] }
+    assert_equal Showcase.sections.to_h { [ it.id, it.components ] }, listed
+  end
+
   test "the README install line names the current minor version" do
     line = README[/^gem "lostcoords-ui", "(~> [\d.]+)"$/, 1]
     assert line, "the README's Install section has a gem line with a ~> constraint"
