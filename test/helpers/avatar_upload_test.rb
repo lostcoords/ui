@@ -56,7 +56,7 @@ module Lostcoords::Ui
 
     test "form.avatar_upload names the input and the remove checkbox after the model, and passes input options on" do
       html = fragment(view.lc_form_with(model: DocsProject.invalid_example, url: "/x") do |f|
-        f.avatar_upload(:name, person: "Design system", remove: :email, accept: "image/png", data: { testid: "photo" })
+        f.avatar_upload(:name, person: "Design system", remove: :email, accept: "image/png", input_attributes: { data: { testid: "photo" } })
       end)
       input = html.at_css("input[type=file]")
 
@@ -138,6 +138,23 @@ module Lostcoords::Ui
       assert_equal [ nil, nil, nil ], [ input["trigger"], input["color"], input["rotate"] ]
       assert html.at_css("label[data-slot=avatar-upload-icon]")
       assert_equal "Own", html.at_css("[data-slot=avatar]")["aria-label"]
+    end
+
+    test "form.avatar_upload makes the form multipart and places class: and attributes on its root" do
+      builder = nil
+      html = fragment(view.lc_form_with(model: DocsProject.invalid_example, url: "/x") do |f|
+        builder = f
+        f.avatar_upload(:name, class: "self-center", data: { track: "a" }, input_attributes: { data: { probe: "b" } })
+      end)
+      root = html.at_css("[data-slot=avatar-upload]")
+      input = html.at_css("input[type=file]")
+
+      assert builder.multipart?
+      assert_includes root["class"], "self-center"
+      assert_equal "a", root["data-track"]
+      assert_nil input["class"].to_s[/self-center/]
+      assert_nil input["data-track"]
+      assert_equal "b", input["data-probe"]
     end
 
     Attachment = Struct.new(:key, :saved) do
