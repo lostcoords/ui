@@ -19,6 +19,13 @@ found. A breaking release: each renamed option raises with its replacement.
   `lc-copy--narrow` → `lc-copy--icon-until-sm`.
 - A test that counts headings around `lc_search`: group and history titles are a `<p>` in a
   `div role=group`, not an `<h2>` (sagyocafe's `dialog#map-search` heading skip can go).
+- A listener of `lc-request:failed` that assumes `kind` is `"server"`, `"network"` or `"throttled"`
+  → also expect `"page"` (a frame answered without the frame, now announced before its visit;
+  `preventDefault()` keeps the visit). No hits in sagyocafe, wariwari or shirabe's own code.
+- sagyocafe's `map_transition.js` and its `data-map-transition` rules in `motion.css` →
+  `data-lc-transition-live` on the map (with its id and `data-turbo-permanent`).
+- Shirabe's `theme`, `poll` and `in_view` controllers → `lc_theme_switcher persist_url:`,
+  `data-lc-poll` with `data-lc-poll-visit`, and `data-lc-in-view-motion`.
 
 ### Changes
 
@@ -40,6 +47,18 @@ found. A breaking release: each renamed option raises with its replacement.
 - `lc_tabs tab_param:` keeps the open tab in a query parameter.
 - `lc_toc orientation: :horizontal`, a row of section tabs; `root:` accepts a clipping box (a snap
   sheet's body); no focus ring after a tap; `toc.link` takes a block.
+- `lc_theme_switcher persist_url:` sends each pick as a PATCH of `theme=<choice>`; `data-lc-theme-color-source`
+  on a hero makes the theme-color follow its background.
+- `data-lc-poll` aborts a reload in flight when its marker leaves the page; `data-lc-poll-visit` visits
+  any answer without the frame.
+- `data-lc-in-view-motion` leaves an element unwatched under reduced motion, the device's or `html[data-motion]`.
+- `lc-request:failed` with `kind: "page"` before a frame-missing visit; `showRevertedToast()` is published
+  from `helpers/requests`.
+- `data-lc-transition-live` keeps a permanent element (a map) live and clickable through a view transition.
+- Lazy frames still waiting are skipped by the browser while off screen (`content-visibility`): 75% less
+  restyling on 60 frames.
+- Chrome on iOS is judged by its iOS version against Safari's floor in `allow_browser`.
+- The Requests guide says Save once compares form fields; a `lc-copy:before-share` download example.
 
 ## 0.24.0
 
