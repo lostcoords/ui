@@ -230,18 +230,22 @@ test.describe("sizing tokens", () => {
     expect(await measure(page, "var(--spacing-icon-lg)", "width")).toBe("20px")
   })
 
-  test("section spacing grows from 32px to 48px; the group and page steps sit around it", async ({
+  test("section spacing grows from 32px to 48px; the group and region steps sit around it", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 800 })
     await visit(page, "components/foundations")
     const phone = await Promise.all(
-      ["group", "section", "page"].map((step) => measure(page, `var(--spacing-${step})`, "width")),
+      ["group", "section", "region"].map((step) =>
+        measure(page, `var(--spacing-${step})`, "width"),
+      ),
     )
     expect(phone).toEqual(["24px", "32px", "64px"])
     await page.setViewportSize({ width: 1440, height: 800 })
     const desktop = await Promise.all(
-      ["group", "section", "page"].map((step) => measure(page, `var(--spacing-${step})`, "width")),
+      ["group", "section", "region"].map((step) =>
+        measure(page, `var(--spacing-${step})`, "width"),
+      ),
     )
     expect(desktop).toEqual(["24px", "48px", "96px"])
   })
