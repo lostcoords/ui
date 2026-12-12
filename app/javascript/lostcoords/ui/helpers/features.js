@@ -49,6 +49,7 @@ export const FEATURES = [
   { "selector": "dialog[data-lc-sheet-open-value]", "module": "lostcoords/ui/helpers/modal_frame" },
   { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["turbo:before-fetch-request", "click"] },
   { "selector": "[data-lc-lazy-controller]", "module": "lostcoords/ui/helpers/lazy_controllers", "start": "delegateLazyControllers", "hold": ["click", "change", "keydown"] },
+  { "selector": "template[data-lc-toast-hold]", "module": "lostcoords/ui/helpers/toast_hold", "start": "delegateToastHolds" },
   { "selector": "[data-lc-menu], [data-lc-popover]", "module": "lostcoords/ui/helpers/panels", "start": "delegatePanels", "hold": ["click"] }
 ]
 

@@ -209,6 +209,9 @@ found. A breaking release: each renamed option raises with its replacement.
   reset and an animated `max-height`.
 - `assert_lc_views` finds a row marked `data-motion` with no `id` (`morph_without_id`).
 - The AGENTS block and the README have rule 11, "Keep motion to the guide", and the check.
+- `lc_toast after_refresh: true` holds the toast in a template until the page refresh the same
+  response asks for renders (or 2 seconds), so it lands with the change it names, and keeps it
+  through the morph.
 
 ## 0.24.0
 

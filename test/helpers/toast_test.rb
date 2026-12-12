@@ -144,5 +144,16 @@ module Lostcoords::Ui
       assert_equal 2, toasts.css("[data-slot=alert-icon]").size, "the icons aren't repeated for each kind"
       assert_nil fragment(view.lc_toast_region).at_css("template"), "a region reports requests only when asked"
     end
+
+    test "after_refresh holds the toast in a template, permanent under an id, for the page refresh it waits for" do
+      html = render('<%= lc_toast "Saved", after_refresh: true %>')
+      template = html.at_css("template[data-lc-toast-hold]")
+      toast = Nokogiri::HTML.fragment(template.inner_html).at_css("[data-slot=toast]")
+      assert_match(/\Alc-toast-\w{8}\z/, toast["id"])
+      assert_equal "true", toast["data-turbo-permanent"]
+
+      assert_equal "mine", Nokogiri::HTML.fragment(Nokogiri::HTML.fragment(view.lc_toast("Saved", after_refresh: true, id: "mine")).at_css("template").inner_html).at_css("[data-slot=toast]")["id"]
+      assert_nil fragment(view.lc_toast("Saved")).at_css("template, [data-turbo-permanent]")
+    end
   end
 end

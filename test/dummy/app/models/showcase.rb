@@ -306,6 +306,7 @@ module Showcase
         Example.new(:toast_region, "Over dialogs and sticky headers", :panel),
         Example.new(:toast_region_placement, "Centred, at the top on phones", :panel),
         Example.new(:toast_undo, "Undo", :panel),
+        Example.new(:toast_after_refresh, "Held until the page refreshes", :panel),
         Example.new(:toast_announce, "Read out a stream update", :panel),
         Example.new(:toast_requests, "Failed requests and offline", :panel),
         Example.new(:toast_region_variant, "Inverted, smoked glass", :panel),

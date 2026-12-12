@@ -7,9 +7,10 @@ Online: https://ui.lostcoords.com/components/toast
 ## lc_toast
 
 ```ruby
-lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: nil, undo_method: :post, undo_params: nil, **attributes, &block)
+lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: nil, after_refresh: false, undo_method: :post, undo_params: nil, **attributes, &block)
 ```
 
+- `after_refresh:` Holds the toast in a template until the page refresh the same response asks for renders (or 2 seconds, if none comes), so it lands with the change it names; it keeps its place through that refresh's morph. Give it an id: to choose the one it is kept by
 - `dismissible:` Adds a close button, which a toast that stays always has
 - `timeout:` Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive
 - `tone:` (:default, :primary, :success, :warning, :destructive) Its colour role and icon, as on lc_alert; success for an action that went through

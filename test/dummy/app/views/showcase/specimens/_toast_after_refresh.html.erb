@@ -1,0 +1,4 @@
+<%# after_refresh: true, for a response that shows a toast and then refreshes the page (turbo_stream.refresh). The toast waits in a template and shows as the refresh renders, so it lands with the change it names; if no refresh comes it shows after 2 seconds. The button stands in for the response's stream. %>
+<%= lc_toast_region id: "EXAMPLE_ID-toasts" %>
+<template id="EXAMPLE_ID-toast"><%= lc_toast "Expense added.", tone: :success, after_refresh: true, timeout: 0 %></template>
+<%= lc_button "Save expense", data: { controller: "toast-demo", action: "toast-demo#show", toast_demo_template_value: "EXAMPLE_ID-toast", toast_demo_region_value: "EXAMPLE_ID-toasts" } %>

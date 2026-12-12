@@ -609,3 +609,27 @@ test.describe("the inverted toast region", () => {
     await expect(toast).toHaveCSS("border-top-left-radius", "14px")
   })
 })
+
+// after_refresh: the toast waits in a template until a render starts, or two seconds pass.
+test.describe("a toast held for its refresh", () => {
+  const toasts = (page) => page.locator("#example-4-toasts [data-slot=toast]")
+  const held = (page) => page.locator("#example-4-toasts template[data-lc-toast-hold]")
+
+  test("is released by the next render, and kept through it", async ({ page }) => {
+    await visit(page, "components/toast")
+    await page.getByRole("button", { name: "Save expense" }).click()
+    await expect(held(page)).toHaveCount(1)
+    await expect(toasts(page)).toHaveCount(0)
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent("turbo:before-render")))
+    await expect(held(page)).toHaveCount(0)
+    await expect(toasts(page)).toHaveCount(1)
+    await expect(toasts(page)).toHaveAttribute("data-turbo-permanent", "true")
+  })
+
+  test("shows after two seconds when no refresh comes", async ({ page }) => {
+    await visit(page, "components/toast")
+    await page.getByRole("button", { name: "Save expense" }).click()
+    await expect(toasts(page)).toHaveCount(0)
+    await expect(toasts(page)).toHaveCount(1, { timeout: 4000 })
+  })
+})

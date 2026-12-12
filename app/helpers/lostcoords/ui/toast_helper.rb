@@ -5,7 +5,7 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-toast lc-toast--destructive lc-toast--primary lc-toast--success lc-toast--warning],
       slots: %w[toast toast-action toast-close toast-message toast-undo], controllers: %w[lc-toast],
-      attributes: %w[data-lc-toast-announced data-lc-toast-hint data-lc-toast-remaining]
+      attributes: %w[data-lc-toast-announced data-lc-toast-hint data-lc-toast-hold data-lc-toast-remaining]
     element :div
     argument :message, "What it says; or pass a block"
     # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
@@ -14,6 +14,7 @@ module Lostcoords::Ui
     option :timeout, "Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive"
     option :dismissible, "Adds a close button, which a toast that stays always has"
     option :undo, "A path that reverses the action: an Undo button after the message submits to it through Turbo. The toast stays 10 seconds and closes only by its buttons"
+    flag :after_refresh, "Holds the toast in a template until the page refresh the same response asks for renders (or 2 seconds, if none comes), so it lands with the change it names; it keeps its place through that refresh's morph. Give it an id: to choose the one it is kept by"
     option :undo_method, "The HTTP method of the undo request", %i[post patch put delete]
     option :undo_params, "Parameters the undo request sends, as button_to's params: (a list becomes name[] fields, such as ids: [3, 4])"
     aria "aria-live", "Its text is read out through the region's live regions as it appears: politely, or assertively for a destructive toast. Its clock stops while it has focus"
@@ -46,8 +47,13 @@ module Lostcoords::Ui
     # message, and whatever else the block renders is the message. `undo: path` puts an Undo
     # button there instead, which posts to path through Turbo (undo_method: picks another verb,
     # undo_params: what it sends, such as the ids of a bulk action).
+    #
+    # after_refresh: true is for a response that shows the toast and then refreshes the page (a modal's
+    # save: close the modal, toast, refresh): the toast waits in a <template> and shows as the
+    # refresh renders, so it lands with the change it names. A stream helper would only wrap this
+    # same toast, and the toast's own options (tone, undo) belong to lc_toast, so it is an option.
     def lc_toast(message = nil, **options, &block)
-      Toast.parse(options) => [ { tone:, timeout:, dismissible:, undo:, undo_method:, undo_params: }, attributes ]
+      Toast.parse(options) => [ { tone:, timeout:, dismissible:, undo:, undo_method:, undo_params:, after_refresh: }, attributes ]
       raise ArgumentError, "timeout must be a nonnegative integer" unless timeout.nil? || (timeout.is_a?(Integer) && timeout >= 0)
 
       parts = Parts::Toast.new(self)
@@ -74,9 +80,13 @@ module Lostcoords::Ui
       close = lc_icon_button(lc_t("lostcoords.ui.toast.dismiss"), icon: "x-mark", size: :sm, data: { slot: "toast-close", action: ("lc-toast#dismiss" if undo) }) if dismissible
       undo_button = lc_button_to(lc_t("lostcoords.ui.toast.undo"), undo, method: undo_method, params: undo_params, variant: :secondary, size: :sm, form_attributes: { data: { slot: "toast-undo" } }) if undo
       action = undo_button ? tag.span(undo_button, data: { slot: "toast-action" }) : parts.rendered_action
-      tag.div(**lc_attributes({ class: [ lc_class("lc-toast", tone), lc_glass_classes(nil) ], data: data }, attributes)) do
+      # A held toast is permanent under an id, which is how a morph that does not render it leaves it showing.
+      defaults = { class: [ lc_class("lc-toast", tone), lc_glass_classes(nil) ], data: data }
+      defaults = { **defaults, id: "lc-toast-#{SecureRandom.alphanumeric(8)}", data: { **data, turbo_permanent: true } } if after_refresh
+      toast = tag.div(**lc_attributes(defaults, attributes)) do
         safe_join([ lc_alert_icon(tone), tag.span(message, data: { slot: "toast-message" }), action, close ].compact)
       end
+      after_refresh ? tag.template(toast, data: { lc_toast_hold: "" }) : toast
     end
 
     # The fixed edge that holds toasts. Render it once in the layout and append toasts to it; it
