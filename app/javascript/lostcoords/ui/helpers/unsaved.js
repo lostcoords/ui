@@ -13,7 +13,7 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // - A dirty data-lc-warn-unsaved form asks before the page goes: the browser's own question before
 //   it unloads, lc_confirm_dialog with the form's question before a Turbo visit, Back and Forward
 //   among them. In a dialog, it asks lc_confirm_dialog's data-lc-warn-unsaved-discard question
-//   before the dialog closes, by any way (lc-sheet:beforeclose); Discard puts the form back as it
+//   before the dialog closes, by any way (lc-sheet:before-close); Discard puts the form back as it
 //   was and closes it. It stops asking while it submits, and for good once Turbo says it saved. A
 //   GET submit saves nothing.
 // - A data-lc-draft form keeps its changed values in the tab's sessionStorage, keyed by the page's
@@ -89,7 +89,7 @@ export function guardUnsaved() {
     window.removeEventListener("popstate", onPopState, false)
     window.addEventListener("popstate", onPopState, false)
   }
-  document.addEventListener("lc-sheet:beforeclose", beforeClose)
+  document.addEventListener("lc-sheet:before-close", beforeClose)
   // A method="dialog" form's own submit is what it does with its values, not a discard; a submit
   // button with formmethod="dialog" is a Cancel.
   document.addEventListener(

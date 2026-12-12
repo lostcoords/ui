@@ -32,7 +32,7 @@ export default class extends Controller {
       for (const politeness of ["polite", "assertive"]) liveNode(politeness)
       if (this.hasToasts) this.raise()
     }
-    document.addEventListener("lc:modalchange", this.raiseAgain)
+    document.addEventListener("lc:modal-change", this.raiseAgain)
     // A morph (a refresh after a redirect to the same page) would match a toast that is fading out
     // to the page's new one, alike and without an id, and the new one would leave with it. The
     // morph reaches the region before its toasts, so those leaving go at once.
@@ -54,7 +54,7 @@ export default class extends Controller {
   // the region back in the page.
   disconnect() {
     this.observer?.disconnect()
-    document.removeEventListener("lc:modalchange", this.raiseAgain)
+    document.removeEventListener("lc:modal-change", this.raiseAgain)
     this.element.removeEventListener("turbo:before-morph-element", this.dropLeaving)
     hidePopover(this.element)
     if (!this.element.isConnected) this.goHome()

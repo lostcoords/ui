@@ -53,7 +53,7 @@ module Lostcoords::Ui
         --lc-hairline --lc-hairline-color --lc-motion-control --lc-motion-feedback --lc-motion-quick --lc-press-scale --lc-row-hover-bg --lc-scrim --lc-scrim-sheet --lc-scrim-soft --lc-scrim-veil
         --lc-shadow --lc-shadow-lg --lc-shadow-sheet --lc-shadow-sm --lc-surface --lc-tile-bg],
       attributes: %w[data-lc-anchor-clip-host data-lc-anchor-clipped data-lc-focus-quiet data-lc-idempotency data-lc-keyboard-open data-lc-page-scrolls data-lc-pending data-lc-scroll-lock data-lc-top-layer-floor],
-      controllers: %w[lc-selection], events: %w[lc-selection:change lc:modalchange]
+      controllers: %w[lc-selection], events: %w[lc-selection:change lc:modal-change]
     argument :classes, "Class lists to merge, later ones winning"
   end
 

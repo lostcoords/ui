@@ -39,7 +39,7 @@ export function registerDismissable({
     element.addEventListener("cancel", entry.cancel)
     // A panel tied to its trigger in CSS scrolls with the page (data-lc-page-scrolls).
     entry.releaseScroll = element.hasAttribute("data-lc-page-scrolls") ? () => {} : holdScroll()
-    document.dispatchEvent(new CustomEvent("lc:modalchange"))
+    document.dispatchEvent(new CustomEvent("lc:modal-change"))
   } else if ("CloseWatcher" in window) {
     // A manual popover gets no close watcher of its own, so Back would leave the page.
     try {
@@ -64,7 +64,7 @@ function unregister(entry) {
 
   entry.element.removeEventListener("cancel", entry.cancel)
   entry.releaseScroll()
-  document.dispatchEvent(new CustomEvent("lc:modalchange"))
+  document.dispatchEvent(new CustomEvent("lc:modal-change"))
 }
 
 // An overlay playing its exit where the browser can't transition one that has closed (Safari,

@@ -51,7 +51,7 @@ export function startPolling() {
     "turbo:frame-load",
     "turbo:morph",
     "visibilitychange",
-    "lc:modalchange",
+    "lc:modal-change",
   ])
     document.addEventListener(type, soon)
   addEventListener("online", soon)
