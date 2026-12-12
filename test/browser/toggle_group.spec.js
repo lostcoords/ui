@@ -161,3 +161,21 @@ test.describe("a grid of choices", () => {
     await expect.poll(async () => new Set(await tops(page)).size).toBe(1)
   })
 })
+
+test.describe("a pills group that scrolls only while narrow", () => {
+  const group = (page) => page.locator("#split-between")
+
+  // The fade is a mask, which clips painting to the group's box: a wrapped pill's outside focus
+  // ring would lose its edges. So the mask is on only in the scrolling state.
+  test("masks only while it scrolls, so a wrapped pill's ring is whole", async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 })
+    await visit(page, "components/toggle_group")
+    const mask = () => group(page).evaluate((node) => getComputedStyle(node).maskImage)
+    expect(await mask()).toBe("none")
+    expect(await group(page).evaluate((node) => getComputedStyle(node).overflowX)).toBe("visible")
+
+    await page.setViewportSize({ width: 390, height: 900 })
+    await expect.poll(mask).not.toBe("none")
+    expect(await group(page).evaluate((node) => getComputedStyle(node).overflowX)).toBe("auto")
+  })
+})

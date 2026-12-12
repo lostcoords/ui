@@ -10,4 +10,12 @@
       <%= lc_toggle_group_item name, value: name.downcase %>
     <% end %>
   <% end %>
+  <%# scroll: :narrow answers its nearest container, so the group sits in one. %>
+  <div class="@container">
+    <%= lc_toggle_group label: "Split between", name: "split", value: "evenly", variant: :pills, scroll: :narrow, id: "split-between" do %>
+      <% %w[Evenly By\ share By\ amount Percentages Exact\ shares].each do |name| %>
+        <%= lc_toggle_group_item name, value: name.parameterize %>
+      <% end %>
+    <% end %>
+  </div>
 <% end %>

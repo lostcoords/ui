@@ -236,12 +236,9 @@
     @variant motion-safe { scroll-behavior: smooth; }
   }
 
-  /* The same, only while the nearest container is narrow; above that the pills wrap. */
+  /* The same, only while the nearest container is narrow; above that the pills wrap, and the fade's
+     mask stays off so it can't clip a wrapped pill's focus ring. */
   .lc-toggle-group--pills.lc-toggle-group--scroll-narrow {
-    @apply lc-scroll-fade-x;
-
-    @variant motion-safe { scroll-behavior: smooth; }
-
     /* exception: wrapping pills are the group; only a narrow container scrolls them. */
     @variant @max-md {
       flex-wrap: nowrap;
@@ -253,9 +250,11 @@
 
       &::-webkit-scrollbar { display: none; }
 
-      @apply lc-target-room;
+      @apply lc-scroll-fade-x lc-target-room;
 
       & > :where([data-slot]) { flex-shrink: 0; }
+
+      @variant motion-safe { scroll-behavior: smooth; }
     }
   }
 }
