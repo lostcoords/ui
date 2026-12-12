@@ -155,6 +155,25 @@ test("a layout the kit forces is the kit's, within a budget that allows it", asy
   )
 })
 
+test("a click on a nav list's link reads no layout where the indicator's transition slides it", async ({
+  page,
+}) => {
+  await visit(page, "components/nav_list")
+  const link = page.locator(
+    'main nav.lc-nav-list--horizontal.lc-nav-list--fill:not(.lc-nav-list--dock) a[href="#activity"]',
+  )
+  await settled(page)
+  await assertWork(
+    page,
+    async () => {
+      await link.click()
+      await expect(link).toHaveAttribute("aria-current", "page")
+      await settled(page)
+    },
+    { restyled: 100 },
+  )
+})
+
 // The Ruby variant, on the same pages, in a playwright-ruby-client Chromium of its own.
 test("the Capybara variant gives the same answers", async ({ baseURL }) => {
   test.slow()

@@ -14,6 +14,9 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // there. The render's start notes where each list's indicator stood, and the new list's indicator
 // starts there and slides to its link by the same transition. Content swaps at once either way.
 const CARRY_FOR = 1000
+// Firefox moves an anchor() inset at once, without its transition, so a click there slides the
+// indicator by hand. Elsewhere the transition is the slide, and a click reads no layout to know it.
+const MOVES_AT_ONCE = CSS.supports("-moz-appearance", "none")
 let carried = { at: 0, boxes: new Map() }
 
 // The indicator's box in its list, as insets from the list's padding box.
@@ -85,14 +88,14 @@ export default class extends Controller {
   }
 
   mark(current, { slide = false } = {}) {
-    const indicator = slide && this.indicator
+    const indicator = slide && MOVES_AT_ONCE && this.indicator
     const from = indicator?.offsetParent && insetsOf(this.element, indicator)
     for (const link of this.linkTargets) {
       if (link === current) link.setAttribute("aria-current", "page")
       else link.removeAttribute("aria-current")
     }
     this.markList(true)
-    // Firefox moves an anchored inset at once, without its transition: slide it here instead.
+    // The indicator's own transition didn't start: slide it here instead.
     if (from && !indicator.getAnimations().some((animation) => animation instanceof CSSTransition))
       this.slideIndicator(indicator, from)
   }
