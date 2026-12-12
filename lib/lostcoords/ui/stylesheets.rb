@@ -101,7 +101,7 @@ module Lostcoords::Ui
     # Writes ENTRY under root: the stylesheets the components need, as imports of the kit's files.
     def write(root, components)
       path = Pathname(root).join(ENTRY)
-      imports = files(components).map { |file| %(@import "#{ROOT.join("lostcoords/ui/#{file}.css")}";) }
+      imports = files(components).map { |file| %(@import "#{Ejected.stylesheet(root, file) || ROOT.join("lostcoords/ui/#{file}.css")}";) }
       path.dirname.mkpath
       path.write(<<~CSS)
         /* Written by lostcoords-ui before every Tailwind build from config.lostcoords_ui.components; do not edit. */
@@ -109,6 +109,9 @@ module Lostcoords::Ui
       CSS
       path
     end
+
+    # The component stylesheets that style a component's own classes and slots.
+    def owned_by(component) = styled_by(surface(component)) - core
 
     # The stylesheets that style any of names: lc-* classes, and data-slot values as "slot:name".
     def styled_by(names)

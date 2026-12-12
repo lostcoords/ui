@@ -55,7 +55,10 @@ module Lostcoords::Ui
     end
 
     initializer "lostcoords.ui.helpers" do
-      ActiveSupport.on_load(:action_view) { include Lostcoords::Ui::Helpers }
+      ActiveSupport.on_load(:action_view) do
+        include Lostcoords::Ui::Helpers
+        Lostcoords::Ui::Ejected.include_helpers(self)
+      end
     end
 
     # turbo_stream.lc_announce, where the app has turbo-rails.
