@@ -74,6 +74,11 @@ module Lostcoords::Ui
 
     def self.all = @all ||= []
 
+    # The kit's component of that name, such as "badge".
+    def self.named(name)
+      all.find { it.name.start_with?("Lostcoords::Ui::") && !it.name.start_with?("Lostcoords::Ui::Ejected::") && it.name.demodulize.underscore == name.to_s } or raise(ArgumentError, "No component #{name}")
+    end
+
     def self.extended(component)
       all << component
       component.reset

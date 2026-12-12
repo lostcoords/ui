@@ -1,0 +1,7 @@
+# choice_group: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: choice_group
+cases:
+- name: default
+  content: Sample
+  props:
+    legend: Sample

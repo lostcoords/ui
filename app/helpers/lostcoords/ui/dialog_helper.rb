@@ -3,46 +3,7 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Dialog
     extend Component
-    component classes: %w[lc-dialog lc-dialog--anchored lc-dialog--context lc-dialog--lg lc-dialog--md lc-dialog--sm lc-dialog--xl],
-      slots: %w[dialog dialog-body dialog-close dialog-content dialog-description dialog-dismiss dialog-footer dialog-header dialog-title dialog-trigger],
-      variables: %w[--lc-dialog-body-padding --lc-dialog-origin --lc-dialog-title-font --lc-dialog-title-size --lc-dialog-width],
-      attributes: %w[data-lc-dialog data-lc-dialog-close data-lc-dialog-context data-lc-dialog-open data-lc-dialog-src]
-    event "lc-dialog:close", "The dialog has closed"
-    event "lc-dialog:open", "The dialog has opened"
-    element :dialog
-    argument :label, "The button's text; \"Cancel\" by default", only: :close
-    argument :attributes, "lc_button's options; the variant is secondary unless given", only: :close
-    option :id, "The dialog's id", required: true
-    option :title, "The heading that names it", required: true
-    option :description, "A line under the title that describes it"
-    option :label, "Names the trigger; needed unless trigger: false or a trigger part renders your own"
-    option :trigger, "button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the dialog alone. " \
-      "Any element with data-lc-dialog-open=\"<id>\" opens it too, and openDialog does", [ :button, :icon, false, ActiveSupport::SafeBuffer ]
-    option :trigger_variant, Panel::TRIGGER_VARIANT_DOC, Button.values(:variant), default: nil
-    option :trigger_size, "The trigger's size", Button.values(:size), default: :md
-    option :icon, "The trigger's Heroicon: the icon trigger's glyph, or beside the button trigger's label"
-    option :variant, "context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does", %i[modal context]
-    flag :anchored, "Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does"
-    option :size, "Its width from sm up; below sm every dialog is a sheet as wide as the screen. A modal is md by default", %i[sm md lg xl], default: nil
-    option :detents, "As on lc_sheet", [ :fit, :large, %i[medium large] ]
-    flag :open, "Opens it as it arrives: a dialog in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of (lc_modal_frame). Pair it with trigger: false"
-    option :edge, "A drawer at every width, against the screen's start or end edge: a menu or a filter panel. sm wide unless size: says", %i[start end], default: nil
-    option :page_url, "With open:, the address the page takes on a visit of its own, as on lc_sheet", default: nil
-    flag :keep_in_frame, "With open:, closing leaves it where it arrived, as on lc_sheet"
-    option :close_label, "Names the ✕", default: nil
-    option :side, "The edge of the control that opened a context or anchored dialog that it opens from, as on lc_popover: bottom opens it below, top above, and it flips where there is no room. Without side: and align: it grows upward from the control's bottom end corner", %i[bottom top], default: nil
-    option :align, "How a context or anchored dialog lines up along that edge, as on lc_popover; start and end follow the writing direction", %i[end start center], default: nil
-    option :title_align, "center puts the title and description in the middle of the header from sm up, the ✕ kept in the corner; phones centre them already", %i[start center], default: :start
-    option :trigger_attributes, "Attributes for the default trigger", default: {}
-    removed :kind, "use variant:", "0.24.0"
-    removed :close_action, "its close buttons carry data-lc-dialog-close, which asks the dialog to close as Escape does; " \
-      "to decide what a close does, pass close: to openDialog or registerDialog", "0.24.0"
-    removed :wrapper_attributes, "the trigger and the dialog render side by side, with no host around them", "0.24.0"
     CONFIRM_ID = "lc-confirm"
-    pattern "dialog-modal", "Dialog (modal)"
-    key "Escape", "Closes it and puts focus back on what opened it"
-    aria "<dialog>", "Opened with showModal(), so the page behind it is inert; named by its title and described by description:"
-    aria "aria-haspopup", "dialog, on its trigger, with aria-controls naming it"
   end
 
   module ConfirmDialog

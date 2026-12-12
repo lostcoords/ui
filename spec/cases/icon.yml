@@ -1,0 +1,27 @@
+# icon: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: icon
+cases:
+- name: default
+  args:
+  - plus
+- name: variant-outline-label-sample
+  args:
+  - plus
+  props:
+    variant: outline
+    label: Sample
+- name: variant-solid
+  args:
+  - plus
+  props:
+    variant: solid
+- name: variant-mini
+  args:
+  - plus
+  props:
+    variant: mini
+- name: variant-micro
+  args:
+  - plus
+  props:
+    variant: micro

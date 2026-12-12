@@ -1,0 +1,15 @@
+# pagination: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: pagination
+cases:
+- name: default
+  props:
+    page: 2
+    pages: 5
+    url: /posts?page={page}
+- name: slots
+  props:
+    page: 5
+    pages: 20
+    url: /posts?page={page}
+    slots: 9
+    label: Posts

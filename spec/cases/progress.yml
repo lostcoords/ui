@@ -1,0 +1,35 @@
+# progress: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: progress
+cases:
+- name: default
+  props:
+    label: Sample
+- name: value-2-max-2-value-text-sample-tone-default-siz
+  props:
+    label: Sample
+    value: 2
+    max: 2
+    value_text: Sample
+    tone: default
+    size: md
+    hide_label: true
+    label_attributes:
+      data:
+        probe: '1'
+    bar_attributes:
+      data:
+        probe: '1'
+- name: tone-success-size-sm
+  props:
+    label: Sample
+    tone: success
+    size: sm
+- name: tone-warning-size-lg
+  props:
+    label: Sample
+    tone: warning
+    size: lg
+- name: tone-destructive
+  props:
+    label: Sample
+    tone: destructive

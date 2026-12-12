@@ -1,0 +1,144 @@
+# combobox: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: combobox
+classes:
+- lc-combobox
+- lc-combobox-chip
+- lc-combobox-field
+- lc-combobox-field--lg
+- lc-combobox-field--sm
+- lc-combobox-panel
+slots:
+- combobox
+- combobox-chip
+- combobox-chip-label
+- combobox-chip-remove
+- combobox-chips
+- combobox-empty
+- combobox-chip-template
+- combobox-fallback
+- combobox-field
+- combobox-listbox
+- combobox-panel
+- combobox-results
+- combobox-spinner
+- combobox-status
+- combobox-toggle
+- combobox-value
+attributes:
+- data-lc-combobox-empty
+- data-lc-combobox-error-text
+- data-lc-combobox-free-text
+- data-lc-combobox-multiple
+- data-lc-combobox-one
+- data-lc-combobox-other
+- data-lc-combobox-param
+- data-lc-combobox-src
+controllers:
+- lc-combobox
+elements:
+- tags:
+  - div
+  - input
+options:
+- name: id
+  doc: The text field's id; its listbox, panel and results take it as their prefix
+  required: true
+- name: name
+  doc: 'The form field''s name, which the chosen option''s value is sent under; multiple:
+    adds []'
+- name: label
+  doc: Names the field and its options; inside lc_field, with the field's id, the
+    field's label does
+- name: choices
+  doc: 'Options filtered in the browser: strings, [label, value], or [label, value,
+    { detail:, keywords:, leading:, data: }], where data: and other attributes reach
+    the option. Without JavaScript they are a native select'
+- name: src
+  doc: The URL the field loads its options from as the person types, with the text
+    in param:, answered with lc_combobox_results
+- name: param
+  doc: The text's query parameter
+  default:
+    string: q
+- name: value
+  doc: 'The chosen value, or a list with multiple:. With src: the field can''t look
+    up its label: pass [label, value], or a list of them'
+- name: placeholder
+  doc: The field's placeholder
+- name: free_text
+  doc: Keeps text that matches no option, and sends it as the value
+  flag: true
+- name: multiple
+  doc: Chooses several, shown as chips that each remove
+  flag: true
+- name: empty
+  doc: The note when nothing matches; %{query} stands for the text
+  default:
+    t: lostcoords.ui.combobox.empty
+- name: icon
+  doc: A leading Heroicon
+- name: size
+  doc: The field's height
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: input_attributes
+  doc: 'Attributes for the text field beyond its aria: and its own (required:, disabled:,
+    autofocus:), which reach it as keywords, such as its data:; class: and the rest
+    place the root'
+  default: {}
+events:
+- name: lc-combobox:change
+  doc: A choice is made or removed; the field holds it already
+  detail:
+    value: The chosen value (single choice)
+    label: Its label (single choice)
+    values: Every chosen value (multiple choice)
+    option: The option element, or null
+    data: The option's own data-* attributes
+removed:
+- name: wrapper_attributes
+  instead: 'class: and the root''s other attributes go on lc_combobox itself; input_attributes:
+    takes the text field''s'
+  version: 0.24.0
+pattern:
+  slug: combobox
+  title: Combobox
+keyboard:
+- keys:
+  - ArrowDown
+  action: Opens the list, or marks the next option
+- keys:
+  - ArrowUp
+  action: Opens the list, or marks the previous option
+- keys:
+  - Home
+  - End
+  action: Marks the first or the last option while the list is open
+- keys:
+  - Enter
+  action: Chooses the marked option
+- keys:
+  - Escape
+  action: Closes the list; with the list closed, clears the field
+- keys:
+  - Tab
+  action: Closes the list without choosing and moves on
+- keys:
+  - Backspace
+  action: 'In an empty field of a multiple: combobox, removes the last chosen value'
+aria:
+- name: role=combobox
+  doc: The text field, with aria-autocomplete=list, aria-expanded while the list is
+    open and aria-controls naming it
+- name: aria-activedescendant
+  doc: 'On the field, the marked option: focus stays in the field while the arrows
+    move'
+- name: role=listbox
+  doc: 'The list of options, aria-busy while results load from src:'
+- name: role=option
+  doc: Each option, aria-selected while it is chosen
+- name: role=status
+  doc: Reads out how many options match

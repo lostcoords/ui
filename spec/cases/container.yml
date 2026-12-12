@@ -1,0 +1,18 @@
+# container: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: container
+cases:
+- name: default
+  content: Sample
+- name: size-page-as-sample
+  content: Sample
+  props:
+    size: page
+    as: Sample
+- name: size-reading
+  content: Sample
+  props:
+    size: reading
+- name: size-form
+  content: Sample
+  props:
+    size: form

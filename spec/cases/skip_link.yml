@@ -1,0 +1,7 @@
+# skip_link: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: skip_link
+cases:
+- name: default
+- name: label-sample
+  props:
+    label: Sample

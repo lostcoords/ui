@@ -1,0 +1,46 @@
+# icon_badge: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: icon_badge
+cases:
+- name: default
+  content: Sample
+- name: size-sm
+  content: Sample
+  props:
+    size: sm
+- name: shape-square
+  content: Sample
+  props:
+    shape: square
+- name: variant-default
+  content: Sample
+  props:
+    variant: default
+- name: tone-default
+  content: Sample
+  props:
+    tone: default
+- name: size-md-shape-round-variant-plain-tone-primary
+  content: Sample
+  props:
+    size: md
+    shape: round
+    variant: plain
+    tone: primary
+- name: size-lg-tone-success
+  content: Sample
+  props:
+    size: lg
+    tone: success
+- name: size-xl-tone-warning
+  content: Sample
+  props:
+    size: xl
+    tone: warning
+- name: size-2-tone-destructive
+  content: Sample
+  props:
+    size: 2
+    tone: destructive
+- name: icon
+  props:
+    icon: plus

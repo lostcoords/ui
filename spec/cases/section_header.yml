@@ -1,0 +1,9 @@
+# section_header: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: section_header
+cases:
+- name: default
+  content: Sample
+- name: as-sample
+  content: Sample
+  props:
+    as: Sample

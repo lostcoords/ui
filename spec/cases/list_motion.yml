@@ -1,0 +1,10 @@
+# list_motion: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: list_motion
+cases:
+- name: default
+  content: Sample
+- name: as-sample-item-sample
+  content: Sample
+  props:
+    as: Sample
+    item: Sample

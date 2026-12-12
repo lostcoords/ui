@@ -1,0 +1,16 @@
+# prose: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: prose
+cases:
+- name: default
+  content: Sample
+- name: size-body-tone-muted-anchors-true
+  content: Sample
+  props:
+    size: body
+    tone: muted
+    anchors: true
+- name: size-large-tone-default
+  content: Sample
+  props:
+    size: large
+    tone: default

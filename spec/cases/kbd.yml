@@ -1,0 +1,6 @@
+# kbd: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: kbd
+cases:
+- name: default
+  args:
+  - Sample

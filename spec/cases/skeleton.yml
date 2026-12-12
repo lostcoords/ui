@@ -1,0 +1,19 @@
+# skeleton: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: skeleton
+cases:
+- name: default
+- name: shape-line-height-2
+  props:
+    shape: line
+    height: 2
+- name: shape-round-height-sm
+  props:
+    shape: round
+    height: sm
+- name: shape-circle-height-md
+  props:
+    shape: circle
+    height: md
+- name: height-lg
+  props:
+    height: lg

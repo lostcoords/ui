@@ -1,0 +1,43 @@
+# list_field: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: list_field
+cases:
+- name: default
+  args:
+  - Sample
+  content: Sample
+- name: id-sample
+  args:
+  - Sample
+  content: Sample
+  props:
+    id: Sample
+- name: variant-surface
+  args:
+  - Sample
+  content: Sample
+  props:
+    variant: surface
+- name: as-div
+  args:
+  - Sample
+  content: Sample
+  props:
+    as: div
+- name: variant-plain-as-fieldset
+  args:
+  - Sample
+  content: Sample
+  props:
+    variant: plain
+    as: fieldset
+- name: as-span
+  args:
+  - Sample
+  content: Sample
+  props:
+    as: span
+- name: icon
+  args: [Sample]
+  content: Sample
+  props:
+    icon: plus

@@ -1,0 +1,14 @@
+# columns: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: columns
+cases:
+- name: default
+  content: Sample
+- name: count-2-as-sample
+  content: Sample
+  props:
+    count: 2
+    as: Sample
+- name: count-3
+  content: Sample
+  props:
+    count: 3

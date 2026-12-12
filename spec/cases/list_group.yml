@@ -1,0 +1,13 @@
+# list_group: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: list_group
+cases:
+- name: default
+  content: Sample
+- name: variant-grouped
+  content: Sample
+  props:
+    variant: grouped
+- name: variant-plain
+  content: Sample
+  props:
+    variant: plain

@@ -1,0 +1,71 @@
+# meter: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: meter
+cases:
+- name: default
+  props:
+    label: Sample
+    value: 2
+- name: min-2
+  props:
+    label: Sample
+    value: 2
+    min: 2
+- name: max-2
+  props:
+    label: Sample
+    value: 2
+    max: 2
+- name: low-2
+  props:
+    label: Sample
+    value: 2
+    low: 2
+- name: high-2
+  props:
+    label: Sample
+    value: 2
+    high: 2
+- name: optimum-2
+  props:
+    label: Sample
+    value: 2
+    optimum: 2
+- name: value-text-sample
+  props:
+    label: Sample
+    value: 2
+    value_text: Sample
+- name: size-md
+  props:
+    label: Sample
+    value: 2
+    size: md
+- name: hide-label-true
+  props:
+    label: Sample
+    value: 2
+    hide_label: true
+- name: label-attributes-value
+  props:
+    label: Sample
+    value: 2
+    label_attributes:
+      data:
+        probe: '1'
+- name: bar-attributes-value
+  props:
+    label: Sample
+    value: 2
+    bar_attributes:
+      data:
+        probe: '1'
+- name: size-sm
+  props:
+    label: Sample
+    value: 2
+    size: sm
+- name: size-lg
+  props:
+    label: Sample
+    value: 2
+    size: lg

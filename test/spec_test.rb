@@ -29,6 +29,8 @@ module Lostcoords::Ui
         removed :ghost, "use variant: :dashed", "0.18.0"
         removed :size, "sizes stop at lg", "0.18.5", value: :xxl
         deprecated :size, "use size: :sm", "0.99.0", value: :xs
+        event "lc-probe:change", "Changed", detail: { value: "The value", option: "The option or null" }, cancelable: true
+        event "lc-probe:ready", "Ready", bubbles: false, internal: true
         pattern "tabs"
         key %w[ArrowLeft ArrowRight], "Moves"
         aria "role=tablist", "The row"
@@ -44,6 +46,8 @@ module Lostcoords::Ui
       assert_equal dsl.helpers, loaded.helpers
       assert_equal dsl.surface, loaded.surface
       assert_equal dsl.accessibility, loaded.accessibility
+      assert_equal dsl.events, loaded.events
+      assert_equal %w[lc-probe:change lc-probe:ready], loaded.events.map(&:name)
       %i[lc_probe lc_probe_to item].each { assert_equal JSON.parse(dsl.reference(it).to_json), JSON.parse(loaded.reference(it).to_json) }
       assert_equal dsl.options.map { [ it.name, it.values.inspect, it.required, it.allow_nil, it.only ] }, loaded.options.map { [ it.name, it.values.inspect, it.required, it.allow_nil, it.only ] }
       given = { label: "x" }
@@ -75,6 +79,19 @@ module Lostcoords::Ui
 
       assert_equal %i[only_mine], component.options.map(&:name)
       assert_empty component.removals
+    end
+
+    test "dumping a loaded component and loading the dump declares the same, events included" do
+      Spec.names.each do |name|
+        component = Component.named(name)
+        copy = probe("Copy#{name.camelize}")
+        Spec.apply(copy, YAML.safe_load(Spec.dump(component)))
+
+        assert_equal component.events, copy.events, name
+        assert_equal component.surface, copy.surface, name
+        assert_equal component.helpers, copy.helpers, name
+        component.helpers.each { |helper| assert_equal JSON.parse(component.reference(helper).to_json), JSON.parse(copy.reference(helper).to_json), "#{name} #{helper}" }
+      end
     end
 
     test "each file in spec/components is its component's canonical dump" do

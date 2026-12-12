@@ -1,0 +1,32 @@
+# radio: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: radio
+cases:
+- name: default
+  args:
+  - Sample
+  content: Sample
+  props:
+    name: Sample
+    value: Sample
+- name: checked-true-hint-sample-error-sample-input-attr
+  args:
+  - Sample
+  content: Sample
+  props:
+    name: Sample
+    value: Sample
+    checked: true
+    hint: Sample
+    error: Sample
+    input_attributes:
+      data:
+        probe: '1'
+    variant: default
+- name: variant-card
+  args:
+  - Sample
+  content: Sample
+  props:
+    name: Sample
+    value: Sample
+    variant: card

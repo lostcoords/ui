@@ -1,0 +1,11 @@
+# error_summary: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: error_summary
+cases:
+- name: default
+  args:
+  - Sample
+- name: title-sample
+  args:
+  - Sample
+  props:
+    title: Sample

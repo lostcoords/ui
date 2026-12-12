@@ -1,0 +1,44 @@
+# field: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: field
+cases:
+- name: default
+  content: Sample
+  props:
+    label: Sample
+    id: Sample
+- name: hint-sample
+  content: Sample
+  props:
+    label: Sample
+    id: Sample
+    hint: Sample
+- name: error-sample
+  content: Sample
+  props:
+    label: Sample
+    id: Sample
+    error: Sample
+- name: required-true
+  content: Sample
+  props:
+    label: Sample
+    id: Sample
+    required: true
+- name: optional-true
+  content: Sample
+  props:
+    label: Sample
+    id: Sample
+    optional: true
+- name: size-md
+  content: Sample
+  props:
+    label: Sample
+    id: Sample
+    size: md
+- name: size-sm
+  content: Sample
+  props:
+    label: Sample
+    id: Sample
+    size: sm

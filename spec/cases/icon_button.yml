@@ -1,0 +1,208 @@
+# icon_button: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: icon_button
+cases:
+- name: default
+  args:
+  - Sample
+  content: Sample
+- name: icon-sample-size-sm-icon-size-sm-shape-round-var
+  args:
+  - Sample
+  content: Sample
+  props:
+    icon: Sample
+    size: sm
+    icon_size: sm
+    shape: round
+    variant: primary
+    tone: default
+    elevated: true
+    tooltip: Sample
+    button_attributes:
+      data:
+        probe: '1'
+    count: 2
+    count_label: Sample
+- name: size-md-icon-size-md-shape-square-variant-second
+  args:
+  - Sample
+  content: Sample
+  props:
+    size: md
+    icon_size: md
+    shape: square
+    variant: secondary
+    tone: destructive
+- name: size-lg-icon-size-lg-variant-outline
+  args:
+  - Sample
+  content: Sample
+  props:
+    size: lg
+    icon_size: lg
+    variant: outline
+- name: variant-ghost
+  args:
+  - Sample
+  content: Sample
+  props:
+    variant: ghost
+- name: variant-glass
+  args:
+  - Sample
+  content: Sample
+  props:
+    variant: glass
+- name: variant-inset
+  args:
+  - Sample
+  content: Sample
+  props:
+    variant: inset
+- name: icon-button-link-to-default
+  helper: lc_icon_button_link_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+- name: icon-button-link-to-icon-sample-size-sm-icon-size-sm-shape-round-var
+  helper: lc_icon_button_link_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    icon: Sample
+    size: sm
+    icon_size: sm
+    shape: round
+    variant: primary
+    tone: default
+    elevated: true
+    tooltip: Sample
+    button_attributes:
+      data:
+        probe: '1'
+    count: 2
+    count_label: Sample
+- name: icon-button-link-to-size-md-icon-size-md-shape-square-variant-second
+  helper: lc_icon_button_link_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    size: md
+    icon_size: md
+    shape: square
+    variant: secondary
+    tone: destructive
+- name: icon-button-link-to-size-lg-icon-size-lg-variant-outline
+  helper: lc_icon_button_link_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    size: lg
+    icon_size: lg
+    variant: outline
+- name: icon-button-link-to-variant-ghost
+  helper: lc_icon_button_link_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    variant: ghost
+- name: icon-button-link-to-variant-glass
+  helper: lc_icon_button_link_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    variant: glass
+- name: icon-button-link-to-variant-inset
+  helper: lc_icon_button_link_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    variant: inset
+- name: icon-button-to-default
+  helper: lc_icon_button_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+- name: icon-button-to-icon-sample-size-sm-icon-size-sm-shape-round-var
+  helper: lc_icon_button_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    icon: Sample
+    size: sm
+    icon_size: sm
+    shape: round
+    variant: primary
+    tone: default
+    elevated: true
+    tooltip: Sample
+    button_attributes:
+      data:
+        probe: '1'
+    form_attributes:
+      data:
+        probe: '1'
+    count: 2
+    count_label: Sample
+- name: icon-button-to-size-md-icon-size-md-shape-square-variant-second
+  helper: lc_icon_button_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    size: md
+    icon_size: md
+    shape: square
+    variant: secondary
+    tone: destructive
+- name: icon-button-to-size-lg-icon-size-lg-variant-outline
+  helper: lc_icon_button_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    size: lg
+    icon_size: lg
+    variant: outline
+- name: icon-button-to-variant-ghost
+  helper: lc_icon_button_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    variant: ghost
+- name: icon-button-to-variant-glass
+  helper: lc_icon_button_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    variant: glass
+- name: icon-button-to-variant-inset
+  helper: lc_icon_button_to
+  args:
+  - Sample
+  - "/path"
+  content: Sample
+  props:
+    variant: inset

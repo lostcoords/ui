@@ -1,0 +1,45 @@
+# row_link: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: row_link
+cases:
+- name: default
+  content: Sample
+- name: current-false
+  content: Sample
+  props:
+    current: false
+- name: pressed-true
+  content: Sample
+  props:
+    pressed: true
+- name: bleed-true
+  content: Sample
+  props:
+    bleed: true
+- name: pressed-false
+  content: Sample
+  props:
+    pressed: false
+- name: as-button
+  content: Sample
+  props:
+    as: button
+- name: as-label
+  content: Sample
+  props:
+    as: label
+- name: link-current-true
+  args: [/path]
+  content: Sample
+  props: { current: true }
+- name: link-current-page
+  args: [/path]
+  content: Sample
+  props: { current: page }
+- name: link-current-auto
+  args: [/path]
+  content: Sample
+  props: { current: auto }
+- name: link-as-a
+  args: [/path]
+  content: Sample
+  props: { as: a }

@@ -1,0 +1,27 @@
+# badge: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: badge
+cases:
+- name: default
+  content: Sample
+- name: tone-default-shape-square
+  content: Sample
+  props:
+    tone: default
+    shape: square
+- name: tone-primary-shape-round
+  content: Sample
+  props:
+    tone: primary
+    shape: round
+- name: tone-success
+  content: Sample
+  props:
+    tone: success
+- name: tone-warning
+  content: Sample
+  props:
+    tone: warning
+- name: tone-destructive
+  content: Sample
+  props:
+    tone: destructive

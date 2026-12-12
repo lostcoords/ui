@@ -1,0 +1,22 @@
+# select_trigger: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: select_trigger
+cases:
+- name: default
+  content: Sample
+  props:
+    popup: menu
+    label: Sample
+- name: label-sample
+  content: Sample
+  props:
+    popup: menu
+    label: Sample
+- name: variant-field-size-sm-text-label
+  content: Sample
+  props: { popup: menu, label: Sample, variant: field, size: sm, text: label, block: true, icon: plus, required: true }
+- name: variant-ghost-size-lg-text-subheading
+  content: Sample
+  props: { popup: menu, label: Sample, variant: ghost, size: lg, text: subheading }
+- name: variant-filled-size-md
+  content: Sample
+  props: { popup: menu, label: Sample, variant: filled, size: md, selected: true }

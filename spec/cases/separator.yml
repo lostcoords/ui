@@ -1,0 +1,22 @@
+# separator: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: separator
+cases:
+- name: default
+- name: orientation-horizontal-tone-default-decorative-t
+  props:
+    orientation: horizontal
+    tone: default
+    decorative: true
+- name: orientation-vertical-tone-primary
+  props:
+    orientation: vertical
+    tone: primary
+- name: tone-success
+  props:
+    tone: success
+- name: tone-warning
+  props:
+    tone: warning
+- name: tone-destructive
+  props:
+    tone: destructive

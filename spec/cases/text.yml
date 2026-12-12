@@ -1,0 +1,39 @@
+# text: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: text
+cases:
+- name: default
+  content: Sample
+- name: size-body-tone-default-as-sample
+  content: Sample
+  props:
+    size: body
+    tone: default
+    as: Sample
+- name: size-small-tone-muted
+  content: Sample
+  props:
+    size: small
+    tone: muted
+- name: size-label-tone-primary
+  content: Sample
+  props:
+    size: label
+    tone: primary
+- name: size-caption-tone-success
+  content: Sample
+  props:
+    size: caption
+    tone: success
+- name: size-eyebrow-tone-warning
+  content: Sample
+  props:
+    size: eyebrow
+    tone: warning
+- name: tone-destructive
+  content: Sample
+  props:
+    tone: destructive
+- name: tone-on-primary
+  content: Sample
+  props:
+    tone: on_primary

@@ -1,0 +1,14 @@
+# spinner: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: spinner
+cases:
+- name: default
+- name: size-sm-label-sample
+  props:
+    size: sm
+    label: Sample
+- name: size-md
+  props:
+    size: md
+- name: size-lg
+  props:
+    size: lg

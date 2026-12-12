@@ -1,0 +1,13 @@
+# rating: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: rating
+cases:
+- name: default
+  props:
+    value: 3
+- name: field
+  props:
+    name: stars
+    label: Rating
+    value: 2
+    max: 4
+    clearable: true

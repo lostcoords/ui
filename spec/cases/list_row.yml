@@ -1,0 +1,56 @@
+# list_row: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: list_row
+cases:
+- name: default
+  content: Sample
+- name: subtitle-sample
+  content: Sample
+  props:
+    subtitle: Sample
+- name: icon-sample
+  content: Sample
+  props:
+    icon: Sample
+- name: href-sample
+  content: Sample
+  props:
+    href: Sample
+- name: padding-md
+  content: Sample
+  props:
+    padding: md
+- name: tone-default
+  content: Sample
+  props:
+    tone: default
+- name: as-sample
+  content: Sample
+  props:
+    as: Sample
+- name: padding-sm-tone-destructive
+  content: Sample
+  props:
+    padding: sm
+    tone: destructive
+- name: padding-lg
+  content: Sample
+  props:
+    padding: lg
+- name: padding-none
+  content: Sample
+  props:
+    padding: none
+- name: link-attributes
+  args: [Titled]
+  content: Sample
+  props:
+    href: /path
+    link_attributes:
+      data:
+        probe: "1"
+- name: collapsible-open
+  args: [Titled]
+  content: Sample
+  props:
+    collapsible: true
+    open: true

@@ -1,0 +1,18 @@
+# split: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: split
+cases:
+- name: default
+  content: Sample
+- name: aside-sm-as-sample
+  content: Sample
+  props:
+    aside: sm
+    as: Sample
+- name: aside-md
+  content: Sample
+  props:
+    aside: md
+- name: aside-lg
+  content: Sample
+  props:
+    aside: lg

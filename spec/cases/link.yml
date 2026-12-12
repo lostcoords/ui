@@ -1,0 +1,28 @@
+# link: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: link
+cases:
+- name: default
+  args:
+  - Sample
+  - "/path"
+- name: tone-default-size-default-stretch-true
+  args:
+  - Sample
+  - "/path"
+  props:
+    tone: default
+    size: default
+    stretch: true
+- name: tone-muted-size-small
+  args:
+  - Sample
+  - "/path"
+  props:
+    tone: muted
+    size: small
+- name: tone-primary
+  args:
+  - Sample
+  - "/path"
+  props:
+    tone: primary

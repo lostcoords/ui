@@ -1,21 +1,33 @@
 #!/usr/bin/env ruby
-# spec/components/<component>.yml is a component's declarations as data (lib/lostcoords/ui/spec.rb).
+# spec/ is the contract's source (lib/lostcoords/ui/spec.rb, cases.rb).
 #
 #   bin/spec --dump badge [alert ...]   # writes spec/components/badge.yml from the component's DSL, once
+#   bin/spec --cases badge [alert ...]  # writes a starting spec/cases/badge.yml, once; edit it
 #
 # After a dump, delete the component's DSL calls from its helper (keep `extend Component`): Component
-# then reads the file. The generated contract, api.json and llms.txt do not change.
+# then reads the file. The generated contract, api.json and llms.txt do not change. After cases are
+# written or edited, UPDATE_CASES=1 bin/test test/conformance_test.rb writes the expected HTML.
 require "bundler/setup"
 require "rails"
-require_relative "../lib/lostcoords/ui"
+ENV["RAILS_ENV"] ||= "test"
+require_relative "../test/dummy/config/environment"
 
 Dir.chdir(File.expand_path("..", __dir__))
-abort("Usage: bin/spec --dump <component>...") unless ARGV.first == "--dump" && ARGV[1]
+Ui = Lostcoords::Ui
+mode, *names = ARGV
+abort("Usage: bin/spec --dump|--cases <component>...") unless %w[--dump --cases].include?(mode) && names.any?
 
-ARGV.drop(1).each do |given|
+names.each do |given|
   name = given.to_s.delete_prefix("lc_").underscore
-  component = Lostcoords::Ui::Component.all.find { it.name.demodulize.underscore == name } or abort("No component #{given}")
-  abort("#{Lostcoords::Ui::Spec.path(name)} exists: it is the source; edit it") if Lostcoords::Ui::Spec.exist?(name)
-  File.write(Lostcoords::Ui::Spec.path(name), Lostcoords::Ui::Spec.dump(component))
-  puts Lostcoords::Ui::Spec.path(name)
+  if mode == "--dump"
+    component = Ui::Component.named(name)
+    abort("#{Ui::Spec.path(name)} exists: it is the source; edit it") if Ui::Spec.exist?(name)
+    File.write(Ui::Spec.path(name), Ui::Spec.dump(component))
+    puts Ui::Spec.path(name)
+  else
+    abort("#{Ui::Cases.path(name)} exists: edit it") if File.exist?(Ui::Cases.path(name))
+    view = Ui::Cases.view
+    File.write(Ui::Cases.path(name), "# #{name}: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)\n" + YAML.dump(Ui::Cases.skeleton(view, name)).delete_prefix("---\n"))
+    puts Ui::Cases.path(name)
+  end
 end

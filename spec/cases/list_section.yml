@@ -1,0 +1,44 @@
+# list_section: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: list_section
+cases:
+- name: default
+  args:
+  - Sample
+  content: Sample
+- name: footnote-sample-level-2
+  args:
+  - Sample
+  content: Sample
+  props:
+    footnote: Sample
+    level: 2
+- name: level-1
+  args:
+  - Sample
+  content: Sample
+  props:
+    level: 1
+- name: level-3
+  args:
+  - Sample
+  content: Sample
+  props:
+    level: 3
+- name: level-4
+  args:
+  - Sample
+  content: Sample
+  props:
+    level: 4
+- name: level-5
+  args:
+  - Sample
+  content: Sample
+  props:
+    level: 5
+- name: level-6
+  args:
+  - Sample
+  content: Sample
+  props:
+    level: 6

@@ -1,0 +1,27 @@
+# list_choice: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: list_choice
+cases:
+- name: default
+  content: Sample
+  props:
+    name: Sample
+    value: Sample
+- name: checked-true-type-radio-subtitle-sample-icon-sam
+  content: Sample
+  props:
+    name: Sample
+    value: Sample
+    checked: true
+    type: radio
+    subtitle: Sample
+    icon: Sample
+    disabled: true
+    input_attributes:
+      data:
+        probe: '1'
+- name: type-checkbox
+  content: Sample
+  props:
+    name: Sample
+    value: Sample
+    type: checkbox

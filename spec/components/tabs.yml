@@ -1,0 +1,81 @@
+# tabs: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: tabs
+classes:
+- lc-tabs
+slots:
+- tabs
+- tabs-list
+- tabs-panel
+- tabs-trigger
+attributes:
+- data-lc-tabs-param
+controllers:
+- lc-tabs
+elements:
+- tags:
+  - div
+  only:
+  - lc_tabs
+  - panel
+arguments:
+- name: label
+  doc: The tab's text
+  only:
+  - panel
+options:
+- name: id
+  doc: The id each tab's and panel's id starts from
+  required: true
+- name: label
+  doc: Names the tab list
+  required: true
+- name: value
+  doc: The value (or label) of the tab shown first; the first by default
+  only:
+  - lc_tabs
+- name: tab_param
+  doc: 'A query parameter that keeps the open tab in the page''s address, rewritten
+    as a tab is chosen (Back doesn''t walk through tabs), so a form in a panel that
+    redirects back, or a reload, lands on the same tab; the tab shown first is the
+    one the address names, unless value: says otherwise'
+  only:
+  - lc_tabs
+- name: list_attributes
+  doc: Attributes for the tab list
+  default: {}
+- name: value
+  doc: 'What lc_tabs'' value: and lc-tabs:change call it; its label by default'
+  only:
+  - panel
+events:
+- name: lc-tabs:change
+  doc: A tab is selected
+  detail:
+    value: The tab's data-value
+removed:
+- name: selected
+  instead: 'use value:'
+  version: 0.24.0
+pattern:
+  slug: tabs
+  title: Tabs
+keyboard:
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  action: Selects the previous or next tab and shows its panel; past either end it
+    wraps round, and in right-to-left text the arrows swap
+- keys:
+  - Home
+  - End
+  action: Selects the first or the last tab
+aria:
+- name: role=tablist
+  doc: 'The row of tabs, named by label:'
+- name: role=tab
+  doc: Each tab, with aria-controls naming its panel; only the selected tab is in
+    the Tab order
+- name: aria-selected
+  doc: true on the tab whose panel shows
+- name: role=tabpanel
+  doc: Each panel, named by its tab; the others are hidden

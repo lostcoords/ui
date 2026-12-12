@@ -1,0 +1,21 @@
+# fieldset: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: fieldset
+cases:
+- name: default
+  content: Sample
+  props:
+    legend: Sample
+- name: id-sample-hint-sample-error-sample-size-md-skip
+  content: Sample
+  props:
+    legend: Sample
+    id: Sample
+    hint: Sample
+    error: Sample
+    size: md
+    skip_if: Sample
+- name: size-sm
+  content: Sample
+  props:
+    legend: Sample
+    size: sm

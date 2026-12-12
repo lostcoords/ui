@@ -1,24 +1,6 @@
 module Lostcoords::Ui
   module Tabs
     extend Component
-    component classes: %w[lc-tabs], slots: %w[tabs tabs-list tabs-panel tabs-trigger], attributes: %w[data-lc-tabs-param], controllers: %w[lc-tabs]
-    event "lc-tabs:change", "A tab is selected", detail: { value: "The tab's data-value" }
-    element :div, only: %i[lc_tabs panel]
-    option :id, "The id each tab's and panel's id starts from", required: true
-    option :label, "Names the tab list", required: true
-    option :value, "The value (or label) of the tab shown first; the first by default", only: :lc_tabs
-    option :tab_param, "A query parameter that keeps the open tab in the page's address, rewritten as a tab is chosen (Back doesn't walk through tabs), so a form in a panel that redirects back, or a reload, lands on the same tab; the tab shown first is the one the address names, unless value: says otherwise", only: :lc_tabs
-    option :list_attributes, "Attributes for the tab list", default: {}
-    argument :label, "The tab's text", only: :panel
-    option :value, "What lc_tabs' value: and lc-tabs:change call it; its label by default", only: :panel
-    removed :selected, "use value:", "0.24.0"
-    pattern "tabs"
-    key %w[ArrowLeft ArrowRight], "Selects the previous or next tab and shows its panel; past either end it wraps round, and in right-to-left text the arrows swap"
-    key %w[Home End], "Selects the first or the last tab"
-    aria "role=tablist", "The row of tabs, named by label:"
-    aria "role=tab", "Each tab, with aria-controls naming its panel; only the selected tab is in the Tab order"
-    aria "aria-selected", "true on the tab whose panel shows"
-    aria "role=tabpanel", "Each panel, named by its tab; the others are hidden"
   end
 
   module TabsHelper

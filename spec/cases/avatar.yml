@@ -1,0 +1,45 @@
+# avatar: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: avatar
+cases:
+- name: default
+  content: Sample
+- name: initials-sample-src-sample-color-sample-size-xs
+  content: Sample
+  props:
+    initials: Sample
+    src: Sample
+    color: Sample
+    size: xs
+    ring: true
+    as: span
+    image_attributes:
+      data:
+        probe: '1'
+- name: size-sm
+  content: Sample
+  props:
+    size: sm
+- name: size-md
+  content: Sample
+  props:
+    size: md
+- name: size-lg
+  content: Sample
+  props:
+    size: lg
+- name: size-xl
+  content: Sample
+  props:
+    size: xl
+- name: size-2xl
+  content: Sample
+  props:
+    size: 2xl
+- name: size-2
+  content: Sample
+  props:
+    size: 2
+- name: as-button
+  args: [Ada Lovelace]
+  props:
+    as: button

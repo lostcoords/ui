@@ -1,0 +1,11 @@
+# breadcrumb: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: breadcrumb
+cases:
+- name: default
+  args:
+  - Sample
+- name: label-sample
+  args:
+  - Sample
+  props:
+    label: Sample

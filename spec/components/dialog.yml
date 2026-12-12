@@ -1,0 +1,189 @@
+# dialog: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: dialog
+classes:
+- lc-dialog
+- lc-dialog--anchored
+- lc-dialog--context
+- lc-dialog--lg
+- lc-dialog--md
+- lc-dialog--sm
+- lc-dialog--xl
+slots:
+- dialog
+- dialog-body
+- dialog-close
+- dialog-content
+- dialog-description
+- dialog-dismiss
+- dialog-footer
+- dialog-header
+- dialog-title
+- dialog-trigger
+variables:
+- "--lc-dialog-body-padding"
+- "--lc-dialog-origin"
+- "--lc-dialog-title-font"
+- "--lc-dialog-title-size"
+- "--lc-dialog-width"
+attributes:
+- data-lc-dialog
+- data-lc-dialog-close
+- data-lc-dialog-context
+- data-lc-dialog-open
+- data-lc-dialog-src
+elements:
+- tags:
+  - dialog
+arguments:
+- name: label
+  doc: The button's text; "Cancel" by default
+  only:
+  - close
+- name: attributes
+  doc: lc_button's options; the variant is secondary unless given
+  only:
+  - close
+options:
+- name: id
+  doc: The dialog's id
+  required: true
+- name: title
+  doc: The heading that names it
+  required: true
+- name: description
+  doc: A line under the title that describes it
+- name: label
+  doc: 'Names the trigger; needed unless trigger: false or a trigger part renders
+    your own'
+- name: trigger
+  doc: button (the label), icon (an icon button named by the label), rendered HTML
+    for the icon button's content, or false for the dialog alone. Any element with
+    data-lc-dialog-open="<id>" opens it too, and openDialog does
+  values:
+  - button
+  - icon
+  - false
+  - type: html
+- name: trigger_variant
+  doc: The trigger's lc_button variant. Without one the button trigger is secondary
+    and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused
+    or open; with one the icon trigger takes that variant's fill
+  values:
+  - primary
+  - secondary
+  - outline
+  - ghost
+  - glass
+  - inset
+  default:
+- name: trigger_size
+  doc: The trigger's size
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: icon
+  doc: 'The trigger''s Heroicon: the icon trigger''s glyph, or beside the button trigger''s
+    label'
+- name: variant
+  doc: context is compact, over a light scrim, and opens beside the control that opened
+    it, as a menu's follow-up does
+  values:
+  - modal
+  - context
+- name: anchored
+  doc: Opens a dialog of any size beside the control that opened it from sm up, over
+    a clear backdrop, as a picker panel does
+  flag: true
+- name: size
+  doc: Its width from sm up; below sm every dialog is a sheet as wide as the screen.
+    A modal is md by default
+  values:
+  - sm
+  - md
+  - lg
+  - xl
+  default:
+- name: detents
+  doc: As on lc_sheet
+  values:
+  - fit
+  - large
+  - - medium
+    - large
+- name: open
+  doc: 'Opens it as it arrives: a dialog in a Turbo frame''s response or a stream
+    opens by itself, and once closed leaves a frame it is all the contents of (lc_modal_frame).
+    Pair it with trigger: false'
+  flag: true
+- name: edge
+  doc: 'A drawer at every width, against the screen''s start or end edge: a menu or
+    a filter panel. sm wide unless size: says'
+  values:
+  - start
+  - end
+  default:
+- name: page_url
+  doc: With open:, the address the page takes on a visit of its own, as on lc_sheet
+- name: keep_in_frame
+  doc: With open:, closing leaves it where it arrived, as on lc_sheet
+  flag: true
+- name: close_label
+  doc: Names the ✕
+- name: side
+  doc: 'The edge of the control that opened a context or anchored dialog that it opens
+    from, as on lc_popover: bottom opens it below, top above, and it flips where there
+    is no room. Without side: and align: it grows upward from the control''s bottom
+    end corner'
+  values:
+  - bottom
+  - top
+  default:
+- name: align
+  doc: How a context or anchored dialog lines up along that edge, as on lc_popover;
+    start and end follow the writing direction
+  values:
+  - end
+  - start
+  - center
+  default:
+- name: title_align
+  doc: center puts the title and description in the middle of the header from sm up,
+    the ✕ kept in the corner; phones centre them already
+  values:
+  - start
+  - center
+- name: trigger_attributes
+  doc: Attributes for the default trigger
+  default: {}
+events:
+- name: lc-dialog:close
+  doc: The dialog has closed
+- name: lc-dialog:open
+  doc: The dialog has opened
+removed:
+- name: kind
+  instead: 'use variant:'
+  version: 0.24.0
+- name: close_action
+  instead: 'its close buttons carry data-lc-dialog-close, which asks the dialog to
+    close as Escape does; to decide what a close does, pass close: to openDialog or
+    registerDialog'
+  version: 0.24.0
+- name: wrapper_attributes
+  instead: the trigger and the dialog render side by side, with no host around them
+  version: 0.24.0
+pattern:
+  slug: dialog-modal
+  title: Dialog (modal)
+keyboard:
+- keys:
+  - Escape
+  action: Closes it and puts focus back on what opened it
+aria:
+- name: "<dialog>"
+  doc: 'Opened with showModal(), so the page behind it is inert; named by its title
+    and described by description:'
+- name: aria-haspopup
+  doc: dialog, on its trigger, with aria-controls naming it

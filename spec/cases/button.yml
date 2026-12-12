@@ -1,0 +1,290 @@
+# button: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: button
+cases:
+- name: default
+  content: Sample
+- name: variant-primary
+  content: Sample
+  props:
+    variant: primary
+- name: tone-default
+  content: Sample
+  props:
+    tone: default
+- name: size-sm
+  content: Sample
+  props:
+    size: sm
+- name: layout-inline
+  content: Sample
+  props:
+    layout: inline
+- name: elevated-true
+  content: Sample
+  props:
+    elevated: true
+- name: block-true
+  content: Sample
+  props:
+    block: true
+- name: icon-position-start
+  content: Sample
+  props:
+    icon_position: start
+- name: busy-true
+  content: Sample
+  props:
+    busy: true
+- name: waiting-label-sample
+  content: Sample
+  props:
+    waiting_label: Sample
+- name: variant-secondary-tone-destructive-size-md-layou
+  content: Sample
+  props:
+    variant: secondary
+    tone: destructive
+    size: md
+    layout: stacked
+    icon_position: end
+- name: variant-outline-size-lg-layout-adaptive
+  content: Sample
+  props:
+    variant: outline
+    size: lg
+    layout: adaptive
+- name: variant-ghost
+  content: Sample
+  props:
+    variant: ghost
+- name: variant-glass
+  content: Sample
+  props:
+    variant: glass
+- name: variant-inset
+  content: Sample
+  props:
+    variant: inset
+- name: button-link-to-default
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+- name: button-link-to-variant-primary
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: primary
+- name: button-link-to-tone-default
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    tone: default
+- name: button-link-to-size-sm
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    size: sm
+- name: button-link-to-layout-inline
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    layout: inline
+- name: button-link-to-elevated-true
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    elevated: true
+- name: button-link-to-block-true
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    block: true
+- name: button-link-to-icon-position-start
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    icon_position: start
+- name: button-link-to-variant-secondary-tone-destructive-size-md-layou
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: secondary
+    tone: destructive
+    size: md
+    layout: stacked
+    icon_position: end
+- name: button-link-to-variant-outline-size-lg-layout-adaptive
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: outline
+    size: lg
+    layout: adaptive
+- name: button-link-to-variant-ghost
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: ghost
+- name: button-link-to-variant-glass
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: glass
+- name: button-link-to-variant-inset
+  helper: lc_button_link_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: inset
+- name: button-to-default
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+- name: button-to-variant-primary
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: primary
+- name: button-to-tone-default
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    tone: default
+- name: button-to-size-sm
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    size: sm
+- name: button-to-layout-inline
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    layout: inline
+- name: button-to-elevated-true
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    elevated: true
+- name: button-to-block-true
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    block: true
+- name: button-to-icon-position-start
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    icon_position: start
+- name: button-to-form-attributes-value
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    form_attributes:
+      data:
+        probe: '1'
+- name: button-to-waiting-label-sample
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    waiting_label: Sample
+- name: button-to-variant-secondary-tone-destructive-size-md-layou
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: secondary
+    tone: destructive
+    size: md
+    layout: stacked
+    icon_position: end
+- name: button-to-variant-outline-size-lg-layout-adaptive
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: outline
+    size: lg
+    layout: adaptive
+- name: button-to-variant-ghost
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: ghost
+- name: button-to-variant-glass
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: glass
+- name: button-to-variant-inset
+  helper: lc_button_to
+  args:
+  - Sample
+  - "/path"
+  props:
+    variant: inset
+- name: icon-start
+  content: Sample
+  props:
+    icon: plus
+- name: link-to-icon-end
+  helper: lc_button_link_to
+  args: [Sample, /path]
+  props:
+    icon: plus
+    icon_position: end
+- name: to-icon
+  helper: lc_button_to
+  args: [Sample, /path]
+  props:
+    icon: plus
+# available_at takes a Time, whose countdown is written from the moment it renders
+untested: [available_at]

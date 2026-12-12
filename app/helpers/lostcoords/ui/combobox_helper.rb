@@ -3,42 +3,6 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module Combobox
     extend Component
-    component classes: %w[lc-combobox lc-combobox-chip lc-combobox-field lc-combobox-field--lg lc-combobox-field--sm lc-combobox-panel],
-      slots: %w[combobox combobox-chip combobox-chip-label combobox-chip-remove combobox-chips combobox-empty combobox-chip-template combobox-fallback combobox-field combobox-listbox combobox-panel
-        combobox-results combobox-spinner combobox-status combobox-toggle combobox-value],
-      attributes: %w[data-lc-combobox-empty data-lc-combobox-error-text data-lc-combobox-free-text data-lc-combobox-multiple data-lc-combobox-one
-        data-lc-combobox-other data-lc-combobox-param data-lc-combobox-src],
-      controllers: %w[lc-combobox]
-    event "lc-combobox:change", "A choice is made or removed; the field holds it already", detail: { value: "The chosen value (single choice)", label: "Its label (single choice)", values: "Every chosen value (multiple choice)", option: "The option element, or null", data: "The option's own data-* attributes" }
-    element :div, :input
-    option :id, "The text field's id; its listbox, panel and results take it as their prefix", required: true
-    option :name, "The form field's name, which the chosen option's value is sent under; multiple: adds []"
-    option :label, "Names the field and its options; inside lc_field, with the field's id, the field's label does"
-    option :choices, "Options filtered in the browser: strings, [label, value], or [label, value, { detail:, keywords:, leading:, data: }], where data: and other attributes reach the option. Without JavaScript they are a native select"
-    option :src, "The URL the field loads its options from as the person types, with the text in param:, answered with lc_combobox_results"
-    option :param, "The text's query parameter", default: "q"
-    option :value, "The chosen value, or a list with multiple:. With src: the field can't look up its label: pass [label, value], or a list of them"
-    option :placeholder, "The field's placeholder"
-    flag :free_text, "Keeps text that matches no option, and sends it as the value"
-    flag :multiple, "Chooses several, shown as chips that each remove"
-    option :empty, "The note when nothing matches; %{query} stands for the text", default: -> { Support.t("lostcoords.ui.combobox.empty") }
-    option :icon, "A leading Heroicon"
-    option :size, "The field's height", Button.values(:size), default: :md
-    option :input_attributes, "Attributes for the text field beyond its aria: and its own (required:, disabled:, autofocus:), which reach it as keywords, such as its data:; class: and the rest place the root", default: {}
-    removed :wrapper_attributes, "class: and the root's other attributes go on lc_combobox itself; input_attributes: takes the text field's", "0.24.0"
-    pattern "combobox"
-    key "ArrowDown", "Opens the list, or marks the next option"
-    key "ArrowUp", "Opens the list, or marks the previous option"
-    key %w[Home End], "Marks the first or the last option while the list is open"
-    key "Enter", "Chooses the marked option"
-    key "Escape", "Closes the list; with the list closed, clears the field"
-    key "Tab", "Closes the list without choosing and moves on"
-    key "Backspace", "In an empty field of a multiple: combobox, removes the last chosen value"
-    aria "role=combobox", "The text field, with aria-autocomplete=list, aria-expanded while the list is open and aria-controls naming it"
-    aria "aria-activedescendant", "On the field, the marked option: focus stays in the field while the arrows move"
-    aria "role=listbox", "The list of options, aria-busy while results load from src:"
-    aria "role=option", "Each option, aria-selected while it is chosen"
-    aria "role=status", "Reads out how many options match"
   end
 
   module ComboboxOption

@@ -1,0 +1,26 @@
+# glass: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: glass
+cases:
+- name: default
+  content: Sample
+- name: variant-bar-as-sample
+  content: Sample
+  props:
+    variant: bar
+    as: Sample
+- name: variant-panel
+  content: Sample
+  props:
+    variant: panel
+- name: variant-disc
+  content: Sample
+  props:
+    variant: disc
+- name: variant-menu
+  content: Sample
+  props:
+    variant: menu
+- name: variant-picker
+  content: Sample
+  props:
+    variant: picker

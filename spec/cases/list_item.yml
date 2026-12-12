@@ -1,0 +1,50 @@
+# list_item: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: list_item
+cases:
+- name: default
+  args:
+  - Sample
+  content: Sample
+- name: subtitle-sample
+  args:
+  - Sample
+  content: Sample
+  props:
+    subtitle: Sample
+- name: link-sample
+  args:
+  - Sample
+  content: Sample
+  props:
+    link: Sample
+- name: tone-default
+  args:
+  - Sample
+  content: Sample
+  props:
+    tone: default
+- name: as-sample
+  args:
+  - Sample
+  content: Sample
+  props:
+    as: Sample
+- name: tone-destructive
+  args:
+  - Sample
+  content: Sample
+  props:
+    tone: destructive
+- name: icon
+  args: [Sample]
+  content: Sample
+  props:
+    icon: plus
+- name: link-attributes
+  args: [Sample]
+  content: Sample
+  props:
+    link: /path
+    link_attributes:
+      data:
+        probe: "1"

@@ -1,0 +1,5 @@
+# description_list: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: description_list
+cases:
+- name: default
+  content: Sample

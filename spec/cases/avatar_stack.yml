@@ -1,0 +1,31 @@
+# avatar_stack: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: avatar_stack
+cases:
+- name: default
+  content: Sample
+- name: size-xs-overlap-md-label-sample-row-attributes
+  content: Sample
+  props:
+    size: xs
+    overlap: md
+    label: Sample
+    row_attributes:
+      data:
+        probe: '1'
+- name: size-sm-overlap-sm
+  content: Sample
+  props:
+    size: sm
+    overlap: sm
+- name: size-md
+  content: Sample
+  props:
+    size: md
+- name: size-lg
+  content: Sample
+  props:
+    size: lg
+- name: size-2
+  content: Sample
+  props:
+    size: 2

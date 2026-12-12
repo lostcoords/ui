@@ -1,0 +1,48 @@
+# switch: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: switch
+cases:
+- name: default
+  args:
+  - Sample
+- name: name-sample
+  args:
+  - Sample
+  props:
+    name: Sample
+- name: value-sample
+  args:
+  - Sample
+  props:
+    value: Sample
+- name: checked-true
+  args:
+  - Sample
+  props:
+    checked: true
+- name: unchecked-value-sample
+  args:
+  - Sample
+  props:
+    unchecked_value: Sample
+- name: hint-sample
+  args:
+  - Sample
+  props:
+    hint: Sample
+- name: error-sample
+  args:
+  - Sample
+  props:
+    error: Sample
+- name: input-attributes-value
+  args:
+  - Sample
+  props:
+    input_attributes:
+      data:
+        probe: '1'
+- name: bare
+  args: [~]
+  props:
+    name: sample
+    bare: true

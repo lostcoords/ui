@@ -1,0 +1,63 @@
+# heading: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: heading
+cases:
+- name: default
+  content: Sample
+- name: level-2
+  content: Sample
+  props:
+    level: 2
+- name: size-heading
+  content: Sample
+  props:
+    size: heading
+- name: tone-default
+  content: Sample
+  props:
+    tone: default
+- name: as-sample
+  content: Sample
+  props:
+    as: Sample
+- name: level-1-size-display-tone-muted
+  content: Sample
+  props:
+    level: 1
+    size: display
+    tone: muted
+- name: level-3-size-title-tone-primary
+  content: Sample
+  props:
+    level: 3
+    size: title
+    tone: primary
+- name: level-4-size-subheading-tone-success
+  content: Sample
+  props:
+    level: 4
+    size: subheading
+    tone: success
+- name: level-5-tone-warning
+  content: Sample
+  props:
+    level: 5
+    tone: warning
+- name: level-6-tone-destructive
+  content: Sample
+  props:
+    level: 6
+    tone: destructive
+- name: tone-on-primary
+  content: Sample
+  props:
+    tone: on_primary
+- name: size-from
+  content: Sample
+  props:
+    size_from:
+      sm: title
+- name: anchor
+  content: Sample
+  props:
+    id: sample
+    anchor: true

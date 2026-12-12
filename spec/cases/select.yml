@@ -1,0 +1,24 @@
+# select: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: select
+cases:
+- name: default
+  content: Sample
+- name: name-sample-value-sample-prompt-sample-include-b
+  content: Sample
+  props:
+    name: Sample
+    value: Sample
+    prompt: Sample
+    include_blank: true
+    size: sm
+    input_attributes:
+      data:
+        probe: '1'
+- name: size-md
+  content: Sample
+  props:
+    size: md
+- name: size-lg
+  content: Sample
+  props:
+    size: lg

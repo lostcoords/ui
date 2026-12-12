@@ -1,0 +1,56 @@
+# empty_state: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: empty_state
+cases:
+- name: default
+  content: Sample
+- name: title-sample
+  content: Sample
+  props:
+    title: Sample
+- name: text-sample
+  content: Sample
+  props:
+    text: Sample
+- name: media-sample
+  content: Sample
+  props:
+    media: Sample
+- name: level-2
+  content: Sample
+  props:
+    level: 2
+- name: padding-lg
+  content: Sample
+  props:
+    padding: lg
+- name: variant-plain
+  content: Sample
+  props:
+    variant: plain
+- name: level-1-padding-md-variant-card
+  content: Sample
+  props:
+    level: 1
+    padding: md
+    variant: card
+- name: level-3-padding-none
+  content: Sample
+  props:
+    level: 3
+    padding: none
+- name: level-4
+  content: Sample
+  props:
+    level: 4
+- name: level-5
+  content: Sample
+  props:
+    level: 5
+- name: level-6
+  content: Sample
+  props:
+    level: 6
+- name: icon
+  content: Sample
+  props:
+    icon: plus

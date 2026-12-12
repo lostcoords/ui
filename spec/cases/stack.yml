@@ -1,0 +1,38 @@
+# stack: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: stack
+cases:
+- name: default
+  content: Sample
+- name: gap-tight-as-sample
+  content: Sample
+  props:
+    gap: tight
+    as: Sample
+- name: gap-related
+  content: Sample
+  props:
+    gap: related
+- name: gap-heading
+  content: Sample
+  props:
+    gap: heading
+- name: gap-content
+  content: Sample
+  props:
+    gap: content
+- name: gap-group
+  content: Sample
+  props:
+    gap: group
+- name: gap-inset
+  content: Sample
+  props:
+    gap: inset
+- name: gap-section
+  content: Sample
+  props:
+    gap: section
+- name: gap-region
+  content: Sample
+  props:
+    gap: region

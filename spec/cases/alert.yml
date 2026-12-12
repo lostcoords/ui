@@ -1,0 +1,26 @@
+# alert: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: alert
+cases:
+- name: default
+  content: Sample
+- name: title-sample-tone-default
+  content: Sample
+  props:
+    title: Sample
+    tone: default
+- name: tone-primary
+  content: Sample
+  props:
+    tone: primary
+- name: tone-success
+  content: Sample
+  props:
+    tone: success
+- name: tone-warning
+  content: Sample
+  props:
+    tone: warning
+- name: tone-destructive
+  content: Sample
+  props:
+    tone: destructive

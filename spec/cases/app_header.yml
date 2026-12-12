@@ -1,0 +1,17 @@
+# app_header: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: app_header
+cases:
+- name: default
+  content: Sample
+- name: variant-thick-bar-attributes-transition-name-sam
+  content: Sample
+  props:
+    variant: thick
+    bar_attributes:
+      data:
+        probe: '1'
+    transition_name: Sample
+- name: variant-bar
+  content: Sample
+  props:
+    variant: bar

@@ -1,0 +1,7 @@
+# view_transition: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: view_transition
+cases:
+- name: default
+- name: crossfade-true
+  props:
+    crossfade: true

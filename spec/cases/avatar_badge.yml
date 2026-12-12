@@ -1,0 +1,33 @@
+# avatar_badge: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: avatar_badge
+cases:
+- name: default
+  args:
+  - plus
+- name: label-sample-as-span-size-sm
+  args:
+  - plus
+  props:
+    label: Sample
+    as: span
+    size: sm
+- name: size-md
+  args:
+  - plus
+  props:
+    size: md
+- name: as-button
+  args:
+  - plus
+  props:
+    label: Pick a photo
+    as: button
+    size: md
+- name: as-label
+  args:
+  - plus
+  props:
+    label: Pick a photo
+    as: label
+    size: md
+    for: photo

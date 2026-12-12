@@ -1,0 +1,27 @@
+# card: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: card
+cases:
+- name: default
+  content: Sample
+- name: padding-md-tone-default-variant-default-as-sampl
+  content: Sample
+  props:
+    padding: md
+    tone: default
+    variant: default
+    as: Sample
+- name: padding-sm-tone-destructive-variant-page
+  content: Sample
+  props:
+    padding: sm
+    tone: destructive
+    variant: page
+- name: padding-lg-variant-interactive
+  content: Sample
+  props:
+    padding: lg
+    variant: interactive
+- name: padding-none
+  content: Sample
+  props:
+    padding: none
