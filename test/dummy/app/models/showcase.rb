@@ -256,6 +256,7 @@ module Showcase
         Example.new(:theme_switcher, "Light, dark and system", :panel),
         Example.new(:theme_switcher_menu, "In a menu, for a header", :panel),
         Example.new(:theme_switcher_toggle, "One press, light or dark", :panel),
+        Example.new(:theme_switcher_persist, "Saved on your server", :panel),
         Example.new(:theme_assets, "Images for one theme", :panel),
         Example.new(:theme_color, "The browser's bars", :panel)
       ], %i[lc_theme_switcher lc_theme_script lc_theme_color_meta_tag]),

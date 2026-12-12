@@ -1,4 +1,4 @@
-import { expect, ready, reportRequests, settled, test, visit } from "./support.js"
+import { example, expect, ready, reportRequests, settled, test, visit } from "./support.js"
 
 // The docs layout applies the theme with lc_theme_script(storage_key: "lostcoords-ui:theme") and
 // colours the browser's bars with a theme-color pair for light and dark; the theme page shows two
@@ -8,7 +8,9 @@ const PAGE = "components/theme"
 
 const html = (page) => page.locator("html")
 const switchers = (page) =>
-  page.locator("main [data-example-preview] [data-slot=toggle-group][data-lc-theme-switcher]")
+  example(page, "Light, dark and system").locator(
+    "[data-example-preview] [data-slot=toggle-group][data-lc-theme-switcher]",
+  )
 const choose = (page, label, nth = 0) =>
   switchers(page).nth(nth).locator("label").filter({ hasText: label })
 const checked = (page) =>
@@ -175,9 +177,9 @@ test.describe("a switcher", () => {
 
 test.describe("in a menu", () => {
   const trigger = (page) =>
-    page.locator("main [data-example-preview] [data-lc-theme-switcher]").getByRole("button", {
-      name: "Theme",
-    })
+    example(page, "In a menu, for a header")
+      .locator("[data-example-preview] [data-lc-theme-switcher]")
+      .getByRole("button", { name: "Theme" })
   const shownIcon = (page) =>
     trigger(page).evaluate((button) =>
       [...button.querySelectorAll("[data-lc-theme-icon]")]
@@ -679,6 +681,18 @@ test.describe("data-lc-theme-color-source", () => {
 test.describe("lc_theme_switcher persist_url", () => {
   const URL = "/lc-test/preferences/theme"
 
+  test("The docs example saves a pick through its stand-in and prints what was sent", async ({
+    page,
+  }) => {
+    await visit(page, PAGE)
+    const saved = example(page, "Saved on your server")
+    await expect(saved).toContainText("Nothing sent yet")
+    await saved.locator("label").filter({ hasText: "Dark" }).click()
+    await expect(html(page)).toHaveAttribute("data-theme", "dark")
+    await expect(saved).toContainText("PATCH /examples/theme  theme=dark")
+    await expect(page.locator("[data-lc-request-toast]")).toHaveCount(0)
+  })
+
   test("A pick applies at once, then goes to the server as a PATCH of theme", async ({ page }) => {
     await visit(page, PAGE)
     const sent = []
@@ -739,7 +753,7 @@ test.describe("theme assets", () => {
   const DARK = "/theme-asset-dark.svg"
   const SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 32" width="120" height="32"><rect width="120" height="32"/></svg>'
-  const example = (page) => page.locator("main [data-example-preview]:has([data-lc-theme-asset])")
+  const assets = (page) => page.locator("main [data-example-preview]:has([data-lc-theme-asset])")
   // The image is answered once the returned function is called, and never without it.
   const holdImage = async (page) => {
     let release
@@ -755,7 +769,7 @@ test.describe("theme assets", () => {
   const prepare = async (page) => {
     await page.emulateMedia({ colorScheme: "light" })
     await visit(page, PAGE)
-    await example(page).evaluate((preview, src) => {
+    await assets(page).evaluate((preview, src) => {
       const image = preview.querySelector('[data-lc-theme-asset="dark"]')
       image.src = src
       window.assetAtSwitch = null
@@ -765,14 +779,14 @@ test.describe("theme assets", () => {
       }).observe(document.documentElement, { attributeFilter: ["data-theme"] })
     }, DARK)
     expect(
-      await example(page)
+      await assets(page)
         .locator('[data-lc-theme-asset="dark"]')
         .evaluate((image) => image.complete),
     ).toBe(false)
   }
   // Pressed from script, so no pointer passes over the switcher first.
   const press = (page) =>
-    example(page)
+    assets(page)
       .locator("button[data-lc-theme-switcher=toggle]")
       .evaluate((button) => button.click())
 
@@ -801,7 +815,7 @@ test.describe("theme assets", () => {
     ;(await holdImage(page))()
     await prepare(page)
     const requested = page.waitForRequest(`**${DARK}`)
-    await example(page).locator("button[data-lc-theme-switcher=toggle]").hover()
+    await assets(page).locator("button[data-lc-theme-switcher=toggle]").hover()
     await requested
   })
 })

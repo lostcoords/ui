@@ -27,6 +27,12 @@ export const COMPONENT_PAGES = readdirSync(new URL("../../docs/components/", imp
   .map((file) => `components/${file.slice(0, -".html".length)}`)
   .sort()
 
+// A docs example by its title, so a spec doesn't count on where the page puts it.
+export const example = (page, title) =>
+  page
+    .locator("section[id^='example-']")
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
+
 // Every [data-controller] on the page has its controller connected, and every kit helper whose
 // markup the page has has started. Both load lazily, so a page is not ready when it has loaded: it
 // is ready when Stimulus and lostcoords/ui say so.

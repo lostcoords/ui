@@ -21,16 +21,11 @@ import {
   waitForFrames as frames,
   traceWork as work,
 } from "../../lib/lostcoords/ui/test/work_budget.mjs"
-import { COMPONENT_PAGES, expect, ready, settled, test, visit } from "./support.js"
+import { COMPONENT_PAGES, example, expect, ready, settled, test, visit } from "./support.js"
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chromium's trace counts the work")
 
 // A docs example by its title, not its position: a new example above it shifts the numbers.
-const example = (page, title) =>
-  page
-    .locator("section[id^='example-']")
-    .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
-
 const kitForced = (entries) => entries.filter((entry) => entry.forced && entry.kit)
 const describe = (entries) =>
   JSON.stringify(entries.map(({ elements, where }) => ({ elements, where })))

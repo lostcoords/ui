@@ -302,6 +302,8 @@ found. A breaking release: each renamed option raises with its replacement.
   what the kit doesn't do and a comparison with SWR, TanStack Query and htmx, each rule with its source. The Requests guide's
   failure, offline, Retry and save-once sections moved there (`/requests#failures`, `#offline`, `#retry` and `#idempotency` are
   now `/errors#failures`, `#retry` and `#idempotency`). The AGENTS block gains a line: a write never retries by itself.
+- `lc_theme_switcher persist_url:` has a live example (a stand-in server prints the PATCH it got);
+  the theme specs find their switchers by the example's title, not by their place on the page.
 - `focus_on_load:` has a live example, a field loaded into a frame on demand, which takes focus as
   it arrives and leaves the docs page's own focus alone.
 
