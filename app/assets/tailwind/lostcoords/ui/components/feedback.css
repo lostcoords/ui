@@ -20,19 +20,30 @@
     border-width: calc(var(--spacing) * 0.75);
   }
 
-  /* One line of text, full width; a caller sizes it with utilities. Its fill is a card's tile fill
+  /* One line of text, full width; a caller sizes its width with utilities, and its height and corners
+     by height: and shape:, which set --lc-skeleton-height and --lc-skeleton-radius (a host may too). Its fill is a card's tile fill
      (--lc-tile-bg), and elsewhere --lc-field-fill, a wash of the ink, which shows on any surface: the
      page, a dialog or a sheet, even where a host's --muted is that surface's own colour. */
   .lc-skeleton {
     display: block;
     inline-size: 100%;
-    block-size: --spacing(4);
-    border-radius: --theme(--radius-xl inline);
+    block-size: var(--lc-skeleton-height, --spacing(4));
+    border-radius: var(--lc-skeleton-radius, --theme(--radius-xl inline));
     background: var(--lc-tile-bg, var(--lc-field-fill));
 
     @apply animate-pulse;
 
     @media (forced-colors: active) { border: thin solid GrayText; }
+  }
+
+  .lc-skeleton--round { --lc-skeleton-radius: --theme(--radius-pill inline); }
+
+  /* As wide as it is tall, and it keeps that in a flex row. */
+  .lc-skeleton--circle {
+    --lc-skeleton-radius: --theme(--radius-pill inline);
+
+    inline-size: var(--lc-skeleton-height, --spacing(4));
+    flex-shrink: 0;
   }
 
   .lc-empty-state {
@@ -42,6 +53,9 @@
     gap: --theme(--spacing-content inline);
     padding: --theme(--spacing-section inline) --theme(--spacing-content inline);
     text-align: center;
+
+    &.lc-empty-state--padding-md { padding: var(--spacing-inset); }
+    &.lc-empty-state--padding-none { padding: 0; }
 
     /* media: an illustration of the host's, centred and never wider than the state. */
     & > [data-slot="empty-state-media"] {

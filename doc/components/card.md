@@ -13,7 +13,7 @@ lc_card(padding: :md, tone: :default, variant: :default, as: :div, **attributes,
 - `as:` The element
 - `padding:` (:md, :sm, :lg, :none) Its padding, and the gap between its children: md is --lc-card-padding (the theme's --spacing-inset by default), sm a step less and lg a step more, for a card that holds one roomy block; none drops the padding, the gap and the border and clips to the corners, so rows meet the edge
 - `tone:` (:default, :destructive) destructive tints the edge, for a danger zone
-- `variant:` (:default, :page) page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills
+- `variant:` (:default, :page, :interactive) page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills; interactive is a card that is one link or button, which fills, takes a shadow and lifts under the pointer and while it has data-hovered
 
 ## Examples
 

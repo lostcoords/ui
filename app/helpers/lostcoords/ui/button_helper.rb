@@ -2,8 +2,8 @@ module Lostcoords::Ui
   module Button
     extend Component
     component helpers: %i[lc_button lc_button_link_to lc_button_to],
-      classes: %w[lc-button lc-button--block lc-button--destructive lc-button--ghost lc-button--glass lc-button--inset lc-button--lg lc-button--outline lc-button--primary lc-button--secondary lc-button--sm lc-button-form],
-      slots: %w[button button-ready button-wait], variables: %w[--lc-button-bg --lc-button-hover-bg --lc-button-hover-ink --lc-button-ink],
+      classes: %w[lc-button lc-button--block lc-button--adaptive lc-button--destructive lc-button--elevated lc-button--ghost lc-button--glass lc-button--inset lc-button--lg lc-button--outline lc-button--primary lc-button--secondary lc-button--sm lc-button--stacked lc-button-form],
+      slots: %w[button button-ready button-wait], variables: %w[--lc-button-bg --lc-button-hover-bg --lc-button-hover-ink --lc-button-ink --lc-button-padding --lc-button-radius],
       attributes: %w[data-lc-available-at data-lc-available-label data-lc-available-status data-lc-waiting-label]
     element :button, only: :lc_button
     element :a, only: :lc_button_link_to
@@ -13,6 +13,8 @@ module Lostcoords::Ui
     option :variant, "How much it stands out", %i[primary secondary outline ghost glass inset]
     option :tone, "A colour role that keeps the variant's emphasis, so a destructive action can stay quiet", %i[default destructive]
     option :size, "Height and padding", %i[sm md lg], default: :md
+    option :layout, "stacked puts the icon over a small label, for a toolbar of actions that must fit a phone; adaptive does so only while the nearest container is narrow (a container query, so one of your containers must be an ancestor)", %i[inline stacked adaptive]
+    flag :elevated, "Lifts it with a shadow over a map or a photo, a ghost or outline button also taking the page's fill so what is behind doesn't show through"
     flag :block, "Fills the width of its row"
     option :icon, "A Heroicon name beside the content"
     option :icon_position, "Which side of the content the icon sits on", %i[start end]
@@ -54,8 +56,10 @@ module Lostcoords::Ui
     end
 
     private
-      def lc_button_root(variant:, tone:, size:, block:, **)
-        classes = lc_class("lc-button", variant, (tone unless tone == :default), size, (:block if block))
+      def lc_button_root(variant:, tone:, size:, block:, layout: :inline, elevated: false, **)
+        raise ArgumentError, "elevated: lifts a button off what is behind it; a glass one already floats" if elevated && variant == :glass
+
+        classes = lc_class("lc-button", variant, (tone unless tone == :default), size, (:block if block), (layout unless layout == :inline), (:elevated if elevated))
         { class: [ classes, (lc_glass_classes(:bar) if variant == :glass) ].compact.join(" "), data: { slot: "button" } }
       end
 

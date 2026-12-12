@@ -4,17 +4,18 @@ module Lostcoords::Ui
   module ToggleGroup
     extend Component
     component classes: %w[lc-toggle-group--adaptive lc-toggle-group--grid lc-toggle-group--pills lc-toggle-group--scroll lc-toggle-group--scroll-narrow lc-toggle-group--segmented lc-toggle-group--stacked],
-      slots: %w[toggle-group], attributes: %w[data-lc-selected]
+      slots: %w[toggle-group], variables: %w[--lc-toggle-group-inset], attributes: %w[data-lc-selected]
     element :div, option: :as
     option :label, "Names the group", required: true
     option :name, "Makes its items native radios inside labels, which bring their own arrows, form value and reset"
+    option :selection, "kit has the group keep its own choice (arrows, a click, Space on the checked one); app leaves it to your controller: the items are buttons carrying aria-checked as rendered, which your controller moves, with no lc-selection on the group", %i[kit app]
     option :value, "The selected item's value; a button group without one starts with nothing selected"
     option :as, ":nav makes its items links, the current one marked with aria-current", %i[div nav]
     option :variant, "segmented is one track with a sliding selection; pills lays the items out as chips", %i[segmented pills]
     option :size, "Sizes pills", %i[md sm lg]
     option :layout, "Shapes a segmented track: stacked puts each icon over its label, adaptive fills the width and stacks only while the group is narrow, grid fills the width in rows of columns: items whose labels may wrap", %i[inline stacked adaptive grid]
     option :columns, "With layout: :grid, the items in a row, 2 to 6", [ 2, 3, 4, 5, 6 ], default: nil
-    option :scroll, "true keeps one row that scrolls sideways, its edges fading; pills also take :narrow, which scrolls only while the container is narrow", [ false, true, :narrow ]
+    option :scroll, "true keeps one row that scrolls sideways, its edges fading; pills also take :narrow, which scrolls only while the nearest container is narrow (a container query, so an ancestor must be a container, such as @container)", [ false, true, :narrow ]
     # What its items render, and so which of their arguments apply.
     ITEM_ARGUMENTS = { links: %i[href current], radios: %i[value checked], buttons: %i[value selected] }.freeze
     pattern "radio", "Radio group"
@@ -43,7 +44,7 @@ module Lostcoords::Ui
     # name:, links with as: :nav, otherwise radio buttons whose selection lives in the lc-selection
     # controller.
     def lc_toggle_group(**options, &block)
-      ToggleGroup.parse(options) => [ { label:, name:, value:, as:, variant:, size:, layout:, columns:, scroll: }, attributes ]
+      ToggleGroup.parse(options) => [ { label:, name:, value:, selection:, as:, variant:, size:, layout:, columns:, scroll: }, attributes ]
       lc_label!(label, :label)
       raise ArgumentError, "size: sizes pills; a segmented toggle group has one size" if variant == :segmented && size != :md
       raise ArgumentError, "layout: shapes a segmented track; pills wrap" if variant == :pills && layout != :inline
@@ -52,17 +53,19 @@ module Lostcoords::Ui
       raise ArgumentError, "layout: :grid needs columns:, and only a grid takes them" if (layout == :grid) != !columns.nil?
       raise ArgumentError, "a grid wraps its items into rows; it doesn't scroll" if layout == :grid && scroll
 
+      raise ArgumentError, "selection: :app leaves the choice to your controller; a nav or named group has its own (links, native radios)" if selection == :app && (as == :nav || name)
+
       mode = as == :nav ? :links : (name ? :radios : :buttons)
-      group = { mode: mode, name: name, value: value&.to_s, variant: variant, size: size, selected: false }
+      group = { mode: mode, name: name, value: value&.to_s, variant: variant, size: size, selection: selection, selected: false }
       content = lc_toggle_group_within(group) { capture(&block) if block }
       classes = lc_class("lc-toggle-group", variant, (layout unless layout == :inline), (scroll == :narrow ? :scroll_narrow : (:scroll if scroll)))
       # data-lc-selected: an item is chosen, so a segmented track draws its sliding fill. lc-selection
       # keeps it as the choice changes; a stylesheet rule that looked inside every group for a chosen
       # item was the costliest on a page of them.
-      defaults = { class: classes, style: ("--_lc-toggle-columns: #{columns}" if columns), data: { slot: "toggle-group", lc_selected: ("" if group[:selected]) } }
+      defaults = { class: classes, style: ("--_lc-toggle-columns: #{columns}" if columns), data: { slot: "toggle-group", lc_selected: ("" if group[:selected] && selection == :kit) } }
       return tag.nav(content, **lc_attributes(defaults, attributes, { aria: { label: label } })) if mode == :links
 
-      defaults[:data].merge!(controller: "lc-selection", action: "click->lc-selection#select keydown->lc-selection#navigate", lc_selection_value_value: value) if mode == :buttons
+      defaults[:data].merge!(controller: "lc-selection", action: "click->lc-selection#select keydown->lc-selection#navigate", lc_selection_value_value: value) if mode == :buttons && selection == :kit
       tag.div(content, **lc_attributes(defaults, attributes, { role: "radiogroup", aria: { label: label } }))
     end
 
@@ -93,7 +96,7 @@ module Lostcoords::Ui
 
       selected = group[:value] == value.to_s if selected.nil?
       group[:selected] ||= selected
-      required = { type: "button", role: "radio", data: { lc_selection_target: "option", value: value } }
+      required = { type: "button", role: "radio", data: ({ lc_selection_target: "option" } if group[:selection] == :kit).to_h.merge(value: value) }
       tag.button(content, **lc_attributes(defaults.merge(aria: { checked: selected || false }), attributes, required))
     end
 

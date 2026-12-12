@@ -7,8 +7,11 @@ Online: https://ui.lostcoords.com/components/skeleton
 ## lc_skeleton
 
 ```ruby
-lc_skeleton(**attributes)
+lc_skeleton(shape: :line, height: nil, **attributes)
 ```
+
+- `height:` (HTML, :sm, :md, :lg) How tall it is: a line of text by default; a number of --spacing steps (14 is 3.5rem), or sm, md or lg for the height of a control of that size, to stand where one will be
+- `shape:` (:line, :round, :circle) line is a rounded bar, round a pill, circle a pill as wide as it is tall (an avatar); line and round are full width unless class: sizes them
 
 ## Examples
 
@@ -19,5 +22,19 @@ Placeholder:
   <%= lc_skeleton class: "w-48" %>
   <%= lc_skeleton %>
   <%= lc_skeleton class: "w-3/4" %>
+</div>
+```
+
+Height and shape:
+
+```erb
+<%# height: a number of --spacing steps, or sm, md or lg for a control; shape: round or circle. %>
+<div class="flex w-full items-center gap-3" role="status" aria-label="Loading" aria-busy="true">
+  <%= lc_skeleton shape: :circle, height: 10 %>
+  <div class="flex min-w-0 flex-1 flex-col gap-2">
+    <%= lc_skeleton height: 14, class: "w-56 max-w-[70%]" %>
+    <%= lc_skeleton height: 5, class: "w-32" %>
+  </div>
+  <%= lc_skeleton shape: :round, height: :sm, class: "w-24 shrink-0" %>
 </div>
 ```

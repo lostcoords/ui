@@ -194,11 +194,18 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-button-ink` | `the variant's text` | Button and icon button text and icon |
 | `--lc-button-hover-bg` | `the fill mixed 6% toward the text` | Fill while hovered or open |
 | `--lc-button-hover-ink` | `var(--lc-button-ink)` | Text while hovered or open |
+| `--lc-button-padding` | `4 spacing steps (3 at sm, 5 at lg)` | Inline padding of a button, an icon trimming half a step on its side; a chip that holds more takes less |
+| `--lc-button-radius` | `a pill` | Corners of a button and an icon button |
 | Card |  |  |
 | `--lc-card-edge` | `var(--border)` | Color of the line around a card |
 | `--lc-card-edge-width` | `0` | Width of the line around a card; tone: :destructive draws one |
 | `--lc-card-padding` | `var(--spacing-inset)` | Padding of a card and the gap between its children at padding: :md, which it passes on as --spacing-inset; sm is 1rem and lg 1.5rem |
+| `--lc-card-padding-end` | `the padding` | Inline-end padding, for a card whose action sits flush at that edge |
+| `--lc-card-radius` | `var(--radius-3xl)` | Corners of a card, such as 0 for one that runs to the edge of a phone |
 | `--lc-card-shadow` | `none` | Shadow under a card |
+| Skeleton |  |  |
+| `--lc-skeleton-height` | `4 spacing steps, a line of text` | Height of a skeleton, which height: sets |
+| `--lc-skeleton-radius` | `var(--radius-xl)` | Corners of a skeleton, which shape: sets |
 | Dialog |  |  |
 | `--lc-dialog-width` | `32rem` | Width of a dialog from sm up; size: sets it, and a context dialog is 22rem |
 | `--lc-dialog-origin` | `center` | Where a context dialog grows from as it opens |
@@ -259,6 +266,7 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | Toggle group |  |  |
 | `--lc-toggle-selected-bg` | `var(--background)` | Fill of the selected segment |
 | `--lc-toggle-selected-shadow` | `an edge and a small shadow` | Edge and shadow of the selected segment |
+| `--lc-toggle-group-inset` | `1 spacing step` | How far a scrolling pills row reaches past its group on the inline sides, and the padding that keeps a focus ring whole; the page's gutter runs it to the edge with its first pill on the gutter |
 | Rating |  |  |
 | `--lc-rating-color` | `var(--warning)` | Fill of the chosen and shown stars; the others are --input |
 | Carousel |  |  |

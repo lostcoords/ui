@@ -1,0 +1,15 @@
+<%# variant: :interactive fills, shadows and lifts under the pointer, and while data-hovered is set. --lc-card-radius and --lc-card-padding-end shape it. %>
+<div class="grid w-full gap-4 sm:grid-cols-2">
+  <%= lc_card variant: :interactive do %>
+    <%= lc_stack gap: :tight do %>
+      <%= lc_heading level: 3, size: :subheading do %><%= lc_link "Ocha House", "/components/card.html", stretch: true %><% end %>
+      <%= lc_text "Open until 18:00", size: :small, tone: :muted %>
+    <% end %>
+  <% end %>
+  <%= lc_card variant: :interactive, data: { hovered: "" }, class: "[--lc-card-radius:var(--radius-lg)] [--lc-card-padding-end:var(--spacing-tight)]" do %>
+    <%= lc_stack gap: :tight do %>
+      <%= lc_heading level: 3, size: :subheading do %><%= lc_link "Hovered from outside", "/components/card.html", stretch: true %><% end %>
+      <%= lc_text "Its map pin is under the pointer.", size: :small, tone: :muted %>
+    <% end %>
+  <% end %>
+</div>

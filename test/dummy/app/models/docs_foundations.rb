@@ -100,6 +100,11 @@ module DocsFoundations
     Token.new("Layout and reading", "--lc-text-ink", "var(--foreground)", "Ink of a default-tone lc_text, set on it or around it, such as an unknown value's own"),
     Token.new("Layout and reading", "--lc-reading-measure", "65ch", "Maximum line length of lc_prose"),
     Token.new("Layout and reading", "--lc-app-header-scrolled", "0", "Whether the page under lc_app_header has scrolled: 0 at the top, 1 from 8px down, switched by the scroll with no script. The glass fades in by it; read it, with a transition, to move your own header content with it. Where scroll-driven animation is missing it is 1"),
+    Token.new("Layout and reading", "--lc-app-header-bar-width", "var(--container-page)", "The widest lc_app_header's bar gets, for one that lines up with the page's own columns"),
+    Token.new("Layout and reading", "--lc-app-header-bar-inset-start", "0", "How far the bar's content steps in from its start edge as the page scrolls and the glass fades in, for a variant: :bar narrower than the page; with -end for the other edge"),
+    Token.new("Layout and reading", "--lc-app-header-bar-inset-end", "0", "As --lc-app-header-bar-inset-start, on the end edge"),
+    Token.new("Layout and reading", "--lc-app-header-padding-block-start", "3 spacing steps, or the notch", "The room above the lc_app_header's bar"),
+    Token.new("Layout and reading", "--lc-app-header-padding-block-end", "4 spacing steps", "The room below the lc_app_header's bar"),
     Token.new("Layout and reading", "--lc-sticky-offset", "0", "Room a sticky header takes at the top: the page's scroll padding clears it and sticky columns start below it. lc_app_header sets it"),
     Token.new("Layout and reading", "--lc-anchor-gap", "1.5rem", "Space kept above an anchored heading scrolled to by a link")
   ].freeze

@@ -9,7 +9,7 @@
     inline-size: var(--spacing-control-md);
     block-size: var(--spacing-control-md);
     padding: 0;
-    border-radius: --theme(--radius-pill inline);
+    border-radius: var(--lc-button-radius, --theme(--radius-pill inline));
     transition-property: background-color, color, transform;
     transition-duration: var(--lc-motion-quick);
     transition-timing-function: var(--lc-ease-out);
@@ -38,7 +38,7 @@
   .lc-icon-button--icon-md svg { inline-size: --spacing(5); block-size: --spacing(5); }
   .lc-icon-button--icon-lg svg { inline-size: --spacing(6); block-size: --spacing(6); }
 
-  .lc-icon-button--square { border-radius: --theme(--radius-xl inline); }
+  .lc-icon-button--square { border-radius: var(--lc-button-radius, --theme(--radius-xl inline)); }
 
   /* count: a number on the top corner at the end, cut out of the surface it sits on. It is for the
      eye, drawn from data-count so the button holds no text its name leaves out: the button's

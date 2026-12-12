@@ -4,7 +4,7 @@ module Lostcoords::Ui
   module IconButton
     extend Component
     component helpers: %i[lc_icon_button lc_icon_button_link_to lc_icon_button_to],
-      classes: %w[lc-icon-button lc-icon-button--destructive lc-icon-button--ghost lc-icon-button--glass lc-icon-button--icon-lg lc-icon-button--icon-md lc-icon-button--icon-sm lc-icon-button--inset lc-icon-button--lg lc-icon-button--outline lc-icon-button--primary lc-icon-button--quiet lc-icon-button--secondary lc-icon-button--sm lc-icon-button--square],
+      classes: %w[lc-icon-button lc-icon-button--destructive lc-icon-button--elevated lc-icon-button--ghost lc-icon-button--glass lc-icon-button--icon-lg lc-icon-button--icon-md lc-icon-button--icon-sm lc-icon-button--inset lc-icon-button--lg lc-icon-button--outline lc-icon-button--primary lc-icon-button--quiet lc-icon-button--secondary lc-icon-button--sm lc-icon-button--square],
       slots: %w[icon-button icon-button-count]
     element :button, only: :lc_icon_button
     element :a, only: :lc_icon_button_link_to
@@ -18,6 +18,7 @@ module Lostcoords::Ui
     option :shape, "Its corners: round is a circle, square the kit's radius", %i[round square]
     option :variant, "As on lc_button", Button.values(:variant), default: :ghost
     option :tone, "As on lc_button", Button.values(:tone)
+    flag :elevated, "As on lc_button, a shadow and the page's fill for a ghost or outline one, for a control over a map or a photo"
     option :tooltip, "true shows the label on hover and keyboard focus; text shows that text and describes the button with it. The lc-tooltip span around the button is then its outer element, which class: and the other attributes land on"
     option :button_attributes, "Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element", default: {}
     option :form_attributes, "Attributes for button_to's form", default: {}, only: :lc_icon_button_to
@@ -60,15 +61,17 @@ module Lostcoords::Ui
       # The classes alone, for a component whose control is an icon button with its own wiring, such as
       # a menu's icon trigger. quiet: stays out of the way until hovered, focused or open.
       def lc_icon_button_classes(quiet: false, **look)
-        IconButton.parse(look) => [ { size:, icon_size:, shape:, variant:, tone: }, _ ]
+        IconButton.parse(look) => [ { size:, icon_size:, shape:, variant:, tone:, elevated: }, _ ]
+        raise ArgumentError, "elevated: lifts a button off what is behind it; a glass one already floats" if elevated && variant == :glass
+
         icon_size ||= size
         classes = lc_class("lc-icon-button", variant, (tone unless tone == :default), size, ("icon-#{icon_size}" unless icon_size == size),
-          (shape unless shape == :round), (:quiet if quiet))
+          (shape unless shape == :round), (:elevated if elevated), (:quiet if quiet))
         [ classes, (lc_glass_classes(:bar) if variant == :glass) ].compact.join(" ")
       end
 
       def lc_icon_button_attributes(label, look, defaults, attributes)
-        classes = lc_icon_button_classes(**look.slice(:size, :icon_size, :shape, :variant, :tone))
+        classes = lc_icon_button_classes(**look.slice(:size, :icon_size, :shape, :variant, :tone, :elevated))
         attributes = lc_attributes(defaults.merge(class: classes, aria: { label: label }, data: { slot: "icon-button" }), attributes)
         raise ArgumentError, "lc_icon_button requires a nonblank accessible label" if label.blank? || attributes.dig(:aria, :label).blank?
 

@@ -117,5 +117,12 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_icon_button("Filters", icon: "funnel", count: "3") }
       assert_raises(ArgumentError) { view.lc_icon_button("Filters", icon: "funnel", count_label: "%{count} on") }
     end
+
+
+    test "elevated is a class, and not for a glass one that already floats" do
+      assert_includes fragment(view.lc_icon_button("Back", icon: "arrow-left", elevated: true)).at_css("button")["class"].split, "lc-icon-button--elevated"
+      assert_includes fragment(view.lc_icon_button_link_to("Back", "/", icon: "arrow-left", elevated: true)).at_css("a")["class"].split, "lc-icon-button--elevated"
+      assert_raises(ArgumentError) { view.lc_icon_button("Back", icon: "arrow-left", variant: :glass, elevated: true) }
+    end
   end
 end

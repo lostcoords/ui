@@ -218,11 +218,17 @@
   }
 
   /* Pills in one row that scrolls sideways instead of wrapping. The inset keeps a pill's focus ring
-     inside the scroller, which clips it otherwise. */
+     inside the scroller, which clips it otherwise. --lc-toggle-group-inset is how far it reaches
+     past the group on the inline sides, one step by default; set it to the page's gutter (in a
+     container the gutter pads) for a row that scrolls edge to edge with its first pill on the
+     gutter. */
   .lc-toggle-group--pills.lc-toggle-group--scroll {
     flex-wrap: nowrap;
     margin: calc(var(--spacing) * -1);
+    margin-inline: calc(var(--lc-toggle-group-inset, var(--spacing)) * -1);
     padding: var(--spacing);
+    padding-inline: var(--lc-toggle-group-inset, var(--spacing));
+    scroll-padding-inline: var(--lc-toggle-group-inset, var(--spacing));
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -243,7 +249,10 @@
     @variant @max-md {
       flex-wrap: nowrap;
       margin: calc(var(--spacing) * -1);
+      margin-inline: calc(var(--lc-toggle-group-inset, var(--spacing)) * -1);
       padding: var(--spacing);
+      padding-inline: var(--lc-toggle-group-inset, var(--spacing));
+      scroll-padding-inline: var(--lc-toggle-group-inset, var(--spacing));
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scrollbar-width: none;

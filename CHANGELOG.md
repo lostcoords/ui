@@ -109,6 +109,21 @@ found. A breaking release: each renamed option raises with its replacement.
   loop, in `assertPageWork`, `assertWork`, `assert_lc_page_work` and `assert_lc_work`.
 - `bin/rails g lostcoords_ui:eject lc_badge` copies a component's helper file, stylesheets and
   controllers into the app, and the kit loads them in place of its own.
+- `lc_toggle_group scroll: :narrow` masks only while it scrolls, so a wrapped pill's focus ring is
+  whole; `selection: :app` leaves the choice to the app's controller; `--lc-toggle-group-inset` runs
+  a scrolling pills row to the page's edge.
+- `elevated:` on `lc_button`, `lc_button_link_to`, `lc_button_to` and the icon buttons: a shadow, and
+  the page's fill for ghost and outline, over a map or a photo.
+- `lc_button layout: :stacked` and `:adaptive` (icon over a small label); `--lc-button-radius` and
+  `--lc-button-padding`.
+- `lc_card variant: :interactive` (hover fill, shadow and lift, also on `data-hovered`);
+  `--lc-card-radius` and `--lc-card-padding-end`.
+- `lc_skeleton shape:` (`round`, `circle`) and `height:`; `lc_empty_state padding:`;
+  `lc_select_trigger text: :subheading`.
+- `lc_app_header`: `--lc-app-header-padding-block-start`, `-end`, `--lc-app-header-bar-width` and
+  `--lc-app-header-bar-inset-start`, `-end`; no backdrop blur while its glass is clear.
+- `lc_glass` takes `--foreground` ink in the top layer; spinners and a pending button's spinner keep
+  turning under `html[data-motion="reduced"|"none"]`.
 
 ## 0.24.0
 

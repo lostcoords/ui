@@ -28,7 +28,11 @@
 
 @layer components.lc {
   /* The header keeps clear of the notch and of the screen's rounded corners in landscape, and its
-     sides are the page's gutter, as lc_container's are, so the bar lines up with the content. */
+     sides are the page's gutter, as lc_container's are, so the bar lines up with the content.
+     A host may set --lc-app-header-padding-block-start and -end (the room above and below the bar),
+     --lc-app-header-bar-width (the bar's widest, the page's by default) and, for a bar narrower than
+     the page's columns (variant: :bar), --lc-app-header-bar-inset-start and -end: how far its content
+     steps in from its edge as the page scrolls and the glass fades in (none by default). */
   .lc-app-header {
     @supports not (animation-timeline: scroll()) {
       --lc-app-header-scrolled: 1;
@@ -43,7 +47,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-index-sticky);
-    padding-block: max(--spacing(3), env(safe-area-inset-top)) --spacing(4);
+    padding-block: var(--lc-app-header-padding-block-start, max(--spacing(3), env(safe-area-inset-top))) var(--lc-app-header-padding-block-end, --spacing(4));
     padding-inline: max(var(--spacing-gutter), env(safe-area-inset-left)) max(var(--spacing-gutter), env(safe-area-inset-right));
 
     & > [data-slot="app-header-bar"] {
@@ -53,14 +57,22 @@
       align-items: center;
       gap: --theme(--spacing-related inline);
       inline-size: 100%;
-      max-inline-size: var(--container-page);
+      max-inline-size: var(--lc-app-header-bar-width, var(--container-page));
       min-block-size: --spacing(16);
       margin-inline: auto;
-      padding: --spacing(2) --spacing(3);
+      padding-block: --spacing(2);
+      padding-inline:
+        calc(var(--_lc-bar-padding, --spacing(3)) + var(--lc-app-header-bar-inset-start, 0 * var(--spacing)) * var(--lc-app-header-scrolled))
+        calc(var(--_lc-bar-padding, --spacing(3)) + var(--lc-app-header-bar-inset-end, 0 * var(--spacing)) * var(--lc-app-header-scrolled));
+
+      /* exception: the content steps in as the glass fades in, once, on the page's first scroll; the
+         inset is 0 unless a host sets it, and then nothing changes to transition. */
+      transition: padding-inline 500ms var(--lc-ease-out);
 
       @variant sm {
+        --_lc-bar-padding: --spacing(5);
+
         gap: --theme(--spacing-content inline);
-        padding-inline: --spacing(5);
       }
     }
 
@@ -101,6 +113,16 @@
       align-items: center;
       gap: --theme(--spacing-related inline);
       margin-inline-start: auto;
+    }
+  }
+
+  /* No blur behind a glass nobody sees: while the page is unscrolled the glass is clear, and its
+     backdrop filter would cost a pass over what is behind it on every frame. A browser without
+     style queries keeps the blur, as one without scroll-driven animations keeps the scrolled look. */
+  @container style(--lc-app-header-scrolled: 0) {
+    .lc-app-header [data-slot="app-header-glass"] {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
   }
 }

@@ -1,0 +1,14 @@
+<%# selection: :app leaves the choice to your own controller, which sets aria-checked on the items. --lc-toggle-group-inset runs a scrolling row to the page's edge. %>
+<%= lc_stack do %>
+  <%= lc_toggle_group label: "Side", selection: :app, value: "front" do %>
+    <%= lc_toggle_group_item "Front", value: "front" %>
+    <%= lc_toggle_group_item "Back", value: "back" %>
+  <% end %>
+  <div class="px-gutter">
+    <%= lc_toggle_group label: "Filters", variant: :pills, scroll: true, class: "[--lc-toggle-group-inset:var(--spacing-gutter)] -mx-gutter" do %>
+      <% %w[Open Wi-Fi Quiet Outlets Late].each do |filter| %>
+        <%= lc_toggle_group_item filter, value: filter.parameterize %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

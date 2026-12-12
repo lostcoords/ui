@@ -100,5 +100,20 @@ module Lostcoords::Ui
       assert_equal "true", item["data-icon-only"]
       assert_equal "Left", item.at_css(".lc-sr-only").text
     end
+
+
+    test "selection: :app leaves the choice to the app's controller" do
+      group = fragment(view.lc_toggle_group(label: "Side", selection: :app, value: "front") do
+        view.lc_toggle_group_item("Front", value: "front") + view.lc_toggle_group_item("Back", value: "back")
+      end).at_css("[data-slot=toggle-group]")
+      items = group.css("[data-slot=toggle-group-item]")
+
+      assert_nil group["data-controller"]
+      assert_nil group["data-action"]
+      assert_nil group["data-lc-selected"]
+      assert_equal %w[true false], items.map { it["aria-checked"] }
+      assert_equal [ nil, nil ], items.map { it["data-lc-selection-target"] }
+      assert_raises(ArgumentError) { view.lc_toggle_group(label: "Side", selection: :app, name: "side") { "" } }
+    end
   end
 end

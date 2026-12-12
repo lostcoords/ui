@@ -52,6 +52,42 @@ test.describe("the app header's glass", () => {
     await expect(page.locator("body > header")).not.toHaveAttribute("data-controller")
   })
 
+  // The blur behind a glass nobody sees costs a pass over the page on every frame.
+  test("blurs nothing while the glass is invisible", async ({ page }) => {
+    await visit(page, "components/button")
+    const glass = page.locator("body > header [data-slot=app-header-glass]")
+    const filter = () => glass.evaluate((node) => getComputedStyle(node).backdropFilter)
+    const driven = await page.evaluate(() => CSS.supports("animation-timeline: scroll()"))
+    test.skip(!driven, "without scroll-driven animations the glass is always on")
+    expect(await filter()).toBe("none")
+    await page.evaluate(() => window.scrollTo(0, 400))
+    await expect.poll(filter).toContain("blur")
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect.poll(filter).toBe("none")
+  })
+
+  test("takes its width, insets and padding from variables", async ({ page }) => {
+    await visit(page, "components/app_header")
+    const header = page.locator("[data-slot=app-header]:not(body > header)").first()
+    const bar = header.locator("[data-slot=app-header-bar]")
+    await header.evaluate((node) => {
+      node.style.setProperty("--lc-app-header-bar-width", "40rem")
+      node.style.setProperty("--lc-app-header-bar-inset-start", "10px")
+      node.style.setProperty("--lc-app-header-padding-block-end", "40px")
+    })
+    await expect(bar).toHaveCSS("max-width", "640px")
+    await expect(header).toHaveCSS("padding-bottom", "40px")
+    const rest = await bar.evaluate((node) => Number.parseFloat(getComputedStyle(node).paddingLeft))
+    // The page's scroll switches --lc-app-header-scrolled, which steps the content in; without
+    // scroll-driven animations it is 1 from the start.
+    const driven = await page.evaluate(() => CSS.supports("animation-timeline: scroll()"))
+    test.skip(!driven, "the inset is only at its rest value before a scroll")
+    await page.evaluate(() => window.scrollTo(0, 400))
+    await expect
+      .poll(() => bar.evaluate((node) => Number.parseFloat(getComputedStyle(node).paddingLeft)))
+      .toBe(rest + 10)
+  })
+
   // LAYOUT-2: an anchor lands below the header.
   test("the page's scroll padding clears the header", async ({ page }) => {
     await visit(page, "components/button")

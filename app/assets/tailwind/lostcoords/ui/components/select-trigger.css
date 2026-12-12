@@ -92,6 +92,9 @@
     &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(4); }
   }
 
+  /* text: :subheading, for a trigger that is also a title. */
+  .lc-select-trigger--subheading { @apply text-subheading; }
+
   .lc-select-trigger--block { inline-size: 100%; }
 
   /* No fill until hovered or open, when it takes --accent. */

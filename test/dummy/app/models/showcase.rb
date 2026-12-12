@@ -73,7 +73,9 @@ module Showcase
         Example.new(:split_button_variants, "Split button variants and sizes", :panel),
         Example.new(:button_pending, "Pending links, forms and frames", :panel),
         Example.new(:button_cooldown, "Resend cooldown", :panel),
-        Example.new(:icon_button_count, "Icon buttons with a count", :panel)
+        Example.new(:icon_button_count, "Icon buttons with a count", :panel),
+        Example.new(:button_elevated, "Elevated over a map or a photo", :bare),
+        Example.new(:button_stacked, "Stacked toolbar, tight chips and corners", :panel)
       ], %i[lc_button lc_button_link_to lc_button_to lc_icon_button lc_icon_button_link_to lc_icon_button_to lc_icon lc_select_trigger lc_split_button]),
       Section.new(:copy_button, "Copy button", "Copy text or a live field value with animated confirmation and accessible feedback.", [
         Example.new(:copy_button, "Labels, icons and disabled controls", :panel),
@@ -115,7 +117,8 @@ module Showcase
         Example.new(:card_validation, "Validation feedback", :bare),
         Example.new(:card_page, "In the page's colour, on a muted band", :bare),
         Example.new(:card_row, "Content in a row", :bare),
-        Example.new(:card_roomy, "Roomy", :bare)
+        Example.new(:card_roomy, "Roomy", :bare),
+        Example.new(:card_interactive, "Interactive, with its radius and end padding", :bare)
       ]),
       Section.new(:glass, "Glass", "A translucent surface for controls floating over content.", [
         Example.new(:glass, "Search bar", :bare)
@@ -130,7 +133,8 @@ module Showcase
       Section.new(:empty_state, "Empty state", "A starting point when there is no content yet.", [
         Example.new(:empty_state, "Empty state", :panel),
         Example.new(:empty_state_composed, "Title, text and icon on a card", :bare),
-        Example.new(:empty_state_media, "An illustration of your own", :panel)
+        Example.new(:empty_state_media, "An illustration of your own", :panel),
+        Example.new(:empty_state_padding, "In a list, with its own padding", :panel)
       ]),
       Section.new(:field, "Field", "Labels, controls and validation that stay connected.", [
         Example.new(:field, "Label and hint", :panel),
@@ -240,7 +244,8 @@ module Showcase
         Example.new(:toggle_group_form, "Form values, native radios and reset", :panel),
         Example.new(:toggle_group_icons, "Icons, stacked and adaptive layouts", :panel),
         Example.new(:toggle_group_scroll, "A scrolling track", :panel),
-        Example.new(:toggle_group_grid, "A grid of choices whose labels wrap", :panel)
+        Example.new(:toggle_group_grid, "A grid of choices whose labels wrap", :panel),
+        Example.new(:toggle_group_app, "Chosen by your own controller, and a row run to the page's edge", :panel)
       ], %i[lc_toggle_group lc_toggle_group_item]),
       Section.new(:theme, "Theme switcher", "Light, dark or the device's own appearance, applied before the first paint.", [
         Example.new(:theme_switcher, "Light, dark and system", :panel),
@@ -258,7 +263,8 @@ module Showcase
         Example.new(:spinner, "Sizes and labels", :panel)
       ]),
       Section.new(:skeleton, "Skeleton", "A placeholder while content loads.", [
-        Example.new(:skeleton, "Placeholder", :panel)
+        Example.new(:skeleton, "Placeholder", :panel),
+        Example.new(:skeleton_shapes, "Height and shape", :panel)
       ]),
       Section.new(:menu, "Menu", "Actions in a floating panel.", [
         Example.new(:row_menu, "Actions", :panel),

@@ -171,11 +171,13 @@ test.describe("a pills group that scrolls only while narrow", () => {
     await page.setViewportSize({ width: 1200, height: 900 })
     await visit(page, "components/toggle_group")
     const mask = () => group(page).evaluate((node) => getComputedStyle(node).maskImage)
+    // Without scroll-driven animations the kit draws no fade at all.
+    const fades = await page.evaluate(() => CSS.supports("animation-timeline: scroll(self inline)"))
     expect(await mask()).toBe("none")
     expect(await group(page).evaluate((node) => getComputedStyle(node).overflowX)).toBe("visible")
 
     await page.setViewportSize({ width: 390, height: 900 })
-    await expect.poll(mask).not.toBe("none")
+    if (fades) await expect.poll(mask).not.toBe("none")
     expect(await group(page).evaluate((node) => getComputedStyle(node).overflowX)).toBe("auto")
   })
 })

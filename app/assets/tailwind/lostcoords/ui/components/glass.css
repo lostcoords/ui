@@ -3,6 +3,10 @@
    Written once here because Safari drops custom properties inside -webkit-backdrop-filter, so the
    blur needs literal values. */
 @layer components.lc {
+  /* In the top layer (a popover, a dialog) it doesn't inherit the page's ink, so it takes the
+     theme's. Written with no specificity so a variant that sets its own ink, or an app's, wins. */
+  :where(.lc-glass) { color: var(--foreground); }
+
   .lc-glass {
     --_lc-glass-fill: var(--lc-glass-fill);
     --lc-surface: var(--lc-glass-solid, var(--background));

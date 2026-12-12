@@ -35,5 +35,13 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_card(href: "/x") { "" } }
       assert_raises(ArgumentError) { view.lc_card(interactive: true) { "" } }
     end
+
+
+    test "an interactive card is a variant, and its radius and end padding are variables" do
+      card = fragment(view.lc_card(variant: :interactive, data: { hovered: "" }) { "Body" }).children.first
+
+      assert_equal %w[lc-card lc-card--interactive], card["class"].split
+      assert_equal "", card["data-hovered"]
+    end
   end
 end

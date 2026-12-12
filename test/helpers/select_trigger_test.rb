@@ -52,5 +52,13 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_select_trigger("EUR", label: "Currency", popup: :menu, aria: { label: "Currency" }) }
       assert_raises(ArgumentError) { view.lc_select_trigger("EUR", label: "Currency", popup: :menu, aria: { haspopup: "dialog" }) }
     end
+
+
+    test "text: sets the value at the subheading size" do
+      trigger = ->(**options) { fragment(view.lc_select_trigger("Expense", label: "Mode", popup: :menu, **options)).at_css("button") }
+
+      assert_includes trigger.(text: :subheading)["class"].split, "lc-select-trigger--subheading"
+      refute_includes trigger.()["class"].split.join, "subheading"
+    end
   end
 end

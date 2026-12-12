@@ -7,7 +7,7 @@ Online: https://ui.lostcoords.com/components/toggle_group
 ## lc_toggle_group
 
 ```ruby
-lc_toggle_group(label:, name: nil, value: nil, as: :div, variant: :segmented, size: :md, layout: :inline, columns: nil, scroll: false, **attributes, &block)
+lc_toggle_group(label:, name: nil, selection: :kit, value: nil, as: :div, variant: :segmented, size: :md, layout: :inline, columns: nil, scroll: false, **attributes, &block)
 ```
 
 - `as:` (:div, :nav) :nav makes its items links, the current one marked with aria-current
@@ -15,7 +15,8 @@ lc_toggle_group(label:, name: nil, value: nil, as: :div, variant: :segmented, si
 - `label:` Names the group
 - `layout:` (:inline, :stacked, :adaptive, :grid) Shapes a segmented track: stacked puts each icon over its label, adaptive fills the width and stacks only while the group is narrow, grid fills the width in rows of columns: items whose labels may wrap
 - `name:` Makes its items native radios inside labels, which bring their own arrows, form value and reset
-- `scroll:` (false, true, :narrow) true keeps one row that scrolls sideways, its edges fading; pills also take :narrow, which scrolls only while the container is narrow
+- `scroll:` (false, true, :narrow) true keeps one row that scrolls sideways, its edges fading; pills also take :narrow, which scrolls only while the nearest container is narrow (a container query, so an ancestor must be a container, such as @container)
+- `selection:` (:kit, :app) kit has the group keep its own choice (arrows, a click, Space on the checked one); app leaves it to your controller: the items are buttons carrying aria-checked as rendered, which your controller moves, with no lc-selection on the group
 - `size:` (:md, :sm, :lg) Sizes pills
 - `value:` The selected item's value; a button group without one starts with nothing selected
 - `variant:` (:segmented, :pills) segmented is one track with a sliding selection; pills lays the items out as chips

@@ -2,7 +2,7 @@ module Lostcoords::Ui
   module AppHeader
     extend Component
     component classes: %w[lc-app-header], slots: %w[app-header app-header-actions app-header-bar app-header-glass app-header-start],
-      variables: %w[--lc-app-header-scrolled --lc-sticky-offset]
+      variables: %w[--lc-app-header-bar-inset-end --lc-app-header-bar-inset-start --lc-app-header-bar-width --lc-app-header-padding-block-end --lc-app-header-padding-block-start --lc-app-header-scrolled --lc-sticky-offset]
     element :header
     option :variant, "The scrolled bar's look: thick glass for a bar as wide as the page, bar for one narrower, which reads as a floating pill", %i[thick bar]
     option :bar_attributes, "Attributes for the bar, such as a max width", default: {}

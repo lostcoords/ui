@@ -78,5 +78,25 @@ module Lostcoords::Ui
       assert_equal "lc-empty-state", card.at_css("> [data-slot=empty-state]")["class"]
       assert_equal "card: was removed in 0.24.0; use variant: :card", assert_raises(ActionView::Template::Error) { render("<%= lc_empty_state(card: true) { 'x' } %>") }.message
     end
+
+
+    test "a skeleton takes a shape and a height" do
+      skeleton = ->(**options) { fragment(view.lc_skeleton(**options)).at_css("span") }
+
+      assert_equal %w[lc-skeleton lc-skeleton--circle], skeleton.(shape: :circle)["class"].split
+      assert_equal "--lc-skeleton-height: calc(var(--spacing) * 14)", skeleton.(height: 14)["style"]
+      assert_equal "--lc-skeleton-height: var(--spacing-control-sm)", skeleton.(height: :sm)["style"]
+      assert_nil skeleton.()["style"]
+      assert_raises(ArgumentError) { view.lc_skeleton(height: 0) }
+      assert_raises(ArgumentError) { view.lc_skeleton(shape: :square) }
+    end
+
+    test "an empty state's padding is a class unless it is the section's" do
+      state = ->(**options) { fragment(view.lc_empty_state(title: "None", **options)).at_css("[data-slot=empty-state]") }
+
+      assert_equal %w[lc-empty-state], state.()["class"].split
+      assert_equal %w[lc-empty-state lc-empty-state--padding-md], state.(padding: :md)["class"].split
+      assert_equal %w[lc-empty-state lc-empty-state--padding-none], state.(padding: :none)["class"].split
+    end
   end
 end

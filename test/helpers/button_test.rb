@@ -145,5 +145,13 @@ module Lostcoords::Ui
       end
       assert_raises(ArgumentError) { view.lc_button(available_at: 5.seconds.from_now, icon: "envelope") }
     end
+
+
+    test "elevated and layout are classes on every button helper" do
+      assert_equal %w[lc-button lc-button--primary lc-button--md lc-button--stacked lc-button--elevated], fragment(view.lc_button("Go", layout: :stacked, elevated: true)).at_css("button")["class"].split
+      assert_includes fragment(view.lc_button_link_to("Go", "/", layout: :adaptive, elevated: true)).at_css("a")["class"].split, "lc-button--adaptive"
+      assert_includes fragment(view.lc_button_to("Go", "/", elevated: true)).at_css("button")["class"].split, "lc-button--elevated"
+      assert_raises(ArgumentError) { view.lc_button("Go", variant: :glass, elevated: true) }
+    end
   end
 end

@@ -31,3 +31,9 @@
     <%= lc_menu_radio "Travel", checked: false %>
   <% end %>
 <% end %>
+<%# text: :subheading, for a trigger that is also the title of the sheet or page it sits in. %>
+<%= lc_menu id: "EXAMPLE_ID-mode", label: "Mode", align: :start do |menu| %>
+  <% menu.trigger { |attrs| lc_select_trigger "Expense", label: "Mode", popup: :menu, variant: :ghost, text: :subheading, **attrs } %>
+  <%= lc_menu_radio "Expense", checked: true %>
+  <%= lc_menu_radio "Transfer", checked: false %>
+<% end %>

@@ -8,7 +8,10 @@
    any surface. A pending one (lc_button busy:, the submit button of a form Turbo is sending, or a
    link whose request is in flight, the lc-pending variant) keeps its look: its content turns clear,
    so its width and its name hold, and a spinner turns in its middle in its ink. The spinner is its
-   ::after, the layer that pays back the hover lift, which a pending button doesn't take. */
+   ::after, the layer that pays back the hover lift, which a pending button doesn't take.
+
+   A host may set --lc-button-radius (the corners; a pill by default) and --lc-button-padding (the
+   inline padding of a button, an icon trimming half a step of it) on a button or an icon button. */
 @layer components.lc {
   /* A plain list, and each class's states in its own block below: Chromium files a selector under
      its class, but tries an :is() list (which nesting under a list becomes) on every element. No
@@ -68,8 +71,10 @@
     justify-content: center;
     gap: --theme(--spacing-related inline);
     block-size: var(--spacing-control-md);
-    padding-inline: --spacing(4);
-    border-radius: --theme(--radius-pill inline);
+    --_lc-button-padding: var(--lc-button-padding, --spacing(4));
+
+    padding-inline: var(--_lc-button-padding);
+    border-radius: var(--lc-button-radius, --theme(--radius-pill inline));
     white-space: nowrap;
     transition-property: background-color, border-color, color, box-shadow, translate;
     transition-duration: var(--lc-motion-control);
@@ -77,8 +82,8 @@
 
     @apply text-label;
 
-    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(3.5); }
-    &:has(> [data-icon="inline-end"]) { padding-inline-end: --spacing(3.5); }
+    &:has(> [data-icon="inline-start"]) { padding-inline-start: calc(var(--_lc-button-padding) - --spacing(0.5)); }
+    &:has(> [data-icon="inline-end"]) { padding-inline-end: calc(var(--_lc-button-padding) - --spacing(0.5)); }
     & svg { inline-size: 1.1em; block-size: 1.1em; }
     &:active { box-shadow: none; }
 
@@ -236,25 +241,69 @@
   }
 
   .lc-button--sm {
-    block-size: var(--spacing-control-sm);
-    padding-inline: --spacing(3);
+    --_lc-button-padding: var(--lc-button-padding, --spacing(3));
 
-    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(2.5); }
-    &:has(> [data-icon="inline-end"]) { padding-inline-end: --spacing(2.5); }
+    block-size: var(--spacing-control-sm);
   }
 
   .lc-button--lg {
+    --_lc-button-padding: var(--lc-button-padding, --spacing(5));
+
     block-size: var(--spacing-control-lg);
-    padding-inline: --spacing(5);
     font-weight: 500;
 
     @apply text-body;
-
-    &:has(> [data-icon="inline-start"]) { padding-inline-start: --spacing(4); }
-    &:has(> [data-icon="inline-end"]) { padding-inline-end: --spacing(4); }
   }
 
   .lc-button--block { inline-size: 100%; }
+
+  /* elevated: a control over a map or a photo. The shadow lifts it; a variant with no fill of its own
+     takes the page's, so what is behind it doesn't show through. A press sinks it (:active takes the
+     shadow away) and a disabled one is flat. */
+  .lc-button--elevated, .lc-icon-button--elevated { box-shadow: var(--lc-shadow); }
+
+  .lc-button--elevated:is(.lc-button--ghost, .lc-button--outline),
+  .lc-icon-button--elevated:is(.lc-icon-button--ghost, .lc-icon-button--outline) { --lc-button-bg: var(--background); }
+
+  /* layout: :stacked puts the icon over a small label, for a toolbar of actions that must fit a
+     phone's width: its height follows its content and its labels wrap. :adaptive does that only
+     while the nearest container is narrow. */
+  .lc-button--stacked.lc-button {
+    flex-direction: column;
+    gap: --spacing(0.5);
+    block-size: auto;
+    min-block-size: var(--spacing-target);
+    min-inline-size: var(--spacing-target);
+    padding: --spacing(1.5);
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+    font-weight: inherit;
+
+    @apply text-caption;
+
+    & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+  }
+
+  .lc-button--adaptive.lc-button {
+    /* exception: a toolbar's actions are in a row; only a narrow container stacks them. */
+    @variant @max-md {
+      flex-direction: column;
+      gap: --spacing(0.5);
+      block-size: auto;
+      min-block-size: var(--spacing-target);
+      min-inline-size: var(--spacing-target);
+      padding: --spacing(1.5);
+      text-align: center;
+      text-wrap: balance;
+      white-space: normal;
+      font-weight: inherit;
+
+      @apply text-caption;
+
+      & svg { inline-size: --spacing(5); block-size: --spacing(5); }
+    }
+  }
 
   /* A trailing icon on a button that discloses something is its chevron: it turns while open. */
   .lc-button[aria-expanded] > [data-icon="inline-end"] {

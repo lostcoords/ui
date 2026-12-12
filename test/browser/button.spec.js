@@ -107,7 +107,8 @@ test.describe("buttons", () => {
     const stage = (page) => preview(page, "All members")
     const currency = (page) => page.getByRole("button", { name: "Currency: EUR", exact: true })
     const filled = (page) => stage(page).locator(".lc-select-trigger--filled").first()
-    const ghost = (page) => stage(page).locator(".lc-select-trigger--ghost")
+    const ghost = (page) =>
+      stage(page).locator(".lc-select-trigger--ghost:not(.lc-select-trigger--subheading)")
     const measure = (page) =>
       stage(page).evaluate((stage) => {
         const trigger = stage.querySelector(".lc-select-trigger--field")
