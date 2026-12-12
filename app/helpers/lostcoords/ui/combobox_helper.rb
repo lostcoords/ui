@@ -6,7 +6,8 @@ module Lostcoords::Ui
     component classes: %w[lc-combobox lc-combobox-chip lc-combobox-field lc-combobox-field--lg lc-combobox-field--sm lc-combobox-panel],
       slots: %w[combobox combobox-chip combobox-chip-label combobox-chip-remove combobox-chips combobox-empty combobox-fallback combobox-field combobox-listbox
         combobox-results combobox-spinner combobox-status combobox-toggle combobox-value],
-      controllers: %w[lc-combobox], events: %w[lc-combobox:change]
+      controllers: %w[lc-combobox]
+    event "lc-combobox:change", "A choice is made or removed; the field holds it already", detail: { value: "The chosen value (single choice)", label: "Its label (single choice)", values: "Every chosen value (multiple choice)", option: "The option element, or null", data: "The option's own data-* attributes" }
     element :div, :input
     option :id, "The text field's id; its listbox, panel and results frame take it as their prefix", required: true
     option :name, "The form field's name, which the chosen option's value is sent under; multiple: adds []"

@@ -268,7 +268,7 @@ export default class extends Controller {
     const data = {}
     for (const [key, value] of Object.entries(option?.dataset ?? {}))
       if (!KIT_DATA.has(key)) data[key] = value
-    this.dispatch("change", { detail: { ...detail, option, data } })
+    this.dispatch("change", { cancelable: false, detail: { ...detail, option, data } })
   }
 
   // A draft's [[value, label], …], put back as the person left them.

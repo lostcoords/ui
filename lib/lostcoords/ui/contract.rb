@@ -48,10 +48,10 @@ module Lostcoords::Ui
     # test holds each to the controllers' methods and the view helpers.
     REQUESTS = %w[lc_infinite_scroll_page? lc_touched_fields lc_validating?].freeze
 
-    # The names of each kind, the JavaScript an app may import, the request methods its controllers
+    # The names of each kind, what each event carries (detail keys, bubbles, cancelable, internal), the JavaScript an app may import, the request methods its controllers
     # have, the options that still work but warn, each with the release that removes it, and the
     # browsers the kit supports (BROWSERS).
-    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, requests: REQUESTS, deprecations: Component.deprecations, browsers: BROWSERS)
+    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, requests: REQUESTS, event_details: Component.event_details, deprecations: Component.deprecations, browsers: BROWSERS)
 
     def javascript = JAVASCRIPT
     def requests = REQUESTS

@@ -152,15 +152,19 @@ export default class extends Controller {
     const detail = { index, id: step.id }
     if (previous !== undefined) {
       const left = this.stepTargets[previous]
-      this.dispatch("left", { target: left, detail: { index: previous, id: left.id } })
+      this.dispatch("left", {
+        cancelable: false,
+        target: left,
+        detail: { index: previous, id: left.id },
+      })
     }
-    this.dispatch("shown", { target: step, detail })
+    this.dispatch("shown", { cancelable: false, target: step, detail })
     if (previous === undefined) return
 
     if (step.id && location.hash !== `#${step.id}`)
       history.replaceState(history.state, "", `#${step.id}`)
     if (focus) step.focus()
-    this.dispatch("change", { detail })
+    this.dispatch("change", { cancelable: false, detail })
   }
 
   // Disables each step whose data-lc-skip-if matches inside the form, and takes every disabled

@@ -3,8 +3,12 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Menu
     extend Component
-    component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu data-lc-menu-ignore data-lc-menu-target],
-      events: %w[lc-menu:before-open lc-menu:check lc-menu:choose lc-menu:close lc-menu:open]
+    component classes: %w[lc-menu], slots: %w[menu], attributes: %w[data-lc-menu data-lc-menu-ignore data-lc-menu-target]
+    event "lc-menu:before-open", "The menu is about to open; cancel it to keep it shut", detail: { panel: "The menu panel", opener: "The element that opened it, or null" }, cancelable: true
+    event "lc-menu:check", "A checkbox item toggled", detail: { checked: "Whether it is now checked" }
+    event "lc-menu:choose", "A radio item was chosen", detail: { value: "The item's value, or null" }
+    event "lc-menu:close", "The menu has closed"
+    event "lc-menu:open", "The menu has opened"
     element :div
     option :label, "Names the menu, and is the button trigger's text", default: -> { Support.t("lostcoords.ui.menu.label") }
     Panel.trigger_options(self, kind: :menu)

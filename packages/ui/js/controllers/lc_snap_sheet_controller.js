@@ -127,7 +127,7 @@ export default class extends Controller {
       this.handleTarget.setAttribute("aria-expanded", String(snap !== this.names[0]))
     style.transform = ""
     style.transition = ""
-    this.dispatch("snap", { detail: { snap } })
+    this.dispatch("snap", { cancelable: false, detail: { snap } })
   }
 
   // A visit draws a new sheet with the same id in place of this one, at its own rest: it starts

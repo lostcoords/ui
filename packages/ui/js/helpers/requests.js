@@ -722,7 +722,15 @@ function pageFailed(frame, asker, response) {
   const event = new CustomEvent("lc-request:failed", {
     bubbles: true,
     cancelable: true,
-    detail: { kind: "page", status: response.status, url: response.url, retry: null, form },
+    detail: {
+      kind: "page",
+      status: response.status,
+      url: response.url,
+      retry: null,
+      retryAfter: null,
+      attempts: null,
+      form,
+    },
   })
   if (!frame.dispatchEvent(event)) return
   if (response.ok) Turbo.visit(response.url)

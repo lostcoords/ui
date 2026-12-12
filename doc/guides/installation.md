@@ -6,7 +6,7 @@ Set up the gem once. Then call any component directly from ERB.
 
 Use Ruby 4.0 and Rails 8.1 or later with Propshaft, importmap, Stimulus and `tailwindcss-rails` 4.4 or later. Tailwind CSS v4 is required: it compiles the component styles and the utilities in your views. A Rails app created with Tailwind includes this setup.
 
-The kit is built for Safari 17.5, Chrome 122, Firefox 128 and later ([browser support](https://ui.lostcoords.com/browser-support)). `Lostcoords::Ui::BROWSERS` holds that list in the shape Rails' `allow_browser` takes, so an app can turn older browsers away with it:
+The kit is built for Safari 17.5, Chrome 122, Firefox 130 and later ([browser support](https://ui.lostcoords.com/browser-support)). `Lostcoords::Ui::BROWSERS` holds that list in the shape Rails' `allow_browser` takes, so an app can turn older browsers away with it:
 
 ```ruby
 class ApplicationController < ActionController::Base
@@ -14,7 +14,7 @@ class ApplicationController < ActionController::Base
 end
 ```
 
-Rails' own `versions: :modern` also lets in Safari 17.2 to 17.4, Chrome 120 and 121, Firefox 121 to 127 and Opera 106 and 107, which the kit doesn't support. Chrome on an iPhone reports its own version rather than the version of iOS it runs on, so neither list turns it away on iOS before 17.5.
+Rails' own `versions: :modern` also lets in Safari 17.2 to 17.4, Chrome 120 and 121, Firefox 121 to 129 and Opera 106 and 107, which the kit doesn't support. Chrome on an iPhone reports its own version rather than the version of iOS it runs on, so neither list turns it away on iOS before 17.5.
 
 ## 1. Add the gem
 

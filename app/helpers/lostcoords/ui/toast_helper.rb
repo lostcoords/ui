@@ -6,6 +6,8 @@ module Lostcoords::Ui
     component classes: %w[lc-toast lc-toast--destructive lc-toast--primary lc-toast--success lc-toast--warning],
       slots: %w[toast toast-action toast-close toast-message toast-undo], controllers: %w[lc-toast],
       attributes: %w[data-lc-toast-announced data-lc-toast-hint data-lc-toast-hold data-lc-toast-remaining]
+    event "lc-request:failed", "A request failed; cancel it to show no toast", detail: { kind: "server, network, timeout, session, too_large, throttled, unavailable or page", status: "The HTTP status, or null", url: "The request's address", retry: "A function that sends it again, or null", retryAfter: "Seconds to wait, or null", attempts: "How many were sent, or null", form: "The form that sent it, or null" }, cancelable: true
+    event "lc-toast-region:toggle", "A toast region opened or emptied", detail: { open: "Whether a toast is showing or held" }, bubbles: false
     element :div
     argument :message, "What it says; or pass a block"
     # How long a toast stays, by its length: long enough to read, never long enough to be in the way.
@@ -26,7 +28,7 @@ module Lostcoords::Ui
       variables: %w[--lc-toast-action-fill --lc-toast-close-ink --lc-toast-destructive --lc-toast-fill --lc-toast-ink --lc-toast-offset
         --lc-toast-offset-bottom --lc-toast-edge --lc-toast-offset-top --lc-toast-primary --lc-toast-radius --lc-toast-rim --lc-toast-shadow --lc-toast-solid
         --lc-toast-success --lc-toast-warning],
-      attributes: %w[data-lc-request-action data-lc-request-draft data-lc-request-ready data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts data-lc-toast-count data-lc-toast-open], events: %w[lc-request:failed lc-toast-region:toggle]
+      attributes: %w[data-lc-request-action data-lc-request-draft data-lc-request-ready data-lc-request-retriable data-lc-request-retry data-lc-request-toast data-lc-request-toasts data-lc-toast-count data-lc-toast-open]
     element :div
     PLACEMENTS = %i[bottom_end bottom_center top_end top_center].freeze
     option :placement, "The edge toasts stack at", PLACEMENTS

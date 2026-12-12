@@ -19,6 +19,8 @@ module Lostcoords::Ui
   #   pattern: { slug: tabs, title: Tabs }
   #   keyboard: [{ keys: [ArrowLeft], action: "…" }]
   #   aria: [{ name: "role=tablist", doc: "…" }]
+  #   events:                          # Component#event; bubbles: is true, cancelable: and internal: false when left out
+  #     - { name: "lc-tabs:change", doc: "…", detail: { value: "…" } }
   #
   # Neutral spellings for what only Ruby has. In values: and default:, a string is a symbol (a name
   # such as md or primary); `{ string: "1" }` is a String; `{ type: integer }` is a class (integer,
@@ -46,7 +48,7 @@ module Lostcoords::Ui
 
     # Declares what the file holds on component, which has none yet.
     def apply(component, data)
-      surface = Component::KINDS.to_h { |kind| [ kind, data[kind.to_s] ] }.compact
+      surface = (Component::KINDS - %i[events]).to_h { |kind| [ kind, data[kind.to_s] ] }.compact
       helpers = data.key?("helpers") ? data["helpers"].map(&:to_sym) : [ :"lc_#{data.fetch('component')}" ]
       component.component(helpers:, **surface)
       component.needs = data["needs"]
@@ -57,6 +59,10 @@ module Lostcoords::Ui
       Array(data["options"]).each { declare(component, it) }
       Array(data["removed"]).each { component.removed(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: it["value"]&.to_sym) }
       Array(data["deprecated"]).each { component.deprecated(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: it["value"]&.to_sym) }
+      Array(data["events"]).each do |event|
+        component.event(event.fetch("name"), event.fetch("doc"), detail: event.fetch("detail", {}).to_h { |key, doc| [ key.to_sym, doc ] },
+          bubbles: event.fetch("bubbles", true), cancelable: event.fetch("cancelable", false), internal: event.fetch("internal", false))
+      end
       component.pattern(*data["pattern"].values_at("slug", "title")) if data["pattern"]
       Array(data["keyboard"]).each { component.key(it.fetch("keys"), it.fetch("action")) }
       Array(data["aria"]).each { component.aria(it.fetch("name"), it.fetch("doc")) }

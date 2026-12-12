@@ -4,7 +4,9 @@ module Lostcoords::Ui
     component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger lc-search-trigger--plain],
       slots: %w[search search-cancel search-empty search-form search-history search-history-clear search-history-header search-history-list search-panel search-recent search-results search-shortcut search-trigger],
       variables: %w[--lc-search-backdrop --lc-search-bar-bg --lc-search-bar-height --lc-search-panel-bg],
-      attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-open data-lc-search-keywords], controllers: %w[lc-search], events: %w[lc-search:connect lc-search:query]
+      attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-open data-lc-search-keywords], controllers: %w[lc-search]
+    event "lc-search:connect", "The lazily loaded search is ready", internal: true
+    event "lc-search:query", "The query changed; cancel it to search yourself", detail: { query: "The text typed", results: "The results element" }, cancelable: true
     element :div
     option :label, "Names the dialog and the field", required: true
     option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"

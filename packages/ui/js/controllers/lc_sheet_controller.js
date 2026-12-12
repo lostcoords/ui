@@ -342,7 +342,7 @@ export default class extends Controller {
       return
 
     if (value !== undefined) dialog.returnValue = value
-    this.dispatch("exit", { bubbles: false })
+    this.dispatch("exit", { cancelable: false, bubbles: false })
     this.settling = null
     dialog.style.transition = ""
     dialog.style.transform = ""

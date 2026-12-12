@@ -3,8 +3,9 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module Panel
     extend Component
-    component helpers: [], classes: %w[lc-panel lc-panel-host], events: %w[lc:before-open],
+    component helpers: [], classes: %w[lc-panel lc-panel-host],
       variables: %w[--lc-panel-distance --lc-panel-duration --lc-panel-ease --lc-panel-exit-duration --lc-panel-scale]
+    event "lc:before-open", "Some panel is about to open, so others can close", detail: { source: "The panel opening" }, bubbles: false
     # lc_dialog's trigger_variant: too, which lc_panel_trigger draws the same way.
     TRIGGER_VARIANT_DOC = "The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger " \
       "is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill"

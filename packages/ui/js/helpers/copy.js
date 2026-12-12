@@ -180,9 +180,13 @@ function announce(root, name) {
   if (status) status.textContent = name ? status.dataset[name] : ""
 }
 
-// As the lc-copy controller did: bubbling and cancelable, from the copy button's root.
+// As the lc-copy controller did: bubbling, from the copy button's root; only before-share cancels.
 function dispatch(root, type, detail) {
-  const event = new CustomEvent(type, { bubbles: true, cancelable: true, detail })
+  const event = new CustomEvent(type, {
+    bubbles: true,
+    cancelable: type === "lc-copy:before-share",
+    detail,
+  })
   root.dispatchEvent(event)
   return event
 }

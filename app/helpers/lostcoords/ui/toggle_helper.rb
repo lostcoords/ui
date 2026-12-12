@@ -2,8 +2,9 @@ module Lostcoords::Ui
   module Toggle
     extend Component
     component helpers: %i[lc_toggle lc_toggle_to], classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
-      controllers: %w[lc-toggle], events: %w[lc-toggle:change],
+      controllers: %w[lc-toggle],
       variables: %w[--lc-pill-bg --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
+    event "lc-toggle:change", "The toggle was pressed or released", detail: { pressed: "Whether it is pressed now" }
     element :button, :a, only: :lc_toggle
     element :button, via: :button_to, only: :lc_toggle_to
     argument :label, "Its text; or pass a block"

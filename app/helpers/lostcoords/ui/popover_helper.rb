@@ -3,7 +3,10 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Popover
     extend Component
-    component classes: %w[lc-popover], slots: %w[popover], attributes: %w[data-lc-popover data-lc-popover-hover data-lc-popover-target], events: %w[lc-popover:before-open lc-popover:close lc-popover:open]
+    component classes: %w[lc-popover], slots: %w[popover], attributes: %w[data-lc-popover data-lc-popover-hover data-lc-popover-target]
+    event "lc-popover:before-open", "The popover is about to open; cancel it to keep it shut", detail: { panel: "The popover panel", opener: "The element that opened it, or null" }, cancelable: true
+    event "lc-popover:close", "The popover has closed, however it closed"
+    event "lc-popover:open", "The popover has opened"
     element :div
     argument :block, "Renders your own trigger with the attributes it yields", only: :trigger
     option :label, "Names the trigger, and the panel unless title: does", required: true

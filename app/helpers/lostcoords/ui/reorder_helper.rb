@@ -5,7 +5,8 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-reorder lc-reorder--horizontal lc-reorder--plain],
       slots: %w[reorder reorder-chip reorder-form reorder-handle reorder-instructions reorder-item reorder-list reorder-status reorder-value],
-      attributes: %w[data-lc-reorder-title], controllers: %w[lc-reorder], events: %w[lc-reorder:change]
+      attributes: %w[data-lc-reorder-title], controllers: %w[lc-reorder]
+    event "lc-reorder:change", "An item was moved; the order field holds it already", detail: { item: "The element moved", from: "Its old index", to: "Its new index", order: "Every item's value, in order" }
     element :div, only: :lc_reorder
     element :li, only: :item
     option :id, "The id the instructions' id starts from", required: true

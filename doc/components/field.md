@@ -55,7 +55,7 @@ lc_form_with(variant: :default, padding: :md, gap: nil, html: {}, validate: fals
 - `variant:` (:default, :card) card makes the form the card, so it needs no wrapper element
 - `warn_unsaved:` (false, true, HTML) Asks before a person leaves the page with changes the form hasn't saved, or closes the dialog the form is in; a string is the question
 
-Events: `lc-validate:start`, `lc-validate:end`, `lc-unsaved:change`, `lc-draft:restore`, `lc-optimistic:reverted`
+Events: `lc-draft:restore`, `lc-optimistic:reverted`, `lc-unsaved:change`, `lc-validate:end`, `lc-validate:start`
 
 ## lc_file_drop
 

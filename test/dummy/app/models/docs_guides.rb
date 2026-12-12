@@ -11,6 +11,7 @@ module DocsGuides
     Guide.new("theming", "Theming", "How the kit is styled, the option vocabulary, colours, dark mode, every --lc-* setting, motion."),
     Guide.new("forms", "Forms", "The form builder, live validation, unsaved changes and drafts, autosubmit, optimistic forms, steps."),
     Guide.new("requests", "Requests", "Pending states, failures and Retry, offline, the Idempotency-Key, update at once or wait, undo."),
+    Guide.new("events", "Events", "Every event the kit dispatches: detail, bubbling, cancelling, and how to use it in Stimulus and htmx."),
     Guide.new("errors", "Errors", "What to answer by status, timeouts, expired sessions, Retry-After, save once, streams, error pages, telemetry."),
     Guide.new("turbo", "Turbo and Stimulus", "Morphs, dialogs in frames, the cache, lazy frames, polling, transitions, Stimulus, overlays, hotkeys, the JavaScript API."),
     Guide.new("performance", "Performance", "What the kit costs a page: restyles, animation, scripts, delegated listeners, module preloads."),

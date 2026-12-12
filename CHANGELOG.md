@@ -49,6 +49,22 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   each with `detail.target` (the document, or the frame or morphed element), `host.keep` and
   `host.visit`; the default host needs only `pagehide`, `pageshow` and `location.assign`, and
   `helpers/hosts/turbo` maps Turbo's events onto it. `keepThroughMorph` calls `host.keep`.
+- Events are an API (LCUI-58): each of the 51 events the kit dispatches is declared with the
+  `event` line of its component (its detail keys, whether it bubbles, whether it is
+  cancelable), `Contract.to_h` publishes them as `event_details` beside the `events` names, and
+  `test/unit/events.test.js` holds each to what the sources dispatch. `lc-search:connect` and
+  `lc-emoji-picker:connect` are marked internal. Nothing that bubbled stops bubbling and no name
+  changes. An app that writes its own component declares events with `event`, not `events:`
+  (which now raises).
+- Only an event the kit acts on is cancelable: `lc-sheet:before-close`, `lc-search:query`,
+  `lc-menu:before-open`, `lc-popover:before-open`, `lc-hotkey:fire`, `lc-request:failed`,
+  `lc-validate:start`, `lc-optimistic:reverted` and `lc-copy:before-share`. The others, which
+  ignored `preventDefault()` already, no longer say they can be cancelled.
+- `lc-request:failed` of a failed page visit now carries `retryAfter` and `attempts` (both null),
+  as every other kind does.
+- An Events guide: the events by component, `data-action="lc-combobox:change->filters#apply"` for
+  Stimulus, `hx-trigger="lc-combobox:change"` on the form for htmx, and why a component's value
+  travels in its field rather than in the detail (CSP).
 - A host script at a kit module's logical path (`helpers/drag.js`, `index.js`) now stops the app at boot with the file it hides: since the move to `packages/ui/js` it would be served in the module's place. A host `controllers/lc_*.js` still replaces the kit's controller.
 - The kit's sources moved: `app/assets/tailwind/lostcoords/ui` to `packages/ui/css`,
   `app/javascript/lostcoords/ui` to `packages/ui/js` and `vendor/heroicons` to `packages/ui/icons`

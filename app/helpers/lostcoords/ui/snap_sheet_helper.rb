@@ -2,8 +2,10 @@ module Lostcoords::Ui
   module SnapSheet
     extend Component
     component classes: %w[lc-snap-sheet lc-snap-sheet--until-lg lc-snap-sheet--until-md lc-snap-sheet--until-sm lc-snap-sheet-body], variants: %w[lc-as-sheet],
-      slots: %w[snap-sheet snap-sheet-body snap-sheet-handle], variables: %w[--lc-snap-sheet-*], controllers: %w[lc-snap-sheet], events: %w[lc-snap-sheet:settle lc-snap-sheet:snap],
+      slots: %w[snap-sheet snap-sheet-body snap-sheet-handle], variables: %w[--lc-snap-sheet-*], controllers: %w[lc-snap-sheet],
       actions: %w[lc-snap-sheet#settle]
+    event "lc-snap-sheet:settle", "Asks the sheet to move to a rest (settleSheet sends it)", detail: { snap: "The rest to move to", from: "The rests it moves from, or undefined" }, bubbles: false
+    event "lc-snap-sheet:snap", "The sheet came to rest", detail: { snap: "The rest it settled at" }
     element :div
     option :until, "The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width", [ :sm, :md, :lg, false ]
     option :rests, "The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest", [ %i[peek half full], %i[peek full], %i[half full] ]

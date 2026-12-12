@@ -28,6 +28,21 @@ module Lostcoords::Ui
     end
     teardown { Component.all.delete(@sample) }
 
+    test "an event is declared with its detail, bubbling and cancelling, and is published by name" do
+      @sample.event "lc-sample:change", "It changed", detail: { value: "The new one" }
+      @sample.event "lc-sample:before-open", "It is about to open", cancelable: true, bubbles: false
+      assert_equal %w[lc-sample:before-open lc-sample:change], @sample.surface.fetch(:events)
+      assert_equal({ name: "lc-sample:change", doc: "It changed", detail: { "value" => "The new one" }, bubbles: true, cancelable: false, internal: false }, @sample.events.first.to_h)
+      assert_equal({ detail: {}, doc: "It is about to open", bubbles: false, cancelable: true, internal: false }, Component.event_details.fetch("lc-sample:before-open"))
+    end
+
+    test "an event is declared once, with a name the contract can hold, and not through events:" do
+      @sample.event "lc-sample:change", "It changed"
+      assert_raises(ArgumentError) { @sample.event "lc-sample:change", "Again" }
+      assert_raises(ArgumentError) { @sample.event "sample-change", "No colon" }
+      assert_raises(ArgumentError) { @sample.component events: %w[lc-sample:change] }
+    end
+
     test "parse fills defaults, checks values and returns the rest as attributes" do
       options, attributes = @sample.parse(label: "A", size: "sm", id: "x", data: { a: 1 })
       assert_equal({ size: :sm, label: "A", note: "Note", hint: "Hint", block: false }, options)

@@ -18,6 +18,8 @@ lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: ni
 - `undo_method:` (:post, :patch, :put, :delete) The HTTP method of the undo request
 - `undo_params:` Parameters the undo request sends, as button_to's params: (a list becomes name[] fields, such as ids: [3, 4])
 
+Events: `lc-request:failed`, `lc-toast-region:toggle`
+
 ## lc_toast_region
 
 ```ruby
@@ -29,8 +31,6 @@ lc_toast_region(placement: :bottom_end, mobile_placement: nil, variant: :glass, 
 - `requests:` Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), one that outlasts its timeout, an expired session, an answer too large to send, a 429 or a 503 with Retry-After (the toast says how long to wait), an error page that isn't the app's own, and the browser going offline; a frame answered without the frame visits the page it got
 - `stack:` With more than one toast, the older ones collapse behind the newest and fan out to the column on hover, on focus within and on a tap, and their clocks wait meanwhile; toasts then no longer replace each other
 - `variant:` (:glass, :inverted) The look of every toast it shows, the kit's request toasts too: glass is the frosted pill; inverted is smoked glass, dark on a light page and a raised light step on a dark one, the polarity of a tooltip
-
-Events: `lc-request:failed`, `lc-toast-region:toggle`
 
 ## Keyboard and ARIA
 

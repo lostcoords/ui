@@ -7,6 +7,6 @@ export default class extends Controller {
 
     const pressed = this.element.getAttribute("aria-pressed") !== "true"
     this.element.setAttribute("aria-pressed", String(pressed))
-    this.dispatch("change", { detail: { pressed } })
+    this.dispatch("change", { cancelable: false, detail: { pressed } })
   }
 }

@@ -480,7 +480,7 @@ export default class extends Controller {
     const to = this.itemTargets.indexOf(item)
     if (to === from) return
     const order = this.itemTargets.map((row) => fieldOf(row)?.value ?? null)
-    this.dispatch("change", { detail: { item, from, to, order } })
+    this.dispatch("change", { cancelable: false, detail: { item, from, to, order } })
     if (this.submitValue) this.form?.requestSubmit()
   }
 

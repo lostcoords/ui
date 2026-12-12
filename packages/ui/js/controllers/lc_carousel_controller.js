@@ -204,7 +204,7 @@ export default class extends Controller {
       this.statusTarget.textContent = this.slideTargets[index].getAttribute("aria-label")
       this.asked = null
     }
-    this.dispatch("change", { detail: { index } })
+    this.dispatch("change", { cancelable: false, detail: { index } })
   }
 
   toggleDisabled(button, disabled) {

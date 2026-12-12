@@ -42,7 +42,7 @@ export default class extends Controller {
     const panelId = tab.getAttribute("aria-controls")
     for (const panel of this.panelTargets) panel.hidden = panel.id !== panelId
     if (this.paramValue) this.remember(tab.dataset.value)
-    this.dispatch("change", { detail: { value: tab.dataset.value } })
+    this.dispatch("change", { cancelable: false, detail: { value: tab.dataset.value } })
   }
 
   remember(value) {

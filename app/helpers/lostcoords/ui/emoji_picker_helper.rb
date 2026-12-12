@@ -5,7 +5,9 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-emoji-picker lc-emoji-picker-choice lc-emoji-picker-preview lc-emoji-picker-search lc-emoji-picker-tones],
       slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-empty emoji-picker-error emoji-picker-grid emoji-picker-loading emoji-picker-options emoji-picker-section emoji-picker-trigger],
-      attributes: %w[data-lc-lazy-controller], variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker], events: %w[lc-emoji-picker:change lc-emoji-picker:connect]
+      attributes: %w[data-lc-lazy-controller], variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker]
+    event "lc-emoji-picker:change", "An emoji is chosen; its radio is checked already", detail: { value: "The emoji" }
+    event "lc-emoji-picker:connect", "The lazily loaded picker is ready", internal: true
     element :div
     option :name, "The form field's name", required: true
     option :label, "Names the group and the panel", required: true

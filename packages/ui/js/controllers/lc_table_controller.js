@@ -184,7 +184,10 @@ export default class extends Controller {
   }
 
   changed() {
-    this.dispatch("change", { detail: { values: [...this.selected], matching: this.matchingAll } })
+    this.dispatch("change", {
+      cancelable: false,
+      detail: { values: [...this.selected], matching: this.matchingAll },
+    })
   }
 
   // The rows a range and the header checkbox reach: enabled, in a row that isn't hidden.

@@ -253,5 +253,6 @@ function delayOf(form) {
 }
 
 function dispatch(form, type, detail) {
-  return form.dispatchEvent(new CustomEvent(type, { bubbles: true, cancelable: true, detail }))
+  const cancelable = type === "lc-validate:start"
+  return form.dispatchEvent(new CustomEvent(type, { bubbles: true, cancelable, detail }))
 }

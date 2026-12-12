@@ -3,8 +3,12 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module CopyButton
     extend Component
-    component classes: %w[lc-copy lc-copy--block lc-copy--icon-until-lg lc-copy--icon-until-md lc-copy--icon-until-sm], utilities: %w[lc-copy-icon], slots: %w[copy copy-content copy-fallback copy-label copy-text], events: %w[lc-copy:before-share lc-copy:copied lc-copy:error lc-copy:shared],
+    component classes: %w[lc-copy lc-copy--block lc-copy--icon-until-lg lc-copy--icon-until-md lc-copy--icon-until-sm], utilities: %w[lc-copy-icon], slots: %w[copy copy-content copy-fallback copy-label copy-text],
       attributes: %w[data-lc-copy-reset-after data-lc-copy-share data-lc-copy-source data-lc-copy-status data-lc-copy-swap data-lc-copy-value]
+    event "lc-copy:before-share", "The share sheet is about to open; cancel it to copy instead", detail: { data: "The ShareData offered" }, cancelable: true
+    event "lc-copy:copied", "The text is on the clipboard", detail: { text: "The text copied" }
+    event "lc-copy:error", "Neither sharing nor copying worked", detail: { error: "The error thrown" }
+    event "lc-copy:shared", "The share sheet was used", detail: { data: "The ShareData shared" }
     element :span
     # Its icons, one per state, drawn in one <svg>: the stylesheet shows the state's.
     ICONS = { idle: "document-duplicate", copied: "check", error: "arrow-path" }.freeze

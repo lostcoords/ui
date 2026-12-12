@@ -1,7 +1,8 @@
 module Lostcoords::Ui
   module Tabs
     extend Component
-    component classes: %w[lc-tabs], slots: %w[tabs tabs-list tabs-panel tabs-trigger], controllers: %w[lc-tabs], events: %w[lc-tabs:change]
+    component classes: %w[lc-tabs], slots: %w[tabs tabs-list tabs-panel tabs-trigger], controllers: %w[lc-tabs]
+    event "lc-tabs:change", "A tab is selected", detail: { value: "The tab's data-value" }
     element :div, only: %i[lc_tabs panel]
     option :id, "The id each tab's and panel's id starts from", required: true
     option :label, "Names the tab list", required: true

@@ -19,6 +19,20 @@ module Lostcoords::Ui
       end
     end
 
+    # Each event's detail keys, bubbling and cancelling are in test/unit/events.test.js, held to the source.
+    test "every event is published with what it carries, and only the lazy connect events are internal" do
+      details = Contract.to_h.fetch(:event_details)
+      assert_equal Contract.events, details.keys
+      assert_equal 51, details.size
+      details.each do |name, event|
+        assert_equal %i[bubbles cancelable detail doc internal], event.keys.sort, name
+        assert event[:doc].present?, "#{name} has no description"
+      end
+      assert_equal %w[lc-emoji-picker:connect lc-search:connect], details.select { |_, event| event[:internal] }.keys.sort
+      assert_equal %w[files], details.dig("lc-file-drop:change", :detail).keys
+      assert_equal [ false, false ], details.fetch("lc-toast-region:toggle").values_at(:bubbles, :cancelable)
+    end
+
     # An action is published for an element of the app's to call, so the source can't show it in use;
     # its controller must define it.
     test "each published action is a method of its controller" do

@@ -1,0 +1,87 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Listen to an event", "#listen" %>
+  <%= toc.link "Stimulus", "#stimulus" %>
+  <%= toc.link "htmx", "#htmx" %>
+  <%= toc.link "Why the value travels in the form", "#form" %>
+  <%= toc.link "Cancelling an event", "#cancel" %>
+  <%= toc.link "Events by component", "#events" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Events", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>
+      A component tells the page what happened with a DOM event named <code>lc-&lt;component&gt;:&lt;what&gt;</code>. They are the kit's hook for your own code and for htmx: the name, the keys of <code>event.detail</code>, whether it bubbles and whether it cancels are public, and each is held to the code by a test.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Listen to an event", id: "listen", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Listen with <code>addEventListener</code>, a Stimulus <code>data-action</code> or htmx's <code>hx-trigger</code>. An event that bubbles reaches the element you mark, however far inside the component it was dispatched, and the document. One that doesn't (a "no" under Bubbles below) reaches only its own element, so listen there.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsEvents::LISTEN, language: :javascript, id: "events-listen", label: "A listener" %>
+  <% end %>
+
+  <%= lc_section title: "Stimulus", id: "stimulus", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Name the event in <code>data-action</code>, <code>lc-combobox:change-&gt;filters#apply</code>, on the element that holds the component or any element around it.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsEvents::STIMULUS, language: :erb, id: "events-stimulus", label: "In the view" %>
+    <%= render "showcase/source_code", source: DocsEvents::STIMULUS_CONTROLLER, language: :javascript, id: "events-stimulus-controller", label: "The controller" %>
+  <% end %>
+
+  <%= lc_section title: "htmx", id: "htmx", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Put <code>hx-trigger="lc-combobox:change"</code> on the form that holds the component. htmx listens for the event as for any other, and sends the form's fields, which hold the new value already.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsEvents::HTMX, language: :erb, id: "events-htmx", label: "A filter form" %>
+  <% end %>
+
+  <%= lc_section title: "Why the value travels in the form", id: "form", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A component with a value (a combobox, a select, an emoji picker, a file drop, an avatar upload, a reorder list) writes it to its field before it dispatches the event, so the form is complete the moment a listener runs. The kit doesn't ask you to read it from <code>event.detail</code> and put it into a request.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      That keeps pages working under a strict content security policy: nothing needs an inline handler, <code>eval</code> or a script that builds a request from the detail. A form's own submit, Turbo, htmx and a Stimulus action that calls <code>requestSubmit()</code> all read the fields, and each works with <code>script-src 'self'</code> and a nonce. The detail still carries the value and what goes with it, for a listener that wants more, such as the option's <code>data</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Cancelling an event", id: "cancel", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      An event marked cancelable is dispatched before the kit acts, and the kit skips the action when a listener calls <code>event.preventDefault()</code>. The others only report what happened: cancelling them does nothing, and the kit dispatches them without the flag. An event that bubbles can be cancelled from any element around its target.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc-search:connect</code> and <code>lc-emoji-picker:connect</code> are internal: the kit uses them to learn that a lazily loaded controller is ready. They are in the contract, so they don't disappear unannounced, and they are not for an app to listen for.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Events by component", id: "events", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Each row is one event: the keys of its <code>detail</code>, whether it bubbles and whether it is cancelable. An event with no detail has none to read. <code>assert_lc_contract</code> checks your own code against these names.
+    <% end %>
+    <% DocsEvents.groups.each do |group| %>
+      <%= lc_stack id: group.id do %>
+        <% owner = Showcase.owner(group.helper) %>
+        <%= lc_heading group.title, level: 3, size: :subheading %>
+        <% if owner %>
+          <%= lc_text size: :small, tone: :muted do %>Documented on the <%= lc_link owner.title, component_path(owner.id, anchor: group.helper) %> page.<% end %>
+        <% end %>
+        <%= lc_table label: "#{group.title} events" do %>
+          <thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">Detail</th><th scope="col">Bubbles</th><th scope="col">Cancelable</th></tr></thead>
+          <tbody>
+            <% group.events.each do |event| %>
+              <tr>
+                <td class="align-top"><code><%= event.name %></code><% if event.internal %> (internal)<% end %></td>
+                <td class="align-top text-muted-foreground"><%= event.doc %></td>
+                <td class="align-top text-muted-foreground"><% if event.detail.empty? %>None<% else %><%= safe_join(event.detail.map { |key, doc| tag.span(safe_join([ tag.code(key), ": #{doc}" ])) }, "; ") %><% end %></td>
+                <td class="align-top text-muted-foreground"><%= DocsEvents.yes(event.bubbles) %></td>
+                <td class="align-top text-muted-foreground"><%= DocsEvents.yes(event.cancelable) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

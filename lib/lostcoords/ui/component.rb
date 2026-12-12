@@ -29,6 +29,13 @@ module Lostcoords::Ui
   #   pattern "tabs"                                 # the WAI-ARIA APG pattern it follows
   #   key %w[ArrowLeft ArrowRight], "Selects the previous or next tab"
   #   aria "role=tablist", "The row of tabs, named by label:"
+  #
+  # And every event it dispatches, with the keys of its detail, whether it bubbles and whether a
+  # listener can cancel it (the kit acts on preventDefault only where cancelable is true):
+  #
+  #   event "lc-tabs:change", "A tab is selected", detail: { value: "The tab's data-value" }
+  #   event "lc-sheet:exit", "The sheet has left", bubbles: false
+  #   event "lc-search:connect", "The search is ready", internal: true   # the kit's own, not for apps
   module Component
     # values: what the option takes, nil for anything. A value is allowed when one of them === it,
     # so a class such as Numeric allows any number. An option whose default is nil also takes nil,
@@ -55,6 +62,11 @@ module Lostcoords::Ui
     # name: a role ("role=tablist"), an ARIA attribute ("aria-selected") or a native element
     # ("<dialog>"), and what it is on and says.
     Aria = Data.define(:name, :doc)
+    # detail: each key of event.detail and what it holds. internal: the kit's own hook, published so
+    # the contract holds the name, but not for an app to listen for.
+    Event = Data.define(:name, :doc, :detail, :bubbles, :cancelable, :internal) do
+      def to_h = { name: name, doc: doc, detail: detail.transform_keys(&:to_s), bubbles: bubbles, cancelable: cancelable, internal: internal }
+    end
     Pattern = Data.define(:slug, :title) do
       def url = "https://www.w3.org/WAI/ARIA/apg/patterns/#{slug}/"
     end
@@ -76,6 +88,12 @@ module Lostcoords::Ui
     # Every component's names of one kind, as Contract publishes them.
     def self.surface(kind) = all.flat_map { |component| component.surface.fetch(kind) }.uniq.sort
 
+    # Every declared event, by name, with its detail keys, bubbling and cancelling, as Contract
+    # publishes them. An ejected copy's declaration of the same event replaces the kit's.
+    def self.event_details
+      all.flat_map(&:events).to_h { [ it.name, it.to_h.except(:name) ] }.sort.to_h
+    end
+
     # Every deprecated option, as Contract publishes them.
     def self.deprecations
       all.flat_map do |component|
@@ -87,11 +105,14 @@ module Lostcoords::Ui
 
     # What it needs besides HTML: "markup" for nothing (every renderer gets it from the cases), nil for a controller or script.
     attr_accessor :needs
-    attr_reader :helpers, :surface, :options, :arguments, :removals, :deprecations, :keyboard, :elements
+    attr_reader :helpers, :options, :arguments, :removals, :deprecations, :keyboard, :elements, :events
+
+    # Every name the component publishes, by kind; its events are the ones it declares with event.
+    def surface = @surface.merge(events: @events.map(&:name).sort)
 
     # Starts the declarations over: a component's own, or none, as extend finds them.
     def reset
-      @options, @arguments, @removals, @deprecations, @keyboard, @aria, @elements = Array.new(7) { [] }
+      @options, @arguments, @removals, @deprecations, @keyboard, @aria, @elements, @events = Array.new(8) { [] }
       @pattern = @options_for = @element_for = @needs = nil
       component
     end
@@ -109,6 +130,7 @@ module Lostcoords::Ui
       declare
       unknown = surface.keys - KINDS
       raise ArgumentError, "Unknown surface: #{unknown.join(', ')}" if unknown.any?
+      raise ArgumentError, "Declare events with event, one line each" if surface.key?(:events)
 
       @helpers = Array(helpers)
       @surface = KINDS.to_h { |kind| [ kind, Array(surface[kind]).map(&:to_s) ] }
@@ -172,6 +194,14 @@ module Lostcoords::Ui
     def key(keys, action)
       declare
       @keyboard << Key.new(Array(keys), action)
+    end
+
+    # An event the component dispatches (name: "lc-<component>:<what>"), and the keys of its detail.
+    def event(name, doc, detail: {}, bubbles: true, cancelable: false, internal: false)
+      raise ArgumentError, "#{name} is declared twice" if @events.any? { it.name == name }
+      raise ArgumentError, "#{name} is not lc-<name>:<what> or lc:<what>" unless name.match?(/\Alc(?:-[a-z]+)*:[a-z]+(?:-[a-z]+)*\z/)
+
+      @events << Event.new(name, doc, detail, bubbles, cancelable, internal)
     end
 
     # Declares a row with a name, or returns every row.

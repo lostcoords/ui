@@ -148,7 +148,7 @@ export const panelBehaviour = (Base) =>
         this.element.removeEventListener("focusout", this.closeOnFocusOut)
         for (const release of releases) release()
       }
-      this.dispatch("open")
+      this.dispatch("open", { cancelable: false })
     }
 
     close() {
@@ -173,7 +173,7 @@ export const panelBehaviour = (Base) =>
         settleFocus()
       }
       this.setExpanded(false)
-      this.dispatch("close")
+      this.dispatch("close", { cancelable: false })
     }
 
     // A menu or popover trigger says whether its panel is open. A dialog's opener says nothing: the

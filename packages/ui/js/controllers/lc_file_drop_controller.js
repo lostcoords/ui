@@ -189,7 +189,7 @@ export default class extends Controller {
     } finally {
       this.announcing = false
     }
-    this.dispatch("change", { detail: { files: [...this.chosen] } })
+    this.dispatch("change", { cancelable: false, detail: { files: [...this.chosen] } })
   }
 }
 

@@ -3,7 +3,8 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-table lc-table--padding-lg lc-table--padding-none lc-table--padding-sm lc-table-bar lc-table-scroll lc-table-scroll--framed],
       slots: %w[table table-actions table-bar table-count table-matching table-scroll table-select table-selection table-sort table-status],
-      variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table], events: %w[lc-table:change]
+      variables: %w[--lc-table-rule --lc-table-selected], attributes: %w[data-lc-selected], controllers: %w[lc-table]
+    event "lc-table:change", "The selected rows changed", detail: { values: "The selected rows' values", matching: "Whether every row the filter matches is selected" }
     element :div, :table, only: :lc_table
     element :th, only: %i[sort select_all]
     element :td, only: :select

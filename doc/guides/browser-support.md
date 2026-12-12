@@ -1,12 +1,12 @@
 # Browser support
 
-The kit is built for Safari 17.5, Chrome 122, and Firefox 128 and every later version: its floor. Where it uses something newer, a browser without it mostly gets a plainer version of the same component. Each feature below says what a person sees in a browser that lacks it.
+The kit is built for Safari 17.5, Chrome 122, and Firefox 130 and every later version: its floor. Where it uses something newer, a browser without it mostly gets a plainer version of the same component. Each feature below says what a person sees in a browser that lacks it.
 
 ## The floor
 
 - **Safari**: Safari 17.5 and later
 - **Chrome**: Chrome 122 and later
-- **Firefox**: Firefox 128 and later
+- **Firefox**: Firefox 130 and later
 
 These versions came out between February and July 2024. On an iPhone or an iPad almost every browser uses Safari's engine, so there the version of iOS is the one that counts. Safari on iOS before 18.3 doesn't close a popover on a tap outside it. The kit doesn't rely on that: its menus, popovers, tooltips and combobox lists are manual popovers, and the kit closes them itself when a press starts outside them.
 
@@ -15,12 +15,6 @@ An app can turn away older browsers with the same list: `allow_browser versions:
 ## Above the floor
 
 The versions are the first of each browser with the feature, from MDN's browser compatibility data. A browser that isn't named doesn't have it yet.
-
-### @starting-style
-
-Chrome 117, Safari 17.5, Firefox 129
-
-Firefox 128 shows dialogs, sheets, popovers, tooltips, toasts, the dock and a table's selection bar at once, without their entry animation. They still leave with their exit.
 
 ### Transitions of overlay
 
@@ -39,12 +33,6 @@ A collapsible's content doesn't fade or slide in as it opens. The collapsible st
 Chrome 129
 
 Nothing you can see: a collapsible eases to its content's height in CSS where it can, and elsewhere the kit eases it between heights it measures.
-
-### <details name>
-
-Chrome 120, Safari 17.2, Firefox 130
-
-Nothing you can see: in Firefox 128 and 129 the kit closes the other collapsibles of a group: itself, so an accordion works the same.
 
 ### Anchor positioning
 

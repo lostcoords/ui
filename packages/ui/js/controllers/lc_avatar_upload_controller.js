@@ -343,7 +343,7 @@ export default class extends Controller {
     this.showPhoto(this.previewUrl)
     if (this.hasRemoveTarget) this.removeTarget.checked = false
     this.close()
-    this.dispatch("change", { detail: { file } })
+    this.dispatch("change", { cancelable: false, detail: { file } })
     this.announce()
   }
 
@@ -377,7 +377,7 @@ export default class extends Controller {
       this.element.dataset.state = "empty"
       this.removeTarget.checked = false
     }
-    this.dispatch("change", { detail: { file: null } })
+    this.dispatch("change", { cancelable: false, detail: { file: null } })
   }
 
   // The badge menu's Remove: after remove_confirm:'s question, if any, the photo goes and the badge
@@ -399,7 +399,7 @@ export default class extends Controller {
     else this.refocus()
     this.removeTarget.dispatchEvent(new Event("input", { bubbles: true }))
     this.removeTarget.dispatchEvent(new Event("change", { bubbles: true }))
-    this.dispatch("change", { detail: { file: null } })
+    this.dispatch("change", { cancelable: false, detail: { file: null } })
   }
 
   // ── Without a photo ──────────────────────────────────────────────────────
@@ -425,7 +425,10 @@ export default class extends Controller {
     if (!avatar) return
     const name = value.trim()
     const start = name ? initials(name) : this.rendered.initials
-    const { detail } = this.dispatch("initials", { detail: { name, initials: start } })
+    const { detail } = this.dispatch("initials", {
+      cancelable: false,
+      detail: { name, initials: start },
+    })
     let mark = avatar.querySelector("[data-slot=avatar-initials]")
     if (!mark) {
       mark = document.createElement("span")

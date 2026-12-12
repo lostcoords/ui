@@ -55,7 +55,7 @@ export default class extends Controller {
   choose(option) {
     if (option.dataset.value === this.valueValue) return
     this.valueValue = option.dataset.value
-    this.dispatch("change", { detail: { value: option.dataset.value } })
+    this.dispatch("change", { cancelable: false, detail: { value: option.dataset.value } })
   }
 
   get options() {

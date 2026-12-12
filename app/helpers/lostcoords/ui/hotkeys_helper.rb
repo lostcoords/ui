@@ -4,8 +4,9 @@ module Lostcoords::Ui
   module HotkeysDialog
     extend Component
     component slots: %w[hotkeys-dialog-combo hotkeys-dialog-group hotkeys-dialog-group-title hotkeys-dialog-groups hotkeys-dialog-key hotkeys-dialog-keys hotkeys-dialog-list hotkeys-dialog-name hotkeys-dialog-or hotkeys-dialog-row],
-      attributes: %w[data-lc-hotkey data-lc-hotkey-fields data-lc-hotkey-group data-lc-hotkeys-or data-lc-hotkeys-then], events: %w[lc-hotkey:fire],
+      attributes: %w[data-lc-hotkey data-lc-hotkey-fields data-lc-hotkey-group data-lc-hotkeys-or data-lc-hotkeys-then],
       ids: %w[lc-hotkeys]
+    event "lc-hotkey:fire", "A hotkey is about to act; cancel it to do nothing", detail: { hotkey: "The sequence pressed, such as \"g i\"" }, cancelable: true
     element :dialog
     # Its id, always: a button of yours opens it with data-lc-dialog-open="lc-hotkeys".
     ID = "lc-hotkeys"

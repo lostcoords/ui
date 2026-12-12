@@ -2,7 +2,8 @@ module Lostcoords::Ui
   module InfiniteScroll
     extend Component
     component classes: %w[lc-infinite-scroll], slots: %w[infinite-scroll infinite-scroll-items infinite-scroll-next infinite-scroll-status],
-      attributes: %w[data-lc-infinite-scroll-pages], events: %w[lc-infinite-scroll:load]
+      attributes: %w[data-lc-infinite-scroll-pages]
+    event "lc-infinite-scroll:load", "A page of items was added", detail: { count: "How many arrived", items: "The elements added" }
     element :div
     argument :id, "The list's id, the same on every page: the next page is read from the element with it"
     argument :block, "This page's items"

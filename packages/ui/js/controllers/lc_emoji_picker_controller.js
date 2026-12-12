@@ -135,7 +135,7 @@ export default class extends CatalogPicker {
     this.rememberRecent(value)
     this.defaultPreview = [value, this.names.get(value) ?? value]
     this.syncOptions()
-    this.dispatch("change", { detail: { value } })
+    this.dispatch("change", { cancelable: false, detail: { value } })
     await this.close()
     if (this.autoSubmitValue) this.customTarget.form?.requestSubmit()
   }

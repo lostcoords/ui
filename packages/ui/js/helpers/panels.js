@@ -44,7 +44,7 @@ class Host {
       detail = {},
       prefix = this.identifier,
       bubbles = true,
-      cancelable = true,
+      cancelable = false,
     } = {},
   ) {
     const event = new CustomEvent(`${prefix}:${name}`, { detail, bubbles, cancelable })
@@ -161,7 +161,7 @@ class Menu extends panelBehaviour(Host) {
     const item = event.currentTarget
     const checked = item.getAttribute("aria-checked") !== "true"
     item.setAttribute("aria-checked", String(checked))
-    this.dispatch("check", { target: item, detail: { checked } })
+    this.dispatch("check", { cancelable: false, target: item, detail: { checked } })
   }
 
   // A radio item that is a button takes the check from the others of its group, or of the menu.
@@ -171,6 +171,7 @@ class Menu extends panelBehaviour(Host) {
     for (const radio of set.querySelectorAll('[role="menuitemradio"]'))
       radio.setAttribute("aria-checked", String(radio === item))
     this.dispatch("choose", {
+      cancelable: false,
       target: item,
       detail: { value: item.value || item.dataset.value || null },
     })

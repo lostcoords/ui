@@ -5,7 +5,9 @@ module Lostcoords::Ui
     extend Component
     component classes: %w[lc-sheet lc-sheet--end lc-sheet--start lc-sheet-close], slots: %w[sheet sheet-close sheet-footer sheet-grabber sheet-header],
       variables: %w[--lc-sheet-bg --lc-duration-sheet --lc-duration-sheet-exit --lc-sheet-padding-block-end --lc-sheet-radius],
-      attributes: %w[data-lc-sheet-no-drag], controllers: %w[lc-sheet], events: %w[lc-sheet:before-close lc-sheet:exit]
+      attributes: %w[data-lc-sheet-no-drag], controllers: %w[lc-sheet]
+    event "lc-sheet:before-close", "The sheet is about to close; cancel it to keep it open", detail: { value: "What closed it, such as the button's value" }, cancelable: true
+    event "lc-sheet:exit", "The sheet has finished leaving", bubbles: false
     element :dialog
     option :detents, "Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it",
       [ :fit, :large, %i[medium large] ]

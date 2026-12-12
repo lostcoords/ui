@@ -9,8 +9,12 @@ module Lostcoords::Ui
         data-lc-validate data-lc-validate-delay data-lc-validating data-lc-warn-unsaved data-lc-warn-unsaved-description
         data-lc-warn-unsaved-accept data-lc-warn-unsaved-discard data-lc-warn-unsaved-discard-accept data-lc-dirty data-lc-draft data-lc-validate-status
         data-lc-autosubmit data-lc-autosubmit-delay data-lc-optimistic data-lc-value data-lc-label
-      ],
-      events: %w[lc-validate:start lc-validate:end lc-unsaved:change lc-draft:restore lc-optimistic:reverted]
+      ]
+    event "lc-validate:start", "A live validation is about to be sent; cancel it to skip the request", detail: { names: "The fields checked" }, cancelable: true
+    event "lc-validate:end", "A live validation has been answered", detail: { names: "The fields checked", success: "Whether the form was updated from the answer", response: "The Response, or null", error: "The error thrown, or null" }
+    event "lc-unsaved:change", "The form became dirty or clean", detail: { dirty: "Whether it has unsaved changes" }
+    event "lc-draft:restore", "A saved draft was put back", detail: { names: "The fields restored" }
+    event "lc-optimistic:reverted", "An optimistic change was undone after a failure; cancel it to show no toast", detail: { status: "The HTTP status, or null", error: "The error thrown, or null" }, cancelable: true
     element :form, via: :form_with
     argument :attributes, "form_with's own options, such as model: and url:"
     option :variant, "card makes the form the card, so it needs no wrapper element", %i[default card]

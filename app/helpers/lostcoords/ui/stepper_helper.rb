@@ -2,6 +2,9 @@ module Lostcoords::Ui
   module Stepper
     extend Component
     component classes: %w[lc-stepper], slots: %w[stepper stepper-link stepper-marker stepper-number stepper-status stepper-step stepper-title]
+    event "lc-form-steps:change", "Another step is shown", detail: { index: "The step's position, from 0", id: "Its id" }
+    event "lc-form-steps:shown", "A step was shown, on the step itself", detail: { index: "The step's position, from 0", id: "Its id" }
+    event "lc-form-steps:left", "A step was left, on the step itself", detail: { index: "The step's position, from 0", id: "Its id" }
     element :ol, only: :lc_stepper
     element :li, only: :step
     option :label, "Names the list, such as \"Sign-up progress\"", required: true
@@ -16,8 +19,7 @@ module Lostcoords::Ui
   module FormSteps
     extend Component
     component classes: %w[lc-form-steps], slots: %w[form-steps form-steps-back form-steps-echo form-steps-nav form-steps-next form-steps-step form-steps-submit], controllers: %w[lc-form-steps],
-      attributes: %w[data-lc-skip-if data-lc-ready-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled],
-      events: %w[lc-form-steps:change lc-form-steps:shown lc-form-steps:left]
+      attributes: %w[data-lc-skip-if data-lc-ready-if data-lc-step-enter data-lc-echo data-lc-echo-blank data-lc-echo-filled]
     element :div, only: :lc_form_steps
     element :fieldset, only: :step
     element :span, only: :echo
