@@ -303,3 +303,70 @@ test.describe("a row of tabs", () => {
     )
   })
 })
+
+// A nav list inside the frame it swaps is a new element after each render. Its indicator starts
+// where the last one stood and slides to the new current link; the content swaps at once.
+test.describe("a nav list in a frame that swaps", () => {
+  test.use({ viewport: { width: 1000, height: 700 } })
+
+  const indicator = (page) => page.locator("#example-4-tabs [data-slot=nav-list-indicator]")
+  const answer = (page, current) =>
+    page.route(`**/components/nav_list?tab=${current}`, async (route) => {
+      const html = await page.evaluate((current) => {
+        const frame = document.getElementById("example-4-frame").cloneNode(true)
+        for (const name of ["src", "busy", "aria-busy", "data-lc-pending", "complete"])
+          frame.removeAttribute(name)
+        for (const link of frame.querySelectorAll("a")) {
+          link.removeAttribute("data-lc-nav-initial")
+          if (link.href.endsWith(`tab=${current}`)) link.setAttribute("aria-current", "page")
+          else link.removeAttribute("aria-current")
+        }
+        frame.querySelector("p").textContent = `The ${current}.`
+        return `<!doctype html><html><body>${frame.outerHTML}</body></html>`
+      }, current)
+      await route.fulfill({ contentType: "text/html", body: html })
+    })
+  // Samples the new indicator's left edge, a frame at a time, from the press until it rests.
+  const sample = (page) =>
+    page.evaluate(() => {
+      window.lefts = []
+      const step = () => {
+        const element = document.querySelector("#example-4-tabs [data-slot=nav-list-indicator]")
+        if (element) window.lefts.push(element.getBoundingClientRect().left)
+        if (window.lefts.length < 90) requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    })
+
+  test("slides from the last link to the new one while the content swaps at once", async ({
+    page,
+  }) => {
+    await visit(page, "components/nav_list")
+    await answer(page, "stats")
+    const from = (await indicator(page).boundingBox()).x
+    await sample(page)
+    await page.locator("#example-4-tabs").getByRole("link", { name: "Stats" }).click()
+    await expect(page.locator("#example-4-frame p")).toHaveText("The stats.")
+    await expect(page.locator("#example-4-tabs [aria-current=page]")).toHaveText("Stats")
+    const to = (await page.locator("#example-4-tabs [aria-current=page]").boundingBox()).x
+    await expect.poll(() => page.evaluate(() => window.lefts.length)).toBeGreaterThan(89)
+    const lefts = await page.evaluate(() => window.lefts)
+    const moving = lefts.filter((left) => left > from + 4 && left < to - 4)
+    expect(moving.length).toBeGreaterThan(2)
+    expect(Math.abs(lefts.at(-1) - to)).toBeLessThan(6)
+  })
+
+  test("doesn't slide under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "components/nav_list")
+    await answer(page, "stats")
+    const from = (await indicator(page).boundingBox()).x
+    await sample(page)
+    await page.locator("#example-4-tabs").getByRole("link", { name: "Stats" }).click()
+    await expect(page.locator("#example-4-frame p")).toHaveText("The stats.")
+    await expect.poll(() => page.evaluate(() => window.lefts.length)).toBeGreaterThan(89)
+    const to = (await page.locator("#example-4-tabs [aria-current=page]").boundingBox()).x
+    const lefts = await page.evaluate(() => window.lefts)
+    expect(lefts.filter((left) => left > from + 4 && left < to - 4)).toHaveLength(0)
+  })
+})

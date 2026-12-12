@@ -54,7 +54,9 @@ module Lostcoords::Ui
       ".lc-columns>*" => "the columns are the host's own blocks",
       ".lc-columns>:not(:last-child)" => "the columns are the host's own blocks",
       ".lc-dock>*" => "the dock takes the pointer back for whatever the host puts in it",
-      ".lc-menu>*" => "a menu's children, the host's own forms and parts too, span its grid"
+      ".lc-menu>*" => "a menu's children, the host's own forms and parts too, span its grid",
+      "[data-lc-list-motion] [data-lc-motion=added]>:where(html:not([data-motion=none],[data-motion=reduced]) *)" => "an added row's content, whatever the host puts in it, rises as the row opens",
+      "[data-lc-list-motion] [data-lc-leaving]>:where(html:not([data-motion=none],[data-motion=reduced]) *)" => "a closing row's content, whatever the host puts in it, lets go before the row closes"
     }.freeze
 
     test "every kit selector gives Chromium a class, id, attribute or element to file it under" do

@@ -1006,9 +1006,9 @@ module Lostcoords::Ui
           end
         end
 
-        # A row marked for list motion (data-motion="added") is matched through
+        # A row marked for list motion (data-motion="added", or the kit's data-lc-motion) is matched through
         # a morph by its id: without one, the morph rewrites a deleted row into the next.
-        MORPH_MARKERS = %w[data-motion].freeze
+        MORPH_MARKERS = %w[data-motion data-lc-motion].freeze
 
         def check_morph_id(element)
           marker = MORPH_MARKERS.find { |name| element.attributes.key?(name) }

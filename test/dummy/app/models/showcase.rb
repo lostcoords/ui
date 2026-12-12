@@ -198,6 +198,7 @@ module Showcase
         Example.new(:nav_list_row, "Row", :bare),
         Example.new(:nav_list_tabs, "Underlined tabs that share the row", :bare),
         Example.new(:nav_list_compact, "A compact row that fits a phone", :bare),
+        Example.new(:nav_list_frame, "Tabs inside the frame they swap", :panel),
         Example.new(:nav_list_tabs_scroll, "A row that scrolls when it overflows", :bare),
         Example.new(:nav_list_dock, "Tabs that become the phone's dock", :panel)
       ]),
@@ -333,6 +334,9 @@ module Showcase
         Example.new(:reveal, "Cards that rise in", :bare),
         Example.new(:in_view, "The in-view marker on your own element", :panel)
       ]),
+      Section.new(:list_motion, "List motion", "Rows that open, light, roll and close as a page refresh adds, changes and drops them.", [
+        Example.new(:list_motion, "Rows a refresh changes", :panel)
+      ], %i[lc_list_motion]),
       Section.new(:collapsible, "Collapsible", "Content that expands in place.", [
         Example.new(:collapsible, "Expandable content", :bare),
         Example.new(:collapsible_summary, "Row summary with a chevron", :panel),

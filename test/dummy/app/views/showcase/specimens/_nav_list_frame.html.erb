@@ -1,0 +1,10 @@
+<%# The tabs sit inside the frame they swap, as when each tab's page renders its own tab row. A list with an id keeps its indicator through that render: the new list starts it where the old one stood and it slides to the new current link. The content swaps at once. %>
+<%= turbo_frame_tag "EXAMPLE_ID-frame", class: "block w-full" do %>
+  <%= lc_nav_list id: "EXAMPLE_ID-tabs", label: "Group", orientation: :horizontal, indicator: :underline, equal: true, class: "w-full" do |nav| %>
+    <%= nav.link "Overview", "?tab=overview", current: :page %>
+    <%= nav.link "Stats", "?tab=stats" %>
+    <%= nav.link "Files", "?tab=files" %>
+    <%= nav.link "Settings", "?tab=settings" %>
+  <% end %>
+  <%= lc_text "The overview.", tone: :muted, class: "pt-3" %>
+<% end %>

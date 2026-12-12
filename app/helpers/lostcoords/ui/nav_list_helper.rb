@@ -30,7 +30,9 @@ module Lostcoords::Ui
     # Links to the pages of a section. It yields a builder: `nav.link "Billing", billing_path`, and
     # `nav.group "Account" do … end` for a titled group in a column. A link to the page the reader is
     # on is marked with aria-current="page", and one mark slides to it from where it was on the page
-    # before.
+    # before. A list with an id: that a Turbo render replaces (tabs inside the frame they swap, a
+    # layout's nav on a visit) starts its mark where the last list had it and slides it to the new
+    # link, while the content swaps at once; without an id the mark is simply there.
     #
     # A docked row is equal cells in a glass pill fixed at the bottom of the screen, each icon above
     # its label (up to five links). It keeps clear of the home indicator and the screen's corners,

@@ -337,6 +337,8 @@ module Lostcoords::Ui
       assert_equal [ [ :morph_without_id, 1 ], [ :morph_without_id, 3 ] ], found.map { |finding| [ finding.rule, finding.line ] }
       assert_equal %w[data-motion data-motion], found.map(&:token)
       assert_match(/give it one/, found.first.message)
+      kit = run_check({ "app/views/days/_day.html.erb" => %(<li data-lc-motion="added">Mon</li>\n<li id="x" data-lc-motion="saved">Tue</li>\n) }).select { |finding| finding.rule == :morph_without_id }
+      assert_equal [ [ 1, "data-lc-motion" ] ], kit.map { |finding| [ finding.line, finding.token ] }
       assert_empty run_check({ "app/views/days/_day.html.erb" => %(<li data-motion="added">Mon</li>\n) }, allow: { "app/views/days/_day.html.erb:morph_without_id" => "the days never reorder" })
     end
 

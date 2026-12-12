@@ -255,6 +255,9 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | Reveal |  |  |
 | `--lc-reveal-duration` | `600ms` | How long lc_reveal takes to rise and fade in |
 | `--lc-reveal-distance` | `1rem` | How far below its place lc_reveal starts |
+| List motion |  |  |
+| `--lc-motion-lit` | `var(--accent)` | The colour a saved or added row is lit in, fading over 1.2 seconds |
+| `--lc-motion-gap` | `0` | The space a row's open or close takes with it when rows are spaced by a margin of their own, as a negative length (-1rem for 1rem) |
 | Search |  |  |
 | `--lc-search-backdrop` | `var(--lc-scrim-veil)` | Veil over the blurred page behind an open search |
 | `--lc-search-bar-bg` | `glass; solid when anchored:` | Fill of the open search's field bar |

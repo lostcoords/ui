@@ -212,6 +212,16 @@ found. A breaking release: each renamed option raises with its replacement.
 - `lc_toast after_refresh: true` holds the toast in a template until the page refresh the same
   response asks for renders (or 2 seconds), so it lands with the change it names, and keeps it
   through the morph.
+- `lc_list_motion` (`data-lc-list-motion` on any list): rows a Turbo morph adds, saves and drops
+  have their own motion. The server marks a row `data-lc-motion="added"` (opens to its measured
+  height, content rises) or `"saved"` (lit); a row the refresh drops is held, lets go and closes,
+  and one that comes back mid-close (Undo) stays; `data-lc-roll` on a figure rolls it to its new
+  value, up when it grew, down when it shrank (`data-lc-roll="always"` for a count); Turbo's cache
+  holds no mark. `--lc-motion-lit` and `--lc-motion-gap`. Reduced motion keeps only the light.
+- `lc_nav_list id:` keeps its indicator through a render that replaces the list (tabs inside the
+  frame they swap, a layout's nav on a visit): the new list's indicator starts where the last one
+  stood and slides to the new link, while the content swaps at once. A list outside the frame
+  already slid; reduced motion has no slide.
 
 ## 0.24.0
 

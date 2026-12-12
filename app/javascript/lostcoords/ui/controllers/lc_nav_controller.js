@@ -8,6 +8,38 @@ import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 // whichever link is marked, and a row's edges fade by its own scroll (nav-list.css): nothing here
 // measures the links or follows a scroll. The list has data-lc-current while a link is current,
 // which the indicator shows by.
+//
+// A list with an id that a render replaces (a frame promoted to a visit swaps its tabs along with
+// its content, a page visit its layout's nav) is a new element, so its indicator would simply be
+// there. The render's start notes where each list's indicator stood, and the new list's indicator
+// starts there and slides to its link by the same transition. Content swaps at once either way.
+const CARRY_FOR = 1000
+let carried = { at: 0, boxes: new Map() }
+
+function noteIndicators() {
+  const boxes = new Map()
+  for (const list of document.querySelectorAll(".lc-nav-list[id][data-lc-current]")) {
+    const indicator = list.querySelector(':scope > [data-slot="nav-list-indicator"]')
+    if (!indicator?.offsetParent) continue
+    const [box, frame] = [indicator.getBoundingClientRect(), list.getBoundingClientRect()]
+    const [left, top] = [
+      frame.left + list.clientLeft - list.scrollLeft,
+      frame.top + list.clientTop - list.scrollTop,
+    ]
+    boxes.set(list.id, {
+      insetBlockStart: box.top - top,
+      insetInlineStart: box.left - left,
+      insetBlockEnd: list.clientHeight - (box.bottom - top),
+      insetInlineEnd: list.clientWidth - (box.right - left),
+    })
+  }
+  carried = { at: performance.now(), boxes }
+}
+for (const type of ["turbo:before-render", "turbo:before-frame-render"])
+  document.addEventListener(type, (event) => {
+    if (event.detail?.renderMethod !== "morph") noteIndicators()
+  })
+
 export default class extends Controller {
   static targets = ["link"]
 
@@ -31,6 +63,7 @@ export default class extends Controller {
       this.markList(Boolean(this.currentLink))
     }
     this.reveal()
+    this.carryIndicator()
   }
 
   disconnect() {
@@ -62,6 +95,22 @@ export default class extends Controller {
 
   get currentLink() {
     return this.linkTargets.find((link) => link.getAttribute("aria-current") === "page")
+  }
+
+  // Starts the indicator where the list it replaces had it, and lets the CSS transition take it
+  // to its link: the first style is read with the old box in place, before the frame is drawn.
+  carryIndicator() {
+    const from = carried.boxes.get(this.element.id)
+    carried.boxes.delete(this.element.id)
+    const indicator = this.element.querySelector(':scope > [data-slot="nav-list-indicator"]')
+    if (!from || !indicator || performance.now() - carried.at > CARRY_FOR) return
+
+    const style = indicator.style
+    style.transition = "none"
+    for (const [name, value] of Object.entries(from)) style[name] = `${value}px`
+    indicator.getBoundingClientRect()
+    style.transition = ""
+    for (const name of Object.keys(from)) style[name] = ""
   }
 
   // Scrolls a row so its current link is in view, without scrolling the page.

@@ -154,6 +154,8 @@ module DocsTheming
     Setting.new("Progress and meter", "--lc-meter-even-less-good", "var(--destructive)", "Fill of a graded meter in its worst range"),
     Setting.new("Picker panel", "--lc-picker-panel-width", "22rem", "Width of a picker panel from sm up; size: :lg makes it 28rem"),
     Setting.new("Reveal", "--lc-reveal-duration", "600ms", "How long lc_reveal takes to rise and fade in"),
+    Setting.new("List motion", "--lc-motion-lit", "var(--accent)", "The colour a saved or added row is lit in, fading over 1.2 seconds"),
+    Setting.new("List motion", "--lc-motion-gap", "0", "The space a row's open or close takes with it when rows are spaced by a margin of their own, as a negative length (-1rem for 1rem)"),
     Setting.new("Reveal", "--lc-reveal-distance", "1rem", "How far below its place lc_reveal starts"),
     Setting.new("Search", "--lc-search-backdrop", "var(--lc-scrim-veil)", "Veil over the blurred page behind an open search"),
     Setting.new("Search", "--lc-search-bar-bg", "glass; solid when anchored:", "Fill of the open search's field bar"),

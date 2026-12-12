@@ -15,8 +15,8 @@ tolerance: 0.02
 # The kit-only build: theme variables and the kit's layer, minified (0.21.1: 199166 B, 26057 B
 # gzip, 1249 rules, 1508 selectors).
 css:
-  bytes: 297500
-  gzip: 37500
+  bytes: 298000
+  gzip: 37800
   rules: 1840
   selectors: 2210
 
@@ -32,7 +32,9 @@ js:
   # 0.24 B12: menus and popovers run only from the document, so the lc-menu and lc-popover
   # controllers and helpers/panel_behaviours went (492475 B, 174822 B gzip with B1): lowered by what
   # went, about 4.5 KB and 1.9 KB gzip.
-  modules: { bytes: 536000, gzip: 190000 }
+  # 0.25 B13: helpers/list_motion (list motion through morphs) and helpers/toast_hold, and the
+  # lc-nav controller carries an indicator across a render: about 13 KB and 4.5 KB gzip together.
+  modules: { bytes: 543000, gzip: 193000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # Any controller without a line below, with what it imports.
@@ -45,7 +47,7 @@ js:
     lc-search: { bytes: 74500, gzip: 27300 }
     lc-sheet: { bytes: 28500, gzip: 10500 }
     lc-snap-sheet: { bytes: 22500, gzip: 9000 }
-    lc-nav: { bytes: 18400, gzip: 7600 }
+    lc-nav: { bytes: 19400, gzip: 8000 }
     lc-dock: { bytes: 14400, gzip: 5900 }
     lc-selection: { bytes: 12500, gzip: 4900 }
     lc-tabs: { bytes: 11600, gzip: 4700 }
