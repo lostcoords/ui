@@ -6,7 +6,7 @@ import type { AlertProps } from "../generated/types.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 const ICONS: Record<string, string> = {
   default: "information-circle",
@@ -51,7 +51,7 @@ export function lcAlert(
   }
   return (
     <div {...attributes(defaults, rest)}>
-      {icon({ name: ICONS[tone] as string, variant: "mini", data: { slot: "alert-icon" } })}
+      {lcIcon({ name: ICONS[tone] as string, variant: "mini", data: { slot: "alert-icon" } })}
       <div data-slot="alert-body">{body}</div>
     </div>
   )

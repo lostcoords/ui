@@ -7,9 +7,9 @@ import { type Child, Fragment, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
-import { lcButton as button } from "./button.tsx"
+import { lcButton } from "./button.tsx"
 import { glassClasses } from "./glass.tsx"
-import { lcIcon as iconComponent } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 type Lazy = Child | ((builder?: never) => Child)
 const resolve = (content?: Lazy): Child => (typeof content === "function" ? content() : content)
@@ -57,7 +57,7 @@ function sheetClose(label: string, given: Attrs): Html {
         ),
       )}
     >
-      {iconComponent({ name: "x-mark" })}
+      {lcIcon({ name: "x-mark" })}
     </button>
   )
 }
@@ -79,7 +79,7 @@ class DialogBuilder {
   /** A button that closes the dialog: "Cancel" unless given a label. */
   close = (props: Attrs = {}, content?: Lazy): Html => {
     const { label, ...options } = props
-    return button(
+    return lcButton(
       merge(
         { variant: "secondary", data: { lc_dialog_close: "", slot: "dialog-close" } },
         options,
@@ -250,12 +250,12 @@ export function lcDialog(
       parts.wiring,
     )
     if (trigger === "button")
-      opener = button(
+      opener = lcButton(
         { variant: triggerVariant ?? "secondary", size: triggerSize, icon, ...flat(wiring) },
         label,
       )
     else {
-      const glyph = trigger instanceof Html ? trigger : iconComponent({ name: icon })
+      const glyph = trigger instanceof Html ? trigger : lcIcon({ name: icon })
       const classes = iconButtonClasses(
         { size: triggerSize, variant: triggerVariant },
         triggerVariant == null,

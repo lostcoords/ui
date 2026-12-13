@@ -6,7 +6,7 @@ import type { ListFieldProps } from "../generated/types.ts"
 import { type Child, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
-import { lcIcon as iconComponent } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 import { type Lazy, listLi, listWithin } from "./list_group.tsx"
 
 /** A form row: a label column, then the content as the control. The row fills and shows the focus ring while a :plain input inside it has focus. */
@@ -17,7 +17,7 @@ export function lcListField(props: ListFieldProps, content?: Lazy): Html {
   if (id && as === "fieldset")
     throw new TypeError("id: labels one control; a fieldset is named by its legend")
   const inline = as === "span" ? "span" : "div"
-  const glyph = icon ? (icon instanceof Html ? icon : iconComponent({ name: String(icon) })) : null
+  const glyph = icon ? (icon instanceof Html ? icon : lcIcon({ name: String(icon) })) : null
   const text = [glyph, <span data-slot="list-field-text">{label}</span>]
   const labelTag = id ? (
     <label for={id} data-slot="list-field-label">

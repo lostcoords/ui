@@ -6,7 +6,7 @@ import type { ListChoiceProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
-import { lcIcon as iconComponent } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 import { type Lazy, listLi, listWithin } from "./list_group.tsx"
 import { listItemContent } from "./list_item.tsx"
 
@@ -33,7 +33,7 @@ export function lcListChoice(props: ListChoiceProps, content?: Lazy): Html {
       >
         <input {...attributes(input, inputAttributes)} />
         {body}
-        {iconComponent({ name: "check", variant: "mini", data: { slot: "list-choice-check" } })}
+        {lcIcon({ name: "check", variant: "mini", data: { slot: "list-choice-check" } })}
       </label>
     )
   })

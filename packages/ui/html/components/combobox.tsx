@@ -9,8 +9,8 @@ import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
 import { glassClasses } from "./glass.tsx"
-import { lcIcon as iconComponent } from "./icon.tsx"
-import { lcSpinner as spinner } from "./spinner.tsx"
+import { lcIcon } from "./icon.tsx"
+import { lcSpinner } from "./spinner.tsx"
 
 type Choice = [label: string, value: string, extra: Attrs]
 type Pair = [label: string, value: string]
@@ -74,7 +74,7 @@ function chip(name: unknown, label: string, value: string, disabled = false): Ht
         aria-label={t("lostcoords.ui.combobox.remove", { label })}
         data-slot="combobox-chip-remove"
       >
-        {iconComponent({ name: "x-mark", variant: "micro" })}
+        {lcIcon({ name: "x-mark", variant: "micro" })}
       </button>
       <input
         {...flat({
@@ -126,7 +126,7 @@ export function lcComboboxOption(
         <span data-slot="combobox-option-label">{label}</span>
         {present(detail) ? <span data-slot="combobox-option-detail">{detail}</span> : null}
       </span>
-      {iconComponent({ name: "check", variant: "mini", data: { slot: "combobox-option-check" } })}
+      {lcIcon({ name: "check", variant: "mini", data: { slot: "combobox-option-check" } })}
       {content}
     </div>
   )
@@ -213,12 +213,12 @@ function field(
     </ul>
   ) : null
   const trailing = present(src as Child)
-    ? spinner({ size: "sm", label: null, data: { slot: "combobox-spinner" } })
-    : iconComponent({ name: "chevron-up-down", variant: "mini", data: { slot: "combobox-toggle" } })
+    ? lcSpinner({ size: "sm", label: null, data: { slot: "combobox-spinner" } })
+    : lcIcon({ name: "chevron-up-down", variant: "mini", data: { slot: "combobox-toggle" } })
   const look = lcClass("lc-combobox-field", size === "md" ? null : size)
   return (
     <span {...flat({ class: `lc-input-group ${look}`, hidden, data: { slot: "combobox-field" } })}>
-      {icon ? iconComponent({ name: icon as string, data: { slot: "input-leading" } }) : null}
+      {icon ? lcIcon({ name: icon as string, data: { slot: "input-leading" } }) : null}
       {chips}
       <input {...flat(input)} />
       {trailing}

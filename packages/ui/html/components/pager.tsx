@@ -8,8 +8,8 @@ import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
-import { lcIcon as icon } from "./icon.tsx"
-import { lcIconButtonLinkTo as iconButtonLinkTo } from "./icon_button.tsx"
+import { lcIcon } from "./icon.tsx"
+import { lcIconButtonLinkTo } from "./icon_button.tsx"
 
 type Page = readonly [string, string]
 const LINKS = {
@@ -20,10 +20,10 @@ const LINKS = {
 function link(direction: "previous" | "next", [title, url]: Page, variant: string): Html {
   lcLabel(title, "title")
   const word = t(`lostcoords.ui.pager.${direction}`)
-  const arrow = icon({ name: LINKS[direction].icon, variant: "mini" })
+  const arrow = lcIcon({ name: LINKS[direction].icon, variant: "mini" })
   const attributes = { rel: LINKS[direction].rel, data: { slot: LINKS[direction].slot } }
   if (variant === "icons")
-    return iconButtonLinkTo({ label: `${word}: ${title}`, url, size: "sm", ...attributes }, arrow)
+    return lcIconButtonLinkTo({ label: `${word}: ${title}`, url, size: "sm", ...attributes }, arrow)
   const direction_ = (
     <span data-slot="pager-direction">
       {direction === "previous" ? [arrow, word] : [word, arrow]}

@@ -14,7 +14,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { isAttribute, parse } from "../spec.ts"
 import { formButton, lcLabel, linkTo } from "../support.tsx"
 import { glassClasses } from "./glass.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 const ALPHANUMERIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 /** Eight random letters and digits, as SecureRandom.alphanumeric(8). */
@@ -154,7 +154,7 @@ function wrapped(
 
 function glyph(name: unknown, badge: Child, content: Child): Child {
   if (!name && content == null) throw new TypeError("Pass icon: or a block")
-  return [content != null ? content : icon({ name: name as string }), badge]
+  return [content != null ? content : lcIcon({ name: name as string }), badge]
 }
 
 /** A button that is only an icon, named by label. class: lands on its outer element; button_attributes: always reach the button. */

@@ -8,7 +8,7 @@ import { type Child, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 const SLOTS = 7
 const STEPS = {
@@ -51,7 +51,7 @@ function step(
   href: (page: number) => string,
 ): Html {
   const { icon: name, rel, slot } = STEPS[direction]
-  const glyph = icon({ name, variant: "mini" })
+  const glyph = lcIcon({ name, variant: "mini" })
   const word = <span data-slot="pagination-word">{t(`lostcoords.ui.pagination.${direction}`)}</span>
   const content: Child = direction === "previous" ? [glyph, word] : [word, glyph]
   const link = target ? (

@@ -7,9 +7,9 @@ import type { SectionProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
-import { lcHeading as heading } from "./heading.tsx"
-import { lcSectionHeader as sectionHeader } from "./section_header.tsx"
-import { lcStack as stack } from "./stack.tsx"
+import { lcHeading } from "./heading.tsx"
+import { lcSectionHeader } from "./section_header.tsx"
+import { lcStack } from "./stack.tsx"
 
 /** A titled section: the heading row, then the content in a stack. */
 export function lcSection(props: SectionProps, content?: Child): Html {
@@ -24,12 +24,12 @@ export function lcSection(props: SectionProps, content?: Child): Html {
     lcClass("lc-section", header_from ? `header-from-${header_from}` : null),
     anchor ? "lc-anchor-target" : null,
   )
-  const title_ = heading({ level, size: "heading", anchor: anchor ? rest.id : null }, title)
+  const title_ = lcHeading({ level, size: "heading", anchor: anchor ? rest.id : null }, title)
   const more = typeof actions === "function" ? actions() : actions
   return (
     <section {...attributes({ class: classes }, rest)}>
-      {sectionHeader({}, [title_, more])}
-      {stack({}, content)}
+      {lcSectionHeader({}, [title_, more])}
+      {lcStack({}, content)}
     </section>
   )
 }

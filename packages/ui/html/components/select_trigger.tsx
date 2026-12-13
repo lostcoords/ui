@@ -8,7 +8,7 @@ import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
 import { currentField } from "./field.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 /** A button that shows the current value and opens something to change it. value is the visible content; content renders its own. */
 export function lcSelectTrigger(props: SelectTriggerProps, content?: Child): Html {
@@ -54,8 +54,8 @@ export function lcSelectTrigger(props: SelectTriggerProps, content?: Child): Htm
       {t("lostcoords.ui.select_trigger.name", { label })}
     </span>
   )
-  const glyph = glyphName ? icon({ name: glyphName, data: { icon: "inline-start" } }) : null
-  const chevron = icon({ name: "chevron-down", variant: "mini", data: { icon: "inline-end" } })
+  const glyph = glyphName ? lcIcon({ name: glyphName, data: { icon: "inline-start" } }) : null
+  const chevron = lcIcon({ name: "chevron-down", variant: "mini", data: { icon: "inline-end" } })
   const defaults = {
     type: "button",
     class: lcClass(

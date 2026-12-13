@@ -8,7 +8,7 @@ import { parse } from "../spec.ts"
 import { formButton, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
 import { glassClasses } from "./glass.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 /** Fixes the look of a button: the root's attributes. */
 function root({
@@ -40,7 +40,7 @@ function root({
 
 /** The icon and the content, in the order icon_position says. */
 function content(text: Child, name: string | null, position: string): Child {
-  const glyph = name ? icon({ name, data: { icon: `inline-${position}` } }) : null
+  const glyph = name ? lcIcon({ name, data: { icon: `inline-${position}` } }) : null
   return position === "end" ? [text, glyph] : [glyph, text]
 }
 

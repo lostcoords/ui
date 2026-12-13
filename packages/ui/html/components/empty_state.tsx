@@ -7,10 +7,10 @@ import type { EmptyStateProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
-import { lcCard as card } from "./card.tsx"
-import { lcHeading as heading } from "./heading.tsx"
-import { lcIconBadge as iconBadge } from "./icon_badge.tsx"
-import { lcText as textLine } from "./text.tsx"
+import { lcCard } from "./card.tsx"
+import { lcHeading } from "./heading.tsx"
+import { lcIconBadge } from "./icon_badge.tsx"
+import { lcText } from "./text.tsx"
 
 /** The usual empty state: a round icon badge (or media), a heading and a line of muted text, then the content. */
 export function lcEmptyState(props: EmptyStateProps = {}, extra?: Child): Html {
@@ -22,15 +22,15 @@ export function lcEmptyState(props: EmptyStateProps = {}, extra?: Child): Html {
   if (icon && media) throw new TypeError("Pass icon: or media:, not both")
   const lines = [
     present(title)
-      ? heading({ level, size: "subheading", data: { slot: "empty-state-title" } }, title)
+      ? lcHeading({ level, size: "subheading", data: { slot: "empty-state-title" } }, title)
       : null,
     present(text)
-      ? textLine({ size: "small", tone: "muted", data: { slot: "empty-state-description" } }, text)
+      ? lcText({ size: "small", tone: "muted", data: { slot: "empty-state-description" } }, text)
       : null,
   ].filter((line) => line !== null)
   const content = [
     icon
-      ? iconBadge({ icon, shape: "round", size: "lg", data: { slot: "empty-state-icon" } })
+      ? lcIconBadge({ icon, shape: "round", size: "lg", data: { slot: "empty-state-icon" } })
       : null,
     present(media) ? <div data-slot="empty-state-media">{media}</div> : null,
     lines.length ? <div data-slot="empty-state-heading">{lines}</div> : null,
@@ -41,5 +41,5 @@ export function lcEmptyState(props: EmptyStateProps = {}, extra?: Child): Html {
     data: { slot: "empty-state" },
   }
   if (variant !== "card") return <div {...attributes(state, rest)}>{content}</div>
-  return card(rest, <div {...attributes(state)}>{content}</div>)
+  return lcCard(rest, <div {...attributes(state)}>{content}</div>)
 }

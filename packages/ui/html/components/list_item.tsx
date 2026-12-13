@@ -6,7 +6,7 @@ import type { ListItemProps } from "../generated/types.ts"
 import { type Child, Fragment, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo, present } from "../support.tsx"
-import { lcIcon as iconComponent } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 import { type Lazy, listWithin } from "./list_group.tsx"
 
 /** The icon (a Heroicon name, or HTML), then the title and subtitle. */
@@ -14,7 +14,7 @@ export function listItemContent(title: Child, subtitle: Child, icon: unknown): H
   const glyph = present(icon as Child)
     ? icon instanceof Html
       ? icon
-      : iconComponent({ name: String(icon) })
+      : lcIcon({ name: String(icon) })
     : null
   return (
     <>

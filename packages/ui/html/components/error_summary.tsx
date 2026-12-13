@@ -6,7 +6,7 @@ import type { ErrorSummaryProps } from "../generated/types.ts"
 import { type Child, type Html, h, raw } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { linkTo } from "../support.tsx"
-import { lcAlert as alert } from "./alert.tsx"
+import { lcAlert } from "./alert.tsx"
 
 type Message = string | [string, string?] | { full_message: string }
 
@@ -27,7 +27,7 @@ export function lcErrorSummary(
   const items = errors.map(([message, id]) => (
     <li>{id ? linkTo(message, `#${id}`, { class: "lc-link" }) : message}</li>
   ))
-  return alert(
+  return lcAlert(
     {
       title,
       tone: "destructive",

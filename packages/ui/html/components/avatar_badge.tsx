@@ -7,7 +7,7 @@ import type { AvatarBadgeProps } from "../generated/types.ts"
 import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 /** A round badge on an avatar's bottom corner. */
 export function lcAvatarBadge(props: AvatarBadgeProps & { icon: string }): Html {
@@ -19,7 +19,7 @@ export function lcAvatarBadge(props: AvatarBadgeProps & { icon: string }): Html 
     throw new TypeError(`a ${as} badge is a 44px control; use size: :md`)
   if (control) lcLabel(label, "label")
   if (as === "label" && !rest.for) throw new TypeError("as: :label needs for:")
-  const glyph = icon({ name, variant: size === "sm" ? "mini" : "outline" })
+  const glyph = lcIcon({ name, variant: size === "sm" ? "mini" : "outline" })
   const defaults = {
     class: lcClass("lc-avatar-badge", size, control ? "control" : null),
     data: { slot: "avatar-badge" },

@@ -7,8 +7,8 @@ import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { t } from "../translate.ts"
-import { lcFieldset as fieldset } from "./fieldset.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcFieldset } from "./fieldset.tsx"
+import { lcIcon } from "./icon.tsx"
 
 /** A number as Ruby prints a Float: 80 is 80.0. */
 const rubyFloat = (number: number): string =>
@@ -42,7 +42,7 @@ function ratingInput(
   const clear = clearable ? (
     <label data-slot="rating-clear">
       {radio("", t("lostcoords.ui.rating.clear"), checked === null)}
-      {icon({ name: "x-mark", variant: "mini" })}
+      {lcIcon({ name: "x-mark", variant: "mini" })}
     </label>
   ) : null
   const stars = Array.from({ length: max }, (_, index) => (
@@ -54,7 +54,7 @@ function ratingInput(
       )}
     </label>
   ))
-  return fieldset(
+  return lcFieldset(
     { legend: label, ...merge({ class: "lc-rating", data: { slot: "rating" } }, attrs) } as never,
     <span data-slot="rating-items">{[clear, stars]}</span>,
   )

@@ -6,9 +6,9 @@ import type { ListRowProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 import { type Lazy, listLi, listWithin } from "./list_group.tsx"
-import { lcListItem as listItem } from "./list_item.tsx"
+import { lcListItem } from "./list_item.tsx"
 
 const filled = (value: unknown) =>
   value != null &&
@@ -18,7 +18,7 @@ const filled = (value: unknown) =>
 
 /** A row that opens: a <details> on the row's surface whose summary is the row's item. */
 function disclosure(title: Child, o: Attrs, attrs: Attrs, content?: Lazy): Html {
-  const chevron = icon({
+  const chevron = lcIcon({
     name: "chevron-down",
     variant: "mini",
     data: { slot: "collapsible-indicator" },
@@ -30,7 +30,7 @@ function disclosure(title: Child, o: Attrs, attrs: Attrs, content?: Lazy): Html 
   }
   return listLi(attrs, (row) => (
     <details {...attributes(defaults, row)}>
-      {listItem(
+      {lcListItem(
         {
           title,
           subtitle: o.subtitle,
@@ -74,7 +74,7 @@ export function lcListRow(props: ListRowProps & { title?: Child } = {}, content?
     return disclosure(title as Child, { subtitle, icon: glyph, tone, open }, attrs, content)
   if (present(title))
     return listLi(attrs, (row) =>
-      listItem(
+      lcListItem(
         {
           title,
           subtitle,

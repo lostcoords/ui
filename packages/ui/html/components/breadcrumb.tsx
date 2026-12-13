@@ -7,7 +7,7 @@ import type { BreadcrumbProps } from "../generated/types.ts"
 import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { linkTo } from "../support.tsx"
-import { lcIcon as icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 type Item = string | readonly [string, string?]
 type Items = Item | readonly Item[]
@@ -39,7 +39,7 @@ export function lcBreadcrumb(props: BreadcrumbProps & { items: Items }): Html {
           return (
             <li data-slot="breadcrumb-item">
               {item}
-              {current ? null : icon({ name: "chevron-right", variant: "mini" })}
+              {current ? null : lcIcon({ name: "chevron-right", variant: "mini" })}
             </li>
           )
         })}
