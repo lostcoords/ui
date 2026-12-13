@@ -2,9 +2,9 @@ require "test_helper"
 require "json"
 require "open3"
 require "tmpdir"
-load File.expand_path("../bin/build-npm", __dir__)
+load File.expand_path("../bin/build", __dir__)
 
-# @lostcoords/ui is built from the gem's sources (bin/build-npm). What it publishes must work in an
+# @lostcoords/ui is built from the gem's sources (bin/build npm). What it publishes must work in an
 # app with no importmap: each import resolves, and what package.json exports exists.
 class BuildNpmTest < ActiveSupport::TestCase
   ROOT = Pathname(BuildNpm::ROOT)

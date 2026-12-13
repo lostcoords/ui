@@ -281,8 +281,8 @@ attributes through a morph; neither names Turbo.
 ```sh
 bundle install && npm ci
 bin/rails server     # the docs app in test/dummy
-bin/test             # Ruby tests
-bin/lint             # RuboCop, Biome, Stylelint and bin/house-rules
+bin/test             # Ruby, bun and node tests, by path
+bin/lint             # RuboCop, Biome, Stylelint, the house rules and tsc
 bin/browser-test --project=chromium test/browser/dialog.spec.js
 ```
 

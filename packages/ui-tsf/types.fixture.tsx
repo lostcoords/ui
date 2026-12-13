@@ -1,4 +1,4 @@
-// What the compiler must accept and refuse of the kit's components. `bin/typecheck` compiles it: a good
+// What the compiler must accept and refuse of the kit's components. `bin/lint types` compiles it: a good
 // usage that stops compiling fails, and so does a `@ts-expect-error` line that no longer errors.
 import {
   LcAvatar,

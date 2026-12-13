@@ -11,7 +11,8 @@ Steps:
   ruby       RuboCop
   js         Biome
   css        Stylelint
-  types      bin/typecheck (tsc over the TypeScript core, tsf and the type fixture)
+  house      the house rules (test/house_rules.rb)
+  types      tsc over the TypeScript core, tsf and the type fixture
 
 With no steps, runs every linter. --fix autocorrects where the tool supports it.
 USAGE
@@ -55,12 +56,20 @@ run_css() {
 
 run_house() {
   echo "== Checking house rules =="
-  bin/house-rules
+  bundle exec ruby test/house_rules.rb
 }
 
 run_types() {
   echo "== Type-checking TypeScript =="
-  bin/typecheck
+  # The type fixture (packages/ui-tsf/types.fixture.tsx) marks its bad usages `@ts-expect-error`: one
+  # that compiles fails the check. Uses the kit's TypeScript, else the one of the tsf checkout beside this one.
+  local tsc=node_modules/.bin/tsc
+  [[ -x "$tsc" ]] || tsc=../tsf/node_modules/.bin/tsc
+  [[ -x "$tsc" ]] || { echo "No tsc: npm install, or check out tsf beside this repository" >&2; exit 1; }
+  local project
+  for project in packages/ui/tsconfig.json packages/ui-tsf/tsconfig.json packages/ui-tsf/tsconfig.fixture.json; do
+    "$tsc" -p "$project"
+  done
 }
 
 run_step() {
@@ -68,8 +77,8 @@ run_step() {
     ruby | rubocop) run_ruby ;;
     js | javascript | biome) run_javascript ;;
     css | stylelint) run_css ;;
-    house | house-rules) run_house ;;
-    types | typecheck) run_types ;;
+    house) run_house ;;
+    types) run_types ;;
     *)
       echo "Unknown lint step: $1" >&2
       usage >&2

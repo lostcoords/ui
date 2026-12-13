@@ -27,6 +27,6 @@ class WorkflowsTest < ActiveSupport::TestCase
     publish = steps.select { it["run"].to_s.include?("npm publish") || it["uses"].to_s.start_with?("actions/setup-node") }
     assert_equal 2, publish.size
     assert_equal [ "env.NPM_TOKEN != ''" ], publish.map { it["if"] }.uniq
-    assert_operator steps.index { it["run"].to_s.include?("bin/build-npm") }, :<, steps.index { it["run"].to_s.include?("gem push") }
+    assert_operator steps.index { it["run"].to_s.include?("bin/build npm") }, :<, steps.index { it["run"].to_s.include?("gem push") }
   end
 end

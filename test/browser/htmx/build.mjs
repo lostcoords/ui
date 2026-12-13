@@ -1,6 +1,6 @@
 // Builds the htmx project's site: static pages made from the cases' expected HTML (spec/cases/expected,
 // the HTML every renderer writes), the htmx entry bundled with code splitting, as a tsf page is, and
-// the kit's stylesheet. bin/htmx-site runs it with the stylesheet it builds.
+// the kit's stylesheet. bin/browser-test runs it with the stylesheet it builds.
 //
 //   node test/browser/htmx/build.mjs <directory> <stylesheet>
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"

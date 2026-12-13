@@ -15,28 +15,51 @@
 require "bundler/setup"
 require "active_support"
 require "active_support/continuous_integration"
+require "open3"
 require_relative "../lib/lostcoords/ui/version"
 
 Dir.chdir(File.expand_path("..", __dir__))
+
+# The checks run on exactly the commit bin/ci signs off: main with nothing on top.
+WORKING_COPY_AT_MAIN = lambda do
+  capture = lambda do |*command|
+    stdout, stderr, status = Open3.capture3(*command)
+    raise(stderr.empty? ? "#{command.join(" ")} failed" : stderr) unless status.success?
+    stdout.strip
+  end
+
+  changes = capture.("jj", "diff", "-r", "@", "--name-only")
+  raise "The working copy has changes; describe them into main first:\n#{changes}" unless changes.empty?
+
+  main = capture.("jj", "log", "-r", "main", "--no-graph", "-T", "commit_id")
+  parent = capture.("jj", "log", "-r", "@-", "--no-graph", "-T", "commit_id")
+  head = capture.("git", "rev-parse", "HEAD")
+  raise "Not on main: main=#{main}, @-=#{parent}, Git HEAD=#{head}. Run jj new main." unless main == parent && parent == head
+
+  puts "Clean working copy at main #{head[0, 12]}"
+  true
+rescue => error
+  warn error.message
+  false
+end
 
 FLAKY = "test/dummy/tmp/flaky/tests.tsv"
 flaky_before = File.exist?(FLAKY) ? File.readlines(FLAKY).size : 0
 
 ActiveSupport::ContinuousIntegration.run do
-  step "Release: Clean working copy at main", "bin/release-gate working-copy"
+  report("Release: Clean working copy at main") { results << WORKING_COPY_AT_MAIN.call }
 
   step "Style: Lint", "bin/lint"
-  step "Tests: Ruby", "bin/test"
+  step "Tests: Ruby, bun and node", "bin/test"
   release = `jj tag list v#{Lostcoords::Ui::VERSION}`.strip.empty?
   step "Contract: nothing published gone without a breaking version", "bin/contract-check#{" --release" if release}"
   step "Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget"
-  step "Tests: JavaScript units", %(node --test "test/unit/*.test.js")
   step "Assets: Build styles", "bin/rails tailwindcss:build"
   step "Tests: Browser", "RERUN_FAILED=1 bin/browser-test"
   step "Tests: Docs site", "RERUN_FAILED=1 SKIP_BUILD=1 bin/browser-test --project=docs"
 
   if success?
-    step "Release: Tree still matches main", "bin/release-gate working-copy"
+    report("Release: Tree still matches main") { results << WORKING_COPY_AT_MAIN.call }
     step "Push: main to origin", "jj push --remote origin --bookmark main" if success?
     step "Signoff: CI and Release skip their checks for this commit", "gh signoff create -f" if success?
   end

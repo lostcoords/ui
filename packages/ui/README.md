@@ -32,5 +32,5 @@ helper the first time its markup is on the page, as a chunk of its own, so the b
 splitting (`bun build --splitting`, esbuild's `--splitting`): without it every chunk is inlined and
 one bundle holds the whole kit. A module that imports Turbo is left out of the htmx host.
 
-`bin/build-npm` in the repository builds the package into `packages/ui/dist/`; the release
+`bin/build npm` in the repository builds the package into `packages/ui/dist/`; the release
 publishes that directory.

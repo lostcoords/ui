@@ -5,17 +5,23 @@ They apply to the kit's examples too.
 
 ## Checks
 
-- Run the narrowest check that proves a change: `bin/test <files>`, `bin/lint`,
-  `bin/browser-test --project=chromium <spec>`, `bin/contract-check`, `bin/size-budget`.
+One command per job. Run the narrowest check that proves a change:
+
+- `bin/test [paths]` runs the Ruby, bun and node tests by path (`test/foo_test.rb`, `packages/ui/html`,
+  `test/unit`), and with no path all of them. The ui-tsf tests need a tsf checkout beside this one
+  (`../tsf`) and are skipped, with a message, without it.
+- `bin/lint [step]` runs RuboCop, Biome, Stylelint, the house rules (`test/house_rules.rb`) and tsc
+  (`bin/lint types`). A house rule that allows a reason takes an `exception:` comment on the line or
+  just above it, such as a `max-*` viewport query or a transition of a layout property. Write why,
+  not just `exception:`.
+- `bin/build gem|npm` builds what a release publishes (`--output` picks where); `bin/browser-test`
+  runs the browser specs; `bin/contract-check`, `bin/size-budget`, `bin/host-check`, `bin/visual-diff`.
 - `bin/ci` runs every check on a clean working copy at `main`, and on success it **pushes `main`**
   and signs the commit off on GitHub. Run it only when a push is intended.
-- `bin/lint` runs RuboCop, Biome, Stylelint and `bin/house-rules`. A house rule that allows a
-  reason takes an `exception:` comment on the line or just above it, such as a `max-*` viewport
-  query or a transition of a layout property. Write why, not just `exception:`.
 - `bin/size-budget` holds the built CSS and each module's JavaScript to `test/size_budget.yml`.
   Make the change lighter, or raise the line it names and say why in the commit.
-- `bin/browser-test --project=htmx` builds `bin/htmx-site` (the cases' pages, htmx and the entry bundled
-  with splitting) and runs `test/browser/htmx` in Chromium, with no docs build. After a controller or a
+- `bin/browser-test --project=htmx` builds the htmx site (the cases' pages, htmx and the entry bundled
+  with splitting) itself and runs `test/browser/htmx` in Chromium, with no docs build. After a controller or a
   feature is added, renamed or removed, `bin/spec` rewrites the list the htmx host loads from.
 - `bin/browser-test` builds the docs export and runs `test/browser` in Chromium, WebKit and
   Firefox. `RERUN_FAILED=1` runs a failed test once more. A test that passes only on the rerun is

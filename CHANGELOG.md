@@ -163,6 +163,13 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   panel opens it, a menu item's role says what a press does, and `data-lc-menu-close`,
   `data-lc-popover-close` and `data-lc-popover-row` are the three attributes an app writes. Less markup per
   menu item and trigger.
+- The kit's own commands, one per job (B28; apps are unaffected, these are for working on the kit):
+  `bin/test` runs the Ruby, bun and node tests by path (CI never ran `bun test`; it does now, and the
+  ui-tsf tests are skipped without a tsf checkout beside the kit), `bin/lint` also runs tsc
+  (`bin/lint types`, was `bin/typecheck`) and the house rules (`test/house_rules.rb`, was
+  `bin/house-rules`), `bin/build gem|npm` replaces `bin/build-gem` and `bin/build-npm`,
+  `bin/browser-test` builds the htmx site itself (was `bin/htmx-site`) and `bin/ci` checks the
+  working copy itself (was `bin/release-gate`).
 - YAML is the only declaration (B29), the kit's own tooling: the last seven components that declared
   themselves in Ruby (docs shell, in view, infinite scroll, lazy frame, module preload, split button and
   Foundations) are in `spec/components/*.yml`, and `Component`'s fallback for a helper declaring itself

@@ -21,8 +21,8 @@ class BrowserSupportTest < ActionDispatch::IntegrationTest
     assert_equal DocsBrowserSupport::FEATURES.map(&:id).uniq, DocsBrowserSupport::FEATURES.map(&:id)
   end
 
-  test "the guide's floor is the one bin/house-rules enforces" do
-    house_rules = ROOT.join("bin/house-rules").read
+  test "the guide's floor is the one test/house_rules.rb enforces" do
+    house_rules = ROOT.join("test/house_rules.rb").read
     assert_includes house_rules, %(require_relative "../lib/lostcoords/ui/browsers")
     assert_equal "Lostcoords::Ui::BROWSERS", house_rules[/The browser floor is (\S+)/, 1]
     assert_equal Lostcoords::Ui::BROWSERS.slice(:safari, :chrome, :firefox).transform_keys { it.to_s.capitalize }.transform_values(&:to_s), DocsBrowserSupport::FLOOR
@@ -73,7 +73,7 @@ class BrowserSupportTest < ActionDispatch::IntegrationTest
 
   private
     # The files that may state the floor in words or as allow_browser's hash.
-    FLOOR_SOURCES = [ "README.md", "bin/house-rules", "lib/lostcoords/ui/browsers.rb", *ROOT.glob("test/dummy/app/**/*.{rb,erb}").map { it.relative_path_from(ROOT).to_s } ].freeze
+    FLOOR_SOURCES = [ "README.md", "test/house_rules.rb", "lib/lostcoords/ui/browsers.rb", *ROOT.glob("test/dummy/app/**/*.{rb,erb}").map { it.relative_path_from(ROOT).to_s } ].freeze
 
     # [browser, version] for each "Safari 17.5, Chrome 122, Firefox 128" (or with "and"), each
     # "Firefox 128 and later" and each "firefox: 128" (allow_browser's hash, or the contract's JSON).
@@ -112,9 +112,9 @@ class BrowserSupportTest < ActionDispatch::IntegrationTest
       found
     end
 
-    # bin/house-rules' ABOVE_THE_BROWSER_FLOOR, which names each feature it finds unguarded.
+    # test/house_rules.rb' ABOVE_THE_BROWSER_FLOOR, which names each feature it finds unguarded.
     def house_rules_floor
-      list = ROOT.join("bin/house-rules").read[/^ABOVE_THE_BROWSER_FLOOR = \{\n(.*?)^\}/m, 1]
+      list = ROOT.join("test/house_rules.rb").read[/^ABOVE_THE_BROWSER_FLOOR = \{\n(.*?)^\}/m, 1]
       list.scan(%r{^\s*"([^"]+)" => /(.+)/,?$}).to_h { |feature, pattern| [ feature, Regexp.new(pattern) ] }
     end
 end

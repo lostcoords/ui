@@ -56,7 +56,7 @@ module DocsTheming
   Setting = DocsFoundations::Token
 
   # Every component's own --lc-* setting. Theme-wide ones are on the foundations page
-  # (DocsFoundations::TOKENS and APPEARANCE); bin/house-rules checks that the two lists name every
+  # (DocsFoundations::TOKENS and APPEARANCE); test/house_rules.rb checks that the two lists name every
   # public variable in the kit's contract once.
   # How a page restyles or places a kit component, and what the rules forbid.
   STYLING = <<~ERB.strip.freeze

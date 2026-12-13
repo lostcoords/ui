@@ -1,5 +1,5 @@
 # The browser support guide: the browsers the kit is built for (its floor, Lostcoords::Ui::BROWSERS,
-# which bin/house-rules enforces), and each feature above the floor the kit uses, with what a person
+# which test/house_rules.rb enforces), and each feature above the floor the kit uses, with what a person
 # sees where it is missing.
 #
 # guards: are the checks the kit's code makes before it uses the feature: an @supports condition,

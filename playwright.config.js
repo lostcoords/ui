@@ -4,7 +4,7 @@
 //   bin/browser-test                        build the export, then every kit spec in three engines
 //   bin/browser-test menu --project=webkit  one spec, one engine
 //   BASE_URL=https://ui.localhost npx playwright test   reuse a running server
-//   bin/browser-test --project=htmx         the htmx host, on the site bin/htmx-site builds from the cases
+//   bin/browser-test --project=htmx         the htmx host, on the site bin/browser-test builds from the cases
 import { defineConfig, devices } from "@playwright/test"
 
 const port = process.env.PORT || "4318"

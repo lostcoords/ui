@@ -39,9 +39,9 @@ jobs:
         # A block, so YAML never reads " #{" as the start of a comment.
         run: |
           ruby -r ./lib/lostcoords/ui/version -e 'file = "test/contracts/#{Lostcoords::Ui::VERSION}.json"; abort "No #{file}: run bin/contract-check --write" unless File.exist?(file)'
-      - run: bin/build-gem --output lostcoords-ui.gem
+      - run: bin/build gem --output lostcoords-ui.gem
       # Built before anything is pushed, so a broken package stops the release while it can.
-      - run: bin/build-npm
+      - run: bin/build npm
       - name: Authenticate with RubyGems
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
         with:

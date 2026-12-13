@@ -2,9 +2,9 @@ require "test_helper"
 require "open3"
 require "rubygems/package"
 require "tmpdir"
-load File.expand_path("../bin/build-gem", __dir__)
+load File.expand_path("../bin/build", __dir__)
 
-# The gem's JavaScript has no comments (bin/build-gem); each module must still be the program its
+# The gem's JavaScript has no comments (bin/build gem); each module must still be the program its
 # source is.
 class BuildGemTest < ActiveSupport::TestCase
   Strip = BuildGem::JavaScriptComments
