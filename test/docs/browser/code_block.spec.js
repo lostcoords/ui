@@ -2,8 +2,9 @@ import { expect, test, visit } from "../../browser/support.js"
 
 test.describe("a long example's code", () => {
   const toggle = (page) => page.locator('[data-slot=code-block-expand] button').first()
+  // The toggle controls every host's source (one id each); the first is the one on show.
   const codeOf = async (page) =>
-    page.locator(`#${await toggle(page).getAttribute("aria-controls")}`)
+    page.locator(`#${(await toggle(page).getAttribute("aria-controls")).split(" ")[0]}`)
   const height = (code) => code.evaluate((node) => node.clientHeight)
 
   test.beforeEach(async ({ page }) => {
@@ -57,7 +58,7 @@ test.describe("code block copying", () => {
   }) => {
     const { docs, button } = await open(page)
     await button.click()
-    const source = await docs.locator("pre code").textContent()
+    const source = await docs.locator("pre code:visible").textContent()
     await expect.poll(() => page.evaluate(() => window.copyTest.calls.at(-1))).toBe(source)
   })
 

@@ -64,7 +64,10 @@ test.describe("component picker", () => {
     const count = await picker(page).count()
     expect(count).toBeGreaterThan(0)
     await expect(
-      page.locator('aside[aria-label="Documentation sidebar"] ul[aria-label="Components"] a'),
+      // The sidebar's list opens with the components index itself, which the picker is.
+      page.locator(
+        'aside[aria-label="Documentation sidebar"] ul[aria-label="Components"] a:not([href$="/components"])',
+      ),
     ).toHaveCount(count)
   })
 
