@@ -101,6 +101,8 @@
       transition: translate var(--lc-duration-hover-out) var(--lc-ease-standard);
     }
 
+    /* A trigger whose menu, popover or panel is open holds still: its fill already says it is open,
+       and the panel anchored to it would move with it each time the pointer crossed the gap. */
     @variant motion-safe {
       @variant lc-enabled {
         &:hover { translate: 0 calc(var(--spacing) * -0.25); }
@@ -108,6 +110,7 @@
         &:active { translate: 0 calc(var(--spacing) * 0.25); }
         &:active::after { translate: 0 calc(var(--spacing) * -0.25); }
         &:is(:hover, :active), &:is(:hover, :active)::after { transition-duration: 0s; }
+        &[aria-expanded="true"], &[aria-expanded="true"]::after { translate: none; }
       }
     }
   }

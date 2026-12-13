@@ -627,3 +627,26 @@ test.describe("the menu's glass", () => {
     expect(result.hoverColour, JSON.stringify(result)).toBe(result.hoverLight)
   })
 })
+
+test.describe("an open menu's trigger", () => {
+  test("Holds still while the pointer moves from it into the menu, so the menu does not move", async ({
+    page,
+  }) => {
+    await visit(page, "components/menu")
+    const trigger = page.getByRole("button", { name: "Project actions", exact: true })
+    await trigger.click()
+    const menu = page.getByRole("menu")
+    await expect(menu).toBeVisible()
+    await settled(page)
+    const top = async () => ({
+      trigger: (await trigger.boundingBox()).y,
+      menu: (await menu.boundingBox()).y,
+    })
+    const box = await trigger.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    const onTrigger = await top()
+    const item = await page.getByRole("menuitem").first().boundingBox()
+    await page.mouse.move(item.x + item.width / 2, item.y + item.height / 2)
+    expect(await top()).toEqual(onTrigger)
+  })
+})
