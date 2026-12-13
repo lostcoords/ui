@@ -106,3 +106,54 @@ test.describe("loading by selector", () => {
     await expect.poll(() => [...asked]).toContain("lc_toggle_controller")
   })
 })
+
+test.describe("sheet", () => {
+  test("one that arrives open shows, and Escape closes it", async ({ page }) => {
+    await visit(page, "sheet")
+    const sheet = page.locator("#case-open").getByRole("dialog", { name: "Panel" })
+    await expect(sheet).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(sheet).toBeHidden()
+  })
+})
+
+test.describe("menu and popover", () => {
+  test("a menu opens from its trigger and Escape closes it", async ({ page }) => {
+    await visit(page, "menu")
+    const section = page.locator("#case-default")
+    await section.getByRole("button", { name: "Actions" }).click()
+    await expect(section.getByRole("menuitem", { name: "Edit" })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(section.getByRole("menuitem", { name: "Edit" })).toBeHidden()
+  })
+
+  test("a popover opens from its trigger and Escape closes it", async ({ page }) => {
+    await visit(page, "popover")
+    const section = page.locator("#case-default")
+    await section.getByRole("button", { name: "Filters" }).click()
+    await expect(section.getByRole("dialog", { name: "Filters" })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(section.getByRole("dialog", { name: "Filters" })).toBeHidden()
+  })
+})
+
+test.describe("collapsible", () => {
+  test("a click on the summary opens it", async ({ page }) => {
+    await visit(page, "collapsible")
+    const details = page.locator("#case-default details")
+    await details.getByText("Details").click()
+    await expect(details).toHaveJSProperty("open", true)
+    await expect(details.getByText("Hidden until opened")).toBeVisible()
+  })
+})
+
+test.describe("theme", () => {
+  test("a switcher applies its choice to the page", async ({ page }) => {
+    await visit(page, "theme")
+    await page.locator("#case-switcher-toggle").getByRole("button", { name: "Dark theme" }).click()
+    await expect(page.locator("html")).toHaveAttribute("data-lc-theme-choice", /dark|light/)
+    const choice = await page.locator("html").getAttribute("data-theme")
+    await page.locator("#case-switcher-toggle").getByRole("button", { name: "Dark theme" }).click()
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", choice)
+  })
+})
