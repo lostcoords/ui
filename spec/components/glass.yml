@@ -12,9 +12,13 @@ slots:
 - glass
 variables:
 - "--lc-glass-bar-edge"
+- "--lc-glass-blur"
 - "--lc-glass-edge"
 - "--lc-glass-fill"
+- "--lc-glass-menu-edge"
+- "--lc-glass-menu-rim"
 - "--lc-glass-rim"
+- "--lc-glass-saturate"
 - "--lc-glass-shadow"
 - "--lc-glass-solid"
 elements:

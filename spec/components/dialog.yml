@@ -23,6 +23,7 @@ variables:
 - "--lc-dialog-body-padding"
 - "--lc-dialog-origin"
 - "--lc-dialog-title-font"
+- "--lc-dialog-title-leading"
 - "--lc-dialog-title-size"
 - "--lc-dialog-width"
 attributes:

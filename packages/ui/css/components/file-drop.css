@@ -11,6 +11,10 @@
 
   .lc-file-drop {
     display: grid;
+
+    /* One column the zone's width: an auto column would size to a long file name's max-content, and
+       the list's 100% would resolve against it, not the zone. */
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     align-content: center;
     gap: --theme(--spacing-related inline);
@@ -39,6 +43,7 @@
     /* The files chosen, a row each: thumbnail, name, size and the button that takes it out. */
     & > [data-slot="file-drop-files"] {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: --theme(--spacing-tight inline);
       inline-size: 100%;
       max-inline-size: --spacing(96);

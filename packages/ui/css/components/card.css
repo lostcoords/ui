@@ -4,13 +4,15 @@
    flex column: a `flex` utility leaves the direction alone, so a row needs `flex-row`. --lc-surface
    is its fill: cutouts and sticky headers inside read it. Hosts may set --lc-surface,
    --lc-card-padding, --lc-card-padding-end (the inline-end padding, for a card whose action sits
-   flush at that edge), --lc-card-radius, --lc-card-edge, --lc-card-edge-width and --lc-card-shadow.
-   variant: :interactive is a card that is one link or button: it fills with --accent, takes a shadow
-   and lifts under the pointer, and the same while it has data-hovered, for a card an app's own
-   control (a map pin) hovers. */
+   flush at that edge), --lc-card-radius, --lc-card-edge, --lc-card-edge-width, --lc-card-shadow and --lc-card-surface (the fill at rest: --lc-surface itself
+   can't be set on an interactive card, whose hover sets it on the same property).
+   variant: :interactive is a card that is one link or button: it fills with --accent
+   (--lc-card-hover-surface), takes a shadow and lifts under the pointer, and the same while it has
+   data-hovered, for a card an app's own control (a map pin) hovers. A card on the page's fill that
+   does so is variant: :interactive with --lc-card-surface: var(--background). */
 @layer components.lc {
   .lc-card {
-    --lc-surface: var(--card);
+    --lc-surface: var(--lc-card-surface, var(--card));
 
     /* Fills that are muted on the page (choice tiles, alerts, default badges, skeletons) switch to
        the page background, so they stay visible on the card, and outlined fields take the same fill. */
@@ -46,7 +48,7 @@
 
   /* A card in the page's colour, on a muted band: its tiles and fields take the page's fills. */
   .lc-card--page {
-    --lc-surface: var(--background);
+    --lc-surface: var(--lc-card-surface, var(--background));
     --lc-tile-bg: initial;
   }
 
@@ -58,7 +60,7 @@
     cursor: pointer;
 
     &:is([data-hovered], :hover) {
-      --lc-surface: var(--accent);
+      --lc-surface: var(--lc-card-hover-surface, var(--accent));
       --lc-card-shadow: var(--lc-shadow);
       transition-duration: 0s;
     }

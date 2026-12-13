@@ -10,6 +10,9 @@ classes:
 - lc-stack--related
 - lc-stack--section
 - lc-stack--tight
+variables:
+- "--lc-region-spacing"
+- "--lc-section-spacing"
 elements:
 - tags:
   - div

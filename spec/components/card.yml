@@ -14,10 +14,12 @@ slots:
 variables:
 - "--lc-card-edge"
 - "--lc-card-edge-width"
+- "--lc-card-hover-surface"
 - "--lc-card-padding"
 - "--lc-card-padding-end"
 - "--lc-card-radius"
 - "--lc-card-shadow"
+- "--lc-card-surface"
 elements:
 - tags:
   - div

@@ -68,14 +68,15 @@
         block-size: --spacing(4);
       }
 
+      /* not-sr-only first: it resets overflow and white-space, which the truncation then sets. */
       & > span {
+        @apply not-sr-only;
+
         flex: 1;
         overflow: hidden;
         text-align: start;
         text-overflow: ellipsis;
         white-space: nowrap;
-
-        @apply not-sr-only;
       }
     }
   }
@@ -91,14 +92,15 @@
     color: inherit;
     font-size: inherit;
 
+    /* not-sr-only first: it resets overflow and white-space, which the truncation then sets. */
     & > span {
+      @apply not-sr-only;
+
       flex: 1;
       overflow: hidden;
       text-align: start;
       text-overflow: ellipsis;
       white-space: nowrap;
-
-      @apply not-sr-only;
     }
   }
 

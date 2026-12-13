@@ -838,15 +838,18 @@ export const kit = {
       "--lc-button-radius",
       "--lc-card-edge",
       "--lc-card-edge-width",
+      "--lc-card-hover-surface",
       "--lc-card-padding",
       "--lc-card-padding-end",
       "--lc-card-radius",
       "--lc-card-shadow",
+      "--lc-card-surface",
       "--lc-carousel-gap",
       "--lc-carousel-slide-size",
       "--lc-dialog-body-padding",
       "--lc-dialog-origin",
       "--lc-dialog-title-font",
+      "--lc-dialog-title-leading",
       "--lc-dialog-title-size",
       "--lc-dialog-width",
       "--lc-dock-bottom",
@@ -877,9 +880,13 @@ export const kit = {
       "--lc-field-fill",
       "--lc-field-font-size",
       "--lc-glass-bar-edge",
+      "--lc-glass-blur",
       "--lc-glass-edge",
       "--lc-glass-fill",
+      "--lc-glass-menu-edge",
+      "--lc-glass-menu-rim",
       "--lc-glass-rim",
+      "--lc-glass-saturate",
       "--lc-glass-shadow",
       "--lc-glass-solid",
       "--lc-gray-1",
@@ -925,6 +932,7 @@ export const kit = {
       "--lc-reading-marker",
       "--lc-reading-measure",
       "--lc-reading-size",
+      "--lc-region-spacing",
       "--lc-reveal-distance",
       "--lc-reveal-duration",
       "--lc-row-hover-bg",
@@ -936,6 +944,7 @@ export const kit = {
       "--lc-search-bar-bg",
       "--lc-search-bar-height",
       "--lc-search-panel-bg",
+      "--lc-section-spacing",
       "--lc-shadow",
       "--lc-shadow-lg",
       "--lc-shadow-sheet",
@@ -4230,6 +4239,12 @@ export const kit = {
       "color-mix(in oklab, var(--background) 80%, transparent)",
       "color-mix(in oklab, var(--background) 84%, transparent)"
     ],
+    "--lc-glass-menu-edge": [
+      "rgb(255 255 255 / 0.07)"
+    ],
+    "--lc-glass-menu-rim": [
+      "inset 0 1px 0 rgb(255 255 255 / 0.05)"
+    ],
     "--lc-glass-rim": [
       "inset 0 1px 0 rgb(255 255 255 / 0.08)",
       "inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.22)"
@@ -4465,13 +4480,13 @@ export const kit = {
       "calc(var(--spacing) * 5)"
     ],
     "--spacing-region": [
-      "clamp(calc(var(--spacing) * 16), calc(var(--spacing) * 11.6 + 4vw), calc(var(--spacing) * 24))"
+      "var(--lc-region-spacing, clamp(calc(var(--spacing) * 16), calc(var(--spacing) * 11.6 + 4vw), calc(var(--spacing) * 24)))"
     ],
     "--spacing-related": [
       "calc(var(--spacing) * 2)"
     ],
     "--spacing-section": [
-      "clamp(calc(var(--spacing) * 8), calc(var(--spacing) * 4.8 + 2vw), calc(var(--spacing) * 12))"
+      "var(--lc-section-spacing, clamp(calc(var(--spacing) * 8), calc(var(--spacing) * 4.8 + 2vw), calc(var(--spacing) * 12)))"
     ],
     "--spacing-target": [
       "2.75rem"

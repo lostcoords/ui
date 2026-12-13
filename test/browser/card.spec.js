@@ -244,3 +244,44 @@ test.describe("card padding", () => {
     })
   })
 })
+
+test.describe("an interactive card on the page's fill (--lc-card-surface)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "components/card")
+  })
+
+  for (const theme of ["light", "dark"]) {
+    test(`${theme}: rests on the page's colour, fills with --accent while hovered, and outlines when selected`, async ({
+      page,
+    }) => {
+      const result = await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme
+        const card = document.querySelector(".lc-card--interactive[data-selected]")
+        const probe = (name) => {
+          const el = document.createElement("span")
+          el.style.backgroundColor = `var(--${name})`
+          card.append(el)
+          const color = getComputedStyle(el).backgroundColor
+          el.remove()
+          return color
+        }
+        for (const animation of document.getAnimations()) animation.finish()
+        const rest = getComputedStyle(card).backgroundColor
+        const edge = getComputedStyle(card).boxShadow
+        card.dataset.hovered = ""
+        for (const animation of card.getAnimations()) animation.finish()
+        return {
+          rest,
+          hover: getComputedStyle(card).backgroundColor,
+          edge,
+          background: probe("background"),
+          accent: probe("accent"),
+        }
+      }, theme)
+      expect(result.rest, JSON.stringify(result)).toBe(result.background)
+      expect(result.hover, JSON.stringify(result)).toBe(result.accent)
+      expect(result.edge, JSON.stringify(result)).toMatch(/0px 0px 0px 1px,/)
+    })
+  }
+})

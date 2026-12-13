@@ -44,6 +44,25 @@ test.describe("file drop", () => {
     await expect(input(page)).toHaveJSProperty("files.length", 2)
   })
 
+  // A long name truncates inside the zone (LCUI-91): its row and the remove button stay within the dashed edge.
+  for (const width of [390, 1440]) {
+    test(`a long file name stays inside the zone at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const long = `${"a-very-long-photo-name-".repeat(8)}.gif`
+      await input(page).setInputFiles([bytes(long, 10)])
+      await expect(names(page)).toHaveCount(1)
+      const edge = await zone(page).evaluate((el) => el.getBoundingClientRect().right)
+      const remove = await zone(page).locator("[data-slot=file-drop-remove]").boundingBox()
+      const name = await names(page).evaluate((el) => ({
+        right: el.getBoundingClientRect().right,
+        clipped: el.scrollWidth > el.clientWidth,
+      }))
+      expect(remove.x + remove.width, JSON.stringify({ edge, remove })).toBeLessThan(edge)
+      expect(name.right, JSON.stringify({ edge, name })).toBeLessThan(edge)
+      expect(name.clipped).toBe(true)
+    })
+  }
+
   test("a row's button takes that file out, and the input follows", async ({ page }) => {
     await input(page).setInputFiles([
       await image(page, "a.png", 40, 30),

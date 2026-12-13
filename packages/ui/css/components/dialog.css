@@ -3,8 +3,8 @@
    animates too; where `overlay` can't transition, lc-sheet holds a closing dialog open in that
    pose ([data-closing]). --lc-dialog-width is its width, for a caller to widen it or size content
    to it. --lc-dialog-body-padding is the padding of its body (the inset by default; 0 lets a
-   sidebar and a pane run to the dialog's edges), --lc-dialog-title-font and --lc-dialog-title-size
-   restyle its title. */
+   sidebar and a pane run to the dialog's edges), --lc-dialog-title-font, --lc-dialog-title-size
+   and --lc-dialog-title-leading (its line height; 1 sets a wordmark solid) restyle its title. */
 @layer components.lc {
   .lc-dialog {
     --_lc-dialog-from: translateY(--spacing(1.5)) scale(0.98);
@@ -204,6 +204,7 @@
   .lc-heading[data-slot="dialog-title"] {
     font-family: var(--lc-dialog-title-font, var(--font-display));
     font-size: var(--lc-dialog-title-size, var(--text-subheading));
+    line-height: var(--lc-dialog-title-leading, var(--text-subheading--line-height));
   }
 
   /* Children keep their height, so a long body scrolls instead of squashing a fixed-height button. */

@@ -18,11 +18,14 @@ tolerance: 0.02
 # the carry, and the module counts the viewport helper it reads the motion tokens through.
 # The kit-only build: theme variables and the kit's layer, minified (0.21.1: 199166 B, 26057 B
 # gzip, 1249 rules, 1508 selectors).
+# B24: the menu and picker glass in dark (fill, edge, rim, hover, saturation) and the blur and saturate
+# variables, the card's two fill variables and the section spacing's runtime variable (about 1 KB);
+# the rest of the step is the landed workstreams.
 css:
-  bytes: 306500
-  gzip: 38200
-  rules: 1900
-  selectors: 2280
+  bytes: 316000
+  gzip: 39300
+  rules: 1910
+  selectors: 2285
 
 # The modules as importmap serves them, one file each, unminified.
 js:

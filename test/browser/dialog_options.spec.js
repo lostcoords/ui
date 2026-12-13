@@ -87,6 +87,24 @@ test.describe("a dialog's header and padding", () => {
       .evaluate((title) => getComputedStyle(title).fontFamily)
     expect(family).toMatch(/mono/i)
   })
+
+  test("--lc-dialog-title-leading sets the title's line height, which is the role's otherwise", async ({
+    page,
+  }) => {
+    const title = dialogNamed(page, "Welcome to Atlas").locator("[data-slot=dialog-title]")
+    const lines = () =>
+      title.evaluate((el) => ({
+        height: Number.parseFloat(getComputedStyle(el).lineHeight),
+        size: Number.parseFloat(getComputedStyle(el).fontSize),
+      }))
+    const solid = await lines()
+    expect(solid.height, JSON.stringify(solid)).toBe(solid.size)
+    await title.evaluate((el) =>
+      el.closest("dialog").style.setProperty("--lc-dialog-title-leading", "unset"),
+    )
+    const role = await lines()
+    expect(role.height, JSON.stringify(role)).toBeGreaterThan(role.size * 1.2)
+  })
 })
 
 test("a toast in an open dialog sits at its top edge, at any placement", async ({ page }) => {

@@ -203,6 +203,16 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-card-padding-end` | `the padding` | Inline-end padding, for a card whose action sits flush at that edge |
 | `--lc-card-radius` | `var(--radius-3xl)` | Corners of a card, such as 0 for one that runs to the edge of a phone |
 | `--lc-card-shadow` | `none` | Shadow under a card |
+| `--lc-card-surface` | `var(--card)` | Fill of a card at rest, such as var(--background) for an interactive card on the page's fill |
+| `--lc-card-hover-surface` | `var(--accent)` | Fill of an interactive card under the pointer or with data-hovered |
+| Glass |  |  |
+| `--lc-glass-blur` | `12px on phones, 24px from sm` | Blur radius of the backdrop behind a glass surface |
+| `--lc-glass-menu-edge` | `rgb(255 255 255 / 0.07)` | Edge of a menu or picker in dark, fainter than the other glass |
+| `--lc-glass-menu-rim` | `inset 0 1px 0 rgb(255 255 255 / 0.05)` | Rim of a menu or picker in dark |
+| `--lc-glass-saturate` | `180% on phones, 160% from sm, 120% in a dark menu or picker` | Saturation of the backdrop behind a glass surface; less keeps a coloured control behind it from smudging |
+| Spacing |  |  |
+| `--lc-section-spacing` | `clamp(2rem, 1.2rem + 2vw, 3rem)` | The step of gap-section, p-section and the section layouts, which a region sets to keep its own, such as 2rem in a narrow column |
+| `--lc-region-spacing` | `clamp(4rem, 2.9rem + 4vw, 6rem)` | The same for gap-region |
 | Skeleton |  |  |
 | `--lc-skeleton-height` | `4 spacing steps, a line of text` | Height of a skeleton, which height: sets |
 | `--lc-skeleton-radius` | `var(--radius-xl)` | Corners of a skeleton, which shape: sets |
@@ -211,6 +221,7 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-dialog-body-padding` | `var(--spacing-inset)` | Padding of a dialog's body; 0 lets a sidebar and a pane run to the dialog's edges |
 | `--lc-dialog-title-font` | `var(--font-display)` | Font of a dialog's title, such as a wordmark |
 | `--lc-dialog-title-size` | `var(--text-subheading)` | Size of a dialog's title |
+| `--lc-dialog-title-leading` | `var(--text-subheading--line-height)` | Line height of a dialog's title, such as 1 for a wordmark set solid |
 | `--lc-dialog-origin` | `center` | Where a context dialog grows from as it opens |
 | Docs shell |  |  |
 | `--lc-docs-shell-sidebar-width` | `13rem` | Width of the sidebar, from lg |

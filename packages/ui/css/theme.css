@@ -69,9 +69,12 @@
   --spacing-group: calc(var(--spacing) * 6);
 
   /* Sections grow from 32px on a phone to 48px on a desktop; a marketing region (a landing's hero,
-     its feature rows) takes the region step, 64px to 96px (it is not named page: a --spacing-page would also be max-w-page and beat an app's --container-page). */
-  --spacing-section: clamp(calc(var(--spacing) * 8), calc(var(--spacing) * 4.8 + 2vw), calc(var(--spacing) * 12));
-  --spacing-region: clamp(calc(var(--spacing) * 16), calc(var(--spacing) * 11.6 + 4vw), calc(var(--spacing) * 24));
+     its feature rows) takes the region step, 64px to 96px (it is not named page: a --spacing-page would also be max-w-page and beat an app's --container-page).
+     Both read a variable at the element, so a region of a page sets --lc-section-spacing (or
+     --lc-region-spacing) to keep its own step, such as a narrow column in a wide window:
+     [--lc-section-spacing:clamp(2rem,2rem+3cqi,3rem)] on a container-type: inline-size element. */
+  --spacing-section: var(--lc-section-spacing, clamp(calc(var(--spacing) * 8), calc(var(--spacing) * 4.8 + 2vw), calc(var(--spacing) * 12)));
+  --spacing-region: var(--lc-region-spacing, clamp(calc(var(--spacing) * 16), calc(var(--spacing) * 11.6 + 4vw), calc(var(--spacing) * 24)));
 
 }
 
@@ -443,6 +446,10 @@
       --lc-glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.08);
       --lc-glass-bar-edge: var(--lc-glass-edge);
       --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
+
+      /* A menu or picker's fainter edge and rim over the accent fill (glass.css). */
+      --lc-glass-menu-edge: rgb(255 255 255 / 0.07);
+      --lc-glass-menu-rim: inset 0 1px 0 rgb(255 255 255 / 0.05);
 
       .lc-toast-region[data-variant="inverted"] {
         --lc-toast-fill: color-mix(in oklab, var(--foreground) 92%, transparent);

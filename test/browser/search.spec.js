@@ -472,4 +472,55 @@ test.describe("search", () => {
       })
     })
   })
+
+  // A long label stays one line with an ellipsis (LCUI-42): not-sr-only resets white-space and
+  // overflow, which the truncation sets.
+  test.describe("a long trigger label", () => {
+    const long =
+      "スターバックス コーヒー 渋谷スクランブルスクエア店 with a very long place name besides"
+    const oneLine = (page, selector) =>
+      page.locator(selector).evaluate((span, text) => {
+        span.textContent = text
+        const style = getComputedStyle(span)
+        const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.5
+        return {
+          whiteSpace: style.whiteSpace,
+          overflow: style.overflow,
+          ellipsis: style.textOverflow,
+          clipped: span.scrollWidth > span.clientWidth,
+          lines: Math.round(span.getBoundingClientRect().height / line),
+        }
+      }, long)
+
+    test.describe("on a phone", () => {
+      test.use({ viewport: { width: 320, height: 640 } })
+
+      test("the plain trigger keeps to one line with an ellipsis", async ({ page }) => {
+        await visit(page, "components/search")
+        const result = await oneLine(page, ".lc-search-trigger--plain > span")
+        expect(result, JSON.stringify(result)).toMatchObject({
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          ellipsis: "ellipsis",
+          clipped: true,
+          lines: 1,
+        })
+      })
+    })
+
+    test("the default pill keeps to one line with an ellipsis from sm up", async ({ page }) => {
+      await visit(page, "components/search")
+      const result = await oneLine(
+        page,
+        "[data-slot=search]:has(dialog[aria-label='Search the workspace']) [data-slot=search-trigger] > span",
+      )
+      expect(result, JSON.stringify(result)).toMatchObject({
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        ellipsis: "ellipsis",
+        clipped: true,
+        lines: 1,
+      })
+    })
+  })
 })

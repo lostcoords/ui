@@ -579,3 +579,55 @@ test.describe("menu items on a mouse", () => {
     expect(radius).toBeCloseTo(panelRadius - padding, 0)
   })
 })
+
+// The menu's glass in dark (LCUI-37): a denser --accent fill with an edge, a quieter backdrop and a
+// hover in the panel's own colour, which stays opaque so --lc-surface matches the row.
+test.describe("the menu's glass", () => {
+  const look = (page, theme) =>
+    page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme
+      const menu = document.querySelector(".lc-glass--menu")
+      const style = getComputedStyle(menu)
+      const probe = document.createElement("span")
+      menu.append(probe)
+      const colour = (value) => {
+        probe.style.backgroundColor = value
+        return getComputedStyle(probe).backgroundColor
+      }
+      const result = {
+        fill: style.backgroundColor,
+        edge: style.borderTopColor,
+        backdrop: style.backdropFilter,
+        accent: colour("var(--accent)"),
+        accent94: colour("color-mix(in oklab, var(--accent) 94%, transparent)"),
+        hoverColour: colour("var(--lc-row-hover-bg)"),
+        hoverDark: colour("color-mix(in oklab, var(--accent), var(--foreground) 8%)"),
+        hoverLight: colour("color-mix(in oklab, var(--background), var(--foreground) 6%)"),
+      }
+      probe.remove()
+      return result
+    }, theme)
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "components/menu")
+  })
+
+  test("dark: an accent fill 94% opaque, a faint edge, 120% saturation and an opaque hover", async ({
+    page,
+  }) => {
+    const result = await look(page, "dark")
+    expect(result.fill, JSON.stringify(result)).toBe(result.accent94)
+    expect(result.edge, JSON.stringify(result)).toBe("rgba(255, 255, 255, 0.07)")
+    expect(result.backdrop, JSON.stringify(result)).toContain("saturate(1.2)")
+    expect(result.hoverColour, JSON.stringify(result)).toBe(result.hoverDark)
+    expect(result.hoverColour, JSON.stringify(result)).not.toContain("/")
+  })
+
+  test("light: the backdrop keeps 160% saturation and the hover is the page's colour lifted", async ({
+    page,
+  }) => {
+    const result = await look(page, "light")
+    expect(result.backdrop, JSON.stringify(result)).toContain("saturate(1.6)")
+    expect(result.hoverColour, JSON.stringify(result)).toBe(result.hoverLight)
+  })
+})

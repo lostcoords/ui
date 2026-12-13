@@ -28,12 +28,12 @@
     /* Phones take a tighter blur and richer saturation, as iOS materials do. At 3x density
        Chromium renders a wide blur over a short bar as the sharp backdrop faded out, so 24px let
        nav text read straight through. */
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--lc-glass-blur, 12px)) saturate(var(--lc-glass-saturate, 180%));
+    backdrop-filter: blur(var(--lc-glass-blur, 12px)) saturate(var(--lc-glass-saturate, 180%));
 
     @variant sm {
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--lc-glass-blur, 24px)) saturate(var(--lc-glass-saturate, 160%));
+      backdrop-filter: blur(var(--lc-glass-blur, 24px)) saturate(var(--lc-glass-saturate, 160%));
     }
 
     /* Solid for a reader who asked for less transparency or more contrast. --lc-glass-solid lets
@@ -64,13 +64,37 @@
     @variant max-sm { --lc-glass-fill: var(--background); }
   }
 
-  /* Dark lifts to --accent, once per class: nested under the list, the dark variant would make the
-     selector an :is() list, which Chromium tries on every element. */
+  /* Menus and pickers are the same glass lifted: a hover in the panel's own colour, opaque so --lc-surface
+     (an avatar's cutout) still matches the row. In dark the fill is --accent (solid on phones, 94% from
+     sm up, over cards it would otherwise melt into), with a fainter edge and rim, and a backdrop that
+     keeps less of a coloured control behind it (--lc-glass-saturate). Written once per class: nested
+     under the list, the dark variant would make the selector an :is() list, which Chromium tries on
+     every element. */
   .lc-glass--menu {
-    @variant max-sm { @variant dark { --lc-glass-fill: var(--accent); } } /* exception: as above */
+    --lc-row-hover-bg: color-mix(in oklab, var(--background), var(--foreground) 6%);
+
+    @variant dark {
+      --lc-row-hover-bg: color-mix(in oklab, var(--accent), var(--foreground) 8%);
+      --lc-glass-fill: var(--accent);
+      --lc-glass-edge: var(--lc-glass-menu-edge);
+      --lc-glass-rim: var(--lc-glass-menu-rim);
+      --lc-glass-saturate: 120%;
+
+      @variant sm { --lc-glass-fill: color-mix(in oklab, var(--accent) 94%, transparent); } /* exception: as above */
+    }
   }
 
   .lc-glass--picker {
-    @variant max-sm { @variant dark { --lc-glass-fill: var(--accent); } } /* exception: as above */
+    --lc-row-hover-bg: color-mix(in oklab, var(--background), var(--foreground) 6%);
+
+    @variant dark {
+      --lc-row-hover-bg: color-mix(in oklab, var(--accent), var(--foreground) 8%);
+      --lc-glass-fill: var(--accent);
+      --lc-glass-edge: var(--lc-glass-menu-edge);
+      --lc-glass-rim: var(--lc-glass-menu-rim);
+      --lc-glass-saturate: 120%;
+
+      @variant sm { --lc-glass-fill: color-mix(in oklab, var(--accent) 94%, transparent); } /* exception: as above */
+    }
   }
 }

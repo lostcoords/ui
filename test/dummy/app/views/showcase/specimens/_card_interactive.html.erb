@@ -12,4 +12,10 @@
       <%= lc_text "Its map pin is under the pointer.", size: :small, tone: :muted %>
     <% end %>
   <% end %>
+  <%= lc_card variant: :interactive, class: "[--lc-card-surface:var(--background)] [--lc-tile-bg:initial] [--lc-card-edge-width:1px] data-selected:[--lc-card-edge:var(--primary)]", data: { selected: "" } do %>
+    <%= lc_stack gap: :tight do %>
+      <%= lc_heading level: 3, size: :subheading do %><%= lc_link "On the page's fill", "/components/card.html", stretch: true %><% end %>
+      <%= lc_text "--lc-card-surface sets the fill at rest and --lc-card-hover-surface the one under the pointer; --lc-card-edge and --lc-card-edge-width outline it, and mark the selected one.", size: :small, tone: :muted %>
+    <% end %>
+  <% end %>
 </div>
