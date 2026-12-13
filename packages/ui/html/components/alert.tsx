@@ -8,13 +8,17 @@ import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
 import { lcIcon } from "./icon.tsx"
 
-const ICONS: Record<string, string> = {
+export const ICONS: Record<string, string> = {
   default: "information-circle",
   primary: "information-circle",
   success: "check-circle",
   warning: "exclamation-triangle",
   destructive: "exclamation-circle",
 }
+
+/** The icon an alert, and a toast, shows for its tone. */
+export const alertIcon = (tone: string): Html =>
+  lcIcon({ name: ICONS[tone] as string, variant: "mini", data: { slot: "alert-icon" } })
 
 /** What an alert's content function gets: its actions part. */
 export type AlertBuilder = {

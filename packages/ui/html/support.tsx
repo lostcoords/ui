@@ -13,6 +13,16 @@ export function linkTo(content: Child, url: string, attributes: Attrs = {}): Htm
   return <a {...flat(merge({ href: url }, attributes))}>{content}</a>
 }
 
+/** Rails' to_form_params: a list becomes name[] fields and a hash name[key] ones. */
+function paramFields(params: Attrs, prefix?: string): [string, unknown][] {
+  return Object.entries(params).flatMap(([key, value]) => {
+    const name = prefix ? `${prefix}[${key}]` : key
+    if (Array.isArray(value)) return value.map((item): [string, unknown] => [`${name}[]`, item])
+    if (value !== null && typeof value === "object") return paramFields(value as Attrs, name)
+    return [[name, value]] as [string, unknown][]
+  })
+}
+
 /**
  * Rails' button_to: a form with one button. `form` holds the form's attributes, `method` and `params`
  * what Rails makes of them. The CSRF token is the host's to add (authenticity_token: writes one).
@@ -27,19 +37,16 @@ export function formButton(content: Child, url: string, options: Attrs = {}): Ht
     ...attributes
   } = options
   const verb = String(method ?? "post").toLowerCase()
-  const hidden = (name: string, value: unknown) => (
-    <input type="hidden" name={name} value={String(value)} autocomplete="off" />
+  const hidden = (name: string, value: unknown, autocomplete?: string) => (
+    <input {...flat({ type: "hidden", name, value: String(value), autocomplete })} />
   )
-  const fields = [
-    verb !== "get" && verb !== "post" ? hidden("_method", verb) : null,
-    ...Object.entries((params ?? {}) as Attrs).map(([name, value]) => hidden(name, value)),
-    typeof token === "string" ? hidden("authenticity_token", token) : null,
-  ]
   const formAttributes = { class: formClass ?? "button_to", ...((form ?? {}) as Attrs) }
   return (
     <form {...flat({ ...formAttributes, action: url, method: verb === "get" ? "get" : "post" })}>
+      {verb !== "get" && verb !== "post" ? hidden("_method", verb) : null}
       <button {...flat(merge({ type: "submit" }, attributes))}>{content}</button>
-      {fields}
+      {typeof token === "string" ? hidden("authenticity_token", token, "off") : null}
+      {paramFields((params ?? {}) as Attrs).map(([name, value]) => hidden(name, value))}
     </form>
   )
 }
