@@ -2,25 +2,25 @@
   <%= toc.link "Check what you use from the kit", "#contract" %>
   <%= toc.link "Check your views", "#views" %>
   <%= toc.link "Check your stylesheet", "#stylesheet" %>
-  <%= toc.link "Only the components you render", "#components" %>
-  <%= toc.link "Page budgets", "#budgets" %>
-  <%= toc.link "Work budgets", "#work" %>
+  <%= toc.link "Only the components you render", "#components", data: { host_panel: :rails } %>
+  <%= toc.link "Page budgets", "#budgets", data: { host_panel: :rails } %>
+  <%= toc.link "Work budgets", "#work", data: { host_panel: :rails } %>
   <%= toc.link "Strict options", "#options" %>
   <%= toc.link "Keep AGENTS.md current", "#agents" %>
-  <%= toc.link "System tests", "#system-tests" %>
-  <%= toc.link "Wait for state, not time", "#waits" %>
-  <%= toc.link "Before a kit release", "#host-check" %>
+  <%= toc.link "System tests", "#system-tests", data: { host_panel: :rails } %>
+  <%= toc.link "Wait for state, not time", "#waits", data: { host_panel: :rails } %>
+  <%= toc.link "Before a kit release", "#host-check", data: { host_panel: :rails } %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
   <%= lc_stack gap: :heading, as: :header do %>
-    <%= lc_heading "Testing your app", level: 1, size: :title %>
+    <%= lc_heading "Checks and testing", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      The gem ships checks for your app's own test suite, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, when your stylesheet makes Chromium restyle the whole page, when a page grows past its budget, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead. This guide also shows how a system test waits for the kit.
+      The kit ships checks for your app's own tests, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead.
     <% end %>
   <% end %>
 
-  <%= lc_section title: "One test, one allowlist", id: "checks", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "One test, one allowlist", id: "checks", instead: { label: "Check your views", href: "#views" } } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>assert_lc_checks(root: Rails.root)</code> runs the contract, views, stylesheet, components, motion and agents checks, so a check the kit adds reaches your app on upgrade. What your app accepts lives in one place, <code>config.lostcoords_ui.allow</code>, which every check and its rake task reads. A key is the check, a colon and the key the finding prints in its <code>(allow: "…")</code> hint, and each takes a reason. A warning is acknowledged the same way, and stops printing. An entry no finding needs any more fails, in every check, so the list can only shrink. <code>allow:</code> on an <code>assert_lc_*</code> call, <code>motion_allow</code> and <code>stylesheet_allow</code> still work, with a deprecation that names the key to move each to.
     <% end %>
@@ -29,6 +29,7 @@
   <% end %>
 
   <%= lc_section title: "Check what you use from the kit", id: "contract", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       The kit's contract lists every name an app may hook into: classes, variants, part slots, <code>--lc-*</code> variables, <code>data-lc-*</code> attributes, controllers and events, the fixed ids of the dialogs it renders once (<code>lc-hotkeys</code>), and the JavaScript modules an app may import with the names each exports. It is published at <%= lc_link "/contract.json", contract_path(format: :json) %>. <code>assert_lc_contract</code> reads your <code>app/</code> folder and fails on each <code>lc-*</code> class, variable, attribute or event that the installed version doesn't list, with the file and line.
     <% end %>
@@ -36,9 +37,16 @@
     <%= lc_text size: :small, tone: :muted do %>
       <code>"contract:name"</code> in the allowlist names your app's own names that start with <code>lc-</code>. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as <code>~&gt; <%= DocsTesting::MINOR %></code> reads it, and the next major from 1.0. Each release keeps its contract in <code>test/contracts/&lt;version&gt;.json</code>, and the kit's <code>bin/contract-check</code> fails when a name one of them published is gone without that bump. <code>CHANGELOG.md</code>'s Upgrade checklist says what replaced each removed name.
     <% end %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        <code>bunx lc-check</code> fails on each <code>lc-*</code> class, variable, attribute or event that the installed version's <%= lc_link "contract", contract_path(format: :json) %> doesn't list, with the file and line. Your own names that start with <code>lc-</code> go in <code>own</code> in <code>lc-check.config.ts</code>.
+      <% end %>
+    <% end %>
   <% end %>
 
   <%= lc_section title: "Check your views", id: "views", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>assert_lc_views</code> reads your <code>app/</code> folder (views, helpers, scripts and stylesheets) for the kit's rules and the general web rules, and fails with one line per finding: the file and line, the rule and what to write instead. It reads ERB as Ruby, so a call that spans lines or passes <code>**options</code> counts. Every name it judges by, the classes each helper renders and the options it takes, comes from the installed kit, so a renamed option changes what it says.
     <% end %>
@@ -54,9 +62,21 @@
     <%= lc_text size: :small, tone: :muted do %>
       The allowlist's <code>"views:"</code> keys are <code>"views:path:rule"</code>, <code>"views:path:rule:token"</code> (the class, attribute or name the finding quotes in backticks, such as <code>"views:app/views/a.html.erb:wrapped_data:unit_target"</code>, which an edit above it doesn't move), <code>"views:path:line:rule"</code> (the path may be a glob) or a Regexp, each with the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. <code>own:</code> names your app's own classes that start with <code>lc-</code>, with the <code>"contract:"</code> entries, <code>rules:</code> picks the rules to check, and <code>exclude:</code> takes globs of files to leave out. A rebuilt behaviour (<code>rebuilt</code>: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; put its key in the allowlist to acknowledge it and it stops printing, or <code>warnings: false</code> hides them all. A plain Ruby script reads the same findings from <code>Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings</code>.
     <% end %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        <code>bunx lc-check</code> reads your <code>.tsx</code> files, scripts and stylesheets for the kit's rules and the general web rules. It prints one line per finding, with the file and line, the rule and what to write instead, and exits with 1 when any fails. Each <code>&lt;LcButton&gt;</code> is read as the helper it is, so the options come from the installed kit. From a test, <code>checkViews</code> does the same.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsTesting::TS_VIEWS, language: :tsx, id: "testing-ts-views", label: "Views test" %>
+      <%= lc_text size: :small, tone: :muted do %>
+        A finding prints the <code>allow</code> key that accepts it. Put the key in <code>lc-check.config.ts</code> with the reason it may stay. An entry no finding needs any more is a finding itself, so the list can only shrink.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsHtmx::CHECK_CONFIG, language: :tsx, id: "testing-ts-allow", label: "Allowing a finding" %>
+    <% end %>
   <% end %>
 
   <%= lc_section title: "Check your stylesheet", id: "stylesheet", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       The kit's stylesheet test ships with the gem. Add it to your app's tests, and it builds <code>app/assets/tailwind/application.css</code> as <code>bin/rails tailwindcss:build</code> does and fails with one line for each rule that makes Chromium restyle the page, with its fix. It leaves out the kit's own layers and Tailwind's preflight. Pass <code>path:</code> to read a stylesheet you have already built.
     <% end %>
@@ -75,16 +95,22 @@
     <%= lc_text size: :small, tone: :muted do %>
       The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains each finding and its fix.
     <% end %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        The same <code>bunx lc-check</code> reads your <code>.css</code> files. It fails on a rule that sets properties on a kit component or its parts, on a <code>--lc-*</code> variable set to the kit's own value, and on <code>transition: all</code>. Each finding names its fix, and a rule that has to stay goes in <code>allow</code> with its reason.
+      <% end %>
+    <% end %>
   <% end %>
 
-  <%= lc_section title: "Only the components you render", id: "components", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Only the components you render", id: "components" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       An app that imports only the stylesheets of the components it renders (<code>config.lostcoords_ui.components</code>, see <%= lc_link "Installation", installation_path(anchor: "styles") %>) keeps the list whole with <code>assert_lc_components</code>. It fails with each stylesheet your source asks for that the list leaves out, and the helper that brings it in.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::COMPONENTS, language: :ruby, id: "testing-components", label: "Components test" %>
   <% end %>
 
-  <%= lc_section title: "Page budgets", id: "budgets", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Page budgets", id: "budgets" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
     <% end %>
@@ -109,7 +135,7 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Work budgets", id: "work", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Work budgets", id: "work" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       The kit's work budgets ship with the gem too, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. <code>assertPage</code> runs them as part of a page's budgets (<%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %>).
     <% end %>
@@ -138,16 +164,27 @@
       A helper raises on a keyword none of its options takes, unless it is an attribute of the element it renders (<code>id:</code>, <code>title:</code>, <code>data:</code>, <code>aria:</code> or any name with a hyphen), and on a value its option doesn't list. A renamed or removed option raises with its replacement. So a test that renders a view finds every option an upgrade renamed:
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::STRICT, language: :text, id: "testing-strict", label: "What a wrong option raises" %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
+      A component renders as a JSX element, and a prop it doesn't take throws the same way, naming the one meant. The types catch it before the test runs.
+    <% end %>
   <% end %>
 
   <%= lc_section title: "Keep AGENTS.md current", id: "agents", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>bin/rails g lostcoords_ui:agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. <code>assert_lc_agents</code> fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, <code>bunx lc-check --agents --check</code> does what <code>assert_lc_agents</code> does.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::AGENTS, language: :ruby, id: "testing-agents", label: "AGENTS.md test" %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        <code>bunx lc-check --agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. It names the version it was written for and replaces only the block. With <code>--check</code> it writes nothing and fails while the block is missing or from another version, so run it in your checks and an upgrade tells you to write it again.
+      <% end %>
+      <%= render "showcase/source_code", source: "bunx lc-check --agents --check", language: :shell, id: "testing-ts-agents", label: "AGENTS.md check" %>
+    <% end %>
   <% end %>
 
-  <%= lc_section title: "System tests", id: "system-tests", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "System tests", id: "system-tests" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>import "lostcoords/ui"</code> loads most behaviours the first time their markup is on the page: tooltips, live validation, unsaved changes, autosubmit, tag inputs and more. A test can act before a behaviour has started. The kit holds that first press or keystroke and sends it once the behaviour starts, but the test may check the page before then. <code>started()</code> resolves once every behaviour the page has asked for so far has started.
     <% end %>
@@ -161,7 +198,7 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Wait for state, not time", id: "waits", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Wait for state, not time", id: "waits" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       A <code>sleep</code> is too short on a busy machine and too long on a fast one. Wait for the state instead: Capybara's <code>assert_selector</code> and <code>assert_no_selector</code> retry until the page matches, up to <code>Capybara.default_max_wait_time</code>. The kit puts its states in attributes, so each one has a selector.
     <% end %>
@@ -173,7 +210,7 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Before a kit release", id: "host-check", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Before a kit release", id: "host-check" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       This section is for the kit's maintainers. <code>bin/host-check</code> runs the apps that use the kit against a kit checkout. For each app it runs <code>bundle install</code>, <code>bin/lint</code>, and the unit and integration tests (<code>bin/test unit</code> and <code>bin/test integration</code>, or <code>bin/rails test</code>). With <code>--browser</code> it runs the system tests too.
     <% end %>

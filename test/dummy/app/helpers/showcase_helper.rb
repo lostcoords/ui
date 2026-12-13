@@ -75,7 +75,7 @@ module ShowcaseHelper
     Array.wrap(value).map do |item|
       case item
       when DocsTsx::Result
-        item.available? ? Snippet.new(item.source, :tsx, nil, 10) : Snippet.new("// No TSX spelling yet: #{item.blocked}.", :tsx, nil, nil)
+        item.available? ? Snippet.new(item.source, :tsx, nil, 10) : Snippet.new(item.blocked.start_with?("Turbo only") ? "// #{item.blocked}." : "// No TSX spelling yet: #{item.blocked}.", :tsx, nil, nil)
       when Hash then Snippet.new(item.fetch(:source), item.fetch(:language, host == :rails ? language : :tsx), item[:label], 10)
       else Snippet.new(item.to_s, host == :rails ? language : :tsx, nil, 10)
       end

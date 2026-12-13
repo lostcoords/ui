@@ -1,0 +1,32 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "What the kit says", "#kit" %>
+  <%= toc.link "Change a word", "#override" %>
+  <%= toc.link "Choose the locale", "#locale" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Strings and languages", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>The words the kit shows, and how to change them.<% end %>
+  <% end %>
+
+  <%= lc_section title: "What the kit says", id: "kit", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>The kit has its own text: a dialog's Close, a failed request's toast, the count under a combobox. English, Japanese and Spanish ship with it, and any other locale reads English. Your app's text stays yours. The kit takes only the locale from the host.<% end %>
+  <% end %>
+
+  <%= lc_section title: "Change a word", id: "override", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>Every string has a key under <code>lostcoords.ui</code>.<% end %>
+    <%= render "showcase/source_code", rails: { source: DocsStrings::RAILS, language: :text, label: "config/locales/ja.yml" }, typescript: DocsStrings::TYPESCRIPT, id: "strings-override", label: "Change a word" %>
+    <%= lc_text size: :small, tone: :muted do %>In Rails, a locale file of yours overrides any key. In TypeScript, <code>connectLocale</code> takes overrides as its second argument: spread the kit's pack and change what you need.<% end %>
+  <% end %>
+
+  <%= lc_section title: "Choose the locale", id: "locale", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
+      <%= lc_text size: :small, tone: :muted do %>The kit reads <code>I18n.locale</code> on every render.<% end %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>The getter in <%= lc_link "Installation", installation_path(anchor: "ts-connect") %> is called on every render, so a server that renders two requests at once never mixes their locales. A regional locale such as <code>ja-JP</code> reads its language's text, and an unknown one reads English.<% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

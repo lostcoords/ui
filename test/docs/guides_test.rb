@@ -5,7 +5,7 @@ require "rake"
 # The Fast pages, Motion, Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
 # runs against the kit. A view sample renders with stand-ins for the app's models and routes.
 class GuidesTest < ActionDispatch::IntegrationTest
-  GUIDES = { "/fast-pages" => "Fast pages", "/motion" => "Motion", "/errors" => "Errors", "/events" => "Events", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo and Stimulus", "/htmx" => "TypeScript and htmx", "/testing" => "Testing your app" }.freeze
+  GUIDES = { "/fast-pages" => "Fast pages", "/motion" => "Motion", "/errors" => "Errors", "/events" => "Events", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo", "/htmx" => "TypeScript and htmx", "/testing" => "Checks and testing" }.freeze
 
   # The app's models, as each sample uses them.
   def self.model(name, *attributes, &block)

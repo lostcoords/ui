@@ -10,6 +10,8 @@ The kit is built for Safari 17.5, Chrome 122, and Firefox 130 and every later ve
 
 These versions came out between February and July 2024. On an iPhone or an iPad almost every browser uses Safari's engine, so there the version of iOS is the one that counts. Safari on iOS before 18.3 doesn't close a popover on a tap outside it. The kit doesn't rely on that: its menus, popovers, tooltips and combobox lists are manual popovers, and the kit closes them itself when a press starts outside them.
 
+Rails:
+
 An app can turn away older browsers with the same list: `allow_browser versions: Lostcoords::Ui::BROWSERS` in its `ApplicationController`. The [installation guide](https://ui.lostcoords.com/installation#rails) says what Rails' `:modern` lets through.
 
 ## Above the floor

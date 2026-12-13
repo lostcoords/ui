@@ -1,8 +1,9 @@
 <% contents = lc_toc do |toc| %>
   <%= toc.link "Listen to an event", "#listen" %>
   <%= toc.link "Stimulus", "#stimulus" %>
-  <%= toc.link "htmx", "#htmx" %>
+  <%= toc.link "htmx", "#htmx", data: { host_panel: :typescript } %>
   <%= toc.link "Why the value travels in the form", "#form" %>
+  <%= toc.link "When the page changes", "#lifecycle" %>
   <%= toc.link "Cancelling an event", "#cancel" %>
   <%= toc.link "Events by component", "#events" %>
 <% end %>
@@ -11,7 +12,7 @@
   <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Events", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      A component tells the page what happened with a DOM event named <code>lc-&lt;component&gt;:&lt;what&gt;</code>. They are the kit's hook for your own code and for htmx: the name, the keys of <code>event.detail</code>, whether it bubbles and whether it cancels are public, and each is held to the code by a test.
+      A component tells the page what happened with a DOM event named <code>lc-&lt;component&gt;:&lt;what&gt;</code>. They are the kit's hook for your own code: the name, the keys of <code>event.detail</code>, whether it bubbles and whether it cancels are public, and each is held to the code by a test.
     <% end %>
   <% end %>
 
@@ -30,11 +31,11 @@
     <%= render "showcase/source_code", source: DocsEvents::STIMULUS_CONTROLLER, language: :javascript, id: "events-stimulus-controller", label: "The controller" %>
   <% end %>
 
-  <%= lc_section title: "htmx", id: "htmx", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :typescript, title: "htmx", id: "htmx" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       Put <code>hx-trigger="lc-combobox:change"</code> on the form that holds the component. htmx listens for the event as for any other, and sends the form's fields, which hold the new value already.
     <% end %>
-    <%= render "showcase/source_code", rails: DocsEvents::HTMX, language: :erb, id: "events-htmx", label: "A filter form", typescript: DocsEvents::HTMX_TSX %>
+    <%= render "showcase/source_code", source: DocsEvents::HTMX_TSX, language: :tsx, id: "events-htmx", label: "A filter form" %>
     <%= lc_text size: :small, tone: :muted do %>
       The kit listens for two events of its own on the document, <code>lc:toast</code> and <code>lc:announce</code>, which a script or an <code>HX-Trigger</code> header can send. The <%= lc_link "htmx guide", htmx_path %> shows both.
     <% end %>
@@ -46,6 +47,33 @@
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       That keeps pages working under a strict content security policy: nothing needs an inline handler, <code>eval</code> or a script that builds a request from the detail. A form's own submit, Turbo, htmx and a Stimulus action that calls <code>requestSubmit()</code> all read the fields, and each works with <code>script-src 'self'</code> and a nonce. The detail still carries the value and what goes with it, for a listener that wants more, such as the option's <code>data</code>.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "When the page changes", id: "lifecycle", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Listen to <code>lc:leave</code> and <code>lc:arrive</code> on the document, not to your host's own events. <code>detail.target</code> is the document, or the frame or element that changes, and <code>detail.kind</code> says how. A page can send <code>leave</code> more than once as it goes, so a leave listener must be safe to repeat. <code>pagehide</code> sends <code>leave</code> with the kind <code>unload</code>, and <code>pageshow</code> from the back-forward cache sends <code>arrive</code> with <code>restore</code>.
+    <% end %>
+    <%= tag.div data: { host_panel: :rails } do %>
+      <%= lc_table label: "Turbo events behind lc:leave and lc:arrive" do %>
+        <thead><tr><th scope="col">Event</th><th scope="col">Kind</th><th scope="col">Turbo event</th></tr></thead>
+        <tbody>
+          <% DocsEvents::LIFECYCLE.fetch(:rails).each do |name, kind, turbo| %>
+            <tr><td class="align-top"><code><%= name %></code></td><td class="align-top"><code><%= kind %></code></td><td class="align-top text-muted-foreground"><%= turbo %></td></tr>
+          <% end %>
+        </tbody>
+      <% end %>
+    <% end %>
+    <%= tag.div data: { host_panel: :typescript } do %>
+      <%= lc_table label: "htmx events behind lc:leave and lc:arrive" do %>
+        <thead><tr><th scope="col">Event</th><th scope="col">Kind</th><th scope="col">htmx event</th></tr></thead>
+        <tbody>
+          <% DocsEvents::LIFECYCLE.fetch(:typescript).each do |name, kind, htmx| %>
+            <tr><td class="align-top"><code><%= name %></code></td><td class="align-top"><code><%= kind %></code></td><td class="align-top text-muted-foreground"><%= htmx %></td></tr>
+          <% end %>
+        </tbody>
+      <% end %>
+      <%= lc_text size: :small, tone: :muted do %>Back in htmx 4 fetches the page again, so nothing is cached and there is no <code>cache</code> kind.<% end %>
     <% end %>
   <% end %>
 

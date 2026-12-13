@@ -11,12 +11,10 @@
       },
       "findings": ["kit_class", "hand_rolled_stack", "hand_built_widget"],
       "rails": {
-        "text": "A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`; its `f.submit` takes `variant:`.",
-        "example": "lc_button \"Save\", variant: :secondary"
+        "text": "A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`; its `f.submit` takes `variant:`."
       },
       "typescript": {
-        "text": "Render a button with `LcButton`, a link as a button with `LcButtonLinkTo`, a form with `LcFormWith`.",
-        "example": "<LcButton variant=\"secondary\">Save</LcButton>"
+        "text": "Render a button with `LcButton`, a link as a button with `LcButtonLinkTo`, a form with `LcFormWith`."
       }
     },
     {
@@ -34,7 +32,7 @@
       "title": "Use only published names.",
       "text": "Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders.",
       "guide": {
-        "title": "Testing",
+        "title": "Checks and testing",
         "href": "testing"
       },
       "findings": ["unpublished", "private_variable", "stale_selector"],
@@ -47,8 +45,8 @@
       "title": "The kit wires its own behaviour.",
       "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's own page events.",
       "guide": {
-        "title": "Turbo",
-        "href": "turbo"
+        "title": "JavaScript",
+        "href": "javascript"
       },
       "findings": ["hand_wired", "rebuilt", "own_viewport", "page_event"],
       "typescript": {
@@ -60,17 +58,17 @@
       "title": "Hide with the `hidden` attribute.",
       "text": "Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`).",
       "guide": {
-        "title": "Testing",
+        "title": "Checks and testing",
         "href": "testing"
       },
       "findings": ["hidden_class"]
     },
     {
       "id": "web_rules",
-      "title": "Follow the general web rules,",
-      "text": "from WCAG, the HTML spec and Vercel's Web Interface Guidelines: {findings}.",
+      "title": "Follow the web rules.",
+      "text": "From WCAG, the HTML spec and Vercel's Web Interface Guidelines: {findings}.",
       "guide": {
-        "title": "Testing",
+        "title": "Checks and testing",
         "href": "testing"
       },
       "findings": ["img_alt", "img_size", "lazy_priority", "unlabelled", "placeholder_label", "input_type", "autocomplete", "unnamed_icon", "viewport_zoom", "paste_blocked", "tabindex", "transition_all", "unload", "no_store"]
@@ -192,7 +190,7 @@
         "Your own controller: whatever it adds on arrival, it removes on `lc:leave`. One listener on a list reading `event.target.closest(…)`, not one per row. Let the kit attach its own controllers, and call none."
       ],
       "checks": {
-        "intro": "Keep these in your checks (`bin/tsf check` and `bun test`):",
+        "intro": "Keep these in your tests (`bun test`):",
         "list": [
           {
             "name": "bunx lc-check",

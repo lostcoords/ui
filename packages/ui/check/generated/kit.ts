@@ -4229,7 +4229,7 @@ export const kit = {
       "var(--font-mono)"
     ],
     "--font-japanese": [
-      "ui-sans-serif, system-ui, \"Hiragino Sans\", \"Yu Gothic\", \"YuGothic\", \"Meiryo\", sans-serif"
+      "-apple-system, blinkmacsystemfont, \"Segoe UI\", \"Hiragino Sans\", \"Yu Gothic\", \"YuGothic\", \"Meiryo\", sans-serif"
     ],
     "--font-sans": [
       "var(--font-japanese)"

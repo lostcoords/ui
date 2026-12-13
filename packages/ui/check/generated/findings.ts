@@ -402,7 +402,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "web_rules",
-    "text": "from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, no `loading=\"lazy\"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.",
+    "text": "From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, no `loading=\"lazy\"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.",
     "checks": [
       "lc-check"
     ]

@@ -1,8 +1,12 @@
-# Testing your app
+# Checks and testing
 
-The gem ships checks for your app's own test suite, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, when your stylesheet makes Chromium restyle the whole page, when a page grows past its budget, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead. This guide also shows how a system test waits for the kit.
+The kit ships checks for your app's own tests, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead.
+
+Rails:
 
 ## One test, one allowlist
+
+Rails only
 
 `assert_lc_checks(root: Rails.root)` runs the contract, views, stylesheet, components, motion and agents checks, so a check the kit adds reaches your app on upgrade. What your app accepts lives in one place, `config.lostcoords_ui.allow`, which every check and its rake task reads. A key is the check, a colon and the key the finding prints in its `(allow: "…")` hint, and each takes a reason. A warning is acknowledged the same way, and stops printing. An entry no finding needs any more fails, in every check, so the list can only shrink. `allow:` on an `assert_lc_*` call, `motion_allow` and `stylesheet_allow` still work, with a deprecation that names the key to move each to.
 
@@ -30,7 +34,13 @@ config.lostcoords_ui.allow = {
 }
 ```
 
+TypeScript:
+
+One test, one allowlist is Rails only. Check your views.
+
 ## Check what you use from the kit
+
+Rails:
 
 The kit's contract lists every name an app may hook into: classes, variants, part slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events, the fixed ids of the dialogs it renders once (`lc-hotkeys`), and the JavaScript modules an app may import with the names each exports. It is published at [/contract.json](https://ui.lostcoords.com/contract.json). `assert_lc_contract` reads your `app/` folder and fails on each `lc-*` class, variable, attribute or event that the installed version doesn't list, with the file and line.
 
@@ -50,7 +60,13 @@ end
 
 `"contract:name"` in the allowlist names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.26.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
 
+TypeScript:
+
+`bunx lc-check` fails on each `lc-*` class, variable, attribute or event that the installed version's [contract](https://ui.lostcoords.com/contract.json) doesn't list, with the file and line. Your own names that start with `lc-` go in `own` in `lc-check.config.ts`.
+
 ## Check your views
+
+Rails:
 
 `assert_lc_views` reads your `app/` folder (views, helpers, scripts and stylesheets) for the kit's rules and the general web rules, and fails with one line per finding: the file and line, the rule and what to write instead. It reads ERB as Ruby, so a call that spans lines or passes `**options` counts. Every name it judges by, the classes each helper renders and the options it takes, comes from the installed kit, so a renamed option changes what it says.
 
@@ -108,7 +124,32 @@ end
 
 The allowlist's `"views:"` keys are `"views:path:rule"`, `"views:path:rule:token"` (the class, attribute or name the finding quotes in backticks, such as `"views:app/views/a.html.erb:wrapped_data:unit_target"`, which an edit above it doesn't move), `"views:path:line:rule"` (the path may be a glob) or a Regexp, each with the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, with the `"contract:"` entries, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; put its key in the allowlist to acknowledge it and it stops printing, or `warnings: false` hides them all. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
 
+TypeScript:
+
+`bunx lc-check` reads your `.tsx` files, scripts and stylesheets for the kit's rules and the general web rules. It prints one line per finding, with the file and line, the rule and what to write instead, and exits with 1 when any fails. Each `<LcButton>` is read as the helper it is, so the options come from the installed kit. From a test, `checkViews` does the same.
+
+```tsx
+// test/views.test.ts
+import { expect, test } from "bun:test"
+import { checkViews, failures } from "@lostcoords/ui/check"
+
+test("the views follow the kit's rules", () => {
+  expect(failures(checkViews({ root: "." }))).toEqual([])
+})
+```
+
+A finding prints the `allow` key that accepts it. Put the key in `lc-check.config.ts` with the reason it may stay. An entry no finding needs any more is a finding itself, so the list can only shrink.
+
+```tsx
+// lc-check.config.ts
+export default {
+  allow: { "app/views/map.tsx:kit_class": "the map's marker is drawn by hand" },
+}
+```
+
 ## Check your stylesheet
+
+Rails:
 
 The kit's stylesheet test ships with the gem. Add it to your app's tests, and it builds `app/assets/tailwind/application.css` as `bin/rails tailwindcss:build` does and fails with one line for each rule that makes Chromium restyle the page, with its fix. It leaves out the kit's own layers and Tailwind's preflight. Pass `path:` to read a stylesheet you have already built.
 
@@ -153,7 +194,15 @@ abort findings.join("\n") if findings.any?
 
 The [Performance guide](https://ui.lostcoords.com/performance#check-your-app) explains each finding and its fix.
 
+TypeScript:
+
+The same `bunx lc-check` reads your `.css` files. It fails on a rule that sets properties on a kit component or its parts, on a `--lc-*` variable set to the kit's own value, and on `transition: all`. Each finding names its fix, and a rule that has to stay goes in `allow` with its reason.
+
+Rails:
+
 ## Only the components you render
+
+Rails only
 
 An app that imports only the stylesheets of the components it renders (`config.lostcoords_ui.components`, see [Installation](https://ui.lostcoords.com/installation#styles)) keeps the list whole with `assert_lc_components`. It fails with each stylesheet your source asks for that the list leaves out, and the helper that brings it in.
 
@@ -162,7 +211,15 @@ An app that imports only the stylesheets of the components it renders (`config.l
 test("the stylesheet holds every component the app renders") { assert_lc_components(root: Rails.root) }
 ```
 
+TypeScript:
+
+Only the components you render is Rails only.
+
+Rails:
+
 ## Page budgets
+
+Rails only
 
 `assertPage` in Playwright Test and `assert_lc_page` in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
 
@@ -216,7 +273,15 @@ Over the page budget on http://127.0.0.1:3000/places:
 
 The [Fast pages guide](https://ui.lostcoords.com/fast-pages) says what each measure means to the person using the page, and how to bring it down.
 
+TypeScript:
+
+Page budgets is Rails only.
+
+Rails:
+
 ## Work budgets
+
+Rails only
 
 The kit's work budgets ship with the gem too, for your own pages. `assertPageWork` adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. `assertWork` runs what you pass it and fails when scripts force more layouts than `layouts:` (0 by default), or when a restyle reaches more elements than `restyled:`. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. `assertPage` runs them as part of a page's budgets ([Fast pages guide](https://ui.lostcoords.com/fast-pages#page-budgets)).
 
@@ -274,6 +339,10 @@ end
 
 `traceWork(page, action)` (`lc_trace_work { … }`) returns the restyles and layouts an action caused, for checks of your own.
 
+TypeScript:
+
+Work budgets is Rails only.
+
 ## Strict options
 
 A helper raises on a keyword none of its options takes, unless it is an attribute of the element it renders (`id:`, `title:`, `data:`, `aria:` or any name with a hyphen), and on a value its option doesn't list. A renamed or removed option raises with its replacement. So a test that renders a view finds every option an upgrade renamed:
@@ -284,7 +353,13 @@ loading: was removed in 0.24.0; use busy:
 Invalid size: :xl for lc_button. Expected one of: :sm, :md, :lg
 ```
 
+TypeScript:
+
+A component renders as a JSX element, and a prop it doesn't take throws the same way, naming the one meant. The types catch it before the test runs.
+
 ## Keep AGENTS.md current
+
+Rails:
 
 `bin/rails g lostcoords_ui:agents` keeps a block in your `AGENTS.md` for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. `assert_lc_agents` fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, `bunx lc-check --agents --check` does what `assert_lc_agents` does.
 
@@ -300,7 +375,19 @@ class UiAgentsTest < ActiveSupport::TestCase
 end
 ```
 
+TypeScript:
+
+`bunx lc-check --agents` keeps a block in your `AGENTS.md` for the agents that write your views. It names the version it was written for and replaces only the block. With `--check` it writes nothing and fails while the block is missing or from another version, so run it in your checks and an upgrade tells you to write it again.
+
+```shell
+bunx lc-check --agents --check
+```
+
+Rails:
+
 ## System tests
+
+Rails only
 
 `import "lostcoords/ui"` loads most behaviours the first time their markup is on the page: tooltips, live validation, unsaved changes, autosubmit, tag inputs and more. A test can act before a behaviour has started. The kit holds that first press or keystroke and sends it once the behaviour starts, but the test may check the page before then. `started()` resolves once every behaviour the page has asked for so far has started.
 
@@ -338,7 +425,15 @@ end
 
 In Playwright, the same wait is `await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))`.
 
+TypeScript:
+
+System tests is Rails only.
+
+Rails:
+
 ## Wait for state, not time
+
+Rails only
 
 A `sleep` is too short on a busy machine and too long on a fast one. Wait for the state instead: Capybara's `assert_selector` and `assert_no_selector` retry until the page matches, up to `Capybara.default_max_wait_time`. The kit puts its states in attributes, so each one has a selector.
 
@@ -354,7 +449,15 @@ assert_selector "[data-slot=toast]", text: "Saved"   # a toast has arrived
 - **Delays**: Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer, not for the delay.
 - **Motion**: Under reduced motion the kit's transitions finish at once. With Playwright, `emulate_media(reducedMotion: "reduce")` keeps elements from moving while the test clicks them.
 
+TypeScript:
+
+Wait for state, not time is Rails only.
+
+Rails:
+
 ## Before a kit release
+
+Rails only
 
 This section is for the kit's maintainers. `bin/host-check` runs the apps that use the kit against a kit checkout. For each app it runs `bundle install`, `bin/lint`, and the unit and integration tests (`bin/test unit` and `bin/test integration`, or `bin/rails test`). With `--browser` it runs the system tests too.
 
@@ -378,5 +481,9 @@ end
 ```
 
 Nothing is written inside the app. If a step rewrites `Gemfile.lock` or `.bundle/`, the script puts them back. It fails if the app's working copy differs from before the run.
+
+TypeScript:
+
+Before a kit release is Rails only.
 
 Online: https://ui.lostcoords.com/testing

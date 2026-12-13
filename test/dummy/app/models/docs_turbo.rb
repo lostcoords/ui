@@ -1,4 +1,4 @@
-# The code on the Turbo and Stimulus guide: the layout's tags, a controller that keeps its state
+# The code on the Turbo and JavaScript guides: the layout's tags, a controller that keeps its state
 # through a morph, frames that load, scroll and poll, Stimulus beside the kit, and a Content
 # Security Policy with a nonce per request.
 module DocsTurbo
@@ -182,6 +182,22 @@ module DocsTurbo
     <%# data-lc-in-view is on the element while it is on screen. %>
     <div data-lc-in-view-watch data-lc-in-view-once class="motion-safe:opacity-0 motion-safe:in-data-lc-in-view:opacity-100 transition-opacity">…</div>
   ERB
+
+  OPENERS_TSX = <<~TSX.strip.freeze
+    {/* Any element opens a dialog by its id; the kit's own listener on the document does the rest. */}
+    <LcDialog id="invite" title="Invite people" trigger={false}>…</LcDialog>
+    <LcButton data-lc-dialog-open="invite">Invite</LcButton>
+  TSX
+
+  HOTKEYS_TSX = <<~TSX.strip.freeze
+    <LcButtonLinkTo url="/dashboard" data-lc-hotkey="g d" data-lc-hotkey-group="Go to">Dashboard</LcButtonLinkTo>
+    <LcButton type="submit" data-lc-hotkey="Mod+Enter" data-lc-hotkey-fields>Send</LcButton>
+  TSX
+
+  IN_VIEW_TSX = <<~TSX.strip.freeze
+    {/* data-lc-in-view is on the element while it is on screen. */}
+    <div data-lc-in-view-watch data-lc-in-view-once class="motion-safe:opacity-0 motion-safe:in-data-lc-in-view:opacity-100 transition-opacity">…</div>
+  TSX
 
   # What each module an app may import gives it. The contract lists the same modules (a test holds
   # them equal); every other module under lostcoords/ui/helpers is the kit's own.

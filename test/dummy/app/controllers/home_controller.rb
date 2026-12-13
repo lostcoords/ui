@@ -55,12 +55,9 @@ class HomeController < ApplicationController
     @sections = Showcase.sections
   end
 
-  # The pages still to be written: DocsGuides' stubs, one view.
-  DocsGuides::ALL.select(&:stub).each do |guide|
-    define_method(guide.action) do
-      @sections = Showcase.sections
-      render :stub
-    end
+  # The pages that only read the showcase for the navigation.
+  %i[agents accessibility strings javascript rules].each do |action|
+    define_method(action) { @sections = Showcase.sections }
   end
 
   def errors

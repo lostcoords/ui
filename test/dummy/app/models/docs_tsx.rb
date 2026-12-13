@@ -23,8 +23,7 @@ module DocsTsx
 
   class Unsupported < StandardError; end
 
-  # Where the components are imported from: the core, for any JSX runtime. A tsf app imports them from
-  # @lostcoords/ui/jsx (a re-export with tsf's adapter), as the TypeScript guide shows.
+  # Where the components are imported from: one package, for any server that renders JSX to a string.
   PACKAGE = "@lostcoords/ui/jsx"
 
   # Examples whose TSX the TypeScript core doesn't render as Rails renders the ERB yet (docs_examples.test.tsx
@@ -33,6 +32,13 @@ module DocsTsx
     "theme_switcher" => "a switcher needs name: in TypeScript, which has no request to number the radios in",
     "theme_switcher_menu" => "a switcher needs name: in TypeScript, which has no request to number the radios in",
     "theme_switcher_persist" => "a switcher needs name: in TypeScript, which has no request to number the radios in"
+  }.freeze
+  # Examples that only Turbo can run say so, with the reason, in the TSX tab: the first pattern that matches the ERB.
+  TURBO_ONLY = {
+    /lc_lazy_frame|turbo_frame_tag|lc_modal_frame|lc_infinite_scroll/ => "it loads a Turbo frame, and htmx has no frames",
+    /poll/ => "it polls a Turbo frame; on htmx use hx-trigger=\"every\"",
+    /validate: true|lc_validating|auto_submit|optimistic|warn_unsaved|draft: true/ => "it runs on Turbo's form submissions",
+    /view_transition/ => "it is for Turbo's visits"
   }.freeze
   VOID = %w[area base br col embed hr img input link meta source track wbr].freeze
   WIDTH = 100
@@ -44,6 +50,12 @@ module DocsTsx
 
   # The helpers that have a TSX component, from the spec (Lostcoords::Ui::Typescript.component_helpers).
   def self.helpers = @helpers ||= Lostcoords::Ui::Typescript.component_helpers
+
+  # "Turbo only: why", for an example that needs Turbo, or nil.
+  def self.turbo_only(erb)
+    TURBO_ONLY.each { |pattern, why| return "Turbo only: #{why}" if erb.match?(pattern) }
+    nil
+  end
 
   def self.from(erb)
     nodes = Parser.new(erb).parse

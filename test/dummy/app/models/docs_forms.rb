@@ -9,6 +9,16 @@ module DocsForms
     <% end %>
   ERB
 
+  BUILDER_TSX = <<~TSX.strip.freeze
+    <LcFormWith url="/projects" authenticityToken={token}>
+      <LcErrorSummary errors={[["Name can't be blank", "name"]]} />
+      <LcField id="name" label="Name" hint="Shown to everyone in the group" error={errors.name}>
+        {(control) => <LcInput name="project[name]" value={project.name} {...control} />}
+      </LcField>
+      <LcButton type="submit" variant="primary">Save</LcButton>
+    </LcFormWith>
+  TSX
+
   VALIDATE_FORM = <<~ERB.strip.freeze
     <%# app/views/projects/_form.html.erb %>
     <%= lc_form_with model: @project, validate: true do |form| %>

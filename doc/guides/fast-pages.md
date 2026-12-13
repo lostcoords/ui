@@ -132,9 +132,17 @@ Check: `assertPage` fails on HTML bytes, elements or controllers over the page's
 
 Check: `assertPage` fails on a layout shift as the page loads and names what moved. It also runs `assertPageWork`, which fails when an added element restyles more than 10 elements or the page restyles while nothing animates.
 
+Rails:
+
 ## Check each page
 
-`assertPage` in Playwright Test and `assert_lc_page` in a Capybara system test hold a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and long tasks as it loads, what keeps Back from a cache, and the priority of its largest image. Each "Check:" above names the measure. The [Testing guide](https://ui.lostcoords.com/testing#budgets) sets them up.
+Rails only
+
+`assertPage` in Playwright Test and `assert_lc_page` in a Capybara system test hold a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and long tasks as it loads, what keeps Back from a cache, and the priority of its largest image. Each "Check:" above names the measure. The [Checks and testing guide](https://ui.lostcoords.com/testing#budgets) sets them up.
+
+TypeScript:
+
+Check each page is Rails only.
 
 ## Measure in production
 

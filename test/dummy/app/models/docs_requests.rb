@@ -7,6 +7,12 @@ module DocsRequests
     <%= lc_confirm_dialog %>
   ERB
 
+  LAYOUT_TSX = <<~TSX.strip.freeze
+    {/* app/layout.tsx, before </body> */}
+    <LcToastRegion id="lc-toasts" requests />
+    <LcConfirmDialog />
+  TSX
+
   PENDING = <<~ERB.strip.freeze
     <%= link_to "Next week", schedule_path(week: @week.next), class: "lc-pending:opacity-60" %>
 
@@ -62,4 +68,5 @@ module DocsRequests
     announce("Copied to the clipboard.")
     announce("Your session ends in one minute.", "assertive")
   JS
+  ANNOUNCE_JS_TS = ANNOUNCE_JS.sub('"lostcoords/ui/helpers/announce"', '"@lostcoords/ui/helpers/announce"').freeze
 end

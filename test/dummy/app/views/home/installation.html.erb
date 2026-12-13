@@ -6,12 +6,13 @@
   <%= toc.link "4. Use a component", "#first-component", indent: true, data: { host_panel: :rails } %>
   <%= toc.link "5. Tell your agents", "#agents", indent: true, data: { host_panel: :rails } %>
   <%= toc.link "TypeScript with htmx", "#typescript", data: { host_panel: :typescript } %>
-  <%= toc.link "1. Install the packages", "#ts-install", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "1. Install the package", "#ts-install", indent: true, data: { host_panel: :typescript } %>
   <%= toc.link "2. Add the stylesheet", "#ts-styles", indent: true, data: { host_panel: :typescript } %>
-  <%= toc.link "3. Load the htmx host", "#ts-host", indent: true, data: { host_panel: :typescript } %>
-  <%= toc.link "4. Render once in the layout", "#ts-layout", indent: true, data: { host_panel: :typescript } %>
-  <%= toc.link "5. Use a component", "#ts-first-component", indent: true, data: { host_panel: :typescript } %>
-  <%= toc.link "6. Check your views", "#ts-check", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "3. Connect your server", "#ts-connect", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "4. Load the htmx host", "#ts-host", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "5. Render once in the layout", "#ts-layout", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "6. Use a component", "#ts-first-component", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "7. Check your views", "#ts-check", indent: true, data: { host_panel: :typescript } %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -45,7 +46,7 @@
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The engine pins its modules and its controllers under your <code>controllers/*</code> key, so <code>lazyLoadControllersFrom("controllers", application)</code> registers them as <code>lc-dialog</code>, <code>lc-tabs</code> and so on, each fetched the first time its markup appears. A <code>pin</code> of yours with one of their names wins. The gem's modules have no comments, a third fewer bytes over the network; the <%= lc_link "repository's", "https://github.com/lostcoords/ui/tree/main/packages/ui/js" %> have them.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::CONTROLLERS, language: :javascript, id: "install-controllers", label: "application.js and controllers/index.js" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>import "lostcoords/ui"</code> is a small core (about 13 KB gzipped): it makes <code>aria-disabled</code> controls ignore a click, follows Turbo's requests (see <%= lc_link "Requests", requests_path %>), routes <code>data-turbo-confirm</code> through <code>lc_confirm_dialog</code>, copies from every <code>lc_copy_button</code>, marks Apple platforms for <code>lc_kbd</code>, and skips Turbo's writes of an unchanged <code>&lt;html lang&gt;</code> and <code>dir</code>. Every other behaviour (tooltips, menus, dialogs, live validation, unsaved changes, polling, the theme, hotkeys and more) loads the first time its markup is on the page, from the first load or a Turbo visit, frame or stream. A press on that markup while its module is on the way is held and sent once it has started.<% end %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Render these once in the layout. <code>lc_hotkeys_dialog</code> lists the page's shortcuts when a person presses <kbd>?</kbd> (see <%= lc_link "Hotkeys", turbo_path(anchor: "hotkeys") %>).<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Render these once in the layout. <code>lc_hotkeys_dialog</code> lists the page's shortcuts when a person presses <kbd>?</kbd> (see <%= lc_link "Hotkeys", "/javascript#hotkeys" %>).<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::ONCE, id: "install-once", label: "Once in the layout" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The kit's text is translated under <code>lostcoords.ui.*</code> in English, Japanese and Spanish. A locale file of yours overrides any of it, and a locale the kit doesn't ship reads in English.<% end %>
   <% end %>
@@ -54,7 +55,7 @@
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Helpers render native HTML. Use <code>class:</code> for additional utilities, <code>data:</code> and <code>aria:</code> for attributes, and blocks for custom content. Browse the <%= lc_link "button examples", component_path(:button) %> to see variants, sizes, links and Rails forms.<% end %>
   <% end %>
   <%= lc_section title: "5. Tell your agents", id: "agents", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>If coding agents write your views, run the generator. It writes a block into <code>AGENTS.md</code>, and creates the file if there is none. The block tells an agent to read the installed version's docs before using a helper or option, and holds the kit's rules, the checks to keep and an index of every helper's Markdown in the gem. In TypeScript, <code>bunx lc-check --agents</code> writes the same block, and <code>bunx lc-check --agents --check</code> fails while it is stale. Run it again after each upgrade. <code>assert_lc_agents</code> fails until you do (see <%= lc_link "Testing", testing_path(anchor: "agents") %>).<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>If coding agents write your views, run the generator. It writes a block into <code>AGENTS.md</code>, and creates the file if there is none. The block tells an agent to read the installed version's docs before using a helper or option, and holds the kit's rules, the checks to keep and an index of every helper's Markdown in the gem. Run it again after each upgrade. <code>assert_lc_agents</code> fails until you do (see <%= lc_link "Testing", testing_path(anchor: "agents") %>).<% end %>
     <%= render "showcase/source_code", source: "bin/rails g lostcoords_ui:agents", language: :shell, id: "install-agents", label: "AGENTS.md block" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>To own a component outright, eject it. <code>bin/rails g lostcoords_ui:eject lc_badge</code> copies the helper file that holds the component (<code>lib/lostcoords_ui/ejected/badge_helper.rb</code>, with every component in that file: ejecting <code>lc_radio</code> takes <code>lc_checkbox</code> and <code>lc_switch</code> too), the stylesheets that style its classes (<code>app/assets/tailwind/lostcoords_ui/ejected/badge.css</code>) and its Stimulus controllers (<code>app/javascript/controllers/lc_sheet_controller.js</code>, which replaces the kit's by its name). Nothing else needs to change: the kit includes the app's helper file after its own so its <code>lc_badge</code> wins, imports the app's stylesheet where the kit's would go, and the app's controller shadows the kit's. The generator moves the app's stylesheet import from <code>lostcoords_ui.css</code> to <code>lostcoords_ui_components.css</code>, the one file that can swap a stylesheet. The copy declares its own options (a second <code>Badge</code> in <code>Lostcoords::Ui::Ejected</code>), so change them there, and <code>assert_lc_views</code> checks the app against the copy's options, not the kit's. A server that reloads code (development) loads an edited copy on the next request, and one ejected while it runs; production boots with the copies it has. A copy no longer follows the kit: after an upgrade, compare it with the new version's file (<code>bundle info --path lostcoords-ui</code>), or delete the copies to go back.<% end %>
     <%= render "showcase/source_code", source: "bin/rails g lostcoords_ui:eject lc_badge", language: :shell, id: "install-eject", label: "Own a component" %>
@@ -62,34 +63,40 @@
   <% end %>
   <%= lc_stack gap: :section, data: { host_panel: :typescript } do %>
   <%= lc_section title: "TypeScript with htmx", id: "typescript", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>You need <a href="https://github.com/lostcoords/tsf">tsf</a> for the views, Tailwind CSS v4, and a bundler that splits code into chunks (<code>bun build --splitting</code> or esbuild's). htmx must be 4.0.2 or later. The kit is built for <%= Lostcoords::Ui.browser_floor %> and later, as on Rails.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Any TypeScript server that renders JSX to a string works. You need Tailwind CSS v4, htmx 4.0.2 or later, and a bundler that splits code into chunks (<code>bun build --splitting</code> or esbuild's). The kit is built for <%= Lostcoords::Ui.browser_floor %> and later, as on Rails.<% end %>
   <% end %>
-  <%= lc_section title: "1. Install the packages", id: "ts-install", anchor: true do %>
-    <%= render "showcase/source_code", source: DocsInstallation::TS_INSTALL, language: :shell, id: "install-ts-packages", label: "Install the packages" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>@lostcoords/ui</code> is the stylesheet, the behaviour and the icons. <code>@lostcoords/ui/jsx</code> is the components. Both have one version, and it is the gem's.<% end %>
+  <%= lc_section title: "1. Install the package", id: "ts-install", anchor: true do %>
+    <%= render "showcase/source_code", source: DocsInstallation::TS_INSTALL, language: :shell, id: "install-ts-packages", label: "Install the package" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>It is one package, and its version matches the gem's.<% end %>
   <% end %>
   <%= lc_section title: "2. Add the stylesheet", id: "ts-styles", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_STYLESHEET, language: :css, id: "install-ts-styles", label: "Stylesheet" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>That includes the default light and dark theme. Colours and fonts change as in the <%= lc_link "theming guide", theming_path %>.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The import includes the default light and dark theme. Change colours and fonts as the <%= lc_link "theming guide", theming_path %> describes.<% end %>
   <% end %>
-  <%= lc_section title: "3. Load the htmx host", id: "ts-host", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The browser script imports htmx first and the kit's host second. The host starts Stimulus, and loads each controller and behaviour the first time its markup is on the page.<% end %>
+  <%= lc_section title: "3. Connect your server", id: "ts-connect", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Call these once at startup. The kit calls each getter on every render, so it can read the request being rendered. Without them the kit renders English.<% end %>
+    <%= render "showcase/source_code", source: DocsInstallation::TS_CONNECT, language: :tsx, id: "install-ts-connect", label: "Server setup" %>
+  <% end %>
+  <%= lc_section title: "4. Load the htmx host", id: "ts-host", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The browser entry imports htmx first and the kit's host second. The host starts Stimulus, and loads each controller and behaviour the first time its markup is on the page.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_ENTRY, language: :javascript, id: "install-ts-entry", label: "Browser entry" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Build it with code splitting. Without it, one bundle holds the whole kit.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_BUILD, language: :shell, id: "install-ts-build", label: "Build with splitting" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The <%= lc_link "htmx guide", htmx_path %> covers what the host does for each request.<% end %>
   <% end %>
-  <%= lc_section title: "4. Render once in the layout", id: "ts-layout", anchor: true do %>
+  <%= lc_section title: "5. Render once in the layout", id: "ts-layout", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_LAYOUT, language: :tsx, id: "install-ts-layout", label: "Layout" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The region shows toasts, and with <code>requests</code> the failure toast for a request that got no answer. A request that answers 400 or more with nothing swapped shows it too.<% end %>
   <% end %>
-  <%= lc_section title: "5. Use a component", id: "ts-first-component", anchor: true do %>
+  <%= lc_section title: "6. Use a component", id: "ts-first-component", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_FIRST_COMPONENT, language: :tsx, id: "install-ts-first-component", label: "First component" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Options are camelCase props, the content is the children, and the element's own attributes, <code>hx-*</code> included, go on it. A prop the component doesn't have throws, and says which one you meant. Browse the <%= lc_link "button examples", component_path(:button) %> and switch them to TSX.<% end %>
   <% end %>
-  <%= lc_section title: "6. Check your views", id: "ts-check", anchor: true do %>
+  <%= lc_section title: "7. Check your views", id: "ts-check", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_CHECK, language: :shell, id: "install-ts-check", label: "Check the views" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>lc-check</code> reads your <code>.tsx</code> files for the kit's <%= lc_link "rules", testing_path %>, as <code>assert_lc_views</code> reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. <code>checkViews({ root })</code> does the same from a test.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>If coding agents write your views, add the kit's block to <code>AGENTS.md</code>. It holds the rules and the checks to keep. Run the command again after each upgrade. With <code>--check</code> it fails while the block is stale.<% end %>
+    <%= render "showcase/source_code", source: DocsInstallation::TS_AGENTS, language: :shell, id: "install-ts-agents", label: "AGENTS.md block" %>
   <% end %>
   <% end %>
 <% end %>

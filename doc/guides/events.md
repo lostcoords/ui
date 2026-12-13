@@ -1,6 +1,6 @@
 # Events
 
-A component tells the page what happened with a DOM event named `lc-<component>:<what>`. They are the kit's hook for your own code and for htmx: the name, the keys of `event.detail`, whether it bubbles and whether it cancels are public, and each is held to the code by a test.
+A component tells the page what happened with a DOM event named `lc-<component>:<what>`. They are the kit's hook for your own code: the name, the keys of `event.detail`, whether it bubbles and whether it cancels are public, and each is held to the code by a test.
 
 ## Listen to an event
 
@@ -39,19 +39,13 @@ export default class extends Controller {
 }
 ```
 
+TypeScript:
+
 ## htmx
 
+TypeScript only
+
 Put `hx-trigger="lc-combobox:change"` on the form that holds the component. htmx listens for the event as for any other, and sends the form's fields, which hold the new value already.
-
-Rails:
-
-```erb
-<%= lc_form_with model: @filter, "hx-get": cities_path, "hx-trigger": "lc-combobox:change", "hx-target": "#results" do |form| %>
-  <%= form.lc_combobox :city, src: cities_path %>
-<% end %>
-```
-
-TypeScript:
 
 ```tsx
 <form hx-get="/cities" hx-trigger="lc-combobox:change" hx-target="#results">
@@ -61,11 +55,46 @@ TypeScript:
 
 The kit listens for two events of its own on the document, `lc:toast` and `lc:announce`, which a script or an `HX-Trigger` header can send. The [htmx guide](https://ui.lostcoords.com/htmx) shows both.
 
+Rails:
+
+htmx is TypeScript only.
+
 ## Why the value travels in the form
 
 A component with a value (a combobox, a select, an emoji picker, a file drop, an avatar upload, a reorder list) writes it to its field before it dispatches the event, so the form is complete the moment a listener runs. The kit doesn't ask you to read it from `event.detail` and put it into a request.
 
 That keeps pages working under a strict content security policy: nothing needs an inline handler, `eval` or a script that builds a request from the detail. A form's own submit, Turbo, htmx and a Stimulus action that calls `requestSubmit()` all read the fields, and each works with `script-src 'self'` and a nonce. The detail still carries the value and what goes with it, for a listener that wants more, such as the option's `data`.
+
+## When the page changes
+
+Listen to `lc:leave` and `lc:arrive` on the document, not to your host's own events. `detail.target` is the document, or the frame or element that changes, and `detail.kind` says how. A page can send `leave` more than once as it goes, so a leave listener must be safe to repeat. `pagehide` sends `leave` with the kind `unload`, and `pageshow` from the back-forward cache sends `arrive` with `restore`.
+
+Rails:
+
+| Event | Kind | Turbo event |
+| --- | --- | --- |
+| `lc:leave` | `cache` | turbo:before-cache |
+| `lc:leave` | `render` | turbo:before-render |
+| `lc:leave` | `frame` | turbo:before-frame-render |
+| `lc:leave` | `morph` | turbo:before-morph-element, for an element a module watches |
+| `lc:arrive` | `load` | turbo:load |
+| `lc:arrive` | `render` | turbo:render |
+| `lc:arrive` | `morph` | turbo:morph |
+| `lc:arrive` | `frame` | A frame's new content is in, before the paint |
+| `lc:arrive` | `stream` | A stream action has rendered |
+
+TypeScript:
+
+| Event | Kind | htmx event |
+| --- | --- | --- |
+| `lc:leave` | `render` | htmx:before:swap into the body, or htmx:before:history:restore |
+| `lc:leave` | `morph` | A morph swap, for an element a module watches |
+| `lc:arrive` | `load` | htmx:after:swap into the body |
+| `lc:arrive` | `morph` | htmx:after:swap of a morph |
+| `lc:arrive` | `frame` | htmx:after:swap into another target |
+| `lc:arrive` | `stream` | htmx:after:swap of an out-of-band swap |
+
+Back in htmx 4 fetches the page again, so nothing is cached and there is no `cache` kind.
 
 ## Cancelling an event
 

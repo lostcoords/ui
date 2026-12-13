@@ -17,20 +17,20 @@ module DocsMarkdown
   # { "guides/forms.md" => "# Forms…", "components/button.md" => … }
   def self.files
     reference = DocsReference.components.index_by { it[:name] }
-    guides = DocsGuides.published.to_h { [ "guides/#{it.slug}.md", guide(it) ] }
+    guides = DocsGuides::ALL.to_h { [ "guides/#{it.slug}.md", guide(it) ] }
     components = Showcase.sections.to_h { [ "components/#{it.id}.md", component(it, reference) ] }
     guides.merge(components)
   end
 
   # "guides/forms.md", "components/button.md", …: the files, without rendering them.
-  def self.paths = DocsGuides.published.map { "guides/#{it.slug}.md" } + Showcase.sections.map { "components/#{it.id}.md" }
+  def self.paths = DocsGuides::ALL.map { "guides/#{it.slug}.md" } + Showcase.sections.map { "components/#{it.id}.md" }
 
   # One file, rendered alone: the docs app serves each on its own, and rendering all of them per
   # request made the export's build quadratic.
   def self.file(path)
     kind, name = path.delete_suffix(".md").split("/", 2)
     case kind
-    when "guides" then DocsGuides.published.find { it.slug == name }&.then { guide(it) }
+    when "guides" then DocsGuides::ALL.find { it.slug == name }&.then { guide(it) }
     when "components" then Showcase.sections.find { it.id.to_s == name }&.then { component(it) }
     end
   end
@@ -145,7 +145,7 @@ module DocsMarkdown
   def self.index
     lines = [ "# lostcoords-ui", "", "> #{summary}", "" ]
     lines += [ "## Rules", "", *Lostcoords::Ui::Agents.rules, "" ]
-    lines += [ "## Guides", "", *DocsGuides.published.map { "- [#{it.title}](doc/guides/#{it.slug}.md): #{it.summary}" }, "" ]
+    lines += [ "## Guides", "", *DocsGuides::ALL.map { "- [#{it.title}](doc/guides/#{it.slug}.md): #{it.summary}" }, "" ]
     lines += [ "## Components", "", "Each page and its helpers (lc_<page> alone when unnamed); online at #{url("/components/")}<page>.", "",
       *Showcase.sections.map { "- [#{it.title}](doc/components/#{it.id}.md)#{": #{it.components.join(", ")}" unless it.components == [ :"lc_#{it.id}" ]}" }, "" ]
     lines += [ "## More", "", "- [llms-rails.txt](llms-rails.txt) and [llms-typescript.txt](llms-typescript.txt): every page in one file, with one host's code", "- [api.json](api.json): each helper's options, parts and examples", "- [contract.json](contract.json): every name an app may use",
@@ -159,14 +159,14 @@ module DocsMarkdown
   def self.full(host)
     reference = DocsReference.components.index_by { it[:name] }
     [ "# lostcoords-ui (#{HOSTS.fetch(host)})", "", "> #{summary}", "",
-      *DocsGuides.published.map { guide(it, host) }, *Showcase.sections.map { component(it, reference, host) } ].join("\n")
+      *DocsGuides::ALL.map { guide(it, host) }, *Showcase.sections.map { component(it, reference, host) } ].join("\n")
   end
 
   def self.summary
-    "One component kit for Rails with Turbo and for TypeScript with htmx. A Rails view calls lc_* helpers, and a tsf view writes the same " \
-      "components as JSX (<LcButton>, from @lostcoords/ui/jsx). Both write the same semantic HTML and ARIA with their own Stimulus wiring, styled by one " \
-      "Tailwind CSS v4 stylesheet in a cascade layer below your utilities. Rails: Ruby 4.0, Rails 8.1, importmap. TypeScript: tsf, htmx 4.0.2 or later, " \
-      "a bundler with code splitting. Built for #{Lostcoords::Ui.browser_floor} and later. Read the installed version's docs before using an option " \
+    "The component kit LOST COORDS projects use, for Rails with Turbo and for TypeScript with htmx. A Rails view calls lc_* helpers. A TypeScript view " \
+      "writes the same components as JSX (<LcButton>, from @lostcoords/ui/jsx). Both give the same semantic HTML and ARIA, styled by one " \
+      "Tailwind CSS v4 stylesheet in a cascade layer below your utilities. Rails needs Ruby 4.0, Rails 8.1 and importmap. TypeScript needs htmx 4.0.2 or later " \
+      "and a bundler with code splitting. Built for #{Lostcoords::Ui.browser_floor} and later. Read the installed version's docs before using an option " \
       "you haven't seen: a keyword or prop no option takes raises, naming the option to use."
   end
 

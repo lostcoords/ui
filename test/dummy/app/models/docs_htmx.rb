@@ -1,4 +1,4 @@
-# The code on the htmx guide (app/views/home/htmx.html.erb): TSX for tsf, and the script that loads the host.
+# The code on the htmx guide (app/views/home/htmx.html.erb): TSX for any server, and the script that loads the host.
 module DocsHtmx
   ENTRY = <<~TS.strip.freeze
     // app/client.ts
@@ -22,7 +22,7 @@ module DocsHtmx
     import { toastEvent } from "@lostcoords/ui/jsx"
 
     // In a handler: htmx fires lc:toast on the page when the response arrives.
-    ctx.htmx.trigger("lc:toast", toastEvent({ message: "Saved", tone: "success" }))
+    response.headers.set("HX-Trigger", JSON.stringify({ "lc:toast": toastEvent({ message: "Saved", tone: "success" }) }))
   TSX
   TOAST_HEADER_RAW = %(HX-Trigger: {"lc:toast": {"message": "Saved", "tone": "success", "timeout": 4000}}).freeze
   TOAST_OOB = <<~TSX.strip.freeze

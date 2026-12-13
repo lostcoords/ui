@@ -6,12 +6,12 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning for lo
 
 ### Rules
 
-1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components. Render a button with `LcButton`, a link as a button with `LcButtonLinkTo`, a form with `LcFormWith`. For example `<LcButton variant="secondary">Save</LcButton>`.
+1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components. Render a button with `LcButton`, a link as a button with `LcButtonLinkTo`, a form with `LcFormWith`.
 2. **Options and variables give the look.** A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` places the element (width, margin, flex or grid), and spacing uses the kit's named steps (`gap-related`, `p-inset`). State is an attribute, not a class, and focus is the kit's halo. `--lc-*` variables restyle. Don't set properties on `.lc-*` or `data-slot` selectors, and don't reach into a part with an arbitrary variant. When no option fits, ask the kit for one.
 3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders.
 4. **The kit wires its own behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's own page events. Import these from `@lostcoords/ui/helpers/<name>`.
 5. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`).
-6. **Follow the general web rules,** from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
+6. **Follow the web rules.** From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
 7. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.
 8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves.
 
@@ -46,7 +46,7 @@ Taste stays in this app: its palette, radius, the rhythm of its pages and which 
 
 ### Checks
 
-Keep these in your checks (`bin/tsf check` and `bun test`):
+Keep these in your tests (`bun test`):
 
 - `bunx lc-check`: your `.tsx`, scripts and stylesheets (and with `stylesheet` in `lc-check.config.ts`, the built one: motion, and rules that restyle the whole page), and the ids morphing rows need. A finding names its `allow` key in `lc-check.config.ts`; an entry needs a reason; a warning prints and doesn't fail. Holds rules 1 to 8.
 - `assertPage`: a page's budgets, in a browser test (`@lostcoords/ui/check/page_budget.mjs`). Holds rule 7.

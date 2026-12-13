@@ -32,7 +32,7 @@
     <%= lc_heading "From a response header", level: 3, size: :subheading, id: "toast-header", anchor: true %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A server answers with <code>HX-Trigger</code> and htmx fires the event when the response arrives. This is the one to use when a request saved something and swaps nothing else.<% end %>
     <%= render "showcase/source_code", source: DocsHtmx::TOAST_HEADER_RAW, language: :text, id: "htmx-toast-raw", label: "The header" %>
-    <%= render "showcase/source_code", source: DocsHtmx::TOAST_HEADER, language: :tsx, id: "htmx-toast-header", label: "A toast from a tsf handler" %>
+    <%= render "showcase/source_code", source: DocsHtmx::TOAST_HEADER, language: :tsx, id: "htmx-toast-header", label: "A toast from a handler" %>
     <%= lc_heading "Beside the swap", level: 3, size: :subheading, id: "toast-oob", anchor: true %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>toastOob</code> wraps a <code>&lt;LcToast&gt;</code> in an out-of-band swap into the layout's region, so a response can swap its main fragment and toast in one answer. The toast is the server's markup, so its text can carry what a message can't, such as an action button.<% end %>
     <%= render "showcase/source_code", source: DocsHtmx::TOAST_OOB, language: :tsx, id: "htmx-toast-oob", label: "An out-of-band toast" %>
@@ -57,7 +57,7 @@
   <%= lc_section title: "Confirming", id: "confirm", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>hx-confirm</code> asks through the kit's dialog. The dialog takes its description, tone and phrase to type from the same <code>data-turbo-confirm-*</code> attributes as on Rails, and a button with a short label becomes the accept button. A destructive button gets a destructive dialog. An <code>hx-confirm</code> that starts with <code>js:</code> is htmx's own and the kit leaves it alone.<% end %>
     <%= render "showcase/source_code", source: DocsHtmx::CONFIRM, language: :tsx, id: "htmx-confirm", label: "A confirmed delete" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The dialog is <code>lc_confirm_dialog</code>, rendered once in the layout. a TypeScript layout renders <code>&lt;LcConfirmDialog /&gt;</code>.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Render <code>&lt;LcConfirmDialog /&gt;</code> once in the layout.<% end %>
   <% end %>
   <%= lc_section title: "Upload progress", id: "uploads", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A request that carries a file is sent by the kit's own sender, which fetch can't match: it reports progress. The form carries <code>data-lc-uploading</code> until the answer comes, a bar draws along its bottom edge, and a screen reader hears the start, each quarter and the end.<% end %>
@@ -86,7 +86,7 @@
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>bunx lc-check</code> reads the <code>.tsx</code> files of an app and holds them to the rules <code>assert_lc_views</code> holds ERB to: a kit class written by hand, a look class in <code>class</code>, <code>data-controller="lc-*"</code> written by hand, an image without alt, a control without a label and an icon-only <code>&lt;LcIconButton&gt;</code> without <code>label</code>. It prints one line per finding and exits 1 when one fails. A rule an app breaks on purpose goes in <code>lc-check.config.ts</code>, with the reason.<% end %>
     <%= render "showcase/source_code", source: DocsHtmx::CHECK, language: :shell, id: "htmx-check", label: "Run the check" %>
     <%= render "showcase/source_code", source: DocsHtmx::CHECK_CONFIG, language: :tsx, id: "htmx-check-config", label: "Allowing a finding" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>checkViews({ root })</code> does the same from a test, and it needs Bun (<code>oxc-parser</code> comes with the package). The <%= lc_link "Testing guide", testing_path %> covers the Ruby checks.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>checkViews({ root })</code> does the same from a test, and it needs Bun (<code>oxc-parser</code> comes with the package). The <%= lc_link "Checks and testing guide", testing_path %> covers the Ruby checks.<% end %>
   <% end %>
 <% end %>
 <% end %>

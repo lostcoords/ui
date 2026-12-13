@@ -10,7 +10,7 @@ class MarkdownTest < ActionDispatch::IntegrationTest
 
   test "each guide and component page has one file, at its address" do
     files = DocsMarkdown.files
-    assert_equal DocsGuides.published.map { "guides/#{it.slug}.md" }.sort, files.keys.grep(%r{\Aguides/}).sort
+    assert_equal DocsGuides::ALL.map { "guides/#{it.slug}.md" }.sort, files.keys.grep(%r{\Aguides/}).sort
     assert_equal Showcase.sections.map { "components/#{it.id}.md" }.sort, files.keys.grep(%r{\Acomponents/}).sort
     files.each do |path, body|
       assert body.start_with?("# "), "#{path} starts with its title"
@@ -33,7 +33,7 @@ class MarkdownTest < ActionDispatch::IntegrationTest
     get "/llms.txt"
     index = response.body
     assert_operator index.bytesize, :<, 9_500
-    DocsGuides.published.each { assert_includes index, "[#{it.title}](doc/guides/#{it.slug}.md)" }
+    DocsGuides::ALL.each { assert_includes index, "[#{it.title}](doc/guides/#{it.slug}.md)" }
     Showcase.sections.each { assert_includes index, "[#{it.title}](doc/components/#{it.id}.md)" }
     Showcase.sections.each { |section| section.components.each { assert_includes index, it.to_s } unless section.components == [ :"lc_#{section.id}" ] }
     assert_includes index, "llms-rails.txt"
@@ -63,8 +63,8 @@ class MarkdownTest < ActionDispatch::IntegrationTest
     assert_match(/^TypeScript:\n\n```tsx/, button)
 
     events = DocsMarkdown.files.fetch("guides/events.md")
-    assert_match(/^Rails:\n\n```erb/, events)
-    assert_match(/^TypeScript:\n\n```tsx/, events)
+    assert_match(/^Rails:\n\n\| Event \| Kind \| Turbo event/, events)
+    assert_match(/^TypeScript:\n\n\| Event \| Kind \| htmx event/, events)
   end
 
   test "the Turbo guide's JavaScript table lists the modules the contract publishes" do

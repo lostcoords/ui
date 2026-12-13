@@ -1,0 +1,79 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Stimulus beside the kit", "#stimulus" %>
+  <%= toc.link "Dialogs, menus and popovers from your code", "#overlays" %>
+  <%= toc.link "Hotkeys", "#hotkeys" %>
+  <%= toc.link "In view", "#in-view" %>
+  <%= toc.link "When the page changes", "#lifecycle" %>
+  <%= toc.link "The JavaScript API", "#javascript" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "JavaScript", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>Your own scripts beside the kit.<% end %>
+  <% end %>
+
+  <%= lc_section title: "Stimulus beside the kit", id: "stimulus", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit attaches its own controllers: a helper renders the markup that starts its behaviour, and the behaviour loads the first time that markup is on the page. Don't write <code>data-controller="lc-…"</code> by hand or call a kit controller's methods. Open a dialog with <code>data-lc-dialog-open="&lt;id&gt;"</code> on any element, close it with <code>data-lc-dialog-close</code>, and reach a menu or popover through <code>panelFor(element)</code>. The views check flags hand wiring (see the <%= lc_link "Checks and testing guide", testing_path(anchor: "views") %>). For your own controllers:
+    <% end %>
+    <%= lc_description_list do |list| %>
+      <%= list.item "State in attributes" do %>Keep a controller's state in an attribute (<code>data-picked</code>, <code>aria-expanded</code>, <code>hidden</code>), not in a class or a variable: the stylesheet reads it with a variant, the server can render it, and <code>host.keep</code> keeps it through a refresh.<% end %>
+      <%= list.item "Clean up in disconnect" do %>Whatever <code>connect()</code> adds (a listener on the document or window, an observer, a timer, a <code>host.keep</code> or <code>registerDismissable</code> release) <code>disconnect()</code> removes. A morph, a frame and a visit connect and disconnect controllers many times.<% end %>
+      <%= list.item "One listener for many rows" do %>Put one controller on the list and read the row from <code>event.target.closest(…)</code>, rather than a controller on every row: rows a stream adds work at once, and the <%= lc_link "Performance guide", performance_path(anchor: "wiring") %> shows what it saves.<% end %>
+      <%= list.item "A late controller in a dialog" do %>Controllers load lazily, so one inside a dialog the kit opened (a frame's answer with <code>open: true</code>, <code>data-lc-dialog-open</code>) can connect after the dialog opened. Call <code>registerDialog</code> in <code>connect()</code> when <code>dialog.open</code>, and otherwise on <code>lc-dialog:open</code>.<% end %>
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::LATE_DIALOG, language: :javascript, id: "turbo-late-dialog", label: "A controller that connects after its dialog opened" %>
+  <% end %>
+
+  <%= lc_section title: "Dialogs, menus and popovers from your code", id: "overlays", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Everything that opens is in the browser's top layer, so nothing needs a <code>z-index</code>. Dialogs, sheets and picker panels are modal <code>&lt;dialog&gt;</code>s; menus, popovers and tooltips are <code>popover="manual"</code> panels placed beside their trigger, and run from the document (<code>data-lc-menu</code>, <code>data-lc-popover</code>), so a list with a menu on every row costs nothing until one is pressed. One dismiss stack orders them all: Escape, Back and a press outside close the overlay opened last, and only that one. A closed overlay hands focus back to what opened it. While a modal is open the page behind can't scroll (<code>html[data-lc-scroll-lock]</code>). From a controller, <code>openDialog</code>, <code>closeDialog</code> and <code>panelFor</code> reach the kit's overlays, and <code>registerDismissable</code> joins one of your own to the stack (see the table below).
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>trigger: false</code> (<code>trigger={false}</code> in TSX) renders a dialog, menu or popover without its trigger. A dialog opens from any element with <code>data-lc-dialog-open</code>. A menu or popover renders inside a host with <code>data-lc-menu</code> (<code>data-lc-popover</code>), and on Rails <code>lc_menu_trigger_attributes(id)</code> (<code>lc_popover_trigger_attributes</code>) gives any element in it the trigger's wiring, so one panel serves a whole list. The panel opens beside the trigger pressed, and <code>lc-menu:before-open</code> names it as <code>opener</code>, to fill the panel for it.
+    <% end %>
+    <%= render "showcase/source_code", rails: DocsTurbo::OPENERS, typescript: DocsTurbo::OPENERS_TSX, id: "turbo-openers", label: "Openers and one menu for every row" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>lc-dialog:open</code> and <code>:close</code>, <code>lc-menu:open</code>, <code>:close</code> and <code>:choose</code>, and <code>lc-popover:open</code> and <code>:close</code> bubble from the element; <code>lc:modal-change</code> fires on the document when the top modal changes. A sheet dispatches a cancelable <code>lc-sheet:before-close</code> with <code>{ value }</code> before every close.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Hotkeys", id: "hotkeys", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>data-lc-hotkey</code> takes <%= lc_link "@github/hotkey", "https://github.com/github/hotkey" %>'s syntax: a key (<code>"3"</code>), a sequence (<code>"g d"</code>), a combination (<code>"Mod+k"</code>, ⌘ on Apple platforms and Ctrl elsewhere) and alternatives after commas. One listener on the document clicks the element, or focuses it if it is a field, after a cancelable <code>lc-hotkey:fire</code>.
+    <% end %>
+    <%= render "showcase/source_code", rails: DocsTurbo::HOTKEYS, typescript: DocsTurbo::HOTKEYS_TSX, id: "turbo-hotkeys", label: "Hotkeys" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      It skips an element that is hidden, disabled, inert or behind a modal dialog, and keys typed in a field, unless the element has <code>data-lc-hotkey-fields</code>. Each element gets <code>aria-keyshortcuts</code> in the reader's platform's keys; ARIA can't say a sequence, so a sequence gets none. <code>?</code> opens <code>lc_hotkeys_dialog</code> (<code>&lt;LcHotkeysDialog&gt;</code>), which lists the shortcuts a person can use now, grouped by <code>data-lc-hotkey-group</code>; <code>data-lc-dialog-open="lc-hotkeys"</code> opens it too, even before the hotkeys code has loaded: the press waits for it.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "In view", id: "in-view", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit sets <code>data-lc-in-view</code> on any element with <code>data-lc-in-view-watch</code> while it is on screen (<code>data-lc-in-view-threshold</code>, <code>-margin</code>, <code>-once</code>), whether the server rendered it or a script added it, from one shared IntersectionObserver, and dispatches <code>lc-in-view:enter</code> and <code>:leave</code>. <code>lc_reveal</code> (<code>&lt;LcReveal&gt;</code>) is built on it. Use it rather than an observer of your own. The mark is a fact about the screen, so it is the same under reduced motion; add <code>data-lc-in-view-motion</code> to an element whose mark only starts motion (a picture that plays on entering view) and it isn't watched, so it never starts, when the device asks for reduced motion or <code>&lt;html data-motion="reduced"&gt;</code> or <code>"none"</code> is set.
+    <% end %>
+    <%= render "showcase/source_code", rails: DocsTurbo::IN_VIEW, typescript: DocsTurbo::IN_VIEW_TSX, id: "turbo-in-view", label: "Fade in once on screen" %>
+  <% end %>
+
+  <%= lc_section title: "When the page changes", id: "lifecycle", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Set up on <code>lc:arrive</code> and tidy on <code>lc:leave</code>, both on the document. They are the same on both hosts, and carry <code>detail.target</code>. The <%= lc_link "Events guide", events_path(anchor: "lifecycle") %> lists what sends each.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "The JavaScript API", id: "javascript", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The host import is all most apps need: <code>import "lostcoords/ui"</code> on Rails, <code>import "@lostcoords/ui/hosts/htmx"</code> on TypeScript. Your own controllers may also import the modules below. On TypeScript each is <code>@lostcoords/ui/helpers/&lt;name&gt;</code>. They are in the contract (<code>javascript</code> in <%= lc_link "/contract.json", "/contract.json" %>), so a release keeps each until a breaking release removes it. Every other module under <code>lostcoords/ui/helpers</code>, and every other export of these, is the kit's own and may change in any release.
+    <% end %>
+    <%= lc_table label: "JavaScript modules" do %>
+      <thead><tr><th scope="col">Module</th><th scope="col">Exports</th></tr></thead>
+      <tbody>
+        <% DocsTurbo::JAVASCRIPT.each do |name, exports| %>
+          <tr><td class="align-top"><code><%= name %></code></td><td class="align-top text-muted-foreground"><%= exports %></td></tr>
+        <% end %>
+      </tbody>
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

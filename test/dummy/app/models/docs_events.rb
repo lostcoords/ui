@@ -34,17 +34,34 @@ module DocsEvents
     }
   JS
 
-  HTMX = <<~ERB.strip
-    <%= lc_form_with model: @filter, "hx-get": cities_path, "hx-trigger": "lc-combobox:change", "hx-target": "#results" do |form| %>
-      <%= form.lc_combobox :city, src: cities_path %>
-    <% end %>
-  ERB
-
   HTMX_TSX = <<~TSX.strip
     <form hx-get="/cities" hx-trigger="lc-combobox:change" hx-target="#results">
       <LcCombobox id="city" name="city" src="/cities" />
     </form>
   TSX
+
+  # What sends lc:leave and lc:arrive on each host: [event, kind, the host's event].
+  LIFECYCLE = {
+    rails: [
+      [ "lc:leave", "cache", "turbo:before-cache" ],
+      [ "lc:leave", "render", "turbo:before-render" ],
+      [ "lc:leave", "frame", "turbo:before-frame-render" ],
+      [ "lc:leave", "morph", "turbo:before-morph-element, for an element a module watches" ],
+      [ "lc:arrive", "load", "turbo:load" ],
+      [ "lc:arrive", "render", "turbo:render" ],
+      [ "lc:arrive", "morph", "turbo:morph" ],
+      [ "lc:arrive", "frame", "A frame's new content is in, before the paint" ],
+      [ "lc:arrive", "stream", "A stream action has rendered" ]
+    ],
+    typescript: [
+      [ "lc:leave", "render", "htmx:before:swap into the body, or htmx:before:history:restore" ],
+      [ "lc:leave", "morph", "A morph swap, for an element a module watches" ],
+      [ "lc:arrive", "load", "htmx:after:swap into the body" ],
+      [ "lc:arrive", "morph", "htmx:after:swap of a morph" ],
+      [ "lc:arrive", "frame", "htmx:after:swap into another target" ],
+      [ "lc:arrive", "stream", "htmx:after:swap of an out-of-band swap" ]
+    ]
+  }.freeze
 
   LISTEN = <<~JS.strip
     // The kit's events bubble unless the table says no, so one listener on the document hears them all.

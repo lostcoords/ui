@@ -90,25 +90,64 @@ async function loadMarkers(map) {
 
 The kit's lazy frames, infinite scroll and `lc_search` show their own failure, so they raise no toast, and they dispatch the event all the same, for your telemetry: once, when they give up, never for a load that worked on a retry.
 
+Rails:
+
 ## Timeouts
 
-Turbo has none, so the kit sets 40 sA request that hangs (a stalled mobile connection) leaves the form pending, with its button inert, until the browser gives up after minutes. After 40 s the kit cancels it and reports `kind: "timeout"` with Retry, under the same Idempotency-Key as the first attempt. The number sits above the proxy's: kamal-proxy answers at 30 s ([kamal-proxy](https://github.com/basecamp/kamal-proxy)), so a server that is only slow gets its own 504, and the client's timeout is for the request the server never answered. Say it is slow at 10 sAfter 10 s a link, form or frame carries `data-lc-slow`, which the `lc-slow:` variant styles. Ten seconds is the limit for keeping a person's attention ([NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)); Turbo's progress bar covers the seconds before. Raise it where the work is long, and say none for uploads`data-lc-timeout="90s"` on a form, link or frame (or what holds it) sets the limit, and `"none"` removes it. A form that sends a file has none by default, because fetch can't tell a slow upload from a hung answer. Raise the proxy's timeout first when you raise this one, and prefer a background job and a polled frame to a long request.
+Rails only
+
+- **Turbo has none, so the kit sets 40 s**: A request that hangs (a stalled mobile connection) leaves the form pending, with its button inert, until the browser gives up after minutes. After 40 s the kit cancels it and reports `kind: "timeout"` with Retry, under the same Idempotency-Key as the first attempt. The number sits above the proxy's: kamal-proxy answers at 30 s ([kamal-proxy](https://github.com/basecamp/kamal-proxy)), so a server that is only slow gets its own 504, and the client's timeout is for the request the server never answered.
+- **Say it is slow at 10 s**: After 10 s a link, form or frame carries `data-lc-slow`, which the `lc-slow:` variant styles. Ten seconds is the limit for keeping a person's attention ([NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)); Turbo's progress bar covers the seconds before.
+- **Raise it where the work is long, and say none for uploads**: `data-lc-timeout="90s"` on a form, link or frame (or what holds it) sets the limit, and `"none"` removes it. A form that sends a file has none by default, because fetch can't tell a slow upload from a hung answer. Raise the proxy's timeout first when you raise this one, and prefer a background job and a polled frame to a long request.
+
+TypeScript:
+
+Timeouts is Rails only.
+
+Rails:
 
 ## Expired sessions
 
-Include RequestFailures in ApplicationControllerA tab left open overnight sends a form with an expired CSRF token, which Rails answers with a 422 that renders `public/422.html`. Turbo would show that page in place of the form and what was typed is gone. `Lostcoords::Ui::RequestFailures` answers a Turbo request with an empty 422 and `Lc-Failure: session`; the toast says the session expired and offers Reload. Without the concern the kit still recognises a 422, 401 or 403 whose page isn't yours, and keeps the form. Give long forms a draft`lc_form_with draft: true` keeps the values in the tab and puts them back after the reload. The toast says what comes back, and for a form without a draft it says what is lost: copy it first.
+Rails only
+
+- **Include RequestFailures in ApplicationController**: A tab left open overnight sends a form with an expired CSRF token, which Rails answers with a 422 that renders `public/422.html`. Turbo would show that page in place of the form and what was typed is gone. `Lostcoords::Ui::RequestFailures` answers a Turbo request with an empty 422 and `Lc-Failure: session`; the toast says the session expired and offers Reload. Without the concern the kit still recognises a 422, 401 or 403 whose page isn't yours, and keeps the form.
+- **Give long forms a draft**: `lc_form_with draft: true` keeps the values in the tab and puts them back after the reload. The toast says what comes back, and for a form without a draft it says what is lost: copy it first.
+
+TypeScript:
+
+Expired sessions is Rails only.
+
+Rails:
 
 ## Too many requests
 
+Rails only
+
 Rails' `rate_limit` answers a bare 429 and no Retry-After by default ([Rails API](https://api.rubyonrails.org/classes/ActionController/RateLimiting/ClassMethods.html)). `with: :lc_rate_limited` sets Retry-After to the limit's window, answers a frame or a stream request with a bare 429 (which the page reports without losing the form), and a visit with the page you name or `public/429.html`. An app that renders its own page for the form keeps doing so.
 
+TypeScript:
+
+Too many requests is Rails only.
+
+Rails:
+
 ## Offline and Retry
+
+Rails only
 
 While the browser is offline, the region shows a toast that says changes can't be sent, and it goes when the connection comes back. A request that failed meanwhile shows its Retry then, once. Nothing is queued: the person decides whether to send again.
 
 Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back, so Retry sends what failed. `event.detail.retry()` does the same from your own handler. A form or a frame that left the page has nothing to send again: its toast has no Retry and goes when the form does.
 
+TypeScript:
+
+Offline and Retry is Rails only.
+
+Rails:
+
 ## Save once
+
+Rails only
 
 - **Every form write carries a key**: A request with no answer may still have been saved, and Retry (or Save pressed again) sends it again. So each Turbo form submission that isn't a GET sends `Idempotency-Key: "…"`, a random UUID in the draft's quoted string form ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)), and the form's next submission goes under the same key while nothing in it changed and the server hasn't answered below 500. `data-lc-idempotency="false"` sends none.
 - **Keep the answer under the key: saves_once**: `include Lostcoords::Ui::SavesOnce` and `saves_once only: :create`. The first request claims the key and keeps its status, Location and body; the same request again is answered with those and `Idempotent-Replayed: true` ([Stripe](https://docs.stripe.com/api/idempotent_requests)); the same key with another request is a 422; receipts expire after 24 hours, Stripe's floor. A 5xx or an error gives the key back.
@@ -164,7 +203,15 @@ def create
 end
 ```
 
+TypeScript:
+
+Save once is Rails only.
+
+Rails:
+
 ## Streams
+
+Rails only
 
 - **A disconnect is flagged after 3 s**: Action Cable reconnects by itself ([ConnectionMonitor](https://github.com/rails/rails/blob/main/actioncable/app/javascript/action_cable/connection_monitor.js)), but nothing replays what was broadcast while it was down. While a stream source that was connected has been down for 3 s, `<html>` carries `data-lc-stream-disconnected`. The kit shows nothing by default: the offline toast covers the common case.
 - **One refresh when every source is back**: The kit calls `Turbo.session.refresh()` once. A page with `turbo_refreshes_with method: :morph` keeps its scroll and focus ([Turbo](https://turbo.hotwired.dev/handbook/page_refreshes)). A page with an open dialog or a focused field waits for it to end.
@@ -175,7 +222,15 @@ end
       class: "hidden in-data-lc-stream-disconnected:block" %>
 ```
 
+TypeScript:
+
+Streams is Rails only.
+
+Rails:
+
 ## Error pages
+
+Rails only
 
 - **public/*.html, in the app's look, when the page is static**: Copy the stylesheet and the brand into `public/404.html`, `422.html` and `500.html`. They load with no database and no session, which is what a 500 needs. They hold no toast region, so the kit treats an answer that is one of them as not the app's and keeps the form.
 - **exceptions_app with a controller, to use the layout**: Route the exceptions to a controller that renders in the layout ([Rails guides](https://guides.rubyonrails.org/configuring.html#config-exceptions-app)). The page then holds the toast region, so a form that gets it is answered by the app and Turbo shows it. Right for a 404 that links around the app; keep the 500 static.
@@ -196,6 +251,10 @@ class ErrorsController < ApplicationController
   def show = render "errors/#{params[:status]}", status: params[:status].to_i
 end
 ```
+
+TypeScript:
+
+Error pages is Rails only.
 
 ## Telemetry
 

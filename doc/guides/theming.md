@@ -26,7 +26,7 @@ Every element the kit renders carries an `lc-*` class, such as `lc-button lc-but
 <div class="<%= lc_tw("flex gap-related p-inset", @extra) %>">…</div>
 ```
 
-`assert_lc_views` checks each of these in your views (see the [Testing guide](https://ui.lostcoords.com/testing#views)).
+`assert_lc_views` checks each of these in your views (see the [Checks and testing guide](https://ui.lostcoords.com/testing#views)).
 
 ## Change your colors
 

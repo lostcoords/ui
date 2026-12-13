@@ -31,6 +31,16 @@ module DocsTesting
     Invalid size: :xl for lc_button. Expected one of: :sm, :md, :lg
   TEXT
 
+  TS_VIEWS = <<~TS.strip.freeze
+    // test/views.test.ts
+    import { expect, test } from "bun:test"
+    import { checkViews, failures } from "@lostcoords/ui/check"
+
+    test("the views follow the kit's rules", () => {
+      expect(failures(checkViews({ root: "." }))).toEqual([])
+    })
+  TS
+
   CHECKS = <<~RUBY.strip.freeze
     # test/lib/ui_checks_test.rb: contract, views, stylesheet, components, motion and agents
     require "test_helper"

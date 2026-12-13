@@ -1,10 +1,12 @@
 # Requests
 
-Turbo sends your links, forms and frames to the server. `import "lostcoords/ui"` follows each of those requests through listeners on the document. It marks what is waiting, keeps the screen when a request fails, and offers Retry. This guide shows what to render, and what to decide for each action.
+The kit marks what is waiting and keeps the screen when a request fails. This guide shows what to render, and what to decide for each action.
 
 ## Set up
 
-Render the toast region once in the layout with `requests: true`. The id lets a Turbo Stream add a toast to it.
+Render the toast region once in the layout with `requests` on. Failures show in it.
+
+Rails:
 
 ```erb
 <%# app/views/layouts/application.html.erb, before </body> %>
@@ -12,11 +14,21 @@ Render the toast region once in the layout with `requests: true`. The id lets a 
 <%= lc_confirm_dialog %>
 ```
 
-Without `requests: true`, the kit still marks pending requests, and Turbo handles failures as it does without the kit.
+TypeScript:
+
+```tsx
+{/* app/layout.tsx, before </body> */}
+<LcToastRegion id="lc-toasts" requests />
+<LcConfirmDialog />
+```
+
+Without `requests`, the kit still marks pending requests.
 
 ## While a request runs
 
-The link, form or Turbo frame whose request is in flight has `data-lc-pending`. Style it with the `lc-pending:` variant, or an element inside it with `in-lc-pending:`. Turbo also marks forms and frames `aria-busy`, but it marks no link.
+The element whose request is in flight has `data-lc-pending`. Style it with the `lc-pending:` variant, or an element inside it with `in-lc-pending:`.
+
+Rails:
 
 ```erb
 <%= link_to "Next week", schedule_path(week: @week.next), class: "lc-pending:opacity-60" %>
@@ -28,21 +40,49 @@ The link, form or Turbo frame whose request is in flight has `data-lc-pending`. 
 <% end %>
 ```
 
-Turbo disables the button that sent a form, and a disabled button loses the keyboard focus. The kit keeps that button enabled and `aria-disabled` instead, so focus stays on it and a second press does nothing. A prefetch on hover marks nothing.
+TypeScript:
+
+```tsx
+<LcButton hx-post="/deck/keep" hx-target="#deck">Keep</LcButton>
+<form hx-post="/projects" hx-target="#list">
+  <LcInput name="name" />
+  <LcButton type="submit">Create project</LcButton>
+</form>
+```
+
+Rails:
+
+Turbo marks forms and frames `aria-busy`, but no link. It disables the button that sent a form, and a disabled button loses the keyboard focus. The kit keeps that button enabled and `aria-disabled` instead, so focus stays on it and a second press does nothing. A prefetch on hover marks nothing.
+
+TypeScript:
+
+A button keeps its look and shows a spinner over its content, and a second press sends nothing.
 
 ## When a request fails
 
-A request that fails (a 5xx, no answer, a timeout, an expired session) leaves the screen as it was and shows one toast with Retry. What each status should answer, Retry, offline, timeouts and Save once are in the [Errors guide](https://ui.lostcoords.com/errors).
+A request that fails (a 5xx, no answer, a timeout, an expired session) leaves the screen as it was and shows one toast.
+
+Rails:
+
+The toast has Retry. What each status should answer, Retry, offline, timeouts and Save once are in the [Errors guide](https://ui.lostcoords.com/errors).
+
+TypeScript:
+
+The host doesn't retry. The [Errors guide](https://ui.lostcoords.com/errors) has what a server should answer for each status.
 
 ## Update at once, or wait
 
-`lc_form_with optimistic:` changes the page as the form submits and puts it back if the request fails (see the [Forms guide](https://ui.lostcoords.com/forms#optimistic)). Choose it for each action:
+Choose for each action. On Rails, `lc_form_with optimistic:` changes the page as the form submits and puts it back if the request fails (see the [Forms guide](https://ui.lostcoords.com/forms#optimistic)). It has no TypeScript spelling.
 
 - **At once**: A small change that the server almost never refuses and that the person can see undone: a star, archive, a switch, done on a task. Going back is clear, and the toast says the change wasn't saved.
 - **Wait**: Anything the server checks: a form with validations, a payment, a change other people see at once, or a create whose new record the next screen needs. Show it pending, then render the answer.
 - **Undo**: A delete or another change that is hard to reverse by hand: do it, then offer Undo. The person doesn't have to confirm first.
 
+Rails:
+
 ## Undo
+
+Rails only
 
 `lc_toast undo:` adds an Undo button that posts to a path through Turbo (`undo_method:` picks another verb, and `undo_params:` what it sends, such as `{ ids: [3, 4] }` for a bulk action). The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
 
@@ -81,9 +121,15 @@ class Expenses::RestorationsController < ApplicationController
 end
 ```
 
+TypeScript:
+
+Undo is Rails only.
+
 ## Tell screen readers
 
-A stream that adds a row changes the page without a word to a screen reader. `turbo_stream.lc_announce` has it read out, and shows nothing. `politeness: :assertive` interrupts what is being read, so keep it for what can't wait. The same message twice is read twice.
+A change that swaps quietly gives a screen reader no word. `assertive` interrupts what is being read, so keep it for what can't wait. The same message twice is read twice.
+
+Rails:
 
 ```erb
 <%# app/views/expenses/create.turbo_stream.erb %>
@@ -91,10 +137,31 @@ A stream that adds a row changes the page without a word to a screen reader. `tu
 <%= turbo_stream.lc_announce "Expense added." %>
 ```
 
+TypeScript:
+
+```text
+HX-Trigger: {"lc:announce": {"message": "3 results"}}
+```
+
+Rails:
+
+`turbo_stream.lc_announce` reads it out and shows nothing. `politeness: :assertive` interrupts.
+
 From your own script, `announce` writes to the same live region.
+
+Rails:
 
 ```javascript
 import { announce } from "lostcoords/ui/helpers/announce"
+
+announce("Copied to the clipboard.")
+announce("Your session ends in one minute.", "assertive")
+```
+
+TypeScript:
+
+```javascript
+import { announce } from "@lostcoords/ui/helpers/announce"
 
 announce("Copied to the clipboard.")
 announce("Your session ends in one minute.", "assertive")

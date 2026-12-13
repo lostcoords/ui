@@ -14,6 +14,7 @@ class KitChecksTest < ActiveSupport::TestCase
   # Scoped to this test: the guides' tests run the contract check over other roots, which the entries would be stale for.
   ALLOW = {
     "contract:lc-own-thing" => "the testing guide's example of an app's own name that shares the kit's prefix",
+    "views:app/models/docs_events.rb:page_event" => "the Events guide names Turbo's events to say which one sends each lc:leave and lc:arrive: it documents them and listens to none",
     "views:app/views/fixtures/*:hand_rolled_stack" => "the browser specs' fixture pages: each wrapper carries the data attributes and page padding a spec drives",
     "views:app/views/fixtures/*:spacing_step" => "the browser specs' fixture pages place their wrappers with the numbers the specs measure",
     "views:app/views/stress/*:spacing_step" => "the stress page's wrapper is scaffolding for the rows it measures",

@@ -54,7 +54,7 @@ HX-Trigger: {"lc:toast": {"message": "Saved", "tone": "success", "timeout": 4000
 import { toastEvent } from "@lostcoords/ui/jsx"
 
 // In a handler: htmx fires lc:toast on the page when the response arrives.
-ctx.htmx.trigger("lc:toast", toastEvent({ message: "Saved", tone: "success" }))
+response.headers.set("HX-Trigger", JSON.stringify({ "lc:toast": toastEvent({ message: "Saved", tone: "success" }) }))
 ```
 
 ### Beside the swap
@@ -135,7 +135,7 @@ The host doesn't retry. Retry, the idempotency key and save once are Turbo's on 
 </LcButton>
 ```
 
-The dialog is `lc_confirm_dialog`, rendered once in the layout. a TypeScript layout renders `<LcConfirmDialog />`.
+Render `<LcConfirmDialog />` once in the layout.
 
 ## Upload progress
 
@@ -199,6 +199,6 @@ export default {
 }
 ```
 
-`checkViews({ root })` does the same from a test, and it needs Bun (`oxc-parser` comes with the package). The [Testing guide](https://ui.lostcoords.com/testing) covers the Ruby checks.
+`checkViews({ root })` does the same from a test, and it needs Bun (`oxc-parser` comes with the package). The [Checks and testing guide](https://ui.lostcoords.com/testing) covers the Ruby checks.
 
 Online: https://ui.lostcoords.com/htmx

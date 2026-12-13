@@ -21,7 +21,7 @@
     <%= lc_text size: :small, tone: :muted do %>
       These versions came out between February and July 2024. On an iPhone or an iPad almost every browser uses Safari's engine, so there the version of iOS is the one that counts. Safari on iOS before 18.3 doesn't close a popover on a tap outside it. The kit doesn't rely on that: its menus, popovers, tooltips and combobox lists are manual popovers, and the kit closes them itself when a press starts outside them.
     <% end %>
-    <%= lc_text size: :small, tone: :muted do %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :rails } do %>
       An app can turn away older browsers with the same list: <code>allow_browser versions: Lostcoords::Ui::BROWSERS</code> in its <code>ApplicationController</code>. The <%= lc_link "installation guide", installation_path(anchor: "rails") %> says what Rails' <code>:modern</code> lets through.
     <% end %>
   <% end %>

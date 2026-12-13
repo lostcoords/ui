@@ -1,10 +1,16 @@
 # Forms
 
-`lc_form_with` is `form_with` with the kit's form builder. Its options turn on behaviours that the kit runs from `import "lostcoords/ui"`, with no controller of yours. This guide shows the view and the controller code each one needs. Most of them talk to your server, and these docs are static pages: the live examples on the component pages can't save, and say so.
+A kit form renders the kit's controls with their labels, hints and errors. Its options turn on behaviours that the kit runs with no controller of yours. This guide shows the code each one needs, and most of it is Rails: on TypeScript, each component's page has the same markup as TSX. Most behaviours talk to your server, and these docs are static pages: the live examples on the component pages can't save, and say so.
 
 ## The form builder
 
-`form.text_field`, `form.select`, `form.check_box` and the rest render kit controls, with the model's name, value and errors. `form.field` adds the label, hint and the attribute's errors around one (`as:` picks the control), and `form.submit` takes `variant:`.
+On Rails, `lc_form_with` is `form_with` with the kit's builder. `form.text_field`, `form.select`, `form.check_box` and the rest render kit controls, with the model's name, value and errors. `form.field` adds the label, hint and the attribute's errors around one (`as:` picks the control), and `form.submit` takes `variant:`.
+
+TypeScript:
+
+On TypeScript, `<LcFormWith>` takes `url`, `method` and the `authenticityToken` of your request. `<LcField>` adds the label, hint and errors around a control, which you name and fill yourself.
+
+Rails:
 
 ```erb
 <%= lc_form_with model: @project do |form| %>
@@ -13,6 +19,18 @@
   <%= form.field :currency, as: :select, choices: Currency.codes %>
   <%= form.submit variant: :primary %>
 <% end %>
+```
+
+TypeScript:
+
+```tsx
+<LcFormWith url="/projects" authenticityToken={token}>
+  <LcErrorSummary errors={[["Name can't be blank", "name"]]} />
+  <LcField id="name" label="Name" hint="Shown to everyone in the group" error={errors.name}>
+    {(control) => <LcInput name="project[name]" value={project.name} {...control} />}
+  </LcField>
+  <LcButton type="submit" variant="primary">Save</LcButton>
+</LcFormWith>
 ```
 
 - **Errors**: A field's error is linked to its control with `aria-describedby` and starts with a hidden "Error: ". It is not a live region: `form.error_summary` is the one alert (below).
@@ -73,11 +91,15 @@ Live validation is Rails only.
 
 ## The error summary
 
-`form.error_summary` lists the model's errors, each linked to its field, at the top of the form. Render it first. After a failed submit it is focused, so a screen reader reads it once. It is the form's only alert: each field's own error is linked to its control with `aria-describedby` and is not a live region.
+`form.error_summary` (`<LcErrorSummary>`) lists the model's errors, each linked to its field, at the top of the form. Render it first. After a failed submit it is focused, so a screen reader reads it once. It is the form's only alert: each field's own error is linked to its control with `aria-describedby` and is not a live region.
 
 With live validation, the summary drops each error that the next answer no longer lists, and goes when none is left. A new error shows at its field, not in the summary. While a request only validates, the summary lists only the touched fields' errors and those on `:base`. For errors outside a model, `lc_error_summary [["Name can't be blank", "project_name"]]` takes each message and the id of the control it links to.
 
+Rails:
+
 ## Unsaved changes and drafts
+
+Rails only
 
 `warn_unsaved: true` asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and `lc_confirm_dialog` asks before a Turbo visit, Back and Forward among them, so render that once in the layout. A string is your own question. `draft: true` keeps the changed values in the tab's `sessionStorage` and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
 
@@ -100,7 +122,15 @@ The controller needs nothing new. Redirect after a save: when Turbo reports the 
 - **Refreshes**: On a page that morphs, a `turbo_stream.refresh` keeps the form, so it doesn't ask; a link to the same page still does.
 - **Known limits**: A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace.
 
+TypeScript:
+
+Unsaved changes and drafts is Rails only.
+
+Rails:
+
 ## Saving as it changes
+
+Rails only
 
 `auto_submit: true` submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (`auto_submit: 500` waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the [Errors guide](https://ui.lostcoords.com/errors#failures)) and the form carries `data-lc-pending` while it saves, which the `in-lc-pending:` variant can show.
 
@@ -143,7 +173,15 @@ A POST, PATCH or DELETE form sends one request at a time: a change made while on
 <% end %>
 ```
 
+TypeScript:
+
+Saving as it changes is Rails only.
+
+Rails:
+
 ## Optimistic updates
+
+Rails only
 
 `optimistic:` sets attributes as the form submits, before the server answers. It takes `{ selector => { attribute => value } }`. `:scope` is the form, `":scope button"` is inside it, any other selector searches the page, and `nil` removes the attribute. A checkbox, radio or select the person changed already shows the change.
 
@@ -169,6 +207,10 @@ end
 ```
 
 If the request fails (a 4xx or 5xx, or no answer), each attribute goes back to its old value, and so does each checkbox, radio, select, text, number or range field still as it was sent, to what the server last confirmed. A textarea and a password field keep what was typed. After a 5xx or no answer, Retry shows the change again and sends it. The form dispatches `lc-optimistic:reverted`, and unless you cancel it, the toast region says the change wasn't saved. When to update at once and when to wait is in the [Requests guide](https://ui.lostcoords.com/requests#at-once-or-wait).
+
+TypeScript:
+
+Optimistic updates is Rails only.
 
 ## A form in steps
 
@@ -269,7 +311,11 @@ end
 def user_params = params.expect(user: [ :name, :avatar, :remove_avatar ])
 ```
 
+Rails:
+
 ## How they combine
+
+Rails only
 
 Each option is a data attribute on the form, and each behaviour listens on the document, so one form can have several.
 
@@ -293,5 +339,9 @@ Each option is a data attribute on the form, and each behaviour listens on the d
 - **Autosubmit with validation**: Leave `validate:` off a form that saves itself. Each save already answers with the errors, through the 422 you render.
 - **Steps with validation**: Next checks the step in the browser; live validation checks each field on the server as the person leaves it. A failed submit opens on the first invalid step.
 - **Files**: Validation and drafts leave file fields out. A file goes only with the real submit.
+
+TypeScript:
+
+How they combine is Rails only.
 
 Online: https://ui.lostcoords.com/forms

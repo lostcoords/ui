@@ -1,0 +1,40 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Add the block", "#block" %>
+  <%= toc.link "What the block holds", "#holds" %>
+  <%= toc.link "Docs for agents", "#docs" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Agents", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>The kit puts its rules in your <code>AGENTS.md</code>, so an agent that writes your views follows them.<% end %>
+  <% end %>
+
+  <%= lc_section title: "Add the block", id: "block", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>One command writes the kit's block into <code>AGENTS.md</code>, and creates the file if there is none. It replaces only the block.<% end %>
+    <%= render "showcase/source_code", rails: { source: "bin/rails g lostcoords_ui:agents", language: :shell }, typescript: { source: "bunx lc-check --agents", language: :shell }, id: "agents-block", label: "Write the block" %>
+    <%= lc_text size: :small, tone: :muted do %>The block carries the version it was written for. Run the command again after each upgrade, and keep a check in your tests that fails while the block is from another version.<% end %>
+    <%= render "showcase/source_code", rails: { source: DocsTesting::AGENTS, language: :ruby }, typescript: { source: "bunx lc-check --agents --check", language: :shell }, id: "agents-check", label: "Check the block" %>
+  <% end %>
+
+  <%= lc_section title: "What the block holds", id: "holds", anchor: true do %>
+    <ul class="list-disc ps-inset text-small text-muted-foreground">
+      <li>The kit's <%= lc_link "rules", "/rules" %>, one line each.</li>
+      <li>How to call a component, and the <%= lc_link "option vocabulary", theming_path %>.</li>
+      <li>The rules for your own scripts, and for the page's lifecycle.</li>
+      <li>The checks to keep in your tests.</li>
+      <li>An index of every component's Markdown.</li>
+    </ul>
+    <%= lc_text size: :small, tone: :muted do %>It also tells an agent to read the installed version's docs before it uses a component or an option new to your app.<% end %>
+  <% end %>
+
+  <%= lc_section title: "Docs for agents", id: "docs", anchor: true do %>
+    <ul class="list-disc ps-inset text-small text-muted-foreground">
+      <li><%= lc_link "llms.txt", "/llms.txt" %> is the index of every page.</li>
+      <li><%= lc_link "llms-rails.txt", "/llms-rails.txt" %> and <%= lc_link "llms-typescript.txt", "/llms-typescript.txt" %> hold every page in one file, with one host's code.</li>
+      <li><%= lc_link "api.json", "/api.json" %> lists each component's options and parts, and <%= lc_link "contract.json", contract_path(format: :json) %> every name an app may use.</li>
+      <li>Each component and guide has a Markdown file, such as <code>/doc/components/button.md</code> and <code>/doc/guides/events.md</code>.</li>
+    </ul>
+  <% end %>
+<% end %>
+<% end %>

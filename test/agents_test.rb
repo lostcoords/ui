@@ -102,7 +102,7 @@ class AgentsTest < Rails::Generators::TestCase
     index = AGENTS.block[/^### Docs index\n(.*)/m, 1]
     listed = index.scan(/^\|(\w+)(?::(lc_[\w,]+))?$/).to_h { |file, helpers| [ file.to_sym, helpers ? helpers.split(",").map(&:to_sym) : [ :"lc_#{file}" ] ] }
     assert_equal Showcase.sections.to_h { [ it.id, it.components ] }, listed
-    assert_equal DocsGuides.published.map { "#{it.slug}.md" }.sort, index[/^\|guides:\{(.*)\}$/, 1].split(",").sort
+    assert_equal DocsGuides::ALL.map { "#{it.slug}.md" }.sort, index[/^\|guides:\{(.*)\}$/, 1].split(",").sort
   end
 
   test "assert_lc_agents fails without the block or with another version's, naming the generator" do

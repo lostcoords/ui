@@ -73,7 +73,7 @@ lazyLoadControllersFrom("controllers", application)
 
 `import "lostcoords/ui"` is a small core (about 13 KB gzipped): it makes `aria-disabled` controls ignore a click, follows Turbo's requests (see [Requests](https://ui.lostcoords.com/requests)), routes `data-turbo-confirm` through `lc_confirm_dialog`, copies from every `lc_copy_button`, marks Apple platforms for `lc_kbd`, and skips Turbo's writes of an unchanged `<html lang>` and `dir`. Every other behaviour (tooltips, menus, dialogs, live validation, unsaved changes, polling, the theme, hotkeys and more) loads the first time its markup is on the page, from the first load or a Turbo visit, frame or stream. A press on that markup while its module is on the way is held and sent once it has started.
 
-Render these once in the layout. `lc_hotkeys_dialog` lists the page's shortcuts when a person presses `?` (see [Hotkeys](https://ui.lostcoords.com/turbo#hotkeys)).
+Render these once in the layout. `lc_hotkeys_dialog` lists the page's shortcuts when a person presses `?` (see [Hotkeys](https://ui.lostcoords.com/javascript#hotkeys)).
 
 ```erb
 <%# app/views/layouts/application.html.erb, before </body> %>
@@ -94,7 +94,7 @@ Helpers render native HTML. Use `class:` for additional utilities, `data:` and `
 
 ## 5. Tell your agents
 
-If coding agents write your views, run the generator. It writes a block into `AGENTS.md`, and creates the file if there is none. The block tells an agent to read the installed version's docs before using a helper or option, and holds the kit's rules, the checks to keep and an index of every helper's Markdown in the gem. In TypeScript, `bunx lc-check --agents` writes the same block, and `bunx lc-check --agents --check` fails while it is stale. Run it again after each upgrade. `assert_lc_agents` fails until you do (see [Testing](https://ui.lostcoords.com/testing#agents)).
+If coding agents write your views, run the generator. It writes a block into `AGENTS.md`, and creates the file if there is none. The block tells an agent to read the installed version's docs before using a helper or option, and holds the kit's rules, the checks to keep and an index of every helper's Markdown in the gem. Run it again after each upgrade. `assert_lc_agents` fails until you do (see [Testing](https://ui.lostcoords.com/testing#agents)).
 
 ```shell
 bin/rails g lostcoords_ui:agents
@@ -110,15 +110,15 @@ TypeScript:
 
 ## TypeScript with htmx
 
-You need [tsf](https://github.com/lostcoords/tsf) for the views, Tailwind CSS v4, and a bundler that splits code into chunks (`bun build --splitting` or esbuild's). htmx must be 4.0.2 or later. The kit is built for Safari 17.5, Chrome 122, Firefox 130 and later, as on Rails.
+Any TypeScript server that renders JSX to a string works. You need Tailwind CSS v4, htmx 4.0.2 or later, and a bundler that splits code into chunks (`bun build --splitting` or esbuild's). The kit is built for Safari 17.5, Chrome 122, Firefox 130 and later, as on Rails.
 
-## 1. Install the packages
+## 1. Install the package
 
 ```shell
 bun add @lostcoords/ui htmx.org
 ```
 
-`@lostcoords/ui` is the stylesheet, the behaviour and the icons. `@lostcoords/ui/jsx` is the components. Both have one version, and it is the gem's.
+It is one package, and its version matches the gem's.
 
 ## 2. Add the stylesheet
 
@@ -127,11 +127,22 @@ bun add @lostcoords/ui htmx.org
 @import "@lostcoords/ui/css";
 ```
 
-That includes the default light and dark theme. Colours and fonts change as in the [theming guide](https://ui.lostcoords.com/theming).
+The import includes the default light and dark theme. Change colours and fonts as the [theming guide](https://ui.lostcoords.com/theming) describes.
 
-## 3. Load the htmx host
+## 3. Connect your server
 
-The browser script imports htmx first and the kit's host second. The host starts Stimulus, and loads each controller and behaviour the first time its markup is on the page.
+Call these once at startup. The kit calls each getter on every render, so it can read the request being rendered. Without them the kit renders English.
+
+```tsx
+import { connectHost, connectLocale } from "@lostcoords/ui/jsx"
+
+connectLocale(() => request.locale)
+connectHost(() => ({ path: request.path, query: request.query, catalogPath: "/emoji/catalog.json" }))
+```
+
+## 4. Load the htmx host
+
+The browser entry imports htmx first and the kit's host second. The host starts Stimulus, and loads each controller and behaviour the first time its markup is on the page.
 
 ```javascript
 // app/client.ts
@@ -147,7 +158,7 @@ bun build app/client.ts --splitting --outdir public/assets
 
 The [htmx guide](https://ui.lostcoords.com/htmx) covers what the host does for each request.
 
-## 4. Render once in the layout
+## 5. Render once in the layout
 
 ```tsx
 // app/layout.tsx
@@ -162,7 +173,7 @@ import { LcToastRegion } from "@lostcoords/ui/jsx"
 
 The region shows toasts, and with `requests` the failure toast for a request that got no answer. A request that answers 400 or more with nothing swapped shows it too.
 
-## 5. Use a component
+## 6. Use a component
 
 ```tsx
 <LcButton icon="plus" hx-post="/projects">Create project</LcButton>
@@ -170,12 +181,18 @@ The region shows toasts, and with `requests` the failure toast for a request tha
 
 Options are camelCase props, the content is the children, and the element's own attributes, `hx-*` included, go on it. A prop the component doesn't have throws, and says which one you meant. Browse the [button examples](https://ui.lostcoords.com/components/button) and switch them to TSX.
 
-## 6. Check your views
+## 7. Check your views
 
 ```shell
 bunx lc-check
 ```
 
 `lc-check` reads your `.tsx` files for the kit's [rules](https://ui.lostcoords.com/testing), as `assert_lc_views` reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. `checkViews({ root })` does the same from a test.
+
+If coding agents write your views, add the kit's block to `AGENTS.md`. It holds the rules and the checks to keep. Run the command again after each upgrade. With `--check` it fails while the block is stale.
+
+```shell
+bunx lc-check --agents
+```
 
 Online: https://ui.lostcoords.com/installation

@@ -27,7 +27,10 @@ module Showcase
     def tsx(id: "my-component")
       result = DocsTsx.from(source.gsub("EXAMPLE_ID", id))
       gap = DocsTsx::DIVERGENT[specimen.to_s]
-      gap && result.available? ? DocsTsx::Result.new(nil, gap) : result
+      return DocsTsx::Result.new(nil, gap) if gap && result.available?
+
+      turbo = DocsTsx.turbo_only(source) unless result.available?
+      turbo ? DocsTsx::Result.new(nil, turbo) : result
     end
     def note
       case specimen

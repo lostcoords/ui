@@ -3,7 +3,7 @@
   <%= toc.link "While a request runs", "#pending" %>
   <%= toc.link "When a request fails", "#failures" %>
   <%= toc.link "Update at once, or wait", "#at-once-or-wait" %>
-  <%= toc.link "Undo", "#undo" %>
+  <%= toc.link "Undo", "#undo", data: { host_panel: :rails } %>
   <%= toc.link "Tell screen readers", "#announce" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -11,39 +11,48 @@
   <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Requests", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      Turbo sends your links, forms and frames to the server. <code>import "lostcoords/ui"</code> follows each of those requests through listeners on the document. It marks what is waiting, keeps the screen when a request fails, and offers Retry. This guide shows what to render, and what to decide for each action.
+      The kit marks what is waiting and keeps the screen when a request fails. This guide shows what to render, and what to decide for each action.
     <% end %>
   <% end %>
 
   <%= lc_section title: "Set up", id: "setup", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Render the toast region once in the layout with <code>requests: true</code>. The id lets a Turbo Stream add a toast to it.
+      Render the toast region once in the layout with <code>requests</code> on. Failures show in it.
     <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::LAYOUT, id: "requests-layout", label: "The layout" %>
+    <%= render "showcase/source_code", rails: DocsRequests::LAYOUT, typescript: DocsRequests::LAYOUT_TSX, id: "requests-layout", label: "The layout" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Without <code>requests: true</code>, the kit still marks pending requests, and Turbo handles failures as it does without the kit.
+      Without <code>requests</code>, the kit still marks pending requests.
     <% end %>
   <% end %>
 
   <%= lc_section title: "While a request runs", id: "pending", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      The link, form or Turbo frame whose request is in flight has <code>data-lc-pending</code>. Style it with the <code>lc-pending:</code> variant, or an element inside it with <code>in-lc-pending:</code>. Turbo also marks forms and frames <code>aria-busy</code>, but it marks no link.
+      The element whose request is in flight has <code>data-lc-pending</code>. Style it with the <code>lc-pending:</code> variant, or an element inside it with <code>in-lc-pending:</code>.
     <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::PENDING, id: "requests-pending", label: "Pending styles" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      Turbo disables the button that sent a form, and a disabled button loses the keyboard focus. The kit keeps that button enabled and <code>aria-disabled</code> instead, so focus stays on it and a second press does nothing. A prefetch on hover marks nothing.
+    <%= render "showcase/source_code", rails: DocsRequests::PENDING, typescript: DocsHtmx::PENDING, id: "requests-pending", label: "Pending styles" %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :rails } do %>
+      Turbo marks forms and frames <code>aria-busy</code>, but no link. It disables the button that sent a form, and a disabled button loses the keyboard focus. The kit keeps that button enabled and <code>aria-disabled</code> instead, so focus stays on it and a second press does nothing. A prefetch on hover marks nothing.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
+      A button keeps its look and shows a spinner over its content, and a second press sends nothing.
     <% end %>
   <% end %>
 
   <%= lc_section title: "When a request fails", id: "failures", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      A request that fails (a 5xx, no answer, a timeout, an expired session) leaves the screen as it was and shows one toast with Retry. What each status should answer, Retry, offline, timeouts and Save once are in the <%= lc_link "Errors guide", errors_path %>.
+      A request that fails (a 5xx, no answer, a timeout, an expired session) leaves the screen as it was and shows one toast.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :rails } do %>
+      The toast has Retry. What each status should answer, Retry, offline, timeouts and Save once are in the <%= lc_link "Errors guide", errors_path %>.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
+      The host doesn't retry. The <%= lc_link "Errors guide", errors_path %> has what a server should answer for each status.
     <% end %>
   <% end %>
 
   <%= lc_section title: "Update at once, or wait", id: "at-once-or-wait", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>lc_form_with optimistic:</code> changes the page as the form submits and puts it back if the request fails (see the <%= lc_link "Forms guide", forms_path(anchor: "optimistic") %>). Choose it for each action:
+      Choose for each action. On Rails, <code>lc_form_with optimistic:</code> changes the page as the form submits and puts it back if the request fails (see the <%= lc_link "Forms guide", forms_path(anchor: "optimistic") %>). It has no TypeScript spelling.
     <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "At once" do %>A small change that the server almost never refuses and that the person can see undone: a star, archive, a switch, done on a task. Going back is clear, and the toast says the change wasn't saved.<% end %>
@@ -52,7 +61,7 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Undo", id: "undo", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Undo", id: "undo" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>lc_toast undo:</code> adds an Undo button that posts to a path through Turbo (<code>undo_method:</code> picks another verb, and <code>undo_params:</code> what it sends, such as <code>{ ids: [3, 4] }</code> for a bulk action). The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
     <% end %>
@@ -65,13 +74,16 @@
 
   <%= lc_section title: "Tell screen readers", id: "announce", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      A stream that adds a row changes the page without a word to a screen reader. <code>turbo_stream.lc_announce</code> has it read out, and shows nothing. <code>politeness: :assertive</code> interrupts what is being read, so keep it for what can't wait. The same message twice is read twice.
+      A change that swaps quietly gives a screen reader no word. <code>assertive</code> interrupts what is being read, so keep it for what can't wait. The same message twice is read twice.
     <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::ANNOUNCE, id: "requests-announce", label: "A stream that announces" %>
+    <%= render "showcase/source_code", rails: DocsRequests::ANNOUNCE, typescript: { source: DocsHtmx::ANNOUNCE_HEADER, language: :text, label: "A response header" }, id: "requests-announce", label: "Announcing a change" %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :rails } do %>
+      <code>turbo_stream.lc_announce</code> reads it out and shows nothing. <code>politeness: :assertive</code> interrupts.
+    <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       From your own script, <code>announce</code> writes to the same live region.
     <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::ANNOUNCE_JS, language: :javascript, id: "requests-announce-js", label: "From a script" %>
+    <%= render "showcase/source_code", rails: { source: DocsRequests::ANNOUNCE_JS, language: :javascript }, typescript: { source: DocsRequests::ANNOUNCE_JS_TS, language: :javascript }, id: "requests-announce-js", label: "From a script" %>
   <% end %>
 <% end %>
 <% end %>

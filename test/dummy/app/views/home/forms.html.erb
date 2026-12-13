@@ -2,29 +2,32 @@
   <%= toc.link "The form builder", "#builder" %>
   <%= toc.link "Live validation", "#validation" %>
   <%= toc.link "The error summary", "#error-summary" %>
-  <%= toc.link "Unsaved changes and drafts", "#unsaved" %>
-  <%= toc.link "Saving as it changes", "#auto-submit" %>
-  <%= toc.link "Optimistic updates", "#optimistic" %>
+  <%= toc.link "Unsaved changes and drafts", "#unsaved", data: { host_panel: :rails } %>
+  <%= toc.link "Saving as it changes", "#auto-submit", data: { host_panel: :rails } %>
+  <%= toc.link "Optimistic updates", "#optimistic", data: { host_panel: :rails } %>
   <%= toc.link "A form in steps", "#steps" %>
   <%= toc.link "Combobox", "#combobox" %>
   <%= toc.link "Ratings and tags", "#ratings-and-tags" %>
   <%= toc.link "Avatar upload", "#avatar-upload" %>
-  <%= toc.link "How they combine", "#combine" %>
+  <%= toc.link "How they combine", "#combine", data: { host_panel: :rails } %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
   <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Forms", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>
-      <code>lc_form_with</code> is <code>form_with</code> with the kit's form builder. Its options turn on behaviours that the kit runs from <code>import "lostcoords/ui"</code>, with no controller of yours. This guide shows the view and the controller code each one needs. Most of them talk to your server, and these docs are static pages: the live examples on the component pages can't save, and say so.
+      A kit form renders the kit's controls with their labels, hints and errors. Its options turn on behaviours that the kit runs with no controller of yours. This guide shows the code each one needs, and most of it is Rails: on TypeScript, each component's page has the same markup as TSX. Most behaviours talk to your server, and these docs are static pages: the live examples on the component pages can't save, and say so.
     <% end %>
   <% end %>
 
   <%= lc_section title: "The form builder", id: "builder", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>form.text_field</code>, <code>form.select</code>, <code>form.check_box</code> and the rest render kit controls, with the model's name, value and errors. <code>form.field</code> adds the label, hint and the attribute's errors around one (<code>as:</code> picks the control), and <code>form.submit</code> takes <code>variant:</code>.
+      On Rails, <code>lc_form_with</code> is <code>form_with</code> with the kit's builder. <code>form.text_field</code>, <code>form.select</code>, <code>form.check_box</code> and the rest render kit controls, with the model's name, value and errors. <code>form.field</code> adds the label, hint and the attribute's errors around one (<code>as:</code> picks the control), and <code>form.submit</code> takes <code>variant:</code>.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::BUILDER, id: "forms-builder", label: "A form with the kit's builder" %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
+      On TypeScript, <code>&lt;LcFormWith&gt;</code> takes <code>url</code>, <code>method</code> and the <code>authenticityToken</code> of your request. <code>&lt;LcField&gt;</code> adds the label, hint and errors around a control, which you name and fill yourself.
+    <% end %>
+    <%= render "showcase/source_code", rails: DocsForms::BUILDER, typescript: DocsForms::BUILDER_TSX, id: "forms-builder", label: "A form with the kit's builder" %>
     <%= lc_description_list do |list| %>
       <%= list.item "Errors" do %>A field's error is linked to its control with <code>aria-describedby</code> and starts with a hidden "Error: ". It is not a live region: <code>form.error_summary</code> is the one alert (below).<% end %>
       <%= list.item "Disabled" do %><code>disabled: true</code> is the native state. <code>aria: { disabled: true }</code> keeps the control focusable, for a Save button that explains itself; the kit greys it and blocks its click.<% end %>
@@ -56,14 +59,14 @@
 
   <%= lc_section title: "The error summary", id: "error-summary", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>form.error_summary</code> lists the model's errors, each linked to its field, at the top of the form. Render it first. After a failed submit it is focused, so a screen reader reads it once. It is the form's only alert: each field's own error is linked to its control with <code>aria-describedby</code> and is not a live region.
+      <code>form.error_summary</code> (<code>&lt;LcErrorSummary&gt;</code>) lists the model's errors, each linked to its field, at the top of the form. Render it first. After a failed submit it is focused, so a screen reader reads it once. It is the form's only alert: each field's own error is linked to its control with <code>aria-describedby</code> and is not a live region.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       With live validation, the summary drops each error that the next answer no longer lists, and goes when none is left. A new error shows at its field, not in the summary. While a request only validates, the summary lists only the touched fields' errors and those on <code>:base</code>. For errors outside a model, <code>lc_error_summary [["Name can't be blank", "project_name"]]</code> takes each message and the id of the control it links to.
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Unsaved changes and drafts", id: "unsaved", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Unsaved changes and drafts", id: "unsaved" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>warn_unsaved: true</code> asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and <code>lc_confirm_dialog</code> asks before a Turbo visit, Back and Forward among them, so render that once in the layout. A string is your own question. <code>draft: true</code> keeps the changed values in the tab's <code>sessionStorage</code> and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
     <% end %>
@@ -83,7 +86,7 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Saving as it changes", id: "auto-submit", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Saving as it changes", id: "auto-submit" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>auto_submit: true</code> submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the <%= lc_link "Errors guide", errors_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
     <% end %>
@@ -101,7 +104,7 @@
     <%= render "showcase/source_code", source: DocsForms::FILTER, id: "forms-filter", label: "A filter" %>
   <% end %>
 
-  <%= lc_section title: "Optimistic updates", id: "optimistic", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Optimistic updates", id: "optimistic" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>optimistic:</code> sets attributes as the form submits, before the server answers. It takes <code>{ selector => { attribute => value } }</code>. <code>:scope</code> is the form, <code>":scope button"</code> is inside it, any other selector searches the page, and <code>nil</code> removes the attribute. A checkbox, radio or select the person changed already shows the change.
     <% end %>
@@ -156,7 +159,7 @@
     <%= render "showcase/source_code", source: DocsForms::AVATAR_MODEL, language: :ruby, id: "forms-avatar-model", label: "The model and parameters" %>
   <% end %>
 
-  <%= lc_section title: "How they combine", id: "combine", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "How they combine", id: "combine" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       Each option is a data attribute on the form, and each behaviour listens on the document, so one form can have several.
     <% end %>

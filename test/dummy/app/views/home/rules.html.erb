@@ -1,0 +1,26 @@
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents: nil, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Rules", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>What an app follows, and the check that holds each rule.<% end %>
+  <% end %>
+  <%= lc_stack gap: :group, as: :ol do %>
+    <% DocsRules.all.each_with_index do |rule, index| %>
+      <%= lc_stack gap: :content, as: :li, id: rule.id do %>
+        <%= lc_heading "#{index + 1}. #{rule.title}", level: 2, size: :subheading %>
+        <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><%= DocsRules.inline(rule.text) %><% end %>
+        <% if rule.rails %><%= lc_text size: :small, tone: :muted, class: "text-pretty", data: { host_panel: :rails } do %><%= DocsRules.inline(rule.rails) %><% end %><% end %>
+        <% if rule.typescript %><%= lc_text size: :small, tone: :muted, class: "text-pretty", data: { host_panel: :typescript } do %><%= DocsRules.inline(rule.typescript) %><% end %><% end %>
+        <%= lc_text size: :small, tone: :muted, data: { host_panel: :rails } do %>
+          <% held = rule.checks.fetch("rails", []) %><%= held.any? ? "Held by #{held.map { DocsRules::CHECK_NAMES.fetch(it, it) }.to_sentence}." : "No check holds it yet." %>
+          <%= lc_link rule.guide_title, rule.guide_path %>
+        <% end %>
+        <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
+          <% held = rule.checks.fetch("typescript", []) %><%= held.any? ? "Held by #{held.map { DocsRules::CHECK_NAMES.fetch(it, it) }.to_sentence}." : "No check holds it yet." %>
+          <%= lc_link rule.guide_title, rule.guide_path %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>
