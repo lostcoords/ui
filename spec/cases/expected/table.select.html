@@ -1,0 +1,59 @@
+<div data-controller="lc-table" data-lc-table-one="%{count} selected" data-lc-table-other="%{count} selected" data-slot="table-selection">
+  <div aria-label="Members" class="lc-table-scroll" data-slot="table-scroll" role="region" tabindex="0">
+    <table class="lc-table" data-slot="table">
+      <thead>
+        <tr>
+          <th data-slot="table-select" scope="col">
+            <label class="lc-choice lc-choice--bare" data-slot="checkbox">
+              <span data-slot="choice-control">
+                <input aria-label="Select all rows" class="lc-checkbox" data-slot="checkbox-input" type="checkbox" value="1">
+              </span>
+            </label>
+          </th>
+          <th scope="col">
+            Name
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-slot="table-select">
+            <label class="lc-choice lc-choice--bare" data-slot="checkbox">
+              <span data-slot="choice-control">
+                <input aria-label="Select Ada" class="lc-checkbox" data-slot="checkbox-input" name="member_ids[]" type="checkbox" value="1">
+              </span>
+            </label>
+          </td>
+          <td>
+            Ada
+          </td>
+        </tr>
+        <tr>
+          <td class="pick" data-slot="table-select">
+            <label class="lc-choice lc-choice--bare" data-slot="checkbox">
+              <span data-slot="choice-control">
+                <input aria-label="Select Grace" checked="checked" class="lc-checkbox" data-slot="checkbox-input" name="member_ids[]" type="checkbox" value="2">
+              </span>
+            </label>
+          </td>
+          <td>
+            Grace
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div aria-labelledby="members-count" class="lc-table-bar lc-glass lc-glass--bar" data-slot="table-bar" role="group">
+    <span data-slot="table-count" id="members-count">
+      1 selected
+    </span>
+    <button aria-label="Clear selection" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="table-clear" type="button">
+      <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+    </button>
+  </div>
+  <span class="lc-sr-only" data-slot="table-status" role="status">
+  </span>
+</div>

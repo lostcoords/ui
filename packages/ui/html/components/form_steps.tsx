@@ -6,9 +6,9 @@ import type { FormStepsProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel } from "../support.tsx"
-import { button as lcButton } from "./button.tsx"
+import { lcButton } from "./button.tsx"
 import { fieldMessages } from "./field.tsx"
-import { fieldset as lcFieldset } from "./fieldset.tsx"
+import { lcFieldset } from "./fieldset.tsx"
 import { stepperList } from "./stepper.tsx"
 
 type Step = {
@@ -57,7 +57,14 @@ export class FormStepsBuilder {
     return (
       <span
         {...attributes(
-          { data: { slot: "form-steps-echo", lc_echo: name, lc_echo_blank: blank, lc_echo_filled: filled } },
+          {
+            data: {
+              slot: "form-steps-echo",
+              lc_echo: name,
+              lc_echo_blank: blank,
+              lc_echo_filled: filled,
+            },
+          },
           rest,
         )}
       ></span>
@@ -70,10 +77,8 @@ export function lcFormSteps(
   props: FormStepsProps,
   content?: Child | ((builder: FormStepsBuilder) => Child),
 ): Html {
-  const [
-    { id, label, step: opening, submit, back_label: backLabel, next_label: nextLabel },
-    rest,
-  ] = parse("form_steps", "lc_form_steps", props)
+  const [{ id, label, step: opening, submit, back_label: backLabel, next_label: nextLabel }, rest] =
+    parse("form_steps", "lc_form_steps", props)
   lcLabel(id, "id")
   lcLabel(label, "label")
   const builder = new FormStepsBuilder()
@@ -102,8 +107,13 @@ export function lcFormSteps(
       <div hidden={last && submit ? undefined : "hidden"} data-slot="form-steps-nav">
         {n === 0
           ? null
-          : lcButton({ variant: "secondary", hidden: true, data: { slot: "form-steps-back" } }, backLabel as Child)}
-        {last ? null : lcButton({ hidden: true, data: { slot: "form-steps-next" } }, nextLabel as Child)}
+          : lcButton(
+              { variant: "secondary", hidden: true, data: { slot: "form-steps-back" } },
+              backLabel as Child,
+            )}
+        {last
+          ? null
+          : lcButton({ hidden: true, data: { slot: "form-steps-next" } }, nextLabel as Child)}
         {last && submit
           ? lcButton({ type: "submit", data: { slot: "form-steps-submit" } }, submit as Child)
           : null}

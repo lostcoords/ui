@@ -96,9 +96,9 @@ function inputTag(type: string, name: string, attributes: Attrs): Html {
 export const fileFieldTag = (name: string, attributes: Attrs = {}): Html =>
   inputTag("file", name, attributes)
 
-/** Rails' hidden_field_tag: an <input type="hidden"> that the browser doesn't restore on Back. */
+/** Rails' hidden_field_tag: an <input type="hidden">. */
 export const hiddenFieldTag = (name: string, value: unknown, attributes: Attrs = {}): Html =>
-  inputTag("hidden", name, { value: value == null ? null : String(value), autocomplete: "off", ...attributes })
+  inputTag("hidden", name, { value: value == null ? null : String(value), ...attributes })
 
 /** Rails' check_box_tag. */
 export const checkBoxTag = (
@@ -107,3 +107,58 @@ export const checkBoxTag = (
   checked = false,
   attributes: Attrs = {},
 ): Html => inputTag("checkbox", name, { value, checked: checked || null, ...attributes })
+
+/**
+ * Rails' form_with(url:, method:) around content: the verb as a hidden _method unless it is get or
+ * post, and with authenticity_token: the CSRF token, which the host's request holds.
+ */
+export function formWith(
+  options: {
+    url: string
+    method?: string
+    multipart?: boolean
+    authenticity_token?: string
+  } & Attrs,
+  content?: Child,
+): Html {
+  const { url, method, multipart, authenticity_token: token, ...attributes } = options
+  const verb = String(method ?? "post").toLowerCase()
+  return (
+    <form
+      {...flat(
+        merge(
+          {
+            "accept-charset": "UTF-8",
+            action: url,
+            method: verb === "get" ? "get" : "post",
+            enctype: multipart ? "multipart/form-data" : null,
+          },
+          attributes,
+        ),
+      )}
+    >
+      {verb !== "get" && verb !== "post" ? (
+        <input type="hidden" name="_method" value={verb} />
+      ) : null}
+      {token ? <input type="hidden" name="authenticity_token" value={token} /> : null}
+      {content}
+    </form>
+  )
+}
+
+/** Rails' parameterize. */
+export const parameterize = (text: string): string =>
+  text
+    .normalize("NFKD")
+    .replace(/\P{ASCII}/gu, "")
+    .replace(/[^a-z0-9\-_]+/gi, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
+
+/** Rails' to_json: JSON with the characters that could close a tag or a string written as \\u escapes. */
+export const toJson = (value: unknown): string =>
+  JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  )

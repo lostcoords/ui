@@ -8,8 +8,8 @@ import { parse } from "../spec.ts"
 import { fileFieldTag, lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
 import { fieldMessages, messages } from "./field.tsx"
-import { iconBadge } from "./icon_badge.tsx"
-import { iconButton } from "./icon_button.tsx"
+import { lcIconBadge } from "./icon_badge.tsx"
+import { lcIconButton } from "./icon_button.tsx"
 
 /** The options lc-file-drop reads from its element: the limits, and the sentences that name a refusal, which hold {name} and {max} for the script to fill in. */
 export function fileDropOptions(maxBytes: unknown, maxTotal: unknown, maxEdge: unknown) {
@@ -32,7 +32,7 @@ function row(preview: boolean) {
         {preview ? <img alt="" hidden="hidden" data-slot="file-drop-thumb" /> : null}
         <span data-slot="file-drop-name"></span>
         <span class="lc-text--muted" data-slot="file-drop-size"></span>
-        {iconButton({
+        {lcIconButton({
           label: t("lostcoords.ui.file_drop.remove"),
           icon: "x-mark",
           size: "sm",
@@ -51,14 +51,21 @@ export function lcFileDrop(props: FileDropProps, content?: Child): Html {
   const [o, rest] = parse("file_drop", "lc_file_drop", props)
   lcLabel(o.title, "title")
   const block = present(content)
-  if (o.name && block) throw new TypeError("Pass name: or a block that renders the file input, not both")
-  if (!o.name && !block) throw new TypeError("lc_file_drop needs name: or a block that renders the file input")
+  if (o.name && block)
+    throw new TypeError("Pass name: or a block that renders the file input, not both")
+  if (!o.name && !block)
+    throw new TypeError("lc_file_drop needs name: or a block that renders the file input")
 
   const errors = messages(o.error)
   const inputId = (o.input_attributes.id as string | undefined)?.trim()
   const errorId =
     o.name && errors.length
-      ? `${inputId || String(o.name).replace(/[^\w-]+/g, "_").replace(/_$/, "")}-error`
+      ? `${
+          inputId ||
+          String(o.name)
+            .replace(/[^\w-]+/g, "_")
+            .replace(/_$/, "")
+        }-error`
       : null
   const input = {
     class: "lc-sr-only",
@@ -68,7 +75,9 @@ export function lcFileDrop(props: FileDropProps, content?: Child): Html {
     disabled: o.disabled,
     aria: { invalid: errors.length ? true : null, describedby: errorId },
   }
-  const field = block ? content : fileFieldTag(String(o.name), attributes(input, o.input_attributes))
+  const field = block
+    ? content
+    : fileFieldTag(String(o.name), attributes(input, o.input_attributes))
   const zone = (
     <label
       {...attributes(
@@ -84,7 +93,13 @@ export function lcFileDrop(props: FileDropProps, content?: Child): Html {
         rest,
       )}
     >
-      {iconBadge({ icon: o.icon, size: "lg", shape: "round", tone: "primary", aria: { hidden: true } })}
+      {lcIconBadge({
+        icon: o.icon,
+        size: "lg",
+        shape: "round",
+        tone: "primary",
+        aria: { hidden: true },
+      })}
       <span class="lc-heading lc-heading--subheading" data-slot="file-drop-title">
         {o.title}
       </span>

@@ -1,0 +1,56 @@
+# table: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# A compound component: the block is the table's rows, with parts for sort links and row selection.
+# The sorted column comes from the request's query in an app; here default: names it.
+component: table
+cases:
+- name: default
+  props: { label: Members }
+  content: '<thead><tr><th scope="col">Name</th></tr></thead><tbody><tr><td>Ada</td></tr></tbody>'
+- name: not-scrolling
+  props: { label: Members, scroll: false, padding: none, class: wide, data: { probe: "1" } }
+  content: '<tbody><tr><td>Ada</td></tr></tbody>'
+- name: framed
+  props: { label: Members, variant: framed, padding: sm, table_attributes: { id: members, class: striped } }
+  content: '<tbody><tr><td>Ada</td></tr></tbody>'
+- name: labelled-by
+  props: { aria: { labelledby: heading } }
+  content: '<tbody><tr><td>Ada</td></tr></tbody>'
+- name: sort
+  props: { label: Members }
+  content:
+  - '<thead><tr>'
+  - { part: sort, args: [Name, name], props: { default: asc } }
+  - { part: sort, args: [Joined, joined], props: { first: desc, class: wide } }
+  - { part: sort, args: [Role, role], props: { direction: asc } }
+  - '</tr></thead>'
+- name: sort-descending
+  props: { label: Members, sort_param: order, direction_param: dir, page_param: ~ }
+  content:
+  - '<thead><tr>'
+  - { part: sort, args: [Name, name], props: { default: desc } }
+  - '</tr></thead>'
+- name: select
+  props: { label: Members, select_name: "member_ids[]" }
+  content:
+  - '<thead><tr>'
+  - { part: select_all }
+  - '<th scope="col">Name</th></tr></thead><tbody><tr>'
+  - { part: select, args: [1], props: { label: Ada } }
+  - '<td>Ada</td></tr><tr>'
+  - { part: select, args: [2], props: { label: Grace, checked: true, class: pick } }
+  - '<td>Grace</td></tr></tbody>'
+- name: select-actions
+  props: { label: Members }
+  content:
+  - { part: actions, args: [/members/bulk], props: { class: bulk }, content: '<button type="submit" name="do" value="archive">Archive</button>' }
+  - '<thead><tr>'
+  - { part: select_all, props: { matching: 1234, matching_name: all } }
+  - '<th scope="col">Name</th></tr></thead><tbody><tr>'
+  - { part: select, args: [1], props: { label: Ada, checked: true } }
+  - '<td>Ada</td></tr></tbody>'
+- name: select-all-only
+  props: { label: Members, id: people }
+  content:
+  - '<thead><tr>'
+  - { part: select_all, props: { matching: 0 } }
+  - '</tr></thead>'

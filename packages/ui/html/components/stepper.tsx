@@ -7,7 +7,7 @@ import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
-import { icon } from "./icon.tsx"
+import { lcIcon } from "./icon.tsx"
 
 /** A step of a stepper: its title, the value it is found by, where it links and its own attributes. */
 export type Step = { title: Child; value: string; href: unknown; attributes: Attrs }
@@ -21,7 +21,12 @@ export class StepperBuilder {
     const { title, ...given } = props
     const [{ value, href }, rest] = parse("stepper", "step", given)
     lcLabel(title, "title")
-    this.steps.push({ title: title as Child, value: String(value ?? title), href, attributes: rest })
+    this.steps.push({
+      title: title as Child,
+      value: String(value ?? title),
+      href,
+      attributes: rest,
+    })
     return null
   }
 }
@@ -35,7 +40,7 @@ export function stepperList(steps: Step[], index: number, label: unknown, given:
       <>
         <span aria-hidden="true" data-slot="stepper-marker">
           <span data-slot="stepper-number">{n + 1}</span>
-          {icon({ name: "check", variant: "mini" })}
+          {lcIcon({ name: "check", variant: "mini" })}
         </span>
         <span data-slot="stepper-title">{step.title}</span>
         <span class="lc-sr-only" data-slot="stepper-status">
@@ -66,7 +71,10 @@ export function stepperList(steps: Step[], index: number, label: unknown, given:
 }
 
 /** Where a person is in a sequence: an ordered list of steps, the current one marked aria-current="step". */
-export function lcStepper(props: StepperProps, content?: Child | ((builder: StepperBuilder) => Child)): Html {
+export function lcStepper(
+  props: StepperProps,
+  content?: Child | ((builder: StepperBuilder) => Child),
+): Html {
   const [{ label, step, value }, rest] = parse("stepper", "lc_stepper", props)
   lcLabel(label, "label")
   if ((step == null) === (value == null))
@@ -81,6 +89,8 @@ export function lcStepper(props: StepperProps, content?: Child | ((builder: Step
         : -1
       : builder.steps.findIndex((each) => each.value === String(value))
   if (index < 0)
-    throw new TypeError(`${step != null ? `step: ${step}` : `value: ${JSON.stringify(value)}`} is not a step`)
+    throw new TypeError(
+      `${step != null ? `step: ${step}` : `value: ${JSON.stringify(value)}`} is not a step`,
+    )
   return stepperList(builder.steps, index, label, rest)
 }

@@ -1,0 +1,77 @@
+# form: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# form_with's own options (url:, method:) are plain arguments. The form builder is Rails' alone: fields are plain HTML here.
+component: form
+helpers: [lc_form_with]
+cases:
+- name: default
+  props: { url: /signups }
+  content: '<input name="email">'
+- name: method-and-attributes
+  props: { url: /signups/1, method: patch, class: wide, data: { probe: "1" }, html: { id: signup } }
+  content: Fields
+- name: card
+  props: { url: /signups, variant: card, padding: sm }
+  content: Fields
+- name: gap
+  props: { url: /signups, gap: group }
+  content: Fields
+- name: validate
+  props: { url: /signups, validate: true }
+  content: Fields
+- name: validate-input
+  props: { url: /signups, validate: input }
+  content: Fields
+- name: warn-unsaved
+  props: { url: /signups, warn_unsaved: true }
+  content: Fields
+- name: warn-unsaved-question
+  props: { url: /signups, warn_unsaved: Leave without saving? }
+  content: Fields
+- name: draft
+  props: { url: /signups, draft: true }
+  content: Fields
+- name: auto-submit
+  props: { url: /signups, auto_submit: true }
+  content: Fields
+- name: auto-submit-delay
+  props: { url: /signups, auto_submit: 500 }
+  content: Fields
+- name: auto-submit-change
+  props: { url: /signups, auto_submit: change }
+  content: Fields
+- name: auto-submit-connect
+  props: { url: /signups, auto_submit: connect }
+  content: Fields
+- name: optimistic
+  props: { url: /signups, optimistic: { "#save": { disabled: true } } }
+  content: Fields
+- name: all-off
+  props: { url: /signups, variant: default, padding: md, validate: false, warn_unsaved: false, auto_submit: false }
+  content: Fields
+- name: card-padding-lg
+  props: { url: /signups, variant: card, padding: lg }
+  content: Fields
+- name: card-padding-none
+  props: { url: /signups, variant: card, padding: none }
+  content: Fields
+- name: gap-tight
+  props: { url: /signups, gap: tight }
+  content: Fields
+- name: gap-related
+  props: { url: /signups, gap: related }
+  content: Fields
+- name: gap-heading
+  props: { url: /signups, gap: heading }
+  content: Fields
+- name: gap-content
+  props: { url: /signups, gap: content }
+  content: Fields
+- name: gap-inset
+  props: { url: /signups, gap: inset }
+  content: Fields
+- name: gap-section
+  props: { url: /signups, gap: section }
+  content: Fields
+- name: gap-region
+  props: { url: /signups, gap: region }
+  content: Fields

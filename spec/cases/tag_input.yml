@@ -1,0 +1,15 @@
+# tag_input: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: tag_input
+cases:
+- name: default
+  props: { name: "place[tags]", id: place_tags }
+- name: values
+  props: { name: "place[tags][]", id: place_tags, value: [" quiet ", cafe, quiet, ""] }
+- name: suggestions-and-max
+  props: { name: "place[tags]", id: place_tags, suggestions: [cafe, bar], max: 3 }
+- name: suggestions-without-id
+  props: { name: "place[tags]", aria: { label: Tags }, suggestions: [cafe] }
+- name: control-and-box
+  props: { name: "place[tags]", id: place_tags, placeholder: Add a tag, disabled: true, required: true, aria: { invalid: true, describedby: hint }, class: wide, data: { probe: "1" } }
+- name: input-attributes
+  props: { name: "place[tags]", id: place_tags, input_attributes: { data: { probe: "1" }, placeholder: Add } }
