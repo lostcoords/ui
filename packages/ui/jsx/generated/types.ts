@@ -787,7 +787,7 @@ export type LcFormWithProps = ElementAttributes<"form", "form_with"> & {
   warnUnsaved?: false | true | string
   /** Keeps what a person types in the tab's session storage and puts it back after Back or a reload, until the form saves; never a password or a file */
   draft?: boolean
-  /** Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back */
+  /** Submits it through the host (Turbo or htmx) as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back */
   autoSubmit?: false | true | number | "change" | "connect"
   /** Attributes to set as it submits and put back if it fails, { selector => { attribute => value } }; :scope is the form, nil removes. A second submit waits */
   optimistic?: Attributes
@@ -2199,7 +2199,7 @@ export type LcToastProps = ElementAttributes<"div"> & {
   timeout?: number
   /** Adds a close button, which a toast that stays always has */
   dismissible?: boolean
-  /** A path that reverses the action: an Undo button after the message submits to it through Turbo. The toast stays 10 seconds and closes only by its buttons */
+  /** A path that reverses the action: an Undo button after the message submits to it through the host. The toast stays 10 seconds and closes only by its buttons */
   undo?: string
   /** Holds the toast in a template until the page refresh the same response asks for renders (or 2 seconds, if none comes), so it lands with the change it names; it keeps its place through that refresh's morph. Give it an id: to choose the one it is kept by */
   afterRefresh?: boolean

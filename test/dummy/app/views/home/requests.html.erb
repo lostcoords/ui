@@ -3,7 +3,7 @@
   <%= toc.link "While a request runs", "#pending" %>
   <%= toc.link "When a request fails", "#failures" %>
   <%= toc.link "Update at once, or wait", "#at-once-or-wait" %>
-  <%= toc.link "Undo", "#undo", data: { host_panel: :rails } %>
+  <%= toc.link "Undo", "#undo" %>
   <%= toc.link "Tell screen readers", "#announce" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -34,7 +34,7 @@
       Turbo marks forms and frames <code>aria-busy</code>, but no link. It disables the button that sent a form, and a disabled button loses the keyboard focus. The kit keeps that button enabled and <code>aria-disabled</code> instead, so focus stays on it and a second press does nothing. A prefetch on hover marks nothing.
     <% end %>
     <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
-      A button keeps its look and shows a spinner over its content, and a second press sends nothing.
+      A button keeps its look and shows a spinner over its content, and a second press sends nothing. A form's second submit is dropped while its first runs.
     <% end %>
   <% end %>
 
@@ -46,13 +46,13 @@
       The toast has Retry. What each status should answer, Retry, offline, timeouts and Save once are in the <%= lc_link "Errors guide", errors_path %>.
     <% end %>
     <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
-      The host doesn't retry. The <%= lc_link "Errors guide", errors_path %> has what a server should answer for each status.
+      The toast has Retry too, and it keeps the screen only for a request that htmx didn't swap (see the <%= lc_link "Errors guide", errors_path(anchor: "failures") %>). The guide also has what a server should answer for each status, timeouts and Save once.
     <% end %>
   <% end %>
 
   <%= lc_section title: "Update at once, or wait", id: "at-once-or-wait", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Choose for each action. On Rails, <code>lc_form_with optimistic:</code> changes the page as the form submits and puts it back if the request fails (see the <%= lc_link "Forms guide", forms_path(anchor: "optimistic") %>). It has no TypeScript spelling.
+      Choose for each action. <code>lc_form_with optimistic:</code> (<code>&lt;LcFormWith optimistic&gt;</code>) changes the page as the form submits and puts it back if the request fails (see the <%= lc_link "Forms guide", forms_path(anchor: "optimistic") %>).
     <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "At once" do %>A small change that the server almost never refuses and that the person can see undone: a star, archive, a switch, done on a task. Going back is clear, and the toast says the change wasn't saved.<% end %>
@@ -61,15 +61,15 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Undo", id: "undo" } do %>
+  <%= lc_section title: "Undo", id: "undo", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>lc_toast undo:</code> adds an Undo button that posts to a path through Turbo (<code>undo_method:</code> picks another verb, and <code>undo_params:</code> what it sends, such as <code>{ ids: [3, 4] }</code> for a bulk action). The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
+      <code>lc_toast undo:</code> (<code>&lt;LcToast undo&gt;</code>) adds an Undo button that posts to a path (<code>undo_method:</code> picks another verb, and <code>undo_params:</code> what it sends, such as <code>{ ids: [3, 4] }</code> for a bulk action). Turbo sends it on Rails. On TypeScript it is a plain form that htmx sends once the page boosts forms with <code>hx-boost</code>. The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
     <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::UNDO_STREAM, id: "requests-undo-stream", label: "The stream" %>
+    <%= render "showcase/source_code", rails: DocsRequests::UNDO_STREAM, typescript: DocsRequests::UNDO_TSX, id: "requests-undo-stream", label: "The answer" %>
     <%= lc_text size: :small, tone: :muted do %>
       Undo needs the record to still be there, so mark it deleted rather than deleting it, and remove it for good later.
     <% end %>
-    <%= render "showcase/source_code", source: DocsRequests::UNDO_CONTROLLERS, language: :ruby, id: "requests-undo-controllers", label: "Routes and controllers" %>
+    <%= render "showcase/source_code", rails: { source: DocsRequests::UNDO_CONTROLLERS, language: :ruby }, id: "requests-undo-controllers", label: "Routes and controllers" %>
   <% end %>
 
   <%= lc_section title: "Tell screen readers", id: "announce", anchor: true do %>

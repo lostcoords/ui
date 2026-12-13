@@ -12,28 +12,25 @@
 // - host.keep: the extension's htmx_before_morph_attr, which returns false for a kept attribute, and
 //   htmx_before_morph_node, which lets a watched element (host.watch) hold its own morph.
 // - host.visit: htmx.ajax into the body, pushing (or replacing) the address.
-// - Pending: data-lc-pending on the element that sent a request, from htmx:before:request to
-//   htmx:finally:request, which comes after a success, a failure and an abort alike.
-// - Failures: the request toast of lc_toast_region(requests: true), for an answer of 400 or over or
-//   for none (the network, a timeout). htmx swaps a 4xx or 5xx answer into the page unless
-//   config.noSwap or hx-status says otherwise, so the toast shows only when nothing was swapped: a
-//   form that answers 422 with its errors is not toasted too. Retry and idempotency are Turbo's.
+// - lc:visit: htmx:before:swap, for the same swaps. A module that wants it under a view transition
+//   (view_transition) sets detail.transition, which becomes the swap's transition: the page leaves
+//   and renders inside it (htmx:before:viewTransition), and arrives as it ends.
+// - Requests: pending, slow, timeouts, failures with Retry and idempotency keys (hosts/htmx/requests).
+// - The modules that own a form (autosubmit, dialog_openers, optimistic, unsaved) each have an htmx
+//   half (hosts/htmx/<name>) that hears the form's requests (hosts/htmx/submissions) as the Turbo
+//   host's halves hear its submissions.
 // - Confirm: hx-confirm asks through the kit's dialog (helpers/confirm), whose description, tone
 //   and phrase read the same data-turbo-confirm-* attributes. A js: confirm is htmx's own.
 // - Upload progress: a request that carries a file is sent by the kit's XMLHttpRequest sender
 //   (helpers/upload_progress) through ctx.fetch, which htmx 4 lets a request replace.
 // - lc:toast and lc:announce arrive from the server's HX-Trigger header; helpers/core listens.
 import { host } from "lostcoords/ui/helpers/host"
-import { carriesFile, reportRequestFailure, retryAfterOf } from "lostcoords/ui/helpers/requests"
+import "lostcoords/ui/helpers/hosts/htmx/requests"
+import { carriesFile } from "lostcoords/ui/helpers/requests"
 
 const htmx = globalThis.htmx
 if (!htmx)
   throw new Error('the htmx host needs htmx on the page first: import "htmx.org" before it')
-
-const PENDING = "data-lc-pending"
-// Safari ends a page's requests as it leaves, and reports each as a network failure: the wait lets
-// the page go first, taking the timer with it.
-const NETWORK_GRACE = 300
 
 const on = (type, handler) => document.addEventListener(type, handler)
 
@@ -50,6 +47,9 @@ const targetOf = ({ target }) =>
 const incomingOf = (fragment) =>
   fragment?.firstElementChild?.tagName === "BODY" ? fragment.firstElementChild : fragment
 
+// The swaps that run under a view transition, whose leave and render come inside it.
+const transitions = new WeakMap()
+
 on("htmx:before:swap", ({ detail: { ctx, tasks } }) => {
   swaps.set(ctx, tasks)
   const main = tasks.find((task) => task.type === "main")
@@ -59,11 +59,32 @@ on("htmx:before:swap", ({ detail: { ctx, tasks } }) => {
     : ctx.replace
       ? "replace"
       : "advance"
-  host.leave({
+  const leaving = {
     kind: "render",
     incoming: incomingOf(main.fragment),
     renderMethod: styleOf(main).endsWith("Morph") ? "morph" : "replace",
+  }
+  // A module that wants the visit swapped under a view transition says so (view_transition).
+  const { transition } = host.visiting({
+    url: ctx.response?.raw?.url || ctx.request.action,
+    action: host.action,
+    source: ctx.sourceElement,
   })
+  if (transition !== undefined) main.transition = ctx.transition = transition
+  if (main.transition) transitions.set(ctx, leaving)
+  else host.leave(leaving)
+})
+// Between the two captures of a view transition, the page leaves and the new one renders.
+on("htmx:before:viewTransition", ({ detail }) => {
+  const leaving = transitions.get(detail.ctx)
+  if (!leaving) return
+  transitions.delete(detail.ctx)
+  const swap = detail.task
+  detail.task = async () => {
+    host.leave(leaving)
+    await swap()
+    host.arrive({ kind: "render", renderMethod: leaving.renderMethod })
+  }
 })
 on("htmx:before:history:restore", () => {
   host.action = "restore"
@@ -97,6 +118,15 @@ if (registered === false && !htmx.config.extensions?.includes("lc"))
   )
 
 host.use({
+  // The modules that have an htmx half (helpers/hosts/htmx/<name>), loaded with the module, each path
+  // spelled out so a bundler splits it. htmx has no frames, so modal_frame has none.
+  adapters: {
+    "lostcoords/ui/helpers/autosubmit": () => import("lostcoords/ui/helpers/hosts/htmx/autosubmit"),
+    "lostcoords/ui/helpers/dialog_openers": () =>
+      import("lostcoords/ui/helpers/hosts/htmx/dialog_openers"),
+    "lostcoords/ui/helpers/optimistic": () => import("lostcoords/ui/helpers/hosts/htmx/optimistic"),
+    "lostcoords/ui/helpers/unsaved": () => import("lostcoords/ui/helpers/hosts/htmx/unsaved"),
+  },
   morph: (element, counterpart) =>
     htmx.swap({ text: counterpart.outerHTML, target: element, swap: "outerMorph" }),
   visit: (url, { action } = {}) =>
@@ -107,68 +137,6 @@ host.use({
         [action === "replace" ? "replace" : "push"]: "true",
       })
       .catch(() => location.assign(url)),
-})
-
-// --- Pending ------------------------------------------------------------------------------------
-
-// The requests in flight, so one that is dropped before it starts never takes a mark off.
-const flying = new WeakSet()
-const counts = new WeakMap()
-
-on("htmx:before:request", ({ detail: { ctx } }) => {
-  const element = ctx.sourceElement
-  if (!element?.setAttribute || flying.has(ctx)) return
-  flying.add(ctx)
-  counts.set(element, (counts.get(element) ?? 0) + 1)
-  element.setAttribute(PENDING, "")
-})
-
-// --- Failures -----------------------------------------------------------------------------------
-
-const failures = new WeakMap()
-
-on("htmx:response:error", ({ detail: { ctx } }) => failures.set(ctx, answered(ctx.response)))
-on("htmx:error", ({ detail: { ctx, error } }) => {
-  const kind = ctx && refused(error, ctx)
-  if (kind) failures.set(ctx, { kind })
-})
-
-function answered({ status, headers }) {
-  const wait = retryAfterOf(headers)
-  const kind =
-    status === 413
-      ? "too_large"
-      : status === 401 || status === 403 || headers.get("Lc-Failure") === "session"
-        ? "session"
-        : status === 429
-          ? "throttled"
-          : status === 503 && wait
-            ? "unavailable"
-            : "server"
-  return { kind, status, retryAfter: wait }
-}
-
-// No answer: the network (fetch rejects with a TypeError) or htmx's timeout. Any other error is a
-// script's, which htmx logs.
-function refused(error, ctx) {
-  if (error?.name === "AbortError")
-    return ctx.request?.signal?.reason === "timeout" ? "timeout" : null
-  return error instanceof TypeError ? "network" : null
-}
-
-on("htmx:finally:request", ({ detail: { ctx } }) => {
-  if (flying.delete(ctx)) {
-    const element = ctx.sourceElement
-    const count = (counts.get(element) ?? 1) - 1
-    counts.set(element, count)
-    if (count <= 0) element.removeAttribute(PENDING)
-  }
-  const failure = failures.get(ctx)
-  if (!failure || (ctx.status === "swapped" && ctx.swap !== "none")) return
-  const report = () =>
-    reportRequestFailure(ctx.sourceElement, { ...failure, url: ctx.request?.action })
-  if (failure.kind === "network") setTimeout(report, NETWORK_GRACE)
-  else report()
 })
 
 // --- Confirm ------------------------------------------------------------------------------------

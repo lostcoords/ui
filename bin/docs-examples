@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 # The docs' examples that have a TSX spelling, as JSON for packages/ui/jsx/docs_examples.test.tsx:
-# [{ id, tsx, html, divergent? }], where html is what the ERB writes, normalized as spec/cases are.
+# [{ id, tsx, html, divergent? }], where html is what the ERB writes, normalized as spec/cases are, and
+# [{ id, tsx, writes }] for the guides' own TSX: the strings its render must hold.
 ENGINE_ROOT = File.expand_path("..", __dir__)
 ENGINE_PATH = File.expand_path("../lib/lostcoords/ui/engine", __FILE__)
 APP_PATH = File.expand_path("../test/dummy/config/application", __dir__)
@@ -20,4 +21,6 @@ examples = Showcase.sections.flat_map do |section|
     { id: example.specimen.to_s, tsx: tsx.source, html: Lostcoords::Ui::Cases.normalize(html.to_s), divergent: DocsTsx::DIVERGENT[example.specimen.to_s] }.compact
   end
 end
+# The guides' hand-written TSX, which has no ERB twin to be held to: each must render, and write what it claims.
+DocsForms::TSX_CHECKS.each { |id, (tsx, writes)| examples << { id: id, tsx: tsx, writes: writes } }
 puts JSON.generate(examples)

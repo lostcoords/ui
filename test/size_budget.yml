@@ -59,14 +59,17 @@ js:
   # 0.26 B12: the htmx host (helpers/hosts/htmx, loaders and the generated controllers list, about 17 KB
   # with their comments), which no page loads together with the Turbo host: bytes 598000 to 628000, gzip
   # 216600 to 224500.
-  modules: { bytes: 628000, gzip: 224500 }
+  # 0.26 B46: the htmx halves of requests, submissions, optimistic, autosubmit, dialog_openers and unsaved
+  # (about 17 KB with their comments) and view_transition's host signals: bytes to 650000, gzip to 233000.
+  modules: { bytes: 650000, gzip: 233000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # The htmx host's entry (js/htmx.js), as a bundler ships it before any controller: what it imports
   # statically and the Stimulus it starts (11 KB gzip of it). Each controller and helper is a chunk of
   # its own, counted in its entry. The line a tsf page's build is held to (0.26 B12: 154644 B, 39898 B gzip).
   hosts:
-    htmx: { bytes: 160000, gzip: 41500 }
+    # 0.26 B46: requests' retry, keys and limits and the signals of submissions are static (166206 B, 44206 B gzip).
+    htmx: { bytes: 167000, gzip: 44500 }
   # Any controller without a line below, with what it imports.
   controller: { bytes: 52000, gzip: 20000 }
   # Each controller with what it imports (0.21.1 plus 15%).

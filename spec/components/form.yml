@@ -81,11 +81,11 @@ options:
     Back or a reload, until the form saves; never a password or a file
   flag: true
 - name: auto_submit
-  doc: 'Submits it through Turbo as a field changes: true, or the milliseconds to
-    wait after the last key (300 by default). A change waits for the request in flight.
-    :change sends a text field only once it has changed (it lost focus, or Enter),
-    never while typing; :connect sends the form once as it arrives, not when Back
-    brings it back'
+  doc: 'Submits it through the host (Turbo or htmx) as a field changes: true, or the
+    milliseconds to wait after the last key (300 by default). A change waits for the
+    request in flight. :change sends a text field only once it has changed (it lost
+    focus, or Enter), never while typing; :connect sends the form once as it arrives,
+    not when Back brings it back'
   values:
   - false
   - true

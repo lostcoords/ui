@@ -54,6 +54,10 @@ end
 
 A form, frame or visit whose request ends in a 5xx, no answer, a timeout or an answer that isn't your page leaves the screen as it was, with what the person typed. The region (`lc_toast_region requests: true`, rendered once in the layout) shows one toast with Retry. Left to Turbo, a 5xx replaces the page with the server's error page, and a visit with no answer reloads it.
 
+TypeScript:
+
+htmx swaps an error answer into the page, and the kit reports only a failure that nothing swapped. To keep the screen and have the toast, give the form, or a page that holds many, `hx-status:5xx="swap:none"`; a 422 with the form's errors stays a swap. Retry sends the request again through `htmx.ajax`.
+
 Before the toast, the form, the frame or `<html>` (for a visit) dispatches `lc-request:failed` with `{ kind, status, url, retry, retryAfter, attempts, form }`. `kind` is `"server"`, `"network"`, `"timeout"`, `"session"`, `"too_large"`, `"throttled"`, `"unavailable"` or `"page"` (a frame's answer without the frame, which the kit visits, with no toast; `preventDefault()` keeps the visit away). `status` is `null` when there was no answer, `retryAfter` is the seconds the server asked to wait, `attempts` the loads a read took (1, or 3 for a lazy frame or page that tried again by itself), and `form` is the form whose submission failed, or `null` for a frame or a visit. A form that has left the page can't dispatch the event, so the document does. Call `preventDefault()` to show the failure your own way.
 
 ```javascript
@@ -90,69 +94,33 @@ async function loadMarkers(map) {
 
 The kit's lazy frames, infinite scroll and `lc_search` show their own failure, so they raise no toast, and they dispatch the event all the same, for your telemetry: once, when they give up, never for a load that worked on a retry.
 
-Rails:
-
 ## Timeouts
 
-Rails only
-
-- **Turbo has none, so the kit sets 40 s**: A request that hangs (a stalled mobile connection) leaves the form pending, with its button inert, until the browser gives up after minutes. After 40 s the kit cancels it and reports `kind: "timeout"` with Retry, under the same Idempotency-Key as the first attempt. The number sits above the proxy's: kamal-proxy answers at 30 s ([kamal-proxy](https://github.com/basecamp/kamal-proxy)), so a server that is only slow gets its own 504, and the client's timeout is for the request the server never answered.
-- **Say it is slow at 10 s**: After 10 s a link, form or frame carries `data-lc-slow`, which the `lc-slow:` variant styles. Ten seconds is the limit for keeping a person's attention ([NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)); Turbo's progress bar covers the seconds before.
-- **Raise it where the work is long, and say none for uploads**: `data-lc-timeout="90s"` on a form, link or frame (or what holds it) sets the limit, and `"none"` removes it. A form that sends a file has none by default, because fetch can't tell a slow upload from a hung answer. Raise the proxy's timeout first when you raise this one, and prefer a background job and a polled frame to a long request.
-
-TypeScript:
-
-Timeouts is Rails only.
-
-Rails:
+Neither host has one, so the kit sets 40 sA request that hangs (a stalled mobile connection) leaves the form pending, with its button inert, until the browser gives up after minutes. After 40 s the kit cancels it and reports `kind: "timeout"` with Retry, under the same Idempotency-Key as the first attempt. The number sits above the proxy's: kamal-proxy answers at 30 s ([kamal-proxy](https://github.com/basecamp/kamal-proxy)), so a server that is only slow gets its own 504, and the client's timeout is for the request the server never answered. Say it is slow at 10 sAfter 10 s a link, form or frame carries `data-lc-slow`, which the `lc-slow:` variant styles. Ten seconds is the limit for keeping a person's attention ([NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)); on Rails, Turbo's progress bar covers the seconds before. Raise it where the work is long, and say none for uploads`data-lc-timeout="90s"` on a form, link or frame (or what holds it) sets the limit, and `"none"` removes it. A form that sends a file has none by default, because fetch can't tell a slow upload from a hung answer. Under htmx the kit cancels through the request's own abort; a timeout you set in `htmx.config` is htmx's, and reports the same kind. Raise the proxy's timeout first when you raise this one, and prefer a background job and a polled frame to a long request.
 
 ## Expired sessions
 
-Rails only
-
-- **Include RequestFailures in ApplicationController**: A tab left open overnight sends a form with an expired CSRF token, which Rails answers with a 422 that renders `public/422.html`. Turbo would show that page in place of the form and what was typed is gone. `Lostcoords::Ui::RequestFailures` answers a Turbo request with an empty 422 and `Lc-Failure: session`; the toast says the session expired and offers Reload. Without the concern the kit still recognises a 422, 401 or 403 whose page isn't yours, and keeps the form.
-- **Give long forms a draft**: `lc_form_with draft: true` keeps the values in the tab and puts them back after the reload. The toast says what comes back, and for a form without a draft it says what is lost: copy it first.
-
-TypeScript:
-
-Expired sessions is Rails only.
-
-Rails:
+Answer 401, or Lc-Failure: sessionOn TypeScript, a 401 or a 403, or any answer with `Lc-Failure: session`, is reported as an expired session: the toast says so and offers Reload. Give the form `hx-status:4xx="swap:none"`, or htmx swaps your error page into it. On Rails, include RequestFailures in ApplicationControllerA tab left open overnight sends a form with an expired CSRF token, which Rails answers with a 422 that renders `public/422.html`. Turbo would show that page in place of the form and what was typed is gone. `Lostcoords::Ui::RequestFailures` answers a Turbo request with an empty 422 and `Lc-Failure: session`; the toast says the session expired and offers Reload. Without the concern the kit still recognises a 422, 401 or 403 whose page isn't yours, and keeps the form. Give long forms a draft`lc_form_with draft: true` keeps the values in the tab and puts them back after the reload. The toast says what comes back, and for a form without a draft it says what is lost: copy it first.
 
 ## Too many requests
 
-Rails only
-
-Rails' `rate_limit` answers a bare 429 and no Retry-After by default ([Rails API](https://api.rubyonrails.org/classes/ActionController/RateLimiting/ClassMethods.html)). `with: :lc_rate_limited` sets Retry-After to the limit's window, answers a frame or a stream request with a bare 429 (which the page reports without losing the form), and a visit with the page you name or `public/429.html`. An app that renders its own page for the form keeps doing so.
-
-TypeScript:
-
-Too many requests is Rails only.
-
-Rails:
+On TypeScript, answer 429 or 503 with a `Retry-After` header and the toast says how long to wait. On Rails, `rate_limit` answers a bare 429 and no Retry-After by default ([Rails API](https://api.rubyonrails.org/classes/ActionController/RateLimiting/ClassMethods.html)). `with: :lc_rate_limited` sets Retry-After to the limit's window, answers a frame or a stream request with a bare 429 (which the page reports without losing the form), and a visit with the page you name or `public/429.html`. An app that renders its own page for the form keeps doing so.
 
 ## Offline and Retry
 
-Rails only
-
 While the browser is offline, the region shows a toast that says changes can't be sent, and it goes when the connection comes back. A request that failed meanwhile shows its Retry then, once. Nothing is queued: the person decides whether to send again.
 
-Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back, so Retry sends what failed. `event.detail.retry()` does the same from your own handler. A form or a frame that left the page has nothing to send again: its toast has no Retry and goes when the form does.
-
-TypeScript:
-
-Offline and Retry is Rails only.
-
-Rails:
+Retry sends the same request again. A form is submitted again with the button that sent it (htmx sends the request again from the same element), a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back, so Retry sends what failed. `event.detail.retry()` does the same from your own handler. A form or a frame that left the page has nothing to send again: its toast has no Retry and goes when the form does.
 
 ## Save once
 
-Rails only
-
-- **Every form write carries a key**: A request with no answer may still have been saved, and Retry (or Save pressed again) sends it again. So each Turbo form submission that isn't a GET sends `Idempotency-Key: "…"`, a random UUID in the draft's quoted string form ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)), and the form's next submission goes under the same key while nothing in it changed and the server hasn't answered below 500. `data-lc-idempotency="false"` sends none.
-- **Keep the answer under the key: saves_once**: `include Lostcoords::Ui::SavesOnce` and `saves_once only: :create`. The first request claims the key and keeps its status, Location and body; the same request again is answered with those and `Idempotent-Replayed: true` ([Stripe](https://docs.stripe.com/api/idempotent_requests)); the same key with another request is a 422; receipts expire after 24 hours, Stripe's floor. A 5xx or an error gives the key back.
-- **A key still running is a 409 the kit retries once**: A second request while the first runs gets 409 with `Retry-After: 1` and `Lc-Failure: processing`. The kit sends the form once more under the same key after that wait. It is the only write the kit sends again by itself, because the draft allows it and nothing can have been saved twice.
+- **Every form write carries a key**: A request with no answer may still have been saved, and Retry (or Save pressed again) sends it again. So each form request that isn't a GET sends `Idempotency-Key: "…"`, a random UUID in the draft's quoted string form ([IETF draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)), and the form's next submission goes under the same key while nothing in it changed and the server hasn't answered below 500. `data-lc-idempotency="false"` sends none.
+- **Keep the answer under the key**: On TypeScript, keep the first answer's status, headers and body under the key for 24 hours and send them again, with `Idempotent-Replayed: true`, for the same request; the same key with another body is a 422. A key whose first request is still running gets the 409 below.
+- **On Rails, saves_once**: `include Lostcoords::Ui::SavesOnce` and `saves_once only: :create`. The first request claims the key and keeps its status, Location and body; the same request again is answered with those and `Idempotent-Replayed: true` ([Stripe](https://docs.stripe.com/api/idempotent_requests)); the same key with another request is a 422; receipts expire after 24 hours, Stripe's floor. A 5xx or an error gives the key back.
+- **A key still running is a 409 the kit retries once**: A second request while the first runs gets 409 with `Retry-After: 1` and `Lc-Failure: processing`. The kit sends the form once more under the same key after that wait (on htmx, the answer is not swapped in). It is the only write the kit sends again by itself, because the draft allows it and nothing can have been saved twice.
 - **Your own fetch uses the kit's key**: `idempotencyKeyFor(scope, body)` returns the header's value, and `idempotencyKeyDone(scope)` forgets it once the answer is below 500.
+
+Rails:
 
 ```shell
 bin/rails g lostcoords_ui:saves_once
@@ -161,6 +129,10 @@ bin/rails db:migrate
 # Receipts expire after 24 hours; a job deletes them now and then.
 Lostcoords::Ui::SavesOnce::Receipt.prune
 ```
+
+TypeScript:
+
+No TypeScript example for this yet.
 
 ```javascript
 import { idempotencyKeyFor, idempotencyKeyDone } from "lostcoords/ui/helpers/requests"
@@ -178,7 +150,9 @@ async function pay(form) {
 }
 ```
 
-Without `saves_once`, keep the key on the record with a unique index and answer a key you have seen with the record it saved:
+On Rails, without `saves_once`, keep the key on the record with a unique index and answer a key you have seen with the record it saved:
+
+Rails:
 
 ```ruby
 # db/migrate/20261211000000_add_idempotency_key_to_expenses.rb
@@ -205,7 +179,7 @@ end
 
 TypeScript:
 
-Save once is Rails only.
+No TypeScript example for this yet.
 
 Rails:
 

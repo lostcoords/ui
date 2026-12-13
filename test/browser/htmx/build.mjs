@@ -74,13 +74,14 @@ const importmap = { imports: { "lostcoords/ui": "/assets/lostcoords/ui/entry.js"
 // the host's confirm opens.
 const chrome = `${cases.toast_region["toast_region.requests"]}\n${cases.dialog["dialog.confirm"]}`
 
-function page({ title, body, base = "" }) {
+function page({ title, body, base = "", head = "" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
+${head}
 <link rel="stylesheet" href="/kit.css">
 <script type="importmap">${JSON.stringify({ imports: { "lostcoords/ui": `${base}${importmap.imports["lostcoords/ui"]}` } })}</script>
 <script type="module" src="${base}/assets/lostcoords/ui/entry.js"></script>
@@ -135,9 +136,26 @@ for (const [component, name] of [["tabs", "default"], ["dialog", "default"], ["c
 const swapPage = readFileSync(join(root, "test/browser/htmx/swaps.html"), "utf8")
 const tabs = cases.tabs["tabs.default"]
 write("swaps.html", page({ title: "swaps", body: swapPage.replace("<!-- tabs -->", tabs) }))
+write("forms.html", page({ title: "forms", body: readFileSync(join(root, "test/browser/htmx/forms.html"), "utf8") }))
+// A page that asks for view transitions, with a named element a boosted visit moves to the next
+// page's, and a link whose swap is what the spec watches.
+const named = (name) => `<div id="card" data-lc-transition-name="${name}" data-lc-transition-pressed-only="" style="inline-size: 8rem; block-size: 4rem">Card</div>`
+const transitionHead = '<meta name="view-transition" content="same-origin" data-lc-view-transition="named">'
+write(
+  "transitions.html",
+  page({
+    title: "transitions",
+    head: transitionHead,
+    body: `<h1>Transitions</h1><a id="named" href="/transitions-next.html" hx-boost="true">${named("card")}Next</a><a id="plain" href="/next.html" hx-boost="true">Plain</a>`,
+  }),
+)
+write(
+  "transitions-next.html",
+  page({ title: "transitions next", head: transitionHead, body: `<h1 id="arrived">Next</h1>${named("card")}` }),
+)
 write(
   "next.html",
-  page({ title: "next", body: `<h1 id="arrived">Next page</h1>\n<a href="/swaps.html" hx-boost="true">Back to swaps</a>` }),
+  page({ title: "next", body: `<h1 id="arrived">Next page</h1>\n<a href="/swaps.html" hx-boost="true">Back to swaps</a>\n<a id="back" href="/forms.html" hx-boost="true">Back to forms</a>` }),
 )
 // What a morph brings: the same tabs with the first tab chosen, as the server renders them, and a
 // changed panel text, so a spec can tell the morph ran.

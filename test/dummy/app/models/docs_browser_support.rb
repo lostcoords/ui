@@ -39,7 +39,7 @@ module DocsBrowserSupport
       without: "The emoji picker styles and lays out its whole catalog as it opens, rather than the emoji near the screen, so it opens more slowly on a phone."),
     Feature.new(id: "view-transitions", name: "View transitions", since: "Chrome 111, Safari 18, Firefox 144",
       guards: [ "document.startViewTransition" ],
-      without: "With lc_view_transition_meta_tag, a Turbo visit swaps the page at once, without the cross-fade, and elements named with transition_name: don't move to their place on the new page."),
+      without: "With lc_view_transition_meta_tag, a visit swaps the page at once, without the cross-fade, and elements named with transition_name: don't move to their place on the new page."),
     Feature.new(id: "close-watcher", name: "CloseWatcher", since: "Chrome 126, Firefox 149; Safari 27.3, in beta in December 2026",
       guards: [ "CloseWatcher in window" ],
       without: "Android's Back button or gesture leaves the page rather than closing an open menu or popover. Escape and a press outside still close it, and a dialog closes on Back in every browser."),

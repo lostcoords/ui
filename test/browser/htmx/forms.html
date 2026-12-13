@@ -1,0 +1,62 @@
+<h1>Forms</h1>
+<p id="result" aria-live="off">Nothing yet</p>
+<a id="out" href="/next.html" hx-boost="true">Boosted link</a>
+
+<form id="save" hx-post="/fx/save" hx-target="#result" method="post" action="/fx/save">
+  <input name="name" aria-label="Name" value="a">
+  <button type="submit">Save</button>
+</form>
+
+<form id="flaky" hx-post="/fx/flaky" hx-target="#result" hx-status:5xx="swap:none" method="post" action="/fx/flaky">
+  <input name="name" aria-label="Name" value="a">
+  <button type="submit">Save</button>
+</form>
+
+<form id="processing" hx-post="/fx/processing" hx-target="#result" hx-status:4xx="swap:none" method="post" action="/fx/processing">
+  <input name="name" aria-label="Name" value="a">
+  <button type="submit">Save</button>
+</form>
+
+<form id="hangs" data-lc-timeout="400ms" hx-post="/fx/hang" hx-target="#result" method="post" action="/fx/hang">
+  <input name="name" aria-label="Name" value="a">
+  <button type="submit">Save</button>
+</form>
+
+<form id="session" hx-post="/fx/session" hx-target="#result" hx-status:4xx="swap:none" method="post" action="/fx/session">
+  <button type="submit">Save</button>
+</form>
+
+<form id="too-large" hx-post="/fx/too-large" hx-target="#result" hx-status:4xx="swap:none" method="post" action="/fx/too-large">
+  <button type="submit">Save</button>
+</form>
+
+<form id="archive" data-lc-optimistic="{&quot;:scope&quot;:{&quot;data-archived&quot;:&quot;true&quot;}}" hx-post="/fx/save" hx-target="#result" method="post" action="/fx/save">
+  <button type="submit">Archive</button>
+</form>
+
+<form id="archive-fails" data-lc-optimistic="{&quot;:scope&quot;:{&quot;data-archived&quot;:&quot;true&quot;}}" hx-post="/fx/save-fails" hx-target="#result" hx-status:5xx="swap:none" method="post" action="/fx/save-fails">
+  <button type="submit">Archive</button>
+</form>
+
+<form id="auto" data-lc-autosubmit="" hx-post="/fx/save" hx-target="#result" method="post" action="/fx/save">
+  <input name="q" aria-label="Search" type="text">
+  <input name="done" aria-label="Done" type="checkbox" value="1">
+</form>
+
+<form id="dirty" data-lc-warn-unsaved="Leave this page?" data-lc-warn-unsaved-accept="Leave" data-lc-warn-unsaved-description="Your changes haven't been saved." hx-post="/fx/save" hx-target="#result" method="post" action="/fx/save">
+  <input name="title" aria-label="Title" value="">
+  <button type="submit">Save</button>
+</form>
+
+<button type="button" id="open-dialog" data-lc-dialog-open="note">Open</button>
+<dialog id="note" class="lc-dialog lc-dialog--md lc-sheet" data-lc-sheet-detents="fit" aria-label="Note">
+  <form id="note-form" data-lc-dialog-close="" hx-post="/fx/save" hx-target="#result" method="post" action="/fx/save">
+    <input name="note" aria-label="Note" value="x">
+    <button type="submit">Add</button>
+  </form>
+</dialog>
+
+<form id="undo" class="lc-button-form" data-slot="toast-undo" hx-boost="true" hx-target="#result" method="post" action="/fx/undo">
+  <input type="hidden" name="_method" value="delete">
+  <button type="submit">Undo</button>
+</form>

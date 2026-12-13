@@ -64,7 +64,7 @@ The emoji picker styles and lays out its whole catalog as it opens, rather than 
 
 Chrome 111, Safari 18, Firefox 144
 
-With lc_view_transition_meta_tag, a Turbo visit swaps the page at once, without the cross-fade, and elements named with transition_name: don't move to their place on the new page.
+With lc_view_transition_meta_tag, a visit swaps the page at once, without the cross-fade, and elements named with transition_name: don't move to their place on the new page.
 
 ### CloseWatcher
 

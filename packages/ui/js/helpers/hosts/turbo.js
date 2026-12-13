@@ -39,9 +39,18 @@ on("turbo:before-morph-element", (event) => {
 
 // How the page arrived: the last visit's action ("advance", "replace", "restore"), so a module that
 // starts later can tell a page brought back from history (features.js's arrivedBy).
-on("turbo:visit", ({ detail }) => (host.action = detail.action))
+// The link Turbo follows, which the visit it starts says asked for it.
+let followed = null
+on("turbo:click", ({ target }) => (followed = target))
+on("turbo:visit", ({ detail: { url, action } }) => {
+  host.action = action
+  host.visiting({ url, action, source: followed })
+  followed = null
+})
 on("turbo:load", () => host.arrive({ kind: "load" }))
-on("turbo:render", () => host.arrive({ kind: "render" }))
+on("turbo:render", ({ detail }) =>
+  host.arrive({ kind: "render", renderMethod: detail.renderMethod }),
+)
 on("turbo:morph", () => host.arrive({ kind: "morph" }))
 
 // A stream action rendered: wrapped so the arrival follows its render, as each module that waited

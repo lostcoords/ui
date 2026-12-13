@@ -56,7 +56,7 @@ Turbo marks forms and frames `aria-busy`, but no link. It disables the button th
 
 TypeScript:
 
-A button keeps its look and shows a spinner over its content, and a second press sends nothing.
+A button keeps its look and shows a spinner over its content, and a second press sends nothing. A form's second submit is dropped while its first runs.
 
 ## When a request fails
 
@@ -68,23 +68,21 @@ The toast has Retry. What each status should answer, Retry, offline, timeouts an
 
 TypeScript:
 
-The host doesn't retry. The [Errors guide](https://ui.lostcoords.com/errors) has what a server should answer for each status.
+The toast has Retry too, and it keeps the screen only for a request that htmx didn't swap (see the [Errors guide](https://ui.lostcoords.com/errors#failures)). The guide also has what a server should answer for each status, timeouts and Save once.
 
 ## Update at once, or wait
 
-Choose for each action. On Rails, `lc_form_with optimistic:` changes the page as the form submits and puts it back if the request fails (see the [Forms guide](https://ui.lostcoords.com/forms#optimistic)). It has no TypeScript spelling.
+Choose for each action. `lc_form_with optimistic:` (`<LcFormWith optimistic>`) changes the page as the form submits and puts it back if the request fails (see the [Forms guide](https://ui.lostcoords.com/forms#optimistic)).
 
 - **At once**: A small change that the server almost never refuses and that the person can see undone: a star, archive, a switch, done on a task. Going back is clear, and the toast says the change wasn't saved.
 - **Wait**: Anything the server checks: a form with validations, a payment, a change other people see at once, or a create whose new record the next screen needs. Show it pending, then render the answer.
 - **Undo**: A delete or another change that is hard to reverse by hand: do it, then offer Undo. The person doesn't have to confirm first.
 
-Rails:
-
 ## Undo
 
-Rails only
+`lc_toast undo:` (`<LcToast undo>`) adds an Undo button that posts to a path (`undo_method:` picks another verb, and `undo_params:` what it sends, such as `{ ids: [3, 4] }` for a bulk action). Turbo sends it on Rails. On TypeScript it is a plain form that htmx sends once the page boosts forms with `hx-boost`. The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
 
-`lc_toast undo:` adds an Undo button that posts to a path through Turbo (`undo_method:` picks another verb, and `undo_params:` what it sends, such as `{ ids: [3, 4] }` for a bulk action). The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
+Rails:
 
 ```erb
 <%# app/views/expenses/destroy.turbo_stream.erb %>
@@ -94,7 +92,20 @@ Rails only
 <% end %>
 ```
 
+TypeScript:
+
+```tsx
+import { LcToast, toastOob } from "@lostcoords/ui/jsx"
+
+// The answer to the delete: htmx moves the toast into the layout's region, and the Undo form is
+// sent as any boosted form is (hx-boost on <body>);
+// answer it with HX-Push-Url: false, so the address stays.
+toastOob(<LcToast tone="success" undo="/expenses/3/restoration">Expense deleted.</LcToast>)
+```
+
 Undo needs the record to still be there, so mark it deleted rather than deleting it, and remove it for good later.
+
+Rails:
 
 ```ruby
 # config/routes.rb
@@ -123,7 +134,7 @@ end
 
 TypeScript:
 
-Undo is Rails only.
+No TypeScript example for this yet.
 
 ## Tell screen readers
 

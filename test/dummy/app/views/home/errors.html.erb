@@ -2,11 +2,11 @@
 <% contents = lc_toc do |toc| %>
   <%= toc.link "What to answer", "#answer" %>
   <%= toc.link "When a request fails", "#failures" %>
-  <%= toc.link "Timeouts", "#timeouts", data: { host_panel: :rails } %>
-  <%= toc.link "Expired sessions", "#sessions", data: { host_panel: :rails } %>
-  <%= toc.link "Too many requests", "#rate-limits", data: { host_panel: :rails } %>
-  <%= toc.link "Offline and Retry", "#retry", data: { host_panel: :rails } %>
-  <%= toc.link "Save once", "#idempotency", data: { host_panel: :rails } %>
+  <%= toc.link "Timeouts", "#timeouts" %>
+  <%= toc.link "Expired sessions", "#sessions" %>
+  <%= toc.link "Too many requests", "#rate-limits" %>
+  <%= toc.link "Offline and Retry", "#retry" %>
+  <%= toc.link "Save once", "#idempotency" %>
   <%= toc.link "Streams", "#streams", data: { host_panel: :rails } %>
   <%= toc.link "Error pages", "#pages", data: { host_panel: :rails } %>
   <%= toc.link "Telemetry", "#telemetry" %>
@@ -43,6 +43,9 @@
     <%= lc_text size: :small, tone: :muted do %>
       A form, frame or visit whose request ends in a 5xx, no answer, a timeout or an answer that isn't your page leaves the screen as it was, with what the person typed. The region (<code>lc_toast_region requests: true</code>, rendered once in the layout) shows one toast with Retry. Left to Turbo, a 5xx replaces the page with the server's error page, and a visit with no answer reloads it.
     <% end %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
+      htmx swaps an error answer into the page, and the kit reports only a failure that nothing swapped. To keep the screen and have the toast, give the form, or a page that holds many, <code>hx-status:5xx="swap:none"</code>; a 422 with the form's errors stays a swap. Retry sends the request again through <code>htmx.ajax</code>.
+    <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       Before the toast, the form, the frame or <code>&lt;html&gt;</code> (for a visit) dispatches <code>lc-request:failed</code> with <code>{ kind, status, url, retry, retryAfter, attempts, form }</code>. <code>kind</code> is <code>"server"</code>, <code>"network"</code>, <code>"timeout"</code>, <code>"session"</code>, <code>"too_large"</code>, <code>"throttled"</code>, <code>"unavailable"</code> or <code>"page"</code> (a frame's answer without the frame, which the kit visits, with no toast; <code>preventDefault()</code> keeps the visit away). <code>status</code> is <code>null</code> when there was no answer, <code>retryAfter</code> is the seconds the server asked to wait, <code>attempts</code> the loads a read took (1, or 3 for a lazy frame or page that tried again by itself), and <code>form</code> is the form whose submission failed, or <code>null</code> for a frame or a visit. A form that has left the page can't dispatch the event, so the document does. Call <code>preventDefault()</code> to show the failure your own way.
     <% end %>
@@ -56,49 +59,51 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Timeouts", id: "timeouts" } do %>
+  <%= lc_section title: "Timeouts", id: "timeouts", anchor: true do %>
     <%= lc_description_list do |list| %>
-      <%= list.item "Turbo has none, so the kit sets 40 s" do %>A request that hangs (a stalled mobile connection) leaves the form pending, with its button inert, until the browser gives up after minutes. After 40 s the kit cancels it and reports <code>kind: "timeout"</code> with Retry, under the same Idempotency-Key as the first attempt. The number sits above the proxy's: kamal-proxy answers at 30 s (<%= src.(:kamal_proxy, "kamal-proxy") %>), so a server that is only slow gets its own 504, and the client's timeout is for the request the server never answered.<% end %>
-      <%= list.item "Say it is slow at 10 s" do %>After 10 s a link, form or frame carries <code>data-lc-slow</code>, which the <code>lc-slow:</code> variant styles. Ten seconds is the limit for keeping a person's attention (<%= src.(:nng_limits, "NN/g") %>); Turbo's progress bar covers the seconds before.<% end %>
-      <%= list.item "Raise it where the work is long, and say none for uploads" do %><code>data-lc-timeout="90s"</code> on a form, link or frame (or what holds it) sets the limit, and <code>"none"</code> removes it. A form that sends a file has none by default, because fetch can't tell a slow upload from a hung answer. Raise the proxy's timeout first when you raise this one, and prefer a background job and a polled frame to a long request.<% end %>
+      <%= list.item "Neither host has one, so the kit sets 40 s" do %>A request that hangs (a stalled mobile connection) leaves the form pending, with its button inert, until the browser gives up after minutes. After 40 s the kit cancels it and reports <code>kind: "timeout"</code> with Retry, under the same Idempotency-Key as the first attempt. The number sits above the proxy's: kamal-proxy answers at 30 s (<%= src.(:kamal_proxy, "kamal-proxy") %>), so a server that is only slow gets its own 504, and the client's timeout is for the request the server never answered.<% end %>
+      <%= list.item "Say it is slow at 10 s" do %>After 10 s a link, form or frame carries <code>data-lc-slow</code>, which the <code>lc-slow:</code> variant styles. Ten seconds is the limit for keeping a person's attention (<%= src.(:nng_limits, "NN/g") %>); on Rails, Turbo's progress bar covers the seconds before.<% end %>
+      <%= list.item "Raise it where the work is long, and say none for uploads" do %><code>data-lc-timeout="90s"</code> on a form, link or frame (or what holds it) sets the limit, and <code>"none"</code> removes it. A form that sends a file has none by default, because fetch can't tell a slow upload from a hung answer. Under htmx the kit cancels through the request's own abort; a timeout you set in <code>htmx.config</code> is htmx's, and reports the same kind. Raise the proxy's timeout first when you raise this one, and prefer a background job and a polled frame to a long request.<% end %>
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Expired sessions", id: "sessions" } do %>
+  <%= lc_section title: "Expired sessions", id: "sessions", anchor: true do %>
     <%= lc_description_list do |list| %>
-      <%= list.item "Include RequestFailures in ApplicationController" do %>A tab left open overnight sends a form with an expired CSRF token, which Rails answers with a 422 that renders <code>public/422.html</code>. Turbo would show that page in place of the form and what was typed is gone. <code>Lostcoords::Ui::RequestFailures</code> answers a Turbo request with an empty 422 and <code>Lc-Failure: session</code>; the toast says the session expired and offers Reload. Without the concern the kit still recognises a 422, 401 or 403 whose page isn't yours, and keeps the form.<% end %>
+      <%= list.item "Answer 401, or Lc-Failure: session" do %>On TypeScript, a 401 or a 403, or any answer with <code>Lc-Failure: session</code>, is reported as an expired session: the toast says so and offers Reload. Give the form <code>hx-status:4xx="swap:none"</code>, or htmx swaps your error page into it.<% end %>
+      <%= list.item "On Rails, include RequestFailures in ApplicationController" do %>A tab left open overnight sends a form with an expired CSRF token, which Rails answers with a 422 that renders <code>public/422.html</code>. Turbo would show that page in place of the form and what was typed is gone. <code>Lostcoords::Ui::RequestFailures</code> answers a Turbo request with an empty 422 and <code>Lc-Failure: session</code>; the toast says the session expired and offers Reload. Without the concern the kit still recognises a 422, 401 or 403 whose page isn't yours, and keeps the form.<% end %>
       <%= list.item "Give long forms a draft" do %><code>lc_form_with draft: true</code> keeps the values in the tab and puts them back after the reload. The toast says what comes back, and for a form without a draft it says what is lost: copy it first.<% end %>
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Too many requests", id: "rate-limits" } do %>
+  <%= lc_section title: "Too many requests", id: "rate-limits", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Rails' <code>rate_limit</code> answers a bare 429 and no Retry-After by default (<%= src.(:rate_limit, "Rails API") %>). <code>with: :lc_rate_limited</code> sets Retry-After to the limit's window, answers a frame or a stream request with a bare 429 (which the page reports without losing the form), and a visit with the page you name or <code>public/429.html</code>. An app that renders its own page for the form keeps doing so.
+      On TypeScript, answer 429 or 503 with a <code>Retry-After</code> header and the toast says how long to wait. On Rails, <code>rate_limit</code> answers a bare 429 and no Retry-After by default (<%= src.(:rate_limit, "Rails API") %>). <code>with: :lc_rate_limited</code> sets Retry-After to the limit's window, answers a frame or a stream request with a bare 429 (which the page reports without losing the form), and a visit with the page you name or <code>public/429.html</code>. An app that renders its own page for the form keeps doing so.
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Offline and Retry", id: "retry" } do %>
+  <%= lc_section title: "Offline and Retry", id: "retry", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       While the browser is offline, the region shows a toast that says changes can't be sent, and it goes when the connection comes back. A request that failed meanwhile shows its Retry then, once. Nothing is queued: the person decides whether to send again.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Retry sends the same request again. A form is submitted again with the button that sent it, a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back, so Retry sends what failed. <code>event.detail.retry()</code> does the same from your own handler. A form or a frame that left the page has nothing to send again: its toast has no Retry and goes when the form does.
+      Retry sends the same request again. A form is submitted again with the button that sent it (htmx sends the request again from the same element), a frame reloads, and a visit runs again with the same action. An optimistic form first shows again the change it took back, so Retry sends what failed. <code>event.detail.retry()</code> does the same from your own handler. A form or a frame that left the page has nothing to send again: its toast has no Retry and goes when the form does.
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Save once", id: "idempotency" } do %>
+  <%= lc_section title: "Save once", id: "idempotency", anchor: true do %>
     <%= lc_description_list do |list| %>
-      <%= list.item "Every form write carries a key" do %>A request with no answer may still have been saved, and Retry (or Save pressed again) sends it again. So each Turbo form submission that isn't a GET sends <code>Idempotency-Key: "…"</code>, a random UUID in the draft's quoted string form (<%= src.(:idempotency, "IETF draft") %>), and the form's next submission goes under the same key while nothing in it changed and the server hasn't answered below 500. <code>data-lc-idempotency="false"</code> sends none.<% end %>
-      <%= list.item "Keep the answer under the key: saves_once" do %><code>include Lostcoords::Ui::SavesOnce</code> and <code>saves_once only: :create</code>. The first request claims the key and keeps its status, Location and body; the same request again is answered with those and <code>Idempotent-Replayed: true</code> (<%= src.(:stripe, "Stripe") %>); the same key with another request is a 422; receipts expire after 24 hours, Stripe's floor. A 5xx or an error gives the key back.<% end %>
-      <%= list.item "A key still running is a 409 the kit retries once" do %>A second request while the first runs gets 409 with <code>Retry-After: 1</code> and <code>Lc-Failure: processing</code>. The kit sends the form once more under the same key after that wait. It is the only write the kit sends again by itself, because the draft allows it and nothing can have been saved twice.<% end %>
+      <%= list.item "Every form write carries a key" do %>A request with no answer may still have been saved, and Retry (or Save pressed again) sends it again. So each form request that isn't a GET sends <code>Idempotency-Key: "…"</code>, a random UUID in the draft's quoted string form (<%= src.(:idempotency, "IETF draft") %>), and the form's next submission goes under the same key while nothing in it changed and the server hasn't answered below 500. <code>data-lc-idempotency="false"</code> sends none.<% end %>
+      <%= list.item "Keep the answer under the key" do %>On TypeScript, keep the first answer's status, headers and body under the key for 24 hours and send them again, with <code>Idempotent-Replayed: true</code>, for the same request; the same key with another body is a 422. A key whose first request is still running gets the 409 below.<% end %>
+      <%= list.item "On Rails, saves_once" do %><code>include Lostcoords::Ui::SavesOnce</code> and <code>saves_once only: :create</code>. The first request claims the key and keeps its status, Location and body; the same request again is answered with those and <code>Idempotent-Replayed: true</code> (<%= src.(:stripe, "Stripe") %>); the same key with another request is a 422; receipts expire after 24 hours, Stripe's floor. A 5xx or an error gives the key back.<% end %>
+      <%= list.item "A key still running is a 409 the kit retries once" do %>A second request while the first runs gets 409 with <code>Retry-After: 1</code> and <code>Lc-Failure: processing</code>. The kit sends the form once more under the same key after that wait (on htmx, the answer is not swapped in). It is the only write the kit sends again by itself, because the draft allows it and nothing can have been saved twice.<% end %>
       <%= list.item "Your own fetch uses the kit's key" do %><code>idempotencyKeyFor(scope, body)</code> returns the header's value, and <code>idempotencyKeyDone(scope)</code> forgets it once the answer is below 500.<% end %>
     <% end %>
-    <%= render "showcase/source_code", source: DocsErrors::RECEIPTS, language: :shell, id: "errors-receipts", label: "The receipts table" %>
+    <%= render "showcase/source_code", rails: { source: DocsErrors::RECEIPTS, language: :shell }, id: "errors-receipts", label: "The receipts table" %>
     <%= render "showcase/source_code", source: DocsErrors::OWN_FETCH, language: :javascript, id: "errors-own-fetch", label: "A fetch of your own, under the form's key" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Without <code>saves_once</code>, keep the key on the record with a unique index and answer a key you have seen with the record it saved:
+      On Rails, without <code>saves_once</code>, keep the key on the record with a unique index and answer a key you have seen with the record it saved:
     <% end %>
-    <%= render "showcase/source_code", source: DocsErrors::IDEMPOTENT, language: :ruby, id: "errors-idempotent", label: "A create that runs once, without the concern" %>
+    <%= render "showcase/source_code", rails: { source: DocsErrors::IDEMPOTENT, language: :ruby }, id: "errors-idempotent", label: "A create that runs once, without the concern" %>
   <% end %>
 
   <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Streams", id: "streams" } do %>

@@ -73,6 +73,7 @@ Rails:
 
 | Event | Kind | Turbo event |
 | --- | --- | --- |
+| `lc:visit` | `-` | turbo:visit, with the link of turbo:click |
 | `lc:leave` | `cache` | turbo:before-cache |
 | `lc:leave` | `render` | turbo:before-render |
 | `lc:leave` | `frame` | turbo:before-frame-render |
@@ -87,8 +88,10 @@ TypeScript:
 
 | Event | Kind | htmx event |
 | --- | --- | --- |
-| `lc:leave` | `render` | htmx:before:swap into the body, or htmx:before:history:restore |
+| `lc:visit` | `-` | htmx:before:swap into the body |
+| `lc:leave` | `render` | htmx:before:swap into the body, or htmx:before:history:restore; inside a view transition, htmx:before:viewTransition |
 | `lc:leave` | `morph` | A morph swap, for an element a module watches |
+| `lc:arrive` | `render` | Inside a view transition, once its swap is in |
 | `lc:arrive` | `load` | htmx:after:swap into the body |
 | `lc:arrive` | `morph` | htmx:after:swap of a morph |
 | `lc:arrive` | `frame` | htmx:after:swap into another target |
@@ -268,6 +271,7 @@ Documented on the [Search](https://ui.lostcoords.com/components/search#lc_search
 | `lc:arrive` | A page was restored or a region changed in place, on the document | `target`: The document, or the frame or morphed element; `kind`: restore, load, render, morph, frame or stream | no | no |
 | `lc:leave` | A page or region is about to be replaced or cached, on the document; it may fire more than once | `target`: The document, or the frame or morphed element; `kind`: unload, cache, render, frame or morph; `incoming`: The page's new body, or a morphed element's new one, when known | no | yes |
 | `lc:modal-change` | A modal opened or closed anywhere, on the document | None | no | no |
+| `lc:visit` | A visit to another page starts, on the document, before the page leaving is captured; set detail.transition to have the host swap it under a view transition | `url`: The address visited; `action`: advance, replace or restore; `source`: The link or element that asked for the visit, or null; `transition`: Whether the host swaps the page under a view transition; a listener sets it | no | no |
 
 ### Sheet
 

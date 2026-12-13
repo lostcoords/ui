@@ -28,7 +28,58 @@ const catalog = `<section role="group" aria-label="Smileys" data-slot="emoji-pic
 <button type="button" role="option" tabindex="-1" title="party popper" aria-selected="false" aria-label="party popper" data-emoji="🎉" data-search="🎉 party popper" data-search-name="party popper" data-search-labels="party popper"></button>
 </div></section>`
 
+// What the form endpoints saw, by path: each request's Idempotency-Key, read back through /fx/seen.
+const seen = {}
+const record = (request) => {
+  const { pathname } = new URL(request.url, "http://localhost")
+  const calls = (seen[pathname] ??= [])
+  calls.push(request.headers["idempotency-key"] ?? null)
+  return calls.length
+}
+
 const answers = {
+  "/fx/reset": (_, response) => {
+    for (const path of Object.keys(seen)) delete seen[path]
+    html(response, 200, "reset")
+  },
+  "/fx/seen": (_, response) => {
+    response.writeHead(200, { "Content-Type": "application/json" })
+    response.end(JSON.stringify(seen))
+  },
+  // Saves, a moment later.
+  "/fx/save": (request, response) => {
+    record(request)
+    later(400, () => html(response, 200, "Saved"))
+  },
+  // Fails the first time (a 500 that is not swapped), then saves.
+  "/fx/flaky": (request, response) => {
+    const call = record(request)
+    later(100, () => (call === 1 ? html(response, 500, "<p>Broke</p>") : html(response, 200, "Saved")))
+  },
+  // An Undo, answered as a boosted form is: the address stays.
+  "/fx/undo": (request, response) => {
+    record(request)
+    html(response, 200, "Saved", { "HX-Push-Url": "false" })
+  },
+  "/fx/save-fails": (request, response) => {
+    record(request)
+    later(400, () => html(response, 500, "<p>Broke</p>"))
+  },
+  // The first request is still running under its key (409), the second is the answer.
+  "/fx/processing": (request, response) => {
+    const call = record(request)
+    later(50, () =>
+      call === 1
+        ? html(response, 409, "", { "Lc-Failure": "processing", "Retry-After": "1" })
+        : html(response, 200, "Saved"),
+    )
+  },
+  "/fx/hang": (request, response) => {
+    record(request)
+    later(3000, () => html(response, 200, "Late"))
+  },
+  "/fx/session": (_, response) => html(response, 401, "", {}),
+  "/fx/too-large": (_, response) => html(response, 413, ""),
   "/emoji/catalog.json": (_, response) => html(response, 200, catalog),
   "/ready": (_, response) => html(response, 200, "ready"),
   // The fragment for the target, and a toast for the region beside it.

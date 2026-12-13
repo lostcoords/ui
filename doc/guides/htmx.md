@@ -117,7 +117,19 @@ Two requests from one element count together: the mark comes off when the last s
 
 When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with `Retry-After`, and a plain server message for the rest. htmx swaps a 4xx or 5xx answer into the page unless you say otherwise, so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.
 
-The host doesn't retry. Retry, the idempotency key and save once are Turbo's on Rails. The [Errors guide](https://ui.lostcoords.com/errors) has what a server answers by status.
+The toast has Retry, which sends the request again from the same element. A form's write carries an `Idempotency-Key`, and a second submit while the first runs is dropped. A request that hangs ends after 40 s, as a timeout, unless `data-lc-timeout` says otherwise. The [Errors guide](https://ui.lostcoords.com/errors) has what a server answers by status.
+
+## View transitions
+
+With `<LcViewTransitionMetaTag>` in the `<head>`, a boosted visit or `host.visit` swaps the page under a view transition. An element with `data-lc-transition-name` moves into the one of the same name on the next page. A visit with nothing named on screen swaps the page plainly; `crossfade` crossfades every visit. The kit sets `ctx.transition` for the swap, so you need no `htmx.config.transitions`. The rules for what gets a name are in the [Turbo guide](https://ui.lostcoords.com/turbo#view-transitions).
+
+```tsx
+import { LcViewTransitionMetaTag } from "@lostcoords/ui/jsx"
+
+// In the layout's <head>, and the same name on both pages:
+<LcViewTransitionMetaTag />
+<h3 data-lc-transition-name={`project-${project.id}`}>{project.name}</h3>
+```
 
 ## Confirming
 

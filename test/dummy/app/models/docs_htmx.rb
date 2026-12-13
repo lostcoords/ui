@@ -25,6 +25,13 @@ module DocsHtmx
     response.headers.set("HX-Trigger", JSON.stringify({ "lc:toast": toastEvent({ message: "Saved", tone: "success" }) }))
   TSX
   TOAST_HEADER_RAW = %(HX-Trigger: {"lc:toast": {"message": "Saved", "tone": "success", "timeout": 4000}}).freeze
+  TRANSITION = <<~TSX.strip.freeze
+    import { LcViewTransitionMetaTag } from "@lostcoords/ui/jsx"
+
+    // In the layout's <head>, and the same name on both pages:
+    <LcViewTransitionMetaTag />
+    <h3 data-lc-transition-name={`project-${project.id}`}>{project.name}</h3>
+  TSX
   TOAST_OOB = <<~TSX.strip.freeze
     import { LcToast, toastOob } from "@lostcoords/ui/jsx"
 

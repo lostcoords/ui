@@ -43,6 +43,7 @@ module DocsEvents
   # What sends lc:leave and lc:arrive on each host: [event, kind, the host's event].
   LIFECYCLE = {
     rails: [
+      [ "lc:visit", "-", "turbo:visit, with the link of turbo:click" ],
       [ "lc:leave", "cache", "turbo:before-cache" ],
       [ "lc:leave", "render", "turbo:before-render" ],
       [ "lc:leave", "frame", "turbo:before-frame-render" ],
@@ -54,8 +55,10 @@ module DocsEvents
       [ "lc:arrive", "stream", "A stream action has rendered" ]
     ],
     typescript: [
-      [ "lc:leave", "render", "htmx:before:swap into the body, or htmx:before:history:restore" ],
+      [ "lc:visit", "-", "htmx:before:swap into the body" ],
+      [ "lc:leave", "render", "htmx:before:swap into the body, or htmx:before:history:restore; inside a view transition, htmx:before:viewTransition" ],
       [ "lc:leave", "morph", "A morph swap, for an element a module watches" ],
+      [ "lc:arrive", "render", "Inside a view transition, once its swap is in" ],
       [ "lc:arrive", "load", "htmx:after:swap into the body" ],
       [ "lc:arrive", "morph", "htmx:after:swap of a morph" ],
       [ "lc:arrive", "frame", "htmx:after:swap into another target" ],

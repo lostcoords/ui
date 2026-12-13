@@ -1285,7 +1285,8 @@ export const kit = {
       "lc:before-open",
       "lc:leave",
       "lc:modal-change",
-      "lc:toast"
+      "lc:toast",
+      "lc:visit"
     ],
     "ids": [
       "lc-confirm",

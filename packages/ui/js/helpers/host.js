@@ -23,6 +23,11 @@ export const host = {
     signal("lc:leave", { target, kind, ...rest }, true),
   arrive: ({ target = document, kind = "load", ...rest } = {}) =>
     signal("lc:arrive", { target, kind, ...rest }),
+  // lc:visit, as a visit starts (spec foundations.yml).
+  visiting(detail) {
+    signal("lc:visit", detail)
+    return detail
+  },
   // visit(url, options); address(url), which the host takes for the page it rendered; requestEvent,
   // the event a request announces itself with (a held one has detail.resume()); adapters, a function
   // per module that imports the host's half of it, loaded with the module.

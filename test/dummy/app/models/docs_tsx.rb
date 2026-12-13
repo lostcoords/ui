@@ -32,9 +32,7 @@ module DocsTsx
   # Examples that only Turbo can run say so, with the reason, in the TSX tab: the first pattern that matches the ERB.
   TURBO_ONLY = {
     /lc_lazy_frame|turbo_frame_tag|lc_modal_frame|lc_infinite_scroll/ => "it loads a Turbo frame, and htmx has no frames",
-    /poll/ => "it polls a Turbo frame; on htmx use hx-trigger=\"every\"",
-    /validate: true|lc_validating|auto_submit|optimistic|warn_unsaved|draft: true/ => "it runs on Turbo's form submissions",
-    /view_transition/ => "it is for Turbo's visits"
+    /poll/ => "it polls a Turbo frame; on htmx use hx-trigger=\"every\""
   }.freeze
   VOID = %w[area base br col embed hr img input link meta source track wbr].freeze
   WIDTH = 100

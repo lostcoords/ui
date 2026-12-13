@@ -4,6 +4,7 @@
   <%= toc.link "Announcing", "#announce" %>
   <%= toc.link "Pending", "#pending" %>
   <%= toc.link "A failed request", "#failures" %>
+  <%= toc.link "View transitions", "#view-transitions" %>
   <%= toc.link "Confirming", "#confirm" %>
   <%= toc.link "Upload progress", "#uploads" %>
   <%= toc.link "Keeping an element", "#preserve" %>
@@ -52,7 +53,11 @@
   <% end %>
   <%= lc_section title: "A failed request", id: "failures", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with <code>Retry-After</code>, and a plain server message for the rest. htmx swaps a 4xx or 5xx answer into the page unless you say otherwise, so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.<% end %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The host doesn't retry. Retry, the idempotency key and save once are Turbo's on Rails. The <%= lc_link "Errors guide", errors_path %> has what a server answers by status.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The toast has Retry, which sends the request again from the same element. A form's write carries an <code>Idempotency-Key</code>, and a second submit while the first runs is dropped. A request that hangs ends after 40 s, as a timeout, unless <code>data-lc-timeout</code> says otherwise. The <%= lc_link "Errors guide", errors_path %> has what a server answers by status.<% end %>
+  <% end %>
+  <%= lc_section title: "View transitions", id: "view-transitions", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>With <code>&lt;LcViewTransitionMetaTag&gt;</code> in the <code>&lt;head&gt;</code>, a boosted visit or <code>host.visit</code> swaps the page under a view transition. An element with <code>data-lc-transition-name</code> moves into the one of the same name on the next page. A visit with nothing named on screen swaps the page plainly; <code>crossfade</code> crossfades every visit. The kit sets <code>ctx.transition</code> for the swap, so you need no <code>htmx.config.transitions</code>. The rules for what gets a name are in the <%= lc_link "Turbo guide", turbo_path(anchor: "view-transitions") %>.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::TRANSITION, language: :tsx, id: "htmx-transition", label: "A title that moves" %>
   <% end %>
   <%= lc_section title: "Confirming", id: "confirm", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>hx-confirm</code> asks through the kit's dialog. The dialog takes its description, tone and phrase to type from the same <code>data-turbo-confirm-*</code> attributes as on Rails, and a button with a short label becomes the accept button. A destructive button gets a destructive dialog. An <code>hx-confirm</code> that starts with <code>js:</code> is htmx's own and the kit leaves it alone.<% end %>

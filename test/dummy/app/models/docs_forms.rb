@@ -199,4 +199,125 @@ module DocsForms
       <%= form.switch :weekly_digest, label: "Weekly digest" %>
     <% end %>
   ERB
+
+  # The TypeScript spellings of what follows, for htmx: a form sends itself through its hx-* attributes.
+  # packages/ui/jsx/docs_examples.test.tsx renders each (bin/docs-examples) and holds it to the
+  # attributes TSX_CHECKS names, so a prop that stops writing its data attribute fails the docs.
+  VALIDATE_TSX = <<~TSX.strip.freeze
+    <LcFormWith url="/projects" validate html={{ "hx-post": "/projects", "hx-target": "#project" }}>
+      <LcField id="name" label="Name">
+        {(control) => <LcInput name="project[name]" {...control} />}
+      </LcField>
+      <LcField id="email" label="Email" hint="Invoices go here.">
+        {(control) => <LcInput type="email" name="project[email]" {...control} />}
+      </LcField>
+      <LcButton type="submit">Create project</LcButton>
+    </LcFormWith>
+  TSX
+
+  VALIDATE_HANDLER_TS = <<~TSX.strip.freeze
+    // A request that only validates renders the form again with the touched fields' errors, and saves nothing.
+    export async function createProject(request: Request) {
+      const project = Object.fromEntries(await request.formData())
+      const errors = check(project)
+      const touched = ["X-Lc-Validate", "X-Lc-Touched"]
+        .flatMap((header) => request.headers.get(header)?.split(" ") ?? [])
+        .map(decodeURIComponent)
+      if (request.headers.has("X-Lc-Validate"))
+        return page(<ProjectForm project={project} errors={only(errors, touched)} />, 422)
+      if (errors) return page(<ProjectForm project={project} errors={errors} />, 422)
+      return redirect(await save(project))
+    }
+  TSX
+
+  UNSAVED_TSX = <<~TSX.strip.freeze
+    <LcFormWith
+      url="/posts"
+      warnUnsaved="Leave without saving your post?"
+      draft
+      html={{ "hx-post": "/posts", "hx-target": "#post" }}
+    >
+      <LcField id="title" label="Title">
+        {(control) => <LcInput name="post[title]" {...control} />}
+      </LcField>
+      <LcField id="body" label="Body">
+        {(control) => <LcTextarea name="post[body]" {...control} />}
+      </LcField>
+      <LcButton type="submit">Save</LcButton>
+    </LcFormWith>
+    <LcConfirmDialog />
+  TSX
+
+  AUTO_SUBMIT_TSX = <<~TSX.strip.freeze
+    <LcFormWith
+      url="/settings"
+      method="patch"
+      autoSubmit
+      html={{ "hx-patch": "/settings", "hx-swap": "none" }}
+    >
+      <LcField id="display-name" label="Display name">
+        {(control) => <LcInput name="settings[display_name]" {...control} />}
+      </LcField>
+      <LcSwitch name="settings[weekly_digest]" label="Weekly digest" />
+      <LcText size="small" tone="muted" class="invisible in-lc-pending:visible" aria-hidden="true">
+        Saving…
+      </LcText>
+    </LcFormWith>
+  TSX
+
+  FILTER_TSX = <<~TSX.strip.freeze
+    <LcFormWith
+      url="/places"
+      method="get"
+      autoSubmit
+      html={{ "hx-get": "/places", "hx-target": "#places", "hx-push-url": "true" }}
+    >
+      <LcField id="q" label="Search">
+        {(control) => <LcInput type="search" name="q" {...control} />}
+      </LcField>
+    </LcFormWith>
+    <div id="places" />
+  TSX
+
+  OPTIMISTIC_TSX = <<~TSX.strip.freeze
+    <li id="note-3" class="data-archived:opacity-50">
+      Q3 planning notes
+      <LcFormWith
+        url="/notes/3/archive"
+        method="patch"
+        optimistic={{ "#note-3": { "data-archived": "" } }}
+        html={{ "hx-patch": "/notes/3/archive", "hx-target": "#notes" }}
+      >
+        <LcButton type="submit" variant="secondary" size="sm">Archive</LcButton>
+      </LcFormWith>
+    </li>
+  TSX
+
+  COMBINED_TSX = <<~TSX.strip.freeze
+    <LcFormWith url="/projects" validate warnUnsaved draft html={{ "hx-post": "/projects" }}>
+      <LcField id="name" label="Name">
+        {(control) => <LcInput name="project[name]" {...control} />}
+      </LcField>
+      <LcButton type="submit">Save</LcButton>
+    </LcFormWith>
+    <LcFormWith
+      url="/settings"
+      method="patch"
+      autoSubmit
+      optimistic={{}}
+      html={{ "hx-patch": "/settings", "hx-swap": "none" }}
+    >
+      <LcSwitch name="settings[weekly_digest]" label="Weekly digest" />
+    </LcFormWith>
+  TSX
+
+  # What each TSX example must write, by the id of its code block.
+  TSX_CHECKS = {
+    "forms-validate-form" => [ VALIDATE_TSX, %w[data-lc-validate hx-post] ],
+    "forms-unsaved" => [ UNSAVED_TSX, %w[data-lc-warn-unsaved data-lc-draft slot="confirm-dialog"] ],
+    "forms-auto-submit" => [ AUTO_SUBMIT_TSX, %w[data-lc-autosubmit hx-patch] ],
+    "forms-filter" => [ FILTER_TSX, %w[data-lc-autosubmit hx-get] ],
+    "forms-optimistic" => [ OPTIMISTIC_TSX, %w[data-lc-optimistic hx-patch] ],
+    "forms-combined" => [ COMBINED_TSX, %w[data-lc-validate data-lc-draft data-lc-optimistic] ]
+  }.freeze
 end

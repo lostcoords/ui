@@ -1,31 +1,31 @@
-// View transitions across Turbo visits (lc_view_transition_meta_tag). An element with
+// View transitions across visits, Turbo's or htmx's (lc_view_transition_meta_tag). An element with
 // data-lc-transition-name="<name>" moves into the element of the same name on the next page.
 //
 // A named element is drawn above the page, unclipped, while the transition runs, so one out of
 // view would fly in from off screen, one cut off by a scrolling panel would fly over what is
-// beside it, and two with one name cancel the transition. So a name is given only while Turbo
+// beside it, and two with one name cancel the transition. So a name is given only while the host
 // captures a page, only to an element on screen and wholly inside each scroller that holds it, and
 // only to the first of each name. An element with data-lc-transition-pressed-only is named on the
 // page Turbo leaves only when the link pressed is it, holds it or sits inside it: one result of
-// many grows into the page it opens while the others leave with their page. turbo:visit comes
-// before Turbo captures the page it leaves; turbo:render before it captures the page it renders,
+// many grows into the page it opens while the others leave with their page. lc:visit comes
+// before the host captures the page it leaves; lc:arrive "render" before it captures the page it renders,
 // but before it scrolls that page too, so the new page is judged where Turbo is about to scroll
 // it: its top, or the anchor the address names. Back and Forward restore a scroll position this
-// can't know, and a refresh keeps it, so on those the new page is judged where it is. turbo:load
+// can't know, and a refresh keeps it, so on those the new page is judged where it is. lc:arrive "load"
 // comes once the transition has finished and takes the names away: a named element is a stacking
 // context and a backdrop root, which would change how the page draws between visits. Every box is
 // read before the first name is written, and nothing inside a named element out of view is read.
 //
 // An element with data-lc-transition-live and an id (a map that is data-turbo-permanent) stays live
 // and clickable through a visit to a page that holds an element of that id: a transition draws the
-// page from snapshots, which would freeze it. Between the two captures (turbo:before-render runs
+// page from snapshots, which would freeze it. Between the two captures (lc:leave "render" runs
 // inside the transition's update) <html> gets data-lc-transition-live, which the stylesheet
 // answers by leaving the root out of the new state, so the live page shows under the named
-// elements, and turbo:load takes it away.
+// elements, and lc:arrive "load" takes it away.
 //
-// A transition snapshots both pages and holds turbo:load until it ends. When the page left has
+// A transition snapshots both pages and holds the load until it ends. When the page left has
 // nothing named, the visit swaps the page plainly: Turbo reads the leaving page's meta as it
-// renders, so the kit's meta reads "none" from turbo:visit until Turbo has decided, unless it asks
+// renders, so the kit's meta reads "none" from lc:visit until Turbo has decided, unless it asks
 // for a crossfade on every visit (crossfade: true). Under reduced motion, the device's or the
 // app's own (<html data-motion>), nothing is named and no transition runs.
 //
@@ -41,33 +41,34 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)")
 let delegated = false
 let named = []
 let visit = null
-let pressed = null
 let held = null
 
 export function delegateViewTransitions() {
   if (delegated || !document.startViewTransition) return
   delegated = true
 
-  addEventListener("turbo:click", ({ target }) => {
-    pressed = target.closest(NAMED) ?? target.querySelector(NAMED)
+  // A visit starts before the page leaving is captured. The host swaps under a view transition
+  // when the visit's detail.transition says so: Turbo reads the meta decide() sets, htmx the flag.
+  document.addEventListener("lc:visit", ({ detail }) => {
+    visit = { url: new URL(detail.url, location.href), action: detail.action }
+    const source = detail.source
+    const pressed = source?.closest?.(NAMED) ?? source?.querySelector?.(NAMED) ?? null
+    detail.transition = decide(name(0, pressed))
   })
-  addEventListener("turbo:visit", ({ detail: { url, action } }) => {
-    visit = { url: new URL(url, location.href), action }
-    decide(name(0, pressed))
-    pressed = null
-  })
-  addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
+  document.addEventListener("lc:leave", ({ detail: { kind, incoming } }) => {
+    if (kind !== "render") return
     if (held?.content === "none") held.content = "same-origin"
     held = null
-    document.documentElement.toggleAttribute(LIVE, keepsLive(newBody))
+    document.documentElement.toggleAttribute(LIVE, Boolean(incoming && keepsLive(incoming)))
   })
-  addEventListener("turbo:render", ({ detail: { renderMethod } }) => {
-    name(renderMethod === "morph" ? 0 : scrollAhead())
-    visit = null
-  })
-  addEventListener("turbo:load", () => {
-    name(null)
-    document.documentElement.removeAttribute(LIVE)
+  document.addEventListener("lc:arrive", ({ detail: { kind, renderMethod } }) => {
+    if (kind === "render") {
+      name(renderMethod === "morph" ? 0 : scrollAhead())
+      visit = null
+    } else if (kind === "load") {
+      name(null)
+      document.documentElement.removeAttribute(LIVE)
+    }
   })
 }
 
@@ -104,17 +105,18 @@ function name(ahead, pressed = undefined) {
 }
 
 // The kit's meta reads "none" for this visit when nothing is named and it asks for no crossfade,
-// or under reduced motion; turbo:before-render gives it back.
+// or under reduced motion; lc:leave "render" gives it back.
 function decide(count) {
   const meta = document.head.querySelector(`${META}[data-lc-view-transition]`)
-  if (!meta) return
+  if (!meta) return undefined
   const crossfade = meta.dataset.lcViewTransition === "crossfade"
   const content = !reducedMotion() && (count > 0 || crossfade) ? "same-origin" : "none"
   if (meta.content !== content) meta.content = content
   held = meta
+  return content !== "none"
 }
 
-// How far Turbo will scroll the page it has just rendered: to its top, or to the anchor the
+// How far the host will scroll the page it has just rendered: to its top, or to the anchor the
 // address names; 0 for Back, Forward and a refresh, whose position this leaves as it is.
 function scrollAhead() {
   if (!visit || visit.action === "restore") return 0

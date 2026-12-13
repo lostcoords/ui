@@ -102,7 +102,7 @@ TypeScript:
 </LcFormWith>
 ```
 
-- `auto_submit:` (false, true, HTML, :change, :connect) Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back
+- `auto_submit:` (false, true, HTML, :change, :connect) Submits it through the host (Turbo or htmx) as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back
 - `draft:` Keeps what a person types in the tab's session storage and puts it back after Back or a reload, until the form saves; never a password or a file
 - `gap:` (:tight, :related, :heading, :content, :group, :inset, :section, :region) Makes the form a stack with this gap, as on lc_stack; inset on a card by default
 - `html:` The form's attributes, as form_with takes them

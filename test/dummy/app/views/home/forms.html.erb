@@ -2,14 +2,14 @@
   <%= toc.link "The form builder", "#builder" %>
   <%= toc.link "Live validation", "#validation" %>
   <%= toc.link "The error summary", "#error-summary" %>
-  <%= toc.link "Unsaved changes and drafts", "#unsaved", data: { host_panel: :rails } %>
-  <%= toc.link "Saving as it changes", "#auto-submit", data: { host_panel: :rails } %>
-  <%= toc.link "Optimistic updates", "#optimistic", data: { host_panel: :rails } %>
+  <%= toc.link "Unsaved changes and drafts", "#unsaved" %>
+  <%= toc.link "Saving as it changes", "#auto-submit" %>
+  <%= toc.link "Optimistic updates", "#optimistic" %>
   <%= toc.link "A form in steps", "#steps" %>
   <%= toc.link "Combobox", "#combobox" %>
   <%= toc.link "Ratings and tags", "#ratings-and-tags" %>
   <%= toc.link "Avatar upload", "#avatar-upload" %>
-  <%= toc.link "How they combine", "#combine", data: { host_panel: :rails } %>
+  <%= toc.link "How they combine", "#combine" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -36,24 +36,24 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Live validation", id: "validation" } do %>
+  <%= lc_section title: "Live validation", id: "validation", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>validate: true</code> checks a field on the server when the person leaves it after a change. <code>validate: :input</code> checks while they type, once they pause for 400 ms (<code>data: { lc_validate_delay: 600 }</code> changes it). The form posts itself to its own action with an <code>X-Lc-Validate</code> header.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::VALIDATE_FORM, id: "forms-validate-form", label: "A validated form" %>
+    <%= render "showcase/source_code", rails: DocsForms::VALIDATE_FORM, typescript: DocsForms::VALIDATE_TSX, id: "forms-validate-form", label: "A validated form" %>
     <%= lc_text size: :small, tone: :muted do %>
-      The action checks <code>lc_validating?</code> before it saves. It validates the records you pass it and returns true when the request only validates. Render the form again, as you do after a failed save. An update needs the same line: the form sends its <code>_method</code> too.
+      The action checks for a validation before it saves, and renders the form again, as it does after a failed save. On Rails, <code>lc_validating?</code> validates the records you pass it and returns true when the request only validates. An update needs the same line: the form sends its <code>_method</code> too. On TypeScript, a request with an <code>X-Lc-Validate</code> header only validates.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::VALIDATE_CONTROLLER, language: :ruby, id: "forms-validate-controller", label: "Validating before saving" %>
+    <%= render "showcase/source_code", rails: { source: DocsForms::VALIDATE_CONTROLLER, language: :ruby }, typescript: DocsForms::VALIDATE_HANDLER_TS, id: "forms-validate-controller", label: "Validating before saving" %>
     <%= lc_text size: :small, tone: :muted do %>
-      While a request validates, the form builder shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. The others are still empty, not wrong. <code>lc_touched_fields</code> lists them, as the form names them (<code>"project[name]"</code>). The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
+      While a request validates, the form shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. The others haven't been filled in yet. On Rails, <code>lc_touched_fields</code> lists them, as the form names them (<code>"project[name]"</code>); on TypeScript they are the names in <code>X-Lc-Validate</code> and <code>X-Lc-Touched</code>, separated by spaces and percent-encoded. The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
     <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "One at a time" do %>A form sends one validation at a time. What changes meanwhile goes in the next one. A real submit cancels the validation in flight.<% end %>
       <%= list.item "No files" do %>A validation leaves out file fields. The file goes with the real submit.<% end %>
       <%= list.item "Events" do %>Each request names the changed fields in <code>X-Lc-Validate</code> and every field changed so far in <code>X-Lc-Touched</code>. An error the answer makes appear is said once in a polite status region. The form has <code>data-lc-validating</code> while a request runs. It dispatches <code>lc-validate:start</code> with <code>{ names }</code> (cancel it to skip the request) and <code>lc-validate:end</code> with <code>{ names, success, response, error }</code>.<% end %>
-      <%= list.item "Turbo 8.0.18" do %>Live validation needs Turbo 8.0.18 or newer, which made <code>Turbo.morphElements</code> public. With an older Turbo the browser console says so and nothing is sent.<% end %>
-      <%= list.item "Saved by mistake" do %>An action that saves and redirects without checking <code>lc_validating?</code> logs an error in the console. Add the check before <code>save</code>.<% end %>
+      <%= list.item "The morph" do %>On Rails, live validation needs Turbo 8.0.18 or newer, which made <code>Turbo.morphElements</code> public. With an older Turbo the browser console says so and nothing is sent. On TypeScript it morphs through htmx's <code>outerMorph</code>.<% end %>
+      <%= list.item "Saved by mistake" do %>An action that saves and redirects without checking for a validation logs an error in the console. Add the check before <code>save</code>.<% end %>
     <% end %>
   <% end %>
 
@@ -66,13 +66,13 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Unsaved changes and drafts", id: "unsaved" } do %>
+  <%= lc_section title: "Unsaved changes and drafts", id: "unsaved", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>warn_unsaved: true</code> asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and <code>lc_confirm_dialog</code> asks before a Turbo visit, Back and Forward among them, so render that once in the layout. A string is your own question. <code>draft: true</code> keeps the changed values in the tab's <code>sessionStorage</code> and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
+      <code>warn_unsaved: true</code> asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and <code>lc_confirm_dialog</code> (<code>&lt;LcConfirmDialog&gt;</code>) asks before a visit, Back and Forward among them, so render that once in the layout. On TypeScript a visit is a boosted link or <code>host.visit</code>. A string is your own question. <code>draft: true</code> keeps the changed values in the tab's <code>sessionStorage</code> and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::UNSAVED, id: "forms-unsaved", label: "Warn and keep a draft" %>
+    <%= render "showcase/source_code", rails: DocsForms::UNSAVED, typescript: DocsForms::UNSAVED_TSX, id: "forms-unsaved", label: "Warn and keep a draft" %>
     <%= lc_text size: :small, tone: :muted do %>
-      The controller needs nothing new. Redirect after a save: when Turbo reports the submit succeeded, the form stops asking and clears its draft. Render the form with <code>status: :unprocessable_content</code> after a failed save: a form rendered with the model's errors starts dirty, so the person is still asked before they leave.
+      The server needs nothing new. When the host reports the submit succeeded (a redirect on Rails, a 2xx on htmx), the form stops asking and clears its draft. Answer a failed save with status 422 and the form: a form rendered with the model's errors starts dirty (<code>modelErrors</code> on TypeScript), so the person is still asked before they leave.
     <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "State" do %>The form has <code>data-lc-dirty</code> while a value differs from the one it rendered with, and dispatches <code>lc-unsaved:change</code> with <code>{ dirty }</code>. A restored draft dispatches <code>lc-draft:restore</code> with <code>{ names }</code>.<% end %>
@@ -81,38 +81,38 @@
       <%= list.item "In a dialog" do %>In <code>lc_dialog</code> or <code>lc_sheet</code> the form also asks before the dialog closes with changes, however it closes ("Discard your changes?", or the string in <code>data-lc-warn-unsaved-discard</code>). A sheet dispatches a cancelable <code>lc-sheet:before-close</code> before every close, for code of your own. Discard puts the form back and closes it; a submit that closes it doesn't ask.<% end %>
       <%= list.item "A GET submit" do %>A lookup button with <code>formmethod="get"</code> into a frame saves nothing: the changes still count and the draft stays.<% end %>
       <%= list.item "Never kept" do %>Password and file fields are never kept in a draft. Other hidden fields, such as the CSRF token or <code>_method</code>, are never kept and don't count as changes.<% end %>
-      <%= list.item "Refreshes" do %>On a page that morphs, a <code>turbo_stream.refresh</code> keeps the form, so it doesn't ask; a link to the same page still does.<% end %>
-      <%= list.item "Known limits" do %>A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace.<% end %>
+      <%= list.item "Refreshes" do %>On a Rails page that morphs, a <code>turbo_stream.refresh</code> keeps the form, so it doesn't ask; a link to the same page still does. A swap into part of an htmx page never asks.<% end %>
+      <%= list.item "Known limits" do %>A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace. Under htmx, Back and Forward ask between pages that htmx pushed. The first entry of a tab, and one pushed by other code, go without a question.<% end %>
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Saving as it changes", id: "auto-submit" } do %>
+  <%= lc_section title: "Saving as it changes", id: "auto-submit", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>auto_submit: true</code> submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the <%= lc_link "Errors guide", errors_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
+      <code>auto_submit: true</code> (<code>autoSubmit</code>) submits the form through the host as a field changes. Typing waits 300 ms after the last key (<code>auto_submit: 500</code> waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because the host sends it, a failure reaches the request toasts (see the <%= lc_link "Errors guide", errors_path(anchor: "failures") %>) and the form carries <code>data-lc-pending</code> while it saves, which the <code>in-lc-pending:</code> variant can show.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::AUTO_SUBMIT, id: "forms-auto-submit", label: "A settings page that saves itself" %>
+    <%= render "showcase/source_code", rails: DocsForms::AUTO_SUBMIT, typescript: DocsForms::AUTO_SUBMIT_TSX, id: "forms-auto-submit", label: "A settings page that saves itself" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Redirect back to the same page after a save. With <code>turbo_refresh_method_tag :morph</code> and <code>turbo_refresh_scroll_tag :preserve</code> in the layout's <code>&lt;head&gt;</code>, Turbo morphs the page in place (see the <%= lc_link "Turbo guide", turbo_path(anchor: "morphs") %>). The morph leaves the focused field alone, and every field changed since the last send, so the person can keep typing.
+      After a save, answer with the page again. On Rails, redirect back to the same page; with <code>turbo_refresh_method_tag :morph</code> and <code>turbo_refresh_scroll_tag :preserve</code> in the layout's <code>&lt;head&gt;</code>, Turbo morphs it in place (see the <%= lc_link "Turbo guide", turbo_path(anchor: "morphs") %>). On TypeScript, swap with <code>hx-swap="innerMorph"</code>, or <code>none</code> when nothing changes. The morph leaves the focused field alone, and every field changed since the last send, so the person can keep typing.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::AUTO_SUBMIT_CONTROLLER, language: :ruby, id: "forms-auto-submit-controller", label: "Saving and coming back" %>
+    <%= render "showcase/source_code", rails: { source: DocsForms::AUTO_SUBMIT_CONTROLLER, language: :ruby }, id: "forms-auto-submit-controller", label: "Saving and coming back" %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>auto_submit: :change</code> sends a text field only once it changed, when it loses focus or on Enter, never while the person types, so a required field isn't saved half-typed or blank. <code>auto_submit: :connect</code> sends the form once as it arrives, as an action to resume after signing in, and not when Back brings the page back. A <code>change</code> event your script dispatches from a field of the form, such as a picker's hidden field, sends it too.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      A POST, PATCH or DELETE form sends one request at a time: a change made while one is in flight waits for its answer, so answers can't arrive out of order. A GET form, such as a filter, sends at once, and Turbo drops the answer the next one replaces.
+      A POST, PATCH or DELETE form sends one request at a time: a change made while one is in flight waits for its answer, so answers can't arrive out of order. A GET form, such as a filter, sends at once, and the host drops the answer the next one replaces.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::FILTER, id: "forms-filter", label: "A filter" %>
+    <%= render "showcase/source_code", rails: DocsForms::FILTER, typescript: DocsForms::FILTER_TSX, id: "forms-filter", label: "A filter" %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Optimistic updates", id: "optimistic" } do %>
+  <%= lc_section title: "Optimistic updates", id: "optimistic", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>optimistic:</code> sets attributes as the form submits, before the server answers. It takes <code>{ selector => { attribute => value } }</code>. <code>:scope</code> is the form, <code>":scope button"</code> is inside it, any other selector searches the page, and <code>nil</code> removes the attribute. A checkbox, radio or select the person changed already shows the change.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::OPTIMISTIC, id: "forms-optimistic", label: "Archive a note at once" %>
+    <%= render "showcase/source_code", rails: DocsForms::OPTIMISTIC, typescript: DocsForms::OPTIMISTIC_TSX, id: "forms-optimistic", label: "Archive a note at once" %>
     <%= lc_text size: :small, tone: :muted do %>
-      Answer as you would without it, and render the state the form set: here, <code>data-archived</code> on the archived note. Then nothing moves when the answer arrives. A morph keeps the attributes while the request runs, and a second submit waits.
+      Answer as you would without it, and render the state the form set: here, <code>data-archived</code> on the archived note. Then nothing moves when the answer arrives. A morph keeps the attributes while the request runs, and a second submit waits. On TypeScript, htmx swaps an error answer into the page: give the form <code>hx-status:5xx="swap:none"</code> to have the change put back and Retry offered.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::OPTIMISTIC_CONTROLLER, language: :ruby, id: "forms-optimistic-controller", label: "The action" %>
+    <%= render "showcase/source_code", rails: { source: DocsForms::OPTIMISTIC_CONTROLLER, language: :ruby }, id: "forms-optimistic-controller", label: "The action" %>
     <%= lc_text size: :small, tone: :muted do %>
       If the request fails (a 4xx or 5xx, or no answer), each attribute goes back to its old value, and so does each checkbox, radio, select, text, number or range field still as it was sent, to what the server last confirmed. A textarea and a password field keep what was typed. After a 5xx or no answer, Retry shows the change again and sends it. The form dispatches <code>lc-optimistic:reverted</code>, and unless you cancel it, the toast region says the change wasn't saved. When to update at once and when to wait is in the <%= lc_link "Requests guide", requests_path(anchor: "at-once-or-wait") %>.
     <% end %>
@@ -159,11 +159,11 @@
     <%= render "showcase/source_code", source: DocsForms::AVATAR_MODEL, language: :ruby, id: "forms-avatar-model", label: "The model and parameters" %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "How they combine", id: "combine" } do %>
+  <%= lc_section title: "How they combine", id: "combine", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       Each option is a data attribute on the form, and each behaviour listens on the document, so one form can have several.
     <% end %>
-    <%= render "showcase/source_code", source: DocsForms::COMBINED, id: "forms-combined", label: "Two forms with several options" %>
+    <%= render "showcase/source_code", rails: DocsForms::COMBINED, typescript: DocsForms::COMBINED_TSX, id: "forms-combined", label: "Two forms with several options" %>
     <%= lc_description_list do |list| %>
       <%= list.item "Validation with unsaved changes" do %>A validation is not a save: the form stays dirty and the draft keeps its values. The morph keeps each field's initial value, which the unsaved check compares against.<% end %>
       <%= list.item "Autosubmit with optimistic" do %><code>optimistic: {}</code> sets no attributes, but a checkbox, radio, select, text, number or range field still shows its change at once and goes back if the save fails.<% end %>

@@ -36,6 +36,7 @@ const sources = Object.fromEntries(
 const SPREAD = {
   "lc-combobox:change": ["value", "label", "values"],
   "lc:leave": ["incoming"],
+  "lc:visit": ["url", "action", "source", "transition"],
 }
 // Hosts that dispatch for several identifiers: panels.js and floating_panel.js for menus and popovers.
 const HOSTED = {

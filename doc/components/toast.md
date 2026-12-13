@@ -35,7 +35,7 @@ TypeScript:
 - `dismissible:` Adds a close button, which a toast that stays always has
 - `timeout:` Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive
 - `tone:` (:default, :primary, :success, :warning, :destructive) Its colour role and icon, as on lc_alert; success for an action that went through
-- `undo:` A path that reverses the action: an Undo button after the message submits to it through Turbo. The toast stays 10 seconds and closes only by its buttons
+- `undo:` A path that reverses the action: an Undo button after the message submits to it through the host. The toast stays 10 seconds and closes only by its buttons
 - `undo_method:` (:post, :patch, :put, :delete) The HTTP method of the undo request
 - `undo_params:` Parameters the undo request sends, as button_to's params: (a list becomes name[] fields, such as ids: [3, 4])
 

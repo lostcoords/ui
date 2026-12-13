@@ -9,7 +9,7 @@ import { connectHost, normalize, resetHost } from "./index.ts"
 const root = join(import.meta.dir, "../../..")
 const scratch = join(import.meta.dir, ".docs-examples")
 
-type Example = { id: string; tsx: string; html: string; divergent?: string }
+type Example = { id: string; tsx: string; html?: string; writes?: string[]; divergent?: string }
 
 const run = Bun.which("bundle")
   ? Bun.spawnSync([join(root, "bin/docs-examples")], { cwd: root, stderr: "inherit" })
@@ -43,6 +43,11 @@ describe.skipIf(run?.exitCode !== 0)("the docs' TSX examples", () => {
       )
       const render = async () =>
         normalize(((await import(file)).default() as { value: string }).value)
+      if (example.writes) {
+        const html = await render()
+        for (const written of example.writes) expect(html).toContain(written)
+        return
+      }
       // An example the docs list as divergent must still differ, so the list shrinks as the core catches up.
       if (example.divergent) expect(await render().catch(() => undefined)).not.toBe(example.html)
       else expect(await render()).toBe(example.html)

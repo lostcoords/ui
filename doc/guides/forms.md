@@ -38,13 +38,11 @@ TypeScript:
 - **Inputs**: `lc_input(type:)` sets the keyboard, autocomplete and spelling defaults a type wants, and a date or time type takes a `Date` or `Time`. The [input page](https://ui.lostcoords.com/components/input) lists the options, such as `numeric:`, `format:` and `leading:`.
 - **A value that opens a chooser**: `lc_select_trigger`: in an `lc_field` it is named by the field's label and its own value.
 
-Rails:
-
 ## Live validation
 
-Rails only
-
 `validate: true` checks a field on the server when the person leaves it after a change. `validate: :input` checks while they type, once they pause for 400 ms (`data: { lc_validate_delay: 600 }` changes it). The form posts itself to its own action with an `X-Lc-Validate` header.
+
+Rails:
 
 ```erb
 <%# app/views/projects/_form.html.erb %>
@@ -56,7 +54,23 @@ Rails only
 <% end %>
 ```
 
-The action checks `lc_validating?` before it saves. It validates the records you pass it and returns true when the request only validates. Render the form again, as you do after a failed save. An update needs the same line: the form sends its `_method` too.
+TypeScript:
+
+```tsx
+<LcFormWith url="/projects" validate html={{ "hx-post": "/projects", "hx-target": "#project" }}>
+  <LcField id="name" label="Name">
+    {(control) => <LcInput name="project[name]" {...control} />}
+  </LcField>
+  <LcField id="email" label="Email" hint="Invoices go here.">
+    {(control) => <LcInput type="email" name="project[email]" {...control} />}
+  </LcField>
+  <LcButton type="submit">Create project</LcButton>
+</LcFormWith>
+```
+
+The action checks for a validation before it saves, and renders the form again, as it does after a failed save. On Rails, `lc_validating?` validates the records you pass it and returns true when the request only validates. An update needs the same line: the form sends its `_method` too. On TypeScript, a request with an `X-Lc-Validate` header only validates.
+
+Rails:
 
 ```ruby
 class ProjectsController < ApplicationController
@@ -77,17 +91,30 @@ class ProjectsController < ApplicationController
 end
 ```
 
-While a request validates, the form builder shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. The others are still empty, not wrong. `lc_touched_fields` lists them, as the form names them (`"project[name]"`). The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
+TypeScript:
+
+```tsx
+// A request that only validates renders the form again with the touched fields' errors, and saves nothing.
+export async function createProject(request: Request) {
+  const project = Object.fromEntries(await request.formData())
+  const errors = check(project)
+  const touched = ["X-Lc-Validate", "X-Lc-Touched"]
+    .flatMap((header) => request.headers.get(header)?.split(" ") ?? [])
+    .map(decodeURIComponent)
+  if (request.headers.has("X-Lc-Validate"))
+    return page(<ProjectForm project={project} errors={only(errors, touched)} />, 422)
+  if (errors) return page(<ProjectForm project={project} errors={errors} />, 422)
+  return redirect(await save(project))
+}
+```
+
+While a request validates, the form shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. The others haven't been filled in yet. On Rails, `lc_touched_fields` lists them, as the form names them (`"project[name]"`); on TypeScript they are the names in `X-Lc-Validate` and `X-Lc-Touched`, separated by spaces and percent-encoded. The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
 
 - **One at a time**: A form sends one validation at a time. What changes meanwhile goes in the next one. A real submit cancels the validation in flight.
 - **No files**: A validation leaves out file fields. The file goes with the real submit.
 - **Events**: Each request names the changed fields in `X-Lc-Validate` and every field changed so far in `X-Lc-Touched`. An error the answer makes appear is said once in a polite status region. The form has `data-lc-validating` while a request runs. It dispatches `lc-validate:start` with `{ names }` (cancel it to skip the request) and `lc-validate:end` with `{ names, success, response, error }`.
-- **Turbo 8.0.18**: Live validation needs Turbo 8.0.18 or newer, which made `Turbo.morphElements` public. With an older Turbo the browser console says so and nothing is sent.
-- **Saved by mistake**: An action that saves and redirects without checking `lc_validating?` logs an error in the console. Add the check before `save`.
-
-TypeScript:
-
-Live validation is Rails only.
+- **The morph**: On Rails, live validation needs Turbo 8.0.18 or newer, which made `Turbo.morphElements` public. With an older Turbo the browser console says so and nothing is sent. On TypeScript it morphs through htmx's `outerMorph`.
+- **Saved by mistake**: An action that saves and redirects without checking for a validation logs an error in the console. Add the check before `save`.
 
 ## The error summary
 
@@ -95,13 +122,11 @@ Live validation is Rails only.
 
 With live validation, the summary drops each error that the next answer no longer lists, and goes when none is left. A new error shows at its field, not in the summary. While a request only validates, the summary lists only the touched fields' errors and those on `:base`. For errors outside a model, `lc_error_summary [["Name can't be blank", "project_name"]]` takes each message and the id of the control it links to.
 
-Rails:
-
 ## Unsaved changes and drafts
 
-Rails only
+`warn_unsaved: true` asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and `lc_confirm_dialog` (`<LcConfirmDialog>`) asks before a visit, Back and Forward among them, so render that once in the layout. On TypeScript a visit is a boosted link or `host.visit`. A string is your own question. `draft: true` keeps the changed values in the tab's `sessionStorage` and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
 
-`warn_unsaved: true` asks before a person leaves a form with changes it hasn't saved. The browser asks before the page unloads, and `lc_confirm_dialog` asks before a Turbo visit, Back and Forward among them, so render that once in the layout. A string is your own question. `draft: true` keeps the changed values in the tab's `sessionStorage` and puts them back when the person comes back with Back, Forward or a reload. A fresh visit to the page drops the draft.
+Rails:
 
 ```erb
 <%= lc_form_with model: @post, warn_unsaved: "Leave without saving your post?", draft: true do |form| %>
@@ -111,7 +136,27 @@ Rails only
 <% end %>
 ```
 
-The controller needs nothing new. Redirect after a save: when Turbo reports the submit succeeded, the form stops asking and clears its draft. Render the form with `status: :unprocessable_content` after a failed save: a form rendered with the model's errors starts dirty, so the person is still asked before they leave.
+TypeScript:
+
+```tsx
+<LcFormWith
+  url="/posts"
+  warnUnsaved="Leave without saving your post?"
+  draft
+  html={{ "hx-post": "/posts", "hx-target": "#post" }}
+>
+  <LcField id="title" label="Title">
+    {(control) => <LcInput name="post[title]" {...control} />}
+  </LcField>
+  <LcField id="body" label="Body">
+    {(control) => <LcTextarea name="post[body]" {...control} />}
+  </LcField>
+  <LcButton type="submit">Save</LcButton>
+</LcFormWith>
+<LcConfirmDialog />
+```
+
+The server needs nothing new. When the host reports the submit succeeded (a redirect on Rails, a 2xx on htmx), the form stops asking and clears its draft. Answer a failed save with status 422 and the form: a form rendered with the model's errors starts dirty (`modelErrors` on TypeScript), so the person is still asked before they leave.
 
 - **State**: The form has `data-lc-dirty` while a value differs from the one it rendered with, and dispatches `lc-unsaved:change` with `{ dirty }`. A restored draft dispatches `lc-draft:restore` with `{ names }`.
 - **Comboboxes and tags**: A combobox's choice and a tag input's tags live in hidden fields the kit owns, so they count: choosing or adding one marks the form dirty, and a draft puts the choice back with its label and the tags as chips.
@@ -119,20 +164,14 @@ The controller needs nothing new. Redirect after a save: when Turbo reports the 
 - **In a dialog**: In `lc_dialog` or `lc_sheet` the form also asks before the dialog closes with changes, however it closes ("Discard your changes?", or the string in `data-lc-warn-unsaved-discard`). A sheet dispatches a cancelable `lc-sheet:before-close` before every close, for code of your own. Discard puts the form back and closes it; a submit that closes it doesn't ask.
 - **A GET submit**: A lookup button with `formmethod="get"` into a frame saves nothing: the changes still count and the draft stays.
 - **Never kept**: Password and file fields are never kept in a draft. Other hidden fields, such as the CSRF token or `_method`, are never kept and don't count as changes.
-- **Refreshes**: On a page that morphs, a `turbo_stream.refresh` keeps the form, so it doesn't ask; a link to the same page still does.
-- **Known limits**: A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace.
-
-TypeScript:
-
-Unsaved changes and drafts is Rails only.
-
-Rails:
+- **Refreshes**: On a Rails page that morphs, a `turbo_stream.refresh` keeps the form, so it doesn't ask; a link to the same page still does. A swap into part of an htmx page never asks.
+- **Known limits**: A link that navigates a Turbo frame doesn't ask. After Leave, the visit runs again as an advance, even when the link asked to replace. Under htmx, Back and Forward ask between pages that htmx pushed. The first entry of a tab, and one pushed by other code, go without a question.
 
 ## Saving as it changes
 
-Rails only
+`auto_submit: true` (`autoSubmit`) submits the form through the host as a field changes. Typing waits 300 ms after the last key (`auto_submit: 500` waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because the host sends it, a failure reaches the request toasts (see the [Errors guide](https://ui.lostcoords.com/errors#failures)) and the form carries `data-lc-pending` while it saves, which the `in-lc-pending:` variant can show.
 
-`auto_submit: true` submits the form through Turbo as a field changes. Typing waits 300 ms after the last key (`auto_submit: 500` waits longer). A checkbox, radio or select sends at once. A send that failed doesn't count as sent: the same change made again goes. Because Turbo sends it, a failure reaches the request toasts (see the [Errors guide](https://ui.lostcoords.com/errors#failures)) and the form carries `data-lc-pending` while it saves, which the `in-lc-pending:` variant can show.
+Rails:
 
 ```erb
 <%# app/views/settings/show.html.erb %>
@@ -143,7 +182,28 @@ Rails only
 <% end %>
 ```
 
-Redirect back to the same page after a save. With `turbo_refresh_method_tag :morph` and `turbo_refresh_scroll_tag :preserve` in the layout's `<head>`, Turbo morphs the page in place (see the [Turbo guide](https://ui.lostcoords.com/turbo#morphs)). The morph leaves the focused field alone, and every field changed since the last send, so the person can keep typing.
+TypeScript:
+
+```tsx
+<LcFormWith
+  url="/settings"
+  method="patch"
+  autoSubmit
+  html={{ "hx-patch": "/settings", "hx-swap": "none" }}
+>
+  <LcField id="display-name" label="Display name">
+    {(control) => <LcInput name="settings[display_name]" {...control} />}
+  </LcField>
+  <LcSwitch name="settings[weekly_digest]" label="Weekly digest" />
+  <LcText size="small" tone="muted" class="invisible in-lc-pending:visible" aria-hidden="true">
+    Saving…
+  </LcText>
+</LcFormWith>
+```
+
+After a save, answer with the page again. On Rails, redirect back to the same page; with `turbo_refresh_method_tag :morph` and `turbo_refresh_scroll_tag :preserve` in the layout's `<head>`, Turbo morphs it in place (see the [Turbo guide](https://ui.lostcoords.com/turbo#morphs)). On TypeScript, swap with `hx-swap="innerMorph"`, or `none` when nothing changes. The morph leaves the focused field alone, and every field changed since the last send, so the person can keep typing.
+
+Rails:
 
 ```ruby
 class SettingsController < ApplicationController
@@ -159,9 +219,15 @@ class SettingsController < ApplicationController
 end
 ```
 
+TypeScript:
+
+No TypeScript example for this yet.
+
 `auto_submit: :change` sends a text field only once it changed, when it loses focus or on Enter, never while the person types, so a required field isn't saved half-typed or blank. `auto_submit: :connect` sends the form once as it arrives, as an action to resume after signing in, and not when Back brings the page back. A `change` event your script dispatches from a field of the form, such as a picker's hidden field, sends it too.
 
-A POST, PATCH or DELETE form sends one request at a time: a change made while one is in flight waits for its answer, so answers can't arrive out of order. A GET form, such as a filter, sends at once, and Turbo drops the answer the next one replaces.
+A POST, PATCH or DELETE form sends one request at a time: a change made while one is in flight waits for its answer, so answers can't arrive out of order. A GET form, such as a filter, sends at once, and the host drops the answer the next one replaces.
+
+Rails:
 
 ```erb
 <%# A filter sends a GET as it changes and Turbo drops an answer the next one replaces. %>
@@ -175,15 +241,25 @@ A POST, PATCH or DELETE form sends one request at a time: a change made while on
 
 TypeScript:
 
-Saving as it changes is Rails only.
-
-Rails:
+```tsx
+<LcFormWith
+  url="/places"
+  method="get"
+  autoSubmit
+  html={{ "hx-get": "/places", "hx-target": "#places", "hx-push-url": "true" }}
+>
+  <LcField id="q" label="Search">
+    {(control) => <LcInput type="search" name="q" {...control} />}
+  </LcField>
+</LcFormWith>
+<div id="places" />
+```
 
 ## Optimistic updates
 
-Rails only
-
 `optimistic:` sets attributes as the form submits, before the server answers. It takes `{ selector => { attribute => value } }`. `:scope` is the form, `":scope button"` is inside it, any other selector searches the page, and `nil` removes the attribute. A checkbox, radio or select the person changed already shows the change.
+
+Rails:
 
 ```erb
 <%# app/views/notes/_note.html.erb %>
@@ -196,7 +272,25 @@ Rails only
 <% end %>
 ```
 
-Answer as you would without it, and render the state the form set: here, `data-archived` on the archived note. Then nothing moves when the answer arrives. A morph keeps the attributes while the request runs, and a second submit waits.
+TypeScript:
+
+```tsx
+<li id="note-3" class="data-archived:opacity-50">
+  Q3 planning notes
+  <LcFormWith
+    url="/notes/3/archive"
+    method="patch"
+    optimistic={{ "#note-3": { "data-archived": "" } }}
+    html={{ "hx-patch": "/notes/3/archive", "hx-target": "#notes" }}
+  >
+    <LcButton type="submit" variant="secondary" size="sm">Archive</LcButton>
+  </LcFormWith>
+</li>
+```
+
+Answer as you would without it, and render the state the form set: here, `data-archived` on the archived note. Then nothing moves when the answer arrives. A morph keeps the attributes while the request runs, and a second submit waits. On TypeScript, htmx swaps an error answer into the page: give the form `hx-status:5xx="swap:none"` to have the change put back and Retry offered.
+
+Rails:
 
 ```ruby
 def archive
@@ -206,11 +300,11 @@ def archive
 end
 ```
 
-If the request fails (a 4xx or 5xx, or no answer), each attribute goes back to its old value, and so does each checkbox, radio, select, text, number or range field still as it was sent, to what the server last confirmed. A textarea and a password field keep what was typed. After a 5xx or no answer, Retry shows the change again and sends it. The form dispatches `lc-optimistic:reverted`, and unless you cancel it, the toast region says the change wasn't saved. When to update at once and when to wait is in the [Requests guide](https://ui.lostcoords.com/requests#at-once-or-wait).
-
 TypeScript:
 
-Optimistic updates is Rails only.
+No TypeScript example for this yet.
+
+If the request fails (a 4xx or 5xx, or no answer), each attribute goes back to its old value, and so does each checkbox, radio, select, text, number or range field still as it was sent, to what the server last confirmed. A textarea and a password field keep what was typed. After a 5xx or no answer, Retry shows the change again and sends it. The form dispatches `lc-optimistic:reverted`, and unless you cancel it, the toast region says the change wasn't saved. When to update at once and when to wait is in the [Requests guide](https://ui.lostcoords.com/requests#at-once-or-wait).
 
 ## A form in steps
 
@@ -311,13 +405,11 @@ end
 def user_params = params.expect(user: [ :name, :avatar, :remove_avatar ])
 ```
 
-Rails:
-
 ## How they combine
 
-Rails only
-
 Each option is a data attribute on the form, and each behaviour listens on the document, so one form can have several.
+
+Rails:
 
 ```erb
 <%# Checked as the person goes, asked about before they leave, and kept through a reload. %>
@@ -334,14 +426,30 @@ Each option is a data attribute on the form, and each behaviour listens on the d
 <% end %>
 ```
 
+TypeScript:
+
+```tsx
+<LcFormWith url="/projects" validate warnUnsaved draft html={{ "hx-post": "/projects" }}>
+  <LcField id="name" label="Name">
+    {(control) => <LcInput name="project[name]" {...control} />}
+  </LcField>
+  <LcButton type="submit">Save</LcButton>
+</LcFormWith>
+<LcFormWith
+  url="/settings"
+  method="patch"
+  autoSubmit
+  optimistic={{}}
+  html={{ "hx-patch": "/settings", "hx-swap": "none" }}
+>
+  <LcSwitch name="settings[weekly_digest]" label="Weekly digest" />
+</LcFormWith>
+```
+
 - **Validation with unsaved changes**: A validation is not a save: the form stays dirty and the draft keeps its values. The morph keeps each field's initial value, which the unsaved check compares against.
 - **Autosubmit with optimistic**: `optimistic: {}` sets no attributes, but a checkbox, radio, select, text, number or range field still shows its change at once and goes back if the save fails.
 - **Autosubmit with validation**: Leave `validate:` off a form that saves itself. Each save already answers with the errors, through the 422 you render.
 - **Steps with validation**: Next checks the step in the browser; live validation checks each field on the server as the person leaves it. A failed submit opens on the first invalid step.
 - **Files**: Validation and drafts leave file fields out. A file goes only with the real submit.
-
-TypeScript:
-
-How they combine is Rails only.
 
 Online: https://ui.lostcoords.com/forms

@@ -1,6 +1,6 @@
 # View transitions
 
-Elements that move into their place on the next page as Turbo visits it.
+Elements that move into their place on the next page as it is visited.
 
 Online: https://ui.lostcoords.com/components/view_transition
 
@@ -24,12 +24,12 @@ TypeScript:
 
 ## Examples
 
-Across Turbo visits:
+Across visits:
 
 Rails:
 
 ```erb
-<%# In the layout's <head>: Turbo runs each visit in a view transition. %>
+<%# In the layout's <head>: The host runs each visit in a view transition. %>
 <%= lc_view_transition_meta_tag %>
 <%= lc_card class: "max-w-xs" do %>
   <%= lc_stack gap: :related do %>

@@ -31,6 +31,15 @@ module DocsRequests
     <% end %>
   ERB
 
+  UNDO_TSX = <<~TSX.strip.freeze
+    import { LcToast, toastOob } from "@lostcoords/ui/jsx"
+
+    // The answer to the delete: htmx moves the toast into the layout's region, and the Undo form is
+    // sent as any boosted form is (hx-boost on <body>);
+    // answer it with HX-Push-Url: false, so the address stays.
+    toastOob(<LcToast tone="success" undo="/expenses/3/restoration">Expense deleted.</LcToast>)
+  TSX
+
   UNDO_CONTROLLERS = <<~RUBY.strip.freeze
     # config/routes.rb
     resources :expenses do
