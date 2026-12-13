@@ -121,6 +121,12 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `test/typescript_test.rb` fails when it is stale. api.json lists `typescript` under a helper's
   `renderers` once its component's module exists in `packages/ui/html/components`, which is when its
   cases pass.
+- The pickers and search in TypeScript (LCUI-72): `lcSearch` with `lcSearchGroup` and `lcSearchResult`, `lcPickerPanel` with its
+  `search`, `tabs`, `body` and `footer` parts, and `lcCombobox` inside `lcField` (named by the field's label, as in Rails) with
+  `lcComboboxResults`, which takes the request's `Turbo-Frame` as a plain argument (`{ turboFrame }`). Their declarations moved to
+  `spec/components`, and a spec that says `cases: required` holds a component with a controller to its cases and their option
+  coverage, as a markup-only one is. A case's `content` can call another helper (`- { helper: lc_combobox, props: {...} }`), so a
+  control's context in its field is held in both languages.
 - The host interface in the modules (LCUI-60, LCUI-80): `dismiss_stack`, `dialog`, `copy`, `theme`, `focus`,
   `avatar_photo`, `list_motion`, `toast_hold`, `features`, `autosubmit`, `dialog_openers`, `modal_frame`,
   `unsaved`, `optimistic`, `upload_progress` and `requests` no longer name Turbo: they listen for `lc:leave`
