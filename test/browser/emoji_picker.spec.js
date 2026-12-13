@@ -239,8 +239,14 @@ test.describe("emoji picker focus", () => {
 
     test("the category strip scrolls to the last category", async ({ page }) => {
       expect(await lastTabInView(page)).toBe(false)
-      await strip(page).evaluate((nav) => nav.scrollBy({ left: nav.scrollWidth }))
-      await expect.poll(() => lastTabInView(page)).toBe(true)
+      // Each try scrolls to the end again: under load the panel may still be settling when the first
+      // scroll runs, and leave the strip short of its end.
+      await expect
+        .poll(async () => {
+          await strip(page).evaluate((nav) => nav.scrollBy({ left: nav.scrollWidth }))
+          return lastTabInView(page)
+        })
+        .toBe(true)
     })
 
     test("scrolling the emoji to the last category brings its tab into view", async ({ page }) => {

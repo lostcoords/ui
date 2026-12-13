@@ -95,8 +95,9 @@ const PAGE_BUDGETS = {
   "": { htmlBytes: 130_000, elements: 1_050, controllers: 20 },
   "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
   // Each example carries its source for both hosts (B35b): a code block and its tabs, a Stimulus
-  // controller each, on the menu page's twelve examples.
-  "components/menu": { htmlBytes: 315_000, elements: 3_300, controllers: 33 },
+  // controller each, on the menu page's twelve examples. 335 KB and 3,550 elements: each source is
+  // written for both renderers (F2), the TypeScript one no longer a "No TSX spelling yet" line.
+  "components/menu": { htmlBytes: 335_000, elements: 3_550, controllers: 33 },
   // One controller per carousel, as above. Each copy is the docs example, whose "Show the last
   // photo" button (data-lc-carousel-show, 0.25) is 60 buttons of the page.
   "stress/carousel": { htmlBytes: 265_000, elements: 2_400, controllers: 60 },

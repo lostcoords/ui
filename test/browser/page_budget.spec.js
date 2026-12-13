@@ -34,7 +34,7 @@ const only = (budget) => ({
 
 test("a docs page within its budgets passes, and gives its measures", async ({ page }) => {
   await visit(page, "components/menu")
-  const measures = await assertPage(page, { htmlBytes: 315_000, elements: 3_300, controllers: 33 })
+  const measures = await assertPage(page, { htmlBytes: 335_000, elements: 3_550, controllers: 33 })
   expect(measures).toMatchObject({ cls: 0, longTasks: 0, largestImage: null })
   expect(measures.elements).toBeGreaterThan(1_000)
 })
