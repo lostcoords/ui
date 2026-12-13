@@ -52,6 +52,10 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 - `spec/errors.yml` holds each refusal, in Ruby's words and TSX's.
 - `packages/ui/jsx/fuzz.test.ts` fuzzes both renderers against each other through `bin/spec --serve`: fixed seed in
   `bin/test`, random in `bin/ci`, `FUZZ_SEED=n FUZZ_RUNS=n` by hand. A failure prints a case to paste.
+- `packages/ui/jsx/fuzz.test.ts` also runs a deterministic pairwise cover per helper (every pair of enum and flag values in
+  some call, built from the hand-written case's parts; a pair no row renders is tried alone) in `bin/test`, so a bug on one
+  value pair fails without luck. `FUZZ_REACH=1` (or `COVERAGE=1`) prints which pairs the cover and the random run reached,
+  and which both renderers refuse.
 - The gates are in `test/conformance_test.rb`: every option and value (parts' too), class, slot, attribute, controller,
   role and ARIA state is in some case or a browser spec, or `untested:` says why; every declared event is asserted by a
   browser spec or listed in `spec/untested.yml`.

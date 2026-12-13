@@ -163,22 +163,31 @@ const FIXED: Record<string, Record<string, unknown>> = {
 const KEPT: Record<string, Record<string, true>> = { LcCombobox: { multiple: true } }
 
 /** A call of a helper that gives its required options and arguments and a random subset of the rest. */
-function callArb(component: string, helper: string): fc.Arbitrary<Omit<Case, "name">> {
+function callArb(
+  component: string,
+  helper: string,
+  /** The pairwise rows pin the options they enumerate and, with bare, leave the other optional ones out. */
+  pin?: { values: Record<string, unknown>; bare?: true },
+): fc.Arbitrary<Omit<Case, "name">> {
   const taker = specs[component]?.takers[helper]
   if (!taker) throw new Error(`No ${helper} in ${component}`)
   const options = taker.options
   const given = fc.tuple(
     ...options.map((option) =>
-      option.required
-        ? valueArb(option, typeOf(component, helper, option.name)).map(
-            (value) => [option, value] as const,
-          )
-        : fc
-            .option(valueArb(option, typeOf(component, helper, option.name)), {
-              nil: undefined,
-              freq: 3,
-            })
-            .map((value) => [option, value] as const),
+      pin && option.name in pin.values
+        ? fc.constant([option, pin.values[option.name]] as const)
+        : pin?.bare && !option.required
+          ? fc.constant([option, undefined] as const)
+          : option.required
+            ? valueArb(option, typeOf(component, helper, option.name)).map(
+                (value) => [option, value] as const,
+              )
+            : fc
+                .option(valueArb(option, typeOf(component, helper, option.name)), {
+                  nil: undefined,
+                  freq: 3,
+                })
+                .map((value) => [option, value] as const),
     ),
   )
   const declared = argumentsOf(component, helper)
@@ -335,8 +344,212 @@ export function invariants(html: string, kase: unknown = {}): string[] {
   return problems
 }
 
+// --- What the options declare: the factors of a pairwise cover and of the reach measure.
+type Level = string | number | boolean | null
+type Factor = { name: string; levels: Level[] }
+type Source = "pairwise" | "random"
+
+/** The options that take one of a few plain values (an enum, a flag): each with its levels. A mutation keeps FIXED and KEPT ones as the case has them. */
+function factorsOf(component: string, helper: string): Factor[] {
+  const fixed = { ...FIXED[helper], ...KEPT[helper] }
+  return (specs[component]?.takers[helper]?.options ?? []).flatMap((option) => {
+    if (snake(option.name) in fixed) return []
+    const levels: Level[] = option.flag
+      ? [true, false]
+      : ((option.values ?? []).filter(
+          (value) => value === null || ["string", "number", "boolean"].includes(typeof value),
+        ) as Level[])
+    return levels.length ? [{ name: option.name, levels }] : []
+  })
+}
+
+/**
+ * Rows in which every pair of levels of two factors appears at least once (all-pairs, greedy and deterministic): a row starts
+ * from the first uncovered pair and takes, factor by factor, the level that covers most of the pairs still open.
+ */
+export function pairwise(factors: Factor[]): number[][] {
+  const key = (a: number, x: number, b: number, y: number) => `${a}:${x}|${b}:${y}`
+  const open = new Set<string>()
+  for (let a = 0; a < factors.length; a++)
+    for (let b = a + 1; b < factors.length; b++)
+      for (let x = 0; x < (factors[a]?.levels.length ?? 0); x++)
+        for (let y = 0; y < (factors[b]?.levels.length ?? 0); y++) open.add(key(a, x, b, y))
+  if (factors.length === 1) return (factors[0]?.levels ?? []).map((_, level) => [level])
+  const rows: number[][] = []
+  while (open.size) {
+    const [first] = open
+    const [left, right] = (first as string).split("|").map((half) => half.split(":").map(Number))
+    const row: number[] = Array(factors.length).fill(-1)
+    row[left?.[0] as number] = left?.[1] as number
+    row[right?.[0] as number] = right?.[1] as number
+    for (let f = 0; f < factors.length; f++) {
+      if (row[f] !== -1) continue
+      let best = 0
+      let bestCount = -1
+      for (let level = 0; level < (factors[f]?.levels.length ?? 0); level++) {
+        let count = 0
+        for (let g = 0; g < factors.length; g++) {
+          if (g === f || row[g] === -1) continue
+          if (
+            g < f
+              ? open.has(key(g, row[g] as number, f, level))
+              : open.has(key(f, level, g, row[g] as number))
+          )
+            count++
+        }
+        if (count > bestCount) [best, bestCount] = [level, count]
+      }
+      row[f] = best
+    }
+    for (let a = 0; a < row.length; a++)
+      for (let b = a + 1; b < row.length; b++)
+        open.delete(key(a, row[a] as number, b, row[b] as number))
+    rows.push(row)
+  }
+  return rows
+}
+
+/** The calls of a pairwise cover of a helper: a hand-written case (its parts and content stay) per row in turn, or a bare call with the required options. */
+function pairwiseCalls(component: string, helper: string, own: Case[]): Omit<Case, "name">[] {
+  const factors = factorsOf(component, helper)
+  if (!factors.length || !renders(component, { helper: snake(helper) })) return []
+  return pairwise(factors).map((row, index) => {
+    const chosen = Object.fromEntries(
+      factors.map((factor, f) => [factor.name, factor.levels[row[f] as number]]),
+    )
+    const base = own[index % own.length]
+    if (base) {
+      const props = { ...base.props }
+      for (const [name, value] of Object.entries(chosen)) props[snake(name)] = value
+      const call = { ...base, props }
+      baseOf.set(call, base)
+      return call
+    }
+    return fc.sample(callArb(component, helper, { values: chosen, bare: true }), {
+      seed: 1,
+      numRuns: 1,
+    })[0] as Omit<Case, "name">
+  })
+}
+
+/** One call for each pair no row of the cover rendered: the two values and nothing else the helper could object to. */
+function lonePairs(component: string, helper: string, own: Case[]): Omit<Case, "name">[] {
+  const factors = renders(component, { helper: snake(helper) }) ? factorsOf(component, helper) : []
+  const done = reach.pairwise.get(`${component}/${helper}`)
+  const calls: Omit<Case, "name">[] = []
+  for (let a = 0; a < factors.length; a++)
+    for (let b = a + 1; b < factors.length; b++)
+      for (const x of factors[a]?.levels ?? [])
+        for (const y of factors[b]?.levels ?? []) {
+          if (done?.has(`${factors[a]?.name}=${x} ${factors[b]?.name}=${y}`)) continue
+          const chosen = { [factors[a]?.name as string]: x, [factors[b]?.name as string]: y }
+          const base = own[0]
+          if (base) {
+            const props = { ...base.props }
+            for (const factor of factors) delete props[snake(factor.name)]
+            for (const [name, value] of Object.entries(chosen)) props[snake(name)] = value
+            const call = { ...base, props }
+            baseOf.set(call, base)
+            alone.set(call, `${factors[a]?.name}=${x} ${factors[b]?.name}=${y}`)
+            calls.push(call)
+          } else {
+            const call = fc.sample(callArb(component, helper, { values: chosen, bare: true }), {
+              seed: 1,
+              numRuns: 1,
+            })[0] as Omit<Case, "name">
+            alone.set(call, `${factors[a]?.name}=${x} ${factors[b]?.name}=${y}`)
+            calls.push(call)
+          }
+        }
+  return calls
+}
+
+// --- Reach: the value pairs each source rendered on both sides and agreed on, per helper.
+const reach: Record<Source, Map<string, Set<string>>> = { pairwise: new Map(), random: new Map() }
+function pairsOf(component: string, kase: Omit<Case, "name">) {
+  const helper = helperOf(component, kase as Case) as string
+  const factors = factorsOf(component, helper)
+  const props = (kase.props ?? {}) as Record<string, unknown>
+  const level = (factor: Factor) => {
+    const value = props[snake(factor.name)]
+    return value === undefined ? -1 : factor.levels.indexOf(value as Level)
+  }
+  const pairs: string[] = []
+  for (let a = 0; a < factors.length; a++)
+    for (let b = a + 1; b < factors.length; b++) {
+      const [x, y] = [level(factors[a] as Factor), level(factors[b] as Factor)]
+      if (x >= 0 && y >= 0)
+        pairs.push(
+          `${factors[a]?.name}=${factors[a]?.levels[x]} ${factors[b]?.name}=${factors[b]?.levels[y]}`,
+        )
+    }
+  return { helper: `${component}/${helper}`, pairs }
+}
+function reached(component: string, kase: Omit<Case, "name">, source: Source) {
+  const { helper, pairs } = pairsOf(component, kase)
+  const seen = reach[source].get(helper) ?? new Set<string>()
+  reach[source].set(helper, seen)
+  for (const pair of pairs) seen.add(pair)
+}
+/** The pairs a call of just those two values (the rest of the options left out) made both renderers refuse: the combination is not allowed. */
+const refused = new Map<string, string>()
+const calls = { rows: 0, lone: 0 }
+const lastRefusal = new Map<string, string>()
+const alone = new WeakMap<object, string>()
+function refusedPair(component: string, kase: Omit<Case, "name">, source: Source, message: string) {
+  lastRefusal.set(`${component}/${helperOf(component, kase as Case)}`, message)
+  const pair = alone.get(kase)
+  if (source === "pairwise" && pair)
+    refused.set(`${component}/${helperOf(component, kase as Case)} ${pair}`, message)
+}
+function declaredPairs(component: string, helper: string) {
+  const factors = renders(component, { helper: snake(helper) }) ? factorsOf(component, helper) : []
+  const all: string[] = []
+  for (let a = 0; a < factors.length; a++)
+    for (let b = a + 1; b < factors.length; b++)
+      for (const x of factors[a]?.levels ?? [])
+        for (const y of factors[b]?.levels ?? [])
+          all.push(`${factors[a]?.name}=${x} ${factors[b]?.name}=${y}`)
+  return all
+}
+
+const showReach = Boolean(process.env.FUZZ_REACH || process.env.COVERAGE)
+afterAll(() => {
+  if (!showReach) return
+  const lines: string[] = []
+  const total = { declared: 0, pairwise: 0, random: 0, refused: 0 }
+  for (const [component, spec] of Object.entries(specs))
+    for (const helper of spec.helpers) {
+      const pairs = declaredPairs(component, helper)
+      if (!pairs.length) continue
+      const name = `${component}/${helper}`
+      const [byPairwise, byRandom] = [reach.pairwise.get(name), reach.random.get(name)]
+      const missed = pairs.filter((pair) => !byRandom?.has(pair))
+      const unmade = pairs.filter((pair) => !byPairwise?.has(pair))
+      total.refused += unmade.length
+      if (unmade.length)
+        lines.push(
+          `  ${name}: no call rendered ${unmade.length}/${pairs.length} pairs (refused by both renderers), such as ${unmade.slice(0, 2).join("; ")}: ${lastRefusal.get(name)?.slice(0, 110)}`,
+        )
+      total.declared += pairs.length
+      total.pairwise += pairs.filter((pair) => byPairwise?.has(pair)).length
+      total.random += pairs.length - missed.length
+      if (missed.length)
+        lines.push(
+          `  ${name}: random missed ${missed.length}/${pairs.length}, such as ${missed.slice(0, 2).join("; ")}`,
+        )
+    }
+  console.log(
+    `Fuzz reach (option value pairs rendered on both sides): pairwise ${total.pairwise}/${total.declared} (${total.refused} pairs no call could render: both renderers refuse), random ${total.random}/${total.declared} (${runs} random runs per helper, seed ${seed}; the cover ran ${calls.rows} rows and ${calls.lone} single-pair calls)\n${lines.join("\n")}`,
+  )
+})
+
 /** What the call does in both renderers, or what differs. */
-async function difference(component: string, kase: Omit<Case, "name">): Promise<string | null> {
+async function difference(
+  component: string,
+  kase: Omit<Case, "name">,
+  source: Source,
+): Promise<string | null> {
   const reference = await ruby(component, kase)
   let output: string | Error
   try {
@@ -345,6 +558,7 @@ async function difference(component: string, kase: Omit<Case, "name">): Promise<
     output = error as Error
   }
   if (reference.error !== undefined) {
+    if (output instanceof Error) refusedPair(component, kase, source, reference.error)
     return output instanceof Error
       ? null
       : `Ruby refuses: ${reference.error}\nTSX renders:\n${output}`
@@ -353,6 +567,7 @@ async function difference(component: string, kase: Omit<Case, "name">): Promise<
     return `TSX refuses: ${output.message}\nRuby renders:\n${reference.html}`
   if (shared(output, "typescript") !== shared(reference.html as string, "rails"))
     return `Ruby writes:\n${reference.html}\nTSX writes:\n${output}`
+  reached(component, kase, source)
   // A hand-written case may break an invariant by itself (a trigger of the app's own, with no id): only what a mutation adds counts.
   const base = baseOf.get(kase)
   const already = base ? invariants(((await ruby(component, base)).html as string) ?? "", base) : []
@@ -361,6 +576,25 @@ async function difference(component: string, kase: Omit<Case, "name">): Promise<
   )
   return broken.length ? `Invariants: ${[...new Set(broken)].join("; ")}\n${reference.html}` : null
 }
+
+describe("pairwise cover", () => {
+  test("holds every pair of levels of every component's factors, in few rows", () => {
+    for (const [component, spec] of Object.entries(specs))
+      for (const helper of spec.helpers) {
+        const factors = factorsOf(component, helper)
+        if (factors.length < 2) continue
+        const rows = pairwise(factors)
+        for (let a = 0; a < factors.length; a++)
+          for (let b = a + 1; b < factors.length; b++)
+            for (let x = 0; x < (factors[a]?.levels.length ?? 0); x++)
+              for (let y = 0; y < (factors[b]?.levels.length ?? 0); y++)
+                if (!rows.some((row) => row[a] === x && row[b] === y))
+                  throw new Error(
+                    `${helper}: ${factors[a]?.name}=${x} ${factors[b]?.name}=${y} is in no row`,
+                  )
+      }
+  })
+})
 
 const files = caseFiles()
 for (const { component, cases } of files) {
@@ -375,12 +609,33 @@ for (const { component, cases } of files) {
       const arb = own.length
         ? fc.oneof(callArb(component, helper), mutationArb(component, own))
         : callArb(component, helper)
+      test(`${helper}, pairwise`, async () => {
+        const failures: string[] = []
+        const check = async (kase: Omit<Case, "name">) => {
+          const problem = await difference(component, kase, "pairwise")
+          if (problem)
+            failures.push(
+              `component: ${component}\ncases:\n${Bun.YAML.stringify([{ name: "pairwise-found", ...kase }], null, 2)}\n${problem}`,
+            )
+        }
+        const rows = pairwiseCalls(component, helper, own)
+        for (const kase of rows) await check(kase)
+        calls.rows += rows.length
+        // A row that mixes options a helper refuses together leaves its pairs open: each is tried alone, and one that is refused too is not allowed.
+        const lone = lonePairs(component, helper, own)
+        for (const kase of lone) await check(kase)
+        calls.lone += lone.length
+        if (failures.length)
+          throw new Error(
+            `${failures.length} pairwise calls differ\n${failures.slice(0, 3).join("\n")}`,
+          )
+      }, 60_000)
       test(`${helper}, seed ${seed}`, async () => {
         let found = ""
         await fc
           .assert(
             fc.asyncProperty(arb, async (kase) => {
-              const problem = await difference(component, kase)
+              const problem = await difference(component, kase, "random")
               if (problem)
                 found = `component: ${component}\ncases:\n${Bun.YAML.stringify([{ name: "fuzz-found", ...kase }], null, 2)}\n${problem}`
               return problem === null
