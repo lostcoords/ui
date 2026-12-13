@@ -11,3 +11,4 @@
 /packages/ui/dist/
 /tmp/
 .docs-examples/
+/coverage/

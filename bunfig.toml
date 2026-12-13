@@ -1,0 +1,5 @@
+[test]
+# COVERAGE=1 bin/test adds --coverage; the floor below is held when bin/ci asks (test/coverage_floor.yml has the Ruby one).
+coverageSkipTestFiles = true
+coverageReporter = ["text"]
+coveragePathIgnorePatterns = ["../tsf/**", "**/generated/**"]

@@ -1,0 +1,9 @@
+# What COVERAGE=1 bin/test must reach when bin/ci asks (COVERAGE_FLOOR=1): just under what the suites cover today
+# (Ruby 94.81% of lines and 88.24% of branches of lib/ and app/; the TypeScript 98.95% of functions and 99.54% of
+# lines). Raise it when a test lifts the number, never lower it to pass.
+ruby:
+  line: 94.5
+  branch: 87.8
+typescript:
+  functions: 98.8
+  lines: 99.4

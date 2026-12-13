@@ -50,7 +50,7 @@ ActiveSupport::ContinuousIntegration.run do
   report("Release: Clean working copy at main") { results << WORKING_COPY_AT_MAIN.call }
 
   step "Style: Lint", "bin/lint"
-  step "Tests: Ruby, bun and node, the renderers fuzzed with a random seed", "FUZZ_SEED=random FUZZ_RUNS=200 bin/test"
+  step "Tests: Ruby, bun and node, the renderers fuzzed with a random seed, coverage held to its floor", "COVERAGE=1 COVERAGE_FLOOR=1 FUZZ_SEED=random FUZZ_RUNS=200 bin/test"
   release = `jj tag list v#{Lostcoords::Ui::VERSION}`.strip.empty?
   step "Contract: nothing published gone without a breaking version", "bin/contract-check#{" --release" if release}"
   step "Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget"

@@ -382,5 +382,38 @@ cases:
   - Menu
   props:
     variant: glass
-untested:
-- { name: available_at, why: "takes a Time, whose countdown is written from the moment it renders" }
+- name: available-at-future
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:30Z'
+    icon: envelope
+- name: available-at-past
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T11:59:59Z'
+- name: available-at-minutes
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:01:30Z'
+- name: available-at-own-label
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:30Z'
+    waiting_label: 'Again in %{time}'
+- name: button-to-available-at
+  helper: lc_button_to
+  args:
+  - Resend
+  - "/resend"
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:30Z'

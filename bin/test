@@ -4,6 +4,8 @@
 #   bin/test                          every suite: Ruby, bun and node
 #   bin/test test/build_gem_test.rb   Ruby (Rails' runner: files, file:line, -n name, any of its flags)
 #   bin/test packages/ui/jsx         bun (packages/ui, which holds the jsx core and the check)
+#   COVERAGE=1 bin/test              also prints the Ruby (SimpleCov) and bun coverage; with every suite it holds each to the
+#                                    floor in test/coverage_floor.yml, which bin/ci asks for with COVERAGE_FLOOR=1
 #   bin/test test/unit                node --test (test/unit/*.test.js)
 #
 # The interop test runs against tsf's own Html when a tsf checkout is beside this repository (../tsf), and without it
@@ -27,15 +29,39 @@ if [[ "$everything" == true ]]; then
   node=(test/unit)
 fi
 
-# Every runner runs, so one suite's failure doesn't hide another's.
+# Every runner runs, so one suite's failure doesn't hide another's. The floor is held only by a run of everything.
 status=0
-if [[ "$everything" == true ]] || (( ${#ruby[@]} )); then
+coverage=()
+[[ -n "${COVERAGE:-}" ]] && coverage=(--coverage)
+[[ "$everything" == true ]] || unset COVERAGE_FLOOR
+if [[ "$everything" == true && -n "${COVERAGE:-}" ]]; then
+  # Run in one process, Ruby's coverage of the helpers is lost part way (26% instead of 80%): three runs, which SimpleCov
+  # merges, and the floor is held by the last.
+  echo "== Ruby (coverage) =="
+  rm -rf coverage
+  floor="${COVERAGE_FLOOR:-}"
+  COVERAGE_FLOOR= COVERAGE_NAME=top bin/rails test test/*_test.rb || status=1
+  COVERAGE_FLOOR= COVERAGE_NAME=helpers bin/rails test test/helpers || status=1
+  COVERAGE_FLOOR="$floor" COVERAGE_NAME=docs bin/rails test test/docs || status=1
+elif [[ "$everything" == true ]] || (( ${#ruby[@]} )); then
   echo "== Ruby =="
   bin/rails test "${ruby[@]+"${ruby[@]}"}" || status=1
 fi
 if (( ${#bun[@]} )); then
   echo "== bun =="
-  bun test "${bun[@]}" || status=1
+  report=$(mktemp)
+  bun test "${bun[@]}" "${coverage[@]+"${coverage[@]}"}" 2>&1 | tee "$report" || status=1
+  if [[ -n "${COVERAGE_FLOOR:-}" ]]; then
+    ruby -ryaml -e '
+      floor = YAML.safe_load_file("test/coverage_floor.yml").fetch("typescript")
+      line = File.readlines(ARGV[0]).grep(/^All files/).last or abort("bun printed no coverage")
+      functions, lines = line.split("|").values_at(1, 2).map(&:to_f)
+      short = { "functions" => functions, "lines" => lines }.select { |name, now| now < floor.fetch(name) }
+      short.each { |name, now| warn "bun coverage of #{name} is #{now}%, under the floor of #{floor.fetch(name)}% (test/coverage_floor.yml)" }
+      exit(short.empty? ? 0 : 1)
+    ' "$report" || status=1
+  fi
+  rm -f "$report"
 fi
 if (( ${#node[@]} )); then
   echo "== node =="
