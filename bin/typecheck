@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Type-checks the TypeScript core (packages/ui/html), the tsf components (packages/ui-tsf) and the type
+# fixture (packages/ui-tsf/types.fixture.tsx), whose bad usages are marked `@ts-expect-error`: one that
+# compiles fails the check. Uses the kit's TypeScript, else the one of the tsf checkout beside this one.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+tsc=node_modules/.bin/tsc
+[[ -x "$tsc" ]] || tsc=../tsf/node_modules/.bin/tsc
+[[ -x "$tsc" ]] || { echo "No tsc: npm install, or check out tsf beside this repository" >&2; exit 1; }
+
+for project in packages/ui/tsconfig.json packages/ui-tsf/tsconfig.json packages/ui-tsf/tsconfig.fixture.json; do
+  "$tsc" -p "$project"
+done

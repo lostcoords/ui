@@ -27,11 +27,30 @@ type Content<T> =
     : Child
 
 /** A kit component as a tsf one. A is the names that mean an option under another name, such as href for url. */
-export type Component<F extends (props: any, content?: any) => core.Html, A extends string = never> = (
-  props: Camel<Parameters<F>[0]> & { [K in A]?: string } & { children?: Content<Parameters<F>[1]> },
+export type Component<F extends (props: any, content?: any, host?: any) => core.Html, A extends string = never> = (
+  props: Camel<Parameters<F>[0]> & { [K in A]?: string } & { children?: Content<Parameters<F>[1]> } & HostProp<F>,
 ) => Html
 
+/** A component that reads the page's path, query or emoji catalog (lcTable, lcEmojiPicker) takes them as host, for this render; connectHost sets them for all. */
+type HostProp<F extends (...args: any) => any> = 3 extends Parameters<F>["length"] ? { host?: Parameters<F>[2] } : unknown
+
 type Names = ReadonlyMap<string, string>
+
+/** An error the core raised, as TSX says it: LcButton has no iconPostion prop; did you mean iconPosition="end"? */
+function inTsx(error: unknown): unknown {
+  if (error instanceof core.KitError) return new core.KitError(error.tsx, error.tsx)
+  if (error instanceof TypeError) return new core.KitError(core.respell(error.message), core.respell(error.message))
+  return error
+}
+
+/** Calls render, and speaks TSX if it throws. */
+function speakingTsx<T>(render: () => T): T {
+  try {
+    return render()
+  } catch (error) {
+    throw inTsx(error)
+  }
+}
 
 /** Moves a value from tsf to the core: tsf's Html becomes the core's, and a function gets what it is called with moved too. */
 function toCore(value: unknown, names: Names): unknown {
@@ -62,7 +81,9 @@ function builder(given: unknown, names: Names): unknown {
       const part = Reflect.get(target, key, target)
       if (typeof part !== "function") return part
       return (props: Record<string, unknown> = {}, ...rest: unknown[]) =>
-        fromCore(part.call(target, rename(props, names), ...rest.map((item) => toCore(item, names))))
+        speakingTsx(() =>
+          fromCore(part.call(target, rename(props, names), ...rest.map((item) => toCore(item, names)))),
+        )
     },
   })
 }
@@ -71,7 +92,7 @@ function builder(given: unknown, names: Names): unknown {
  * A tsf component from a core function. `options` is the kit's snake_case option names of its helper
  * and its parts, which the wrapper accepts as camelCase; `aliases` maps a prop to the option it means.
  */
-export function wrap<F extends (props: any, content?: any) => core.Html, A extends string = never>(
+export function wrap<F extends (props: any, content?: any, host?: any) => core.Html, A extends string = never>(
   render: F,
   options: readonly string[] = [],
   aliases: Record<A, string> = {} as Record<A, string>,
@@ -80,7 +101,20 @@ export function wrap<F extends (props: any, content?: any) => core.Html, A exten
     ...options.map((option) => [option.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()), option] as const),
     ...Object.entries<string>(aliases),
   ])
-  const component = ({ children, ...props }: Record<string, unknown>) =>
-    raw(render(rename(props, names), toCore(children, names)).value)
+  const component = ({ children, host, ...props }: Record<string, unknown>) =>
+    speakingTsx(() => raw(render(rename(props, names), toCore(children, names), host).value))
   return component as unknown as Component<F, A>
+}
+
+/**
+ * A core function that returns attributes, not markup (lcMenuTriggerAttributes): the same props as
+ * camelCase, and the attributes to spread on your own element.
+ */
+export function wrapAttributes<P, R>(
+  attributes: (props: P) => R,
+  options: readonly string[] = [],
+): (props: Camel<P>) => R {
+  const names = new Map(options.map((option) => [option.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()), option] as const))
+  return ((props: Record<string, unknown>) =>
+    speakingTsx(() => attributes(rename(props, names) as P))) as (props: Camel<P>) => R
 }

@@ -1,24 +1,25 @@
 // Written by bin/spec --generate from spec/ and config/locales: do not edit.
-import type { Attributes, Child } from "../spec.ts"
+import type { Attributes, Child, ElementAttributes } from "../spec.ts"
+import type { IconName } from "./icons.ts"
 
 /** The options and attributes of lc_alert. */
-export type AlertProps = Attributes & {
+export type AlertProps = ElementAttributes<"div"> & {
   /** What it says; a block adds content below it */
   message?: Child
   /** A bold first line above the message */
-  title?: unknown
+  title?: Child
   /** Its colour role and icon: default is a note in the text's own colour; destructive, for an error, is role="alert", announced at once, the others role="status" */
   tone?: "default" | "primary" | "success" | "warning" | "destructive"
 }
 
 /** The options and attributes of lc_app_header. */
-export type AppHeaderProps = Attributes & {
+export type AppHeaderProps = ElementAttributes<"header"> & {
   /** The scrolled bar's look: glass for a bar as wide as the page, bar for one narrower, which reads as a floating pill */
   variant?: "thick" | "bar"
   /** Attributes for the bar, such as a max width */
   bar_attributes?: Attributes
   /** Names it for a view transition while one runs, so it stays put as the page changes; a named element is a backdrop root, so the name applies only then */
-  transition_name?: unknown
+  transition_name?: string
 }
 
 /** The options and attributes of nav. */
@@ -26,15 +27,15 @@ export type AppHeaderNavPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_avatar. */
-export type AvatarProps = Attributes & {
+export type AvatarProps = ElementAttributes<"span" | "button"> & {
   /** The person's name: the accessible name, and where the initials come from */
   name?: string
   /** Sets the initials, which otherwise come from the name */
-  initials?: unknown
+  initials?: string
   /** A photo. The initials and the colour show while it loads and stay if it fails; once it has loaded it paints on the page's own fill and covers them, so a transparent photo shows neither */
-  src?: unknown
+  src?: string
   /** A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color */
-  color?: unknown
+  color?: string
   /** A name, or any step of the spacing scale (7); it sets --lc-avatar-size */
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | number
   /** A ring inside the avatar's own footprint, for the current person */
@@ -46,11 +47,11 @@ export type AvatarProps = Attributes & {
 }
 
 /** The options and attributes of lc_avatar_badge. */
-export type AvatarBadgeProps = Attributes & {
+export type AvatarBadgeProps = ElementAttributes<"span" | "button" | "label"> & {
   /** A Heroicon name */
-  icon: string
+  icon: IconName
   /** Names it; a control needs one, and a mark without one is hidden */
-  label?: unknown
+  label?: Child
   /** span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus */
   as?: "span" | "button" | "label"
   /** sm for a mark, md for a control */
@@ -58,35 +59,35 @@ export type AvatarBadgeProps = Attributes & {
 }
 
 /** The options and attributes of lc_avatar_stack. */
-export type AvatarStackProps = Attributes & {
+export type AvatarStackProps = ElementAttributes<"span"> & {
   /** Pins its avatars to one size: a name or any step of the spacing scale */
   size?: "xs" | "sm" | "md" | "lg" | number
   /** sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text */
   overlap?: "md" | "sm"
   /** Names the group ("Alex, Sam and Jamie") */
-  label?: unknown
+  label?: Child
   /** Attributes for the inner row that overlaps the avatars, such as a controller target */
   row_attributes?: Attributes
 }
 
 /** The options and attributes of lc_avatar_upload. */
-export type AvatarUploadProps = Attributes & {
+export type AvatarUploadProps = ElementAttributes<"div"> & {
   /** The file input's name, such as "user[avatar]"; form.avatar_upload passes the attribute's */
-  name: unknown
+  name: string
   /** The name the avatar stands for: its initials and its accessible name */
   person?: unknown
   /** The photo it has now */
-  src?: unknown
+  src?: string
   /** The avatar's initials, which otherwise come from person:, as on lc_avatar */
-  initials?: unknown
+  initials?: string
   /** The avatar's fill under the initials, as on lc_avatar, such as the member's colour */
-  color?: unknown
+  color?: string
   /** Attributes for the avatar, such as a style that sets --lc-avatar-color for a light colour */
   avatar_attributes?: Attributes
   /** button: a button beside the avatar picks a photo, and one removes it; icon: a camera icon on the avatar's corner, named by label:, picks one, and opens a menu of Change and Remove while there is a photo and remove:; false: no trigger, for your own <label for> the input or an element inside with data-action="lc-avatar-upload#choose" */
   trigger?: "button" | "icon" | false
   /** The text of the button that picks a photo, which names the file input */
-  label?: unknown
+  label?: Child
   /** The name of a checkbox that asks the server to remove the photo, such as "user[remove_avatar]"; shown while there is one */
   remove?: unknown
   /** A question the icon's menu's Remove asks first, in the kit's confirm dialog, such as "Remove your photo?" */
@@ -102,7 +103,7 @@ export type AvatarUploadProps = Attributes & {
   /** The avatar's size, as on lc_avatar */
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | number
   /** As on lc_field; marks the input invalid */
-  error?: unknown
+  error?: Child
   /** Disables picking and removing */
   disabled?: boolean
   /** Attributes for the file input, such as direct_upload: true */
@@ -110,7 +111,7 @@ export type AvatarUploadProps = Attributes & {
 }
 
 /** The options and attributes of lc_badge. */
-export type BadgeProps = Attributes & {
+export type BadgeProps = ElementAttributes<"span"> & {
   /** Its colour role */
   tone?: "default" | "primary" | "success" | "warning" | "destructive"
   /** Its corners: square keeps the kit's small radius, round is a pill */
@@ -118,15 +119,15 @@ export type BadgeProps = Attributes & {
 }
 
 /** The options and attributes of lc_breadcrumb. */
-export type BreadcrumbProps = Attributes & {
+export type BreadcrumbProps = ElementAttributes<"nav"> & {
   /** The trail, as [label, url] pairs; the last is the current page and needs no URL */
   items: Child
   /** Names the navigation */
-  label?: unknown
+  label?: Child
 }
 
 /** The options and attributes of lc_button. */
-export type ButtonProps = Attributes & {
+export type ButtonProps = ElementAttributes<"button"> & {
   /** How much it stands out */
   variant?: "primary" | "secondary" | "outline" | "ghost" | "glass" | "inset"
   /** A colour role that keeps the variant's emphasis, so a destructive action can stay quiet */
@@ -140,21 +141,21 @@ export type ButtonProps = Attributes & {
   /** Fills the width of its row */
   block?: boolean
   /** A Heroicon name beside the content */
-  icon?: unknown
+  icon?: IconName
   /** Which side of the content the icon sits on */
   icon_position?: "start" | "end"
   /** Disables it and marks it busy (aria-busy): it keeps its look, and a spinner turns over its content, as on the submit button of a form that is sending */
   busy?: boolean
   /** The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so */
-  available_at?: unknown
+  available_at?: Date
   /** What it says while it waits, %{seconds} standing for the seconds left and %{time} for them as m:ss (1:30); "<content> in %{seconds} s" by default, and "<content> in %{time}" for a wait of a minute or more */
-  waiting_label?: unknown
+  waiting_label?: string
 }
 
 /** The options and attributes of lc_button_link_to. */
-export type ButtonLinkToProps = Attributes & {
+export type ButtonLinkToProps = ElementAttributes<"a"> & {
   /** Where it goes, as for link_to and button_to; with a block it is the first argument */
-  url?: string
+  url: string
   /** How much it stands out */
   variant?: "primary" | "secondary" | "outline" | "ghost" | "glass" | "inset"
   /** A colour role that keeps the variant's emphasis, so a destructive action can stay quiet */
@@ -168,15 +169,15 @@ export type ButtonLinkToProps = Attributes & {
   /** Fills the width of its row */
   block?: boolean
   /** A Heroicon name beside the content */
-  icon?: unknown
+  icon?: IconName
   /** Which side of the content the icon sits on */
   icon_position?: "start" | "end"
 }
 
 /** The options and attributes of lc_button_to. */
-export type ButtonToProps = Attributes & {
+export type ButtonToProps = ElementAttributes<"button", "button_to"> & {
   /** Where it goes, as for link_to and button_to; with a block it is the first argument */
-  url?: string
+  url: string
   /** How much it stands out */
   variant?: "primary" | "secondary" | "outline" | "ghost" | "glass" | "inset"
   /** A colour role that keeps the variant's emphasis, so a destructive action can stay quiet */
@@ -190,19 +191,19 @@ export type ButtonToProps = Attributes & {
   /** Fills the width of its row */
   block?: boolean
   /** A Heroicon name beside the content */
-  icon?: unknown
+  icon?: IconName
   /** Which side of the content the icon sits on */
   icon_position?: "start" | "end"
   /** Attributes for button_to's form, which the kit gives display: contents */
   form_attributes?: Attributes
   /** The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so */
-  available_at?: unknown
+  available_at?: Date
   /** What it says while it waits, %{seconds} standing for the seconds left and %{time} for them as m:ss (1:30); "<content> in %{seconds} s" by default, and "<content> in %{time}" for a wait of a minute or more */
-  waiting_label?: unknown
+  waiting_label?: string
 }
 
 /** The options and attributes of lc_card. */
-export type CardProps = Attributes & {
+export type CardProps = ElementAttributes<string> & {
   /** Its padding, and the gap between its children: md is --lc-card-padding (the theme's --spacing-inset by default), sm a step less and lg a step more, for a card that holds one roomy block; none drops the padding, the gap and the border and clips to the corners, so rows meet the edge */
   padding?: "md" | "sm" | "lg" | "none"
   /** destructive tints the edge, for a danger zone */
@@ -210,23 +211,23 @@ export type CardProps = Attributes & {
   /** page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills; interactive is a card that is one link or button, which fills, takes a shadow and lifts under the pointer and while it has data-hovered */
   variant?: "default" | "page" | "interactive"
   /** The element */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_carousel. */
-export type CarouselProps = Attributes & {
+export type CarouselProps = ElementAttributes<"section"> & {
   /** Names the carousel, such as "Photos of Sagyo Cafe" */
-  label: unknown
+  label: Child
   /** The slide it opens at, counting from 0 */
   start?: number
   /** A dot per slide between previous and next */
   dots?: true | false
   /** Names the previous button */
-  previous_label?: unknown
+  previous_label?: Child
   /** Names the next button */
-  next_label?: unknown
+  next_label?: Child
   /** Names each slide by its place, and is what the status reads out; %{index} and %{count} stand for the slide and the number of slides */
-  position_label?: unknown
+  position_label?: Child
   /** Shows where the reader is, such as 2 / 5, between previous and next */
   counter?: boolean
   /** Attributes for the row that scrolls */
@@ -234,11 +235,11 @@ export type CarouselProps = Attributes & {
 }
 
 /** The options and attributes of lc_checkbox. */
-export type CheckboxProps = Attributes & {
+export type CheckboxProps = ElementAttributes<"label" | "input"> & {
   /** The label's text; nil renders the control in a label that is only its hit area, which then needs aria: { label: } */
   label: Child
   /** The input's name */
-  name?: unknown
+  name?: string
   /** The input's value */
   value?: unknown
   /** Starts checked */
@@ -246,9 +247,9 @@ export type CheckboxProps = Attributes & {
   /** Submitted while unchecked, as Rails' check_box does; nil omits it */
   unchecked_value?: unknown
   /** A line under the label that describes the control */
-  hint?: unknown
+  hint?: Child
   /** As hint:, and marks the control invalid */
-  error?: unknown
+  error?: Child
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   input_attributes?: Attributes
   /** card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label */
@@ -258,15 +259,15 @@ export type CheckboxProps = Attributes & {
 }
 
 /** The options and attributes of lc_choice_group. */
-export type ChoiceGroupProps = Attributes & {
+export type ChoiceGroupProps = ElementAttributes<"fieldset", never, "error" | "hint" | "id" | "legend" | "size" | "skip_if"> & {
   /** Names the group; the rest is lc_fieldset's */
-  legend: unknown
+  legend: Child
 }
 
 /** The options and attributes of lc_collapsible. */
-export type CollapsibleProps = Attributes & {
+export type CollapsibleProps = ElementAttributes<"details"> & {
   /** The summary; or a summary part renders your own */
-  title?: unknown
+  title?: Child
   /** Starts open */
   open?: boolean
   /** card sits on a card's surface; plain drops it, for a collapsible inside a card or a list */
@@ -282,39 +283,39 @@ export type CollapsibleProps = Attributes & {
 }
 
 /** The options and attributes of lc_columns. */
-export type ColumnsProps = Attributes & {
+export type ColumnsProps = ElementAttributes<string> & {
   /** 2 from lg, or 3 from xl (2 from md) */
   count?: 2 | 3
   /** The element */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_combobox. */
-export type ComboboxProps = Attributes & {
+export type ComboboxProps = ElementAttributes<"div" | "input"> & {
   /** The text field's id; its listbox, panel and results take it as their prefix */
-  id: unknown
+  id: string
   /** The form field's name, which the chosen option's value is sent under; multiple: adds [] */
-  name?: unknown
+  name?: string
   /** Names the field and its options; inside lc_field, with the field's id, the field's label does */
-  label?: unknown
+  label?: Child
   /** Options filtered in the browser: strings, [label, value], or [label, value, { detail:, keywords:, leading:, data: }], where data: and other attributes reach the option. Without JavaScript they are a native select */
   choices?: unknown
   /** The URL the field loads its options from as the person types, with the text in param:, answered with lc_combobox_results */
-  src?: unknown
+  src?: string
   /** The text's query parameter */
   param?: unknown
   /** The chosen value, or a list with multiple:. With src: the field can't look up its label: pass [label, value], or a list of them */
   value?: unknown
   /** The field's placeholder */
-  placeholder?: unknown
+  placeholder?: string
   /** Keeps text that matches no option, and sends it as the value */
   free_text?: boolean
   /** Chooses several, shown as chips that each remove */
   multiple?: boolean
   /** The note when nothing matches; %{query} stands for the text */
-  empty?: unknown
+  empty?: Child
   /** A leading Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** The field's height */
   size?: "sm" | "md" | "lg"
   /** Attributes for the text field beyond its aria: and its own (required:, disabled:, autofocus:), which reach it as keywords, such as its data:; class: and the rest place the root */
@@ -322,41 +323,41 @@ export type ComboboxProps = Attributes & {
 }
 
 /** The options and attributes of lc_combobox_option. */
-export type ComboboxOptionProps = Attributes & {
+export type ComboboxOptionProps = ElementAttributes<"div"> & {
   /** Its text, which the field shows once it is chosen */
   label: Child
   /** What the form sends; the label by default */
   value?: Child
   /** A line under the label */
-  detail?: unknown
+  detail?: Child
   /** Words the browser filter matches without showing them */
   keywords?: unknown
   /** Content before the label, such as an avatar, hidden from assistive technology so the label stays the name */
-  leading?: unknown
+  leading?: Child
   /** Marks it chosen (aria-selected); lc_combobox marks the options its value names itself */
   selected?: boolean
 }
 
 /** The options and attributes of lc_combobox_results. */
-export type ComboboxResultsProps = Attributes & {
+export type ComboboxResultsProps = ElementAttributes<"turbo-frame"> & {
   /** The combobox's id; by default the frame the request names in its Turbo-Frame header */
-  id?: unknown
+  id?: string
 }
 
 /** The options and attributes of lc_confirm_dialog. */
-export type ConfirmDialogProps = Attributes & {
+export type ConfirmDialogProps = ElementAttributes<"dialog"> & {
 }
 
 /** The options and attributes of lc_container. */
-export type ContainerProps = Attributes & {
+export type ContainerProps = ElementAttributes<string> & {
   /** page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures */
   size?: "page" | "reading" | "form"
   /** The element */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_copy_button. */
-export type CopyButtonProps = Attributes & {
+export type CopyButtonProps = ElementAttributes<"span"> & {
   /** Its text; "Copy" by default, "Share" with share: */
   label?: Child
   /** The text it copies */
@@ -366,11 +367,11 @@ export type CopyButtonProps = Attributes & {
   /** { title:, text:, url: } for the device's share sheet, where the browser has one; elsewhere it copies value:, which is url: or text: by default */
   share?: unknown
   /** What it says once copied */
-  copied_label?: unknown
+  copied_label?: Child
   /** What a screen reader hears once copied, such as "Link copied"; copied_label: by default. The button holds the width of its longest label, so a long status here keeps it narrow */
   copied_status?: unknown
   /** What it says when copying failed */
-  error_label?: unknown
+  error_label?: Child
   /** Milliseconds before it reads as before */
   reset_after?: number
   /** true for an icon button, ghost unless variant: says otherwise; the label stays its name */
@@ -378,7 +379,7 @@ export type CopyButtonProps = Attributes & {
   /** Shows only the icon, as a square button, below this breakpoint, where icon_only: does at every width; the label stays its name */
   icon_only_until?: "sm" | "md" | "lg" | null
   /** The Heroicon it rests on; document-duplicate to copy, arrow-up-on-square to share */
-  icon?: unknown
+  icon?: IconName
   /** Fills the width of its row */
   block?: boolean
   /** Shows its label in every state, the icon alone saying copied or failed and the status saying it in words, so the button keeps its label's width */
@@ -392,7 +393,7 @@ export type CopyButtonProps = Attributes & {
 }
 
 /** The options and attributes of lc_description_list. */
-export type DescriptionListProps = Attributes & {
+export type DescriptionListProps = ElementAttributes<"dl"> & {
 }
 
 /** The options and attributes of item. */
@@ -400,15 +401,15 @@ export type DescriptionListItemPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_dialog. */
-export type DialogProps = Attributes & {
+export type DialogProps = ElementAttributes<"dialog"> & {
   /** The dialog's id */
-  id: unknown
+  id: string
   /** The heading that names it */
-  title: unknown
+  title: Child
   /** A line under the title that describes it */
   description?: unknown
   /** Names the trigger; needed unless trigger: false or a trigger part renders your own */
-  label?: unknown
+  label?: Child
   /** button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the dialog alone. Any element with data-lc-dialog-open="<id>" opens it too, and openDialog does */
   trigger?: "button" | "icon" | false | Child
   /** The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill */
@@ -416,7 +417,7 @@ export type DialogProps = Attributes & {
   /** The trigger's size */
   trigger_size?: "sm" | "md" | "lg"
   /** The trigger's Heroicon: the icon trigger's glyph, or beside the button trigger's label */
-  icon?: unknown
+  icon?: IconName
   /** context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does */
   variant?: "modal" | "context"
   /** Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does */
@@ -434,7 +435,7 @@ export type DialogProps = Attributes & {
   /** With open:, closing leaves it where it arrived, as on lc_sheet */
   keep_in_frame?: boolean
   /** Names the ✕ */
-  close_label?: unknown
+  close_label?: Child
   /** The edge of the control that opened a context or anchored dialog that it opens from, as on lc_popover: bottom opens it below, top above, and it flips where there is no room. Without side: and align: it grows upward from the control's bottom end corner */
   side?: "bottom" | "top" | null
   /** How a context or anchored dialog lines up along that edge, as on lc_popover; start and end follow the writing direction */
@@ -450,37 +451,37 @@ export type DialogClosePartProps = Attributes & {
 }
 
 /** The options and attributes of lc_dock. */
-export type DockProps = Attributes & {
+export type DockProps = ElementAttributes<"div"> & {
   /** The breakpoint from which it hides, or false for a dock at every width */
   until?: "sm" | "md" | "lg" | false
   /** Names it for a view transition while one runs (see lc_app_header) */
-  transition_name?: unknown
+  transition_name?: string
 }
 
 /** The options and attributes of menu. */
-export type DockMenuPartProps = Attributes & {
+export type DockMenuPartProps = ElementAttributes<"div"> & {
   /** Names the button and its menu */
-  label: unknown
+  label: Child
   /** The button's Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** The menu's id; made from the label by default */
-  id?: unknown
+  id?: string
 }
 
 /** The options and attributes of action. */
-export type DockActionPartProps = Attributes & {
+export type DockActionPartProps = ElementAttributes<"button" | "a"> & {
   /** Its Heroicon */
-  icon: unknown
+  icon: IconName
   /** Makes it a link */
-  href?: unknown
+  href?: string
 }
 
 /** The options and attributes of menu_action. */
-export type DockMenuActionPartProps = Attributes & {
+export type DockMenuActionPartProps = ElementAttributes<"button" | "a"> & {
   /** Its Heroicon */
-  icon: unknown
+  icon: IconName
   /** Makes it a link */
-  href?: unknown
+  href?: string
   /** Fills the main action */
   primary?: boolean
 }
@@ -490,11 +491,11 @@ export type DockNavPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_emoji_picker. */
-export type EmojiPickerProps = Attributes & {
+export type EmojiPickerProps = ElementAttributes<"div"> & {
   /** The form field's name */
-  name: unknown
+  name: string
   /** Names the group and the panel */
-  label: unknown
+  label: Child
   /** The chosen emoji; with none, and no quick choices, the field is blank until one is picked */
   value?: unknown
   /** A few choices shown as they are, native radios that work without JavaScript */
@@ -516,13 +517,13 @@ export type EmojiPickerProps = Attributes & {
 }
 
 /** The options and attributes of lc_empty_state. */
-export type EmptyStateProps = Attributes & {
+export type EmptyStateProps = ElementAttributes<"div"> & {
   /** The heading */
-  title?: unknown
+  title?: Child
   /** A line of muted text under it */
-  text?: unknown
+  text?: Child
   /** A Heroicon in a round badge above */
-  icon?: unknown
+  icon?: IconName
   /** Your own markup above in place of icon:, such as an illustration or a mascot */
   media?: unknown
   /** The heading's level */
@@ -534,23 +535,23 @@ export type EmptyStateProps = Attributes & {
 }
 
 /** The options and attributes of lc_error_summary. */
-export type ErrorSummaryProps = Attributes & {
+export type ErrorSummaryProps = ElementAttributes<"div"> & {
   /** A list of [message, control_id], a model's errors, or plain messages */
   errors: Child
   /** The alert's title */
-  title?: unknown
+  title?: Child
 }
 
 /** The options and attributes of lc_field. */
-export type FieldProps = Attributes & {
+export type FieldProps = ElementAttributes<"div"> & {
   /** The label */
-  label: unknown
+  label: Child
   /** The control's id, which the label, hint and error follow */
-  id: unknown
+  id: string
   /** A line under the control that describes it */
-  hint?: unknown
+  hint?: Child
   /** A message or a list of them, such as record.errors.full_messages_for(:name); marks the control invalid */
-  error?: unknown
+  error?: Child
   /** Marks the control required */
   required?: boolean
   /** Says "(optional)" after the label, for a form whose fields are mostly required */
@@ -560,15 +561,15 @@ export type FieldProps = Attributes & {
 }
 
 /** The options and attributes of lc_fieldset. */
-export type FieldsetProps = Attributes & {
+export type FieldsetProps = ElementAttributes<"fieldset"> & {
   /** Names the group */
-  legend: unknown
+  legend: Child
   /** With an id, aria-describedby points at the hint and error */
-  id?: unknown
+  id?: string
   /** As on lc_field */
-  hint?: unknown
+  hint?: Child
   /** As on lc_field; marks the fieldset data-invalid */
-  error?: unknown
+  error?: Child
   /** As on lc_field */
   size?: "md" | "sm"
   /** A CSS selector: inside lc_form_steps, while it matches in the form the fieldset is hidden and disabled, so its fields neither stop Next nor submit */
@@ -576,17 +577,17 @@ export type FieldsetProps = Attributes & {
 }
 
 /** The options and attributes of lc_file_drop. */
-export type FileDropProps = Attributes & {
+export type FileDropProps = ElementAttributes<"label"> & {
   /** Builds the input; a block renders your own instead (form.file_drop passes the form's), which must have class lc-sr-only */
-  name?: unknown
+  name?: string
   /** The zone's heading, which names the input */
-  title: unknown
+  title: Child
   /** A line under the title */
-  hint?: unknown
+  hint?: Child
   /** A decorative button's text inside the label, which already names the input */
   button?: unknown
   /** The badge's Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** The file types it takes */
   accept?: unknown
   /** Takes several files */
@@ -600,7 +601,7 @@ export type FileDropProps = Attributes & {
   /** Shows a thumbnail of each picked image in the list */
   preview?: boolean
   /** Marks the input invalid and shows under the zone */
-  error?: unknown
+  error?: Child
   /** Disables the input */
   disabled?: boolean
   /** Attributes for the input name: builds */
@@ -608,7 +609,7 @@ export type FileDropProps = Attributes & {
 }
 
 /** The options and attributes of lc_form_with. */
-export type FormWithProps = Attributes & {
+export type FormWithProps = ElementAttributes<"form", "form_with"> & {
   /** card makes the form the card, so it needs no wrapper element */
   variant?: "default" | "card"
   /** With variant: :card, the card's padding, as on lc_card */
@@ -630,27 +631,27 @@ export type FormWithProps = Attributes & {
 }
 
 /** The options and attributes of lc_form_steps. */
-export type FormStepsProps = Attributes & {
+export type FormStepsProps = ElementAttributes<"div"> & {
   /** The id each step's fieldset id starts from ("<id>-1"), which the URL's hash names */
-  id: unknown
+  id: string
   /** Names the stepper above the steps */
-  label: unknown
+  label: Child
   /** The index of the step the form opens on, from 0, such as the step a failed submit's errors are in; without one it opens on the step the URL's hash names, or on the first step with an invalid field, or the first */
   step?: number | null
   /** The text of a submit button at the end of the last step; leave it out to put your own in the last step */
   submit?: unknown
   /** The Back button's text */
-  back_label?: unknown
+  back_label?: Child
   /** The Next button's text */
-  next_label?: unknown
+  next_label?: Child
 }
 
 /** The options and attributes of step. */
-export type FormStepsStepPartProps = Attributes & {
+export type FormStepsStepPartProps = ElementAttributes<"fieldset"> & {
   /** The step's name in the stepper, when the title is too long for it; the title stays the legend */
-  label?: unknown
+  label?: Child
   /** As on lc_fieldset, but before the fields */
-  hint?: unknown
+  hint?: Child
   /** A CSS selector: while it matches inside the form, the step is disabled, so its fields neither stop Next nor submit, and Next, Back and the stepper pass over it. Not on the last step. To pass over one part of a step, put data-lc-skip-if on any element in it, or skip_if: on an lc_fieldset */
   skip_if?: unknown
   /** A CSS selector: Next is disabled, and the stepper's links don't go past the step, until it matches inside the form. Whatever the page does to make it match (an element a search renders, an attribute a script sets) is the step becoming ready */
@@ -658,7 +659,7 @@ export type FormStepsStepPartProps = Attributes & {
 }
 
 /** The options and attributes of echo. */
-export type FormStepsEchoPartProps = Attributes & {
+export type FormStepsEchoPartProps = ElementAttributes<"span"> & {
   /** What it shows while the field has no answer */
   blank?: unknown
   /** What it shows in place of the answer once there is one, such as "Yes" */
@@ -666,15 +667,15 @@ export type FormStepsEchoPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_glass. */
-export type GlassProps = Attributes & {
+export type GlassProps = ElementAttributes<string> & {
   /** Its look: bar a pill with a hairline, panel and menu rounded, disc a round button; menu and picker lift further and go solid on phones */
   variant?: "bar" | "panel" | "disc" | "menu" | "picker"
   /** The element */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_heading. */
-export type HeadingProps = Attributes & {
+export type HeadingProps = ElementAttributes<string> & {
   /** Its place in the outline, 1 to 6 */
   level?: 2 | 1 | 3 | 4 | 5 | 6
   /** Its look, apart from its level */
@@ -686,29 +687,29 @@ export type HeadingProps = Attributes & {
   /** true links it to itself (it needs id:); an id links it to an element around it, such as its <section>, which a plain element takes as data-lc-anchor-target to keep sticky chrome off its top edge when the link scrolls to it */
   anchor?: unknown
   /** Sets text in a heading role without making it a heading, such as an amount in a row (:span) */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_hotkeys_dialog. */
-export type HotkeysDialogProps = Attributes & {
+export type HotkeysDialogProps = ElementAttributes<"dialog"> & {
   /** Its heading */
-  title?: unknown
+  title?: Child
 }
 
 /** The options and attributes of lc_icon. */
-export type IconProps = Attributes & {
+export type IconProps = ElementAttributes<"svg"> & {
   /** The Heroicon's name, such as "check" */
   name: string
   /** The Heroicons set: outline 24px, solid 24px, mini 20px, micro 16px */
   variant?: "outline" | "solid" | "mini" | "micro"
   /** Names it, so it is an image a screen reader announces; without one it is decoration */
-  label?: unknown
+  label?: Child
 }
 
 /** The options and attributes of lc_icon_badge. */
-export type IconBadgeProps = Attributes & {
+export type IconBadgeProps = ElementAttributes<"span"> & {
   /** A Heroicon name; content or a block takes an emoji or a glyph of your own */
-  icon?: unknown
+  icon?: IconName
   /** A name, or any step of the spacing scale (7); it sets --lc-icon-badge-size and the glyph is a share of it */
   size?: "sm" | "md" | "lg" | "xl" | number
   /** Its corners: square keeps the kit's radius, round is a circle */
@@ -720,11 +721,11 @@ export type IconBadgeProps = Attributes & {
 }
 
 /** The options and attributes of lc_icon_button. */
-export type IconButtonProps = Attributes & {
+export type IconButtonProps = ElementAttributes<"button"> & {
   /** Its accessible name */
   label: Child
   /** A Heroicon name; a block renders other content instead, such as an avatar */
-  icon?: unknown
+  icon?: IconName
   /** The button's size */
   size?: "sm" | "md" | "lg"
   /** The icon's size; size: by default */
@@ -738,23 +739,23 @@ export type IconButtonProps = Attributes & {
   /** As on lc_button, a shadow and the page's fill for a ghost or outline one, for a control over a map or a photo */
   elevated?: boolean
   /** true shows the label on hover and keyboard focus; text shows that text and describes the button with it. The lc-tooltip span around the button is then its outer element, which class: and the other attributes land on */
-  tooltip?: unknown
+  tooltip?: Child
   /** Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element */
   button_attributes?: Attributes
   /** A number in a badge on its corner, such as the filters that are on or the requests waiting; 0 shows none, and past 99 it reads 99+ */
   count?: number | null
   /** What a screen reader hears for the count, which describes the button, %{count} standing for it; the number by default */
-  count_label?: unknown
+  count_label?: Child
 }
 
 /** The options and attributes of lc_icon_button_link_to. */
-export type IconButtonLinkToProps = Attributes & {
+export type IconButtonLinkToProps = ElementAttributes<"a"> & {
   /** Its accessible name */
   label: Child
   /** Where it goes, as for link_to and button_to */
   url: string
   /** A Heroicon name; a block renders other content instead, such as an avatar */
-  icon?: unknown
+  icon?: IconName
   /** The button's size */
   size?: "sm" | "md" | "lg"
   /** The icon's size; size: by default */
@@ -768,23 +769,23 @@ export type IconButtonLinkToProps = Attributes & {
   /** As on lc_button, a shadow and the page's fill for a ghost or outline one, for a control over a map or a photo */
   elevated?: boolean
   /** true shows the label on hover and keyboard focus; text shows that text and describes the button with it. The lc-tooltip span around the button is then its outer element, which class: and the other attributes land on */
-  tooltip?: unknown
+  tooltip?: Child
   /** Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element */
   button_attributes?: Attributes
   /** A number in a badge on its corner, such as the filters that are on or the requests waiting; 0 shows none, and past 99 it reads 99+ */
   count?: number | null
   /** What a screen reader hears for the count, which describes the button, %{count} standing for it; the number by default */
-  count_label?: unknown
+  count_label?: Child
 }
 
 /** The options and attributes of lc_icon_button_to. */
-export type IconButtonToProps = Attributes & {
+export type IconButtonToProps = ElementAttributes<"button", "button_to"> & {
   /** Its accessible name */
   label: Child
   /** Where it goes, as for link_to and button_to */
   url: string
   /** A Heroicon name; a block renders other content instead, such as an avatar */
-  icon?: unknown
+  icon?: IconName
   /** The button's size */
   size?: "sm" | "md" | "lg"
   /** The icon's size; size: by default */
@@ -798,7 +799,7 @@ export type IconButtonToProps = Attributes & {
   /** As on lc_button, a shadow and the page's fill for a ghost or outline one, for a control over a map or a photo */
   elevated?: boolean
   /** true shows the label on hover and keyboard focus; text shows that text and describes the button with it. The lc-tooltip span around the button is then its outer element, which class: and the other attributes land on */
-  tooltip?: unknown
+  tooltip?: Child
   /** Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element */
   button_attributes?: Attributes
   /** Attributes for button_to's form */
@@ -806,21 +807,21 @@ export type IconButtonToProps = Attributes & {
   /** A number in a badge on its corner, such as the filters that are on or the requests waiting; 0 shows none, and past 99 it reads 99+ */
   count?: number | null
   /** What a screen reader hears for the count, which describes the button, %{count} standing for it; the number by default */
-  count_label?: unknown
+  count_label?: Child
 }
 
 /** The options and attributes of lc_inline. */
-export type InlineProps = Attributes & {
+export type InlineProps = ElementAttributes<string> & {
   /** The space between its children */
   gap?: "tight" | "related" | "heading" | "content" | "group" | "inset" | "section" | "region"
   /** The element */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_input. */
-export type InputProps = Attributes & {
+export type InputProps = ElementAttributes<"input"> & {
   /** The form field's name */
-  name?: unknown
+  name?: string
   /** Its value; a Date or Time is written the way type: :date, :time, :datetime-local, :month or :week reads it, and so are min: and max: */
   value?: unknown
   /** The input type, with its keyboard and autofill defaults; otp is a one-time code in even, spaced digits */
@@ -832,11 +833,11 @@ export type InputProps = Attributes & {
   /** A number typed as text with the digit keyboard, so nothing spins, scrolls or rounds it */
   numeric?: "integer" | "decimal" | null
   /** A leading Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** Text or markup inside the field's start, such as a currency symbol */
-  leading?: unknown
+  leading?: Child
   /** Text or markup inside the field's end, such as a unit or a clear button */
-  trailing?: unknown
+  trailing?: Child
   /** Writes a date or time field's value out under it in the page's locale (I18n.locale) as it changes, as Intl.DateTimeFormat's dateStyle: long is 2026年12月10日 in Japanese */
   format?: "short" | "medium" | "long" | "full" | null
   /** Shows how many characters it holds under the field, out of its maxlength: when it has one, and describes the field to a screen reader as it takes focus. The counter's span takes class: and the rest in place of the input */
@@ -848,15 +849,15 @@ export type InputProps = Attributes & {
 }
 
 /** The options and attributes of lc_kbd. */
-export type KbdProps = Attributes & {
+export type KbdProps = ElementAttributes<"kbd"> & {
   /** A key or a combination joined by +, such as "mod+k", "shift+enter" or "esc"; mod is ⌘ on Apple platforms and Ctrl elsewhere */
   keys: Child
 }
 
 /** The options and attributes of lc_link. */
-export type LinkProps = Attributes & {
+export type LinkProps = ElementAttributes<"a"> & {
   /** Where it goes; with a block it is the first argument */
-  url?: string
+  url: string
   /** Its colour: default is the text's own, or muted or primary */
   tone?: "default" | "muted" | "primary"
   /** Its type size: the text's own by default, or small for a citation or a secondary link under body text */
@@ -866,11 +867,11 @@ export type LinkProps = Attributes & {
 }
 
 /** The options and attributes of lc_list_choice. */
-export type ListChoiceProps = Attributes & {
+export type ListChoiceProps = ElementAttributes<"label"> & {
   /** The row's main line; or pass a block */
   title?: Child
   /** The input's name */
-  name: unknown
+  name: string
   /** The input's value */
   value: unknown
   /** Starts chosen */
@@ -878,9 +879,9 @@ export type ListChoiceProps = Attributes & {
   /** A radio, or a checkbox for a choice of several */
   type?: "radio" | "checkbox"
   /** As on lc_list_row */
-  subtitle?: unknown
+  subtitle?: Child
   /** As on lc_list_row */
-  icon?: unknown
+  icon?: IconName
   /** Disables its hidden input */
   disabled?: boolean
   /** Attributes for the hidden input */
@@ -888,13 +889,13 @@ export type ListChoiceProps = Attributes & {
 }
 
 /** The options and attributes of lc_list_field. */
-export type ListFieldProps = Attributes & {
+export type ListFieldProps = ElementAttributes<"div" | "fieldset" | "span"> & {
   /** The label column's text, which names the control */
   label: Child
   /** Stands for the label in a narrow row; the label stays the accessible name */
-  icon?: unknown
+  icon?: IconName
   /** Makes the label a <label> for the control with this id */
-  id?: unknown
+  id?: string
   /** plain drops the row's panel, for a field drawn inside another element, such as a collapsible's summary */
   variant?: "surface" | "plain"
   /** fieldset names a group of controls with a legend; span sits inside phrasing content */
@@ -902,19 +903,19 @@ export type ListFieldProps = Attributes & {
 }
 
 /** The options and attributes of lc_list_group. */
-export type ListGroupProps = Attributes & {
+export type ListGroupProps = ElementAttributes<"ul"> & {
   /** plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card */
   variant?: "grouped" | "plain"
 }
 
 /** The options and attributes of lc_list_item. */
-export type ListItemProps = Attributes & {
+export type ListItemProps = ElementAttributes<string> & {
   /** Its main line */
   title: Child
   /** As on lc_list_row */
-  subtitle?: unknown
+  subtitle?: Child
   /** As on lc_list_row */
-  icon?: unknown
+  icon?: IconName
   /** Links the title to this URL and stretches the link over the row it sits in */
   link?: unknown
   /** Attributes for the title's link */
@@ -922,27 +923,27 @@ export type ListItemProps = Attributes & {
   /** As on lc_list_row */
   tone?: "default" | "destructive"
   /** The element; :button makes it one action filling its row */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_list_motion. */
-export type ListMotionProps = Attributes & {
+export type ListMotionProps = ElementAttributes<string> & {
   /** The element */
-  as?: unknown
+  as?: string
   /** A CSS selector for the rows that close when a refresh drops them, where they are not the list's own children ("li:has(> h3), h3 + ul > li") */
   item?: unknown
 }
 
 /** The options and attributes of lc_list_row. */
-export type ListRowProps = Attributes & {
+export type ListRowProps = ElementAttributes<string> & {
   /** The row's main line; without one the block is the whole row */
   title?: Child
   /** A second line under the title */
-  subtitle?: unknown
+  subtitle?: Child
   /** A Heroicon name, or your own markup such as a logo */
-  icon?: unknown
+  icon?: IconName
   /** Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a> */
-  href?: unknown
+  href?: string
   /** With a title and href:, attributes for the title's link, such as data: { turbo_frame: "_top" } */
   link_attributes?: Attributes
   /** Its padding above and below: sm a step less, for a dense list, lg a step more; its sides stay, so its text lines up with the group's other rows and heading. none drops it all, for content that pads itself */
@@ -954,11 +955,11 @@ export type ListRowProps = Attributes & {
   /** Starts a collapsible row open */
   open?: boolean
   /** The row's element otherwise, such as :label around a switch or :button for a row that is one action */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_list_section. */
-export type ListSectionProps = Attributes & {
+export type ListSectionProps = ElementAttributes<"section"> & {
   /** The heading over the group */
   heading: Child
   /** A note under the group */
@@ -968,11 +969,11 @@ export type ListSectionProps = Attributes & {
 }
 
 /** The options and attributes of lc_menu. */
-export type MenuProps = Attributes & {
+export type MenuProps = ElementAttributes<"div"> & {
   /** Names the menu, and is the button trigger's text */
-  label?: unknown
+  label?: Child
   /** The panel's id */
-  id: unknown
+  id: string
   /** How the panel lines up along its trigger's edge; start and end follow the writing direction */
   align?: "end" | "start" | "center"
   /** Attributes for the panel, such as its width. class: and the rest land on the outer element: the host around the trigger and the panel, or the panel itself with trigger: false */
@@ -986,35 +987,35 @@ export type MenuProps = Attributes & {
   /** The trigger's size */
   trigger_size?: "sm" | "md" | "lg"
   /** The icon trigger's Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** Attributes for the default trigger */
   trigger_attributes?: Attributes
 }
 
 /** The options and attributes of lc_menu_group. */
-export type MenuGroupProps = Attributes & {
+export type MenuGroupProps = ElementAttributes<"div"> & {
   /** The heading over its options */
   label: Child
   /** The group's id, which its label's id starts from */
-  id: unknown
+  id: string
 }
 
 /** The options and attributes of lc_menu_option. */
-export type MenuOptionProps = Attributes & {
+export type MenuOptionProps = ElementAttributes<"button" | "a", "button_to"> & {
   /** Its text; or pass a block */
   label?: Child
   /** Makes it a link, or with method: a form's button */
-  href?: unknown
+  href?: string
   /** destructive for an action that deletes or leaves */
   tone?: "default" | "destructive"
   /** Marks a link to the page the reader is on (aria-current="page"), in the primary colour */
   current?: boolean
   /** A leading Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** Other leading content, such as an avatar, hidden from assistive technology so the label stays the name */
-  leading?: unknown
+  leading?: Child
   /** A second line */
-  hint?: unknown
+  hint?: Child
   /** The key your page binds to the same action, shown at the item's end as lc_kbd shows it, such as "s" or "mod+shift+d", and said through aria-keyshortcuts; the kit doesn't press it */
   shortcut?: unknown
   /** Submits with this HTTP method, as button_to does */
@@ -1026,7 +1027,7 @@ export type MenuOptionProps = Attributes & {
 }
 
 /** The options and attributes of lc_menu_radio. */
-export type MenuRadioProps = Attributes & {
+export type MenuRadioProps = ElementAttributes<"button" | "a", "button_to"> & {
   /** Its text; or pass a block */
   label?: Child
   /** Whether it is chosen */
@@ -1034,15 +1035,15 @@ export type MenuRadioProps = Attributes & {
   /** Sent with lc-menu:choose */
   value?: unknown
   /** Makes it a link, or with method: a form's button */
-  href?: unknown
+  href?: string
   /** destructive for an action that deletes or leaves */
   tone?: "default" | "destructive"
   /** A leading Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** Other leading content, such as an avatar, hidden from assistive technology so the label stays the name */
-  leading?: unknown
+  leading?: Child
   /** A second line */
-  hint?: unknown
+  hint?: Child
   /** Submits with this HTTP method, as button_to does */
   method?: unknown
   /** button_to's params */
@@ -1052,7 +1053,7 @@ export type MenuRadioProps = Attributes & {
 }
 
 /** The options and attributes of lc_menu_checkbox. */
-export type MenuCheckboxProps = Attributes & {
+export type MenuCheckboxProps = ElementAttributes<"button"> & {
   /** Its text; or pass a block */
   label?: Child
   /** Whether it is chosen */
@@ -1062,17 +1063,17 @@ export type MenuCheckboxProps = Attributes & {
   /** switch draws a switch where the check would be, for a setting that turns on and off */
   variant?: "check" | "switch"
   /** A leading Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** Other leading content, such as an avatar, hidden from assistive technology so the label stays the name */
-  leading?: unknown
+  leading?: Child
   /** A second line */
-  hint?: unknown
+  hint?: Child
 }
 
 /** The options and attributes of lc_meter. */
-export type MeterProps = Attributes & {
+export type MeterProps = ElementAttributes<"div"> & {
   /** Names the gauge, above it, and to a screen reader */
-  label: unknown
+  label: Child
   /** The measurement */
   value: number
   /** The lowest value */
@@ -1098,15 +1099,15 @@ export type MeterProps = Attributes & {
 }
 
 /** The options and attributes of lc_modal_frame. */
-export type ModalFrameProps = Attributes & {
+export type ModalFrameProps = ElementAttributes<"turbo-frame"> & {
   /** The frame's id, which links name in data-turbo-frame */
-  id?: unknown
+  id?: string
 }
 
 /** The options and attributes of lc_nav_list. */
-export type NavListProps = Attributes & {
+export type NavListProps = ElementAttributes<"nav"> & {
   /** Names the navigation */
-  label: unknown
+  label: Child
   /** vertical is a column of links; horizontal lays them in one row that scrolls sideways and keeps the current link in view */
   orientation?: "vertical" | "horizontal"
   /** How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs */
@@ -1118,15 +1119,15 @@ export type NavListProps = Attributes & {
   /** Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false */
   dock_until?: "sm" | "md" | "lg" | false | null
   /** Names it for a view transition while one runs (see lc_app_header) */
-  transition_name?: unknown
+  transition_name?: string
   /** The path of the page the reader is on, which a link with current: auto compares its URL with; the request's path by default */
   current_path?: unknown
 }
 
 /** The options and attributes of link. */
-export type NavListLinkPartProps = Attributes & {
+export type NavListLinkPartProps = ElementAttributes<"a"> & {
   /** A Heroicon before the label */
-  icon?: unknown
+  icon?: IconName
   /** aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never */
   current?: "auto" | "page" | false
   /** A muted number after the label */
@@ -1138,19 +1139,19 @@ export type NavListGroupPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_pager. */
-export type PagerProps = Attributes & {
+export type PagerProps = ElementAttributes<"nav"> & {
   /** The page before, as [title, url]; nil for none */
   previous?: unknown
   /** The page after, as [title, url]; nil for none */
   next?: unknown
   /** Names the navigation */
-  label?: unknown
+  label?: Child
   /** cards shows each page's title; icons is a pair of arrow buttons named by the pages, for a page's header */
   variant?: "cards" | "icons"
 }
 
 /** The options and attributes of lc_pagination. */
-export type PaginationProps = Attributes & {
+export type PaginationProps = ElementAttributes<"nav"> & {
   /** A Pagy object, or anything with page and last (or pages); without a block or url:, its page_url(n) builds the links */
   pagy?: Child
   /** The current page, without a Pagy object */
@@ -1158,43 +1159,43 @@ export type PaginationProps = Attributes & {
   /** How many pages there are, without a Pagy object */
   pages?: unknown
   /** A URL with {page} where the number goes, such as projects_path(page: "{page}") */
-  url?: unknown
+  url?: string
   /** How many places the numbers and gaps take, as Pagy's slots: (its own, else 7); under 7 there is no first and last page and no gap */
   slots?: number | null
   /** Names the navigation */
-  label?: unknown
+  label?: Child
 }
 
 /** The options and attributes of lc_menu_trigger_attributes. */
-export type MenuTriggerAttributesProps = Attributes & {
+export type MenuTriggerAttributesProps = ElementAttributes<"button"> & {
   /** The id of the panel it opens, an lc_menu or lc_popover rendered with trigger: false */
   id: string
 }
 
 /** The options and attributes of lc_popover_trigger_attributes. */
-export type PopoverTriggerAttributesProps = Attributes & {
+export type PopoverTriggerAttributesProps = ElementAttributes<"button"> & {
   /** The id of the panel it opens, an lc_menu or lc_popover rendered with trigger: false */
   id: string
 }
 
 /** The options and attributes of lc_picker_panel. */
-export type PickerPanelProps = Attributes & {
+export type PickerPanelProps = ElementAttributes<"dialog"> & {
   /** The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by */
-  id: unknown
+  id: string
   /** Names the dialog */
-  label: unknown
+  label: Child
   /** Its width from sm up */
   size?: "md" | "lg"
 }
 
 /** The options and attributes of lc_popover. */
-export type PopoverProps = Attributes & {
+export type PopoverProps = ElementAttributes<"div"> & {
   /** Names the trigger, and the panel unless title: does */
-  label: unknown
+  label: Child
   /** A heading that names the panel */
-  title?: unknown
+  title?: Child
   /** The panel's id */
-  id: unknown
+  id: string
   /** How the panel lines up along its trigger's edge; start and end follow the writing direction */
   align?: "end" | "start" | "center"
   /** Attributes for the panel, such as its width. class: and the rest land on the outer element: the host around the trigger and the panel, or the panel itself with trigger: false */
@@ -1208,7 +1209,7 @@ export type PopoverProps = Attributes & {
   /** The trigger's size */
   trigger_size?: "sm" | "md" | "lg"
   /** The icon trigger's Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** Attributes for the default trigger */
   trigger_attributes?: Attributes
   /** A hint: it also opens while a mouse rests on the trigger and closes when the pointer leaves the trigger and the panel. A tap, a click or a key toggles it as for any popover, and a click while it is open from a hover keeps it open */
@@ -1220,9 +1221,9 @@ export type PopoverTriggerPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_progress. */
-export type ProgressProps = Attributes & {
+export type ProgressProps = ElementAttributes<"div"> & {
   /** Names the bar, above it, and to a screen reader */
-  label: unknown
+  label: Child
   /** How far it has got; nil is indeterminate, for work whose length is unknown */
   value?: number | null
   /** The value when it is done */
@@ -1242,7 +1243,7 @@ export type ProgressProps = Attributes & {
 }
 
 /** The options and attributes of lc_prose. */
-export type ProseProps = Attributes & {
+export type ProseProps = ElementAttributes<"div"> & {
   /** Its text size: large for an answer or an introduction that reads bigger than a page's body; --lc-reading-size sets any other */
   size?: "body" | "large"
   /** Its ink: muted, or default for the foreground, with the list markers following --lc-reading-marker */
@@ -1252,19 +1253,19 @@ export type ProseProps = Attributes & {
 }
 
 /** The options and attributes of lc_radio. */
-export type RadioProps = Attributes & {
+export type RadioProps = ElementAttributes<"label" | "input"> & {
   /** As on lc_checkbox */
   label: Child
   /** The input's name */
-  name: unknown
+  name: string
   /** The input's value */
   value: unknown
   /** Starts checked */
   checked?: boolean
   /** A line under the label that describes the control */
-  hint?: unknown
+  hint?: Child
   /** As hint:, and marks the control invalid */
-  error?: unknown
+  error?: Child
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   input_attributes?: Attributes
   /** As on lc_checkbox */
@@ -1272,13 +1273,13 @@ export type RadioProps = Attributes & {
 }
 
 /** The options and attributes of lc_rating. */
-export type RatingProps = Attributes & {
+export type RatingProps = ElementAttributes<"span" | "fieldset", never, "error" | "hint" | "id" | "legend" | "size" | "skip_if"> & {
   /** With name:, the whole number of stars checked to start with; without it, the rating shown, such as 4.5 */
   value?: unknown
   /** The radios' name, which makes it an input; without one it only shows value: */
-  name?: unknown
+  name?: string
   /** Names the stars: the legend of an input, which needs one; a shown rating reads "4.5 out of 5" unless it is given */
-  label?: unknown
+  label?: Child
   /** How many stars */
   max?: number
   /** An input starts with a choice of no stars, which submits "", so a rating can be taken back */
@@ -1286,17 +1287,17 @@ export type RatingProps = Attributes & {
 }
 
 /** The options and attributes of lc_reorder. */
-export type ReorderProps = Attributes & {
+export type ReorderProps = ElementAttributes<"div"> & {
   /** The id the instructions' id starts from */
-  id: unknown
+  id: string
   /** Names the list */
-  label: unknown
+  label: Child
   /** Each item's hidden field, such as "member_ids[]": the form around the list sends the values in their new order */
-  name?: unknown
+  name?: string
   /** Submits the form around the list after each move, through Turbo, so the new order saves as it is made */
   submit?: boolean
   /** Sends the order here after each move, from a form of the list's own, so the list needs no form around it and its rows can hold forms of their own; needs name: */
-  url?: unknown
+  url?: string
   /** The HTTP method url: sends the order with */
   method?: "patch" | "post" | "put"
   /** With url:, attributes for the form the order is sent from, such as data: { turbo_frame: "_top" } */
@@ -1310,19 +1311,19 @@ export type ReorderProps = Attributes & {
 }
 
 /** The options and attributes of item. */
-export type ReorderItemPartProps = Attributes & {
+export type ReorderItemPartProps = ElementAttributes<"li"> & {
   /** The item's hidden field's value, such as its record's id */
   value: unknown
   /** false makes an item that can't be dragged or picked up for now: it stays in the list and its field is sent, and the others can move past it. It renders data-fixed and its handle hidden; your script removes data-fixed to let it move (a language switched on) and sets it to stop it again */
   draggable?: true | false
   /** As on lc_list_row */
-  subtitle?: unknown
+  subtitle?: Child
   /** As on lc_list_row */
-  icon?: unknown
+  icon?: IconName
 }
 
 /** The options and attributes of lc_row_link. */
-export type RowLinkProps = Attributes & {
+export type RowLinkProps = ElementAttributes<"a" | "button" | "label"> & {
   /** Where it goes; without one it is a button */
   href?: string
   /** On a link, its aria-current: true marks the chosen one of its set, page the page the reader is on, and auto marks page when the link's URL is the page's */
@@ -1336,25 +1337,25 @@ export type RowLinkProps = Attributes & {
 }
 
 /** The options and attributes of lc_search. */
-export type SearchProps = Attributes & {
+export type SearchProps = ElementAttributes<"div"> & {
   /** Names the dialog and the field */
-  label: unknown
+  label: Child
   /** The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result */
-  src?: unknown
+  src?: string
   /** The query's parameter */
   param?: unknown
   /** The field's placeholder; label: by default */
-  placeholder?: unknown
+  placeholder?: string
   /** The trigger's text, which names it */
-  trigger_label?: unknown
+  trigger_label?: Child
   /** The trigger's look: default is an icon button on phones and a filled pill with its text from sm up; plain is its icon-less text at every width, with no fill, filling the box it is placed in, for a trigger inside a bar of your own */
   variant?: "default" | "plain"
   /** The note for a query with no results; %{query} stands for the query */
-  empty?: unknown
+  empty?: Child
   /** The page-wide key that opens it: a letter or digit with a modifier, mod being ⌘ on Apple platforms and Ctrl elsewhere; nil drops it */
   shortcut?: unknown
   /** The dialog's id, for a page with two searches */
-  id?: unknown
+  id?: string
   /** Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>" for true) */
   history?: false | true | string
   /** How many recent queries history: keeps */
@@ -1366,29 +1367,29 @@ export type SearchProps = Attributes & {
 }
 
 /** The options and attributes of lc_search_group. */
-export type SearchGroupProps = Attributes & {
+export type SearchGroupProps = ElementAttributes<"div"> & {
   /** The heading over its results */
   title: Child
 }
 
 /** The options and attributes of lc_search_result. */
-export type SearchResultProps = Attributes & {
+export type SearchResultProps = ElementAttributes<"a"> & {
   /** The result's main line */
   title: Child
   /** Where it goes */
   url: string
   /** A line of detail under the title */
-  detail?: unknown
+  detail?: Child
   /** A Heroicon in a badge before it */
-  icon?: unknown
+  icon?: IconName
   /** Words the browser filter matches without showing them */
   keywords?: unknown
 }
 
 /** The options and attributes of lc_section. */
-export type SectionProps = Attributes & {
+export type SectionProps = ElementAttributes<"section"> & {
   /** The heading */
-  title: unknown
+  title: Child
   /** The heading's level */
   level?: 2 | 1 | 3 | 4 | 5 | 6
   /** Content, or a callable, for the end of the heading row */
@@ -1400,17 +1401,17 @@ export type SectionProps = Attributes & {
 }
 
 /** The options and attributes of lc_section_header. */
-export type SectionHeaderProps = Attributes & {
+export type SectionHeaderProps = ElementAttributes<string> & {
   /** The element */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_select. */
-export type SelectProps = Attributes & {
+export type SelectProps = ElementAttributes<"span" | "select"> & {
   /** The options, as for options_for_select; or a block renders the <option>s */
   choices?: Child
   /** The form field's name */
-  name?: unknown
+  name?: string
   /** The chosen value, among choices */
   value?: unknown
   /** A first option with no value, such as "Choose a plan" */
@@ -1424,11 +1425,11 @@ export type SelectProps = Attributes & {
 }
 
 /** The options and attributes of lc_select_trigger. */
-export type SelectTriggerProps = Attributes & {
+export type SelectTriggerProps = ElementAttributes<"button"> & {
   /** The value it shows, which truncates */
   value?: Child
   /** What the value is ("Currency"), so the name reads "Currency: EUR"; inside lc_field the field's label names it instead */
-  label?: unknown
+  label?: Child
   /** What opens: menu for a short list that applies at once (aria-expanded), dialog for a long or searchable one */
   popup: "menu" | "dialog"
   /** filled is the picker pill, for a toolbar, header or sheet; field reads as a form field; ghost has no fill until hovered or open, for a title or nav label */
@@ -1440,7 +1441,7 @@ export type SelectTriggerProps = Attributes & {
   /** Fills the width of its row */
   block?: boolean
   /** A leading Heroicon */
-  icon?: unknown
+  icon?: IconName
   /** Set by a required lc_field's **field, which gives it aria-required: a button takes no required attribute */
   required?: boolean
   /** Marks a filter whose value is chosen, not its rest state (data-selected): a button takes no aria-selected, so the value itself says it */
@@ -1448,7 +1449,7 @@ export type SelectTriggerProps = Attributes & {
 }
 
 /** The options and attributes of lc_separator. */
-export type SeparatorProps = Attributes & {
+export type SeparatorProps = ElementAttributes<"div" | "hr"> & {
   /** Text centred on the line, such as "or"; nil draws only the line */
   label?: Child
   /** A line across the row, or a line between items in a row */
@@ -1460,7 +1461,7 @@ export type SeparatorProps = Attributes & {
 }
 
 /** The options and attributes of lc_sheet. */
-export type SheetProps = Attributes & {
+export type SheetProps = ElementAttributes<"dialog"> & {
   /** Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it */
   detents?: "fit" | "large" | readonly ["medium", "large"]
   /** Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours */
@@ -1476,7 +1477,7 @@ export type SheetProps = Attributes & {
 }
 
 /** The options and attributes of lc_skeleton. */
-export type SkeletonProps = Attributes & {
+export type SkeletonProps = ElementAttributes<"span"> & {
   /** line is a rounded bar, round a pill, circle a pill as wide as it is tall (an avatar); line and round are full width unless class: sizes them */
   shape?: "line" | "round" | "circle"
   /** How tall it is: a line of text by default; a number of --spacing steps (14 is 3.5rem), or sm, md or lg for the height of a control of that size, to stand where one will be */
@@ -1484,15 +1485,15 @@ export type SkeletonProps = Attributes & {
 }
 
 /** The options and attributes of lc_skip_link. */
-export type SkipLinkProps = Attributes & {
+export type SkipLinkProps = ElementAttributes<"a"> & {
   /** The id it skips to; "#main" by default */
   target?: Child
   /** Its text */
-  label?: unknown
+  label?: Child
 }
 
 /** The options and attributes of lc_snap_sheet. */
-export type SnapSheetProps = Attributes & {
+export type SnapSheetProps = ElementAttributes<"div"> & {
   /** The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width */
   until?: "sm" | "md" | "lg" | false
   /** The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest */
@@ -1508,33 +1509,33 @@ export type SnapSheetBodyPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_spinner. */
-export type SpinnerProps = Attributes & {
+export type SpinnerProps = ElementAttributes<"span"> & {
   /** Its size */
   size?: "sm" | "md" | "lg"
   /** Announced with role="status"; nil hides the spinner, for one beside text that says what is loading */
-  label?: unknown
+  label?: Child
 }
 
 /** The options and attributes of lc_split. */
-export type SplitProps = Attributes & {
+export type SplitProps = ElementAttributes<string> & {
   /** The aside's width from lg: 16rem, 20rem or 24rem */
   aside?: "sm" | "md" | "lg"
   /** The element */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_stack. */
-export type StackProps = Attributes & {
+export type StackProps = ElementAttributes<string> & {
   /** The space between its children */
   gap?: "tight" | "related" | "heading" | "content" | "group" | "inset" | "section" | "region"
   /** The element, such as :section, :ul or :form, for layout that carries meaning */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_stepper. */
-export type StepperProps = Attributes & {
+export type StepperProps = ElementAttributes<"ol"> & {
   /** Names the list, such as "Sign-up progress" */
-  label: unknown
+  label: Child
   /** The step the person is on, by its index from 0; the steps before it are done. Or pass value: */
   step?: number | null
   /** The step the person is on, by its value or title, in place of step: */
@@ -1542,19 +1543,19 @@ export type StepperProps = Attributes & {
 }
 
 /** The options and attributes of step. */
-export type StepperStepPartProps = Attributes & {
+export type StepperStepPartProps = ElementAttributes<"li"> & {
   /** What lc_stepper's value: calls it; its title by default */
   value?: unknown
   /** Links the step, such as a done step back to its page */
-  href?: unknown
+  href?: string
 }
 
 /** The options and attributes of lc_switch. */
-export type SwitchProps = Attributes & {
+export type SwitchProps = ElementAttributes<"label" | "input"> & {
   /** The label's text; nil renders the control in a label that is only its hit area, as on lc_checkbox, or with bare: only the input */
   label: Child
   /** The input's name */
-  name?: unknown
+  name?: string
   /** The input's value */
   value?: unknown
   /** Starts checked */
@@ -1562,9 +1563,9 @@ export type SwitchProps = Attributes & {
   /** Submitted while unchecked, as Rails' check_box does; nil omits it */
   unchecked_value?: unknown
   /** A line under the label that describes the control */
-  hint?: unknown
+  hint?: Child
   /** As hint:, and marks the control invalid */
-  error?: unknown
+  error?: Child
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   input_attributes?: Attributes
   /** Renders only the <input role="switch">, for a row that is already the label, such as lc_list_row as: :label; label is nil, and class: and the rest land on the input, which the row's text names. No hint: or error: */
@@ -1572,9 +1573,9 @@ export type SwitchProps = Attributes & {
 }
 
 /** The options and attributes of lc_table. */
-export type TableProps = Attributes & {
+export type TableProps = ElementAttributes<"div" | "table"> & {
   /** Names the scrolling region; or pass aria: { labelledby: } for a heading on the page */
-  label?: unknown
+  label?: Child
   /** false renders the bare table, for one that always fits */
   scroll?: true | false
   /** framed rounds the region that scrolls and draws a hairline around it, for a table on its own on the page */
@@ -1584,17 +1585,17 @@ export type TableProps = Attributes & {
   /** Attributes for the <table>; class: and the rest land on the outer element: the selection's wrapper, else the region that scrolls, else the table */
   table_attributes?: Attributes
   /** The query parameter a sort link sets to its column's key */
-  sort_param?: unknown
+  sort_param?: string
   /** The query parameter a sort link sets to asc or desc */
-  direction_param?: unknown
+  direction_param?: string
   /** The query parameter a sort link drops, so the new order starts on its first page; nil keeps it */
-  page_param?: unknown
+  page_param?: string
   /** The name each row's checkbox submits its value under */
-  select_name?: unknown
+  select_name?: string
 }
 
 /** The options and attributes of sort. */
-export type TableSortPartProps = Attributes & {
+export type TableSortPartProps = ElementAttributes<"th"> & {
   /** Marks the column the page is sorted by when the request names no sort, in this direction */
   default?: "asc" | "desc" | null
   /** The order a press on the column asks for while it isn't the sort: desc for dates and amounts, newest or largest first */
@@ -1604,17 +1605,17 @@ export type TableSortPartProps = Attributes & {
 }
 
 /** The options and attributes of select_all. */
-export type TableSelectAllPartProps = Attributes & {
+export type TableSelectAllPartProps = ElementAttributes<"th"> & {
   /** How many rows match across every page: once every row shown is selected, the bar offers to select them all */
   matching?: number | null
   /** The hidden field the actions form sends, with the value true, while every matching row is selected */
-  matching_name?: unknown
+  matching_name?: string
 }
 
 /** The options and attributes of select. */
-export type TableSelectPartProps = Attributes & {
+export type TableSelectPartProps = ElementAttributes<"td"> & {
   /** Names the row's checkbox: "Select <label>" */
-  label: unknown
+  label: Child
   /** Starts selected */
   checked?: boolean
 }
@@ -1624,29 +1625,29 @@ export type TableActionsPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_tabs. */
-export type TabsProps = Attributes & {
+export type TabsProps = ElementAttributes<"div"> & {
   /** The id each tab's and panel's id starts from */
-  id: unknown
+  id: string
   /** Names the tab list */
-  label: unknown
+  label: Child
   /** The value (or label) of the tab shown first; the first by default */
   value?: unknown
   /** A query parameter that keeps the open tab in the page's address, rewritten as a tab is chosen (Back doesn't walk through tabs), so a form in a panel that redirects back, or a reload, lands on the same tab; the tab shown first is the one the address names, unless value: says otherwise */
-  tab_param?: unknown
+  tab_param?: string
   /** Attributes for the tab list */
   list_attributes?: Attributes
 }
 
 /** The options and attributes of panel. */
-export type TabsPanelPartProps = Attributes & {
+export type TabsPanelPartProps = ElementAttributes<"div"> & {
   /** What lc_tabs' value: and lc-tabs:change call it; its label by default */
   value?: unknown
 }
 
 /** The options and attributes of lc_tag_input. */
-export type TagInputProps = Attributes & {
+export type TagInputProps = ElementAttributes<"div" | "input"> & {
   /** The name every tag submits under, with [] added: "place[tags]" submits place[tags][] once per tag */
-  name: unknown
+  name: string
   /** The tags it starts with */
   value?: unknown
   /** Tags offered as the person types, from a native <datalist> */
@@ -1658,19 +1659,19 @@ export type TagInputProps = Attributes & {
 }
 
 /** The options and attributes of lc_text. */
-export type TextProps = Attributes & {
+export type TextProps = ElementAttributes<string> & {
   /** Its type role */
   size?: "body" | "small" | "label" | "caption" | "eyebrow"
   /** Its colour role. default is --lc-text-ink, which an app sets on the text or around it for an ink of its own, such as an unknown value's. on_primary is for text on the primary fill, a little softer than a heading. A <strong> in muted text keeps the full ink */
   tone?: "default" | "muted" | "primary" | "success" | "warning" | "destructive" | "on_primary"
   /** The element, such as :span inside a row */
-  as?: unknown
+  as?: string
 }
 
 /** The options and attributes of lc_textarea. */
-export type TextareaProps = Attributes & {
+export type TextareaProps = ElementAttributes<"textarea"> & {
   /** The form field's name */
-  name?: unknown
+  name?: string
   /** The text, instead of content or a block */
   value?: unknown
   /** Grows with its text */
@@ -1682,9 +1683,9 @@ export type TextareaProps = Attributes & {
 }
 
 /** The options and attributes of lc_theme_script. */
-export type ThemeScriptProps = Attributes & {
+export type ThemeScriptProps = ElementAttributes<"script"> & {
   /** The localStorage key that keeps the choice */
-  storage_key?: unknown
+  storage_key?: string
   /** The choice your server saved, which wins over the browser's: system, light or dark */
   choice?: "system" | "light" | "dark" | null
   /** The choice of a person who has made none: system follows the device; light or dark never does until they choose system */
@@ -1698,13 +1699,13 @@ export type ThemeScriptProps = Attributes & {
 }
 
 /** The options and attributes of lc_theme_switcher. */
-export type ThemeSwitcherProps = Attributes & {
+export type ThemeSwitcherProps = ElementAttributes<"div" | "button" | "nav", never, "align" | "as" | "button_attributes" | "checked" | "columns" | "count" | "count_label" | "elevated" | "hint" | "icon" | "icon_size" | "id" | "label" | "layout" | "leading" | "name" | "panel_attributes" | "scroll" | "selection" | "shape" | "side" | "size" | "tone" | "tooltip" | "trigger" | "trigger_attributes" | "trigger_size" | "trigger_variant" | "value" | "variant"> & {
   /** Names the group; toggle and switch are named Dark theme by default */
-  label?: unknown
+  label?: Child
   /** The choice your server knows; without one the browser checks the stored choice */
   value?: "system" | "light" | "dark" | null
   /** Its radios' name, for a form of yours; numbered by default, so two switchers on a page stay two groups; the menu's id starts with it */
-  name?: unknown
+  name?: string
   /** Where a pick is also saved: the choice goes to it as a PATCH of theme=<choice>, with the CSRF token when the page has one, for an app that keeps the theme in a cookie or its server prefs because its anonymous HTML is cached; a failure shows the request toast */
   persist_url?: unknown
   /** segmented shows the three choices; menu is one icon button, the choice's icon, that opens them as a menu; toggle is one icon button, pressed while the page is dark, that flips light and dark; switch is a menu item (in an lc_menu) that does the same */
@@ -1714,13 +1715,13 @@ export type ThemeSwitcherProps = Attributes & {
 }
 
 /** The options and attributes of lc_theme_color_meta_tag. */
-export type ThemeColorMetaTagProps = Attributes & {
+export type ThemeColorMetaTagProps = ElementAttributes<"meta"> & {
   /** The colour the browser's bars take before the script reads the page's background */
   content?: unknown
 }
 
 /** The options and attributes of lc_toast. */
-export type ToastProps = Attributes & {
+export type ToastProps = ElementAttributes<"div"> & {
   /** What it says; or pass a block */
   message?: Child
   /** Its colour role and icon, as on lc_alert; success for an action that went through */
@@ -1740,7 +1741,7 @@ export type ToastProps = Attributes & {
 }
 
 /** The options and attributes of lc_toast_region. */
-export type ToastRegionProps = Attributes & {
+export type ToastRegionProps = ElementAttributes<"div"> & {
   /** The edge toasts stack at */
   placement?: "bottom_end" | "bottom_center" | "top_end" | "top_center"
   /** The edge below the sm breakpoint; placement: by default */
@@ -1754,9 +1755,9 @@ export type ToastRegionProps = Attributes & {
 }
 
 /** The options and attributes of lc_toc. */
-export type TocProps = Attributes & {
+export type TocProps = ElementAttributes<"nav"> & {
   /** Names the navigation */
-  label?: unknown
+  label?: Child
   /** vertical is a column of links along a rule, with a bar that slides up and down; horizontal is one row of links, as section tabs, with an underline that slides sideways and a row that scrolls to keep the current link in view */
   orientation?: "vertical" | "horizontal"
   /** Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block */
@@ -1770,13 +1771,13 @@ export type TocProps = Attributes & {
 }
 
 /** The options and attributes of link. */
-export type TocLinkPartProps = Attributes & {
+export type TocLinkPartProps = ElementAttributes<"a"> & {
   /** Nests the entry under the one above it */
   indent?: boolean
 }
 
 /** The options and attributes of lc_toggle. */
-export type ToggleProps = Attributes & {
+export type ToggleProps = ElementAttributes<"button" | "a"> & {
   /** Its text; or pass a block */
   label?: Child
   /** Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on */
@@ -1786,25 +1787,25 @@ export type ToggleProps = Attributes & {
   /** Height and padding */
   size?: "md" | "sm" | "lg"
   /** Makes it a link */
-  href?: unknown
+  href?: string
   /** On a link: true for aria-current="true", :page for the page the reader is on */
   current?: true | false | "page" | null
   /** A leading icon: a Heroicon name, or your own markup such as an emoji */
-  icon?: unknown
+  icon?: IconName
   /** A square of just the icon; the label stays its accessible name */
   icon_only?: boolean
   /** Text that describes it, or true to echo the label, as on lc_icon_button; the lc-tooltip span around it is then its outer element, which class: and the other attributes land on */
-  tooltip?: unknown
+  tooltip?: Child
   /** Attributes for the toggle's own button (or link), such as its id:, aria:, data: or disabled:; they join the rest without tooltip: */
   button_attributes?: Attributes
 }
 
 /** The options and attributes of lc_toggle_to. */
-export type ToggleToProps = Attributes & {
+export type ToggleToProps = ElementAttributes<"button", "button_to"> & {
   /** Its text; or pass a block */
   label?: Child
   /** Where its form submits, as for button_to; with a block it is the first argument */
-  url?: string
+  url: string
   /** Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on */
   pressed?: boolean
   /** filled, or dashed with no fill, for an optional choice among chips */
@@ -1814,21 +1815,21 @@ export type ToggleToProps = Attributes & {
   /** Attributes for button_to's form */
   form_attributes?: Attributes
   /** A leading icon: a Heroicon name, or your own markup such as an emoji */
-  icon?: unknown
+  icon?: IconName
   /** A square of just the icon; the label stays its accessible name */
   icon_only?: boolean
   /** Text that describes it, or true to echo the label, as on lc_icon_button; the lc-tooltip span around it is then its outer element, which class: and the other attributes land on */
-  tooltip?: unknown
+  tooltip?: Child
   /** Attributes for the toggle's own button (or link), such as its id:, aria:, data: or disabled:; they join the rest without tooltip: */
   button_attributes?: Attributes
 }
 
 /** The options and attributes of lc_toggle_group. */
-export type ToggleGroupProps = Attributes & {
+export type ToggleGroupProps = ElementAttributes<"div" | "nav"> & {
   /** Names the group */
-  label: unknown
+  label: Child
   /** Makes its items native radios inside labels, which bring their own arrows, form value and reset */
-  name?: unknown
+  name?: string
   /** kit has the group keep its own choice (arrows, a click, Space on the checked one); app leaves it to your controller: the items are buttons carrying aria-checked as rendered, which your controller moves, with no lc-selection on the group */
   selection?: "kit" | "app"
   /** The selected item's value; a button group without one starts with nothing selected */
@@ -1848,7 +1849,7 @@ export type ToggleGroupProps = Attributes & {
 }
 
 /** The options and attributes of lc_toggle_group_item. */
-export type ToggleGroupItemProps = Attributes & {
+export type ToggleGroupItemProps = ElementAttributes<"a" | "label" | "button"> & {
   /** Its text; or pass a block */
   label?: Child
   /** In a named or button group: its value; the label by default */
@@ -1858,11 +1859,11 @@ export type ToggleGroupItemProps = Attributes & {
   /** In a named group: starts checked; by default it is checked when its value is the group's */
   checked?: true | false | null
   /** In a nav group: where it links */
-  href?: unknown
+  href?: string
   /** In a nav group: as on lc_toggle */
   current?: true | false | "page" | null
   /** As on lc_toggle */
-  icon?: unknown
+  icon?: IconName
   /** As on lc_toggle */
   icon_only?: boolean
   /** In a named group: attributes for the radio */
@@ -1870,19 +1871,19 @@ export type ToggleGroupItemProps = Attributes & {
 }
 
 /** The options and attributes of lc_tooltip. */
-export type TooltipProps = Attributes & {
+export type TooltipProps = ElementAttributes<"span"> & {
   /** The hint */
   text: Child
   /** Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name */
   describes?: boolean
   /** The tooltip's id; a random one by default, unique across Turbo renders */
-  id?: unknown
+  id?: string
   /** Which side of the trigger it shows on */
   side?: "top" | "bottom"
 }
 
 /** The options and attributes of lc_view_transition_meta_tag. */
-export type ViewTransitionMetaTagProps = Attributes & {
+export type ViewTransitionMetaTagProps = ElementAttributes<"meta"> & {
   /** Runs a transition on every visit, a crossfade of the whole page where nothing is named; by default a visit from a page with nothing named on screen swaps it plainly */
   crossfade?: boolean
 }

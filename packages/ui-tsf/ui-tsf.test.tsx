@@ -20,7 +20,7 @@ test("generated/components.ts is current: run bun packages/ui-tsf/generate.ts", 
 
 describe.skipIf(!hasTsf)("the wrappers", async () => {
   const { raw } = await import("tsf/jsx-runtime")
-  const components = (await import("./generated/components.ts")) as Record<string, (props: any) => { value: string }>
+  const components = (await import("./generated/components.ts")) as unknown as Record<string, (props: any) => { value: string }>
   const { toastEvent, opensDialog, closesDialog, toastOob } = await import("./htmx.ts")
   const { connectFrameworkText, tsfKey, uiMessages } = await import("./text.ts")
   const { translator, t, connectHost } = await import("@lostcoords/ui/html")
@@ -99,6 +99,25 @@ describe.skipIf(!hasTsf)("the wrappers", async () => {
   test("a core option as camelCase, an unknown prop named by the validator", () => {
     expect(components.LcButton?.({ iconPosition: "end", icon: "plus", children: "Add" }).value).toContain("Add")
     expect(() => components.LcButton?.({ loading: true })).toThrow(/busy/)
+  })
+
+  test("the errors speak TSX", () => {
+    const message = (props: Record<string, unknown>, component = "LcButton") => {
+      try {
+        components[component]?.(props)
+      } catch (error) {
+        return (error as Error).message
+      }
+    }
+    expect(message({ iconPostion: "end" })).toBe(`LcButton has no iconPostion prop; did you mean iconPosition="end"?`)
+    expect(message({ loading: true })).toBe("LcButton: loading was removed in 0.24.0; use busy")
+    expect(message({ variant: "huge" })).toContain("Invalid variant")
+    expect(message({ foo: 1 })).toContain("foo is no attribute of <button>; pass it as data-* or aria-*")
+  })
+
+  test("the host is a prop of a component that reads one", () => {
+    const table = components.LcTable
+    expect(table?.({ label: "Cards", host: { path: "/cards" } }).value).toBeString()
   })
 
   test("a tsf Html child is not escaped, a string is", () => {

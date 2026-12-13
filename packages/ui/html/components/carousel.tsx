@@ -1,7 +1,9 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
+
 import { type Attrs, attributes } from "../attributes.ts"
+import type { IconName } from "../generated/icons.ts"
 import type { CarouselProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
@@ -31,7 +33,7 @@ function controls(
   previousLabel: string,
   nextLabel: string,
 ): Html {
-  const step = (direction: "previous" | "next", icon: string, disabled: boolean) =>
+  const step = (direction: "previous" | "next", icon: IconName, disabled: boolean) =>
     lcIconButton({
       label: direction === "previous" ? previousLabel : nextLabel,
       icon,

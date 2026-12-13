@@ -10,6 +10,9 @@ module Lostcoords::Ui
   #   types.ts       one props type per helper, from the same data
   #   signatures.ts  each helper's positional arguments, from its Ruby signature
   #   html.ts        the attribute tables of Html and the vocabulary "did you mean" reads
+  #   attributes.ts  the same tables as types: each element's attribute names and Rails' via: options, so a
+  #                  props type admits exactly the attributes of the element it lands on
+  #   icons.ts       IconName, the union of the vendored Heroicons
   #   locales.ts     the kit's translations under lostcoords.ui, per locale
   #
   # packages/ui/check/generated/kit.ts is the data lc-check (the TSX ViewCheck) judges by: the contract's
@@ -29,6 +32,8 @@ module Lostcoords::Ui
         "types.ts" => types_module(specs),
         "signatures.ts" => signatures_module(specs),
         "html.ts" => html_module,
+        "attributes.ts" => attributes_module,
+        "icons.ts" => icons_module,
         "locales.ts" => locales_module
       }.transform_keys { File.join(DIRECTORY, it) }.merge(File.join(CHECK_DIRECTORY, "kit.ts") => kit_module)
     end
@@ -103,20 +108,75 @@ module Lostcoords::Ui
         end
       end
 
-      STRINGS = %w[url href name icon id].freeze
+      # An option or argument no values: list types, by its name.
+      NAMED_TYPES = {
+        "icon" => "IconName",
+        "available_at" => "Date",
+        "url" => "string", "href" => "string", "name" => "string", "id" => "string", "src" => "string",
+        "as" => "string", "color" => "string", "waiting_label" => "string", "placeholder" => "string",
+        "transition_name" => "string", "storage_key" => "string", "initials" => "string",
+        "label" => "Child", "hint" => "Child", "error" => "Child", "title" => "Child", "subtitle" => "Child",
+        "tooltip" => "Child", "leading" => "Child", "trailing" => "Child", "detail" => "Child",
+        "legend" => "Child", "empty" => "Child", "text" => "Child", "message" => "Child"
+      }.freeze
+
+      def named_type(name)
+        NAMED_TYPES.fetch(name) { name.end_with?("_label") ? "Child" : name.end_with?("_param", "_name") ? "string" : "unknown" }
+      end
+
+      # Arguments the Ruby helper takes with a default only so a block can stand in for them: a link needs its url.
+      REQUIRED_ARGUMENTS = %w[url].freeze
 
       def types_module(specs)
-        out = +"#{HEADER}import type { Attributes, Child } from \"../spec.ts\"\n"
+        out = +"#{HEADER}import type { Attributes, Child, ElementAttributes } from \"../spec.ts\"\nimport type { IconName } from \"./icons.ts\"\n"
         view = Cases.view
         specs.each do |name, data|
           helpers = Array(data["helpers"] || "lc_#{name}")
           takers(data).each do |taker|
             fields = Array(data["options"]).select { takes?(it, taker, helpers) }.map { field(it) }
             fields.unshift(*positional_fields(view, taker, data)) if helpers.include?(taker)
-            out << "\n/** The options and attributes of #{taker}. */\nexport type #{type_name(taker, helpers)} = Attributes & {\n#{fields.join}}\n"
+            element = Array(data["elements"]).select { takes?(it, taker, helpers) }
+            out << "\n/** The options and attributes of #{taker}. */\nexport type #{type_name(taker, helpers)} = #{attributes_type(element, specs, Array(data["options"]))} & {\n#{fields.join}}\n"
           end
         end
         out
+      end
+
+      # The attributes a taker's element takes beside its options, as ElementAttributes<tags, Rails via: helpers,
+      # options of the kit helpers it passes through>: any attribute of the element, and data-, aria- and hx- ones.
+      def attributes_type(elements, specs, options)
+        return "Attributes" if elements.empty?
+
+        tags, via, extra = attribute_sources(elements, specs, options)
+        arguments = [ tags, via, extra ].map { |names| names.empty? ? "never" : names.map { it == :any ? "string" : JSON.generate(it) }.join(" | ") }
+        arguments.pop while arguments.last == "never"
+        "ElementAttributes<#{arguments.join(', ')}>"
+      end
+
+      # [tags, via, extra]: what Html.attribute? and Component#attribute? let through, as names. A kit helper in
+      # via: adds its own options and its own element's attributes.
+      def attribute_sources(elements, specs, options, seen = [])
+        tags = elements.flat_map { |element| element["tags"] + (element["option"] ? option_tags(options, element["option"]) : []) }.uniq
+        via = elements.flat_map { Array(it["via"]) }.uniq
+        extra = []
+        via.grep(/\Alc_/).each do |helper|
+          next if seen.include?(helper)
+
+          owner = specs.values.find { Array(it["helpers"] || "lc_#{it['component']}").include?(helper) } or next
+          helpers = Array(owner["helpers"] || "lc_#{owner['component']}")
+          extra.concat(Array(owner["options"]).select { takes?(it, helper, helpers) }.map { it["name"] })
+          inner = attribute_sources(Array(owner["elements"]).select { takes?(it, helper, helpers) }, specs, Array(owner["options"]), seen + [ helper ])
+          tags |= inner[0]
+          via |= inner[1]
+          extra.concat(inner[2])
+        end
+        [ tags.include?(:any) ? [ :any ] : tags, via.grep_v(/\Alc_/), extra.uniq.sort ]
+      end
+
+      # The elements an as: option can name: its values, or any element when it takes a free string.
+      def option_tags(options, name)
+        values = options.find { it["name"] == name }&.dig("values")
+        values ? values.grep(String) : [ :any ]
       end
 
       def type_name(taker, helpers)
@@ -129,7 +189,9 @@ module Lostcoords::Ui
         docs = Array(data["arguments"]).to_h { [ it["name"], it["doc"] ] }
         view.method(helper).parameters.select { |kind, name| %i[req opt].include?(kind) && name != :content }.map do |kind, name|
           doc = docs[name.to_s].to_s.gsub("*/", "* /").gsub(/\s+/, " ")
-          "  /** #{doc.presence || name} */\n  #{name}#{'?' if kind == :opt}: #{STRINGS.include?(name.to_s) ? 'string' : 'Child'}\n"
+          optional = kind == :opt && REQUIRED_ARGUMENTS.exclude?(name.to_s)
+          type = NAMED_TYPES.fetch(name.to_s, "Child")
+          "  /** #{doc.presence || name} */\n  #{name}#{'?' if optional}: #{type}\n"
         end
       end
 
@@ -151,7 +213,7 @@ module Lostcoords::Ui
         return "Attributes" if default == {} || option["name"].end_with?("_attributes")
         return "number" if default.is_a?(Numeric)
 
-        "unknown"
+        named_type(option["name"])
       end
 
       def value_type(value)
@@ -174,6 +236,32 @@ module Lostcoords::Ui
           [ helper.to_s, view.method(helper).parameters.select { |kind, _| %i[req opt].include?(kind) }.map { |_, name| name.to_s } ]
         end
         "#{HEADER}/** The positional arguments of each helper, in Ruby's order: the first of lc_button_link_to is its content, the second its url. */\nexport const signatures: Record<string, readonly string[]> = #{lines(body)}\n"
+      end
+
+      def icons_module
+        names = Icons.catalog.values.flat_map(&:keys).uniq.sort
+        "#{HEADER}/** A vendored Heroicon, in every set (outline, solid, mini and micro). */\nexport type IconName =\n#{names.map { "  | #{JSON.generate(it)}" }.join("\n")}\n"
+      end
+
+      # Each element's attribute names as types, the same tables as html.ts: a props type draws on them.
+      def attributes_module
+        elements = Component::Html::ELEMENTS.transform_values { it.to_a.sort }
+        union = ->(names) { names.empty? ? "never" : names.map { JSON.generate(it) }.join(" | ") }
+        global = Component::Html::GLOBAL + Component::Html::EVENTS + %w[data aria]
+        <<~TS
+          #{HEADER}/** The attributes any element takes. */
+          export type GlobalAttribute = #{union.(global.sort)}
+
+          /** The attributes of each element, beside the global ones. */
+          export type ElementAttribute = {
+          #{elements.sort.map { |tag, names| "  #{JSON.generate(tag)}: #{union.(names)}" }.join("\n")}
+          }
+
+          /** The options of the Rails helpers a component passes through to, such as button_to's. */
+          export type ViaOption = {
+          #{Component::Html::VIA.sort.map { |name, names| "  #{JSON.generate(name)}: #{union.(names.to_a.sort)}" }.join("\n")}
+          }
+        TS
       end
 
       def html_module

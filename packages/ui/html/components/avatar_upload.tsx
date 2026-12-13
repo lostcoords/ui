@@ -1,7 +1,9 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
+
 import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
+import type { IconName } from "../generated/icons.ts"
 import type { AvatarUploadProps } from "../generated/types.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
@@ -104,7 +106,7 @@ function badge(
 
 /** The dialog that crops: the picture on a stage, a zoom, and with rotate: a turn and a straighten slider. */
 function editor(base: string, rotate: unknown): Html {
-  const tool = (key: string, icon: string, slot: string) =>
+  const tool = (key: string, icon: IconName, slot: string) =>
     lcIconButton({ label: text(key), icon, data: { slot } })
   const turns = rotate ? (
     <div data-slot="avatar-upload-rotate">

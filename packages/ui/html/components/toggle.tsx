@@ -110,7 +110,7 @@ export function lcToggle(props: ToggleProps & { label?: Child } = {}, block?: La
 
 /** A chip that is on or off on the server: a button_to whose press submits. The chip flips as the form submits and flips back if the request fails. */
 export function lcToggleTo(
-  props: ToggleToProps & { label?: Child; url?: string } = {},
+  props: Omit<ToggleToProps, "url"> & { label?: Child; url?: string } = {},
   block?: Lazy,
 ): Html {
   let { label, url, ...given } = props

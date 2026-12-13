@@ -11,7 +11,7 @@ Steps:
   ruby       RuboCop
   js         Biome
   css        Stylelint
-  house      bin/house-rules
+  types      bin/typecheck (tsc over the TypeScript core, tsf and the type fixture)
 
 With no steps, runs every linter. --fix autocorrects where the tool supports it.
 USAGE
@@ -58,12 +58,18 @@ run_house() {
   bin/house-rules
 }
 
+run_types() {
+  echo "== Type-checking TypeScript =="
+  bin/typecheck
+}
+
 run_step() {
   case "$1" in
     ruby | rubocop) run_ruby ;;
     js | javascript | biome) run_javascript ;;
     css | stylelint) run_css ;;
     house | house-rules) run_house ;;
+    types | typecheck) run_types ;;
     *)
       echo "Unknown lint step: $1" >&2
       usage >&2
@@ -73,7 +79,7 @@ run_step() {
 }
 
 if (( $# == 0 )); then
-  steps=(ruby js css house)
+  steps=(ruby js css house types)
 else
   steps=("$@")
 fi

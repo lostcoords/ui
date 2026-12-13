@@ -1,7 +1,9 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
+
 import { type Attrs, attributes, flat, merge, normalizeAttributes } from "../attributes.ts"
+import type { IconName } from "../generated/icons.ts"
 import type {
   ThemeColorMetaTagProps,
   ThemeScriptProps,
@@ -17,7 +19,7 @@ import { lcMenuCheckbox, lcMenuRadio } from "./menu_item.tsx"
 import { lcToggleGroup, lcToggleGroupItem } from "./toggle_group.tsx"
 
 /** What a person can choose, in the switcher's order, and the icon each shows. */
-const CHOICES: Record<string, string> = {
+const CHOICES: Record<string, IconName> = {
   system: "computer-desktop",
   light: "sun",
   dark: "moon",

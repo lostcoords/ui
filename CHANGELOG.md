@@ -83,6 +83,13 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `connectFrameworkText(frameworkText)` once where the ui is set up.
 - tsf (B22): `bun add -d oxc-parser`, then `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
   the kit's rules; kimeyo's old `tsf/ui` names are not read until they are `Lc*`.
+- tsf (B21): props are checked by the compiler, so `tsc` finds what was a run-time error. A prop a
+  component doesn't have is an error with TypeScript's own "did you mean" (`iconPostion` →
+  `iconPosition`); `icon` is an `IconName` (a string variable → `as IconName`, or a literal); a
+  time is a `Date`; `url` of `LcButtonLinkTo` and `label` of `LcIconButton` are required.
+  `lcMenuTriggerAttributes` and `lcPopoverTriggerAttributes` are plain functions to spread, not
+  components, so `<LcMenuTriggerAttributes>` → `lcMenuTriggerAttributes({ ... })`. Run `bin/typecheck`
+  or your own `tsc` over your views.
 
 #### Corrections to 0.25.0's checklist, for an app still on 0.24
 
@@ -94,6 +101,20 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `--accent-foreground`), not the lines 0.25.0's entry names.
 
 ### Changes
+- The TypeScript-native API (B21): the documented way to write a component is the JSX one, `<LcButton
+  variant="secondary" icon="map-pin" hx-post="/x">Use my location</LcButton>`, with camelCase props and
+  `children`; the `lcButton(props, content)` functions stay exported, undocumented. `bin/spec --generate` writes
+  props types that hold the compiler to the element: each is the root element's own attributes
+  (`generated/attributes.ts`, the tables `Html` checks at run time) plus `data-*`, `aria-*` and `hx-*`
+  keys, in place of `Record<string, unknown>`; `icon` is an `IconName` (`generated/icons.ts`, from
+  `packages/ui/icons`); `available_at` is a `Date`; text options are `Child`; a link's `url` is required;
+  enum options stay unions, and the YAML descriptions are the hover text. Run-time errors from tsf speak TSX
+  (`LcButton has no iconPostion prop; did you mean iconPosition="end"?`, `LcButton: loading was removed in
+  0.24.0; use busy`; the core's keep Ruby's wording, and a `KitError` carries both). A component that reads
+  the page (`LcTable`, `LcEmojiPicker`) takes it as a `host` prop, or from `connectHost`. The generator tells a
+  component from a function that returns attributes by the declared return type. `bin/typecheck` (in
+  `bin/lint`) runs `tsc` over the core, tsf and `packages/ui-tsf/types.fixture.tsx`, whose bad usages are
+  `@ts-expect-error` lines. TypeScript 7 is a dev dependency.
 - The dialogs and the document-level components in TypeScript (LCUI-70): `lcSheet` (with its `header`, `close` and `footer` parts) and `lcSnapSheet` (`body`), `lcMenu` and `lcPopover` (with the `trigger` part) over one `panel`, `lcMenuOption`, `lcMenuRadio`, `lcMenuCheckbox`, `lcMenuGroup`, `lcMenuTriggerAttributes` and `lcPopoverTriggerAttributes` (which return attributes to spread, held by core tests), `lcTooltip`, `lcCollapsible` (`summary`), `lcCopyButton`, `lcThemeScript`, `lcThemeSwitcher`, `lcThemeColorMetaTag` and `lcHotkeysDialog`, each held to its cases. `lcDialog` builds on `sheetDialog` and the sheet's `close` instead of repeating them. They write what the Ruby helpers write, `data-lc-menu-target` and `data-action` included, until the menu's own conversion. Left to the host: `lcThemeScript`'s `nonce: true` is the request's nonce, so here `nonce:` is a string or none, and `lcThemeSwitcher` needs a `name:` (menu and segmented), since Rails numbers the radios within a render. `lc_modal_frame` and `lc_confirm_dialog` are Turbo's (a frame, and the dialog Turbo's confirm opens) and have no TypeScript renderer: on htmx a dialog with `open:` arrives in whatever element `hx-target` names and opens itself, and the host's confirm opens `lc_confirm_dialog`.
 - `Component#check` reads a list of strings as the list of symbols a value may be, so `detents: %w[medium large]` works as a case or a JSON body gives it. `formButton` in the TypeScript core writes Rails' order for `button_to` (`_method` before the button, params and the token after it) and `autocomplete="off"` on the token alone.
 - htmx: `lc_confirm_dialog`, a held toast (`after_refresh:`) and the announcer's live nodes carry `hx-preserve` beside `data-turbo-permanent`, so they survive a body swap as the same elements (the htmx project checks the dialog across a boosted visit).
