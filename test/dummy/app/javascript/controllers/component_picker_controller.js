@@ -6,8 +6,10 @@ const REACH = 5
 export default class extends Controller {
   static targets = ["link"]
 
+  // At rest no row is picked: a row is picked while the pointer is over the list or a link has
+  // focus, and the list goes back to rest when both have left.
   connect() {
-    this.selected = Math.max(0, this.linkTargets.indexOf(document.activeElement))
+    this.selected = this.linkTargets.indexOf(document.activeElement)
     this.resizeObserver = new ResizeObserver(() => this.select(this.selected))
     this.resizeObserver.observe(this.element)
     this.followPointer = this.followPointer.bind(this)
@@ -36,6 +38,14 @@ export default class extends Controller {
       const index = this.linkTargets.indexOf(link)
       if (index >= 0 && index !== this.selected) this.select(index)
     })
+  }
+
+  rest({ type, relatedTarget }) {
+    if (type === "focusout" && this.element.contains(relatedTarget)) return
+    if (type === "pointerleave" && this.element.contains(document.activeElement)) return
+    if (type === "focusout" && this.element.matches(":hover")) return
+    this.pointer = null
+    this.select(-1)
   }
 
   activate({ currentTarget }) {

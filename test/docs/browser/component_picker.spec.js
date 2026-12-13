@@ -78,6 +78,17 @@ test.describe("component picker", () => {
     expect((await columns(page)).sorted).toBe(true)
   })
 
+  test("No title is picked at rest, and the wave goes when the pointer leaves the list", async ({ page }) => {
+    await visit(page, "components")
+    const distances = () => picker(page).evaluateAll((nodes) => [...new Set(nodes.map((node) => node.dataset.distance))])
+    expect(await distances()).toEqual(["5"])
+    const box = await picker(page).nth(3).boundingBox()
+    await page.mouse.move(box.x + 20, box.y + box.height / 2)
+    await expect.poll(distances).toContain("0")
+    await page.mouse.move(2, 2)
+    await expect.poll(distances).toEqual(["5"])
+  })
+
   test("The wave grows the selected title and tapers through four rows on each side", async ({
     page,
   }) => {
