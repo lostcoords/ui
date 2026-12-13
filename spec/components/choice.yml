@@ -6,6 +6,7 @@ classes:
 - lc-choice
 - lc-choice--bare
 - lc-choice--card
+- lc-choice--tile
 slots:
 - choice-body
 - choice-content

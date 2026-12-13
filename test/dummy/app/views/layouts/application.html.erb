@@ -25,6 +25,20 @@
         }
         localStorage.removeItem("lostcoords-ui:renderer")
       } catch {}
+      // A code block with a tab for each host shows the reader's as the parser adds it, before the first paint, so
+      // nothing moves as the controllers load. The showcase controller calls it when the host changes.
+      window.selectHostSources = (host) => {
+        for (const tab of document.querySelectorAll('[data-slot="code-block"] [data-slot="tabs-trigger"]')) {
+          if (tab.dataset.value !== "rails" && tab.dataset.value !== "typescript") continue
+          const on = tab.dataset.value === host
+          tab.setAttribute("aria-selected", String(on))
+          tab.tabIndex = on ? 0 : -1
+          document.getElementById(tab.getAttribute("aria-controls")).hidden = !on
+        }
+      }
+      const parsing = new MutationObserver(() => selectHostSources(document.documentElement.dataset.host))
+      parsing.observe(document, { childList: true, subtree: true })
+      document.addEventListener("DOMContentLoaded", () => { parsing.disconnect(); selectHostSources(document.documentElement.dataset.host) }, { once: true })
       const palette = localStorage.getItem("lostcoords-ui:palette")
       if (<%= raw DocsPalette::ALL.reject { |palette| palette.id == "original" }.map(&:id).to_json %>.includes(palette)) document.documentElement.dataset.palette = palette
     </script>
@@ -46,7 +60,7 @@
       <script defer src="https://t.lostcoords.com/lc.js" data-website-id="50278ae6-be08-43dc-9b09-32975d533c8d" data-performance="true" data-domains="ui.lostcoords.com"></script>
     <% end %>
   </head>
-  <body class="antialiased" data-controller="showcase palette-split" data-action="submit->showcase#preventExampleSubmit palette-split:choose->showcase#choosePalette">
+  <body class="antialiased" data-controller="showcase palette-split" data-action="submit->showcase#preventExampleSubmit lc-tabs:change->showcase#hostTab palette-split:choose->showcase#choosePalette">
     <%= lc_skip_link %>
     <% links = [ [ "Docs", installation_path, action_name == "installation" ], [ "Foundations", component_path(:foundations), @section&.id == :foundations ], [ "Components", components_path, action_name == "components" || (@section && @section.id != :foundations) ], [ "Theming", theming_path, action_name == "theming" ] ] %>
     <%= lc_app_header variant: :bar, transition_name: "site-nav", class: "[--lc-app-header-bar-width:calc(--spacing(330)-2*var(--spacing-gutter))]" do |header| %>
@@ -67,7 +81,7 @@
       <% end %>
     <% end %>
     <%= yield %>
-    <footer class="mx-auto flex max-w-360 flex-wrap items-center justify-between gap-4 px-5 py-10 text-xs text-muted-foreground sm:px-8 lg:px-10">
+    <footer class="mx-auto flex max-w-360 flex-wrap items-center justify-between gap-content px-inset py-section text-xs text-muted-foreground sm:px-section lg:px-section">
       <span>LOST COORDS UI</span><%= lc_link "Source on GitHub ↗", "https://github.com/lostcoords/ui", tone: :muted, class: "no-underline hover:underline", data: { umami_event: "github", umami_event_place: "footer" } %>
     </footer>
     <%= render "showcase/palette_split" %>

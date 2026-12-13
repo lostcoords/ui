@@ -1,0 +1,149 @@
+/* lc_code_block: source code on the tile fill, in one block. One source has no header: its language and
+   the copy button are a chip over the first line (it floats, so the block is its code and the inset
+   on every side, and the first line keeps the chip's width clear at its end). Several sources have a
+   header, a row of tabs that start at the inset the code starts at, and the chip sits in it. Each
+   source's code scrolls on its own, so the header stays. attached: joins the block to what is above
+   it, inside a surface that rounds it (a card with no padding): square corners and a hairline on top. --_lc-code-block-lines (set by max_lines:) is the lines a long
+   source shows before the button that shows the rest. */
+@layer components.lc {
+  .lc-code-block {
+    --_lc-code-size: 0.8125rem;
+    --_lc-code-line: calc(var(--_lc-code-size) * 1.7);
+    --_lc-code-header: var(--spacing-control-md);
+    --_lc-code-chip: calc(var(--spacing) * 28);
+
+    position: relative;
+    min-inline-size: 0;
+    overflow: clip;
+    border-radius: --theme(--radius-2xl inline);
+    background: var(--color-tile);
+    color: var(--muted-foreground);
+  }
+
+  .lc-code-block--attached {
+    border-radius: 0;
+    box-shadow: inset 0 var(--lc-hairline) 0 var(--border);
+  }
+
+  /* The header: tabs from the code's inset, a hairline under them. */
+  .lc-code-block > [data-slot="code-block-header"] {
+    display: flex;
+    align-items: stretch;
+    block-size: var(--_lc-code-header);
+    padding-inline: var(--spacing-inset);
+    box-shadow: inset 0 calc(var(--lc-hairline) * -1) 0 var(--border);
+    font-size: 0.875rem;
+  }
+
+  .lc-code-block [data-slot="code-block-tabs"] {
+    display: flex;
+    gap: --theme(--spacing-group inline);
+    min-inline-size: 0;
+    overflow-x: auto;
+  }
+
+  .lc-code-block [data-slot="tabs-trigger"] {
+    display: inline-flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus-visible { @apply lc-focus-ring-inset; }
+    &:hover { color: var(--foreground); }
+    &[aria-selected="true"] {
+      color: var(--foreground);
+      box-shadow: inset 0 calc(var(--spacing) * -0.5) 0 var(--foreground);
+    }
+  }
+
+  /* A tab's icon is a tile on the page's fill, the mark in its own colours; the tabs not shown dim it. */
+  .lc-code-block [data-slot="tabs-trigger"] .lc-icon-badge {
+    --lc-tile-bg: var(--background);
+    --lc-icon-badge-font-size: calc(var(--lc-icon-badge-size) * 0.8);
+
+    transition: opacity var(--lc-duration-feedback) var(--lc-ease-standard);
+  }
+
+  .lc-code-block [data-slot="tabs-trigger"][aria-selected="false"]:not(:hover) .lc-icon-badge { opacity: 0.6; }
+
+  /* A source: its chip floats over it. */
+  .lc-code-block [data-slot="code-block-source"] { position: relative; min-inline-size: 0; }
+
+  .lc-code-block [data-slot="code-block-actions"] {
+    position: absolute;
+    inset-block-start: var(--spacing-inset);
+    inset-inline-end: var(--spacing-related);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: --theme(--spacing-related inline);
+    max-inline-size: 70%;
+    block-size: var(--_lc-code-line);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  /* In the header's row, the chip is as tall as the header, and ends at the inset the code does. */
+  .lc-code-block:has(> [data-slot="code-block-header"]) [data-slot="code-block-actions"] {
+    inset-block-start: calc(var(--_lc-code-header) * -1);
+    inset-inline-end: var(--spacing-inset);
+    block-size: var(--_lc-code-header);
+  }
+
+  .lc-code-block [data-slot="code-block-copy"] { display: inline-flex; border-radius: --theme(--radius-pill inline); background: var(--color-tile); }
+  .lc-code-block [data-slot="code-block-title"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .lc-code-block pre {
+    margin: 0;
+    padding: var(--spacing-inset);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--_lc-code-size);
+    line-height: 1.7;
+    tab-size: 2;
+    color: var(--muted-foreground);
+  }
+
+  /* A header-less block keeps the chip's width clear on the first line: a float as tall as the line. */
+  .lc-code-block:not(:has(> [data-slot="code-block-header"])) pre::before {
+    content: "";
+    float: inline-end;
+    inline-size: var(--_lc-chip, var(--_lc-code-chip));
+    block-size: 1lh;
+  }
+
+  /* A long source shows its first lines, then fades; the button (or a failed copy) shows the rest. */
+  .lc-code-block[data-lc-max-lines]:not([data-expanded]) [data-truncated] pre {
+    max-block-size: calc(var(--_lc-code-block-lines, 10) * 1lh + 2 * var(--spacing-inset));
+    overflow-y: hidden;
+  }
+
+  .lc-code-block [data-slot="code-block-fade"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: calc(var(--spacing) * 12);
+    background: linear-gradient(to top, var(--color-tile), transparent);
+    pointer-events: none;
+  }
+
+  .lc-code-block[data-expanded] [data-slot="code-block-fade"] { display: none; }
+
+  .lc-code-block > [data-slot="code-block-expand"] { padding: var(--spacing-related); }
+
+  /* copy: :hover. Where a pointer hovers, the copy button shows with the pointer over the block or with focus in it. */
+  @media (hover: hover) {
+    .lc-code-block[data-copy="hover"] [data-slot="code-block-copy"] {
+      opacity: 0;
+      transition: opacity var(--lc-duration-feedback) var(--lc-ease-standard);
+    }
+
+    .lc-code-block[data-copy="hover"]:is(:hover, :focus-within) [data-slot="code-block-copy"] { opacity: 1; }
+  }
+}

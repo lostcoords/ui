@@ -87,6 +87,11 @@ ja:
         waiting: "%{label}（あと%{seconds}秒）"
         waiting_time: "%{label}（あと%{time}）"
         available: "「%{label}」を押せるようになりました"
+      code_block:
+        label: "ソースコード"
+        copy: "%{label}をコピー"
+        expand: "コードをすべて表示"
+        collapse: "コードを折りたたむ"
       copy_button:
         label: "コピー"
         share: "共有"

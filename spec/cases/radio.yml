@@ -30,3 +30,12 @@ cases:
     name: Sample
     value: Sample
     variant: card
+- name: variant-tile-icon
+  args:
+  - Rails
+  props:
+    name: host
+    value: rails
+    hint: ERB helpers
+    variant: tile
+    icon: check

@@ -1,7 +1,7 @@
 import { expect, test, visit } from "../../browser/support.js"
 
 test.describe("a long example's code", () => {
-  const toggle = (page) => page.locator('[data-lc-code-block-target="toggle"]').first()
+  const toggle = (page) => page.locator('[data-slot=code-block-expand] button').first()
   const codeOf = async (page) =>
     page.locator(`#${await toggle(page).getAttribute("aria-controls")}`)
   const height = (code) => code.evaluate((node) => node.clientHeight)

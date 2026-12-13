@@ -137,6 +137,30 @@ module Lostcoords::Ui
       end
     end
 
+    class CodeBlock < Base
+      Source = Data.define(:label, :value, :icon, :language, :title, :content, :lines, :attributes)
+
+      attr_reader :sources
+
+      def initialize(view, language = nil)
+        super(view)
+        @language = language
+        @sources = []
+      end
+
+      # Records a source; lc_code_block renders the header and the panels after the block. The block, if
+      # given, turns the source text into the markup that is shown (highlighting); without it the text is shown.
+      def source(text, label = nil, **options, &block)
+        Lostcoords::Ui::CodeBlock.parse(options, :source) => [ { value:, icon:, language:, title: }, attributes ]
+        text = String.new(text.to_s)
+        value = (value || label)&.to_s
+        raise ArgumentError, "duplicate source value: #{value}" if value && @sources.any? { it.value == value }
+
+        @sources << Source.new(label, value, icon, language || @language, title, (block ? view.capture(text, &block) : text), text.lines.size, attributes)
+        nil
+      end
+    end
+
     class Collapsible < Base
       attr_reader :summary_content, :summary_attributes
 

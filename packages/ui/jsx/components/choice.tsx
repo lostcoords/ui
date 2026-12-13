@@ -5,13 +5,21 @@ import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { lcLabel } from "../support.tsx"
 import { controlAttributes, fieldMessages, messages } from "./field.tsx"
+import type { IconName } from "./icon.tsx"
+import { LcIconBadge } from "./icon_badge.tsx"
 
 /** Rails' hidden_field_tag(name, value, id: nil). */
 export const hiddenField = (name: unknown, value: unknown, disabled?: unknown): Html => (
   <input {...flat({ type: "hidden", name, value, disabled: disabled ? true : null })} />
 )
 
-type Choice = { hint?: Child; error?: unknown; variant?: string; uncheckedValue?: unknown }
+type Choice = {
+  hint?: Child
+  error?: unknown
+  variant?: string
+  icon?: string | null
+  uncheckedValue?: unknown
+}
 
 /** The input alone, with its unchecked value's hidden field: a row that is the label names it. */
 export function bareSwitch(
@@ -70,6 +78,7 @@ export function choice(
       hint: options.hint,
       errors: messages(options.error),
       variant: options.variant ?? "default",
+      icon: options.icon ?? null,
       content: present ? content : null,
     },
     box,
@@ -87,11 +96,13 @@ export function choiceLabel(
     hint,
     errors = [],
     variant = "default",
+    icon = null,
     content = null,
-  }: { hint?: Child; errors?: Child[]; variant?: string; content?: Child },
+  }: { hint?: Child; errors?: Child[]; variant?: string; icon?: string | null; content?: Child },
   attrs: Attrs,
   render: (wired: Attrs) => Child,
 ): Html {
+  if (icon && variant !== "tile") throw new TypeError("icon leads a tile; variant tile draws it")
   const hasHint = hint != null && hint !== false && String(hint).trim() !== ""
   const described = [
     base && hasHint ? `${base}-hint` : null,
@@ -117,6 +128,7 @@ export function choiceLabel(
       {label ? (
         <>
           {control}
+          {icon ? <LcIconBadge icon={icon as IconName} size={8} aria={{ hidden: true }} /> : null}
           <span data-slot="choice-body">
             <span id={base ? `${base}-label` : null} data-slot="choice-label">
               {label}

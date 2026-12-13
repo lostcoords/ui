@@ -82,18 +82,13 @@ module ShowcaseHelper
     end
   end
 
+  # The icons are the app's own (app/assets/icons/rubyonrails.svg and typescript.svg, Simple Icons: SOURCE.txt there).
   HOST_ICONS = { rails: "rubyonrails", typescript: "typescript" }.freeze
-  # The mark's width inside its tile, so the two weigh the same: Rails' mark is wide and open, TypeScript's a filled square.
-  HOST_MARKS = { sm: { tile: "size-5 rounded-md", rails: "w-3.5", typescript: "w-2.5" }, lg: { tile: "size-8 rounded-lg", rails: "w-5.5", typescript: "w-4" } }.freeze
 
-  # A host's Simple Icons mark (app/assets/icons, with its source and licence), white on a tile in the host's colour
-  # (--docs-host-rails, --docs-host-typescript): the same in the code tabs, the host picker and the hero tags. size: :sm
-  # is for a label's line, :lg for a card. Decoration; the name beside it names the host.
+  # A host's mark on a tile, the same tile for both so they weigh the same: size: :sm is for a label's line, :lg for a
+  # card. Decoration; the name beside it names the host.
   def showcase_host_mark(host, size: :sm)
-    sizes = HOST_MARKS.fetch(size)
-    svg = Rails.root.join("app/assets/icons/#{HOST_ICONS.fetch(host)}.svg").read.sub(/<svg role="img"/, "<svg").sub(%r{<title>.*?</title>}, "")
-    svg = svg.sub("<svg ", %(<svg aria-hidden="true" class="#{sizes.fetch(host)}" style="fill: #fff" ))
-    tag.span(svg.html_safe, class: "inline-flex #{sizes.fetch(:tile)} shrink-0 items-center justify-center", style: "background: var(--docs-host-#{host})", aria: { hidden: true }) # rubocop:disable Rails/OutputSafety -- a file of this app
+    lc_icon_badge icon: HOST_ICONS.fetch(host), size: { sm: 5, lg: 8 }.fetch(size), aria: { hidden: true }
   end
 
   def showcase_language_name(language) = LANGUAGE_NAMES.fetch(language, language.to_s)

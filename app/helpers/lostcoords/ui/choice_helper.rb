@@ -24,15 +24,15 @@ module Lostcoords::Ui
     # an id: or a name:. A nil label is for a row selector the row labels. class: places the label;
     # the input's own attributes, id: and aria: reach the input (Control).
     def lc_checkbox(label, **options, &block)
-      Checkbox.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, variant:, shape:, input_attributes: }, attributes ]
+      Checkbox.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, variant:, icon:, shape:, input_attributes: }, attributes ]
       input = { type: "checkbox", name: name, value: value, checked: checked, class: lc_class("lc-checkbox", (shape unless shape == :square)) }
-      lc_choice("checkbox", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, unchecked_value: unchecked_value, &block)
+      lc_choice("checkbox", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, icon: icon, unchecked_value: unchecked_value, &block)
     end
 
     def lc_radio(label, **options, &block)
-      Radio.parse(options) => [ { name:, value:, checked:, hint:, error:, variant:, input_attributes: }, attributes ]
+      Radio.parse(options) => [ { name:, value:, checked:, hint:, error:, variant:, icon:, input_attributes: }, attributes ]
       input = { type: "radio", name: name, value: value, checked: checked, class: "lc-radio" }
-      lc_choice("radio", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, &block)
+      lc_choice("radio", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, icon: icon, &block)
     end
 
     # A checkbox drawn as a switch. It submits with the form, like a checkbox. bare: is the input
@@ -63,7 +63,7 @@ module Lostcoords::Ui
         safe_join([ hidden, tag.input(**input) ].compact)
       end
 
-      def lc_choice(slot, label, input, attributes, input_attributes, hint: nil, error: nil, variant: :default, unchecked_value: nil, &block)
+      def lc_choice(slot, label, input, attributes, input_attributes, hint: nil, error: nil, variant: :default, icon: nil, unchecked_value: nil, &block)
         box, control = lc_control_attributes(attributes, :input, input_attributes)
         input = lc_attributes(input.merge(data: { slot: "#{slot}-input" }), control)
         lc_label!(label || input.dig(:aria, :label) || input.dig(:aria, :labelledby), :label)
@@ -71,7 +71,7 @@ module Lostcoords::Ui
         base = input[:id].presence || ("#{name}_#{input[:value]}".gsub(/[^\w-]+/, "_").delete_suffix("_") if name)
         hidden = hidden_field_tag(name, unchecked_value, id: nil, disabled: input[:disabled]) if name && !unchecked_value.nil?
         content = capture(&block) if block
-        lc_choice_label(slot, label, input, base, hint: hint, errors: Array(error).compact_blank, variant: variant, content: content, **box) do |wired|
+        lc_choice_label(slot, label, input, base, hint: hint, errors: Array(error).compact_blank, variant: variant, icon: icon, content: content, **box) do |wired|
           safe_join([ hidden, tag.input(**wired) ].compact)
         end
       end
@@ -80,7 +80,8 @@ module Lostcoords::Ui
       # Lostcoords::Ui::FormBuilder can render Rails' own input with them. base is the id the parts'
       # ids start from; without one the label's whole text names the control. content: goes under
       # the label; attributes are the label's.
-      def lc_choice_label(slot, label, input, base, hint: nil, errors: [], variant: :default, content: nil, **attributes)
+      def lc_choice_label(slot, label, input, base, hint: nil, errors: [], variant: :default, icon: nil, content: nil, **attributes)
+        raise ArgumentError, "icon: leads a tile; variant: :tile draws it" if icon && variant != :tile
         described = [ ("#{base}-hint" if base && hint.present?), ("#{base}-error" if base && errors.any?) ].compact
         wiring = { aria: { labelledby: ("#{base}-label" if base && label), describedby: described.join(" ").presence, invalid: (true if errors.any?) }.compact }
         control = tag.span(yield(lc_attributes(input, wiring)), data: { slot: "choice-control" })
@@ -93,7 +94,7 @@ module Lostcoords::Ui
             *lc_field_messages(base, hint, errors, as: :span),
             (tag.span(content, data: { slot: "choice-content" }) if content.present?)
           ].compact
-          safe_join([ control, tag.span(safe_join(body), data: { slot: "choice-body" }) ])
+          safe_join([ control, (lc_icon_badge(icon: icon, size: 8, aria: { hidden: true }) if icon), tag.span(safe_join(body), data: { slot: "choice-body" }) ].compact)
         end
       end
   end

@@ -1,8 +1,8 @@
-<%# The host picker, on Installation: the one place a reader is asked to choose. A radio group of cards that sets
+<%# The host picker, on Installation: the one place a reader is asked to choose. A radio group of tiles that sets
     <html data-host> through showcase#chooseHost, and follows it (showcase#showHost). %>
-<%= lc_choice_group legend: "Host", columns: 2 do %>
-  <% { rails: "ERB helpers", typescript: "JSX components" }.each do |host, hint| %>
-    <%= lc_radio tag.span(safe_join([ showcase_host_mark(host, size: :lg), ShowcaseHelper::HOST_NAMES.fetch(host) ]), class: "inline-flex items-center gap-3"), name: "docs-host", value: host, hint: hint, variant: :card, checked: host == :rails,
+<%= lc_choice_group legend: tag.span("Host", class: "sr-only"), columns: 2 do %>
+  <% { rails: "ERB helpers", typescript: "TSX components" }.each do |host, hint| %>
+    <%= lc_radio ShowcaseHelper::HOST_NAMES.fetch(host), name: "docs-host", value: host, hint: hint, variant: :tile, icon: ShowcaseHelper::HOST_ICONS.fetch(host), checked: host == :rails,
           input_attributes: { data: { showcase_target: "host", host: host, action: "change->showcase#chooseHost", showcase_host_param: host } } %>
   <% end %>
 <% end %>

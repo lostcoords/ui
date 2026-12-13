@@ -2,7 +2,7 @@
 <div class="w-full max-w-sm" data-lc-menu>
   <ul class="m-0 grid list-none gap-related p-0">
     <% %w[Alex Hana Sam].each do |name| %>
-      <li class="flex min-h-control-md items-center justify-between gap-related rounded-2xl bg-muted px-3">
+      <li class="flex min-h-control-md items-center justify-between gap-related rounded-2xl bg-muted px-related">
         <span class="font-semibold"><%= name %></span>
         <%= lc_icon_button "Actions for #{name}", icon: "ellipsis-horizontal", size: :sm, **lc_menu_trigger_attributes("EXAMPLE_ID-member-menu", data: { member: name }) %>
       </li>

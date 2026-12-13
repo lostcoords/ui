@@ -161,6 +161,6 @@ module Lostcoords::Ui
     end
 
     # The docs' own names that share the kit's prefix, and the testing guide's example of an app's own.
-    DOCS_OWN = %w[lc-code-block --lc-code-block-padding --lc-code-block-lines lc-own-thing].freeze
+    DOCS_OWN = %w[lc-own-thing].freeze
   end
 end

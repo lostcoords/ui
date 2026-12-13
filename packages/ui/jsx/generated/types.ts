@@ -301,8 +301,10 @@ export type LcCheckboxProps = ElementAttributes<"label" | "input"> & {
   error?: Child
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   inputAttributes?: Attributes
-  /** card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label */
-  variant?: "default" | "card"
+  /** card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill */
+  variant?: "default" | "card" | "tile"
+  /** The icon of the tile that leads a variant: :tile choice, in the kit or the app (see lc_icon) */
+  icon?: string
   /** round is a 22px circle, for rows you include or select */
   shape?: "square" | "round"
 }
@@ -315,6 +317,42 @@ export type LcChoiceGroupProps = ElementAttributes<"fieldset", never, "error" | 
   legend: Child
   /** The choices side by side, 2 to 4 to a row from the sm breakpoint; stacked by default */
   columns?: 2 | 3 | 4 | null
+}
+
+/** The props of LcCodeBlock. */
+export type LcCodeBlockProps = ElementAttributes<"div"> & {
+  /** The code, as text. Without it, the block adds the sources with code.source */
+  children?: Child
+  /** The id the block's parts start from; a random one by default */
+  id?: string
+  /** Names the block: the tab list of several sources, and the region and the copy button of one */
+  label?: string
+  /** What the code is written in, such as ruby, erb or tsx: the language tag, and the data-language the highlighter reads */
+  language?: string
+  /** A name for a block of one source, shown beside its language */
+  title?: string
+  /** The lines a long source shows before a button that shows the rest; nil shows every line */
+  maxLines?: number
+  /** true shows the copy button always; hover shows it while a pointer is over the block or focus is in it */
+  copy?: true | "hover"
+  /** Joins the block to what is above it inside a surface that rounds both: square corners and a hairline on top, as under the preview of a card with no padding */
+  attached?: boolean
+}
+
+/** The props of Source. */
+export type LcCodeBlockSourceProps = ElementAttributes<"div"> & {
+  /** The code, as text */
+  children: Child
+  /** The source's tab */
+  label?: Child
+  /** What the code is written in, such as ruby, erb or tsx: the language tag, and the data-language the highlighter reads */
+  language?: string
+  /** A name for a block of one source, shown beside its language */
+  title?: string
+  /** What the source is called in code; its label by default */
+  value?: string
+  /** An icon before its tab's label (see lc_icon) */
+  icon?: string
 }
 
 /** The props of LcCollapsible. */
@@ -843,7 +881,7 @@ export type LcHotkeysDialogProps = ElementAttributes<"dialog"> & {
 
 /** The props of LcIcon. */
 export type LcIconProps = ElementAttributes<"svg"> & {
-  /** The Heroicon's name, such as "check" */
+  /** The Heroicon's name, such as "check", or the name of an icon of the app's own: a file in app/assets/icons (in TypeScript, one given to registerIcons), which wins over a Heroicon of that name */
   name: string
   /** The Heroicons set: outline 24px, solid 24px, mini 20px, micro 16px */
   variant?: "outline" | "solid" | "mini" | "micro"
@@ -1565,8 +1603,10 @@ export type LcRadioProps = ElementAttributes<"label" | "input"> & {
   error?: Child
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   inputAttributes?: Attributes
-  /** As on lc_checkbox */
-  variant?: "default" | "card"
+  /** As on lc_checkbox; tile draws it as a card with no drawn control, its selection shown by the border and fill */
+  variant?: "default" | "card" | "tile"
+  /** The icon of the tile that leads a variant: :tile choice, in the kit or the app (see lc_icon) */
+  icon?: string
 }
 
 /** The props of LcRating. */

@@ -75,6 +75,7 @@ Kit errors and failures name their fix: do it. An `allow:` entry needs a reason.
 |card
 |carousel
 |checkbox
+|code_block
 |collapsible
 |combobox:lc_combobox,lc_combobox_option,lc_combobox_results
 |copy_button

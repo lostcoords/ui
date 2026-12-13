@@ -1,11 +1,14 @@
+<%# An example is one card: the preview on top and its code attached below, one outline and a hairline between them. %>
 <%= lc_stack as: :section, gap: :heading, id:, class: "scroll-mt-6" do %>
   <%= lc_section_header do %><%= lc_heading title, level: 3, size: :subheading, anchor: id %><% end %>
   <%= lc_stack do %>
-    <% if example.note %><p class="text-pretty text-sm text-muted-foreground"><%= example.note %></p><% end %>
-    <%# The panel sets the context a card sets, so muted fills, choice tiles and avatar cutouts look as they do on a card. %>
-    <div class="<%= example.stage == :panel ? 'flex min-h-48 flex-wrap items-center justify-center gap-4 rounded-2xl bg-muted p-6 sm:p-10 [--lc-tile-bg:var(--background)] [--lc-surface:var(--muted)]' : 'min-w-0' %>" data-example-preview data-stage="<%= example.stage %>">
-      <%= render inline: showcase_source(example, id:) %>
-    </div>
-    <%= render "showcase/source_code", rails: [ showcase_source(example, id:), *example.scripts ], id: "#{id}-code", label: "#{title} code", typescript: [ showcase_tsx(example, id:), *example.scripts ] %>
+    <% if example.note %><%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><%= example.note %><% end %><% end %>
+    <%= lc_card padding: :none, class: "[--lc-card-edge-width:var(--lc-hairline)]" do %>
+      <%# The panel stage sets the context a card sets, so muted fills, choice tiles and avatar cutouts look as they do on a card. %>
+      <div class="<%= example.stage == :panel ? 'flex min-h-48 flex-wrap items-center justify-center gap-content bg-muted p-group sm:p-section [--lc-tile-bg:var(--background)] [--lc-surface:var(--muted)]' : 'min-w-0 p-inset' %>" data-example-preview data-stage="<%= example.stage %>">
+        <%= render inline: showcase_source(example, id:) %>
+      </div>
+      <%= render "showcase/source_code", rails: [ showcase_source(example, id:), *example.scripts ], id: "#{id}-code", label: "#{title} code", typescript: [ showcase_tsx(example, id:), *example.scripts ], attached: true %>
+    <% end %>
   <% end %>
 <% end %>

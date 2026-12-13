@@ -18,7 +18,7 @@
 <% other = host == :rails ? :typescript : :rails %>
 <%= tag.div data: { host_panel: host } do %>
   <%= lc_section title: title, id: id, anchor: true do %>
-    <p><%= lc_badge safe_join([ showcase_host_mark(host), "#{ShowcaseHelper::HOST_NAMES.fetch(host)} only" ], " "), class: "gap-2" %></p>
+    <p><%= lc_badge safe_join([ showcase_host_mark(host), "#{ShowcaseHelper::HOST_NAMES.fetch(host)} only" ], " "), class: "gap-related" %></p>
     <%= yield %>
   <% end %>
 <% end %>

@@ -348,4 +348,4 @@ html[data-palette-split-open] {
 }
 
 @import "../builds/tailwind/lostcoords_ui.css";
-@import "./code-block.css";
+@import "./host-panel.css";

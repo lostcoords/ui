@@ -23,7 +23,13 @@ export function LcCheckbox({ children, label, ...props }: LcCheckboxProps): Html
     input,
     rest,
     o.inputAttributes,
-    { hint: o.hint, error: o.error, variant: o.variant, uncheckedValue: o.uncheckedValue },
+    {
+      hint: o.hint,
+      error: o.error,
+      variant: o.variant,
+      icon: o.icon,
+      uncheckedValue: o.uncheckedValue,
+    },
     children,
   )
 }

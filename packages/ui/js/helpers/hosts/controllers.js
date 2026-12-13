@@ -6,6 +6,7 @@ export const CONTROLLERS = [
   { identifier: "lc-avatar-upload", load: () => import("lostcoords/ui/controllers/lc_avatar_upload_controller") },
   { identifier: "lc-carousel", load: () => import("lostcoords/ui/controllers/lc_carousel_controller") },
   { identifier: "lc-char-count", load: () => import("lostcoords/ui/controllers/lc_char_count_controller") },
+  { identifier: "lc-code-block", load: () => import("lostcoords/ui/controllers/lc_code_block_controller") },
   { identifier: "lc-combobox", load: () => import("lostcoords/ui/controllers/lc_combobox_controller") },
   { identifier: "lc-date-format", load: () => import("lostcoords/ui/controllers/lc_date_format_controller") },
   { identifier: "lc-dock", load: () => import("lostcoords/ui/controllers/lc_dock_controller") },

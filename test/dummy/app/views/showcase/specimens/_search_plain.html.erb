@@ -1,5 +1,5 @@
 <%# variant: :plain is the trigger's text alone, filling a search bar the page draws around it with its own actions; anchored: opens the field on that bar. Any other control opens it with data-lc-search-open="<id>". %>
-<div class="flex w-full max-w-sm items-center gap-related rounded-pill bg-background p-1" data-lc-search-anchor>
+<div class="flex w-full max-w-sm items-center gap-related rounded-pill bg-background p-tight" data-lc-search-anchor>
   <%= lc_search label: "Search stations", placeholder: "Station or area…", trigger_label: "Station or area", id: "EXAMPLE_ID-search", shortcut: nil,
     variant: :plain, anchored: true, class: "min-w-0 flex-1" do %>
     <%= lc_search_group "Stations" do %>

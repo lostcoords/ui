@@ -1,8 +1,0 @@
-en:
-  lostcoords:
-    ui:
-      code_block:
-        label: "Source code"
-        copy: "Copy %{label}"
-        expand: "Show all code"
-        collapse: "Show less code"

@@ -64,6 +64,9 @@ export const kit = {
       "lc-choice",
       "lc-choice--bare",
       "lc-choice--card",
+      "lc-choice--tile",
+      "lc-code-block",
+      "lc-code-block--attached",
       "lc-collapsible",
       "lc-collapsible--chevron",
       "lc-collapsible--none",
@@ -474,6 +477,17 @@ export const kit = {
       "choice-group",
       "choice-group-items",
       "choice-label",
+      "code-block",
+      "code-block-actions",
+      "code-block-code",
+      "code-block-copy",
+      "code-block-expand",
+      "code-block-fade",
+      "code-block-header",
+      "code-block-language",
+      "code-block-source",
+      "code-block-tabs",
+      "code-block-title",
       "collapsible",
       "collapsible-content",
       "collapsible-indicator",
@@ -1077,6 +1091,7 @@ export const kit = {
       "data-lc-lazy-frame-retry",
       "data-lc-leaving",
       "data-lc-list-motion",
+      "data-lc-max-lines",
       "data-lc-menu",
       "data-lc-menu-close",
       "data-lc-menu-ignore",
@@ -1195,6 +1210,7 @@ export const kit = {
       "lc-avatar-upload",
       "lc-carousel",
       "lc-char-count",
+      "lc-code-block",
       "lc-combobox",
       "lc-date-format",
       "lc-dock",
@@ -1344,6 +1360,9 @@ export const kit = {
     "lc-choice",
     "lc-choice--bare",
     "lc-choice--card",
+    "lc-choice--tile",
+    "lc-code-block",
+    "lc-code-block--attached",
     "lc-collapsible",
     "lc-collapsible--chevron",
     "lc-collapsible--none",
@@ -1973,7 +1992,8 @@ export const kit = {
       "classes": [
         "lc-choice",
         "lc-choice--bare",
-        "lc-choice--card"
+        "lc-choice--card",
+        "lc-choice--tile"
       ],
       "slots": [
         "choice-body",
@@ -2003,6 +2023,39 @@ export const kit = {
       ],
       "controllers": [],
       "looks": []
+    },
+    "code_block": {
+      "helpers": [
+        "lc_code_block"
+      ],
+      "classes": [
+        "lc-code-block",
+        "lc-code-block--attached"
+      ],
+      "slots": [
+        "code-block",
+        "code-block-actions",
+        "code-block-code",
+        "code-block-copy",
+        "code-block-expand",
+        "code-block-fade",
+        "code-block-header",
+        "code-block-language",
+        "code-block-source",
+        "code-block-tabs",
+        "code-block-title"
+      ],
+      "controllers": [
+        "lc-code-block",
+        "lc-tabs"
+      ],
+      "looks": [
+        "border",
+        "colour",
+        "radius",
+        "shadow",
+        "text"
+      ]
     },
     "collapsible": {
       "helpers": [

@@ -50,10 +50,17 @@ options:
   default: {}
 - name: variant
   doc: card draws the whole label as a selectable tile, for plan or theme pickers;
-    a block adds content under the label
+    a block adds content under the label; tile draws it as a card with no drawn box,
+    its selection shown by the border and fill
   values:
   - default
   - card
+  - tile
+- name: icon
+  doc: 'The icon of the tile that leads a variant: :tile choice, in the kit or the
+    app (see lc_icon)'
+  type: string
+  default:
 - name: shape
   doc: round is a 22px circle, for rows you include or select
   values:

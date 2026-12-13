@@ -87,6 +87,11 @@ en:
         waiting: "%{label} in %{seconds} s"
         waiting_time: "%{label} in %{time}"
         available: "%{label} is available"
+      code_block:
+        label: "Source code"
+        copy: "Copy %{label}"
+        expand: "Show all code"
+        collapse: "Show less code"
       copy_button:
         label: "Copy"
         share: "Share"

@@ -41,10 +41,17 @@ options:
   type: Attributes
   default: {}
 - name: variant
-  doc: As on lc_checkbox
+  doc: As on lc_checkbox; tile draws it as a card with no drawn control, its selection
+    shown by the border and fill
   values:
   - default
   - card
+  - tile
+- name: icon
+  doc: 'The icon of the tile that leads a variant: :tile choice, in the kit or the
+    app (see lc_icon)'
+  type: string
+  default:
 removed:
 - name: card
   instead: 'use variant: :card'

@@ -60,6 +60,6 @@ module DocsReference
   end
 
   def self.json
-    JSON.pretty_generate({ library: "lostcoords-ui", adapters: { rails: "lostcoords-ui (gem), ERB helpers, Turbo", tsx: "@lostcoords/ui/jsx, JSX components, htmx" }, hosts: HOSTS, features: features, components: components, html_attributes: html_attributes, tokens: KitTokens.names, color_roles: KitTokens::COLORS, styles: KitBuilders.all.map(&:signature), browsers: Lostcoords::Ui::BROWSERS }) + "\n"
+    JSON.pretty_generate({ library: "lostcoords-ui", adapters: { rails: "lostcoords-ui (gem), ERB helpers, Turbo", tsx: "@lostcoords/ui/jsx, TSX components, htmx" }, hosts: HOSTS, features: features, components: components, html_attributes: html_attributes, tokens: KitTokens.names, color_roles: KitTokens::COLORS, styles: KitBuilders.all.map(&:signature), browsers: Lostcoords::Ui::BROWSERS }) + "\n"
   end
 end

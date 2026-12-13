@@ -22,7 +22,7 @@ export function LcRadio({ children, label, ...props }: LcRadioProps): Html {
     input,
     rest,
     o.inputAttributes,
-    { hint: o.hint, error: o.error, variant: o.variant },
+    { hint: o.hint, error: o.error, variant: o.variant, icon: o.icon },
     children,
   )
 }

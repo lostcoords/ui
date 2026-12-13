@@ -5,11 +5,11 @@
       <code>size:</code> describes its appearance. Parents set space between children with stacks, inline groups and sections.
       Use <code>&lt;code&gt;</code> for inline references with a monospace font and subtle background.
     <% end %>
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-content sm:grid-cols-2">
       <%= lc_card do %>
         <%= lc_stack gap: :related do %>
           <%= lc_heading "Text roles", size: :subheading, level: 3 %>
-          <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <dl class="grid grid-cols-2 gap-x-content gap-y-related text-sm">
             <% [ ["Display", "36 to 48 / 40 to 52"], ["Page title", "30 / 36"], ["Section title", "22 / 28"], ["Card title", "18 / 24"], ["Body", "16 / 24"], ["Small", "14 / 20"], ["Caption", "12 / 16"] ].each do |role, value| %>
               <dt><%= role %></dt><dd class="text-end tabular-nums text-muted-foreground"><%= value %></dd>
             <% end %>
@@ -20,7 +20,7 @@
       <%= lc_card do %>
         <%= lc_stack gap: :related do %>
           <%= lc_heading "Spacing roles", size: :subheading, level: 3 %>
-          <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <dl class="grid grid-cols-2 gap-x-content gap-y-related text-sm">
             <% [ ["tight", "4"], ["related", "8"], ["heading", "12"], ["content", "16"], ["inset", "20"], ["group", "24"], ["section", "32 to 48"], ["page", "64 to 96"] ].each do |role, value| %>
               <dt><code><%= role %></code></dt><dd class="text-end tabular-nums text-muted-foreground"><%= value %>px</dd>
             <% end %>
@@ -99,10 +99,10 @@
         Load overrides after the engine stylesheet. Japanese text follows <code>lang="ja"</code>.
       <% end %>
       <%= render "showcase/source_code", source: DocsFoundations::OVERRIDE, language: :css, id: "foundation-overrides", label: "Page-scoped style overrides" %>
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <label for="foundation-token-filter" class="flex w-full max-w-sm flex-col gap-1 text-sm font-medium">
+      <div class="flex flex-wrap items-end justify-between gap-related">
+        <label for="foundation-token-filter" class="flex w-full max-w-sm flex-col gap-tight text-sm font-medium">
           <span>Filter style settings</span>
-          <input id="foundation-token-filter" type="search" class="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm font-normal" placeholder="Name, value or use" aria-controls="foundation-token-table" data-showcase-target="tokenFilter" data-action="input->showcase#filterTokens">
+          <input id="foundation-token-filter" type="search" class="w-full rounded-xl border border-border bg-background px-related py-related text-sm font-normal" placeholder="Name, value or use" aria-controls="foundation-token-table" data-showcase-target="tokenFilter" data-action="input->showcase#filterTokens">
         </label>
         <p class="text-sm text-muted-foreground" role="status" aria-live="polite" data-showcase-target="tokenCount"></p>
       </div>

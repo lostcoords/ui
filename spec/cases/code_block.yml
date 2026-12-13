@@ -1,0 +1,29 @@
+# code_block: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: code_block
+cases:
+- name: one-line
+  args: [bin/rails server]
+  props: { id: run, language: shell, label: Run }
+- name: three-lines
+  args: ["a = 1\nb = 2\nc = 3"]
+  props: { id: lines, language: ruby, label: Assignments }
+- name: long
+  args: ["1\n2\n3\n4"]
+  props: { id: long, language: text, max_lines: 3 }
+- name: title
+  args: [bin/setup]
+  props: { id: titled, language: shell, title: Setup }
+- name: copy-always
+  args: [bin/rails server]
+  props: { id: always, copy: true }
+- name: hover-copy
+  args: [bin/rails server]
+  props: { id: hover, copy: hover }
+- name: attached
+  args: [bin/rails server]
+  props: { id: joined, attached: true, class: extra }
+- name: sources
+  props: { id: pair, label: Greeting }
+  content:
+  - { part: source, args: ["<%= lc_button 'Save' %>", Rails], props: { language: erb, icon: document-duplicate } }
+  - { part: source, args: ["<LcButton>Save</LcButton>", TypeScript], props: { language: tsx, value: ts, class: extra } }

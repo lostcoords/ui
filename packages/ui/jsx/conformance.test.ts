@@ -17,6 +17,16 @@ const components = (await import("./index.ts")) as unknown as Record<
 const emojiNames = Bun.YAML.parse(
   readFileSync(join(import.meta.dir, "../../../config/emoji_search_names.yml"), "utf8"),
 ) as Record<string, string>
+// The icons an app keeps in app/assets/icons (Icons.app): the docs app's, which the cases may name.
+const appIcons = join(import.meta.dir, "../../../test/dummy/app/assets/icons")
+const { registerIcons } = await import("./components/icon.tsx")
+registerIcons(
+  Object.fromEntries(
+    readdirSync(appIcons)
+      .filter((file) => file.endsWith(".svg"))
+      .map((file) => [file.slice(0, -4), readFileSync(join(appIcons, file), "utf8")]),
+  ),
+)
 const { connectHost, resetHost } = await import("./host.ts")
 connectHost(() => ({ emojiName: (emoji: string) => emojiNames[emoji] ?? emoji }))
 afterAll(resetHost)

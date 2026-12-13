@@ -45,7 +45,7 @@ Rails:
 
 ```erb
 <%# Your own element: it carries data-lc-in-view while half of it is on screen, so its loop runs only where someone can see it. %>
-<div class="grid w-full place-items-center gap-4" data-lc-in-view-watch data-lc-in-view-threshold="0.5">
+<div class="grid w-full place-items-center gap-content" data-lc-in-view-watch data-lc-in-view-threshold="0.5">
   <div class="size-12 rounded-full bg-primary motion-safe:in-data-lc-in-view:animate-bounce"></div>
   <p class="text-sm text-muted-foreground">Bounces while it is on screen</p>
 </div>
@@ -55,7 +55,7 @@ TypeScript:
 
 ```tsx
 <div
-  class="grid w-full place-items-center gap-4"
+  class="grid w-full place-items-center gap-content"
   data-lc-in-view-watch
   data-lc-in-view-threshold="0.5"
 >

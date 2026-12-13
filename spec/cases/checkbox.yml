@@ -28,3 +28,12 @@ cases:
   props:
     variant: card
     shape: round
+- name: variant-tile-icon
+  args:
+  - Rails
+  props:
+    name: host
+    value: rails
+    hint: ERB helpers
+    variant: tile
+    icon: check

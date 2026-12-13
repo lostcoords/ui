@@ -1,5 +1,5 @@
 <%# The browser writes the value in the person's own regional format and opens its own calendar. A Date or Time works for value:, min: and max:. %>
-<div class="grid w-full max-w-sm gap-4">
+<div class="grid w-full max-w-sm gap-content">
   <%= lc_field label: "Due date", id: "EXAMPLE_ID-due", hint: "This year only." do |field| %>
     <%= lc_input type: :date, name: "due_on", value: Date.new(2026, 12, 10), min: Date.new(2026, 1, 1), max: Date.new(2026, 12, 31), **field %>
   <% end %>

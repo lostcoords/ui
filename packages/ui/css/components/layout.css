@@ -75,7 +75,8 @@
     min-inline-size: 0;
   }
 
-  /* The row keeps a control's height, so a heading with actions and one without line up. */
+  /* A heading alone sits the heading step from what it titles; one with actions keeps a control's
+     height, so a heading with actions and one without line up. */
   .lc-section-header {
     display: flex;
     flex-wrap: wrap;
@@ -83,7 +84,8 @@
     justify-content: space-between;
     gap: --theme(--spacing-related inline);
     min-inline-size: 0;
-    min-block-size: var(--spacing-control-md);
+
+    &:has(> :nth-child(2)) { min-block-size: var(--spacing-control-md); }
   }
 
   /* On a phone the heading stays for screen readers only, out of the section's gap, and the

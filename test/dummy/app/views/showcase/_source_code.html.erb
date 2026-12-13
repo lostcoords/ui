@@ -1,4 +1,4 @@
-<%# locals: (id:, label: "Source code", source: nil, language: :erb, rails: nil, typescript: nil) %>
+<%# locals: (id:, label: "Source code", source: nil, language: :erb, rails: nil, typescript: nil, attached: false) %>
 <%#
   Code for the docs, in the host the reader chose (the header's switch, <html data-host>).
 
@@ -12,21 +12,31 @@
   typescript: the same for the TypeScript host. It also takes a DocsTsx::Result (its source, or why it has none).
               Give one host only, and the other sees a one-line note that it has no example yet.
 
-  A host's blocks sit in one div[data-host-panel]; the stylesheet hides the other host's. The Markdown export
-  keeps both and labels them "Rails:" and "TypeScript:".
+  With one block for each host, the two are one lc_code_block with a Rails and a TypeScript source, and a press on
+  a tab is a press on the header's switch (showcase#chooseHost). With more, a host's blocks sit in one
+  div[data-host-panel], which the stylesheet hides for the other host. The Markdown export keeps both and
+  labels them "Rails:" and "TypeScript:".
 %>
 <% if rails.nil? && typescript.nil? %>
-  <%= lc_code_block(source, id: id, language: language, label: label, language_tag: true) { |code| highlight_source(code, language: language) } %>
+  <%= lc_code_block(source, id: id, language: language, label: label) { |code| highlight_source(code, language: language) } %>
 <% else %>
-  <% { rails: rails, typescript: typescript }.each do |host, value| %>
-    <%= tag.div class: "grid min-w-0 gap-3", data: { host_panel: host } do %>
-      <% if value.nil? %>
-        <p class="text-pretty text-sm text-muted-foreground">No <%= ShowcaseHelper::HOST_NAMES.fetch(host) %> example for this yet.</p>
-      <% else %>
-        <% snippets = showcase_snippets(host, value, language: language) %>
-        <% snippets.each_with_index do |snippet, index| %>
-          <% name = snippet.label || showcase_language_name(snippet.language) %>
-          <%= lc_code_block(snippet.source, id: (index.zero? ? (host == :rails ? id : "#{id}-tsx") : "#{id}-#{host}-#{index + 1}"), language: snippet.language, label: "#{label}, #{name}", title: snippet.label, language_tag: true, host: (host if index.zero?), tabs: (index.zero? && !rails.nil? && !typescript.nil?), max_lines: snippet.max_lines) { |code| highlight_source(code, language: snippet.language) } %>
+  <% snippets = { rails: (showcase_snippets(:rails, rails, language: language) unless rails.nil?), typescript: (showcase_snippets(:typescript, typescript, language: language) unless typescript.nil?) } %>
+  <% if snippets.values.all? { it&.one? } %>
+    <%= lc_code_block(id: id, label: label, attached: attached) do |code| %>
+      <% snippets.each do |host, (snippet)| %>
+        <% code.source(snippet.source, ShowcaseHelper::HOST_NAMES.fetch(host), value: host, icon: ShowcaseHelper::HOST_ICONS.fetch(host), language: snippet.language, data: { host_source: host }) { |text| highlight_source(text, language: snippet.language) } %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <% snippets.each do |host, list| %>
+      <%= lc_stack gap: :content, data: { host_panel: host } do %>
+        <% if list.nil? %>
+          <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>No <%= ShowcaseHelper::HOST_NAMES.fetch(host) %> example for this yet.<% end %>
+        <% else %>
+          <% list.each_with_index do |snippet, index| %>
+            <% name = snippet.label || showcase_language_name(snippet.language) %>
+            <%= lc_code_block(snippet.source, id: (index.zero? ? (host == :rails ? id : "#{id}-tsx") : "#{id}-#{host}-#{index + 1}"), language: snippet.language, label: "#{label}, #{name}", title: snippet.label, max_lines: snippet.max_lines, attached: attached && index.zero?) { |code| highlight_source(code, language: snippet.language) } %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

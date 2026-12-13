@@ -3,7 +3,7 @@
 void: [area, base, br, col, embed, hr, img, input, link, meta, source, track, wbr]
 # A random id is a prefix and this many letters or digits; it is masked as <prefix>-RANDOM.
 random:
-  prefixes: [lc-field, lc-input, lc-count, lc-toast, lc-tooltip]
+  prefixes: [lc-field, lc-input, lc-count, lc-toast, lc-tooltip, lc-code-block]
   length: 8
 pairs:
   - name: sorts attributes, collapses whitespace and masks random ids

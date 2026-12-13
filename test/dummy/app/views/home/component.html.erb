@@ -21,7 +21,7 @@
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components" do %>
 <%= lc_stack gap: :section do %>
   <%= lc_stack gap: :heading, as: :header do %>
-    <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-content">
       <%= lc_breadcrumb [ [ "Components", "/" ], @section.title ] %>
       <%= lc_pager **pages, label: "Previous and next component", variant: :icons %>
     </div>

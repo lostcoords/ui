@@ -1,6 +1,6 @@
 <%# variant: :plain draws no list group; draggable: false is an item with no handle; form_attributes: reach the form url: sends the order from. %>
 <%= lc_reorder id: "EXAMPLE_ID-languages", label: "Languages", name: "languages[]", url: "/settings/languages/order", variant: :plain, form_attributes: { data: { turbo_frame: "_top" } }, class: "w-full max-w-md" do |list| %>
-  <%= list.item "English", value: "en", class: "py-2" %>
-  <%= list.item "French", value: "fr", class: "py-2" %>
-  <%= list.item "German", value: "de", draggable: false, class: "py-2 text-muted-foreground" %>
+  <%= list.item "English", value: "en", class: "py-related" %>
+  <%= list.item "French", value: "fr", class: "py-related" %>
+  <%= list.item "German", value: "de", draggable: false, class: "py-related text-muted-foreground" %>
 <% end %>

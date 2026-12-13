@@ -108,7 +108,7 @@
     <%= lc_text size: :small, tone: :muted do %>
       Read for this guide in December 2026. Where the kit's number is not in a source it says so; the rest is as the page says.
     <% end %>
-    <ul class="list-disc ps-5 text-sm text-muted-foreground">
+    <ul class="list-disc ps-inset text-sm text-muted-foreground">
       <% DocsMotion::SOURCES.each_value do |title, url| %>
         <li><%= lc_link title, url %></li>
       <% end %>

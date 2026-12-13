@@ -1,3 +1,6 @@
 rubyonrails.svg and typescript.svg: Simple Icons 16.40.0 (https://simpleicons.org, https://github.com/simple-icons/simple-icons),
-icons/rubyonrails.svg and icons/typescript.svg, unchanged. Licence: CC0 1.0 for the icon files.
+icons/rubyonrails.svg and icons/typescript.svg. Licence: CC0 1.0 for the icon files.
 The marks themselves belong to their owners; the docs use them only to name the host.
+Both files have a fill on the <svg> (Simple Icons' own colours, light-dark() oklch fills with the same lightness in each theme), and typescript.svg a second change, its viewBox (-4 -4 32 32 for 0 0 24 24): the TypeScript mark
+is a full square and the Rails mark a wide, short one, so at one size the square weighs far more. The wider box
+draws it at three quarters, and the two weigh about the same (checked at 16px and 32px, light and dark).

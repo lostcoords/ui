@@ -11,7 +11,7 @@
       Every duration and easing is a token (see the Motion guide). Override these CSS variables after the engine import, or on a container to tune one area.
       Feedback duration controls the visual transition. The copy button's <code>reset_after:</code> controls how long confirmation remains visible.
     <% end %>
-    <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+    <dl class="grid grid-cols-2 gap-x-content gap-y-related text-sm">
       <% [ ["--lc-duration-hover-out", "150ms · a hover fill fading out; in is instant"], ["--lc-duration-feedback", "100ms · a control answering a press"], ["--lc-duration-enter-sm", "180ms · a small element entering"], ["--lc-press-scale", "0.96 · pressed icon controls"], ["--lc-ease-standard", "Shared control easing"] ].each do |name, description| %>
         <dt><code><%= name %></code></dt><dd class="text-muted-foreground"><%= description %></dd>
       <% end %>

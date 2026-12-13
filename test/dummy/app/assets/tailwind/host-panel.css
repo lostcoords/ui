@@ -6,9 +6,3 @@ html:not([data-host="typescript"]) [data-host-panel="typescript"],
 html[data-host="typescript"] [data-host-panel="rails"] {
   display: none;
 }
-
-/* The two hosts' tile colours, the same in both themes: a white mark sits on them. */
-:root {
-  --docs-host-rails: oklch(52% 0.2 27deg);
-  --docs-host-typescript: oklch(50% 0.14 255deg);
-}

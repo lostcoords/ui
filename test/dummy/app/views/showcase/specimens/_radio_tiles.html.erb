@@ -1,0 +1,4 @@
+<%= lc_choice_group legend: "Host", columns: 2, class: "w-full max-w-lg" do %>
+  <%= lc_radio "Rails", name: "EXAMPLE_ID-host", value: "rails", hint: "ERB helpers", variant: :tile, icon: "rubyonrails", checked: true %>
+  <%= lc_radio "TypeScript", name: "EXAMPLE_ID-host", value: "typescript", hint: "TSX components", variant: :tile, icon: "typescript" %>
+<% end %>

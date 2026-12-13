@@ -37,7 +37,7 @@ Some Tailwind utilities compile to these shapes. `space-y-*` and `divide-y` styl
 </ul>
 
 <%# Write: gap, a border on each item, and in-data-[open]: on the element it styles. %>
-<ul class="grid gap-2" data-open>
+<ul class="grid gap-related" data-open>
   <li class="border-b in-data-[open]:block">…</li>
 </ul>
 ```

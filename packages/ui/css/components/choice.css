@@ -183,8 +183,11 @@
     & > [data-slot="choice-control"] { block-size: auto; }
   }
 
-  /* The whole label is a selectable tile, for plan or theme pickers. */
-  .lc-choice--card {
+  /* The whole label is a selectable tile, for plan or theme pickers. tile is the same with no drawn
+     control: the border and fill say it is chosen, the input stays in the page (and in the Tab order)
+     but is not drawn, and the tile shows the focus ring. An icon leads it, beside the name and the hint. */
+  .lc-choice--card,
+  .lc-choice--tile {
     display: flex;
     inline-size: 100%;
     padding: --theme(--spacing-content inline);
@@ -211,6 +214,29 @@
 
       &:has(:checked) { border-color: Highlight; }
     }
+  }
+
+  .lc-choice--tile {
+    position: relative;
+    align-items: center;
+    gap: --theme(--spacing-heading inline);
+
+    & > [data-slot="choice-control"] {
+      position: absolute;
+      inline-size: calc(var(--spacing) * 0.25);
+      block-size: calc(var(--spacing) * 0.25);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* The icon's tile is the page's fill, so it shows on the tile's own. */
+    & > .lc-icon-badge {
+      --lc-tile-bg: var(--background);
+      --lc-icon-badge-font-size: calc(var(--lc-icon-badge-size) * 0.6);
+    }
+
+    &:has(:focus-visible) { @apply lc-focus-ring; }
   }
 
   [data-slot="choice-group-items"] {

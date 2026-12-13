@@ -74,7 +74,7 @@
     <%= render "showcase/source_code", source: DocsHtmx::REVEALED, language: :tsx, id: "htmx-revealed", label: "Loading when revealed" %>
     <%= render "showcase/source_code", source: DocsHtmx::DELAY, language: :tsx, id: "htmx-delay", label: "Waiting for the typing to stop" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>every</code> replaces <code>poll.js</code> for the common case, <code>revealed</code> replaces a lazy frame that loads on scroll, and <code>delay:</code> debounces a search. They don't do what <code>poll.js</code> adds, so build it in if you need it:<% end %>
-    <ul class="list-disc ps-5 text-small text-muted-foreground">
+    <ul class="list-disc ps-inset text-small text-muted-foreground">
       <li>Waiting while the tab is hidden, the browser is offline, a modal dialog is open or a person is typing in the frame.</li>
       <li>Backing off after a failure, with a random wait up to 16 times the interval, and honouring <code>Retry-After</code>.</li>
       <li>Ending a request that runs past 40 seconds, and leaving the page for a sign-in when the answer redirects there.</li>

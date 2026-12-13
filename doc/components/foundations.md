@@ -221,7 +221,7 @@ Text styles:
 Rails:
 
 ```erb
-<div class="grid gap-5">
+<div class="grid gap-inset">
   <%= lc_heading "Weekend in Kyoto", level: 2, size: :title %>
   <%= lc_heading "Shared expenses", level: 3, size: :heading %>
   <%= lc_heading "Dinner with friends", level: 4, size: :subheading %>
@@ -234,7 +234,7 @@ Rails:
 TypeScript:
 
 ```tsx
-<div class="grid gap-5">
+<div class="grid gap-inset">
   <LcHeading level={2} size="title">Weekend in Kyoto</LcHeading>
   <LcHeading level={3} size="heading">Shared expenses</LcHeading>
   <LcHeading level={4} size="subheading">Dinner with friends</LcHeading>

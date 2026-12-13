@@ -47,55 +47,48 @@ export default class extends Controller {
   }
 
   // The host, Rails or TypeScript, for every page: kept for the next visit and shown by the stylesheet
-  // (<html data-host>). The header's switch and each example's tabs both come here. A tab that was pressed
-  // is in the host that just hid, so the same tab in the host that shows takes its place on screen and
-  // keeps the focus.
+  // (<html data-host>). The header's switch and the Installation picker come here with a host: param, a
+  // code block's tabs with lc-tabs:change (hostTab). The control that was pressed keeps its place on the
+  // screen while the page changes around it.
   chooseHost({ params: { host }, currentTarget }) {
-    const top = currentTarget.getBoundingClientRect().top
-    const panel = currentTarget.closest("[data-host-panel]")
+    this.setHost(host, currentTarget)
+  }
+
+  hostTab(event) {
+    const block = event.target.closest('[data-slot="code-block"]')
+    const { value } = event.detail
+    if (
+      block &&
+      ["rails", "typescript"].includes(value) &&
+      value !== document.documentElement.dataset.host
+    )
+      this.setHost(value, block.querySelector('[aria-selected="true"]'))
+  }
+
+  setHost(host, pressed) {
+    const top = pressed?.getBoundingClientRect().top
     try {
       localStorage.setItem(HOST_KEY, host)
     } catch {}
     // The picker, and a page that was opened with ?host=, keep the address in step, without a history entry.
     const url = new URL(location.href)
-    if (url.searchParams.has("host") || currentTarget.matches('input[type="radio"]')) {
+    if (url.searchParams.has("host") || pressed?.matches('input[type="radio"]')) {
       url.searchParams.set("host", host)
       history.replaceState(history.state, "", url)
     }
     const root = document.documentElement
     root.style.overflowAnchor = "none"
     this.showHost(host)
-    const peer = panel?.parentElement?.querySelector(
-      `[data-host-panel="${host}"] [data-host-choice="${host}"]`,
-    )
-    if (peer) {
-      window.scrollBy(0, peer.getBoundingClientRect().top - top)
-      peer.focus({ preventScroll: true })
-    }
+    if (pressed?.isConnected) window.scrollBy(0, pressed.getBoundingClientRect().top - top)
     requestAnimationFrame(() => root.style.removeProperty("overflow-anchor"))
-  }
-
-  // Arrow keys, Home and End move between a block's tabs; the tab reached is pressed, as a click would.
-  tabKeys(event) {
-    const keys = { ArrowLeft: -1, ArrowRight: 1, Home: "first", End: "last" }
-    if (!(event.key in keys)) return
-    const tabs = [...event.currentTarget.parentElement.querySelectorAll('[role="tab"]')]
-    const step = keys[event.key]
-    const from = tabs.indexOf(event.currentTarget)
-    const next =
-      step === "first"
-        ? tabs[0]
-        : step === "last"
-          ? tabs.at(-1)
-          : tabs[(from + step + tabs.length) % tabs.length]
-    event.preventDefault()
-    next.click()
   }
 
   showHost(value) {
     const host = value === "typescript" ? "typescript" : "rails"
     document.documentElement.dataset.host = host
     for (const input of this.hostTargets) input.checked = input.dataset.host === host
+    // Each code block that has the host as a source shows it (the layout's script).
+    window.selectHostSources?.(host)
   }
 
   toggleTheme() {

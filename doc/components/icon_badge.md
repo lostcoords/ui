@@ -76,3 +76,14 @@ TypeScript:
 <LcIconBadge shape="round" size="sm" icon="sparkles" tone="primary" />
 <LcIconBadge shape="round" icon="user-plus" size="lg" />
 ```
+
+Your own icons:
+
+Rails:
+
+```erb
+<% [ 4, 5, 8, 12 ].each do |size| %>
+  <%= lc_icon_badge icon: "rubyonrails", size: size, aria: { hidden: true } %>
+  <%= lc_icon_badge icon: "typescript", size: size, aria: { hidden: true } %>
+<% end %>
+```

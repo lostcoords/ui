@@ -10,7 +10,7 @@ Every element the kit renders carries an `lc-*` class, such as `lc-button lc-but
 - **class: places it**: `class:` lands on the outer element and sets width, margin, and flex or grid placement. A utility that sets a look (a colour, a font size, padding, a radius) fights the options: when none fits, ask the kit for an option rather than override.
 - **Variables restyle it**: Each component reads `--lc-*` settings (the table below). Set one with `class:` or on a wrapper. Don't write properties on `.lc-*` or `[data-slot]` selectors, and don't reach into a component's parts with arbitrary variants: those names are for the kit's own rules and change with its markup.
 - **Hide it with hidden**: Kit controls are `inline-flex`, which beats the `hidden` class: pass the `hidden` attribute. Hiding at a breakpoint (`hidden sm:inline-flex`) is fine.
-- **Helper first**: Write a kit class by hand only on an element no helper renders, such as a `form.submit` under a plain `form_with` (prefer `lc_form_with`, whose builder renders kit controls). For your own elements, `lc_tw("p-4", extra)` merges utility classes, later ones winning.
+- **Helper first**: Write a kit class by hand only on an element no helper renders, such as a `form.submit` under a plain `form_with` (prefer `lc_form_with`, whose builder renders kit controls). For your own elements, `lc_tw("p-content", extra)` merges utility classes, later ones winning.
 
 ```erb
 <%# Options give the look; class: places it. %>
@@ -49,8 +49,6 @@ The palette button in the header tries five palettes on this site. They are a de
 
 Rails:
 
-Shared by every palette
-
 ```css
 :root[data-palette] {
   --background: color-mix(in oklab, var(--palette-paper) 24%, white);
@@ -75,8 +73,6 @@ Shared by every palette
 }
 ```
 
-Ivory & blue
-
 ```css
 :root[data-palette="ivory-blue"] {
   --palette-ivory-blue-1: #ebd3a2;
@@ -89,8 +85,6 @@ Ivory & blue
 }
 ```
 
-Coral & green
-
 ```css
 :root[data-palette="coral-green"] {
   --palette-coral-green-1: #f48067;
@@ -102,8 +96,6 @@ Coral & green
   --palette-primary-dark: var(--palette-coral-green-1);
 }
 ```
-
-Rose & garnet
 
 ```css
 :root[data-palette="rose"] {
@@ -118,8 +110,6 @@ Rose & garnet
 }
 ```
 
-Earth & ink
-
 ```css
 :root[data-palette="earth"] {
   --palette-earth-1: #ae5224;
@@ -132,8 +122,6 @@ Earth & ink
   --palette-primary-dark: var(--palette-earth-2);
 }
 ```
-
-Olive & violet
 
 ```css
 :root[data-palette="olive"] {
@@ -150,8 +138,6 @@ Olive & violet
 
 TypeScript:
 
-Shared by every palette
-
 ```css
 :root[data-palette] {
   --background: color-mix(in oklab, var(--palette-paper) 24%, white);
@@ -176,8 +162,6 @@ Shared by every palette
 }
 ```
 
-Ivory & blue
-
 ```css
 :root[data-palette="ivory-blue"] {
   --palette-ivory-blue-1: #ebd3a2;
@@ -190,8 +174,6 @@ Ivory & blue
 }
 ```
 
-Coral & green
-
 ```css
 :root[data-palette="coral-green"] {
   --palette-coral-green-1: #f48067;
@@ -203,8 +185,6 @@ Coral & green
   --palette-primary-dark: var(--palette-coral-green-1);
 }
 ```
-
-Rose & garnet
 
 ```css
 :root[data-palette="rose"] {
@@ -219,8 +199,6 @@ Rose & garnet
 }
 ```
 
-Earth & ink
-
 ```css
 :root[data-palette="earth"] {
   --palette-earth-1: #ae5224;
@@ -233,8 +211,6 @@ Earth & ink
   --palette-primary-dark: var(--palette-earth-2);
 }
 ```
-
-Olive & violet
 
 ```css
 :root[data-palette="olive"] {

@@ -112,6 +112,12 @@ export const en: Messages = {
     "waiting_time": "%{label} in %{time}",
     "available": "%{label} is available"
   },
+  "code_block": {
+    "label": "Source code",
+    "copy": "Copy %{label}",
+    "expand": "Show all code",
+    "collapse": "Show less code"
+  },
   "copy_button": {
     "label": "Copy",
     "share": "Share",
@@ -389,6 +395,12 @@ export const es: Messages = {
     "waiting_time": "%{label} en %{time}",
     "available": "%{label} ya está disponible"
   },
+  "code_block": {
+    "label": "Código fuente",
+    "copy": "Copiar %{label}",
+    "expand": "Mostrar todo el código",
+    "collapse": "Mostrar menos código"
+  },
   "copy_button": {
     "label": "Copiar",
     "share": "Compartir",
@@ -665,6 +677,12 @@ export const ja: Messages = {
     "waiting": "%{label}（あと%{seconds}秒）",
     "waiting_time": "%{label}（あと%{time}）",
     "available": "「%{label}」を押せるようになりました"
+  },
+  "code_block": {
+    "label": "ソースコード",
+    "copy": "%{label}をコピー",
+    "expand": "コードをすべて表示",
+    "collapse": "コードを折りたたむ"
   },
   "copy_button": {
     "label": "コピー",

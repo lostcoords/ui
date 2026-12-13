@@ -174,7 +174,7 @@ module DocsMarkdown
   # Rendered HTML to Markdown: headings, paragraphs, lists, tables and code blocks. Navigation,
   # buttons, live demos and what screen readers skip are left out.
   class Html
-    SKIPPED = "nav, button, script, template, svg, [aria-hidden=true], [data-example-preview], [data-docs-demo], [data-host-label], .sr-only, [hidden]".freeze
+    SKIPPED = "nav, button, script, template, svg, [aria-hidden=true], [data-example-preview], [data-docs-demo], [data-host-label], [data-slot=code-block-actions], .sr-only, [hidden]".freeze
 
     # host: nil keeps every [data-host-panel] and heads each run of them "Rails:" or "TypeScript:"; a host drops the
     # other's panels and heads nothing.
@@ -185,6 +185,8 @@ module DocsMarkdown
     end
 
     def markdown
+      # The sources of a code block with a tab for each host are its host's panels, the hidden ones too.
+      @root.css("[data-host-source]").each { |source| source.remove_attribute("hidden").then { source["data-host-panel"] = source["data-host-source"] } }
       @root.css(SKIPPED).each(&:remove)
       @root.css("[data-host-panel]").each { it.remove if @host && it["data-host-panel"] != @host.to_s }
       # What comes before the page's heading is its chrome.

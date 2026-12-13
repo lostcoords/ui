@@ -1,6 +1,6 @@
 # Installation
 
-HostRailsERB helpers TypeScriptJSX components
+RailsERB helpers TypeScriptTSX components
 
 Rails:
 

@@ -137,14 +137,14 @@
   <%= lc_section title: "Compared with other libraries", id: "compared", anchor: true do %>
     <div class="overflow-x-auto">
       <table class="w-full text-start text-sm">
-        <thead><tr><th class="py-2 pe-4 text-start">Behaviour</th><th class="py-2 pe-4 text-start">The kit</th><th class="py-2 pe-4 text-start">SWR</th><th class="py-2 pe-4 text-start">TanStack Query</th><th class="py-2 text-start">htmx</th></tr></thead>
+        <thead><tr><th class="py-related pe-content text-start">Behaviour</th><th class="py-related pe-content text-start">The kit</th><th class="py-related pe-content text-start">SWR</th><th class="py-related pe-content text-start">TanStack Query</th><th class="py-related text-start">htmx</th></tr></thead>
         <tbody class="text-muted-foreground">
-          <tr><td class="py-1 pe-4">Reads retry</td><td class="pe-4">Twice, full jitter</td><td class="pe-4">Backoff, on by default (<%= src.(:swr, "docs") %>)</td><td class="pe-4">3, backoff (<%= src.(:tanstack_retries, "docs") %>)</td><td>No</td></tr>
-          <tr><td class="py-1 pe-4">Writes retry</td><td class="pe-4">Never, except a 409 still processing</td><td class="pe-4">No</td><td class="pe-4">0</td><td>No</td></tr>
-          <tr><td class="py-1 pe-4">Slow state, timeout</td><td class="pe-4">10 s, 40 s</td><td class="pe-4">3 s slow, no timeout</td><td class="pe-4">No timeout</td><td>Set by <code>timeout</code> (<%= src.(:htmx_events, "events") %>)</td></tr>
-          <tr><td class="py-1 pe-4">Retry-After</td><td class="pe-4">Read, shown</td><td class="pe-4">No</td><td class="pe-4">No</td><td>No</td></tr>
-          <tr><td class="py-1 pe-4">Idempotency key</td><td class="pe-4">Sent and kept</td><td class="pe-4">No</td><td class="pe-4">No</td><td>No</td></tr>
-          <tr><td class="py-1 pe-4">Refetch on reconnect</td><td class="pe-4">Reads and streams</td><td class="pe-4">Yes</td><td class="pe-4">Yes</td><td>No</td></tr>
+          <tr><td class="py-tight pe-content">Reads retry</td><td class="pe-content">Twice, full jitter</td><td class="pe-content">Backoff, on by default (<%= src.(:swr, "docs") %>)</td><td class="pe-content">3, backoff (<%= src.(:tanstack_retries, "docs") %>)</td><td>No</td></tr>
+          <tr><td class="py-tight pe-content">Writes retry</td><td class="pe-content">Never, except a 409 still processing</td><td class="pe-content">No</td><td class="pe-content">0</td><td>No</td></tr>
+          <tr><td class="py-tight pe-content">Slow state, timeout</td><td class="pe-content">10 s, 40 s</td><td class="pe-content">3 s slow, no timeout</td><td class="pe-content">No timeout</td><td>Set by <code>timeout</code> (<%= src.(:htmx_events, "events") %>)</td></tr>
+          <tr><td class="py-tight pe-content">Retry-After</td><td class="pe-content">Read, shown</td><td class="pe-content">No</td><td class="pe-content">No</td><td>No</td></tr>
+          <tr><td class="py-tight pe-content">Idempotency key</td><td class="pe-content">Sent and kept</td><td class="pe-content">No</td><td class="pe-content">No</td><td>No</td></tr>
+          <tr><td class="py-tight pe-content">Refetch on reconnect</td><td class="pe-content">Reads and streams</td><td class="pe-content">Yes</td><td class="pe-content">Yes</td><td>No</td></tr>
         </tbody>
       </table>
     </div>
@@ -154,7 +154,7 @@
     <%= lc_text size: :small, tone: :muted do %>
       Read for this guide in December 2026. Where the kit's number is not in a source (10 s, 40 s, the three tries) the line says it is the kit's choice inside what the sources give.
     <% end %>
-    <ul class="list-disc ps-5 text-sm text-muted-foreground">
+    <ul class="list-disc ps-inset text-sm text-muted-foreground">
       <% DocsErrors::SOURCES.each_value do |title, url| %>
         <li><%= lc_link title, url %></li>
       <% end %>

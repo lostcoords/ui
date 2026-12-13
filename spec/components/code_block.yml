@@ -1,0 +1,136 @@
+# code_block: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: code_block
+cases: required
+classes:
+- lc-code-block
+- lc-code-block--attached
+slots:
+- code-block
+- code-block-actions
+- code-block-code
+- code-block-copy
+- code-block-expand
+- code-block-fade
+- code-block-header
+- code-block-language
+- code-block-source
+- code-block-tabs
+- code-block-title
+attributes:
+- data-lc-max-lines
+controllers:
+- lc-code-block
+- lc-tabs
+elements:
+- tags:
+  - div
+  only:
+  - lc_code_block
+  - source
+arguments:
+- name: source
+  doc: The code, as text. Without it, the block adds the sources with code.source
+  type: Child
+  as: children
+  only:
+  - lc_code_block
+- name: block
+  doc: 'Turns the source into the markup that is shown (highlighting), or with no
+    source adds the sources: code.source'
+  type: Child
+  only:
+  - lc_code_block
+- name: text
+  doc: The code, as text
+  type: Child
+  as: children
+  required: true
+  only:
+  - source
+- name: label
+  doc: The source's tab
+  type: Child
+  only:
+  - source
+- name: block
+  doc: Turns the text into the markup that is shown (highlighting)
+  only:
+  - source
+options:
+- name: id
+  doc: The id the block's parts start from; a random one by default
+  type: string
+  only:
+  - lc_code_block
+- name: label
+  doc: 'Names the block: the tab list of several sources, and the region and the copy
+    button of one'
+  type: string
+  only:
+  - lc_code_block
+- name: language
+  doc: 'What the code is written in, such as ruby, erb or tsx: the language tag, and
+    the data-language the highlighter reads'
+  type: string
+  only:
+  - lc_code_block
+  - source
+- name: title
+  doc: A name for a block of one source, shown beside its language
+  type: string
+  only:
+  - lc_code_block
+  - source
+- name: max_lines
+  doc: The lines a long source shows before a button that shows the rest; nil shows
+    every line
+  type: number
+  default: 10
+  allow_nil: true
+  only:
+  - lc_code_block
+- name: copy
+  doc: true shows the copy button always; hover shows it while a pointer is over the
+    block or focus is in it
+  values:
+  - true
+  - hover
+  only:
+  - lc_code_block
+- name: attached
+  doc: 'Joins the block to what is above it inside a surface that rounds both: square
+    corners and a hairline on top, as under the preview of a card with no padding'
+  flag: true
+  only:
+  - lc_code_block
+- name: value
+  doc: What the source is called in code; its label by default
+  type: string
+  only:
+  - source
+- name: icon
+  doc: An icon before its tab's label (see lc_icon)
+  type: string
+  default:
+  only:
+  - source
+pattern:
+  slug: tabs
+  title: Tabs
+keyboard:
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  action: With several sources, selects the previous or next source and shows it;
+    past either end it wraps round
+- keys:
+  - Home
+  - End
+  action: Selects the first or the last source
+aria:
+- name: role=tablist
+  doc: 'With several sources, the row of tabs, named by label:'
+- name: role=tabpanel
+  doc: Each source, named by its tab; the others are hidden
+- name: role=region
+  doc: 'The code of a block of one source, named by label: when it has one'

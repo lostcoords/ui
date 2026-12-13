@@ -33,6 +33,8 @@ module Showcase
       case specimen
       when :button_custom_icon
         'For custom SVGs, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
+      when :icon_badge_own
+        'Put an SVG file in app/assets/icons and use its name where an icon name goes: rubyonrails.svg is "rubyonrails". It draws in the text colour. An icon of yours replaces a Heroicon of the same name. In TypeScript, import each file with { type: "text" } and pass them to registerIcons once.'
       when :form_validate
         "The action validates and renders the form again without saving when the request only validates: return render :new, status: :unprocessable_content if lc_validating?(@project) || !@project.save. It needs Turbo 8.0.18 or newer. These docs are static pages, so here the server never answers."
       end
@@ -121,7 +123,8 @@ module Showcase
       ], %i[lc_avatar lc_avatar_stack lc_avatar_badge]),
       Section.new(:icon_badge, "Icon badge", "A small container for a symbol.", [
         Example.new(:icon_badge, "Shapes and sizes", :panel),
-        Example.new(:icon_badge_round, "Round icons and tones", :panel)
+        Example.new(:icon_badge_round, "Round icons and tones", :panel),
+        Example.new(:icon_badge_own, "Your own icons", :panel)
       ]),
       Section.new(:card, "Card", "Surfaces for related content.", [
         Example.new(:card, "Default", :bare),
@@ -173,10 +176,18 @@ module Showcase
       Section.new(:checkbox, "Checkbox", "Native checkboxes with labels and hints.", [
         Example.new(:checkbox, "Checkboxes", :panel)
       ]),
+      Section.new(:code_block, "Code block", "Source code with a copy button; several sources get a tab each.", [
+        Example.new(:code_block, "One source", :bare),
+        Example.new(:code_block_sources, "Several sources", :bare),
+        Example.new(:code_block_long, "A long source", :bare),
+        Example.new(:code_block_attached, "Joined to a preview", :bare),
+        Example.new(:code_block_hover, "Copy on hover", :bare)
+      ]),
       Section.new(:radio, "Radio", "One choice from a short list.", [
         Example.new(:radio, "Radio group", :panel),
         Example.new(:radio_cards, "Cards", :panel),
-        Example.new(:radio_columns, "Cards in columns", :panel)
+        Example.new(:radio_columns, "Cards in columns", :panel),
+        Example.new(:radio_tiles, "Tiles with an icon", :panel)
       ], %i[lc_radio lc_choice_group]),
       Section.new(:switch, "Switch", "An on or off setting that submits like a checkbox.", [
         Example.new(:switch, "Switches", :panel)

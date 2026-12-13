@@ -25,3 +25,8 @@ cases:
   - plus
   props:
     variant: micro
+- name: app-icon
+  args:
+  - rubyonrails
+  props:
+    label: Rails
