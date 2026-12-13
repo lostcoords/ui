@@ -1,0 +1,105 @@
+# menu_item: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: menu_item
+helpers:
+- lc_menu_option
+- lc_menu_radio
+- lc_menu_checkbox
+classes:
+- lc-menu-item
+- lc-menu-item--destructive
+- lc-menu-item--switch
+slots:
+- menu-item
+- menu-item-check
+- menu-item-hint
+- menu-item-label
+- menu-item-leading
+- menu-item-shortcut
+elements:
+- tags:
+  - button
+  - a
+  via:
+  - button_to
+  only:
+  - lc_menu_option
+  - lc_menu_radio
+- tags:
+  - button
+  only:
+  - lc_menu_checkbox
+arguments:
+- name: label
+  doc: Its text; or pass a block
+options:
+- name: checked
+  doc: Whether it is chosen
+  values:
+  - true
+  - false
+  required: true
+  only:
+  - lc_menu_radio
+  - lc_menu_checkbox
+- name: value
+  doc: Sent with lc-menu:choose
+  only:
+  - lc_menu_radio
+- name: href
+  doc: 'Makes it a link, or with method: a form''s button'
+  only:
+  - lc_menu_option
+  - lc_menu_radio
+- name: tone
+  doc: destructive for an action that deletes or leaves
+  values:
+  - default
+  - destructive
+- name: variant
+  doc: switch draws a switch where the check would be, for a setting that turns on
+    and off
+  values:
+  - check
+  - switch
+  only:
+  - lc_menu_checkbox
+- name: current
+  doc: Marks a link to the page the reader is on (aria-current="page"), in the primary
+    colour
+  flag: true
+  only:
+  - lc_menu_option
+- name: icon
+  doc: A leading Heroicon
+- name: leading
+  doc: Other leading content, such as an avatar, hidden from assistive technology
+    so the label stays the name
+- name: hint
+  doc: A second line
+- name: shortcut
+  doc: The key your page binds to the same action, shown at the item's end as lc_kbd
+    shows it, such as "s" or "mod+shift+d", and said through aria-keyshortcuts; the
+    kit doesn't press it
+  only:
+  - lc_menu_option
+- name: method
+  doc: Submits with this HTTP method, as button_to does
+  only:
+  - lc_menu_option
+  - lc_menu_radio
+- name: params
+  doc: button_to's params
+  default: {}
+  only:
+  - lc_menu_option
+  - lc_menu_radio
+- name: form_attributes
+  doc: Attributes for button_to's form
+  default: {}
+  only:
+  - lc_menu_option
+  - lc_menu_radio
+removed:
+- name: look
+  instead: 'use variant:'
+  version: 0.24.0

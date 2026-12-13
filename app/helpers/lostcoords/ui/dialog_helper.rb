@@ -8,20 +8,10 @@ module Lostcoords::Ui
 
   module ConfirmDialog
     extend Component
-    component slots: %w[confirm-dialog confirm-dialog-accept confirm-dialog-actions confirm-dialog-cancel confirm-dialog-content confirm-dialog-description confirm-dialog-dismiss confirm-dialog-header confirm-dialog-message confirm-dialog-phrase confirm-dialog-phrase-label], ids: %w[lc-confirm]
-    element :dialog
-    pattern "alertdialog", "Alert dialog"
-    key "Escape", "Cancels"
-    aria "role=alertdialog", "The dialog, named by its title and described by its message"
   end
 
   module ModalFrame
     extend Component
-    component attributes: %w[data-lc-modal-frame]
-    element :"turbo-frame"
-    option :id, "The frame's id, which links name in data-turbo-frame", default: "modal"
-    aria "role=dialog", "What it holds: an lc_dialog with open:, named by its title. The frame adds no role of its own"
-    aria "aria-busy", "true on the frame, set by Turbo, while a link's page loads into it"
   end
 
   module DialogHelper
@@ -90,7 +80,7 @@ module Lostcoords::Ui
     def lc_confirm_dialog(**options)
       ConfirmDialog.parse(options) => [ _, attributes ]
       id = Dialog::CONFIRM_ID
-      defaults = { class: "lc-dialog lc-dialog--context", data: { slot: "confirm-dialog", turbo_permanent: true } }
+      defaults = { class: "lc-dialog lc-dialog--context", "hx-preserve": true, data: { slot: "confirm-dialog", turbo_permanent: true } }
       required = { id: id, role: "alertdialog", tabindex: -1, aria: { labelledby: "#{id}-message", describedby: "#{id}-description" } }
       lc_sheet_dialog(detents: :fit, size: nil, open: false, edge: nil, page_url: nil, keep_in_frame: false, controller: false,
         attributes: lc_attributes(defaults, attributes, required)) do |sheet|

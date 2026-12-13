@@ -108,6 +108,7 @@ module Lostcoords::Ui
 
       assert_equal %w[lc-sheet lc-dialog lc-dialog--context print:hidden], dialog["class"].split
       assert_equal %w[alertdialog lc-confirm-message lc-confirm-description true -1], [ dialog["role"], dialog["aria-labelledby"], dialog["aria-describedby"], dialog["data-turbo-permanent"], dialog["tabindex"] ]
+      assert_equal "true", dialog["hx-preserve"]
       assert_nil dialog["data-controller"], "the first confirm attaches lc-sheet, so a page that asks nothing loads none of its code"
       assert_equal "fit", dialog["data-lc-sheet-detents"]
       assert dialog.at_css("#lc-confirm-message[data-slot=confirm-dialog-message]")

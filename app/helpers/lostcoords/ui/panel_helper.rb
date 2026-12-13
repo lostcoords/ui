@@ -3,9 +3,6 @@ require_relative "button_helper"
 module Lostcoords::Ui
   module Panel
     extend Component
-    component helpers: [], classes: %w[lc-panel lc-panel-host],
-      variables: %w[--lc-panel-distance --lc-panel-duration --lc-panel-ease --lc-panel-exit-duration --lc-panel-scale]
-    event "lc:before-open", "Some panel is about to open, so others can close", detail: { source: "The panel opening" }, bubbles: false
     # lc_dialog's trigger_variant: too, which lc_panel_trigger draws the same way.
     TRIGGER_VARIANT_DOC = "The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger " \
       "is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill"
@@ -41,11 +38,6 @@ module Lostcoords::Ui
   # The wiring of a trigger of your own for a panel rendered with trigger: false.
   module PanelTrigger
     extend Component
-    component helpers: %i[lc_menu_trigger_attributes lc_popover_trigger_attributes]
-    element :button
-    argument :id, "The id of the panel it opens, an lc_menu or lc_popover rendered with trigger: false"
-    argument :attributes, "Your element's own attributes, merged with the wiring as a component merges them: class:, data: actions and aria-describedby add up"
-    aria "aria-haspopup", "menu or dialog, with aria-expanded and aria-controls naming the panel"
   end
 
   # What lc_menu, lc_popover and lc_split_button share: a trigger and the panel it opens in the top

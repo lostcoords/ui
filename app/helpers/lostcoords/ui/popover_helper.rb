@@ -3,19 +3,6 @@ require_relative "panel_helper"
 module Lostcoords::Ui
   module Popover
     extend Component
-    component classes: %w[lc-popover], slots: %w[popover], attributes: %w[data-lc-popover data-lc-popover-hover data-lc-popover-target]
-    event "lc-popover:before-open", "The popover is about to open; cancel it to keep it shut", detail: { panel: "The popover panel", opener: "The element that opened it, or null" }, cancelable: true
-    event "lc-popover:close", "The popover has closed, however it closed"
-    event "lc-popover:open", "The popover has opened"
-    element :div
-    argument :block, "Renders your own trigger with the attributes it yields", only: :trigger
-    option :label, "Names the trigger, and the panel unless title: does", required: true
-    option :title, "A heading that names the panel"
-    Panel.trigger_options(self, kind: :popover)
-    flag :hover, "A hint: it also opens while a mouse rests on the trigger and closes when the pointer leaves the trigger and the panel. A tap, a click or a key toggles it as for any popover, and a click while it is open from a hover keeps it open"
-    key "Escape", "Closes it and puts focus back on its trigger"
-    aria "aria-haspopup", "dialog, on the trigger, with aria-expanded while it is open and aria-controls naming it"
-    aria "role=dialog", "The panel, named by label:; it isn't modal, and focus leaving it closes it"
   end
 
   module PopoverHelper

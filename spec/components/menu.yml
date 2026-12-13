@@ -1,0 +1,145 @@
+# menu: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: menu
+classes:
+- lc-menu
+slots:
+- menu
+attributes:
+- data-lc-menu
+- data-lc-menu-ignore
+- data-lc-menu-target
+elements:
+- tags:
+  - div
+options:
+- name: label
+  doc: Names the menu, and is the button trigger's text
+  default:
+    t: lostcoords.ui.menu.label
+- name: id
+  doc: The panel's id
+  required: true
+- name: align
+  doc: How the panel lines up along its trigger's edge; start and end follow the writing
+    direction
+  values:
+  - end
+  - start
+  - center
+- name: panel_attributes
+  doc: 'Attributes for the panel, such as its width. class: and the rest land on the
+    outer element: the host around the trigger and the panel, or the panel itself
+    with trigger: false'
+  default: {}
+- name: side
+  doc: The edge of its trigger it opens from; a panel that doesn't fit flips
+  values:
+  - bottom
+  - top
+- name: trigger
+  doc: button (the label), icon (an icon button named by the label), rendered HTML
+    for the icon button's content, or false for the panel alone, inside an element
+    of yours marked data-lc-menu that also holds its triggers (lc_menu_trigger_attributes);
+    the kit runs the panel from that mark
+  values:
+  - button
+  - icon
+  - false
+  - type: html
+- name: trigger_variant
+  doc: The trigger's lc_button variant. Without one the button trigger is secondary
+    and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused
+    or open; with one the icon trigger takes that variant's fill
+  values:
+  - primary
+  - secondary
+  - outline
+  - ghost
+  - glass
+  - inset
+  default:
+- name: trigger_size
+  doc: The trigger's size
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: icon
+  doc: The icon trigger's Heroicon
+  default:
+    string: ellipsis-vertical
+- name: trigger_attributes
+  doc: Attributes for the default trigger
+  default: {}
+events:
+- name: lc-menu:before-open
+  doc: The menu is about to open; cancel it to keep it shut
+  detail:
+    panel: The menu panel
+    opener: The element that opened it, or null
+  cancelable: true
+- name: lc-menu:check
+  doc: A checkbox item toggled
+  detail:
+    checked: Whether it is now checked
+- name: lc-menu:choose
+  doc: A radio item was chosen
+  detail:
+    value: The item's value, or null
+- name: lc-menu:close
+  doc: The menu has closed
+- name: lc-menu:open
+  doc: The menu has opened
+removed:
+- name: wrapper_attributes
+  instead: 'class: and the host''s other attributes go on lc_menu itself; panel_attributes:
+    takes the panel''s'
+  version: 0.24.0
+pattern:
+  slug: menu-button
+  title: Menu button
+keyboard:
+- keys:
+  - Enter
+  - Space
+  action: On the trigger, opens the menu on its first item; on an item, chooses it
+- keys:
+  - ArrowDown
+  action: On the trigger, opens the menu on its first item; in the menu, moves to
+    the next item, from the last to the first
+- keys:
+  - ArrowUp
+  action: On the trigger, opens the menu on its last item; in the menu, moves to the
+    previous item, from the first to the last
+- keys:
+  - Home
+  - End
+  action: Moves to the first or the last item
+- keys:
+  - letter
+  action: Moves to the next item whose label starts with it; a word typed quickly
+    matches the start of a label
+- keys:
+  - Escape
+  action: Closes the menu and puts focus back on its trigger
+- keys:
+  - Tab
+  action: Closes the menu and moves on from its trigger
+aria:
+- name: aria-haspopup
+  doc: menu, on the trigger, with aria-expanded while the menu is open and aria-controls
+    naming it
+- name: role=menu
+  doc: 'The panel, named by label:'
+- name: role=menuitem
+  doc: Each lc_menu_option; lc_menu_radio is a menuitemradio and lc_menu_checkbox
+    a menuitemcheckbox, with aria-checked
+- name: aria-disabled
+  doc: 'On an item that can''t be chosen: it still takes focus, so it can be found'
+- name: aria-current
+  doc: page, on an item that links to the page the reader is on
+- name: aria-keyshortcuts
+  doc: On an option with shortcut:, its key; mod is said as both Control and Meta
+- name: role=group
+  doc: lc_menu_group, named by its label

@@ -1,0 +1,49 @@
+# hotkeys_dialog: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: hotkeys_dialog
+slots:
+- hotkeys-dialog-combo
+- hotkeys-dialog-group
+- hotkeys-dialog-group-title
+- hotkeys-dialog-groups
+- hotkeys-dialog-key
+- hotkeys-dialog-keys
+- hotkeys-dialog-list
+- hotkeys-dialog-name
+- hotkeys-dialog-or
+- hotkeys-dialog-row
+attributes:
+- data-lc-hotkey
+- data-lc-hotkey-fields
+- data-lc-hotkey-group
+- data-lc-hotkeys-or
+- data-lc-hotkeys-then
+ids:
+- lc-hotkeys
+elements:
+- tags:
+  - dialog
+options:
+- name: title
+  doc: Its heading
+  default:
+    t: lostcoords.ui.hotkeys.title
+events:
+- name: lc-hotkey:fire
+  doc: A hotkey is about to act; cancel it to do nothing
+  detail:
+    hotkey: The sequence pressed, such as "g i"
+  cancelable: true
+keyboard:
+- keys:
+  - "?"
+  action: Opens the list of the shortcuts a person can use now
+- keys:
+  - Escape
+  action: Closes the list
+aria:
+- name: aria-keyshortcuts
+  doc: On each element with data-lc-hotkey, its keys as the reader's platform names
+    them; a sequence gets none, since ARIA can't say one
+- name: "<dialog>"
+  doc: The list, a modal dialog whose id is always lc-hotkeys, so data-lc-dialog-open="lc-hotkeys"
+    on a button of yours opens it

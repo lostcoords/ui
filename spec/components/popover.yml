@@ -1,0 +1,111 @@
+# popover: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: popover
+classes:
+- lc-popover
+slots:
+- popover
+attributes:
+- data-lc-popover
+- data-lc-popover-hover
+- data-lc-popover-target
+elements:
+- tags:
+  - div
+arguments:
+- name: block
+  doc: Renders your own trigger with the attributes it yields
+  only:
+  - trigger
+options:
+- name: label
+  doc: 'Names the trigger, and the panel unless title: does'
+  required: true
+- name: title
+  doc: A heading that names the panel
+- name: id
+  doc: The panel's id
+  required: true
+- name: align
+  doc: How the panel lines up along its trigger's edge; start and end follow the writing
+    direction
+  values:
+  - end
+  - start
+  - center
+- name: panel_attributes
+  doc: 'Attributes for the panel, such as its width. class: and the rest land on the
+    outer element: the host around the trigger and the panel, or the panel itself
+    with trigger: false'
+  default: {}
+- name: side
+  doc: The edge of its trigger it opens from; a panel that doesn't fit flips
+  values:
+  - bottom
+  - top
+- name: trigger
+  doc: button (the label), icon (an icon button named by the label), rendered HTML
+    for the icon button's content, or false for the panel alone, inside an element
+    of yours marked data-lc-popover that also holds its triggers (lc_popover_trigger_attributes);
+    the kit runs the panel from that mark
+  values:
+  - button
+  - icon
+  - false
+  - type: html
+- name: trigger_variant
+  doc: The trigger's lc_button variant. Without one the button trigger is secondary
+    and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused
+    or open; with one the icon trigger takes that variant's fill
+  values:
+  - primary
+  - secondary
+  - outline
+  - ghost
+  - glass
+  - inset
+  default:
+- name: trigger_size
+  doc: The trigger's size
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: icon
+  doc: The icon trigger's Heroicon
+  default:
+    string: ellipsis-vertical
+- name: trigger_attributes
+  doc: Attributes for the default trigger
+  default: {}
+- name: hover
+  doc: 'A hint: it also opens while a mouse rests on the trigger and closes when the
+    pointer leaves the trigger and the panel. A tap, a click or a key toggles it as
+    for any popover, and a click while it is open from a hover keeps it open'
+  flag: true
+events:
+- name: lc-popover:before-open
+  doc: The popover is about to open; cancel it to keep it shut
+  detail:
+    panel: The popover panel
+    opener: The element that opened it, or null
+  cancelable: true
+- name: lc-popover:close
+  doc: The popover has closed, however it closed
+- name: lc-popover:open
+  doc: The popover has opened
+removed:
+- name: wrapper_attributes
+  instead: 'class: and the host''s other attributes go on lc_popover itself; panel_attributes:
+    takes the panel''s'
+  version: 0.24.0
+keyboard:
+- keys:
+  - Escape
+  action: Closes it and puts focus back on its trigger
+aria:
+- name: aria-haspopup
+  doc: dialog, on the trigger, with aria-expanded while it is open and aria-controls
+    naming it
+- name: role=dialog
+  doc: The panel, named by label:; it isn't modal, and focus leaving it closes it

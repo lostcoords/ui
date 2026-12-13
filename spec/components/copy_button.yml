@@ -1,0 +1,127 @@
+# copy_button: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: copy_button
+classes:
+- lc-copy
+- lc-copy--block
+- lc-copy--icon-until-lg
+- lc-copy--icon-until-md
+- lc-copy--icon-until-sm
+utilities:
+- lc-copy-icon
+slots:
+- copy
+- copy-content
+- copy-fallback
+- copy-label
+- copy-text
+attributes:
+- data-lc-copy-reset-after
+- data-lc-copy-share
+- data-lc-copy-source
+- data-lc-copy-status
+- data-lc-copy-swap
+- data-lc-copy-value
+elements:
+- tags:
+  - span
+arguments:
+- name: label
+  doc: 'Its text; "Copy" by default, "Share" with share:'
+options:
+- name: value
+  doc: The text it copies
+- name: source
+  doc: 'The id of the element whose text it copies, instead of value:'
+- name: share
+  doc: "{ title:, text:, url: } for the device's share sheet, where the browser has
+    one; elsewhere it copies value:, which is url: or text: by default"
+  allow_nil: true
+- name: copied_label
+  doc: What it says once copied
+  default:
+    t: lostcoords.ui.copy_button.copied
+- name: copied_status
+  doc: 'What a screen reader hears once copied, such as "Link copied"; copied_label:
+    by default. The button holds the width of its longest label, so a long status
+    here keeps it narrow'
+- name: error_label
+  doc: What it says when copying failed
+  default:
+    t: lostcoords.ui.copy_button.retry
+- name: reset_after
+  doc: Milliseconds before it reads as before
+  default: 2000
+- name: icon_only
+  doc: 'true for an icon button, ghost unless variant: says otherwise; the label stays
+    its name'
+  flag: true
+- name: icon_only_until
+  doc: 'Shows only the icon, as a square button, below this breakpoint, where icon_only:
+    does at every width; the label stays its name'
+  values:
+  - sm
+  - md
+  - lg
+  default:
+- name: icon
+  doc: The Heroicon it rests on; document-duplicate to copy, arrow-up-on-square to
+    share
+- name: block
+  doc: Fills the width of its row
+  flag: true
+- name: keep_label
+  doc: Shows its label in every state, the icon alone saying copied or failed and
+    the status saying it in words, so the button keeps its label's width
+  flag: true
+- name: variant
+  doc: 'As on lc_button; secondary, or ghost with icon_only:'
+  values:
+  - primary
+  - secondary
+  - outline
+  - ghost
+  - glass
+  - inset
+  default:
+- name: size
+  doc: As on lc_button
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: button_attributes
+  doc: 'Attributes for the <button> inside, such as disabled: or form:; class: and
+    the rest land on the root around it and the fallback field'
+  default: {}
+events:
+- name: lc-copy:before-share
+  doc: The share sheet is about to open; cancel it to copy instead
+  detail:
+    data: The ShareData offered
+  cancelable: true
+- name: lc-copy:copied
+  doc: The text is on the clipboard
+  detail:
+    text: The text copied
+- name: lc-copy:error
+  doc: Neither sharing nor copying worked
+  detail:
+    error: The error thrown
+- name: lc-copy:shared
+  doc: The share sheet was used
+  detail:
+    data: The ShareData shared
+removed:
+- name: icon_only
+  value: narrow
+  instead: 'use icon_only_until: :sm'
+  version: 0.25.0
+aria:
+- name: role=status
+  doc: Reads out that the text was copied, or that copying failed
+- name: aria-busy
+  doc: On the button while it copies, or while the share sheet is open
+- name: readonly
+  doc: Where the clipboard refuses, a read-only field beside the button holds the
+    text, selected, until the next press

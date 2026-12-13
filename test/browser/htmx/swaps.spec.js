@@ -188,6 +188,15 @@ test.describe("the signals", () => {
     expect((await signals(page)).filter(({ type }) => type === "lc:leave")).toEqual([])
   })
 
+  test("the confirm dialog survives a boosted visit as the same element", async ({ page }) => {
+    await page.evaluate(() => {
+      document.getElementById("lc-confirm").kept = true
+    })
+    await page.locator("#boosted").click()
+    await expect(page.locator("#arrived")).toBeVisible()
+    expect(await page.evaluate(() => document.getElementById("lc-confirm")?.kept)).toBe(true)
+  })
+
   test("host.visit navigates through htmx", async ({ page }) => {
     await page.evaluate(() => import("lostcoords/ui").then(({ host }) => host.visit("/next.html")))
     await expect(page.locator("#arrived")).toBeVisible()

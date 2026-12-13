@@ -263,6 +263,24 @@ export type ChoiceGroupProps = Attributes & {
   legend: unknown
 }
 
+/** The options and attributes of lc_collapsible. */
+export type CollapsibleProps = Attributes & {
+  /** The summary; or a summary part renders your own */
+  title?: unknown
+  /** Starts open */
+  open?: boolean
+  /** card sits on a card's surface; plain drops it, for a collapsible inside a card or a list */
+  variant?: "card" | "plain"
+  /** marker is the browser's triangle; chevron a chevron that turns, at the row's end with a title; none, for a summary that shows its state itself */
+  indicator?: "marker" | "chevron" | "none"
+  /** Which end of the summary the chevron sits at: end, turning down to up, or start, before the title, pointing along the line and turning down as it opens */
+  indicator_position?: "end" | "start"
+  /** Attributes for the <summary>, such as a class that lays it out */
+  summary_attributes?: Attributes
+  /** Names an accordion: of the collapsibles that share a group, one is open at a time (the <details name>) */
+  group?: unknown
+}
+
 /** The options and attributes of lc_columns. */
 export type ColumnsProps = Attributes & {
   /** 2 from lg, or 3 from xl (2 from md) */
@@ -325,12 +343,52 @@ export type ComboboxResultsProps = Attributes & {
   id?: unknown
 }
 
+/** The options and attributes of lc_confirm_dialog. */
+export type ConfirmDialogProps = Attributes & {
+}
+
 /** The options and attributes of lc_container. */
 export type ContainerProps = Attributes & {
   /** page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures */
   size?: "page" | "reading" | "form"
   /** The element */
   as?: unknown
+}
+
+/** The options and attributes of lc_copy_button. */
+export type CopyButtonProps = Attributes & {
+  /** Its text; "Copy" by default, "Share" with share: */
+  label?: Child
+  /** The text it copies */
+  value?: unknown
+  /** The id of the element whose text it copies, instead of value: */
+  source?: unknown
+  /** { title:, text:, url: } for the device's share sheet, where the browser has one; elsewhere it copies value:, which is url: or text: by default */
+  share?: unknown
+  /** What it says once copied */
+  copied_label?: unknown
+  /** What a screen reader hears once copied, such as "Link copied"; copied_label: by default. The button holds the width of its longest label, so a long status here keeps it narrow */
+  copied_status?: unknown
+  /** What it says when copying failed */
+  error_label?: unknown
+  /** Milliseconds before it reads as before */
+  reset_after?: number
+  /** true for an icon button, ghost unless variant: says otherwise; the label stays its name */
+  icon_only?: boolean
+  /** Shows only the icon, as a square button, below this breakpoint, where icon_only: does at every width; the label stays its name */
+  icon_only_until?: "sm" | "md" | "lg" | null
+  /** The Heroicon it rests on; document-duplicate to copy, arrow-up-on-square to share */
+  icon?: unknown
+  /** Fills the width of its row */
+  block?: boolean
+  /** Shows its label in every state, the icon alone saying copied or failed and the status saying it in words, so the button keeps its label's width */
+  keep_label?: boolean
+  /** As on lc_button; secondary, or ghost with icon_only: */
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "glass" | "inset" | null
+  /** As on lc_button */
+  size?: "sm" | "md" | "lg"
+  /** Attributes for the <button> inside, such as disabled: or form:; class: and the rest land on the root around it and the fallback field */
+  button_attributes?: Attributes
 }
 
 /** The options and attributes of lc_description_list. */
@@ -631,6 +689,12 @@ export type HeadingProps = Attributes & {
   as?: unknown
 }
 
+/** The options and attributes of lc_hotkeys_dialog. */
+export type HotkeysDialogProps = Attributes & {
+  /** Its heading */
+  title?: unknown
+}
+
 /** The options and attributes of lc_icon. */
 export type IconProps = Attributes & {
   /** The Heroicon's name, such as "check" */
@@ -903,6 +967,108 @@ export type ListSectionProps = Attributes & {
   level?: 2 | 1 | 3 | 4 | 5 | 6
 }
 
+/** The options and attributes of lc_menu. */
+export type MenuProps = Attributes & {
+  /** Names the menu, and is the button trigger's text */
+  label?: unknown
+  /** The panel's id */
+  id: unknown
+  /** How the panel lines up along its trigger's edge; start and end follow the writing direction */
+  align?: "end" | "start" | "center"
+  /** Attributes for the panel, such as its width. class: and the rest land on the outer element: the host around the trigger and the panel, or the panel itself with trigger: false */
+  panel_attributes?: Attributes
+  /** The edge of its trigger it opens from; a panel that doesn't fit flips */
+  side?: "bottom" | "top"
+  /** button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the panel alone, inside an element of yours marked data-lc-menu that also holds its triggers (lc_menu_trigger_attributes); the kit runs the panel from that mark */
+  trigger?: "button" | "icon" | false | Child
+  /** The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill */
+  trigger_variant?: "primary" | "secondary" | "outline" | "ghost" | "glass" | "inset" | null
+  /** The trigger's size */
+  trigger_size?: "sm" | "md" | "lg"
+  /** The icon trigger's Heroicon */
+  icon?: unknown
+  /** Attributes for the default trigger */
+  trigger_attributes?: Attributes
+}
+
+/** The options and attributes of lc_menu_group. */
+export type MenuGroupProps = Attributes & {
+  /** The heading over its options */
+  label: Child
+  /** The group's id, which its label's id starts from */
+  id: unknown
+}
+
+/** The options and attributes of lc_menu_option. */
+export type MenuOptionProps = Attributes & {
+  /** Its text; or pass a block */
+  label?: Child
+  /** Makes it a link, or with method: a form's button */
+  href?: unknown
+  /** destructive for an action that deletes or leaves */
+  tone?: "default" | "destructive"
+  /** Marks a link to the page the reader is on (aria-current="page"), in the primary colour */
+  current?: boolean
+  /** A leading Heroicon */
+  icon?: unknown
+  /** Other leading content, such as an avatar, hidden from assistive technology so the label stays the name */
+  leading?: unknown
+  /** A second line */
+  hint?: unknown
+  /** The key your page binds to the same action, shown at the item's end as lc_kbd shows it, such as "s" or "mod+shift+d", and said through aria-keyshortcuts; the kit doesn't press it */
+  shortcut?: unknown
+  /** Submits with this HTTP method, as button_to does */
+  method?: unknown
+  /** button_to's params */
+  params?: Attributes
+  /** Attributes for button_to's form */
+  form_attributes?: Attributes
+}
+
+/** The options and attributes of lc_menu_radio. */
+export type MenuRadioProps = Attributes & {
+  /** Its text; or pass a block */
+  label?: Child
+  /** Whether it is chosen */
+  checked: true | false
+  /** Sent with lc-menu:choose */
+  value?: unknown
+  /** Makes it a link, or with method: a form's button */
+  href?: unknown
+  /** destructive for an action that deletes or leaves */
+  tone?: "default" | "destructive"
+  /** A leading Heroicon */
+  icon?: unknown
+  /** Other leading content, such as an avatar, hidden from assistive technology so the label stays the name */
+  leading?: unknown
+  /** A second line */
+  hint?: unknown
+  /** Submits with this HTTP method, as button_to does */
+  method?: unknown
+  /** button_to's params */
+  params?: Attributes
+  /** Attributes for button_to's form */
+  form_attributes?: Attributes
+}
+
+/** The options and attributes of lc_menu_checkbox. */
+export type MenuCheckboxProps = Attributes & {
+  /** Its text; or pass a block */
+  label?: Child
+  /** Whether it is chosen */
+  checked: true | false
+  /** destructive for an action that deletes or leaves */
+  tone?: "default" | "destructive"
+  /** switch draws a switch where the check would be, for a setting that turns on and off */
+  variant?: "check" | "switch"
+  /** A leading Heroicon */
+  icon?: unknown
+  /** Other leading content, such as an avatar, hidden from assistive technology so the label stays the name */
+  leading?: unknown
+  /** A second line */
+  hint?: unknown
+}
+
 /** The options and attributes of lc_meter. */
 export type MeterProps = Attributes & {
   /** Names the gauge, above it, and to a screen reader */
@@ -929,6 +1095,12 @@ export type MeterProps = Attributes & {
   label_attributes?: Attributes
   /** Attributes of the <meter> */
   bar_attributes?: Attributes
+}
+
+/** The options and attributes of lc_modal_frame. */
+export type ModalFrameProps = Attributes & {
+  /** The frame's id, which links name in data-turbo-frame */
+  id?: unknown
 }
 
 /** The options and attributes of lc_nav_list. */
@@ -993,6 +1165,18 @@ export type PaginationProps = Attributes & {
   label?: unknown
 }
 
+/** The options and attributes of lc_menu_trigger_attributes. */
+export type MenuTriggerAttributesProps = Attributes & {
+  /** The id of the panel it opens, an lc_menu or lc_popover rendered with trigger: false */
+  id: string
+}
+
+/** The options and attributes of lc_popover_trigger_attributes. */
+export type PopoverTriggerAttributesProps = Attributes & {
+  /** The id of the panel it opens, an lc_menu or lc_popover rendered with trigger: false */
+  id: string
+}
+
 /** The options and attributes of lc_picker_panel. */
 export type PickerPanelProps = Attributes & {
   /** The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by */
@@ -1001,6 +1185,38 @@ export type PickerPanelProps = Attributes & {
   label: unknown
   /** Its width from sm up */
   size?: "md" | "lg"
+}
+
+/** The options and attributes of lc_popover. */
+export type PopoverProps = Attributes & {
+  /** Names the trigger, and the panel unless title: does */
+  label: unknown
+  /** A heading that names the panel */
+  title?: unknown
+  /** The panel's id */
+  id: unknown
+  /** How the panel lines up along its trigger's edge; start and end follow the writing direction */
+  align?: "end" | "start" | "center"
+  /** Attributes for the panel, such as its width. class: and the rest land on the outer element: the host around the trigger and the panel, or the panel itself with trigger: false */
+  panel_attributes?: Attributes
+  /** The edge of its trigger it opens from; a panel that doesn't fit flips */
+  side?: "bottom" | "top"
+  /** button (the label), icon (an icon button named by the label), rendered HTML for the icon button's content, or false for the panel alone, inside an element of yours marked data-lc-popover that also holds its triggers (lc_popover_trigger_attributes); the kit runs the panel from that mark */
+  trigger?: "button" | "icon" | false | Child
+  /** The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill */
+  trigger_variant?: "primary" | "secondary" | "outline" | "ghost" | "glass" | "inset" | null
+  /** The trigger's size */
+  trigger_size?: "sm" | "md" | "lg"
+  /** The icon trigger's Heroicon */
+  icon?: unknown
+  /** Attributes for the default trigger */
+  trigger_attributes?: Attributes
+  /** A hint: it also opens while a mouse rests on the trigger and closes when the pointer leaves the trigger and the panel. A tap, a click or a key toggles it as for any popover, and a click while it is open from a hover keeps it open */
+  hover?: boolean
+}
+
+/** The options and attributes of trigger. */
+export type PopoverTriggerPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_progress. */
@@ -1465,6 +1681,44 @@ export type TextareaProps = Attributes & {
   char_count?: boolean
 }
 
+/** The options and attributes of lc_theme_script. */
+export type ThemeScriptProps = Attributes & {
+  /** The localStorage key that keeps the choice */
+  storage_key?: unknown
+  /** The choice your server saved, which wins over the browser's: system, light or dark */
+  choice?: "system" | "light" | "dark" | null
+  /** The choice of a person who has made none: system follows the device; light or dark never does until they choose system */
+  default?: "system" | "light" | "dark"
+  /** This page's theme whatever the choice, light or dark, through Turbo visits too (a light-only public page); nil follows the choice */
+  force?: "light" | "dark" | null
+  /** Dark Reader's dark mode (data-darkreader-scheme="dark" on <html>) turns the kit's dark theme on */
+  dark_reader?: boolean
+  /** true takes the request's Content Security Policy nonce; a string is the nonce; false renders none */
+  nonce?: unknown
+}
+
+/** The options and attributes of lc_theme_switcher. */
+export type ThemeSwitcherProps = Attributes & {
+  /** Names the group; toggle and switch are named Dark theme by default */
+  label?: unknown
+  /** The choice your server knows; without one the browser checks the stored choice */
+  value?: "system" | "light" | "dark" | null
+  /** Its radios' name, for a form of yours; numbered by default, so two switchers on a page stay two groups; the menu's id starts with it */
+  name?: unknown
+  /** Where a pick is also saved: the choice goes to it as a PATCH of theme=<choice>, with the CSRF token when the page has one, for an app that keeps the theme in a cookie or its server prefs because its anonymous HTML is cached; a failure shows the request toast */
+  persist_url?: unknown
+  /** segmented shows the three choices; menu is one icon button, the choice's icon, that opens them as a menu; toggle is one icon button, pressed while the page is dark, that flips light and dark; switch is a menu item (in an lc_menu) that does the same */
+  variant?: "segmented" | "menu" | "toggle" | "switch"
+  /** Shows each choice as its icon, its label kept for assistive technology */
+  icon_only?: boolean
+}
+
+/** The options and attributes of lc_theme_color_meta_tag. */
+export type ThemeColorMetaTagProps = Attributes & {
+  /** The colour the browser's bars take before the script reads the page's background */
+  content?: unknown
+}
+
 /** The options and attributes of lc_toast. */
 export type ToastProps = Attributes & {
   /** What it says; or pass a block */
@@ -1613,6 +1867,18 @@ export type ToggleGroupItemProps = Attributes & {
   icon_only?: boolean
   /** In a named group: attributes for the radio */
   input_attributes?: Attributes
+}
+
+/** The options and attributes of lc_tooltip. */
+export type TooltipProps = Attributes & {
+  /** The hint */
+  text: Child
+  /** Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name */
+  describes?: boolean
+  /** The tooltip's id; a random one by default, unique across Turbo renders */
+  id?: unknown
+  /** Which side of the trigger it shows on */
+  side?: "top" | "bottom"
 }
 
 /** The options and attributes of lc_view_transition_meta_tag. */

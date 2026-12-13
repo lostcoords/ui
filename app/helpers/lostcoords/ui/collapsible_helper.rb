@@ -1,20 +1,6 @@
 module Lostcoords::Ui
   module Collapsible
     extend Component
-    component classes: %w[lc-collapsible lc-collapsible--chevron lc-collapsible--none lc-collapsible--start],
-      slots: %w[collapsible collapsible-content collapsible-indicator collapsible-summary collapsible-title]
-    element :details
-    option :title, "The summary; or a summary part renders your own"
-    flag :open, "Starts open"
-    option :variant, "card sits on a card's surface; plain drops it, for a collapsible inside a card or a list", %i[card plain]
-    option :indicator, "marker is the browser's triangle; chevron a chevron that turns, at the row's end with a title; none, for a summary that shows its state itself", %i[marker chevron none]
-    option :indicator_position, "Which end of the summary the chevron sits at: end, turning down to up, or start, before the title, pointing along the line and turning down as it opens", %i[end start]
-    option :summary_attributes, "Attributes for the <summary>, such as a class that lays it out", default: {}
-    option :group, "Names an accordion: of the collapsibles that share a group, one is open at a time (the <details name>)"
-    removed :card, "use variant: :plain for card: false; variant: :card is the default", "0.24.0"
-    pattern "disclosure"
-    aria "<details>", "A native <details> and <summary>: the browser says whether it is open, and Enter or Space on the summary opens and closes it"
-    aria "name", "With group:, the collapsibles share a <details name> and are an accordion: opening one closes the other"
   end
 
   module CollapsibleHelper

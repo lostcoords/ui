@@ -168,6 +168,7 @@ module Lostcoords::Ui
       toast = Nokogiri::HTML.fragment(template.inner_html).at_css("[data-slot=toast]")
       assert_match(/\Alc-toast-\w{8}\z/, toast["id"])
       assert_equal "true", toast["data-turbo-permanent"]
+      assert_equal "true", toast["hx-preserve"]
 
       assert_equal "mine", Nokogiri::HTML.fragment(Nokogiri::HTML.fragment(view.lc_toast("Saved", after_refresh: true, id: "mine")).at_css("template").inner_html).at_css("[data-slot=toast]")["id"]
       assert_nil fragment(view.lc_toast("Saved")).at_css("template, [data-turbo-permanent]")

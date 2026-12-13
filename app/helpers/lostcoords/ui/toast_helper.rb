@@ -54,7 +54,7 @@ module Lostcoords::Ui
       action = undo_button ? tag.span(undo_button, data: { slot: "toast-action" }) : parts.rendered_action
       # A held toast is permanent under an id, which is how a morph that does not render it leaves it showing.
       defaults = { class: [ lc_class("lc-toast", tone), lc_glass_classes(nil) ], data: data }
-      defaults = { **defaults, id: "lc-toast-#{SecureRandom.alphanumeric(8)}", data: { **data, turbo_permanent: true } } if after_refresh
+      defaults = { **defaults, id: "lc-toast-#{SecureRandom.alphanumeric(8)}", "hx-preserve": true, data: { **data, turbo_permanent: true } } if after_refresh
       toast = tag.div(**lc_attributes(defaults, attributes)) do
         safe_join([ lc_alert_icon(tone), tag.span(message, data: { slot: "toast-message" }), action, close ].compact)
       end

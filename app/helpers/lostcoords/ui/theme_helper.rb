@@ -3,37 +3,11 @@ require_relative "toggle_group_helper"
 module Lostcoords::Ui
   module Theme
     extend Component
-    component helpers: %i[lc_theme_script lc_theme_switcher lc_theme_color_meta_tag], classes: %w[lc-theme-icon], variants: %w[lc-dark-tokens],
-      attributes: %w[data-lc-theme-asset data-lc-theme-choice data-lc-theme-color data-lc-theme-color-source data-lc-theme-dark-reader data-lc-theme-default data-lc-theme-icon data-lc-theme-key data-lc-theme-media data-lc-theme-persist-url data-lc-theme-switcher]
-    event "lc-theme:change", "The theme changed", detail: { choice: "light, dark or system", theme: "light or dark, as shown" }
-    element :script, only: :lc_theme_script
-    element :div, :button, via: %i[lc_toggle_group lc_menu lc_menu_checkbox lc_icon_button], only: :lc_theme_switcher
-    element :meta, only: :lc_theme_color_meta_tag
     # What a person can choose, in the switcher's order, and the icon each shows.
     CHOICES = { "system" => "computer-desktop", "light" => "sun", "dark" => "moon" }.freeze
     STORAGE_KEY = "lostcoords_ui:theme"
     # The page's own theme, which a visit brings with its <head> (lc_theme_script force:).
     FORCED = "lc-theme".freeze
-    option :storage_key, "The localStorage key that keeps the choice", default: STORAGE_KEY, only: :lc_theme_script
-    option :choice, "The choice your server saved, which wins over the browser's: system, light or dark", CHOICES.keys.map(&:to_sym), default: nil, only: :lc_theme_script
-    option :default, "The choice of a person who has made none: system follows the device; light or dark never does until they choose system", CHOICES.keys.map(&:to_sym), default: :system, only: :lc_theme_script
-    option :force, "This page's theme whatever the choice, light or dark, through Turbo visits too (a light-only public page); nil follows the choice", %i[light dark], default: nil, only: :lc_theme_script
-    flag :dark_reader, "Dark Reader's dark mode (data-darkreader-scheme=\"dark\" on <html>) turns the kit's dark theme on", only: :lc_theme_script
-    option :nonce, "true takes the request's Content Security Policy nonce; a string is the nonce; false renders none", default: true, only: :lc_theme_script
-    option :label, "Names the group; toggle and switch are named Dark theme by default", default: nil, only: :lc_theme_switcher
-    option :value, "The choice your server knows; without one the browser checks the stored choice", CHOICES.keys.map(&:to_sym), default: nil, only: :lc_theme_switcher
-    option :name, "Its radios' name, for a form of yours; numbered by default, so two switchers on a page stay two groups; the menu's id starts with it", only: :lc_theme_switcher
-    option :persist_url, "Where a pick is also saved: the choice goes to it as a PATCH of theme=<choice>, with the CSRF token when the page has one, for an app that keeps the theme in a cookie or its server prefs because its anonymous HTML is cached; a failure shows the request toast", default: nil, only: :lc_theme_switcher
-    option :variant, "segmented shows the three choices; menu is one icon button, the choice's icon, that opens them as a menu; toggle is one icon button, pressed while the page is dark, that flips light and dark; switch is a menu item (in an lc_menu) that does the same", %i[segmented menu toggle switch], default: :segmented, only: :lc_theme_switcher
-    flag :icon_only, "Shows each choice as its icon, its label kept for assistive technology", only: :lc_theme_switcher
-    option :content, "The colour the browser's bars take before the script reads the page's background", default: "#ffffff", only: :lc_theme_color_meta_tag
-    pattern "radio", "Radio group"
-    key %w[ArrowLeft ArrowRight], "In the segmented switcher, chooses the previous or next theme"
-    key "Enter", "In variant: :menu, on the trigger, opens the themes as a menu; on a theme, chooses it. On variant: :toggle or :switch, flips light and dark"
-    aria "role=radiogroup", "The segmented switcher of native radios, named by label:"
-    aria "role=menuitemradio", "With variant: :menu, each theme, aria-checked on the one chosen"
-    aria "aria-pressed", "With variant: :toggle, true while the page is dark"
-    aria "role=menuitemcheckbox", "With variant: :switch, aria-checked while the page is dark"
   end
 
   module ThemeHelper

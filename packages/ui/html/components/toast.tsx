@@ -110,7 +110,11 @@ export function lcToast(
     class: [lcClass("lc-toast", tone), "lc-glass"],
     data,
     ...(afterRefresh
-      ? { id: `lc-toast-${randomId()}`, data: { ...data, turbo_permanent: true } }
+      ? {
+          id: `lc-toast-${randomId()}`,
+          "hx-preserve": true,
+          data: { ...data, turbo_permanent: true },
+        }
       : {}),
   }
   const toast = (

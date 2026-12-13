@@ -1,0 +1,29 @@
+# confirm_dialog: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: confirm_dialog
+slots:
+- confirm-dialog
+- confirm-dialog-accept
+- confirm-dialog-actions
+- confirm-dialog-cancel
+- confirm-dialog-content
+- confirm-dialog-description
+- confirm-dialog-dismiss
+- confirm-dialog-header
+- confirm-dialog-message
+- confirm-dialog-phrase
+- confirm-dialog-phrase-label
+ids:
+- lc-confirm
+elements:
+- tags:
+  - dialog
+pattern:
+  slug: alertdialog
+  title: Alert dialog
+keyboard:
+- keys:
+  - Escape
+  action: Cancels
+aria:
+- name: role=alertdialog
+  doc: The dialog, named by its title and described by its message

@@ -1,0 +1,163 @@
+# theme: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: theme
+helpers:
+- lc_theme_script
+- lc_theme_switcher
+- lc_theme_color_meta_tag
+classes:
+- lc-theme-icon
+variants:
+- lc-dark-tokens
+attributes:
+- data-lc-theme-asset
+- data-lc-theme-choice
+- data-lc-theme-color
+- data-lc-theme-color-source
+- data-lc-theme-dark-reader
+- data-lc-theme-default
+- data-lc-theme-icon
+- data-lc-theme-key
+- data-lc-theme-media
+- data-lc-theme-persist-url
+- data-lc-theme-switcher
+elements:
+- tags:
+  - script
+  only:
+  - lc_theme_script
+- tags:
+  - div
+  - button
+  via:
+  - lc_toggle_group
+  - lc_menu
+  - lc_menu_checkbox
+  - lc_icon_button
+  only:
+  - lc_theme_switcher
+- tags:
+  - meta
+  only:
+  - lc_theme_color_meta_tag
+options:
+- name: storage_key
+  doc: The localStorage key that keeps the choice
+  default:
+    string: lostcoords_ui:theme
+  only:
+  - lc_theme_script
+- name: choice
+  doc: 'The choice your server saved, which wins over the browser''s: system, light
+    or dark'
+  values:
+  - system
+  - light
+  - dark
+  default:
+  only:
+  - lc_theme_script
+- name: default
+  doc: 'The choice of a person who has made none: system follows the device; light
+    or dark never does until they choose system'
+  values:
+  - system
+  - light
+  - dark
+  only:
+  - lc_theme_script
+- name: force
+  doc: This page's theme whatever the choice, light or dark, through Turbo visits
+    too (a light-only public page); nil follows the choice
+  values:
+  - light
+  - dark
+  default:
+  only:
+  - lc_theme_script
+- name: dark_reader
+  doc: Dark Reader's dark mode (data-darkreader-scheme="dark" on <html>) turns the
+    kit's dark theme on
+  flag: true
+  only:
+  - lc_theme_script
+- name: nonce
+  doc: true takes the request's Content Security Policy nonce; a string is the nonce;
+    false renders none
+  default: true
+  only:
+  - lc_theme_script
+- name: label
+  doc: Names the group; toggle and switch are named Dark theme by default
+  only:
+  - lc_theme_switcher
+- name: value
+  doc: The choice your server knows; without one the browser checks the stored choice
+  values:
+  - system
+  - light
+  - dark
+  default:
+  only:
+  - lc_theme_switcher
+- name: name
+  doc: Its radios' name, for a form of yours; numbered by default, so two switchers
+    on a page stay two groups; the menu's id starts with it
+  only:
+  - lc_theme_switcher
+- name: persist_url
+  doc: 'Where a pick is also saved: the choice goes to it as a PATCH of theme=<choice>,
+    with the CSRF token when the page has one, for an app that keeps the theme in
+    a cookie or its server prefs because its anonymous HTML is cached; a failure shows
+    the request toast'
+  only:
+  - lc_theme_switcher
+- name: variant
+  doc: segmented shows the three choices; menu is one icon button, the choice's icon,
+    that opens them as a menu; toggle is one icon button, pressed while the page is
+    dark, that flips light and dark; switch is a menu item (in an lc_menu) that does
+    the same
+  values:
+  - segmented
+  - menu
+  - toggle
+  - switch
+  only:
+  - lc_theme_switcher
+- name: icon_only
+  doc: Shows each choice as its icon, its label kept for assistive technology
+  flag: true
+  only:
+  - lc_theme_switcher
+- name: content
+  doc: The colour the browser's bars take before the script reads the page's background
+  default:
+    string: "#ffffff"
+  only:
+  - lc_theme_color_meta_tag
+events:
+- name: lc-theme:change
+  doc: The theme changed
+  detail:
+    choice: light, dark or system
+    theme: light or dark, as shown
+pattern:
+  slug: radio
+  title: Radio group
+keyboard:
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  action: In the segmented switcher, chooses the previous or next theme
+- keys:
+  - Enter
+  action: 'In variant: :menu, on the trigger, opens the themes as a menu; on a theme,
+    chooses it. On variant: :toggle or :switch, flips light and dark'
+aria:
+- name: role=radiogroup
+  doc: 'The segmented switcher of native radios, named by label:'
+- name: role=menuitemradio
+  doc: 'With variant: :menu, each theme, aria-checked on the one chosen'
+- name: aria-pressed
+  doc: 'With variant: :toggle, true while the page is dark'
+- name: role=menuitemcheckbox
+  doc: 'With variant: :switch, aria-checked while the page is dark'

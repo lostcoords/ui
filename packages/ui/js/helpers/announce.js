@@ -16,6 +16,7 @@ export function liveNode(politeness) {
     node.setAttribute("aria-live", politeness)
     node.setAttribute("aria-atomic", "true")
     node.setAttribute("data-turbo-permanent", "")
+    node.setAttribute("hx-preserve", "")
   }
   // A modal dialog makes the rest of the page inert, live regions included, and so does one still
   // open for its exit (Safari, Firefox) until it closes.

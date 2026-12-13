@@ -1975,6 +1975,29 @@ export const kit = {
       "controllers": [],
       "looks": []
     },
+    "collapsible": {
+      "helpers": [
+        "lc_collapsible"
+      ],
+      "classes": [
+        "lc-collapsible",
+        "lc-collapsible--chevron",
+        "lc-collapsible--none",
+        "lc-collapsible--start"
+      ],
+      "slots": [
+        "collapsible",
+        "collapsible-content",
+        "collapsible-indicator",
+        "collapsible-summary",
+        "collapsible-title"
+      ],
+      "controllers": [],
+      "looks": [
+        "display",
+        "size"
+      ]
+    },
     "columns": {
       "helpers": [
         "lc_columns"
@@ -2066,6 +2089,27 @@ export const kit = {
       "controllers": [],
       "looks": []
     },
+    "confirm_dialog": {
+      "helpers": [
+        "lc_confirm_dialog"
+      ],
+      "classes": [],
+      "slots": [
+        "confirm-dialog",
+        "confirm-dialog-accept",
+        "confirm-dialog-actions",
+        "confirm-dialog-cancel",
+        "confirm-dialog-content",
+        "confirm-dialog-description",
+        "confirm-dialog-dismiss",
+        "confirm-dialog-header",
+        "confirm-dialog-message",
+        "confirm-dialog-phrase",
+        "confirm-dialog-phrase-label"
+      ],
+      "controllers": [],
+      "looks": []
+    },
     "container": {
       "helpers": [
         "lc_container"
@@ -2079,6 +2123,29 @@ export const kit = {
       "controllers": [],
       "looks": [
         "padding"
+      ]
+    },
+    "copy_button": {
+      "helpers": [
+        "lc_copy_button"
+      ],
+      "classes": [
+        "lc-copy",
+        "lc-copy--block",
+        "lc-copy--icon-until-lg",
+        "lc-copy--icon-until-md",
+        "lc-copy--icon-until-sm"
+      ],
+      "slots": [
+        "copy",
+        "copy-content",
+        "copy-fallback",
+        "copy-label",
+        "copy-text"
+      ],
+      "controllers": [],
+      "looks": [
+        "display"
       ]
     },
     "description_list": {
@@ -2398,6 +2465,26 @@ export const kit = {
         "text"
       ]
     },
+    "hotkeys_dialog": {
+      "helpers": [
+        "lc_hotkeys_dialog"
+      ],
+      "classes": [],
+      "slots": [
+        "hotkeys-dialog-combo",
+        "hotkeys-dialog-group",
+        "hotkeys-dialog-group-title",
+        "hotkeys-dialog-groups",
+        "hotkeys-dialog-key",
+        "hotkeys-dialog-keys",
+        "hotkeys-dialog-list",
+        "hotkeys-dialog-name",
+        "hotkeys-dialog-or",
+        "hotkeys-dialog-row"
+      ],
+      "controllers": [],
+      "looks": []
+    },
     "icon": {
       "helpers": [
         "lc_icon"
@@ -2716,6 +2803,64 @@ export const kit = {
         "display"
       ]
     },
+    "menu": {
+      "helpers": [
+        "lc_menu"
+      ],
+      "classes": [
+        "lc-menu"
+      ],
+      "slots": [
+        "menu"
+      ],
+      "controllers": [],
+      "looks": [
+        "display",
+        "padding"
+      ]
+    },
+    "menu_group": {
+      "helpers": [
+        "lc_menu_group"
+      ],
+      "classes": [],
+      "slots": [
+        "menu-group",
+        "menu-group-label"
+      ],
+      "controllers": [],
+      "looks": []
+    },
+    "menu_item": {
+      "helpers": [
+        "lc_menu_option",
+        "lc_menu_radio",
+        "lc_menu_checkbox"
+      ],
+      "classes": [
+        "lc-menu-item",
+        "lc-menu-item--destructive",
+        "lc-menu-item--switch"
+      ],
+      "slots": [
+        "menu-item",
+        "menu-item-check",
+        "menu-item-hint",
+        "menu-item-label",
+        "menu-item-leading",
+        "menu-item-shortcut"
+      ],
+      "controllers": [],
+      "looks": [
+        "border",
+        "colour",
+        "display",
+        "padding",
+        "radius",
+        "size",
+        "text"
+      ]
+    },
     "meter": {
       "helpers": [
         "lc_meter"
@@ -2737,6 +2882,15 @@ export const kit = {
       "looks": [
         "display"
       ]
+    },
+    "modal_frame": {
+      "helpers": [
+        "lc_modal_frame"
+      ],
+      "classes": [],
+      "slots": [],
+      "controllers": [],
+      "looks": []
     },
     "nav_list": {
       "helpers": [
@@ -2810,6 +2964,28 @@ export const kit = {
       "controllers": [],
       "looks": []
     },
+    "panel": {
+      "helpers": [],
+      "classes": [
+        "lc-panel",
+        "lc-panel-host"
+      ],
+      "slots": [],
+      "controllers": [],
+      "looks": [
+        "display"
+      ]
+    },
+    "panel_trigger": {
+      "helpers": [
+        "lc_menu_trigger_attributes",
+        "lc_popover_trigger_attributes"
+      ],
+      "classes": [],
+      "slots": [],
+      "controllers": [],
+      "looks": []
+    },
     "picker_panel": {
       "helpers": [
         "lc_picker_panel"
@@ -2841,6 +3017,22 @@ export const kit = {
         "radius",
         "size",
         "text"
+      ]
+    },
+    "popover": {
+      "helpers": [
+        "lc_popover"
+      ],
+      "classes": [
+        "lc-popover"
+      ],
+      "slots": [
+        "popover"
+      ],
+      "controllers": [],
+      "looks": [
+        "display",
+        "padding"
       ]
     },
     "progress": {
@@ -3488,6 +3680,21 @@ export const kit = {
         "text"
       ]
     },
+    "theme": {
+      "helpers": [
+        "lc_theme_script",
+        "lc_theme_switcher",
+        "lc_theme_color_meta_tag"
+      ],
+      "classes": [
+        "lc-theme-icon"
+      ],
+      "slots": [],
+      "controllers": [],
+      "looks": [
+        "display"
+      ]
+    },
     "toast": {
       "helpers": [
         "lc_toast"
@@ -3620,6 +3827,22 @@ export const kit = {
       ],
       "controllers": [],
       "looks": []
+    },
+    "tooltip": {
+      "helpers": [
+        "lc_tooltip"
+      ],
+      "classes": [
+        "lc-tooltip"
+      ],
+      "slots": [
+        "tooltip",
+        "tooltip-content"
+      ],
+      "controllers": [],
+      "looks": [
+        "display"
+      ]
     },
     "view_transition": {
       "helpers": [

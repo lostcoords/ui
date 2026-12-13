@@ -1,0 +1,18 @@
+# panel: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: panel
+helpers: []
+classes:
+- lc-panel
+- lc-panel-host
+variables:
+- "--lc-panel-distance"
+- "--lc-panel-duration"
+- "--lc-panel-ease"
+- "--lc-panel-exit-duration"
+- "--lc-panel-scale"
+events:
+- name: lc:before-open
+  doc: Some panel is about to open, so others can close
+  detail:
+    source: The panel opening
+  bubbles: false

@@ -1,0 +1,40 @@
+# tooltip: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: tooltip
+classes:
+- lc-tooltip
+slots:
+- tooltip
+- tooltip-content
+elements:
+- tags:
+  - span
+arguments:
+- name: text
+  doc: The hint
+- name: block
+  doc: Renders the trigger with the attributes it yields
+options:
+- name: describes
+  doc: Points the trigger's aria-describedby at the tooltip, for text that adds to
+    the trigger's name; leave it out when it repeats the name
+  flag: true
+- name: id
+  doc: The tooltip's id; a random one by default, unique across Turbo renders
+- name: side
+  doc: Which side of the trigger it shows on
+  values:
+  - top
+  - bottom
+pattern:
+  slug: tooltip
+  title: Tooltip
+keyboard:
+- keys:
+  - Escape
+  action: Hides the tip; its trigger keeps focus
+aria:
+- name: role=tooltip
+  doc: 'The tip, with describes: true'
+- name: aria-describedby
+  doc: 'With describes: true, on the trigger, naming the tip; without it the tip is
+    aria-hidden, since it repeats the trigger''s name'

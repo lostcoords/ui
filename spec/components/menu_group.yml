@@ -1,0 +1,15 @@
+# menu_group: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: menu_group
+slots:
+- menu-group
+- menu-group-label
+elements:
+- tags:
+  - div
+arguments:
+- name: label
+  doc: The heading over its options
+options:
+- name: id
+  doc: The group's id, which its label's id starts from
+  required: true
