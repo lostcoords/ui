@@ -1,0 +1,36 @@
+<label class="lc-file-drop" data-controller="lc-file-drop" data-invalid="true" data-lc-file-drop-remove-label="Remove {name}" data-lc-file-drop-wrong-type="{name} isn't a type this field takes." data-slot="file-drop">
+  <span aria-hidden="true" class="lc-icon-badge lc-icon-badge--lg lc-icon-badge--round lc-icon-badge--primary" data-slot="icon-badge">
+    <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" stroke-linecap="round" stroke-linejoin="round">
+      </path>
+    </svg>
+  </span>
+  <span class="lc-heading lc-heading--subheading" data-slot="file-drop-title">
+    Drop a file
+  </span>
+  <span class="lc-text lc-text--small lc-text--destructive" data-slot="file-drop-error" hidden="hidden" role="alert">
+  </span>
+  <ul class="lc-text lc-text--small" data-slot="file-drop-files">
+  </ul>
+  <template data-slot="file-drop-template">
+    <li data-slot="file-drop-file">
+      <span data-slot="file-drop-name">
+      </span>
+      <span class="lc-text--muted" data-slot="file-drop-size">
+      </span>
+      <button aria-label="Remove {name}" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="file-drop-remove" type="button">
+        <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+          </path>
+        </svg>
+      </button>
+    </li>
+  </template>
+  <input aria-describedby="upload_file-error" aria-invalid="true" class="lc-sr-only" data-lc-upload-label="Uploading" id="upload_file" name="upload[file]" type="file">
+</label>
+<p data-slot="field-error" id="upload_file-error">
+  <span class="lc-sr-only">
+    Error:
+  </span>
+  Choose a file
+</p>

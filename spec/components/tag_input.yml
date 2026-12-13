@@ -1,0 +1,59 @@
+# tag_input: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: tag_input
+needs: markup
+classes:
+- lc-tag-input
+- lc-tag-input-field
+slots:
+- tag-input
+- tag-input-fallback
+- tag-input-field
+- tag-input-remove
+- tag-input-status
+- tag-input-tag
+- tag-input-tags
+- tag-input-template
+- tag-input-text
+attributes:
+- data-lc-tag-input-max
+elements:
+- tags:
+  - div
+  - input
+options:
+- name: name
+  doc: 'The name every tag submits under, with [] added: "place[tags]" submits place[tags][]
+    once per tag'
+  required: true
+- name: value
+  doc: The tags it starts with
+  default: []
+- name: suggestions
+  doc: Tags offered as the person types, from a native <datalist>
+- name: max
+  doc: The most tags it takes; nil for no limit
+  values:
+  - type: integer
+  default:
+- name: input_attributes
+  doc: 'Attributes for the text field beyond its id, aria: and its own (placeholder:,
+    disabled:), which reach it as keywords, such as its data:; class: and the rest
+    place the box that holds the tags and the field'
+  default: {}
+removed:
+- name: wrapper_attributes
+  instead: 'class: and the box''s other attributes go on lc_tag_input itself; input_attributes:
+    takes the text field''s'
+  version: 0.24.0
+keyboard:
+- keys:
+  - Enter
+  action: Adds what was typed as a tag, as a comma does
+- keys:
+  - Backspace
+  action: In an empty field, removes the last tag
+aria:
+- name: "<ul>"
+  doc: The tags, each with a button named for the tag it removes
+- name: role=status
+  doc: Reads out each tag added or removed

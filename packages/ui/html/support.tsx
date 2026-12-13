@@ -82,3 +82,28 @@ export function captureContent<Builder>(
 ): Child {
   return typeof content === "function" ? content(builder) : content
 }
+
+/** Rails' sanitize_to_id: the id a form tag helper gives a field named "user[avatar]". */
+export const sanitizeToId = (name: string): string =>
+  name.replaceAll("]", "").replace(/[^-a-zA-Z0-9:.]/g, "_")
+
+/** Rails' text_field_tag with a type: an <input> named and identified by name, the attributes given winning. */
+function inputTag(type: string, name: string, attributes: Attrs): Html {
+  return <input {...flat(merge({ type, name, id: sanitizeToId(name) }, attributes))} />
+}
+
+/** Rails' file_field_tag. */
+export const fileFieldTag = (name: string, attributes: Attrs = {}): Html =>
+  inputTag("file", name, attributes)
+
+/** Rails' hidden_field_tag: an <input type="hidden"> that the browser doesn't restore on Back. */
+export const hiddenFieldTag = (name: string, value: unknown, attributes: Attrs = {}): Html =>
+  inputTag("hidden", name, { value: value == null ? null : String(value), autocomplete: "off", ...attributes })
+
+/** Rails' check_box_tag. */
+export const checkBoxTag = (
+  name: string,
+  value = "1",
+  checked = false,
+  attributes: Attrs = {},
+): Html => inputTag("checkbox", name, { value, checked: checked || null, ...attributes })

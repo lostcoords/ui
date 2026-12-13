@@ -1,0 +1,133 @@
+# form: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: form
+needs: markup
+helpers:
+- lc_form_with
+classes:
+- lc-form
+attributes:
+- data-lc-validate
+- data-lc-validate-delay
+- data-lc-validating
+- data-lc-warn-unsaved
+- data-lc-warn-unsaved-description
+- data-lc-warn-unsaved-accept
+- data-lc-warn-unsaved-discard
+- data-lc-warn-unsaved-discard-accept
+- data-lc-dirty
+- data-lc-draft
+- data-lc-validate-status
+- data-lc-autosubmit
+- data-lc-autosubmit-delay
+- data-lc-optimistic
+- data-lc-value
+- data-lc-label
+elements:
+- tags:
+  - form
+  via:
+  - form_with
+arguments:
+- name: attributes
+  doc: 'form_with''s own options, such as model: and url:'
+options:
+- name: variant
+  doc: card makes the form the card, so it needs no wrapper element
+  values:
+  - default
+  - card
+- name: padding
+  doc: 'With variant: :card, the card''s padding, as on lc_card'
+  values:
+  - md
+  - sm
+  - lg
+  - none
+- name: gap
+  doc: Makes the form a stack with this gap, as on lc_stack; inset on a card by default
+  values:
+  - tight
+  - related
+  - heading
+  - content
+  - group
+  - inset
+  - section
+  - region
+  default:
+- name: html
+  doc: The form's attributes, as form_with takes them
+  default: {}
+- name: validate
+  doc: Validates on the server as a person leaves a field they changed (true) or as
+    they type (:input), and updates only that field; the action renders the form again
+    when lc_validating?
+  values:
+  - false
+  - true
+  - input
+- name: warn_unsaved
+  doc: Asks before a person leaves the page with changes the form hasn't saved, or
+    closes the dialog the form is in; a string is the question
+  values:
+  - false
+  - true
+  - type: string
+- name: draft
+  doc: Keeps what a person types in the tab's session storage and puts it back after
+    Back or a reload, until the form saves; never a password or a file
+  flag: true
+- name: auto_submit
+  doc: 'Submits it through Turbo as a field changes: true, or the milliseconds to
+    wait after the last key (300 by default). A change waits for the request in flight.
+    :change sends a text field only once it has changed (it lost focus, or Enter),
+    never while typing; :connect sends the form once as it arrives, not when Back
+    brings it back'
+  values:
+  - false
+  - true
+  - type: integer
+  - change
+  - connect
+- name: optimistic
+  doc: Attributes to set as it submits and put back if it fails, { selector => { attribute
+    => value } }; :scope is the form, nil removes. A second submit waits
+events:
+- name: lc-validate:start
+  doc: A live validation is about to be sent; cancel it to skip the request
+  detail:
+    names: The fields checked
+  cancelable: true
+- name: lc-validate:end
+  doc: A live validation has been answered
+  detail:
+    names: The fields checked
+    success: Whether the form was updated from the answer
+    response: The Response, or null
+    error: The error thrown, or null
+- name: lc-unsaved:change
+  doc: The form became dirty or clean
+  detail:
+    dirty: Whether it has unsaved changes
+- name: lc-draft:restore
+  doc: A saved draft was put back
+  detail:
+    names: The fields restored
+- name: lc-optimistic:reverted
+  doc: An optimistic change was undone after a failure; cancel it to show no toast
+  detail:
+    status: The HTTP status, or null
+    error: The error thrown, or null
+  cancelable: true
+removed:
+- name: card
+  instead: 'use variant: :card'
+  version: 0.24.0
+aria:
+- name: aria-invalid
+  doc: With validate:, on a field once it fails, with aria-describedby naming its
+    message
+- name: role=status
+  doc: With validate:, reads out each message a check adds or changes
+- name: aria-busy
+  doc: 'On the form while an autosubmit: request runs'

@@ -489,6 +489,28 @@ export type FileDropProps = Attributes & {
   input_attributes?: Attributes
 }
 
+/** The options and attributes of lc_form_with. */
+export type FormWithProps = Attributes & {
+  /** card makes the form the card, so it needs no wrapper element */
+  variant?: "default" | "card"
+  /** With variant: :card, the card's padding, as on lc_card */
+  padding?: "md" | "sm" | "lg" | "none"
+  /** Makes the form a stack with this gap, as on lc_stack; inset on a card by default */
+  gap?: "tight" | "related" | "heading" | "content" | "group" | "inset" | "section" | "region" | null
+  /** The form's attributes, as form_with takes them */
+  html?: Attributes
+  /** Validates on the server as a person leaves a field they changed (true) or as they type (:input), and updates only that field; the action renders the form again when lc_validating? */
+  validate?: false | true | "input"
+  /** Asks before a person leaves the page with changes the form hasn't saved, or closes the dialog the form is in; a string is the question */
+  warn_unsaved?: false | true | string
+  /** Keeps what a person types in the tab's session storage and puts it back after Back or a reload, until the form saves; never a password or a file */
+  draft?: boolean
+  /** Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back */
+  auto_submit?: false | true | number | "change" | "connect"
+  /** Attributes to set as it submits and put back if it fails, { selector => { attribute => value } }; :scope is the form, nil removes. A second submit waits */
+  optimistic?: unknown
+}
+
 /** The options and attributes of lc_form_steps. */
 export type FormStepsProps = Attributes & {
   /** The id each step's fieldset id starts from ("<id>-1"), which the URL's hash names */
@@ -1169,6 +1191,24 @@ export type StackProps = Attributes & {
   as?: unknown
 }
 
+/** The options and attributes of lc_stepper. */
+export type StepperProps = Attributes & {
+  /** Names the list, such as "Sign-up progress" */
+  label: unknown
+  /** The step the person is on, by its index from 0; the steps before it are done. Or pass value: */
+  step?: number | null
+  /** The step the person is on, by its value or title, in place of step: */
+  value?: unknown
+}
+
+/** The options and attributes of step. */
+export type StepperStepPartProps = Attributes & {
+  /** What lc_stepper's value: calls it; its title by default */
+  value?: unknown
+  /** Links the step, such as a done step back to its page */
+  href?: unknown
+}
+
 /** The options and attributes of lc_switch. */
 export type SwitchProps = Attributes & {
   /** The label's text; nil renders the control in a label that is only its hit area, as on lc_checkbox, or with bare: only the input */
@@ -1261,6 +1301,20 @@ export type TabsProps = Attributes & {
 export type TabsPanelPartProps = Attributes & {
   /** What lc_tabs' value: and lc-tabs:change call it; its label by default */
   value?: unknown
+}
+
+/** The options and attributes of lc_tag_input. */
+export type TagInputProps = Attributes & {
+  /** The name every tag submits under, with [] added: "place[tags]" submits place[tags][] once per tag */
+  name: unknown
+  /** The tags it starts with */
+  value?: unknown
+  /** Tags offered as the person types, from a native <datalist> */
+  suggestions?: unknown
+  /** The most tags it takes; nil for no limit */
+  max?: number | null
+  /** Attributes for the text field beyond its id, aria: and its own (placeholder:, disabled:), which reach it as keywords, such as its data:; class: and the rest place the box that holds the tags and the field */
+  input_attributes?: Attributes
 }
 
 /** The options and attributes of lc_text. */

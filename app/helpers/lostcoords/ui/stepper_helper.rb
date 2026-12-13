@@ -1,19 +1,6 @@
 module Lostcoords::Ui
   module Stepper
     extend Component
-    component classes: %w[lc-stepper], slots: %w[stepper stepper-link stepper-marker stepper-number stepper-status stepper-step stepper-title]
-    event "lc-form-steps:change", "Another step is shown", detail: { index: "The step's position, from 0", id: "Its id" }
-    event "lc-form-steps:shown", "A step was shown, on the step itself", detail: { index: "The step's position, from 0", id: "Its id" }
-    event "lc-form-steps:left", "A step was left, on the step itself", detail: { index: "The step's position, from 0", id: "Its id" }
-    element :ol, only: :lc_stepper
-    element :li, only: :step
-    option :label, "Names the list, such as \"Sign-up progress\"", required: true
-    option :step, "The step the person is on, by its index from 0; the steps before it are done. Or pass value:", [ Integer ], default: nil, only: :lc_stepper
-    option :value, "The step the person is on, by its value or title, in place of step:", only: :lc_stepper
-    argument :title, "The step's name", only: :step
-    option :value, "What lc_stepper's value: calls it; its title by default", only: :step
-    option :href, "Links the step, such as a done step back to its page", only: :step
-    removed :current, "use step: for its index, or value: for its value or title", "0.24.0"
   end
 
   module FormSteps

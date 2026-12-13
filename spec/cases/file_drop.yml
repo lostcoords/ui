@@ -1,0 +1,26 @@
+# file_drop: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: file_drop
+cases:
+- name: default
+  props: { name: "upload[file]", title: Drop a file }
+- name: hint-button-icon
+  props: { name: "upload[file]", title: Drop photos, hint: JPG or PNG, button: Choose, icon: photo }
+- name: accept-multiple
+  props: { name: "upload[files][]", title: Drop photos, accept: "image/*", multiple: true }
+- name: limits
+  props: { name: "upload[file]", title: Drop a photo, max_bytes: 5242880, max_total: 20971520, max_edge: 1600 }
+- name: preview
+  props: { name: "upload[file]", title: Drop a photo, preview: true, multiple: true }
+- name: error
+  props: { name: "upload[file]", title: Drop a file, error: Choose a file }
+- name: errors
+  props: { name: "upload[file]", title: Drop a file, error: ["Choose a file", "Too large"] }
+- name: disabled
+  props: { name: "upload[file]", title: Drop a file, disabled: true }
+- name: input-attributes
+  props: { name: "upload[file]", title: Drop a file, input_attributes: { id: custom, data: { probe: "1" } } }
+- name: class-and-data
+  props: { name: "upload[file]", title: Drop a file, class: wide, data: { probe: "1" } }
+- name: block
+  props: { title: Drop a file }
+  content: '<input type="file" name="upload[file]" id="upload_file" class="lc-sr-only">'

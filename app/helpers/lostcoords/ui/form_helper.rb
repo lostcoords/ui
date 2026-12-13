@@ -4,32 +4,6 @@ require_relative "layout_helper"
 module Lostcoords::Ui
   module Form
     extend Component
-    component helpers: %i[lc_form_with], classes: %w[lc-form],
-      attributes: %w[
-        data-lc-validate data-lc-validate-delay data-lc-validating data-lc-warn-unsaved data-lc-warn-unsaved-description
-        data-lc-warn-unsaved-accept data-lc-warn-unsaved-discard data-lc-warn-unsaved-discard-accept data-lc-dirty data-lc-draft data-lc-validate-status
-        data-lc-autosubmit data-lc-autosubmit-delay data-lc-optimistic data-lc-value data-lc-label
-      ]
-    event "lc-validate:start", "A live validation is about to be sent; cancel it to skip the request", detail: { names: "The fields checked" }, cancelable: true
-    event "lc-validate:end", "A live validation has been answered", detail: { names: "The fields checked", success: "Whether the form was updated from the answer", response: "The Response, or null", error: "The error thrown, or null" }
-    event "lc-unsaved:change", "The form became dirty or clean", detail: { dirty: "Whether it has unsaved changes" }
-    event "lc-draft:restore", "A saved draft was put back", detail: { names: "The fields restored" }
-    event "lc-optimistic:reverted", "An optimistic change was undone after a failure; cancel it to show no toast", detail: { status: "The HTTP status, or null", error: "The error thrown, or null" }, cancelable: true
-    element :form, via: :form_with
-    argument :attributes, "form_with's own options, such as model: and url:"
-    option :variant, "card makes the form the card, so it needs no wrapper element", %i[default card]
-    option :padding, "With variant: :card, the card's padding, as on lc_card", Card.values(:padding)
-    option :gap, "Makes the form a stack with this gap, as on lc_stack; inset on a card by default", Stack::GAPS, default: nil
-    removed :card, "use variant: :card", "0.24.0"
-    option :html, "The form's attributes, as form_with takes them", default: {}
-    option :validate, "Validates on the server as a person leaves a field they changed (true) or as they type (:input), and updates only that field; the action renders the form again when lc_validating?", [ false, true, :input ]
-    option :warn_unsaved, "Asks before a person leaves the page with changes the form hasn't saved, or closes the dialog the form is in; a string is the question", [ false, true, String ]
-    flag :draft, "Keeps what a person types in the tab's session storage and puts it back after Back or a reload, until the form saves; never a password or a file"
-    option :auto_submit, "Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back", [ false, true, Integer, :change, :connect ]
-    option :optimistic, "Attributes to set as it submits and put back if it fails, { selector => { attribute => value } }; :scope is the form, nil removes. A second submit waits", default: nil
-    aria "aria-invalid", "With validate:, on a field once it fails, with aria-describedby naming its message"
-    aria "role=status", "With validate:, reads out each message a check adds or changes"
-    aria "aria-busy", "On the form while an autosubmit: request runs"
   end
 
   module FormHelper

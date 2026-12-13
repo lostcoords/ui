@@ -446,7 +446,7 @@ module Lostcoords::Ui
         Lostcoords::Ui::Reorder.parse(options, :item) => [ { value:, subtitle:, icon:, draggable: }, attributes ]
         view.send(:lc_label!, title, :title)
         @title, @placed = title, false
-        content = view.capture(&block) if block
+        content = view.capture(self, &block) if block
         @items << Item.new(title, value, subtitle, icon, draggable, content, @placed, attributes)
         nil
       ensure
@@ -484,7 +484,7 @@ module Lostcoords::Ui
       def step(title, **options, &block)
         Lostcoords::Ui::FormSteps.parse(options, :step) => [ { label:, hint:, skip_if:, ready_if: }, attributes ]
         view.send(:lc_label!, title, :title)
-        @steps << Step.new(title, label || title, hint, skip_if, ready_if, (view.capture(&block) if block), attributes)
+        @steps << Step.new(title, label || title, hint, skip_if, ready_if, (view.capture(self, &block) if block), attributes)
         nil
       end
 

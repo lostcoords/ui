@@ -1,0 +1,36 @@
+<label class="lc-file-drop" data-controller="lc-file-drop" data-lc-file-drop-remove-label="Remove {name}" data-lc-file-drop-wrong-type="{name} isn't a type this field takes." data-slot="file-drop">
+  <span aria-hidden="true" class="lc-icon-badge lc-icon-badge--lg lc-icon-badge--round lc-icon-badge--primary" data-slot="icon-badge">
+    <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" stroke-linecap="round" stroke-linejoin="round">
+      </path>
+    </svg>
+  </span>
+  <span class="lc-heading lc-heading--subheading" data-slot="file-drop-title">
+    Drop photos
+  </span>
+  <span class="lc-text lc-text--small lc-text--muted" data-slot="file-drop-hint">
+    JPG or PNG
+  </span>
+  <span aria-hidden="true" class="lc-button lc-button--sm" data-slot="file-drop-button">
+    Choose
+  </span>
+  <span class="lc-text lc-text--small lc-text--destructive" data-slot="file-drop-error" hidden="hidden" role="alert">
+  </span>
+  <ul class="lc-text lc-text--small" data-slot="file-drop-files">
+  </ul>
+  <template data-slot="file-drop-template">
+    <li data-slot="file-drop-file">
+      <span data-slot="file-drop-name">
+      </span>
+      <span class="lc-text--muted" data-slot="file-drop-size">
+      </span>
+      <button aria-label="Remove {name}" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="file-drop-remove" type="button">
+        <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+          </path>
+        </svg>
+      </button>
+    </li>
+  </template>
+  <input class="lc-sr-only" data-lc-upload-label="Uploading" id="upload_file" name="upload[file]" type="file">
+</label>

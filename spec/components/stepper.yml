@@ -1,0 +1,71 @@
+# stepper: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: stepper
+needs: markup
+classes:
+- lc-stepper
+slots:
+- stepper
+- stepper-link
+- stepper-marker
+- stepper-number
+- stepper-status
+- stepper-step
+- stepper-title
+elements:
+- tags:
+  - ol
+  only:
+  - lc_stepper
+- tags:
+  - li
+  only:
+  - step
+arguments:
+- name: title
+  doc: The step's name
+  only:
+  - step
+options:
+- name: label
+  doc: Names the list, such as "Sign-up progress"
+  required: true
+- name: step
+  doc: 'The step the person is on, by its index from 0; the steps before it are done.
+    Or pass value:'
+  values:
+  - type: integer
+  default:
+  only:
+  - lc_stepper
+- name: value
+  doc: 'The step the person is on, by its value or title, in place of step:'
+  only:
+  - lc_stepper
+- name: value
+  doc: 'What lc_stepper''s value: calls it; its title by default'
+  only:
+  - step
+- name: href
+  doc: Links the step, such as a done step back to its page
+  only:
+  - step
+events:
+- name: lc-form-steps:change
+  doc: Another step is shown
+  detail:
+    index: The step's position, from 0
+    id: Its id
+- name: lc-form-steps:shown
+  doc: A step was shown, on the step itself
+  detail:
+    index: The step's position, from 0
+    id: Its id
+- name: lc-form-steps:left
+  doc: A step was left, on the step itself
+  detail:
+    index: The step's position, from 0
+    id: Its id
+removed:
+- name: current
+  instead: 'use step: for its index, or value: for its value or title'
+  version: 0.24.0

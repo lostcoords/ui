@@ -1,0 +1,29 @@
+# form_steps: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# A compound component: each step is a part of the builder lc_form_steps yields; fields are plain HTML here.
+component: form_steps
+cases:
+- name: default
+  props: { id: signup, label: Sign-up progress }
+  content:
+  - { part: step, args: [Account], content: '<input name="email" type="email" required>' }
+  - { part: step, args: [Profile], content: '<input name="name">' }
+- name: submit-and-labels
+  props: { id: signup, label: Sign-up progress, submit: Create account, back_label: Previous, next_label: Continue, step: 1 }
+  content:
+  - { part: step, args: [Account], content: One }
+  - { part: step, args: [Profile], content: Two }
+  - { part: step, args: [Confirm], content: Three }
+- name: step-options
+  props: { id: signup, label: Sign-up progress, class: wide, data: { probe: "1" } }
+  content:
+  - { part: step, args: [Account], props: { label: Login, hint: Used to sign in, skip_if: "#guest:checked", ready_if: "#email:valid", class: first, data: { lc_step_enter: "" } }, content: One }
+  - { part: step, args: [Confirm], content: '<input name="signup[email]">' }
+- name: echo
+  props: { id: signup, label: Sign-up progress }
+  content:
+  - { part: step, args: [Account], content: One }
+  - part: step
+    args: [Confirm]
+    content:
+    - { part: echo, args: ["signup[email]"] }
+    - { part: echo, args: ["signup[name]"], props: { blank: Not given, filled: Given, class: shown } }

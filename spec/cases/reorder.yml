@@ -1,0 +1,47 @@
+# reorder: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# A compound component: each item is a part of the builder lc_reorder yields, and an item's block can place the handle.
+component: reorder
+cases:
+- name: default
+  props: { id: members, label: Members, name: "member_ids[]" }
+  content:
+  - { part: item, args: [Ada], props: { value: 1 } }
+  - { part: item, args: [Grace], props: { value: 2 } }
+- name: item-options
+  props: { id: members, label: Members, name: "member_ids[]", submit: true }
+  content:
+  - { part: item, args: [Ada], props: { value: 1, subtitle: ada@example.com, icon: user, class: first, data: { probe: "1" } } }
+  - { part: item, args: [Grace], props: { value: 2, draggable: false }, content: Pinned }
+- name: no-name
+  props: { id: steps, label: Steps }
+  content:
+  - { part: item, args: [One], props: { value: 1 } }
+  - { part: item, args: [Two], props: { value: 2 } }
+- name: form-url
+  props: { id: members, label: Members, name: "member_ids[]", url: /members/order, method: patch, form_attributes: { class: sorter } }
+  content:
+  - { part: item, args: [Ada], props: { value: 1 } }
+- name: variant-plain
+  props: { id: members, label: Members, name: "member_ids[]", variant: plain, class: wide, data: { probe: "1" } }
+  content:
+  - { part: item, args: [Ada], props: { value: 1 } }
+  - part: item
+    args: [Grace]
+    props: { value: 2 }
+    content:
+    - '<span>Own row</span>'
+    - { part: handle, props: { class: grip } }
+- name: horizontal
+  props: { id: tags, label: Tags, name: "tag_ids[]", orientation: horizontal, drag: row }
+  content:
+  - { part: item, args: [Red], props: { value: 1 } }
+  - { part: item, args: [Blue], props: { value: 2 }, content: Extra }
+- name: own-row
+  props: { id: members, label: Members, name: "member_ids[]" }
+  content:
+  - part: item
+    args: [Ada]
+    props: { value: 1 }
+    content:
+    - '<span>Own row</span>'
+    - { part: handle }

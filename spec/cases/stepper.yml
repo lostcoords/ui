@@ -1,0 +1,20 @@
+# stepper: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: stepper
+cases:
+- name: step-index
+  props: { label: Sign-up progress, step: 1 }
+  content:
+  - { part: step, args: [Account] }
+  - { part: step, args: [Profile] }
+  - { part: step, args: [Confirm] }
+- name: step-value
+  props: { label: Sign-up progress, value: Profile }
+  content:
+  - { part: step, args: [Account], props: { href: /account } }
+  - { part: step, args: [Profile] }
+  - { part: step, args: [Confirm] }
+- name: part-value-and-attributes
+  props: { label: Order, value: paid, class: wide, data: { probe: "1" } }
+  content:
+  - { part: step, args: [Cart], props: { value: cart, href: /cart } }
+  - { part: step, args: [Payment], props: { value: paid, class: marked } }

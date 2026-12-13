@@ -1,20 +1,6 @@
 module Lostcoords::Ui
   module TagInput
     extend Component
-    component classes: %w[lc-tag-input lc-tag-input-field],
-      slots: %w[tag-input tag-input-fallback tag-input-field tag-input-remove tag-input-status tag-input-tag tag-input-tags tag-input-template tag-input-text],
-      attributes: %w[data-lc-tag-input-max]
-    element :div, :input
-    option :name, "The name every tag submits under, with [] added: \"place[tags]\" submits place[tags][] once per tag", required: true
-    option :value, "The tags it starts with", default: []
-    option :suggestions, "Tags offered as the person types, from a native <datalist>"
-    option :max, "The most tags it takes; nil for no limit", [ Integer ], default: nil
-    option :input_attributes, "Attributes for the text field beyond its id, aria: and its own (placeholder:, disabled:), which reach it as keywords, such as its data:; class: and the rest place the box that holds the tags and the field", default: {}
-    removed :wrapper_attributes, "class: and the box's other attributes go on lc_tag_input itself; input_attributes: takes the text field's", "0.24.0"
-    key "Enter", "Adds what was typed as a tag, as a comma does"
-    key "Backspace", "In an empty field, removes the last tag"
-    aria "<ul>", "The tags, each with a button named for the tag it removes"
-    aria "role=status", "Reads out each tag added or removed"
   end
 
   module TagInputHelper
