@@ -36,6 +36,7 @@ export const LcFormSteps = wrap(core.lcFormSteps, ["back_label","next_label","re
 export const LcFormWith = wrap(core.lcFormWith, ["auto_submit","warn_unsaved"])
 export const LcGlass = wrap(core.lcGlass)
 export const LcHeading = wrap(core.lcHeading, ["size_from"])
+export const LcHotkeysDialog = wrap(core.lcHotkeysDialog)
 export const LcIcon = wrap(core.lcIcon)
 export const LcIconBadge = wrap(core.lcIconBadge)
 export const LcIconButton = wrap(core.lcIconButton, ["button_attributes","count_label","form_attributes","icon_size"])

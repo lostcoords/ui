@@ -25,7 +25,7 @@ module Lostcoords::Ui
 
     test "a component is listed for the TypeScript renderer once its module exists" do
       assert_equal %w[rails typescript], Typescript.renderers(:lc_button)
-      assert_equal %w[rails], Typescript.renderers(:lc_menu)
+      assert_equal %w[rails typescript], Typescript.renderers(:lc_menu)
       assert_equal %w[rails], Typescript.renderers(:lc_tw)
     end
 

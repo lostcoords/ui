@@ -1,0 +1,6 @@
+# hotkeys_dialog: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: hotkeys_dialog
+cases:
+- name: default
+- name: title
+  props: { title: Shortcuts, class: wide }
