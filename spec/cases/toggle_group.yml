@@ -1,0 +1,80 @@
+# toggle_group: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# An item is a helper of the view, called inside the group's block.
+component: toggle_group
+cases:
+- name: default
+  props: { label: Range }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+  - { helper: lc_toggle_group_item, args: [Week] }
+- name: selection-kit
+  props: { label: Range, selection: kit, value: week, variant: segmented, layout: inline }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day], props: { value: day } }
+  - { helper: lc_toggle_group_item, args: [Week], props: { value: week } }
+- name: selection-app
+  props: { label: Range, selection: app, value: day }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day], props: { value: day, selected: false } }
+  - { helper: lc_toggle_group_item, args: [Week], props: { value: week, selected: true } }
+- name: pills
+  props: { label: Range, variant: pills, size: sm, scroll: true }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+  - { helper: lc_toggle_group_item, args: [Week], props: { icon: calendar } }
+- name: pills-large-narrow
+  props: { label: Range, variant: pills, size: lg, scroll: narrow }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day], props: { icon: calendar, icon_only: true } }
+- name: pills-medium
+  props: { label: Range, variant: pills, size: md, scroll: false, value: day }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: segmented-scroll
+  props: { label: Range, scroll: true, class: extra }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: stacked
+  props: { label: Range, layout: stacked }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day], props: { icon: calendar } }
+- name: adaptive
+  props: { label: Range, layout: adaptive }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: grid
+  props: { label: Range, layout: grid, columns: 3 }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: grid-columns-two
+  props: { label: Range, layout: grid, columns: 2 }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: grid-columns-four
+  props: { label: Range, layout: grid, columns: 4 }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: grid-columns-five
+  props: { label: Range, layout: grid, columns: 5 }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: grid-columns-six
+  props: { label: Range, layout: grid, columns: 6 }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }
+- name: radios
+  props: { label: Range, name: range, value: week }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day], props: { value: day } }
+  - { helper: lc_toggle_group_item, args: [Week], props: { value: week, input_attributes: { id: week } } }
+  - { helper: lc_toggle_group_item, args: [Month], props: { value: month, checked: true, disabled: true } }
+- name: nav
+  props: { label: Sections, as: nav }
+  content:
+  - { helper: lc_toggle_group_item, args: [Overview], props: { href: /overview, current: page } }
+  - { helper: lc_toggle_group_item, args: [Billing], props: { href: /billing, current: true, icon: credit-card } }
+  - { helper: lc_toggle_group_item, args: [Plans], props: { href: /plans, current: false } }
+- name: as-div
+  props: { label: Range, as: div }
+  content:
+  - { helper: lc_toggle_group_item, args: [Day] }

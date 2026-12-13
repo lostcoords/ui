@@ -1,5 +1,6 @@
 # nav_list: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: nav_list
+cases: required
 classes:
 - lc-nav-list
 - lc-nav-list--dock

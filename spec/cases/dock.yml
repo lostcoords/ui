@@ -1,0 +1,41 @@
+# dock: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The menu's button and panel carry the wiring lc_menu gives them (Panel::WIRING).
+component: dock
+cases:
+- name: default
+  content:
+  - part: nav
+    props: { label: Main }
+    content:
+    - { part: link, args: [Home, /], props: { icon: home } }
+    - { part: link, args: [Notes, /notes], props: { icon: pencil, count: 3 } }
+  - { part: action, args: [Search], props: { icon: magnifying-glass, href: /search } }
+- name: until-sm
+  props: { until: sm, transition_name: dock }
+  content:
+  - { part: action, args: [Search], props: { icon: magnifying-glass } }
+- name: until-md
+  props: { until: md }
+  content:
+  - { part: action, args: [Search], props: { icon: magnifying-glass, class: extra } }
+- name: until-lg
+  props: { until: lg }
+  content:
+  - { part: action, args: [Search], props: { icon: magnifying-glass } }
+- name: until-false
+  props: { until: false }
+  content:
+  - { part: action, args: [Search], props: { icon: magnifying-glass } }
+- name: menu
+  content:
+  - part: menu
+    props: { label: New, icon: pencil-square, id: new-menu, class: extra }
+    content:
+    - { part: action, args: [New note], props: { icon: pencil-square, primary: true } }
+    - { part: action, args: [New folder], props: { icon: folder, href: /folders/new } }
+- name: menu-default-id
+  content:
+  - part: menu
+    props: { label: Add something }
+    content:
+    - { part: action, args: [New note], props: { icon: pencil-square } }

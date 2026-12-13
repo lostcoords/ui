@@ -1,0 +1,51 @@
+# nav_list: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The test view's request is for "/", so a link to "/" is the current page.
+component: nav_list
+cases:
+- name: default
+  props: { label: Sections, orientation: vertical, indicator: fill, size: md }
+  content:
+  - { part: link, args: [Overview, /overview] }
+  - { part: link, args: [Billing, /billing], props: { icon: credit-card, count: 2 } }
+- name: current-page
+  props: { label: Sections }
+  content:
+  - { part: link, args: [Home, /], props: { icon: home, current: auto } }
+  - { part: link, args: [Billing, /billing], props: { current: page } }
+  - { part: link, args: [Plans, /plans], props: { current: false } }
+- name: group
+  props: { label: Sections, class: extra }
+  content:
+  - part: group
+    args: [Account]
+    props: { class: grouped }
+    content:
+    - { part: link, args: [Profile, /profile] }
+- name: link-block
+  props: { label: Sections }
+  content:
+  - { part: link, args: [/custom], content: "<b>Custom</b>" }
+- name: horizontal
+  props: { label: Sections, orientation: horizontal, indicator: underline, size: sm, equal: true }
+  content:
+  - { part: link, args: [Overview, /overview] }
+- name: horizontal-fill
+  props: { label: Sections, orientation: horizontal }
+  content:
+  - { part: link, args: [Overview, /overview] }
+- name: dock-sm
+  props: { label: Sections, orientation: horizontal, dock_until: sm, transition_name: nav }
+  content:
+  - { part: link, args: [Home, /], props: { icon: home } }
+- name: dock-md
+  props: { label: Sections, orientation: horizontal, dock_until: md }
+  content:
+  - { part: link, args: [Home, /overview] }
+- name: dock-lg
+  props: { label: Sections, orientation: horizontal, dock_until: lg }
+  content:
+  - { part: link, args: [Home, /overview] }
+- name: dock-always
+  props: { label: Sections, orientation: horizontal, dock_until: false }
+  content:
+  - { part: link, args: [Home, /overview] }

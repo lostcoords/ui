@@ -1,6 +1,45 @@
 # toast: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The Undo button is a button_to form; a renderer without Rails' CSRF token leaves it out, as the test view does.
 component: toast
 cases:
 - name: success
   args: [Saved]
   props: { tone: success }
+- name: default
+  args: [Saved]
+  props: { tone: default }
+- name: tone-primary
+  args: [Saved]
+  props: { tone: primary }
+- name: tone-warning
+  args: [Saved]
+  props: { tone: warning }
+- name: tone-destructive
+  args: [Failed]
+  props: { tone: destructive }
+- name: timeout
+  args: [Saved]
+  props: { timeout: 3000 }
+- name: dismissible
+  args: [Saved]
+  props: { dismissible: true }
+- name: undo
+  args: [Deleted]
+  props: { undo: /notes/3/undo, undo_method: delete }
+- name: undo-patch-params
+  args: [Archived]
+  props: { undo: /notes/undo, undo_method: patch, undo_params: { ids: [3, 4], reason: mistake } }
+- name: undo-put
+  args: [Moved]
+  props: { undo: /notes/3/undo, undo_method: put }
+- name: undo-post
+  args: [Moved]
+  props: { undo: /notes/3/undo, undo_method: post }
+- name: after-refresh
+  args: [Saved]
+  props: { after_refresh: true, id: saved }
+- name: action
+  props: { tone: success }
+  content:
+  - Saved.
+  - { part: action, content: "<a href=\"/notes\">View</a>" }

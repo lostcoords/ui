@@ -1,5 +1,6 @@
 # dock: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: dock
+cases: required
 classes:
 - lc-dock
 - lc-dock--until-lg

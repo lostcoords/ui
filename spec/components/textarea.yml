@@ -1,5 +1,6 @@
 # textarea: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: textarea
+cases: required
 classes:
 - lc-textarea
 - lc-textarea--autogrow

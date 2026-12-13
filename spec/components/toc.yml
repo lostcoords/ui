@@ -1,5 +1,6 @@
 # toc: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: toc
+cases: required
 classes:
 - lc-toc
 - lc-toc--horizontal

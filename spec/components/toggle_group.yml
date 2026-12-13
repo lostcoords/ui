@@ -1,5 +1,6 @@
 # toggle_group: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: toggle_group
+cases: required
 classes:
 - lc-toggle-group--adaptive
 - lc-toggle-group--grid

@@ -195,13 +195,13 @@ module Lostcoords::Ui
         view.tag.li(view.link_to(content, url, **attrs(defaults, attributes)), data: { slot: "nav-list-item" })
       end
 
-      # A titled group of links in a column. The list is named with aria-label, not an id, so the
+      # A titled group of links in a column; it yields the builder too, so a group can be written alone. The list is named with aria-label, not an id, so the
       # same navigation can render twice, as in a sidebar and a phone menu.
       def group(title, **attributes, &block)
         view.tag.li(**attrs({ data: { slot: "nav-list-group" } }, attributes)) do
           view.safe_join([
             view.tag.span(title, aria: { hidden: true }, data: { slot: "nav-list-group-title" }),
-            view.tag.ul(view.capture(&block), role: "list", aria: { label: title })
+            view.tag.ul(view.capture(self, &block), role: "list", aria: { label: title })
           ])
         end
       end

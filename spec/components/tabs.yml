@@ -1,5 +1,6 @@
 # tabs: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: tabs
+cases: required
 classes:
 - lc-tabs
 slots:

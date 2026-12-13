@@ -1,0 +1,29 @@
+# carousel: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: carousel
+cases:
+- name: default
+  props: { label: Photos, id: photos }
+  content:
+  - { part: slide, content: One }
+  - { part: slide, content: Two }
+  - { part: slide, content: Three }
+- name: start-dots-counter
+  props: { label: Photos, start: 1, dots: true, counter: true }
+  content:
+  - { part: slide, content: One }
+  - { part: slide, content: Two }
+  - { part: slide, props: { class: last }, content: Three }
+- name: no-dots
+  props: { label: Photos, dots: false, viewport_attributes: { id: row } }
+  content:
+  - { part: slide, content: One }
+  - { part: slide, content: Two }
+- name: labels
+  props: { label: Fotos, previous_label: Anterior, next_label: Siguiente, position_label: "%{index} de %{count}" }
+  content:
+  - { part: slide, content: Uno }
+  - { part: slide, content: Dos }
+- name: single
+  props: { label: Photos, counter: true }
+  content:
+  - { part: slide, content: One }

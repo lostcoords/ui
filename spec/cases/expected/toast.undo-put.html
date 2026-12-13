@@ -1,0 +1,23 @@
+<div class="lc-toast lc-toast--default lc-glass" data-controller="lc-toast" data-lc-toast-hint="Undo is available." data-lc-toast-timeout="10000" data-slot="toast" data-turbo-temporary="true">
+  <svg aria-hidden="true" class="lc-icon" data-slot="alert-icon" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+    <path clip-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z" fill-rule="evenodd">
+    </path>
+  </svg>
+  <span data-slot="toast-message">
+    Moved
+  </span>
+  <span data-slot="toast-action">
+    <form action="/notes/3/undo" class="lc-button-form" data-slot="toast-undo" method="post">
+      <input name="_method" type="hidden" value="put">
+      <button class="lc-button lc-button--secondary lc-button--sm" data-slot="button" type="submit">
+        Undo
+      </button>
+    </form>
+  </span>
+  <button aria-label="Dismiss" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="toast-close" type="button">
+    <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+      </path>
+    </svg>
+  </button>
+</div>

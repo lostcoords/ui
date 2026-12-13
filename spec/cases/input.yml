@@ -1,0 +1,74 @@
+# input: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# value: and min: and max: also take a Date or Time, which YAML cannot give: no case does.
+# A field without an id: gets a random one for its counter or output; give id: where it shows.
+component: input
+untested: [value]
+cases:
+- name: default
+  props: { name: email, size: md, variant: outline, input_attributes: { data: { probe: "1" } } }
+- name: value-placeholder
+  props: { name: q, value: Ada, placeholder: Search, class: extra, autocomplete: "off", required: true }
+- name: type-text
+  props: { type: text, name: q }
+- name: type-search
+  props: { type: search, name: q }
+- name: type-email
+  props: { type: email, name: email }
+- name: type-password
+  props: { type: password, name: pw }
+- name: type-tel
+  props: { type: tel, name: phone }
+- name: type-url
+  props: { type: url, name: site }
+- name: type-number
+  props: { type: number, name: age }
+- name: type-date
+  props: { type: date, name: on }
+- name: type-time
+  props: { type: time, name: at }
+- name: type-datetime-local
+  props: { type: datetime-local, name: when }
+- name: type-month
+  props: { type: month, name: month }
+- name: type-week
+  props: { type: week, name: week }
+- name: type-otp
+  props: { type: otp, name: code, size: lg }
+- name: size-sm
+  props: { name: q, size: sm }
+- name: size-lg
+  props: { name: q, size: lg }
+- name: variant-filled
+  props: { name: q, variant: filled, icon: magnifying-glass }
+- name: variant-plain
+  props: { name: q, variant: plain }
+- name: numeric-integer
+  props: { name: n, type: text, numeric: integer }
+- name: numeric-decimal
+  props: { name: n, type: text, numeric: decimal }
+- name: leading-trailing
+  props: { name: price, leading: $, trailing: USD, size: sm, variant: filled }
+- name: icon
+  props: { name: q, icon: magnifying-glass, id: q, class: grouped }
+- name: icon-large
+  props: { name: q, icon: magnifying-glass, size: lg }
+- name: trailing
+  props: { name: q, trailing: kg, id: w }
+- name: focus-on-load
+  props: { name: q, focus_on_load: true }
+- name: focus-on-load-initial
+  props: { name: q, focus_on_load: initial }
+- name: format-short
+  props: { type: date, name: on, id: on, format: short, class: extra, value: "2026-12-10" }
+- name: format-medium
+  props: { type: month, name: month, id: month, format: medium }
+- name: format-long
+  props: { type: time, name: at, id: at, format: long }
+- name: format-full
+  props: { type: datetime-local, name: when, id: when, format: full, leading: x }
+- name: char-count
+  props: { name: bio, id: bio, char_count: true, maxlength: 20, value: Hello, class: counted }
+- name: char-count-no-max
+  props: { name: bio, id: bio, char_count: true }
+- name: char-count-name
+  props: { name: "user[bio]", char_count: true, trailing: "!" }

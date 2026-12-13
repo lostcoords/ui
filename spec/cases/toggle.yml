@@ -1,0 +1,70 @@
+# toggle: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# icon: also takes html-safe markup (an emoji), which a string in YAML is not: no case gives it.
+# lc_toggle_to is a button_to form (no CSRF token in the test view).
+component: toggle
+cases:
+- name: default
+  args: [Starred]
+  props: { variant: filled, size: md }
+- name: pressed
+  args: [Starred]
+  props: { pressed: true }
+- name: dashed
+  args: [Optional]
+  props: { variant: dashed }
+- name: small
+  args: [Starred]
+  props: { size: sm }
+- name: large
+  args: [Starred]
+  props: { size: lg }
+- name: block
+  props: { pressed: true }
+  content: Starred <b>twice</b>
+- name: icon
+  args: [Starred]
+  props: { icon: star }
+- name: icon-only
+  args: [Starred]
+  props: { icon: star, icon_only: true }
+- name: tooltip-true
+  args: [Starred]
+  props: { icon: star, icon_only: true, tooltip: true, class: outer }
+- name: tooltip-text
+  args: [Starred]
+  props: { tooltip: Marks it, button_attributes: { id: star } }
+- name: button-attributes
+  args: [Starred]
+  props: { button_attributes: { id: star, data: { probe: "1" } }, class: extra, disabled: true }
+- name: aria-owned
+  args: [Starred]
+  props: { aria: { pressed: "true" } }
+- name: link
+  args: [Overview]
+  props: { href: /overview }
+- name: link-current-page
+  args: [Overview]
+  props: { href: /overview, current: page }
+- name: link-current-true
+  args: [Overview]
+  props: { href: /overview, current: true }
+- name: link-current-false
+  args: [Overview]
+  props: { href: /overview, current: false }
+- name: to
+  helper: lc_toggle_to
+  args: [Save, /saved]
+  props: { pressed: false, variant: filled, size: md }
+- name: to-pressed
+  helper: lc_toggle_to
+  args: [Saved, /saved]
+  props: { pressed: true, variant: dashed, size: sm, method: delete, form_attributes: { class: wide } }
+- name: to-icon
+  helper: lc_toggle_to
+  args: [Save, /saved]
+  props: { icon: bookmark, icon_only: true, tooltip: true, size: lg }
+- name: to-block
+  helper: lc_toggle_to
+  args: [/saved]
+  props: { button_attributes: { id: save } }
+  content: Save <i>it</i>

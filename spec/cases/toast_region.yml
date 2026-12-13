@@ -5,3 +5,21 @@ component: toast_region
 cases:
 - name: requests
   props: { requests: true, id: lc-toasts }
+- name: default
+  props: { id: lc-toasts }
+- name: placement-bottom-center
+  props: { placement: bottom_center, mobile_placement: bottom_end }
+- name: placement-bottom-end
+  props: { placement: bottom_end, mobile_placement: top_end }
+- name: placement-top-end
+  props: { placement: top_end, mobile_placement: bottom_center }
+- name: placement-top-center
+  props: { placement: top_center, mobile_placement: top_center }
+- name: variant-inverted
+  props: { variant: inverted }
+- name: variant-glass
+  props: { variant: glass }
+- name: stack
+  props: { stack: true }
+- name: content
+  content: <p>Held</p>

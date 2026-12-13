@@ -1,0 +1,23 @@
+# textarea: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: textarea
+cases:
+- name: default
+  props: { name: note }
+- name: content
+  args: [Hello]
+  props: { name: note, rows: 3, class: extra }
+- name: value
+  props: { name: note, value: "Line one\nLine two" }
+- name: block
+  props: { name: note }
+  content: Written <b>here</b>
+- name: autogrow
+  props: { name: note, autogrow: true }
+- name: focus-on-load
+  props: { name: note, focus_on_load: true }
+- name: focus-on-load-initial
+  props: { name: note, focus_on_load: initial }
+- name: char-count
+  props: { name: note, id: note, char_count: true, maxlength: 140, value: "a\r\nb", class: counted, aria: { label: Note } }
+- name: char-count-no-max
+  props: { name: note, id: note, char_count: true, autogrow: true }

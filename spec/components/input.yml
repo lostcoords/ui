@@ -1,5 +1,6 @@
 # input: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: input
+cases: required
 classes:
 - lc-input
 - lc-input--filled

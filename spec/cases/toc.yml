@@ -1,0 +1,25 @@
+# toc: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: toc
+cases:
+- name: links
+  props: { orientation: vertical, label: Contents }
+  content:
+  - { part: link, args: [Usage, "#usage"] }
+  - { part: link, args: [Options, "#options"], props: { indent: true } }
+- name: default-label
+  content:
+  - { part: link, args: [Usage, "#usage"] }
+- name: horizontal
+  props: { orientation: horizontal, scroller: "#sheet-body, #panel", list_attributes: { id: entries }, class: extra }
+  content:
+  - { part: link, args: [Usage, "#usage"] }
+- name: link-block
+  content:
+  - { part: link, args: ["#usage"], content: "<b>Usage</b>" }
+- name: headings
+  props:
+    headings: <h2 id="a">Alpha</h2><p>text</p><h3 id="b">Beta</h3><h4 id="c">Gamma</h4><h2>No id</h2>
+- name: levels
+  props:
+    headings: <h2 id="a">Alpha</h2><h3 id="b">Beta</h3><h4 id="c">Gamma</h4>
+    levels: [3, 4]
