@@ -1,0 +1,193 @@
+import { expect, ready, test, visit } from "./support.js"
+
+// One switch in the header sets the host (Rails or TypeScript) for every page, and each example's tabs
+// follow it. The choice is kept, and shows from the first paint.
+test.describe("the host switch", () => {
+  const code = (page, host) => page.locator(`#example-0 [data-host-panel=${host}] pre`)
+  const tab = (page, example, panel, name) =>
+    page.locator(`#${example} [data-host-panel=${panel}]`).getByRole("tab", { name, exact: true })
+  const picker = (page, name) => page.getByRole("radio", { name })
+
+  test("shows Rails first, and the TypeScript of the same example after a press on a tab", async ({
+    page,
+  }) => {
+    await visit(page, "components/button")
+    await expect(page.locator("html")).toHaveAttribute("data-host", "rails")
+    await expect(code(page, "rails")).toBeVisible()
+    await expect(code(page, "typescript")).toBeHidden()
+    await expect(code(page, "rails")).toContainText("lc_button")
+
+    await tab(page, "example-0", "rails", "TypeScript").click()
+    await expect(code(page, "typescript")).toBeVisible()
+    await expect(code(page, "rails")).toBeHidden()
+    await expect(code(page, "typescript")).toContainText("<LcButton>Create project</LcButton>")
+    await expect(tab(page, "example-0", "typescript", "TypeScript")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await expect(tab(page, "example-0", "typescript", "TypeScript")).toBeFocused()
+    // Every other block follows it.
+    await expect(page.locator("#example-1 [data-host-panel=typescript] pre")).toBeVisible()
+  })
+
+  test("a block's tabs move with the arrow keys", async ({ page }) => {
+    await visit(page, "components/button")
+    await tab(page, "example-0", "rails", "Rails").focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(page.locator("html")).toHaveAttribute("data-host", "typescript")
+    await expect(tab(page, "example-0", "typescript", "TypeScript")).toBeFocused()
+    await page.keyboard.press("ArrowLeft")
+    await expect(page.locator("html")).toHaveAttribute("data-host", "rails")
+  })
+
+  test("the code scrolls, and the header of its block stays", async ({ page }) => {
+    await visit(page, "components/button")
+    const block = page.locator("#example-0-code")
+    const before = (await block.locator("[role=tablist]").boundingBox()).x
+    await block.locator("pre").evaluate((pre) => (pre.scrollLeft = 200))
+    expect((await block.locator("[role=tablist]").boundingBox()).x).toBe(before)
+  })
+
+  test("the Installation picker sets every example, and a tab sets the picker", async ({
+    page,
+  }) => {
+    await visit(page, "installation")
+    await picker(page, "TypeScript").check({ force: true })
+    await visit(page, "components/button")
+    await expect(page.locator("html")).toHaveAttribute("data-host", "typescript")
+    await expect(code(page, "typescript")).toBeVisible()
+    await expect(page.locator("#example-1 [data-host-panel=typescript] pre")).toBeVisible()
+    await expect(page.locator("#example-1 [data-host-panel=rails] pre")).toBeHidden()
+
+    await tab(page, "example-0", "typescript", "Rails").click()
+    await expect(page.locator("html")).toHaveAttribute("data-host", "rails")
+    await visit(page, "installation")
+    await expect(picker(page, "Rails")).toBeChecked()
+  })
+
+  test("keeps the switch that was pressed where it was on the screen", async ({ page }) => {
+    await visit(page, "components/button")
+    const rails = tab(page, "example-1", "rails", "TypeScript")
+    await rails.scrollIntoViewIfNeeded()
+    const before = (await rails.boundingBox()).y
+    await rails.click()
+    const after = await tab(page, "example-1", "typescript", "TypeScript").boundingBox()
+    expect(Math.abs(after.y - before)).toBeLessThan(2)
+  })
+
+  test("the choice stays for the next load and for another page, and nothing moves as the page loads", async ({
+    page,
+  }) => {
+    await visit(page, "components/button")
+    await tab(page, "example-0", "rails", "TypeScript").click()
+    expect(await page.evaluate(() => localStorage.getItem("lostcoords-ui:host"))).toBe("typescript")
+
+    await page.addInitScript(() => {
+      window.__shifts = 0
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries())
+          if (!entry.hadRecentInput) window.__shifts += entry.value
+      }).observe({ type: "layout-shift", buffered: true })
+    })
+    await visit(page, "components/card")
+    await expect(page.locator("html")).toHaveAttribute("data-host", "typescript")
+    await expect(code(page, "typescript")).toBeVisible()
+    await expect(code(page, "rails")).toBeHidden()
+    // Two frames: any shift from applying the stored choice has been recorded by then.
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
+    expect(await page.evaluate(() => window.__shifts)).toBe(0)
+
+    await tab(page, "example-0", "typescript", "Rails").click()
+    await expect(page.locator("html")).toHaveAttribute("data-host", "rails")
+    expect(await page.evaluate(() => localStorage.getItem("lostcoords-ui:host"))).toBe("rails")
+  })
+
+  test("?host= deep-links, and the old stored tsx choice carries over", async ({ page }) => {
+    await visit(page, "components/button")
+    await page.goto("/components/button?host=typescript")
+    await ready(page)
+    await expect(page.locator("html")).toHaveAttribute("data-host", "typescript")
+    expect(await page.evaluate(() => localStorage.getItem("lostcoords-ui:host"))).toBe("typescript")
+
+    await page.evaluate(() => {
+      localStorage.removeItem("lostcoords-ui:host")
+      localStorage.setItem("lostcoords-ui:renderer", "tsx")
+    })
+    await visit(page, "components/card")
+    await expect(page.locator("html")).toHaveAttribute("data-host", "typescript")
+    expect(await page.evaluate(() => localStorage.getItem("lostcoords-ui:renderer"))).toBeNull()
+  })
+
+  test("spells the props table for the host", async ({ page }) => {
+    await visit(page, "components/button")
+    const names = page
+      .locator("#api [data-host-panel=rails] td")
+      .filter({ hasText: /^icon_position$/ })
+    const camel = page
+      .locator("#api [data-host-panel=typescript] td")
+      .filter({ hasText: /^iconPosition$/ })
+    await expect(names.first()).toBeVisible()
+    await expect(camel.first()).toBeHidden()
+    await tab(page, "usage", "rails", "TypeScript").click()
+    await expect(camel.first()).toBeVisible()
+    await expect(names.first()).toBeHidden()
+    await expect(page.locator("#api [data-host-panel=typescript] pre").first()).toContainText(
+      'iconPosition = "start"',
+    )
+  })
+
+  test("says why an example has no TSX", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("lostcoords-ui:host", "typescript"))
+    await visit(page, "components/toggle_group")
+    await expect(page.locator("#example-0 [data-host-panel=typescript] pre")).toContainText(
+      "No TSX spelling yet",
+    )
+  })
+
+  test.describe("the Installation picker", () => {
+    const html = (page) => page.locator("html")
+    const urlHost = (page) => new URL(page.url()).searchParams.get("host")
+    // Every code block of the page follows: none of the other host's shows, and the chosen host's do.
+    const follows = async (page, host) => {
+      const other = host === "rails" ? "typescript" : "rails"
+      await expect(html(page)).toHaveAttribute("data-host", host)
+      await expect(page.locator(`main [data-host-panel=${host}] pre`).first()).toBeVisible()
+      await expect(page.locator(`main [data-host-panel=${other}] pre`).first()).toBeHidden()
+      expect(await page.locator(`main [data-host-panel=${other}] pre:visible`).count()).toBe(0)
+      expect(await page.evaluate(() => localStorage.getItem("lostcoords-ui:host"))).toBe(host)
+      expect(urlHost(page)).toBe(host)
+    }
+
+    test("a click picks the host, and the address and the page follow without a history entry", async ({
+      page,
+    }) => {
+      await visit(page, "installation")
+      const history = await page.evaluate(() => window.history.length)
+      await picker(page, "TypeScript").click({ force: true })
+      await follows(page, "typescript")
+      await picker(page, "Rails").click({ force: true })
+      await follows(page, "rails")
+      expect(await page.evaluate(() => window.history.length)).toBe(history)
+    })
+
+    test("the arrow keys pick the host", async ({ page }) => {
+      await visit(page, "installation")
+      await picker(page, "Rails").focus()
+      await page.keyboard.press("ArrowDown")
+      await follows(page, "typescript")
+      await expect(picker(page, "TypeScript")).toBeChecked()
+      await page.keyboard.press("ArrowUp")
+      await follows(page, "rails")
+    })
+
+    test("?host= on load picks the host", async ({ page }) => {
+      await visit(page, "installation")
+      await page.goto("/installation?host=typescript")
+      await ready(page)
+      await follows(page, "typescript")
+      await expect(picker(page, "TypeScript")).toBeChecked()
+    })
+  })
+})

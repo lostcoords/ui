@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/empty_state
 
 ## lc_empty_state
 
+Rails:
+
 ```ruby
 lc_empty_state(title: nil, text: nil, icon: nil, media: nil, level: 2, padding: :lg, variant: :plain, **attributes, &block)
 ```
 
-TSX: `LcEmptyState`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcEmptyState`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcEmptyState({
@@ -38,6 +42,8 @@ LcEmptyState({
 
 Empty state:
 
+Rails:
+
 ```erb
 <%= lc_empty_state class: "w-full" do %>
   <%= lc_icon_badge shape: :round, tone: :primary, icon: "folder-plus", size: :lg%>
@@ -48,6 +54,8 @@ Empty state:
   <%= lc_button "Create project" %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcEmptyState class="w-full">
@@ -62,10 +70,14 @@ Empty state:
 
 In a list, with its own padding:
 
+Rails:
+
 ```erb
 <%# padding: md for one that sits in a list, none inside a container that pads. %>
 <%= lc_empty_state title: "No results", text: "Try another area.", icon: "map-pin", padding: :md, class: "w-full" %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcEmptyState
@@ -79,11 +91,15 @@ In a list, with its own padding:
 
 Title, text and icon on a card:
 
+Rails:
+
 ```erb
 <%= lc_empty_state title: "No drafts yet", text: "Drafts you start appear here until you post them.", icon: "pencil-square", variant: :card, class: "w-full" do %>
   <%= lc_button "New draft", icon: "plus" %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcEmptyState

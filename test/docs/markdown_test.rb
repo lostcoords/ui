@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The Markdown the gem ships in doc/, llms.txt and llms-full.txt: written from the docs' own
+# The Markdown the gem ships in doc/, llms.txt, llms-rails.txt and llms-typescript.txt: written from the docs' own
 # sources, kept up to date, and in the gem.
 class MarkdownTest < ActionDispatch::IntegrationTest
   test "the gem ships doc/" do
@@ -10,7 +10,7 @@ class MarkdownTest < ActionDispatch::IntegrationTest
 
   test "each guide and component page has one file, at its address" do
     files = DocsMarkdown.files
-    assert_equal DocsGuides::ALL.map { "guides/#{it.slug}.md" }.sort, files.keys.grep(%r{\Aguides/}).sort
+    assert_equal DocsGuides.published.map { "guides/#{it.slug}.md" }.sort, files.keys.grep(%r{\Aguides/}).sort
     assert_equal Showcase.sections.map { "components/#{it.id}.md" }.sort, files.keys.grep(%r{\Acomponents/}).sort
     files.each do |path, body|
       assert body.start_with?("# "), "#{path} starts with its title"
@@ -29,21 +29,42 @@ class MarkdownTest < ActionDispatch::IntegrationTest
     assert_equal files.fetch("components/copy_button.md"), response.body
   end
 
-  test "llms.txt is a short index, and llms-full.txt has every page with each example once" do
+  test "llms.txt is a short index, and each host's file has every page with each example once" do
     get "/llms.txt"
     index = response.body
     assert_operator index.bytesize, :<, 9_000
-    DocsGuides::ALL.each { assert_includes index, "[#{it.title}](doc/guides/#{it.slug}.md)" }
+    DocsGuides.published.each { assert_includes index, "[#{it.title}](doc/guides/#{it.slug}.md)" }
     Showcase.sections.each { assert_includes index, "[#{it.title}](doc/components/#{it.id}.md)" }
     Showcase.sections.each { |section| section.components.each { assert_includes index, it.to_s } unless section.components == [ :"lc_#{section.id}" ] }
+    assert_includes index, "llms-rails.txt"
+    assert_includes index, "llms-typescript.txt"
 
-    get "/llms-full.txt"
+    get "/llms-rails.txt"
     assert_response :success
-    full = response.body
-    DocsMarkdown.files.each_value { assert_includes full, it }
-    examples = full.scan(/^```erb\n(.*?)^```$/m).flatten.map(&:strip)
+    rails = response.body
+    get "/llms-typescript.txt"
+    typescript = response.body
+
+    assert_includes rails, "```erb\n<%= lc_form_with"
+    assert_includes typescript, "```tsx"
+    # Guides still hold some code that is shared; a component page has each host's code in its file alone.
+    reference = DocsReference.components.index_by { it[:name] }
+    refute_includes DocsMarkdown.component(Showcase.sections.find { it.id == :button }, reference, :rails), "```tsx"
+    refute_includes DocsMarkdown.component(Showcase.sections.find { it.id == :button }, DocsReference.components.index_by { it[:name] }, :typescript), "```erb"
+    refute_match(/^(Rails|TypeScript):$/, rails + typescript, "a host's file has no host labels")
+    examples = rails.scan(/^```erb\n(.*?)^```$/m).flatten.map(&:strip)
     repeated = examples.tally.select { |_, count| count > 1 }.keys.select { it.start_with?("<%= lc_") && it.lines.size > 1 }
-    assert_empty repeated, "an example appears twice in llms-full.txt"
+    assert_empty repeated, "an example appears twice in llms-rails.txt"
+  end
+
+  test "a file of both hosts labels each host's code" do
+    button = DocsMarkdown.files.fetch("components/button.md")
+    assert_match(/^Rails:\n\n```erb/, button)
+    assert_match(/^TypeScript:\n\n```tsx/, button)
+
+    events = DocsMarkdown.files.fetch("guides/events.md")
+    assert_match(/^Rails:\n\n```erb/, events)
+    assert_match(/^TypeScript:\n\n```tsx/, events)
   end
 
   test "the Turbo guide's JavaScript table lists the modules the contract publishes" do

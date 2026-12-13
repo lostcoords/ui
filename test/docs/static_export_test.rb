@@ -18,7 +18,9 @@ class StaticExportTest < ActiveSupport::TestCase
       reference = JSON.parse(directory.join("api.json").read)
       assert_equal KitComponents.all.size, reference.fetch("components").size
       assert_includes directory.join("llms.txt").read, "lc_button_to"
-      assert_includes directory.join("llms-full.txt").read, "## lc_button_to"
+      assert_includes directory.join("llms-rails.txt").read, "## lc_button_to"
+      assert_includes directory.join("llms-typescript.txt").read, "LcButtonTo"
+      assert_includes directory.join("_redirects").read, "/llms-full.txt /llms-rails.txt 301"
       assert_equal DocsMarkdown.file("guides/forms.md"), directory.join("doc/guides/forms.md").read
       assert_includes Nokogiri::HTML(directory.join("installation.html").read).text, "app/assets/tailwind/application.css"
       assert_includes directory.join("starter.css").read, '@import "../builds/tailwind/lostcoords_ui.css"'

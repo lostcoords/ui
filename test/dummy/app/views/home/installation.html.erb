@@ -1,40 +1,25 @@
 <% contents = lc_toc do |toc| %>
-  <%= toc.link "Choose a path", "#paths" %>
-  <%= toc.link "Rails with Turbo", "#rails" %>
-  <%= toc.link "1. Add the gem", "#gem", indent: true %>
-  <%= toc.link "2. Add the stylesheet", "#styles", indent: true %>
-  <%= toc.link "3. Load the assets", "#javascript", indent: true %>
-  <%= toc.link "4. Use a component", "#first-component", indent: true %>
-  <%= toc.link "5. Tell your agents", "#agents", indent: true %>
-  <%= toc.link "TypeScript with htmx", "#typescript" %>
-  <%= toc.link "1. Install the packages", "#ts-install", indent: true %>
-  <%= toc.link "2. Add the stylesheet", "#ts-styles", indent: true %>
-  <%= toc.link "3. Load the htmx host", "#ts-host", indent: true %>
-  <%= toc.link "4. Render once in the layout", "#ts-layout", indent: true %>
-  <%= toc.link "5. Use a component", "#ts-first-component", indent: true %>
-  <%= toc.link "6. Check your views", "#ts-check", indent: true %>
+  <%= toc.link "Rails with Turbo", "#rails", data: { host_panel: :rails } %>
+  <%= toc.link "1. Add the gem", "#gem", indent: true, data: { host_panel: :rails } %>
+  <%= toc.link "2. Add the stylesheet", "#styles", indent: true, data: { host_panel: :rails } %>
+  <%= toc.link "3. Load the assets", "#javascript", indent: true, data: { host_panel: :rails } %>
+  <%= toc.link "4. Use a component", "#first-component", indent: true, data: { host_panel: :rails } %>
+  <%= toc.link "5. Tell your agents", "#agents", indent: true, data: { host_panel: :rails } %>
+  <%= toc.link "TypeScript with htmx", "#typescript", data: { host_panel: :typescript } %>
+  <%= toc.link "1. Install the packages", "#ts-install", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "2. Add the stylesheet", "#ts-styles", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "3. Load the htmx host", "#ts-host", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "4. Render once in the layout", "#ts-layout", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "5. Use a component", "#ts-first-component", indent: true, data: { host_panel: :typescript } %>
+  <%= toc.link "6. Check your views", "#ts-check", indent: true, data: { host_panel: :typescript } %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
   <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Installation", level: 1, size: :title %>
-    <%= lc_text tone: :muted, class: "text-pretty" do %>Set the kit up once, for Rails with Turbo or for TypeScript with htmx. Both write the same HTML and use the same stylesheet.<% end %>
+    <%= render "showcase/host_picker" %>
   <% end %>
-  <%= lc_section title: "Choose a path", id: "paths", anchor: true do %>
-    <%= lc_columns do %>
-      <%= lc_card do %>
-        <%= lc_heading "Rails with Turbo", level: 3, size: :subheading %>
-        <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The <code>lostcoords-ui</code> gem. You call <code>lc_*</code> helpers from ERB, and Turbo drives the page.<% end %>
-        <%= lc_link "Start with Rails", "#rails" %>
-      <% end %>
-      <%= lc_card do %>
-        <%= lc_heading "TypeScript with htmx", level: 3, size: :subheading %>
-        <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The <code>@lostcoords/ui-tsf</code> package. You write <code>&lt;LcButton&gt;</code> as JSX on tsf, and htmx drives the page.<% end %>
-        <%= lc_link "Start with TypeScript", "#typescript" %>
-      <% end %>
-    <% end %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Every example in these docs has an ERB tab and a TSX tab, and the tab you pick stays picked on every page.<% end %>
-  <% end %>
+  <%= lc_stack gap: :section, data: { host_panel: :rails } do %>
   <%= lc_section title: "Rails with Turbo", id: "rails", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Use Ruby 4.0 and Rails 8.1 or later with Propshaft, importmap, Stimulus and <code>tailwindcss-rails</code> 4.4 or later. Tailwind CSS v4 is required: it compiles the component styles and the utilities in your views. A Rails app created with Tailwind includes this setup.<% end %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The kit is built for <%= Lostcoords::Ui.browser_floor %> and later (<%= lc_link "browser support", browser_support_path %>). <code>Lostcoords::Ui::BROWSERS</code> holds that list in the shape Rails' <code>allow_browser</code> takes, so an app can turn older browsers away with it:<% end %>
@@ -74,6 +59,8 @@
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>To own a component outright, eject it. <code>bin/rails g lostcoords_ui:eject lc_badge</code> copies the helper file that holds the component (<code>lib/lostcoords_ui/ejected/badge_helper.rb</code>, with every component in that file: ejecting <code>lc_radio</code> takes <code>lc_checkbox</code> and <code>lc_switch</code> too), the stylesheets that style its classes (<code>app/assets/tailwind/lostcoords_ui/ejected/badge.css</code>) and its Stimulus controllers (<code>app/javascript/controllers/lc_sheet_controller.js</code>, which replaces the kit's by its name). Nothing else needs to change: the kit includes the app's helper file after its own so its <code>lc_badge</code> wins, imports the app's stylesheet where the kit's would go, and the app's controller shadows the kit's. The generator moves the app's stylesheet import from <code>lostcoords_ui.css</code> to <code>lostcoords_ui_components.css</code>, the one file that can swap a stylesheet. The copy declares its own options (a second <code>Badge</code> in <code>Lostcoords::Ui::Ejected</code>), so change them there, and <code>assert_lc_views</code> checks the app against the copy's options, not the kit's. A server that reloads code (development) loads an edited copy on the next request, and one ejected while it runs; production boots with the copies it has. A copy no longer follows the kit: after an upgrade, compare it with the new version's file (<code>bundle info --path lostcoords-ui</code>), or delete the copies to go back.<% end %>
     <%= render "showcase/source_code", source: "bin/rails g lostcoords_ui:eject lc_badge", language: :shell, id: "install-eject", label: "Own a component" %>
   <% end %>
+  <% end %>
+  <%= lc_stack gap: :section, data: { host_panel: :typescript } do %>
   <%= lc_section title: "TypeScript with htmx", id: "typescript", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>You need <a href="https://github.com/lostcoords/tsf">tsf</a> for the views, Tailwind CSS v4, and a bundler that splits code into chunks (<code>bun build --splitting</code> or esbuild's). htmx must be 4.0.2 or later. The kit is built for <%= Lostcoords::Ui.browser_floor %> and later, as on Rails.<% end %>
   <% end %>
@@ -103,6 +90,7 @@
   <%= lc_section title: "6. Check your views", id: "ts-check", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_CHECK, language: :shell, id: "install-ts-check", label: "Check the views" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>lc-check</code> reads your <code>.tsx</code> files for the kit's <%= lc_link "rules", testing_path %>, as <code>assert_lc_views</code> reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. <code>checkViews({ root })</code> does the same from a test.<% end %>
+  <% end %>
   <% end %>
 <% end %>
 <% end %>

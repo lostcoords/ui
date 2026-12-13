@@ -1,20 +1,18 @@
 <%= lc_stack gap: :region, as: :main, id: "main", class: "mx-auto max-w-330 px-gutter pb-region pt-section" do %>
   <%= lc_stack as: :header, class: "items-start gap-6" do %>
     <%= lc_stack do %>
-      <%= lc_heading "Components for Rails and TypeScript.", level: 1, size: :display %>
-      <%= lc_text tone: :muted, class: "max-w-xl text-pretty" do %>The same buttons, forms, dialogs and menus for Rails with Turbo and for TypeScript with htmx. Call an <code>lc_*</code> helper from ERB, or write <code>&lt;LcButton&gt;</code> as JSX on tsf. Both write the same HTML, and one stylesheet styles it.<% end %>
+      <%= lc_heading "LOST COORDS UI", level: 1, size: :display %>
     <% end %>
     <%= lc_inline do %>
       <%= lc_button_link_to "Browse components", components_path, icon: "arrow-up-right", icon_position: :end %>
       <%= lc_button_link_to "Install", installation_path, variant: :secondary %>
     <% end %>
-    <%= lc_text size: :small, tone: :muted, class: "max-w-xl text-pretty" do %>These are live components, the ones LOST COORDS projects use. Open any of them and switch its code between ERB and TSX.<% end %>
+    <%= lc_inline do %>
+      <% ShowcaseHelper::HOST_NAMES.each do |host, name| %>
+        <%= lc_button_link_to installation_path(host: host), variant: :ghost, aria: { label: "Install for #{name}" } do %><%= showcase_host_mark(host) %><%= name %><% end %>
+      <% end %>
+    <% end %>
   <% end %>
 
   <%= render "showcase/component_bento", sections: @sections %>
-
-  <div class="flex flex-wrap items-center justify-between gap-4 pt-4 text-sm">
-    <p class="text-muted-foreground">Build with your own palette and type.</p>
-    <%= lc_link "Customize the theme →", theming_path %>
-  </div>
 <% end %>

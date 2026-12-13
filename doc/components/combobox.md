@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/combobox
 
 ## lc_combobox
 
+Rails:
+
 ```ruby
 lc_combobox(id:, name: nil, label: nil, choices: nil, src: nil, param: "q", value: nil, placeholder: nil, free_text: false, multiple: false, empty: "No matches", icon: nil, size: :md, input_attributes: {}, **attributes)
 ```
 
-TSX: `LcCombobox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcCombobox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCombobox({
@@ -51,6 +55,8 @@ Events: `lc-combobox:change`
 
 ## lc_combobox_option
 
+Rails:
+
 ```ruby
 lc_combobox_option(label, value = label, detail: nil, keywords: nil, leading: nil, selected: false, **attributes)
 ```
@@ -61,6 +67,8 @@ lc_combobox_option(label, value = label, detail: nil, keywords: nil, leading: ni
 - `selected:` Marks it chosen (aria-selected); lc_combobox marks the options its value names itself
 
 ## lc_combobox_results
+
+Rails:
 
 ```ruby
 lc_combobox_results(id: nil, **attributes, &block)
@@ -87,6 +95,8 @@ Pattern: [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 ## Examples
 
 Who paid:
+
+Rails:
 
 ```erb
 <%# Choices are filtered in the browser; without JavaScript they are a native select. A choice's lc-combobox:change carries its option's own data-* as data, such as data-email, to fill another field with. %>

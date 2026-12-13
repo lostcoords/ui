@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/tooltip
 
 ## lc_tooltip
 
+Rails:
+
 ```ruby
 lc_tooltip(text, describes: false, id: nil, side: :top, **attributes, &block)
 ```
 
-TSX: `LcTooltip`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcTooltip`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcTooltip({
@@ -38,6 +42,8 @@ Pattern: [Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/)
 
 Tooltips:
 
+Rails:
+
 ```erb
 <%= lc_inline gap: :content do %>
   <%= lc_tooltip "Copy a link to this page", describes: true, id: "my-tooltip-copy-tip" do |tip| %>
@@ -49,6 +55,8 @@ Tooltips:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcInline gap="content">

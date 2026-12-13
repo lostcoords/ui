@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/input
 
 ## lc_input
 
+Rails:
+
 ```ruby
 lc_input(name: nil, value: nil, type: :text, size: :md, variant: :outline, numeric: nil, icon: nil, leading: nil, trailing: nil, format: nil, char_count: false, focus_on_load: nil, input_attributes: {}, **attributes)
 ```
 
-TSX: `LcInput`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcInput`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcInput({
@@ -53,11 +57,15 @@ LcInput({
 
 Sizes:
 
+Rails:
+
 ```erb
 <%= lc_input name: "title", placeholder: "Small", size: :sm, class: "max-w-sm", aria: { label: "Small input" } %>
 <%= lc_input name: "title", placeholder: "Default", class: "max-w-sm", aria: { label: "Default input" } %>
 <%= lc_input name: "title", placeholder: "Large", size: :lg, class: "max-w-sm", aria: { label: "Large input" } %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcInput name="title" placeholder="Small" size="sm" class="max-w-sm" aria-label="Small input" />

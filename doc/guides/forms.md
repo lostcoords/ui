@@ -20,7 +20,11 @@
 - **Inputs**: `lc_input(type:)` sets the keyboard, autocomplete and spelling defaults a type wants, and a date or time type takes a `Date` or `Time`. The [input page](https://ui.lostcoords.com/components/input) lists the options, such as `numeric:`, `format:` and `leading:`.
 - **A value that opens a chooser**: `lc_select_trigger`: in an `lc_field` it is named by the field's label and its own value.
 
+Rails:
+
 ## Live validation
+
+Rails only
 
 `validate: true` checks a field on the server when the person leaves it after a change. `validate: :input` checks while they type, once they pause for 400 ms (`data: { lc_validate_delay: 600 }` changes it). The form posts itself to its own action with an `X-Lc-Validate` header.
 
@@ -62,6 +66,10 @@ While a request validates, the form builder shows errors only on the touched fie
 - **Events**: Each request names the changed fields in `X-Lc-Validate` and every field changed so far in `X-Lc-Touched`. An error the answer makes appear is said once in a polite status region. The form has `data-lc-validating` while a request runs. It dispatches `lc-validate:start` with `{ names }` (cancel it to skip the request) and `lc-validate:end` with `{ names, success, response, error }`.
 - **Turbo 8.0.18**: Live validation needs Turbo 8.0.18 or newer, which made `Turbo.morphElements` public. With an older Turbo the browser console says so and nothing is sent.
 - **Saved by mistake**: An action that saves and redirects without checking `lc_validating?` logs an error in the console. Add the check before `save`.
+
+TypeScript:
+
+Live validation is Rails only.
 
 ## The error summary
 

@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/copy_button
 
 ## lc_copy_button
 
+Rails:
+
 ```ruby
 lc_copy_button(label = nil, value: nil, source: nil, share: nil, copied_label: "Copied", copied_status: nil, error_label: "Retry", reset_after: 2000, icon_only: false, icon_only_until: nil, icon: nil, block: false, keep_label: false, variant: nil, size: :md, button_attributes: {}, **attributes)
 ```
 
-TSX: `LcCopyButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcCopyButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCopyButton({
@@ -62,12 +66,16 @@ Events: `lc-copy:before-share`, `lc-copy:copied`, `lc-copy:error`, `lc-copy:shar
 
 Labels, icons and disabled controls:
 
+Rails:
+
 ```erb
 <%= lc_copy_button value: "https://ui.lostcoords.com", variant: :primary %>
 <%= lc_copy_button "Copy link", value: "https://ui.lostcoords.com", copied_label: "Link copied" %>
 <%= lc_copy_button "Copy link", value: "https://ui.lostcoords.com", icon_only: true %>
 <%= lc_copy_button value: "Unavailable", button_attributes: { disabled: true } %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcCopyButton value="https://ui.lostcoords.com" variant="primary" />

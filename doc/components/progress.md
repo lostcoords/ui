@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/progress
 
 ## lc_progress
 
+Rails:
+
 ```ruby
 lc_progress(label:, value: nil, max: 100, value_text: nil, tone: :default, size: :md, hide_label: false, label_attributes: {}, bar_attributes: {}, **attributes)
 ```
 
-TSX: `LcProgress`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcProgress`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcProgress({
@@ -39,11 +43,15 @@ LcProgress({
 
 ## lc_meter
 
+Rails:
+
 ```ruby
 lc_meter(label:, value:, min: 0, max: 100, low: nil, high: nil, optimum: nil, value_text: nil, size: :md, hide_label: false, label_attributes: {}, bar_attributes: {}, **attributes)
 ```
 
-TSX: `LcMeter`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcMeter`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMeter({
@@ -79,6 +87,8 @@ LcMeter({
 
 Progress and tones:
 
+Rails:
+
 ```erb
 <div class="flex w-full max-w-sm flex-col gap-5">
   <%= lc_progress label: "Uploading photos", value: 40 %>
@@ -92,6 +102,8 @@ Progress and tones:
   </div>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="flex w-full max-w-sm flex-col gap-5">

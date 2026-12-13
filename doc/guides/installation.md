@@ -1,22 +1,8 @@
 # Installation
 
-Set the kit up once, for Rails with Turbo or for TypeScript with htmx. Both write the same HTML and use the same stylesheet.
+HostRailsERB helpers TypeScriptJSX components
 
-## Choose a path
-
-### Rails with Turbo
-
-The `lostcoords-ui` gem. You call `lc_*` helpers from ERB, and Turbo drives the page.
-
-Start with Rails
-
-### TypeScript with htmx
-
-The `@lostcoords/ui-tsf` package. You write `<LcButton>` as JSX on tsf, and htmx drives the page.
-
-Start with TypeScript
-
-Every example in these docs has an ERB tab and a TSX tab, and the tab you pick stays picked on every page.
+Rails:
 
 ## Rails with Turbo
 
@@ -119,6 +105,8 @@ To own a component outright, eject it. `bin/rails g lostcoords_ui:eject lc_badge
 ```shell
 bin/rails g lostcoords_ui:eject lc_badge
 ```
+
+TypeScript:
 
 ## TypeScript with htmx
 

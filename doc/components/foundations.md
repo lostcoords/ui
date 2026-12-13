@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/foundations
 
 ## lc_stack
 
+Rails:
+
 ```ruby
 lc_stack(gap: :content, as: :div, **attributes, &block)
 ```
 
-TSX: `LcStack`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcStack`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcStack({ gap = "content", as = "div", ...attributes, children })
@@ -21,11 +25,15 @@ LcStack({ gap = "content", as = "div", ...attributes, children })
 
 ## lc_inline
 
+Rails:
+
 ```ruby
 lc_inline(gap: :related, as: :div, **attributes, &block)
 ```
 
-TSX: `LcInline`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcInline`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcInline({ gap = "related", as = "div", ...attributes, children })
@@ -36,11 +44,15 @@ LcInline({ gap = "related", as = "div", ...attributes, children })
 
 ## lc_container
 
+Rails:
+
 ```ruby
 lc_container(size: :page, as: :div, **attributes, &block)
 ```
 
-TSX: `LcContainer`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcContainer`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcContainer({ size = "page", as = "div", ...attributes, children })
@@ -51,11 +63,15 @@ LcContainer({ size = "page", as = "div", ...attributes, children })
 
 ## lc_split
 
+Rails:
+
 ```ruby
 lc_split(aside: :md, as: :div, **attributes, &block)
 ```
 
-TSX: `LcSplit`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSplit`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSplit({ aside = "md", as = "div", ...attributes, children })
@@ -66,11 +82,15 @@ LcSplit({ aside = "md", as = "div", ...attributes, children })
 
 ## lc_columns
 
+Rails:
+
 ```ruby
 lc_columns(count: 2, as: :div, **attributes, &block)
 ```
 
-TSX: `LcColumns`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcColumns`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcColumns({ count = 2, as = "div", ...attributes, children })
@@ -81,11 +101,15 @@ LcColumns({ count = 2, as = "div", ...attributes, children })
 
 ## lc_section
 
+Rails:
+
 ```ruby
 lc_section(title:, level: 2, actions: nil, anchor: false, header_from: nil, **attributes, &block)
 ```
 
-TSX: `LcSection`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSection`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSection({
@@ -107,11 +131,15 @@ LcSection({
 
 ## lc_section_header
 
+Rails:
+
 ```ruby
 lc_section_header(as: :header, **attributes, &block)
 ```
 
-TSX: `LcSectionHeader`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSectionHeader`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSectionHeader({ as = "header", ...attributes, children })
@@ -121,11 +149,15 @@ LcSectionHeader({ as = "header", ...attributes, children })
 
 ## lc_heading
 
+Rails:
+
 ```ruby
 lc_heading(content = nil, level: 2, size: :heading, size_from: nil, tone: :default, anchor: false, as: nil, **attributes, &block)
 ```
 
-TSX: `LcHeading`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcHeading`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcHeading({
@@ -149,11 +181,15 @@ LcHeading({
 
 ## lc_text
 
+Rails:
+
 ```ruby
 lc_text(content = nil, size: :body, tone: :default, as: :p, **attributes, &block)
 ```
 
-TSX: `LcText`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcText`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcText({ children, size = "body", tone = "default", as = "p", ...attributes })
@@ -165,11 +201,15 @@ LcText({ children, size = "body", tone = "default", as = "p", ...attributes })
 
 ## lc_prose
 
+Rails:
+
 ```ruby
 lc_prose(size: :body, tone: :muted, anchors: false, **attributes, &block)
 ```
 
-TSX: `LcProse`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcProse`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcProse({ size = "body", tone = "muted", anchors = false, ...attributes, children })
@@ -183,6 +223,8 @@ LcProse({ size = "body", tone = "muted", anchors = false, ...attributes, childre
 
 Text styles:
 
+Rails:
+
 ```erb
 <div class="grid gap-5">
   <%= lc_heading "Weekend in Kyoto", level: 2, size: :title %>
@@ -193,6 +235,8 @@ Text styles:
   <%= lc_text "Updated a few minutes ago", size: :caption, tone: :muted %>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="grid gap-5">

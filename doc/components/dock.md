@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/dock
 
 ## lc_dock
 
+Rails:
+
 ```ruby
 lc_dock(until: :sm, transition_name: nil, **attributes, &block)
 ```
 
-TSX: `LcDock`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcDock`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcDock({ until = "sm", transitionName = undefined, ...attributes, children })
@@ -35,6 +39,8 @@ Parts:
 
 Dock with actions:
 
+Rails:
+
 ```erb
 <%# The transformed frame holds the dock's fixed parts for this preview; in an app they sit on the screen. While a dock shows, the body's end keeps --lc-dock-room clear. Tabs elsewhere on the page with dock_until: :sm become the dock's destinations below sm; an lc_dock then holds only the menu. %>
 <div class="relative h-80 w-full max-w-sm overflow-hidden rounded-3xl bg-background transform-gpu">
@@ -51,6 +57,8 @@ Dock with actions:
   <% end %>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="relative h-80 w-full max-w-sm overflow-hidden rounded-3xl bg-background transform-gpu">

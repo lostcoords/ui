@@ -1,10 +1,34 @@
-<%# locals: (source:, id:, language: :erb, label: "Source code", tsx: nil) %>
-<%# tsx: the same example for @lostcoords/ui-tsf: a DocsTsx::Result (a source, or why it has none) or the source. %>
-<% if tsx %>
-  <% tsx = DocsTsx::Result.new(tsx, nil) if tsx.is_a?(String) %>
-  <%= lc_code_block(source, id: id, language: language, label: "#{label}, ERB", renderer: :erb) { |code| highlight_source(code, language: language) } %>
-  <% shown = tsx.available? ? tsx.source : "// No TSX spelling yet: #{tsx.blocked}." %>
-  <%= lc_code_block(shown, id: "#{id}-tsx", language: :tsx, label: "#{label}, TSX", renderer: :tsx, max_lines: tsx.available? ? 10 : nil) { |code| highlight_source(code, language: :tsx) } %>
+<%# locals: (id:, label: "Source code", source: nil, language: :erb, rails: nil, typescript: nil) %>
+<%#
+  Code for the docs, in the host the reader chose (the header's switch, <html data-host>).
+
+  id:         the first block's id. The TypeScript one adds -tsx, and later blocks -rails-2, -typescript-2.
+  label:      names each block for screen readers: "<label>, <heading or language>".
+  source:     one source both hosts show (a shell command, CSS, output). Give it, or rails: and typescript:.
+  language:   what source: and a bare rails: String are written in: :erb (default), :ruby, :shell, :css,
+              :javascript, :text. A bare typescript: String is :tsx.
+  rails:      what the Rails host shows: a String; a hash { source:, language:, label: } (label: is the block's
+              heading, such as "Controller"); or an array of them, one block each.
+  typescript: the same for the TypeScript host. It also takes a DocsTsx::Result (its source, or why it has none).
+              Give one host only, and the other sees a one-line note that it has no example yet.
+
+  A host's blocks sit in one div[data-host-panel]; the stylesheet hides the other host's. The Markdown export
+  keeps both and labels them "Rails:" and "TypeScript:".
+%>
+<% if rails.nil? && typescript.nil? %>
+  <%= lc_code_block(source, id: id, language: language, label: label, language_tag: true) { |code| highlight_source(code, language: language) } %>
 <% else %>
-  <%= lc_code_block(source, id: id, language: language, label: label) { |code| highlight_source(code, language: language) } %>
+  <% { rails: rails, typescript: typescript }.each do |host, value| %>
+    <%= tag.div class: "grid min-w-0 gap-3", data: { host_panel: host } do %>
+      <% if value.nil? %>
+        <p class="text-pretty text-sm text-muted-foreground">No <%= ShowcaseHelper::HOST_NAMES.fetch(host) %> example for this yet.</p>
+      <% else %>
+        <% snippets = showcase_snippets(host, value, language: language) %>
+        <% snippets.each_with_index do |snippet, index| %>
+          <% name = snippet.label || showcase_language_name(snippet.language) %>
+          <%= lc_code_block(snippet.source, id: (index.zero? ? (host == :rails ? id : "#{id}-tsx") : "#{id}-#{host}-#{index + 1}"), language: snippet.language, label: "#{label}, #{name}", title: snippet.label, language_tag: true, host: (host if index.zero?), tabs: (index.zero? && !rails.nil? && !typescript.nil?), max_lines: snippet.max_lines) { |code| highlight_source(code, language: snippet.language) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
 <% end %>

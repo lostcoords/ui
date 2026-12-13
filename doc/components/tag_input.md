@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/tag_input
 
 ## lc_tag_input
 
+Rails:
+
 ```ruby
 lc_tag_input(name:, value: [], suggestions: nil, max: nil, input_attributes: {}, **attributes)
 ```
 
-TSX: `LcTagInput`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcTagInput`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcTagInput({
@@ -40,11 +44,15 @@ LcTagInput({
 
 Tags with suggestions:
 
+Rails:
+
 ```erb
 <%= lc_field label: "Tags", id: "my-tag_input-tags", hint: "Enter or a comma adds a tag. Five at most.", class: "w-full max-w-80" do |field| %>
   <%= lc_tag_input name: "place[tags]", value: %w[Wi-Fi Quiet], suggestions: [ "Power outlets", "Terrace", "Open late", "Quiet", "Wi-Fi" ], max: 5, placeholder: "Add a tag", **field %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcField

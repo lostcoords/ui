@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/icon_badge
 
 ## lc_icon_badge
 
+Rails:
+
 ```ruby
 lc_icon_badge(content = nil, icon: nil, size: :md, shape: :square, variant: :default, tone: :default, **attributes, &block)
 ```
 
-TSX: `LcIconBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcIconBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIconBadge({
@@ -34,6 +38,8 @@ LcIconBadge({
 
 Shapes and sizes:
 
+Rails:
+
 ```erb
 <%= lc_icon_badge icon: "folder", size: :sm %>
 <%= lc_icon_badge icon: "folder" %>
@@ -42,6 +48,8 @@ Shapes and sizes:
 <%= lc_icon_badge "🍜", aria: { hidden: true } %>
 <%= lc_icon_badge "🍜", size: 7, variant: :plain, aria: { hidden: true } %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcIconBadge icon="folder" size="sm" />
@@ -54,10 +62,14 @@ Shapes and sizes:
 
 Round icons and tones:
 
+Rails:
+
 ```erb
 <%= lc_icon_badge shape: :round, size: :sm, icon: "sparkles", tone: :primary%>
 <%= lc_icon_badge shape: :round, icon: "user-plus", size: :lg%>
 ```
+
+TypeScript:
 
 ```tsx
 <LcIconBadge shape="round" size="sm" icon="sparkles" tone="primary" />

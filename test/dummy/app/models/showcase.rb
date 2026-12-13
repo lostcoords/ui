@@ -166,7 +166,8 @@ module Showcase
       ]),
       Section.new(:radio, "Radio", "One choice from a short list.", [
         Example.new(:radio, "Radio group", :panel),
-        Example.new(:radio_cards, "Cards", :panel)
+        Example.new(:radio_cards, "Cards", :panel),
+        Example.new(:radio_columns, "Cards in columns", :panel)
       ], %i[lc_radio lc_choice_group]),
       Section.new(:switch, "Switch", "An on or off setting that submits like a checkbox.", [
         Example.new(:switch, "Switches", :panel)

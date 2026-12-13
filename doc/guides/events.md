@@ -43,11 +43,15 @@ export default class extends Controller {
 
 Put `hx-trigger="lc-combobox:change"` on the form that holds the component. htmx listens for the event as for any other, and sends the form's fields, which hold the new value already.
 
+Rails:
+
 ```erb
 <%= lc_form_with model: @filter, "hx-get": cities_path, "hx-trigger": "lc-combobox:change", "hx-target": "#results" do |form| %>
   <%= form.lc_combobox :city, src: cities_path %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <form hx-get="/cities" hx-trigger="lc-combobox:change" hx-target="#results">

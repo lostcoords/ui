@@ -6,6 +6,8 @@ Online: https://ui.lostcoords.com/components/infinite_scroll
 
 ## lc_infinite_scroll
 
+Rails:
+
 ```ruby
 lc_infinite_scroll(id, next:, as: :ul, more_label: "Load More", items_attributes: {}, start: :auto, page_param: "page", **attributes, &block)
 ```
@@ -27,6 +29,8 @@ Events: `lc-infinite-scroll:load`
 ## Examples
 
 Pages of release notes:
+
+Rails:
 
 ```erb
 <% page = params.fetch(:page, 1).to_i %>

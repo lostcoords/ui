@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/button
 
 ## lc_button
 
+Rails:
+
 ```ruby
 lc_button(content = nil, variant: :primary, tone: :default, size: :md, layout: :inline, elevated: false, block: false, icon: nil, icon_position: :start, busy: false, available_at: nil, waiting_label: nil, **attributes, &content_block)
 ```
 
-TSX: `LcButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcButton({
@@ -44,11 +48,15 @@ LcButton({
 
 ## lc_button_link_to
 
+Rails:
+
 ```ruby
 lc_button_link_to(content = nil, url = nil, variant: :primary, tone: :default, size: :md, layout: :inline, elevated: false, block: false, icon: nil, icon_position: :start, **attributes, &content_block)
 ```
 
-TSX: `LcButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcButtonLinkTo({
@@ -70,11 +78,15 @@ LcButtonLinkTo({
 
 ## lc_button_to
 
+Rails:
+
 ```ruby
 lc_button_to(content = nil, url = nil, variant: :primary, tone: :default, size: :md, layout: :inline, elevated: false, block: false, icon: nil, icon_position: :start, form_attributes: {}, available_at: nil, waiting_label: nil, **attributes, &content_block)
 ```
 
-TSX: `LcButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcButtonTo({
@@ -100,11 +112,15 @@ LcButtonTo({
 
 ## lc_icon_button
 
+Rails:
+
 ```ruby
 lc_icon_button(label, icon: nil, size: :md, icon_size: nil, shape: :round, variant: :ghost, tone: :default, elevated: false, tooltip: nil, button_attributes: {}, count: nil, count_label: nil, **attributes, &content)
 ```
 
-TSX: `LcIconButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcIconButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIconButton({
@@ -139,11 +155,15 @@ LcIconButton({
 
 ## lc_icon_button_link_to
 
+Rails:
+
 ```ruby
 lc_icon_button_link_to(label, url, icon: nil, size: :md, icon_size: nil, shape: :round, variant: :ghost, tone: :default, elevated: false, tooltip: nil, button_attributes: {}, count: nil, count_label: nil, **attributes, &content)
 ```
 
-TSX: `LcIconButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcIconButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIconButtonLinkTo({
@@ -169,11 +189,15 @@ LcIconButtonLinkTo({
 
 ## lc_icon_button_to
 
+Rails:
+
 ```ruby
 lc_icon_button_to(label, url, icon: nil, size: :md, icon_size: nil, shape: :round, variant: :ghost, tone: :default, elevated: false, tooltip: nil, button_attributes: {}, form_attributes: {}, count: nil, count_label: nil, **attributes, &content)
 ```
 
-TSX: `LcIconButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcIconButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIconButtonTo({
@@ -201,11 +225,15 @@ LcIconButtonTo({
 
 ## lc_icon
 
+Rails:
+
 ```ruby
 lc_icon(name, variant: :outline, label: nil, **attributes)
 ```
 
-TSX: `LcIcon`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcIcon`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIcon({ name, variant = "outline", label = undefined, ...attributes })
@@ -216,11 +244,15 @@ LcIcon({ name, variant = "outline", label = undefined, ...attributes })
 
 ## lc_select_trigger
 
+Rails:
+
 ```ruby
 lc_select_trigger(value = nil, label: nil, popup:, variant: :filled, size: :md, text: :label, block: false, icon: nil, required: false, selected: false, **attributes, &content)
 ```
 
-TSX: `LcSelectTrigger`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSelectTrigger`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSelectTrigger({
@@ -250,6 +282,8 @@ LcSelectTrigger({
 - As above: `block:`
 
 ## lc_split_button
+
+Rails:
 
 ```ruby
 lc_split_button(label, id:, align: :end, panel_attributes: {}, href: nil, menu_label: "Actions", variant: :primary, tone: :default, size: :md, layout: :inline, elevated: false, block: false, icon: nil, icon_position: :start, action_attributes: {}, toggle_attributes: {}, **attributes, &items)
@@ -285,9 +319,13 @@ lc_split_button(label, id:, align: :end, panel_attributes: {}, href: nil, menu_l
 
 Default:
 
+Rails:
+
 ```erb
 <%= lc_button "Create project" %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcButton>Create project</LcButton>

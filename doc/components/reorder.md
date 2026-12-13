@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/reorder
 
 ## lc_reorder
 
+Rails:
+
 ```ruby
 lc_reorder(id:, label:, name: nil, submit: false, url: nil, method: :patch, form_attributes: {}, variant: :grouped, drag: :handle, orientation: :vertical, **attributes, &block)
 ```
 
-TSX: `LcReorder`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcReorder`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcReorder({
@@ -56,6 +60,8 @@ Events: `lc-reorder:change`
 ## Examples
 
 Drag a handle, or move from the keyboard:
+
+Rails:
 
 ```erb
 <%= lc_reorder id: "my-reorder-members", label: "Members", name: "member_ids[]", class: "w-full max-w-md" do |list| %>

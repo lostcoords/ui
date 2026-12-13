@@ -1,0 +1,4 @@
+<%= lc_choice_group legend: "Plan", columns: 2, class: "w-full max-w-xl" do %>
+  <%= lc_radio "Free", name: "EXAMPLE_ID-plan", value: "free", hint: "Up to 3 projects.", variant: :card, checked: true %>
+  <%= lc_radio "Team", name: "EXAMPLE_ID-plan", value: "team", hint: "Shared projects and roles.", variant: :card %>
+<% end %>

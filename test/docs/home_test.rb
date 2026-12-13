@@ -54,8 +54,8 @@ class HomeTest < ActionDispatch::IntegrationTest
   test "compound helpers document the parts they yield" do
     get component_path(component: :alert, format: :html)
 
-    assert_select "#alert-actions code[data-renderer-panel=erb]", text: "alert.actions"
-    assert_select "#alert-actions code[data-renderer-panel=tsx]", text: "alert.actions"
+    assert_select "#alert-actions code[data-host-panel=rails]", text: "alert.actions"
+    assert_select "#alert-actions code[data-host-panel=typescript]", text: "alert.actions"
   end
 
   test "the components index lists every component alphabetically and shares navigation order" do
@@ -70,10 +70,11 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select 'header nav a[href="/components"][aria-current="page"]', count: 1
 
     header_links = css_select('header nav[aria-label="Main"] a').map { |link| link["href"] }
-    assert_select 'nav[aria-label="Documentation"] ul[aria-label="Library"]' do |sidebars|
+    assert_select 'nav[aria-label="Documentation"]' do |sidebars|
       assert_equal 2, sidebars.size
       sidebars.each do |sidebar|
-        assert_equal header_links, sidebar.css("a").map { |link| link["href"] }
+        assert_empty header_links - sidebar.css("a").map { |link| link["href"] }, "the header's links are in the sidebar"
+        assert_equal DocsGuides::GROUPS, sidebar.css("ul[aria-label]").map { |group| group["aria-label"] }
       end
     end
   end
@@ -95,11 +96,16 @@ class HomeTest < ActionDispatch::IntegrationTest
     end
     assert_equal KitTokens.names.map(&:to_s), reference.fetch("tokens").map(&:to_s)
 
-    get "/llms-full.txt"
+    get "/llms-rails.txt"
 
     assert_response :success
     assert_equal "text/plain", response.media_type
     KitComponents.all.each { |component| assert_includes response.body, component.signature if Showcase.owner(component.name) }
+
+    get "/llms-full.txt"
+
+    assert_redirected_to "/llms-rails.txt"
+    assert_response :moved_permanently
   end
 
   test "api.json describes each helper's options, removed options and element as plain, sorted data" do

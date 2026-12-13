@@ -6,6 +6,8 @@ Online: https://ui.lostcoords.com/components/reveal
 
 ## lc_reveal
 
+Rails:
+
 ```ruby
 lc_reveal(as: :div, once: true, threshold: 0.2, margin: nil, **attributes, &block)
 ```
@@ -20,6 +22,8 @@ Events: `lc-in-view:enter`, `lc-in-view:leave`
 ## Examples
 
 Cards that rise in:
+
+Rails:
 
 ```erb
 <%# Each card rises in as it scrolls into view. Under reduced motion, or without JavaScript, it is simply there. %>
@@ -37,6 +41,8 @@ Cards that rise in:
 
 The in-view marker on your own element:
 
+Rails:
+
 ```erb
 <%# Your own element: it carries data-lc-in-view while half of it is on screen, so its loop runs only where someone can see it. %>
 <div class="grid w-full place-items-center gap-4" data-lc-in-view-watch data-lc-in-view-threshold="0.5">
@@ -44,6 +50,8 @@ The in-view marker on your own element:
   <p class="text-sm text-muted-foreground">Bounces while it is on screen</p>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div

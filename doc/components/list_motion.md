@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/list_motion
 
 ## lc_list_motion
 
+Rails:
+
 ```ruby
 lc_list_motion(as: :ul, item: nil, **attributes, &block)
 ```
 
-TSX: `LcListMotion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcListMotion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListMotion({ as = "ul", item = undefined, ...attributes, children })
@@ -27,6 +31,8 @@ LcListMotion({ as = "ul", item = undefined, ...attributes, children })
 ## Examples
 
 Rows a refresh changes:
+
+Rails:
 
 ```erb
 <%# The list opts in; the server marks a row (data-lc-motion="added" for a new one, "saved" for one just edited) and a figure (data-lc-roll). A refresh that drops a row closes it, and a row needs an id for that. %>

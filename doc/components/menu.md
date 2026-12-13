@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/menu
 
 ## lc_menu
 
+Rails:
+
 ```ruby
 lc_menu(label: "Actions", id:, align: :end, panel_attributes: {}, side: :bottom, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcMenu`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcMenu`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenu({
@@ -44,11 +48,15 @@ Events: `lc-menu:before-open`, `lc-menu:check`, `lc-menu:choose`, `lc-menu:close
 
 ## lc_menu_option
 
+Rails:
+
 ```ruby
 lc_menu_option(label = nil, href: nil, tone: :default, current: false, icon: nil, leading: nil, hint: nil, shortcut: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcMenuOption`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcMenuOption`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuOption({
@@ -81,11 +89,15 @@ LcMenuOption({
 
 ## lc_menu_radio
 
+Rails:
+
 ```ruby
 lc_menu_radio(label = nil, checked:, value: nil, href: nil, tone: :default, icon: nil, leading: nil, hint: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcMenuRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcMenuRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuRadio({
@@ -111,11 +123,15 @@ LcMenuRadio({
 
 ## lc_menu_checkbox
 
+Rails:
+
 ```ruby
 lc_menu_checkbox(label = nil, checked:, tone: :default, variant: :check, icon: nil, leading: nil, hint: nil, **attributes, &block)
 ```
 
-TSX: `LcMenuCheckbox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcMenuCheckbox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuCheckbox({
@@ -136,11 +152,15 @@ LcMenuCheckbox({
 
 ## lc_menu_group
 
+Rails:
+
 ```ruby
 lc_menu_group(label, id:, **attributes, &block)
 ```
 
-TSX: `LcMenuGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcMenuGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuGroup({ label, id, ...attributes, children })
@@ -150,11 +170,15 @@ LcMenuGroup({ label, id, ...attributes, children })
 
 ## lc_menu_trigger_attributes
 
+Rails:
+
 ```ruby
 lc_menu_trigger_attributes(id, **attributes)
 ```
 
-TSX: `LcMenuTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcMenuTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuTriggerAttributes({ id, ...attributes })
@@ -186,6 +210,8 @@ Pattern: [Menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
 
 Actions:
 
+Rails:
+
 ```erb
 <%= lc_menu id: "my-menu-menu", label: "Project actions" do %>
   <%= lc_menu_option "Edit project", href: "/components/input" %>
@@ -193,6 +219,8 @@ Actions:
   <%= lc_menu_option "Archive project", tone: :destructive %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcMenu id="my-menu-menu" label="Project actions">

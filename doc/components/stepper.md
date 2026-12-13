@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/stepper
 
 ## lc_stepper
 
+Rails:
+
 ```ruby
 lc_stepper(label:, step: nil, value: nil, **attributes, &block)
 ```
 
-TSX: `LcStepper`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcStepper`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcStepper({ label, step = undefined, value = undefined, ...attributes, children })
@@ -24,11 +28,15 @@ Events: `lc-form-steps:change`, `lc-form-steps:left`, `lc-form-steps:shown`
 
 ## lc_form_steps
 
+Rails:
+
 ```ruby
 lc_form_steps(id:, label:, step: nil, submit: nil, back_label: "Back", next_label: "Next", **attributes, &block)
 ```
 
-TSX: `LcFormSteps`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcFormSteps`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFormSteps({
@@ -58,6 +66,8 @@ LcFormSteps({
 ## Examples
 
 Steps done, current and upcoming:
+
+Rails:
 
 ```erb
 <%= lc_stepper label: "Order progress", step: 2, class: "w-full max-w-lg" do |stepper| %>

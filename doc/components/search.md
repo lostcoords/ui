@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/search
 
 ## lc_search
 
+Rails:
+
 ```ruby
 lc_search(label:, src: nil, param: "q", placeholder: nil, trigger_label: "Search…", variant: :default, empty: "No results", shortcut: "mod+k", id: "lc-search", history: false, history_limit: 5, history_items: :queries, anchored: false, **attributes, &block)
 ```
 
-TSX: `LcSearch`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSearch`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSearch({
@@ -50,11 +54,15 @@ Events: `lc-search:connect`, `lc-search:query`
 
 ## lc_search_group
 
+Rails:
+
 ```ruby
 lc_search_group(title, **attributes, &block)
 ```
 
-TSX: `LcSearchGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSearchGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSearchGroup({ title, ...attributes, children })
@@ -62,11 +70,15 @@ LcSearchGroup({ title, ...attributes, children })
 
 ## lc_search_result
 
+Rails:
+
 ```ruby
 lc_search_result(title, url, detail: nil, icon: nil, keywords: nil, **attributes, &block)
 ```
 
-TSX: `LcSearchResult`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSearchResult`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSearchResult({
@@ -100,6 +112,8 @@ Pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 
 Filtered in the browser:
 
+Rails:
+
 ```erb
 <%# Rows rendered in the block are filtered in the browser. Pass src: to have your server answer each query instead. %>
 <%= lc_search label: "Search the workspace", placeholder: "Search projects and people…", empty: "Nothing matches %{query}", id: "my-search", shortcut: nil do %>
@@ -113,6 +127,8 @@ Filtered in the browser:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcSearch

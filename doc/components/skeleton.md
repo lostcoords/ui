@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/skeleton
 
 ## lc_skeleton
 
+Rails:
+
 ```ruby
 lc_skeleton(shape: :line, height: nil, **attributes)
 ```
 
-TSX: `LcSkeleton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSkeleton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSkeleton({ shape = "line", height = undefined, ...attributes })
@@ -23,6 +27,8 @@ LcSkeleton({ shape = "line", height = undefined, ...attributes })
 
 Placeholder:
 
+Rails:
+
 ```erb
 <div class="flex w-full flex-col gap-3" role="status" aria-label="Loading content" aria-busy="true">
   <%= lc_skeleton class: "w-48" %>
@@ -30,6 +36,8 @@ Placeholder:
   <%= lc_skeleton class: "w-3/4" %>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="flex w-full flex-col gap-3" role="status" aria-label="Loading content" aria-busy="true">
@@ -40,6 +48,8 @@ Placeholder:
 ```
 
 Height and shape:
+
+Rails:
 
 ```erb
 <%# height: a number of --spacing steps, or sm, md or lg for a control; shape: round or circle. %>
@@ -52,6 +62,8 @@ Height and shape:
   <%= lc_skeleton shape: :round, height: :sm, class: "w-24 shrink-0" %>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="flex w-full items-center gap-3" role="status" aria-label="Loading" aria-busy="true">

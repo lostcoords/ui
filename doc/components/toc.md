@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/toc
 
 ## lc_toc
 
+Rails:
+
 ```ruby
 lc_toc(label: "On this page", orientation: :vertical, headings: nil, levels: 2..3, scroller: nil, list_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcToc`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcToc`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToc({
@@ -46,6 +50,8 @@ Parts:
 
 Links you list:
 
+Rails:
+
 ```erb
 <%= lc_toc label: "In this guide", class: "w-full max-w-56" do |toc| %>
   <%= toc.link "Overview", "#overview" %>
@@ -58,6 +64,8 @@ Links you list:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcToc label="In this guide" class="w-full max-w-56">

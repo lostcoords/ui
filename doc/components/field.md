@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/field
 
 ## lc_field
 
+Rails:
+
 ```ruby
 lc_field(label:, id:, hint: nil, error: nil, required: false, optional: false, size: :md, **attributes, &block)
 ```
 
-TSX: `LcField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcField({
@@ -36,11 +40,15 @@ LcField({
 
 ## lc_fieldset
 
+Rails:
+
 ```ruby
 lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, skip_if: nil, **attributes, &block)
 ```
 
-TSX: `LcFieldset`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcFieldset`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFieldset({
@@ -64,11 +72,15 @@ LcFieldset({
 
 ## lc_error_summary
 
+Rails:
+
 ```ruby
 lc_error_summary(errors, title: "There is a problem", **attributes)
 ```
 
-TSX: `LcErrorSummary`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcErrorSummary`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcErrorSummary({ errors, title = "There is a problem", ...attributes })
@@ -78,11 +90,15 @@ LcErrorSummary({ errors, title = "There is a problem", ...attributes })
 
 ## lc_form_with
 
+Rails:
+
 ```ruby
 lc_form_with(variant: :default, padding: :md, gap: nil, html: {}, validate: false, warn_unsaved: false, draft: false, auto_submit: false, optimistic: nil, **attributes, &block)
 ```
 
-TSX: `LcFormWith`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcFormWith`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFormWith({
@@ -114,11 +130,15 @@ Events: `lc-draft:restore`, `lc-optimistic:reverted`, `lc-unsaved:change`, `lc-v
 
 ## lc_file_drop
 
+Rails:
+
 ```ruby
 lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", accept: nil, multiple: false, max_bytes: nil, max_total: nil, max_edge: nil, preview: false, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcFileDrop`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcFileDrop`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFileDrop({
@@ -173,11 +193,15 @@ Events: `lc-file-drop:change`
 
 Label and hint:
 
+Rails:
+
 ```erb
 <%= lc_field label: "Project name", id: "my-field-name", hint: "A short, memorable name.", class: "w-full max-w-sm" do |field| %>
   <%= lc_input name: "project[name]", **field %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcField

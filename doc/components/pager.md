@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/pager
 
 ## lc_pager
 
+Rails:
+
 ```ruby
 lc_pager(previous: nil, next: nil, label: "Pages", variant: :cards, **attributes)
 ```
 
-TSX: `LcPager`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcPager`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPager({
@@ -31,9 +35,13 @@ LcPager({
 
 Cards:
 
+Rails:
+
 ```erb
 <%= lc_pager previous: [ "Installation", "#" ], next: [ "Theming", "#" ], class: "w-full" %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcPager previous={["Installation", "#"]} next={["Theming", "#"]} class="w-full" />
@@ -41,9 +49,13 @@ Cards:
 
 Arrow buttons for a page header:
 
+Rails:
+
 ```erb
 <%= lc_pager previous: [ "Button", "#" ], next: [ "Card", "#" ], label: "Components", variant: :icons %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcPager previous={["Button", "#"]} next={["Card", "#"]} label="Components" variant="icons" />

@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/collapsible
 
 ## lc_collapsible
 
+Rails:
+
 ```ruby
 lc_collapsible(title: nil, open: false, variant: :card, indicator: :marker, indicator_position: :end, summary_attributes: {}, group: nil, **attributes, &block)
 ```
 
-TSX: `LcCollapsible`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcCollapsible`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCollapsible({
@@ -44,38 +48,20 @@ Pattern: [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)
 
 Expandable content:
 
+Rails:
+
 ```erb
 <%= lc_collapsible class: "w-full", title: "Can I use my own colors?" do %>
   <p class="text-sm text-muted-foreground">Yes. Override the default theme values in your application stylesheet.</p>
 <% end %>
 ```
 
+TypeScript:
+
 ```tsx
 <LcCollapsible class="w-full" title="Can I use my own colors?">
   <p class="text-sm text-muted-foreground">
     Yes. Override the default theme values in your application stylesheet.
   </p>
-</LcCollapsible>
-```
-
-A chevron before the title:
-
-```erb
-<%# The chevron points along the line while shut and turns down as it opens. %>
-<%= lc_collapsible title: "Jisho, 3 meanings", variant: :plain, indicator: :chevron, indicator_position: :start, open: true, class: "w-full max-w-80" do %>
-  <p class="text-sm text-muted-foreground">To study; to learn; to pursue knowledge.</p>
-<% end %>
-```
-
-```tsx
-<LcCollapsible
-  title="Jisho, 3 meanings"
-  variant="plain"
-  indicator="chevron"
-  indicatorPosition="start"
-  open
-  class="w-full max-w-80"
->
-  <p class="text-sm text-muted-foreground">To study; to learn; to pursue knowledge.</p>
 </LcCollapsible>
 ```

@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/badge
 
 ## lc_badge
 
+Rails:
+
 ```ruby
 lc_badge(content = nil, tone: :default, shape: :square, **attributes, &block)
 ```
 
-TSX: `LcBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcBadge({ children, tone = "default", shape = "square", ...attributes })
@@ -23,6 +27,8 @@ LcBadge({ children, tone = "default", shape = "square", ...attributes })
 
 Tones:
 
+Rails:
+
 ```erb
 <%= lc_badge "Draft" %>
 <%= lc_badge "Published", tone: :primary %>
@@ -30,6 +36,8 @@ Tones:
 <%= lc_badge "Needs attention", tone: :warning %>
 <%= lc_badge "Failed", tone: :destructive %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcBadge>Draft</LcBadge>
@@ -41,11 +49,15 @@ Tones:
 
 Pill status:
 
+Rails:
+
 ```erb
 <%= lc_badge "On track", tone: :primary, shape: :round %>
 <%= lc_badge "Pending", shape: :round %>
 <%= lc_badge "3 errors", tone: :destructive, shape: :round %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcBadge tone="primary" shape="round">On track</LcBadge>

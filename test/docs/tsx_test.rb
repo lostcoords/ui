@@ -43,12 +43,14 @@ class TsxTest < ActionDispatch::IntegrationTest
   test "a component page shows both spellings, and the props table for each" do
     get component_path(component: :button, format: :html)
 
-    assert_select "[data-renderer-panel=erb] [data-language=erb]", minimum: 1
-    assert_select "[data-renderer-panel=tsx] [data-language=tsx]", minimum: 1
+    assert_select "[data-host-panel=rails] [data-language=erb]", minimum: 1
+    assert_select "[data-host-panel=typescript] [data-language=tsx]", minimum: 1
     assert_select "#example-0-code-tsx-content", text: /<LcButton>Create project<\/LcButton>/
     assert_select "#usage-code-tsx-content", text: /import \{ LcButton \} from "@lostcoords\/ui\/html"/
-    assert_select "[data-renderer-panel=tsx] td", text: "iconPosition"
-    assert_select "[data-renderer-panel=erb] td", text: "icon_position"
-    assert_select "script", text: /lostcoords-ui:renderer/
+    assert_select "[data-host-panel=typescript] td", text: "iconPosition"
+    assert_select "[data-host-panel=rails] td", text: "icon_position"
+    assert_select "script", text: /lostcoords-ui:host/
+    assert_select "html[data-host=rails]"
+    assert_select "header [data-host-switch=picker]", count: 0
   end
 end

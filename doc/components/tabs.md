@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/tabs
 
 ## lc_tabs
 
+Rails:
+
 ```ruby
 lc_tabs(id:, label:, value: nil, tab_param: nil, list_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcTabs`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcTabs`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcTabs({
@@ -50,6 +54,8 @@ Pattern: [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
 
 Tabs:
 
+Rails:
+
 ```erb
 <%= lc_tabs id: "my-tabs-tabs", label: "Project", class: "w-full" do |tabs| %>
   <% tabs.panel "Overview" do %>
@@ -63,6 +69,8 @@ Tabs:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcTabs id="my-tabs-tabs" label="Project" class="w-full">

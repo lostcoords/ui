@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/checkbox
 
 ## lc_checkbox
 
+Rails:
+
 ```ruby
 lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, input_attributes: {}, variant: :default, shape: :square, **attributes, &block)
 ```
 
-TSX: `LcCheckbox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcCheckbox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCheckbox({
@@ -43,6 +47,8 @@ LcCheckbox({
 
 Checkboxes:
 
+Rails:
+
 ```erb
 <%= lc_stack gap: :related do %>
   <%= lc_checkbox "Email me about comments", name: "notify[comments]", checked: true %>
@@ -52,6 +58,8 @@ Checkboxes:
   <%= lc_checkbox "Grace splits this bill", name: "split[grace]", shape: :round %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcStack gap="related">

@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/avatar
 
 ## lc_avatar
 
+Rails:
+
 ```ruby
 lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: false, as: :span, image_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcAvatar`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcAvatar`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAvatar({
@@ -37,11 +41,15 @@ LcAvatar({
 
 ## lc_avatar_stack
 
+Rails:
+
 ```ruby
 lc_avatar_stack(size: :md, overlap: :md, label: nil, row_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcAvatarStack`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcAvatarStack`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAvatarStack({
@@ -61,11 +69,15 @@ LcAvatarStack({
 
 ## lc_avatar_badge
 
+Rails:
+
 ```ruby
 lc_avatar_badge(icon, label: nil, as: :span, size: nil, **attributes)
 ```
 
-TSX: `LcAvatarBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcAvatarBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAvatarBadge({ icon, label = undefined, as = "span", size = undefined, ...attributes })
@@ -79,6 +91,8 @@ LcAvatarBadge({ icon, label = undefined, as = "span", size = undefined, ...attri
 
 Initials and images:
 
+Rails:
+
 ```erb
 <%= lc_avatar "Alex Lee" %>
 <%= lc_avatar "Sam Kim", size: :lg, ring: true %>
@@ -87,6 +101,8 @@ Initials and images:
 <%= lc_avatar "Jamie Rivera", initials: "🦊" %>
 <%= lc_avatar "Robin Park", color: "#2f6fd6", src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==" %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcAvatar name="Alex Lee" />

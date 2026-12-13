@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/separator
 
 ## lc_separator
 
+Rails:
+
 ```ruby
 lc_separator(label = nil, orientation: :horizontal, tone: :default, decorative: false, **attributes)
 ```
 
-TSX: `LcSeparator`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSeparator`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSeparator({
@@ -30,6 +34,8 @@ LcSeparator({
 
 Across, with a label:
 
+Rails:
+
 ```erb
 <div class="flex w-full max-w-80 flex-col gap-content text-sm">
   <p>Sign in with a passkey</p>
@@ -39,6 +45,8 @@ Across, with a label:
   <p class="text-muted-foreground">New here? Create an account.</p>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="flex w-full max-w-80 flex-col gap-content text-sm">
@@ -52,6 +60,8 @@ Across, with a label:
 
 Between links in a row:
 
+Rails:
+
 ```erb
 <nav aria-label="Footer" class="flex items-center gap-related text-sm">
   <%= lc_link "Docs", "#docs" %>
@@ -61,6 +71,8 @@ Between links in a row:
   <%= lc_link "Changelog", "#changelog" %>
 </nav>
 ```
+
+TypeScript:
 
 ```tsx
 <nav aria-label="Footer" class="flex items-center gap-related text-sm">
@@ -74,6 +86,8 @@ Between links in a row:
 
 Tinted with a tone:
 
+Rails:
+
 ```erb
 <div class="flex w-full max-w-80 flex-col gap-content text-sm">
   <p>Ren: Is the 9:40 train still on?</p>
@@ -83,6 +97,8 @@ Tinted with a tone:
   <p class="text-muted-foreground">The 10:10 to Nara</p>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="flex w-full max-w-80 flex-col gap-content text-sm">

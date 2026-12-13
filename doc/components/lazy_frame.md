@@ -6,6 +6,8 @@ Online: https://ui.lostcoords.com/components/lazy_frame
 
 ## lc_lazy_frame
 
+Rails:
+
 ```ruby
 lc_lazy_frame(id, src:, skeleton: 3, poll: nil, link_label: "Open This Section", padding: :none, error_attributes: {}, **attributes, &block)
 ```
@@ -26,17 +28,23 @@ lc_lazy_frame(id, src:, skeleton: 3, poll: nil, link_label: "Open This Section",
 
 Loads as it comes into view:
 
+Rails:
+
 ```erb
 <%= lc_lazy_frame "project-activity", src: example_lazy_frame_path, class: "w-full max-w-sm" %>
 ```
 
 Reloaded every 15 seconds:
 
+Rails:
+
 ```erb
 <%= lc_lazy_frame "build-status", src: example_build_status_path, poll: "15s", refresh: "morph", skeleton: 1, class: "w-full max-w-sm" %>
 ```
 
 When it can't load:
+
+Rails:
 
 ```erb
 <%# A frame flush in a tile: padding: pads its placeholder, and the message and Try again a failed load shows, as a card pads. %>

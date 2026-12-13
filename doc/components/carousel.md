@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/carousel
 
 ## lc_carousel
 
+Rails:
+
 ```ruby
 lc_carousel(label:, start: 0, dots: true, previous_label: "Previous slide", next_label: "Next slide", position_label: "%{index} of %{count}", counter: false, viewport_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcCarousel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcCarousel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCarousel({
@@ -52,6 +56,8 @@ Pattern: [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
 ## Examples
 
 Photos:
+
+Rails:
 
 ```erb
 <%# data-lc-carousel-show with data-lc-carousel-index on any element shows that slide and reads it out, here and in a dialog. %>

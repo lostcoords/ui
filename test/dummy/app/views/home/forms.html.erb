@@ -33,7 +33,7 @@
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Live validation", id: "validation", anchor: true do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Live validation", id: "validation" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>validate: true</code> checks a field on the server when the person leaves it after a change. <code>validate: :input</code> checks while they type, once they pause for 400 ms (<code>data: { lc_validate_delay: 600 }</code> changes it). The form posts itself to its own action with an <code>X-Lc-Validate</code> header.
     <% end %>

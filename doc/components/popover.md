@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/popover
 
 ## lc_popover
 
+Rails:
+
 ```ruby
 lc_popover(label:, title: nil, id:, align: :end, panel_attributes: {}, side: :bottom, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, hover: false, **attributes, &block)
 ```
 
-TSX: `LcPopover`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcPopover`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPopover({
@@ -52,11 +56,15 @@ Events: `lc-popover:before-open`, `lc-popover:close`, `lc-popover:open`
 
 ## lc_popover_trigger_attributes
 
+Rails:
+
 ```ruby
 lc_popover_trigger_attributes(id, **attributes)
 ```
 
-TSX: `LcPopoverTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcPopoverTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPopoverTriggerAttributes({ id, ...attributes })
@@ -76,11 +84,15 @@ LcPopoverTriggerAttributes({ id, ...attributes })
 
 Anchored content:
 
+Rails:
+
 ```erb
 <%= lc_popover id: "my-popover-popover", label: "Project details", title: "Design system" do %>
   <p class="text-sm text-muted-foreground">Updated a moment ago by Alex.</p>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcPopover id="my-popover-popover" label="Project details" title="Design system">

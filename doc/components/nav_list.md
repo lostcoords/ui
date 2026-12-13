@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/nav_list
 
 ## lc_nav_list
 
+Rails:
+
 ```ruby
 lc_nav_list(label:, orientation: :vertical, indicator: :fill, size: :md, size_until: nil, slide: false, scroll: :keep, equal: false, dock_until: nil, transition_name: nil, current_path: nil, **attributes, &block)
 ```
 
-TSX: `LcNavList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcNavList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcNavList({
@@ -57,6 +61,8 @@ Parts:
 
 Sidebar:
 
+Rails:
+
 ```erb
 <%= lc_nav_list label: "Settings", class: "w-full max-w-60" do |nav| %>
   <%= nav.group "Workspace" do %>
@@ -70,6 +76,8 @@ Sidebar:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcNavList label="Settings" class="w-full max-w-60">

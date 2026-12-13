@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/alert
 
 ## lc_alert
 
+Rails:
+
 ```ruby
 lc_alert(message = nil, title: nil, tone: :default, **attributes, &block)
 ```
 
-TSX: `LcAlert`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcAlert`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAlert({ message, title = undefined, tone = "default", ...attributes, children })
@@ -27,9 +31,13 @@ Parts:
 
 Error:
 
+Rails:
+
 ```erb
 <%= lc_alert "That name is already taken.", tone: :destructive %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcAlert message="That name is already taken." tone="destructive" />
@@ -37,15 +45,21 @@ Error:
 
 Success:
 
+Rails:
+
 ```erb
 <%= lc_alert "Changes saved.", tone: :success %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcAlert message="Changes saved." tone="success" />
 ```
 
 Title and actions:
+
+Rails:
 
 ```erb
 <%= lc_alert "Your card was declined. Update the payment method to keep the workspace active.", title: "Payment failed", tone: :destructive do |alert| %>
@@ -55,6 +69,8 @@ Title and actions:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcAlert

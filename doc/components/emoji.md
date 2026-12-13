@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/emoji
 
 ## lc_emoji_picker
 
+Rails:
+
 ```ruby
 lc_emoji_picker(name:, label:, value: nil, quick: [], recent: [], recent_scope: nil, auto_submit: false, size: :md, catalog_url: nil, trigger_attributes: {}, panel_attributes: {}, **attributes)
 ```
 
-TSX: `LcEmojiPicker`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcEmojiPicker`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcEmojiPicker({
@@ -45,11 +49,15 @@ Events: `lc-emoji-picker:change`, `lc-emoji-picker:connect`
 
 ## lc_picker_panel
 
+Rails:
+
 ```ruby
 lc_picker_panel(id:, label:, size: :md, **attributes, &block)
 ```
 
-TSX: `LcPickerPanel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcPickerPanel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPickerPanel({ id, label, size = "md", ...attributes, children })
@@ -76,6 +84,8 @@ Pattern: [Listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
 ## Examples
 
 Emoji picker:
+
+Rails:
 
 ```erb
 <%# The docs are a static export, so they point the picker at an exported copy of the catalog. An app leaves catalog_url: out: the engine serves it. Its code and the catalog wait for the first press. %>

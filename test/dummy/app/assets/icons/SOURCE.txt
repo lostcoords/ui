@@ -1,0 +1,3 @@
+rubyonrails.svg and typescript.svg: Simple Icons 16.40.0 (https://simpleicons.org, https://github.com/simple-icons/simple-icons),
+icons/rubyonrails.svg and icons/typescript.svg, unchanged. Licence: CC0 1.0 for the icon files.
+The marks themselves belong to their owners; the docs use them only to name the host.

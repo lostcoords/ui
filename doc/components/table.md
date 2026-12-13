@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/table
 
 ## lc_table
 
+Rails:
+
 ```ruby
 lc_table(label: nil, scroll: true, variant: :default, padding: :md, table_attributes: {}, sort_param: "sort", direction_param: "direction", page_param: "page", select_name: "ids[]", **attributes, &block)
 ```
 
-TSX: `LcTable`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcTable`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcTable({
@@ -63,6 +67,8 @@ Pattern: [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/)
 
 Records:
 
+Rails:
+
 ```erb
 <%= lc_table label: "Recent activity" do %>
     <caption>Recent activity</caption>
@@ -75,6 +81,8 @@ Records:
     </tbody>
   <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcTable label="Recent activity">

@@ -45,11 +45,11 @@ module Lostcoords::Ui
       lc_choice("switch", label, input, attributes, input_attributes, hint: hint, error: error, unchecked_value: unchecked_value)
     end
 
-    # lc_fieldset with its checkboxes, radios or switches stacked.
+    # lc_fieldset with its checkboxes, radios or switches stacked, or in columns: side by side from sm up.
     def lc_choice_group(**options, &block)
-      ChoiceGroup.parse(options) => [ { legend: }, attributes ]
+      ChoiceGroup.parse(options) => [ { legend:, columns: }, attributes ]
       lc_fieldset(legend: legend, **lc_attributes({ data: { slot: "choice-group" } }, attributes)) do
-        tag.div(data: { slot: "choice-group-items" }, &block)
+        tag.div(style: ("--_lc-choice-columns: #{columns}" if columns), data: { slot: "choice-group-items" }, &block)
       end
     end
 

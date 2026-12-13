@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/rating
 
 ## lc_rating
 
+Rails:
+
 ```ruby
 lc_rating(value: nil, name: nil, label: nil, max: 5, clearable: false, **attributes)
 ```
 
-TSX: `LcRating`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcRating`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcRating({
@@ -33,9 +37,13 @@ LcRating({
 
 Choose a rating:
 
+Rails:
+
 ```erb
 <%= lc_rating name: "review[stars]", label: "Your rating", value: 4, clearable: true, hint: "Arrow keys move between the stars." %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcRating
@@ -49,12 +57,16 @@ Choose a rating:
 
 Show a rating:
 
+Rails:
+
 ```erb
 <div class="flex flex-col gap-related text-sm">
   <p class="flex items-center gap-related"><%= lc_rating value: 4.5 %> <span class="text-muted-foreground">4.5 · 128 reviews</span></p>
   <p class="flex items-center gap-related text-heading"><%= lc_rating value: 3 %> <span class="text-sm text-muted-foreground">3 out of 5</span></p>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <div class="flex flex-col gap-related text-sm">

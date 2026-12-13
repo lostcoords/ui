@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/description_list
 
 ## lc_description_list
 
+Rails:
+
 ```ruby
 lc_description_list(**attributes, &block)
 ```
 
-TSX: `LcDescriptionList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcDescriptionList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcDescriptionList({ ...attributes, children })
@@ -24,6 +28,8 @@ Parts:
 
 Details:
 
+Rails:
+
 ```erb
 <%= lc_card class: "w-full" do %>
   <%= lc_heading "Workspace", level: 3, size: :subheading %>
@@ -36,6 +42,8 @@ Details:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcCard class="w-full">

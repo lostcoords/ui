@@ -13,3 +13,11 @@ options:
 - name: legend
   doc: Names the group; the rest is lc_fieldset's
   required: true
+- name: columns
+  doc: The choices side by side, 2 to 4 to a row from the sm breakpoint; stacked by
+    default
+  values:
+  - 2
+  - 3
+  - 4
+  default:

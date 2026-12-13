@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/snap_sheet
 
 ## lc_snap_sheet
 
+Rails:
+
 ```ruby
 lc_snap_sheet(until: :sm, rests: [:peek, :half, :full], snap: nil, handle_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcSnapSheet`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSnapSheet`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSnapSheet({
@@ -41,6 +45,8 @@ Events: `lc-snap-sheet:settle`, `lc-snap-sheet:snap`
 ## Examples
 
 Results over a map:
+
+Rails:
 
 ```erb
 <%# The transformed frame holds the sheet's fixed position for this preview, and until: false makes it a sheet at every width; in an app it sits on the screen's bottom edge below until: (sm by default) and is your own panel from there up. Drag it, or press its handle. %>

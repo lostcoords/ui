@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/card
 
 ## lc_card
 
+Rails:
+
 ```ruby
 lc_card(padding: :md, tone: :default, variant: :default, as: :div, **attributes, &block)
 ```
 
-TSX: `LcCard`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcCard`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCard({
@@ -32,6 +36,8 @@ LcCard({
 
 Default:
 
+Rails:
+
 ```erb
 <%= lc_card class: "w-full" do %>
   <%= lc_section_header class: "items-start" do %>
@@ -48,6 +54,8 @@ Default:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcCard class="w-full">
@@ -68,6 +76,8 @@ Default:
 
 Linked card:
 
+Rails:
+
 ```erb
 <%= lc_card class: "w-full" do %>
   <%= lc_stack gap: :tight do %>
@@ -77,6 +87,8 @@ Linked card:
 <% end %>
 ```
 
+TypeScript:
+
 ```tsx
 <LcCard class="w-full">
   <LcStack gap="tight">
@@ -85,27 +97,5 @@ Linked card:
     </LcHeading>
     <LcText size="small" tone="muted">Open the project.</LcText>
   </LcStack>
-</LcCard>
-```
-
-Compact:
-
-```erb
-<%= lc_card padding: :sm, class: "w-full" do %>
-  <%= lc_stack gap: :tight do %>
-    <%= lc_heading "Compact card", level: 3, size: :subheading %>
-    <%= lc_text "Padding and gaps tighten together.", size: :small, tone: :muted %>
-  <% end %>
-  <%= lc_text "A compact summary.", size: :small %>
-<% end %>
-```
-
-```tsx
-<LcCard padding="sm" class="w-full">
-  <LcStack gap="tight">
-    <LcHeading level={3} size="subheading">Compact card</LcHeading>
-    <LcText size="small" tone="muted">Padding and gaps tighten together.</LcText>
-  </LcStack>
-  <LcText size="small">A compact summary.</LcText>
 </LcCard>
 ```

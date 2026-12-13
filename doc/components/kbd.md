@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/kbd
 
 ## lc_kbd
 
+Rails:
+
 ```ruby
 lc_kbd(keys, **attributes)
 ```
 
-TSX: `LcKbd`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcKbd`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcKbd({ keys, ...attributes })
@@ -19,6 +23,8 @@ LcKbd({ keys, ...attributes })
 ## Examples
 
 Shortcuts:
+
+Rails:
 
 ```erb
 <dl class="grid grid-cols-[auto_1fr] items-center gap-x-content gap-y-related text-sm">
@@ -32,6 +38,8 @@ Shortcuts:
   <dd>Close</dd>
 </dl>
 ```
+
+TypeScript:
 
 ```tsx
 <dl class="grid grid-cols-[auto_1fr] items-center gap-x-content gap-y-related text-sm">
@@ -51,9 +59,13 @@ Shortcuts:
 
 In a sentence:
 
+Rails:
+
 ```erb
 <p class="max-w-80 text-sm">Press <%= lc_kbd "shift+enter" %> for a new line, or <%= lc_kbd "mod+enter" %> to send.</p>
 ```
+
+TypeScript:
 
 ```tsx
 <p class="max-w-80 text-sm">

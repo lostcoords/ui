@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/view_transition
 
 ## lc_view_transition_meta_tag
 
+Rails:
+
 ```ruby
 lc_view_transition_meta_tag(crossfade: false, **attributes)
 ```
 
-TSX: `LcViewTransitionMetaTag`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcViewTransitionMetaTag`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcViewTransitionMetaTag({ crossfade = false, ...attributes })
@@ -21,6 +25,8 @@ LcViewTransitionMetaTag({ crossfade = false, ...attributes })
 ## Examples
 
 Across Turbo visits:
+
+Rails:
 
 ```erb
 <%# In the layout's <head>: Turbo runs each visit in a view transition. %>
@@ -33,6 +39,8 @@ Across Turbo visits:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcViewTransitionMetaTag />
@@ -51,6 +59,8 @@ Across Turbo visits:
 
 Only the one pressed:
 
+Rails:
+
 ```erb
 <%# Of several elements with one name, only the one pressed moves into the next page. %>
 <%= lc_stack gap: :related, class: "max-w-xs" do %>
@@ -62,12 +72,16 @@ Only the one pressed:
 
 A permanent element kept live:
 
+Rails:
+
 ```erb
 <%# An element that stays through a visit (a map, data-turbo-permanent) stays live and clickable while the page transitions: give it an id and data-lc-transition-live. %>
 <%= lc_card id: "my-view_transition-map", class: "max-w-xs", data: { turbo_permanent: "", lc_transition_live: "" } do %>
   <%= lc_text "A map that stays live under every visit.", size: :small, tone: :muted %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcCard

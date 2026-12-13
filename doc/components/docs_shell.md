@@ -6,6 +6,8 @@ Online: https://ui.lostcoords.com/components/docs_shell
 
 ## lc_docs_shell
 
+Rails:
+
 ```ruby
 lc_docs_shell(navigation:, contents: nil, menu_label: "Menu", sidebar_label: "Documentation sidebar", main_attributes: {}, **attributes, &block)
 ```
@@ -23,6 +25,8 @@ lc_docs_shell(navigation:, contents: nil, menu_label: "Menu", sidebar_label: "Do
 ## Examples
 
 Sidebar, page and contents:
+
+Rails:
 
 ```erb
 <% navigation = lc_nav_list label: "Guides" do |nav| %>

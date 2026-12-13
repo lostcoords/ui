@@ -17,13 +17,16 @@ module DocsSearch
     "Color roles" => "swatch"
   }.freeze
 
-  Document = Data.define(:group, :title, :detail, :url, :keywords, :text, :featured) do
-    def initialize(group:, title:, detail:, url:, keywords: "", text: "", featured: false) = super
+  Document = Data.define(:group, :title, :detail, :url, :keywords, :text, :code, :featured) do
+    def initialize(group:, title:, detail:, url:, keywords: "", text: "", code: "", featured: false) = super
   end
 
   HEADINGS = "h1, h2, h3, h4".freeze
-  # Code, demos and navigation repeat across pages, so they would drown the prose out.
-  SKIPPED = "pre, svg, script, template, nav, button, details, [aria-hidden=true], [data-example-preview]".freeze
+  # Demos and navigation repeat across pages, so they would drown the prose out. Code is kept apart (see CODE_WORD).
+  SKIPPED = "svg, script, template, nav, button, details, [aria-hidden=true], [data-example-preview]".freeze
+  # The words of each section's code blocks, both hosts' (a TSX prop, a Ruby keyword, a shell command), each
+  # once, in the document's own field so a code word ranks below a word of prose.
+  CODE_WORD = /[A-Za-z][\w:-]{2,}/
   HEADING_TAGS = %w[h1 h2 h3 h4].freeze
   # Every component page repeats these intros word for word, so they would match everywhere.
   PAGE_PARTS = %w[usage examples api].freeze
@@ -44,28 +47,32 @@ module DocsSearch
       next document if document.group == "Color roles"
 
       chunk = chunks[document.url.split("#").first]&.delete(document.url) || {}
-      document.with(text: [ document.text, chunk[:text] ].compact_blank.join(" "))
+      document.with(text: [ document.text, chunk[:text] ].compact_blank.join(" "), code: chunk[:code].to_s)
     end
 
     guides = [ *DocsGuides.paths, component_path(:foundations) ].flat_map do |url|
       page_title = chunks[url][url][:title]
       chunks.delete(url).map do |anchor, chunk|
         top = anchor == url
-        Document.new(group: "Guides", title: chunk[:title], detail: top ? chunk[:text].split(/(?<=\.)\s/).first : page_title, url: anchor, text: chunk[:text], featured: top)
+        Document.new(group: "Guides", title: chunk[:title], detail: top ? chunk[:text].split(/(?<=\.)\s/).first : page_title, url: anchor, text: chunk[:text], code: chunk[:code], featured: top)
       end
     end
 
     # Whatever is left on component pages (usage notes, extra sections) belongs to the page's own entry.
     named = named.map do |document|
-      rest = chunks.delete(document.url)&.values&.map { |chunk| "#{chunk[:title]} #{chunk[:text]}" }
-      rest ? document.with(text: [ document.text, *rest ].compact_blank.join(" ")) : document
+      own = chunks.delete(document.url)&.values
+      next document unless own
+
+      rest = own.map { |chunk| "#{chunk[:title]} #{chunk[:text]}" }
+      document.with(text: [ document.text, *rest ].compact_blank.join(" "), code: words([ document.code, *own.map { it[:code] } ].join(" ")))
     end
 
     extras = [
       Document.new(group: "Guides", title: "All components", detail: "Every component, A to Z.", url: components_path, featured: true),
       Document.new(group: "Guides", title: "api.json", detail: "The machine-readable reference for agents and tooling.", url: "/api.json", keywords: "json api agents llm"),
       Document.new(group: "Guides", title: "llms.txt", detail: "An index of the docs for language models.", url: "/llms.txt", keywords: "agents llm ai"),
-      Document.new(group: "Guides", title: "llms-full.txt", detail: "Every guide and component page as Markdown, in one file.", url: "/llms-full.txt", keywords: "agents llm ai markdown")
+      Document.new(group: "Guides", title: "llms-rails.txt", detail: "Every page as Markdown, with the Rails code.", url: "/llms-rails.txt", keywords: "agents llm ai markdown"),
+      Document.new(group: "Guides", title: "llms-typescript.txt", detail: "Every page as Markdown, with the TypeScript code.", url: "/llms-typescript.txt", keywords: "agents llm ai markdown")
     ]
     guides + extras + named
   end
@@ -110,7 +117,7 @@ module DocsSearch
     document = Nokogiri::HTML5(html)
     root = document.at_css("main") || document.body
     root.css(SKIPPED).each(&:remove)
-    chunks = Hash.new { |hash, key| hash[key] = { title: nil, text: +"" } }
+    chunks = Hash.new { |hash, key| hash[key] = { title: nil, text: +"", code: +"" } }
     chunks[url][:title] = root.at_css("h1")&.text&.squish
     walk = lambda do |node, key|
       if node.text?
@@ -118,6 +125,7 @@ module DocsSearch
         return
       end
       return if !node.element? || HEADING_TAGS.include?(node.name)
+      return chunks[key][:code] << " " << node.text if node.name == "pre"
 
       if (anchor = anchor(node)) && node != root
         key = "#{url}##{anchor[:id]}"
@@ -126,8 +134,11 @@ module DocsSearch
       node.children.each { |child| walk.(child, key) }
     end
     root.children.each { |child| walk.(child, url) }
-    chunks.transform_values { |chunk| { title: chunk[:title], text: chunk[:text].squish } }.reject { |_, chunk| chunk[:title].blank? }
+    chunks.transform_values { |chunk| { title: chunk[:title], text: chunk[:text].squish, code: words(chunk[:code]) } }.reject { |_, chunk| chunk[:title].blank? }
   end
+
+  # The distinct words of some code, in order.
+  def self.words(code) = code.scan(CODE_WORD).uniq.join(" ")
 
   # A section is an element with an id that holds a heading, or a block whose first child is a
   # heading with the id, as each entry in the API reference is.
@@ -138,5 +149,5 @@ module DocsSearch
       { id: first["id"], heading: first }
     end
   end
-  private_class_method :named_documents, :pages, :sections, :anchor
+  private_class_method :named_documents, :pages, :sections, :words, :anchor
 end

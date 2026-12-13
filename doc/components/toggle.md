@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/toggle
 
 ## lc_toggle
 
+Rails:
+
 ```ruby
 lc_toggle(label = nil, pressed: false, variant: :filled, size: :md, href: nil, current: nil, icon: nil, icon_only: false, tooltip: nil, button_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcToggle`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcToggle`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToggle({
@@ -43,11 +47,15 @@ Events: `lc-toggle:change`
 
 ## lc_toggle_to
 
+Rails:
+
 ```ruby
 lc_toggle_to(label = nil, url = nil, pressed: false, variant: :filled, size: :md, form_attributes: {}, icon: nil, icon_only: false, tooltip: nil, button_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcToggleTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcToggleTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToggleTo({
@@ -79,6 +87,8 @@ Pattern: [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 
 Filters:
 
+Rails:
+
 ```erb
 <%= lc_inline role: "group", aria: { label: "Topics" } do %>
   <%= lc_toggle "Design", pressed: true %>
@@ -86,6 +96,8 @@ Filters:
   <%= lc_toggle "Research" %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcInline role="group" aria-label="Topics">

@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/spinner
 
 ## lc_spinner
 
+Rails:
+
 ```ruby
 lc_spinner(size: :md, label: "Loading…", **attributes)
 ```
 
-TSX: `LcSpinner`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSpinner`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSpinner({ size = "md", label = "Loading…", ...attributes })
@@ -23,11 +27,15 @@ LcSpinner({ size = "md", label = "Loading…", ...attributes })
 
 Sizes and labels:
 
+Rails:
+
 ```erb
 <%= lc_spinner size: :sm %>
 <%= lc_spinner label: "Loading projects" %>
 <%= lc_spinner size: :lg %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcSpinner size="sm" />

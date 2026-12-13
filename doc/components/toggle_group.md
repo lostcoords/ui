@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/toggle_group
 
 ## lc_toggle_group
 
+Rails:
+
 ```ruby
 lc_toggle_group(label:, name: nil, selection: :kit, value: nil, as: :div, variant: :segmented, size: :md, layout: :inline, columns: nil, scroll: false, **attributes, &block)
 ```
 
-TSX: `LcToggleGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcToggleGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToggleGroup({
@@ -42,6 +46,8 @@ LcToggleGroup({
 
 ## lc_toggle_group_item
 
+Rails:
+
 ```ruby
 lc_toggle_group_item(label = nil, value: nil, selected: nil, checked: nil, href: nil, current: nil, icon: nil, icon_only: false, input_attributes: {}, **attributes, &block)
 ```
@@ -65,6 +71,8 @@ Pattern: [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/)
 ## Examples
 
 Mutually exclusive choices:
+
+Rails:
 
 ```erb
 <%= lc_toggle_group label: "View", value: "month" do %>

@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/select
 
 ## lc_select
 
+Rails:
+
 ```ruby
 lc_select(choices = nil, name: nil, value: nil, prompt: nil, include_blank: false, size: :md, input_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcSelect`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSelect`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSelect({
@@ -37,9 +41,13 @@ LcSelect({
 
 Native select:
 
+Rails:
+
 ```erb
 <%= lc_select [["Design", "design"], ["Engineering", "engineering"]], name: "team", value: "design", class: "max-w-sm", aria: { label: "Team" } %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcSelect

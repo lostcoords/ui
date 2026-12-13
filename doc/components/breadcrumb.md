@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/breadcrumb
 
 ## lc_breadcrumb
 
+Rails:
+
 ```ruby
 lc_breadcrumb(items, label: "Breadcrumb", **attributes)
 ```
 
-TSX: `LcBreadcrumb`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcBreadcrumb`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcBreadcrumb({ items, label = "Breadcrumb", ...attributes })
@@ -22,9 +26,13 @@ LcBreadcrumb({ items, label = "Breadcrumb", ...attributes })
 
 Breadcrumb:
 
+Rails:
+
 ```erb
 <%= lc_breadcrumb [ [ "Projects", "/components/breadcrumb.html" ], [ "Design system", "/components/breadcrumb.html" ], "Settings" ] %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcBreadcrumb

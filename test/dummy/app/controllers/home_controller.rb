@@ -55,6 +55,14 @@ class HomeController < ApplicationController
     @sections = Showcase.sections
   end
 
+  # The pages still to be written: DocsGuides' stubs, one view.
+  DocsGuides::ALL.select(&:stub).each do |guide|
+    define_method(guide.action) do
+      @sections = Showcase.sections
+      render :stub
+    end
+  end
+
   def errors
     @sections = Showcase.sections
   end
@@ -97,8 +105,12 @@ class HomeController < ApplicationController
     render plain: DocsMarkdown.index, content_type: "text/plain"
   end
 
-  def llms_full
-    render plain: DocsMarkdown.full, content_type: "text/plain"
+  def llms_rails
+    render plain: DocsMarkdown.full(:rails), content_type: "text/plain"
+  end
+
+  def llms_typescript
+    render plain: DocsMarkdown.full(:typescript), content_type: "text/plain"
   end
 
   def markdown

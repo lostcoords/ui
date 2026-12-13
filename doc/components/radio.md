@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/radio
 
 ## lc_radio
 
+Rails:
+
 ```ruby
 lc_radio(label, name:, value:, checked: false, hint: nil, error: nil, input_attributes: {}, variant: :default, **attributes, &block)
 ```
 
-TSX: `LcRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcRadio({
@@ -37,21 +41,28 @@ LcRadio({
 
 ## lc_choice_group
 
+Rails:
+
 ```ruby
-lc_choice_group(legend:, **attributes, &block)
+lc_choice_group(legend:, columns: nil, **attributes, &block)
 ```
 
-TSX: `LcChoiceGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcChoiceGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcChoiceGroup({ legend, ...attributes, children })
+LcChoiceGroup({ legend, columns = undefined, ...attributes, children })
 ```
 
+- `columns:` (2, 3, 4) The choices side by side, 2 to 4 to a row from the sm breakpoint; stacked by default
 - `legend:` Names the group; the rest is lc_fieldset's
 
 ## Examples
 
 Radio group:
+
+Rails:
 
 ```erb
 <%= lc_choice_group legend: "Plan", hint: "You can change plans at any time." do %>
@@ -61,6 +72,8 @@ Radio group:
 <% end %>
 ```
 
+TypeScript:
+
 ```tsx
 <LcChoiceGroup legend="Plan" hint="You can change plans at any time.">
   <LcRadio label="Free" name="plan" value="free" checked />
@@ -69,36 +82,34 @@ Radio group:
 </LcChoiceGroup>
 ```
 
-Cards:
+Cards in columns:
+
+Rails:
 
 ```erb
-<%= lc_choice_group legend: "Plan", class: "w-full max-w-md" do %>
-  <%= lc_radio "Free", name: "my-radio-plan", value: "free", hint: "Up to 3 projects.", variant: :card %>
-  <%= lc_radio "Team", name: "my-radio-plan", value: "team", hint: "Shared projects and roles.", variant: :card, checked: true do %>
-    <%= lc_text "$12 per member, per month", size: :caption, tone: :muted %>
-  <% end %>
-  <%= lc_radio "Enterprise", name: "my-radio-plan", value: "enterprise", hint: "SSO and audit logs.", variant: :card %>
+<%= lc_choice_group legend: "Plan", columns: 2, class: "w-full max-w-xl" do %>
+  <%= lc_radio "Free", name: "my-radio-plan", value: "free", hint: "Up to 3 projects.", variant: :card, checked: true %>
+  <%= lc_radio "Team", name: "my-radio-plan", value: "team", hint: "Shared projects and roles.", variant: :card %>
 <% end %>
 ```
 
+TypeScript:
+
 ```tsx
-<LcChoiceGroup legend="Plan" class="w-full max-w-md">
-  <LcRadio label="Free" name="my-radio-plan" value="free" hint="Up to 3 projects." variant="card" />
+<LcChoiceGroup legend="Plan" columns={2} class="w-full max-w-xl">
   <LcRadio
-    label="Team"
-    name="my-radio-plan"
-    value="team"
-    hint="Shared projects and roles."
-    variant="card"
-    checked
-  >
-    <LcText size="caption" tone="muted">$12 per member, per month</LcText>
-  </LcRadio>
-  <LcRadio
-  label="Enterprise"
+  label="Free"
   name="my-radio-plan"
-  value="enterprise"
-  hint="SSO and audit logs."
+  value="free"
+  hint="Up to 3 projects."
+  variant="card"
+  checked
+/>
+  <LcRadio
+  label="Team"
+  name="my-radio-plan"
+  value="team"
+  hint="Shared projects and roles."
   variant="card"
 />
 </LcChoiceGroup>

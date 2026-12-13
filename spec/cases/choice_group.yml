@@ -5,3 +5,18 @@ cases:
   content: Sample
   props:
     legend: Sample
+- name: columns
+  content: Sample
+  props:
+    legend: Sample
+    columns: 2
+- name: columns-3
+  content: Sample
+  props:
+    legend: Sample
+    columns: 3
+- name: columns-4
+  content: Sample
+  props:
+    legend: Sample
+    columns: 4

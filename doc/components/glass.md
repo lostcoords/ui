@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/glass
 
 ## lc_glass
 
+Rails:
+
 ```ruby
 lc_glass(variant: :bar, as: :div, **attributes, &block)
 ```
 
-TSX: `LcGlass`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcGlass`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcGlass({ variant = "bar", as = "div", ...attributes, children })
@@ -22,6 +26,8 @@ LcGlass({ variant = "bar", as = "div", ...attributes, children })
 ## Examples
 
 Search bar:
+
+Rails:
 
 ```erb
 <div class="relative isolate grid h-64 w-full grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden rounded-3xl bg-linear-to-br from-success/40 via-warning/40 to-primary/30 p-6">

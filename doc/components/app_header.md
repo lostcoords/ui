@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/app_header
 
 ## lc_app_header
 
+Rails:
+
 ```ruby
 lc_app_header(variant: :thick, bar_attributes: {}, transition_name: nil, **attributes, &block)
 ```
 
-TSX: `LcAppHeader`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcAppHeader`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAppHeader({
@@ -35,6 +39,8 @@ Parts:
 ## Examples
 
 Header:
+
+Rails:
 
 ```erb
 <%# transition_name: "site-nav" names the header while a view transition runs, so it stays put as pages change; lc_dock and lc_nav_list take it too. %>

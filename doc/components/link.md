@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/link
 
 ## lc_link
 
+Rails:
+
 ```ruby
 lc_link(content = nil, url = nil, tone: :default, size: :default, stretch: false, **attributes, &block)
 ```
 
-TSX: `LcLink`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcLink`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcLink({
@@ -31,6 +35,8 @@ LcLink({
 
 Tones:
 
+Rails:
+
 ```erb
 <%= lc_stack gap: :related do %>
   <%= lc_text do %>Read the <%= lc_link "installation guide", "/installation.html" %> before you start.<% end %>
@@ -39,6 +45,8 @@ Tones:
   <%= lc_text do %>Booked through the hotel. <%= lc_link "Cancellation terms", "/components/link.html", size: :small, tone: :muted %><% end %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcStack gap="related">

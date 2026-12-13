@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/pagination
 
 ## lc_pagination
 
+Rails:
+
 ```ruby
 lc_pagination(pagy = nil, page: nil, pages: nil, url: nil, slots: nil, label: "Pagination", **attributes, &block)
 ```
 
-TSX: `LcPagination`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcPagination`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPagination({
@@ -35,9 +39,13 @@ LcPagination({
 
 Numbered pages:
 
+Rails:
+
 ```erb
 <%= lc_pagination page: 3, pages: 8, url: "?page={page}" %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcPagination page={3} pages={8} url={"?page={page}"} />
@@ -45,15 +53,21 @@ Numbered pages:
 
 In a narrow column:
 
+Rails:
+
 ```erb
 <%= lc_pagination page: 9, pages: 36, url: "?page={page}", label: "Projects", class: "max-w-xs" %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcPagination page={9} pages={36} url={"?page={page}"} label="Projects" class="max-w-xs" />
 ```
 
 Many pages, with gaps:
+
+Rails:
 
 ```erb
 <%# With a Pagy object, lc_pagination @pagy reads the page, the count, its slots: and page_url from it. label: tells two lists on a page apart. %>

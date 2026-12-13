@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/list_group
 
 ## lc_list_section
 
+Rails:
+
 ```ruby
 lc_list_section(heading, footnote: nil, level: 2, **attributes, &block)
 ```
 
-TSX: `LcListSection`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcListSection`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListSection({ heading, footnote = undefined, level = 2, ...attributes, children })
@@ -21,11 +25,15 @@ LcListSection({ heading, footnote = undefined, level = 2, ...attributes, childre
 
 ## lc_list_group
 
+Rails:
+
 ```ruby
 lc_list_group(variant: :grouped, **attributes, &block)
 ```
 
-TSX: `LcListGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcListGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListGroup({ variant = "grouped", ...attributes, children })
@@ -35,11 +43,15 @@ LcListGroup({ variant = "grouped", ...attributes, children })
 
 ## lc_list_row
 
+Rails:
+
 ```ruby
 lc_list_row(title = nil, subtitle: nil, icon: nil, href: nil, link_attributes: {}, padding: :md, tone: :default, collapsible: false, open: false, as: :div, **attributes, &block)
 ```
 
-TSX: `LcListRow`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcListRow`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListRow({
@@ -70,11 +82,15 @@ LcListRow({
 
 ## lc_list_choice
 
+Rails:
+
 ```ruby
 lc_list_choice(title = nil, name:, value:, checked: false, type: :radio, subtitle: nil, icon: nil, disabled: false, input_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcListChoice`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcListChoice`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListChoice({
@@ -103,11 +119,15 @@ LcListChoice({
 
 ## lc_list_item
 
+Rails:
+
 ```ruby
 lc_list_item(title, subtitle: nil, icon: nil, link: nil, link_attributes: {}, tone: :default, as: :div, **attributes, &block)
 ```
 
-TSX: `LcListItem`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcListItem`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListItem({
@@ -131,11 +151,15 @@ LcListItem({
 
 ## lc_list_field
 
+Rails:
+
 ```ruby
 lc_list_field(label, icon: nil, id: nil, variant: :surface, as: :div, **attributes, &block)
 ```
 
-TSX: `LcListField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcListField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListField({
@@ -156,11 +180,15 @@ LcListField({
 
 ## lc_row_link
 
+Rails:
+
 ```ruby
 lc_row_link(href = nil, current: false, pressed: nil, bleed: false, as: nil, **attributes, &block)
 ```
 
-TSX: `LcRowLink`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcRowLink`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcRowLink({
@@ -182,6 +210,8 @@ LcRowLink({
 ## Examples
 
 Settings:
+
+Rails:
 
 ```erb
 <%= lc_list_section "Sign-in methods", id: "my-list_group", footnote: "Keep at least one way to sign in.", class: "w-full max-w-md" do %>

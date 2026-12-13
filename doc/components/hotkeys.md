@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/hotkeys
 
 ## lc_hotkeys_dialog
 
+Rails:
+
 ```ruby
 lc_hotkeys_dialog(title: "Keyboard shortcuts", **attributes)
 ```
 
-TSX: `LcHotkeysDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcHotkeysDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcHotkeysDialog({ title = "Keyboard shortcuts", ...attributes })
@@ -31,6 +35,8 @@ Events: `lc-hotkey:fire`
 
 Shortcuts, sequences and the ? dialog:
 
+Rails:
+
 ```erb
 <%# In the layout, once: ? opens it, listing the shortcuts a person can use now. A button of yours opens it with data-lc-dialog-open="lc-hotkeys", its fixed id. %>
 <%= lc_hotkeys_dialog %>
@@ -47,6 +53,8 @@ Shortcuts, sequences and the ? dialog:
   <%= lc_button "Keyboard shortcuts", variant: :secondary, aria: { haspopup: "dialog", controls: "lc-hotkeys", keyshortcuts: "?" }, data: { lc_dialog_open: "lc-hotkeys" } %>
 </div>
 ```
+
+TypeScript:
 
 ```tsx
 <LcHotkeysDialog />
@@ -72,6 +80,8 @@ Shortcuts, sequences and the ? dialog:
 ```
 
 Grading with 1 to 4:
+
+Rails:
 
 ```erb
 <%# A study card graded from the keyboard: 1 to 4 press the grades. %>

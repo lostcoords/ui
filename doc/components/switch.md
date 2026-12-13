@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/switch
 
 ## lc_switch
 
+Rails:
+
 ```ruby
 lc_switch(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, input_attributes: {}, bare: false, **attributes)
 ```
 
-TSX: `LcSwitch`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSwitch`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSwitch({
@@ -40,12 +44,16 @@ LcSwitch({
 
 Switches:
 
+Rails:
+
 ```erb
 <%= lc_stack gap: :related do %>
   <%= lc_switch "Public project", name: "project[public]", checked: true %>
   <%= lc_switch "Allow comments", name: "project[comments]", hint: "Members can comment on pages." %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcStack gap="related">

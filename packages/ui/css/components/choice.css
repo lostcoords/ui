@@ -218,4 +218,12 @@
     flex-direction: column;
     gap: --theme(--spacing-related inline);
   }
+
+  /* columns: the choices side by side from sm up (--_lc-choice-columns, set by the helper). */
+  [data-slot="choice-group-items"][style*="--_lc-choice-columns"] {
+    @variant sm {
+      display: grid;
+      grid-template-columns: repeat(var(--_lc-choice-columns, 2), minmax(0, 1fr));
+    }
+  }
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>">
+<html lang="<%= I18n.locale %>" data-host="rails">
   <head>
     <meta charset="utf-8">
     <meta name="darkreader-lock">
@@ -12,8 +12,19 @@
     <meta name="msvalidate.01" content="6ECBDF5E4B3F361E73CD39CA94FBF646">
     <%= showcase_favicon_tag %>
     <script>
-      // The reader's spelling of the examples (ERB or TSX), set before the first paint so the page doesn't shift.
-      try { if (localStorage.getItem("lostcoords-ui:renderer") === "tsx") document.documentElement.dataset.renderer = "tsx" } catch {}
+      // The reader's host (Rails or TypeScript), set before the first paint so the page doesn't shift. ?host= wins and
+      // is kept, then the stored choice, then the "tsx" an earlier version of this site stored.
+      try {
+        const hosts = ["rails", "typescript"]
+        const asked = new URLSearchParams(location.search).get("host")
+        const kept = localStorage.getItem("lostcoords-ui:host") || (localStorage.getItem("lostcoords-ui:renderer") === "tsx" ? "typescript" : null)
+        const host = hosts.includes(asked) ? asked : kept
+        if (hosts.includes(host)) {
+          document.documentElement.dataset.host = host
+          localStorage.setItem("lostcoords-ui:host", host)
+        }
+        localStorage.removeItem("lostcoords-ui:renderer")
+      } catch {}
       const palette = localStorage.getItem("lostcoords-ui:palette")
       if (<%= raw DocsPalette::ALL.reject { |palette| palette.id == "original" }.map(&:id).to_json %>.includes(palette)) document.documentElement.dataset.palette = palette
     </script>
@@ -42,7 +53,7 @@
       <%= header.start do %>
         <%= link_to root_path, aria: { label: "lostcoords / ui home" } do %>
           <%= image_tag "/icon.svg", width: 28, height: 28, alt: "" %>
-          <span class="text-sm">lostcoords<span class="text-muted-foreground"> / </span>ui</span>
+          <span class="text-sm max-sm:hidden">lostcoords<span class="text-muted-foreground"> / </span>ui</span>
         <% end %>
       <% end %>
       <%= header.nav class: "max-lg:hidden" do |nav| %>

@@ -278,6 +278,8 @@ export type CheckboxProps = ElementAttributes<"label" | "input"> & {
 export type ChoiceGroupProps = ElementAttributes<"fieldset", never, "error" | "hint" | "id" | "legend" | "size" | "skip_if"> & Partial<FieldsetProps> & {
   /** Names the group; the rest is lc_fieldset's */
   legend: Child
+  /** The choices side by side, 2 to 4 to a row from the sm breakpoint; stacked by default */
+  columns?: 2 | 3 | 4 | null
 }
 
 /** The options and attributes of lc_collapsible. */

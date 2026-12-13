@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/theme
 
 ## lc_theme_switcher
 
+Rails:
+
 ```ruby
 lc_theme_switcher(label: nil, value: nil, name: nil, persist_url: nil, variant: :segmented, icon_only: false, **attributes)
 ```
 
-TSX: `LcThemeSwitcher`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcThemeSwitcher`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcThemeSwitcher({
@@ -33,11 +37,15 @@ LcThemeSwitcher({
 
 ## lc_theme_script
 
+Rails:
+
 ```ruby
 lc_theme_script(storage_key: "lostcoords_ui:theme", choice: nil, default: :system, force: nil, dark_reader: false, nonce: true, **attributes)
 ```
 
-TSX: `LcThemeScript`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcThemeScript`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcThemeScript({
@@ -62,11 +70,15 @@ Events: `lc-theme:change`
 
 ## lc_theme_color_meta_tag
 
+Rails:
+
 ```ruby
 lc_theme_color_meta_tag(content: "#ffffff", **attributes)
 ```
 
-TSX: `LcThemeColorMetaTag`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcThemeColorMetaTag`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcThemeColorMetaTag({ content = "#ffffff", ...attributes })
@@ -87,6 +99,8 @@ Pattern: [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/)
 ## Examples
 
 Light, dark and system:
+
+Rails:
 
 ```erb
 <%# In the layout's <head>, before the stylesheet: the stored choice applies before the first paint. %>

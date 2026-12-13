@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/textarea
 
 ## lc_textarea
 
+Rails:
+
 ```ruby
 lc_textarea(content = nil, name: nil, value: nil, autogrow: false, focus_on_load: nil, char_count: false, **attributes, &block)
 ```
 
-TSX: `LcTextarea`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcTextarea`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcTextarea({
@@ -38,9 +42,13 @@ LcTextarea({
 
 Textarea:
 
+Rails:
+
 ```erb
 <%= lc_textarea "A place for your notes.", name: "notes", rows: 4, class: "max-w-sm", aria: { label: "Notes" } %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcTextarea name="notes" rows={4} class="max-w-sm" aria-label="Notes">
@@ -50,11 +58,15 @@ Textarea:
 
 A character count:
 
+Rails:
+
 ```erb
 <%= lc_field label: "Bio", id: "my-textarea-bio", hint: "Shown on your profile." do |field| %>
   <%= lc_textarea "Tea, books and quiet cafes.", name: "bio", rows: 3, maxlength: 120, char_count: true, class: "max-w-sm", **field %>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcField label="Bio" id="my-textarea-bio" hint="Shown on your profile.">

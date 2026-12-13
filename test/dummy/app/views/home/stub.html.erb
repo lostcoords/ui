@@ -1,0 +1,8 @@
+<% guide = DocsGuides.find(action_name.dasherize) %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents: nil, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :heading, as: :header do %>
+  <%= lc_heading guide.title, level: 1, size: :title %>
+  <p><%= lc_badge "Not written yet" %></p>
+  <%= lc_text tone: :muted do %><%= guide.summary %><% end %>
+<% end %>
+<% end %>

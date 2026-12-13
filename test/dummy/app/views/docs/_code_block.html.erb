@@ -1,22 +1,30 @@
-<%# locals: (id:, language:, title:, label:, renderer:, copy_label:, content:, truncated:, max_lines:, attributes:) %>
-<%= tag.div(**attributes) do %>
-  <% if renderer || title %>
-    <div class="flex h-10 items-center gap-3 ps-inset pe-16 pt-inset">
-      <% if renderer %>
-        <div role="group" aria-label="Language" class="flex gap-1 font-mono text-caption" data-renderer-switch>
-          <% { erb: "ERB", tsx: "TSX" }.each do |name, text| %>
-            <button type="button" class="rounded-md px-1.5 py-0.5 text-muted-foreground hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground" aria-pressed="<%= name == renderer %>" data-renderer-choice="<%= name %>" data-action="showcase#chooseRenderer" data-showcase-renderer-param="<%= name %>"><%= text %></button>
-          <% end %>
-        </div>
-      <% end %>
-      <% if title %><span class="truncate font-mono text-caption text-muted-foreground"><%= title %></span><% end %>
-    </div>
-  <% end %>
-  <div class="lc-code-block-copy absolute end-2 top-2 z-raised rounded-full bg-tile">
+<%# locals: (id:, language:, title:, label:, host:, tabs:, language_tag:, copy_label:, content:, truncated:, max_lines:, attributes:) %>
+<%# A block with tabs: (several sources) has a compact header row: the tablist on the left, the language and the copy button on
+    the right, a hairline under it. Any other block has no header: its language and copy button are a chip in the top-right
+    corner, with room kept on the code's lines. The code scrolls on its own, so the header stays put. %>
+<% tag_name = (showcase_language_name(language.to_sym) if language_tag && language) %>
+<% chip = capture do %>
+  <% if title %><span class="truncate text-sm text-muted-foreground"><%= title %></span><% end %>
+  <% if tag_name %><span class="text-sm text-muted-foreground" data-host-label><%= tag_name %></span><% end %>
+  <div class="rounded-full bg-tile">
     <%= lc_copy_button copy_label, source: "#{id}-content", icon_only: true, size: :sm %>
   </div>
+<% end %>
+<%= tag.div(**attributes) do %>
+  <% if tabs %>
+    <div class="flex h-10 items-center justify-between gap-3 border-b border-(--border) ps-3 pe-2">
+      <div role="tablist" aria-label="Example for" class="flex gap-1 text-sm" data-host-switch>
+        <% ShowcaseHelper::HOST_NAMES.each do |name, text| %>
+          <button type="button" role="tab" aria-selected="<%= name == host %>" tabindex="<%= name == host ? 0 : -1 %>" class="inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-accent aria-selected:text-foreground" data-host-choice="<%= name %>" data-action="showcase#chooseHost keydown->showcase#tabKeys" data-showcase-host-param="<%= name %>"><%= showcase_host_mark(name) %><%= text %></button>
+        <% end %>
+      </div>
+      <div class="flex min-w-0 shrink-0 items-center gap-2"><%= chip %></div>
+    </div>
+  <% else %>
+    <div class="absolute end-2 top-2 z-raised flex max-w-[70%] items-center gap-2"><%= chip %></div>
+  <% end %>
   <div class="relative">
-    <pre id="<%= id %>-content" class="m-0 overflow-x-auto ps-inset pe-16 pb-inset font-mono text-[0.8125rem] text-muted-foreground [tab-size:2] <%= (title || renderer) ? 'pt-2 [--lc-code-block-padding:--spacing(7)]' : 'pt-inset [--lc-code-block-padding:--spacing(10)]' %> <%= 'max-h-[calc(var(--lc-code-block-lines)*1lh+var(--lc-code-block-padding))] overflow-y-hidden group-data-expanded/code-block:max-h-none' if truncated %>" style="<%= "--lc-code-block-lines: #{max_lines}" if truncated %>" tabindex="0"<% if label %> role="region" aria-label="<%= label %>"<% end %>><%= tag.code(content, data: { language: language }) %></pre>
+    <pre id="<%= id %>-content" class="m-0 overflow-x-auto font-mono text-[0.8125rem] text-muted-foreground [tab-size:2] <%= tabs ? 'px-inset pt-3 pb-inset [--lc-code-block-padding:--spacing(8)]' : 'px-inset pb-inset pt-inset [--lc-code-block-padding:--spacing(10)]' %> <%= 'max-h-[calc(var(--lc-code-block-lines)*1lh+var(--lc-code-block-padding))] overflow-y-hidden group-data-expanded/code-block:max-h-none' if truncated %>" style="<%= "--lc-code-block-lines: #{max_lines}" if truncated %>" tabindex="0"<% if label %> role="region" aria-label="<%= label %>"<% end %>><% unless tabs %><span class="float-end h-8 w-28" aria-hidden="true"></span><% end %><%= tag.code(content, data: { language: language }) %></pre>
     <% if truncated %><div class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-tile to-transparent group-data-expanded/code-block:hidden" aria-hidden="true"></div><% end %>
   </div>
   <% if truncated %>

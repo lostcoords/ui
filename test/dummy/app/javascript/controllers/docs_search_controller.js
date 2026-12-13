@@ -6,7 +6,7 @@ const PER_GROUP = 6
 // most while the index builds.
 const CHUNK = 50
 const SEARCH = {
-  boost: { title: 4, keywords: 2, detail: 1.5 },
+  boost: { title: 4, keywords: 2, detail: 1.5, code: 0.5 },
   combineWith: "AND",
   // The last word may still be half typed; longer words forgive a typo or two.
   prefix: (_term, index, terms) => index === terms.length - 1,
@@ -25,7 +25,7 @@ function loadIndex(url) {
         return response.json()
       })
       .then(async ({ icons, documents }) => {
-        const index = new MiniSearch({ fields: ["title", "keywords", "detail", "text"] })
+        const index = new MiniSearch({ fields: ["title", "keywords", "detail", "text", "code"] })
         const entries = documents.map((document, id) => ({ ...document, id }))
         await index.addAllAsync(entries, { chunkSize: CHUNK })
         return { groups: Object.keys(icons), documents: entries, index }

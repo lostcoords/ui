@@ -1,0 +1,27 @@
+<%# locals: (host:, title:, id:, instead: nil) %>
+<%#
+  A section for one host only. Render it as a layout, with the section's content as the block:
+
+    render layout: "showcase/host_section",
+           locals: { host: :rails, title: "Live validation", id: "validation", instead: { label: "...", href: "/htmx#validate" } }
+
+  host:     :rails or :typescript, the host that has the section.
+  title:    the section's heading, and the name in the other host's note.
+  id:       the section's anchor. The other host's note has none, so the anchor resolves in the DOM for both.
+  instead:  what the other host reads in place of it: { label:, href: } for the page that covers the same job
+            there, or nil when it has none ("has no TypeScript spelling" with no link).
+
+  The host sees a section headed like any other, with a badge ("Rails only"). The other host sees one muted line
+  that says so and links its alternative. Both are [data-host-panel], hidden by CSS only, so the Markdown export
+  keeps both ("Rails:" and "TypeScript:") and each host's llms file keeps its own.
+%>
+<% other = host == :rails ? :typescript : :rails %>
+<%= tag.div data: { host_panel: host } do %>
+  <%= lc_section title: title, id: id, anchor: true do %>
+    <p><%= lc_badge safe_join([ showcase_host_mark(host), "#{ShowcaseHelper::HOST_NAMES.fetch(host)} only" ], " "), class: "gap-2" %></p>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= tag.p data: { host_panel: other }, class: "text-pretty text-sm text-muted-foreground" do %>
+  <%= title %> is <%= ShowcaseHelper::HOST_NAMES.fetch(host) %> only.<% if instead %> <%= lc_link instead.fetch(:label), instead.fetch(:href) %>.<% end %>
+<% end %>

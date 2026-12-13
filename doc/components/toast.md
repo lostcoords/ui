@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/toast
 
 ## lc_toast
 
+Rails:
+
 ```ruby
 lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: nil, after_refresh: false, undo_method: :post, undo_params: nil, **attributes, &block)
 ```
 
-TSX: `LcToast`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcToast`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToast({
@@ -39,11 +43,15 @@ Events: `lc-request:failed`, `lc-toast-region:toggle`, `lc:announce`, `lc:toast`
 
 ## lc_toast_region
 
+Rails:
+
 ```ruby
 lc_toast_region(placement: :bottom_end, mobile_placement: nil, variant: :glass, stack: false, requests: false, **attributes, &block)
 ```
 
-TSX: `LcToastRegion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcToastRegion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToastRegion({
@@ -76,9 +84,13 @@ LcToastRegion({
 
 Brief feedback:
 
+Rails:
+
 ```erb
 <%= lc_toast "Project saved.", tone: :success, timeout: 0 %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcToast message="Project saved." tone="success" timeout={0} />

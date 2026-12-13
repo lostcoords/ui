@@ -6,11 +6,15 @@ Online: https://ui.lostcoords.com/components/dialog
 
 ## lc_dialog
 
+Rails:
+
 ```ruby
 lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: nil, variant: :modal, anchored: false, size: nil, detents: :fit, open: false, edge: nil, page_url: nil, keep_in_frame: false, close_label: nil, side: nil, align: nil, title_align: :start, trigger_attributes: {}, **attributes, &block)
 ```
 
-TSX: `LcDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcDialog({
@@ -71,17 +75,23 @@ Events: `lc-dialog:close`, `lc-dialog:open`
 
 ## lc_confirm_dialog
 
+Rails:
+
 ```ruby
 lc_confirm_dialog(**attributes)
 ```
 
 ## lc_sheet
 
+Rails:
+
 ```ruby
 lc_sheet(detents: :fit, size: nil, open: false, edge: nil, page_url: nil, keep_in_frame: false, **attributes, &block)
 ```
 
-TSX: `LcSheet`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+TypeScript:
+
+`LcSheet`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSheet({
@@ -106,6 +116,8 @@ LcSheet({
 Events: `lc-sheet:before-close`, `lc-sheet:exit`
 
 ## lc_modal_frame
+
+Rails:
 
 ```ruby
 lc_modal_frame(id: "modal", **attributes, &block)
@@ -142,6 +154,8 @@ Pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 
 Modal:
 
+Rails:
+
 ```erb
 <%= lc_dialog id: "my-dialog-dialog", title: "Create project", description: "Projects group pages and members.", label: "New project" do |dialog| %>
   <form method="dialog" class="flex flex-col gap-inset">
@@ -155,6 +169,8 @@ Modal:
   </form>
 <% end %>
 ```
+
+TypeScript:
 
 ```tsx
 <LcDialog

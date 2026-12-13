@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { resolveTheme, setTheme } from "lostcoords/ui/helpers/theme"
 
 const PALETTE_KEY = "lostcoords-ui:palette"
-const RENDERER_KEY = "lostcoords-ui:renderer"
+const HOST_KEY = "lostcoords-ui:host"
 
 export default class extends Controller {
   static targets = [
@@ -13,6 +13,7 @@ export default class extends Controller {
     "tokenFilter",
     "tokenCount",
     "filterableToken",
+    "host",
   ]
 
   connect() {
@@ -20,20 +21,21 @@ export default class extends Controller {
       if (event.key === PALETTE_KEY || event.key === null) this.applyPalette(event.newValue)
     }
     window.addEventListener("storage", this.onStorage)
-    this.onRenderer = (event) => {
-      if (event.key === RENDERER_KEY || event.key === null) this.showRenderer(event.newValue)
+    this.onHost = (event) => {
+      if (event.key === HOST_KEY || event.key === null) this.showHost(event.newValue)
     }
-    window.addEventListener("storage", this.onRenderer)
+    window.addEventListener("storage", this.onHost)
     // The kit keeps the theme (lc_theme_script in the layout); the header's button follows it.
     this.onTheme = () => this.showTheme()
     document.addEventListener("lc-theme:change", this.onTheme)
     this.applyPalette(localStorage.getItem(PALETTE_KEY))
     this.showTheme()
+    this.showHost(document.documentElement.dataset.host)
   }
 
   disconnect() {
     window.removeEventListener("storage", this.onStorage)
-    window.removeEventListener("storage", this.onRenderer)
+    window.removeEventListener("storage", this.onHost)
     document.removeEventListener("lc-theme:change", this.onTheme)
   }
 
@@ -44,20 +46,27 @@ export default class extends Controller {
     if (!form.closest('[data-controller~="request-demo"]')) event.preventDefault()
   }
 
-  // The examples' spelling, ERB or TSX, for every example on every page: kept for the next visit and
-  // shown by the stylesheet. The switch the reader pressed is in the spelling that just hid, so the
-  // same switch in the one that shows takes its place on screen and keeps the focus.
-  chooseRenderer({ params: { renderer }, currentTarget }) {
+  // The host, Rails or TypeScript, for every page: kept for the next visit and shown by the stylesheet
+  // (<html data-host>). The header's switch and each example's tabs both come here. A tab that was pressed
+  // is in the host that just hid, so the same tab in the host that shows takes its place on screen and
+  // keeps the focus.
+  chooseHost({ params: { host }, currentTarget }) {
     const top = currentTarget.getBoundingClientRect().top
-    const panel = currentTarget.closest("[data-renderer-panel]")
+    const panel = currentTarget.closest("[data-host-panel]")
     try {
-      localStorage.setItem(RENDERER_KEY, renderer)
+      localStorage.setItem(HOST_KEY, host)
     } catch {}
+    // The picker, and a page that was opened with ?host=, keep the address in step, without a history entry.
+    const url = new URL(location.href)
+    if (url.searchParams.has("host") || currentTarget.matches('input[type="radio"]')) {
+      url.searchParams.set("host", host)
+      history.replaceState(history.state, "", url)
+    }
     const root = document.documentElement
     root.style.overflowAnchor = "none"
-    this.showRenderer(renderer)
+    this.showHost(host)
     const peer = panel?.parentElement?.querySelector(
-      `[data-renderer-panel="${renderer}"] [data-renderer-choice="${renderer}"]`,
+      `[data-host-panel="${host}"] [data-host-choice="${host}"]`,
     )
     if (peer) {
       window.scrollBy(0, peer.getBoundingClientRect().top - top)
@@ -66,9 +75,27 @@ export default class extends Controller {
     requestAnimationFrame(() => root.style.removeProperty("overflow-anchor"))
   }
 
-  showRenderer(renderer) {
-    if (renderer === "tsx") document.documentElement.dataset.renderer = "tsx"
-    else delete document.documentElement.dataset.renderer
+  // Arrow keys, Home and End move between a block's tabs; the tab reached is pressed, as a click would.
+  tabKeys(event) {
+    const keys = { ArrowLeft: -1, ArrowRight: 1, Home: "first", End: "last" }
+    if (!(event.key in keys)) return
+    const tabs = [...event.currentTarget.parentElement.querySelectorAll('[role="tab"]')]
+    const step = keys[event.key]
+    const from = tabs.indexOf(event.currentTarget)
+    const next =
+      step === "first"
+        ? tabs[0]
+        : step === "last"
+          ? tabs.at(-1)
+          : tabs[(from + step + tabs.length) % tabs.length]
+    event.preventDefault()
+    next.click()
+  }
+
+  showHost(value) {
+    const host = value === "typescript" ? "typescript" : "rails"
+    document.documentElement.dataset.host = host
+    for (const input of this.hostTargets) input.checked = input.dataset.host === host
   }
 
   toggleTheme() {

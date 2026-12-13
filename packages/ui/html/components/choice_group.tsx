@@ -9,9 +9,14 @@ import { lcFieldset } from "./fieldset.tsx"
 
 /** A fieldset with its checkboxes, radios or switches stacked. */
 export function lcChoiceGroup(props: ChoiceGroupProps, content?: Child): Html {
-  const [{ legend }, rest] = parse("choice_group", "lc_choice_group", props)
+  const [{ legend, columns }, rest] = parse("choice_group", "lc_choice_group", props)
   return lcFieldset(
     { legend, ...merge({ data: { slot: "choice-group" } }, rest) } as never,
-    <div data-slot="choice-group-items">{content}</div>,
+    <div
+      style={columns ? `--_lc-choice-columns: ${columns}` : undefined}
+      data-slot="choice-group-items"
+    >
+      {content}
+    </div>,
   )
 }
