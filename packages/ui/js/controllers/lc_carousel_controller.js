@@ -159,17 +159,18 @@ export default class extends LcController {
     return Math.max(0, Math.min(index, this.slides.length - 1))
   }
 
-  // Scrolls the row so the slide starts at the viewport's start. Offsets are read in one go and
-  // nothing is written before them. In right-to-left text the row scrolls to negative offsets,
-  // which the slide's offset from the first slide already is. Returns the slide it goes to.
+  // Scrolls the row so the slide starts at the viewport's start. Offsets are read in one go, and
+  // the scroll starts before the dots and buttons are marked: a scroll after those writes would lay
+  // the page out a second time. In right-to-left text the row scrolls to negative offsets, which
+  // the slide's offset from the first slide already is. Returns the slide it goes to.
   show(index) {
     const slides = this.slides
     const target = this.clamp(index)
     if (target === this.at) return target
     const left = slides[target].offsetLeft - slides[0].offsetLeft
     this.target = target
-    this.mark(target)
     this.viewport.scrollTo({ left, behavior: prefersReducedMotion() ? "instant" : "smooth" })
+    this.mark(target)
     // Quick presses read out the slide they end on, not each one passed.
     clearTimeout(this.announcingSoon)
     this.announcingSoon = setTimeout(() => this.announce(), 250)

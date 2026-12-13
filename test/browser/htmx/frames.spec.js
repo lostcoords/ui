@@ -114,9 +114,9 @@ test.describe("an infinite list", () => {
     await page.locator("#manual-next").getByRole("link", { name: "Load More" }).click()
     await expect(items(page, "manual").first()).toHaveText("Manual 1")
     await expect(page.locator("#manual-2")).toBeFocused()
-    // Every page after the first loads by itself, once its link is revealed: the new one can sit just
-    // below the fold, so the reader scrolls to it.
-    await reveal(page, "#manual-next")
+    // Every page after the first loads by itself, once its link is revealed. The new link may already
+    // be in view and gone, or sit just below the fold: the reader scrolls to the last item, which stays.
+    await page.locator("#manual-3").evaluate((item) => item.scrollIntoView({ block: "start" }))
     await expect(page.locator("#manual-4")).toBeAttached()
     await expect(page.locator("#manual-next")).toHaveCount(0)
   })
@@ -169,14 +169,13 @@ test.describe("a modal frame", () => {
     page,
     request,
   }) => {
+    // The press goes to the link itself, not to a point: the list above it loads its next page as the
+    // page scrolls past, which moves the link down between a measure and a mouse press.
     const link = page.locator("#open-dialog")
-    await link.scrollIntoViewIfNeeded()
-    const box = await link.boundingBox()
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
+    await link.dispatchEvent("mousedown")
     await expect.poll(async () => (await seen(request))["/fx/frame/dialog"]).toBe(1)
     await expect(page.locator("#modal dialog#settings")).toHaveCount(0)
-    await page.mouse.up()
+    await link.click()
     await expect(page.locator("#modal dialog#settings")).toBeVisible()
     expect((await seen(request))["/fx/frame/dialog"]).toBe(1)
   })
