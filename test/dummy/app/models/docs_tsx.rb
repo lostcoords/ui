@@ -35,7 +35,12 @@ module DocsTsx
   TURBO_ONLY = {
     /turbo_frame_tag|turbo_stream/ => "it is Rails' own Turbo helper; on htmx the same is an element with hx-get and hx-swap"
   }.freeze
-  # Hand-written TSX that spells its example differently from the ERB, where the ERB reads an Active Model or Rails'
+  # Turbo's own markup in an example's ERB (<turbo-frame>, data-turbo-*, data: { turbo_frame: }, turbo_stream), outside its
+  # comments. TypeScript apps run under htmx, so the TSX tab never copies it through: such an example has a hand-written
+  # _name.tsx beside its specimen in the htmx spelling (hx-get and hx-target, hx-confirm, hx-preserve), or says "Turbo only".
+  TURBO_MARKUP = /<turbo-|data-turbo|\bturbo_(?:frame|stream|confirm|permanent|action|cache|method|track)|\bturbo:/
+  # Hand-written TSX that spells its example differently from the ERB, where the ERB is Turbo's (the htmx spelling),
+  # reads an Active Model or Rails'
   # form builder (a model's errors, field names and ids) or puts a part where TSX can't: the render must write each
   # string, since its HTML isn't the ERB's.
   WRITES = {
@@ -44,6 +49,16 @@ module DocsTsx
     "form_validate" => [ "data-lc-validate", "Create project" ],
     "form_unsaved" => [ "data-lc-warn-unsaved", "data-lc-draft", "Save project" ],
     "rails_field" => [ "project[name]", "Works with Rails form builders." ],
+    "button_form" => [ "hx-confirm=\"Archive this project?\"", "Archive project" ],
+    "button_pending" => [ "hx-target=\"#project-details\"", "Details load here." ],
+    "confirm_dialog" => [ "hx-confirm=\"Delete this project?\"", "data-turbo-confirm-phrase=\"atlas\"", "Leave project" ],
+    "dialog_frame" => [ "hx-target=\"#project-dialog\"", "id=\"project-dialog\"" ],
+    "dialog_modal_frame" => [ "hx-target=\"#modal\"", "data-lc-modal-frame" ],
+    "input_focus" => [ "hx-target=\"#note-form\"", "id=\"note-form\"" ],
+    "list_group_plain" => [ "Quiet mornings", "#late-nights" ],
+    "reorder_plain" => [ "data-slot=\"reorder-handle\"", "German" ],
+    "toast_requests" => [ "hx-target=\"#project-details\"", "data-request-demo-answer=\"network\"" ],
+    "view_transition_live" => [ "hx-preserve", "data-lc-transition-live" ],
     "reorder_rows" => [ "data-slot=\"reorder-handle\"", "Jitendex", "KANJIDIC" ]
   }.freeze
   VOID = %w[area base br col embed hr img input link meta source track wbr].freeze
@@ -84,6 +99,10 @@ module DocsTsx
   end
 
   def self.from(erb)
+    if erb.gsub(/<%#.*?%>/m, "").match?(TURBO_MARKUP)
+      return Result.new(nil, "Turbo only: it is written with Turbo's frames, streams or data attributes, and this page has no TSX spelling of it for htmx")
+    end
+
     nodes = Parser.new(erb).parse
     Result.new(Emitter.new(nodes).source, nil)
   rescue Unsupported => error

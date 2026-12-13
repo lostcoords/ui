@@ -38,6 +38,27 @@ class TsxTest < ActionDispatch::IntegrationTest
     assert_operator results.count(&:available?), :>, results.size - 8
   end
 
+  test "an example written with Turbo markup gets no automatic TSX, since TypeScript apps run under htmx" do
+    [ %(<turbo-frame id="x"></turbo-frame>), %(<%= lc_button_link_to "Go", "/x", data: { turbo_frame: "x" } %>),
+      %(<%= lc_button_to "Go", "/x", form_attributes: { data: { turbo_confirm: "Sure?" } } %>), %(<%= turbo_stream.append "x" %>),
+      %(<div data-turbo-permanent></div>) ].each do |erb|
+      result = tsx(erb)
+      assert_nil result.source, erb
+      assert_match(/\ATurbo only: /, result.blocked)
+    end
+    assert tsx(%(<%# Turbo is named in a comment only %>\n<%= lc_button "Save" %>)).available?
+  end
+
+  # confirm_dialog is the one example whose TSX names Turbo: hx-confirm asks through the kit's dialog, which reads its
+  # description, accept button and phrase from the same data-turbo-confirm-* attributes on both hosts (doc/guides/htmx.md).
+  test "no example's TSX is written for Turbo" do
+    Showcase.sections.flat_map(&:examples).each do |example|
+      source = example.tsx(id: "x").source or next
+      source = source.gsub(/data-turbo-confirm-[\w*]+/, "") if example.specimen == :confirm_dialog
+      refute_match(/turbo/i, source, "#{example.specimen}'s TSX is written for Turbo")
+    end
+  end
+
   test "an option's description is spelled for the tab" do
     assert_equal %(Which side: "end", with iconPosition and LcButton), DocsTsx.prose("Which side: :end, with icon_position: and lc_button")
   end
