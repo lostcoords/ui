@@ -293,7 +293,7 @@ In the release the warning names, the option raises an `ArgumentError` with the 
 
 ## Keep AGENTS.md current
 
-`bin/rails g lostcoords_ui:agents` keeps a block in your `AGENTS.md` for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. `assert_lc_agents` fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was.
+`bin/rails g lostcoords_ui:agents` keeps a block in your `AGENTS.md` for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. `assert_lc_agents` fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, `bunx lc-check --agents --check` does what `assert_lc_agents` does.
 
 ```ruby
 # test/lib/ui_agents_test.rb

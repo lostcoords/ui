@@ -5,7 +5,7 @@ require "test_helper"
 class MarkdownTest < ActionDispatch::IntegrationTest
   test "the gem ships doc/" do
     spec = Gem::Specification.load(Lostcoords::Ui::Engine.root.join("lostcoords-ui.gemspec").to_s)
-    assert_equal DocsMarkdown.files.keys.sort, spec.files.grep(%r{\Adoc/}).map { it.delete_prefix("doc/") }.sort
+    assert_equal (DocsMarkdown.files.keys + %w[agents/rails.md agents/typescript.md]).sort, spec.files.grep(%r{\Adoc/}).map { it.delete_prefix("doc/") }.sort
   end
 
   test "each guide and component page has one file, at its address" do

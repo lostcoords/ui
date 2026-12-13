@@ -17,6 +17,7 @@
 #   dist/html/     packages/ui/html, the TypeScript markup core, as the sources (.ts and .tsx, each file
 #                  carrying its own JSX pragma) without its tests: Bun, Vite and Astro compile them
 #   dist/icons/    packages/ui/icons
+#   dist/rules.json    packages/ui/rules.json, the kit's rules, which lc-check --agents renders
 #   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets, and packages/ui/check, the TSX ViewCheck
 #                  (checkViews, and the lc-check bin) as sources without tests
 #   dist/package.json  packages/ui/package.json with the version of lib/lostcoords/ui/version.rb
@@ -148,14 +149,7 @@ module BuildNpm
 
   extend self
 
-  # The gem's version as semver, in the one place that maps them: "0.26.0.rc1" is "0.26.0-rc.1",
-  # "0.26.0" stays. RubyGems reads the prerelease as segments (0, 26, 0, "rc", 1).
-  def npm_version(gem_version)
-    segments = Gem::Version.new(gem_version).segments
-    release, prerelease = segments.partition.with_index { |_, index| segments[0..index].all?(Integer) }
-    raise ArgumentError, "#{gem_version} is not major.minor.patch with a prerelease" unless release.size == 3
-    prerelease.empty? ? release.join(".") : "#{release.join(".")}-#{prerelease.join(".")}"
-  end
+  def npm_version(gem_version) = Lostcoords::Ui.npm_version(gem_version)
 
   def run(arguments)
     output = File.expand_path(arguments.fetch(arguments.index("--output") + 1), ROOT) if arguments.include?("--output")
@@ -170,6 +164,7 @@ module BuildNpm
     FileUtils.mkdir_p(File.join(output, "check"))
     copy_check(output)
     copy_view_check(output)
+    FileUtils.cp(File.join(PACKAGE, "rules.json"), output)
     FileUtils.cp([ File.join(ROOT, "LICENSE"), File.join(PACKAGE, "README.md") ], output)
     write_package(output)
     output

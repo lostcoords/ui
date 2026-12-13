@@ -9,7 +9,22 @@ module Generated
     Lostcoords::Ui::Typescript.files.transform_keys { Pathname(it) }
       .merge(Lostcoords::Ui::HostLoaders::FILE => Lostcoords::Ui::HostLoaders.generate)
       .merge(DocsMarkdown.files.transform_keys { DOC.join(it) })
+      .merge(agents_and_readme)
   end
+
+  # doc/agents/<host>.md and the README with its rules section: all from packages/ui/rules.json. The
+  # Rails block's index reads the Markdown this run writes, not what was on disk.
+  def self.agents_and_readme
+    docs = DocsMarkdown.files
+    agents = Lostcoords::Ui::Agents
+    readme = Lostcoords::Ui::Engine.root.join("README.md")
+    {
+      DOC.join("agents/rails.md") => agents.block(docs),
+      DOC.join("agents/typescript.md") => agents.render("typescript", Lostcoords::Ui.npm_version),
+      readme => readme.read.sub(agents::README_RULES) { agents.readme_rules }
+    }
+  end
+  private_class_method :agents_and_readme
 
   # Rewrites what is stale and removes extra docs; returns the paths it changed.
   def self.write
@@ -22,7 +37,7 @@ module Generated
   def self.stale = stale_paths(files).map { relative(it) }
 
   def self.stale_paths(expected)
-    extra = Dir[DOC.join("{guides,components}/*.md")].map { Pathname(it) } - expected.keys
+    extra = Dir[DOC.join("{guides,components,agents}/*.md")].map { Pathname(it) } - expected.keys
     (expected.keys + extra).sort.reject { |path| expected.key?(path) && path.file? && path.read == expected[path] }
   end
 

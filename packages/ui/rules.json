@@ -1,0 +1,262 @@
+{
+  "taste": "Taste stays in this app: its palette, radius, spacing rhythm and which sizes it allows.",
+  "rules": [
+    {
+      "id": "helper_first",
+      "title": "Helper first.",
+      "text": "Write an `lc-*` class by hand only on an element no component renders.",
+      "guide": {
+        "title": "Components",
+        "href": "components"
+      },
+      "checks": {
+        "rails": ["assert_lc_views"],
+        "typescript": ["lc-check"]
+      },
+      "rails": {
+        "text": "A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`, whose `f.submit` takes `variant:`.",
+        "example": "lc_button \"Save\", variant: :secondary"
+      },
+      "typescript": {
+        "text": "Render a button with `LcButton`, a link as a button with `LcButtonLinkTo`, a form with `LcFormWith`.",
+        "example": "<LcButton variant=\"secondary\">Save</LcButton>"
+      }
+    },
+    {
+      "id": "options_give_the_look",
+      "title": "Options give the look, `class` places it.",
+      "text": "A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` sets width, margin and flex or grid placement. `--lc-*` variables restyle. When no option fits, ask the kit for one. Don't override the kit's styles.",
+      "guide": {
+        "title": "Option vocabulary",
+        "href": "#option-vocabulary"
+      },
+      "checks": {
+        "rails": ["assert_lc_views"],
+        "typescript": ["lc-check"]
+      }
+    },
+    {
+      "id": "published_names",
+      "title": "Use only published names.",
+      "text": "Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private.",
+      "guide": {
+        "title": "Testing",
+        "href": "testing"
+      },
+      "checks": {
+        "rails": ["assert_lc_contract", "assert_lc_views"],
+        "typescript": ["lc-check"]
+      }
+    },
+    {
+      "id": "kit_wires_behaviour",
+      "title": "The kit wires its own behaviour.",
+      "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog`, and closes with `data-lc-dialog-close`. Code reaches a menu or popover with `panelFor(element)`.",
+      "guide": {
+        "title": "Turbo",
+        "href": "turbo"
+      },
+      "checks": {
+        "rails": ["assert_lc_views"],
+        "typescript": ["lc-check"]
+      },
+      "typescript": {
+        "text": "Import these from `@lostcoords/ui/helpers/<name>`."
+      }
+    },
+    {
+      "id": "restyle_through_variables",
+      "title": "Restyle through variables.",
+      "text": "Don't set properties on `.lc-*` or `data-slot` selectors, and don't use arbitrary variants that reach into a kit component's parts. You can set a `--lc-*` variable on `.lc-x`.",
+      "guide": {
+        "title": "Theming",
+        "href": "theming"
+      },
+      "checks": {
+        "rails": ["assert_lc_views"],
+        "typescript": ["lc-check"]
+      }
+    },
+    {
+      "id": "hide_with_hidden",
+      "title": "Hide with the `hidden` attribute.",
+      "text": "Kit controls are `inline-flex`, which overrides the `hidden` class. Hiding at a breakpoint (`hidden sm:inline-flex`) is fine.",
+      "guide": {
+        "title": "Testing",
+        "href": "testing"
+      },
+      "checks": {
+        "rails": ["assert_lc_views"],
+        "typescript": ["lc-check"]
+      }
+    },
+    {
+      "id": "use_kit_behaviour",
+      "title": "Use the kit's behaviour.",
+      "text": "The kit already has share, clipboard, theme, toasts, dialogs, autosubmit, in-view and polling.",
+      "guide": {
+        "title": "Turbo",
+        "href": "turbo"
+      },
+      "checks": {
+        "rails": ["assert_lc_views"],
+        "typescript": ["lc-check"]
+      },
+      "warns": ["assert_lc_views", "lc-check"]
+    },
+    {
+      "id": "update_or_wait",
+      "title": "Update at once, or wait.",
+      "text": "Update at once for a small change that the server almost never refuses and that the person can see undone: a star, archive, a switch. Wait for anything the server checks, a payment, a change other people see, or a create whose record the next screen needs.",
+      "guide": {
+        "title": "Requests",
+        "href": "requests"
+      }
+    },
+    {
+      "id": "web_rules",
+      "title": "Follow the general web rules,",
+      "text": "from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, labelled inputs with a `type` (and `autocomplete` on personal fields), named icon buttons, zoom and paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.",
+      "guide": {
+        "title": "Testing",
+        "href": "testing"
+      },
+      "checks": {
+        "rails": ["assert_lc_views"],
+        "typescript": ["lc-check"]
+      }
+    },
+    {
+      "id": "keep_pages_fast",
+      "title": "Keep pages fast.",
+      "text": "A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.",
+      "guide": {
+        "title": "Fast pages",
+        "href": "fast-pages"
+      },
+      "checks": {
+        "rails": ["assert_lc_page"]
+      }
+    },
+    {
+      "id": "keep_motion_to_the_guide",
+      "title": "Keep motion to the guide.",
+      "text": "A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves.",
+      "guide": {
+        "title": "Motion",
+        "href": "motion"
+      },
+      "checks": {
+        "rails": ["assert_lc_motion", "assert_lc_views"],
+        "typescript": ["lc-check"]
+      }
+    }
+  ],
+  "hosts": {
+    "rails": {
+      "name": "Rails with Turbo",
+      "command": "bin/rails g lostcoords_ui:agents",
+      "docs": "Before you use a helper or option new to this app, read its Markdown for the installed version, `$(bundle info --path lostcoords-ui)/doc/components/<id>.md` (index below), and the guides in `doc/guides/`.",
+      "call": [
+        "A helper renders a whole component: `lc_button \"Save\", variant: :secondary`. Options are Ruby keywords; a symbol is a value.",
+        "A compound helper yields a builder for its parts: `lc_dialog { |dialog| dialog.footer { … } }`."
+      ],
+      "options": [
+        "`variant:` a look; `tone:` a colour role, `:default` unless set (an error alert needs `tone: :destructive`); `size:` a scale; `padding:` (`:sm` `:md` `:lg` `:none`); `shape:` (`:square` `:round`).",
+        "A state is its ARIA name: `pressed:` `checked:` `busy:` `current:` `selected:`. `value:` the chosen value, `step:` a step's index.",
+        "`orientation:`; `edge:` a drawer's screen edge; `side:` a panel's side of its trigger; breakpoints `<x>_until:`, `<x>_from:` (`dock_until: :sm`).",
+        "`class:` places the outer element; `<part>_attributes:` reaches a part (`input_attributes:`); `--lc-*` variables restyle."
+      ],
+      "javascript": [
+        "`import \"lostcoords/ui\"` in `application.js`; render `lc_toast_region` and `lc_confirm_dialog` once in the layout.",
+        "Refreshes morph (`turbo_refresh_method_tag :morph`): redirect back to the page and the kit keeps open dialogs, menus, tabs and unsaved forms. Keep your own attribute with `host.keep`.",
+        "A dialog a link opens: `lc_modal_frame` once in the layout, a link with `data: { turbo_frame: \"modal\" }`, and an answer whose frame holds `lc_dialog` or `lc_sheet` with `open: true`.",
+        "A slow part is `lc_lazy_frame`; a long list `lc_infinite_scroll`.",
+        "A write never retries by itself. Answer failures by status, per `doc/guides/errors.md`.",
+        "Poll through the kit: `data-lc-poll=\"15s\"` on a `turbo-frame`, or `lc_lazy_frame poll:`. No timer of your own."
+      ],
+      "lifecycle": [
+        "Turbo's cache shows the page's copy on Back: mark what mustn't come back `data-turbo-temporary`, undo the rest on `turbo:before-cache`, or `turbo_exempts_page_from_cache`.",
+        "Listen to `lc:leave` and `lc:arrive` on the document, not to Turbo's events; both carry `detail.target`.",
+        "Stimulus: state in attributes (`data-*`, `aria-*`, `hidden`), not classes or variables. Whatever `connect()` adds, `disconnect()` removes. One controller on a list reading `event.target.closest(…)`, not one per row. Call no kit controller. A controller of yours inside a dialog the kit opened calls `registerDialog` in `connect()` when `dialog.open`, otherwise on `lc-dialog:open`."
+      ],
+      "checks": {
+        "intro": "Keep these in the test suite (`require \"lostcoords/ui/test/<contract|stylesheet|motion|view|page|agents>_assertions\"`; each takes `root: Rails.root`):",
+        "list": [
+          {
+            "name": "assert_lc_contract",
+            "id": "assert_lc_contract",
+            "text": "only published names."
+          },
+          {
+            "name": "assert_lc_stylesheet",
+            "text": "no rule restyles the whole page."
+          },
+          {
+            "name": "assert_lc_motion",
+            "id": "assert_lc_motion",
+            "text": "your stylesheet's motion; each finding names its `allow:` key."
+          },
+          {
+            "name": "assert_lc_views",
+            "id": "assert_lc_views",
+            "text": "your views, and the ids morphing rows need."
+          },
+          {
+            "name": "assert_lc_page",
+            "id": "assert_lc_page",
+            "text": "a page's budgets, in a system test."
+          },
+          {
+            "name": "assert_lc_agents",
+            "text": "this block is the installed version's."
+          }
+        ],
+        "outro": "Kit errors and failures name their fix: do it. An `allow:` entry needs a reason."
+      }
+    },
+    "typescript": {
+      "name": "TypeScript with htmx",
+      "command": "bunx lc-check --agents",
+      "docs": "Before you use a component or prop new to this app, read its Markdown for your version: `https://ui.lostcoords.com/doc/components/<id>.md`, the guides at `https://ui.lostcoords.com/doc/guides/<name>.md`, and the index at `https://ui.lostcoords.com/llms.txt`.",
+      "call": [
+        "A component is a JSX element from `@lostcoords/ui-tsf`: `<LcButton variant=\"secondary\">Save</LcButton>`. Props are camelCase and a value is a string (`iconPosition=\"end\"`); the content is the children.",
+        "The element's own attributes, `hx-*` included, go on it: `<LcButton icon=\"plus\" hx-post=\"/projects\">Create project</LcButton>`.",
+        "Each component's page shows its TSX beside the ERB.",
+        "A prop the component doesn't have throws, and names the one meant."
+      ],
+      "options": [
+        "`variant` a look; `tone` a colour role, `\"default\"` unless set (an error alert needs `tone=\"destructive\"`); `size` a scale; `padding` (`\"sm\"` `\"md\"` `\"lg\"` `\"none\"`); `shape` (`\"square\"` `\"round\"`).",
+        "A state is its ARIA name: `pressed` `checked` `busy` `current` `selected`. `value` the chosen value, `step` a step's index.",
+        "`orientation`; `edge` a drawer's screen edge; `side` a panel's side of its trigger; breakpoints `<x>Until`, `<x>From` (`dockUntil=\"sm\"`).",
+        "`class` places the outer element; `<part>Attributes` reaches a part (`inputAttributes`); `--lc-*` variables restyle."
+      ],
+      "javascript": [
+        "Load the kit once, in the entry bundled with code splitting: `import \"htmx.org\"` then `import \"@lostcoords/ui/hosts/htmx\"`. Render `<LcToastRegion id=\"lc-toasts\" requests />` once in the layout.",
+        "A boosted link swaps the body. Put `hx-preserve` and an `id` on what a swap shouldn't reset. A morph swap (an `hx-swap` ending in `Morph`) keeps open dialogs, menus, tabs and unsaved forms; keep your own attribute with `host.keep`, and list `lc` in `htmx.config.extensions` if you set it.",
+        "A write never retries by itself. Answer failures by status, per `https://ui.lostcoords.com/errors`.",
+        "Poll and lazy-load with htmx's own triggers (`hx-trigger=\"every 15s\"`, `revealed`), not a timer of your own."
+      ],
+      "lifecycle": [
+        "htmx 4 answers Back by fetching the page again, so there is no cached copy to tidy; set up on `lc:arrive`, not on `DOMContentLoaded`.",
+        "Listen to `lc:leave` and `lc:arrive` on the document, not to htmx's events; both carry `detail.target`.",
+        "Your own controller: state in attributes (`data-*`, `aria-*`, `hidden`), not classes or variables. Whatever it adds on arrival, it removes on `lc:leave`. One listener on a list reading `event.target.closest(…)`, not one per row. Let the kit attach its own controllers, and call none."
+      ],
+      "checks": {
+        "intro": "Keep these in your checks (`bin/tsf check` and `bun test`):",
+        "list": [
+          {
+            "name": "bunx lc-check",
+            "id": "lc-check",
+            "text": "your `.tsx`, scripts and stylesheets, and the ids morphing rows need. A finding names its `allow` key in `lc-check.config.ts`; an entry needs a reason."
+          },
+          {
+            "name": "bunx lc-check --agents --check",
+            "text": "this block is the installed version's; `bunx lc-check --agents` rewrites it."
+          }
+        ],
+        "outro": "Kit errors and failures name their fix: do it."
+      }
+    }
+  }
+}

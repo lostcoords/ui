@@ -37,6 +37,8 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 - Run `bin/rails g lostcoords_ui:agents` again: the block names 0.26.0.rc1, and it now has a blank
   line after its opening comment, which Prettier wants (an app that ran Prettier over the 0.25
   block keeps no diff).
+  The block also gains Calling components, JavaScript and Lifecycle sections, and its docs index
+  writes a component file with one unnamed helper as `|alert`, not `|alert:lc_alert`.
 
 - Firefox 128 and 129 are below the floor (`Lostcoords::Ui::BROWSERS` says `firefox: 130`). An app that passes `allow_browser versions: Lostcoords::Ui::BROWSERS` (sagyocafe, wariwari, shirabe) changes nothing; one that writes `firefox: 128` by hand → `firefox: 130`, and a test that checks the floor with Firefox 127 and 128 → 129 and 130 (wariwari `test/integration/browser_floor_test.rb:19-20`).
 
@@ -158,6 +160,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 ### Changes
 
+- Rules and AGENTS per host (B36): the kit's rules have one source, `packages/ui/rules.json` (in the npm package), with each rule's Rails and TypeScript spelling, the check that holds it and its guide. The README's rules, `doc/agents/rails.md` and `doc/agents/typescript.md` (each under 8 KB) are rendered from it by `bin/spec`. `bunx lc-check --agents [path]` writes the TypeScript block into AGENTS.md, with the markers the Rails generator uses so a switch of host replaces it, and `--agents --check` fails while the block is stale or missing. `Lostcoords::Ui.npm_version` maps a gem version to npm's.
 - Docs (B19, LCUI-73): the site says what the kit is, one component kit for Rails with Turbo and for TypeScript with htmx. The home page, README, installation guide (a path per host), page titles and descriptions, `llms.txt`, the gemspec and both package descriptions are rewritten for it.
 - Docs: each component page shows its examples in an ERB tab and a TSX tab, read from the ERB example (`DocsTsx`), with the props table and signature spelled for the tab (`iconPosition` and `"end"`, or `icon_position:` and `:end`). The reader's pick is kept in `localStorage`, set before the first paint, and every code block on every page follows it. An example TSX can't spell yet says why (`DocsTsx::DIVERGENT`). `packages/ui-tsf/docs_examples.test.tsx` renders every TSX through `@lostcoords/ui-tsf` and holds it to the HTML the ERB writes.
 - Docs: `api.json` gains `adapters`, `hosts` and `features` (each feature's module, selector and the hosts that load it), and each component's `renderers` is an object: `rails` and `tsx` each with the name, signature and examples, and `tsx` with its import and its props spelled camelCase. `llms.txt` and `doc/` carry the TSX name, signature and examples.

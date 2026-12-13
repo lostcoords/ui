@@ -49,15 +49,45 @@ class AgentsTest < Rails::Generators::TestCase
     assert AGENTS.block.end_with?("<!-- /lostcoords-ui -->\n")
   end
 
-  test "the block's rules are the README's, each in full without its link" do
-    numbered = README[/^## The rules\n(.*?)^## /m, 1].scan(/^(\d+)\. /).flatten
-    assert_equal (1..11).map(&:to_s), numbered
-    assert_equal numbered.map { "#{it}. **" }, AGENTS.rules.map { it[/\A\d+\. \*\*/] }
-    AGENTS.rules.each do |rule|
+  test "the block's rules are rules.json's, each on one line without a link" do
+    source = AGENTS.source["rules"]
+    assert_equal 11, source.size
+    assert_equal source.size, AGENTS.rules.size
+    AGENTS.rules.each_with_index do |rule, index|
+      assert_match(/\A#{index + 1}\. \*\*/, rule)
       refute_match(/\]\(|\n/, rule)
-      assert_includes AGENTS.block, "\n#{rule}\n"
-      assert_includes README.gsub(/\s*\(\[[^\]]+\]\([^)]+\)\)/, "").gsub(/\s+/, " "), rule
+      assert_includes AGENTS.block, "\n#{rule}"
     end
+    assert_equal source.map { it["title"] }, AGENTS.rules.map { it[/\A\d+\. \*\*(.*?)\*\*/, 1] }
+  end
+
+  test "the README's rules are rules.json's, between markers" do
+    assert_equal 1, README.scan(AGENTS::README_RULES).size
+    assert_includes README, AGENTS.readme_rules
+    AGENTS.source["rules"].each { assert_includes README, it["text"] }
+  end
+
+  test "each rule names a guide, and the checks that hold it are the checks the host lists" do
+    source = AGENTS.source
+    source["rules"].each { assert_match(/\A(#|[a-z-]+\z)/, it.dig("guide", "href"), it["id"]) }
+    source["hosts"].each do |host, config|
+      listed = config.dig("checks", "list").filter_map { it["id"] }
+      held = source["rules"].flat_map { it.dig("checks", host) || [] }.uniq
+      assert_equal [], held - listed, "#{host}: a rule names a check the host doesn't list"
+      assert_equal [], listed - held, "#{host}: a listed check holds no rule"
+      assert_operator AGENTS.render(host, "1.0.0").bytesize, :<=, 8_000, host
+    end
+  end
+
+  test "doc/agents holds each host's block" do
+    assert_equal AGENTS.block, File.read(File.join(AGENTS::ROOT, "doc/agents/rails.md"))
+    assert_equal AGENTS.render("typescript", Lostcoords::Ui.npm_version), File.read(File.join(AGENTS::ROOT, "doc/agents/typescript.md"))
+  end
+
+  test "a TypeScript app's block is replaced by the Rails block and the other way round" do
+    typescript = AGENTS.render("typescript", "0.26.0-rc.1")
+    assert_equal "# App\n\n#{AGENTS.block}", AGENTS.update("# App\n\n#{typescript}")
+    assert_equal "0.26.0-rc.1", AGENTS.version(typescript)
   end
 
   test "the block's options are the README's option vocabulary" do
@@ -70,7 +100,7 @@ class AgentsTest < Rails::Generators::TestCase
 
   test "the index names every component file with each helper it documents, and every guide" do
     index = AGENTS.block[/^### Docs index\n(.*)/m, 1]
-    listed = index.scan(/^\|(\w+):(lc_[\w,]+)$/).to_h { |file, helpers| [ file.to_sym, helpers.split(",").map(&:to_sym) ] }
+    listed = index.scan(/^\|(\w+)(?::(lc_[\w,]+))?$/).to_h { |file, helpers| [ file.to_sym, helpers ? helpers.split(",").map(&:to_sym) : [ :"lc_#{file}" ] ] }
     assert_equal Showcase.sections.to_h { [ it.id, it.components ] }, listed
     assert_equal DocsGuides::ALL.map { "#{it.slug}.md" }.sort, index[/^\|guides:\{(.*)\}$/, 1].split(",").sort
   end

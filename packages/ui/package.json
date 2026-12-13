@@ -37,6 +37,7 @@
     "html",
     "icons",
     "check",
+    "rules.json",
     "README.md",
     "LICENSE"
   ],

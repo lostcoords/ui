@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 // bunx lc-check [root] [--include <glob>]... [--warnings=false]
+// bunx lc-check --agents [path] [--check]   writes the kit's block into AGENTS.md (or fails with --check while it is stale)
 //
 // Reads an app's .tsx, scripts and stylesheets for the kit's rules and the general web rules (checkViews), prints one
 // line per finding (path:line: rule: message), and exits 1 when any fails. root defaults to the working directory. The
@@ -8,6 +9,7 @@
 //   export default { allow: { "views:app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [] }
 import { existsSync } from "node:fs"
 import { resolve } from "node:path"
+import { keepAgents } from "./agents.ts"
 import { allowKey } from "./finding.ts"
 import { type CheckOptions, checkViews, failures, format, SOURCES, warnings } from "./view_check.ts"
 
@@ -18,11 +20,22 @@ for (let index = 0; index < args.length; index++) {
   const arg = args[index] as string
   if (arg === "--include") include.push(args[++index] as string)
   else if (arg.startsWith("--include=")) include.push(arg.slice("--include=".length))
-  else if (arg !== "--warnings=false") positional.push(arg)
+  else if (arg !== "--warnings=false" && arg !== "--agents" && arg !== "--check")
+    positional.push(arg)
 }
 if (args.includes("--help") || args.includes("-h")) {
-  console.log("Usage: lc-check [root] [--include <glob>]... [--warnings=false]")
+  console.log(
+    "Usage: lc-check [root] [--include <glob>]... [--warnings=false]\n       lc-check --agents [path] [--check]",
+  )
   process.exit(0)
+}
+if (args.includes("--agents")) {
+  const path = resolve(positional[0] ?? "AGENTS.md")
+  const check = args.includes("--check")
+  const current = keepAgents(path, check)
+  if (!current)
+    console.log(`${path} has no current lostcoords-ui block: run bunx lc-check --agents`)
+  process.exit(current ? 0 : 1)
 }
 
 const root = resolve(positional[0] ?? ".")

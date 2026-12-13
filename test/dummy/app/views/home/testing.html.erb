@@ -153,7 +153,7 @@
 
   <%= lc_section title: "Keep AGENTS.md current", id: "agents", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>bin/rails g lostcoords_ui:agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. <code>assert_lc_agents</code> fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was.
+      <code>bin/rails g lostcoords_ui:agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. <code>assert_lc_agents</code> fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, <code>bunx lc-check --agents --check</code> does what <code>assert_lc_agents</code> does.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::AGENTS, language: :ruby, id: "testing-agents", label: "AGENTS.md test" %>
   <% end %>
