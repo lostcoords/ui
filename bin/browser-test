@@ -17,8 +17,9 @@
 // naming it. More failures than that are a break, not a flake, and fail at once.
 //
 // First run: npx playwright install chromium webkit firefox
+import { createHash } from "node:crypto"
 import { execFileSync, spawnSync } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -49,6 +50,23 @@ const buildHtmxSite = () => {
   }
 }
 
+// What the docs export is built from, as one hash: the files of these places (and the lockfile, which pins the
+// gems the build runs), by path and content. The hash of the last build sits in docs/, so a run whose inputs
+// are unchanged reuses the export instead of building it again (a minute). FORCE_BUILD=1 builds anyway.
+const EXPORT_INPUTS = ["test/dummy/app", "test/dummy/config", "packages/ui", "app", "lib", "spec", "config", "doc", "seo", "README.md", "CHANGELOG.md", "Gemfile.lock", "package.json"]
+const EXPORT_SKIPPED = new Set(["node_modules", "dist", "tmp", "log"])
+const EXPORT_HASH = "docs/.inputs-hash"
+const inputsHash = () => {
+  const hash = createHash("sha256")
+  const walk = (path) => {
+    if (!existsSync(path)) return
+    if (!statSync(path).isDirectory()) return void hash.update(`${path}\0${readFileSync(path)}\0`)
+    for (const entry of readdirSync(path).sort()) if (!EXPORT_SKIPPED.has(entry)) walk(join(path, entry))
+  }
+  EXPORT_INPUTS.forEach(walk)
+  return hash.digest("hex")
+}
+
 const args = process.argv.slice(2)
 const named = args.flatMap((argument, at) =>
   argument.startsWith("--project=") ? [argument.slice("--project=".length)] : argument === "--project" ? [args[at + 1]] : [],
@@ -57,8 +75,12 @@ const projects = named.length ? [] : ["--project=chromium", "--project=webkit", 
 const only = named.length > 0 && named.every((name) => name === "htmx")
 
 if (!process.env.SKIP_BUILD && !process.env.BASE_URL) {
-  const built = only ? 0 : run("bin/rails", ["kiln:build"])
+  const hash = only ? "" : inputsHash()
+  const current = !only && !process.env.FORCE_BUILD && existsSync(EXPORT_HASH) && readFileSync(EXPORT_HASH, "utf8") === hash
+  if (current) console.log("The docs export is current (its inputs are unchanged): not building it. FORCE_BUILD=1 builds it anyway.")
+  const built = only || current ? 0 : run("bin/rails", ["kiln:build"])
   if (built !== 0) process.exit(built)
+  if (!only && !current) writeFileSync(EXPORT_HASH, hash)
 }
 // The case sites are built from the cases and the kit's sources, and are quick to build.
 // The engines run the interactions of the cases on the Turbo site, built with it, so only a docs-only run skips it.

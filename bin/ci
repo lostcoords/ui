@@ -55,7 +55,7 @@ ActiveSupport::ContinuousIntegration.run do
   step "Contract: nothing published gone without a breaking version", "bin/contract-check#{" --release" if release}"
   step "Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget"
   step "Assets: Build styles", "bin/rails tailwindcss:build"
-  step "Tests: Browser", "RERUN_FAILED=1 bin/browser-test"
+  step "Tests: Browser", "FORCE_BUILD=1 RERUN_FAILED=1 bin/browser-test"
   step "Tests: Docs site", "RERUN_FAILED=1 SKIP_BUILD=1 bin/browser-test --project=docs"
 
   if success?

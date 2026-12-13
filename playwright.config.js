@@ -5,6 +5,7 @@
 //   bin/browser-test menu --project=webkit  one spec, one engine
 //   BASE_URL=https://ui.localhost npx playwright test   reuse a running server
 //   bin/browser-test --project=htmx         the htmx host, on the site bin/browser-test builds from the cases
+import { availableParallelism } from "node:os"
 import { defineConfig, devices } from "@playwright/test"
 
 const port = process.env.PORT || "4318"
@@ -33,9 +34,9 @@ export default defineConfig({
   // No retries: a retry hides the race it was added for. bin/ci reruns a failure once
   // (RERUN_FAILED=1 bin/browser-test), and a test that then passes is named as flaky, to fix.
   retries: 0,
-  // WORKERS sets the count. Locally it is 4 by default, so a run leaves a shared machine room to
-  // work; CI keeps Playwright's own default.
-  workers: process.env.WORKERS ? Number(process.env.WORKERS) : process.env.CI ? undefined : 4,
+  // WORKERS sets the count. Locally it is the cores less two, so a run leaves a shared machine room
+  // to work; CI keeps Playwright's own default.
+  workers: process.env.WORKERS ? Number(process.env.WORKERS) : process.env.CI ? undefined : Math.max(2, availableParallelism() - 2),
   timeout: 30_000,
   expect: { timeout: 5_000 },
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],

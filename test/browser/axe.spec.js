@@ -67,6 +67,28 @@ test.describe("axe", () => {
     ]
   }
 
+  // Why it runs in Chromium alone: axe reads the DOM, the ARIA tree and the stylesheet's colours,
+  // and none of those differ by engine for the kit's markup, so a scan in WebKit and Firefox found
+  // what Chromium's did, three times over (476 s of a 20-minute run). The one engine-dependent
+  // fact is colour contrast, which axe takes from computed colours (color-mix, oklch, light-dark):
+  // WebKit and Firefox scan it, and only it, on these pages in both schemes.
+  const CONTRAST_PAGES = [
+    "alert",
+    "badge",
+    "button",
+    "card",
+    "field",
+    "input",
+    "link",
+    "menu",
+    "progress",
+    "select",
+    "table",
+    "tabs",
+    "tag_input",
+    "toast",
+  ].map((name) => `components/${name}`)
+
   for (const [config, use] of Object.entries(CONFIGS)) {
     test.describe(config, () => {
       test.use(use)
@@ -74,10 +96,18 @@ test.describe("axe", () => {
       for (const path of COMPONENT_PAGES) {
         const title = `${path} has no axe violations (${config})`
         const known = KNOWN[title] ?? KNOWN[path]
-        test(title, async ({ page }) => {
+        test(title, async ({ page, browserName }) => {
           test.fixme(Boolean(known), known)
+          const chromium = browserName === "chromium"
+          test.skip(
+            !chromium && (config.endsWith("touch") || !CONTRAST_PAGES.includes(path)),
+            "axe runs in Chromium; the other engines scan colour contrast on a subset",
+          )
           await open(page, path, use.colorScheme)
-          expect(await scanExamples(page, path)).toEqual([])
+          const found = chromium
+            ? await scanExamples(page, path)
+            : await axe(page, { include: [EXAMPLES], rules: ["color-contrast"] })
+          expect(found).toEqual([])
         })
       }
     })
@@ -91,6 +121,10 @@ test.describe("axe", () => {
       const known = KNOWN[title]
       test(title, async ({ page, browserName }) => {
         test.fixme(Boolean(known), known)
+        test.skip(
+          browserName !== "chromium",
+          "axe runs in Chromium: an overlay's DOM and ARIA don't differ by engine",
+        )
         // WebKit on Linux paints in software: a frame with a modal over a docs page takes it about
         // a second, and this test opens and closes every overlay on the page in turn.
         test.slow(browserName === "webkit" && process.platform === "linux", "software painting")
@@ -116,8 +150,12 @@ test.describe("axe", () => {
 
     const title = "components/button: the whole page, docs chrome included, has no axe violations"
     const known = KNOWN[title]
-    test(title, async ({ page }) => {
+    test(title, async ({ page, browserName }) => {
       test.fixme(Boolean(known), known)
+      test.skip(
+        browserName !== "chromium",
+        "axe runs in Chromium: the docs chrome's DOM and ARIA don't differ by engine",
+      )
       await open(page, "components/button", "light")
       expect(await axe(page)).toEqual([])
     })

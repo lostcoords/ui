@@ -34,7 +34,7 @@ One command per job. Run the narrowest check that proves a change:
 - `bin/browser-test` builds the docs export and runs `test/browser` in Chromium, WebKit and
   Firefox. `RERUN_FAILED=1` runs a failed test once more. A test that passes only on the rerun is
   flaky: `test/dummy/tmp/flaky/tests.tsv` keeps it with its traces, to fix. In parallel
-  workspaces, give each run its own `PORT` (4318 by default) and a lower `WORKERS`.
+  workspaces, give each run its own `PORT` (4318 by default) and a lower `WORKERS` (default: the cores less two).
 - `bin/contract-check` fails when a name the last release published is gone without a breaking
   version. In a breaking release it prints each removal, and the CHANGELOG entry names each one
   (`test/changelog_test.rb` checks).
@@ -62,6 +62,9 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 - `COVERAGE=1 bin/test` prints Ruby (SimpleCov) and bun coverage; `bin/ci` holds it to `test/coverage_floor.yml`: raise
   the floor with the number. `bin/mutation` (Stryker, once per release) lists what the cases don't catch: a survivor
   is a missing case.
+- `test/browser/axe.spec.js` runs in Chromium alone: axe reads the DOM, ARIA and stylesheet, which don't differ by engine.
+  WebKit and Firefox scan only colour contrast (computed colours differ by engine) on the pages it names. Other specs run
+  in every engine; narrow one only with the reason written in the spec.
 - Only what needs Rails stays in Ruby tests (the form builder, request, importmap, docs); browser specs hold what needs
   a browser; `test/unit` holds the plain JavaScript.
 
