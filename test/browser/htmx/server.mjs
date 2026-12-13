@@ -20,7 +20,16 @@ const html = (response, status, body, headers = {}) => {
 }
 const later = (ms, then) => setTimeout(then, ms)
 
+// The emoji picker's catalog, as the engine serves it: sections of options (a handful here).
+const catalog = `<section role="group" aria-label="Smileys" data-slot="emoji-picker-section" data-section="smileys_emotion">
+<header aria-hidden="true"><h3>Smileys</h3><span>2</span></header>
+<div data-slot="emoji-picker-grid">
+<button type="button" role="option" tabindex="-1" title="grinning face" aria-selected="false" aria-label="grinning face" data-emoji="😀" data-search="😀 grinning face" data-search-name="grinning face" data-search-labels="grinning face"></button>
+<button type="button" role="option" tabindex="-1" title="party popper" aria-selected="false" aria-label="party popper" data-emoji="🎉" data-search="🎉 party popper" data-search-name="party popper" data-search-labels="party popper"></button>
+</div></section>`
+
 const answers = {
+  "/emoji/catalog.json": (_, response) => html(response, 200, catalog),
   "/ready": (_, response) => html(response, 200, "ready"),
   // The fragment for the target, and a toast for the region beside it.
   "/fx/toast": async (_, response) =>

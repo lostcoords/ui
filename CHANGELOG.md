@@ -152,6 +152,10 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `spec/components`, and a spec that says `cases: required` holds a component with a controller to its cases and their option
   coverage, as a markup-only one is. A case's `content` can call another helper (`- { helper: lc_combobox, props: {...} }`), so a
   control's context in its field is held in both languages.
+- `lcEmojiPicker(props, null, { emojiName, catalogPath })`, which takes what Rails reads from the engine's catalog (an emoji's name
+  in the reader's language, where the catalog is served) as a plain argument, or once for a server with `emojiCatalog(host)`; and
+  `lcAvatarUpload`'s icon trigger with `remove:` now renders its menu (`lcMenu`), so no case of the core throws any more. The
+  htmx project's `pickers.spec.js` holds search, the emoji picker and a combobox in a field.
 - The forms and files in TypeScript (LCUI-71): `lcFormSteps` and `lcStepper` (steps and `echo` as parts), `lcReorder` (`item` and
   `handle`), `lcFileDrop`, `lcAvatarUpload`, `lcTable` (`sort`, `select_all`, `select` and `actions`), `lcFormWith` and `lcTagInput`.
   What Rails keeps in a request, a form builder or a token is a plain argument: `lcTable`'s third argument is the request's
