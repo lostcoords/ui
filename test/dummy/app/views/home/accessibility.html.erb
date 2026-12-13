@@ -21,7 +21,7 @@
 
   <%= lc_section title: "What stays with your app", id: "yours", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>The kit can't write your labels, alt text or headings. A check enforces the web rules for them: an image needs <code>alt</code>, an input a label and a <code>type</code>, an icon-only button a name, and zoom and paste stay allowed. No <code>tabindex</code> goes above 0.<% end %>
-    <%= render "showcase/source_code", rails: { source: "assert_lc_views(root: Rails.root)", language: :ruby }, typescript: { source: "bunx lc-check", language: :shell }, id: "accessibility-check", label: "Check the web rules" %>
+    <%= render "showcase/source_code", rails: { source: "assert_lc_checks(root: Rails.root)", language: :ruby }, typescript: { source: "bunx lc-check", language: :shell }, id: "accessibility-check", label: "Check the web rules" %>
     <%= lc_text size: :small, tone: :muted do %>The <%= lc_link "Rules", "/rules" %> page lists the rest.<% end %>
   <% end %>
 <% end %>

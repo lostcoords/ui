@@ -18,7 +18,7 @@ module Lostcoords::Ui
     JAVASCRIPT = {
       # The TypeScript entry: SAFE is the registered symbol Symbol.for("lostcoords.html"), whose value on an object is
       # HTML to write as it is. A JSX runtime that honours it takes the kit's output, and the kit takes its own.
-      "@lostcoords/ui/jsx" => %w[SAFE connectHost connectLocale],
+      "@lostcoords/ui/jsx" => %w[SAFE connectHost connectLocale lcMenuTriggerAttributes lcPopoverTriggerAttributes],
       "lostcoords/ui" => %w[started],
       "lostcoords/ui/helpers/announce" => %w[announce],
       "lostcoords/ui/helpers/catalog_picker" => %w[CatalogPicker],

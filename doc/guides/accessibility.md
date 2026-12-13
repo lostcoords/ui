@@ -17,7 +17,7 @@ The kit can't write your labels, alt text or headings. A check enforces the web 
 Rails:
 
 ```ruby
-assert_lc_views(root: Rails.root)
+assert_lc_checks(root: Rails.root)
 ```
 
 TypeScript:

@@ -16,7 +16,7 @@
     <% end %>
   <% end %>
   <%= lc_section title: "How it is styled", id: "styling", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted do %>
+    <%= lc_text tone: :muted do %>
       Every element the kit renders carries an <code>lc-*</code> class, such as <code>lc-button lc-button--secondary</code>, and every part a <code>data-slot</code>. The rules sit in the cascade layer <code>components.lc</code>, below your own component rules and every utility, so a utility you pass wins without <code>!important</code>, and changes only what it sets. The kit needs no Tailwind scan of the gem and no typography plugin for <code>lc_prose</code>.
     <% end %>
     <%= lc_description_list do |list| %>
@@ -27,7 +27,7 @@
       <%= list.item "Helper first" do %>Write a kit class by hand only on an element no helper renders, such as a <code>form.submit</code> under a plain <code>form_with</code> (prefer <code>lc_form_with</code>, whose builder renders kit controls). For your own elements, <code>lc_tw("p-content", extra)</code> merges utility classes, later ones winning.<% end %>
     <% end %>
     <%= render "showcase/source_code", source: DocsTheming::STYLING, id: "theme-styling", label: "Look, placement, variables and hiding" %>
-    <%= lc_text size: :small, tone: :muted do %>
+    <%= lc_text tone: :muted do %>
       <code>assert_lc_views</code> checks each of these in your views (see the <%= lc_link "Checks and testing guide", testing_path(anchor: "views") %>).
     <% end %>
   <% end %>

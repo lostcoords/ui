@@ -108,7 +108,7 @@ export async function createProject(request: Request) {
 }
 ```
 
-While a request validates, the form shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. The others haven't been filled in yet. On Rails, `lc_touched_fields` lists them, as the form names them (`"project[name]"`); on TypeScript they are the names in `X-Lc-Validate` and `X-Lc-Touched`, separated by spaces and percent-encoded. The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
+While a request validates, the form shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. Every other field stays quiet. On Rails, `lc_touched_fields` lists them, as the form names them (`"project[name]"`); on TypeScript they are the names in `X-Lc-Validate` and `X-Lc-Touched`, separated by spaces and percent-encoded. The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
 
 - **One at a time**: A form sends one validation at a time. What changes meanwhile goes in the next one. A real submit cancels the validation in flight.
 - **No files**: A validation leaves out file fields. The file goes with the real submit.

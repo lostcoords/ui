@@ -8,7 +8,7 @@ Rails:
 
 Rails only
 
-`assert_lc_checks(root: Rails.root)` runs the contract, views, stylesheet, components, motion and agents checks, so a check the kit adds reaches your app on upgrade. What your app accepts lives in one place, `config.lostcoords_ui.allow`, which every check and its rake task reads. A key is the check, a colon and the key the finding prints in its `(allow: "…")` hint, and each takes a reason. A warning is acknowledged the same way, and stops printing. An entry no finding needs any more fails, in every check, so the list can only shrink. `allow:` on an `assert_lc_*` call, `motion_allow` and `stylesheet_allow` still work, with a deprecation that names the key to move each to.
+`assert_lc_checks(root: Rails.root)` runs the contract, views, stylesheet, components, motion and agents checks, so a check the kit adds reaches your app on upgrade. What your app accepts lives in one place, `config.lostcoords_ui.allow`, which every check and its rake task reads. A key is the check, a colon and the key the finding prints in its `(allow: "…")` hint, and each takes a reason. A warning is acknowledged the same way, and stops printing. An entry no finding needs any more fails, in every check, so the list can only shrink.
 
 ```ruby
 # test/lib/ui_checks_test.rb: contract, views, stylesheet, components, motion and agents
@@ -79,11 +79,14 @@ class UiViewsTest < ActiveSupport::TestCase
   include Lostcoords::Ui::Test::ViewAssertions
 
   test "the app uses the kit as it asks" do
-    assert_lc_views(root: Rails.root, own: %w[lc-own-thing], allow: {
-      "app/views/maps/_pin.html.erb:restyle" => "the pin sits on a map tile the kit doesn't draw"
-    })
+    assert_lc_views(root: Rails.root, own: %w[lc-own-thing])
   end
 end
+
+# config/application.rb: what it accepts, with the reason
+config.lostcoords_ui.allow = {
+  "views:app/views/maps/_pin.html.erb:restyle" => "the pin sits on a map tile the kit doesn't draw"
+}
 ```
 
 | Rule | What it finds |

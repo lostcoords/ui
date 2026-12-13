@@ -5,7 +5,7 @@ module DocsRules
   CHECK_NAMES = { "assert_lc_views" => "assert_lc_views", "lc-check" => "bunx lc-check", "assert_lc_contract" => "assert_lc_contract", "assert_lc_stylesheet" => "assert_lc_stylesheet", "assert_lc_motion" => "assert_lc_motion", "assert_lc_page" => "assert_lc_page" }.freeze
 
   def self.all
-    JSON.parse(File.read(Rails.root.join("../../packages/ui/rules.json")))["rules"].map do |rule|
+    Lostcoords::Ui::Agents.source["rules"].map do |rule|
       guide = rule.fetch("guide")
       path = guide["href"].start_with?("#") ? "/theming#styling" : "/#{guide["href"]}"
       Rule.new(rule["id"], rule["title"], rule["text"], guide["title"], path,

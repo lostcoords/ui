@@ -8,6 +8,13 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "a.lc-button, button.lc-button"
   end
 
+  test "the hero's host tags link to the Installation page with their host" do
+    get root_path
+
+    assert_select "a[aria-label='Install for TypeScript'][href='/installation?host=typescript']"
+    assert_select "a[aria-label='Install for Rails'][href='/installation?host=rails']"
+  end
+
   test "every component helper is documented on exactly one page" do
     owned = Showcase.sections.flat_map(&:components)
 

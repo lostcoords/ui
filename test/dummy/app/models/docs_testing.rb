@@ -13,11 +13,14 @@ module DocsTesting
       include Lostcoords::Ui::Test::ViewAssertions
 
       test "the app uses the kit as it asks" do
-        assert_lc_views(root: Rails.root, own: %w[lc-own-thing], allow: {
-          "app/views/maps/_pin.html.erb:restyle" => "the pin sits on a map tile the kit doesn't draw"
-        })
+        assert_lc_views(root: Rails.root, own: %w[lc-own-thing])
       end
     end
+
+    # config/application.rb: what it accepts, with the reason
+    config.lostcoords_ui.allow = {
+      "views:app/views/maps/_pin.html.erb:restyle" => "the pin sits on a map tile the kit doesn't draw"
+    }
   RUBY
 
   COMPONENTS = <<~RUBY.strip.freeze

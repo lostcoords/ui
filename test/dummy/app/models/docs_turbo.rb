@@ -202,7 +202,7 @@ module DocsTurbo
   # What each module an app may import gives it. The contract lists the same modules (a test holds
   # them equal); every other module under lostcoords/ui/helpers is the kit's own.
   JAVASCRIPT = {
-    "@lostcoords/ui/jsx" => "SAFE: Symbol.for(\"lostcoords.html\"), the marker of HTML a JSX runtime writes as it is; connectLocale(() => locale, overrides?) and connectHost(() => host): what a render reads, called at render time",
+    "@lostcoords/ui/jsx" => "SAFE: Symbol.for(\"lostcoords.html\"), the marker of HTML a JSX runtime writes as it is; connectLocale(() => locale, overrides?) and connectHost(() => host): what a render reads, called at render time; lcMenuTriggerAttributes(...) and lcPopoverTriggerAttributes(...): the attributes to spread on your own element that opens an LcMenu or LcPopover rendered with trigger={false}",
     "lostcoords/ui" => "started(): resolves once every behaviour the page asked for has started",
     "lostcoords/ui/helpers/announce" => "announce(text, politeness): says text to screen readers",
     "lostcoords/ui/helpers/catalog_picker" => "CatalogPicker: a controller to extend for a picker over a long catalog, in an lc_picker_panel",

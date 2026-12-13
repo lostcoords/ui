@@ -9,7 +9,7 @@
     <% end %>
     <%= lc_inline do %>
       <% ShowcaseHelper::HOST_NAMES.each do |host, name| %>
-        <%= lc_button_link_to installation_path(host: host), variant: :ghost, aria: { label: "Install for #{name}" } do %><%= showcase_host_mark(host) %><%= name %><% end %>
+        <%= lc_button_link_to installation_path(params: { host: host }), variant: :ghost, size: :lg, aria: { label: "Install for #{name}" } do %><%= lc_icon_badge icon: ShowcaseHelper::HOST_ICONS.fetch(host), size: 6, aria: { hidden: true } %><%= name %><% end %>
       <% end %>
     <% end %>
   <% end %>

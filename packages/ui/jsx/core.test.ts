@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { ja } from "../locales/index.ts"
-import { attributes, connectLocale, h, LcBadge, merge, raw, t } from "./index.ts"
+import { attributes, connectLocale, h, LcBadge, merge, raw } from "./index.ts"
+import { t } from "./translate.ts"
 
 describe("the runtime", () => {
   test("text is escaped, Html is not, and an attribute that is false or nil is left out", () => {

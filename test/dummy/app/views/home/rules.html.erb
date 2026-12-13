@@ -4,9 +4,9 @@
     <%= lc_heading "Rules", level: 1, size: :title %>
     <%= lc_text tone: :muted do %>What an app follows, and the check that holds each rule.<% end %>
   <% end %>
-  <%= lc_stack gap: :group, as: :ol do %>
+  <%= lc_stack gap: :group do %>
     <% DocsRules.all.each_with_index do |rule, index| %>
-      <%= lc_stack gap: :content, as: :li, id: rule.id do %>
+      <%= lc_stack gap: :content, as: :section, id: rule.id do %>
         <%= lc_heading "#{index + 1}. #{rule.title}", level: 2, size: :subheading %>
         <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><%= DocsRules.inline(rule.text) %><% end %>
         <% if rule.rails %><%= lc_text size: :small, tone: :muted, class: "text-pretty", data: { host_panel: :rails } do %><%= DocsRules.inline(rule.rails) %><% end %><% end %>

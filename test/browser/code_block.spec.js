@@ -33,7 +33,9 @@ test.describe("code block", () => {
       const one = block(page, 0, 0)
       const { inset, line } = await metrics(one)
       const height = (await one.boundingBox()).height
-      expect(Math.abs(height - (line + 2 * inset))).toBeLessThan(1.5)
+      // On a phone the chip has a row above the code, so the block is one line taller.
+      const rows = size.width < 640 ? 2 : 1
+      expect(Math.abs(height - (rows * line + 2 * inset))).toBeLessThan(1.5)
 
       // The chip floats over the first line, centred on it, and never adds to the block's height.
       const chip = await one.locator('[data-slot="code-block-actions"]').boundingBox()
@@ -41,6 +43,24 @@ test.describe("code block", () => {
       expect(Math.abs(chip.y + chip.height / 2 - (top + line / 2))).toBeLessThan(1.5)
     })
   }
+
+  test("on a phone the chip does not overlap a long first line", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    const one = block(page, 0, 0)
+    await one.locator("code").evaluate((code) => {
+      code.textContent =
+        "class ApplicationController < ActionController::Base\n  allow_browser versions: :modern"
+    })
+    const chip = await one.locator('[data-slot="code-block-actions"]').boundingBox()
+    const text = await one.locator("code").evaluate((code) => {
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      const { top, bottom, left, right } = range.getClientRects()[0]
+      return { top, bottom, left, right }
+    })
+    // The first line of the code starts below the chip's row.
+    expect(text.top).toBeGreaterThanOrEqual(chip.y + chip.height - 1)
+  })
 
   test("a three-line block is three lines and the inset", async ({ page }) => {
     const three = block(page, 0, 1)

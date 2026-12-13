@@ -18,10 +18,10 @@ import {
   raw,
   resetHost,
   SAFE,
-  t,
   toastEvent,
   toastOob,
 } from "./index.ts"
+import { t } from "./translate.ts"
 
 /**
  * Another runtime's Html, written as its author does with the kit unseen: no import from it. The registered

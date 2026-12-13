@@ -122,6 +122,17 @@
 
   .lc-code-block > [data-slot="code-block-header"] ~ [data-slot="code-block-source"] pre::before { content: none; }
 
+  /* exception: on a phone a long first line doesn't wrap around the float (a line of preformatted
+     text that doesn't fit stays beside it, under the chip), so the chip gets a row of its own above
+     the code (a block with a header has none: its chip sits in the header's row). */
+  @variant max-sm {
+    .lc-code-block pre::before {
+      float: none;
+      display: block;
+      inline-size: auto;
+    }
+  }
+
   /* A long source shows its first lines, then fades; the button (or a failed copy) shows the rest. */
   .lc-code-block[data-lc-max-lines]:not([data-expanded]) [data-truncated] pre {
     max-block-size: calc(var(--_lc-code-block-lines, 10) * 1lh + 2 * var(--spacing-inset));

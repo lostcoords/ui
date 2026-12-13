@@ -204,22 +204,16 @@ The [Testing guide](https://ui.lostcoords.com/testing) explains each check and i
 ```ruby
 # test/lib/lostcoords_ui_test.rb
 require "test_helper"
-require "lostcoords/ui/test/contract_assertions"
-require "lostcoords/ui/test/stylesheet_assertions"
-require "lostcoords/ui/test/view_assertions"
+require "lostcoords/ui/test/checks_assertions"
 
 class LostcoordsUiTest < ActiveSupport::TestCase
-  include Lostcoords::Ui::Test::ContractAssertions
-  include Lostcoords::Ui::Test::StylesheetAssertions
-  include Lostcoords::Ui::Test::ViewAssertions
+  include Lostcoords::Ui::Test::ChecksAssertions
 
-  test("the app uses only what the kit publishes") { assert_lc_contract(root: Rails.root) }
-  test("no rule restyles the whole page") { assert_lc_stylesheet(root: Rails.root) }
-  test("the views keep the kit's rules and the web's") { assert_lc_views(root: Rails.root) }
+  test("the app keeps to the kit and the web's rules") { assert_lc_checks(root: Rails.root) }
 end
 ```
 
-- `assert_lc_contract` fails on each `lc-*` class, `--lc-*` variable, `data-lc-*` attribute,
+- `assert_lc_checks` runs the checks below in one test. `assert_lc_contract` fails on each `lc-*` class, `--lc-*` variable, `data-lc-*` attribute,
   controller or event the app uses that the installed version doesn't publish, and on the private
   `--_lc-*` variables.
 - `assert_lc_stylesheet` fails on each rule in the app's built stylesheet that makes Chromium
@@ -227,7 +221,7 @@ end
   `config.lostcoords_ui.components` includes every stylesheet the app renders.
 - `assert_lc_views` reads the app's views, helpers, scripts and stylesheets for the kit's rules
   (its rules 1 to 5 and 8, and the general web rules of rule 6). Each finding gives `path:line`, the rule and
-  the fix. `config.lostcoords_ui.allow` keeps a finding by the key it prints, with a reason, for every check (a warning too), and an entry that no finding needs fails. `assert_lc_checks(root: Rails.root)` runs them all in one test.
+  the fix. `config.lostcoords_ui.allow` keeps a finding by the key it prints, with a reason, for every check (a warning too), and an entry that no finding needs fails. `assert_lc_checks(root: Rails.root)` (the test above) runs them all.
 - `assert_lc_page` (`lostcoords/ui/test/page_assertions`) and `assertPage` (`page_budget.mjs`)
   hold a page to its budgets: HTML bytes, elements, Stimulus controllers, layout shift and long
   tasks while loading, a Back from the cache and the largest image's priority.
@@ -287,7 +281,7 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()`, `resolveTheme(choice)` |
 | `lostcoords/ui/helpers/tooltip` | `delegateTooltips()` |
 | `lostcoords/ui/helpers/top_layer` | `showPopover(element)`, `hidePopover(element)` |
-| `@lostcoords/ui/jsx` | `SAFE` (`Symbol.for("lostcoords.html")`), `connectLocale`, `connectHost` |
+| `@lostcoords/ui/jsx` | `SAFE` (`Symbol.for("lostcoords.html")`), `connectLocale`, `connectHost`, `lcMenuTriggerAttributes`, `lcPopoverTriggerAttributes` |
 | `lostcoords/ui/helpers/viewport` | `isSheetViewport()`, `prefersReducedMotion()` |
 
 ### Writing a controller
