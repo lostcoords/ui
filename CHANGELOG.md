@@ -25,7 +25,8 @@ shirabe. The npm package for this version isn't published yet.
   `pin "lostcoords/ui", to: "index.js"` and `pin_all_from
   Lostcoords::Ui::Engine.root.join("packages/ui/js/helpers"), under: "lostcoords/ui/helpers",
   to: "helpers", preload: false`; deleting them there leaves the page with no kit script. Find a
-  read of the gem's controllers by path → `packages/ui/js/controllers`, and
+  read of the gem's controllers by path → `Lostcoords::Ui.controllers` (each identifier to its logical asset path;
+  shirabe's `gem_files` becomes `Lostcoords::Ui.controllers.values.map { File.basename(it) }`), and
   `asset_path("lostcoords/ui/controllers/<name>")` → `asset_path("controllers/<name>")` (shirabe
   `app/models/stimulus_registry.rb:11,60`, `app/views/layouts/wiki.html.erb:20`). Find a test that
   matches `/assets/lostcoords/ui/` → match the module's name (sagyocafe
@@ -239,6 +240,9 @@ shirabe. The npm package for this version isn't published yet.
 
 
 ### Changes
+
+- `Lostcoords::Ui.controllers` lists the controllers the kit ships, each identifier with its logical asset path, so
+  an app's own registry or preload reads it instead of the gem's files on disk.
 
 - Phone sheets, rebuilt from a study of how UIKit, Material, Vaul, Base UI and React Aria do them (S2): `lc_sheet`, `lc_dialog` below `sm` and `lc_snap_sheet`. A sheet sits on the bottom edge in CSS, and its surface goes on for a screen's height under that edge, so a pull past its top, the keyboard under it or a browser's toolbar folding away shows more sheet and never the page; before, a short sheet pulled up left the page showing under it and a second shape where it had been. A pull past the top stretches a sheet 56px at most, however far the finger goes (it was the screen's height less the sheet's, and 120px on a snap sheet). The edge is the top's alone: no hairline down the sides of a surface as wide as the screen. The on-screen keyboard lifts a sheet: iOS and Android lay the keyboard over the page and say so only in `visualViewport`, so a sheet stands on the keyboard with its footer, is no taller than what the keyboard leaves (`data-keyboard` on it meanwhile), takes its large detent if it has one and returns to the one it had, and scrolls the focused field clear of its sticky header and footer; a snap sheet does the same while a field in it has the keyboard. A tap on a field is the browser's own again (the scripted focus that moved the field off-screen is gone), and a drag no longer blurs the field. `lostcoords/ui/helpers/keyboard` is new, with `keyboardInset()` and `watchKeyboard(callback)`, for a bottom-fixed surface of your own. The docs show the three rests of the snap sheet (peek, half, full), moving it from your own controls and events, two rests, and a form over the keyboard. No markup, option, event or name changed.
 - Renderer drift, first slice (W1): the class each option adds to a component's root, and the root's slot, are now data in
