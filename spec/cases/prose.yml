@@ -31,3 +31,16 @@ cases:
   props:
     class: max-w-none text-lg leading-relaxed
   content: Text
+- name: anchors-link-each-heading-that-has-an-id
+  helper: lc_prose
+  props:
+    anchors: true
+  content: '<h2 id="a" class="lead">One</h2><h3 id="b">Two</h3><h4 id="c">Three</h4><h5 id="d">Four</h5><h2>No id</h2>'
+- name: anchors-leave-a-heading-that-links-already
+  helper: lc_prose
+  props:
+    anchors: true
+  content: '<h2 id="a"><a class="lc-anchor" href="#a">One</a></h2>'
+- name: anchors-off-leaves-headings-alone
+  helper: lc_prose
+  content: '<h2 id="a">One</h2>'

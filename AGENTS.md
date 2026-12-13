@@ -56,6 +56,12 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 - A case may also give `locale:` and `now:`, and `{ html: "…" }` or `{ time: "…" }` for markup or a moment in a prop. A
   refusal is a row of `spec/errors.yml` (`content:` when a part raises it), run by both renderers: a new helper test
   that renders HTML or raises ArgumentError is a case or a row, not a Ruby test.
+- Behaviour a browser shows is `interactions:` in a case file (focus, click, hover, press, fill, expect, event, absent;
+  `test/browser/cases.spec.js` runs them under Turbo and htmx, in every engine). A new widget test is an interaction,
+  not a spec of its own; the key and event gates count them.
+- `COVERAGE=1 bin/test` prints Ruby (SimpleCov) and bun coverage; `bin/ci` holds it to `test/coverage_floor.yml`: raise
+  the floor with the number. `bin/mutation` (Stryker, once per release) lists what the cases don't catch: a survivor
+  is a missing case.
 - Only what needs Rails stays in Ruby tests (the form builder, request, importmap, docs); browser specs hold what needs
   a browser; `test/unit` holds the plain JavaScript.
 

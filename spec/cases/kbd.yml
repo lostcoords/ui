@@ -12,3 +12,23 @@ cases:
   helper: lc_kbd
   args:
   - mod+k
+- name: every-platform-modifier-has-both-names
+  helper: lc_kbd
+  args:
+  - ctrl+alt+option+meta
+- name: arrows-are-symbols-with-a-spoken-name
+  helper: lc_kbd
+  args:
+  - up+down+left+right
+- name: named-keys-are-written-out
+  helper: lc_kbd
+  args:
+  - esc+escape+enter+return+tab+space+backspace+delete
+- name: navigation-keys-are-written-out
+  helper: lc_kbd
+  args:
+  - home+end+pageup+pagedown
+- name: a-key-with-spaces-around-the-plus-is-trimmed
+  helper: lc_kbd
+  args:
+  - " ctrl + k "

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Mutation testing of the TypeScript renderer, once per release (it takes a while: every mutant runs the conformance
+# suite). Stryker changes a component's source (a condition flipped, a string emptied, a branch removed) and runs the
+# cases against it: a mutant the cases don't catch is a fact no case holds, so it becomes a case, or an `untested:` reason.
+#
+#   bin/mutation                      every component
+#   bin/mutation packages/ui/jsx/components/button.tsx   the files named (Stryker's --mutate)
+#
+# Stryker is installed into tmp/mutation, not into the project: nothing else depends on it. The report is
+# tmp/mutation/report.json; the score of each release goes in plans/<version>.md while it is open, then the CHANGELOG.
+# Ruby has no equivalent here: mutant is commercial and needs the whole Rails app per mutant.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=10.1.1
+if [[ ! -x tmp/mutation/node_modules/.bin/stryker ]]; then
+  mkdir -p tmp/mutation
+  npm install --prefix tmp/mutation --no-save --no-package-lock --no-audit --no-fund "@stryker-mutator/core@$version"
+fi
+# Stryker's --mutate takes one comma-separated list.
+args=()
+(( $# )) && args=(--mutate "$(IFS=,; echo "$*")")
+exec tmp/mutation/node_modules/.bin/stryker run test/mutation/stryker.config.json "${args[@]+"${args[@]}"}"
