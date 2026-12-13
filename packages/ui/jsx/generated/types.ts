@@ -1019,7 +1019,7 @@ export type LcInfiniteScrollProps = ElementAttributes<"div"> & {
   id: string
   /** This page's items */
   children?: Child
-  /** The next page: its URL, nil on the last page, or a Pagy object (anything with page and next, and page_url if it has one) */
+  /** The next page: its URL, nil on the last page, or a Pagy object on Rails (anything with page and next, and page_url if it has one) */
   next: unknown
   /** The list element */
   as?: "ul" | "ol" | "div"
@@ -1080,8 +1080,8 @@ export type LcKbdProps = ElementAttributes<"kbd"> & {
 }
 
 /** The props of LcLazyFrame. */
-export type LcLazyFrameProps = ElementAttributes<"turbo-frame"> & {
-  /** The frame's id; the page at src: answers with a turbo-frame of the same id */
+export type LcLazyFrameProps = ElementAttributes<"turbo-frame" | "div"> & {
+  /** The frame's id; under Turbo the page at src: answers with a turbo-frame of the same id, under htmx with the frame's content */
   id: string
   /** A placeholder of your own, instead of the skeleton lines */
   children?: Child
@@ -1370,8 +1370,10 @@ export type LcMeterProps = ElementAttributes<"div"> & {
 }
 
 /** The props of LcModalFrame. */
-export type LcModalFrameProps = ElementAttributes<"turbo-frame"> & {
-  /** The frame's id, which links name in data-turbo-frame */
+export type LcModalFrameProps = ElementAttributes<"turbo-frame" | "div"> & {
+  /** What it holds on a visit of the dialog's own page */
+  children?: Child
+  /** The frame's id, which links name in data-turbo-frame, or in hx-target under htmx */
   id?: string
 }
 

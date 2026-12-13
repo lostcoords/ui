@@ -30,9 +30,10 @@ module DocsTsx
   # holds each to it: it fails when one starts to match, so the entry goes). The tab says why instead.
   DIVERGENT = {}.freeze
   # Examples that only Turbo can run say so, with the reason, in the TSX tab: the first pattern that matches the ERB.
+  # The kit's frames (lc_lazy_frame, lc_infinite_scroll, lc_modal_frame, polling) have htmx forms, so what is left is
+  # Rails' own Turbo helpers, which no component stands for.
   TURBO_ONLY = {
-    /lc_lazy_frame|turbo_frame_tag|lc_modal_frame|lc_infinite_scroll/ => "it loads a Turbo frame, and htmx has no frames",
-    /poll/ => "it polls a Turbo frame; on htmx use hx-trigger=\"every\""
+    /turbo_frame_tag|turbo_stream/ => "it is Rails' own Turbo helper; on htmx the same is an element with hx-get and hx-swap"
   }.freeze
   VOID = %w[area base br col embed hr img input link meta source track wbr].freeze
   WIDTH = 100

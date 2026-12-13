@@ -7,7 +7,7 @@
   <button type="submit">Save</button>
 </form>
 
-<form id="flaky" hx-post="/fx/flaky" hx-target="#result" hx-status:5xx="swap:none" method="post" action="/fx/flaky">
+<form id="flaky" hx-post="/fx/flaky" hx-target="#result" method="post" action="/fx/flaky">
   <input name="name" aria-label="Name" value="a">
   <button type="submit">Save</button>
 </form>
@@ -34,7 +34,7 @@
   <button type="submit">Archive</button>
 </form>
 
-<form id="archive-fails" data-lc-optimistic="{&quot;:scope&quot;:{&quot;data-archived&quot;:&quot;true&quot;}}" hx-post="/fx/save-fails" hx-target="#result" hx-status:5xx="swap:none" method="post" action="/fx/save-fails">
+<form id="archive-fails" data-lc-optimistic="{&quot;:scope&quot;:{&quot;data-archived&quot;:&quot;true&quot;}}" hx-post="/fx/save-fails" hx-target="#result" method="post" action="/fx/save-fails">
   <button type="submit">Archive</button>
 </form>
 

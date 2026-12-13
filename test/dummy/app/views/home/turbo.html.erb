@@ -72,6 +72,7 @@
     <%= lc_text size: :small, tone: :muted do %>
       <code>lc_lazy_frame</code> loads <code>src:</code> once it reaches the screen. Until then it shows skeleton lines and is <code>aria-busy</code>. If the request fails, it shows a message and a Try again button in place of Turbo's "Content missing". Without JavaScript it shows a link to <code>src:</code>.
     <% end %>
+    <%= lc_text size: :small, tone: :muted do %>On htmx, <code>LcLazyFrame</code>, <code>LcInfiniteScroll</code> and <code>LcModalFrame</code> do the same with htmx's own attributes. See <%= lc_link "Frames on htmx", htmx_path(anchor: "frames") %>.<% end %>
     <%= render "showcase/source_code", source: DocsTurbo::LAZY, id: "turbo-lazy", label: "A lazy frame and its page" %>
     <%= lc_text size: :small, tone: :muted do %>
       A frame at <code>display: contents</code> has no box, so it never reaches the screen and never loads. The kit gives <code>lc_lazy_frame</code> <code>display: block</code>. A plain <code>turbo_frame_tag loading: :lazy</code> needs the same.

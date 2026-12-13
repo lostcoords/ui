@@ -1,7 +1,5 @@
 # infinite_scroll: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: infinite_scroll
-renderers:
-- rails
 classes:
 - lc-infinite-scroll
 slots:
@@ -14,6 +12,21 @@ attributes:
 elements:
 - tags:
   - div
+hosts:
+  tags:
+    turbo-frame: div
+  turbo:
+  - src
+  - loading
+  - target
+  - disabled
+  htmx:
+  - hx-get
+  - hx-trigger
+  - hx-target
+  - hx-swap
+  - hx-select
+  - hx-select-oob
 arguments:
 - name: id
   doc: 'The list''s id, the same on every page: the next page is read from the element
@@ -24,10 +37,11 @@ arguments:
   doc: This page's items
 options:
 - name: next
-  doc: 'The next page: its URL, nil on the last page, or a Pagy object (anything with
-    page and next, and page_url if it has one)'
+  doc: 'The next page: its URL, nil on the last page, or a Pagy object on Rails (anything
+    with page and next, and page_url if it has one)'
   type: unknown
   required: true
+  allow_nil: true
 - name: as
   doc: The list element
   values:

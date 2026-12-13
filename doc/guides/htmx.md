@@ -115,7 +115,7 @@ Two requests from one element count together: the mark comes off when the last s
 
 ## A failed request
 
-When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with `Retry-After`, and a plain server message for the rest. htmx swaps a 4xx or 5xx answer into the page unless you say otherwise, so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.
+When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with `Retry-After`, and a plain server message for the rest. htmx swaps a 4xx answer into the page, and the kit does not swap a 5xx while the layout has the region (an element's `hx-status:5xx` or the server's `HX-Reswap` can say otherwise), so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.
 
 The toast has Retry, which sends the request again from the same element. A form's write carries an `Idempotency-Key`, and a second submit while the first runs is dropped. A request that hangs ends after 40 s, as a timeout, unless `data-lc-timeout` says otherwise. The [Errors guide](https://ui.lostcoords.com/errors) has what a server answers by status.
 
@@ -170,31 +170,63 @@ A boosted visit swaps the body. The kit's own elements that must outlast one (th
 
 A morph swap (an `hx-swap` that ends in `Morph`) leaves alone the attributes and elements a component says it holds itself.
 
-## Polling and lazy loading
+## Frames
 
-On Rails, `data-lc-poll` and `lc_lazy_frame` reload Turbo frames. An htmx page has no frames, so use htmx's own triggers.
+htmx has no frames, so the kit's are elements with htmx's own attributes: `hx-get` and `hx-trigger="revealed"`. The page works with htmx alone. The kit adds what a Turbo frame has: `aria-busy` while it loads, a message with Try Again when it fails, and two retries by itself after a 5xx or no answer. A 4xx is never retried, and no answer of 400 or more is swapped in.
+
+### Lazy frame
+
+`LcLazyFrame` loads `src` as it reaches the screen. The answer is the frame's content, with no frame around it.
 
 ```tsx
-<div id="build" hx-get="/build" hx-trigger="every 15s" hx-swap="outerHTML">…</div>
+<LcLazyFrame id="activity" src="/activity" />
+
+// Your route for /activity answers with what goes inside the frame:
+<ActivityList />
 ```
 
+### Polling
+
+`poll` reloads the frame, and the kit's poller does the waiting: not while the tab is hidden, the browser is offline, a modal dialog is open or someone is typing in the frame. A failure backs off up to 16 times the interval and honours `Retry-After`. Turbo's redirect to a page without the frame has no htmx twin: htmx swaps the answer in.
+
 ```tsx
-<div hx-get="/feed?page=2" hx-trigger="revealed" hx-swap="outerHTML">
-  <LcSkeleton />
-</div>
+<LcLazyFrame id="build" src="/build" poll="15s" />
 ```
+
+### Infinite scroll
+
+`LcInfiniteScroll` adds each page's items to the list as its link is revealed. The answer is the same list with the same `id`, a page on, and `next` is `null` on the last page. A 204 ends the list too. The status region says how many items arrived, and the list dispatches `lc-infinite-scroll:load`. `start="manual"` waits for a press.
+
+```tsx
+// One view answers every page: the same list, a page on.
+const Places = ({ page }: { page: number }) => (
+  <LcInfiniteScroll id="places" next={page < last ? `/places?page=${page + 1}` : null}>
+    {placesOn(page).map((place) => <li id={`place-${place.id}`}>{place.name}</li>)}
+  </LcInfiniteScroll>
+)
+```
+
+### Modal frame
+
+A link with `hx-target="#modal"` swaps a dialog into `LcModalFrame`, and the dialog opens as it arrives. When it closes it plays its exit and the frame empties, so the same link loads it again. The Turbo host also starts the request on press, which htmx has no counterpart for.
+
+```tsx
+// In the layout, once
+<LcModalFrame />
+
+<a href="/settings" hx-get="/settings" hx-target="#modal">Settings</a>
+
+// The route at /settings answers with the dialog, open
+<LcDialog id="settings" title="Settings" trigger={false} open>…</LcDialog>
+```
+
+### Other triggers
+
+A search that waits for the typing to stop needs no kit code: `delay:` debounces it.
 
 ```tsx
 <LcInput name="q" type="search" hx-get="/search" hx-trigger="input changed delay:300ms" hx-target="#results" />
 ```
-
-`every` replaces `poll.js` for the common case, `revealed` replaces a lazy frame that loads on scroll, and `delay:` debounces a search. They don't do what `poll.js` adds, so build it in if you need it:
-
-- Waiting while the tab is hidden, the browser is offline, a modal dialog is open or a person is typing in the frame.
-- Backing off after a failure, with a random wait up to 16 times the interval, and honouring `Retry-After`.
-- Ending a request that runs past 40 seconds, and leaving the page for a sign-in when the answer redirects there.
-- Stopping when an answer leaves out the polling marker.
-- A lazy frame's two jittered retries after a failure with no answer or a 5xx, its message with a button to try again, its retry when the browser comes back online, and an infinite list that keeps its loaded pages through a refresh and Back.
 
 ## Checking your views
 

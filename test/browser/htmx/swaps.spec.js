@@ -49,7 +49,9 @@ test.describe("pending", () => {
 })
 
 test.describe("failures", () => {
-  test("an error answer that was not swapped is a toast, and the page stays", async ({ page }) => {
+  test("a 5xx is a toast and is never swapped in, with no hx-status on the element", async ({
+    page,
+  }) => {
     await page.locator("#fails").click()
     await expect(toasts(page)).toHaveCount(1)
     await expect(toasts(page).first()).toHaveAttribute("data-lc-request-toast", "server")
@@ -57,7 +59,9 @@ test.describe("failures", () => {
     await expect(page.locator("#fails")).not.toHaveAttribute("data-lc-pending")
   })
 
-  test("one that htmx swapped into the page is not toasted too", async ({ page }) => {
+  test("one the element asks to swap (hx-status) is swapped, and not toasted too", async ({
+    page,
+  }) => {
     await page.locator("#swapped-500").click()
     await expect(result(page)).toContainText("Something broke on our side")
     await expect(toasts(page)).toHaveCount(0)

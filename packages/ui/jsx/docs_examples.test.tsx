@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { shared } from "./hosts.ts"
 import { connectHost, normalize, resetHost } from "./index.ts"
 
 const root = join(import.meta.dir, "../../..")
@@ -50,7 +51,8 @@ describe.skipIf(run?.exitCode !== 0)("the docs' TSX examples", () => {
       }
       // An example the docs list as divergent must still differ, so the list shrinks as the core catches up.
       if (example.divergent) expect(await render().catch(() => undefined)).not.toBe(example.html)
-      else expect(await render()).toBe(example.html)
+      else
+        expect(shared(await render(), "typescript")).toBe(shared(example.html as string, "rails"))
     })
   }
 })

@@ -1,0 +1,88 @@
+# lazy_frame: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: lazy_frame
+cases:
+- name: default
+  args:
+  - activity
+  props:
+    src: "/activity"
+- name: class-reaches-the-frame
+  args:
+  - activity
+  props:
+    src: "/activity"
+    class: w-full
+- name: skeleton-lines
+  args:
+  - activity
+  props:
+    src: "/activity"
+    skeleton: 1
+- name: no-skeleton-lines
+  args:
+  - activity
+  props:
+    src: "/activity"
+    skeleton: 0
+- name: a-placeholder-of-its-own
+  args:
+  - chart
+  content: '<div class="h-40">Chart</div>'
+  props:
+    src: "/chart"
+- name: poll-seconds
+  args:
+  - status
+  props:
+    src: "/status"
+    poll: 15s
+- name: poll-milliseconds
+  args:
+  - status
+  props:
+    src: "/status"
+    poll: 500ms
+- name: poll-a-number-of-seconds
+  args:
+  - status
+  props:
+    src: "/status"
+    poll: 2
+- name: poll-a-fraction-of-a-second
+  args:
+  - status
+  props:
+    src: "/status"
+    poll: 0.5
+- name: padding-sm
+  args:
+  - activity
+  props:
+    src: "/activity"
+    padding: sm
+- name: padding-md
+  args:
+  - activity
+  props:
+    src: "/activity"
+    padding: md
+- name: link-label
+  args:
+  - activity
+  props:
+    src: "/activity"
+    link_label: Recent activity
+- name: error-attributes-reach-the-failure-row
+  args:
+  - activity
+  props:
+    src: "/activity"
+    error_attributes:
+      data:
+        testid: failed
+- name: in-japanese
+  locale: ja
+  args:
+  - activity
+  props:
+    src: "/activity"

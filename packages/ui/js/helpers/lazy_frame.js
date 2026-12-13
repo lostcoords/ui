@@ -1,9 +1,12 @@
 // Every lc_lazy_frame and lc_infinite_scroll on the page, now and later, through listeners on the
-// document: neither carries a controller. Turbo loads the frames; these listeners handle what Turbo
-// leaves to the app.
+// document: neither carries a controller. The host loads the frames (Turbo's lazy turbo-frame, or
+// htmx's hx-trigger="revealed"); these listeners handle what the host leaves to the app, and its half
+// (hosts/turbo/lazy_frame, hosts/htmx/lazy_frame) says when a request starts, arrives or fails, and
+// how a frame loads again (useHost).
 //
 // - A lazy frame whose request fails (no connection, or a page without its frame) shows its message
-//   and a button that tries again (data-state="error"), not Turbo's "Content missing".
+//   and a button that tries again (data-state="error"), not Turbo's "Content missing" (htmx would
+//   swap the error page in).
 // - An infinite list's next page arrives in its lazy frame. Its items are appended to the list, the
 //   frame is replaced by the next page's frame (or removed on the last page), the status region says
 //   how many arrived, and the root dispatches lc-infinite-scroll:load with { count, items }. The
@@ -11,7 +14,8 @@
 //   link stays on the page: a press moves it to the first new item, a page that loaded as the link
 //   came into view keeps it on the link, now to the page after. The answer is a page with the list,
 //   or only the list (a frame request's partial); the <turbo-stream> actions it carries are
-//   performed once its items are in, and an answer with no content (204) ends the list.
+//   performed once its items are in, and an answer with no content (204) ends the list. Under htmx
+//   its own swap puts the items in (hx-select) and replaces the link (hx-select-oob).
 // - A list rendered with start: :manual has its first link's frame disabled: it loads when pressed,
 //   and every page after it loads as it comes into view.
 // - A load that failed with no answer, a 5xx or a timeout tries twice more by itself before it shows
@@ -26,11 +30,13 @@
 // `import "lostcoords/ui"` calls delegateLazyFrames once lazy frame or infinite scroll markup is on
 // the page (helpers/features); calling it again does nothing.
 
-const LAZY = ".lc-lazy-frame"
-const ROOT = '[data-slot="infinite-scroll"]'
-const ITEMS = '[data-slot="infinite-scroll-items"]'
-const NEXT = '[data-slot="infinite-scroll-next"]'
-const STATUS = '[data-slot="infinite-scroll-status"]'
+import { host } from "lostcoords/ui/helpers/host"
+
+export const LAZY = ".lc-lazy-frame"
+export const ROOT = '[data-slot="infinite-scroll"]'
+export const ITEMS = '[data-slot="infinite-scroll-items"]'
+export const NEXT = '[data-slot="infinite-scroll-next"]'
+export const STATUS = '[data-slot="infinite-scroll-status"]'
 const MESSAGE = ':scope > [data-slot="lazy-frame-error"] > [data-slot="lazy-frame-message"]'
 const POLLED = "[data-lc-poll]"
 
@@ -50,56 +56,26 @@ const RETRIES = 2
 const LONGEST_WAIT = 8000
 let delegated = false
 
+// What the host does: reload(frame) loads a lazy frame again, press(loader) loads an infinite list's
+// next page, busy(element) says its request is running. The host's half sets them with useHost.
+const driver = {
+  reload: () => {},
+  press: () => {},
+  busy: () => false,
+}
+
+export function useHost(actions) {
+  Object.assign(driver, actions)
+}
+
+// The rejection an error leaves unhandled once its frame has shown it.
+export const wasShown = (error) => shown.has(error)
+export const showed = (error) => error instanceof Error && shown.add(error)
+
 export function delegateLazyFrames() {
   if (delegated) return
   delegated = true
 
-  // A new request clears the failure, so a second one is read out again.
-  document.addEventListener("turbo:before-fetch-request", ({ target }) => {
-    if (!target.matches?.(`${LAZY}, ${NEXT}`)) return
-    target.removeAttribute("data-state")
-    const message = target.querySelector(MESSAGE)
-    if (message) message.textContent = ""
-  })
-  document.addEventListener("turbo:before-fetch-response", (event) => {
-    const { target } = event
-    const { fetchResponse } = event.detail
-    // Turbo renders nothing for a failed answer that isn't a page with the frame.
-    if (target.matches?.(LAZY) && !fetchResponse.succeeded)
-      failed(target, fail, fetchResponse.statusCode >= 500)
-    const root = target.matches?.(NEXT) && target.closest(ROOT)
-    if (!root) return
-    event.preventDefault()
-    append(root, target, fetchResponse)
-  })
-  // A page without the frame: an error page, or one the server no longer has. A polled frame is
-  // helpers/poll's, which follows a redirect to its page.
-  document.addEventListener("turbo:frame-missing", (event) => {
-    const { target } = event
-    if (!target.matches(LAZY)) return
-    if (event.detail.response.redirected && target.matches(`${POLLED}, :has(${POLLED})`)) return
-    event.preventDefault()
-    failed(target, fail, event.detail.response.status >= 500)
-  })
-  document.addEventListener("turbo:fetch-request-error", ({ target, detail }) => {
-    if (target.matches?.(LAZY)) failed(target, fail, true)
-    else if (target.matches?.(NEXT) && target.closest(ROOT)) failed(target, failNextOf, true)
-    else return
-    if (detail.error instanceof Error) shown.add(detail.error)
-  })
-  // Turbo throws a frame request's error ("Failed to fetch") again after this event, where nothing
-  // catches it. The frame has said so itself, so it is no unhandled rejection.
-  addEventListener("unhandledrejection", (event) => {
-    if (shown.has(event.reason)) event.preventDefault()
-  })
-  document.addEventListener("turbo:frame-load", ({ target }) => {
-    forget(target)
-    if (!retried.has(target)) return
-    retried.delete(target)
-    if (document.activeElement && document.activeElement !== document.body) return
-    target.tabIndex = -1
-    target.focus({ preventScroll: true })
-  })
   // Whatever failed, the frame says so itself, so no toast. A read that is tried again tells the
   // app once, when it gives up, with the number of loads in detail.attempts: the loads that fail
   // on the way are counted here and held back, and one that works says nothing. A request the kit
@@ -124,14 +100,35 @@ export function delegateLazyFrames() {
   )
   addEventListener("online", cameOnline)
   document.addEventListener("click", clicked)
-  document.addEventListener("turbo:before-morph-element", ({ target, detail }) => {
-    if (target.matches?.(ROOT) && target.hasAttribute("data-lc-infinite-scroll-pages"))
-      keepPages(target, detail.newElement)
+  // A refresh morphs the list: it takes the pages this one loaded (host.watch asks for the list's
+  // morph, and the leave that comes carries the new list).
+  host.watch((element) => element.matches?.(`${ROOT}[data-lc-infinite-scroll-pages]`))
+  document.addEventListener("lc:leave", ({ detail }) => {
+    if (detail.kind === "morph" && detail.incoming && detail.target?.matches?.(ROOT))
+      keepPages(detail.target, detail.incoming)
   })
-  // A page Turbo keeps for Back doesn't announce again when it comes back.
-  document.addEventListener("turbo:before-cache", () => {
+  // A page the host keeps for Back doesn't announce again when it comes back.
+  document.addEventListener("lc:leave", ({ detail }) => {
+    if (detail.kind !== "cache") return
     for (const status of document.querySelectorAll(STATUS)) status.textContent = ""
   })
+}
+
+// A new request clears the failure, so a second one is read out again.
+export function clearFailure(target) {
+  target.removeAttribute("data-state")
+  const message = target.querySelector(MESSAGE)
+  if (message) message.textContent = ""
+}
+
+// A lazy frame or a next page's frame has loaded.
+export function loaded(target) {
+  forget(target)
+  if (!retried.has(target)) return
+  retried.delete(target)
+  if (document.activeElement && document.activeElement !== document.body) return
+  target.tabIndex = -1
+  target.focus({ preventScroll: true })
 }
 
 function clicked(event) {
@@ -140,7 +137,7 @@ function clicked(event) {
   if (frame) {
     retried.add(frame)
     forget(frame)
-    frame.reload()
+    driver.reload(frame)
     return
   }
 
@@ -163,44 +160,25 @@ function clicked(event) {
 }
 
 function loadNext(loader) {
-  if (loader.hasAttribute("busy")) return
-  loader.disabled = false
-  // A lazy frame loads once it is eager, unless a failed answer marked it complete (helpers/requests
-  // does, so it doesn't load by itself again); an eager one that failed loads again.
-  if (loader.loading === "lazy") {
-    loader.removeAttribute("complete")
-    loader.loading = "eager"
-  } else loader.reload()
+  if (!driver.busy(loader)) driver.press(loader)
 }
 
-async function append(root, loader, fetchResponse) {
-  const html = fetchResponse.succeeded ? await fetchResponse.responseHTML : undefined
-  const answer = html?.trim() && new DOMParser().parseFromString(html, "text/html")
-  const page = answer?.getElementById(root.id)
-  const incoming = page?.querySelector(`:scope > ${ITEMS}`)
-  const items = root.querySelector(`:scope > ${ITEMS}`)
-  if (!loader.isConnected) return
-  if (fetchResponse.succeeded && !answer) return end(root, loader)
-  if (!incoming || !items) return failed(loader, failNextOf, fetchResponse.statusCode >= 500)
-  // Actions outside the items; any inside them run as the items arrive.
-  const streams = [...answer.querySelectorAll("turbo-stream")].filter(
-    (stream) => !incoming.contains(stream),
-  )
-
-  const focused = loader.contains(document.activeElement)
+// Whether the loader's link was pressed, rather than reached by scrolling or Tab; it is asked once
+// for each page.
+export function takePress(loader) {
   const press = pressed.has(loader)
   pressed.delete(loader)
-  const added = [...incoming.children].map((item) => document.adoptNode(item))
-  items.append(...added)
-  const following = page.querySelector(`:scope > ${NEXT}`)
-  // Only the first page waits for a press.
-  following?.removeAttribute("disabled")
-  if (following) loader.after(document.adoptNode(following))
-  // The link that had focus is about to go. Focus moves on before it does, never through the body
-  // (Chrome reports that as focus leaving the page). A press goes on to the first new item; a page
-  // that arrived as the link came into view, by scrolling or Tab, keeps the reader on the link,
-  // which has moved on to the page after (or the first new item on the last page), without
-  // scrolling it into view and so loading that page too.
+  return press
+}
+
+// A page's items are in the list: focus moves on before the link that had it goes (never through
+// the body, which Chrome reports as focus leaving the page). A press goes on to the first new item;
+// a page that arrived as the link came into view, by scrolling or Tab, keeps the reader on the link,
+// which has moved on to the page after (or the first new item on the last page), without scrolling
+// it into view and so loading that page too. Then the loader goes, the root counts the page, the
+// status region says how many arrived and the root dispatches lc-infinite-scroll:load.
+// following is the loader of the page after, if there is one.
+export function landed(root, loader, { added, following, focused, press }) {
   if (focused) {
     const link = !press && following?.querySelector(":scope > a[href]")
     if (link) link.focus({ preventScroll: true })
@@ -226,11 +204,10 @@ async function append(root, loader, fetchResponse) {
       detail: { count: added.length, items: added },
     }),
   )
-  document.body.append(...streams.map((stream) => document.adoptNode(stream)))
 }
 
 // An answer with nothing in it: the list has no page after. Focus on the link goes to the last item.
-function end(root, loader) {
+export function end(root, loader) {
   pressed.delete(loader)
   if (loader.contains(document.activeElement)) {
     const last = root.querySelector(`:scope > ${ITEMS}`)?.lastElementChild
@@ -282,7 +259,7 @@ function keepPages(root, incoming) {
 // A load that failed. One that may work another time (no answer, a 5xx, a timeout) is tried again
 // up to twice, after a wait drawn between nothing and 1 s, then 2 s; any other, and the third
 // failure, shows its message.
-function failed(frame, show, retriable) {
+export function failed(frame, show, retriable) {
   const tried = attempts.get(frame) ?? 0
   // A polled frame has its own backoff (helpers/poll).
   if (!retriable || polled(frame) || tried >= RETRIES || !frame.isConnected) return show(frame)
@@ -295,17 +272,17 @@ function failed(frame, show, retriable) {
   )
 }
 
-const polled = (frame) => frame.matches(`${POLLED}, :has(${POLLED})`)
+export const polled = (frame) => frame.matches(`${POLLED}, :has(${POLLED})`)
 
-function forget(frame) {
+export function forget(frame) {
   attempts.delete(frame)
   reports.delete(frame)
 }
 
 function again(frame) {
-  if (!frame.isConnected || frame.hasAttribute("busy")) return
+  if (!frame.isConnected || driver.busy(frame)) return
   if (frame.matches(NEXT)) loadNext(frame)
-  else frame.reload()
+  else driver.reload(frame)
 }
 
 // A frame that is showing its failure loads again when the browser is back online.
@@ -316,13 +293,13 @@ function cameOnline() {
   }
 }
 
-function fail(frame) {
+export function fail(frame) {
   frame.setAttribute("data-state", "error")
   const message = frame.querySelector(MESSAGE)
   if (message) message.textContent = message.dataset.message
 }
 
-function failNextOf(loader) {
+export function failNextOf(loader) {
   const root = loader.closest(ROOT)
   if (root) failNext(root, loader)
 }

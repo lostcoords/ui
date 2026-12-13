@@ -12,6 +12,7 @@
 // - host.keep: the extension's htmx_before_morph_attr, which returns false for a kept attribute, and
 //   htmx_before_morph_node, which lets a watched element (host.watch) hold its own morph.
 // - host.visit: htmx.ajax into the body, pushing (or replacing) the address.
+// - A swap into lc_modal_frame marks it data-lc-linked, as a Turbo frame loaded by a link has a src.
 // - lc:visit: htmx:before:swap, for the same swaps. A module that wants it under a view transition
 //   (view_transition) sets detail.transition, which becomes the swap's transition: the page leaves
 //   and renders inside it (htmx:before:viewTransition), and arrives as it ends.
@@ -52,6 +53,12 @@ const transitions = new WeakMap()
 
 on("htmx:before:swap", ({ detail: { ctx, tasks } }) => {
   swaps.set(ctx, tasks)
+  // A swap into lc_modal_frame is a link's, as a Turbo frame with a src is: a dialog that arrives in
+  // it opens beside the link and leaves the address alone (helpers/modal_frame). The mark is set here,
+  // not by the module's own half, which loads only once the first dialog is on the page.
+  for (const { target } of tasks)
+    if (targetOf({ target })?.matches?.("[data-lc-modal-frame]"))
+      targetOf({ target }).setAttribute("data-lc-linked", "")
   const main = tasks.find((task) => task.type === "main")
   if (!main || targetOf(main) !== document.body) return
   host.action = ctx.request?.headers?.["HX-History-Restore-Request"]
@@ -119,12 +126,14 @@ if (registered === false && !htmx.config.extensions?.includes("lc"))
 
 host.use({
   // The modules that have an htmx half (helpers/hosts/htmx/<name>), loaded with the module, each path
-  // spelled out so a bundler splits it. htmx has no frames, so modal_frame has none.
+  // spelled out so a bundler splits it.
   adapters: {
     "lostcoords/ui/helpers/autosubmit": () => import("lostcoords/ui/helpers/hosts/htmx/autosubmit"),
     "lostcoords/ui/helpers/dialog_openers": () =>
       import("lostcoords/ui/helpers/hosts/htmx/dialog_openers"),
+    "lostcoords/ui/helpers/lazy_frame": () => import("lostcoords/ui/helpers/hosts/htmx/lazy_frame"),
     "lostcoords/ui/helpers/optimistic": () => import("lostcoords/ui/helpers/hosts/htmx/optimistic"),
+    "lostcoords/ui/helpers/poll": () => import("lostcoords/ui/helpers/hosts/htmx/poll"),
     "lostcoords/ui/helpers/unsaved": () => import("lostcoords/ui/helpers/hosts/htmx/unsaved"),
   },
   morph: (element, counterpart) =>

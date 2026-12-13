@@ -1,7 +1,8 @@
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
-import { durationOf, retryAfterOf } from "lostcoords/ui/helpers/requests"
+import { durationOf } from "lostcoords/ui/helpers/requests"
 
-// Every turbo-frame with data-lc-poll="15s" (or "500ms", "2m") reloads that often, through one timer
+// Every frame with data-lc-poll="15s" (or "500ms", "2m") reloads that often (a turbo-frame, or an
+// htmx lazy frame, which the host's half reloads with useHost), through one timer
 // for the whole page: the timer waits for the frame that is due first, and no frame costs anything
 // between reloads. A frame with refresh="morph" morphs its new content in, so what it holds keeps
 // its focus and state.
@@ -29,7 +30,8 @@ import { durationOf, retryAfterOf } from "lostcoords/ui/helpers/requests"
 // is removed, or an answer takes the marker out) is aborted.
 //
 // A frame's first reload is one interval after it appears. A frame still loading counts as
-// reloaded. Frames are found when Turbo renders: a visit, a frame load, a morph or a stream.
+// reloaded. Frames are found when the host renders: a visit, a frame load, a morph or a stream. A
+// redirect to a page without the frame is Turbo's (frame-missing); an htmx frame swaps the answer in.
 // `import "lostcoords/ui"` loads this and calls startPolling; calling it again does nothing.
 
 const MARKER = "[data-lc-poll]"
@@ -49,17 +51,45 @@ let polled = new Set()
 let timer = null
 let started = false
 
+const FRAME = "turbo-frame, .lc-lazy-frame"
+
+// What the host does: reload(frame) loads the frame again, busy(frame) says its request is
+// running. The host's half sets them with useHost, and reports each reload as it goes: requested
+// with what aborts it, failedAnswer (with its Retry-After), reloaded (the content arrived), and
+// missing (an answer without the frame, which only Turbo knows).
+const driver = {
+  reload: () => {},
+  busy: () => false,
+}
+
+export function useHost(actions) {
+  Object.assign(driver, actions)
+}
+
+export function requested(frame, abort) {
+  const poll = polls.get(frame)
+  if (!poll) return
+  poll.settled = false
+  poll.abort = abort
+}
+
+export function failedAnswer(frame, retryAfter) {
+  const poll = polls.get(frame)
+  if (!poll) return
+  if (retryAfter) poll.notBefore = performance.now() + retryAfter * 1000
+  settle(frame, false)
+}
+
+export function reloaded(frame) {
+  if (polls.has(frame)) settle(frame, true)
+}
+
 export function startPolling() {
   if (started) return
   started = true
 
-  for (const type of [
-    "turbo:load",
-    "turbo:frame-load",
-    "turbo:morph",
-    "visibilitychange",
-    "lc:modal-change",
-  ])
+  // Anything the host rendered: a visit, a frame, a morph or a stream.
+  for (const type of ["lc:arrive", "visibilitychange", "lc:modal-change"])
     document.addEventListener(type, soon)
   addEventListener("online", soon)
   addEventListener("offline", soon)
@@ -72,35 +102,6 @@ export function startPolling() {
     if (!poll || event.detail.kind === "page") return
     event.preventDefault()
     if (event.detail.kind === "timeout") settle(event.target, false)
-  })
-  // Each request settles once: a failed answer or no answer at all, an answer without the frame,
-  // or the frame rendered. A successful answer can still lack the frame, so it settles on render.
-  document.addEventListener("turbo:before-fetch-request", ({ target, detail }) => {
-    const poll = polls.get(target)
-    if (!poll) return
-    poll.settled = false
-    poll.abort = abortable(detail.fetchOptions)
-  })
-  document.addEventListener("turbo:before-fetch-response", ({ target, detail }) => {
-    const poll = polls.get(target)
-    if (!poll || detail.fetchResponse.succeeded) return
-    const seconds = retryAfterOf(detail.fetchResponse.response.headers)
-    if (seconds) poll.notBefore = performance.now() + seconds * 1000
-    settle(target, false)
-  })
-  document.addEventListener("turbo:fetch-request-error", ({ target }) => {
-    if (polls.has(target)) settle(target, false)
-  })
-  document.addEventListener("turbo:frame-load", ({ target }) => {
-    if (polls.has(target)) settle(target, true)
-  })
-  document.addEventListener("turbo:frame-missing", missing)
-  document.addEventListener("turbo:before-stream-render", (event) => {
-    const render = event.detail.render
-    event.detail.render = async (stream) => {
-      await render(stream)
-      soon()
-    }
   })
   soon()
 }
@@ -136,7 +137,7 @@ function tick() {
     if (poll.due <= now) {
       // It waits for the event that ends the pause, and isn't counted here.
       if (paused(frame, modal)) continue
-      if (!frame.hasAttribute("busy")) reload(frame)
+      if (!driver.busy(frame)) driver.reload(frame)
       poll.due = now + wait(poll)
     }
     next = Math.min(next, poll.due)
@@ -149,7 +150,7 @@ function tick() {
 function pollingFrames() {
   const frames = new Map()
   for (const element of document.querySelectorAll(MARKER)) {
-    const frame = element.localName === "turbo-frame" ? element : element.closest("turbo-frame")
+    const frame = element.matches(FRAME) ? element : element.closest(FRAME)
     if (!frame || (frames.has(frame) && frame !== element)) continue
     const every = interval(element.dataset.lcPoll)
     if (every) frames.set(frame, { every, visits: element.hasAttribute(VISIT) })
@@ -183,7 +184,7 @@ function settle(frame, succeeded) {
 // can't show it, so the page goes there, as does any answer without the frame from a marker with
 // data-lc-poll-visit. Any other answer without the frame is a failure, and the frame keeps what it
 // showed.
-function missing(event) {
+export function missing(event) {
   const frame = event.target
   const poll = polls.get(frame)
   if (!poll) return
@@ -196,25 +197,9 @@ function missing(event) {
   } else settle(frame, false)
 }
 
-// Lets the reload be aborted from here as well as by whoever started it; returns the abort.
-function abortable(fetchOptions) {
-  const controller = new AbortController()
-  const original = fetchOptions.signal
-  if (original?.aborted) controller.abort()
-  else original?.addEventListener("abort", () => controller.abort(), { once: true })
-  fetchOptions.signal = controller.signal
-  return () => controller.abort()
-}
-
 function paused(frame, modal) {
   if (modal && !modal.contains(frame)) return true
   if (frame.querySelector("dialog[open], :popover-open")) return true
   const focused = document.activeElement
   return frame.contains(focused) && focused.matches(EDITING)
-}
-
-// A frame without src loads the page it is on, and takes its own frame from it.
-function reload(frame) {
-  if (frame.src) frame.reload()
-  else frame.src = location.href
 }

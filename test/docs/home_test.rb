@@ -130,7 +130,8 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     button = components.fetch("lc_button_to")
     assert_equal %w[rails tsx], button["renderers"].keys, "a component the TypeScript core renders says so"
-    assert_equal %w[rails], components.dig("lc_modal_frame", "renderers").keys, "a Turbo-only helper (a frame) has no TSX"
+    assert_equal %w[rails tsx], components.dig("lc_modal_frame", "renderers").keys, "a frame has its htmx form in TSX"
+    assert_equal %w[rails], components.dig("lc_split_button", "renderers").keys, "a Rails-only helper has no TSX"
     assert_equal "LcButtonTo", button.dig("renderers", "tsx", "name")
     assert_equal %(import { LcButtonTo } from "@lostcoords/ui/jsx"), button.dig("renderers", "tsx", "import")
     assert_includes button.dig("renderers", "tsx", "props").map { it["name"] }, "iconPosition"

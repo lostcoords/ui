@@ -14,6 +14,7 @@ import fc from "fast-check"
 import { kit } from "../check/generated/kit.ts"
 import { type Case, caseFiles, connectCaseHost, helperOf, renderCase, renders } from "./cases.ts"
 import { specs } from "./generated/specs.ts"
+import { shared } from "./hosts.ts"
 import type { OptionSpec } from "./spec.ts"
 
 const root = join(import.meta.dir, "../../..")
@@ -350,7 +351,8 @@ async function difference(component: string, kase: Omit<Case, "name">): Promise<
   }
   if (output instanceof Error)
     return `TSX refuses: ${output.message}\nRuby renders:\n${reference.html}`
-  if (output !== reference.html) return `Ruby writes:\n${reference.html}\nTSX writes:\n${output}`
+  if (shared(output, "typescript") !== shared(reference.html as string, "rails"))
+    return `Ruby writes:\n${reference.html}\nTSX writes:\n${output}`
   // A hand-written case may break an invariant by itself (a trigger of the app's own, with no id): only what a mutation adds counts.
   const base = baseOf.get(kase)
   const already = base ? invariants(((await ruby(component, base)).html as string) ?? "", base) : []

@@ -257,7 +257,7 @@ export function parse(component: string, taker: string, passed: object): [Option
       )
   const options: Options = {}
   for (const option of declared.options) {
-    if (option.required && props[option.name] == null)
+    if (option.required && props[option.name] == null && !(option.allowNil && option.name in props))
       throw new TypeError(`${called(spec, taker)} needs the ${option.name} prop`)
     let value = props[option.name]
     if (value == null && !(option.allowNil && option.name in props)) {

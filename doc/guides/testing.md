@@ -36,7 +36,7 @@ config.lostcoords_ui.allow = {
 
 TypeScript:
 
-One test, one allowlist is Rails only. Check your views.
+One test, one allowlist is Rails only: lc-check runs every check and reads its allowlist from lc-check.config.ts. Check your views.
 
 ## Check what you use from the kit
 
@@ -214,13 +214,11 @@ test("the stylesheet holds every component the app renders") { assert_lc_compone
 
 TypeScript:
 
-Only the components you render is Rails only.
-
-Rails:
+Only the components you render is Rails only: a TypeScript app imports the whole stylesheet, so no list can fall behind.
 
 ## Page budgets
 
-Rails only
+Rails:
 
 `assertPage` in Playwright Test and `assert_lc_page` in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
 
@@ -253,6 +251,22 @@ class PageBudgetTest < ApplicationSystemTestCase
 end
 ```
 
+TypeScript:
+
+`assertPage` from `@lostcoords/ui/testing` holds a page to budgets you set for it. Call it right after a full load of the page, in Chromium: a boosted visit keeps the first page's timings.
+
+```tsx
+// e2e/pages.spec.ts, for Playwright Test in Chromium
+import { test } from "@playwright/test"
+import { assertPage, started } from "@lostcoords/ui/testing"
+
+test("the places page stays light", async ({ page }) => {
+  await page.goto("/places")
+  await started(page)
+  await assertPage(page, { htmlBytes: 60_000, elements: 1_200, controllers: 10 })
+})
+```
+
 - **htmlBytes, html_bytes**: The HTML as the server sent it, before compression. 100,000 by default.
 - **elements**: Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.
 - **controllers**: Stimulus controllers the page names in `data-controller`. 50 by default.
@@ -274,17 +288,9 @@ Over the page budget on http://127.0.0.1:3000/places:
 
 The [Fast pages guide](https://ui.lostcoords.com/fast-pages) says what each measure means to the person using the page, and how to bring it down.
 
-TypeScript:
-
-Page budgets is Rails only.
-
-Rails:
-
 ## Work budgets
 
-Rails only
-
-The kit's work budgets ship with the gem too, for your own pages. `assertPageWork` adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. `assertWork` runs what you pass it and fails when scripts force more layouts than `layouts:` (0 by default), or when a restyle reaches more elements than `restyled:`. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. `assertPage` runs them as part of a page's budgets ([Fast pages guide](https://ui.lostcoords.com/fast-pages#page-budgets)).
+The kit's work budgets ship with the gem and the package, for your own pages. `assertPageWork` adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. `assertWork` runs what you pass it and fails when scripts force more layouts than `layouts:` (0 by default), or when a restyle reaches more elements than `restyled:`. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. `assertPage` runs them as part of a page's budgets ([Fast pages guide](https://ui.lostcoords.com/fast-pages#page-budgets)).
 
 A page whose script animates it itself, such as a Lottie, a canvas or a `requestAnimationFrame` loop that writes styles, restyles in every frame, which no CSS animation accounts for. Pass `animating:` a selector for it (`assertPageWork(page, { animating: "#hero-lottie" })`, `assert_lc_page_work(animating: "#hero-lottie")`, or inside `work:` of a page budget): its visible elements and everything inside them count as animating, as the page's CSS animations do. `assertWork` and `assert_lc_work` take it too, and allow a restyle that many elements past `restyled:`. A selector that names nothing on screen counts nothing, so the budget fails as before.
 
@@ -297,7 +303,9 @@ Over the work budget on http://127.0.0.1:3000/groups/1:
   - the app's measure (controllers/filter_controller.js:31) read the layout after <main id='main'>: Inline CSS style declaration was mutated, by the app's measure (controllers/filter_controller.js:30)
 ```
 
-With Playwright Test, import the module from the installed gem. It imports nothing itself and uses only the page you give it.
+With Playwright Test, import them from `@lostcoords/ui/testing`, or in a Rails app from the installed gem. They use only the page you give them.
+
+Rails:
 
 ```javascript
 // e2e/work.spec.mjs, for Playwright Test in Chromium
@@ -316,6 +324,25 @@ test("the group page stays at rest, and filtering forces no layout", async ({ pa
   }, { layouts: 0, restyled: 50 })
 })
 ```
+
+TypeScript:
+
+```tsx
+// e2e/work.spec.ts, for Playwright Test in Chromium
+import { test } from "@playwright/test"
+import { assertPageWork, assertWork } from "@lostcoords/ui/testing"
+
+test("the group page stays at rest, and filtering forces no layout", async ({ page }) => {
+  await page.goto("/groups/1")
+  await assertPageWork(page)
+  await assertWork(page, async () => {
+    await page.getByRole("button", { name: "Filter" }).click()
+    await page.getByText("3 expenses").waitFor()
+  }, { layouts: 0, restyled: 50 })
+})
+```
+
+Rails:
 
 With Capybara and `capybara-playwright-driver`, include the Ruby assertions, which run the same checks. In WebKit or Firefox they skip the test, so keep budgets in tests of their own. Selenium can't read Chromium's trace. If your system tests use Selenium, put the budgets in a Playwright suite.
 
@@ -338,11 +365,7 @@ class WorkBudgetTest < ApplicationSystemTestCase
 end
 ```
 
-`traceWork(page, action)` (`lc_trace_work { … }`) returns the restyles and layouts an action caused, for checks of your own.
-
-TypeScript:
-
-Work budgets is Rails only.
+`traceWork(page, action)` (`lc_trace_work { … }` in Rails) returns the restyles and layouts an action caused, for checks of your own.
 
 ## Strict options
 
@@ -384,11 +407,9 @@ TypeScript:
 bunx lc-check --agents --check
 ```
 
-Rails:
-
 ## System tests
 
-Rails only
+Rails:
 
 `import "lostcoords/ui"` loads most behaviours the first time their markup is on the page: tooltips, live validation, unsaved changes, autosubmit, tag inputs and more. A test can act before a behaviour has started. The kit holds that first press or keystroke and sends it once the behaviour starts, but the test may check the page before then. `started()` resolves once every behaviour the page has asked for so far has started.
 
@@ -428,13 +449,29 @@ In Playwright, the same wait is `await page.evaluate(() => import("lostcoords/ui
 
 TypeScript:
 
-System tests is Rails only.
+The kit loads most behaviours when their markup first arrives, so a test can check the page before they have started. `started(page)` from `@lostcoords/ui/testing` resolves once every behaviour the page has asked for so far has started. Call it after `goto`, and after an action that brings in new markup.
 
-Rails:
+```tsx
+import { started } from "@lostcoords/ui/testing"
+
+await page.goto("/posts/1/edit")
+await started(page)                                    // an importmap names lostcoords/ui
+await started(page, { entry: "/assets/client.js" })    // a bundled page: the entry exports started
+```
+
+A bundled page has no `lostcoords/ui` import to name, so `started` takes the URL of your entry, which exports it:
+
+```tsx
+// app/client.ts
+import "htmx.org"
+import "@lostcoords/ui/hosts/htmx"
+
+export { started } from "@lostcoords/ui/hosts/htmx"
+```
 
 ## Wait for state, not time
 
-Rails only
+Rails:
 
 A `sleep` is too short on a busy machine and too long on a fast one. Wait for the state instead: Capybara's `assert_selector` and `assert_no_selector` retry until the page matches, up to `Capybara.default_max_wait_time`. The kit puts its states in attributes, so each one has a selector.
 
@@ -452,7 +489,17 @@ assert_selector "[data-slot=toast]", text: "Saved"   # a toast has arrived
 
 TypeScript:
 
-Wait for state, not time is Rails only.
+A fixed wait is too short on a busy machine and too long on a fast one. Playwright's `expect` retries until the page matches, and the kit puts its states in attributes, so each one has a selector. `settled(page)` waits until every animation and transition has ended.
+
+```tsx
+await expect(page.locator("form[data-lc-pending]")).toHaveCount(0)   // the form's request has answered
+await expect(page.locator("form[data-lc-validating]")).toHaveCount(0) // live validation has answered
+await expect(page.locator("#activity[complete]")).toBeVisible()      // a lazy frame has loaded
+await expect(page.locator("[data-slot=toast]", { hasText: "Saved" })).toBeVisible()
+await settled(page)                                                  // every animation has ended
+```
+
+Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer. `page.emulateMedia({ reducedMotion: "reduce" })` keeps elements from moving while the test clicks them.
 
 Rails:
 
@@ -485,6 +532,6 @@ Nothing is written inside the app. If a step rewrites `Gemfile.lock` or `.bundle
 
 TypeScript:
 
-Before a kit release is Rails only.
+Before a kit release is Rails only: it runs the kit's Rails apps against a checkout of the kit.
 
 Online: https://ui.lostcoords.com/testing

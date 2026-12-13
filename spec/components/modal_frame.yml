@@ -1,15 +1,22 @@
 # modal_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: modal_frame
-renderers:
-- rails
 attributes:
+- data-lc-linked
 - data-lc-modal-frame
 elements:
 - tags:
   - turbo-frame
+  - div
+hosts:
+  tags:
+    turbo-frame: div
+arguments:
+- name: block
+  doc: What it holds on a visit of the dialog's own page
 options:
 - name: id
-  doc: The frame's id, which links name in data-turbo-frame
+  doc: The frame's id, which links name in data-turbo-frame, or in hx-target under
+    htmx
   type: string
   default:
     string: modal
@@ -18,4 +25,4 @@ aria:
   doc: 'What it holds: an lc_dialog with open:, named by its title. The frame adds
     no role of its own'
 - name: aria-busy
-  doc: true on the frame, set by Turbo, while a link's page loads into it
+  doc: true on the frame, set by the host, while a link's page loads into it

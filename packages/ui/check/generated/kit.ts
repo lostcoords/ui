@@ -1091,6 +1091,7 @@ export const kit = {
       "data-lc-lazy-controller",
       "data-lc-lazy-frame-retry",
       "data-lc-leaving",
+      "data-lc-linked",
       "data-lc-list-motion",
       "data-lc-max-lines",
       "data-lc-menu",

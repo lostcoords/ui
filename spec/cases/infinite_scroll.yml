@@ -1,0 +1,65 @@
+# infinite_scroll: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: infinite_scroll
+cases:
+- name: default
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next: "/places?page=2"
+- name: the-last-page-has-no-link
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next:
+- name: an-ordered-list
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next: "/places?page=2"
+    as: ol
+- name: a-list-of-divs
+  args:
+  - places
+  content: "<div>Café</div>"
+  props:
+    next: "/places?page=2"
+    as: div
+- name: start-manual
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next: "/places?page=2"
+    start: manual
+- name: more-label
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next: "/places?page=2"
+    more_label: Show more places
+- name: items-attributes-reach-the-list
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next: "/places?page=2"
+    items_attributes:
+      class: grid
+- name: class-reaches-the-root
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next: "/places?page=2"
+    class: mt-4
+- name: in-japanese
+  locale: ja
+  args:
+  - places
+  content: "<li>Café</li>"
+  props:
+    next: "/places?page=2"

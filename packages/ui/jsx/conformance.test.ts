@@ -15,6 +15,7 @@ import {
 } from "./cases.ts"
 import { specs } from "./generated/specs.ts"
 import { resetHost } from "./host.ts"
+import { shared } from "./hosts.ts"
 import type { Html } from "./jsx.ts"
 
 beforeAll(connectCaseHost)
@@ -28,7 +29,8 @@ for (const { component, cases: list } of caseFiles()) {
           join(casesDirectory, "expected", `${component}.${kase.name}.html`),
           "utf8",
         )
-        expect(renderCase(component, kase)).toBe(expected)
+        // A frame is Turbo's element in Ruby and htmx's in TypeScript: what they share is compared (hosts.ts).
+        expect(shared(renderCase(component, kase), "typescript")).toBe(shared(expected, "rails"))
       }
       // No skips: a case this renderer can't render fails, unless the component's spec says renderers: [rails].
       if (renders(component, kase)) test(kase.name, run)

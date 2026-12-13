@@ -4,8 +4,8 @@ import { currentOpener } from "lostcoords/ui/helpers/focus"
 import { host } from "lostcoords/ui/helpers/host"
 import { finished } from "lostcoords/ui/helpers/top_layer"
 
-// A dialog that opens as it arrives (lc_dialog open:, lc_sheet open:), in a Turbo frame's answer, a
-// stream or a page of its own: what each app did by hand around one. lc-sheet loads this module
+// A dialog that opens as it arrives (lc_dialog open:, lc_sheet open:), in a Turbo frame's answer or an
+// htmx swap into lc_modal_frame, a stream or a page of its own: what each app did by hand around one. lc-sheet loads this module
 // only for such a dialog.
 //
 // A frame "delivered" a dialog when the dialog is all the frame holds, as in the layout's
@@ -13,6 +13,12 @@ import { finished } from "lostcoords/ui/helpers/top_layer"
 // forgets its address, so the same link loads it again and Back restores the frame empty. A dialog
 // that arrived among a frame's other content stays where it is, for its trigger to open again, as
 // does one rendered with keep_in_frame:.
+
+// The frame a dialog arrives in: Turbo's, or an htmx swap's target, which the htmx half marks as
+// loaded by a link (data-lc-linked) as Turbo's src is.
+const FRAME = "turbo-frame, [data-lc-modal-frame]"
+const LINKED = "data-lc-linked"
+const linked = (frame) => frame?.hasAttribute("src") || frame?.hasAttribute(LINKED)
 
 // Each dialog that arrived open, with the frame that delivered it, if one did, while it is open or
 // on its way out.
@@ -25,14 +31,14 @@ const arrivals = new Map()
 // beside that link, as one the link opened by its id would.
 export function arriveDialog(dialog, { pageUrl = "", keep = false } = {}) {
   if (!dialog.isConnected) return
-  const linked = dialog.closest("turbo-frame")?.hasAttribute("src")
-  if (pageUrl && !linked) showAddress(pageUrl)
-  openDialog(dialog, { anchor: linked ? contextAnchor(dialog, currentOpener(dialog)) : null })
+  const loaded = linked(dialog.closest(FRAME))
+  if (pageUrl && !loaded) showAddress(pageUrl)
+  openDialog(dialog, { anchor: loaded ? contextAnchor(dialog, currentOpener(dialog)) : null })
 
   // Turbo marks a frame complete a few repaints after it put the dialog in. A visit in between
   // copies the page for Back without the mark, and on Back the copy loads the frame again, which
   // delivers the dialog open again.
-  dialog.closest("turbo-frame")?.setAttribute("complete", "")
+  dialog.closest(FRAME)?.setAttribute("complete", "")
   const frame = keep ? null : deliveringFrame(dialog)
   arrivals.set(dialog, frame)
   const left = () => {
@@ -48,7 +54,7 @@ function deliveringFrame(dialog) {
   for (let node = dialog; node.parentElement; node = node.parentElement) {
     const parent = node.parentElement
     if (parent.childElementCount !== 1) return null
-    if (parent.localName === "turbo-frame") return parent
+    if (parent.matches(FRAME)) return parent
   }
   return null
 }
@@ -57,6 +63,7 @@ function deliveringFrame(dialog) {
 // and empties once the exit has played, unless that press has filled it again.
 function leave(dialog, frame) {
   frame?.removeAttribute("src")
+  frame?.removeAttribute(LINKED)
   finished(dialog).then(() => {
     arrivals.delete(dialog)
     if (!frame || dialog.open || !frame.contains(dialog)) return

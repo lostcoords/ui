@@ -277,6 +277,8 @@ module Lostcoords::Ui
       def tables_module
         attributes = YAML.safe_load_file(File.expand_path("../../../spec/attributes.yml", __dir__), aliases: false)
         random = Cases::NORMALIZE.fetch("random")
+        hosts = Spec.names.filter_map { Spec.read(it)["hosts"] }
+        hosts = { tags: hosts.reduce({}) { |all, host| all.merge(host.fetch("tags", {})) }, turbo: hosts.flat_map { it.fetch("turbo", []) }.uniq.sort, htmx: hosts.flat_map { it.fetch("htmx", []) }.uniq.sort }
         <<~TS
           #{HEADER}export const voidElements: ReadonlySet<string> = new Set(#{JSON.generate(Cases::NORMALIZE.fetch("void"))})
           /** The prefixes of the ids Rails draws at random, and how many letters or digits follow. */
@@ -285,6 +287,8 @@ module Lostcoords::Ui
           export const additiveAttributes: ReadonlySet<string> = new Set(#{JSON.generate(attributes.fetch("additive"))})
           /** Rails' boolean attributes: true writes name="name", false writes nothing. */
           export const booleanAttributes: ReadonlySet<string> = new Set(#{JSON.generate(ActionView::Helpers::TagHelper::BOOLEAN_ATTRIBUTES.map(&:to_s).sort)})
+          /** What differs between Turbo's markup and htmx's (the `hosts:` of spec/components): the element Turbo writes and the one htmx writes in its place, the attributes only Turbo's element carries, and those only htmx's do. */
+          export const hostMarkup = #{JSON.generate(hosts)} as const
         TS
       end
 

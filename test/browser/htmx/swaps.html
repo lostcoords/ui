@@ -5,9 +5,9 @@
 <button type="button" id="header-toast" hx-get="/fx/header-toast" hx-swap="none">Toast by HX-Trigger</button>
 <button type="button" id="header-announce" hx-get="/fx/header-announce" hx-swap="none">Announce by HX-Trigger</button>
 
-<button type="button" id="fails" hx-get="/fx/500" hx-target="#result" hx-status:5xx="swap:none">Server error, not swapped</button>
-<button type="button" id="swapped-500" hx-get="/fx/500" hx-target="#result">Server error, swapped</button>
-<button type="button" id="unavailable" hx-get="/fx/503" hx-target="#result" hx-status:5xx="swap:none">Unavailable, not swapped</button>
+<button type="button" id="fails" hx-get="/fx/500" hx-target="#result">Server error</button>
+<button type="button" id="swapped-500" hx-get="/fx/500" hx-target="#result" hx-status:5xx="swap:innerHTML">Server error, swapped</button>
+<button type="button" id="unavailable" hx-get="/fx/503" hx-target="#result">Unavailable</button>
 <form id="form-422" hx-post="/fx/422" hx-target="#form-422 output">
   <input name="name" aria-label="Name">
   <button type="submit">Save</button>

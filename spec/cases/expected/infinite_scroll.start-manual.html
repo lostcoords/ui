@@ -1,0 +1,16 @@
+<div class="lc-infinite-scroll" data-slot="infinite-scroll" id="places">
+  <ul data-slot="infinite-scroll-items">
+    <li>
+      Café
+    </li>
+  </ul>
+  <turbo-frame data-slot="infinite-scroll-next" disabled="disabled" id="places-next" loading="lazy" src="/places?page=2" target="_top">
+    <a class="lc-button lc-button--outline lc-button--md" data-slot="button" data-turbo-prefetch="false" href="/places?page=2" rel="next">
+      <span aria-hidden="true" class="lc-spinner lc-spinner--sm" data-icon="inline-start" data-slot="spinner">
+      </span>
+      Load More
+    </a>
+  </turbo-frame>
+  <p class="lc-sr-only" data-failed="More items couldn't load. Try again." data-one="%{count} more item loaded" data-other="%{count} more items loaded" data-slot="infinite-scroll-status" role="status">
+  </p>
+</div>

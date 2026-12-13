@@ -127,11 +127,9 @@ Menus, popovers, split buttons and the dock's menu run the same way: one set of 
 
 Render one copy of a control and change its look with `data-state`, rather than rendering every state and hiding all but one. The copy button rendered its idle, copied and error states with an icon each: 720 buttons were 10,800 elements. Render about 20 items of a long list and load the rest in a `turbo_frame_tag` with `loading: :lazy`.
 
-Rails:
-
 ## Load modules at once
 
-Rails only
+Rails:
 
 A browser learns of a module's imports only once the module has arrived, so a page whose modules import others fetches them one round trip after another: a phone waited about three extra round trips before a tap worked. `lc_module_preload_tags` asks for everything `application.js` imports, however deep, and `lc_controller_preload_tags`, last in `<body>`, for the controllers the page names, which the lazy loader imports by a name it builds at runtime. Both read the sources, so the list can't drift.
 
@@ -155,7 +153,26 @@ A search and an emoji picker start closed, so they start their controllers on fi
 
 TypeScript:
 
-Load modules at once is Rails only.
+A browser learns of a chunk's imports only once the chunk has arrived, so the entry's chunks load one round trip after another. Build with `--metafile` and list every chunk the entry imports as a `modulepreload` link, after the stylesheet. A dynamic `import()`, which loads a controller on first use, stays lazy.
+
+```shell
+bun build app/client.ts --splitting --outdir public/assets --metafile public/assets/meta.json
+```
+
+```tsx
+// app/preload.ts: the chunks the entry imports, however deep. A dynamic import() stays lazy.
+const { outputs } = await Bun.file("public/assets/meta.json").json()
+
+export function preloads(file = "./client.js", seen = new Set<string>()) {
+  for (const { path, kind } of outputs[file]?.imports ?? [])
+    if (kind === "import-statement" && !seen.has(path)) preloads(path, seen.add(path))
+  return [...seen]
+}
+
+// app/layout.tsx, after the stylesheet link
+{preloads().map((file) => <link rel="modulepreload" href={`/assets/${file.slice(2)}`} />)}
+<script type="module" src="/assets/client.js"></script>
+```
 
 ## How the kit checks itself
 
@@ -166,38 +183,32 @@ These checks run on every change to the kit, so a release can't make your pages 
 - **Module preloads**: With every module held back as on a slow network, each docs page asks for all the modules it loads before the first one arrives, in Chromium, WebKit and Firefox, and on a Turbo visit too. A module that no page preloads fails the docs export. A test fails when any script observes the document while the page parses.
 - **House rules**: A kit transition or animation of a size, an offset or a spacing states its reason, and kit scripts don't listen to scroll.
 
-Rails:
-
 ## What the stylesheet check finds
 
-Rails only
+TypeScript:
+
+`bunx lc-check` holds the stylesheet you name in `lc-check.config.ts` to the same rules as the kit's (see the [Checks and testing guide](https://ui.lostcoords.com/testing#stylesheet)). Each finding, and its fix:
+
+Rails:
 
 `assert_lc_stylesheet` holds your app's stylesheet to the same rules as the kit's (see the [Checks and testing guide](https://ui.lostcoords.com/testing#stylesheet)). Each finding, and its fix:
 
 - **No key**: The last part of the rule names no class, id, attribute or element, so Chromium tries it on every element in every restyle. Write a plain selector list, put a class on the element, or use `gap` instead of `space-*` and `divide-*`.
 - **A :has() on the root**: Chromium checks it again across the page whenever an element it names changes anywhere. Set an attribute on `<html>` from the script, or keep the argument to a fixed depth, such as `html:has(> body > dialog[open])`.
 - **Everything under a :has()**: Tailwind's `group-has-*` and `peer-has-*` style every element inside or after the group, and Chromium restyles the whole page after any change to the DOM. Name the state as a variant of the element you style: `@custom-variant checked-row (.row:has(:checked) &);`.
-- **Everything inside aria-busy**: Tailwind's `group-aria-busy-*` styles every element inside a busy element. Turbo marks `<html>` busy twice a visit, so each visit restyles the whole page. Use the `in-aria-busy` variant on the element itself.
+- **Everything inside aria-busy**: Tailwind's `group-aria-busy-*` styles every element inside a busy element. Turbo and the htmx host mark `<html>` busy during a visit, so each visit restyles the whole page. Use the `in-aria-busy` variant on the element itself.
 
 Chromium's own notes explain how it [matches rules to elements](https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-calculation.md) and [decides what a change restyles](https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-invalidation.md).
 
 The work budgets ([Checks and testing guide](https://ui.lostcoords.com/testing#work)) hold your pages to the kit's own: an added element restyles at most 10 elements, a page at rest restyles only what it animates, and an interaction forces no layout.
 
-TypeScript:
-
-What the stylesheet check finds is Rails only.
-
-Rails:
-
 ## Measure your own pages
-
-Rails only
 
 Measure a production build, on a phone or with the CPU slowed four times in Chrome's DevTools. In the Performance panel, a Recalculate Style event lists the elements it affected, and a layout a script forced is marked as a forced reflow with the line that caused it. Time the interactions people use, such as opening a menu, going Back or filtering a list, as well as the first load. To count controllers, run `document.querySelectorAll("[data-controller]").length` on a long page.
 
 To compare two versions of a page with a script, measure so the difference is real:
 
-- **Production mode**: Precompiled assets and eager loading. A development server measures unbundled modules.
+- **Production mode**: A production build: precompiled and minified assets. A development server measures unbundled modules.
 - **A real GPU**: Headless Chromium draws WebGL in software unless it starts with `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`, which can double the blocking time of a page with a map.
 - **Both widths**: A phone (four times slower CPU, 10 Mbit/s, 40 ms) and a desktop. Fix the cause at every width.
 - **Interleaved runs**: Alternate the two versions in fresh browser contexts, at least five pairs, and report the median, the range and the errors. Start both servers fresh and send each page 15 requests before measuring, since a server that has run longer answers faster.
@@ -205,9 +216,5 @@ To compare two versions of a page with a script, measure so the difference is re
 - **Interactions**: Time from the input to the frame after the result shows, and read INP from Event Timing entries with `durationThreshold: 16`.
 
 Before reporting a number, name what limits it, and confirm the change ran: the work happened, nothing errored, and the build was production.
-
-TypeScript:
-
-Measure your own pages is Rails only.
 
 Online: https://ui.lostcoords.com/performance

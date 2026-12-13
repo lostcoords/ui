@@ -8,7 +8,7 @@
   <%= toc.link "Confirming", "#confirm" %>
   <%= toc.link "Upload progress", "#uploads" %>
   <%= toc.link "Keeping an element", "#preserve" %>
-  <%= toc.link "Polling and lazy loading", "#polling" %>
+  <%= toc.link "Frames", "#frames" %>
   <%= toc.link "Checking your views", "#check" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -52,7 +52,7 @@
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Two requests from one element count together: the mark comes off when the last settles. A control you render as already busy is <code>&lt;LcButton busy&gt;</code>.<% end %>
   <% end %>
   <%= lc_section title: "A failed request", id: "failures", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with <code>Retry-After</code>, and a plain server message for the rest. htmx swaps a 4xx or 5xx answer into the page unless you say otherwise, so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with <code>Retry-After</code>, and a plain server message for the rest. htmx swaps a 4xx answer into the page, and the kit does not swap a 5xx while the layout has the region (an element's <code>hx-status:5xx</code> or the server's <code>HX-Reswap</code> can say otherwise), so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.<% end %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The toast has Retry, which sends the request again from the same element. A form's write carries an <code>Idempotency-Key</code>, and a second submit while the first runs is dropped. A request that hangs ends after 40 s, as a timeout, unless <code>data-lc-timeout</code> says otherwise. The <%= lc_link "Errors guide", errors_path %> has what a server answers by status.<% end %>
   <% end %>
   <%= lc_section title: "View transitions", id: "view-transitions", anchor: true do %>
@@ -73,19 +73,23 @@
     <%= render "showcase/source_code", source: DocsHtmx::PRESERVE, language: :tsx, id: "htmx-preserve", label: "hx-preserve" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A morph swap (an <code>hx-swap</code> that ends in <code>Morph</code>) leaves alone the attributes and elements a component says it holds itself.<% end %>
   <% end %>
-  <%= lc_section title: "Polling and lazy loading", id: "polling", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>On Rails, <code>data-lc-poll</code> and <code>lc_lazy_frame</code> reload Turbo frames. An htmx page has no frames, so use htmx's own triggers.<% end %>
-    <%= render "showcase/source_code", source: DocsHtmx::EVERY, language: :tsx, id: "htmx-every", label: "Polling with every" %>
-    <%= render "showcase/source_code", source: DocsHtmx::REVEALED, language: :tsx, id: "htmx-revealed", label: "Loading when revealed" %>
+  <%= lc_section title: "Frames", id: "frames", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>htmx has no frames, so the kit's are elements with htmx's own attributes: <code>hx-get</code> and <code>hx-trigger="revealed"</code>. The page works with htmx alone. The kit adds what a Turbo frame has: <code>aria-busy</code> while it loads, a message with Try Again when it fails, and two retries by itself after a 5xx or no answer. A 4xx is never retried, and no answer of 400 or more is swapped in.<% end %>
+    <%= lc_heading "Lazy frame", level: 3, size: :subheading, id: "lazy-frame", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>LcLazyFrame</code> loads <code>src</code> as it reaches the screen. The answer is the frame's content, with no frame around it.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::LAZY, language: :tsx, id: "htmx-lazy", label: "A lazy frame" %>
+    <%= lc_heading "Polling", level: 3, size: :subheading, id: "polling", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>poll</code> reloads the frame, and the kit's poller does the waiting: not while the tab is hidden, the browser is offline, a modal dialog is open or someone is typing in the frame. A failure backs off up to 16 times the interval and honours <code>Retry-After</code>. Turbo's redirect to a page without the frame has no htmx twin: htmx swaps the answer in.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::POLL, language: :tsx, id: "htmx-poll", label: "Polling every 15 seconds" %>
+    <%= lc_heading "Infinite scroll", level: 3, size: :subheading, id: "infinite-scroll", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>LcInfiniteScroll</code> adds each page's items to the list as its link is revealed. The answer is the same list with the same <code>id</code>, a page on, and <code>next</code> is <code>null</code> on the last page. A 204 ends the list too. The status region says how many items arrived, and the list dispatches <code>lc-infinite-scroll:load</code>. <code>start="manual"</code> waits for a press.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::INFINITE, language: :tsx, id: "htmx-infinite", label: "A list that answers each page" %>
+    <%= lc_heading "Modal frame", level: 3, size: :subheading, id: "modal-frame", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A link with <code>hx-target="#modal"</code> swaps a dialog into <code>LcModalFrame</code>, and the dialog opens as it arrives. When it closes it plays its exit and the frame empties, so the same link loads it again. The Turbo host also starts the request on press, which htmx has no counterpart for.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::MODAL, language: :tsx, id: "htmx-modal", label: "A dialog that loads on demand" %>
+    <%= lc_heading "Other triggers", level: 3, size: :subheading, id: "triggers", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A search that waits for the typing to stop needs no kit code: <code>delay:</code> debounces it.<% end %>
     <%= render "showcase/source_code", source: DocsHtmx::DELAY, language: :tsx, id: "htmx-delay", label: "Waiting for the typing to stop" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>every</code> replaces <code>poll.js</code> for the common case, <code>revealed</code> replaces a lazy frame that loads on scroll, and <code>delay:</code> debounces a search. They don't do what <code>poll.js</code> adds, so build it in if you need it:<% end %>
-    <ul class="list-disc ps-inset text-small text-muted-foreground">
-      <li>Waiting while the tab is hidden, the browser is offline, a modal dialog is open or a person is typing in the frame.</li>
-      <li>Backing off after a failure, with a random wait up to 16 times the interval, and honouring <code>Retry-After</code>.</li>
-      <li>Ending a request that runs past 40 seconds, and leaving the page for a sign-in when the answer redirects there.</li>
-      <li>Stopping when an answer leaves out the polling marker.</li>
-      <li>A lazy frame's two jittered retries after a failure with no answer or a 5xx, its message with a button to try again, its retry when the browser comes back online, and an infinite list that keeps its loaded pages through a refresh and Back.</li>
-    </ul>
   <% end %>
   <%= lc_section title: "Checking your views", id: "check", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>bunx lc-check</code> reads the <code>.tsx</code> files of an app and holds them to the rules <code>assert_lc_views</code> holds ERB to: a kit class written by hand, a look class in <code>class</code>, <code>data-controller="lc-*"</code> written by hand, an image without alt, a control without a label and an icon-only <code>&lt;LcIconButton&gt;</code> without <code>label</code>. It prints one line per finding and exits 1 when one fails. A rule an app breaks on purpose goes in <code>lc-check.config.ts</code>, with the reason.<% end %>

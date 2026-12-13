@@ -1,0 +1,29 @@
+<turbo-frame aria-busy="true" class="lc-lazy-frame lc-lazy-frame--padding-md" data-slot="lazy-frame" id="activity" loading="lazy" src="/activity">
+  <div data-slot="lazy-frame-placeholder">
+    <span aria-hidden="true" class="lc-skeleton" data-slot="skeleton">
+    </span>
+    <span aria-hidden="true" class="lc-skeleton" data-slot="skeleton">
+    </span>
+    <span aria-hidden="true" class="lc-skeleton" data-slot="skeleton">
+    </span>
+    <span class="lc-sr-only">
+      Loading…
+    </span>
+  </div>
+  <p data-slot="lazy-frame-fallback">
+    <a class="lc-link" data-slot="link" href="/activity">
+      Open This Section
+    </a>
+  </p>
+  <div data-slot="lazy-frame-error">
+    <p data-message="This couldn't load." data-slot="lazy-frame-message" role="alert">
+    </p>
+    <button class="lc-button lc-button--outline lc-button--sm" data-lc-lazy-frame-retry="true" data-slot="button" type="button">
+      <svg aria-hidden="true" class="lc-icon" data-icon="inline-start" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+      Try Again
+    </button>
+  </div>
+</turbo-frame>

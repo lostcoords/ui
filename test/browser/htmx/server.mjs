@@ -19,6 +19,8 @@ const html = (response, status, body, headers = {}) => {
   response.end(body)
 }
 const later = (ms, then) => setTimeout(then, ms)
+const frame = async (response, name) => html(response, 200, await readFile(join(directory, "fx/frames", `${name}.html`), "utf8"))
+const page = (request) => new URL(request.url, "http://localhost").searchParams.get("page")
 
 // The emoji picker's catalog, as the engine serves it: sections of options (a handful here).
 const catalog = `<section role="group" aria-label="Smileys" data-slot="emoji-picker-section" data-section="smileys_emotion">
@@ -35,6 +37,13 @@ const record = (request) => {
   const calls = (seen[pathname] ??= [])
   calls.push(request.headers["idempotency-key"] ?? null)
   return calls.length
+}
+
+// What the frames' endpoints saw, by path.
+const asked = {}
+const ask = (request) => {
+  const { pathname } = new URL(request.url, "http://localhost")
+  return (asked[pathname] ??= []).push(true)
 }
 
 const answers = {
@@ -78,6 +87,27 @@ const answers = {
     record(request)
     later(3000, () => html(response, 200, "Late"))
   },
+  // Frames (frames.tsx writes what they answer with): a lazy frame's content, a list's next page. Their
+  // requests are counted apart from the forms', which another file resets while these run.
+  "/fx/frame/reset": (_, response) => {
+    for (const path of Object.keys(asked)) delete asked[path]
+    html(response, 200, "reset")
+  },
+  "/fx/frame/seen": (_, response) => {
+    response.writeHead(200, { "Content-Type": "application/json" })
+    response.end(JSON.stringify(Object.fromEntries(Object.entries(asked).map(([path, calls]) => [path, calls.length]))))
+  },
+  "/fx/frame/activity": (request, response) => (ask(request), frame(response, "activity")),
+  // Fails three times (a lazy frame tries twice by itself), then answers.
+  "/fx/frame/heals": (request, response) =>
+    ask(request) <= 3 ? html(response, 500, "<p>Broke</p>") : frame(response, "heals"),
+  "/fx/frame/missing": (request, response) => (ask(request), html(response, 404, "<p>Not here</p>")),
+  "/fx/frame/count": (request, response) => html(response, 200, `<p id="count">Poll ${ask(request)}</p>`),
+  "/fx/frame/places": (request, response) => (ask(request), frame(response, `places-${page(request)}`)),
+  "/fx/frame/manual": (request, response) => (ask(request), frame(response, `manual-${page(request)}`)),
+  "/fx/frame/down-list": (request, response) => (ask(request), html(response, 500, "<p>Broke</p>")),
+  "/fx/frame/short": (request, response) => (ask(request), html(response, 204, "")),
+  "/fx/frame/dialog": (request, response) => (ask(request), frame(response, "dialog")),
   "/fx/session": (_, response) => html(response, 401, "", {}),
   "/fx/too-large": (_, response) => html(response, 413, ""),
   "/emoji/catalog.json": (_, response) => html(response, 200, catalog),

@@ -12,10 +12,29 @@ Rails:
 lc_infinite_scroll(id, next:, as: :ul, more_label: "Load More", items_attributes: {}, start: :auto, page_param: "page", **attributes, &block)
 ```
 
+TypeScript:
+
+`LcInfiniteScroll`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+<LcInfiniteScroll
+  id
+  next
+  as="ul"
+  moreLabel="Load More"
+  itemsAttributes={{}}
+  start="auto"
+  pageParam="page"
+  {...attributes}
+>
+  {children}
+</LcInfiniteScroll>
+```
+
 - `as:` (:ul, :ol, :div) The list element
 - `items_attributes:` HTML attributes for the list element
 - `more_label:` The link to the next page, shown while it loads and without JavaScript
-- `next:` The next page: its URL, nil on the last page, or a Pagy object (anything with page and next, and page_url if it has one)
+- `next:` The next page: its URL, nil on the last page, or a Pagy object on Rails (anything with page and next, and page_url if it has one)
 - `page_param:` The query parameter next: sets to the page number when it builds the URL from a Pagy object without page_url
 - `start:` (:auto, :manual) When the first page after this one loads: :auto as the link comes into view, :manual when the link is pressed (every page after it then loads by itself)
 

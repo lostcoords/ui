@@ -186,6 +186,10 @@ const swapPage = readFileSync(join(root, "test/browser/htmx/swaps.html"), "utf8"
 const tabs = cases.tabs["tabs.default"]
 write("swaps.html", page({ title: "swaps", body: swapPage.replace("<!-- tabs -->", tabs) }))
 write("forms.html", page({ title: "forms", body: readFileSync(join(root, "test/browser/htmx/forms.html"), "utf8") }))
+// The frames page and what the server answers it with, written by the kit's own components (frames.tsx).
+const framed = spawnSync("bun", [join(root, "test/browser/htmx/frames.tsx"), output], { cwd: root, stdio: "inherit" })
+if (framed.status !== 0) throw new Error("frames.tsx failed")
+write("frames.html", page({ title: "frames", body: readFileSync(join(output, "frames-body.html"), "utf8") }))
 // A page that asks for view transitions, with a named element a boosted visit moves to the next
 // page's, and a link whose swap is what the spec watches.
 const named = (name) => `<div id="card" data-lc-transition-name="${name}" data-lc-transition-pressed-only="" style="inline-size: 8rem; block-size: 4rem">Card</div>`

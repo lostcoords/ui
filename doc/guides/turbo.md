@@ -110,6 +110,8 @@ Your own state is in the copy as it was. Mark what shouldn't come back with `dat
 
 `lc_lazy_frame` loads `src:` once it reaches the screen. Until then it shows skeleton lines and is `aria-busy`. If the request fails, it shows a message and a Try again button in place of Turbo's "Content missing". Without JavaScript it shows a link to `src:`.
 
+On htmx, `LcLazyFrame`, `LcInfiniteScroll` and `LcModalFrame` do the same with htmx's own attributes. See [Frames on htmx](https://ui.lostcoords.com/htmx#frames).
+
 ```erb
 <%# The frame loads activity_path once it reaches the screen. %>
 <%= lc_lazy_frame "activity", src: activity_path %>

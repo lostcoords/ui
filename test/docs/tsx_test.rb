@@ -26,7 +26,8 @@ class TsxTest < ActionDispatch::IntegrationTest
 
   test "an example with Rails-only Ruby has no TSX, and says what" do
     assert_match(/no_such_path/, tsx(%(<%= lc_button_link_to "Go", no_such_path %>)).blocked)
-    assert_match(/lc_lazy_frame/, tsx(%(<%= lc_lazy_frame src: "/x" %>)).blocked)
+    assert_match(/Turbo only/, DocsTsx.turbo_only(%(<%= turbo_frame_tag "x" %>)))
+    assert_includes tsx(%(<%= lc_lazy_frame "x", src: "/x", poll: "15s" %>)).source, '<LcLazyFrame id="x" src="/x" poll="15s" />'
     assert_match(/Ruby that is not a helper call/, tsx(%(<% count = 1 %>)).blocked)
   end
 

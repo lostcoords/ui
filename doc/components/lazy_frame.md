@@ -12,6 +12,25 @@ Rails:
 lc_lazy_frame(id, src:, skeleton: 3, poll: nil, link_label: "Open This Section", padding: :none, error_attributes: {}, **attributes, &block)
 ```
 
+TypeScript:
+
+`LcLazyFrame`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+<LcLazyFrame
+  id
+  src
+  skeleton={3}
+  poll?
+  linkLabel="Open This Section"
+  padding="none"
+  errorAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcLazyFrame>
+```
+
 - `error_attributes:` HTML attributes for the row a failed load shows, its message and retry, such as data:
 - `link_label:` The link to src: that stands in for the frame without JavaScript
 - `padding:` (:none, :sm, :md) Pads what the frame shows of its own until its content arrives (the placeholder, the message and retry a failed load shows, the link without JavaScript), not the content: sm or md, as a card pads, where the frame sits flush in a tile
@@ -53,5 +72,16 @@ Rails:
     <%= lc_skeleton %>
     <%= lc_skeleton class: "w-3/5" %>
   <% end %>
+</div>
+```
+
+TypeScript:
+
+```tsx
+<div class="w-full max-w-sm rounded-2xl bg-tile">
+  <LcLazyFrame id="team-activity" src="/examples/team-activity" padding="sm">
+    <LcSkeleton />
+    <LcSkeleton class="w-3/5" />
+  </LcLazyFrame>
 </div>
 ```

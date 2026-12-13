@@ -144,7 +144,15 @@ Rails:
 lc_modal_frame(id: "modal", **attributes, &block)
 ```
 
-- `id:` The frame's id, which links name in data-turbo-frame
+TypeScript:
+
+`LcModalFrame`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+<LcModalFrame id="modal" {...attributes}>{children}</LcModalFrame>
+```
+
+- `id:` The frame's id, which links name in data-turbo-frame, or in hx-target under htmx
 
 ## Keyboard and ARIA
 
@@ -169,7 +177,7 @@ Pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 ## Keyboard and ARIA
 
 - `role=dialog`: What it holds: an lc_dialog with open:, named by its title. The frame adds no role of its own
-- `aria-busy`: true on the frame, set by Turbo, while a link's page loads into it
+- `aria-busy`: true on the frame, set by the host, while a link's page loads into it
 
 ## Examples
 

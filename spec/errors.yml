@@ -2024,3 +2024,61 @@
     content: <button aria-haspopup="dialog" aria-controls="x" data-lc-dialog-open="x">X</button>
   error: 'dialog.trigger can''t be used with trigger: false'
   tsx: a Trigger can't be used with trigger={false}
+- helper: lc_lazy_frame
+  args:
+  - status
+  props:
+    src: "/status"
+    poll: often
+  error: 'Invalid poll: "often". Expected a duration such as "15s", "500ms" or "2m"'
+  tsx: 'Invalid poll: "often". Expected a duration such as "15s", "500ms" or "2m"'
+- helper: lc_lazy_frame
+  args:
+  - activity
+  props:
+    src: "/activity"
+    skeleton: -1
+  error: 'skeleton: must be 0 or more lines'
+  tsx: 'skeleton: must be 0 or more lines'
+- helper: lc_lazy_frame
+  args:
+  - activity
+  props:
+    src: "/activity"
+    padding: lg
+  error: 'Invalid padding: "lg" for lc_lazy_frame. Expected one of: :none, :sm, :md'
+  tsx: 'Invalid padding: "lg" for LcLazyFrame. Expected one of: "none", "sm", "md"'
+- helper: lc_lazy_frame
+  args:
+  - ''
+  props:
+    src: "/activity"
+  error: id must not be blank
+  tsx: id must not be blank
+- helper: lc_infinite_scroll
+  args:
+  - ''
+  props:
+    next: "/places?page=2"
+  error: id must not be blank
+  tsx: id must not be blank
+- helper: lc_infinite_scroll
+  args:
+  - places
+  props:
+    next: "/places?page=2"
+    as: section
+  error: 'Invalid as: "section" for lc_infinite_scroll. Expected one of: :ul, :ol, :div'
+  tsx: 'Invalid as: "section" for LcInfiniteScroll. Expected one of: "ul", "ol", "div"'
+- helper: lc_infinite_scroll
+  args:
+  - places
+  props:
+    next: 2
+  error: 'next: takes a URL, nil or a Pagy object'
+  tsx: 'next: takes a URL or null'
+- helper: lc_modal_frame
+  props:
+    id: ''
+  error: id must not be blank
+  tsx: id must not be blank

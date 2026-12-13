@@ -10,7 +10,8 @@
 // - Failures: the request toast of lc_toast_region(requests: true), for an answer of 400 or over or
 //   for none (the network, a timeout). htmx swaps a 4xx or 5xx answer into the page unless
 //   config.noSwap or hx-status says otherwise, so the toast shows only when nothing was swapped: a
-//   form that answers 422 with its errors is not toasted too. The toast has Retry, which sends the
+//   form that answers 422 with its errors is not toasted too. A 5xx is never swapped while the
+//   layout has the region (an element's hx-status, or the server's HX-Reswap, can say otherwise). The toast has Retry, which sends the
 //   request again through htmx.ajax, and a request whose element has left the page has none. The kinds
 //   are the Turbo host's: "server", "network", "timeout", "session" (a 401, a 403, or Lc-Failure:
 //   session), "too_large", "throttled" and "unavailable" (with Retry-After).
@@ -119,7 +120,19 @@ function watch(ctx, element) {
 
 const failures = new WeakMap()
 
-on("htmx:response:error", ({ detail: { ctx } }) => failures.set(ctx, answered(ctx.response)))
+on("htmx:response:error", ({ detail: { ctx } }) => {
+  failures.set(ctx, answered(ctx.response))
+  keepScreen(ctx)
+})
+
+// A 5xx is the server failing, not a page the app chose to show: when the layout has the region to
+// say so, the screen stays as it was, as Turbo's does. htmx would swap the error page in. An
+// answer of 400 to 499 is the app's (a 422 form) and is swapped. The server's own HX-Reswap, and
+// the element's hx-status, decide otherwise (htmx reads hx-status after this).
+function keepScreen({ response, hx }) {
+  if (response.status < 500 || !reportsRequests() || hx?.reswap) return
+  hx.reswap = "none"
+}
 on("htmx:error", ({ detail: { ctx, error } }) => {
   const kind = ctx && refused(error, ctx)
   if (kind) failures.set(ctx, { kind })

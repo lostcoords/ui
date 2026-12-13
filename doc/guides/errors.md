@@ -181,11 +181,9 @@ TypeScript:
 
 No TypeScript example for this yet.
 
-Rails:
-
 ## Streams
 
-Rails only
+Rails:
 
 - **A disconnect is flagged after 3 s**: Action Cable reconnects by itself ([ConnectionMonitor](https://github.com/rails/rails/blob/main/actioncable/app/javascript/action_cable/connection_monitor.js)), but nothing replays what was broadcast while it was down. While a stream source that was connected has been down for 3 s, `<html>` carries `data-lc-stream-disconnected`. The kit shows nothing by default: the offline toast covers the common case.
 - **One refresh when every source is back**: The kit calls `Turbo.session.refresh()` once. A page with `turbo_refreshes_with method: :morph` keeps its scroll and focus ([Turbo](https://turbo.hotwired.dev/handbook/page_refreshes)). A page with an open dialog or a focused field waits for it to end.
@@ -198,13 +196,17 @@ Rails only
 
 TypeScript:
 
-Streams is Rails only.
+htmx's SSE extension reconnects by itself, but nothing replays what was sent while it was down. Fetch the list again on each connection to catch up. The kit sets no `data-lc-stream-disconnected` flag here: it reads Action Cable's stream source, which htmx doesn't have.
 
-Rails:
+```tsx
+// hx-sse reconnects by itself. Each connection fetches the list again, which catches up on what was missed.
+<div id="stream" hx-sse:connect="/feed/stream"></div>
+<ul id="feed" hx-get="/feed" hx-trigger="htmx:sse:after:connection from:#stream" hx-swap="outerMorph"></ul>
+```
 
 ## Error pages
 
-Rails only
+Rails:
 
 - **public/*.html, in the app's look, when the page is static**: Copy the stylesheet and the brand into `public/404.html`, `422.html` and `500.html`. They load with no database and no session, which is what a 500 needs. They hold no toast region, so the kit treats an answer that is one of them as not the app's and keeps the form.
 - **exceptions_app with a controller, to use the layout**: Route the exceptions to a controller that renders in the layout ([Rails guides](https://guides.rubyonrails.org/configuring.html#config-exceptions-app)). The page then holds the toast region, so a form that gets it is answered by the app and Turbo shows it. Right for a 404 that links around the app; keep the 500 static.
@@ -228,7 +230,18 @@ end
 
 TypeScript:
 
-Error pages is Rails only.
+- **public/*.html, in the app's look, when the page is static**: Copy the stylesheet and the brand into `404.html` and `500.html`. They load with no database and no session, which is what a 500 needs. They hold no toast region, so the kit treats an answer that is one of them as not the app's and keeps the form.
+- **An error page in the layout**: Render it in the layout, with `<LcToastRegion requests />`. Right for a 404 that links around the app; keep the 500 static.
+- **A 5xx to a request**: When the layout holds the toast region, htmx doesn't swap a 5xx answer. The person sees the failure toast with Retry, and the form keeps its values, with no `hx-status:5xx` on it. A 4xx is swapped, so a 422 shows its errors.
+- **RFC 9457 for an API, not for a page**: An endpoint that answers JSON takes problem details. The kit's requests are HTML.
+
+```tsx
+// app/errors.tsx: the page is rendered in the layout, which holds <LcToastRegion requests />
+export function notFound() {
+  const page = <Layout><ErrorPage status={404} /></Layout>
+  return new Response(String(page), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } })
+}
+```
 
 ## Telemetry
 

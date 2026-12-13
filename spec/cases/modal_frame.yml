@@ -1,0 +1,14 @@
+# modal_frame: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: modal_frame
+cases:
+- name: default
+- name: its-own-id
+  props:
+    id: settings
+- name: a-block-fills-it
+  content: "<p>Open</p>"
+- name: attributes-reach-the-frame
+  props:
+    class: contents
+    data:
+      testid: modal

@@ -109,11 +109,9 @@ One set, published as `--lc-*` variables, which an app overrides on `:root` or o
 |  |
 |  |
 
-Rails:
-
 ## Check it
 
-Rails only
+Rails:
 
 `assert_lc_motion` builds your stylesheet as `assert_lc_stylesheet` does and fails with one line per finding: the rule, what it costs and the fix, and the key to allow it. An allowed entry needs its reason, and an entry that no finding needs any more is a finding itself. The kit's own layers are left out. `bin/rails lostcoords_ui:check_motion` runs the same check. A finding's kind is one of `long_duration`, `literal_duration`, `hover_fade_in`, `linear`, `ease_in`, `reduced_motion`, `forced_duration` and `guessed_cap`; the key is the kind, a colon and the selector as the built stylesheet writes it (`"linear:.progress-bar"`), as `assert_lc_views` keys a finding by its rule. `assert_lc_views` adds `morph_without_id`: a row marked `data-motion` with no `id`, which a morph can't tell from the next row.
 
@@ -135,7 +133,15 @@ config.lostcoords_ui.allow = {
 
 TypeScript:
 
-Check it is Rails only.
+`bunx lc-check` runs the same check on the stylesheet you name in `lc-check.config.ts`. A finding has the same kind and the same `allow` key, `motion:kind:selector`, and an allowed entry needs its reason.
+
+```tsx
+// lc-check.config.ts
+export default {
+  stylesheet: "public/assets/app.css",
+  allow: { "motion:linear:.progress-bar": "it fills at a constant rate" },
+}
+```
 
 ## Sources
 

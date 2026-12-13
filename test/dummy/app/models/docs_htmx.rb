@@ -88,13 +88,31 @@ module DocsHtmx
   PRESERVE = <<~TSX.strip.freeze
     <LcCollapsible id="filters" hx-preserve title="Filters">…</LcCollapsible>
   TSX
-  EVERY = <<~TSX.strip.freeze
-    <div id="build" hx-get="/build" hx-trigger="every 15s" hx-swap="outerHTML">…</div>
+  LAZY = <<~TSX.strip.freeze
+    <LcLazyFrame id="activity" src="/activity" />
+
+    // Your route for /activity answers with what goes inside the frame:
+    <ActivityList />
   TSX
-  REVEALED = <<~TSX.strip.freeze
-    <div hx-get="/feed?page=2" hx-trigger="revealed" hx-swap="outerHTML">
-      <LcSkeleton />
-    </div>
+  POLL = <<~TSX.strip.freeze
+    <LcLazyFrame id="build" src="/build" poll="15s" />
+  TSX
+  INFINITE = <<~TSX.strip.freeze
+    // One view answers every page: the same list, a page on.
+    const Places = ({ page }: { page: number }) => (
+      <LcInfiniteScroll id="places" next={page < last ? `/places?page=${page + 1}` : null}>
+        {placesOn(page).map((place) => <li id={`place-${place.id}`}>{place.name}</li>)}
+      </LcInfiniteScroll>
+    )
+  TSX
+  MODAL = <<~TSX.strip.freeze
+    // In the layout, once
+    <LcModalFrame />
+
+    <a href="/settings" hx-get="/settings" hx-target="#modal">Settings</a>
+
+    // The route at /settings answers with the dialog, open
+    <LcDialog id="settings" title="Settings" trigger={false} open>…</LcDialog>
   TSX
   DELAY = <<~TSX.strip.freeze
     <LcInput name="q" type="search" hx-get="/search" hx-trigger="input changed delay:300ms" hx-target="#results" />

@@ -1,7 +1,5 @@
 # lazy_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: lazy_frame
-renderers:
-- rails
 classes:
 - lc-lazy-frame
 - lc-lazy-frame--padding-md
@@ -19,9 +17,21 @@ attributes:
 elements:
 - tags:
   - turbo-frame
+  - div
+hosts:
+  tags:
+    turbo-frame: div
+  turbo:
+  - src
+  - loading
+  htmx:
+  - hx-get
+  - hx-trigger
+  - hx-swap
 arguments:
 - name: id
-  doc: 'The frame''s id; the page at src: answers with a turbo-frame of the same id'
+  doc: 'The frame''s id; under Turbo the page at src: answers with a turbo-frame of
+    the same id, under htmx with the frame''s content'
   type: string
   required: true
 - name: block
