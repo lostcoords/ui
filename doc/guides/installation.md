@@ -1,8 +1,24 @@
 # Installation
 
-Set up the gem once. Then call any component directly from ERB.
+Set the kit up once, for Rails with Turbo or for TypeScript with htmx. Both write the same HTML and use the same stylesheet.
 
-## Before you start
+## Choose a path
+
+### Rails with Turbo
+
+The `lostcoords-ui` gem. You call `lc_*` helpers from ERB, and Turbo drives the page.
+
+Start with Rails
+
+### TypeScript with htmx
+
+The `@lostcoords/ui-tsf` package. You write `<LcButton>` as JSX on tsf, and htmx drives the page.
+
+Start with TypeScript
+
+Every example in these docs has an ERB tab and a TSX tab, and the tab you pick stays picked on every page.
+
+## Rails with Turbo
 
 Use Ruby 4.0 and Rails 8.1 or later with Propshaft, importmap, Stimulus and `tailwindcss-rails` 4.4 or later. Tailwind CSS v4 is required: it compiles the component styles and the utilities in your views. A Rails app created with Tailwind includes this setup.
 
@@ -103,5 +119,75 @@ To own a component outright, eject it. `bin/rails g lostcoords_ui:eject lc_badge
 ```shell
 bin/rails g lostcoords_ui:eject lc_badge
 ```
+
+## TypeScript with htmx
+
+You need [tsf](https://github.com/lostcoords/tsf) for the views, Tailwind CSS v4, and a bundler that splits code into chunks (`bun build --splitting` or esbuild's). htmx must be 4.0.2 or later. The kit is built for Safari 17.5, Chrome 122, Firefox 130 and later, as on Rails.
+
+## 1. Install the packages
+
+```shell
+bun add @lostcoords/ui @lostcoords/ui-tsf htmx.org
+```
+
+`@lostcoords/ui` is the stylesheet, the behaviour and the icons. `@lostcoords/ui-tsf` is the components. Both have one version, and it is the gem's.
+
+## 2. Add the stylesheet
+
+```css
+@import "tailwindcss";
+@import "@lostcoords/ui/css";
+```
+
+That includes the default light and dark theme. Colours and fonts change as in the [theming guide](https://ui.lostcoords.com/theming).
+
+## 3. Load the htmx host
+
+The browser script imports htmx first and the kit's host second. The host starts Stimulus, and loads each controller and behaviour the first time its markup is on the page.
+
+```javascript
+// app/client.ts
+import "htmx.org"
+import "@lostcoords/ui/hosts/htmx"
+```
+
+Build it with code splitting. Without it, one bundle holds the whole kit.
+
+```shell
+bun build app/client.ts --splitting --outdir public/assets
+```
+
+The [htmx guide](https://ui.lostcoords.com/htmx) covers what the host does for each request.
+
+## 4. Render once in the layout
+
+```tsx
+// app/layout.tsx
+import { LcToastRegion } from "@lostcoords/ui-tsf"
+
+<body hx-boost="true">
+  {children}
+  <LcToastRegion id="lc-toasts" requests />
+  <script type="module" src="/assets/client.js"></script>
+</body>
+```
+
+The region shows toasts, and with `requests` the failure toast for a request that got no answer. A request that answers 400 or more with nothing swapped shows it too.
+
+## 5. Use a component
+
+```tsx
+<LcButton icon="plus" hx-post="/projects">Create project</LcButton>
+```
+
+Options are camelCase props, the content is the children, and the element's own attributes, `hx-*` included, go on it. A prop the component doesn't have throws, and says which one you meant. Browse the [button examples](https://ui.lostcoords.com/components/button) and switch them to TSX.
+
+## 6. Check your views
+
+```shell
+bunx lc-check
+```
+
+`lc-check` reads your `.tsx` files for the kit's [rules](https://ui.lostcoords.com/testing), as `assert_lc_views` reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. `checkViews({ root })` does the same from a test.
 
 Online: https://ui.lostcoords.com/installation

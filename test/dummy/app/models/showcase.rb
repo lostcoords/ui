@@ -13,6 +13,13 @@ module Showcase
 
 
     def source = File.read(File.expand_path("../views/showcase/specimens/_#{specimen}.html.erb", __dir__)).strip
+
+    # The same example as TSX for @lostcoords/ui-tsf (DocsTsx::Result), or why it has none.
+    def tsx(id: "my-component")
+      result = DocsTsx.from(source.gsub("EXAMPLE_ID", id))
+      gap = DocsTsx::DIVERGENT[specimen.to_s]
+      gap && result.available? ? DocsTsx::Result.new(nil, gap) : result
+    end
     def note
       case specimen
       when :button_custom_icon
@@ -55,7 +62,7 @@ module Showcase
         Example.new(:typography_tones, "Tones, breakpoint sizes and anchor targets", :panel),
         Example.new(:reading_large, "Large reading", :bare)
       ], %i[lc_stack lc_inline lc_container lc_split lc_columns lc_section lc_section_header lc_heading lc_text lc_prose]),
-      Section.new(:button, "Button", "Actions, links and native Rails forms.", [
+      Section.new(:button, "Button", "Actions, links and forms.", [
         Example.new(:button, "Default", :panel),
         Example.new(:button_options, "Variants", :panel),
         Example.new(:button_tones, "Destructive tone", :panel),

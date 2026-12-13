@@ -10,6 +10,23 @@ Online: https://ui.lostcoords.com/components/avatar
 lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: false, as: :span, image_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcAvatar`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcAvatar({
+  name,
+  initials = undefined,
+  src = undefined,
+  color = undefined,
+  size = "md",
+  ring = false,
+  as = "span",
+  imageAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `as:` (:span, :button) button makes the avatar the control, such as a picker's trigger; it needs a name
 - `color:` A fixed CSS colour for the fill, with white initials; a light one, or a theme colour that turns light in dark mode, needs its own --lc-avatar-color
 - `image_attributes:` Attributes for the photo, such as loading: "lazy"
@@ -24,6 +41,19 @@ lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: fals
 lc_avatar_stack(size: :md, overlap: :md, label: nil, row_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcAvatarStack`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcAvatarStack({
+  size = "md",
+  overlap = "md",
+  label = undefined,
+  rowAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `label:` Names the group ("Alex, Sam and Jamie")
 - `overlap:` (:md, :sm) sm tucks each avatar further under the one before and drops the row's padding, for a stack in a line of text
 - `row_attributes:` Attributes for the inner row that overlaps the avatars, such as a controller target
@@ -33,6 +63,12 @@ lc_avatar_stack(size: :md, overlap: :md, label: nil, row_attributes: {}, **attri
 
 ```ruby
 lc_avatar_badge(icon, label: nil, as: :span, size: nil, **attributes)
+```
+
+TSX: `LcAvatarBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcAvatarBadge({ icon, label = undefined, as = "span", size = undefined, ...attributes })
 ```
 
 - `as:` (:span, :button, :label) span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus
@@ -50,4 +86,17 @@ Initials and images:
 <%= lc_avatar "Morgan Kim", color: "#2f6fd6" %>
 <%= lc_avatar "Jamie Rivera", initials: "🦊" %>
 <%= lc_avatar "Robin Park", color: "#2f6fd6", src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==" %>
+```
+
+```tsx
+<LcAvatar name="Alex Lee" />
+<LcAvatar name="Sam Kim" size="lg" ring />
+<LcAvatar name="山田 太郎" />
+<LcAvatar name="Morgan Kim" color="#2f6fd6" />
+<LcAvatar name="Jamie Rivera" initials="🦊" />
+<LcAvatar
+  name="Robin Park"
+  color="#2f6fd6"
+  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg=="
+/>
 ```

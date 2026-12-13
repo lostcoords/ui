@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/view_transition
 lc_view_transition_meta_tag(crossfade: false, **attributes)
 ```
 
+TSX: `LcViewTransitionMetaTag`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcViewTransitionMetaTag({ crossfade = false, ...attributes })
+```
+
 - `crossfade:` Runs a transition on every visit, a crossfade of the whole page where nothing is named; by default a visit from a page with nothing named on screen swaps it plainly
 
 ## Examples
@@ -26,6 +32,21 @@ Across Turbo visits:
     <%= lc_link "Open the theme switcher", "/components/theme" %>
   <% end %>
 <% end %>
+```
+
+```tsx
+<LcViewTransitionMetaTag />
+<LcCard class="max-w-xs">
+  <LcStack gap="related">
+    <LcHeading level={3} size="subheading" data-lc-transition-name="theme-switcher">
+      Theme switcher
+    </LcHeading>
+    <LcText size="small" tone="muted">
+      This heading moves into the switcher of the same name on the next page.
+    </LcText>
+    <LcLink url="/components/theme">Open the theme switcher</LcLink>
+  </LcStack>
+</LcCard>
 ```
 
 Only the one pressed:
@@ -46,4 +67,15 @@ A permanent element kept live:
 <%= lc_card id: "my-view_transition-map", class: "max-w-xs", data: { turbo_permanent: "", lc_transition_live: "" } do %>
   <%= lc_text "A map that stays live under every visit.", size: :small, tone: :muted %>
 <% end %>
+```
+
+```tsx
+<LcCard
+  id="my-view_transition-map"
+  class="max-w-xs"
+  data-turbo-permanent=""
+  data-lc-transition-live=""
+>
+  <LcText size="small" tone="muted">A map that stays live under every visit.</LcText>
+</LcCard>
 ```

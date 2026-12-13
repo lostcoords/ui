@@ -1,12 +1,16 @@
 # lostcoords-ui
 
-A UI kit for Rails views. Each `lc_*` helper renders a complete component: semantic HTML, the ARIA
-states a screen reader needs and the Stimulus wiring. One Tailwind v4 stylesheet styles them all.
-The Rails engine plugs into Propshaft, importmap and `tailwindcss-rails`. The gem also ships the
-checks that hold an app to the kit: its published names, its rules for views and stylesheets, and
-budgets for a page's work.
+One component kit for Rails with Turbo and for TypeScript with htmx. On Rails, each `lc_*` helper
+renders a complete component: semantic HTML, the ARIA states a screen reader needs and the Stimulus
+wiring. In TypeScript, `@lostcoords/ui-tsf` writes the same components as JSX for
+[tsf](https://github.com/lostcoords/tsf), and the HTML is the same. One Tailwind v4 stylesheet
+styles both. The Rails engine plugs into Propshaft, importmap and `tailwindcss-rails`, and the
+TypeScript host is one browser script built with code splitting. The gem also ships the checks that
+hold an app to the kit: its published names, its rules for views and stylesheets, and budgets for a
+page's work.
 
 ```erb
+<%# Rails with Turbo: ERB %>
 <%= lc_card do %>
   <%= lc_form_with model: @project do |form| %>
     <%= form.field :name, hint: "Shown to everyone in the group" %>
@@ -16,9 +20,16 @@ budgets for a page's work.
 <%= lc_button_link_to "Projects", projects_path, variant: :secondary %>
 ```
 
-It needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. Every component, with live examples and
-its options, is at [ui.lostcoords.com](https://ui.lostcoords.com). `CHANGELOG.md` lists each
-release and how to upgrade to it.
+```tsx
+// TypeScript with htmx: tsf
+<LcButtonLinkTo url="/projects" variant="secondary">Projects</LcButtonLinkTo>
+<LcIconButton label="Undo" icon="arrow-uturn-left" hx-post="/deck/undo" />
+```
+
+On Rails it needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. In TypeScript it needs tsf,
+Tailwind v4, htmx 4.0.2 or later and a bundler that splits code. Every component, with live
+examples in both spellings and its options, is at [ui.lostcoords.com](https://ui.lostcoords.com).
+`CHANGELOG.md` lists each release and how to upgrade to it.
 
 It is built for Safari 17.5, Chrome 122, Firefox 130 and later, which `Lostcoords::Ui::BROWSERS`
 holds. Hand it to Rails in `ApplicationController` with
@@ -29,6 +40,10 @@ version against Safari's floor. The [Browser support guide](https://ui.lostcoord
 feature the kit uses and what a person sees without it.
 
 ## Install
+
+Pick the path for your host. Both use the same stylesheet and write the same HTML.
+
+### Rails with Turbo
 
 ```ruby
 # Gemfile
@@ -58,9 +73,40 @@ Render these once in the layout, before `</body>`:
 <%= lc_confirm_dialog %>
 ```
 
-The [Installation guide](https://ui.lostcoords.com/installation) covers importing only the
+The [Installation guide](https://ui.lostcoords.com/installation#rails) covers importing only the
 components you render, and translations. [Fast pages](https://ui.lostcoords.com/fast-pages) covers
 loading a page's modules in one round trip.
+
+### TypeScript with htmx
+
+```sh
+bun add @lostcoords/ui @lostcoords/ui-tsf htmx.org
+```
+
+```css
+/* app.css */
+@import "tailwindcss";
+@import "@lostcoords/ui/css";
+```
+
+```ts
+// app/client.ts, built with code splitting: bun build app/client.ts --splitting --outdir public/assets
+import "htmx.org"
+import "@lostcoords/ui/hosts/htmx"
+```
+
+Render the toast region once in the layout, then use the components:
+
+```tsx
+import { LcButton, LcToastRegion } from "@lostcoords/ui-tsf"
+
+<LcToastRegion id="lc-toasts" requests />
+<LcButton icon="plus" hx-post="/projects">Create project</LcButton>
+```
+
+`bunx lc-check` holds your `.tsx` files to the same rules as ERB. The
+[Installation guide](https://ui.lostcoords.com/installation#typescript) has each step, and the
+[htmx guide](https://ui.lostcoords.com/htmx) covers toasts, pending buttons, failures and confirms.
 
 ## The rules
 

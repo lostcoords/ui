@@ -22,6 +22,30 @@ module DocsInstallation
     <%= lc_hotkeys_dialog %>  <%# on pages with keyboard shortcuts %>
   ERB
   FIRST_COMPONENT = '<%= lc_button "Create project", icon: "plus" %>'.freeze
+  # The TypeScript path: tsf components, rendered on a server, with htmx in the browser.
+  TS_INSTALL = "bun add @lostcoords/ui @lostcoords/ui-tsf htmx.org".freeze
+  TS_STYLESHEET = <<~CSS.strip.freeze
+    @import "tailwindcss";
+    @import "@lostcoords/ui/css";
+  CSS
+  TS_ENTRY = <<~TS.strip.freeze
+    // app/client.ts
+    import "htmx.org"
+    import "@lostcoords/ui/hosts/htmx"
+  TS
+  TS_BUILD = "bun build app/client.ts --splitting --outdir public/assets".freeze
+  TS_LAYOUT = <<~TSX.strip.freeze
+    // app/layout.tsx
+    import { LcToastRegion } from "@lostcoords/ui-tsf"
+
+    <body hx-boost="true">
+      {children}
+      <LcToastRegion id="lc-toasts" requests />
+      <script type="module" src="/assets/client.js"></script>
+    </body>
+  TSX
+  TS_FIRST_COMPONENT = %(<LcButton icon="plus" hx-post="/projects">Create project</LcButton>).freeze
+  TS_CHECK = "bunx lc-check".freeze
   ALLOW_BROWSER = <<~RUBY.strip.freeze
     class ApplicationController < ActionController::Base
       allow_browser versions: Lostcoords::Ui::BROWSERS

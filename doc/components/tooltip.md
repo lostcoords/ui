@@ -10,6 +10,19 @@ Online: https://ui.lostcoords.com/components/tooltip
 lc_tooltip(text, describes: false, id: nil, side: :top, **attributes, &block)
 ```
 
+TSX: `LcTooltip`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcTooltip({
+  text,
+  describes = false,
+  id = undefined,
+  side = "top",
+  ...attributes,
+  children,
+})
+```
+
 - `describes:` Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name
 - `id:` The tooltip's id; a random one by default, unique across Turbo renders
 - `side:` (:top, :bottom) Which side of the trigger it shows on
@@ -35,4 +48,20 @@ Tooltips:
     <%= lc_button "Archive", variant: :secondary, **tip %>
   <% end %>
 <% end %>
+```
+
+```tsx
+<LcInline gap="content">
+  <LcTooltip text="Copy a link to this page" describes id="my-tooltip-copy-tip">
+    {(tip) => (
+      <LcIconButton label="Copy link" icon="link" {...tip} />
+    )}
+  </LcTooltip>
+  <LcIconButton label="Delete" icon="trash" tooltip />
+  <LcTooltip text="Only owners can archive" describes id="my-tooltip-archive-tip" side="bottom">
+    {(tip) => (
+      <LcButton variant="secondary" {...tip}>Archive</LcButton>
+    )}
+  </LcTooltip>
+</LcInline>
 ```

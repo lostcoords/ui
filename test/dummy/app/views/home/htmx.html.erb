@@ -1,0 +1,92 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Install", "#install" %>
+  <%= toc.link "Four ways to toast", "#toast" %>
+  <%= toc.link "Announcing", "#announce" %>
+  <%= toc.link "Pending", "#pending" %>
+  <%= toc.link "A failed request", "#failures" %>
+  <%= toc.link "Confirming", "#confirm" %>
+  <%= toc.link "Upload progress", "#uploads" %>
+  <%= toc.link "Keeping an element", "#preserve" %>
+  <%= toc.link "Polling and lazy loading", "#polling" %>
+  <%= toc.link "Checking your views", "#check" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "TypeScript and htmx", level: 1, size: :title %>
+    <%= lc_text tone: :muted, class: "text-pretty" do %>What the kit does on a page that htmx drives: the same toasts, pending buttons, failure messages and confirmations as on Rails with Turbo, with htmx's own triggers for the rest.<% end %>
+  <% end %>
+  <%= lc_section title: "Install", id: "install", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The <%= lc_link "installation guide", installation_path(anchor: "typescript") %> sets up the packages and the stylesheet. The host is one browser script. It needs htmx 4.0.2 or later on the page first, and a build with code splitting, because the host loads each controller and behaviour the first time its markup is on the page.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::ENTRY, language: :javascript, id: "htmx-entry", label: "The browser entry" %>
+    <%= render "showcase/source_code", source: DocsHtmx::BUILD, language: :shell, id: "htmx-build", label: "The build" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>An app that sets <code>htmx.config.extensions</code> lists <code>lc</code> there. The host warns in the console when it is missing, because a morph then keeps less than the kit asks it to keep.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::EXTENSIONS, language: :javascript, id: "htmx-extensions", label: "Listing the extension" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Render <code>&lt;LcToastRegion id="lc-toasts" requests /&gt;</code> once in the layout. Every toast and failure message below shows in it, and a page without one logs a warning and shows nothing.<% end %>
+  <% end %>
+  <%= lc_section title: "Four ways to toast", id: "toast", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A toast takes a <code>message</code> (text, never HTML), a <code>tone</code> (<code>default</code>, <code>primary</code>, <code>success</code>, <code>warning</code> or <code>destructive</code>) and an optional <code>timeout</code> in milliseconds. Pick the way by where the toast starts.<% end %>
+    <%= lc_heading "From a script", level: 3, size: :subheading, id: "toast-script", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Dispatch <code>lc:toast</code> on the document. Leave out a <code>target</code> key in the detail, because htmx reads that key as the element to fire on.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::TOAST_SCRIPT, language: :javascript, id: "htmx-toast-script", label: "A toast from a script" %>
+    <%= lc_heading "From a response header", level: 3, size: :subheading, id: "toast-header", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A server answers with <code>HX-Trigger</code> and htmx fires the event when the response arrives. This is the one to use when a request saved something and swaps nothing else.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::TOAST_HEADER_RAW, language: :text, id: "htmx-toast-raw", label: "The header" %>
+    <%= render "showcase/source_code", source: DocsHtmx::TOAST_HEADER, language: :tsx, id: "htmx-toast-header", label: "A toast from a tsf handler" %>
+    <%= lc_heading "Beside the swap", level: 3, size: :subheading, id: "toast-oob", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>toastOob</code> wraps a <code>&lt;LcToast&gt;</code> in an out-of-band swap into the layout's region, so a response can swap its main fragment and toast in one answer. The toast is the server's markup, so its text can carry what a message can't, such as an action button.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::TOAST_OOB, language: :tsx, id: "htmx-toast-oob", label: "An out-of-band toast" %>
+    <%= lc_heading "The detail, checked", level: 3, size: :subheading, id: "toast-event", anchor: true %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>toastEvent</code> builds the detail and throws on a blank message, an unknown tone or a negative timeout, so a typo fails in your handler and not silently in the browser.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::TOAST_EVENT, language: :tsx, id: "htmx-toast-event", label: "toastEvent" %>
+  <% end %>
+  <%= lc_section title: "Announcing", id: "announce", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A change that swaps quietly, such as a count that went from 12 results to 3, needs saying to a screen reader. <code>lc:announce</code> takes a <code>message</code> and a <code>politeness</code> (<code>polite</code> by default, or <code>assertive</code>) and speaks through two hidden live regions of the kit's. The same message twice is read twice.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::ANNOUNCE, language: :javascript, id: "htmx-announce", label: "An announcement from a script" %>
+    <%= render "showcase/source_code", source: DocsHtmx::ANNOUNCE_HEADER, language: :text, id: "htmx-announce-header", label: "An announcement from a header" %>
+  <% end %>
+  <%= lc_section title: "Pending", id: "pending", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The element that sent a request carries <code>data-lc-pending</code> from the moment htmx starts it until it settles, whether it succeeded, failed or was aborted. A button keeps its look and shows a spinner over its content, and a second press sends nothing. A form, link or any other element is styled with the <code>lc-pending:</code> Tailwind variant. You write nothing for it.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::PENDING, language: :tsx, id: "htmx-pending", label: "Pending buttons" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Two requests from one element count together: the mark comes off when the last settles. A control you render as already busy is <code>&lt;LcButton busy&gt;</code>.<% end %>
+  <% end %>
+  <%= lc_section title: "A failed request", id: "failures", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with <code>Retry-After</code>, and a plain server message for the rest. htmx swaps a 4xx or 5xx answer into the page unless you say otherwise, so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The host doesn't retry. Retry, the idempotency key and save once are Turbo's on Rails. The <%= lc_link "Errors guide", errors_path %> has what a server answers by status.<% end %>
+  <% end %>
+  <%= lc_section title: "Confirming", id: "confirm", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>hx-confirm</code> asks through the kit's dialog. The dialog takes its description, tone and phrase to type from the same <code>data-turbo-confirm-*</code> attributes as on Rails, and a button with a short label becomes the accept button. A destructive button gets a destructive dialog. An <code>hx-confirm</code> that starts with <code>js:</code> is htmx's own and the kit leaves it alone.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::CONFIRM, language: :tsx, id: "htmx-confirm", label: "A confirmed delete" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The dialog is <code>lc_confirm_dialog</code>, rendered once in the layout. ui-tsf has no component for it yet, so a tsf layout renders the <code>lc-confirm</code> dialog the <code>dialog.confirm</code> case in <code>spec/cases</code> shows.<% end %>
+  <% end %>
+  <%= lc_section title: "Upload progress", id: "uploads", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A request that carries a file is sent by the kit's own sender, which fetch can't match: it reports progress. The form carries <code>data-lc-uploading</code> until the answer comes, a bar draws along its bottom edge, and a screen reader hears the start, each quarter and the end.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::UPLOAD, language: :tsx, id: "htmx-upload", label: "A form with a file" %>
+  <% end %>
+  <%= lc_section title: "Keeping an element", id: "preserve", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A boosted visit swaps the body. The kit's own elements that must outlast one (the confirm dialog, a toast held for the next page and the announcer's live regions) carry <code>hx-preserve</code>, so they stay the same elements. Do the same for anything of yours that holds state a swap shouldn't reset. It needs an <code>id</code>, and htmx keeps the element as it is.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::PRESERVE, language: :tsx, id: "htmx-preserve", label: "hx-preserve" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A morph swap (an <code>hx-swap</code> that ends in <code>Morph</code>) leaves alone the attributes and elements a component says it holds itself.<% end %>
+  <% end %>
+  <%= lc_section title: "Polling and lazy loading", id: "polling", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>On Rails, <code>data-lc-poll</code> and <code>lc_lazy_frame</code> reload Turbo frames. An htmx page has no frames, so use htmx's own triggers.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::EVERY, language: :tsx, id: "htmx-every", label: "Polling with every" %>
+    <%= render "showcase/source_code", source: DocsHtmx::REVEALED, language: :tsx, id: "htmx-revealed", label: "Loading when revealed" %>
+    <%= render "showcase/source_code", source: DocsHtmx::DELAY, language: :tsx, id: "htmx-delay", label: "Waiting for the typing to stop" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>every</code> replaces <code>poll.js</code> for the common case, <code>revealed</code> replaces a lazy frame that loads on scroll, and <code>delay:</code> debounces a search. They don't do what <code>poll.js</code> adds, so build it in if you need it:<% end %>
+    <ul class="list-disc ps-5 text-small text-muted-foreground">
+      <li>Waiting while the tab is hidden, the browser is offline, a modal dialog is open or a person is typing in the frame.</li>
+      <li>Backing off after a failure, with a random wait up to 16 times the interval, and honouring <code>Retry-After</code>.</li>
+      <li>Ending a request that runs past 40 seconds, and leaving the page for a sign-in when the answer redirects there.</li>
+      <li>Stopping when an answer leaves out the polling marker.</li>
+      <li>A lazy frame's two jittered retries after a failure with no answer or a 5xx, its message with a button to try again, its retry when the browser comes back online, and an infinite list that keeps its loaded pages through a refresh and Back.</li>
+    </ul>
+  <% end %>
+  <%= lc_section title: "Checking your views", id: "check", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>bunx lc-check</code> reads the <code>.tsx</code> files of an app and holds them to the rules <code>assert_lc_views</code> holds ERB to: a kit class written by hand, a look class in <code>class</code>, <code>data-controller="lc-*"</code> written by hand, an image without alt, a control without a label and an icon-only <code>&lt;LcIconButton&gt;</code> without <code>label</code>. It prints one line per finding and exits 1 when one fails. A rule an app breaks on purpose goes in <code>lc-check.config.ts</code>, with the reason.<% end %>
+    <%= render "showcase/source_code", source: DocsHtmx::CHECK, language: :shell, id: "htmx-check", label: "Run the check" %>
+    <%= render "showcase/source_code", source: DocsHtmx::CHECK_CONFIG, language: :tsx, id: "htmx-check-config", label: "Allowing a finding" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>checkViews({ root })</code> does the same from a test, and it needs Bun and <code>oxc-parser</code>. The <%= lc_link "Testing guide", testing_path %> covers the Ruby checks.<% end %>
+  <% end %>
+<% end %>
+<% end %>

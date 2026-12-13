@@ -1,8 +1,10 @@
 # Components only the docs site uses. lc_code_block was a kit helper until 0.18.0: copy it from here if an app needs one.
 module DocsComponentsHelper
   # id: is generated when omitted. The <pre> is a named region only when label: or title: names it, so a
-  # page of unnamed snippets does not fill the landmark list with identical entries.
-  def lc_code_block(source, id: nil, language: nil, title: nil, label: nil, max_lines: 10, **attributes, &block)
+  # page of unnamed snippets does not fill the landmark list with identical entries. renderer: marks the block
+  # as one spelling of an example (:erb or :tsx): it carries the switch between them, and only the reader's
+  # chosen spelling shows (the stylesheet reads <html data-renderer>, which the layout sets before the first paint).
+  def lc_code_block(source, id: nil, language: nil, title: nil, label: nil, max_lines: 10, renderer: nil, **attributes, &block)
     lc_label!(id, :id) unless id.nil?
     lc_label!(title, :title) unless title.nil?
     lc_label!(label, :label) unless label.nil?
@@ -15,9 +17,9 @@ module DocsComponentsHelper
     truncated = !max_lines.nil? && source.lines.size > max_lines
     defaults = {
       id: id, class: "lc-code-block group/code-block relative min-h-15 overflow-hidden rounded-2xl lc-squircle bg-tile",
-      data: { controller: "lc-code-block", action: "lc-copy:error->lc-code-block#copyFailed" }
+      data: { controller: "lc-code-block", action: "lc-copy:error->lc-code-block#copyFailed", renderer_panel: renderer }.compact
     }
-    render "docs/code_block", id: id, language: language, title: title, label: label,
+    render "docs/code_block", id: id, language: language, title: title, label: label, renderer: renderer,
       copy_label: lc_t("lostcoords.ui.code_block.copy", label: label || lc_t("lostcoords.ui.code_block.label")),
       content: content, truncated: truncated, max_lines: max_lines,
       attributes: docs_attributes(defaults, attributes)

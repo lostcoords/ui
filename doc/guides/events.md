@@ -49,6 +49,14 @@ Put `hx-trigger="lc-combobox:change"` on the form that holds the component. htmx
 <% end %>
 ```
 
+```tsx
+<form hx-get="/cities" hx-trigger="lc-combobox:change" hx-target="#results">
+  <LcCombobox id="city" name="city" src="/cities" />
+</form>
+```
+
+The kit listens for two events of its own on the document, `lc:toast` and `lc:announce`, which a script or an `HX-Trigger` header can send. The [htmx guide](https://ui.lostcoords.com/htmx) shows both.
+
 ## Why the value travels in the form
 
 A component with a value (a combobox, a select, an emoji picker, a file drop, an avatar upload, a reorder list) writes it to its field before it dispatches the event, so the form is complete the moment a listener runs. The kit doesn't ask you to read it from `event.detail` and put it into a request.

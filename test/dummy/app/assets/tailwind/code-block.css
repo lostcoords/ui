@@ -8,3 +8,11 @@
     }
   }
 }
+
+/* An example in two spellings shows the reader's: ERB unless <html data-renderer="tsx"> (the layout sets it
+   before the first paint from the reader's last choice, so nothing moves after load). Unlayered, so no
+   component's display wins over it. */
+html:not([data-renderer="tsx"]) [data-renderer-panel="tsx"],
+html[data-renderer="tsx"] [data-renderer-panel="erb"] {
+  display: none;
+}

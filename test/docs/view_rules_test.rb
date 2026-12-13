@@ -8,8 +8,8 @@ module Lostcoords::Ui
     include Test::ViewAssertions
 
     # The docs' own names that share the kit's prefix, and the testing guide's example of an app's own
-    # (ContractTest::DOCS_OWN).
-    OWN = %w[lc-code-block lc-code-block-copy --lc-code-block-padding --lc-code-block-lines lc-own-thing].freeze
+    # (ContractTest::DOCS_OWN), the lc-check binary and the id of the toast region the htmx guide names.
+    OWN = %w[lc-code-block lc-code-block-copy --lc-code-block-padding --lc-code-block-lines lc-own-thing lc-check lc-toasts].freeze
 
     ALLOW = {}.freeze
 

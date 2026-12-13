@@ -10,6 +10,26 @@ Online: https://ui.lostcoords.com/components/nav_list
 lc_nav_list(label:, orientation: :vertical, indicator: :fill, size: :md, size_until: nil, slide: false, scroll: :keep, equal: false, dock_until: nil, transition_name: nil, current_path: nil, **attributes, &block)
 ```
 
+TSX: `LcNavList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcNavList({
+  label,
+  orientation = "vertical",
+  indicator = "fill",
+  size = "md",
+  sizeUntil = undefined,
+  slide = false,
+  scroll = "keep",
+  equal = false,
+  dockUntil = undefined,
+  transitionName = undefined,
+  currentPath = undefined,
+  ...attributes,
+  children,
+})
+```
+
 - `current_path:` (only `lc_nav_list`) The path of the page the reader is on, which a link with current: auto compares its URL with; the request's path by default
 - `dock_until:` (:sm, :md, :lg, false) Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false
 - `equal:` Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal
@@ -49,4 +69,28 @@ Sidebar:
     <%= nav.link "Notifications", "#notifications" %>
   <% end %>
 <% end %>
+```
+
+```tsx
+<LcNavList label="Settings" class="w-full max-w-60">
+  {(nav) => (
+    <>
+      {nav.group(
+        { title: "Workspace" },
+        <>
+          {nav.link({ label: "General", url: "#general", current: "page" })}
+          {nav.link({ label: "Members", url: "#members" })}
+          {nav.link({ label: "Billing", url: "#billing" })}
+        </>,
+      )}
+      {nav.group(
+        { title: "Account" },
+        <>
+          {nav.link({ label: "Profile", url: "#profile" })}
+          {nav.link({ label: "Notifications", url: "#notifications" })}
+        </>,
+      )}
+    </>
+  )}
+</LcNavList>
 ```

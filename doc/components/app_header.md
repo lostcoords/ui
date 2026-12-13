@@ -10,6 +10,18 @@ Online: https://ui.lostcoords.com/components/app_header
 lc_app_header(variant: :thick, bar_attributes: {}, transition_name: nil, **attributes, &block)
 ```
 
+TSX: `LcAppHeader`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcAppHeader({
+  variant = "thick",
+  barAttributes = {},
+  transitionName = undefined,
+  ...attributes,
+  children,
+})
+```
+
 - `bar_attributes:` Attributes for the bar, such as a max width
 - `transition_name:` Names it for a view transition while one runs, so it stays put as the page changes; a named element is a backdrop root, so the name applies only then
 - `variant:` (:thick, :bar) The scrolled bar's look: glass for a bar as wide as the page, bar for one narrower, which reads as a floating pill

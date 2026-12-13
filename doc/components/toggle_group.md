@@ -10,6 +10,25 @@ Online: https://ui.lostcoords.com/components/toggle_group
 lc_toggle_group(label:, name: nil, selection: :kit, value: nil, as: :div, variant: :segmented, size: :md, layout: :inline, columns: nil, scroll: false, **attributes, &block)
 ```
 
+TSX: `LcToggleGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcToggleGroup({
+  label,
+  name = undefined,
+  selection = "kit",
+  value = undefined,
+  as = "div",
+  variant = "segmented",
+  size = "md",
+  layout = "inline",
+  columns = undefined,
+  scroll = false,
+  ...attributes,
+  children,
+})
+```
+
 - `as:` (:div, :nav) :nav makes its items links, the current one marked with aria-current
 - `columns:` (2, 3, 4, 5, 6) With layout: :grid, the items in a row, 2 to 6
 - `label:` Names the group

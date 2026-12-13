@@ -47,6 +47,8 @@ module DocsMarkdown
       entry = reference.fetch(name)
       declared = Lostcoords::Ui::Component.for(name)
       lines += [ "## #{name}", "", "```ruby", entry[:signature], "```", "" ]
+      tsx = entry.dig(:renderers, :tsx)
+      lines += [ "TSX: `#{tsx[:name]}`, from `#{tsx[:package]}` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition=\"end\"`), and the content is the children.", "", "```tsx", tsx[:signature], "```", "" ] if tsx
       lines += options(entry[:options], shown)
       if entry[:parts]
         lines += [ "Parts:", "" ]
@@ -110,7 +112,10 @@ module DocsMarkdown
 
       chosen << example
     end
-    [ "## Examples", "", *chosen.flat_map { [ "#{it.title}:", "", "```erb", it.source.gsub("EXAMPLE_ID", "my-#{section.id}"), "```", "" ] } ]
+    [ "## Examples", "", *chosen.flat_map do |example|
+      tsx = example.tsx(id: "my-#{section.id}")
+      [ "#{example.title}:", "", "```erb", example.source.gsub("EXAMPLE_ID", "my-#{section.id}"), "```", "", *(tsx.available? ? [ "```tsx", tsx.source, "```", "" ] : []) ]
+    end ]
   end
 
   # llms.txt: what the kit is, its rules in short, and one line per guide and component page,
@@ -133,9 +138,11 @@ module DocsMarkdown
   end
 
   def self.summary
-    "Rails view helpers (lc_*) that render semantic HTML, ARIA and their own Stimulus wiring, styled by one Tailwind CSS v4 " \
-      "stylesheet in a cascade layer below your utilities. Ruby 4.0, Rails 8.1, Turbo, importmap; built for #{Lostcoords::Ui.browser_floor} " \
-      "and later. Read the installed version's docs before using an option you haven't seen: a keyword no option takes raises, naming the option to use."
+    "One component kit for Rails with Turbo and for TypeScript with htmx. A Rails view calls lc_* helpers, and a tsf view writes the same " \
+      "components as JSX (<LcButton>, from @lostcoords/ui/html, or @lostcoords/ui-tsf on tsf). Both write the same semantic HTML and ARIA with their own Stimulus wiring, styled by one " \
+      "Tailwind CSS v4 stylesheet in a cascade layer below your utilities. Rails: Ruby 4.0, Rails 8.1, importmap. TypeScript: tsf, htmx 4.0.2 or later, " \
+      "a bundler with code splitting. Built for #{Lostcoords::Ui.browser_floor} and later. Read the installed version's docs before using an option " \
+      "you haven't seen: a keyword or prop no option takes raises, naming the option to use."
   end
 
 

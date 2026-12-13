@@ -10,6 +10,21 @@ Online: https://ui.lostcoords.com/components/toc
 lc_toc(label: "On this page", orientation: :vertical, headings: nil, levels: 2..3, scroller: nil, list_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcToc`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcToc({
+  label = "On this page",
+  orientation = "vertical",
+  headings = undefined,
+  levels = 2..3,
+  scroller = undefined,
+  listAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `headings:` Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block
 - `label:` Names the navigation
 - `levels:` The heading levels headings: lists, the deeper ones nested
@@ -44,17 +59,21 @@ Links you list:
 <% end %>
 ```
 
-From rendered headings:
-
-```erb
-<% article = capture do %>
-  <h2 id="getting-started">Getting started</h2>
-  <p>Markdown renderers such as Kiln give every heading an id.</p>
-  <h3 id="install">Install</h3>
-  <p>The list and the links come from the same HTML.</p>
-<% end %>
-<div class="flex w-full flex-col gap-section sm:flex-row-reverse sm:items-start">
-  <%= lc_toc label: "In this article", headings: article, class: "w-full sm:max-w-44" %>
-  <%= lc_prose(anchors: true) { article } %>
-</div>
+```tsx
+<LcToc label="In this guide" class="w-full max-w-56">
+  {(toc) => (
+    <>
+      {toc.link({ label: "Overview", url: "#overview" })}
+      {toc.link({ label: "Usage", url: "#usage" })}
+      {toc.link({ label: "Sizes", url: "#sizes", indent: true })}
+      {toc.link(
+        { label: "#api", class: "flex flex-col" },
+        <>
+          <span>API reference</span>
+          <span class="text-caption">Every option</span>
+        </>,
+      )}
+    </>
+  )}
+</LcToc>
 ```

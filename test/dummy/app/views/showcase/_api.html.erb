@@ -2,13 +2,13 @@
   <p class="text-sm text-muted-foreground">Helpers render semantic HTML and include their interaction wiring. Pass native attributes through <code>class:</code>, <code>data:</code>, <code>aria:</code> and the usual Rails options. Blocks use captured ERB content.</p>
   <%= lc_stack gap: :section do %>
     <% showcase_components(section).each do |component| %>
-      <%= render "showcase/signature", id: component.name, title: component.name, signature: component.signature, inputs: component.inputs %>
+      <%= render "showcase/signature", id: component.name, title: component.name, signature: component.signature, inputs: component.inputs, **(component.tsx? ? { tsx_title: component.tsx_name, tsx_signature: component.tsx_signature, tsx_inputs: component.tsx_inputs } : {}) %>
       <% parts = DocsParts.for(component.name) %>
       <% if parts.any? %>
         <%= lc_stack gap: :content do %>
           <p class="text-sm text-muted-foreground"><code><%= component.name %></code> yields a builder, <code><%= parts.first.receiver %></code>, with these parts. Each part carries <code>data-slot</code> and merges <code>class:</code> and native attributes.</p>
           <% parts.each do |part| %>
-            <%= render "showcase/signature", id: "#{part.receiver}-#{part.name}", title: "#{part.receiver}.#{part.name}", signature: part.signature, inputs: part.inputs, level: 4 %>
+            <%= render "showcase/signature", id: "#{part.receiver}-#{part.name}", title: "#{part.receiver}.#{part.name}", signature: part.signature, inputs: part.inputs, level: 4, **(component.tsx? ? { tsx_title: "#{part.receiver}.#{part.name}", tsx_signature: part.tsx_signature, tsx_inputs: part.tsx_inputs } : {}) %>
           <% end %>
         <% end %>
       <% end %>

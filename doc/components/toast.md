@@ -10,6 +10,23 @@ Online: https://ui.lostcoords.com/components/toast
 lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: nil, after_refresh: false, undo_method: :post, undo_params: nil, **attributes, &block)
 ```
 
+TSX: `LcToast`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcToast({
+  message,
+  tone = "default",
+  timeout = undefined,
+  dismissible = undefined,
+  undo = undefined,
+  afterRefresh = false,
+  undoMethod = "post",
+  undoParams = undefined,
+  ...attributes,
+  children,
+})
+```
+
 - `after_refresh:` Holds the toast in a template until the page refresh the same response asks for renders (or 2 seconds, if none comes), so it lands with the change it names; it keeps its place through that refresh's morph. Give it an id: to choose the one it is kept by
 - `dismissible:` Adds a close button, which a toast that stays always has
 - `timeout:` Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive
@@ -24,6 +41,20 @@ Events: `lc-request:failed`, `lc-toast-region:toggle`, `lc:announce`, `lc:toast`
 
 ```ruby
 lc_toast_region(placement: :bottom_end, mobile_placement: nil, variant: :glass, stack: false, requests: false, **attributes, &block)
+```
+
+TSX: `LcToastRegion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcToastRegion({
+  placement = "bottom_end",
+  mobilePlacement = undefined,
+  variant = "glass",
+  stack = false,
+  requests = false,
+  ...attributes,
+  children,
+})
 ```
 
 - `mobile_placement:` (:bottom_end, :bottom_center, :top_end, :top_center) The edge below the sm breakpoint; placement: by default
@@ -47,4 +78,8 @@ Brief feedback:
 
 ```erb
 <%= lc_toast "Project saved.", tone: :success, timeout: 0 %>
+```
+
+```tsx
+<LcToast message="Project saved." tone="success" timeout={0} />
 ```

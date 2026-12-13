@@ -32,7 +32,7 @@ class MarkdownTest < ActionDispatch::IntegrationTest
   test "llms.txt is a short index, and llms-full.txt has every page with each example once" do
     get "/llms.txt"
     index = response.body
-    assert_operator index.bytesize, :<, 8_500
+    assert_operator index.bytesize, :<, 9_000
     DocsGuides::ALL.each { assert_includes index, "[#{it.title}](doc/guides/#{it.slug}.md)" }
     Showcase.sections.each { assert_includes index, "[#{it.title}](doc/components/#{it.id}.md)" }
     Showcase.sections.each { |section| section.components.each { assert_includes index, it.to_s } unless section.components == [ :"lc_#{section.id}" ] }

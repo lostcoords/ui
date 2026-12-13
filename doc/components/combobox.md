@@ -10,6 +10,28 @@ Online: https://ui.lostcoords.com/components/combobox
 lc_combobox(id:, name: nil, label: nil, choices: nil, src: nil, param: "q", value: nil, placeholder: nil, free_text: false, multiple: false, empty: "No matches", icon: nil, size: :md, input_attributes: {}, **attributes)
 ```
 
+TSX: `LcCombobox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcCombobox({
+  id,
+  name = undefined,
+  label = undefined,
+  choices = undefined,
+  src = undefined,
+  param = "q",
+  value = undefined,
+  placeholder = undefined,
+  freeText = false,
+  multiple = false,
+  empty = "No matches",
+  icon = undefined,
+  size = "md",
+  inputAttributes = {},
+  ...attributes,
+})
+```
+
 - `choices:` Options filtered in the browser: strings, [label, value], or [label, value, { detail:, keywords:, leading:, data: }], where data: and other attributes reach the option. Without JavaScript they are a native select
 - `empty:` The note when nothing matches; %{query} stands for the text
 - `free_text:` Keeps text that matches no option, and sends it as the value

@@ -32,8 +32,9 @@
   <%= render "showcase/motion" if @section.id == :foundations %>
   <%= render "showcase/copy_button" if @section.id == :copy_button %>
   <%= lc_section title: "Usage", id: "usage", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>After the <%= lc_link "one-time setup", installation_path %>, call the helper directly from ERB. No component import is needed.<% end %>
-    <%= render "showcase/source_code", source: showcase_source(@section.examples.first, id: "my-component"), id: "usage-code", label: "#{@section.title} usage" %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty", data: { renderer_panel: :erb } do %>After the <%= lc_link "one-time setup", installation_path(anchor: "rails") %>, call the helper directly from ERB. No component import is needed.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty", data: { renderer_panel: :tsx } do %>After the <%= lc_link "one-time setup", installation_path(anchor: "typescript") %>, import the component from <code>@lostcoords/ui/html</code> (a tsf app imports it from <code>@lostcoords/ui-tsf</code>) and write it as JSX: options are camelCase props, content is the children, and the element's own attributes (<code>hx-*</code> included) pass through.<% end %>
+    <%= render "showcase/source_code", source: showcase_source(@section.examples.first, id: "my-component"), id: "usage-code", label: "#{@section.title} usage", tsx: showcase_tsx(@section.examples.first, id: "my-component", import: true) %>
   <% end %>
   <%= lc_section title: "Examples", id: "examples", anchor: true do %>
     <%= lc_stack gap: :section do %>

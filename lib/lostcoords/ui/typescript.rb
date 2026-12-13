@@ -44,6 +44,15 @@ module Lostcoords::Ui
     # Whether the core has the component: its module lands only when its cases pass in `bun test packages/ui`.
     def ported?(component) = File.file?(File.join(COMPONENTS, "#{component.to_s.demodulize.underscore}.tsx"))
 
+    # The JSX component a helper is, and the prop an option is: lc_button_link_to is LcButtonLinkTo and
+    # icon_position is iconPosition. The docs' TSX tab and the component generator both call these, so
+    # one spelling is taught and written.
+    def component_name(helper) = helper.to_s.split("_").map(&:capitalize).join
+    def prop_name(option) = option.to_s.gsub(/_(\w)/) { $1.upcase }
+
+    # The helpers the TypeScript core has a component for.
+    def component_helpers = Component.all.select { ported?(it.name) }.flat_map { it.helpers.map(&:to_s) }
+
     # The renderers that write a helper's markup, as api.json lists them.
     def renderers(helper)
       owner = Component.for(helper)

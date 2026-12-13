@@ -10,6 +10,22 @@ Online: https://ui.lostcoords.com/components/field
 lc_field(label:, id:, hint: nil, error: nil, required: false, optional: false, size: :md, **attributes, &block)
 ```
 
+TSX: `LcField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcField({
+  label,
+  id,
+  hint = undefined,
+  error = undefined,
+  required = false,
+  optional = false,
+  size = "md",
+  ...attributes,
+  children,
+})
+```
+
 - `error:` A message or a list of them, such as record.errors.full_messages_for(:name); marks the control invalid
 - `hint:` A line under the control that describes it
 - `id:` The control's id, which the label, hint and error follow
@@ -22,6 +38,21 @@ lc_field(label:, id:, hint: nil, error: nil, required: false, optional: false, s
 
 ```ruby
 lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, skip_if: nil, **attributes, &block)
+```
+
+TSX: `LcFieldset`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcFieldset({
+  legend,
+  id = undefined,
+  hint = undefined,
+  error = undefined,
+  size = "md",
+  skipIf = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `error:` As on lc_field; marks the fieldset data-invalid
@@ -37,12 +68,36 @@ lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, skip_if: nil, **
 lc_error_summary(errors, title: "There is a problem", **attributes)
 ```
 
+TSX: `LcErrorSummary`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcErrorSummary({ errors, title = "There is a problem", ...attributes })
+```
+
 - `title:` The alert's title
 
 ## lc_form_with
 
 ```ruby
 lc_form_with(variant: :default, padding: :md, gap: nil, html: {}, validate: false, warn_unsaved: false, draft: false, auto_submit: false, optimistic: nil, **attributes, &block)
+```
+
+TSX: `LcFormWith`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcFormWith({
+  variant = "default",
+  padding = "md",
+  gap = undefined,
+  html = {},
+  validate = false,
+  warnUnsaved = false,
+  draft = false,
+  autoSubmit = false,
+  optimistic = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `auto_submit:` (false, true, HTML, :change, :connect) Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back
@@ -61,6 +116,29 @@ Events: `lc-draft:restore`, `lc-optimistic:reverted`, `lc-unsaved:change`, `lc-v
 
 ```ruby
 lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", accept: nil, multiple: false, max_bytes: nil, max_total: nil, max_edge: nil, preview: false, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
+```
+
+TSX: `LcFileDrop`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcFileDrop({
+  name = undefined,
+  title,
+  hint = undefined,
+  button = undefined,
+  icon = "arrow-up-tray",
+  accept = undefined,
+  multiple = false,
+  maxBytes = undefined,
+  maxTotal = undefined,
+  maxEdge = undefined,
+  preview = false,
+  error = undefined,
+  disabled = false,
+  inputAttributes = {},
+  ...attributes,
+  children,
+})
 ```
 
 - `accept:` The file types it takes
@@ -99,4 +177,17 @@ Label and hint:
 <%= lc_field label: "Project name", id: "my-field-name", hint: "A short, memorable name.", class: "w-full max-w-sm" do |field| %>
   <%= lc_input name: "project[name]", **field %>
 <% end %>
+```
+
+```tsx
+<LcField
+  label="Project name"
+  id="my-field-name"
+  hint="A short, memorable name."
+  class="w-full max-w-sm"
+>
+  {(field) => (
+    <LcInput name="project[name]" {...field} />
+  )}
+</LcField>
 ```

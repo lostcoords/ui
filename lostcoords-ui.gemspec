@@ -4,7 +4,7 @@ Gem::Specification.new do |spec|
   spec.name = "lostcoords-ui"
   spec.version = Lostcoords::Ui::VERSION
   spec.authors = [ "Lost Coordinates" ]
-  spec.summary = "Rails UI components with Tailwind CSS and Stimulus."
+  spec.summary = "A component kit for Rails with Turbo and for TypeScript with htmx: lc_* helpers, one Tailwind CSS stylesheet and Stimulus."
   spec.homepage = "https://github.com/lostcoords/ui"
   spec.metadata = {
     "source_code_uri" => "https://github.com/lostcoords/ui",

@@ -1,2 +1,10 @@
-<%# locals: (source:, id:, language: :erb, label: "Source code") %>
-<%= lc_code_block(source, id: id, language: language, label: label) { |code| highlight_source(code, language: language) } %>
+<%# locals: (source:, id:, language: :erb, label: "Source code", tsx: nil) %>
+<%# tsx: the same example for @lostcoords/ui-tsf: a DocsTsx::Result (a source, or why it has none) or the source. %>
+<% if tsx %>
+  <% tsx = DocsTsx::Result.new(tsx, nil) if tsx.is_a?(String) %>
+  <%= lc_code_block(source, id: id, language: language, label: "#{label}, ERB", renderer: :erb) { |code| highlight_source(code, language: language) } %>
+  <% shown = tsx.available? ? tsx.source : "// No TSX spelling yet: #{tsx.blocked}." %>
+  <%= lc_code_block(shown, id: "#{id}-tsx", language: :tsx, label: "#{label}, TSX", renderer: :tsx, max_lines: tsx.available? ? 10 : nil) { |code| highlight_source(code, language: :tsx) } %>
+<% else %>
+  <%= lc_code_block(source, id: id, language: language, label: label) { |code| highlight_source(code, language: language) } %>
+<% end %>

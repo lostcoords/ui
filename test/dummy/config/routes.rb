@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   get "forms", to: "home#forms"
   get "requests", to: "home#requests"
   get "turbo", to: "home#turbo"
+  get "htmx", to: "home#htmx", as: :htmx
   get "testing", to: "home#testing"
   get "motion", to: "home#motion", as: :motion
   get "errors", to: "home#errors", as: :errors

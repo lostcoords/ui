@@ -10,6 +10,10 @@ module KitBuilders
   Builder = Data.define(:helper, :name, :parameters, :path, :line) do
     def signature = KitBuilders.signature(name, parameters, component, name)
     def inputs = KitBuilders.inputs(Lostcoords::Ui::Helpers.instance_method(name), component, name)
+    def tsx_name = DocsTsx.pascal(name)
+    def tsx? = DocsTsx.helpers.include?(name.to_s)
+    def tsx_signature = KitBuilders.tsx_signature(tsx_name, Lostcoords::Ui::Helpers.instance_method(name), component, name)
+    def tsx_inputs = KitBuilders.tsx_inputs(inputs, component, name)
     def component = Lostcoords::Ui::Component.for(name)
 
     # Every public helper renders a component, except the class merger for a host's own elements
@@ -48,6 +52,38 @@ module KitBuilders
       end
     end
   end
+
+  # The same as the TSX component takes it: the options as camelCase props with their defaults, the
+  # content as children, and what no option takes as the element's own attributes.
+  #
+  #   LcButton({ variant = "primary", ..., children, ...attributes })
+  def self.tsx_signature(name, method, component, taker)
+    props = method.parameters.flat_map do |kind, parameter|
+      case kind
+      when :req, :opt then [ parameter == :content ? "children" : DocsTsx.camel(parameter) ]
+      when :block then [ "children" ]
+      when :keyrest
+        component.options_for(taker).map { |option| option.required ? DocsTsx.camel(option.name) : "#{DocsTsx.camel(option.name)} = #{DocsTsx.literal(default_of(option))}" } + [ "...attributes" ]
+      else []
+      end
+    end.uniq
+    one = "#{name}({ #{props.join(", ")} })"
+    one.size <= 90 ? one : "#{name}({\n#{props.map { "  #{it}," }.join("\n")}\n})"
+  end
+
+  # The rows of the inputs table as the TSX component takes them.
+  def self.tsx_inputs(inputs, component, taker)
+    options = component.options_for(taker).index_by { it.name.to_s }
+    inputs.map do |input|
+      option = options[input.name.to_s]
+      name = input.name == :content || input.name == :block ? "children" : DocsTsx.camel(input.name)
+      default = option && !option.required ? DocsTsx.literal(default_of(option)) : input.default
+      values = option&.values&.map { |value| VALUE_NAMES.fetch(value) { DocsTsx.literal(value) } }&.join(" · ")
+      Input.new(name, default, values, DocsTsx.prose(input.doc))
+    end
+  end
+
+  def self.default_of(option) = option.default.respond_to?(:call) ? I18n.with_locale(:en) { option.default.call } : option.default
 
   def self.values(option) = option.values&.map { |value| VALUE_NAMES.fetch(value) { value.inspect } }&.join(" · ")
 

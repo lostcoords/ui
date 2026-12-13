@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/stepper
 lc_stepper(label:, step: nil, value: nil, **attributes, &block)
 ```
 
+TSX: `LcStepper`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcStepper({ label, step = undefined, value = undefined, ...attributes, children })
+```
+
 - `label:` Names the list, such as "Sign-up progress"
 - `step:` (HTML; only `lc_stepper`) The step the person is on, by its index from 0; the steps before it are done. Or pass value:
 - `value:` (only `lc_stepper`) The step the person is on, by its value or title, in place of step:
@@ -20,6 +26,21 @@ Events: `lc-form-steps:change`, `lc-form-steps:left`, `lc-form-steps:shown`
 
 ```ruby
 lc_form_steps(id:, label:, step: nil, submit: nil, back_label: "Back", next_label: "Next", **attributes, &block)
+```
+
+TSX: `LcFormSteps`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcFormSteps({
+  id,
+  label,
+  step = undefined,
+  submit = undefined,
+  backLabel = "Back",
+  nextLabel = "Next",
+  ...attributes,
+  children,
+})
 ```
 
 - `back_label:` The Back button's text

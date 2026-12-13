@@ -10,6 +10,23 @@ Online: https://ui.lostcoords.com/components/radio
 lc_radio(label, name:, value:, checked: false, hint: nil, error: nil, input_attributes: {}, variant: :default, **attributes, &block)
 ```
 
+TSX: `LcRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcRadio({
+  label,
+  name,
+  value,
+  checked = false,
+  hint = undefined,
+  error = undefined,
+  inputAttributes = {},
+  variant = "default",
+  ...attributes,
+  children,
+})
+```
+
 - `checked:` Starts checked
 - `error:` As hint:, and marks the control invalid
 - `hint:` A line under the label that describes the control
@@ -22,6 +39,12 @@ lc_radio(label, name:, value:, checked: false, hint: nil, error: nil, input_attr
 
 ```ruby
 lc_choice_group(legend:, **attributes, &block)
+```
+
+TSX: `LcChoiceGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcChoiceGroup({ legend, ...attributes, children })
 ```
 
 - `legend:` Names the group; the rest is lc_fieldset's
@@ -38,6 +61,14 @@ Radio group:
 <% end %>
 ```
 
+```tsx
+<LcChoiceGroup legend="Plan" hint="You can change plans at any time.">
+  <LcRadio label="Free" name="plan" value="free" checked />
+  <LcRadio label="Team" name="plan" value="team" hint="Shared projects and roles." />
+  <LcRadio label="Enterprise" name="plan" value="enterprise" />
+</LcChoiceGroup>
+```
+
 Cards:
 
 ```erb
@@ -48,4 +79,27 @@ Cards:
   <% end %>
   <%= lc_radio "Enterprise", name: "my-radio-plan", value: "enterprise", hint: "SSO and audit logs.", variant: :card %>
 <% end %>
+```
+
+```tsx
+<LcChoiceGroup legend="Plan" class="w-full max-w-md">
+  <LcRadio label="Free" name="my-radio-plan" value="free" hint="Up to 3 projects." variant="card" />
+  <LcRadio
+    label="Team"
+    name="my-radio-plan"
+    value="team"
+    hint="Shared projects and roles."
+    variant="card"
+    checked
+  >
+    <LcText size="caption" tone="muted">$12 per member, per month</LcText>
+  </LcRadio>
+  <LcRadio
+  label="Enterprise"
+  name="my-radio-plan"
+  value="enterprise"
+  hint="SSO and audit logs."
+  variant="card"
+/>
+</LcChoiceGroup>
 ```

@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/skip_link
 lc_skip_link(target = "#main", label: "Skip to main content", **attributes)
 ```
 
+TSX: `LcSkipLink`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSkipLink({ target, label = "Skip to main content", ...attributes })
+```
+
 - `label:` Its text
 
 ## Examples
@@ -21,5 +27,16 @@ Skip link:
 <div class="relative flex min-h-32 w-full max-w-sm items-end rounded-2xl bg-background p-content transform-gpu">
   <%= lc_skip_link "#examples" %>
   <%= lc_text "Tab into this frame: the skip link shows in its corner while it has focus.", size: :small, tone: :muted %>
+</div>
+```
+
+```tsx
+<div
+  class="relative flex min-h-32 w-full max-w-sm items-end rounded-2xl bg-background p-content transform-gpu"
+>
+  <LcSkipLink target="#examples" />
+  <LcText size="small" tone="muted">
+    Tab into this frame: the skip link shows in its corner while it has focus.
+  </LcText>
 </div>
 ```

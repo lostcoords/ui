@@ -10,6 +10,36 @@ Online: https://ui.lostcoords.com/components/dialog
 lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: nil, variant: :modal, anchored: false, size: nil, detents: :fit, open: false, edge: nil, page_url: nil, keep_in_frame: false, close_label: nil, side: nil, align: nil, title_align: :start, trigger_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcDialog({
+  id,
+  title,
+  description = undefined,
+  label = undefined,
+  trigger = "button",
+  triggerVariant = undefined,
+  triggerSize = "md",
+  icon = undefined,
+  variant = "modal",
+  anchored = false,
+  size = undefined,
+  detents = "fit",
+  open = false,
+  edge = undefined,
+  pageUrl = undefined,
+  keepInFrame = false,
+  closeLabel = undefined,
+  side = undefined,
+  align = undefined,
+  titleAlign = "start",
+  triggerAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `align:` (:end, :start, :center) How a context or anchored dialog lines up along that edge, as on lc_popover; start and end follow the writing direction
 - `anchored:` Opens a dialog of any size beside the control that opened it from sm up, over a clear backdrop, as a picker panel does
 - `close_label:` Names the ✕
@@ -49,6 +79,21 @@ lc_confirm_dialog(**attributes)
 
 ```ruby
 lc_sheet(detents: :fit, size: nil, open: false, edge: nil, page_url: nil, keep_in_frame: false, **attributes, &block)
+```
+
+TSX: `LcSheet`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSheet({
+  detents = "fit",
+  size = undefined,
+  open = false,
+  edge = undefined,
+  pageUrl = undefined,
+  keepInFrame = false,
+  ...attributes,
+  children,
+})
 ```
 
 - `detents:` (:fit, :large, %i[medium large]) Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it
@@ -109,4 +154,32 @@ Modal:
     <% end %>
   </form>
 <% end %>
+```
+
+```tsx
+<LcDialog
+  id="my-dialog-dialog"
+  title="Create project"
+  description="Projects group pages and members."
+  label="New project"
+>
+  {(dialog) => (
+    <>
+      <form method="dialog" class="flex flex-col gap-inset">
+        <LcField label="Project name" id="my-dialog-dialog-name">
+          {(field) => (
+            <LcInput name="project[name]" {...field} />
+          )}
+        </LcField>
+        {dialog.footer(
+          {},
+          <>
+            {dialog.close({})}
+            <LcButton type="submit">Create project</LcButton>
+          </>,
+        )}
+      </form>
+    </>
+  )}
+</LcDialog>
 ```

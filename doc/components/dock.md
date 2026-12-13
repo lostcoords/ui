@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/dock
 lc_dock(until: :sm, transition_name: nil, **attributes, &block)
 ```
 
+TSX: `LcDock`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcDock({ until = "sm", transitionName = undefined, ...attributes, children })
+```
+
 - `transition_name:` Names it for a view transition while one runs (see lc_app_header)
 - `until:` (:sm, :md, :lg, false) The breakpoint from which it hides, or false for a dock at every width
 
@@ -43,5 +49,35 @@ Dock with actions:
       <%= menu.action "New project", icon: "rectangle-stack" %>
     <% end %>
   <% end %>
+</div>
+```
+
+```tsx
+<div class="relative h-80 w-full max-w-sm overflow-hidden rounded-3xl bg-background transform-gpu">
+  <LcDock until={false}>
+    {(dock) => (
+      <>
+        {dock.nav(
+          { label: "Sections" },
+          (nav) => (
+            <>
+              {nav.link({ label: "Home", url: "#", icon: "home", current: "page" })}
+              {nav.link({ label: "Notes", url: "#", icon: "document-text" })}
+              {nav.link({ label: "People", url: "#", icon: "users" })}
+            </>
+          ),
+        )}
+        {dock.menu(
+          { label: "Create", id: "dock-specimen-menu" },
+          (menu) => (
+            <>
+              {menu.action({ label: "New note", icon: "pencil-square", primary: true })}
+              {menu.action({ label: "New project", icon: "rectangle-stack" })}
+            </>
+          ),
+        )}
+      </>
+    )}
+  </LcDock>
 </div>
 ```

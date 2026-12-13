@@ -10,6 +10,27 @@ Online: https://ui.lostcoords.com/components/input
 lc_input(name: nil, value: nil, type: :text, size: :md, variant: :outline, numeric: nil, icon: nil, leading: nil, trailing: nil, format: nil, char_count: false, focus_on_load: nil, input_attributes: {}, **attributes)
 ```
 
+TSX: `LcInput`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcInput({
+  name = undefined,
+  value = undefined,
+  type = "text",
+  size = "md",
+  variant = "outline",
+  numeric = undefined,
+  icon = undefined,
+  leading = undefined,
+  trailing = undefined,
+  format = undefined,
+  charCount = false,
+  focusOnLoad = undefined,
+  inputAttributes = {},
+  ...attributes,
+})
+```
+
 - `char_count:` Shows how many characters it holds under the field, out of its maxlength: when it has one, and describes the field to a screen reader as it takes focus. The counter's span takes class: and the rest in place of the input
 - `focus_on_load:` (true, :initial) Focuses it as the page arrives, but not on a phone or tablet, where the keyboard would open on every page, which the autofocus attribute does; :initial only when the browser loaded the page, not for a Turbo visit
 - `format:` (:short, :medium, :long, :full) Writes a date or time field's value out under it in the page's locale (I18n.locale) as it changes, as Intl.DateTimeFormat's dateStyle: long is 2026年12月10日 in Japanese
@@ -36,4 +57,10 @@ Sizes:
 <%= lc_input name: "title", placeholder: "Small", size: :sm, class: "max-w-sm", aria: { label: "Small input" } %>
 <%= lc_input name: "title", placeholder: "Default", class: "max-w-sm", aria: { label: "Default input" } %>
 <%= lc_input name: "title", placeholder: "Large", size: :lg, class: "max-w-sm", aria: { label: "Large input" } %>
+```
+
+```tsx
+<LcInput name="title" placeholder="Small" size="sm" class="max-w-sm" aria-label="Small input" />
+<LcInput name="title" placeholder="Default" class="max-w-sm" aria-label="Default input" />
+<LcInput name="title" placeholder="Large" size="lg" class="max-w-sm" aria-label="Large input" />
 ```

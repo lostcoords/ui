@@ -14,6 +14,7 @@ module DocsGuides
     Guide.new("events", "Events", "Every event the kit dispatches: detail, bubbling, cancelling, and how to use it in Stimulus and htmx."),
     Guide.new("errors", "Errors", "What to answer by status, timeouts, expired sessions, Retry-After, save once, streams, error pages, telemetry."),
     Guide.new("turbo", "Turbo and Stimulus", "Morphs, dialogs in frames, the cache, lazy frames, polling, transitions, Stimulus, overlays, hotkeys, the JavaScript API."),
+    Guide.new("htmx", "TypeScript and htmx", "The htmx host: install, four ways to toast, pending, failures, confirm, uploads, polling, lc-check."),
     Guide.new("performance", "Performance", "What the kit costs a page: restyles, animation, scripts, delegated listeners, module preloads."),
     Guide.new("fast-pages", "Fast pages", "Your pages by what a person feels: taps, the next page, the first load, stillness."),
     Guide.new("motion", "Motion", "How long, which curve, reduced motion, the tokens and assert_lc_motion, each rule sourced."),

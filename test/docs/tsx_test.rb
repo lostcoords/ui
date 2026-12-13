@@ -1,0 +1,54 @@
+require "test_helper"
+
+# The TSX tab: DocsTsx reads each ERB example as TSX for @lostcoords/ui-tsf. packages/ui-tsf/docs_examples.test.tsx
+# renders every TSX through the components and holds it to the HTML the ERB writes.
+class TsxTest < ActionDispatch::IntegrationTest
+  def tsx(erb) = DocsTsx.from(erb)
+
+  test "a helper is its component, an option a camelCase prop, a symbol a string and the content the children" do
+    assert_equal %(<LcButton variant="secondary" iconPosition="end" icon="plus" block>Save</LcButton>),
+      tsx(%(<%= lc_button "Save", variant: :secondary, icon_position: :end, icon: "plus", block: true %>)).source
+    assert_equal %(<LcButtonLinkTo url="/search" size="lg">Start</LcButtonLinkTo>), tsx(%(<%= lc_button_link_to "Start", "/search", size: :lg %>)).source
+    assert_equal %(<LcIconButton label="Undo" icon="arrow-uturn-left" hx-post="/deck/undo" />), tsx(%(<%= lc_icon_button "Undo", icon: "arrow-uturn-left", "hx-post": "/deck/undo" %>)).source
+  end
+
+  test "data and aria hashes are attributes, and a block's content is its children" do
+    result = tsx(%(<%= lc_card class: "w-full", data: { lc_x: "1" } do %>\n  <p>Hi <b>there</b></p>\n  <%= lc_badge "New", aria: { label: "Fresh" } %>\n<% end %>))
+    assert_equal %(<LcCard class="w-full" data-lc-x="1">\n  <p>Hi <b>there</b></p>\n  <LcBadge aria-label="Fresh">New</LcBadge>\n</LcCard>), result.source
+  end
+
+  test "a block that yields a builder is a function of it, and a part a call" do
+    result = tsx(%(<%= lc_dialog id: "d", title: "Delete" do |dialog| %>\n  <p>Sure?</p>\n  <%= dialog.footer do %><%= dialog.close "Stay" %><% end %>\n<% end %>))
+    assert_includes result.source, "{(dialog) => ("
+    assert_includes result.source, "dialog.close({ label: \"Stay\" })"
+    assert_includes result.source, "dialog.footer("
+  end
+
+  test "an example with Rails-only Ruby has no TSX, and says what" do
+    assert_match(/no_such_path/, tsx(%(<%= lc_button_link_to "Go", no_such_path %>)).blocked)
+    assert_match(/lc_lazy_frame/, tsx(%(<%= lc_lazy_frame src: "/x" %>)).blocked)
+    assert_match(/Ruby that is not a helper call/, tsx(%(<% count = 1 %>)).blocked)
+  end
+
+  test "most examples have a TSX spelling, and the rest say why" do
+    results = Showcase.sections.flat_map { |section| section.examples.map { it.tsx(id: "x") } }
+    assert_operator results.count(&:available?), :>, results.size * 0.5
+    results.reject(&:available?).each { assert_not_empty it.blocked }
+  end
+
+  test "an option's description is spelled for the tab" do
+    assert_equal %(Which side: "end", with iconPosition and LcButton), DocsTsx.prose("Which side: :end, with icon_position: and lc_button")
+  end
+
+  test "a component page shows both spellings, and the props table for each" do
+    get component_path(component: :button, format: :html)
+
+    assert_select "[data-renderer-panel=erb] [data-language=erb]", minimum: 1
+    assert_select "[data-renderer-panel=tsx] [data-language=tsx]", minimum: 1
+    assert_select "#example-0-code-tsx-content", text: /<LcButton>Create project<\/LcButton>/
+    assert_select "#usage-code-tsx-content", text: /import \{ LcButton \} from "@lostcoords\/ui\/html"/
+    assert_select "[data-renderer-panel=tsx] td", text: "iconPosition"
+    assert_select "[data-renderer-panel=erb] td", text: "icon_position"
+    assert_select "script", text: /lostcoords-ui:renderer/
+  end
+end

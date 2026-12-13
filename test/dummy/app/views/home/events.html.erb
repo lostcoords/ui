@@ -34,7 +34,10 @@
     <%= lc_text size: :small, tone: :muted do %>
       Put <code>hx-trigger="lc-combobox:change"</code> on the form that holds the component. htmx listens for the event as for any other, and sends the form's fields, which hold the new value already.
     <% end %>
-    <%= render "showcase/source_code", source: DocsEvents::HTMX, language: :erb, id: "events-htmx", label: "A filter form" %>
+    <%= render "showcase/source_code", source: DocsEvents::HTMX, language: :erb, id: "events-htmx", label: "A filter form", tsx: DocsEvents::HTMX_TSX %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit listens for two events of its own on the document, <code>lc:toast</code> and <code>lc:announce</code>, which a script or an <code>HX-Trigger</code> header can send. The <%= lc_link "htmx guide", htmx_path %> shows both.
+    <% end %>
   <% end %>
 
   <%= lc_section title: "Why the value travels in the form", id: "form", anchor: true do %>

@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/skeleton
 lc_skeleton(shape: :line, height: nil, **attributes)
 ```
 
+TSX: `LcSkeleton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSkeleton({ shape = "line", height = undefined, ...attributes })
+```
+
 - `height:` (HTML, :sm, :md, :lg) How tall it is: a line of text by default; a number of --spacing steps (14 is 3.5rem), or sm, md or lg for the height of a control of that size, to stand where one will be
 - `shape:` (:line, :round, :circle) line is a rounded bar, round a pill, circle a pill as wide as it is tall (an avatar); line and round are full width unless class: sizes them
 
@@ -25,6 +31,14 @@ Placeholder:
 </div>
 ```
 
+```tsx
+<div class="flex w-full flex-col gap-3" role="status" aria-label="Loading content" aria-busy="true">
+  <LcSkeleton class="w-48" />
+  <LcSkeleton />
+  <LcSkeleton class="w-3/4" />
+</div>
+```
+
 Height and shape:
 
 ```erb
@@ -36,5 +50,16 @@ Height and shape:
     <%= lc_skeleton height: 5, class: "w-32" %>
   </div>
   <%= lc_skeleton shape: :round, height: :sm, class: "w-24 shrink-0" %>
+</div>
+```
+
+```tsx
+<div class="flex w-full items-center gap-3" role="status" aria-label="Loading" aria-busy="true">
+  <LcSkeleton shape="circle" height={10} />
+  <div class="flex min-w-0 flex-1 flex-col gap-2">
+    <LcSkeleton height={14} class="w-56 max-w-[70%]" />
+    <LcSkeleton height={5} class="w-32" />
+  </div>
+  <LcSkeleton shape="round" height="sm" class="w-24 shrink-0" />
 </div>
 ```

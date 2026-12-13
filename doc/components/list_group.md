@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/list_group
 lc_list_section(heading, footnote: nil, level: 2, **attributes, &block)
 ```
 
+TSX: `LcListSection`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcListSection({ heading, footnote = undefined, level = 2, ...attributes, children })
+```
+
 - `footnote:` A note under the group
 - `level:` (2, 1, 3, 4, 5, 6) The heading's level
 
@@ -19,12 +25,37 @@ lc_list_section(heading, footnote: nil, level: 2, **attributes, &block)
 lc_list_group(variant: :grouped, **attributes, &block)
 ```
 
+TSX: `LcListGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcListGroup({ variant = "grouped", ...attributes, children })
+```
+
 - `variant:` (:grouped, :plain) plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card
 
 ## lc_list_row
 
 ```ruby
 lc_list_row(title = nil, subtitle: nil, icon: nil, href: nil, link_attributes: {}, padding: :md, tone: :default, collapsible: false, open: false, as: :div, **attributes, &block)
+```
+
+TSX: `LcListRow`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcListRow({
+  title,
+  subtitle = undefined,
+  icon = undefined,
+  href = undefined,
+  linkAttributes = {},
+  padding = "md",
+  tone = "default",
+  collapsible = false,
+  open = false,
+  as = "div",
+  ...attributes,
+  children,
+})
 ```
 
 - `as:` The row's element otherwise, such as :label around a switch or :button for a row that is one action
@@ -43,6 +74,24 @@ lc_list_row(title = nil, subtitle: nil, icon: nil, href: nil, link_attributes: {
 lc_list_choice(title = nil, name:, value:, checked: false, type: :radio, subtitle: nil, icon: nil, disabled: false, input_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcListChoice`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcListChoice({
+  title,
+  name,
+  value,
+  checked = false,
+  type = "radio",
+  subtitle = undefined,
+  icon = undefined,
+  disabled = false,
+  inputAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `checked:` Starts chosen
 - `disabled:` Disables its hidden input
 - `icon:` As on lc_list_row
@@ -58,6 +107,22 @@ lc_list_choice(title = nil, name:, value:, checked: false, type: :radio, subtitl
 lc_list_item(title, subtitle: nil, icon: nil, link: nil, link_attributes: {}, tone: :default, as: :div, **attributes, &block)
 ```
 
+TSX: `LcListItem`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcListItem({
+  title,
+  subtitle = undefined,
+  icon = undefined,
+  link = undefined,
+  linkAttributes = {},
+  tone = "default",
+  as = "div",
+  ...attributes,
+  children,
+})
+```
+
 - `as:` The element; :button makes it one action filling its row
 - `link:` Links the title to this URL and stretches the link over the row it sits in
 - `link_attributes:` Attributes for the title's link
@@ -70,6 +135,20 @@ lc_list_item(title, subtitle: nil, icon: nil, link: nil, link_attributes: {}, to
 lc_list_field(label, icon: nil, id: nil, variant: :surface, as: :div, **attributes, &block)
 ```
 
+TSX: `LcListField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcListField({
+  label,
+  icon = undefined,
+  id = undefined,
+  variant = "surface",
+  as = "div",
+  ...attributes,
+  children,
+})
+```
+
 - `as:` (:div, :fieldset, :span) fieldset names a group of controls with a legend; span sits inside phrasing content
 - `icon:` Stands for the label in a narrow row; the label stays the accessible name
 - `id:` Makes the label a <label> for the control with this id
@@ -79,6 +158,20 @@ lc_list_field(label, icon: nil, id: nil, variant: :surface, as: :div, **attribut
 
 ```ruby
 lc_row_link(href = nil, current: false, pressed: nil, bleed: false, as: nil, **attributes, &block)
+```
+
+TSX: `LcRowLink`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcRowLink({
+  href,
+  current = false,
+  pressed = undefined,
+  bleed = false,
+  as = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `as:` (:a, :button, :label) label wraps a control, such as a radio, that the row picks; a link with href, a button without by default

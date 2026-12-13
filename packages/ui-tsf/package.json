@@ -2,7 +2,7 @@
   "name": "@lostcoords/ui-tsf",
   "version": "0.0.0",
   "private": true,
-  "description": "The Lost Coords UI kit as tsf components: TSX wrappers over @lostcoords/ui/html, the kit's texts in tsf's i18n, and the server side of its htmx events.",
+  "description": "The Lost Coords UI kit as JSX components for tsf, written for htmx: <LcButton>, the kit's texts in tsf's i18n, and the server side of its toasts and dialogs.",
   "license": "MIT",
   "type": "module",
   "repository": {

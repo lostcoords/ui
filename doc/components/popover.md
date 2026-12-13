@@ -10,6 +10,27 @@ Online: https://ui.lostcoords.com/components/popover
 lc_popover(label:, title: nil, id:, align: :end, panel_attributes: {}, side: :bottom, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, hover: false, **attributes, &block)
 ```
 
+TSX: `LcPopover`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcPopover({
+  label,
+  title = undefined,
+  id,
+  align = "end",
+  panelAttributes = {},
+  side = "bottom",
+  trigger = "button",
+  triggerVariant = undefined,
+  triggerSize = "md",
+  icon = "ellipsis-vertical",
+  triggerAttributes = {},
+  hover = false,
+  ...attributes,
+  children,
+})
+```
+
 - `align:` (:end, :start, :center) How the panel lines up along its trigger's edge; start and end follow the writing direction
 - `hover:` A hint: it also opens while a mouse rests on the trigger and closes when the pointer leaves the trigger and the panel. A tap, a click or a key toggles it as for any popover, and a click while it is open from a hover keeps it open
 - `icon:` The icon trigger's Heroicon
@@ -35,6 +56,12 @@ Events: `lc-popover:before-open`, `lc-popover:close`, `lc-popover:open`
 lc_popover_trigger_attributes(id, **attributes)
 ```
 
+TSX: `LcPopoverTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcPopoverTriggerAttributes({ id, ...attributes })
+```
+
 ## Keyboard and ARIA
 
 - `Escape`: Closes it and puts focus back on its trigger
@@ -53,4 +80,10 @@ Anchored content:
 <%= lc_popover id: "my-popover-popover", label: "Project details", title: "Design system" do %>
   <p class="text-sm text-muted-foreground">Updated a moment ago by Alex.</p>
 <% end %>
+```
+
+```tsx
+<LcPopover id="my-popover-popover" label="Project details" title="Design system">
+  <p class="text-sm text-muted-foreground">Updated a moment ago by Alex.</p>
+</LcPopover>
 ```

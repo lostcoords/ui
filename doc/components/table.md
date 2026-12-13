@@ -10,6 +10,24 @@ Online: https://ui.lostcoords.com/components/table
 lc_table(label: nil, scroll: true, variant: :default, padding: :md, table_attributes: {}, sort_param: "sort", direction_param: "direction", page_param: "page", select_name: "ids[]", **attributes, &block)
 ```
 
+TSX: `LcTable`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcTable({
+  label = undefined,
+  scroll = true,
+  variant = "default",
+  padding = "md",
+  tableAttributes = {},
+  sortParam = "sort",
+  directionParam = "direction",
+  pageParam = "page",
+  selectName = "ids[]",
+  ...attributes,
+  children,
+})
+```
+
 - `direction_param:` The query parameter a sort link sets to asc or desc
 - `label:` Names the scrolling region; or pass aria: { labelledby: } for a heading on the page
 - `padding:` (:md, :sm, :lg, :none) Its cells' padding: sm a step less, for a dense table, lg a step more; none keeps the cells' and drops the first and last columns' outer padding, so its text lines up with the text around it, as in a padded card
@@ -56,4 +74,29 @@ Records:
       <tr><th scope="row">Personal site</th><td>Active</td><td class="text-end tabular-nums">1</td></tr>
     </tbody>
   <% end %>
+```
+
+```tsx
+<LcTable label="Recent activity">
+  <caption>Recent activity</caption>
+  <thead>
+    <tr>
+      <th scope="col">Project</th>
+      <th scope="col">Status</th>
+      <th scope="col" class="text-end">Members</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">WariWari</th>
+      <td>Active</td>
+      <td class="text-end tabular-nums">4</td>
+    </tr>
+    <tr>
+      <th scope="row">Personal site</th>
+      <td>Active</td>
+      <td class="text-end tabular-nums">1</td>
+    </tr>
+  </tbody>
+</LcTable>
 ```

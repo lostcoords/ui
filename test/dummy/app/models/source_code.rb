@@ -12,6 +12,7 @@ class SourceCode
 
   LEXERS = {
     javascript: %r{(?<comment>//[^\n]*|/\*.*?\*/)|(?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(?<keyword>\b(?:async|await|break|case|catch|class|const|continue|default|else|export|extends|false|finally|for|from|function|if|import|let|new|null|of|return|static|super|switch|this|throw|true|try|typeof|var|while)\b)|(?<symbol>\b\d+(?:\.\d+)?\b)|(?<call>\b[a-zA-Z_$][\w$]*(?=\s*\())}m,
+    tsx: %r{(?<comment>//[^\n]*|/\*.*?\*/)|(?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(?<tag></?[A-Za-z][\w.]*|/?>|<>|</>)|(?<symbol>[\w:-]+(?==)|\b\d+(?:\.\d+)?\b)|(?<keyword>\b(?:async|await|const|else|export|false|from|function|if|import|let|new|null|return|true|typeof|undefined)\b)|(?<call>\b[a-zA-Z_$][\w$]*(?=\())}m,
     css: %r{(?<comment>/\*.*?\*/)|(?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?<keyword>@[\w-]+)|(?<symbol>--[\w-]+|\#[\da-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|%|ch|vh|vw)?\b)|(?<call>[a-zA-Z-]+(?=\s*:))}m
   }.freeze
 

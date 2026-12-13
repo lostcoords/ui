@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/list_motion
 lc_list_motion(as: :ul, item: nil, **attributes, &block)
 ```
 
+TSX: `LcListMotion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcListMotion({ as = "ul", item = undefined, ...attributes, children })
+```
+
 - `as:` The element
 - `item:` A CSS selector for the rows that close when a refresh drops them, where they are not the list's own children ("li:has(> h3), h3 + ul > li")
 

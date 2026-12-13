@@ -10,6 +10,30 @@ Online: https://ui.lostcoords.com/components/copy_button
 lc_copy_button(label = nil, value: nil, source: nil, share: nil, copied_label: "Copied", copied_status: nil, error_label: "Retry", reset_after: 2000, icon_only: false, icon_only_until: nil, icon: nil, block: false, keep_label: false, variant: nil, size: :md, button_attributes: {}, **attributes)
 ```
 
+TSX: `LcCopyButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcCopyButton({
+  label,
+  value = undefined,
+  source = undefined,
+  share = undefined,
+  copiedLabel = "Copied",
+  copiedStatus = undefined,
+  errorLabel = "Retry",
+  resetAfter = 2000,
+  iconOnly = false,
+  iconOnlyUntil = undefined,
+  icon = undefined,
+  block = false,
+  keepLabel = false,
+  variant = undefined,
+  size = "md",
+  buttonAttributes = {},
+  ...attributes,
+})
+```
+
 - `block:` Fills the width of its row
 - `button_attributes:` Attributes for the <button> inside, such as disabled: or form:; class: and the rest land on the root around it and the fallback field
 - `copied_label:` What it says once copied
@@ -43,4 +67,11 @@ Labels, icons and disabled controls:
 <%= lc_copy_button "Copy link", value: "https://ui.lostcoords.com", copied_label: "Link copied" %>
 <%= lc_copy_button "Copy link", value: "https://ui.lostcoords.com", icon_only: true %>
 <%= lc_copy_button value: "Unavailable", button_attributes: { disabled: true } %>
+```
+
+```tsx
+<LcCopyButton value="https://ui.lostcoords.com" variant="primary" />
+<LcCopyButton label="Copy link" value="https://ui.lostcoords.com" copiedLabel="Link copied" />
+<LcCopyButton label="Copy link" value="https://ui.lostcoords.com" iconOnly />
+<LcCopyButton value="Unavailable" buttonAttributes={{ disabled: true }} />
 ```

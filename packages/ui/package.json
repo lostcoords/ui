@@ -2,7 +2,7 @@
   "name": "@lostcoords/ui",
   "version": "0.0.0",
   "private": true,
-  "description": "The Lost Coords UI kit's CSS, behaviour (Stimulus controllers and helpers) and icons.",
+  "description": "The Lost Coords UI kit's stylesheet, behaviour and icons, with a host for Turbo and one for htmx, and lc-check for the views of a TypeScript app.",
   "license": "MIT",
   "type": "module",
   "repository": {

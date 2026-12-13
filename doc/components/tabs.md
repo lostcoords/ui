@@ -10,6 +10,20 @@ Online: https://ui.lostcoords.com/components/tabs
 lc_tabs(id:, label:, value: nil, tab_param: nil, list_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcTabs`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcTabs({
+  id,
+  label,
+  value = undefined,
+  tabParam = undefined,
+  listAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `id:` The id each tab's and panel's id starts from
 - `label:` Names the tab list
 - `list_attributes:` Attributes for the tab list
@@ -48,4 +62,25 @@ Tabs:
     <%= lc_switch "Public project", name: "project[public]" %>
   <% end %>
 <% end %>
+```
+
+```tsx
+<LcTabs id="my-tabs-tabs" label="Project" class="w-full">
+  {(tabs) => (
+    <>
+      {tabs.panel(
+        { label: "Overview" },
+        <LcText>Pages, members and recent changes.</LcText>,
+      )}
+      {tabs.panel(
+        { label: "Activity" },
+        <LcText tone="muted">Nothing new this week.</LcText>,
+      )}
+      {tabs.panel(
+        { label: "Settings" },
+        <LcSwitch label="Public project" name="project[public]" />,
+      )}
+    </>
+  )}
+</LcTabs>
 ```

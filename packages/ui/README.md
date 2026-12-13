@@ -1,7 +1,7 @@
 # @lostcoords/ui
 
-The Lost Coords UI kit's CSS, behaviour and icons, for apps that are not Rails. Rails apps use the
-`lostcoords-ui` gem, which ships the same sources; both have one version (a gem's `0.26.0.rc1` is
+The Lost Coords UI kit's stylesheet, behaviour and icons, for TypeScript apps with htmx (the
+components themselves are `@lostcoords/ui-tsf`). Rails apps use the `lostcoords-ui` gem, which ships the same sources; both have one version (a gem's `0.26.0.rc1` is
 `0.26.0-rc.1` here).
 
 ```js

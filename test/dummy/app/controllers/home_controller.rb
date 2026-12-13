@@ -47,6 +47,10 @@ class HomeController < ApplicationController
     @sections = Showcase.sections
   end
 
+  def htmx
+    @sections = Showcase.sections
+  end
+
   def testing
     @sections = Showcase.sections
   end

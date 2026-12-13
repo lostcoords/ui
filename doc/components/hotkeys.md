@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/hotkeys
 lc_hotkeys_dialog(title: "Keyboard shortcuts", **attributes)
 ```
 
+TSX: `LcHotkeysDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcHotkeysDialog({ title = "Keyboard shortcuts", ...attributes })
+```
+
 - `title:` Its heading
 
 Events: `lc-hotkey:fire`
@@ -39,6 +45,29 @@ Shortcuts, sequences and the ? dialog:
     <%= lc_link "Archive", "#archive", data: { lc_hotkey: "g a" } %>
   <% end %>
   <%= lc_button "Keyboard shortcuts", variant: :secondary, aria: { haspopup: "dialog", controls: "lc-hotkeys", keyshortcuts: "?" }, data: { lc_dialog_open: "lc-hotkeys" } %>
+</div>
+```
+
+```tsx
+<LcHotkeysDialog />
+<div class="flex flex-wrap items-center gap-content">
+  <LcInline role="group" aria-label="Format" data-lc-hotkey-group="Format">
+    <LcToggle label="Bold" data-lc-hotkey="b" />
+    <LcToggle label="Italic" data-lc-hotkey="i" />
+  </LcInline>
+  <LcInline data-lc-hotkey-group="Go to">
+    <LcLink url="#inbox" data-lc-hotkey="g i">Inbox</LcLink>
+    <LcLink url="#archive" data-lc-hotkey="g a">Archive</LcLink>
+  </LcInline>
+  <LcButton
+    variant="secondary"
+    aria-haspopup="dialog"
+    aria-controls="lc-hotkeys"
+    aria-keyshortcuts="?"
+    data-lc-dialog-open="lc-hotkeys"
+  >
+    Keyboard shortcuts
+  </LcButton>
 </div>
 ```
 

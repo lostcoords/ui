@@ -18,7 +18,8 @@
     "paths": {
       "@lostcoords/ui/html": ["../ui/html/index.ts"],
       "@lostcoords/ui/html/*": ["../ui/html/*"],
-      "tsf/jsx-runtime": ["../../../tsf/src/jsx/runtime.ts"]
+      "tsf/jsx-runtime": ["../../../tsf/src/jsx/runtime.ts"],
+      "tsf/jsx-dev-runtime": ["../../../tsf/src/jsx/runtime.ts"]
     }
   },
   "include": ["."],

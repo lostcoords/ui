@@ -157,6 +157,11 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `--accent-foreground`), not the lines 0.25.0's entry names.
 
 ### Changes
+
+- Docs (B19, LCUI-73): the site says what the kit is, one component kit for Rails with Turbo and for TypeScript with htmx. The home page, README, installation guide (a path per host), page titles and descriptions, `llms.txt`, the gemspec and both package descriptions are rewritten for it.
+- Docs: each component page shows its examples in an ERB tab and a TSX tab, read from the ERB example (`DocsTsx`), with the props table and signature spelled for the tab (`iconPosition` and `"end"`, or `icon_position:` and `:end`). The reader's pick is kept in `localStorage`, set before the first paint, and every code block on every page follows it. An example TSX can't spell yet says why (`DocsTsx::DIVERGENT`). `packages/ui-tsf/docs_examples.test.tsx` renders every TSX through `@lostcoords/ui-tsf` and holds it to the HTML the ERB writes.
+- Docs: `api.json` gains `adapters`, `hosts` and `features` (each feature's module, selector and the hosts that load it), and each component's `renderers` is an object: `rails` and `tsx` each with the name, signature and examples, and `tsx` with its import and its props spelled camelCase. `llms.txt` and `doc/` carry the TSX name, signature and examples.
+- Docs: a TypeScript and htmx guide (`/htmx`): the install, the four ways to toast, `lc:announce`, pending, the failure toast, `hx-confirm`, upload progress, `hx-preserve`, what `every`, `revealed` and `delay` replace from `poll.js` and `lazy_frame` and what they lack, and `bunx lc-check`. The Events guide gains the htmx example in TSX.
 - Menus, popovers and the panel behaviour on the convention (B31, LCUI-65): no `data-*-target` or
   `data-action` in what `lc_menu`, `lc_popover`, `lc_split_button`, `lc_dock`, `lc_menu_trigger_attributes`
   and `lc_popover_trigger_attributes` write, in Ruby or TypeScript. A button whose `aria-controls` names the
@@ -580,6 +585,7 @@ listed below.
   `test/lib/ui_views_test.rb`.
 
 ### Changes
+
 
 - Sheets follow the finger (LCUI-76): `lc_sheet` and `lc_snap_sheet` start a drag after 6px and
   keep their edge on the finger from the press, where Chromium's held-back first touchmoves made
@@ -1013,6 +1019,7 @@ removed options have no deprecation period. Each one raises an error that names 
   `lostcoords/ui/helpers/requests`.
 
 ### Changes
+
 
 - The contract publishes `actions`: the controller actions an element of the app's may call
   (`lc-snap-sheet#settle`, `lc-avatar-upload#choose`, `lc-avatar-upload#color`). `assert_lc_views`

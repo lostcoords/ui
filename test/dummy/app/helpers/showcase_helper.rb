@@ -7,6 +7,21 @@ module ShowcaseHelper
     ], "\n    ")
   end
 
+  SITE = "LOST COORDS UI".freeze
+  SITE_TITLE = "#{SITE}: components for Rails and TypeScript".freeze
+  SITE_DESCRIPTION = "One component kit for Rails with Turbo and for TypeScript with htmx. Live examples in ERB and TSX, every option, and the API reference.".freeze
+
+  # The page's <title>: the component or guide, then the site; the home page says what the kit is.
+  def showcase_page_title
+    name = @section&.title || DocsGuides.find(action_name.dasherize)&.title || (action_name == "components" ? "Components" : nil)
+    name ? "#{name} · #{SITE}" : SITE_TITLE
+  end
+
+  def showcase_page_description
+    return Showcase.description(@section.id).to_s.squish if @section
+    DocsGuides.find(action_name.dasherize)&.summary || SITE_DESCRIPTION
+  end
+
   def showcase_components(section)
     components = KitComponents.all.index_by(&:name)
     section.components.map { |name| components.fetch(name) }
@@ -41,6 +56,12 @@ module ShowcaseHelper
 
   def showcase_source(example, id:)
     example.source.gsub("EXAMPLE_ID", id)
+  end
+
+  # The example as TSX, with the import of the components it uses, for the code block's TSX panel.
+  def showcase_tsx(example, id: "my-component", import: false)
+    result = example.tsx(id:)
+    result.available? && import ? DocsTsx::Result.new(DocsTsx.import(result.source) + result.source, nil) : result
   end
 
   def highlight_source(source, language: :erb)

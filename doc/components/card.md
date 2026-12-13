@@ -10,6 +10,19 @@ Online: https://ui.lostcoords.com/components/card
 lc_card(padding: :md, tone: :default, variant: :default, as: :div, **attributes, &block)
 ```
 
+TSX: `LcCard`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcCard({
+  padding = "md",
+  tone = "default",
+  variant = "default",
+  as = "div",
+  ...attributes,
+  children,
+})
+```
+
 - `as:` The element
 - `padding:` (:md, :sm, :lg, :none) Its padding, and the gap between its children: md is --lc-card-padding (the theme's --spacing-inset by default), sm a step less and lg a step more, for a card that holds one roomy block; none drops the padding, the gap and the border and clips to the corners, so rows meet the edge
 - `tone:` (:default, :destructive) destructive tints the edge, for a danger zone
@@ -36,6 +49,23 @@ Default:
 <% end %>
 ```
 
+```tsx
+<LcCard class="w-full">
+  <LcSectionHeader class="items-start">
+    <LcStack gap="tight">
+      <LcHeading level={3} size="subheading">Project notes</LcHeading>
+      <LcText size="small" tone="muted">Keep related content together.</LcText>
+    </LcStack>
+    <LcButton variant="secondary" size="sm">Edit</LcButton>
+  </LcSectionHeader>
+  <LcText>Notes, links and files for the launch.</LcText>
+  <LcInline class="justify-end">
+    <LcButton variant="ghost">Archive</LcButton>
+    <LcButton>Share</LcButton>
+  </LcInline>
+</LcCard>
+```
+
 Linked card:
 
 ```erb
@@ -45,6 +75,17 @@ Linked card:
     <%= lc_text "Open the project.", size: :small, tone: :muted %>
   <% end %>
 <% end %>
+```
+
+```tsx
+<LcCard class="w-full">
+  <LcStack gap="tight">
+    <LcHeading level={3} size="subheading">
+      <LcLink url="/components/card.html" stretch>Design system</LcLink>
+    </LcHeading>
+    <LcText size="small" tone="muted">Open the project.</LcText>
+  </LcStack>
+</LcCard>
 ```
 
 Compact:
@@ -57,4 +98,14 @@ Compact:
   <% end %>
   <%= lc_text "A compact summary.", size: :small %>
 <% end %>
+```
+
+```tsx
+<LcCard padding="sm" class="w-full">
+  <LcStack gap="tight">
+    <LcHeading level={3} size="subheading">Compact card</LcHeading>
+    <LcText size="small" tone="muted">Padding and gaps tighten together.</LcText>
+  </LcStack>
+  <LcText size="small">A compact summary.</LcText>
+</LcCard>
 ```

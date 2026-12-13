@@ -10,6 +10,25 @@ Online: https://ui.lostcoords.com/components/emoji
 lc_emoji_picker(name:, label:, value: nil, quick: [], recent: [], recent_scope: nil, auto_submit: false, size: :md, catalog_url: nil, trigger_attributes: {}, panel_attributes: {}, **attributes)
 ```
 
+TSX: `LcEmojiPicker`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcEmojiPicker({
+  name,
+  label,
+  value = undefined,
+  quick = [],
+  recent = [],
+  recentScope = undefined,
+  autoSubmit = false,
+  size = "md",
+  catalogUrl = undefined,
+  triggerAttributes = {},
+  panelAttributes = {},
+  ...attributes,
+})
+```
+
 - `auto_submit:` Submits the form on a choice
 - `catalog_url:` Your own copy of the catalog; the engine serves one by default
 - `label:` Names the group and the panel
@@ -28,6 +47,12 @@ Events: `lc-emoji-picker:change`, `lc-emoji-picker:connect`
 
 ```ruby
 lc_picker_panel(id:, label:, size: :md, **attributes, &block)
+```
+
+TSX: `LcPickerPanel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcPickerPanel({ id, label, size = "md", ...attributes, children })
 ```
 
 - `id:` The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by

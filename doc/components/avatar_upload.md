@@ -10,6 +10,33 @@ Online: https://ui.lostcoords.com/components/avatar_upload
 lc_avatar_upload(name:, person: nil, src: nil, initials: nil, color: nil, avatar_attributes: {}, trigger: :button, label: "Choose a photo", remove: nil, remove_confirm: nil, initials_from: nil, accept: "image/*", crop_size: 512, rotate: false, size: :xl, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcAvatarUpload`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcAvatarUpload({
+  name,
+  person = undefined,
+  src = undefined,
+  initials = undefined,
+  color = undefined,
+  avatarAttributes = {},
+  trigger = "button",
+  label = "Choose a photo",
+  remove = undefined,
+  removeConfirm = undefined,
+  initialsFrom = undefined,
+  accept = "image/*",
+  cropSize = 512,
+  rotate = false,
+  size = "xl",
+  error = undefined,
+  disabled = false,
+  inputAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `accept:` The file types it takes
 - `avatar_attributes:` Attributes for the avatar, such as a style that sets --lc-avatar-color for a light colour
 - `color:` The avatar's fill under the initials, as on lc_avatar, such as the member's colour
@@ -49,4 +76,12 @@ Pick, crop and preview:
 
 ```erb
 <%= lc_avatar_upload name: "user[avatar]", person: "Alex Lee", input_attributes: { id: "my-avatar_upload-avatar" } %>
+```
+
+```tsx
+<LcAvatarUpload
+  name="user[avatar]"
+  person="Alex Lee"
+  inputAttributes={{ id: "my-avatar_upload-avatar" }}
+/>
 ```

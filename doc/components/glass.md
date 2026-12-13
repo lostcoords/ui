@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/glass
 lc_glass(variant: :bar, as: :div, **attributes, &block)
 ```
 
+TSX: `LcGlass`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcGlass({ variant = "bar", as = "div", ...attributes, children })
+```
+
 - `as:` The element
 - `variant:` (:bar, :panel, :disc, :menu, :picker) Its look: bar a pill with a hairline, panel and menu rounded, disc a round button; menu and picker lift further and go solid on phones
 

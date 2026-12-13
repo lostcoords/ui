@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { resolveTheme, setTheme } from "lostcoords/ui/helpers/theme"
 
 const PALETTE_KEY = "lostcoords-ui:palette"
+const RENDERER_KEY = "lostcoords-ui:renderer"
 
 export default class extends Controller {
   static targets = [
@@ -19,6 +20,10 @@ export default class extends Controller {
       if (event.key === PALETTE_KEY || event.key === null) this.applyPalette(event.newValue)
     }
     window.addEventListener("storage", this.onStorage)
+    this.onRenderer = (event) => {
+      if (event.key === RENDERER_KEY || event.key === null) this.showRenderer(event.newValue)
+    }
+    window.addEventListener("storage", this.onRenderer)
     // The kit keeps the theme (lc_theme_script in the layout); the header's button follows it.
     this.onTheme = () => this.showTheme()
     document.addEventListener("lc-theme:change", this.onTheme)
@@ -28,6 +33,7 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("storage", this.onStorage)
+    window.removeEventListener("storage", this.onRenderer)
     document.removeEventListener("lc-theme:change", this.onTheme)
   }
 
@@ -36,6 +42,33 @@ export default class extends Controller {
     const form = event.target
     if (!form.closest("[data-example-preview]") || form.method === "dialog") return
     if (!form.closest('[data-controller~="request-demo"]')) event.preventDefault()
+  }
+
+  // The examples' spelling, ERB or TSX, for every example on every page: kept for the next visit and
+  // shown by the stylesheet. The switch the reader pressed is in the spelling that just hid, so the
+  // same switch in the one that shows takes its place on screen and keeps the focus.
+  chooseRenderer({ params: { renderer }, currentTarget }) {
+    const top = currentTarget.getBoundingClientRect().top
+    const panel = currentTarget.closest("[data-renderer-panel]")
+    try {
+      localStorage.setItem(RENDERER_KEY, renderer)
+    } catch {}
+    const root = document.documentElement
+    root.style.overflowAnchor = "none"
+    this.showRenderer(renderer)
+    const peer = panel?.parentElement?.querySelector(
+      `[data-renderer-panel="${renderer}"] [data-renderer-choice="${renderer}"]`,
+    )
+    if (peer) {
+      window.scrollBy(0, peer.getBoundingClientRect().top - top)
+      peer.focus({ preventScroll: true })
+    }
+    requestAnimationFrame(() => root.style.removeProperty("overflow-anchor"))
+  }
+
+  showRenderer(renderer) {
+    if (renderer === "tsx") document.documentElement.dataset.renderer = "tsx"
+    else delete document.documentElement.dataset.renderer
   }
 
   toggleTheme() {

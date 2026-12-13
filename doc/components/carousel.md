@@ -10,6 +10,23 @@ Online: https://ui.lostcoords.com/components/carousel
 lc_carousel(label:, start: 0, dots: true, previous_label: "Previous slide", next_label: "Next slide", position_label: "%{index} of %{count}", counter: false, viewport_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcCarousel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcCarousel({
+  label,
+  start = 0,
+  dots = true,
+  previousLabel = "Previous slide",
+  nextLabel = "Next slide",
+  positionLabel = "%{index} of %{count}",
+  counter = false,
+  viewportAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `counter:` Shows where the reader is, such as 2 / 5, between previous and next
 - `dots:` (true, false) A dot per slide between previous and next
 - `label:` Names the carousel, such as "Photos of Sagyo Cafe"

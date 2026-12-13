@@ -10,6 +10,25 @@ Online: https://ui.lostcoords.com/components/menu
 lc_menu(label: "Actions", id:, align: :end, panel_attributes: {}, side: :bottom, trigger: :button, trigger_variant: nil, trigger_size: :md, icon: "ellipsis-vertical", trigger_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcMenu`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcMenu({
+  label = "Actions",
+  id,
+  align = "end",
+  panelAttributes = {},
+  side = "bottom",
+  trigger = "button",
+  triggerVariant = undefined,
+  triggerSize = "md",
+  icon = "ellipsis-vertical",
+  triggerAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `align:` (:end, :start, :center) How the panel lines up along its trigger's edge; start and end follow the writing direction
 - `icon:` The icon trigger's Heroicon
 - `id:` The panel's id
@@ -29,6 +48,26 @@ Events: `lc-menu:before-open`, `lc-menu:check`, `lc-menu:choose`, `lc-menu:close
 lc_menu_option(label = nil, href: nil, tone: :default, current: false, icon: nil, leading: nil, hint: nil, shortcut: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcMenuOption`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcMenuOption({
+  label,
+  href = undefined,
+  tone = "default",
+  current = false,
+  icon = undefined,
+  leading = undefined,
+  hint = undefined,
+  shortcut = undefined,
+  method = undefined,
+  params = {},
+  formAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `current:` (only `lc_menu_option`) Marks a link to the page the reader is on (aria-current="page"), in the primary colour
 - `form_attributes:` (only `lc_menu_option`, `lc_menu_radio`) Attributes for button_to's form
 - `hint:` A second line
@@ -46,6 +85,26 @@ lc_menu_option(label = nil, href: nil, tone: :default, current: false, icon: nil
 lc_menu_radio(label = nil, checked:, value: nil, href: nil, tone: :default, icon: nil, leading: nil, hint: nil, method: nil, params: {}, form_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcMenuRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcMenuRadio({
+  label,
+  checked,
+  value = undefined,
+  href = undefined,
+  tone = "default",
+  icon = undefined,
+  leading = undefined,
+  hint = undefined,
+  method = undefined,
+  params = {},
+  formAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `checked:` (true, false; only `lc_menu_checkbox`, `lc_menu_radio`) Whether it is chosen
 - `value:` (only `lc_menu_radio`) Sent with lc-menu:choose
 - As above: `form_attributes:`, `hint:`, `href:`, `icon:`, `leading:`, `method:`, `params:`, `tone:`
@@ -54,6 +113,22 @@ lc_menu_radio(label = nil, checked:, value: nil, href: nil, tone: :default, icon
 
 ```ruby
 lc_menu_checkbox(label = nil, checked:, tone: :default, variant: :check, icon: nil, leading: nil, hint: nil, **attributes, &block)
+```
+
+TSX: `LcMenuCheckbox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcMenuCheckbox({
+  label,
+  checked,
+  tone = "default",
+  variant = "check",
+  icon = undefined,
+  leading = undefined,
+  hint = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `variant:` (:check, :switch; only `lc_menu_checkbox`) switch draws a switch where the check would be, for a setting that turns on and off
@@ -65,12 +140,24 @@ lc_menu_checkbox(label = nil, checked:, tone: :default, variant: :check, icon: n
 lc_menu_group(label, id:, **attributes, &block)
 ```
 
+TSX: `LcMenuGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcMenuGroup({ label, id, ...attributes, children })
+```
+
 - `id:` The group's id, which its label's id starts from
 
 ## lc_menu_trigger_attributes
 
 ```ruby
 lc_menu_trigger_attributes(id, **attributes)
+```
+
+TSX: `LcMenuTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcMenuTriggerAttributes({ id, ...attributes })
 ```
 
 ## Keyboard and ARIA
@@ -105,4 +192,12 @@ Actions:
   <%= lc_menu_option "Duplicate project" %>
   <%= lc_menu_option "Archive project", tone: :destructive %>
 <% end %>
+```
+
+```tsx
+<LcMenu id="my-menu-menu" label="Project actions">
+  <LcMenuOption label="Edit project" href="/components/input" />
+  <LcMenuOption label="Duplicate project" />
+  <LcMenuOption label="Archive project" tone="destructive" />
+</LcMenu>
 ```

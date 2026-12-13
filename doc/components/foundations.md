@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/foundations
 lc_stack(gap: :content, as: :div, **attributes, &block)
 ```
 
+TSX: `LcStack`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcStack({ gap = "content", as = "div", ...attributes, children })
+```
+
 - `as:` The element, such as :section, :ul or :form, for layout that carries meaning
 - `gap:` (:tight, :related, :heading, :content, :group, :inset, :section, :region) The space between its children
 
@@ -17,6 +23,12 @@ lc_stack(gap: :content, as: :div, **attributes, &block)
 
 ```ruby
 lc_inline(gap: :related, as: :div, **attributes, &block)
+```
+
+TSX: `LcInline`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcInline({ gap = "related", as = "div", ...attributes, children })
 ```
 
 - `as:` The element
@@ -28,6 +40,12 @@ lc_inline(gap: :related, as: :div, **attributes, &block)
 lc_container(size: :page, as: :div, **attributes, &block)
 ```
 
+TSX: `LcContainer`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcContainer({ size = "page", as = "div", ...attributes, children })
+```
+
 - `size:` (:page, :reading, :form) page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures
 - As above: `as:`
 
@@ -35,6 +53,12 @@ lc_container(size: :page, as: :div, **attributes, &block)
 
 ```ruby
 lc_split(aside: :md, as: :div, **attributes, &block)
+```
+
+TSX: `LcSplit`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSplit({ aside = "md", as = "div", ...attributes, children })
 ```
 
 - `aside:` (:sm, :md, :lg) The aside's width from lg: 16rem, 20rem or 24rem
@@ -46,6 +70,12 @@ lc_split(aside: :md, as: :div, **attributes, &block)
 lc_columns(count: 2, as: :div, **attributes, &block)
 ```
 
+TSX: `LcColumns`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcColumns({ count = 2, as = "div", ...attributes, children })
+```
+
 - `count:` (2, 3) 2 from lg, or 3 from xl (2 from md)
 - As above: `as:`
 
@@ -53,6 +83,20 @@ lc_columns(count: 2, as: :div, **attributes, &block)
 
 ```ruby
 lc_section(title:, level: 2, actions: nil, anchor: false, header_from: nil, **attributes, &block)
+```
+
+TSX: `LcSection`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSection({
+  title,
+  level = 2,
+  actions = undefined,
+  anchor = false,
+  headerFrom = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `actions:` Content, or a callable, for the end of the heading row
@@ -67,12 +111,33 @@ lc_section(title:, level: 2, actions: nil, anchor: false, header_from: nil, **at
 lc_section_header(as: :header, **attributes, &block)
 ```
 
+TSX: `LcSectionHeader`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSectionHeader({ as = "header", ...attributes, children })
+```
+
 - As above: `as:`
 
 ## lc_heading
 
 ```ruby
 lc_heading(content = nil, level: 2, size: :heading, size_from: nil, tone: :default, anchor: false, as: nil, **attributes, &block)
+```
+
+TSX: `LcHeading`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcHeading({
+  children,
+  level = 2,
+  size = "heading",
+  sizeFrom = undefined,
+  tone = "default",
+  anchor = false,
+  as = undefined,
+  ...attributes,
+})
 ```
 
 - `anchor:` true links it to itself (it needs id:); an id links it to an element around it, such as its <section>, which a plain element takes as data-lc-anchor-target to keep sticky chrome off its top edge when the link scrolls to it
@@ -88,6 +153,12 @@ lc_heading(content = nil, level: 2, size: :heading, size_from: nil, tone: :defau
 lc_text(content = nil, size: :body, tone: :default, as: :p, **attributes, &block)
 ```
 
+TSX: `LcText`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcText({ children, size = "body", tone = "default", as = "p", ...attributes })
+```
+
 - `as:` The element, such as :span inside a row
 - `size:` (:body, :small, :label, :caption, :eyebrow) Its type role
 - `tone:` (:default, :muted, :primary, :success, :warning, :destructive, :on_primary) Its colour role. default is --lc-text-ink, which an app sets on the text or around it for an ink of its own, such as an unknown value's. on_primary is for text on the primary fill, a little softer than a heading. A <strong> in muted text keeps the full ink
@@ -96,6 +167,12 @@ lc_text(content = nil, size: :body, tone: :default, as: :p, **attributes, &block
 
 ```ruby
 lc_prose(size: :body, tone: :muted, anchors: false, **attributes, &block)
+```
+
+TSX: `LcProse`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcProse({ size = "body", tone = "muted", anchors = false, ...attributes, children })
 ```
 
 - `anchors:` Links every h2, h3 and h4 with an id to itself, as rendered Markdown's headings do
@@ -114,5 +191,18 @@ Text styles:
   <%= lc_text do %>Use <code>lc_stack</code> to keep related content together.<% end %>
   <%= lc_text "Add a receipt or a short note for your group.", size: :small, tone: :muted %>
   <%= lc_text "Updated a few minutes ago", size: :caption, tone: :muted %>
+</div>
+```
+
+```tsx
+<div class="grid gap-5">
+  <LcHeading level={2} size="title">Weekend in Kyoto</LcHeading>
+  <LcHeading level={3} size="heading">Shared expenses</LcHeading>
+  <LcHeading level={4} size="subheading">Dinner with friends</LcHeading>
+  <LcText>
+    Use <code>lc_stack</code> to keep related content together.
+  </LcText>
+  <LcText size="small" tone="muted">Add a receipt or a short note for your group.</LcText>
+  <LcText size="caption" tone="muted">Updated a few minutes ago</LcText>
 </div>
 ```

@@ -10,6 +10,28 @@ Online: https://ui.lostcoords.com/components/search
 lc_search(label:, src: nil, param: "q", placeholder: nil, trigger_label: "Search…", variant: :default, empty: "No results", shortcut: "mod+k", id: "lc-search", history: false, history_limit: 5, history_items: :queries, anchored: false, **attributes, &block)
 ```
 
+TSX: `LcSearch`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSearch({
+  label,
+  src = undefined,
+  param = "q",
+  placeholder = undefined,
+  triggerLabel = "Search…",
+  variant = "default",
+  empty = "No results",
+  shortcut = "mod+k",
+  id = "lc-search",
+  history = false,
+  historyLimit = 5,
+  historyItems = "queries",
+  anchored = false,
+  ...attributes,
+  children,
+})
+```
+
 - `anchored:` Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top
 - `empty:` The note for a query with no results; %{query} stands for the query
 - `history:` (false, true, HTML) Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>" for true)
@@ -32,10 +54,30 @@ Events: `lc-search:connect`, `lc-search:query`
 lc_search_group(title, **attributes, &block)
 ```
 
+TSX: `LcSearchGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSearchGroup({ title, ...attributes, children })
+```
+
 ## lc_search_result
 
 ```ruby
 lc_search_result(title, url, detail: nil, icon: nil, keywords: nil, **attributes, &block)
+```
+
+TSX: `LcSearchResult`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSearchResult({
+  title,
+  url,
+  detail = undefined,
+  icon = undefined,
+  keywords = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `detail:` A line of detail under the title
@@ -70,4 +112,35 @@ Filtered in the browser:
     <%= lc_search_result "Sam Kim", "#sam-kim", detail: "Developer", icon: "user" %>
   <% end %>
 <% end %>
+```
+
+```tsx
+<LcSearch
+  label="Search the workspace"
+  placeholder="Search projects and people…"
+  empty={"Nothing matches %{query}"}
+  id="my-search"
+  shortcut={null}
+>
+  <LcSearchGroup title="Projects">
+    <LcSearchResult
+  title="Fieldwork"
+  url="#fieldwork"
+  detail="A quieter identity for an outdoor journal."
+  icon="sun"
+  keywords="brand identity"
+/>
+    <LcSearchResult
+  title="Sunday House"
+  url="#sunday-house"
+  detail="A welcoming home for a neighborhood bakery."
+  icon="home"
+  keywords="website"
+/>
+  </LcSearchGroup>
+  <LcSearchGroup title="People">
+    <LcSearchResult title="Alex Lee" url="#alex-lee" detail="Designer" icon="user" />
+    <LcSearchResult title="Sam Kim" url="#sam-kim" detail="Developer" icon="user" />
+  </LcSearchGroup>
+</LcSearch>
 ```

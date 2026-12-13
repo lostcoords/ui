@@ -44,3 +44,14 @@ The in-view marker on your own element:
   <p class="text-sm text-muted-foreground">Bounces while it is on screen</p>
 </div>
 ```
+
+```tsx
+<div
+  class="grid w-full place-items-center gap-4"
+  data-lc-in-view-watch
+  data-lc-in-view-threshold="0.5"
+>
+  <div class="size-12 rounded-full bg-primary motion-safe:in-data-lc-in-view:animate-bounce" />
+  <p class="text-sm text-muted-foreground">Bounces while it is on screen</p>
+</div>
+```

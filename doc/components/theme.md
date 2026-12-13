@@ -10,6 +10,20 @@ Online: https://ui.lostcoords.com/components/theme
 lc_theme_switcher(label: nil, value: nil, name: nil, persist_url: nil, variant: :segmented, icon_only: false, **attributes)
 ```
 
+TSX: `LcThemeSwitcher`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcThemeSwitcher({
+  label = undefined,
+  value = undefined,
+  name = undefined,
+  persistUrl = undefined,
+  variant = "segmented",
+  iconOnly = false,
+  ...attributes,
+})
+```
+
 - `icon_only:` (only `lc_theme_switcher`) Shows each choice as its icon, its label kept for assistive technology
 - `label:` (only `lc_theme_switcher`) Names the group; toggle and switch are named Dark theme by default
 - `name:` (only `lc_theme_switcher`) Its radios' name, for a form of yours; numbered by default, so two switchers on a page stay two groups; the menu's id starts with it
@@ -21,6 +35,20 @@ lc_theme_switcher(label: nil, value: nil, name: nil, persist_url: nil, variant: 
 
 ```ruby
 lc_theme_script(storage_key: "lostcoords_ui:theme", choice: nil, default: :system, force: nil, dark_reader: false, nonce: true, **attributes)
+```
+
+TSX: `LcThemeScript`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcThemeScript({
+  storageKey = "lostcoords_ui:theme",
+  choice = undefined,
+  default = "system",
+  force = undefined,
+  darkReader = false,
+  nonce = true,
+  ...attributes,
+})
 ```
 
 - `choice:` (:system, :light, :dark; only `lc_theme_script`) The choice your server saved, which wins over the browser's: system, light or dark
@@ -36,6 +64,12 @@ Events: `lc-theme:change`
 
 ```ruby
 lc_theme_color_meta_tag(content: "#ffffff", **attributes)
+```
+
+TSX: `LcThemeColorMetaTag`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcThemeColorMetaTag({ content = "#ffffff", ...attributes })
 ```
 
 - `content:` (only `lc_theme_color_meta_tag`) The colour the browser's bars take before the script reads the page's background

@@ -1,0 +1,204 @@
+# TypeScript and htmx
+
+What the kit does on a page that htmx drives: the same toasts, pending buttons, failure messages and confirmations as on Rails with Turbo, with htmx's own triggers for the rest.
+
+## Install
+
+The [installation guide](https://ui.lostcoords.com/installation#typescript) sets up the packages and the stylesheet. The host is one browser script. It needs htmx 4.0.2 or later on the page first, and a build with code splitting, because the host loads each controller and behaviour the first time its markup is on the page.
+
+```javascript
+// app/client.ts
+import "htmx.org"
+import "@lostcoords/ui/hosts/htmx"
+```
+
+```shell
+bun build app/client.ts --splitting --outdir public/assets
+```
+
+An app that sets `htmx.config.extensions` lists `lc` there. The host warns in the console when it is missing, because a morph then keeps less than the kit asks it to keep.
+
+```javascript
+import "htmx.org"
+import "@lostcoords/ui/hosts/htmx"
+
+// An app that sets htmx.config.extensions lists the host's extension there, so a morph keeps what the kit keeps.
+htmx.config.extensions = "lc"
+```
+
+Render `<LcToastRegion id="lc-toasts" requests />` once in the layout. Every toast and failure message below shows in it, and a page without one logs a warning and shows nothing.
+
+## Four ways to toast
+
+A toast takes a `message` (text, never HTML), a `tone` (`default`, `primary`, `success`, `warning` or `destructive`) and an optional `timeout` in milliseconds. Pick the way by where the toast starts.
+
+### From a script
+
+Dispatch `lc:toast` on the document. Leave out a `target` key in the detail, because htmx reads that key as the element to fire on.
+
+```javascript
+document.dispatchEvent(
+  new CustomEvent("lc:toast", { detail: { message: "Copied the link", tone: "success" } }),
+)
+```
+
+### From a response header
+
+A server answers with `HX-Trigger` and htmx fires the event when the response arrives. This is the one to use when a request saved something and swaps nothing else.
+
+```text
+HX-Trigger: {"lc:toast": {"message": "Saved", "tone": "success", "timeout": 4000}}
+```
+
+```tsx
+import { toastEvent } from "@lostcoords/ui-tsf"
+
+// In a handler: htmx fires lc:toast on the page when the response arrives.
+ctx.htmx.trigger("lc:toast", toastEvent({ message: "Saved", tone: "success" }))
+```
+
+### Beside the swap
+
+`toastOob` wraps a `<LcToast>` in an out-of-band swap into the layout's region, so a response can swap its main fragment and toast in one answer. The toast is the server's markup, so its text can carry what a message can't, such as an action button.
+
+```tsx
+import { LcToast, toastOob } from "@lostcoords/ui-tsf"
+
+// Beside the response's main fragment: htmx moves the toast into the layout's region.
+<>
+  <LcCard>Saved</LcCard>
+  {toastOob(<LcToast tone="success">Saved</LcToast>)}
+</>
+```
+
+### The detail, checked
+
+`toastEvent` builds the detail and throws on a blank message, an unknown tone or a negative timeout, so a typo fails in your handler and not silently in the browser.
+
+```tsx
+import { toastEvent } from "@lostcoords/ui-tsf"
+
+toastEvent({ message: "Saved", tone: "success", timeout: 4000 })
+// { message: "Saved", tone: "success", timeout: 4000 }
+
+toastEvent({ message: "Saved", tone: "loud" })
+// TypeError: tone: loud is not one of default, primary, success, warning, destructive
+```
+
+## Announcing
+
+A change that swaps quietly, such as a count that went from 12 results to 3, needs saying to a screen reader. `lc:announce` takes a `message` and a `politeness` (`polite` by default, or `assertive`) and speaks through two hidden live regions of the kit's. The same message twice is read twice.
+
+```javascript
+document.dispatchEvent(
+  new CustomEvent("lc:announce", { detail: { message: "3 results", politeness: "polite" } }),
+)
+```
+
+```text
+HX-Trigger: {"lc:announce": {"message": "3 results"}}
+```
+
+## Pending
+
+The element that sent a request carries `data-lc-pending` from the moment htmx starts it until it settles, whether it succeeded, failed or was aborted. A button keeps its look and shows a spinner over its content, and a second press sends nothing. A form, link or any other element is styled with the `lc-pending:` Tailwind variant. You write nothing for it.
+
+```tsx
+<LcButton hx-post="/deck/keep" hx-target="#deck">Keep</LcButton>
+<form hx-post="/projects" hx-target="#list">
+  <LcInput name="name" />
+  <LcButton type="submit">Create project</LcButton>
+</form>
+```
+
+Two requests from one element count together: the mark comes off when the last settles. A control you render as already busy is `<LcButton busy>`.
+
+## A failed request
+
+When a request ends with an answer of 400 or more, or with no answer (the network, a timeout), the layout's region shows a failure toast in the reader's language: too large for 413, a signed-out session for 401 and 403, too many requests for 429, unavailable for a 503 with `Retry-After`, and a plain server message for the rest. htmx swaps a 4xx or 5xx answer into the page unless you say otherwise, so the toast shows only when nothing was swapped. A form that answers 422 with its errors shows its errors and no toast.
+
+The host doesn't retry. Retry, the idempotency key and save once are Turbo's on Rails. The [Errors guide](https://ui.lostcoords.com/errors) has what a server answers by status.
+
+## Confirming
+
+`hx-confirm` asks through the kit's dialog. The dialog takes its description, tone and phrase to type from the same `data-turbo-confirm-*` attributes as on Rails, and a button with a short label becomes the accept button. A destructive button gets a destructive dialog. An `hx-confirm` that starts with `js:` is htmx's own and the kit leaves it alone.
+
+```tsx
+<LcButton
+  tone="destructive"
+  hx-delete="/projects/7"
+  hx-confirm="Delete this project?"
+  data-turbo-confirm-description="Its notes go with it."
+  data-turbo-confirm-accept="Delete"
+>
+  Delete project
+</LcButton>
+```
+
+The dialog is `lc_confirm_dialog`, rendered once in the layout. ui-tsf has no component for it yet, so a tsf layout renders the `lc-confirm` dialog the `dialog.confirm` case in `spec/cases` shows.
+
+## Upload progress
+
+A request that carries a file is sent by the kit's own sender, which fetch can't match: it reports progress. The form carries `data-lc-uploading` until the answer comes, a bar draws along its bottom edge, and a screen reader hears the start, each quarter and the end.
+
+```tsx
+<form hx-post="/avatars" hx-encoding="multipart/form-data">
+  <LcFileDrop name="avatar" title="Drop a photo or choose one" />
+  <LcButton type="submit">Save</LcButton>
+</form>
+```
+
+## Keeping an element
+
+A boosted visit swaps the body. The kit's own elements that must outlast one (the confirm dialog, a toast held for the next page and the announcer's live regions) carry `hx-preserve`, so they stay the same elements. Do the same for anything of yours that holds state a swap shouldn't reset. It needs an `id`, and htmx keeps the element as it is.
+
+```tsx
+<LcCollapsible id="filters" hx-preserve title="Filters">…</LcCollapsible>
+```
+
+A morph swap (an `hx-swap` that ends in `Morph`) leaves alone the attributes and elements a component says it holds itself.
+
+## Polling and lazy loading
+
+On Rails, `data-lc-poll` and `lc_lazy_frame` reload Turbo frames. An htmx page has no frames, so use htmx's own triggers.
+
+```tsx
+<div id="build" hx-get="/build" hx-trigger="every 15s" hx-swap="outerHTML">…</div>
+```
+
+```tsx
+<div hx-get="/feed?page=2" hx-trigger="revealed" hx-swap="outerHTML">
+  <LcSkeleton />
+</div>
+```
+
+```tsx
+<LcInput name="q" type="search" hx-get="/search" hx-trigger="input changed delay:300ms" hx-target="#results" />
+```
+
+`every` replaces `poll.js` for the common case, `revealed` replaces a lazy frame that loads on scroll, and `delay:` debounces a search. They don't do what `poll.js` adds, so build it in if you need it:
+
+- Waiting while the tab is hidden, the browser is offline, a modal dialog is open or a person is typing in the frame.
+- Backing off after a failure, with a random wait up to 16 times the interval, and honouring `Retry-After`.
+- Ending a request that runs past 40 seconds, and leaving the page for a sign-in when the answer redirects there.
+- Stopping when an answer leaves out the polling marker.
+- A lazy frame's two jittered retries after a failure with no answer or a 5xx, its message with a button to try again, its retry when the browser comes back online, and an infinite list that keeps its loaded pages through a refresh and Back.
+
+## Checking your views
+
+`bunx lc-check` reads the `.tsx` files of an app and holds them to the rules `assert_lc_views` holds ERB to: a kit class written by hand, a look class in `class`, `data-controller="lc-*"` written by hand, an image without alt, a control without a label and an icon-only `<LcIconButton>` without `label`. It prints one line per finding and exits 1 when one fails. A rule an app breaks on purpose goes in `lc-check.config.ts`, with the reason.
+
+```shell
+bunx lc-check
+```
+
+```tsx
+// lc-check.config.ts
+export default {
+  allow: { "app/views/map.tsx:kit_class": "the map's marker is drawn by hand" },
+}
+```
+
+`checkViews({ root })` does the same from a test, and it needs Bun and `oxc-parser`. The [Testing guide](https://ui.lostcoords.com/testing) covers the Ruby checks.
+
+Online: https://ui.lostcoords.com/htmx

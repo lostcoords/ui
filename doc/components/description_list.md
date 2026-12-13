@@ -10,6 +10,12 @@ Online: https://ui.lostcoords.com/components/description_list
 lc_description_list(**attributes, &block)
 ```
 
+TSX: `LcDescriptionList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcDescriptionList({ ...attributes, children })
+```
+
 Parts:
 
 - `list.item(term, detail = nil, **attributes, &block)`
@@ -29,4 +35,22 @@ Details:
     <%= list.item "Created", "March 4, 2026" %>
   <% end %>
 <% end %>
+```
+
+```tsx
+<LcCard class="w-full">
+  <LcHeading level={3} size="subheading">Workspace</LcHeading>
+  <LcDescriptionList>
+    {(list) => (
+      <>
+        {list.item({ term: "Owner", detail: "Ada Baker" })}
+        {list.item(
+          { term: "Plan" },
+          <LcBadge tone="primary">Team</LcBadge>,
+        )}
+        {list.item({ term: "Created", detail: "March 4, 2026" })}
+      </>
+    )}
+  </LcDescriptionList>
+</LcCard>
 ```

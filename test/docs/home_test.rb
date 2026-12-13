@@ -54,7 +54,8 @@ class HomeTest < ActionDispatch::IntegrationTest
   test "compound helpers document the parts they yield" do
     get component_path(component: :alert, format: :html)
 
-    assert_select "#alert-actions", text: "alert.actions"
+    assert_select "#alert-actions code[data-renderer-panel=erb]", text: "alert.actions"
+    assert_select "#alert-actions code[data-renderer-panel=tsx]", text: "alert.actions"
   end
 
   test "the components index lists every component alphabetically and shares navigation order" do
@@ -82,7 +83,8 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     reference = JSON.parse(response.body)
-    assert_equal "Rails", reference.fetch("adapter")
+    assert_equal %w[rails tsx], reference.fetch("adapters").keys
+    assert_equal %w[turbo htmx], reference.fetch("hosts").keys
     assert_equal KitComponents.all.map { |component| component.name.to_s }, reference.fetch("components").map { |component| component.fetch("name") }
     reference.fetch("components").each do |component|
       assert component.fetch("examples").any?, "#{component.fetch('name')} has no example"
@@ -122,8 +124,16 @@ class HomeTest < ActionDispatch::IntegrationTest
     refute_match(/#<|:\w+=>|=> |\A:\w/, structured, "no Ruby inspect strings")
 
     button = components.fetch("lc_button_to")
-    assert_equal %w[rails typescript], button["renderers"], "a component the TypeScript core renders says so"
-    assert_equal %w[rails], components.dig("lc_modal_frame", "renderers"), "a Turbo-only helper (a frame) has no TypeScript renderer"
+    assert_equal %w[rails tsx], button["renderers"].keys, "a component the TypeScript core renders says so"
+    assert_equal %w[rails], components.dig("lc_modal_frame", "renderers").keys, "a Turbo-only helper (a frame) has no TSX"
+    assert_equal "LcButtonTo", button.dig("renderers", "tsx", "name")
+    assert_equal %(import { LcButtonTo } from "@lostcoords/ui/html"), button.dig("renderers", "tsx", "import")
+    assert_includes button.dig("renderers", "tsx", "props").map { it["name"] }, "iconPosition"
+    assert_includes button.dig("renderers", "tsx", "signature"), "iconPosition = \"start\""
+    assert_includes button.dig("renderers", "tsx", "examples").map { it["source"] }.join, "<LcButton"
+    tooltip = reference.fetch("features").find { it["module"] == "lostcoords/ui/helpers/tooltip" }
+    assert_equal %w[turbo htmx], tooltip["hosts"], "a feature lists the hosts that load it"
+    assert_equal %w[turbo], reference.fetch("features").find { it["module"] == "lostcoords/ui/helpers/stream_sync" }&.fetch("hosts"), "a Turbo-only feature says so"
     assert_equal({ "tags" => %w[button], "option" => nil, "via" => %w[button_to] }, button["element"])
     size = button["options"].find { it["name"] == "size" }
     assert_equal({ "name" => "size", "doc" => "Height and padding", "flag" => false, "required" => false, "default" => "md", "values" => %w[sm md lg], "only" => [] }, size)

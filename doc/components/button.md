@@ -1,6 +1,6 @@
 # Button
 
-Actions, links and native Rails forms.
+Actions, links and forms.
 
 Online: https://ui.lostcoords.com/components/button
 
@@ -8,6 +8,26 @@ Online: https://ui.lostcoords.com/components/button
 
 ```ruby
 lc_button(content = nil, variant: :primary, tone: :default, size: :md, layout: :inline, elevated: false, block: false, icon: nil, icon_position: :start, busy: false, available_at: nil, waiting_label: nil, **attributes, &content_block)
+```
+
+TSX: `LcButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcButton({
+  children,
+  variant = "primary",
+  tone = "default",
+  size = "md",
+  layout = "inline",
+  elevated = false,
+  block = false,
+  icon = undefined,
+  iconPosition = "start",
+  busy = false,
+  availableAt = undefined,
+  waitingLabel = undefined,
+  ...attributes,
+})
 ```
 
 - `available_at:` (only `lc_button`, `lc_button_to`) The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so
@@ -28,12 +48,51 @@ lc_button(content = nil, variant: :primary, tone: :default, size: :md, layout: :
 lc_button_link_to(content = nil, url = nil, variant: :primary, tone: :default, size: :md, layout: :inline, elevated: false, block: false, icon: nil, icon_position: :start, **attributes, &content_block)
 ```
 
+TSX: `LcButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcButtonLinkTo({
+  children,
+  url,
+  variant = "primary",
+  tone = "default",
+  size = "md",
+  layout = "inline",
+  elevated = false,
+  block = false,
+  icon = undefined,
+  iconPosition = "start",
+  ...attributes,
+})
+```
+
 - As above: `block:`, `elevated:`, `icon:`, `icon_position:`, `layout:`, `size:`, `tone:`, `variant:`
 
 ## lc_button_to
 
 ```ruby
 lc_button_to(content = nil, url = nil, variant: :primary, tone: :default, size: :md, layout: :inline, elevated: false, block: false, icon: nil, icon_position: :start, form_attributes: {}, available_at: nil, waiting_label: nil, **attributes, &content_block)
+```
+
+TSX: `LcButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcButtonTo({
+  children,
+  url,
+  variant = "primary",
+  tone = "default",
+  size = "md",
+  layout = "inline",
+  elevated = false,
+  block = false,
+  icon = undefined,
+  iconPosition = "start",
+  formAttributes = {},
+  availableAt = undefined,
+  waitingLabel = undefined,
+  ...attributes,
+})
 ```
 
 - `form_attributes:` (only `lc_button_to`) Attributes for button_to's form, which the kit gives display: contents
@@ -43,6 +102,27 @@ lc_button_to(content = nil, url = nil, variant: :primary, tone: :default, size: 
 
 ```ruby
 lc_icon_button(label, icon: nil, size: :md, icon_size: nil, shape: :round, variant: :ghost, tone: :default, elevated: false, tooltip: nil, button_attributes: {}, count: nil, count_label: nil, **attributes, &content)
+```
+
+TSX: `LcIconButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcIconButton({
+  label,
+  icon = undefined,
+  size = "md",
+  iconSize = undefined,
+  shape = "round",
+  variant = "ghost",
+  tone = "default",
+  elevated = false,
+  tooltip = undefined,
+  buttonAttributes = {},
+  count = undefined,
+  countLabel = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `button_attributes:` Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element
@@ -63,12 +143,57 @@ lc_icon_button(label, icon: nil, size: :md, icon_size: nil, shape: :round, varia
 lc_icon_button_link_to(label, url, icon: nil, size: :md, icon_size: nil, shape: :round, variant: :ghost, tone: :default, elevated: false, tooltip: nil, button_attributes: {}, count: nil, count_label: nil, **attributes, &content)
 ```
 
+TSX: `LcIconButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcIconButtonLinkTo({
+  label,
+  url,
+  icon = undefined,
+  size = "md",
+  iconSize = undefined,
+  shape = "round",
+  variant = "ghost",
+  tone = "default",
+  elevated = false,
+  tooltip = undefined,
+  buttonAttributes = {},
+  count = undefined,
+  countLabel = undefined,
+  ...attributes,
+  children,
+})
+```
+
 - As above: `button_attributes:`, `count:`, `count_label:`, `elevated:`, `icon:`, `icon_size:`, `shape:`, `size:`, `tone:`, `tooltip:`, `variant:`
 
 ## lc_icon_button_to
 
 ```ruby
 lc_icon_button_to(label, url, icon: nil, size: :md, icon_size: nil, shape: :round, variant: :ghost, tone: :default, elevated: false, tooltip: nil, button_attributes: {}, form_attributes: {}, count: nil, count_label: nil, **attributes, &content)
+```
+
+TSX: `LcIconButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcIconButtonTo({
+  label,
+  url,
+  icon = undefined,
+  size = "md",
+  iconSize = undefined,
+  shape = "round",
+  variant = "ghost",
+  tone = "default",
+  elevated = false,
+  tooltip = undefined,
+  buttonAttributes = {},
+  formAttributes = {},
+  count = undefined,
+  countLabel = undefined,
+  ...attributes,
+  children,
+})
 ```
 
 - `form_attributes:` (only `lc_icon_button_to`) Attributes for button_to's form
@@ -80,6 +205,12 @@ lc_icon_button_to(label, url, icon: nil, size: :md, icon_size: nil, shape: :roun
 lc_icon(name, variant: :outline, label: nil, **attributes)
 ```
 
+TSX: `LcIcon`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcIcon({ name, variant = "outline", label = undefined, ...attributes })
+```
+
 - `label:` Names it, so it is an image a screen reader announces; without one it is decoration
 - `variant:` (:outline, :solid, :mini, :micro) The Heroicons set: outline 24px, solid 24px, mini 20px, micro 16px
 
@@ -87,6 +218,25 @@ lc_icon(name, variant: :outline, label: nil, **attributes)
 
 ```ruby
 lc_select_trigger(value = nil, label: nil, popup:, variant: :filled, size: :md, text: :label, block: false, icon: nil, required: false, selected: false, **attributes, &content)
+```
+
+TSX: `LcSelectTrigger`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSelectTrigger({
+  value,
+  label = undefined,
+  popup,
+  variant = "filled",
+  size = "md",
+  text = "label",
+  block = false,
+  icon = undefined,
+  required = false,
+  selected = false,
+  ...attributes,
+  children,
+})
 ```
 
 - `icon:` A leading Heroicon
@@ -137,4 +287,8 @@ Default:
 
 ```erb
 <%= lc_button "Create project" %>
+```
+
+```tsx
+<LcButton>Create project</LcButton>
 ```

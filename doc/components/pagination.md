@@ -10,6 +10,21 @@ Online: https://ui.lostcoords.com/components/pagination
 lc_pagination(pagy = nil, page: nil, pages: nil, url: nil, slots: nil, label: "Pagination", **attributes, &block)
 ```
 
+TSX: `LcPagination`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcPagination({
+  pagy,
+  page = undefined,
+  pages = undefined,
+  url = undefined,
+  slots = undefined,
+  label = "Pagination",
+  ...attributes,
+  children,
+})
+```
+
 - `label:` Names the navigation
 - `page:` The current page, without a Pagy object
 - `pages:` How many pages there are, without a Pagy object
@@ -24,10 +39,18 @@ Numbered pages:
 <%= lc_pagination page: 3, pages: 8, url: "?page={page}" %>
 ```
 
+```tsx
+<LcPagination page={3} pages={8} url={"?page={page}"} />
+```
+
 In a narrow column:
 
 ```erb
 <%= lc_pagination page: 9, pages: 36, url: "?page={page}", label: "Projects", class: "max-w-xs" %>
+```
+
+```tsx
+<LcPagination page={9} pages={36} url={"?page={page}"} label="Projects" class="max-w-xs" />
 ```
 
 Many pages, with gaps:

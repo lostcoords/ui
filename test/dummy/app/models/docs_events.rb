@@ -40,6 +40,12 @@ module DocsEvents
     <% end %>
   ERB
 
+  HTMX_TSX = <<~TSX.strip
+    <form hx-get="/cities" hx-trigger="lc-combobox:change" hx-target="#results">
+      <LcCombobox id="city" name="city" src="/cities" />
+    </form>
+  TSX
+
   LISTEN = <<~JS.strip
     // The kit's events bubble unless the table says no, so one listener on the document hears them all.
     document.addEventListener("lc-tabs:change", (event) => {

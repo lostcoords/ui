@@ -1,0 +1,23 @@
+#!/usr/bin/env ruby
+# The docs' examples that have a TSX spelling, as JSON for packages/ui-tsf/docs_examples.test.tsx:
+# [{ id, tsx, html, divergent? }], where html is what the ERB writes, normalized as spec/cases are.
+ENGINE_ROOT = File.expand_path("..", __dir__)
+ENGINE_PATH = File.expand_path("../lib/lostcoords/ui/engine", __FILE__)
+APP_PATH = File.expand_path("../test/dummy/config/application", __dir__)
+require "bundler/setup"
+require APP_PATH
+Rails.application.require_environment!
+require "json"
+
+view = Lostcoords::Ui::Cases.view
+examples = Showcase.sections.flat_map do |section|
+  section.examples.filter_map do |example|
+    erb = example.source.gsub("EXAMPLE_ID", "my-component")
+    tsx = DocsTsx.from(erb)
+    next unless tsx.available?
+
+    html = I18n.with_locale(:en) { view.render(inline: erb) }
+    { id: example.specimen.to_s, tsx: tsx.source, html: Lostcoords::Ui::Cases.normalize(html.to_s), divergent: DocsTsx::DIVERGENT[example.specimen.to_s] }.compact
+  end
+end
+puts JSON.generate(examples)

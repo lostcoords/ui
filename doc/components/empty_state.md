@@ -10,6 +10,22 @@ Online: https://ui.lostcoords.com/components/empty_state
 lc_empty_state(title: nil, text: nil, icon: nil, media: nil, level: 2, padding: :lg, variant: :plain, **attributes, &block)
 ```
 
+TSX: `LcEmptyState`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcEmptyState({
+  title = undefined,
+  text = undefined,
+  icon = undefined,
+  media = undefined,
+  level = 2,
+  padding = "lg",
+  variant = "plain",
+  ...attributes,
+  children,
+})
+```
+
 - `icon:` A Heroicon in a round badge above
 - `level:` (2, 1, 3, 4, 5, 6) The heading's level
 - `media:` Your own markup above in place of icon:, such as an illustration or a mascot
@@ -33,11 +49,32 @@ Empty state:
 <% end %>
 ```
 
+```tsx
+<LcEmptyState class="w-full">
+  <LcIconBadge shape="round" tone="primary" icon="folder-plus" size="lg" />
+  <LcStack gap="tight" class="max-w-xs">
+    <LcHeading level={3} size="subheading">No projects yet</LcHeading>
+    <LcText size="small" tone="muted">Create a project to get started.</LcText>
+  </LcStack>
+  <LcButton>Create project</LcButton>
+</LcEmptyState>
+```
+
 In a list, with its own padding:
 
 ```erb
 <%# padding: md for one that sits in a list, none inside a container that pads. %>
 <%= lc_empty_state title: "No results", text: "Try another area.", icon: "map-pin", padding: :md, class: "w-full" %>
+```
+
+```tsx
+<LcEmptyState
+  title="No results"
+  text="Try another area."
+  icon="map-pin"
+  padding="md"
+  class="w-full"
+/>
 ```
 
 Title, text and icon on a card:
@@ -46,4 +83,16 @@ Title, text and icon on a card:
 <%= lc_empty_state title: "No drafts yet", text: "Drafts you start appear here until you post them.", icon: "pencil-square", variant: :card, class: "w-full" do %>
   <%= lc_button "New draft", icon: "plus" %>
 <% end %>
+```
+
+```tsx
+<LcEmptyState
+  title="No drafts yet"
+  text="Drafts you start appear here until you post them."
+  icon="pencil-square"
+  variant="card"
+  class="w-full"
+>
+  <LcButton icon="plus">New draft</LcButton>
+</LcEmptyState>
 ```

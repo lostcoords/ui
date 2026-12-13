@@ -10,6 +10,19 @@ Online: https://ui.lostcoords.com/components/snap_sheet
 lc_snap_sheet(until: :sm, rests: [:peek, :half, :full], snap: nil, handle_attributes: {}, **attributes, &block)
 ```
 
+TSX: `LcSnapSheet`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcSnapSheet({
+  until = "sm",
+  rests = ["peek", "half", "full"],
+  snap = undefined,
+  handleAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `handle_attributes:` Attributes for the handle; aria: { label: } names it
 - `rests:` (%i[peek half full], %i[peek full], %i[half full]) The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest
 - `snap:` (:peek, :half, :full) The rest it shows as the page loads; the lowest by default
