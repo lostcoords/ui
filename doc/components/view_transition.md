@@ -100,12 +100,7 @@ Rails:
 TypeScript:
 
 ```tsx
-<LcCard
-  id="my-view_transition-map"
-  class="max-w-xs"
-  data-turbo-permanent=""
-  data-lc-transition-live=""
->
+<LcCard id="x-map" class="max-w-xs" hx-preserve data-lc-transition-live="">
   <LcText size="small" tone="muted">A map that stays live under every visit.</LcText>
 </LcCard>
 ```
