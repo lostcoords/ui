@@ -396,7 +396,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "kit_behaviour",
-    "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's own page events.",
+    "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events.",
     "checks": [
       "lc-check"
     ]

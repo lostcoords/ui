@@ -2,8 +2,7 @@
 # person: is a name here; Rails passes a record the avatar reads its name from.
 component: avatar_upload
 untested:
-- { name: "attribute:data-lc-avatar-color", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "attribute:data-lc-avatar-ink", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "attribute:data-lc-avatar-color", why: "an optional attribute an app puts on a swatch whose value is no colour; the controller falls back to the value, and its colour case is swatches.yml avatar-upload-true plus the avatar_upload.spec.js swatch test" }
 cases:
 - name: default
   props: { name: "user[avatar]", person: Ada Lovelace }
@@ -94,3 +93,11 @@ cases:
     person: Ana
   content: <button class="lc-avatar" data-slot="avatar" type="button" aria-label="Pick
     a colour"><span aria-hidden="true" data-slot="avatar-initials">PI</span></button>
+- name: swatches-colours-and-inks
+  helper: lc_swatches
+  props:
+    label: Avatar colour
+    name: user[avatar_color]
+    colors: { Navy: "#1f3a5f", Sand: "#d4a574" }
+    inks: { Sand: "#3b2a1a" }
+    avatar_upload: true

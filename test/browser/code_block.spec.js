@@ -83,8 +83,36 @@ test.describe("code block", () => {
     await expect(pair.locator("pre").last()).toBeVisible()
     await expect(pair.locator("pre").first()).toBeHidden()
     await expect(pair.locator('[data-slot="code-block-language"]:visible')).toHaveText("Shell")
-    await tabs.last().press("ArrowLeft")
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
+  })
+
+  test("the source tabs move with the arrow keys, Home and End, and the source follows", async ({
+    page,
+  }) => {
+    const pair = block(page, 1)
+    const tabs = pair.getByRole("tab")
+    const selects = async (tab, source) => {
+      await expect(tab).toHaveAttribute("aria-selected", "true")
+      await expect(tab).toBeFocused()
+      await expect(pair.locator("pre:visible")).toHaveCount(1)
+      await expect(pair.locator("pre:visible")).toHaveText(source)
+    }
+    const first = await pair.locator("pre").first().innerText()
+    const last = await pair.locator("pre").last().innerText()
+    const same = (text) =>
+      new RegExp(`^\\s*${text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`)
+
+    await tabs.first().focus()
+    await page.keyboard.press("ArrowRight")
+    await selects(tabs.last(), same(last))
+    // Past either end it wraps round.
+    await page.keyboard.press("ArrowRight")
+    await selects(tabs.first(), same(first))
+    await page.keyboard.press("ArrowLeft")
+    await selects(tabs.last(), same(last))
+    await page.keyboard.press("Home")
+    await selects(tabs.first(), same(first))
+    await page.keyboard.press("End")
+    await selects(tabs.last(), same(last))
   })
 
   test("a long source shows its first lines, then all of them", async ({ page }) => {

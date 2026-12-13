@@ -81,6 +81,10 @@ const ended = (page) => page.evaluate(() => window.validated.length)
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     window.validated = []
+    window.started = []
+    document.addEventListener("lc-validate:start", ({ detail }) =>
+      window.started.push(detail.names),
+    )
     document.addEventListener("lc-validate:end", ({ detail }) =>
       window.validated.push({ names: detail.names, success: detail.success }),
     )
@@ -125,6 +129,7 @@ test("While a person types, the answer keeps their focus, caret and value", asyn
     element.dataset.lcValidate = "input"
     element.dataset.lcValidateDelay = "50"
   })
+  await expect(form).toHaveAttribute("data-lc-validate-delay", "50")
   const name = form.getByLabel("Name")
 
   await name.pressSequentially("Ad")
@@ -132,6 +137,9 @@ test("While a person types, the answer keeps their focus, caret and value", asyn
   // A slow engine can send "A" on its own first; wait for the answer to "Ad".
   await expect.poll(() => server.requests.at(-1)?.values[NAME]).toBe("Ad")
   await expect.poll(() => ended(page)).toBe(server.requests.length)
+  // Each answer began with a start that named the fields it asked about.
+  expect(await page.evaluate(() => window.started.length)).toBe(server.requests.length)
+  expect(await page.evaluate(() => window.started.flat())).toContain(NAME)
   await expect(name).toBeFocused()
   expect(
     await name.evaluate((input) => [input.value, input.selectionStart, input.defaultValue]),

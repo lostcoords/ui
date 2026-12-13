@@ -58,6 +58,22 @@ test.describe("a snap sheet", () => {
     expect(await shown(page)).toBe(REST.peek)
   })
 
+  // lc-snap-sheet:settle is the page's way in: settleSheet dispatches it, from a script.
+  test("lc-snap-sheet:settle moves it to the rest named, only from the rests allowed", async ({
+    page,
+  }) => {
+    await page.evaluate(async () => {
+      const { settleSheet } = await import("lostcoords/ui/helpers/snap_sheet")
+      const sheet = document.querySelector("#example-0-sheet")
+      window.settled = [
+        settleSheet(sheet, "full", { from: "half" }),
+        settleSheet(sheet, "half", { from: ["peek", "full"] }),
+      ]
+    })
+    expect(await page.evaluate(() => window.settled)).toEqual([false, true])
+    await expect(sheet(page)).toHaveAttribute("data-snap", "half")
+  })
+
   test("its handle steps up through the rests and back to the lowest", async ({ page }) => {
     await recordSnaps(page)
     for (const snap of ["half", "full", "peek"]) {

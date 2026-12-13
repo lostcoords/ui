@@ -45,3 +45,5 @@ cases:
   props:
     orientation: vertical
     tone: destructive
+- name: label
+  args: [Sample]

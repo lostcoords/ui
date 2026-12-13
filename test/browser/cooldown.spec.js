@@ -21,6 +21,10 @@ test.describe("a resend cooldown", () => {
     const { button } = await open(page)
     await expect(button).toHaveText("Resend code in 30 s")
     await expect(button).not.toHaveAttribute("disabled")
+    // The wait's wording is in the markup, the button's own content kept in a template.
+    await expect(button).toHaveAttribute("data-lc-waiting-label", /%\{seconds\}/)
+    await expect(button).toHaveAttribute("data-lc-available-label", "Resend code is available")
+    await expect(button.locator("template[data-slot=button-ready]")).toHaveCount(1)
     await button.focus()
     await tab(page, { shift: true })
     await tab(page)

@@ -69,3 +69,5 @@ cases:
   - x
   props:
     tone: destructive
+- name: text-content
+  args: [Sample]

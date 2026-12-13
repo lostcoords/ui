@@ -93,7 +93,9 @@ test.describe("view transitions across Turbo visits", () => {
     await visit(page, FROM)
     test.skip(!(await supported(page)), "no view transitions in this browser")
     await page.evaluate(() => {
-      const heading = document.querySelector('main [data-lc-transition-name="theme-switcher"]')
+      const heading = document.querySelector(
+        'main [data-lc-transition-name="theme-switcher"]:not([data-lc-transition-pressed-only])',
+      )
       const twin = document.createElement("p")
       twin.textContent = "A second element of the same name"
       twin.dataset.lcTransitionName = "theme-switcher"
@@ -120,8 +122,12 @@ test.describe("view transitions across Turbo visits", () => {
     await visit(page, FROM)
     test.skip(!(await supported(page)), "no view transitions in this browser")
     await page.evaluate(() => {
-      const heading = document.querySelector('main [data-lc-transition-name="theme-switcher"]')
+      const heading = document.querySelector(
+        'main [data-lc-transition-name="theme-switcher"]:not([data-lc-transition-pressed-only])',
+      )
       heading.style.cssText = "position: fixed; inset-block-start: 5rem; inset-inline-start: 1rem"
+      // Out of the example that holds it, whose box clips and sits far above the viewport now.
+      document.body.append(heading)
       const spacer = document.createElement("div")
       spacer.style.blockSize = "600vh"
       document.querySelector("main").append(spacer)
@@ -173,7 +179,9 @@ test.describe("view transitions across Turbo visits", () => {
     await visit(page, FROM)
     test.skip(!(await supported(page)), "no view transitions in this browser")
     await page.evaluate(() => {
-      const heading = document.querySelector('main [data-lc-transition-name="theme-switcher"]')
+      const heading = document.querySelector(
+        'main [data-lc-transition-name="theme-switcher"]:not([data-lc-transition-pressed-only])',
+      )
       const scroller = document.createElement("div")
       scroller.style.cssText = "overflow: auto; block-size: 0.75lh"
       heading.before(scroller)
@@ -189,7 +197,9 @@ test.describe("view transitions across Turbo visits", () => {
     await visit(page, FROM)
     test.skip(!(await supported(page)), "no view transitions in this browser")
     await page.evaluate(() => {
-      const heading = document.querySelector('main [data-lc-transition-name="theme-switcher"]')
+      const heading = document.querySelector(
+        'main [data-lc-transition-name="theme-switcher"]:not([data-lc-transition-pressed-only])',
+      )
       const scroller = document.createElement("div")
       scroller.style.cssText = "overflow: auto; block-size: 10rem"
       heading.before(scroller)
@@ -208,6 +218,7 @@ test.describe("view transitions across Turbo visits", () => {
     test.skip(!(await supported(page)), "no view transitions in this browser")
     const link = page.getByRole("link", { name: "Choose dark on the theme page" })
     await link.scrollIntoViewIfNeeded()
+    await expect(link).toHaveAttribute("data-lc-transition-pressed-only", "")
     await link.evaluate((link) => link.click())
     await page.waitForFunction(() => document.title.startsWith("Theme switcher"))
     await ready(page)

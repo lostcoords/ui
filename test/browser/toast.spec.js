@@ -149,6 +149,12 @@ test.describe("toast layer", () => {
   test("a toast is announced through the polite live node", async ({ page }) => {
     await page.getByRole("button", { name: "Save project" }).click()
     await expect(page.locator("#lc-toast-live-polite")).toHaveText("Project saved.")
+    // The toast is marked once spoken, so a region that moves it does not read it again.
+    await expect(
+      page
+        .locator("[data-slot=toast][data-lc-toast-announced]")
+        .filter({ hasText: "Project saved." }),
+    ).toHaveCount(1)
     expect(
       await page.evaluate(() => {
         const node = document.getElementById("lc-toast-live-polite")
@@ -404,6 +410,8 @@ test.describe("an undo toast", () => {
     await page.getByRole("button", { name: "Delete expense" }).click()
     await expect(toast(page)).toHaveAttribute("data-lc-toast-timeout", "10000")
     await toast(page).hover()
+    // The pause keeps the time the toast had left.
+    await expect(toast(page)).toHaveAttribute("data-lc-toast-remaining", /^\d+(\.\d+)?$/)
     await page.clock.runFor(20_000)
     await expect(toast(page)).toBeVisible()
 

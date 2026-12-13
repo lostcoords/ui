@@ -49,7 +49,9 @@ module Lostcoords::Ui
 
       assert_equal "5 / 40", count.(value: "Hello", maxlength: 40)
       assert_equal "0", count.()
-      assert_equal "3", count.(value: "a😀")
+      # Graphemes, what a person sees as one character (doc/guides/strings.md): the emoji is one, not two UTF-16 units.
+      assert_equal "2", count.(value: "a😀")
+      assert_equal "3", count.(value: "e\u0301a😀")
       assert_equal "3", count.(value: "a\r\nb")
       assert_raises(ArgumentError) { view.lc_input(type: :date, name: "d", format: :long, char_count: true) }
     end

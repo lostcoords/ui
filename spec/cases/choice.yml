@@ -1,11 +1,20 @@
 # choice: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: choice
-untested:
-- { name: "class:lc-choice--bare", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "class:lc-choice--card", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "class:lc-choice--tile", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:choice-body", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:choice-content", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:choice-control", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:choice-label", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-cases: []
+cases:
+- name: checkbox-with-hint-and-content
+  helper: lc_checkbox
+  args: [Sample]
+  content: Sample
+  props: { name: agree, hint: Sample }
+- name: checkbox-card
+  helper: lc_checkbox
+  args: [Sample]
+  props: { name: agree, variant: card }
+- name: radio-tile
+  helper: lc_radio
+  args: [Sample]
+  props: { name: plan, value: pro, variant: tile, icon: check }
+- name: checkbox-bare
+  helper: lc_checkbox
+  args: [~]
+  props: { name: agree, input_attributes: { aria: { label: Sample } } }

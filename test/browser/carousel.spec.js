@@ -33,7 +33,9 @@ test.describe("a carousel", () => {
   test("a button with data-lc-carousel-show goes to its slide and reads it out", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: "Show the last photo" }).click()
+    const opener = page.getByRole("button", { name: "Show the last photo" })
+    await expect(opener).toHaveAttribute("data-lc-carousel-index", "4")
+    await opener.click()
     await expect(current(page)).toHaveAccessibleName("Slide 5")
     await expect(carousel(page).locator("[data-slot=carousel-status]")).toHaveText("5 of 5")
     await expect.poll(() => shown(page)).toBe(4)

@@ -1,7 +1,7 @@
 # file_drop: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: file_drop
 untested:
-- { name: "slot:file-drop-field", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:file-drop-field", why: "written by FormBuilder#file_field onto Rails' own input, not lc_file_drop; test/form_builder_test.rb" }
 cases:
 - name: default
   props: { name: "upload[file]", title: Drop a file }

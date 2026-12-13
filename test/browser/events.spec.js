@@ -93,3 +93,161 @@ test.describe("a component with a value has it in its field when its event fires
     expect(change.field).toEqual(["2", "1", "3", "4"])
   })
 })
+
+// Each component says what it did with an event on the document: an app or a Stimulus action
+// listens there. These tests do the thing and read what was heard, in order.
+const hear = (page, types) =>
+  page.evaluate((types) => {
+    window.heard = []
+    for (const type of types) {
+      document.addEventListener(type, (event) =>
+        window.heard.push({ type, target: event.target.localName, detail: event.detail }),
+      )
+    }
+  }, types)
+const heard = (page) => page.evaluate(() => window.heard)
+const heardTypes = async (page) => (await heard(page)).map((event) => event.type)
+
+test.describe("a menu and a popover announce opening, choosing and closing", () => {
+  test("lc-menu:open, check and close", async ({ page }) => {
+    await visit(page, "components/menu")
+    await hear(page, ["lc-menu:open", "lc-menu:check", "lc-menu:close", "lc-menu:choose"])
+    const check = page.locator("[role=menuitemcheckbox]").first()
+    const id = await check.evaluate((item) => item.closest("[role=menu]").id)
+    const trigger = page.locator(`[aria-controls="${id}"]`).first()
+    await trigger.click()
+    await expect(check).toBeVisible()
+    await check.click()
+    await expect.poll(() => heardTypes(page)).toContain("lc-menu:check")
+    await page.keyboard.press("Escape")
+    await expect(trigger).toHaveAttribute("aria-expanded", "false")
+    const types = await heardTypes(page)
+    expect(types.indexOf("lc-menu:open")).toBeLessThan(types.indexOf("lc-menu:check"))
+    expect(types).toContain("lc-menu:close")
+    expect(
+      (await heard(page)).find((event) => event.type === "lc-menu:check").detail,
+    ).toHaveProperty("checked")
+  })
+
+  test("lc-menu:choose carries the radio item chosen", async ({ page }) => {
+    await visit(page, "components/menu")
+    await hear(page, ["lc-menu:choose"])
+    const item = page.locator("[role=menuitemradio]").first()
+    const id = await item.evaluate((node) => node.closest("[role=menu]").id)
+    await page.locator(`[aria-controls="${id}"]`).first().click()
+    await item.click()
+    await expect.poll(() => heardTypes(page)).toEqual(["lc-menu:choose"])
+  })
+
+  test("lc-popover:open and close", async ({ page }) => {
+    await visit(page, "components/popover")
+    await hear(page, ["lc:before-open", "lc-popover:open", "lc-popover:close"])
+    const trigger = page.getByRole("button", { name: "Project details", exact: true })
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("dialog", { name: "Design system" })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(trigger).toHaveAttribute("aria-expanded", "false")
+    await expect
+      .poll(() => heardTypes(page))
+      .toEqual(["lc:before-open", "lc-popover:open", "lc-popover:close"])
+  })
+})
+
+test.describe("a dialog announces that it opened and closed", () => {
+  test("lc-dialog:open and close, and lc:modal-change with them", async ({ page }) => {
+    await visit(page, "components/dialog")
+    await hear(page, ["lc-dialog:open", "lc-dialog:close", "lc:modal-change"])
+    await page.getByRole("button", { name: "New project" }).click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+    const types = await heardTypes(page)
+    expect(types.indexOf("lc-dialog:open")).toBeGreaterThanOrEqual(0)
+    expect(types.indexOf("lc-dialog:close")).toBeGreaterThan(types.indexOf("lc-dialog:open"))
+    expect(types).toContain("lc:modal-change")
+  })
+})
+
+test.describe("a tab list and a toggle announce their change", () => {
+  test("lc-tabs:change carries the tab chosen", async ({ page }) => {
+    await visit(page, "components/tabs")
+    await hear(page, ["lc-tabs:change"])
+    const tabs = page.locator("#example-0 [role=tab]")
+    await tabs.first().focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true")
+    await expect.poll(() => heardTypes(page)).toEqual(["lc-tabs:change"])
+  })
+
+  test("lc-toggle:change carries the new state", async ({ page }) => {
+    await visit(page, "components/toggle")
+    await hear(page, ["lc-toggle:change"])
+    await page.getByRole("button", { name: "Writing", exact: true }).first().click()
+    await expect.poll(() => heardTypes(page)).toEqual(["lc-toggle:change"])
+  })
+})
+
+test.describe("a sheet announces that it may close and that it left", () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test("lc-sheet:before-close and lc-sheet:exit", async ({ page }) => {
+    await visit(page, "components/dialog")
+    const sheet = page.locator('dialog[data-lc-sheet-detents="medium large"]')
+    await sheet.evaluate((dialog) => {
+      window.heard = []
+      for (const type of ["lc-sheet:before-close", "lc-sheet:exit"])
+        dialog.addEventListener(type, () => window.heard.push({ type }))
+    })
+    const trigger = page.locator(`[data-lc-dialog-open="${await sheet.getAttribute("id")}"]`)
+    await trigger.evaluate((element) => element.scrollIntoView())
+    await trigger.click()
+    await expect.poll(() => sheet.evaluate((dialog) => dialog.open)).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect.poll(() => sheet.evaluate((dialog) => dialog.open)).toBe(false)
+    expect(await heardTypes(page)).toEqual(["lc-sheet:before-close", "lc-sheet:exit"])
+  })
+})
+
+test.describe("a component that starts on first use says it has connected", () => {
+  // A lazy controller connects when someone first reaches for it, and dispatches then.
+  test("lc-search:connect", async ({ page }) => {
+    await visit(page, "components/search")
+    await hear(page, ["lc-search:connect"])
+    await page.locator("[data-slot=search-trigger]").first().click()
+    await expect.poll(() => heardTypes(page)).toEqual(["lc-search:connect"])
+  })
+
+  test("lc-emoji-picker:connect", async ({ page }) => {
+    await visit(page, "components/emoji")
+    await hear(page, ["lc-emoji-picker:connect"])
+    await page.locator("[data-slot=picker-panel-trigger]").first().click()
+    await expect.poll(() => heardTypes(page)).toEqual(["lc-emoji-picker:connect"])
+  })
+})
+
+test.describe("a toast region says when it holds its toasts open", () => {
+  test("lc-toast-region:toggle", async ({ page }) => {
+    await visit(page, "components/toast")
+    await page.getByRole("button", { name: "Show three toasts" }).click()
+    const toasts = page.locator("[data-slot=toast-region][data-stack] > [data-slot=toast]")
+    await expect(toasts).toHaveCount(3)
+    await page.mouse.move(2, 2)
+    // It does not bubble: the region itself is listened to.
+    await page.locator("[data-slot=toast-region][data-stack]").evaluate((region) => {
+      window.heard = []
+      region.addEventListener("lc-toast-region:toggle", ({ detail }) =>
+        window.heard.push({ detail }),
+      )
+    })
+    await toasts.nth(2).hover()
+    await expect
+      .poll(async () => (await heard(page)).map((event) => event.detail.open))
+      .toEqual([true])
+    await page.mouse.move(2, 2)
+    await expect
+      .poll(async () => (await heard(page)).map((event) => event.detail.open))
+      .toEqual([true, false])
+  })
+})

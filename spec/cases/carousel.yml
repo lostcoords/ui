@@ -1,7 +1,5 @@
 # carousel: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: carousel
-untested:
-- { name: "attribute:data-lc-carousel-index", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   props: { label: Photos, id: photos }

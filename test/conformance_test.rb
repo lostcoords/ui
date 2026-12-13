@@ -115,7 +115,8 @@ module Lostcoords::Ui
       test "#{row['helper']} #{row['props'].inspect} says #{row['error']}" do
         error = assert_raises(ArgumentError) { Cases.render(view, row, nil) }
 
-        assert_equal row["error"], error.message
+        # <root> is the checkout the test runs in, so the row holds on any machine.
+        assert_equal row["error"].gsub("<root>", Rails.root.to_s.delete_suffix("/test/dummy")), error.message
       end
     end
 

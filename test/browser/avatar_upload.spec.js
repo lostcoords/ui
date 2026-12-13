@@ -307,15 +307,24 @@ test.describe("avatar upload", () => {
     await expect(input(page, 2)).toBeFocused()
 
     // A new photo through the label badge brings the menu back, and focus with it.
+    await page.evaluate(() => {
+      window.changes = []
+      document.addEventListener("lc-avatar-upload:change", ({ detail }) =>
+        window.changes.push(detail.file?.name ?? null),
+      )
+    })
     await input(page, 2).setInputFiles(await photo(page))
     await dialog(page, 2).getByRole("button", { name: "Use photo" }).click()
     await expect(dialog(page, 2)).toBeHidden()
+    // The chosen photo is announced with its file.
+    expect(await page.evaluate(() => window.changes.length)).toBe(1)
+    expect(await page.evaluate(() => window.changes[0])).not.toBeNull()
     await expect(remove).not.toBeChecked()
     await expect(upload(page, 2)).toHaveAttribute("data-state", "photo")
     await expect(badge).toBeFocused()
   })
 
-  test("the swatches are a radio group the arrow keys walk, and the chosen colour fills the avatar", async ({
+  test("the chosen swatch colour fills the avatar (the keys that walk the group are swatches.spec.js's)", async ({
     page,
   }) => {
     const avatar = upload(page, 3).locator("[data-slot=avatar]")

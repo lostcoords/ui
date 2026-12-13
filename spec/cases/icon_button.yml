@@ -1,9 +1,7 @@
 # icon_button: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: icon_button
 untested:
-- { name: "class:lc-icon-button--icon-md", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "class:lc-icon-button--icon-sm", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "class:lc-icon-button--quiet", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-icon-button--quiet", why: "written by lc_icon_button_classes(quiet:), which lc_menu and lc_popover use for an icon trigger with no variant; rendered by menu.yml icon-trigger" }
 cases:
 - name: default
   args:
@@ -300,3 +298,15 @@ cases:
   props:
     icon: arrow-left
     elevated: true
+- name: icon-size-sm-in-md
+  args: [Sample]
+  content: Sample
+  props: { size: md, icon_size: sm }
+- name: icon-size-md-in-lg
+  args: [Sample]
+  content: Sample
+  props: { size: lg, icon_size: md }
+- name: icon-size-lg-in-sm
+  args: [Sample]
+  content: Sample
+  props: { size: sm, icon_size: lg }

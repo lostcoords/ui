@@ -19,3 +19,9 @@ cases:
     props:
       class: items-center
     content: "<b>Team</b>"
+- name: items
+  content:
+  - { part: item, args: [Name, Ada] }
+  - part: item
+    args: [Role]
+    content: Engineer

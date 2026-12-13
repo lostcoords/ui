@@ -88,7 +88,10 @@ test("the Turbo adapter maps Turbo's events to the signals, keeps morph attribut
     send("turbo:before-visit", document, { url: "/x" })
     send("turbo:before-cache", document)
     send("turbo:before-render", document, { newBody: document.body })
-    send("turbo:before-frame-render", frame)
+    // Turbo hands turbo:before-frame-render the render it is about to run; the frame arrives when that has run
+    const detail = { render: () => seen.push("render frame") }
+    send("turbo:before-frame-render", frame, detail)
+    detail.render()
     send("turbo:frame-render", frame)
     send("turbo:morph", document)
     send("turbo:load", document)
@@ -104,7 +107,7 @@ test("the Turbo adapter maps Turbo's events to the signals, keeps morph attribut
     return { seen, kept: [morph("open"), morph("class")], visited: window.turboVisited }
   })
   assert.deepEqual(result.seen, [
-    "leave document", "leave document", "leave frame", "arrive frame frame",
+    "leave document", "leave document", "leave frame", "render frame", "arrive frame frame",
     "arrive document morph", "arrive document load",
   ])
   assert.deepEqual(result.kept, [true, false])

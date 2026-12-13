@@ -101,10 +101,16 @@ const write = (path, html) => {
   writeFileSync(join(output, path), html)
 }
 
+// A dialog that arrives open is modal, and Escape closes one at a time: the dialog page keeps the
+// one case the specs open on load (open-no-trigger) open, and the other cases' dialogs closed.
+const arrivesOpen = (name) => name === "dialog.open-no-trigger"
+const closed = (html) => html.replace(/ (?:open=""|data-lc-sheet-open="true")/g, "")
+
 // A page for each component: its cases, each in a section of its own.
 for (const [component, byName] of Object.entries(cases)) {
   const sections = Object.entries(byName).map(
-    ([name, html]) => `<section id="case-${name.slice(component.length + 1)}">\n${html}</section>`,
+    ([name, html]) =>
+      `<section id="case-${name.slice(component.length + 1)}">\n${component === "dialog" && !arrivesOpen(name) ? closed(html) : html}</section>`,
   )
   write(`${component}.html`, page({ title: component, body: sections.join("\n") }))
 }

@@ -1,8 +1,5 @@
 # app_header: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: app_header
-untested:
-- { name: "slot:app-header-actions", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:app-header-start", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   content: Sample
@@ -31,3 +28,7 @@ cases:
   props:
     transition_name: site-nav
   content: x
+- name: start-and-actions
+  content:
+  - { part: start, content: Home }
+  - { part: actions, content: Search }

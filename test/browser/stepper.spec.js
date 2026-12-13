@@ -44,9 +44,21 @@ test.describe("form steps", () => {
     await expect(page.getByLabel("Password")).toBeFocused()
 
     await page.getByLabel("Password").fill("correct horse")
+    await page.evaluate(() => {
+      window.heard = []
+      for (const type of ["lc-form-steps:shown", "lc-form-steps:left", "lc-form-steps:change"])
+        document.addEventListener(type, ({ detail }) => window.heard.push({ type, ...detail }))
+    })
     await step(page, 1).getByRole("button", { name: "Next" }).click()
     await expect(step(page, 2)).toBeVisible()
     await expect(step(page, 1)).toBeHidden()
+    // The step left, the step shown and the change, each naming its step.
+    const heard = await page.evaluate(() => window.heard)
+    expect(heard.map(({ type, index }) => [type, index])).toEqual([
+      ["lc-form-steps:left", 0],
+      ["lc-form-steps:shown", 1],
+      ["lc-form-steps:change", 1],
+    ])
     await expect(step(page, 2)).toBeFocused()
     expect(await states(page)).toEqual(["done", "current", "upcoming"])
     await expect(form(page).locator("[aria-current=step]")).toContainText("Profile")

@@ -1,9 +1,9 @@
 # picker_panel: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: picker_panel
 untested:
-- { name: "class:lc-picker-option", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:picker-panel-loading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:picker-panel-search-input", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-picker-option", why: "a class the app puts on the buttons of its own options list; the kit writes none (specimens/_picker_options.html.erb)" }
+- { name: "slot:picker-panel-loading", why: "written by lc_emoji_picker, not lc_picker_panel; see emoji_picker.yml and emoji_picker.spec.js" }
+- { name: "slot:picker-panel-search-input", why: "written by lc_emoji_picker onto its search field, not lc_picker_panel; see emoji_picker.yml and emoji_picker.spec.js" }
 cases:
 - name: default
   props:

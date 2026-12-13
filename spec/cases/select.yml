@@ -1,8 +1,8 @@
 # select: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: select
 untested:
-- { name: "class:lc-select-group", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:select-group", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-select-group", why: "written by FormBuilder#date_select and its kin, not lc_select; test/form_builder_test.rb" }
+- { name: "slot:select-group", why: "written by FormBuilder#date_select and its kin, not lc_select; test/form_builder_test.rb" }
 cases:
 - name: default
   content: Sample
@@ -94,3 +94,9 @@ cases:
       class: tabular-nums
       data:
         role: field
+- name: multiple-is-a-list
+  props: { name: tags, input_attributes: { multiple: true } }
+  content: <option>One</option>
+- name: size-rows-is-a-list
+  props: { name: tags, input_attributes: { size: 4 } }
+  content: <option>One</option>
