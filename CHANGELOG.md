@@ -33,7 +33,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `app/javascript/lostcoords/ui` is `packages/ui/js` and `vendor/heroicons` is
   `packages/ui/icons`. An app script that reads the gem's files (`bundle info --path
   lostcoords-ui`) by those paths → the new ones, or it finds nothing and passes in silence
-  (wariwari `bin/house-rules:595,641,684,703`, sagyocafe `bin/house-rules:539,633,722,741`).
+  (wariwari `bin/house-rules:566,621,640`, sagyocafe `bin/house-rules:539,633,722,741`).
 - Run `bin/rails g lostcoords_ui:agents` again: the block names 0.26.0.rc1, and it now has a blank
   line after its opening comment, which Prettier wants (an app that ran Prettier over the 0.25
   block keeps no diff).
@@ -81,8 +81,8 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   finding prints in its `(allow: "…")` hint (`"views:app/views/x.html.erb:kit_class"`,
   `"views:app/js/receipt.js:rebuilt:navigator.share"`, `"contract:--lc-own"`,
   `"stylesheet:::selection"`, `"motion:linear:.toast-bar"`). Each needs a reason, and an entry no
-  finding needs any more fails in every check. The old ways still work in 0.26, with a deprecation
-  that names the key to move each to, and go in 0.27.0, so an app moves in its own time: find
+  finding needs any more fails in every check. The old ways are gone: an `allow:` keyword or a
+  `stylesheet_allow` or `motion_allow` setting raises and says where its entries go. Find
   `assert_lc_views(root:, allow: {…})`, `assert_lc_contract(root:, allow: […])`,
   `assert_lc_stylesheet(…, allow:)` and `assert_lc_motion(…, allow:)` → delete `allow:` and put each
   entry in `config.lostcoords_ui.allow` with its check's prefix (`"app/…:look_class"` →
@@ -93,7 +93,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   entries, one of them the `rebuilt` warning for `section_tabs_controller.js`); wariwari
   `test/lib/ui_views_test.rb:14` (the `assert_lc_views` hash, 18 Regexp entries and two `no_store`
   paths), `test/lib/ui_contract_test.rb:10` (`allow: []`, delete it) and `config/application.rb:36`
-  (`stylesheet_allow`, one `"stylesheet:::selection"`); shirabe
+  (`stylesheet_allow`, one `"stylesheet:::selection"`) and `:67-71` (`motion_allow`, four `"motion:"` entries); shirabe
   `test/lostcoords_ui_contract_test.rb:17` (`VIEW_ALLOW`, the `allow:` of the `assert_lc_stylesheet` call at `:24`).
   An app can then replace its tests with one line, `assert_lc_checks(root: Rails.root)`
   (`lostcoords/ui/test/checks_assertions`: contract, views, stylesheet, components, motion and
@@ -230,7 +230,9 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   or invalid card edge that set `--lc-card-edge` or `--lc-card-edge-width` → set `box-shadow` on the card. `assert_lc_stylesheet`
   reports a new finding, `has_target`: a `:has()` in a selector whose target is a bare tag or attribute (`.card:has(.x) a`) makes
   Chromium restyle the card's whole subtree on any change inside it; set variables on the `:has()` element, or key the target
-  by a class.
+  by a class. wariwari: `app/views/imports/_review.html.erb:102`
+  (`has-[input:not(:checked)]:[&_[data-row-text]]:text-muted-foreground`, read by `:109,110`) → a variable set on the row, or
+  a class on the `data-row-text` elements.
 
 
 ### Changes

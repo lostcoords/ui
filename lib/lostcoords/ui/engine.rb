@@ -15,7 +15,10 @@ module Lostcoords::Ui
     # Menus and popovers always run from the document (helpers/panels) since 0.24.0, which removed
     # the setting that chose: an app that still sets it fails to boot, saying what to do.
     # An allow entry no check reads, or without a reason, fails the boot rather than silently doing nothing.
-    config.after_initialize { |app| Allow.validate!(app.config.lostcoords_ui.allow) }
+    config.after_initialize do |app|
+      Allow.removed_setting!(app.config.lostcoords_ui)
+      Allow.validate!(app.config.lostcoords_ui.allow)
+    end
 
     config.after_initialize do |app|
       next unless app.config.lostcoords_ui.key?(:delegated_panels)

@@ -26,6 +26,20 @@ module Lostcoords::Ui
       end
     end
 
+    MOVE = %(put each entry in config.lostcoords_ui.allow, its check's prefix before the key ("views:", "contract:", "stylesheet:" or "motion:") and the reason it may stay as the value)
+
+    # 0.26 removed the per-check allowlists; an app that still sets one is told where its entries go.
+    def removed_setting!(config)
+      %i[stylesheet_allow motion_allow].each do |name|
+        raise ArgumentError, "config.lostcoords_ui.#{name} is gone in 0.26: #{MOVE}" if config.key?(name)
+      end
+    end
+
+    # The same for the allow: keyword the assertions took before 0.26.
+    def removed_keyword!(allow)
+      raise ArgumentError, "assert_lc_*(allow:) is gone in 0.26: #{MOVE}" unless allow.nil?
+    end
+
     # Fails at once on an entry no check reads, or without a reason, so a typo isn't a silent no-op.
     def validate!(allow)
       (allow || {}).each do |key, reason|

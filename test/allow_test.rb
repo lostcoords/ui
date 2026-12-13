@@ -8,6 +8,15 @@ module Lostcoords::Ui
 
     SHARE = { "app/javascript/helpers/receipt.js" => %(await navigator.share({ files: [file] })\n) }.freeze
 
+    test "a removed allowlist says where its entries go" do
+      [ { stylesheet_allow: { "::selection" => "why" } }, { motion_allow: {} } ].each do |setting|
+        error = assert_raises(ArgumentError) { Allow.removed_setting!(ActiveSupport::OrderedOptions.new.merge!(setting)) }
+        assert_match(/config\.lostcoords_ui\.#{setting.keys.first} is gone in 0\.26: put each entry in config\.lostcoords_ui\.allow/, error.message)
+      end
+      error = assert_raises(ArgumentError) { assert_lc_views(root: Dir.pwd, allow: {}) }
+      assert_match(/assert_lc_\*\(allow:\) is gone in 0\.26: .*"stylesheet:"/, error.message)
+    end
+
     test "an acknowledged warning stops printing, and a stale acknowledgement fails" do
       in_app(SHARE) do |root|
         assert_output(nil, /warning: .*rebuilt: navigator.share.*\(allow: "views:app\/javascript\/helpers\/receipt.js:rebuilt:navigator.share"\)/) { assert_equal 1, assert_lc_views(root:).size }

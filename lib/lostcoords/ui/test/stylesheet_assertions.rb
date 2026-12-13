@@ -17,7 +17,8 @@ module Lostcoords::Ui
     # as it reads in the built stylesheet, with the reason it may stay; bin/rails lostcoords_ui:check_stylesheet reads them too. It needs no Rails app: in a plain
     # Ruby test, nothing is allowed and the build writes nothing into the app.
     module StylesheetAssertions
-      def assert_lc_stylesheet(root:, path: nil)
+      def assert_lc_stylesheet(root:, path: nil, allow: nil)
+        Allow.removed_keyword!(allow)
         findings = StylesheetCheck.for_app(root:, path:, allow: Allow.for(:stylesheet)).findings
         assert findings.empty?, "Rules that make Chromium restyle the page (config.lostcoords_ui.allow takes each key, with the reason it may stay):\n#{findings.map { |finding| "#{finding}#{%( (allow: #{finding.key.inspect})) unless finding.kind == :stale_allow}" }.join("\n")}"
       end

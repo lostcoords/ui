@@ -16,7 +16,8 @@ module Lostcoords::Ui
     module ContractAssertions
       SOURCES = Contract::APP_SOURCES
 
-      def assert_lc_contract(root:)
+      def assert_lc_contract(root:, allow: nil)
+        Allow.removed_keyword!(allow)
         allowed = Allow.for(:contract)
         used = Contract.unpublished(root:)
         unknown = used.reject { |_, _, name| allowed.key?(name) }.map { |path, line, name| %(#{path}:#{line}: #{name} (allow: #{"contract:#{name}".inspect})) }

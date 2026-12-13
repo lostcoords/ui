@@ -19,7 +19,8 @@ module Lostcoords::Ui
     # ViewCheck::KIT_RULES and ViewCheck::WEB_RULES; own: names the app's own lc-* classes (the
     # contract's allow entries too); exclude: takes globs of paths to leave unread. It returns the warnings.
     module ViewAssertions
-      def assert_lc_views(root:, rules: ViewCheck::RULES.keys, own: [], exclude: [], warnings: true)
+      def assert_lc_views(root:, rules: ViewCheck::RULES.keys, own: [], exclude: [], warnings: true, allow: nil)
+        Allow.removed_keyword!(allow)
         check = ViewCheck.new(root:, allow: Allow.for(:views), rules:, own: own + Allow.for(:contract).keys, exclude:)
         warn check.warnings.map { |warning| "warning: #{warning}#{ViewCheck.allow_hint(warning)}" }.join("\n") if warnings && check.warnings.any?
         assert check.failures.empty?, "lostcoords-ui #{VERSION}'s rules, broken (config.lostcoords_ui.allow takes each key, with the reason it may stay):\n#{check.failures.map { |failure| "#{failure}#{ViewCheck.allow_hint(failure)}" }.join("\n")}"
