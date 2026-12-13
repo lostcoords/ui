@@ -1,0 +1,11 @@
+# menu_group: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: menu_group
+cases:
+- name: default
+  args: [Sort by]
+  props: { id: sort }
+  content: Items
+- name: attributes
+  args: [Sort by]
+  props: { id: sort, class: tight }
+  content: Items

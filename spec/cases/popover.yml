@@ -1,0 +1,38 @@
+# popover: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The trigger is a part of the builder lc_popover yields, for your own element in place of the default one.
+# trigger: with rendered HTML for an icon trigger's content takes HTML a case can't give; it is not here.
+component: popover
+untested: [trigger]
+cases:
+- name: default
+  props: { id: filters, label: Filters }
+  content: A short form
+- name: title
+  props: { id: filters, label: Filters, title: Filter the list, trigger_variant: ghost, trigger_size: lg }
+  content: A short form
+- name: icon-trigger
+  props: { id: filters, label: Filters, trigger: icon, icon: funnel }
+  content: A short form
+- name: placement
+  props: { id: filters, label: Filters, side: top, align: end, class: host }
+  content: A short form
+- name: align-center
+  props: { id: filters, label: Filters, align: center }
+  content: A short form
+- name: align-start
+  props: { id: filters, label: Filters, align: start }
+  content: A short form
+- name: hover
+  props: { id: filters, label: Filters, hover: true }
+  content: A short form
+- name: attributes
+  props: { id: filters, label: Filters, trigger_attributes: { data: { probe: "1" } }, panel_attributes: { class: wide } }
+  content: A short form
+- name: panel-alone
+  props: { id: filters, label: Filters, trigger: false, class: alone }
+  content: A short form
+- name: trigger-part
+  props: { id: filters, label: Filters }
+  content:
+  - { part: trigger, props: { class: mine }, content: '<button type="button">Own</button>' }
+  - A short form

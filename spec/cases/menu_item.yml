@@ -1,0 +1,59 @@
+# menu_item: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# lc_menu_option, lc_menu_radio and lc_menu_checkbox; the first is the default.
+component: menu_item
+cases:
+- name: option
+  args: [Edit]
+- name: option-link
+  args: [Settings]
+  props: { href: /settings, current: true }
+- name: option-icon
+  args: [Edit]
+  props: { icon: pencil, hint: Rename it, tone: destructive }
+- name: option-leading
+  args: [Account]
+  props: { leading: '<span class="avatar">D</span>', shortcut: "mod+shift+d" }
+- name: option-shortcut
+  args: [Save]
+  props: { shortcut: s, class: row }
+- name: option-method
+  args: [Delete]
+  props: { href: /projects/1, method: delete, params: { force: "1" }, form_attributes: { class: inline }, tone: destructive }
+- name: option-disabled
+  args: [Archive]
+  props: { disabled: true }
+- name: option-block
+  props: { icon: pencil }
+  content: Edit <b>now</b>
+- name: radio
+  helper: lc_menu_radio
+  args: [Light]
+  props: { checked: true, value: light }
+- name: radio-unchecked
+  helper: lc_menu_radio
+  args: [Dark]
+  props: { checked: false, value: dark, icon: moon, hint: Always dark, tone: destructive }
+- name: radio-link
+  helper: lc_menu_radio
+  args: [English]
+  props: { checked: false, href: /locale/en }
+- name: radio-method
+  helper: lc_menu_radio
+  args: [English]
+  props: { checked: true, href: /locale/en, method: patch, params: { a: "1" }, form_attributes: { class: inline } }
+- name: radio-leading
+  helper: lc_menu_radio
+  args: [Español]
+  props: { checked: false, value: es, leading: '<span>ES</span>' }
+- name: checkbox
+  helper: lc_menu_checkbox
+  args: [Notifications]
+  props: { checked: true }
+- name: checkbox-switch
+  helper: lc_menu_checkbox
+  args: [Dark theme]
+  props: { checked: false, variant: switch, icon: moon, hint: Follows the page, tone: destructive }
+- name: checkbox-check
+  helper: lc_menu_checkbox
+  args: [Notifications]
+  props: { checked: false, variant: check, leading: '<span>N</span>' }

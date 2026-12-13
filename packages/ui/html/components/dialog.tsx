@@ -3,7 +3,7 @@
 /** @jsxRuntime classic */
 import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
 import type { DialogProps } from "../generated/types.ts"
-import { type Child, Fragment, Html, h } from "../jsx.ts"
+import { type Child, Fragment, Html, h, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -46,9 +46,7 @@ class DialogBuilder {
   trigger = (props: Attrs = {}, content?: (attributes: Record<string, string>) => Child): null => {
     if (typeof content !== "function")
       throw new TypeError("trigger needs a block that renders the trigger element")
-    this.renderedTrigger = new Html(
-      h("", null, content(flat(merge(props, {}, this.wiring)))).toString(),
-    )
+    this.renderedTrigger = new Html(render(content(flat(merge(props, {}, this.wiring)))))
     return null
   }
 }

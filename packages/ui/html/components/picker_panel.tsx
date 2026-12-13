@@ -6,8 +6,8 @@ import type { PickerPanelProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel } from "../support.tsx"
-import { sheetDialog } from "./sheet.tsx"
 import { glassClasses } from "./glass.tsx"
+import { sheetDialog } from "./sheet.tsx"
 
 type Part = (props?: Attrs, content?: Child | (() => Child)) => Html
 
