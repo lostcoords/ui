@@ -1,0 +1,686 @@
+# The one table of the kit's checks (lib/lostcoords/ui/view_check_table.rb reads it; bin/spec writes
+# packages/ui/check/generated/findings.ts from it). Each finding of ViewCheck, MotionCheck and
+# StylesheetCheck is a row, and packages/ui/rules.json lists the same ids under its rule.
+#
+#   id:        what an allow: key and a finding call it
+#   rule:      the id of its rule in packages/ui/rules.json (the rule's number is its place there)
+#   check:     views | motion | stylesheet: which check reads it, and so which assertion holds it
+#   message:   what the finding says is wrong, in a line (the finding's own message names the fix)
+#   text:      its fragment of the rule's wording, where the rule lists its findings (rules.json "{findings}")
+#   hosts:     the hosts that report it
+#   severity:  error, warning, or one of each per host. A warning is printed and never fails
+#   fixtures:  per host, a bad example (a string, or a list of them) that must give the finding,
+#              and a good one that must not; test/view_check_test.rb and view_check.test.ts run them
+#              both. A views fixture is a file at path:, a motion or stylesheet one is the built CSS.
+checks:
+  views: { rails: [assert_lc_views], typescript: [lc-check] }
+  motion: { rails: [assert_lc_motion], typescript: [lc-check] }
+  stylesheet: { rails: [assert_lc_stylesheet], typescript: [lc-check] }
+
+findings:
+  - id: kit_class
+    rule: helper_first
+    check: views
+    message: "Helper first: a hand-written kit class"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<div class="lc-card"></div>', good: '<%= lc_card %>' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <div class="lc-card"></div>
+        good: |
+          export const a = <LcCard />
+
+  - id: hand_rolled_stack
+    rule: helper_first
+    check: views
+    message: "A hand-rolled stack is lc_stack"
+    hosts: [rails, typescript]
+    severity: warning
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad: '<div class="flex flex-col gap-4"></div>'
+        good: '<%= lc_stack gap: :content do %><% end %>'
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <div class="grid gap-3"></div>
+        good: |
+          export const a = <LcStack gap="content" />
+
+  - id: hand_built_widget
+    rule: helper_first
+    check: views
+    message: "A hand-built widget a component renders"
+    hosts: [rails, typescript]
+    severity: warning
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad:
+          - '<details><summary>More</summary>Text</details>'
+          - '<div role="tablist"></div>'
+          - '<dialog id="x"></dialog>'
+          - '<div popover="manual"></div>'
+        good: '<%= lc_collapsible "More" do %>Text<% end %>'
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <details><summary>More</summary>Text</details>
+        good: |
+          export const a = <LcCollapsible summary="More">Text</LcCollapsible>
+
+  - id: look_class
+    rule: options_give_the_look
+    check: views
+    message: "Options give the look, class: places it"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<%= lc_button "Go", class: "px-0" %>', good: '<%= lc_button "Go", class: "w-full" %>' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <LcButton class="px-0">Go</LcButton>
+        good: |
+          export const a = <LcButton class="w-full">Go</LcButton>
+
+  - id: spacing_step
+    rule: options_give_the_look
+    check: views
+    message: "Spacing is a named step of the kit's, not a number"
+    hosts: [rails, typescript]
+    severity: warning
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad:
+          - '<%= lc_stack class: "mt-3" do %><% end %>'
+          - '<div class="flex items-center gap-2"></div>'
+        good: '<%= lc_stack class: "mt-heading" %><div class="flex gap-related px-2 -mt-2 scroll-mt-6 before:ms-3"></div>'
+      typescript:
+        path: app/views/x.tsx
+        bad:
+          - |
+            export const a = <LcStack class="mt-3" />
+          - |
+            export const a = <div class="flex items-center gap-2" />
+        good: |
+          export const a = <><LcStack class="mt-heading" /><div class="flex gap-related px-2 -mt-2 scroll-mt-6 before:ms-3" /></>
+
+  - id: state_class
+    rule: options_give_the_look
+    check: views
+    message: "State is an attribute, not a class"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/javascript/x.js, bad: "el.classList.toggle(\"is-open\")\n", good: "el.setAttribute(\"aria-expanded\", \"true\")\n" }
+      typescript: { path: app/assets/x.js, bad: "el.classList.toggle(\"is-open\")\n", good: "el.setAttribute(\"aria-expanded\", \"true\")\n" }
+
+  - id: focus_restated
+    rule: options_give_the_look
+    check: views
+    message: "Focus is the kit's halo: don't restate or remove its outline"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad:
+          - '<div class="focus-visible:outline-2"></div>'
+          - '<div class="outline-offset-2"></div>'
+        good: '<div class="focus-visible:bg-muted"></div>'
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <div class="focus-visible:outline-2"></div>
+        good: |
+          export const a = <div class="focus-visible:bg-muted"></div>
+
+  - id: restyle
+    rule: options_give_the_look
+    check: views
+    message: "Restyle through variables"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/assets/tailwind/x.css, bad: ".lc-button { color: red; }", good: ".lc-button { --lc-button-bg: red; }" }
+      typescript: { path: app/assets/x.css, bad: ".lc-button { color: red; }", good: ".lc-button { --lc-button-bg: red; }" }
+
+  - id: restated_token
+    rule: options_give_the_look
+    check: views
+    message: "A variable the kit already sets to that value is not restated"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/assets/tailwind/x.css, bad: ":root { --breakpoint-sm: 40rem; }", good: ":root { --own-width: 40rem; }" }
+      typescript: { path: app/assets/x.css, bad: ":root { --breakpoint-sm: 40rem; }", good: ":root { --own-width: 40rem; }" }
+
+  - id: wrapped_data
+    rule: options_give_the_look
+    check: views
+    message: "data: places the outer element; input_attributes: reaches the control"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad: '<%= lc_select [], data: { unit_target: "x" } %>'
+        good: '<%= lc_select [], input_attributes: { data: { unit_target: "x" } } %>'
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <LcSelect name="unit" data-unit-target="x" aria-label="Unit" />
+        good: |
+          export const a = <LcSelect name="unit" inputAttributes={{ data: { unit_target: "x" } }} aria-label="Unit" />
+
+  - id: unpublished
+    rule: published_names
+    check: views
+    message: "Only published names"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<div class="lc-nonesuch"></div>', good: '<div class="own-thing"></div>' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <div class="lc-nonesuch"></div>
+        good: |
+          export const a = <div class="own-thing"></div>
+
+  - id: private_variable
+    rule: published_names
+    check: views
+    message: "--_lc-* is private"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/assets/tailwind/x.css, bad: ".own { color: var(--_lc-panel-from); }", good: ".own { color: red; }" }
+      typescript: { path: app/assets/x.css, bad: ".own { color: var(--_lc-panel-from); }", good: ".own { color: red; }" }
+
+  - id: stale_selector
+    rule: published_names
+    check: views
+    message: "A script selects a class no markup renders"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/javascript/x.js, bad: "document.querySelector(\".nonesuch-thing\")\n", good: "document.querySelector(\".lc-card\")\n" }
+      typescript: { path: app/assets/x.js, bad: "document.querySelector(\".nonesuch-thing\")\n", good: "document.querySelector(\".lc-card\")\n" }
+
+  - id: hand_wired
+    rule: kit_behaviour
+    check: views
+    message: "The kit wires its own behaviour"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<div data-controller="lc-dialog"></div>', good: '<div data-controller="own-thing"></div>' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <div data-controller="lc-dialog"></div>
+        good: |
+          export const a = <div data-controller="own-thing"></div>
+
+  - id: rebuilt
+    rule: kit_behaviour
+    check: views
+    message: "The kit already has this behaviour"
+    hosts: [rails, typescript]
+    severity: warning
+    fixtures:
+      rails: { path: app/javascript/x.js, bad: "if (navigator.share) await navigator.share({ files })\n", good: "console.log(files)\n" }
+      typescript: { path: app/assets/x.js, bad: "if (navigator.share) await navigator.share({ files })\n", good: "console.log(files)\n" }
+
+  - id: own_viewport
+    rule: kit_behaviour
+    check: views
+    message: "Read a breakpoint and reduced motion from the kit's viewport helper"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/javascript/x.js, bad: "const phone = window.matchMedia(\"(width < 40rem)\").matches\n", good: "window.matchMedia(\"(pointer: coarse)\")\n" }
+      typescript: { path: app/assets/x.js, bad: "const phone = window.matchMedia(\"(width < 40rem)\").matches\n", good: "window.matchMedia(\"(pointer: coarse)\")\n" }
+
+  - id: page_event
+    rule: kit_behaviour
+    check: views
+    message: "A page's lifecycle is lc:arrive and lc:leave, not the host's own events"
+    hosts: [rails, typescript]
+    severity: { rails: warning, typescript: error }
+    fixtures:
+      rails: { path: app/javascript/x.js, bad: "document.addEventListener(\"turbo:load\", setup)\n", good: "document.addEventListener(\"lc:arrive\", setup)\ndocument.addEventListener(\"turbo:before-cache\", tidy)\n" }
+      typescript: { path: app/assets/x.js, bad: "document.addEventListener(\"turbo:load\", setup)\n", good: "document.addEventListener(\"lc:arrive\", setup)\n" }
+
+  - id: hidden_class
+    rule: hide_with_hidden
+    check: views
+    message: "Hide with the hidden attribute"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad:
+          - '<%= lc_icon_button "Feedback", icon: "chat-bubble-left", class: "hidden" %>'
+          - '<div style="display: none">Later</div>'
+        good: '<%= lc_icon_button "Feedback", icon: "chat-bubble-left", hidden: true %>'
+      typescript:
+        path: app/views/x.tsx
+        bad:
+          - |
+            export const a = <LcIconButton label="Feedback" icon="chat-bubble-left" class="hidden" />
+          - |
+            export const a = <div style="display: none">Later</div>
+        good: |
+          export const a = <LcIconButton label="Feedback" icon="chat-bubble-left" hidden />
+
+  - id: img_alt
+    rule: web_rules
+    check: views
+    message: "An image without alt"
+    text: "images with `alt` and dimensions"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<img src="/a.png" width="40" height="40">', good: '<img src="/a.png" alt="" width="40" height="40">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <img src="/a.png" width="40" height="40" />
+        good: |
+          export const a = <img src="/a.png" alt="" width="40" height="40" />
+
+  - id: img_size
+    rule: web_rules
+    check: views
+    message: "An image without dimensions"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<img src="/a.png" alt="">', good: '<img src="/a.png" alt="" width="40" height="40">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <img src="/a.png" alt="" />
+        good: |
+          export const a = <img src="/a.png" alt="" width="40" height="40" />
+
+  - id: lazy_priority
+    rule: web_rules
+    check: views
+    message: "loading=lazy with fetchpriority=high"
+    text: "no `loading=\"lazy\"` on the first image"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad: '<img src="/a.png" alt="" width="40" height="40" loading="lazy" fetchpriority="high">'
+        good: '<img src="/a.png" alt="" width="40" height="40" fetchpriority="high">'
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <img src="/a.png" alt="" width="40" height="40" loading="lazy" fetchpriority="high" />
+        good: |
+          export const a = <img src="/a.png" alt="" width="40" height="40" fetchpriority="high" />
+
+  - id: unlabelled
+    rule: web_rules
+    check: views
+    message: "A form control without a label"
+    text: "labelled inputs"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<input type="text" name="q">', good: '<input type="text" name="q" aria-label="Query">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <input type="text" name="q" />
+        good: |
+          export const a = <input type="text" name="q" aria-label="Query" />
+
+  - id: placeholder_label
+    rule: web_rules
+    check: views
+    message: "A placeholder as the only label"
+    text: "a label beyond the placeholder"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<input type="text" name="q" placeholder="Query">', good: '<input type="text" name="q" placeholder="Query" aria-label="Query">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <input type="text" name="q" placeholder="Query" />
+        good: |
+          export const a = <input type="text" name="q" placeholder="Query" aria-label="Query" />
+
+  - id: input_type
+    rule: web_rules
+    check: views
+    message: "An input without type"
+    text: "a `type` on every input"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<input name="q" aria-label="Query">', good: '<input type="text" name="q" aria-label="Query">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <input name="q" aria-label="Query" />
+        good: |
+          export const a = <input type="text" name="q" aria-label="Query" />
+
+  - id: autocomplete
+    rule: web_rules
+    check: views
+    message: "A personal field without autocomplete"
+    text: "`autocomplete` on personal fields"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<input type="email" name="email" aria-label="Email">', good: '<input type="email" name="email" aria-label="Email" autocomplete="email">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <input type="email" name="email" aria-label="Email" />
+        good: |
+          export const a = <input type="email" name="email" aria-label="Email" autocomplete="email" />
+
+  - id: unnamed_icon
+    rule: web_rules
+    check: views
+    message: "An icon-only button or link without a name"
+    text: "named icon buttons"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails:
+        path: app/views/x.html.erb
+        bad: '<button type="button"><%= lc_icon "plus" %></button>'
+        good: '<button type="button" aria-label="Add"><%= lc_icon "plus" %></button>'
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <button type="button"><LcIcon name="plus" /></button>
+        good: |
+          export const a = <button type="button" aria-label="Add"><LcIcon name="plus" /></button>
+
+  - id: viewport_zoom
+    rule: web_rules
+    check: views
+    message: "A viewport that stops zooming"
+    text: "zoom allowed"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<meta name="viewport" content="width=device-width, maximum-scale=1">', good: '<meta name="viewport" content="width=device-width, initial-scale=1">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <meta name="viewport" content="width=device-width, maximum-scale=1" />
+        good: |
+          export const a = <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  - id: paste_blocked
+    rule: web_rules
+    check: views
+    message: "Paste blocked"
+    text: "paste allowed"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<input type="password" name="password" autocomplete="current-password" aria-label="Password" onpaste="return false">', good: '<input type="password" name="password" autocomplete="current-password" aria-label="Password">' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <input type="password" name="password" autocomplete="current-password" aria-label="Password" onPaste={(event) => event.preventDefault()} />
+        good: |
+          export const a = <input type="password" name="password" autocomplete="current-password" aria-label="Password" />
+
+  - id: tabindex
+    rule: web_rules
+    check: views
+    message: "tabindex above 0"
+    text: "no `tabindex` above 0"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<div tabindex="3"></div>', good: '<div tabindex="0"></div>' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <div tabindex="3"></div>
+        good: |
+          export const a = <div tabindex="0"></div>
+
+  - id: transition_all
+    rule: web_rules
+    check: views
+    message: "transition: all"
+    text: "no `transition-all`"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<div class="transition-all"></div>', good: '<div class="transition-colors"></div>' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <div class="transition-all"></div>
+        good: |
+          export const a = <div class="transition-colors"></div>
+
+  - id: unload
+    rule: web_rules
+    check: views
+    message: "An unload listener"
+    text: "no `unload` listener"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/javascript/x.js, bad: "window.addEventListener(\"unload\", () => send())\n", good: "window.addEventListener(\"pagehide\", () => send())\n" }
+      typescript: { path: app/assets/x.js, bad: "window.addEventListener(\"unload\", () => send())\n", good: "window.addEventListener(\"pagehide\", () => send())\n" }
+
+  - id: no_store
+    rule: web_rules
+    check: views
+    message: "Cache-Control: no-store on a page"
+    text: "no `Cache-Control: no-store` on HTML"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails:
+        path: app/controllers/menus_controller.rb
+        bad: "class MenusController < ApplicationController\n  def show\n    response.headers[\"Cache-Control\"] = \"no-store\"\n  end\nend\n"
+        good: "class MenusController < ApplicationController\n  def show\n    response.headers[\"Cache-Control\"] = \"max-age=60\"\n  end\nend\n"
+      typescript:
+        path: app/menus.ts
+        bad: |
+          export const show = () => new Response("x", { headers: { "Cache-Control": "no-store" } })
+        good: |
+          export const show = () => new Response("x", { headers: { "Cache-Control": "max-age=60" } })
+
+  - id: unkeyed
+    rule: keep_pages_fast
+    check: stylesheet
+    message: "A rule with no class, id, attribute or element to file it under"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ":is(.a,.b){color:red}", good: ".a{color:red}" }
+      typescript: { bad: ":is(.a,.b){color:red}", good: ".a{color:red}" }
+
+  - id: root_has
+    rule: keep_pages_fast
+    check: stylesheet
+    message: "A :has() on the root that searches the page"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ":root:has(.sheet[data-open]){overflow:hidden}", good: ":root:has(>body[data-lock]){overflow:hidden}" }
+      typescript: { bad: ":root:has(.sheet[data-open]){overflow:hidden}", good: ":root:has(>body[data-lock]){overflow:hidden}" }
+
+  - id: universal_has
+    rule: keep_pages_fast
+    check: stylesheet
+    message: "Every element under or beside a :has()"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".g:is(:where(.group):has(:checked) *){display:block}", good: ".g:is(:where(.group)[data-open] *){display:block}" }
+      typescript: { bad: ".g:is(:where(.group):has(:checked) *){display:block}", good: ".g:is(:where(.group)[data-open] *){display:block}" }
+
+  - id: busy_ancestor
+    rule: keep_pages_fast
+    check: stylesheet
+    message: "Every element inside an [aria-busy]"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".g:is(:where(.group)[aria-busy=true] *){opacity:.5}", good: ".g:is(:where(.group)[data-open] *){opacity:.5}" }
+      typescript: { bad: ".g:is(:where(.group)[aria-busy=true] *){opacity:.5}", good: ".g:is(:where(.group)[data-open] *){opacity:.5}" }
+
+  - id: long_duration
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "A transition or animation over 400 ms"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".a{transition:opacity 500ms var(--lc-ease-standard)}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+      typescript: { bad: ".a{transition:opacity 500ms var(--lc-ease-standard)}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+
+  - id: literal_duration
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "A duration written as a number, where a token goes"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".a{transition:opacity 200ms ease}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+      typescript: { bad: ".a{transition:opacity 200ms ease}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+
+  - id: hover_fade_in
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "A hover or press fill that fades in"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red}", good: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red;transition-duration:0s}" }
+      typescript: { bad: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red}", good: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red;transition-duration:0s}" }
+
+  - id: linear
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "linear on a transition, or an animation that doesn't loop"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".a{transition:opacity var(--lc-duration-row) linear}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+      typescript: { bad: ".a{transition:opacity var(--lc-duration-row) linear}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+
+  - id: ease_in
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "ease-in on an enter"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) ease-in}", good: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) var(--lc-ease-decelerate)}" }
+      typescript: { bad: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) ease-in}", good: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) var(--lc-ease-decelerate)}" }
+
+  - id: reduced_motion
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "A keyframe that moves, outside prefers-reduced-motion: no-preference"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}", good: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}@media (prefers-reduced-motion:no-preference){.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}}" }
+      typescript: { bad: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}", good: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}@media (prefers-reduced-motion:no-preference){.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}}" }
+
+  - id: forced_duration
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "A 1ms duration with !important"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: "*{animation-duration:1ms!important}", good: ".a{animation-duration:var(--lc-duration-row)}" }
+      typescript: { bad: "*{animation-duration:1ms!important}", good: ".a{animation-duration:var(--lc-duration-row)}" }
+
+  - id: guessed_cap
+    rule: keep_motion_to_the_guide
+    check: motion
+    message: "max-height animated to a length"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".a{transition:max-height var(--lc-duration-row) var(--lc-ease-standard)}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+      typescript: { bad: ".a{transition:max-height var(--lc-duration-row) var(--lc-ease-standard)}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
+
+  - id: morph_without_id
+    rule: keep_motion_to_the_guide
+    check: views
+    message: "A row that animates through a morph has an id, so the morph can tell which row was added or removed"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { path: app/views/x.html.erb, bad: '<li data-motion="added">Mon</li>', good: '<li id="mon" data-motion="added">Mon</li>' }
+      typescript:
+        path: app/views/x.tsx
+        bad: |
+          export const a = <li data-motion="added">Mon</li>
+        good: |
+          export const a = <li id="mon" data-motion="added">Mon</li>
+
+# The look families a utility on a kit component's class: sets, with the options that give it.
+# Width, margin, flex and grid placement, order, self-* and position are placement, and pass. Each is
+# flagged on a component whose own stylesheet sets that family on its element, which the utility
+# would override. utility is matched against the class, properties against what the kit's CSS sets.
+looks:
+  - { utility: '^(?:inset-|drop-|text-)?shadow(?:-|$)', family: shadow, properties: '^(?:box-shadow|text-shadow|filter)$', says: "a shadow", options: [variant] }
+  - { utility: '^(?:size|h|min-h|max-h)-(?!(?:full|auto|0|fit|min|max|screen|[sdl]?vh|px)$)', family: size, properties: '^(?:min-|max-)?(?:height|block-size)$', says: "its size or height", options: [size] }
+  - { utility: '^p[xytrblse]?-', family: padding, properties: '^padding', says: "its padding", options: [padding, size] }
+  - { utility: '^rounded(?:-|$)', family: radius, properties: '^border(?:-[a-z]+)*-radius$|^corner-shape$', says: "its corners", options: [shape] }
+  - { utility: '^(?:border|divide|ring|outline)(?:-|$)', family: border, properties: '^(?:border(?!.*radius)|outline|box-shadow)', says: "a border", options: [variant, tone] }
+  - { utility: '^text-(?!(?:left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$)', family: text, properties: '^(?:font-size|font|color|-webkit-text-fill-color)$', says: "its font size or colour", options: [size, tone, variant] }
+  - { utility: '^(?:bg|fill|stroke|from|via|to|caret|accent|decoration)-', family: colour, properties: '^(?:background(?:-color|-image)?|fill|stroke|accent-color|caret-color|text-decoration(?:-color)?)$', says: "its colour", options: [variant, tone] }
+
+# The controllers a breaking release removed, with what does their work now. An app's markup may
+# still wire them, so they stay the kit's to flag.
+removed_controllers:
+  lc-dialog:
+    rails: "render lc_dialog, lc_sheet or lc_picker_panel, which data-lc-dialog-open=\"<id>\" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)"
+    typescript: "render <LcDialog>, <LcSheet> or <LcPickerPanel>, which data-lc-dialog-open=\"<id>\" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)"
+  lc-menu:
+    rails: "mark the element data-lc-menu, which the kit runs from the document, and reach the menu with panelFor(element) from lostcoords/ui/helpers/panels (the lc-menu controller was removed in 0.24.0)"
+    typescript: "mark the element data-lc-menu, which the kit runs from the document, and reach the menu with panelFor(element) from @lostcoords/ui/hosts/htmx's helpers (the lc-menu controller was removed in 0.24.0)"
+  lc-popover:
+    rails: "mark the element data-lc-popover, which the kit runs from the document, and reach the popover with panelFor(element) from lostcoords/ui/helpers/panels (the lc-popover controller was removed in 0.24.0)"
+    typescript: "mark the element data-lc-popover, which the kit runs from the document, and reach the popover with panelFor(element) (the lc-popover controller was removed in 0.24.0)"
+
+# What stands where a menu or popover action was, which an app's markup may still write.
+panel_actions:
+  close:
+    rails: "close it with data-{identifier}-close on the element"
+    typescript: "close it with data-{identifier}-close on the element"
+  toggleFromRow:
+    rails: "mark the row data-lc-popover-row"
+    typescript: "mark the row data-lc-popover-row"
+  toggle:
+    rails: "give the button aria-controls naming the panel, or the attributes lc_menu_trigger_attributes and lc_popover_trigger_attributes write"
+    typescript: "give the button aria-controls naming the panel, or the attributes lcMenuTriggerAttributes and lcPopoverTriggerAttributes write"
+
+# The kit's named spacing steps, by the integer a number stands for.
+spacing_steps: { 1: tight, 2: related, 3: heading, 4: content, 5: inset, 6: group }

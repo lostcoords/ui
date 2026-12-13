@@ -14,12 +14,11 @@ module Lostcoords::Ui
     # It builds app/assets/tailwind/application.css as bin/rails tailwindcss:build does, or reads the
     # stylesheet at path:, and fails with one line per rule that names its fix. The kit's own layers
     # and Tailwind's preflight are left out. config.lostcoords_ui.allow takes "stylesheet:" and a selector,
-    # as it reads in the built stylesheet, with the reason it may stay; allow: is the older way, deprecated,
-    # which bin/rails lostcoords_ui:check_stylesheet reads too. It needs no Rails app: in a plain
-    # Ruby test, allow: defaults to none and the build writes nothing into the app.
+    # as it reads in the built stylesheet, with the reason it may stay; bin/rails lostcoords_ui:check_stylesheet reads them too. It needs no Rails app: in a plain
+    # Ruby test, nothing is allowed and the build writes nothing into the app.
     module StylesheetAssertions
-      def assert_lc_stylesheet(root:, path: nil, allow: nil)
-        findings = StylesheetCheck.for_app(root:, path:, allow: Allow.for(:stylesheet, legacy: allow)).findings
+      def assert_lc_stylesheet(root:, path: nil)
+        findings = StylesheetCheck.for_app(root:, path:, allow: Allow.for(:stylesheet)).findings
         assert findings.empty?, "Rules that make Chromium restyle the page (config.lostcoords_ui.allow takes each key, with the reason it may stay):\n#{findings.map { |finding| "#{finding}#{%( (allow: #{finding.key.inspect})) unless finding.kind == :stale_allow}" }.join("\n")}"
       end
 

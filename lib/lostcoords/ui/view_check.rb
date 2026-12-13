@@ -1,6 +1,7 @@
 require "prism"
 require "lostcoords/ui"
 require "lostcoords/ui/stylesheet_check"
+require "lostcoords/ui/view_check_table"
 
 module Lostcoords::Ui
   # Reads an app's views, helpers, scripts and stylesheets for the kit's rules (the README's "The
@@ -17,45 +18,17 @@ module Lostcoords::Ui
   # allow: maps "path:rule", "path:rule:token" (the class, attribute or name that triggered the
   # finding, which an edit above it doesn't move), "path:line:rule" (path may be a glob) or a Regexp
   # matched against the finding to the reason it may stay. An entry no finding needs any more is a finding itself
-  # (stale_allow), so an allowlist can only shrink. A warning (rule 7) is reported, never failed.
+  # (stale_allow), so an allowlist can only shrink. A warning is reported, never failed.
   # An app checks itself with assert_lc_views (lostcoords/ui/test/view_assertions).
   class ViewCheck
-    # The kit's rules: what each finding says is wrong.
-    KIT_RULES = {
-      kit_class: "1. Helper first: a hand-written kit class",
-      look_class: "2. Options give the look, class: places it",
-      unpublished: "3. Only published names",
-      private_variable: "3. --_lc-* is private",
-      hand_wired: "4. The kit wires its own behaviour",
-      restyle: "5. Restyle through variables",
-      restated_token: "5. A variable the kit already sets to that value is not restated",
-      wrapped_data: "2. data: places the outer element; input_attributes: reaches the control",
-      hidden_class: "6. Hide with the hidden attribute",
-      own_viewport: "7. Read a breakpoint (atLeast, isAtLeast, isSheetViewport) and reduced motion from the kit's viewport helper",
-      rebuilt: "7. Use the kit's behaviour (a warning)",
-      morph_without_id: "11. A row that animates through a morph has an id, so the morph can tell which row was added or removed"
-    }.freeze
-
-    # The general web rules, from WCAG, the HTML spec and Vercel's Web Interface Guidelines.
-    WEB_RULES = {
-      img_alt: "An image without alt",
-      img_size: "An image without dimensions",
-      lazy_priority: "loading=lazy with fetchpriority=high",
-      unlabelled: "A form control without a label",
-      placeholder_label: "A placeholder as the only label",
-      input_type: "An input without type",
-      autocomplete: "A personal field without autocomplete",
-      unnamed_icon: "An icon-only button or link without a name",
-      viewport_zoom: "A viewport that stops zooming",
-      paste_blocked: "Paste blocked",
-      tabindex: "tabindex above 0",
-      transition_all: "transition: all",
-      unload: "An unload listener",
-      no_store: "Cache-Control: no-store on a page"
-    }.freeze
+    # What each finding says is wrong, from spec/view_check.yml: a kit rule's with its number in the README's
+    # rules, a general web rule's (from WCAG, the HTML spec and Vercel's Web Interface Guidelines) without.
+    VIEW_FINDINGS = ViewCheckTable.check("views").select { it.hosts.include?("rails") }.freeze
+    KIT_RULES = VIEW_FINDINGS.reject { it.rule == "web_rules" }.to_h { [ it.id, "#{ViewCheckTable.number(it.rule)}. #{it.message}" ] }.freeze
+    WEB_RULES = VIEW_FINDINGS.select { it.rule == "web_rules" }.to_h { [ it.id, it.message ] }.freeze
 
     RULES = KIT_RULES.merge(WEB_RULES).freeze
-    WARNINGS = %i[rebuilt].freeze
+    WARNINGS = VIEW_FINDINGS.select { it.warning?("rails") }.map(&:id).freeze
 
     # token: what triggered the finding (the class, attribute or name), for allow:'s "path:rule:token";
     # the first `quoted` name in the message when a rule gives none. A field's finding takes the field's
@@ -137,15 +110,47 @@ module Lostcoords::Ui
           (entry[:line].nil? || entry[:line].to_i == finding.line) && (entry[:token].nil? || entry[:token] == finding.token)
       end
 
+      CLASS_CONTEXT = /\bclass(?:Name)?\s*(?:=|:)\s*(?:"([^"]*)"|'([^']*)')|classList\.(?:add|remove|toggle)\(([^)]*)\)/
+      JS_SELECTOR_CALL = /(?:querySelector(?:All)?|closest|matches)\(\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`)/
+
+      # A script that selects `.name`, which no view, helper, stylesheet or script of the app, and no class of the kit, renders.
+      def stale_selectors(paths)
+        sources = paths.to_h { |path| [ path, File.read(path) ] }
+        # What renders a class: markup, helpers and stylesheets in full, and a script's own class lists.
+        rendered = sources.flat_map { |path, source| path.end_with?(".js") ? source.scan(CLASS_CONTEXT).flatten.compact : [ source ] }
+        known = (rendered.join("\n").delete("\\").scan(/[\w-]+/) + Contract.classes.to_a).to_set
+        sources.select { |path, _| path.end_with?(".js") }.flat_map do |path, source|
+          relative = path.delete_prefix("#{@root}/")
+          source.lines.each_with_index.flat_map do |text, index|
+            text.scan(JS_SELECTOR_CALL).flatten.compact.flat_map { |selector| selector.gsub(/\$\{[^}]*\}/, "").scan(/\.([a-zA-Z][\w-]*)/).flatten }.uniq.reject { known.include?(it) }
+              .map { |name| Finding.new(path: relative, line: index + 1, rule: :stale_selector, message: "selects `.#{name}`, which no view, helper, script or stylesheet renders; the markup it looked for is gone", token: ".#{name}") }
+          end
+        end
+      end
+
       def scan
-        Dir[File.join(@root, SOURCES)].reject { |path| path.include?("/assets/builds/") }.sort.flat_map do |path|
+        sources = Dir[File.join(@root, SOURCES)].reject { |path| path.include?("/assets/builds/") }.sort
+        found = sources.flat_map do |path|
           relative = path.delete_prefix("#{@root}/")
           source = File.read(path)
-          case File.extname(path)
+          page_events(relative, Contract.code_lines(path)) + case File.extname(path)
           when ".erb" then Template.new(relative, source).findings
           when ".rb" then RubySource.new(relative, source).findings
           when ".js" then Script.new(relative, source).findings
           when ".css" then Stylesheet.new(relative, source, own: @own).findings
+          end
+        end
+        stale_selectors(sources) + found
+      end
+
+      PAGE_EVENT = /turbo:(?<event>load|render|visit|before-visit|before-render)(?![\w-])/
+      PAGE_EVENTS = { "load" => "lc:arrive", "render" => "lc:arrive", "visit" => "lc:leave", "before-visit" => "lc:leave", "before-render" => "lc:leave" }.freeze
+
+      # A listener for the host's own page events, which the kit's lc:arrive and lc:leave stand in front of.
+      def page_events(path, lines)
+        lines.each_with_index.flat_map do |text, index|
+          text.scan(PAGE_EVENT).flatten.uniq.map do |event|
+            Finding.new(path:, line: index + 1, rule: :page_event, token: "turbo:#{event}", message: "`turbo:#{event}` is Turbo's event; listen for `#{PAGE_EVENTS.fetch(event)}` on the document, which carries detail.target and fires under every host (a page's setup on lc:arrive, its teardown on lc:leave)")
           end
         end
       end
@@ -164,20 +169,12 @@ module Lostcoords::Ui
     module Kit
       extend self
 
-      # The controllers a breaking release removed, with what does their work now. An app's markup
-      # may still wire them, so they stay the kit's to flag.
-      REMOVED_CONTROLLERS = {
-        "lc-dialog" => "render lc_dialog, lc_sheet or lc_picker_panel, which data-lc-dialog-open=\"<id>\" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)",
-        "lc-menu" => "mark the element data-lc-menu, which the kit runs from the document, and reach the menu with panelFor(element) from lostcoords/ui/helpers/panels (the lc-menu controller was removed in 0.24.0)",
-        "lc-popover" => "mark the element data-lc-popover, which the kit runs from the document, and reach the popover with panelFor(element) from lostcoords/ui/helpers/panels (the lc-popover controller was removed in 0.24.0)"
-      }.freeze
+      # The controllers a breaking release removed, with what does their work now, and what stands where
+      # a menu or popover action was (spec/view_check.yml).
+      REMOVED_CONTROLLERS = ViewCheckTable.removed_controllers("rails").freeze
+      PANEL_ACTIONS = ViewCheckTable.panel_actions("rails").transform_values { |text| ->(identifier) { text.gsub("{identifier}", identifier) } }.freeze
 
-      # What stands where a menu or popover action was, which an app's markup may still write.
-      PANEL_ACTIONS = {
-        "close" => ->(identifier) { "close it with data-#{identifier}-close on the element" },
-        "toggleFromRow" => ->(_) { "mark the row data-lc-popover-row" },
-        "toggle" => ->(_) { "give the button aria-controls naming the panel, or the attributes lc_menu_trigger_attributes and lc_popover_trigger_attributes write" }
-      }.freeze
+      def spacing_steps = ViewCheckTable.spacing_steps
 
       def controller?(identifier) = Contract.controllers.include?(identifier) || REMOVED_CONTROLLERS.key?(identifier)
 
@@ -331,15 +328,7 @@ module Lostcoords::Ui
       # Each is flagged on a kit helper whose own stylesheet sets that family on its element, which
       # the utility would override (an lc_icon has no size of its own, so class: "size-4" sizes it).
       Look = Data.define(:utility, :family, :properties, :says, :options)
-      LOOK = [
-        Look.new(/\A(?:inset-|drop-|text-)?shadow(?:-|\z)/, :shadow, /\A(?:box-shadow|text-shadow|filter)\z/, "a shadow", %i[variant]),
-        Look.new(/\A(?:size|h|min-h|max-h)-(?!(?:full|auto|0|fit|min|max|screen|[sdl]?vh|px)\z)/, :size, /\A(?:min-|max-)?(?:height|block-size)\z/, "its size or height", %i[size]),
-        Look.new(/\Ap[xytrblse]?-/, :padding, /\Apadding/, "its padding", %i[padding size]),
-        Look.new(/\Arounded(?:-|\z)/, :radius, /\Aborder(?:-[a-z]+)*-radius\z|\Acorner-shape\z/, "its corners", %i[shape]),
-        Look.new(/\A(?:border|divide|ring|outline)(?:-|\z)/, :border, /\A(?:border(?!.*radius)|outline|box-shadow)/, "a border", %i[variant tone]),
-        Look.new(/\Atext-(?!(?:left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)\z)/, :text, /\A(?:font-size|font|color|-webkit-text-fill-color)\z/, "its font size or colour", %i[size tone variant]),
-        Look.new(/\A(?:bg|fill|stroke|from|via|to|caret|accent|decoration)-/, :colour, /\A(?:background(?:-color|-image)?|fill|stroke|accent-color|caret-color|text-decoration(?:-color)?)\z/, "its colour", %i[variant tone])
-      ].freeze
+      LOOK = ViewCheckTable.looks.map { Look.new(**it) }.freeze
 
       # [variants, utility] of a token, split at colons outside brackets and parentheses.
       def split(token)
@@ -380,6 +369,9 @@ module Lostcoords::Ui
       end
 
       def finding(line, rule, message, token: nil) = Finding.new(path: @path, line:, rule:, message:, token:)
+
+      # An email's markup is written for mail clients, which ignore a stylesheet.
+      def mailer? = @path.match?(/mailer/)
     end
 
     # The checks on class tokens, on a kit helper's class: or an element's own.
@@ -402,6 +394,8 @@ module Lostcoords::Ui
             fix = fix.any? ? "use #{fix.join(" or ")}" : "set its --lc-* variables, or ask the kit for an option"
             own << finding(line, :look_class, "`#{token}` overrides #{look.says} of #{helper || "a kit control"}, which the kit sets; class: only places it (width, margin, flex or grid), so #{fix}")
           end
+          own.concat(focus_restated(token, line))
+          own.concat(spacing_step(token, line, rhythm_only: !kit)) if own.empty?
           own << finding(line, :transition_all, "`#{token}` animates every property, layout ones too; name them (transition-colors, transition-opacity, transition-transform)") if utility == "transition-all"
           own << finding(line, :rebuilt, "`#{token}` spins a hand-made spinner; use lc_spinner, or lc_button busy: for a pending button") if utility == "animate-spin"
           own << finding(line, :rebuilt, "`#{token}` looks like a hand-made toast; use the kit's toasts (lc_toast, flash through lc_toast_region)") if utility.match?(/\A(?!lc-)[a-z][\w-]*\z/) && utility.match?(/(?:\A|-)toasts?(?:-|\z)/)
@@ -414,6 +408,8 @@ module Lostcoords::Ui
           found.unshift(finding(written.first.last, :kit_class, "`#{written.map(&:first).join(" ")}` by hand: the #{written.one? ? "class" : "classes"} of #{owners.map { |owner| Kit.helpers_of(owner) }.join("; ")}; render the element with the helper (a kit class goes by hand only on an element no helper renders, such as a <label> or form.submit under a plain form_with)"))
         end
 
+        found.concat(hand_rolled_stack(tokens)) if !kit && element && element != "script"
+
         # A control whose stylesheet sets its display, which a hidden class would fight.
         displayed = kit ? Kit.styles?(component, :display) : names.any? { |name| (owner = Kit.owner(Classes.split(name).last)) && Kit.rendered?(Classes.split(name).last) && Kit.styles?(owner, :display) }
         if displayed && Classes.hidden?(names)
@@ -424,6 +420,80 @@ module Lostcoords::Ui
       end
 
       def element_allowed?(element) = %w[label summary submit].include?(element)
+
+      # Focus is the kit's global halo: an app doesn't restate an outline, nor remove it where a fill alone would mark focus.
+      def focus_restated(token, line)
+        variants, utility = Classes.split(token)
+        focus = variants.any? { |variant| variant.match?(/\Afocus/) }
+        if utility.match?(/\Aoutline-offset-/) || utility.match?(/\A\[outline(?:-offset)?:/) || (focus && utility.match?(/\Aoutline-(?!(?:none|0)\z)/))
+          [ finding(line, :focus_restated, "`#{token}` restates the focus outline; focus is the kit's global halo, so drop it") ]
+        elsif variants.include?("focus-visible") && utility.match?(/\Aoutline-(?:none|0)\z/)
+          [ finding(line, :focus_restated, "`#{token}` removes the focus halo; a fill alone doesn't mark keyboard focus, so keep it") ]
+        else
+          []
+        end
+      end
+
+      SPACING_UTILITY = /\A(?:gap(?:-[xy])?|space-[xy]|[mp][xytblrse]?)-(?<step>[1-6])\z/
+      PSEUDO_ELEMENTS = %w[before after placeholder file marker selection backdrop].freeze
+      SPACING_NAMES = "1 tight, 2 related, 3 heading, 4 content, 5 inset, 6 group"
+
+      # A whole number of the spacing scale on a kit helper's class:, where the kit has a name for the step.
+      # Fractions, negatives and arbitrary values are left alone, and so is a utility look_class reports.
+      def spacing_step(token, line, rhythm_only: false)
+        variants, utility = Classes.split(token)
+        step = SPACING_UTILITY.match(utility) or return []
+        # On an element no helper renders, only the spacing between things (gap, space, margin) is the kit's rhythm: padding
+        # inside a chip, a cell or a link's focus area is the component's own, and a pseudo-element's offset is a detail.
+        return [] if rhythm_only && (utility.start_with?("p") || variants.intersect?(PSEUDO_ELEMENTS))
+        return [] if token.split(":").last.start_with?("-")
+
+        named = Kit.spacing_steps.fetch(step[:step])
+        prefix = variants.map { "#{it}:" }.join
+        replacement = "#{prefix}#{utility.sub(/-\d\z/, "-#{named}")}"
+        [ finding(line, :spacing_step, "`#{token}` counts the spacing in numbers; the kit names the step, `#{replacement}` (#{SPACING_NAMES}), so one change of its scale moves every page together") ]
+      end
+
+      STACK_BLOCKERS = /\A(?:items|justify|content|place|grid-cols|grid-rows|auto-cols|auto-rows|flex-row|flex-wrap|flex-nowrap|flex-col-reverse|columns|divide|space)-|\A(?:inline-flex|inline-grid)\z/
+
+      # A plain element whose class is only a column or a grid and a gap: lc_stack, which takes the same steps.
+      def hand_rolled_stack(tokens)
+        split = tokens.map { |token, line| [ token, line, *Classes.split(token) ] }
+        return [] if split.any? { |_, _, variants, utility| variants.any? && utility.match?(/\A(?:flex|grid|gap|block|hidden)/) }
+
+        utilities = split.select { |_, _, variants, _| variants.empty? }.map(&:last)
+        return [] unless (utilities.include?("flex") && utilities.include?("flex-col")) || (utilities.include?("grid") && !utilities.include?("flex"))
+        return [] if utilities.any? { it.match?(STACK_BLOCKERS) }
+
+        gap = utilities.find { it.match?(/\Agap-(?:\d+|tight|related|heading|content|group|inset|section|region)\z/) } or return []
+        size = gap.delete_prefix("gap-")
+        step = Kit.spacing_steps[size] || size
+        gaps = %w[tight related heading content group inset section region]
+        use = gaps.include?(step) ? "lc_stack gap: :#{step}" : "lc_stack gap: (#{gaps.join(", ")})"
+        line = split.find { |_, _, _, utility| utility == gap }[1]
+        shape = utilities.include?("grid") ? "grid" : "flex flex-col"
+        [ finding(line, :hand_rolled_stack, "`#{shape} #{gap}` is a stack written by hand; render it with #{use} (as: :section, :ul or :form for the element), and class: places it", token: gap) ]
+      end
+
+      # What a component renders, which markup of the same shape is written by hand.
+      WIDGETS = {
+        details: "a hand-built <details>; use lc_collapsible, which keeps its state and motion",
+        dialog: "a hand-built <dialog>; use lc_dialog or lc_sheet, which open with data-lc-dialog-open and keep focus",
+        tablist: "a hand-built role=\"tablist\"; use lc_tabs, which wires the keys and the selected state",
+        popover: "a hand-built popover; use lc_popover, lc_menu or lc_panel, which place and dismiss it"
+      }.freeze
+
+      def check_widget(element, role, popover, line)
+        kinds = [ (element.to_sym if %w[details dialog].include?(element)), (:tablist if role == "tablist"), (:popover if popover) ].compact
+        kinds.map { |kind| finding(line, :hand_built_widget, WIDGETS.fetch(kind), token: kind == :tablist ? "tablist" : kind.to_s) }
+      end
+
+      # An inline style that hides: the kit's controls set their own display, and the style is the last word on it.
+      def check_inline_hiding(style, line)
+        return [] unless style.to_s.match?(/(?:\A|;)\s*display\s*:\s*none\b/)
+
+        [ finding(line, :hidden_class, "an inline `display: none` hides the element past what the kit's controls set and a script can toggle cleanly; use the hidden attribute (hidden: true on a helper, element.hidden in a script)", token: "display:none") ]
+      end
 
       # The kit's own controllers only: an lc-* controller the contract doesn't list is the app's own,
       # or rule 3's. lc-menu and lc-popover are no controllers: the kit runs them from the document,
@@ -668,6 +738,8 @@ module Lostcoords::Ui
               @findings.concat(@file.check_classes(tokens, element:))
             end
           end
+          @findings.concat(@file.check_inline_hiding(string(options["style"]), line)) if options["style"] && !@file.mailer?
+          @findings.concat(@file.check_widget(element(call), string(options["role"]), options.key?("popover"), line)) unless component
           check_data(options, line)
           check_wrapper_data(call, options, component, line)
           check_builder_wrapper_data(call, options, line) if kit_builder
@@ -1011,6 +1083,8 @@ module Lostcoords::Ui
           found << finding(attribute_line(element, "onpaste"), :paste_blocked, "onpaste blocks pasting, which password managers and people with motor impairments need; let paste through") if value(element, "onpaste").to_s.match?(/return\s+false|preventDefault/)
           found << finding(element.line, :unload, "an unload listener keeps the page out of the back-forward cache; listen for pagehide") if element.attributes["onunload"]
           found << finding(attribute_line(element, "style"), :transition_all, "transition: all animates every property, layout ones too; name the properties") if value(element, "style").to_s.match?(/transition(?:-property)?\s*:\s*all\b/)
+          found.concat(check_inline_hiding(value(element, "style"), attribute_line(element, "style"))) unless mailer?
+          found.concat(check_widget(element.name, value(element, "role"), element.attributes.key?("popover"), element.line))
           found << lazy_priority(element.line) if value(element, "loading") == "lazy" && value(element, "fetchpriority") == "high"
           found << finding(element.line, :rebuilt, "a hand-made <progress>; use lc_progress, or lc_meter for a measure", token: "progress") if element.name == "progress"
           found.concat(check_viewport(value(element, "content"), element.line)) if element.name == "meta" && value(element, "name") == "viewport"
@@ -1098,6 +1172,9 @@ module Lostcoords::Ui
           classes = text.scan(CLASS_LIST).flatten.flat_map { |list| list.scan(/["']([^"']*)["']/).flatten }
           found << finding(line, :hidden_class, "a hidden class: the kit's controls set their own display, which a class fights; set element.hidden") if classes.include?("hidden")
           found.concat(check_classes((classes - [ "hidden" ]).flat_map(&:split).map { |token| [ token, line ] }, element: "script"))
+          classes.flat_map(&:split).grep(/\A(?:open|active|is-[\w-]+)\z/).uniq.each do |name|
+            found << finding(line, :state_class, "`#{name}` is a state class the script writes; set an aria-* or data-* attribute and style it with a variant on that attribute", token: name)
+          end
           text.scan(/setAttribute\(\s*["']data-controller["']\s*,\s*["']([^"']*)["']|dataset\.controller\s*=\s*["'`]([^"'`]*)|data-controller=\\?["']([^"'\\]*)/).flatten.compact.each { |value| found.concat(check_controller(value, line)) }
           text.scan(/data-action=\\?["']([^"'\\]*)/).flatten.each { |value| found.concat(check_action(value, line)) }
           found << finding(line, :unload, "an unload listener keeps the page out of the back-forward cache; listen for pagehide") if text.match?(/addEventListener\(\s*["']unload["']|\bonunload\s*=/)
@@ -1153,6 +1230,7 @@ module Lostcoords::Ui
       include Lines
 
       Rule = Data.define(:selectors, :declarations, :line)
+      STATE_CLASS = /\.(open|active|is-[\w-]+)(?![\w-])/
 
       def initialize(path, source, own: [])
         @path = path
@@ -1166,6 +1244,9 @@ module Lostcoords::Ui
             finding(line, :transition_all, "transition: all animates every property, layout ones too; name the properties") if property.match?(/\Atransition(?:-property)?\z/) && value.match?(/(?:\A|,)\s*all\b/)
           end
           found.concat(restated(rule))
+          rule.selectors.flat_map { |selector| selector.scan(STATE_CLASS).flatten.uniq }.uniq.each do |name|
+            found << finding(rule.line, :state_class, "`.#{name}` is a state class the app writes; state is an attribute (aria-expanded, data-open) and the rule is a variant or `[attribute]` selector on it", token: name)
+          end
           # Setting a --lc-* variable is how to restyle; --_lc-* is rule 3's, and another custom
           # property the kit doesn't read changes nothing.
           restyled = rule.declarations.reject { |property, _, _| property.start_with?("--") }
@@ -1193,9 +1274,12 @@ module Lostcoords::Ui
           end
         end
 
+        # A selector whose subject is a kit class or slot, or an attribute or pseudo-class alone ([aria-current="page"]) under one:
+        # `.lc-nav-list [aria-current="page"]` styles the part the kit renders there.
         def kit_subject?(selector)
-          subject = StylesheetCheck.split(selector, by: :combinator).last.to_s.gsub(/:(?:has|not)#{StylesheetCheck::PARENS}/, "")
-          Kit.names_part?(subject.gsub(/\.(lc-[\w-]+)/) { @own.include?(Regexp.last_match(1)) ? "" : Regexp.last_match(0) })
+          *context, subject = StylesheetCheck.split(selector, by: :combinator).map { |compound| compound.gsub(/:(?:has|not)#{StylesheetCheck::PARENS}/, "") }
+          kit = ->(text) { Kit.names_part?(text.to_s.gsub(/\.(lc-[\w-]+)/) { @own.include?(Regexp.last_match(1)) ? "" : Regexp.last_match(0) }) }
+          kit.(subject) || (subject.to_s.match?(/\A(?:\[[^\]]*\]|::?[\w-]+(?:#{StylesheetCheck::PARENS})?)+\z/) && context.any? { |compound| kit.(compound) })
         end
 
         SKIPPED = /\A@(?:keyframes|-webkit-keyframes|font-face|property|utility|custom-variant|variant|counter-style|page)\b/

@@ -8,7 +8,7 @@
       <%= toc.link "Afternoon", "#EXAMPLE_ID-afternoon" %>
       <%= toc.link "Evening", "#EXAMPLE_ID-evening" %>
     <% end %>
-    <div class="flex flex-col gap-section">
+    <%= lc_stack gap: :section do %>
       <% [ [ "morning", "Morning", "The counter opens at eight. The window seats fill first, so come early for the light and the outlets under the sill." ],
            [ "lunch", "Lunch", "From noon the long table turns into a lunch spot. Calls move to the booths at the back, where the walls are padded." ],
            [ "afternoon", "Afternoon", "The quiet room upstairs keeps its no-talking rule all afternoon. Pour-over is served at the bar until four." ],
@@ -18,6 +18,6 @@
           <% 4.times do %><p class="text-small text-muted-foreground"><%= body %></p><% end %>
         </section>
       <% end %>
-    </div>
+    <% end %>
   </div>
 </div>

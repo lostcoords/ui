@@ -47,21 +47,18 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@hotwired/stimulus": "3.2.2"
+    "@hotwired/stimulus": "3.2.2",
+    "oxc-parser": ">=0.162"
   },
   "peerDependencies": {
     "@hotwired/turbo-rails": ">=8",
-    "htmx.org": ">=4",
-    "oxc-parser": ">=0.162"
+    "htmx.org": ">=4"
   },
   "peerDependenciesMeta": {
     "@hotwired/turbo-rails": {
       "optional": true
     },
     "htmx.org": {
-      "optional": true
-    },
-    "oxc-parser": {
       "optional": true
     }
   }

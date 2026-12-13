@@ -53,16 +53,16 @@ Show a rating:
 Rails:
 
 ```erb
-<div class="flex flex-col gap-related text-sm">
+<%= lc_stack gap: :related, class: "text-sm" do %>
   <p class="flex items-center gap-related"><%= lc_rating value: 4.5 %> <span class="text-muted-foreground">4.5 · 128 reviews</span></p>
   <p class="flex items-center gap-related text-heading"><%= lc_rating value: 3 %> <span class="text-sm text-muted-foreground">3 out of 5</span></p>
-</div>
+<% end %>
 ```
 
 TypeScript:
 
 ```tsx
-<div class="flex flex-col gap-related text-sm">
+<LcStack gap="related" class="text-sm">
   <p class="flex items-center gap-related">
     <LcRating value={4.5} />
     <span class="text-muted-foreground">4.5 · 128 reviews</span>
@@ -71,5 +71,5 @@ TypeScript:
     <LcRating value={3} />
     <span class="text-sm text-muted-foreground">3 out of 5</span>
   </p>
-</div>
+</LcStack>
 ```

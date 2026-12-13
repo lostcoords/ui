@@ -51,13 +51,25 @@ module Lostcoords::Ui
     REQUESTS = %w[lc_infinite_scroll_page? lc_touched_fields lc_validating?].freeze
 
     # The names of each kind, what each event carries (detail keys, bubbles, cancelable, internal), the JavaScript an app may import, the request methods its controllers
-    # have, the options that still work but warn, each with the release that removes it, and the
-    # browsers the kit supports (BROWSERS).
-    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, commands: COMMANDS, requests: REQUESTS, event_details: Component.event_details, deprecations: Component.deprecations, browsers: BROWSERS)
+    # have and the browsers the kit supports (BROWSERS).
+    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, commands: COMMANDS, requests: REQUESTS, event_details: Component.event_details, browsers: BROWSERS)
 
     # The commands the npm package installs, which the docs and an app's scripts name. A test holds
     # them to packages/ui/package.json's bin.
     COMMANDS = %w[lc-check].freeze
+
+    # The version numbers that change only in a breaking release: the minor while the major is 0, as
+    # a host's `~> 0.21.1` reads it, and the major from 1.0.
+    def breaking(version)
+      major, minor = Gem::Version.new(version).segments
+      major.zero? ? [ 0, minor.to_i ] : [ major ]
+    end
+
+    # The first release that may remove a name: 0.22.0 after 0.21.1, 2.0.0 after 1.4.0.
+    def next_breaking(version)
+      major, minor = breaking(version)
+      minor ? "0.#{minor + 1}.0" : "#{major + 1}.0.0"
+    end
 
     def javascript = JAVASCRIPT
     def requests = REQUESTS
@@ -92,7 +104,7 @@ module Lostcoords::Ui
       Dir[File.join(root, APP_SOURCES)].reject { |path| path.include?("/assets/builds/") }.sort.flat_map do |path|
         # In a stylesheet a colon starts a pseudo-class; elsewhere it may name an event.
         event = path.end_with?(".css") ? "" : "(?::[a-z]+(?:-[a-z]+)*)?"
-        File.readlines(path).each_with_index.flat_map do |line, index|
+        code_lines(path).each_with_index.flat_map do |line, index|
           line.scan(/(?<![\w-])(--_?lc-[a-z][\w-]*\w(?:-\*)?|data-lc-[a-z][\w-]*\w|lc-[a-z][\w-]*\w#{event})/).flatten.filter_map do |name|
             base, action = name.split(":")
             # "lc-menu:choose" is an event; "lc-enabled:hover" a variant; "lc-dialog:open" both known.
@@ -104,6 +116,30 @@ module Lostcoords::Ui
           end
         end
       end
+    end
+
+    # Words a sentence has and a list of class names doesn't, and the commands a guide shows.
+    PROSE_WORDS = %w[the a an and or to of in is are for with run use uses your you bunx bun npx npm bin/rails rails bundle].to_set.freeze
+    MARKUP = %r{(<%.*?%>|<(script|style)\b.*?</\2>|<[a-zA-Z/!][^>]*>)|([^<]+)}m
+
+    # A source's lines with what is prose blanked, so the names the kit's classes, variables and events share
+    # with a sentence ("bunx lc-check reads the views") aren't taken for uses: the text between an ERB
+    # template's tags, comment lines, and a quoted string that reads as a sentence or a command.
+    def code_lines(path)
+      source = File.read(path)
+      kind = File.extname(path)
+      source = source.gsub(MARKUP) { Regexp.last_match(1) || Regexp.last_match(3).gsub(/[^\n]/, " ") } if kind == ".erb"
+      comment = kind == ".css" ? %r{\A\s*(?:/\*|\*)} : %r{\A\s*(?://|/?\*|#|<%#)}
+      source.lines.map do |line|
+        next "\n" if line.match?(comment) && kind != ".erb"
+
+        kind == ".css" ? line : line.gsub(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/) { |string| prose?(string) ? " " * string.size : string }
+      end
+    end
+
+    def prose?(string)
+      words = string[1...-1].split
+      words.size > 1 && !string.include?("<%") && words.any? { |word| PROSE_WORDS.include?(word.downcase) || word.match?(/\A[A-Za-z]+[.,;:!?]\z/) }
     end
 
     # Whether a data-lc-* attribute is Stimulus wiring for one of the kit's controllers.

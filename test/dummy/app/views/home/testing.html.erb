@@ -6,7 +6,6 @@
   <%= toc.link "Page budgets", "#budgets" %>
   <%= toc.link "Work budgets", "#work" %>
   <%= toc.link "Strict options", "#options" %>
-  <%= toc.link "Deprecations", "#deprecations" %>
   <%= toc.link "Keep AGENTS.md current", "#agents" %>
   <%= toc.link "System tests", "#system-tests" %>
   <%= toc.link "Wait for state, not time", "#waits" %>
@@ -139,16 +138,6 @@
       A helper raises on a keyword none of its options takes, unless it is an attribute of the element it renders (<code>id:</code>, <code>title:</code>, <code>data:</code>, <code>aria:</code> or any name with a hyphen), and on a value its option doesn't list. A renamed or removed option raises with its replacement. So a test that renders a view finds every option an upgrade renamed:
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::STRICT, language: :text, id: "testing-strict", label: "What a wrong option raises" %>
-  <% end %>
-
-  <%= lc_section title: "Deprecations", id: "deprecations", anchor: true do %>
-    <%= lc_text size: :small, tone: :muted do %>
-      Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui <%= DocsTesting::NEXT_MINOR %>; use size: :sm". The warning goes through <code>Rails.application.deprecators[:lostcoords_ui]</code>, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsTesting::DEPRECATIONS, language: :ruby, id: "testing-deprecations", label: "Deprecations raise in tests" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      In the release the warning names, the option raises an <code>ArgumentError</code> with the same advice. The contract lists each deprecation under <code>deprecations</code>.
-    <% end %>
   <% end %>
 
   <%= lc_section title: "Keep AGENTS.md current", id: "agents", anchor: true do %>

@@ -1,5 +1,3 @@
-require "lostcoords/ui/deprecation"
-
 module Lostcoords::Ui
   # What an app accepts, in one place for every check: config.lostcoords_ui.allow maps a key to the
   # reason it may stay. A key is the check, a colon, and the key the check prints for the finding:
@@ -19,29 +17,13 @@ module Lostcoords::Ui
 
     CHECKS = %w[contract views stylesheet motion].freeze
 
-    # The older places, still read in 0.26: the config setting each check had, and the keyword.
-    LEGACY_CONFIG = { "stylesheet" => :stylesheet_allow, "motion" => :motion_allow }.freeze
-
-    # One check's entries, without the check's prefix, as its check class takes them. legacy: is the
-    # deprecated keyword an assertion was given (nil when not passed); using it warns.
-    def for(check, legacy: nil, config: Engine.config.lostcoords_ui)
+    # One check's entries, without the check's prefix, as its check class takes them.
+    def for(check, config: Engine.config.lostcoords_ui)
       check = check.to_s
-      entries = {}
-      (config.allow || {}).each do |key, reason|
+      (config.allow || {}).each_with_object({}) do |(key, reason), entries|
         name, rest = split(key)
         entries[rest] = reason if name == check
       end
-      setting = LEGACY_CONFIG[check]
-      old = setting && config[setting]
-      if old.present?
-        Lostcoords::Ui.deprecate("config.lostcoords_ui.#{setting}", "0.27.0", "move each entry to config.lostcoords_ui.allow, its key prefixed #{check}: (#{old.keys.first.inspect} becomes #{"#{check}:#{old.keys.first}".inspect})")
-        entries.merge!(old)
-      end
-      unless legacy.nil?
-        Lostcoords::Ui.deprecate("assert_lc_#{check}(allow:)", "0.27.0", "move each entry to config.lostcoords_ui.allow, its key prefixed #{check}: (\"#{check}:#{legacy.is_a?(Array) ? legacy.first : legacy.keys.first}\")")
-        entries.merge!(legacy.is_a?(Array) ? legacy.to_h { |name| [ name, "allowed in the test" ] } : legacy)
-      end
-      entries
     end
 
     # Fails at once on an entry no check reads, or without a reason, so a typo isn't a silent no-op.

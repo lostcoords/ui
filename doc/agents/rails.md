@@ -6,19 +6,16 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning for lo
 
 ### Rules
 
-1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`, whose `f.submit` takes `variant:`. For example `lc_button "Save", variant: :secondary`.
-2. **Options give the look, `class` places it.** A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` sets width, margin and flex or grid placement. `--lc-*` variables restyle. When no option fits, ask the kit for one. Don't override the kit's styles.
-3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private.
-4. **The kit wires its own behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog`, and closes with `data-lc-dialog-close`. Code reaches a menu or popover with `panelFor(element)`.
-5. **Restyle through variables.** Don't set properties on `.lc-*` or `data-slot` selectors, and don't use arbitrary variants that reach into a kit component's parts. You can set a `--lc-*` variable on `.lc-x`.
-6. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class. Hiding at a breakpoint (`hidden sm:inline-flex`) is fine.
-7. **Use the kit's behaviour.** The kit already has share, clipboard, theme, toasts, dialogs, autosubmit, in-view and polling.
-8. **Update at once, or wait.** Update at once for a small change that the server almost never refuses and that the person can see undone: a star, archive, a switch. Wait for anything the server checks, a payment, a change other people see, or a create whose record the next screen needs.
-9. **Follow the general web rules,** from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, labelled inputs with a `type` (and `autocomplete` on personal fields), named icon buttons, zoom and paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
-10. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.
-11. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves.
+1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components. A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`; its `f.submit` takes `variant:`. For example `lc_button "Save", variant: :secondary`.
+2. **Options and variables give the look.** A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` places the element (width, margin, flex or grid), and spacing uses the kit's named steps (`gap-related`, `p-inset`). State is an attribute, not a class, and focus is the kit's halo. `--lc-*` variables restyle. Don't set properties on `.lc-*` or `data-slot` selectors, and don't reach into a part with an arbitrary variant. When no option fits, ask the kit for one.
+3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders.
+4. **The kit wires its own behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's own page events.
+5. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`).
+6. **Follow the general web rules,** from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
+7. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.
+8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves.
 
-Taste stays in this app: its palette, radius, spacing rhythm and which sizes it allows.
+Taste stays in this app: its palette, radius, the rhythm of its pages and which sizes it allows.
 
 ### Options
 
@@ -39,23 +36,23 @@ Taste stays in this app: its palette, radius, spacing rhythm and which sizes it 
 - A dialog a link opens: `lc_modal_frame` once in the layout, a link with `data: { turbo_frame: "modal" }`, and an answer whose frame holds `lc_dialog` or `lc_sheet` with `open: true`.
 - A slow part is `lc_lazy_frame`; a long list `lc_infinite_scroll`.
 - A write never retries by itself. Answer failures by status, per `doc/guides/errors.md`.
-- Poll through the kit: `data-lc-poll="15s"` on a `turbo-frame`, or `lc_lazy_frame poll:`. No timer of your own.
+- Poll with the kit: `data-lc-poll="15s"` on a `turbo-frame`, or `lc_lazy_frame poll:`. No timer of your own.
 
 ### Lifecycle
 
 - Turbo's cache shows the page's copy on Back: mark what mustn't come back `data-turbo-temporary`, undo the rest on `turbo:before-cache`, or `turbo_exempts_page_from_cache`.
 - Listen to `lc:leave` and `lc:arrive` on the document, not to Turbo's events; both carry `detail.target`.
-- Stimulus: state in attributes (`data-*`, `aria-*`, `hidden`), not classes or variables. Whatever `connect()` adds, `disconnect()` removes. One controller on a list reading `event.target.closest(…)`, not one per row. Call no kit controller. A controller of yours inside a dialog the kit opened calls `registerDialog` in `connect()` when `dialog.open`, otherwise on `lc-dialog:open`.
+- Stimulus: whatever `connect()` adds, `disconnect()` removes. One controller on a list reading `event.target.closest(…)`, not one per row. Call no kit controller. A controller of yours inside a dialog the kit opened calls `registerDialog` in `connect()` when `dialog.open`, otherwise on `lc-dialog:open`.
 
 ### Checks
 
 Keep these in the test suite (`require "lostcoords/ui/test/<contract|stylesheet|motion|view|page|agents>_assertions"`; each takes `root: Rails.root`):
 
 - `assert_lc_contract`: only published names. Holds rule 3.
-- `assert_lc_stylesheet`: no rule restyles the whole page.
-- `assert_lc_motion`: your stylesheet's motion; each finding names its `allow:` key. Holds rule 11.
-- `assert_lc_views`: your views, and the ids morphing rows need. Holds rules 1 to 7, 9 and 11 (rule 7 only warns).
-- `assert_lc_page`: a page's budgets, in a system test. Holds rule 10.
+- `assert_lc_stylesheet`: no rule restyles the whole page. Holds rule 7.
+- `assert_lc_motion`: your stylesheet's motion; each finding names its `allow:` key. Holds rule 8.
+- `assert_lc_views`: your views, scripts and stylesheets, and the ids morphing rows need; a warning prints and doesn't fail. Holds rules 1 to 6 and 8.
+- `assert_lc_page`: a page's budgets, in a system test. Holds rule 7.
 - `assert_lc_agents`: this block is the installed version's.
 
 Kit errors and failures name their fix: do it. An `allow:` entry needs a reason.

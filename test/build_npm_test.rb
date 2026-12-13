@@ -126,12 +126,12 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_empty missing
   end
 
-  test "the TSX ViewCheck ships its sources and the lc-check bin, each import resolving, with oxc-parser a peer" do
+  test "the TSX ViewCheck ships its sources and the lc-check bin, each import resolving, with oxc-parser a dependency" do
     package = JSON.parse((dist / "package.json").read)
     assert_equal "./check/lc-check.ts", package.dig("bin", "lc-check")
     assert_equal "./check/view_check.ts", package.dig("exports", "./check")
-    assert package.dig("peerDependencies", "oxc-parser")
-    assert package.dig("peerDependenciesMeta", "oxc-parser", "optional")
+    assert package.dig("dependencies", "oxc-parser")
+    assert_nil package.dig("peerDependencies", "oxc-parser")
     %w[view_check.ts lc-check.ts jsx.ts kit.ts generated/kit.ts].each { assert (dist / "check" / it).file?, it }
     assert_empty Dir[dist / "check/**/*.test.ts"]
     assert (dist / "check/lc-check.ts").executable?

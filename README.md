@@ -114,22 +114,19 @@ import { LcButton, LcToastRegion } from "@lostcoords/ui/jsx"
 These rules are for the people and agents who write an app's views. Each host's checks hold
 what they can:
 
-- Rails with Turbo: `assert_lc_contract` rule 3; `assert_lc_motion` rule 11; `assert_lc_views` rules 1 to 7, 9 and 11 (rule 7 only warns); `assert_lc_page` rule 10.
-- TypeScript with htmx: `bunx lc-check` rules 1 to 7, 9 and 11 (rule 7 only warns).
+- Rails with Turbo: `assert_lc_contract` rule 3; `assert_lc_stylesheet` rule 7; `assert_lc_motion` rule 8; `assert_lc_views` rules 1 to 6 and 8; `assert_lc_page` rule 7.
+- TypeScript with htmx: `bunx lc-check` rules 1 to 8; `assertPage` rule 7.
 
-1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. Rails: `lc_button "Save", variant: :secondary`. TypeScript: `<LcButton variant="secondary">Save</LcButton>`. ([Components](https://ui.lostcoords.com/components))
-2. **Options give the look, `class` places it.** A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` sets width, margin and flex or grid placement. `--lc-*` variables restyle. When no option fits, ask the kit for one. Don't override the kit's styles. ([Option vocabulary](#option-vocabulary))
-3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. ([Testing](https://ui.lostcoords.com/testing))
-4. **The kit wires its own behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog`, and closes with `data-lc-dialog-close`. Code reaches a menu or popover with `panelFor(element)`. ([Turbo](https://ui.lostcoords.com/turbo))
-5. **Restyle through variables.** Don't set properties on `.lc-*` or `data-slot` selectors, and don't use arbitrary variants that reach into a kit component's parts. You can set a `--lc-*` variable on `.lc-x`. ([Theming](https://ui.lostcoords.com/theming))
-6. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class. Hiding at a breakpoint (`hidden sm:inline-flex`) is fine. ([Testing](https://ui.lostcoords.com/testing))
-7. **Use the kit's behaviour.** The kit already has share, clipboard, theme, toasts, dialogs, autosubmit, in-view and polling. ([Turbo](https://ui.lostcoords.com/turbo))
-8. **Update at once, or wait.** Update at once for a small change that the server almost never refuses and that the person can see undone: a star, archive, a switch. Wait for anything the server checks, a payment, a change other people see, or a create whose record the next screen needs. ([Requests](https://ui.lostcoords.com/requests))
-9. **Follow the general web rules,** from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, labelled inputs with a `type` (and `autocomplete` on personal fields), named icon buttons, zoom and paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML. ([Testing](https://ui.lostcoords.com/testing))
-10. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still. ([Fast pages](https://ui.lostcoords.com/fast-pages))
-11. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves. ([Motion](https://ui.lostcoords.com/motion))
+1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components. Rails: `lc_button "Save", variant: :secondary`. TypeScript: `<LcButton variant="secondary">Save</LcButton>`. ([Components](https://ui.lostcoords.com/components))
+2. **Options and variables give the look.** A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` places the element (width, margin, flex or grid), and spacing uses the kit's named steps (`gap-related`, `p-inset`). State is an attribute, not a class, and focus is the kit's halo. `--lc-*` variables restyle. Don't set properties on `.lc-*` or `data-slot` selectors, and don't reach into a part with an arbitrary variant. When no option fits, ask the kit for one. ([Theming](https://ui.lostcoords.com/theming))
+3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders. ([Testing](https://ui.lostcoords.com/testing))
+4. **The kit wires its own behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's own page events. ([Turbo](https://ui.lostcoords.com/turbo))
+5. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`). ([Testing](https://ui.lostcoords.com/testing))
+6. **Follow the general web rules,** from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML. ([Testing](https://ui.lostcoords.com/testing))
+7. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still. ([Fast pages](https://ui.lostcoords.com/fast-pages))
+8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves. ([Motion](https://ui.lostcoords.com/motion))
 
-Taste stays in each app: its palette, radius, spacing rhythm and which sizes it allows.
+Taste stays in each app: its palette, radius, the rhythm of its pages and which sizes it allows.
 <!-- /rules -->
 
 A coding agent reads the rules from `AGENTS.md`. On Rails, `bin/rails g lostcoords_ui:agents` writes
@@ -190,7 +187,7 @@ parts, such as `dialog.footer` or `table.sort`.
 | --- | --- |
 | Forms and validation: `lc_form_with`, `form.field`, the error summary, live validation on the server, unsaved changes and drafts, forms in steps | [Forms](https://ui.lostcoords.com/forms) |
 | Requests and failures: the pending state, a failure toast with Retry, saving once with an `Idempotency-Key`, `reportRequestFailure` | [Requests](https://ui.lostcoords.com/requests) |
-| Optimistic updates or waiting (rule 8): `lc_form_with optimistic:`, `lc_button busy:`, `lc-pending:` | [Requests](https://ui.lostcoords.com/requests), [Fast pages](https://ui.lostcoords.com/fast-pages) |
+| Optimistic updates or waiting: `lc_form_with optimistic:`, `lc_button busy:`, `lc-pending:` | [Requests](https://ui.lostcoords.com/requests), [Fast pages](https://ui.lostcoords.com/fast-pages) |
 | Turbo and Stimulus: refreshes that morph, `lc_modal_frame`, lazy frames, polling, the cache; state in attributes and cleanup in `disconnect` | [Turbo](https://ui.lostcoords.com/turbo) |
 | Fast pages: what makes your own pages feel fast, each item with its tool and its check | [Fast pages](https://ui.lostcoords.com/fast-pages) |
 | Motion: how long, which curve, answering at once, reduced motion, the duration and easing tokens, each rule with its source | [Motion](https://ui.lostcoords.com/motion) |
@@ -228,7 +225,7 @@ end
   restyle the whole page, with its fix. `assert_lc_components` checks that
   `config.lostcoords_ui.components` includes every stylesheet the app renders.
 - `assert_lc_views` reads the app's views, helpers, scripts and stylesheets for the kit's rules
-  (rules 1 to 7) and the general web rules (rule 9). Each finding gives `path:line`, the rule and
+  (its rules 1 to 5 and 8, and the general web rules of rule 6). Each finding gives `path:line`, the rule and
   the fix. `config.lostcoords_ui.allow` keeps a finding by the key it prints, with a reason, for every check (a warning too), and an entry that no finding needs fails. `assert_lc_checks(root: Rails.root)` runs them all in one test.
 - `assert_lc_page` (`lostcoords/ui/test/page_assertions`) and `assertPage` (`page_budget.mjs`)
   hold a page to its budgets: HTML bytes, elements, Stimulus controllers, layout shift and long
@@ -254,8 +251,7 @@ end
   element), [`llms.txt`](https://ui.lostcoords.com/llms.txt) (an index) and
   [`llms-full.txt`](https://ui.lostcoords.com/llms-full.txt) (every component's docs).
 - Options are strict. An unknown keyword raises with the option you meant, a removed option raises
-  with its replacement, and an option that a later release will remove warns first through
-  `Rails.application.deprecators[:lostcoords_ui]`.
+  with its replacement.
 - `Lostcoords::Ui::BROWSERS` holds the supported browsers, for `allow_browser`.
 
 ## JavaScript API

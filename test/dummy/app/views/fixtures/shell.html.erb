@@ -5,7 +5,7 @@
   </header>
 
   <main class="isolate mx-auto flex max-w-2xl flex-col gap-7 px-5 pt-3 sm:px-8">
-    <div class="flex flex-col gap-2"><%= lc_text "A space to make things", size: :caption, tone: :muted %><h1 class="text-4xl font-semibold tracking-tight">Your little studio.</h1><p class="text-muted-foreground">A few good ideas, and room for a few more.</p></div>
+    <%= lc_stack gap: :related do %><%= lc_text "A space to make things", size: :caption, tone: :muted %><h1 class="text-4xl font-semibold tracking-tight">Your little studio.</h1><p class="text-muted-foreground">A few good ideas, and room for a few more.</p><% end %>
     <p class="text-sm text-muted-foreground" role="status" aria-live="polite" data-fixture-navigation-target="status"></p>
 
     <section id="projects" class="flex flex-col gap-4" data-fixture-navigation-target="panel">
@@ -14,7 +14,7 @@
         <% [ [ "Brand refresh", "Finding a fresh perspective.", "swatch", :primary, "In progress" ], [ "Field notes", "Small observations, collected.", "book-open", :success, "Taking shape" ], [ "Summer collection", "Objects for everyday moments.", "sun", :default, "Just getting started" ] ].each do |title, description, icon, tone, status| %>
           <%= lc_card class: "flex flex-col gap-content" do %>
             <div class="flex items-center justify-between gap-3"><%= lc_icon_badge shape: :round, icon: icon, size: :lg, tone: tone%><%= lc_badge status %></div>
-            <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p></div>
+            <%= lc_stack gap: :tight do %><h3 class="text-lg font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p><% end %>
             <div class="flex items-center gap-2 text-sm text-muted-foreground"><%= lc_avatar initials: "AL", size: :sm, class: "[--lc-avatar-bg:var(--background)] [--lc-avatar-color:var(--muted-foreground)]" %><span>You and your collaborators</span></div>
           <% end %>
         <% end %>
@@ -24,7 +24,7 @@
     <section id="notes" class="flex flex-col gap-4" data-fixture-navigation-target="panel" hidden>
       <h2 class="text-xl font-semibold">Notes to self</h2>
       <div class="flex flex-col gap-4" data-fixture-navigation-target="notes">
-        <%= lc_card class: "flex flex-col gap-3" do %><%= lc_text "A thought for today", size: :caption, tone: :muted %><h3 class="text-lg font-semibold">Leave a little room.</h3><p class="text-sm text-muted-foreground">The best ideas sometimes arrive between the things you planned.</p><% end %>
+        <%= lc_card class: "flex flex-col gap-heading" do %><%= lc_text "A thought for today", size: :caption, tone: :muted %><h3 class="text-lg font-semibold">Leave a little room.</h3><p class="text-sm text-muted-foreground">The best ideas sometimes arrive between the things you planned.</p><% end %>
       </div>
       <%= lc_field label: "Capture a thought", id: "studio-thought", hint: "A small idea is a good place to start." do |field| %><%= lc_textarea name: "thought", placeholder: "What’s on your mind?", rows: 4, **field %><% end %>
     </section>
@@ -52,6 +52,6 @@
   <% end %>
 
   <template data-fixture-navigation-target="draft">
-    <%= lc_card class: "flex flex-col gap-3" do %><%= lc_badge "Draft" %><h3 class="text-lg font-semibold" data-draft-title></h3><p class="text-sm text-muted-foreground">A fresh start. Make it your own.</p><% end %>
+    <%= lc_card class: "flex flex-col gap-heading" do %><%= lc_badge "Draft" %><h3 class="text-lg font-semibold" data-draft-title></h3><p class="text-sm text-muted-foreground">A fresh start. Make it your own.</p><% end %>
   </template>
 </div>

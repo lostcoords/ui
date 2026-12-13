@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # Holds the contract (Lostcoords::Ui::Contract.to_h) to the released ones in test/contracts, one file
 # per release. A name a release published stays until a breaking release removes it: 0.22.0 after
-# 0.21.x, 2.0.0 after 1.x (Lostcoords::Ui::Deprecation.breaking). Additions always pass.
+# 0.21.x, 2.0.0 after 1.x (Lostcoords::Ui::Contract.breaking). Additions always pass.
 #
 #   bin/contract-check            # bin/ci and CI: nothing published is gone without a breaking version
 #   bin/contract-check --write    # a release: checks, then writes test/contracts/<VERSION>.json
@@ -58,23 +58,22 @@ module ContractCheck
       previous = snapshots.keys.reject(&:prerelease?).select { |release| release < version }.max
       failures = []
       if previous && (names = gone(previous)).any?
-        if Ui::Deprecation.breaking(previous) == Ui::Deprecation.breaking(version)
-          failures << "#{Ui::VERSION} removes what #{previous} published, and only a breaking release (#{Ui::Deprecation.next_breaking(previous)}) may:\n#{names.join("\n")}\n" \
-            "Put each back, or set VERSION to #{Ui::Deprecation.next_breaking(previous)} in the release that removes it and say it in CHANGELOG.md."
+        if Ui::Contract.breaking(previous) == Ui::Contract.breaking(version)
+          failures << "#{Ui::VERSION} removes what #{previous} published, and only a breaking release (#{Ui::Contract.next_breaking(previous)}) may:\n#{names.join("\n")}\n" \
+            "Put each back, or set VERSION to #{Ui::Contract.next_breaking(previous)} in the release that removes it and say it in CHANGELOG.md."
         else
           puts "#{Ui::VERSION} is a breaking release; say each of these it removes in CHANGELOG.md:\n#{names.join("\n")}"
         end
       end
       if snapshots.key?(version) && (names = gone(version)).any?
         failures << "#{Ui::VERSION} is out (#{path(version)}), and this removes what it published:\n#{names.join("\n")}\n" \
-          "Put each back; the next breaking release (#{Ui::Deprecation.next_breaking(version)}) may remove it."
+          "Put each back; the next breaking release (#{Ui::Contract.next_breaking(version)}) may remove it."
       end
       failures
     end
 
     def release_failures(mode)
-      due = current.fetch("deprecations").select { |old| Ui::Deprecation.overdue?(old.fetch("removed_in")) }
-      failures = due.map { |old| "#{old["helpers"].first} #{old["option"]}: #{old["value"]} was to be removed in #{old["removed_in"]}: turn its deprecated line into a removed line".squeeze(" ") }
+      failures = []
       return failures if mode == "--write"
 
       if !snapshots.key?(version)

@@ -62,7 +62,7 @@ Rails:
 
 ```erb
 <%# data-lc-carousel-show with data-lc-carousel-index on any element shows that slide and reads it out, here and in a dialog. %>
-<div class="flex w-full max-w-md flex-col gap-related">
+<%= lc_stack gap: :related, class: "w-full max-w-md" do %>
   <%= lc_carousel label: "Photos of Sagyo Cafe", id: "my-carousel-photos", class: "w-full max-w-md" do |carousel| %>
     <% [ [ "Counter seats by the window", "bg-warning-soft" ], [ "Long table with power outlets", "bg-primary-soft" ], [ "Pour-over at the bar", "bg-success-soft" ],
          [ "The quiet room upstairs", "bg-accent" ], [ "Terrace in the afternoon", "bg-destructive-soft" ] ].each do |caption, fill| %>
@@ -75,5 +75,5 @@ Rails:
     <% end %>
   <% end %>
   <%= lc_button "Show the last photo", variant: :secondary, size: :sm, class: "self-start", data: { lc_carousel_show: "my-carousel-photos", lc_carousel_index: 4 } %>
-</div>
+<% end %>
 ```

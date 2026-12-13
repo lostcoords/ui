@@ -199,6 +199,6 @@ export default {
 }
 ```
 
-`checkViews({ root })` does the same from a test, and it needs Bun and `oxc-parser`. The [Testing guide](https://ui.lostcoords.com/testing) covers the Ruby checks.
+`checkViews({ root })` does the same from a test, and it needs Bun (`oxc-parser` comes with the package). The [Testing guide](https://ui.lostcoords.com/testing) covers the Ruby checks.
 
 Online: https://ui.lostcoords.com/htmx

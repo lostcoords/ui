@@ -3,8 +3,7 @@ module Lostcoords::Ui
     isolate_namespace Lostcoords::Ui
 
     # What the app's checks accept, each with the reason (Lostcoords::Ui::Allow): the check, a colon and
-    # the key the check prints, read by every assert_lc_* and its rake task. stylesheet_allow and
-    # motion_allow still work in 0.26, with a deprecation.
+    # the key the check prints, read by every assert_lc_* and its rake task.
     #   config.lostcoords_ui.allow = { "views:app/views/x.html.erb:kit_class" => "why", "motion:linear:.bar" => "a progress bar" }
     config.lostcoords_ui = ActiveSupport::OrderedOptions.new
     config.lostcoords_ui.allow = {}
@@ -79,10 +78,6 @@ module Lostcoords::Ui
       app.routes.prepend do
         get "/lostcoords/ui/emoji/:locale/:version", to: "lostcoords/ui/emoji_catalog#show", as: :lostcoords_ui_emoji_catalog, format: false, constraints: { version: %r{[^/]+} }
       end
-    end
-
-    initializer "lostcoords.ui.deprecator" do |app|
-      app.deprecators[:lostcoords_ui] = Deprecation.deprecator
     end
 
     initializer "lostcoords.ui.helpers" do

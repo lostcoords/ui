@@ -19,7 +19,6 @@ module Lostcoords::Ui
   #     - { name: tone, doc: "…", values: [default, primary] }   # type: for an option with no values: and no flag, TypeScript's
   #     - { name: busy, doc: "…", flag: true, only: lc_button }
   #   removed: [{ name: shape, value: rounded, instead: "use shape: :square", version: "0.24.0" }]
-  #   deprecated: [...]                # the same, with the release that removes it
   #   pattern: { slug: tabs, title: Tabs }
   #   keyboard: [{ keys: [ArrowLeft], action: "…" }]
   #   aria: [{ name: "role=tablist", doc: "…" }]
@@ -67,7 +66,6 @@ module Lostcoords::Ui
       Array(data["arguments"]).each { component.argument(it.fetch("name").to_sym, it.fetch("doc"), only: symbols(it["only"])) }
       Array(data["options"]).each { declare(component, it) }
       Array(data["removed"]).each { component.removed(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: removed_value(it["value"])) }
-      Array(data["deprecated"]).each { component.deprecated(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: removed_value(it["value"])) }
       Array(data["events"]).each do |event|
         component.event(event.fetch("name"), event.fetch("doc"), detail: event.fetch("detail", {}).to_h { |key, doc| [ key.to_sym, doc ] },
           bubbles: event.fetch("bubbles", true), cancelable: event.fetch("cancelable", false), internal: event.fetch("internal", false))

@@ -185,23 +185,13 @@ class GuidesTest < ActionDispatch::IntegrationTest
       Dir.mktmpdir do |root|
         FileUtils.mkdir_p("#{root}/app/views")
         File.write("#{root}/app/views/show.html.erb", %(<div class="lc-own-thing lc-button"></div>))
-        check.assert_lc_contract(root: root, allow: %w[lc-own-thing])
+        with_allow("contract:lc-own-thing" => "the guide's example of an app's own name") { check.assert_lc_contract(root: root) }
       end
     end
     Rails.application.load_tasks unless Rake::Task.task_defined?("lostcoords_ui:check_stylesheet")
     assert Rake::Task.task_defined?("lostcoords_ui:check_stylesheet")
     assert_includes DocsTesting::HOST_CHECK, "--dry-run"
     assert_includes File.read(Lostcoords::Ui::Engine.root.join("bin/host-check")), "bin/test integration"
-  end
-
-  test "the deprecation settings make the kit's warnings raise" do
-    deprecator = Rails.application.deprecators[:lostcoords_ui]
-    behavior = deprecator.behavior
-    deprecator.behavior = :raise
-
-    assert_raises(ActiveSupport::DeprecationException) { Lostcoords::Ui.deprecate("lc_button size: :xs", "0.23.0", "use size: :sm") }
-  ensure
-    deprecator.behavior = behavior
   end
 
   private

@@ -1,4 +1,4 @@
-<div class="grid gap-inset">
+<%= lc_stack gap: :inset do %>
   <%= lc_text tone: :muted do %>Settled by <strong>Aiko</strong>, who covered the taxi.<% end %>
   <%= lc_heading "+¥1,200", as: :span, size: :subheading, tone: :success %>
   <%# size_from: the role from a breakpoint up. %>
@@ -13,4 +13,4 @@
   <section id="kyoto-days" data-lc-anchor-target>
     <%= lc_heading "Days in Kyoto", level: 3, size: :subheading, anchor: "kyoto-days" %>
   </section>
-</div>
+<% end %>

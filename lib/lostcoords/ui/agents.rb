@@ -1,5 +1,6 @@
 require "json"
 require "lostcoords/ui/version"
+require "lostcoords/ui/view_check_table"
 
 module Lostcoords::Ui
   # The block an app's AGENTS.md keeps for the kit: where the installed version's docs are, the rules,
@@ -30,7 +31,15 @@ module Lostcoords::Ui
     # The version the block in text was written for, or nil without one.
     def version(text) = text[BLOCK] && text[OPEN, 1]
 
-    def source = JSON.parse(File.read(SOURCE))
+    # rules.json, with each rule's text and the checks that hold it on a host filled in from spec/view_check.yml.
+    def source
+      data = JSON.parse(File.read(SOURCE))
+      data["rules"].each do |rule|
+        rule["text"] = ViewCheckTable.rule_text(rule)
+        rule["checks"] = %w[rails typescript].to_h { |host| [ host, ViewCheckTable.held_by(rule["id"], host) ] }
+      end
+      data
+    end
 
     # One line per rule for a host, numbered, without links or examples (llms.txt reads these).
     def rules(host = "rails") = source["rules"].each_with_index.map { |rule, index| rule_line(rule, host, index + 1) }
@@ -112,8 +121,7 @@ module Lostcoords::Ui
     def check_lines(rules, host, checks, short: false)
       checks["list"].filter_map do |check|
         held = rules.each_with_index.filter_map { |rule, index| index + 1 if check["id"] && rule.dig("checks", host)&.include?(check["id"]) }
-        warns = rules.each_with_index.filter_map { |rule, index| index + 1 if rule["warns"]&.include?(check["id"]) }
-        note = held.empty? ? nil : "rule#{"s" if held.size > 1} #{numbers(held)}#{" (rule #{numbers(warns)} only warns)" if warns.any?}"
+        note = held.empty? ? nil : "rule#{"s" if held.size > 1} #{numbers(held)}"
         next if short && held.empty?
 
         short ? "`#{check["name"].sub(/\(.*\)/, "")}`#{" #{note}" if note}" : "- `#{check["name"]}`: #{check["text"]}#{" Holds #{note}." if note}"

@@ -146,6 +146,6 @@ export {
   type SafeHtml,
 } from "./jsx.ts"
 export { normalize } from "./normalize.ts"
-export { type Attributes, type ElementAttributes, parse, state } from "./spec.ts"
+export { type Attributes, type ElementAttributes, parse } from "./spec.ts"
 export { linkTo } from "./support.tsx"
 export { connectLocale, locale, type Translate, t } from "./translate.ts"

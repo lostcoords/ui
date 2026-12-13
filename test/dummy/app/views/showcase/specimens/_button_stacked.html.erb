@@ -1,5 +1,5 @@
 <%# layout: :stacked puts each icon over a small label; --lc-button-padding tightens a chip, --lc-button-radius changes its corners. %>
-<div class="grid w-full gap-group">
+<%= lc_stack gap: :group, class: "w-full" do %>
   <%= lc_inline gap: :related do %>
     <%= lc_button "Move", variant: :ghost, icon: "arrow-right-circle", layout: :stacked %>
     <%= lc_button "Category", variant: :ghost, icon: "tag", layout: :stacked %>
@@ -14,4 +14,4 @@
   <%= lc_inline gap: :related do %>
     <%= lc_button "Ana pays Bruno ¥1,200", variant: :outline, size: :sm, class: "[--lc-button-padding:var(--spacing-related)] [--lc-button-radius:var(--radius-lg)]" %>
   <% end %>
-</div>
+<% end %>

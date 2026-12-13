@@ -31,25 +31,25 @@ Across, with a label:
 Rails:
 
 ```erb
-<div class="flex w-full max-w-80 flex-col gap-content text-sm">
+<%= lc_stack gap: :content, class: "w-full max-w-80 text-sm" do %>
   <p>Sign in with a passkey</p>
   <%= lc_separator "or" %>
   <p>Get a sign-in link by email</p>
   <%= lc_separator %>
   <p class="text-muted-foreground">New here? Create an account.</p>
-</div>
+<% end %>
 ```
 
 TypeScript:
 
 ```tsx
-<div class="flex w-full max-w-80 flex-col gap-content text-sm">
+<LcStack gap="content" class="w-full max-w-80 text-sm">
   <p>Sign in with a passkey</p>
   <LcSeparator label="or" />
   <p>Get a sign-in link by email</p>
   <LcSeparator />
   <p class="text-muted-foreground">New here? Create an account.</p>
-</div>
+</LcStack>
 ```
 
 Between links in a row:
@@ -83,23 +83,23 @@ Tinted with a tone:
 Rails:
 
 ```erb
-<div class="flex w-full max-w-80 flex-col gap-content text-sm">
+<%= lc_stack gap: :content, class: "w-full max-w-80 text-sm" do %>
   <p>Ren: Is the 9:40 train still on?</p>
   <%= lc_separator "New", tone: :primary %>
   <p>Aiko: Yes, platform 3.</p>
   <%= lc_separator "Cancelled", tone: :destructive, decorative: true %>
   <p class="text-muted-foreground">The 10:10 to Nara</p>
-</div>
+<% end %>
 ```
 
 TypeScript:
 
 ```tsx
-<div class="flex w-full max-w-80 flex-col gap-content text-sm">
+<LcStack gap="content" class="w-full max-w-80 text-sm">
   <p>Ren: Is the 9:40 train still on?</p>
   <LcSeparator label="New" tone="primary" />
   <p>Aiko: Yes, platform 3.</p>
   <LcSeparator label="Cancelled" tone="destructive" decorative />
   <p class="text-muted-foreground">The 10:10 to Nara</p>
-</div>
+</LcStack>
 ```

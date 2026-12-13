@@ -1,11 +1,8 @@
-# The code on the testing guide: the checks the gem ships for an app's own tests, the deprecation
-# setting, a system-test helper that waits for the kit, and the Gemfile lines bin/host-check reads.
+# The code on the testing guide: the checks the gem ships for an app's own tests, a system-test helper that waits for the kit, and the Gemfile lines bin/host-check reads.
 require "lostcoords/ui/view_check"
 
 module DocsTesting
   MINOR = "#{Lostcoords::Ui::VERSION.split(".").first(2).join(".")}.0".freeze
-  # The release after this one, which a deprecation warned of now would name.
-  NEXT_MINOR = Lostcoords::Ui::VERSION.split(".").first(2).then { |major, minor| "#{major}.#{minor.to_i + 1}.0" }.freeze
 
   VIEWS = <<~RUBY.strip.freeze
     # test/lib/ui_views_test.rb
@@ -82,14 +79,6 @@ module DocsTesting
 
       test("AGENTS.md has the kit's block for this version") { assert_lc_agents(root: Rails.root) }
     end
-  RUBY
-
-  DEPRECATIONS = <<~RUBY.strip.freeze
-    # config/environments/test.rb: every deprecation raises, Rails' own and the kit's.
-    config.active_support.deprecation = :raise
-
-    # Or the kit's alone:
-    config.after_initialize { Rails.application.deprecators[:lostcoords_ui].behavior = :raise }
   RUBY
 
   SYSTEM_HELPER = <<~RUBY.strip.freeze

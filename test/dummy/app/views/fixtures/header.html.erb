@@ -27,14 +27,14 @@
   <% end %>
   <main class="isolate mx-auto flex max-w-4xl flex-col gap-12 px-5 pt-8 pb-16 sm:px-8 sm:pt-12">
     <section id="overview" class="flex scroll-mt-6 flex-col gap-6">
-      <div class="flex flex-col gap-3">
+      <%= lc_stack gap: :heading do %>
         <%= lc_text "Your workspace, at a glance", size: :caption, tone: :muted %>
         <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Room for good work.</h1>
         <p class="max-w-lg text-muted-foreground">A little space for your projects, your people, and whatever comes next.</p>
-      </div>
+      <% end %>
       <div class="grid gap-4 sm:grid-cols-3">
         <% [ [ "Projects in motion", "06", "rectangle-stack" ], [ "Your collaborators", "12", "users" ], [ "This week’s milestones", "03", "flag" ] ].each do |label, number, icon| %>
-          <%= lc_card class: "flex flex-col gap-6" do %>
+          <%= lc_card class: "flex flex-col gap-group" do %>
             <div class="flex items-center justify-between gap-3"><span class="text-sm text-muted-foreground"><%= label %></span><%= lc_icon icon, **{ class: "size-5 shrink-0 text-muted-foreground", "aria-hidden": true } %></div>
             <p class="text-4xl font-semibold tracking-tight tabular-nums"><%= number %></p>
           <% end %>
@@ -45,9 +45,9 @@
     <section id="projects" class="flex scroll-mt-6 flex-col gap-4">
       <div class="flex min-h-11 items-center justify-between gap-3"><h2 class="text-xl font-semibold">In the studio</h2><%= lc_badge "3 featured" %></div>
       <% [ [ "Brand refresh", "A fresh look for a familiar idea.", "swatch", :primary, "In progress" ], [ "Summer collection", "Objects made for everyday moments.", "sun", :default, "Taking shape" ], [ "Field notes", "Small observations, collected together.", "book-open", :primary, "Ready to share" ] ].each do |title, description, icon, tone, status| %>
-        <%= lc_card class: "flex items-center gap-4" do %>
+        <%= lc_card class: "flex items-center gap-content" do %>
           <%= lc_icon_badge shape: :round, icon: icon, tone: tone, size: :sm%>
-          <div class="flex min-w-0 flex-1 flex-col gap-1"><h3 class="font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p></div>
+          <%= lc_stack gap: :tight, class: "min-w-0 flex-1" do %><h3 class="font-semibold"><%= title %></h3><p class="text-sm text-muted-foreground"><%= description %></p><% end %>
           <span class="hidden text-xs text-muted-foreground sm:block"><%= status %></span>
         <% end %>
       <% end %>
@@ -55,7 +55,7 @@
 
     <section id="people" class="flex scroll-mt-6 flex-col gap-4">
       <h2 class="text-xl font-semibold">Good company</h2>
-      <%= lc_card class: "flex flex-col gap-5" do %>
+      <%= lc_card class: "flex flex-col gap-inset" do %>
         <% [ [ "AL", "Alex Lee", "Designer" ], [ "SK", "Sam Kim", "Writer" ], [ "JR", "Jamie Reed", "Maker" ] ].each do |initials, name, role| %>
           <div class="flex items-center gap-3"><%= lc_avatar initials: initials, class: "[--lc-avatar-bg:var(--background)] [--lc-avatar-color:var(--muted-foreground)]" %><div class="flex-1"><p class="text-sm font-semibold"><%= name %></p><p class="text-sm text-muted-foreground"><%= role %></p></div><%= lc_badge "Available", tone: :primary, shape: :round %></div>
         <% end %>

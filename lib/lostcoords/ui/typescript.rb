@@ -6,7 +6,7 @@ module Lostcoords::Ui
   # the validators the core runs are the ones Component#parse is:
   #
   #   specs.ts       each component's helpers and parts: the element their keywords land on, their options
-  #                  (values, default, required, flag) and the removed and deprecated ones
+  #                  (values, default, required, flag) and the removed ones
   #   types.ts       one props type per helper, from the same data
   #   html.ts        the attribute tables of Html as `as const` arrays, the vocabulary "did you mean" reads and the
   #                  types derived from them: each element's attribute names and Rails' via: options, so a props type
@@ -32,7 +32,7 @@ module Lostcoords::Ui
         "types.ts" => types_module(specs),
         "html.ts" => html_module,
         "tables.ts" => tables_module
-      }.transform_keys { File.join(DIRECTORY, it) }.merge(File.join(CHECK_DIRECTORY, "kit.ts") => kit_module, LOCALES_FILE => locales_module)
+      }.transform_keys { File.join(DIRECTORY, it) }.merge(File.join(CHECK_DIRECTORY, "kit.ts") => kit_module, File.join(CHECK_DIRECTORY, "findings.ts") => findings_module, LOCALES_FILE => locales_module)
     end
 
     COMPONENTS = File.expand_path("../../../packages/ui/jsx/components", __dir__)
@@ -100,7 +100,7 @@ module Lostcoords::Ui
             [ taker_name(taker, helpers), { element:, options:, arguments: argument_names(data, taker, helpers), yields:, partsOf: parts, withBlock: replaced.any? ? argument_names(data, taker, helpers) - replaced : nil }.reject { |key, value| (key == :yields && !value) || (key == :withBlock && value.nil?) || (key == :partsOf && value.nil?) } ]
           end
           retired = ->(key) { Array(data[key]).map { { name: prop_name(it["name"]), value: it["value"], instead: tsx_text(it["instead"]), version: it["version"] }.compact } }
-          [ name, { helpers: helpers.map { component_name(it) }, takers:, removed: retired.("removed"), deprecated: retired.("deprecated") } ]
+          [ name, { helpers: helpers.map { component_name(it) }, takers:, removed: retired.("removed") } ]
         end.to_h
         "#{HEADER}import type { ComponentSpec } from \"../spec.ts\"\n\nexport const specs: Record<string, ComponentSpec> = #{lines(body)}\n"
       end
@@ -285,6 +285,37 @@ module Lostcoords::Ui
           export const additiveAttributes: ReadonlySet<string> = new Set(#{JSON.generate(attributes.fetch("additive"))})
           /** Rails' boolean attributes: true writes name="name", false writes nothing. */
           export const booleanAttributes: ReadonlySet<string> = new Set(#{JSON.generate(ActionView::Helpers::TagHelper::BOOLEAN_ATTRIBUTES.map(&:to_s).sort)})
+        TS
+      end
+
+      # spec/view_check.yml as the TypeScript check needs it: each finding's id, rule, number, message and
+      # severity on this host, the rules' wording and checks, and the data it judges by.
+      def findings_module
+        require "lostcoords/ui/agents"
+        table = ViewCheckTable
+        findings = table.findings.select { it.hosts.include?("typescript") }.map do |finding|
+          { id: finding.id, rule: finding.rule, number: table.number(finding.rule), check: finding.check, message: finding.message, severity: finding.severity_on("typescript") }
+        end
+        rules = Agents.source["rules"].map { |rule| { id: rule["id"], text: rule["text"], checks: rule.dig("checks", "typescript") } }
+        looks = table.looks.map { |look| { utility: look[:utility].source, family: look[:family], says: look[:says], options: look[:options] } }
+        <<~TS
+          #{HEADER}/** Every finding of the check, from spec/view_check.yml: its rule's place in the README is its number. */
+          export const FINDINGS = #{JSON.pretty_generate(findings)} as const
+
+          /** The rules' wording and the checks that hold each on this host (packages/ui/rules.json with the findings listed). */
+          export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly string[] }[] = #{JSON.pretty_generate(rules)}
+
+          /** The look families a utility on a kit component's class sets, with the options that give each. */
+          export const LOOK_ROWS: readonly { utility: string; family: string; says: string; options: readonly string[] }[] = #{JSON.pretty_generate(looks)}
+
+          /** The controllers a breaking release removed, with what does their work now. */
+          export const REMOVED_CONTROLLER_TEXTS: Readonly<Record<string, string>> = #{JSON.pretty_generate(table.removed_controllers("typescript"))}
+
+          /** What stands where a menu or popover action was, with {identifier} for the controller's name. */
+          export const PANEL_ACTION_TEXTS: Readonly<Record<string, string>> = #{JSON.pretty_generate(table.panel_actions("typescript"))}
+
+          /** The kit's named spacing steps, by the integer a number stands for. */
+          export const SPACING_STEPS: Readonly<Record<string, string>> = #{JSON.pretty_generate(table.spacing_steps)}
         TS
       end
 

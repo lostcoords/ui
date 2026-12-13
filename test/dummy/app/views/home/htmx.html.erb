@@ -86,7 +86,7 @@
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>bunx lc-check</code> reads the <code>.tsx</code> files of an app and holds them to the rules <code>assert_lc_views</code> holds ERB to: a kit class written by hand, a look class in <code>class</code>, <code>data-controller="lc-*"</code> written by hand, an image without alt, a control without a label and an icon-only <code>&lt;LcIconButton&gt;</code> without <code>label</code>. It prints one line per finding and exits 1 when one fails. A rule an app breaks on purpose goes in <code>lc-check.config.ts</code>, with the reason.<% end %>
     <%= render "showcase/source_code", source: DocsHtmx::CHECK, language: :shell, id: "htmx-check", label: "Run the check" %>
     <%= render "showcase/source_code", source: DocsHtmx::CHECK_CONFIG, language: :tsx, id: "htmx-check-config", label: "Allowing a finding" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>checkViews({ root })</code> does the same from a test, and it needs Bun and <code>oxc-parser</code>. The <%= lc_link "Testing guide", testing_path %> covers the Ruby checks.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>checkViews({ root })</code> does the same from a test, and it needs Bun (<code>oxc-parser</code> comes with the package). The <%= lc_link "Testing guide", testing_path %> covers the Ruby checks.<% end %>
   <% end %>
 <% end %>
 <% end %>

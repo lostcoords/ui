@@ -45,21 +45,6 @@ module Lostcoords::Ui
       assert_nothing_raised { Allow.validate!("views:a:tabindex" => "why", /re/ => "why", "motion:linear:.a" => "why") }
     end
 
-    test "the keyword and the two config settings still work, naming the key that replaces them" do
-      in_app(SHARE) do |root|
-        assert_deprecated(/assert_lc_views\(allow:\) is deprecated.*config\.lostcoords_ui\.allow.*"views:app\/javascript\/helpers\/receipt.js:rebuilt:navigator.share"/, Deprecation.deprecator) do
-          assert_empty assert_lc_views(root:, allow: { "app/javascript/helpers/receipt.js:rebuilt:navigator.share" => "a PNG" })
-        end
-      end
-      config = Engine.config.lostcoords_ui
-      config.motion_allow = { "linear:.bar" => "a progress bar" }
-      assert_deprecated(/config\.lostcoords_ui\.motion_allow is deprecated.*"motion:linear:\.bar"/, Deprecation.deprecator) do
-        assert_equal({ "linear:.bar" => "a progress bar" }, Allow.for(:motion))
-      end
-    ensure
-      config&.delete(:motion_allow)
-    end
-
     test "assert_lc_checks runs the contract first, and the rest after it" do
       in_app("app/views/a.html.erb" => %(<div class="lc-mine"></div>\n)) do |root|
         assert_includes assert_raises(Minitest::Assertion) { assert_lc_checks(root:) }.message, "lc-mine"

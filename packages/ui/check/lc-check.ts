@@ -6,12 +6,21 @@
 // line per finding (path:line: rule: message), and exits 1 when any fails. root defaults to the working directory. The
 // app's allow, own, exclude and rules come from lc-check.config.ts (or .json) in root, which default-exports them:
 //
-//   export default { allow: { "views:app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [] }
+//   export default { allow: { "views:app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [],
+//     stylesheet: "public/assets/app.css" }   // the built stylesheet: its motion ("motion:kind:selector" keys) and the rules that restyle the page ("stylesheet:selector" keys)
 import { existsSync } from "node:fs"
 import { resolve } from "node:path"
 import { keepAgents } from "./agents.ts"
 import { allowKey } from "./finding.ts"
-import { type CheckOptions, checkViews, failures, format, SOURCES, warnings } from "./view_check.ts"
+import {
+  type CheckOptions,
+  checkBuilt,
+  checkViews,
+  failures,
+  format,
+  SOURCES,
+  warnings,
+} from "./view_check.ts"
 
 const args = process.argv.slice(2)
 const include: string[] = []
@@ -59,8 +68,21 @@ for (const each of shown)
   console.log(
     `${each.warning ? "warning: " : ""}${format(each)}${each.rule === "stale_allow" ? "" : ` (allow: ${JSON.stringify(allowKey(each))})`}`,
   )
+const built = config.stylesheet
+  ? checkBuilt({
+      root,
+      stylesheet: config.stylesheet,
+      allow: config.allow as Record<string, string>,
+    })
+  : []
+for (const each of built)
+  console.log(
+    `${each.path}: ${each.message}${each.message.includes("(allow:") || each.message.includes("allowlist") ? "" : ` (allow: ${JSON.stringify(each.key)})`}`,
+  )
 const failed = failures(found)
-console.log(
-  `lc-check: ${failed.length} ${failed.length === 1 ? "finding" : "findings"}${warnings(found).length ? `, ${warnings(found).length} warnings` : ""}`,
-)
-process.exit(failed.length ? 1 : 0)
+const count = failed.length + built.length
+if (count)
+  console.log(
+    `lc-check: ${count} ${count === 1 ? "finding" : "findings"}${warnings(found).length ? `, ${warnings(found).length} warnings` : ""}`,
+  )
+process.exit(count ? 1 : 0)

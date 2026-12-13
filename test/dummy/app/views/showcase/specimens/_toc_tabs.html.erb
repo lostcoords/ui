@@ -7,12 +7,12 @@
     <%= toc.link "Reviews", "#EXAMPLE_ID-reviews" %>
     <%= toc.link "Nearby", "#EXAMPLE_ID-nearby" %>
   <% end %>
-  <div class="flex flex-col gap-section p-content">
+  <%= lc_stack gap: :section, class: "p-content" do %>
     <% [ [ "overview", "Overview" ], [ "hours", "Hours" ], [ "photos", "Photos" ], [ "reviews", "Reviews" ], [ "nearby", "Nearby" ] ].each do |id, title| %>
       <section class="flex flex-col gap-tight">
         <h3 id="EXAMPLE_ID-<%= id %>" class="text-subheading scroll-mt-14"><%= title %></h3>
         <% 3.times do %><p class="text-small text-muted-foreground">Sagyo Cafe keeps long hours, a quiet room upstairs and a bar that pours until four.</p><% end %>
       </section>
     <% end %>
-  </div>
+  <% end %>
 </div>

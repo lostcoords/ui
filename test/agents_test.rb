@@ -51,7 +51,7 @@ class AgentsTest < Rails::Generators::TestCase
 
   test "the block's rules are rules.json's, each on one line without a link" do
     source = AGENTS.source["rules"]
-    assert_equal 11, source.size
+    assert_equal 8, source.size
     assert_equal source.size, AGENTS.rules.size
     AGENTS.rules.each_with_index do |rule, index|
       assert_match(/\A#{index + 1}\. \*\*/, rule)

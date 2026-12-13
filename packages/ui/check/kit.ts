@@ -2,6 +2,7 @@
 // generated/kit.ts (the contract, the components' classes and looks, the theme) and the core's specs.
 import { existsSync } from "node:fs"
 import { specs } from "../jsx/generated/specs.ts"
+import { PANEL_ACTION_TEXTS, REMOVED_CONTROLLER_TEXTS } from "./generated/findings.ts"
 import { kit as data } from "./generated/kit.ts"
 
 type Component = {
@@ -32,22 +33,15 @@ export const themeTokens: ReadonlyMap<string, ReadonlySet<string>> = new Map(
 const bareControls = list(data.bareControls)
 const autocompleteDefaults = list(data.autocompleteDefaults)
 
-/** The controllers a breaking release removed, with what does their work now. */
-export const REMOVED_CONTROLLERS: Record<string, string> = {
-  "lc-dialog":
-    'render <LcDialog>, <LcSheet> or <LcPickerPanel>, which data-lc-dialog-open="<id>" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)',
-  "lc-menu":
-    "mark the element data-lc-menu, which the kit runs from the document, and reach the menu with panelFor(element) from @lostcoords/ui/hosts/htmx's helpers (the lc-menu controller was removed in 0.24.0)",
-  "lc-popover":
-    "mark the element data-lc-popover, which the kit runs from the document, and reach the popover with panelFor(element) (the lc-popover controller was removed in 0.24.0)",
-}
+/** The controllers a breaking release removed, with what does their work now (spec/view_check.yml). */
+export const REMOVED_CONTROLLERS: Record<string, string> = { ...REMOVED_CONTROLLER_TEXTS }
 /** What stands where a menu or popover action was, which an app's markup may still write. */
-export const PANEL_ACTIONS: Record<string, (identifier: string) => string> = {
-  close: (identifier) => `close it with data-${identifier}-close on the element`,
-  toggleFromRow: () => "mark the row data-lc-popover-row",
-  toggle: () =>
-    "give the button aria-controls naming the panel, or the attributes lcMenuTriggerAttributes and lcPopoverTriggerAttributes write",
-}
+export const PANEL_ACTIONS: Record<string, (identifier: string) => string> = Object.fromEntries(
+  Object.entries(PANEL_ACTION_TEXTS).map(([action, text]) => [
+    action,
+    (identifier: string) => text.replaceAll("{identifier}", identifier),
+  ]),
+)
 
 export const DISPLAY =
   /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|contents|table|flow-root|list-item)$/

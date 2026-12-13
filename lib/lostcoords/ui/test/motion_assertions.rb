@@ -11,12 +11,11 @@ module Lostcoords::Ui
     #
     # It builds app/assets/tailwind/application.css as bin/rails tailwindcss:build does, or reads the
     # stylesheet at path:, and fails with one line per finding that names its fix and its allow key. The
-    # kit's own layers are left out. allow: maps a finding's key ("motion:kind:selector") to the reason it
-    # may stay in config.lostcoords_ui.allow, which bin/rails lostcoords_ui:check_motion reads too;
-    # allow: is the older way, deprecated.
+    # kit's own layers are left out. config.lostcoords_ui.allow takes a finding's key ("motion:kind:selector")
+    # with the reason it may stay, which bin/rails lostcoords_ui:check_motion reads too.
     module MotionAssertions
-      def assert_lc_motion(root:, path: nil, allow: nil)
-        findings = MotionCheck.for_app(root:, path:, allow: Allow.for(:motion, legacy: allow)).findings
+      def assert_lc_motion(root:, path: nil)
+        findings = MotionCheck.for_app(root:, path:, allow: Allow.for(:motion)).findings
         assert findings.empty?, "Motion that breaks the Motion guide (config.lostcoords_ui.allow takes each key, with the reason it may stay):\n#{findings.join("\n")}"
       end
     end

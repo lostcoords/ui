@@ -5,8 +5,8 @@
     <%= lc_heading "Filters", id: "EXAMPLE_ID-filters-title", size: :title %>
     <%= sheet.close "Close filters" %>
   <% end %>
-  <div class="grid gap-content p-inset">
+  <%= lc_stack gap: :content, class: "p-inset" do %>
     <%= lc_text "A dialog from sm up, a sheet you can swipe away on phones.", size: :small, tone: :muted %>
     <%= lc_button "Done", block: true, data: { lc_dialog_close: true } %>
-  </div>
+  <% end %>
 <% end %>

@@ -65,30 +65,30 @@ Progress and tones:
 Rails:
 
 ```erb
-<div class="flex w-full max-w-sm flex-col gap-inset">
+<%= lc_stack gap: :inset, class: "w-full max-w-sm" do %>
   <%= lc_progress label: "Uploading photos", value: 40 %>
   <%= lc_progress label: "Backup", value: 100, tone: :success, value_text: "Done" %>
   <%= lc_progress label: "Storage", value: 92, tone: :warning, size: :sm %>
   <%= lc_progress label: "Import", value: 18, tone: :destructive, value_text: "Stopped at 18%" %>
   <%# hide_label: a row that shows its own name; a screen reader still hears "Uploading kyoto.jpg". %>
-  <div class="flex flex-col gap-tight">
+  <%= lc_stack gap: :tight do %>
     <%= lc_text "kyoto.jpg", size: :small %>
     <%= lc_progress label: "Uploading kyoto.jpg", value: 64, size: :sm, hide_label: true %>
-  </div>
-</div>
+  <% end %>
+<% end %>
 ```
 
 TypeScript:
 
 ```tsx
-<div class="flex w-full max-w-sm flex-col gap-inset">
+<LcStack gap="inset" class="w-full max-w-sm">
   <LcProgress label="Uploading photos" value={40} />
   <LcProgress label="Backup" value={100} tone="success" valueText="Done" />
   <LcProgress label="Storage" value={92} tone="warning" size="sm" />
   <LcProgress label="Import" value={18} tone="destructive" valueText="Stopped at 18%" />
-  <div class="flex flex-col gap-tight">
+  <LcStack gap="tight">
     <LcText size="small">kyoto.jpg</LcText>
     <LcProgress label="Uploading kyoto.jpg" value={64} size="sm" hideLabel />
-  </div>
-</div>
+  </LcStack>
+</LcStack>
 ```

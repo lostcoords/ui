@@ -221,20 +221,20 @@ Text styles:
 Rails:
 
 ```erb
-<div class="grid gap-inset">
+<%= lc_stack gap: :inset do %>
   <%= lc_heading "Weekend in Kyoto", level: 2, size: :title %>
   <%= lc_heading "Shared expenses", level: 3, size: :heading %>
   <%= lc_heading "Dinner with friends", level: 4, size: :subheading %>
   <%= lc_text do %>Use <code>lc_stack</code> to keep related content together.<% end %>
   <%= lc_text "Add a receipt or a short note for your group.", size: :small, tone: :muted %>
   <%= lc_text "Updated a few minutes ago", size: :caption, tone: :muted %>
-</div>
+<% end %>
 ```
 
 TypeScript:
 
 ```tsx
-<div class="grid gap-inset">
+<LcStack gap="inset">
   <LcHeading level={2} size="title">Weekend in Kyoto</LcHeading>
   <LcHeading level={3} size="heading">Shared expenses</LcHeading>
   <LcHeading level={4} size="subheading">Dinner with friends</LcHeading>
@@ -243,5 +243,5 @@ TypeScript:
   </LcText>
   <LcText size="small" tone="muted">Add a receipt or a short note for your group.</LcText>
   <LcText size="caption" tone="muted">Updated a few minutes ago</LcText>
-</div>
+</LcStack>
 ```

@@ -1,5 +1,5 @@
 <%# focus_on_load: true focuses the field as it arrives, not on a phone, and takes nothing from a field already focused. It suits a field that comes when asked for, as here, where a link loads it into a frame; on a page of its own the docs page would take focus on every visit. :initial focuses only for a page the browser loaded, not a Turbo visit. %>
-<div class="flex flex-col gap-related">
+<%= lc_stack gap: :related do %>
   <%= lc_button_link_to "Write a note", example_note_form_path, variant: :secondary, class: "self-start", data: { turbo_frame: "note-form" } %>
   <turbo-frame id="note-form"></turbo-frame>
-</div>
+<% end %>

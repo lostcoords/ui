@@ -149,7 +149,7 @@ describe("the kit's rules", () => {
       <button type="button" data-action="click->lc-dialog#close">Close</button>
     </div>
     <div data={{ controller: "lc-sheet" }} />
-    <div data-controller="lc-code-block"></div>
+    <div data-controller="lc-nonesuch"></div>
   </>
 )
 `,
@@ -558,5 +558,20 @@ describe("allow, rules, exclude", () => {
   test("the contract the names are judged by is the kit's", () => {
     expect(contract.controllers.has("lc-sheet")).toBe(true)
     expect(contract.classes.has("lc-button")).toBe(true)
+  })
+})
+
+describe("the restyle rule and unpublished names", () => {
+  test("an attribute-only subject under a kit part restyles it, and a sentence's lc- name is prose", () => {
+    const css = one(
+      "app/assets/tailwind/application.css",
+      `.lc-app-header .lc-nav-list [aria-current="page"] { color: red; }\n.lc-app-header .own-thing { margin: 0; }\n`,
+    )
+    expect(lines(css, "restyle")).toEqual([1])
+    const prose = one(
+      "app/views/x.tsx",
+      "export const a = <p>Run bunx lc-nonesuch-thing to check the views, or the lc-other-thing class.</p>\n",
+    )
+    expect(lines(prose, "unpublished")).toEqual([])
   })
 })

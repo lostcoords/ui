@@ -119,14 +119,13 @@ class HomeTest < ActionDispatch::IntegrationTest
       assert_equal declared.options_for(name).map(&:name).map(&:to_s).sort, component.fetch("options").map { it["name"] }, "#{name}'s options"
       component.fetch("options").each { |option| assert_equal option_keys, option.keys, "#{name} #{option['name']}" }
       assert_equal declared.removals.size, component.fetch("removed").size
-      assert component.key?("deprecated")
       if Lostcoords::Ui::Helpers.instance_method(name).parameters.any? { |kind, _| kind == :keyrest }
         assert_equal %w[tags option via], component.fetch("element").keys, "#{name} names where its attributes land"
         assert component.dig("element", "tags").all? { reference.dig("html_attributes", "elements").key?(it) }
       end
       (component["parts"] || []).each { |part| assert_equal %w[name signature element options], part.keys }
     end
-    structured = components.values.map { it.slice("element", "options", "removed", "deprecated") }.to_json
+    structured = components.values.map { it.slice("element", "options", "removed") }.to_json
     refute_match(/#<|:\w+=>|=> |\A:\w/, structured, "no Ruby inspect strings")
 
     button = components.fetch("lc_button_to")

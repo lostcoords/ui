@@ -79,7 +79,6 @@ export interface ComponentSpec {
     }
   >
   removed: Retired[]
-  deprecated: Retired[]
 }
 
 /** How a message writes an option: iconPosition, or iconPosition="end" with its value. */
@@ -92,10 +91,6 @@ const prop = (name: string, value?: unknown): string =>
 
 /** The options of a helper, checked and defaulted. */
 export type Options = Record<string, any>
-
-const warned = new Set<string>()
-/** Deprecation warnings go to console.warn once each; tests silence them with quiet. */
-export const state = { quiet: false }
 
 const inspect = (value: unknown): string =>
   value instanceof Html ? "html" : (JSON.stringify(value) ?? String(value))
@@ -260,13 +255,6 @@ export function parse(component: string, taker: string, passed: object): [Option
       throw new TypeError(
         `${called(spec, taker)}: ${written(gone)} was removed in ${gone.version}; ${gone.instead}`,
       )
-  for (const old of spec.deprecated) {
-    const message = `${taker}: ${written(old)} is deprecated and goes in ${old.version}; ${old.instead}`
-    if (given(old, props) && !state.quiet && !warned.has(message)) {
-      console.warn(message)
-      warned.add(message)
-    }
-  }
   const options: Options = {}
   for (const option of declared.options) {
     if (option.required && props[option.name] == null)

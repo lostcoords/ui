@@ -30,6 +30,28 @@ module Lostcoords::Ui
       assert_match(/`lc-card--padding-none` is the kit's own class on lc_card; (?:pass padding: :none|ask the kit for an option)/, found.find { |finding| finding.line == 8 }.message)
     end
 
+    test "a rule under a kit part's context that sets an attribute-only subject restyles it (shirabe application.css:2202)" do
+      found = run_check("app/assets/tailwind/application.css" => <<~CSS)
+        .lc-app-header .lc-nav-list [aria-current="page"] { color: red; }
+        .lc-app-header .own-thing { margin: 0; }
+      CSS
+
+      assert_equal [ 1 ], lines(found, :restyle)
+    end
+
+    test "an lc- name in a sentence is prose, and one in code is a name" do
+      names = in_app(
+        "app/views/x.html.erb" => <<~ERB,
+          <p>Use the lc-nonesuch-thing class, or lc-other-thing when it is set up.</p>
+          <div class="lc-nonesuch-thing"></div>
+          <%= t("Run bunx lc-prose-only to check the views") %>
+        ERB
+        "app/models/x.rb" => %(NOTE = "the lc-prose-too class is yours"\n)
+      ) { |root| Contract.unpublished(root:).map { |path, line, name| [ path, line, name ] } }
+
+      assert_equal [ [ "app/views/x.html.erb", 2, "lc-nonesuch-thing" ] ], names
+    end
+
     test "class: on a kit helper places it; a look the kit sets fails naming the option, across lines" do
       found = run_check("app/views/groups/_batch.html.erb" => <<~ERB)
         <%# wariwari's bulk edit bar: a ghost button made smaller by hand. %>
@@ -99,7 +121,7 @@ module Lostcoords::Ui
             <button type="button" data-action="click->lc-dialog#close">Close</button>
           </div>
           <%= tag.div data: { controller: "lc-sheet" } %>
-          <div data-controller="lc-code-block"></div>
+          <div data-controller="lc-nonesuch"></div>
         ERB
         "app/javascript/sheet.js" => %(element.setAttribute("data-controller", "lc-menu")\n),
         # A row of yours that a popover runs from, and the 0.25 action it replaces.

@@ -1,20 +1,17 @@
 {
-  "taste": "Taste stays in this app: its palette, radius, spacing rhythm and which sizes it allows.",
+  "taste": "Taste stays in this app: its palette, radius, the rhythm of its pages and which sizes it allows.",
   "rules": [
     {
       "id": "helper_first",
       "title": "Helper first.",
-      "text": "Write an `lc-*` class by hand only on an element no component renders.",
+      "text": "Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components.",
       "guide": {
         "title": "Components",
         "href": "components"
       },
-      "checks": {
-        "rails": ["assert_lc_views"],
-        "typescript": ["lc-check"]
-      },
+      "findings": ["kit_class", "hand_rolled_stack", "hand_built_widget"],
       "rails": {
-        "text": "A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`, whose `f.submit` takes `variant:`.",
+        "text": "A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`; its `f.submit` takes `variant:`.",
         "example": "lc_button \"Save\", variant: :secondary"
       },
       "typescript": {
@@ -24,107 +21,59 @@
     },
     {
       "id": "options_give_the_look",
-      "title": "Options give the look, `class` places it.",
-      "text": "A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` sets width, margin and flex or grid placement. `--lc-*` variables restyle. When no option fits, ask the kit for one. Don't override the kit's styles.",
+      "title": "Options and variables give the look.",
+      "text": "A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` places the element (width, margin, flex or grid), and spacing uses the kit's named steps (`gap-related`, `p-inset`). State is an attribute, not a class, and focus is the kit's halo. `--lc-*` variables restyle. Don't set properties on `.lc-*` or `data-slot` selectors, and don't reach into a part with an arbitrary variant. When no option fits, ask the kit for one.",
       "guide": {
-        "title": "Option vocabulary",
-        "href": "#option-vocabulary"
+        "title": "Theming",
+        "href": "theming"
       },
-      "checks": {
-        "rails": ["assert_lc_views"],
-        "typescript": ["lc-check"]
-      }
+      "findings": ["look_class", "spacing_step", "state_class", "focus_restated", "restyle", "restated_token", "wrapped_data"]
     },
     {
       "id": "published_names",
       "title": "Use only published names.",
-      "text": "Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private.",
+      "text": "Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders.",
       "guide": {
         "title": "Testing",
         "href": "testing"
       },
+      "findings": ["unpublished", "private_variable", "stale_selector"],
       "checks": {
-        "rails": ["assert_lc_contract", "assert_lc_views"],
-        "typescript": ["lc-check"]
+        "rails": ["assert_lc_contract"]
       }
     },
     {
-      "id": "kit_wires_behaviour",
+      "id": "kit_behaviour",
       "title": "The kit wires its own behaviour.",
-      "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog`, and closes with `data-lc-dialog-close`. Code reaches a menu or popover with `panelFor(element)`.",
+      "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's own page events.",
       "guide": {
         "title": "Turbo",
         "href": "turbo"
       },
-      "checks": {
-        "rails": ["assert_lc_views"],
-        "typescript": ["lc-check"]
-      },
+      "findings": ["hand_wired", "rebuilt", "own_viewport", "page_event"],
       "typescript": {
         "text": "Import these from `@lostcoords/ui/helpers/<name>`."
       }
     },
     {
-      "id": "restyle_through_variables",
-      "title": "Restyle through variables.",
-      "text": "Don't set properties on `.lc-*` or `data-slot` selectors, and don't use arbitrary variants that reach into a kit component's parts. You can set a `--lc-*` variable on `.lc-x`.",
-      "guide": {
-        "title": "Theming",
-        "href": "theming"
-      },
-      "checks": {
-        "rails": ["assert_lc_views"],
-        "typescript": ["lc-check"]
-      }
-    },
-    {
       "id": "hide_with_hidden",
       "title": "Hide with the `hidden` attribute.",
-      "text": "Kit controls are `inline-flex`, which overrides the `hidden` class. Hiding at a breakpoint (`hidden sm:inline-flex`) is fine.",
+      "text": "Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`).",
       "guide": {
         "title": "Testing",
         "href": "testing"
       },
-      "checks": {
-        "rails": ["assert_lc_views"],
-        "typescript": ["lc-check"]
-      }
-    },
-    {
-      "id": "use_kit_behaviour",
-      "title": "Use the kit's behaviour.",
-      "text": "The kit already has share, clipboard, theme, toasts, dialogs, autosubmit, in-view and polling.",
-      "guide": {
-        "title": "Turbo",
-        "href": "turbo"
-      },
-      "checks": {
-        "rails": ["assert_lc_views"],
-        "typescript": ["lc-check"]
-      },
-      "warns": ["assert_lc_views", "lc-check"]
-    },
-    {
-      "id": "update_or_wait",
-      "title": "Update at once, or wait.",
-      "text": "Update at once for a small change that the server almost never refuses and that the person can see undone: a star, archive, a switch. Wait for anything the server checks, a payment, a change other people see, or a create whose record the next screen needs.",
-      "guide": {
-        "title": "Requests",
-        "href": "requests"
-      }
+      "findings": ["hidden_class"]
     },
     {
       "id": "web_rules",
       "title": "Follow the general web rules,",
-      "text": "from WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, labelled inputs with a `type` (and `autocomplete` on personal fields), named icon buttons, zoom and paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.",
+      "text": "from WCAG, the HTML spec and Vercel's Web Interface Guidelines: {findings}.",
       "guide": {
         "title": "Testing",
         "href": "testing"
       },
-      "checks": {
-        "rails": ["assert_lc_views"],
-        "typescript": ["lc-check"]
-      }
+      "findings": ["img_alt", "img_size", "lazy_priority", "unlabelled", "placeholder_label", "input_type", "autocomplete", "unnamed_icon", "viewport_zoom", "paste_blocked", "tabindex", "transition_all", "unload", "no_store"]
     },
     {
       "id": "keep_pages_fast",
@@ -134,8 +83,10 @@
         "title": "Fast pages",
         "href": "fast-pages"
       },
+      "findings": ["unkeyed", "root_has", "universal_has", "busy_ancestor"],
       "checks": {
-        "rails": ["assert_lc_page"]
+        "rails": ["assert_lc_page"],
+        "typescript": ["assertPage"]
       }
     },
     {
@@ -146,10 +97,7 @@
         "title": "Motion",
         "href": "motion"
       },
-      "checks": {
-        "rails": ["assert_lc_motion", "assert_lc_views"],
-        "typescript": ["lc-check"]
-      }
+      "findings": ["long_duration", "literal_duration", "hover_fade_in", "linear", "ease_in", "reduced_motion", "forced_duration", "guessed_cap", "morph_without_id"]
     }
   ],
   "hosts": {
@@ -173,12 +121,12 @@
         "A dialog a link opens: `lc_modal_frame` once in the layout, a link with `data: { turbo_frame: \"modal\" }`, and an answer whose frame holds `lc_dialog` or `lc_sheet` with `open: true`.",
         "A slow part is `lc_lazy_frame`; a long list `lc_infinite_scroll`.",
         "A write never retries by itself. Answer failures by status, per `doc/guides/errors.md`.",
-        "Poll through the kit: `data-lc-poll=\"15s\"` on a `turbo-frame`, or `lc_lazy_frame poll:`. No timer of your own."
+        "Poll with the kit: `data-lc-poll=\"15s\"` on a `turbo-frame`, or `lc_lazy_frame poll:`. No timer of your own."
       ],
       "lifecycle": [
         "Turbo's cache shows the page's copy on Back: mark what mustn't come back `data-turbo-temporary`, undo the rest on `turbo:before-cache`, or `turbo_exempts_page_from_cache`.",
         "Listen to `lc:leave` and `lc:arrive` on the document, not to Turbo's events; both carry `detail.target`.",
-        "Stimulus: state in attributes (`data-*`, `aria-*`, `hidden`), not classes or variables. Whatever `connect()` adds, `disconnect()` removes. One controller on a list reading `event.target.closest(…)`, not one per row. Call no kit controller. A controller of yours inside a dialog the kit opened calls `registerDialog` in `connect()` when `dialog.open`, otherwise on `lc-dialog:open`."
+        "Stimulus: whatever `connect()` adds, `disconnect()` removes. One controller on a list reading `event.target.closest(…)`, not one per row. Call no kit controller. A controller of yours inside a dialog the kit opened calls `registerDialog` in `connect()` when `dialog.open`, otherwise on `lc-dialog:open`."
       ],
       "checks": {
         "intro": "Keep these in the test suite (`require \"lostcoords/ui/test/<contract|stylesheet|motion|view|page|agents>_assertions\"`; each takes `root: Rails.root`):",
@@ -190,6 +138,7 @@
           },
           {
             "name": "assert_lc_stylesheet",
+            "id": "assert_lc_stylesheet",
             "text": "no rule restyles the whole page."
           },
           {
@@ -200,7 +149,7 @@
           {
             "name": "assert_lc_views",
             "id": "assert_lc_views",
-            "text": "your views, and the ids morphing rows need."
+            "text": "your views, scripts and stylesheets, and the ids morphing rows need; a warning prints and doesn't fail."
           },
           {
             "name": "assert_lc_page",
@@ -240,7 +189,7 @@
       "lifecycle": [
         "htmx 4 answers Back by fetching the page again, so there is no cached copy to tidy; set up on `lc:arrive`, not on `DOMContentLoaded`.",
         "Listen to `lc:leave` and `lc:arrive` on the document, not to htmx's events; both carry `detail.target`.",
-        "Your own controller: state in attributes (`data-*`, `aria-*`, `hidden`), not classes or variables. Whatever it adds on arrival, it removes on `lc:leave`. One listener on a list reading `event.target.closest(…)`, not one per row. Let the kit attach its own controllers, and call none."
+        "Your own controller: whatever it adds on arrival, it removes on `lc:leave`. One listener on a list reading `event.target.closest(…)`, not one per row. Let the kit attach its own controllers, and call none."
       ],
       "checks": {
         "intro": "Keep these in your checks (`bin/tsf check` and `bun test`):",
@@ -248,7 +197,12 @@
           {
             "name": "bunx lc-check",
             "id": "lc-check",
-            "text": "your `.tsx`, scripts and stylesheets, and the ids morphing rows need. A finding names its `allow` key in `lc-check.config.ts`; an entry needs a reason."
+            "text": "your `.tsx`, scripts and stylesheets (and with `stylesheet` in `lc-check.config.ts`, the built one: motion, and rules that restyle the whole page), and the ids morphing rows need. A finding names its `allow` key in `lc-check.config.ts`; an entry needs a reason; a warning prints and doesn't fail."
+          },
+          {
+            "name": "assertPage",
+            "id": "assertPage",
+            "text": "a page's budgets, in a browser test (`@lostcoords/ui/check/page_budget.mjs`)."
           },
           {
             "name": "bunx lc-check --agents --check",

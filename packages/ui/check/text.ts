@@ -57,6 +57,17 @@ export function checkScript(path: string, source: string): Finding[] {
           "hidden_class",
           "a hidden class: the kit's controls set their own display, which a class fights; set element.hidden",
         )
+      for (const name of new Set(
+        classes
+          .flatMap((list) => list.split(/\s+/))
+          .filter((each) => /^(?:open|active|is-[\w-]+)$/.test(each)),
+      ))
+        report(
+          line,
+          "state_class",
+          `\`${name}\` is a state class the script writes; set an aria-* or data-* attribute and style it with a variant on that attribute`,
+          name,
+        )
       checkClasses(
         report,
         classes
@@ -155,6 +166,41 @@ const wiring = (attribute: string) =>
     ),
   )
 
+/** Words a sentence has and a list of class names doesn't, and the commands a guide shows. */
+const PROSE_WORDS = new Set(
+  "the a an and or to of in is are for with run use uses your you bunx bun npx npm bin/rails rails bundle".split(
+    " ",
+  ),
+)
+
+const prose = (string: string) => {
+  const words = string.slice(1, -1).split(/\s+/).filter(Boolean)
+  return (
+    words.length > 1 &&
+    words.some((word) => PROSE_WORDS.has(word.toLowerCase()) || /^[A-Za-z]+[.,;:!?]$/.test(word))
+  )
+}
+
+/**
+ * A source's lines with what is prose blanked, so the names the kit's classes, variables and events share with a
+ * sentence ("bunx lc-check reads the views") aren't taken for uses: the text between a .tsx file's tags, comment lines,
+ * and a quoted string that reads as a sentence or a command.
+ */
+export function codeLines(path: string, source: string): string[] {
+  const css = path.endsWith(".css")
+  const text = path.endsWith(".tsx")
+    ? source.replace(/>([^<>{}]+)</g, (_, inner: string) => `>${blank(inner)}<`)
+    : source
+  const comment = css ? /^\s*(?:\/\*|\*)/ : /^\s*(?:\/\/|\/?\*)/
+  return text.split("\n").map((line) => {
+    if (comment.test(line)) return ""
+    if (css) return line
+    return line.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, (string) =>
+      prose(string) ? " ".repeat(string.length) : string,
+    )
+  })
+}
+
 /** The kit names a source uses that the contract doesn't list, and every private --_lc-* variable: rule 3. */
 export function checkNames(path: string, source: string, own: readonly string[]): Finding[] {
   const found: Finding[] = []
@@ -164,7 +210,7 @@ export function checkNames(path: string, source: string, own: readonly string[])
     `(?<![\\w-])(--_?lc-[a-z][\\w-]*\\w(?:-\\*)?|data-lc-[a-z][\\w-]*\\w|lc-[a-z][\\w-]*\\w${css ? "" : "(?::[a-z]+(?:-[a-z]+)*)?"})`,
     "g",
   )
-  source.split("\n").forEach((text, index) => {
+  codeLines(path, source).forEach((text, index) => {
     for (const [, name] of text.matchAll(pattern) as Iterable<[string, string]>) {
       const [base, action] = name.split(":") as [string, string | undefined]
       // "lc-menu:choose" is an event; "lc-enabled:hover" a variant; "lc-dialog:open" both known.
@@ -209,4 +255,80 @@ export function checkNoStore(path: string, source: string): Finding[] {
           ]
         : [],
     )
+}
+
+const PAGE_EVENT = /turbo:(load|render|visit|before-visit|before-render)(?![\w-])/g
+const PAGE_EVENTS: Record<string, string> = {
+  load: "lc:arrive",
+  render: "lc:arrive",
+  visit: "lc:leave",
+  "before-visit": "lc:leave",
+  "before-render": "lc:leave",
+}
+
+/** A listener for Turbo's page events, which never fire under htmx: the kit's lc:arrive and lc:leave do under both hosts. */
+export function checkPageEvents(path: string, source: string): Finding[] {
+  return codeLines(path, source).flatMap((text, index) => {
+    return [...new Set([...text.matchAll(PAGE_EVENT)].map((match) => match[1] as string))].map(
+      (event) =>
+        make(
+          path,
+          index + 1,
+          "page_event",
+          `\`turbo:${event}\` is Turbo's event, which never fires under htmx; listen for \`${PAGE_EVENTS[event]}\` on the document, which carries detail.target and fires under every host (a page's setup on lc:arrive, its teardown on lc:leave)`,
+          `turbo:${event}`,
+        ),
+    )
+  })
+}
+
+const CLASS_CONTEXT =
+  /\bclass(?:Name)?\s*(?:=|:)\s*(?:"([^"]*)"|'([^']*)')|classList\.(?:add|remove|toggle)\(([^)]*)\)/g
+const JS_SELECTOR_CALL =
+  /(?:querySelector(?:All)?|closest|matches)\(\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`)/g
+
+/** A script that selects `.name`, which no view, script or stylesheet of the app, and no class of the kit, renders. */
+export function checkStaleSelectors(sources: ReadonlyMap<string, string>): Finding[] {
+  const rendered = [...sources].flatMap(([path, source]) =>
+    /\.(?:js|mjs|ts)$/.test(path)
+      ? [...source.matchAll(CLASS_CONTEXT)].flatMap(
+          (match) => match.slice(1).filter(Boolean) as string[],
+        )
+      : [source],
+  )
+  const known = new Set([
+    ...(rendered
+      .join("\n")
+      .replaceAll("\\", "")
+      .match(/[\w-]+/g) ?? []),
+    ...contract.classes,
+  ])
+  return [...sources].flatMap(([path, source]) => {
+    if (!/\.(?:js|mjs)$/.test(path)) return []
+    return source
+      .split("\n")
+      .flatMap((text, index) =>
+        [
+          ...new Set(
+            [...text.matchAll(JS_SELECTOR_CALL)]
+              .flatMap((match) => match.slice(1).filter(Boolean) as string[])
+              .flatMap((selector) =>
+                [...selector.replace(/\$\{[^}]*\}/g, "").matchAll(/\.([a-zA-Z][\w-]*)/g)].map(
+                  (each) => each[1] as string,
+                ),
+              ),
+          ),
+        ]
+          .filter((name) => !known.has(name))
+          .map((name) =>
+            make(
+              path,
+              index + 1,
+              "stale_selector",
+              `selects \`.${name}\`, which no view, helper, script or stylesheet renders; the markup it looked for is gone`,
+              `.${name}`,
+            ),
+          ),
+      )
+  })
 }

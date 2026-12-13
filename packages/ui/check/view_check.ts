@@ -11,7 +11,7 @@
 // prints it): "views:" and "path:rule", "path:rule:token" (the class, attribute or name that triggered the finding, which an
 // edit above it doesn't move) or "path:line:rule" (path may be a glob) to the reason it may stay, or is a RegExp
 // matched against the finding's text. An entry no finding needs any more is a finding itself (stale_allow), so an
-// allowlist can only shrink. A warning (rule 7) is reported, never failed.
+// allowlist can only shrink. A warning is reported, never failed.
 import { readFileSync } from "node:fs"
 import { parseSync } from "oxc-parser"
 import {
@@ -24,8 +24,15 @@ import {
   type Rule,
 } from "./finding.ts"
 import { checkJsx } from "./jsx.ts"
-import { checkStylesheet } from "./stylesheet.ts"
-import { checkNames, checkNoStore, checkScript } from "./text.ts"
+import { checkMotion } from "./motion.ts"
+import { checkBuiltStylesheet, checkStylesheet } from "./stylesheet.ts"
+import {
+  checkNames,
+  checkNoStore,
+  checkPageEvents,
+  checkScript,
+  checkStaleSelectors,
+} from "./text.ts"
 
 export { type Finding, format, KIT_RULES, RULES, type Rule, WEB_RULES } from "./finding.ts"
 
@@ -42,6 +49,8 @@ export interface CheckOptions {
   exclude?: readonly string[]
   /** Globs under root to read: views and scripts (.tsx, .ts, .js) and stylesheets (.css). */
   include?: readonly string[]
+  /** The built stylesheet, or stylesheets, under root: held to the Motion guide and to the rules that keep the page from restyling whole (checkBuilt). */
+  stylesheet?: string | readonly string[]
 }
 
 export const SOURCES = ["app/**/*.{tsx,ts,js,mjs,css}"]
@@ -83,7 +92,16 @@ function readViews(path: string, source: string, own: readonly string[]): Findin
     if (parsed.errors.length) throw new Error(`${path}: ${parsed.errors[0]?.message}`)
     checkJsx(report, parsed.program, source)
   } else found.push(...checkScript(path, source))
-  return [...found, ...checkNames(path, source, own), ...checkNoStore(path, source)]
+  // An email's markup is written for mail clients, which ignore a stylesheet.
+  const mailer = /mailer|email/.test(path)
+  return [
+    ...found.filter(
+      (each) => !(mailer && each.rule === "hidden_class" && each.token === "display:none"),
+    ),
+    ...checkNames(path, source, own),
+    ...checkNoStore(path, source),
+    ...checkPageEvents(path, source),
+  ]
 }
 
 /** Every finding, warnings included, in file order, then each stale allowlist entry. */
@@ -95,7 +113,10 @@ export function checkViews({
   exclude = [],
   include = SOURCES,
 }: CheckOptions): Finding[] {
-  const allowed = allow instanceof Map ? [...allow] : Object.entries(allow)
+  // The motion and stylesheet checks of a built stylesheet read their own keys (checkBuilt).
+  const allowed = (allow instanceof Map ? [...allow] : Object.entries(allow)).filter(
+    ([key]) => !/^(?:motion|stylesheet):/.test(String(key)),
+  )
   const unexplained = allowed
     .filter(([, reason]) => typeof reason !== "string" || !reason.trim())
     .map(([key]) => String(key))
@@ -112,11 +133,15 @@ export function checkViews({
     .filter((path) => !SKIPPED.test(`/${path}`))
     .sort()
   const seen = new Set<string>()
-  const found = paths
-    .flatMap((path) => {
-      const source = readFileSync(`${root}/${path}`, "utf8")
-      return /do not edit/i.test(source.slice(0, 300)) ? [] : readViews(path, source, own)
-    })
+  const sources = new Map(
+    paths
+      .map((path) => [path, readFileSync(`${root}/${path}`, "utf8")] as const)
+      .filter(([, source]) => !/do not edit/i.test(source.slice(0, 300))),
+  )
+  const found = [
+    ...[...sources].flatMap(([path, source]) => readViews(path, source, own)),
+    ...checkStaleSelectors(sources),
+  ]
     .filter(
       (each) =>
         (rules as readonly string[]).includes(each.rule) &&
@@ -147,6 +172,53 @@ export function checkViews({
       ),
     )
   return [...kept, ...stale]
+}
+
+/** What checkBuilt reports: a motion or stylesheet finding, with the line it prints and its allow key. */
+export interface BuiltReport {
+  check: "motion" | "stylesheet"
+  path: string
+  message: string
+  key: string
+}
+
+/**
+ * The built stylesheets (paths under root) held to the Motion guide and to the rules that keep Chromium from restyling
+ * the page: what assert_lc_motion and assert_lc_stylesheet hold in Rails. allow takes "motion:kind:selector" and
+ * "stylesheet:selector" keys, each with the reason it may stay; keys of other checks are left alone.
+ */
+export function checkBuilt({
+  root,
+  stylesheet,
+  allow = {},
+}: {
+  root: string
+  stylesheet: string | readonly string[]
+  allow?: Record<string, string>
+}): BuiltReport[] {
+  const take = (prefix: string) =>
+    Object.fromEntries(
+      Object.entries(allow)
+        .filter(([key]) => key.startsWith(prefix))
+        .map(([key, reason]) => [key.slice(prefix.length), reason]),
+    )
+  return [stylesheet].flat().flatMap((path) => {
+    const css = readFileSync(`${root}/${path}`, "utf8")
+    return [
+      ...checkMotion(css, { allow: take("motion:"), skipKit: true }).map((each) => ({
+        check: "motion" as const,
+        path,
+        message: `${each.kind}: ${each.message}`,
+        key: `motion:${each.key}`,
+      })),
+      ...checkBuiltStylesheet(css, { allow: take("stylesheet:"), skipKit: true }).map((each) => ({
+        check: "stylesheet" as const,
+        path,
+        message: `${each.kind}: ${each.message}`,
+        key: each.key,
+      })),
+    ]
+  })
 }
 
 /** The findings that fail a check: all but a warning. */

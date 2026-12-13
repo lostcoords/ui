@@ -35,8 +35,6 @@ module Lostcoords::Ui
         removed:
           - { name: ghost, instead: "use variant: :dashed", version: "0.18.0" }
           - { name: size, value: xxl, instead: "sizes stop at lg", version: "0.18.5" }
-        deprecated:
-          - { name: size, value: xs, instead: "use size: :sm", version: "0.99.0" }
         events:
           - { name: "lc-probe:change", doc: Changed, detail: { value: "The value" }, cancelable: true }
           - { name: "lc-probe:ready", doc: Ready, bubbles: false, internal: true }

@@ -16,8 +16,10 @@ import {
   checkClasses,
   checkController,
   checkField,
+  checkInlineHiding,
   checkTabindex,
   checkViewport,
+  checkWidget,
   lazyPriority,
   PASTE,
   sized,
@@ -350,6 +352,8 @@ export function checkJsx(report: Report, program: Node, source: string) {
     if (value(element, "loading") === "lazy" && value(element, "fetchpriority") === "high")
       lazyPriority(report, line)
     const style = element.attrs.get("style")?.value
+    if (style) checkInlineHiding(report, slice(style), lineOf(element, "style"))
+    checkWidget(report, tag, value(element, "role"), element.attrs.has("popover"), line)
     if (style && /transition(?:-?[pP]roperty)?["']?\s*:\s*["']?all\b/.test(slice(style)))
       report(
         lineOf(element, "style"),

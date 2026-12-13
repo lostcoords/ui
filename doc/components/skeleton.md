@@ -60,10 +60,10 @@ Rails:
 <%# height: a number of --spacing steps, or sm, md or lg for a control; shape: round or circle. %>
 <div class="flex w-full items-center gap-related" role="status" aria-label="Loading" aria-busy="true">
   <%= lc_skeleton shape: :circle, height: 10 %>
-  <div class="flex min-w-0 flex-1 flex-col gap-related">
+  <%= lc_stack gap: :related, class: "min-w-0 flex-1" do %>
     <%= lc_skeleton height: 14, class: "w-56 max-w-[70%]" %>
     <%= lc_skeleton height: 5, class: "w-32" %>
-  </div>
+  <% end %>
   <%= lc_skeleton shape: :round, height: :sm, class: "w-24 shrink-0" %>
 </div>
 ```
@@ -78,10 +78,10 @@ TypeScript:
   aria-busy="true"
 >
   <LcSkeleton shape="circle" height={10} />
-  <div class="flex min-w-0 flex-1 flex-col gap-related">
+  <LcStack gap="related" class="min-w-0 flex-1">
     <LcSkeleton height={14} class="w-56 max-w-[70%]" />
     <LcSkeleton height={5} class="w-32" />
-  </div>
+  </LcStack>
   <LcSkeleton shape="round" height="sm" class="w-24 shrink-0" />
 </div>
 ```

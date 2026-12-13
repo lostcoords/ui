@@ -130,6 +130,27 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `app/views/home/_split_demo.html.erb:75` (`amount_calculator_controller.js` keeps its own targets, `toggle`,
   `close` and `focusOnClose`). `lostcoords/ui/helpers/morph` and its `keepThroughMorph` are gone, with no
   app hits.
+- B39, nothing warns first any more. Find `Lostcoords::Ui::Deprecation`, `Rails.application.deprecators[:lostcoords_ui]`,
+  `warn_deprecated`, `deprecated:` in a component's spec and `Contract.to_h[:deprecations]` → delete them; a removed
+  option raises with its replacement. Find `allow:` on `assert_lc_views`, `assert_lc_contract`, `assert_lc_stylesheet` or
+  `assert_lc_motion`, and `config.lostcoords_ui.stylesheet_allow` or `motion_allow` → one `config.lostcoords_ui.allow`
+  with the key each finding prints (`views:`, `motion:`, `stylesheet:`, `contract:`). Find `state` imported from
+  `@lostcoords/ui/jsx` → delete it.
+- B32, the checks are one table (`spec/view_check.yml`) and the rules are eight. Rule 2 and 5 are rule 2, 4 and 7 are rule 4,
+  `update_or_wait` is in the Requests guide, so an app's AGENTS block names the old numbers: run
+  `bin/rails g lostcoords_ui:agents` (`bunx lc-check --agents`) again. `assert_lc_checks` (Rails) and `lc-check` (TypeScript)
+  are the one default for an app; its `bin/house-rules` loses what they hold: the `focus`, `stale_js_selector`,
+  authored and script state-class rules, `universal-ancestor` (`universal_has`), `duration` (MotionCheck) and the
+  `lc_*_class(` rules `hand_built_button`, `destructive_button` and `view_class_builder`, which look for helpers that
+  are gone. New findings, as warnings: `spacing_step` (`gap-3` → `gap-heading`; the kit names six steps; on a kit call's `class:` for gap, space, margin and padding, and on any other element for gap, space and margin only; `p-0`, `scroll-mt-*`, negatives and `before:` offsets pass), `hand_rolled_stack`
+  (`flex flex-col gap-4` → `lc_stack gap: :content`), `hand_built_widget` (`<details>`, `<dialog>`, `role="tablist"`,
+  `popover` → the helper), `page_event` (`turbo:load` → `lc:arrive`, `turbo:before-visit` → `lc:leave`; an error under
+  TypeScript) and `hidden_class` for an inline `display: none`. A script that selects a class no markup renders is
+  `stale_selector`, and `.open`, `.active` and `.is-*` as state are `state_class`. A focus outline an app restates is
+  `focus_restated`.
+- `lc-check` prints nothing on success, and `oxc-parser` is a dependency of `@lostcoords/ui` (a peer before), so
+  nothing else is installed for it.
+
 
 #### TypeScript
 
@@ -152,7 +173,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   came after an element no longer moves it before: each run of text is a message paragraph where it stands.
   An app tests a local kit build with `bin/build npm --output tmp/npm-ui`, then `bun link` (the README's Development
   section), as a `file:` copy is not refreshed.
-- tsf (B22): `bun add -d oxc-parser`, then `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
+- tsf (B22): `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
   the kit's rules; kimeyo's old `tsf/ui` names are not read until they are `Lc*`.
 - tsf (B21): props are checked by the compiler, so `tsc` finds what was a run-time error. A prop a
   component doesn't have is an error with TypeScript's own "did you mean" (`iconPostion` →
@@ -162,7 +183,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   components, so `<LcMenuTriggerAttributes>` → `lcMenuTriggerAttributes({ ... })`. Run `bin/typecheck`
   or your own `tsc` over your views.
 
-- tsf (B22): `bun add -d oxc-parser`, then `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
+- tsf (B22): `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
   the kit's rules; kimeyo's old `tsf/ui` names are not read until they are `Lc*`.
 - tsf (B21): props are checked by the compiler, so `tsc` finds what was a run-time error. A prop a
   component doesn't have is an error with TypeScript's own "did you mean" (`iconPostion` →
@@ -202,6 +223,15 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 ### Changes
 
 - Fixes from tsf's adoption (B42): the built package's features were all dropped. `bin/build npm` rewrites each `lostcoords/ui/...` string to a path relative to its file, so `features.js` named its modules `./x.js` and `hosts/controllers.js` `../x.js`, no loader matched, and the htmx host never loaded the dialog opener, panels or hotkeys. A module is known by its file's name (`idOf` in `helpers/features.js`), and `test/browser/htmx/built_package.spec.js` bundles the entry from `bin/build npm`'s output, with no alias, and opens a dialog and a menu and gets a toast. `Html`'s marker is a prototype property, not a typed member, so another runtime's `Html` is assignable with no import; `SafeHtml` and `isSafeHtml` are exported and `interop.test.ts` writes a foreign class. `HtmxAttributes` is an interface an app merges its `hx-*` types into. `t()` falls back `ja-JP` → `ja` → `en`. `LcAlert` keeps its children in order. `Host.query` takes repeated names (`Query`, `queryOf`). The docs' TypeScript signatures are JSX with the parts listed (`<LcDialog id title ...>` with `<LcDialog.Close />`), and the npm package ships `doc/`. `LcToggleGroup` has no `multiple`, as `lc_toggle_group` is a radio group.
+- Checks from one table (B32): `spec/view_check.yml` holds each finding once, with its rule, message, hosts, severity and a
+  bad and a good fixture per host; `bin/spec` writes Ruby's and TypeScript's rule data from it, the README's rule numbers
+  and `lc-check`'s, and `test/view_check_table_test.rb` and `table.test.ts` run each pair on both hosts. MotionCheck and
+  StylesheetCheck's built-CSS rules (`universal_has`, `unkeyed`, `root_has`, `busy_ancestor`) run in `lc-check` too
+  (`stylesheet:` in `lc-check.config.ts`), `assertPage` is in `@lostcoords/ui/check/page_budget.mjs`, the `restyle` rule sees
+  `.lc-app-header .lc-nav-list [aria-current="page"] { color }`, and `unpublished` skips an `lc-` name in prose.
+- Removed (B39): `Lostcoords::Ui::Deprecation`, the deprecator, `warn_deprecated`, `deprecated:` in spec and component, the
+  contract's `deprecations`, the `allow:` keyword of the four assertions, `stylesheet_allow`, `motion_allow` and the
+  `state` export of `@lostcoords/ui/jsx`.
 - Glass is one frosted material on every surface (B38). In dark a bar (the app header, the dock, a glass button) is the page frosted, `--lc-glass-bar-fill` `--background` at 78%, and a floating surface (menu, popover, picker, toast) is a step above it, `--lc-glass-float-fill` `--accent` at 84%; both take a 10% white edge, 1px all round, a 3% top rim that no longer reads as a line (it was an 8% rim over a 12% edge, a 2px band on a transparent bar), and 140% saturation. The fills are 78% and 84% because 72% and 78% put a muted label at 3.9:1 over pure white; these hold 4.5:1. Light keeps its fill and edge, loses the second inset ring and softens the top rim to 30%. A menu's own differences are its opaque hover and, on phones, a solid fill. The menu and picker's dark overrides (94% fill, 7% edge, 120% saturation) are gone, and `--lc-glass-menu-edge` and `--lc-glass-menu-rim` follow the shared edge and rim. New: `--lc-glass-bar-fill`, `--lc-glass-float-fill`. Nothing removed.
 - Swatches (B40): `lc_swatches` / `<LcSwatches>` is a group of round colour radios named by their colours (`label:`, `name:`, `colors: { "Navy" => "#1f3a5f" }`, `value:`, `inks:`); `avatar_upload: true` wires it to `lc-avatar-upload#color` inside an `lc_avatar_upload`. An app that hand-builds colour radios for an avatar picker can use it. The docs' palettes stay docs-only: the Theming page shows each one's CSS to copy, generated from the docs' stylesheet, and the examples that need the app's `photo-credit` and `share-picture` controllers show their JavaScript.
 - Rules and AGENTS per host (B36): the kit's rules have one source, `packages/ui/rules.json` (in the npm package), with each rule's Rails and TypeScript spelling, the check that holds it and its guide. The README's rules, `doc/agents/rails.md` and `doc/agents/typescript.md` (each under 8 KB) are rendered from it by `bin/spec`. `bunx lc-check --agents [path]` writes the TypeScript block into AGENTS.md, with the markers the Rails generator uses so a switch of host replaces it, and `--agents --check` fails while the block is stale or missing. `Lostcoords::Ui.npm_version` maps a gem version to npm's.

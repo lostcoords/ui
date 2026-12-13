@@ -12,13 +12,12 @@ module Lostcoords::Ui
     # It reads app/ for lc-* classes, --lc-* variables, data-lc-* attributes and lc-…: events, and
     # fails on each the kit's contract doesn't list, and on the kit's private --_lc-* variables.
     # config.lostcoords_ui.allow takes "contract:" and a name, with the reason, for the app's own that
-    # share the prefix; an entry no source uses fails. allow: (an array of names) is the older way,
-    # deprecated.
+    # share the prefix; an entry no source uses fails.
     module ContractAssertions
       SOURCES = Contract::APP_SOURCES
 
-      def assert_lc_contract(root:, allow: nil)
-        allowed = Allow.for(:contract, legacy: allow)
+      def assert_lc_contract(root:)
+        allowed = Allow.for(:contract)
         used = Contract.unpublished(root:)
         unknown = used.reject { |_, _, name| allowed.key?(name) }.map { |path, line, name| %(#{path}:#{line}: #{name} (allow: #{"contract:#{name}".inspect})) }
         stale = allowed.keys - used.map(&:last)

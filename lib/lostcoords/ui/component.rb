@@ -50,7 +50,6 @@ module Lostcoords::Ui
     # which parses them again.
     Element = Data.define(:tags, :option, :via, :only)
     Removed = Data.define(:name, :value, :instead, :version)
-    Deprecated = Data.define(:name, :value, :instead, :version)
     # keys: each a key as Playwright names it ("ArrowDown", "Shift+Tab", "Space", "?"), or :letter
     # for typing a letter; any of them does what action says.
     Key = Data.define(:keys, :action)
@@ -93,15 +92,6 @@ module Lostcoords::Ui
       all.flat_map(&:events).to_h { [ it.name, it.to_h.except(:name) ] }.sort.to_h
     end
 
-    # Every deprecated option, as Contract publishes them.
-    def self.deprecations
-      all.flat_map do |component|
-        component.deprecations.map do |old|
-          { helpers: component.helpers.map(&:to_s), option: old.name.to_s, value: old.value&.to_s, instead: old.instead, removed_in: old.version }.compact
-        end
-      end
-    end
-
     # What it needs besides HTML: "markup" for nothing (every renderer gets it from the cases), nil for a controller or script.
     attr_accessor :needs
     # "required" for a component with a controller whose markup the cases hold every renderer to (markup-only ones always are).
@@ -113,14 +103,14 @@ module Lostcoords::Ui
     def renderers = @renderers || %w[rails typescript]
 
     def cases_required? = needs == "markup" || cases == "required"
-    attr_reader :helpers, :options, :arguments, :removals, :deprecations, :keyboard, :elements, :events
+    attr_reader :helpers, :options, :arguments, :removals, :keyboard, :elements, :events
 
     # Every name the component publishes, by kind; its events are the ones it declares with event.
     def surface = @surface.merge(events: @events.map(&:name).sort)
 
     # Starts the declarations over, as extend does before it reads the component's file.
     def reset
-      @options, @arguments, @removals, @deprecations, @keyboard, @aria, @elements, @events = Array.new(8) { [] }
+      @options, @arguments, @removals, @keyboard, @aria, @elements, @events = Array.new(7) { [] }
       @pattern = @options_for = @element_for = @needs = @cases = @renderers = nil
       component
     end
@@ -149,12 +139,6 @@ module Lostcoords::Ui
     # instead: the rest of the error, as in "use size: :sm" or "tabs are horizontal".
     def removed(name, instead, version, value: nil)
       @removals << Removed.new(name, value, instead, version)
-    end
-
-    # An option, or one value of it, that still works and warns through Lostcoords::Ui.deprecate,
-    # naming version, the release that removes it. Declare the option itself as before.
-    def deprecated(name, instead, version, value: nil)
-      @deprecations << Deprecated.new(name, value, instead, version)
     end
 
     # Where class: and the keywords no option takes land: tags, by name, as Html lists them.
@@ -225,7 +209,6 @@ module Lostcoords::Ui
     # which goes on the element it declares. A leftover that is no attribute of that element raises.
     def parse(given, taker = helpers.first)
       given = refuse_removed!(given.to_h.transform_keys(&:to_sym))
-      warn_deprecated(given, taker)
       declared = options_for(taker)
       options = declared.to_h do |option|
         raise ArgumentError, "missing keyword: :#{option.name}" if option.required && !given.key?(option.name)
@@ -273,8 +256,7 @@ module Lostcoords::Ui
       {
         element: element && { tags: element.tags, option: element.option&.to_s, via: element.via },
         options: options_for(taker).sort_by { it.name.to_s }.map { |option| option_reference(option) },
-        removed: @removals.sort_by { [ it.name.to_s, it.value.to_s ] }.map { |gone| retired_reference(gone).merge(removed_in: gone.version) },
-        deprecated: @deprecations.sort_by { [ it.name.to_s, it.value.to_s ] }.map { |old| retired_reference(old).merge(removed_in: old.version) }
+        removed: @removals.sort_by { [ it.name.to_s, it.value.to_s ] }.map { |gone| retired_reference(gone).merge(removed_in: gone.version) }
       }
     end
 
@@ -308,10 +290,6 @@ module Lostcoords::Ui
         return if found.empty? || !(tag = wrapper(taker, options.compact_blank.keys))
 
         Lostcoords::Ui.misuse("#{taker} puts data: { #{found.join(', ')} } on its <#{tag}>, not on the control; pass it in input_attributes: { data: { … } }")
-      end
-
-      def warn_deprecated(given, taker)
-        @deprecations.each { |old| Lostcoords::Ui.deprecate("#{taker} #{written(old)}", old.version, old.instead) if given?(old, given) }
       end
 
       def given?(retired, given) = given.key?(retired.name) && (retired.value.nil? || given[retired.name].to_s == retired.value.to_s)

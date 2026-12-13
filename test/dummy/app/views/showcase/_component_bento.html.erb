@@ -5,7 +5,7 @@
   render inline: showcase_source(example, id:)
 end %>
 <div class="grid grid-cols-1 items-start gap-content md:grid-cols-2 xl:grid-cols-[1.15fr_1fr_0.85fr]">
-  <div class="flex min-w-0 flex-col gap-content">
+  <%= lc_stack gap: :content, class: "min-w-0" do %>
     <article class="flex min-w-0">
       <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-workspace-title" } do %>
         <%= render "showcase/bento_header", id: "workspace", title: "Workspace settings", component: :field %>
@@ -44,9 +44,9 @@ end %>
     <article class="flex min-w-0">
       <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-code-title" } do %>
         <%= render "showcase/bento_header", id: "code", title: "Share and explain", component: :copy_button %>
-        <div class="flex flex-col gap-related">
+        <%= lc_stack gap: :related do %>
           <div class="flex flex-wrap items-center justify-between gap-related"><%= render_example.call(:copy_button, :copy_button, "bento-code-copy") %><%= render_example.call(:collapsible, :collapsible, "bento-code-disclosure") %></div>
-        </div>
+        <% end %>
       <% end %>
     </article>
 
@@ -101,8 +101,8 @@ end %>
       <% end %>
     </article>
 
-  </div>
-  <div class="flex min-w-0 flex-col gap-content">
+  <% end %>
+  <%= lc_stack gap: :content, class: "min-w-0" do %>
     <article class="min-w-0">
       <%= lc_card as: :section, aria: { labelledby: "bento-invite-title" } do %>
         <%= lc_icon_badge shape: :round, icon: "user-plus", tone: :primary, size: :lg%>
@@ -180,7 +180,7 @@ end %>
         <%= lc_rating name: "review[stars]", label: "How was it?", value: 4, clearable: true %>
       <% end %>
     </article>
-  </div>
+  <% end %>
   <div class="flex min-w-0 flex-col gap-content md:col-span-2 md:grid md:grid-cols-2 xl:col-span-1 xl:flex">
     <article class="flex min-w-0">
       <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-team-title" } do %>

@@ -73,17 +73,24 @@ end
 | Rule | What it finds |
 | --- | --- |
 | `kit_class` | 1. Helper first: a hand-written kit class |
+| `hand_rolled_stack` | 1. A hand-rolled stack is lc_stack |
+| `hand_built_widget` | 1. A hand-built widget a component renders |
 | `look_class` | 2. Options give the look, class: places it |
+| `spacing_step` | 2. Spacing is a named step of the kit's, not a number |
+| `state_class` | 2. State is an attribute, not a class |
+| `focus_restated` | 2. Focus is the kit's halo: don't restate or remove its outline |
+| `restyle` | 2. Restyle through variables |
+| `restated_token` | 2. A variable the kit already sets to that value is not restated |
+| `wrapped_data` | 2. data: places the outer element; input_attributes: reaches the control |
 | `unpublished` | 3. Only published names |
 | `private_variable` | 3. --_lc-* is private |
+| `stale_selector` | 3. A script selects a class no markup renders |
 | `hand_wired` | 4. The kit wires its own behaviour |
-| `restyle` | 5. Restyle through variables |
-| `restated_token` | 5. A variable the kit already sets to that value is not restated |
-| `wrapped_data` | 2. data: places the outer element; input_attributes: reaches the control |
-| `hidden_class` | 6. Hide with the hidden attribute |
-| `own_viewport` | 7. Read a breakpoint (atLeast, isAtLeast, isSheetViewport) and reduced motion from the kit's viewport helper |
-| `rebuilt` | 7. Use the kit's behaviour (a warning) |
-| `morph_without_id` | 11. A row that animates through a morph has an id, so the morph can tell which row was added or removed |
+| `rebuilt` | 4. The kit already has this behaviour |
+| `own_viewport` | 4. Read a breakpoint and reduced motion from the kit's viewport helper |
+| `page_event` | 4. A page's lifecycle is lc:arrive and lc:leave, not the host's own events |
+| `hidden_class` | 5. Hide with the hidden attribute |
+| `morph_without_id` | 8. A row that animates through a morph has an id, so the morph can tell which row was added or removed |
 | `img_alt` | An image without alt |
 | `img_size` | An image without dimensions |
 | `lazy_priority` | loading=lazy with fetchpriority=high |
@@ -276,20 +283,6 @@ lc_badge has no variant: option; did you mean tone: :primary?
 loading: was removed in 0.24.0; use busy:
 Invalid size: :xl for lc_button. Expected one of: :sm, :md, :lg
 ```
-
-## Deprecations
-
-Before a release removes an option, the option warns: "lc_button size: :xs is deprecated and will be removed in lostcoords-ui 0.27.0; use size: :sm". The warning goes through `Rails.application.deprecators[:lostcoords_ui]`, so your app's deprecation setting applies to it. Make it raise in tests, and a test that renders the old option fails before the upgrade that removes it.
-
-```ruby
-# config/environments/test.rb: every deprecation raises, Rails' own and the kit's.
-config.active_support.deprecation = :raise
-
-# Or the kit's alone:
-config.after_initialize { Rails.application.deprecators[:lostcoords_ui].behavior = :raise }
-```
-
-In the release the warning names, the option raises an `ArgumentError` with the same advice. The contract lists each deprecation under `deprecations`.
 
 ## Keep AGENTS.md current
 
