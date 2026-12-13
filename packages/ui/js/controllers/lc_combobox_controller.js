@@ -519,7 +519,7 @@ export default class extends LcController {
         laidOut.disconnect()
         this.opening = false
       },
-      place(panel, this.fieldBox),
+      place(panel, this.fieldBox, { reach: true }),
       anchorsWork() ? () => {} : holdScroll(),
       host.keep(panel, ["style", "data-placed", "data-closing"]),
       registerDismissable({

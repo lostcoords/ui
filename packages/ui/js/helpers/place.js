@@ -14,7 +14,9 @@ export const anchorsWork = () =>
 
 // Where a panel of width × height goes beside anchor (a rect), inside bounds. side is the edge of
 // the anchor it opens from; it flips to the other edge when it doesn't fit there and does on the
-// other. align lines it up along that edge: start and end follow the writing direction. The result
+// other. reach is the height the side is chosen for when that is more than height: a panel whose
+// content changes while it is open takes the side its tallest content fits, so it doesn't jump from
+// above its anchor to below it as results come and go. align lines it up along that edge: start and end follow the writing direction. The result
 // is clamped into bounds, less a margin.
 export function position({
   anchor,
@@ -25,6 +27,7 @@ export function position({
   align = "end",
   offset = 4,
   rtl = false,
+  reach = 0,
 }) {
   const room = {
     top: anchor.top - bounds.top,
@@ -33,7 +36,7 @@ export function position({
     right: bounds.right - anchor.right,
   }
   const vertical = side === "top" || side === "bottom"
-  const needed = (vertical ? height : width) + offset + MARGIN
+  const needed = (vertical ? Math.max(height, reach) : width) + offset + MARGIN
   if (room[side] < needed && room[OPPOSITE[side]] >= needed) side = OPPOSITE[side]
   // A panel taller than the room on its side scrolls inside that room rather than covering its
   // anchor. One that fits on neither side keeps the side it was given and takes the larger room.
@@ -97,7 +100,8 @@ let anchors = 0
 // Places panel beside anchor while it is open. The panel is position: fixed with no margin (a
 // popover or a placed dialog), and as tall as the room on the side it opens on allows; it scrolls
 // past that. side and align default to the panel's data-side and data-align; data-placed says
-// which side it took. The side, the height and the place along that side are chosen as it opens,
+// which side it took; options.reach: true chooses the side for the panel's CSS max height (see
+// position). The side, the height and the place along that side are chosen as it opens,
 // and again only when it or the window changes size. Returns the function that lets it go: the
 // panel then leaves from where it is, and its place is cleared once its exit has run.
 //
@@ -124,6 +128,7 @@ export function place(panel, anchor, options = {}) {
     const rect = anchor.getBoundingClientRect()
     const right = document.documentElement.clientWidth
     measured = { width: panel.offsetWidth, height: panel.scrollHeight }
+    const reach = options.reach ? Number.parseFloat(getComputedStyle(panel).maxBlockSize) || 0 : 0
     const natural = tied && edges.clips ? naturalBox(panel) : null
     const scroller = document.scrollingElement
     const scroll = tied &&
@@ -135,6 +140,7 @@ export function place(panel, anchor, options = {}) {
       anchor: rect,
       width: measured.width,
       height: measured.height,
+      reach,
       bounds: { top: edges.top, left: 0, right, bottom: edges.bottom },
       side: options.side ?? panel.dataset.side,
       align: options.align ?? panel.dataset.align,

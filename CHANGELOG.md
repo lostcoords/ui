@@ -246,6 +246,9 @@ shirabe. The npm package for this version isn't published yet.
   press feedback (:active) still shows on a tap and then releases. A toast pauses for a mouse pointer only, no longer for
   a tap. The house rules fail a bare `:hover` in `packages/ui/css`; in your own stylesheets, wrap one the same way.
 - lc_carousel counts every press: while a scroll runs, previous, next and the arrow keys count from the slide it heads to and the scroll retargets, so quick presses each move a slide. The dots and counter follow the target at once, the live region reads the slide the presses end on, and a swipe, wheel or touch on the row takes the scroll over again (D4).
+- A combobox's list keeps its side of the field as results come and go (D5): the side is chosen for the list's
+  full height, so near the bottom of a phone screen it no longer jumps from above the field to below it when a
+  query returns fewer options. `place()` takes `reach: true` for this.
 - Each fact is tested once (B34): the helpers' tests are cases and `spec/errors.yml` rows both renderers run, the
   behaviour of the widgets is `interactions:` in the case files, run under Turbo and htmx, and `COVERAGE=1 bin/test`
   and `bin/mutation` measure what the tests hold. App-facing: `LcAlert` with no message, title or children throws, as

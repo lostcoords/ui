@@ -31,6 +31,13 @@ describe("position", () => {
     assert.deepEqual(at(anchor, { side: "top", offset: 8 }), { side: "top", left: 300, top: 192, maxHeight: 284 })
   })
 
+  test("reach chooses the side for the tallest content, so shorter content keeps it", () => {
+    const tight = rect(400, 560, 100, 40)
+    assert.equal(at(tight, { height: 60 }).side, "bottom")
+    assert.equal(at(tight, { height: 60, reach: 320 }).side, "top")
+    assert.equal(at(tight, { height: 160, reach: 320 }).side, "top")
+  })
+
   test("a panel that doesn't fit below flips above", () => {
     assert.deepEqual(at(rect(400, 740, 100, 40)), { side: "top", left: 300, top: 636, maxHeight: 728 })
   })

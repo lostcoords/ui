@@ -305,6 +305,32 @@ test.describe("combobox", () => {
       )
     })
 
+    test("The list keeps its side of the field as the results change", async ({ page }) => {
+      // Few results fit below a field low on the screen where many don't: the side is chosen for the
+      // tallest list, so the list never jumps from above the field to below it as results come.
+      await page.route("**/combobox/cafes.html?*", (route) => {
+        const query = new URL(route.request().url()).searchParams.get("q")
+        return route.fulfill({
+          contentType: "text/html",
+          body: frame(query === "ko" ? CAFES : CAFES.slice(0, 1)),
+        })
+      })
+      await visit(page, "components/combobox")
+      const field = cafe(page)
+      await field.evaluate((element) => {
+        const { bottom } = element.getBoundingClientRect()
+        scrollBy(0, bottom - (innerHeight - 170))
+      })
+      const panel = page.locator("#cafe-panel")
+      await field.pressSequentially("ko")
+      await expect(options(page, "Cafe")).toHaveCount(4)
+      const placed = await panel.getAttribute("data-placed")
+      await field.fill("")
+      await field.pressSequentially("f")
+      await expect(options(page, "Cafe")).toHaveCount(1)
+      await expect(panel).toHaveAttribute("data-placed", placed)
+    })
+
     test("A newer query replaces the one in flight, busy while it loads", async ({ page }) => {
       let releaseFirst
       const held = new Promise((resolve) => {
