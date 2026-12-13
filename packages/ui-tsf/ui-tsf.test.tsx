@@ -25,7 +25,7 @@ describe.skipIf(!hasTsf)("the wrappers", async () => {
   const { connectFrameworkText, tsfKey, uiMessages } = await import("./text.ts")
   const { translator, t } = await import("@lostcoords/ui/html")
 
-  type Content = string | (string | { part: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content })[]
+  type Content = string | (string | { helper: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content } | { part: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content })[]
   type Case = { name: string; helper?: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content }
   type Builder = Record<string, (props: unknown, content?: unknown) => unknown> & { signatures?: Record<string, string[]> }
 
@@ -46,6 +46,11 @@ describe.skipIf(!hasTsf)("the wrappers", async () => {
     if (typeof content === "string") return raw(content)
     return content.map((node) => {
       if (typeof node === "string") return raw(node)
+      if ("helper" in node) {
+        const call = given(signatures[node.helper] ?? [], node.args, node.props, node.content !== undefined)
+        const children = node.content === undefined ? call.content : nodes(node.content, undefined)
+        return (components[pascal(node.helper)] as (props: unknown) => unknown)({ ...call.props, children })
+      }
       const part = builder?.[node.part]
       if (!part) throw new Error(`The builder has no ${node.part}`)
       const call = given(builder.signatures?.[node.part] ?? [], node.args, node.props, node.content !== undefined)

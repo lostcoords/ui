@@ -6,8 +6,8 @@ import type { SearchResultProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel, present } from "../support.tsx"
-import { icon as renderIcon } from "./icon.tsx"
-import { iconBadge } from "./icon_badge.tsx"
+import { lcIcon } from "./icon.tsx"
+import { lcIconBadge } from "./icon_badge.tsx"
 
 /** One result: a link with an optional icon badge and a line of detail. A block replaces the title and detail. */
 export function lcSearchResult(props: SearchResultProps, content?: Child | (() => Child)): Html {
@@ -31,9 +31,9 @@ export function lcSearchResult(props: SearchResultProps, content?: Child | (() =
     )
   return (
     <a {...attributes(defaults, rest, { href: url })}>
-      {icon ? iconBadge({ icon }) : null}
+      {icon ? lcIconBadge({ icon }) : null}
       {body}
-      {renderIcon({ name: "arrow-turn-down-left", data: { slot: "search-result-enter" } })}
+      {lcIcon({ name: "arrow-turn-down-left", data: { slot: "search-result-enter" } })}
     </a>
   )
 }

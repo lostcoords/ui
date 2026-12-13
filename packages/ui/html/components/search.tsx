@@ -7,10 +7,10 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel } from "../support.tsx"
 import { t } from "../translate.ts"
-import { button } from "./button.tsx"
+import { lcButton } from "./button.tsx"
 import { glassClasses } from "./glass.tsx"
-import { icon as renderIcon } from "./icon.tsx"
-import { iconButton } from "./icon_button.tsx"
+import { lcIcon } from "./icon.tsx"
+import { lcIconButton } from "./icon_button.tsx"
 
 /** The names a shortcut's modifiers take in the hint a server renders. */
 const MODIFIERS: Record<string, string> = {
@@ -48,12 +48,12 @@ function history(id: string, items: string): Html {
   const titleId = `${id}-history-title`
   const results = items === "results"
   const content = [
-    renderIcon({ name: "clock" }),
+    lcIcon({ name: "clock" }),
     <span data-slot="search-result-text">
       <span data-slot="search-result-title" />
       {results ? <span data-slot="search-result-detail" /> : null}
     </span>,
-    renderIcon({ name: "arrow-turn-down-left", data: { slot: "search-result-enter" } }),
+    lcIcon({ name: "arrow-turn-down-left", data: { slot: "search-result-enter" } }),
   ]
   const row = results ? (
     <a href="#" class="lc-search-result" data-slot="search-recent">
@@ -70,7 +70,7 @@ function history(id: string, items: string): Html {
         <p id={titleId} data-slot="search-group-title">
           {t(results ? "lostcoords.ui.search.recent_results" : "lostcoords.ui.search.recent")}
         </p>
-        {button(
+        {lcButton(
           { variant: "ghost", size: "sm", data: { slot: "search-history-clear" } },
           t("lostcoords.ui.search.forget"),
         )}
@@ -106,7 +106,7 @@ function dialog(
       data-slot="search-input"
     />
   )
-  const clear = iconButton({
+  const clear = lcIconButton({
     label: t("lostcoords.ui.search.clear"),
     icon: "x-circle",
     size: "sm",
@@ -124,11 +124,11 @@ function dialog(
       <div class="lc-search-stack" data-slot="search-stack" data-lc-search-dismiss="">
         <form action={src as string} method="get" role="search" data-slot="search-form">
           <div class={`lc-search-bar ${glassClasses()}`} data-slot="search-bar">
-            {renderIcon({ name: "magnifying-glass", data: { slot: "search-glyph" } })}
+            {lcIcon({ name: "magnifying-glass", data: { slot: "search-glyph" } })}
             {input}
             {clear}
           </div>
-          {button(
+          {lcButton(
             { variant: "ghost", size: "sm", data: { slot: "search-cancel" } },
             t("lostcoords.ui.search.cancel"),
           )}
@@ -173,7 +173,7 @@ export function lcSearch(props: SearchProps, content?: Child | (() => Child)): H
       aria-controls={id}
       data-slot="search-trigger"
     >
-      {variant === "plain" ? null : renderIcon({ name: "magnifying-glass" })}
+      {variant === "plain" ? null : lcIcon({ name: "magnifying-glass" })}
       <span>{triggerLabel}</span>
       {shortcut ? (
         <kbd aria-hidden="true" data-slot="search-shortcut">

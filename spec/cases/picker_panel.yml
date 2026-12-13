@@ -1,0 +1,19 @@
+# picker_panel: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: picker_panel
+cases:
+- name: default
+  props:
+    id: icons
+    label: Icons
+    size: md
+- name: parts
+  props:
+    id: icons
+    label: Icons
+    size: lg
+    class: extra
+  content:
+  - { part: search, content: "<input type=search>" }
+  - { part: tabs, props: { class: tabs }, content: "<nav>Tabs</nav>" }
+  - { part: body, content: "<p>Options</p>" }
+  - { part: footer, props: { class: foot }, content: "Preview" }

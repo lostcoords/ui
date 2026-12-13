@@ -1,5 +1,6 @@
 # picker_panel: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: picker_panel
+cases: required
 classes:
 - lc-picker-panel
 - lc-picker-panel--lg

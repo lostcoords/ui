@@ -102,7 +102,7 @@ class DialogBuilder {
 export type { DialogBuilder }
 
 /** The dialog's own element, a sheet; the sheet's checks (lc_sheet_dialog). */
-function sheetDialog(sheet: Record<string, any>, attrs: Attrs, content: Child): Html {
+export function sheetDialog(sheet: Record<string, any>, attrs: Attrs, content: Child): Html {
   const { size: given, open, edge, page_url: pageUrl, keep_in_frame: keepInFrame } = sheet
   const detents = ([] as string[]).concat(sheet.detents).join(" ")
   const normalized = merge({}, attrs)
