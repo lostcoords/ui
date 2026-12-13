@@ -47,7 +47,7 @@ module Lostcoords::Ui
         component.keyboard.flat_map(&:keys).filter_map do |key|
           next if UNPRESSED.dig(name, key.to_s)
 
-          found = key == :letter ? pressed.any? { it.match?(/\A[a-z]\z/i) } : pressed.include?(normalize(key))
+          found = key.to_s == "letter" ? pressed.any? { it.match?(/\A[a-z]\z/i) } : pressed.include?(normalize(key))
           "#{name}: #{key} (#{specs(component).map { it.basename.to_s }.join(' or ').presence || 'no spec'})" unless found
         end
       end
@@ -61,7 +61,7 @@ module Lostcoords::Ui
     test "a declaration names its keys as a browser does and links an APG pattern" do
       Component.all.each do |component|
         component.keyboard.each do |row|
-          row.keys.each { |key| assert key == :letter || key.match?(/\A(?:(?:Shift|Alt|Control|Meta)\+)*(?:[A-Z][a-zA-Z]+|.)\z/), "#{component.name}: #{key.inspect} is not a key name" }
+          row.keys.each { |key| assert key.to_s == "letter" || key.match?(/\A(?:(?:Shift|Alt|Control|Meta)\+)*(?:[A-Z][a-zA-Z]+|.)\z/), "#{component.name}: #{key.inspect} is not a key name" }
           assert row.action.present?, "#{component.name}: #{row.keys.join(', ')} says nothing"
         end
         component.aria.each do |row|
