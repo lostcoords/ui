@@ -2,7 +2,7 @@ es:
   lostcoords:
     ui:
       skip_link:
-        label: "Saltar al contenido"
+        label: "Ir al contenido principal"
       spinner:
         label: "Cargando…"
       dialog:
@@ -36,8 +36,8 @@ es:
       select_trigger:
         name: "%{label}: "
       sheet:
-        expand: "Ampliar"
-        collapse: "Reducir"
+        expand: "Expandir"
+        collapse: "Contraer"
       snap_sheet:
         resize: "Cambiar el tamaño de la hoja"
         peek: "Hoja a la altura mínima"
@@ -57,8 +57,8 @@ es:
         timeout: "El servidor ha tardado demasiado en responder."
         unavailable: "El servicio está en pausa. Vuelve a intentarlo en {time}."
         throttled_wait: "Demasiados intentos. Vuelve a intentarlo en {time}."
-        session: "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que escribiste se pierde, así que cópialo antes."
-        session_draft: "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que escribiste vuelve."
+        session: "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que has escrito se pierde, así que cópialo antes."
+        session_draft: "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que has escrito vuelve."
         too_large: "Es demasiado grande para enviarlo."
         ready: "Ya puedes volver a intentarlo."
         reload: "Recargar"
@@ -92,17 +92,17 @@ es:
         share: "Compartir"
         copied: "Copiado"
         retry: "Reintentar"
-        error: "No se pudo copiar. Selecciona el texto y cópialo manualmente."
+        error: "No se ha podido copiar. Selecciona el texto y cópialo manualmente."
         fallback: "Texto para copiar"
       emoji_picker:
-        results: "%{count} emojis encontrados"
+        results: "Emojis encontrados: %{count}"
         loading: "Cargando emojis"
         load_error: "No se han podido cargar los emojis."
         retry: "Reintentar"
         recently_used: "Usados recientemente"
         search_label: "Buscar emoji"
         search_placeholder: "Buscar emoji"
-        no_results: "No se encontraron emojis."
+        no_results: "No se han encontrado emojis."
         search_results: "Resultados"
         categories_nav: "Categorías de emojis"
         skin_tone: "Tono de piel"
@@ -114,7 +114,7 @@ es:
           medium_dark: "Medio oscuro"
           dark: "Oscuro"
         categories:
-          smileys_emotion: "Caras y emociones"
+          smileys_emotion: "Emoticonos y emociones"
           people_body: "Personas y cuerpo"
           animals_nature: "Animales y naturaleza"
           food_drink: "Comida y bebida"
@@ -143,9 +143,9 @@ es:
       reorder:
         handle: "Mover %{item}"
         instructions: "Pulsa Espacio para coger un elemento. Usa las flechas para moverlo, Espacio para soltarlo y Escape para cancelar."
-        picked: "%{item} cogido. Posición %{position} de %{count}."
-        moved: "%{item} movido a la posición %{position} de %{count}."
-        dropped: "%{item} soltado en la posición %{position} de %{count}."
+        picked: "Has cogido %{item}. Posición %{position} de %{count}."
+        moved: "Has movido %{item} a la posición %{position} de %{count}."
+        dropped: "Has soltado %{item} en la posición %{position} de %{count}."
         cancelled: "Movimiento cancelado. %{item} vuelve a la posición %{position} de %{count}."
       file_drop:
         uploading: "Subiendo"

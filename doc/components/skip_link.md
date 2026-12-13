@@ -7,7 +7,7 @@ Online: https://ui.lostcoords.com/components/skip_link
 ## lc_skip_link
 
 ```ruby
-lc_skip_link(target = "#main", label: "Skip to content", **attributes)
+lc_skip_link(target = "#main", label: "Skip to main content", **attributes)
 ```
 
 - `label:` Its text

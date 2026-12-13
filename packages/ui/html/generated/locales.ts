@@ -4,7 +4,7 @@ export type Messages = { [key: string]: string | Messages }
 export const locales: Record<string, Messages> = {
   "en": {
     "skip_link": {
-      "label": "Skip to content"
+      "label": "Skip to main content"
     },
     "spinner": {
       "label": "Loading…"
@@ -75,7 +75,7 @@ export const locales: Record<string, Messages> = {
       "throttled_wait": "Too many attempts. Try again in {time}.",
       "session": "Your session expired. Reload the page to send it again. What you typed is lost, so copy it first.",
       "session_draft": "Your session expired. Reload the page to send it again. What you typed comes back.",
-      "too_large": "That is too large to send.",
+      "too_large": "That's too large to send.",
       "ready": "You can try again now.",
       "reload": "Reload"
     },
@@ -117,7 +117,7 @@ export const locales: Record<string, Messages> = {
       "share": "Share",
       "copied": "Copied",
       "retry": "Retry",
-      "error": "Could not copy. Select the text and copy it manually.",
+      "error": "Couldn't copy. Select the text and copy it manually.",
       "fallback": "Text to copy"
     },
     "emoji_picker": {
@@ -179,13 +179,13 @@ export const locales: Record<string, Messages> = {
       "picked": "%{item} picked up. Position %{position} of %{count}.",
       "moved": "%{item} moved to position %{position} of %{count}.",
       "dropped": "%{item} dropped at position %{position} of %{count}.",
-      "cancelled": "Move cancelled. %{item} is back at position %{position} of %{count}."
+      "cancelled": "Move canceled. %{item} is back at position %{position} of %{count}."
     },
     "file_drop": {
       "uploading": "Uploading",
       "too_large": "{name} is over {max}.",
       "total_too_large": "{name} would take the files past {max} together.",
-      "wrong_type": "{name} isn't a type this field takes.",
+      "wrong_type": "{name} isn't a file type this field accepts.",
       "remove": "Remove {name}"
     },
     "avatar_upload": {
@@ -196,7 +196,7 @@ export const locales: Record<string, Messages> = {
       "hint": "Drag to move the photo, and pinch or scroll to zoom. With the keyboard, the arrow keys move it and + and − zoom.",
       "zoom": "Zoom",
       "apply": "Use photo",
-      "unreadable": "This photo can't be previewed here. It will upload as it is.",
+      "unreadable": "This photo can't be previewed here. It uploads as it is.",
       "menu": "Profile photo",
       "change": "Change photo",
       "zoom_out": "Zoom out",
@@ -279,7 +279,7 @@ export const locales: Record<string, Messages> = {
   },
   "es": {
     "skip_link": {
-      "label": "Saltar al contenido"
+      "label": "Ir al contenido principal"
     },
     "spinner": {
       "label": "Cargando…"
@@ -324,8 +324,8 @@ export const locales: Record<string, Messages> = {
       "name": "%{label}: "
     },
     "sheet": {
-      "expand": "Ampliar",
-      "collapse": "Reducir"
+      "expand": "Expandir",
+      "collapse": "Contraer"
     },
     "snap_sheet": {
       "resize": "Cambiar el tamaño de la hoja",
@@ -348,8 +348,8 @@ export const locales: Record<string, Messages> = {
       "timeout": "El servidor ha tardado demasiado en responder.",
       "unavailable": "El servicio está en pausa. Vuelve a intentarlo en {time}.",
       "throttled_wait": "Demasiados intentos. Vuelve a intentarlo en {time}.",
-      "session": "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que escribiste se pierde, así que cópialo antes.",
-      "session_draft": "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que escribiste vuelve.",
+      "session": "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que has escrito se pierde, así que cópialo antes.",
+      "session_draft": "Tu sesión ha caducado. Recarga la página para enviarlo de nuevo. Lo que has escrito vuelve.",
       "too_large": "Es demasiado grande para enviarlo.",
       "ready": "Ya puedes volver a intentarlo.",
       "reload": "Recargar"
@@ -392,18 +392,18 @@ export const locales: Record<string, Messages> = {
       "share": "Compartir",
       "copied": "Copiado",
       "retry": "Reintentar",
-      "error": "No se pudo copiar. Selecciona el texto y cópialo manualmente.",
+      "error": "No se ha podido copiar. Selecciona el texto y cópialo manualmente.",
       "fallback": "Texto para copiar"
     },
     "emoji_picker": {
-      "results": "%{count} emojis encontrados",
+      "results": "Emojis encontrados: %{count}",
       "loading": "Cargando emojis",
       "load_error": "No se han podido cargar los emojis.",
       "retry": "Reintentar",
       "recently_used": "Usados recientemente",
       "search_label": "Buscar emoji",
       "search_placeholder": "Buscar emoji",
-      "no_results": "No se encontraron emojis.",
+      "no_results": "No se han encontrado emojis.",
       "search_results": "Resultados",
       "categories_nav": "Categorías de emojis",
       "skin_tone": "Tono de piel",
@@ -416,7 +416,7 @@ export const locales: Record<string, Messages> = {
         "dark": "Oscuro"
       },
       "categories": {
-        "smileys_emotion": "Caras y emociones",
+        "smileys_emotion": "Emoticonos y emociones",
         "people_body": "Personas y cuerpo",
         "animals_nature": "Animales y naturaleza",
         "food_drink": "Comida y bebida",
@@ -451,9 +451,9 @@ export const locales: Record<string, Messages> = {
     "reorder": {
       "handle": "Mover %{item}",
       "instructions": "Pulsa Espacio para coger un elemento. Usa las flechas para moverlo, Espacio para soltarlo y Escape para cancelar.",
-      "picked": "%{item} cogido. Posición %{position} de %{count}.",
-      "moved": "%{item} movido a la posición %{position} de %{count}.",
-      "dropped": "%{item} soltado en la posición %{position} de %{count}.",
+      "picked": "Has cogido %{item}. Posición %{position} de %{count}.",
+      "moved": "Has movido %{item} a la posición %{position} de %{count}.",
+      "dropped": "Has soltado %{item} en la posición %{position} de %{count}.",
       "cancelled": "Movimiento cancelado. %{item} vuelve a la posición %{position} de %{count}."
     },
     "file_drop": {
@@ -554,7 +554,7 @@ export const locales: Record<string, Messages> = {
   },
   "ja": {
     "skip_link": {
-      "label": "本文へ移動"
+      "label": "メイン コンテンツにスキップ"
     },
     "spinner": {
       "label": "読み込み中…"
@@ -589,9 +589,9 @@ export const locales: Record<string, Messages> = {
       "title": "入力内容に問題があります"
     },
     "unsaved": {
-      "question": "このページから移動しますか？",
+      "question": "このページを離れますか？",
       "description": "変更はまだ保存されていません。",
-      "accept": "移動する",
+      "accept": "離れる",
       "discard": "変更を破棄しますか？",
       "discard_accept": "破棄する"
     },
@@ -618,15 +618,15 @@ export const locales: Record<string, Messages> = {
       "network": "サーバーに接続できませんでした。",
       "offline": "オフラインです。再接続するまで変更は送信できません。",
       "reverted": "変更は保存されませんでした。",
-      "throttled": "操作が多すぎます。少し待ってからもう一度お試しください。",
+      "throttled": "試行回数が多すぎます。少し待ってからもう一度お試しください。",
       "retry": "再試行",
       "timeout": "サーバーの応答に時間がかかりすぎています。",
       "unavailable": "サービスは一時停止中です。{time}後にもう一度お試しください。",
-      "throttled_wait": "操作が多すぎます。{time}後にもう一度お試しください。",
-      "session": "セッションの有効期限が切れました。ページを再読み込みして送信し直してください。入力した内容は失われるため、先に控えてください。",
+      "throttled_wait": "試行回数が多すぎます。{time}後にもう一度お試しください。",
+      "session": "セッションの有効期限が切れました。ページを再読み込みして送信し直してください。入力した内容は失われるため、先にコピーしておいてください。",
       "session_draft": "セッションの有効期限が切れました。ページを再読み込みして送信し直してください。入力した内容は戻ります。",
       "too_large": "大きすぎて送信できません。",
-      "ready": "もう一度お試しいただけます。",
+      "ready": "もう一度お試しください。",
       "reload": "再読み込み"
     },
     "toc": {
@@ -646,7 +646,7 @@ export const locales: Record<string, Messages> = {
       "previous": "前へ",
       "next": "次へ",
       "page": "%{page}ページ",
-      "status": "%{page} / %{pages}ページ"
+      "status": "%{pages}ページ中%{page}ページ目"
     },
     "app_header": {
       "navigation": "メイン"
@@ -697,7 +697,7 @@ export const locales: Record<string, Messages> = {
         "food_drink": "食べ物と飲み物",
         "travel_places": "旅行と場所",
         "activities": "アクティビティ",
-        "objects": "もの",
+        "objects": "オブジェクト",
         "symbols": "記号",
         "flags": "旗"
       }
@@ -709,7 +709,7 @@ export const locales: Record<string, Messages> = {
       "trigger": "検索…",
       "clear": "検索をクリア",
       "cancel": "キャンセル",
-      "empty": "見つかりませんでした",
+      "empty": "結果なし",
       "error": "検索を利用できません。もう一度お試しください。",
       "results": {
         "one": "%{count}件",
@@ -725,7 +725,7 @@ export const locales: Record<string, Messages> = {
     },
     "reorder": {
       "handle": "%{item}を移動",
-      "instructions": "スペースキーで項目を持ち上げ、矢印キーで移動し、スペースキーで置きます。Escキーで取り消します。",
+      "instructions": "スペースキーで項目を持ち上げ、方向キーで移動し、スペースキーで置きます。Escキーで取り消します。",
       "picked": "%{item}を持ち上げました。%{count}件中%{position}番目です。",
       "moved": "%{item}を%{count}件中%{position}番目に移動しました。",
       "dropped": "%{item}を%{count}件中%{position}番目に置きました。",
@@ -735,22 +735,22 @@ export const locales: Record<string, Messages> = {
       "uploading": "アップロード中",
       "too_large": "{name}は{max}を超えています。",
       "total_too_large": "{name}を加えると、ファイルの合計が{max}を超えます。",
-      "wrong_type": "{name}はこの項目で受け付けない種類のファイルです。",
+      "wrong_type": "{name}はこの項目では使えないファイル形式です。",
       "remove": "{name}を削除"
     },
     "avatar_upload": {
-      "choose": "写真を選ぶ",
+      "choose": "写真を選択",
       "remove": "写真を削除",
-      "crop": "写真を切り抜く",
+      "crop": "写真をトリミング",
       "stage": "写真の位置",
-      "hint": "ドラッグで写真を動かし、ピンチまたはスクロールで拡大・縮小します。キーボードでは矢印キーで動かし、+と−で拡大・縮小します。",
-      "zoom": "拡大",
-      "apply": "この写真を使う",
+      "hint": "ドラッグで写真を動かし、ピンチまたはスクロールで拡大・縮小します。キーボードでは方向キーで動かし、+と−で拡大・縮小します。",
+      "zoom": "ズーム",
+      "apply": "写真を使用",
       "unreadable": "この写真はここでプレビューできません。そのままアップロードされます。",
       "menu": "プロフィール写真",
       "change": "写真を変更",
-      "zoom_out": "ズームアウト",
-      "zoom_in": "ズームイン",
+      "zoom_out": "縮小",
+      "zoom_in": "拡大",
       "rotate_left": "左に回転",
       "rotate_right": "右に回転",
       "straighten": "傾きを補正"
@@ -797,15 +797,15 @@ export const locales: Record<string, Messages> = {
       "control": "コントロール",
       "option": "オプション",
       "shift": "シフト",
-      "up": "上矢印",
-      "down": "下矢印",
-      "left": "左矢印",
-      "right": "右矢印"
+      "up": "上方向キー",
+      "down": "下方向キー",
+      "left": "左方向キー",
+      "right": "右方向キー"
     },
     "rating": {
       "star": {
-        "one": "星%{count}",
-        "other": "星%{count}"
+        "one": "星%{count}つ",
+        "other": "星%{count}つ"
       },
       "clear": "評価なし",
       "value": "%{max}点中%{value}点"

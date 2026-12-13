@@ -117,7 +117,7 @@ test.describe("file drop", () => {
       { name: "n.txt", mimeType: "text/plain", buffer: Buffer.from("x") },
     ])
     await expect(zone(page).locator("[data-slot=file-drop-error]")).toHaveText(
-      "n.txt isn't a type this field takes.",
+      "n.txt isn't a file type this field accepts.",
     )
     await expect(names(page)).toHaveCount(1)
   })

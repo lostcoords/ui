@@ -47,7 +47,7 @@ module Lostcoords::Ui
       assert_equal "true", html.at_css(".lc-avatar-upload")["data-invalid"]
       assert_equal "エラー：is too large", html.at_css(".lc-avatar-upload + p#photo-error").text
       assert input.key?("disabled") && html.at_css("input[type=checkbox]").key?("disabled")
-      assert_equal "写真を選ぶ", html.at_css("[data-slot=avatar-upload-choose]").text
+      assert_equal "写真を選択", html.at_css("[data-slot=avatar-upload-choose]").text
       assert_raises(ArgumentError) { view.lc_avatar_upload(person: "A") }
       assert_raises(ArgumentError) { view.lc_avatar_upload(name: "a", crop_size: "big") }
     end

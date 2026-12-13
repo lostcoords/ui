@@ -49,7 +49,7 @@ module Lostcoords::Ui
     test "the announcements translate, keep their placeholders for the controller, and submit: is a value" do
       root = I18n.with_locale(:es) { reorder(submit: true) }.at_css(".lc-reorder")
 
-      assert_equal "%{item} movido a la posición %{position} de %{count}.", root["data-lc-reorder-moved"]
+      assert_equal "Has movido %{item} a la posición %{position} de %{count}.", root["data-lc-reorder-moved"]
       assert_equal "true", root["data-lc-reorder-submit"]
       assert_nil reorder.at_css(".lc-reorder")["data-lc-reorder-submit"]
       assert_equal "Mover Aiko", I18n.with_locale(:es) { reorder }.at_css("[data-slot=reorder-handle]")["aria-label"]

@@ -175,7 +175,7 @@ test.describe("copy button feedback", () => {
 
   test("Clipboard denial announces failure and manual copying", async ({ page }) => {
     const { status } = await denied(page)
-    await expect(status).toContainText("Could not copy")
+    await expect(status).toContainText("Couldn't copy")
   })
 
   test("The retry label keeps the button width stable", async ({ page }) => {

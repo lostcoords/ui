@@ -52,7 +52,7 @@ module Lostcoords::Ui
       assert_equal "", form.(draft: true)["data-lc-draft"]
       plain = form.()
       assert_equal [ nil, nil, nil ], %w[data-lc-warn-unsaved data-lc-draft data-lc-dirty].map { plain[it] }
-      I18n.with_locale(:ja) { assert_equal "このページから移動しますか？", form.(warn_unsaved: true)["data-lc-warn-unsaved"] }
+      I18n.with_locale(:ja) { assert_equal "このページを離れますか？", form.(warn_unsaved: true)["data-lc-warn-unsaved"] }
     end
 
     test "a guarded form rendered with a model's errors starts dirty: what it shows has not saved" do

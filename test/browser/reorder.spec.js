@@ -94,7 +94,7 @@ test.describe("reorder from the keyboard", () => {
     await page.keyboard.press("End")
     expect(await order(list)).toEqual(["1", "3", "4", "2"])
     await page.keyboard.press("Escape")
-    await expect(status(list)).toHaveText("Move cancelled. Ben Ortiz is back at position 2 of 4.")
+    await expect(status(list)).toHaveText("Move canceled. Ben Ortiz is back at position 2 of 4.")
     expect(await order(list)).toEqual(["1", "2", "3", "4"])
     await expect(handle(list, "Ben Ortiz")).toBeFocused()
   })

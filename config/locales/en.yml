@@ -2,7 +2,7 @@ en:
   lostcoords:
     ui:
       skip_link:
-        label: "Skip to content"
+        label: "Skip to main content"
       spinner:
         label: "Loading…"
       dialog:
@@ -59,7 +59,7 @@ en:
         throttled_wait: "Too many attempts. Try again in {time}."
         session: "Your session expired. Reload the page to send it again. What you typed is lost, so copy it first."
         session_draft: "Your session expired. Reload the page to send it again. What you typed comes back."
-        too_large: "That is too large to send."
+        too_large: "That's too large to send."
         ready: "You can try again now."
         reload: "Reload"
       toc:
@@ -92,7 +92,7 @@ en:
         share: "Share"
         copied: "Copied"
         retry: "Retry"
-        error: "Could not copy. Select the text and copy it manually."
+        error: "Couldn't copy. Select the text and copy it manually."
         fallback: "Text to copy"
       emoji_picker:
         results: "%{count} emoji found"
@@ -146,12 +146,12 @@ en:
         picked: "%{item} picked up. Position %{position} of %{count}."
         moved: "%{item} moved to position %{position} of %{count}."
         dropped: "%{item} dropped at position %{position} of %{count}."
-        cancelled: "Move cancelled. %{item} is back at position %{position} of %{count}."
+        cancelled: "Move canceled. %{item} is back at position %{position} of %{count}."
       file_drop:
         uploading: "Uploading"
         too_large: "{name} is over {max}."
         total_too_large: "{name} would take the files past {max} together."
-        wrong_type: "{name} isn't a type this field takes."
+        wrong_type: "{name} isn't a file type this field accepts."
         remove: "Remove {name}"
       avatar_upload:
         choose: "Choose a photo"
@@ -161,7 +161,7 @@ en:
         hint: "Drag to move the photo, and pinch or scroll to zoom. With the keyboard, the arrow keys move it and + and − zoom."
         zoom: "Zoom"
         apply: "Use photo"
-        unreadable: "This photo can't be previewed here. It will upload as it is."
+        unreadable: "This photo can't be previewed here. It uploads as it is."
         menu: "Profile photo"
         change: "Change photo"
         zoom_out: "Zoom out"

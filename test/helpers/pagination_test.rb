@@ -72,7 +72,7 @@ module Lostcoords::Ui
     test "it speaks the page's locale" do
       I18n.with_locale(:ja) do
         nav = fragment(view.lc_pagination(page: 3, pages: 12, url: "/{page}")).at_css("nav")
-        assert_equal "3 / 12ページ", nav.at_css("[data-slot=pagination-status]").text
+        assert_equal "12ページ中3ページ目", nav.at_css("[data-slot=pagination-status]").text
         assert_equal "3ページ", nav.at_css("[aria-current]")["aria-label"]
       end
     end
