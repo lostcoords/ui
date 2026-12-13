@@ -22,6 +22,13 @@ module Lostcoords::Ui
       assert_equal [ [ "/app/javascript/helpers/drag.js", "helpers/drag.js" ] ], shadowed
     end
 
+    test "the kit lists its controllers by identifier and asset path" do
+      controllers = Lostcoords::Ui.controllers
+
+      assert_equal "controllers/lc_carousel_controller.js", controllers["lc-carousel"]
+      assert controllers.values.all? { Rails.application.assets.load_path.find(it) }, "each path resolves in the asset pipeline"
+    end
+
     test "a host controller of a kit controller's name replaces it on purpose" do
       host = { "controllers/lc_sheet_controller.js" => "/app/javascript/controllers/lc_sheet_controller.js" }
 

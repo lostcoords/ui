@@ -29,6 +29,11 @@ require "lostcoords/ui/request_failures"
 require "lostcoords/ui/saves_once"
 
 module Lostcoords::Ui
+  # The controllers the kit ships, as { "lc-carousel" => "controllers/lc_carousel_controller.js" }: the
+  # identifier and the logical path the asset pipeline serves it under, for `asset_path`, a script
+  # that lists them or a loader table. Read this, not the gem's files on disk.
+  def self.controllers = HostLoaders.controllers.to_h { [ HostLoaders.identifier(it), "controllers/#{it}.js" ] }
+
   # Whether a check that costs a lookup per render is skipped: in production.
   def self.quiet? = !defined?(Rails) || Rails.env.production?
 

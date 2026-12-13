@@ -29,6 +29,25 @@ const NUMERIC: Record<string, Attrs> = {
 /** The types format: takes, whose value reads as one date or time. */
 const FORMATTED = ["date", "month", "time", "datetime-local"]
 
+const pad = (n: number) => String(n).padStart(2, "0")
+
+/** A Date as the type's field reads it (UTC, as a case's { time } is): date, time, datetime-local, month, week. */
+function dateText(type: string, at: Date): string {
+  const day = `${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1)}-${pad(at.getUTCDate())}`
+  const clock = `${pad(at.getUTCHours())}:${pad(at.getUTCMinutes())}`
+  if (type === "time") return clock
+  if (type === "month") return day.slice(0, 7)
+  if (type === "datetime-local") return `${day}T${clock}`
+  if (type === "week") {
+    const thursday = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()))
+    thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7))
+    const first = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+    return `${thursday.getUTCFullYear()}-W${pad(Math.ceil(((+thursday - first) / 864e5 + 1) / 7))}`
+  }
+  if (type === "date") return day
+  return `${day} ${clock}:${pad(at.getUTCSeconds())} UTC` // Ruby's Time#to_s, which any other type writes
+}
+
 const present = (value: unknown) =>
   value != null && value !== false && !(typeof value === "string" && value.trim() === "")
 
@@ -77,7 +96,18 @@ export function charCounted(
 }
 
 /** The field around an <input>, from the attributes it is given. */
-export function inputControl(type: string, given: Attrs, field: Attrs, countValue?: unknown): Html {
+export function inputControl(
+  type: string,
+  passed: Attrs,
+  field: Attrs,
+  countValue?: unknown,
+): Html {
+  const given = Object.fromEntries(
+    Object.entries(passed).map(([key, value]) => [
+      key,
+      value instanceof Date ? dateText(type, value) : value,
+    ]),
+  )
   const {
     size,
     variant,

@@ -84,7 +84,7 @@ function checkFocus(
     report(
       line,
       "focus_restated",
-      `\`${token}\` removes the focus halo; a fill alone doesn't mark keyboard focus, so keep it`,
+      `\`${token}\` removes the focus halo; a fill alone doesn't mark keyboard focus, so keep it; a link inside lc_card(variant: :interactive) with lc_link(stretch: true) shows the ring on the card`,
     )
 }
 

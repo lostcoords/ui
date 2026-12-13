@@ -40,9 +40,10 @@ module Lostcoords::Ui
       JS
     end
 
-    private
-      def identifier(controller) = controller.delete_suffix("_controller").tr("_", "-")
+    # A controller file's Stimulus identifier: lc_dialog_controller is lc-dialog.
+    def identifier(controller) = controller.delete_suffix("_controller").tr("_", "-")
 
+    private
       def turbo?(name)
         SCRIPTS.join("#{name.delete_prefix('lostcoords/ui/')}.js").read.match?(/from "@hotwired\/turbo/)
       end

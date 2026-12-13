@@ -1,9 +1,6 @@
 # menu: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 # A compound component: the block's content is the items, lc_menu_option and the rest, which have cases of their own (menu_item).
-# trigger: with rendered HTML for an icon trigger's content takes HTML a case can't give; it is not here.
 component: menu
-untested:
-- { name: trigger, why: "with rendered HTML for an icon trigger's content takes HTML a case can't give" }
 cases:
 - name: default
   props: { id: actions }
@@ -61,6 +58,9 @@ cases:
   content: Items
 - name: icon-trigger
   props: { id: actions, label: More, trigger: icon, icon: ellipsis-horizontal }
+  content: Items
+- name: icon-trigger-html
+  props: { id: actions, label: More, trigger: { html: "<b>Me</b>" } }
   content: Items
 - name: icon-trigger-variant
   props: { id: actions, label: More, trigger: icon, trigger_variant: outline, trigger_size: lg }

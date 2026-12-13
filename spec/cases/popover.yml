@@ -1,9 +1,6 @@
 # popover: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 # The trigger is a part of the builder lc_popover yields, for your own element in place of the default one.
-# trigger: with rendered HTML for an icon trigger's content takes HTML a case can't give; it is not here.
 component: popover
-untested:
-- { name: trigger, why: "with rendered HTML for an icon trigger's content takes HTML a case can't give" }
 cases:
 - name: default
   props: { id: filters, label: Filters }
@@ -29,6 +26,9 @@ cases:
   content: A short form
 - name: icon-trigger
   props: { id: filters, label: Filters, trigger: icon, icon: funnel }
+  content: A short form
+- name: icon-trigger-html
+  props: { id: filters, label: Filters, trigger: { html: "<b>Me</b>" } }
   content: A short form
 - name: placement
   props: { id: filters, label: Filters, side: top, align: end, class: host }

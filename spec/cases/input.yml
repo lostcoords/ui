@@ -1,10 +1,13 @@
 # input: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
-# value: and min: and max: also take a Date or Time, which YAML cannot give: no case does.
 # A field without an id: gets a random one for its counter or output; give id: where it shows.
 component: input
-untested:
-- { name: value, why: "also takes a Date or Time, which YAML cannot give" }
 cases:
+- name: value-date
+  props: { type: date, name: day, id: day, value: { time: "2026-12-10T12:00:00Z" }, min: { time: "2026-12-01T12:00:00Z" }, max: { time: "2026-12-31T12:00:00Z" } }
+- name: value-datetime-local
+  props: { type: datetime-local, name: when, id: when, value: { time: "2026-12-10T12:30:00Z" } }
+- name: value-time
+  props: { type: time, name: at, id: at, value: { time: "2026-12-10T12:30:00Z" } }
 - name: default
   props: { name: email, size: md, variant: outline, input_attributes: { data: { probe: "1" } } }
 - name: value-placeholder

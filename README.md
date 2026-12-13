@@ -284,6 +284,12 @@ other module and export is the kit's own and may change in any release.
 | `@lostcoords/ui/jsx` | `SAFE` (`Symbol.for("lostcoords.html")`), `connectLocale`, `connectHost`, `lcMenuTriggerAttributes`, `lcPopoverTriggerAttributes` |
 | `lostcoords/ui/helpers/viewport` | `isSheetViewport()`, `prefersReducedMotion()` |
 
+### The controllers the kit ships
+
+`Lostcoords::Ui.controllers` returns each controller's identifier and the path the asset pipeline
+serves it under, `{ "lc-carousel" => "controllers/lc_carousel_controller.js" }`. Use it for a script,
+a registry or a preload list that names them, and don't read the gem's files on disk.
+
 ### Writing a controller
 
 A controller extends `LcController` and the markup carries `data-controller`, `data-slot` parts and

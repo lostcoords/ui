@@ -429,7 +429,7 @@ module Lostcoords::Ui
         if utility.match?(/\Aoutline-offset-/) || utility.match?(/\A\[outline(?:-offset)?:/) || (focus && utility.match?(/\Aoutline-(?!(?:none|0)\z)/))
           [ finding(line, :focus_restated, "`#{token}` restates the focus outline; focus is the kit's global halo, so drop it") ]
         elsif variants.include?("focus-visible") && utility.match?(/\Aoutline-(?:none|0)\z/)
-          [ finding(line, :focus_restated, "`#{token}` removes the focus halo; a fill alone doesn't mark keyboard focus, so keep it") ]
+          [ finding(line, :focus_restated, "`#{token}` removes the focus halo; a fill alone doesn't mark keyboard focus, so keep it; a link inside lc_card(variant: :interactive) with lc_link(stretch: true) shows the ring on the card") ]
         else
           []
         end
