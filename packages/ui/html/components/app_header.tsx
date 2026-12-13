@@ -28,7 +28,7 @@ const builder: AppHeaderBuilder = {
 }
 
 /** The page's sticky header: a bar whose glass shows once the page scrolls. */
-export function appHeader(
+export function lcAppHeader(
   props: AppHeaderProps = {},
   content?: Child | ((builder: AppHeaderBuilder) => Child),
 ): Html {

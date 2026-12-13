@@ -14,7 +14,7 @@ export class TabsBuilder {
   readonly panels: Panel[] = []
   readonly signatures = { panel: ["label"] }
 
-  /** Records a panel; tabs() renders the tab list and panels after the content ran. */
+  /** Records a panel; lcTabs() renders the tab list and panels after the content ran. */
   panel = (
     props: Attrs & { label?: Child },
     content?: Child | ((builder?: never) => Child),
@@ -36,7 +36,7 @@ export class TabsBuilder {
 }
 
 /** Panels of one view behind a row of tabs. Arrow keys move between tabs and select as they go. */
-export function tabs(props: TabsProps, content?: (builder: TabsBuilder) => Child): Html {
+export function lcTabs(props: TabsProps, content?: (builder: TabsBuilder) => Child): Html {
   const [{ id, label, value, tab_param: tabParam, list_attributes: listAttributes }, rest] = parse(
     "tabs",
     "lc_tabs",

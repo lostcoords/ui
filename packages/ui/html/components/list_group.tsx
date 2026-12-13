@@ -31,7 +31,7 @@ export function listLi(attrs: Attrs, row: (attributes: Attrs) => Html): Html {
 }
 
 /** Rows as in iOS settings: each row is its own card-coloured panel, a hairline apart. */
-export function listGroup(props: ListGroupProps = {}, content?: Lazy): Html {
+export function lcListGroup(props: ListGroupProps = {}, content?: Lazy): Html {
   const [{ variant }, rest] = parse("list_group", "lc_list_group", props)
   if ("role" in rest)
     throw new TypeError(

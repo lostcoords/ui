@@ -22,7 +22,7 @@ function anchorHeadings(html: string): string {
 }
 
 /** Long-form text: paragraphs, headings, lists and the rest as rendered Markdown produces them. */
-export function prose(props: ProseProps = {}, content?: Child): Html {
+export function lcProse(props: ProseProps = {}, content?: Child): Html {
   const [{ size, tone, anchors }, rest] = parse("prose", "lc_prose", props)
   const body = anchors && content != null ? raw(anchorHeadings(render(content))) : content
   return (

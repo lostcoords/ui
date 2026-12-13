@@ -8,7 +8,7 @@ import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** A line between content: an <hr>, or role="separator"; decorative: true draws it for the eye only. */
-export function separator(props: SeparatorProps = {}): Html {
+export function lcSeparator(props: SeparatorProps = {}): Html {
   const { label, ...given } = props
   const [{ orientation, tone, decorative }, rest] = parse("separator", "lc_separator", given)
   const vertical = orientation === "vertical"

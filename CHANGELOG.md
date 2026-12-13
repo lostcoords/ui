@@ -90,8 +90,8 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   component with no case; `bin/spec --cases <component>` writes a starting file, and
   `UPDATE_CASES=1 bin/test test/conformance_test.rb` rewrites the expected HTML after a change that
   is meant. The 55 markup-only components' options and names moved to `spec/components`.
-- `@lostcoords/ui/html`, the TypeScript markup core (LCUI-66): one function per component, `button(props,
-  content)`, that writes the HTML the Ruby helper writes, for the 55 markup-only components and for dialog,
+- `@lostcoords/ui/html`, the TypeScript markup core (LCUI-66): one function per component, named for its Ruby helper in camelCase
+  (`lcButton(props, content)` for `lc_button`), that writes the HTML the Ruby helper writes, for the 55 markup-only components and for dialog,
   tabs and combobox with their parts. `bun test packages/ui` renders every case of `spec/cases` through
   it and compares the result with `spec/cases/expected`. It is a 60-line string-rendering JSX runtime (each
   file carries its own `@jsx h` pragma, so a renderer's tsconfig cannot change it), `lc_attributes` and

@@ -6,7 +6,7 @@ import type { AlertProps } from "../generated/types.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 const ICONS: Record<string, string> = {
   default: "information-circle",
@@ -30,7 +30,7 @@ export const alertBuilder: AlertBuilder = {
 }
 
 /** A message in place. Content adds to it below the message, and as a function it gets a builder with an actions part. */
-export function alert(
+export function lcAlert(
   props: AlertProps = {},
   content?: Child | ((builder: AlertBuilder) => Child),
 ): Html {

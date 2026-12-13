@@ -7,9 +7,9 @@ import { type Child, Fragment, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
-import { button } from "./button.tsx"
+import { lcButton as button } from "./button.tsx"
 import { glassClasses } from "./glass.tsx"
-import { icon as iconComponent } from "./icon.tsx"
+import { lcIcon as iconComponent } from "./icon.tsx"
 
 type Lazy = Child | ((builder?: never) => Child)
 const resolve = (content?: Lazy): Child => (typeof content === "function" ? content() : content)
@@ -146,7 +146,7 @@ function sheetDialog(sheet: Record<string, any>, attrs: Attrs, content: Child): 
 }
 
 /** A modal dialog with a title, a close button and the button that opens it. On phones it is a sheet. */
-export function dialog(
+export function lcDialog(
   props: DialogProps,
   content?: Child | ((builder: DialogBuilder) => Child),
 ): Html {

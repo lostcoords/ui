@@ -6,7 +6,7 @@ import type { ListItemProps } from "../generated/types.ts"
 import { type Child, Fragment, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo, present } from "../support.tsx"
-import { icon as iconComponent } from "./icon.tsx"
+import { lcIcon as iconComponent } from "./icon.tsx"
 import { type Lazy, listWithin } from "./list_group.tsx"
 
 /** The icon (a Heroicon name, or HTML), then the title and subtitle. */
@@ -32,7 +32,7 @@ export function listItemContent(title: Child, subtitle: Child, icon: unknown): H
 }
 
 /** The row layout without the row's surface, for an element inside a free-form row. */
-export function listItem(props: ListItemProps, content?: Lazy): Html {
+export function lcListItem(props: ListItemProps, content?: Lazy): Html {
   const { title: given_title, ...given } = props as ListItemProps & { title?: Child }
   const [{ subtitle, icon, link, link_attributes: linkAttributes, tone, as }, rest] = parse(
     "list_item",

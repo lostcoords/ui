@@ -8,7 +8,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** A row of children that wraps, centred on the cross axis. */
-export function inline(props: InlineProps = {}, content?: Child): Html {
+export function lcInline(props: InlineProps = {}, content?: Child): Html {
   const [{ gap, as }, rest] = parse("inline", "lc_inline", props)
   return h(
     as,

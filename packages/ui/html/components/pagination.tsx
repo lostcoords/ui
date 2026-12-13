@@ -8,7 +8,7 @@ import { type Child, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 const SLOTS = 7
 const STEPS = {
@@ -68,7 +68,7 @@ function step(
  * Numbered links to the pages of a list, with previous and next, in a labelled <nav>. A page's URL
  * comes from `url` (a template with {page}) or from the function given as content. Writes nothing for one page.
  */
-export function pagination(props: PaginationProps, href?: (page: number) => string): Html {
+export function lcPagination(props: PaginationProps, href?: (page: number) => string): Html {
   const { pagy: _pagy, ...given } = props as PaginationProps & { pagy?: unknown }
   const [{ page, pages, url, slots, label }, rest] = parse("pagination", "lc_pagination", given)
   lcLabel(label, "label")

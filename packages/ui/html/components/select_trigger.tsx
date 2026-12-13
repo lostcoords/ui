@@ -8,10 +8,10 @@ import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
 import { currentField } from "./field.tsx"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 /** A button that shows the current value and opens something to change it. value is the visible content; content renders its own. */
-export function selectTrigger(props: SelectTriggerProps, content?: Child): Html {
+export function lcSelectTrigger(props: SelectTriggerProps, content?: Child): Html {
   const { value, ...given } = props as SelectTriggerProps & { value?: Child }
   const [o, rest] = parse("select_trigger", "lc_select_trigger", given)
   const { label, popup, variant, size, text, block, icon: glyphName, selected } = o

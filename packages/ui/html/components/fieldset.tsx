@@ -9,7 +9,7 @@ import { lcLabel } from "../support.tsx"
 import { fieldMessages, messages } from "./field.tsx"
 
 /** Names a group of controls that no single label can: toggles, a picker, several inputs. The legend's slot follows the fieldset's. */
-export function fieldset(props: FieldsetProps, content?: Child): Html {
+export function lcFieldset(props: FieldsetProps, content?: Child): Html {
   const [{ legend, id, hint, error, size, skip_if: skipIf }, rest] = parse(
     "fieldset",
     "lc_fieldset",

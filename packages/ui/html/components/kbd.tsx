@@ -64,7 +64,7 @@ function key(given: string): Html {
 }
 
 /** A key or a key combination, each key a keycap inside one <kbd>. */
-export function kbd(props: KbdProps): Html {
+export function lcKbd(props: KbdProps): Html {
   const { keys, ...given } = props
   const [, rest] = parse("kbd", "lc_kbd", given)
   lcLabel(keys, "keys")

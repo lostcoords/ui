@@ -7,8 +7,8 @@ import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { t } from "../translate.ts"
-import { fieldset } from "./fieldset.tsx"
-import { icon } from "./icon.tsx"
+import { lcFieldset as fieldset } from "./fieldset.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 /** A number as Ruby prints a Float: 80 is 80.0. */
 const rubyFloat = (number: number): string =>
@@ -86,7 +86,7 @@ function ratingDisplay(
 }
 
 /** Stars. With name: a fieldset of native radios, one per star; without it shows value:, filled to the fraction. */
-export function rating(props: RatingProps = {}): Html {
+export function lcRating(props: RatingProps = {}): Html {
   const [{ value, name, label, max, clearable }, rest] = parse("rating", "lc_rating", props)
   if (!(max > 0)) throw new TypeError(`Invalid max: ${max}. A rating has at least one star`)
   return name

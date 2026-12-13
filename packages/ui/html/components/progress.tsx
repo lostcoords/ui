@@ -48,7 +48,7 @@ export function gauge(
 }
 
 /** A native <progress> under its label; without a value it is indeterminate. */
-export function progress(props: ProgressProps): Html {
+export function lcProgress(props: ProgressProps): Html {
   const [
     {
       label,

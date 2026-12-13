@@ -25,7 +25,7 @@ type Builder = Record<string, (props: Record<string, unknown>, content?: unknown
 }
 
 const camel = (helper: string) =>
-  helper.replace(/^lc_/, "").replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase())
+  helper.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase())
 
 /** The props a list of positional arguments make, by the names of the signature; `content` is the block, not a prop. */
 function given(

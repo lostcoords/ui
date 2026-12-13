@@ -8,7 +8,7 @@ import { parse } from "../spec.ts"
 import { choice } from "./choice.tsx"
 
 /** A native checkbox in its label. A null label is for a row selector the row labels. */
-export function checkbox(props: CheckboxProps, content?: Child): Html {
+export function lcCheckbox(props: CheckboxProps, content?: Child): Html {
   const { label, ...given } = props as CheckboxProps & { label?: Child }
   const [o, rest] = parse("checkbox", "lc_checkbox", given)
   const input = {

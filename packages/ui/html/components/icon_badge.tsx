@@ -7,10 +7,10 @@ import type { IconBadgeProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcSize, present } from "../support.tsx"
-import { icon as renderIcon } from "./icon.tsx"
+import { lcIcon as renderIcon } from "./icon.tsx"
 
 /** A tile around an icon or an emoji. */
-export function iconBadge(props: IconBadgeProps = {}, content?: Child): Html {
+export function lcIconBadge(props: IconBadgeProps = {}, content?: Child): Html {
   const [{ icon, size: given, shape, variant, tone }, rest] = parse(
     "icon_badge",
     "lc_icon_badge",

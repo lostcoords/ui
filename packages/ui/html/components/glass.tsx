@@ -10,7 +10,7 @@ import { parse } from "../spec.ts"
 export const glassClasses = (variant = "bar"): string => lcClass("lc-glass", variant)
 
 /** The floating control layer: chrome that sits over content, never a card or a section. */
-export function glass(props: GlassProps = {}, content?: Child): Html {
+export function lcGlass(props: GlassProps = {}, content?: Child): Html {
   const [{ variant, as }, rest] = parse("glass", "lc_glass", props)
   return h(
     as ?? "div",

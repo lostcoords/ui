@@ -76,7 +76,7 @@ export function fieldMessages(id: unknown, hint: Child, errors: Child[], as = "p
 type Builder = Attrs & { id: string }
 
 /** A label, a control, a hint and the control's errors. The content may be a function of the control's attributes: spread them into the control. */
-export function field(props: FieldProps, content?: Child | ((control: Builder) => Child)): Html {
+export function lcField(props: FieldProps, content?: Child | ((control: Builder) => Child)): Html {
   const [{ label, id, hint, error, required, optional, size }, rest] = parse(
     "field",
     "lc_field",

@@ -7,10 +7,10 @@ import type { AvatarBadgeProps } from "../generated/types.ts"
 import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 /** A round badge on an avatar's bottom corner. */
-export function avatarBadge(props: AvatarBadgeProps & { icon: string }): Html {
+export function lcAvatarBadge(props: AvatarBadgeProps & { icon: string }): Html {
   const { icon: name, ...given } = props
   const [{ label, as, size: given_size }, rest] = parse("avatar_badge", "lc_avatar_badge", given)
   const control = as !== "span"

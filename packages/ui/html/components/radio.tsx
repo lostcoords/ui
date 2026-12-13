@@ -7,7 +7,7 @@ import { parse } from "../spec.ts"
 import { choice } from "./choice.tsx"
 
 /** A native radio in its label. */
-export function radio(props: RadioProps, content?: Child): Html {
+export function lcRadio(props: RadioProps, content?: Child): Html {
   const { label, ...given } = props as RadioProps & { label?: Child }
   const [o, rest] = parse("radio", "lc_radio", given)
   const input = {

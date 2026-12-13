@@ -8,7 +8,7 @@ import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** In the layout's <head>: the meta that lets a Turbo visit run inside a view transition. */
-export function viewTransitionMetaTag(props: ViewTransitionMetaTagProps = {}): Html {
+export function lcViewTransitionMetaTag(props: ViewTransitionMetaTagProps = {}): Html {
   const [{ crossfade }, rest] = parse("view_transition", "lc_view_transition_meta_tag", props)
   return (
     <meta

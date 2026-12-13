@@ -14,7 +14,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { isAttribute, parse } from "../spec.ts"
 import { formButton, lcLabel, linkTo } from "../support.tsx"
 import { glassClasses } from "./glass.tsx"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 const ALPHANUMERIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 /** Eight random letters and digits, as SecureRandom.alphanumeric(8). */
@@ -158,7 +158,7 @@ function glyph(name: unknown, badge: Child, content: Child): Child {
 }
 
 /** A button that is only an icon, named by label. class: lands on its outer element; button_attributes: always reach the button. */
-export function iconButton(props: IconButtonProps & { label: string }, content?: Child): Html {
+export function lcIconButton(props: IconButtonProps & { label: string }, content?: Child): Html {
   const { label, ...given } = props
   const [look, attributes] = parse("icon_button", "lc_icon_button", given)
   const [outer, base] = outerAndControl(
@@ -177,7 +177,7 @@ export function iconButton(props: IconButtonProps & { label: string }, content?:
   )) as Html
 }
 
-export function iconButtonLinkTo(
+export function lcIconButtonLinkTo(
   props: IconButtonLinkToProps & { label: string; url: string },
   content?: Child,
 ): Html {
@@ -201,7 +201,7 @@ export function iconButtonLinkTo(
   ) as Html
 }
 
-export function iconButtonTo(
+export function lcIconButtonTo(
   props: IconButtonToProps & { label: string; url: string },
   content?: Child,
 ): Html {

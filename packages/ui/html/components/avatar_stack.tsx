@@ -9,7 +9,7 @@ import { parse } from "../spec.ts"
 import { lcSize } from "../support.tsx"
 
 /** Overlapping avatars, pinned to one size. */
-export function avatarStack(props: AvatarStackProps = {}, content?: Child): Html {
+export function lcAvatarStack(props: AvatarStackProps = {}, content?: Child): Html {
   const [{ size: given, overlap, label, row_attributes: row }, rest] = parse(
     "avatar_stack",
     "lc_avatar_stack",

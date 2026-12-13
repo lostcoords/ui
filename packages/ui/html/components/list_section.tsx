@@ -8,7 +8,7 @@ import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 
 /** A titled group of list rows: the heading, then the content, then an optional footnote. */
-export function listSection(props: ListSectionProps, content?: Child): Html {
+export function lcListSection(props: ListSectionProps, content?: Child): Html {
   const { heading, ...given } = props as ListSectionProps & { heading?: Child }
   const [{ footnote, level }, rest] = parse("list_section", "lc_list_section", given)
   lcLabel(heading, "heading")

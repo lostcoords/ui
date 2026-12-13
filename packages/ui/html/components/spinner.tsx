@@ -7,7 +7,7 @@ import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** A spinning ring: with a label it is a status, without one decoration. */
-export function spinner(props: SpinnerProps = {}): Html {
+export function lcSpinner(props: SpinnerProps = {}): Html {
   const [{ size, label }, rest] = parse("spinner", "lc_spinner", props)
   const defaults = {
     class: lcClass("lc-spinner", size === "md" ? null : size),

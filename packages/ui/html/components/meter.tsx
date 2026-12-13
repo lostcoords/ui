@@ -10,7 +10,7 @@ import { lcLabel } from "../support.tsx"
 import { gauge, gaugeText } from "./progress.tsx"
 
 /** A native <meter>: a measurement within a known range. */
-export function meter(props: MeterProps): Html {
+export function lcMeter(props: MeterProps): Html {
   const [
     {
       label,

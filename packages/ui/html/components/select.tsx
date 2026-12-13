@@ -53,7 +53,7 @@ export function selectWrapper(
 }
 
 /** A native select, outlined like lc_input, in a span that draws its chevron. The content is the <option>s, or choices are. */
-export function select(props: SelectProps = {}, content?: Child): Html {
+export function lcSelect(props: SelectProps = {}, content?: Child): Html {
   if (Number.isInteger(props.size))
     throw new TypeError(
       `lc_select size: is its height, :sm, :md or :lg; the rows of a list are input_attributes: { size: ${props.size} }`,

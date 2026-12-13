@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
-import { attributes, badge, button, h, locale, merge, raw, t, translator } from "./index.ts"
+import { attributes, h, lcBadge, lcButton, locale, merge, raw, t, translator } from "./index.ts"
 
 describe("the runtime", () => {
   test("text is escaped, Html is not, and an attribute that is false or nil is left out", () => {
@@ -40,25 +40,25 @@ describe("attributes", () => {
 
 describe("the validator", () => {
   test("an invalid value names the helper and what is allowed", () => {
-    expect(() => badge({ tone: "huge" })).toThrow(
+    expect(() => lcBadge({ tone: "huge" })).toThrow(
       'Invalid tone: "huge" for lc_badge. Expected one of: "default", "primary"',
     )
   })
 
   test("an unknown option says what was meant", () => {
-    expect(() => badge({ variant: "primary" })).toThrow(
+    expect(() => lcBadge({ variant: "primary" })).toThrow(
       'lc_badge has no variant: option; did you mean tone: "primary"?',
     )
-    expect(() => button({ iconPosition: "end" })).toThrow(`did you mean icon_position: "end"?`)
-    expect(() => badge({ colour: "x" })).toThrow("did you mean tone:")
+    expect(() => lcButton({ iconPosition: "end" })).toThrow(`did you mean icon_position: "end"?`)
+    expect(() => lcBadge({ colour: "x" })).toThrow("did you mean tone:")
   })
 
   test("a removed option says what replaces it", () => {
-    expect(() => button({ loading: true })).toThrow("loading: was removed in 0.24.0; use busy:")
+    expect(() => lcButton({ loading: true })).toThrow("loading: was removed in 0.24.0; use busy:")
   })
 
   test("data, aria and hyphenated names are attributes", () => {
-    expect(badge({ data: { probe: "1" }, "aria-label": "x" }, "New").toString()).toContain(
+    expect(lcBadge({ data: { probe: "1" }, "aria-label": "x" }, "New").toString()).toContain(
       'data-probe="1"',
     )
   })

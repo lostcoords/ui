@@ -6,11 +6,11 @@ import type { ListFieldProps } from "../generated/types.ts"
 import { type Child, Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
-import { icon as iconComponent } from "./icon.tsx"
+import { lcIcon as iconComponent } from "./icon.tsx"
 import { type Lazy, listLi, listWithin } from "./list_group.tsx"
 
 /** A form row: a label column, then the content as the control. The row fills and shows the focus ring while a :plain input inside it has focus. */
-export function listField(props: ListFieldProps, content?: Lazy): Html {
+export function lcListField(props: ListFieldProps, content?: Lazy): Html {
   const { label, ...given } = props as ListFieldProps & { label?: Child }
   const [{ icon, id, variant, as }, rest] = parse("list_field", "lc_list_field", given)
   lcLabel(label, "label")

@@ -6,9 +6,9 @@ import type { ListRowProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 import { type Lazy, listLi, listWithin } from "./list_group.tsx"
-import { listItem } from "./list_item.tsx"
+import { lcListItem as listItem } from "./list_item.tsx"
 
 const filled = (value: unknown) =>
   value != null &&
@@ -47,7 +47,7 @@ function disclosure(title: Child, o: Attrs, attrs: Attrs, content?: Lazy): Html 
 }
 
 /** With a title, the row lays out icon:, the title and subtitle, then the content as its trailing content. Without one, the content is the whole row. */
-export function listRow(props: ListRowProps & { title?: Child } = {}, content?: Lazy): Html {
+export function lcListRow(props: ListRowProps & { title?: Child } = {}, content?: Lazy): Html {
   const { title, ...given } = props
   const [options, attrs] = parse("list_row", "lc_list_row", given)
   const {

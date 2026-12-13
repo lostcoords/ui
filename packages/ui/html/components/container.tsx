@@ -8,7 +8,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** The page's width, centred. */
-export function container(props: ContainerProps = {}, content?: Child): Html {
+export function lcContainer(props: ContainerProps = {}, content?: Child): Html {
   const [{ size, as }, rest] = parse("container", "lc_container", props)
   return h(
     as,

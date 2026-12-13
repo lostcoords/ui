@@ -27,7 +27,7 @@ const builder: DescriptionListBuilder = {
 }
 
 /** Terms and their details. */
-export function descriptionList(
+export function lcDescriptionList(
   props: DescriptionListProps = {},
   content?: Child | ((builder: DescriptionListBuilder) => Child),
 ): Html {

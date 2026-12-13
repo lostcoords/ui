@@ -7,13 +7,13 @@ import type { BreadcrumbProps } from "../generated/types.ts"
 import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { linkTo } from "../support.tsx"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 type Item = string | readonly [string, string?]
 type Items = Item | readonly Item[]
 
 /** items: [[label, url], …, label]. The last item is the current page. */
-export function breadcrumb(props: BreadcrumbProps & { items: Items }): Html {
+export function lcBreadcrumb(props: BreadcrumbProps & { items: Items }): Html {
   const { items: given, ...options } = props
   const [{ label }, rest] = parse("breadcrumb", "lc_breadcrumb", options)
   const items = (Array.isArray(given) ? given : [given]).map(

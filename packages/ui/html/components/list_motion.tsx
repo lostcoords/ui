@@ -8,7 +8,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** A list whose rows come, change and go through page refreshes, each with its own motion. */
-export function listMotion(props: ListMotionProps = {}, content?: Child): Html {
+export function lcListMotion(props: ListMotionProps = {}, content?: Child): Html {
   const [{ as, item }, rest] = parse("list_motion", "lc_list_motion", props)
   return h(
     as,

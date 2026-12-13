@@ -7,7 +7,7 @@ import { parse } from "../spec.ts"
 import { bareSwitch, choice } from "./choice.tsx"
 
 /** A checkbox drawn as a switch. bare: is the input alone, for a row that is the label. */
-export function switchControl(props: SwitchProps): Html {
+export function lcSwitch(props: SwitchProps): Html {
   const { label, ...given } = props as SwitchProps & { label?: Child }
   const [o, rest] = parse("switch", "lc_switch", given)
   const input = {
@@ -30,4 +30,3 @@ export function switchControl(props: SwitchProps): Html {
     unchecked_value: o.unchecked_value,
   })
 }
-export { switchControl as switch }

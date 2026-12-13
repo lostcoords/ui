@@ -12,7 +12,7 @@ type Glyph = { attributes: Record<string, string>; body: string }
 const catalog = icons.icons as unknown as Record<string, Record<string, Glyph>>
 
 /** A Heroicon. */
-export function icon(props: IconProps & { name: string }): Html {
+export function lcIcon(props: IconProps & { name: string }): Html {
   const { name, ...given } = props
   const [{ variant, label }, rest] = parse("icon", "lc_icon", given)
   const glyph = catalog[variant]?.[name]

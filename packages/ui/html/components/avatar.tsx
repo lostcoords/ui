@@ -28,7 +28,7 @@ const filled = (value: unknown) =>
   typeof value === "string" ? value.trim() !== "" : value != null && value !== false
 
 /** A person's mark: name gives the accessible name and the initials; a block renders anything else. */
-export function avatar(props: AvatarProps & { name?: string } = {}, content?: Child): Html {
+export function lcAvatar(props: AvatarProps & { name?: string } = {}, content?: Child): Html {
   const { name, ...given } = props
   const [{ initials, src, color, size: sized, ring, as, image_attributes: imageAttributes }, rest] =
     parse("avatar", "lc_avatar", given)

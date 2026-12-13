@@ -8,7 +8,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** A surface. It stacks its children with the same inset it pads with. */
-export function card(props: CardProps = {}, content?: Child): Html {
+export function lcCard(props: CardProps = {}, content?: Child): Html {
   const [{ padding, tone, variant, as }, rest] = parse("card", "lc_card", props)
   const classes = lcClass(
     "lc-card",

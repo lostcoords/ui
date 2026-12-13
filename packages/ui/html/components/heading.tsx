@@ -26,7 +26,7 @@ function headingSizes(sizeFrom: Record<string, unknown> | null | undefined): str
 }
 
 /** A heading. */
-export function heading(props: HeadingProps = {}, body?: Child): Html {
+export function lcHeading(props: HeadingProps = {}, body?: Child): Html {
   const [{ level, size, size_from, tone, anchor, as }, rest] = parse("heading", "lc_heading", props)
   const id = rest.id == null ? "" : String(rest.id)
   const target = anchor === true ? id : anchor ? String(anchor) : null

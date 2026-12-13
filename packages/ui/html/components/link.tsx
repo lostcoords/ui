@@ -8,7 +8,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** An inline text link. Prose inside lc_prose styles its links already. */
-export function link(props: LinkProps, content?: Child): Html {
+export function lcLink(props: LinkProps, content?: Child): Html {
   const { url, ...given } = props
   const [{ tone, size, stretch }, rest] = parse("link", "lc_link", given)
   if (!url) throw new TypeError("lc_link needs a URL")

@@ -8,7 +8,7 @@ import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** The first focusable element on a page; it stays hidden until it receives keyboard focus. */
-export function skipLink(props: SkipLinkProps = {}): Html {
+export function lcSkipLink(props: SkipLinkProps = {}): Html {
   const { target = "#main", ...given } = props
   const [{ label }, rest] = parse("skip_link", "lc_skip_link", given)
   return (

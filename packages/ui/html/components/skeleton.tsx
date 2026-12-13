@@ -8,7 +8,7 @@ import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** A placeholder, a line of text tall and full width unless shape: and height: say otherwise. */
-export function skeleton(props: SkeletonProps = {}): Html {
+export function lcSkeleton(props: SkeletonProps = {}): Html {
   const [{ shape, height }, rest] = parse("skeleton", "lc_skeleton", props)
   if (typeof height === "number" && !(height > 0))
     throw new TypeError(

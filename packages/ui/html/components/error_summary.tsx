@@ -6,12 +6,12 @@ import type { ErrorSummaryProps } from "../generated/types.ts"
 import { type Child, type Html, h, raw } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { linkTo } from "../support.tsx"
-import { alert } from "./alert.tsx"
+import { lcAlert as alert } from "./alert.tsx"
 
 type Message = string | [string, string?] | { full_message: string }
 
 /** One box that says what went wrong, for the top of a form that failed: errors are messages, or [message, control_id] pairs that link to their control. With none it renders nothing. */
-export function errorSummary(
+export function lcErrorSummary(
   props: ErrorSummaryProps & { errors?: Message | Message[] | null },
 ): Html {
   const { errors: given, ...options } = props

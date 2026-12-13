@@ -8,7 +8,7 @@ import { parse } from "../spec.ts"
 import { formButton, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
 import { glassClasses } from "./glass.tsx"
-import { icon } from "./icon.tsx"
+import { lcIcon as icon } from "./icon.tsx"
 
 /** Fixes the look of a button: the root's attributes. */
 function root({
@@ -109,7 +109,7 @@ function wait(
 }
 
 /** A button. Its text is the content; icon: puts a Heroicon beside it. */
-export function button(props: ButtonProps = {}, body?: Child): Html {
+export function lcButton(props: ButtonProps = {}, body?: Child): Html {
   const given = props
   const [options, rest] = parse("button", "lc_button", given)
   const {
@@ -129,7 +129,7 @@ export function button(props: ButtonProps = {}, body?: Child): Html {
 }
 
 /** A button that is a link. */
-export function buttonLinkTo(props: ButtonLinkToProps, body?: Child): Html {
+export function lcButtonLinkTo(props: ButtonLinkToProps, body?: Child): Html {
   const { url, ...given } = props
   const [options, rest] = parse("button", "lc_button_link_to", given)
   const attributes = merge(root(options), rest)
@@ -139,7 +139,7 @@ export function buttonLinkTo(props: ButtonLinkToProps, body?: Child): Html {
 }
 
 /** A button in a form of its own, as Rails' button_to writes it. */
-export function buttonTo(props: ButtonToProps, body?: Child): Html {
+export function lcButtonTo(props: ButtonToProps, body?: Child): Html {
   const { url, ...given } = props
   const [options, rest] = parse("button", "lc_button_to", given)
   let attributes = root(options)

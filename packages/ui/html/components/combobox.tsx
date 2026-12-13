@@ -9,8 +9,8 @@ import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
 import { glassClasses } from "./glass.tsx"
-import { icon as iconComponent } from "./icon.tsx"
-import { spinner } from "./spinner.tsx"
+import { lcIcon as iconComponent } from "./icon.tsx"
+import { lcSpinner as spinner } from "./spinner.tsx"
 
 type Choice = [label: string, value: string, extra: Attrs]
 type Pair = [label: string, value: string]
@@ -90,7 +90,7 @@ function chip(name: unknown, label: string, value: string, disabled = false): Ht
 }
 
 /** One option: its label, an optional line of detail and leading content, and a check while it is chosen. */
-export function comboboxOption(
+export function lcComboboxOption(
   props: ComboboxOptionProps & { label: Child; value?: unknown },
   content?: Child,
 ): Html {
@@ -237,7 +237,7 @@ function panel(
   const values = chosen.map(([, value]) => value)
   const rows = options ? (
     options.map(([label, value, extra]) =>
-      comboboxOption({ label, value, ...extra, selected: values.includes(value) } as never),
+      lcComboboxOption({ label, value, ...extra, selected: values.includes(value) } as never),
     )
   ) : (
     <div id={`${id}-results`} data-slot="combobox-results" />
@@ -267,7 +267,7 @@ function panel(
 }
 
 /** A text field that suggests options as the person types: the ARIA combobox with a listbox popup. */
-export function combobox(props: ComboboxProps): Html {
+export function lcCombobox(props: ComboboxProps): Html {
   const [options, given] = parse("combobox", "lc_combobox", props)
   const {
     id,

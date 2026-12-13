@@ -8,7 +8,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** Groups that flow into balanced columns, without breaking a group across two. */
-export function columns(props: ColumnsProps = {}, content?: Child): Html {
+export function lcColumns(props: ColumnsProps = {}, content?: Child): Html {
   const [{ count, as }, rest] = parse("columns", "lc_columns", props)
   return h(
     as,

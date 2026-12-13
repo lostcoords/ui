@@ -8,8 +8,8 @@ import { type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
-import { icon } from "./icon.tsx"
-import { iconButtonLinkTo } from "./icon_button.tsx"
+import { lcIcon as icon } from "./icon.tsx"
+import { lcIconButtonLinkTo as iconButtonLinkTo } from "./icon_button.tsx"
 
 type Page = readonly [string, string]
 const LINKS = {
@@ -33,7 +33,7 @@ function link(direction: "previous" | "next", [title, url]: Page, variant: strin
 }
 
 /** Links to the previous and next pages of a sequence. The links carry rel="prev" and rel="next". */
-export function pager(props: PagerProps = {}): Html {
+export function lcPager(props: PagerProps = {}): Html {
   const [{ previous, next, label, variant }, rest] = parse("pager", "lc_pager", props)
   lcLabel(label, "label")
   if (previous == null && next == null)

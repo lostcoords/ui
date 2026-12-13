@@ -6,12 +6,12 @@ import type { ListChoiceProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
-import { icon as iconComponent } from "./icon.tsx"
+import { lcIcon as iconComponent } from "./icon.tsx"
 import { type Lazy, listLi, listWithin } from "./list_group.tsx"
 import { listItemContent } from "./list_item.tsx"
 
 /** A row that is one choice: a label around a hidden radio or checkbox. The row shows title, subtitle: and icon:, or the content, then a check while it is chosen. */
-export function listChoice(props: ListChoiceProps, content?: Lazy): Html {
+export function lcListChoice(props: ListChoiceProps, content?: Lazy): Html {
   const { title, ...given } = props as ListChoiceProps & { title?: Child }
   const [
     { name, value, checked, disabled, type, subtitle, icon, input_attributes: inputAttributes },

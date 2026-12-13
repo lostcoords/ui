@@ -1,4 +1,5 @@
-// @lostcoords/ui/html: the kit's markup in TypeScript. One function per component, `button(props, content)`,
+// @lostcoords/ui/html: the kit's markup in TypeScript. One function per component, named for its Ruby helper in camelCase
+// (`lc_button` is `lcButton(props, content)`),
 // writes the same HTML the Ruby helper does (spec/cases holds both to it).
 export { type Attrs, attributes, classNames, flat, lcClass, merge } from "./attributes.ts"
 export * from "./components/alert.tsx"

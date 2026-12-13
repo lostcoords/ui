@@ -8,7 +8,7 @@ import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
 /** A row or tile that opens something: a link with an href, else a button. */
-export function rowLink(props: RowLinkProps = {}, content?: Child): Html {
+export function lcRowLink(props: RowLinkProps = {}, content?: Child): Html {
   const { href, ...given } = props
   const [{ current, pressed, bleed, as: tag }, rest] = parse("row_link", "lc_row_link", given)
   const as = tag ?? (href ? "a" : "button")
