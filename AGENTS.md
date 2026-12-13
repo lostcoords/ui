@@ -25,7 +25,9 @@ One command per job. Run the narrowest check that proves a change:
 - `bin/build gem|npm` builds what a release publishes (`--output` picks where); `bin/browser-test`
   runs the browser specs; `bin/contract-check`, `bin/size-budget`, `bin/host-check`, `bin/visual-diff`.
 - `bin/ci` runs every check on a clean working copy at `main`, and on success it **pushes `main`**
-  and signs the commit off on GitHub. Run it only when a push is intended.
+  and signs the commit off on GitHub. Run it only when a push is intended. A step that passed on the same
+  tree is skipped, so after a failure it reruns only what failed (`FRESH=1` runs every step). Fix a failure with
+  the narrowest check first, not a whole `bin/ci`.
 - `bin/size-budget` holds the built CSS and each module's JavaScript to `test/size_budget.yml`.
   Make the change lighter, or raise the line it names and say why in the commit.
 - `bin/browser-test --project=htmx` builds the htmx site (the cases' pages, htmx and the entry bundled

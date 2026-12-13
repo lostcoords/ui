@@ -74,6 +74,34 @@ const named = args.flatMap((argument, at) =>
 const projects = named.length ? [] : ["--project=chromium", "--project=webkit", "--project=firefox", "--project=htmx"]
 const only = named.length > 0 && named.every((name) => name === "htmx")
 
+// The ports the docs, htmx and Turbo sites take (playwright.config.js: PORT and the two after it). A server an
+// interrupted run of this checkout left on one would make Playwright refuse to start after the build: it is
+// stopped first. One another checkout runs is left alone, and the run stops at once, naming it.
+const freePorts = () => {
+  const port = Number(process.env.PORT || 4318)
+  const ports = [process.env.BASE_URL ? null : port, port + 1, port + 2].filter(Boolean)
+  const holders = (p) =>
+    spawnSync("lsof", ["-nP", `-iTCP:${p}`, "-sTCP:LISTEN", "-t"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean)
+  const directory = (pid) =>
+    spawnSync("lsof", ["-a", "-p", pid, "-d", "cwd", "-Fn"], { encoding: "utf8" })
+      .stdout.split("\n")
+      .find((line) => line.startsWith("n"))
+      ?.slice(1)
+  for (const p of ports) {
+    for (const pid of holders(p)) {
+      const cwd = directory(pid)
+      if (cwd !== root.replace(/\/$/, "")) {
+        console.error(`Port ${p} is held by pid ${pid} (${cwd ?? "another user's process"}): give this run its own PORT.`)
+        process.exit(1)
+      }
+      console.log(`Stopping the server an earlier run left on port ${p} (pid ${pid}).`)
+      process.kill(Number(pid))
+    }
+    for (let wait = 0; wait < 50 && holders(p).length; wait++) spawnSync("sleep", ["0.1"])
+  }
+}
+freePorts()
+
 if (!process.env.SKIP_BUILD && !process.env.BASE_URL) {
   const hash = only ? "" : inputsHash()
   const current = !only && !process.env.FORCE_BUILD && existsSync(EXPORT_HASH) && readFileSync(EXPORT_HASH, "utf8") === hash

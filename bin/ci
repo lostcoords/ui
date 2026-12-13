@@ -12,10 +12,16 @@
 # only if it passes then, so a signoff still means every check passed on this commit. Each such
 # test is flaky, and the run ends by naming it; test/dummy/tmp/flaky/tests.tsv keeps them all, with
 # the first run's traces, to fix.
+#
+# A step that passed on this tree (the commit's files, whatever its description) passes again
+# without running, so after a failure bin/ci reruns only the steps that failed (or never ran), and a
+# signoff still means every check passed on these files. FRESH=1 runs every step.
 require "bundler/setup"
 require "active_support"
 require "active_support/continuous_integration"
 require "open3"
+require "digest"
+require "fileutils"
 require_relative "../lib/lostcoords/ui/version"
 
 Dir.chdir(File.expand_path("..", __dir__))
@@ -43,20 +49,40 @@ rescue => error
   false
 end
 
+PASSED = "tmp/ci/passed"
 FLAKY = "test/dummy/tmp/flaky/tests.tsv"
 flaky_before = File.exist?(FLAKY) ? File.readlines(FLAKY).size : 0
 
 ActiveSupport::ContinuousIntegration.run do
   report("Release: Clean working copy at main") { results << WORKING_COPY_AT_MAIN.call }
 
-  step "Style: Lint", "bin/lint"
-  step "Tests: Ruby, bun and node, the renderers fuzzed with a random seed, coverage held to its floor", "COVERAGE=1 COVERAGE_FLOOR=1 FUZZ_SEED=random FUZZ_RUNS=200 bin/test"
+  # The tree is Git's hash of the files, so a pass is remembered only when the files on disk are that tree: on a
+  # clean working copy at main. A run with changes, or with no Git tree to name, remembers nothing and reuses nothing.
+  tree = (Open3.capture2("git", "rev-parse", "HEAD^{tree}").first.strip rescue "")
+  tree = nil unless results.last && tree.match?(/\A\h{40,}\z/)
+  check = lambda do |title, command|
+    next step(title, command) unless tree
+
+    passed = File.join(PASSED, tree, Digest::SHA256.hexdigest(command))
+    next report("#{title}: passed on this tree before") { results << true } if File.exist?(passed) && !ENV["FRESH"]
+
+    step title, command
+    if results.last
+      FileUtils.mkdir_p(File.dirname(passed))
+      FileUtils.touch(passed)
+    end
+  end
+
+  check.("Style: Lint", "bin/lint")
+  check.("Tests: Ruby, bun and node, the renderers fuzzed with a random seed, coverage held to its floor", "COVERAGE=1 COVERAGE_FLOOR=1 FUZZ_SEED=random FUZZ_RUNS=200 bin/test")
   release = `jj tag list v#{Lostcoords::Ui::VERSION}`.strip.empty?
-  step "Contract: nothing published gone without a breaking version", "bin/contract-check#{" --release" if release}"
-  step "Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget"
+  check.("Contract: nothing published gone without a breaking version", "bin/contract-check#{" --release" if release}")
+  check.("Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget")
   step "Assets: Build styles", "bin/rails tailwindcss:build"
-  step "Tests: Browser", "FORCE_BUILD=1 RERUN_FAILED=1 bin/browser-test"
-  step "Tests: Docs site", "RERUN_FAILED=1 SKIP_BUILD=1 bin/browser-test --project=docs"
+  # The browser step builds the docs export for this tree; the docs step reuses it while its inputs are unchanged,
+  # and builds it when that step was skipped and the export on disk is another tree's.
+  check.("Tests: Browser", "FORCE_BUILD=1 RERUN_FAILED=1 bin/browser-test")
+  check.("Tests: Docs site", "RERUN_FAILED=1 bin/browser-test --project=docs")
 
   if success?
     report("Release: Tree still matches main") { results << WORKING_COPY_AT_MAIN.call }
