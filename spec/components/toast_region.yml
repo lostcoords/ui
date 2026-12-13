@@ -37,6 +37,8 @@ attributes:
 - data-lc-toast-reading
 controllers:
 - lc-toast-region
+ids:
+- lc-toasts
 elements:
 - tags:
   - div

@@ -106,7 +106,7 @@ export {
   closesDialog,
   opensDialog,
   TOAST_EVENT,
-  TOAST_REGION,
+  TOAST_REGION_ID,
   type ToastEvent,
   type ToastTone,
   toastEvent,

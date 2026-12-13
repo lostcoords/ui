@@ -14,8 +14,6 @@ class KitChecksTest < ActiveSupport::TestCase
     "contract:--lc-code-block-padding" => "the docs' own code block's truncation height",
     "contract:--lc-code-block-lines" => "the docs' own code block's truncation height",
     "contract:lc-own-thing" => "the testing guide's example of an app's own name that shares the kit's prefix",
-    "contract:lc-check" => "the guides name the lc-check binary",
-    "contract:lc-toasts" => "the htmx guide names the id of the toast region",
     "motion:literal_duration:.palette-split-band[data-hovered]:not([data-fate=chosen]) .palette-split-choice:before" => "the palette split is the docs' own showpiece and runs on its own timings",
     "motion:literal_duration:.palette-split-choice:before" => "the palette split is the docs' own showpiece and runs on its own timings",
     "motion:literal_duration:.palette-split-copy" => "the palette split is the docs' own showpiece and runs on its own timings",

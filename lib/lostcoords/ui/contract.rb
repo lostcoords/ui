@@ -53,7 +53,11 @@ module Lostcoords::Ui
     # The names of each kind, what each event carries (detail keys, bubbles, cancelable, internal), the JavaScript an app may import, the request methods its controllers
     # have, the options that still work but warn, each with the release that removes it, and the
     # browsers the kit supports (BROWSERS).
-    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, requests: REQUESTS, event_details: Component.event_details, deprecations: Component.deprecations, browsers: BROWSERS)
+    def to_h = Component::KINDS.to_h { |kind| [ kind, Component.surface(kind) ] }.merge(javascript: JAVASCRIPT, commands: COMMANDS, requests: REQUESTS, event_details: Component.event_details, deprecations: Component.deprecations, browsers: BROWSERS)
+
+    # The commands the npm package installs, which the docs and an app's scripts name. A test holds
+    # them to packages/ui/package.json's bin.
+    COMMANDS = %w[lc-check].freeze
 
     def javascript = JAVASCRIPT
     def requests = REQUESTS
@@ -84,7 +88,7 @@ module Lostcoords::Ui
     # assert_lc_views read it.
     def unpublished(root:, allow: [])
       root = root.to_s
-      known = to_h.values_at(:classes, :utilities, :variants, :controllers, :variables, :attributes, :events, :ids).flatten.to_set + allow
+      known = to_h.values_at(:classes, :utilities, :variants, :controllers, :variables, :attributes, :events, :ids, :commands).flatten.to_set + allow
       Dir[File.join(root, APP_SOURCES)].reject { |path| path.include?("/assets/builds/") }.sort.flat_map do |path|
         # In a stylesheet a colon starts a pseudo-class; elsewhere it may name an event.
         event = path.end_with?(".css") ? "" : "(?::[a-z]+(?:-[a-z]+)*)?"

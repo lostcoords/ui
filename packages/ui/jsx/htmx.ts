@@ -5,7 +5,7 @@ import { type Html, raw } from "./jsx.ts"
 
 export const TOAST_EVENT = "lc:toast"
 /** The id of the toast region the layout renders once (LcToastRegion). */
-export const TOAST_REGION = "lc-toasts"
+export const TOAST_REGION_ID = "lc-toasts"
 /** The tones LcToast takes, from the kit's spec (spec/components/toast.yml). */
 const TONES = specs.toast?.takers.LcToast?.options.find((option) => option.name === "tone")
   ?.values as readonly ToastTone[]
@@ -62,5 +62,5 @@ export function closesDialog() {
  * @returns {Html}
  */
 export function toastOob(toast: Html): Html {
-  return raw(`<div hx-swap-oob="beforeend:#${TOAST_REGION}">${toast.value}</div>`)
+  return raw(`<div hx-swap-oob="beforeend:#${TOAST_REGION_ID}">${toast.value}</div>`)
 }

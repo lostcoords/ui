@@ -19,6 +19,11 @@ module Lostcoords::Ui
       end
     end
 
+    test "the commands are the npm package's" do
+      bin = JSON.parse(File.read(Engine.root.join("packages/ui/package.json"))).fetch("bin").keys.sort
+      assert_equal bin, Contract::COMMANDS
+    end
+
     # Each event's detail keys, bubbling and cancelling are in test/unit/events.test.js, held to the source.
     test "every event is published with what it carries, and only the lazy connect events are internal" do
       details = Contract.to_h.fetch(:event_details)
@@ -118,7 +123,7 @@ module Lostcoords::Ui
       end
 
       # The fixed ids of the dialogs the kit renders once, which its Ruby and JavaScript name as ID.
-      def ids = (ruby + javascript).scan(/\b[A-Z_]*ID = "(lc-[a-z][\w-]*)"/).flatten.uniq.sort
+      def ids = (ruby + javascript + typescript).scan(/\b[A-Z_]*ID = "(lc-[a-z][\w-]*)"/).flatten.uniq.sort
 
       def controllers = controller_files.map { |path| File.basename(path, "_controller.js").tr("_", "-") }.sort
 
@@ -151,10 +156,11 @@ module Lostcoords::Ui
         def read(pattern) = Dir[Engine.root.join(pattern)].sort.map { |path| File.read(path) }.join("\n")
         def css = @css ||= read("{app/assets/tailwind,packages/ui/css}/**/*.css").gsub(%r{/\*.*?\*/}m, "")
         def javascript = @javascript ||= read("packages/ui/js/**/*.js")
+        def typescript = @typescript ||= Dir[Engine.root.join("packages/ui/jsx/**/*.{ts,tsx}")].reject { it.include?(".test.") }.sort.map { File.read(it) }.join("\n")
         def ruby = @ruby ||= code(read("{app/helpers,app/views,lib}/**/*.{rb,erb}"))
     end
 
     # The docs' own names that share the kit's prefix, and the testing guide's example of an app's own.
-    DOCS_OWN = %w[lc-code-block lc-code-block-copy --lc-code-block-padding --lc-code-block-lines lc-own-thing].freeze
+    DOCS_OWN = %w[lc-code-block --lc-code-block-padding --lc-code-block-lines lc-own-thing].freeze
   end
 end

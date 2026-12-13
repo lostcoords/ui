@@ -1266,7 +1266,8 @@ export const kit = {
     ],
     "ids": [
       "lc-confirm",
-      "lc-hotkeys"
+      "lc-hotkeys",
+      "lc-toasts"
     ],
     "actions": [
       "lc-avatar-upload#choose",

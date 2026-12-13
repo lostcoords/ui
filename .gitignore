@@ -10,3 +10,4 @@
 /playwright-report/
 /packages/ui/dist/
 /tmp/
+.docs-examples/
