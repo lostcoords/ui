@@ -53,6 +53,9 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 - The gates are in `test/conformance_test.rb`: every option and value (parts' too), class, slot, attribute, controller,
   role and ARIA state is in some case or a browser spec, or `untested:` says why; every declared event is asserted by a
   browser spec or listed in `spec/untested.yml`.
+- A case may also give `locale:` and `now:`, and `{ html: "…" }` or `{ time: "…" }` for markup or a moment in a prop. A
+  refusal is a row of `spec/errors.yml` (`content:` when a part raises it), run by both renderers: a new helper test
+  that renders HTML or raises ArgumentError is a case or a row, not a Ruby test.
 - Only what needs Rails stays in Ruby tests (the form builder, request, importmap, docs); browser specs hold what needs
   a browser; `test/unit` holds the plain JavaScript.
 

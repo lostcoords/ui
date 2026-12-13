@@ -17,3 +17,37 @@ cases:
   args: [Copy the link]
   props: { describes: true, id: tip-copy }
   content: '<button type="button" class="lc-button" aria-describedby="tip-copy">Copy</button>'
+- name: a-tooltip-that-repeats-its-trigger-s-name-stays-out-of-t
+  helper: lc_tooltip
+  args:
+  - Copy link
+  content: "<button>Copy link</button>"
+- name: describes-true-points-the-trigger-at-the-tooltip-1
+  helper: lc_tooltip
+  args:
+  - Anyone with the link can view
+  props:
+    describes: true
+    side: bottom
+  content: <button aria-describedby="lc-tooltip-wshIIFAf">Share</button>
+- name: describes-true-points-the-trigger-at-the-tooltip-2
+  helper: lc_tooltip
+  args:
+  - Hint
+  props:
+    describes: true
+    id: share-tip
+  content: <button aria-describedby="share-tip">Share</button>
+- name: the-block-s-attributes-are-the-trigger-s-aria-describedb-1
+  helper: lc_tooltip
+  args:
+  - Hint
+  content: ''
+- name: the-block-s-attributes-are-the-trigger-s-aria-describedb-2
+  helper: lc_tooltip
+  args:
+  - Hint
+  props:
+    describes: true
+    id: tip
+  content: ''

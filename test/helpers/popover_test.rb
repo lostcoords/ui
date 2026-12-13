@@ -2,39 +2,6 @@ require "test_helper"
 
 module Lostcoords::Ui
   class PopoverTest < HelperTest
-    test "an optional blank popover title falls back to its trigger label" do
-      [ nil, "", "   " ].each do |title|
-        popover = fragment(view.lc_popover(id: "preferences", label: "Preferences", title: title) { "Content" })
-        assert_equal "preferences-trigger", popover.at_css("#preferences")["aria-labelledby"]
-        assert_equal "Preferences", popover.at_css("#preferences-trigger").text
-        assert_nil popover.at_css("h2")
-      end
-    end
-
-    test "hover: marks the host as a hint, and a popover without it is not one" do
-      hint = fragment(view.lc_popover(id: "tip", label: "Streak", hover: true) { "Days in a row" })
-      plain = fragment(view.lc_popover(id: "tip2", label: "Streak") { "Days in a row" })
-
-      assert_equal "", hint.at_css(".lc-panel-host")["data-lc-popover-hover"]
-      assert_equal "", hint.at_css(".lc-panel-host")["data-lc-popover"]
-      assert_nil plain.at_css(".lc-panel-host")["data-lc-popover-hover"]
-    end
-
-    test "popovers are labelled dialogs wired to their trigger" do
-      popup = view.lc_popover(id: "settings", label: "Settings", title: "Preferences", trigger_variant: :ghost) { view.lc_input(name: "theme") }
-      html = fragment(popup)
-      assert_equal "dialog", html.at_css("#settings")["role"]
-      assert_equal "-1", html.at_css("#settings")["tabindex"]
-      assert_equal "settings-title", html.at_css("#settings")["aria-labelledby"]
-      assert_includes html.at_css("#settings-trigger")["class"].split, "lc-button--ghost"
-      assert_nil html.at_css("#settings")["trigger_variant"]
-    end
-
-    test "popovers reject an unknown alignment" do
-      assert_raises(ArgumentError) { view.lc_popover(id: "panel", label: "Open", align: :left) { "" } }
-      assert_raises(ArgumentError) { view.lc_popover(id: "panel") { "" } }
-    end
-
     test "popovers take the shared trigger and placement options" do
       build = ->(**options) { fragment(view.lc_popover(id: "panel", label: "Open", **options) { "" }) }
       button = build.(trigger_variant: :ghost, trigger_size: :sm).at_css("#panel-trigger")

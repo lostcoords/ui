@@ -36,3 +36,23 @@ cases:
   content: Sample
   props:
     gap: region
+- name: glass-a-card-and-the-layout-containers-with-no-block-are-3
+  helper: lc_stack
+  props:
+    id: empty
+- name: stacks-and-inline-groups-take-a-gap-and-render-as-the-el-1
+  helper: lc_stack
+  props:
+    gap: section
+    as: ul
+    id: list
+    class: max-w-md
+  content: "<li>One</li>"
+- name: stacks-and-inline-groups-take-a-gap-and-render-as-the-el-2
+  helper: lc_stack
+  props:
+    gap: group
+  content: ''
+- name: stacks-and-inline-groups-take-a-gap-and-render-as-the-el-4
+  helper: lc_stack
+  content: ''

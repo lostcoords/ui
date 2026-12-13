@@ -56,31 +56,12 @@ module Lostcoords::Ui
       assert_equal [ "page", nil, nil ], links.map { |link| link["aria-current"] }
     end
 
-    test "groups title a list of links in a column" do
-      group = render('<%= lc_nav_list(label: "Docs") do |nav| %><%= nav.group "Account", class: "mt-2" do %><%= nav.link "Profile", "/profile", current: false %><% end %><% end %>').at_css("li[data-slot=nav-list-group]")
-
-      assert_equal "mt-2", group["class"]
-      assert_equal %w[Account true], group.at_css("> span[data-slot=nav-list-group-title]").then { |title| [ title.text, title["aria-hidden"] ] }
-      assert_equal "Account", group.at_css("> ul[role=list]")["aria-label"]
-      assert_equal "/profile", group.at_css("ul a")["href"]
-    end
-
     test "a horizontal list can be underlined tabs, and a dock below a breakpoint" do
       classes = ->(**options) { fragment(view.lc_nav_list(label: "Views", **options) { |nav| nav.link("All", "/all", current: :page) }).at_css("nav")["class"].split }
 
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--underline], classes.(orientation: :horizontal, indicator: :underline)
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock-until-sm], classes.(orientation: :horizontal, dock_until: :sm)
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], classes.(orientation: :horizontal, dock_until: false)
-    end
-
-    test "a docked nav list brings the dock's glass, and transition_name: names it for a view transition" do
-      docked = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal, dock_until: :sm, transition_name: "group-tabs") { |nav| nav.link("All", "/all") }).at_css("nav")
-      plain = fragment(view.lc_nav_list(label: "Group", orientation: :horizontal) { |nav| nav.link("All", "/all") }).at_css("nav")
-
-      assert_equal "lc-glass lc-glass--panel", docked.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
-      assert_equal "--_lc-transition-name: group-tabs; --_lc-nav-indicator-transition-name: group-tabs-indicator", docked["style"]
-      assert_nil plain.at_css("[data-slot=nav-list-glass]")
-      assert_nil plain["style"]
     end
 
     test "nav lists reject unknown options, links without a URL and the 0.23 names" do

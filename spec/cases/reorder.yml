@@ -58,3 +58,198 @@ cases:
   props: { id: members, label: Members, name: "member_ids[]", variant: grouped, drag: handle, orientation: vertical }
   content:
   - { part: item, args: [Ada], props: { value: 1 } }
+- name: variant-plain-has-no-list-group-and-no-list-row-around-t
+  helper: lc_reorder
+  props:
+    id: members
+    label: Members
+    name: member_ids[]
+    variant: plain
+  content:
+  - part: item
+    args:
+    - Aiko
+    props:
+      value: 1
+      subtitle: Owner
+  - part: item
+    args:
+    - Ben
+    props:
+      value: 2
+    content:
+    - helper: lc_badge
+      args:
+      - New
+  - part: item
+    args:
+    - Chiara
+    props:
+      value: 3
+      data:
+        role: editor
+- name: each-handle-is-named-by-its-row-and-described-by-the-ins
+  helper: lc_reorder
+  props:
+    id: members
+    label: Members
+    name: member_ids[]
+  content:
+  - part: item
+    args:
+    - Aiko
+    props:
+      value: 1
+      subtitle: Owner
+  - part: item
+    args:
+    - Ben
+    props:
+      value: 2
+    content:
+    - helper: lc_badge
+      args:
+      - New
+  - part: item
+    args:
+    - Chiara
+    props:
+      value: 3
+      data:
+        role: editor
+- name: url-sends-the-order-from-the-list-s-own-form-which-every-1
+  helper: lc_reorder
+  props:
+    id: members
+    label: Members
+    name: member_ids[]
+    url: "/groups/7/member_order"
+  content:
+  - part: item
+    args:
+    - Aiko
+    props:
+      value: 1
+      subtitle: Owner
+  - part: item
+    args:
+    - Ben
+    props:
+      value: 2
+    content:
+    - helper: lc_badge
+      args:
+      - New
+  - part: item
+    args:
+    - Chiara
+    props:
+      value: 3
+      data:
+        role: editor
+- name: url-sends-the-order-from-the-list-s-own-form-which-every-2
+  helper: lc_reorder
+  props:
+    id: members
+    label: Members
+    name: member_ids[]
+    url: "/x"
+    method: put
+  content:
+  - part: item
+    args:
+    - Aiko
+    props:
+      value: 1
+      subtitle: Owner
+  - part: item
+    args:
+    - Ben
+    props:
+      value: 2
+    content:
+    - helper: lc_badge
+      args:
+      - New
+  - part: item
+    args:
+    - Chiara
+    props:
+      value: 3
+      data:
+        role: editor
+- name: form-attributes-land-on-the-url-form
+  helper: lc_reorder
+  props:
+    id: members
+    label: Members
+    name: member_ids[]
+    url: "/x"
+    form_attributes:
+      data:
+        turbo_frame: _top
+      class: mine
+  content:
+  - part: item
+    args:
+    - Aiko
+    props:
+      value: 1
+      subtitle: Owner
+  - part: item
+    args:
+    - Ben
+    props:
+      value: 2
+    content:
+    - helper: lc_badge
+      args:
+      - New
+  - part: item
+    args:
+    - Chiara
+    props:
+      value: 3
+      data:
+        role: editor
+- name: orientation-horizontal-lays-chips-along-a-line-each-its-1
+  helper: lc_reorder
+  props:
+    id: members
+    label: Members
+    name: member_ids[]
+    orientation: horizontal
+  content:
+  - part: item
+    args:
+    - Aiko
+    props:
+      value: 1
+      subtitle: Owner
+  - part: item
+    args:
+    - Ben
+    props:
+      value: 2
+    content:
+    - helper: lc_badge
+      args:
+      - New
+  - part: item
+    args:
+    - Chiara
+    props:
+      value: 3
+      data:
+        role: editor
+- name: without-name-the-rows-carry-no-field-and-every-item-need-1
+  helper: lc_reorder
+  props:
+    id: x
+    label: X
+  content:
+  - part: item
+    args:
+    - A
+    props:
+      value: 1

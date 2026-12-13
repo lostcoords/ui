@@ -26,3 +26,45 @@ cases:
   - "/path"
   props:
     tone: primary
+- name: a-block-is-the-link-s-content
+  helper: lc_link
+  args:
+  - "/guide"
+  props:
+    tone: primary
+  content: "<b>Guide</b>"
+- name: a-link-takes-a-tone-and-needs-a-url-1
+  helper: lc_link
+  args:
+  - Guide
+  - "/guide"
+  props:
+    tone: muted
+    target: _blank
+- name: a-link-takes-a-tone-and-needs-a-url-2
+  helper: lc_link
+  args:
+  - Guide
+  - "/guide"
+- name: size-small-sets-a-citation-under-body-text-1
+  helper: lc_link
+  args:
+  - Terms
+  - "/terms"
+  props:
+    size: small
+    tone: muted
+- name: size-small-sets-a-citation-under-body-text-2
+  helper: lc_link
+  args:
+  - Terms
+  - "/terms"
+  props:
+    size: default
+- name: stretch-makes-the-link-cover-the-surface-it-sits-in
+  helper: lc_link
+  args:
+  - Design system
+  - "/projects/1"
+  props:
+    stretch: true

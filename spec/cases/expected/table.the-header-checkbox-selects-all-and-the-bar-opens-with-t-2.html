@@ -1,0 +1,65 @@
+<div data-controller="lc-table" data-lc-table-one="%{count} selected" data-lc-table-other="%{count} selected" data-slot="table-selection">
+  <div aria-label="Expenses" class="lc-table-scroll" data-slot="table-scroll" role="region" tabindex="0">
+    <table class="lc-table" data-slot="table">
+      <thead>
+        <tr>
+          <th data-slot="table-select" scope="col">
+            <label class="lc-choice lc-choice--bare" data-slot="checkbox">
+              <span data-slot="choice-control">
+                <input aria-label="Select all rows" class="lc-checkbox" data-slot="checkbox-input" type="checkbox" value="1">
+              </span>
+            </label>
+          </th>
+          <th scope="col">
+            Title
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-slot="table-select">
+            <label class="lc-choice lc-choice--bare" data-slot="checkbox">
+              <span data-slot="choice-control">
+                <input aria-label="Select Lunch" class="lc-checkbox" data-slot="checkbox-input" form="expenses-actions" name="ids[]" type="checkbox" value="7">
+              </span>
+            </label>
+          </td>
+          <td>
+            Lunch
+          </td>
+        </tr>
+        <tr>
+          <td data-slot="table-select">
+            <label class="lc-choice lc-choice--bare" data-slot="checkbox">
+              <span data-slot="choice-control">
+                <input aria-label="Select Train" class="lc-checkbox" data-slot="checkbox-input" form="expenses-actions" name="ids[]" type="checkbox" value="8">
+              </span>
+            </label>
+          </td>
+          <td>
+            Train
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div aria-labelledby="expenses-count" class="lc-table-bar lc-glass lc-glass--bar" data-slot="table-bar" hidden="hidden" role="group">
+    <span data-slot="table-count" id="expenses-count">
+      0 selected
+    </span>
+    <form accept-charset="UTF-8" action="/expenses/bulk" data-slot="table-actions" id="expenses-actions" method="post">
+      <input name="_method" type="hidden" value="patch">
+      <button class="lc-button lc-button--primary lc-button--md" data-slot="button" type="submit">
+        Mark paid
+      </button>
+    </form>
+    <button aria-label="Clear Selection" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="table-clear" type="button">
+      <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+    </button>
+  </div>
+  <span class="lc-sr-only" data-slot="table-status" role="status">
+  </span>
+</div>

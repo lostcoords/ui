@@ -1,0 +1,58 @@
+<div class="lc-combobox" data-controller="lc-combobox" data-lc-combobox-empty="No matches" data-lc-combobox-error-text="Couldn't load options. Try again." data-lc-combobox-free-text="false" data-lc-combobox-multiple="true" data-lc-combobox-one="%{count} option" data-lc-combobox-other="%{count} options" data-lc-combobox-param="q" data-lc-combobox-src="/people" data-lc-value="[&quot;1&quot;,&quot;2&quot;]" data-slot="combobox">
+  <span class="lc-input-group lc-combobox-field" data-slot="combobox-field">
+    <ul data-slot="combobox-chips">
+      <li class="lc-combobox-chip" data-slot="combobox-chip" data-value="1">
+        <span data-slot="combobox-chip-label">
+          Alex
+        </span>
+        <button aria-label="Remove Alex" data-slot="combobox-chip-remove" type="button">
+          <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="currentColor" viewbox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z">
+            </path>
+          </svg>
+        </button>
+        <input data-lc-label="Alex" name="members[]" type="hidden" value="1">
+      </li>
+      <li class="lc-combobox-chip" data-slot="combobox-chip" data-value="2">
+        <span data-slot="combobox-chip-label">
+          Sam
+        </span>
+        <button aria-label="Remove Sam" data-slot="combobox-chip-remove" type="button">
+          <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="currentColor" viewbox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z">
+            </path>
+          </svg>
+        </button>
+        <input data-lc-label="Sam" name="members[]" type="hidden" value="2">
+      </li>
+    </ul>
+    <input aria-autocomplete="list" aria-controls="split-listbox" aria-expanded="false" aria-label="Split" autocapitalize="off" autocomplete="off" data-slot="input" id="split" name="members[]" role="combobox" spellcheck="false" type="text">
+    <span aria-hidden="true" class="lc-spinner lc-spinner--sm" data-slot="combobox-spinner">
+    </span>
+  </span>
+  <input data-slot="combobox-value" name="members[]" type="hidden" value="">
+  <template data-slot="combobox-chip-template">
+    <li class="lc-combobox-chip" data-slot="combobox-chip" data-value="">
+      <span data-slot="combobox-chip-label">
+        %{label}
+      </span>
+      <button aria-label="Remove %{label}" data-slot="combobox-chip-remove" type="button">
+        <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="currentColor" viewbox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z">
+          </path>
+        </svg>
+      </button>
+      <input data-lc-label="%{label}" name="members[]" type="hidden" value="">
+    </li>
+  </template>
+  <div class="lc-panel lc-combobox-panel lc-glass lc-glass--menu" data-align="start" data-side="bottom" data-slot="combobox-panel" id="split-panel" popover="manual">
+    <div aria-label="Split" aria-multiselectable="true" data-slot="combobox-listbox" id="split-listbox" role="listbox">
+      <div data-slot="combobox-results" id="split-results">
+      </div>
+    </div>
+    <p data-slot="combobox-empty" hidden="hidden">
+    </p>
+  </div>
+  <p aria-atomic="true" class="lc-sr-only" data-slot="combobox-status" role="status">
+  </p>
+</div>

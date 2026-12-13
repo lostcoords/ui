@@ -27,19 +27,5 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_app_header }
       assert_match(/lc_app_header has no bar: option; did you mean bar_attributes:\?/, assert_raises(ArgumentError) { view.lc_app_header(bar: { class: "x" }) { "" } }.message)
     end
-
-    test "variant: picks the scrolled bar's glass" do
-      assert_equal "lc-glass", render('<%= lc_app_header { "x" } %>').at_css("[data-slot=app-header-glass]")["class"]
-      assert_equal "lc-glass lc-glass--bar", render('<%= lc_app_header(variant: :bar) { "x" } %>').at_css("[data-slot=app-header-glass]")["class"]
-      assert_raises(ArgumentError) { view.lc_app_header(variant: :frosted) { "x" } }
-      assert_equal "glass: was removed in 0.24.0; use variant:", assert_raises(ArgumentError) { view.lc_app_header(glass: :bar) { "x" } }.message
-    end
-
-    test "transition_name: names the header only while a view transition runs" do
-      header = render('<%= lc_app_header(transition_name: "site-nav") { "x" } %>').at_css("header")
-
-      assert_equal "--_lc-transition-name: site-nav", header["style"]
-      assert_raises(ArgumentError) { view.lc_app_header(transition_name: "") { "x" } }
-    end
   end
 end

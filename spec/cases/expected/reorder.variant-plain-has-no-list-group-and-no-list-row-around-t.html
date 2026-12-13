@@ -1,0 +1,65 @@
+<div class="lc-reorder lc-reorder--plain" data-controller="lc-reorder" data-lc-reorder-cancelled="Move canceled. %{item} is back at position %{position} of %{count}." data-lc-reorder-dropped="%{item} dropped at position %{position} of %{count}." data-lc-reorder-moved="%{item} moved to position %{position} of %{count}." data-lc-reorder-picked="%{item} picked up. Position %{position} of %{count}." data-slot="reorder" id="members">
+  <ul aria-label="Members" data-slot="reorder-list" role="list">
+    <li data-lc-reorder-title="Aiko" data-slot="reorder-item">
+      <div class="lc-list-item" data-slot="list-item">
+        <span data-slot="list-item-text">
+          <span data-slot="list-item-title">
+            Aiko
+          </span>
+          <span data-slot="list-item-subtitle">
+            Owner
+          </span>
+        </span>
+        <button aria-describedby="members-instructions" aria-label="Move Aiko" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="reorder-handle" tabindex="0" type="button">
+          <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.75 9h16.5m-16.5 6.75h16.5" stroke-linecap="round" stroke-linejoin="round">
+            </path>
+          </svg>
+        </button>
+      </div>
+      <input data-slot="reorder-value" name="member_ids[]" type="hidden" value="1">
+    </li>
+    <li data-lc-reorder-title="Ben" data-slot="reorder-item">
+      <div class="lc-list-item" data-slot="list-item">
+        <span data-slot="list-item-text">
+          <span data-slot="list-item-title">
+            Ben
+          </span>
+        </span>
+        <span class="lc-badge lc-badge--default" data-slot="badge">
+          <span data-slot="badge-label">
+            New
+          </span>
+        </span>
+        <button aria-describedby="members-instructions" aria-label="Move Ben" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="reorder-handle" tabindex="-1" type="button">
+          <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.75 9h16.5m-16.5 6.75h16.5" stroke-linecap="round" stroke-linejoin="round">
+            </path>
+          </svg>
+        </button>
+      </div>
+      <input data-slot="reorder-value" name="member_ids[]" type="hidden" value="2">
+    </li>
+    <li data-lc-reorder-title="Chiara" data-role="editor" data-slot="reorder-item">
+      <div class="lc-list-item" data-slot="list-item">
+        <span data-slot="list-item-text">
+          <span data-slot="list-item-title">
+            Chiara
+          </span>
+        </span>
+        <button aria-describedby="members-instructions" aria-label="Move Chiara" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="reorder-handle" tabindex="-1" type="button">
+          <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.75 9h16.5m-16.5 6.75h16.5" stroke-linecap="round" stroke-linejoin="round">
+            </path>
+          </svg>
+        </button>
+      </div>
+      <input data-slot="reorder-value" name="member_ids[]" type="hidden" value="3">
+    </li>
+  </ul>
+  <p data-slot="reorder-instructions" hidden="hidden" id="members-instructions">
+    Press Space to pick an item up. Use the arrow keys to move it, Space to drop it and Escape to cancel.
+  </p>
+  <span aria-atomic="true" class="lc-sr-only" data-slot="reorder-status" role="status">
+  </span>
+</div>

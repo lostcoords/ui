@@ -68,3 +68,23 @@ cases:
   args: [/saved]
   props: { button_attributes: { id: save } }
   content: Save <i>it</i>
+- name: a-tooltip-wraps-the-toggle
+  helper: lc_toggle
+  args:
+  - Bold
+  props:
+    icon: bold
+    icon_only: true
+    tooltip: true
+- name: with-tooltip-class-places-the-tooltip-around-the-toggle-1
+  helper: lc_toggle
+  args:
+  - Bold
+  props:
+    icon: bold
+    icon_only: true
+    tooltip: true
+    class: ms-2
+    button_attributes:
+      data:
+        lc_hotkey: b

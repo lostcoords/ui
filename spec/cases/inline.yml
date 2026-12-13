@@ -36,3 +36,17 @@ cases:
   content: Sample
   props:
     gap: region
+- name: stacks-and-inline-groups-take-a-gap-and-render-as-the-el-3
+  helper: lc_inline
+  props:
+    gap: region
+  content: ''
+- name: stacks-and-inline-groups-take-a-gap-and-render-as-the-el-5
+  helper: lc_inline
+  content: ''
+- name: stacks-and-inline-groups-take-a-gap-and-render-as-the-el-6
+  helper: lc_inline
+  props:
+    gap: content
+    as: nav
+  content: ''

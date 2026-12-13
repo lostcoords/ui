@@ -59,3 +59,47 @@ cases:
   props:
     label: Search
     anchored: true
+- name: anchored-is-a-dropdown-from-its-box-2
+  helper: lc_search
+  props:
+    label: Search
+- name: search-carries-its-empty-note-and-the-0-17-options-say-w-1
+  helper: lc_search
+  props:
+    label: Search
+    src: "/search"
+    empty: No results for %{query}
+    trigger_label: Find
+- name: history-renders-a-hidden-recent-group-ahead-of-the-resul-1
+  helper: lc_search
+  props:
+    label: Search
+    id: people
+    history: true
+- name: history-renders-a-hidden-recent-group-ahead-of-the-resul-2
+  helper: lc_search
+  props:
+    label: Search
+    history: app:recent
+    history_limit: 8
+- name: src-makes-the-field-a-get-form-that-names-the-query-para-1
+  helper: lc_search
+  props:
+    label: Search
+    src: "/search"
+    param: query
+    id: site-search
+    shortcut:
+- name: history-items-results-keeps-the-results-opened-each-row-1
+  helper: lc_search
+  props:
+    label: Search
+    id: places
+    history: true
+    history_items: results
+- name: without-history-the-panel-holds-no-stray-text
+  helper: lc_search
+  props:
+    label: Search
+    id: plain
+    shortcut:

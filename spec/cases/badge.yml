@@ -1,7 +1,5 @@
 # badge: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: badge
-untested:
-- { name: "slot:badge-label", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   content: Sample
@@ -25,5 +23,49 @@ cases:
     tone: warning
 - name: tone-destructive
   content: Sample
+  props:
+    tone: destructive
+- name: a-badge-wraps-its-text-in-a-label-that-can-truncate
+  helper: lc_badge
+  args:
+  - "<Draft>"
+- name: a-block-renders-its-own-content
+  helper: lc_badge
+  props:
+    tone: success
+    shape: round
+    class: ms-auto
+    id: state
+  content: <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+    xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="icon" aria-hidden="true"><path
+    stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg><span>Paid</span>
+- name: tones-and-shapes-are-strict-and-neutral-is-default-now-1
+  helper: lc_badge
+  args:
+  - x
+  props:
+    tone: default
+- name: tones-and-shapes-are-strict-and-neutral-is-default-now-2
+  helper: lc_badge
+  args:
+  - x
+  props:
+    tone: primary
+- name: tones-and-shapes-are-strict-and-neutral-is-default-now-3
+  helper: lc_badge
+  args:
+  - x
+  props:
+    tone: success
+- name: tones-and-shapes-are-strict-and-neutral-is-default-now-4
+  helper: lc_badge
+  args:
+  - x
+  props:
+    tone: warning
+- name: tones-and-shapes-are-strict-and-neutral-is-default-now-5
+  helper: lc_badge
+  args:
+  - x
   props:
     tone: destructive

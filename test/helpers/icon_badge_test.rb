@@ -2,19 +2,6 @@ require "test_helper"
 
 module Lostcoords::Ui
   class IconBadgeTest < HelperTest
-    test "an icon badge holds a hidden library icon" do
-      badge = fragment(view.lc_icon_badge(icon: "folder")).at_css("span[data-slot=icon-badge]")
-
-      assert_equal %w[lc-icon-badge lc-icon-badge--md lc-icon-badge--default], badge["class"].split
-      assert_equal "true", badge.at_css("svg")["aria-hidden"]
-    end
-
-    test "it holds an emoji or a custom glyph instead" do
-      assert_equal "🍜", fragment(view.lc_icon_badge("🍜", aria: { hidden: true })).at_css("span[aria-hidden=true]").text
-      assert_equal "A", render("<%= lc_icon_badge do %><b>A</b><% end %>").at_css("[data-slot=icon-badge] b").text
-      assert_raises(ArgumentError) { view.lc_icon_badge("🍜", icon: "folder") }
-    end
-
     test "size is a name or any spacing step; shape, variant and tone are classes" do
       badge = ->(**options) { fragment(view.lc_icon_badge(icon: "folder", **options)).at_css("span") }
 

@@ -1,0 +1,33 @@
+<div class="lc-field" data-slot="field">
+  <label class="lc-label" data-slot="field-label" for="tags" id="tags-label">
+    Tags
+  </label>
+  <div class="lc-tag-input" data-lc-tag-input-max="3" data-lc-value="[]" data-slot="tag-input">
+    <input aria-labelledby="tags-label" autocomplete="off" class="lc-tag-input-field" data-slot="tag-input-fallback" name="tags[]" type="text" value="">
+    <ul data-slot="tag-input-tags">
+    </ul>
+    <input autocomplete="off" class="lc-tag-input-field" data-slot="tag-input-field" enterkeyhint="enter" id="tags" list="tags-suggestions" type="text">
+    <datalist id="tags-suggestions">
+      <option value="terrace">
+      </option>
+      <option value="outlets">
+      </option>
+    </datalist>
+    <template data-slot="tag-input-template">
+      <li data-slot="tag-input-tag">
+        <span data-slot="tag-input-text">
+          %{tag}
+        </span>
+        <button aria-label="Remove %{tag}" data-slot="tag-input-remove" type="button">
+          <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="currentColor" viewbox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z">
+            </path>
+          </svg>
+        </button>
+        <input disabled="disabled" name="tags[]" type="hidden" value="%{tag}">
+      </li>
+    </template>
+    <span class="lc-sr-only" data-added="Added %{tag}" data-duplicate="%{tag} is already in the list" data-full="You can add 3 at most" data-removed="Removed %{tag}" data-slot="tag-input-status" role="status">
+    </span>
+  </div>
+</div>

@@ -26,3 +26,25 @@ cases:
 - name: block
   props: { title: Drop a file }
   content: '<input type="file" name="upload[file]" id="upload_file" class="lc-sr-only">'
+- name: limits-a-preview-and-the-row-to-copy-come-with-the-zone
+  helper: lc_file_drop
+  props:
+    name: photos
+    title: Add photos
+    multiple: true
+    max_bytes: 5000000
+    max_total: 20000000
+    max_edge: 2048
+    preview: true
+- name: without-limits-the-zone-carries-none-and-without-preview
+  helper: lc_file_drop
+  props:
+    name: files
+    title: Add files
+- name: error-marks-the-input-and-shows-under-the-zone-disabled
+  helper: lc_file_drop
+  props:
+    name: receipt
+    title: Add a receipt
+    error: is too large
+    disabled: true

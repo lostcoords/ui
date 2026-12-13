@@ -32,3 +32,59 @@ cases:
     content: New
   - part: actions
     content: Undo
+- name: an-alert-rests-at-the-default-tone-shows-its-tone-s-icon-1
+  helper: lc_alert
+  args:
+  - Changes apply tomorrow.
+- name: an-alert-rests-at-the-default-tone-shows-its-tone-s-icon-2
+  helper: lc_alert
+  args:
+  - "<b>Card declined</b>"
+  props:
+    tone: destructive
+    data:
+      test: alert
+- name: an-alert-rests-at-the-default-tone-shows-its-tone-s-icon-3
+  helper: lc_alert
+  args:
+  - Saved
+  props:
+    tone: default
+- name: an-alert-rests-at-the-default-tone-shows-its-tone-s-icon-4
+  helper: lc_alert
+  args:
+  - Saved
+  props:
+    tone: primary
+- name: an-alert-rests-at-the-default-tone-shows-its-tone-s-icon-5
+  helper: lc_alert
+  args:
+  - Saved
+  props:
+    tone: success
+- name: an-alert-rests-at-the-default-tone-shows-its-tone-s-icon-6
+  helper: lc_alert
+  args:
+  - Saved
+  props:
+    tone: warning
+- name: an-alert-rests-at-the-default-tone-shows-its-tone-s-icon-7
+  helper: lc_alert
+  args:
+  - Saved
+  props:
+    tone: destructive
+- name: alerts-take-a-title-and-an-actions-part
+  helper: lc_alert
+  args:
+  - Update the payment method.
+  props:
+    title: Payment failed
+  content:
+  - part: actions
+    props:
+      class: mt-1
+    content:
+    - helper: lc_button
+      args:
+      - Update

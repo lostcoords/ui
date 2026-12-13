@@ -37,3 +37,32 @@ cases:
   content:
   - { part: trigger, props: { class: mine }, content: '<button type="button">Own</button>' }
   - A short form
+- name: an-optional-blank-popover-title-falls-back-to-its-trigge-1
+  helper: lc_popover
+  props:
+    id: preferences
+    label: Preferences
+    title:
+  content: Content
+- name: popovers-are-labelled-dialogs-wired-to-their-trigger
+  helper: lc_popover
+  props:
+    id: settings
+    label: Settings
+    title: Preferences
+    trigger_variant: ghost
+  content: <input class="lc-input lc-input--outline lc-input--md" type="text" data-slot="input"
+    name="theme">
+- name: hover-marks-the-host-as-a-hint-and-a-popover-without-it-1
+  helper: lc_popover
+  props:
+    id: tip
+    label: Streak
+    hover: true
+  content: Days in a row
+- name: hover-marks-the-host-as-a-hint-and-a-popover-without-it-2
+  helper: lc_popover
+  props:
+    id: tip2
+    label: Streak
+  content: Days in a row

@@ -29,3 +29,96 @@ cases:
   props: { label: Photos, counter: true }
   content:
   - { part: slide, content: One }
+- name: previous-label-next-label-and-position-label-name-the-bu-1
+  helper: lc_carousel
+  props:
+    label: Photos
+    previous_label: Previous photo
+    next_label: Next photo
+    position_label: Photo %{index} of %{count}
+  content:
+  - part: slide
+    props:
+      class: photo
+    content: Photo 1
+  - part: slide
+    props:
+      class: photo
+    content: Photo 2
+  - part: slide
+    props:
+      class: photo
+    content: Photo 3
+- name: dots-false-leaves-the-dots-out-and-counter-shows-where-t-1
+  helper: lc_carousel
+  props:
+    label: Photos
+    dots: false
+    counter: true
+    start: 1
+  content:
+  - part: slide
+    props:
+      class: photo
+    content: Photo 1
+  - part: slide
+    props:
+      class: photo
+    content: Photo 2
+  - part: slide
+    props:
+      class: photo
+    content: Photo 3
+  - part: slide
+    props:
+      class: photo
+    content: Photo 4
+- name: dots-false-leaves-the-dots-out-and-counter-shows-where-t-2
+  helper: lc_carousel
+  props:
+    label: Photos
+    counter: true
+  content:
+  - part: slide
+    props:
+      class: photo
+    content: Photo 1
+  - part: slide
+    props:
+      class: photo
+    content: Photo 2
+  - part: slide
+    props:
+      class: photo
+    content: Photo 3
+  - part: slide
+    props:
+      class: photo
+    content: Photo 4
+- name: one-slide-has-nothing-to-move-between
+  helper: lc_carousel
+  props:
+    label: Photos
+  content:
+  - part: slide
+    props:
+      class: photo
+    content: Photo 1
+- name: start-opens-at-a-slide-rendered-as-current-1
+  helper: lc_carousel
+  props:
+    label: Photos
+    start: 2
+  content:
+  - part: slide
+    props:
+      class: photo
+    content: Photo 1
+  - part: slide
+    props:
+      class: photo
+    content: Photo 2
+  - part: slide
+    props:
+      class: photo
+    content: Photo 3

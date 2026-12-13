@@ -2,45 +2,6 @@ require "test_helper"
 
 module Lostcoords::Ui
   class InputTest < HelperTest
-    test "an input keeps its type, name, value and attributes" do
-      input = fragment(view.lc_input(name: "q", value: "a<b", type: :search, size: :lg, placeholder: "Search", class: "max-w-xs", aria: { label: "Search" })).at_css("input")
-
-      assert_equal %w[search q a<b Search], [ input["type"], input["name"], input["value"], input["placeholder"] ]
-      assert_equal %w[lc-input lc-input--outline lc-input--lg max-w-xs], input["class"].split
-      assert_equal "input", input["data-slot"]
-      assert_equal "Search", input["aria-label"]
-    end
-
-    test "sizes, types and variants are strict, and wrapper_attributes: says what replaced it" do
-      assert_raises(ArgumentError) { view.lc_input(size: :xl) }
-      assert_raises(ArgumentError) { view.lc_input(type: :checkbox) }
-      assert_raises(ArgumentError) { view.lc_input(variant: :ghost) }
-      assert_match(/wrapper_attributes: was removed in 0\.24\.0; class: and the span's other attributes go on lc_input itself/, assert_raises(ArgumentError) { view.lc_input(wrapper_attributes: {}) }.message)
-      assert_equal %w[lc-input lc-input--plain], fragment(view.lc_input(variant: :plain)).at_css("input")["class"].split
-    end
-
-    test "each type brings what the keyboard and autofill need, and a caller can override it" do
-      email = fragment(view.lc_input(type: :email)).at_css("input")
-      assert_equal %w[email none false email], [ email["type"], email["autocapitalize"], email["spellcheck"], email["autocomplete"] ]
-      assert_equal "tel", fragment(view.lc_input(type: :tel)).at_css("input")["autocomplete"]
-      assert_equal "none", fragment(view.lc_input(type: :url)).at_css("input")["autocapitalize"]
-      assert_equal "work email", fragment(view.lc_input(type: :email, autocomplete: "work email")).at_css("input")["autocomplete"]
-
-      otp = fragment(view.lc_input(type: :otp, name: "code")).at_css("input")
-      assert_equal %w[text numeric one-time-code], [ otp["type"], otp["inputmode"], otp["autocomplete"] ]
-      assert_includes otp["class"].split, "lc-input--otp"
-    end
-
-    test "numeric: types a number as text with the digit keyboard" do
-      integer = fragment(view.lc_input(name: "people", numeric: :integer)).at_css("input")
-      decimal = fragment(view.lc_input(name: "amount", numeric: :decimal)).at_css("input")
-
-      assert_equal %w[text numeric [0-9]* off], [ integer["type"], integer["inputmode"], integer["pattern"], integer["autocomplete"] ]
-      assert_equal %w[text decimal], [ decimal["type"], decimal["inputmode"] ]
-      assert_raises(ArgumentError) { view.lc_input(numeric: :float) }
-      assert_raises(ArgumentError) { view.lc_input(type: :number, numeric: :integer) }
-    end
-
     test "an icon, leading: or trailing: makes the field a span around the input, which class: places" do
       html = fragment(view.lc_input(name: "amount", numeric: :decimal, size: :sm, leading: "¥", trailing: view.tag.button("Clear", type: "button"), id: "amount", required: true,
         aria: { label: "Amount" }, class: "max-w-40", data: { role: "box" }, input_attributes: { class: "tabular-nums", data: { role: "field" } }))
@@ -58,15 +19,6 @@ module Lostcoords::Ui
       search = fragment(view.lc_input(type: :search, variant: :filled, icon: "magnifying-glass")).at_css("span")
       assert_equal %w[lc-input-group lc-input-group--filled lc-input-group--md], search["class"].split
       assert_equal "true", search.at_css("[data-slot=input-leading] svg")["aria-hidden"]
-    end
-
-    test "hidden: moves to the span, and a plain input can't hold an adornment" do
-      group = fragment(view.lc_input(name: "q", icon: "magnifying-glass", hidden: true)).at_css("span[data-slot=input-group]")
-
-      assert group.key?("hidden")
-      refute group.at_css("input").key?("hidden")
-      assert_raises(ArgumentError) { view.lc_input(variant: :plain, icon: "magnifying-glass") }
-      assert_raises(ArgumentError) { view.lc_input(icon: "magnifying-glass", leading: "¥") }
     end
 
     test "a date or time field writes a Date or Time the way its type reads it, min: and max: too" do
@@ -100,14 +52,6 @@ module Lostcoords::Ui
       assert_equal "3", count.(value: "a😀")
       assert_equal "3", count.(value: "a\r\nb")
       assert_raises(ArgumentError) { view.lc_input(type: :date, name: "d", format: :long, char_count: true) }
-    end
-
-    test "focus_on_load: marks the input for helpers/autofocus, and :initial says so" do
-      assert_equal "", fragment(view.lc_input(name: "q", focus_on_load: true)).at_css("input")["data-lc-autofocus"]
-      assert_equal "initial", fragment(view.lc_input(name: "q", focus_on_load: :initial)).at_css("input")["data-lc-autofocus"]
-      assert_nil fragment(view.lc_input(name: "q")).at_css("input")["data-lc-autofocus"]
-      assert_nil fragment(view.lc_input(name: "q", focus_on_load: true)).at_css("input")["autofocus"]
-      assert_raises(ArgumentError) { view.lc_input(name: "q", focus_on_load: "yes") }
     end
 
     test "format: writes the value out under the field, which it describes" do

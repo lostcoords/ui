@@ -16,3 +16,11 @@ cases:
   content: Sample
   props:
     aside: lg
+- name: a-split-takes-an-aside-width-and-columns-a-count-1
+  helper: lc_split
+  content: ''
+- name: a-split-takes-an-aside-width-and-columns-a-count-2
+  helper: lc_split
+  props:
+    aside: lg
+  content: ''

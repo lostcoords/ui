@@ -1,7 +1,6 @@
 # select: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: select
 untested:
-- { name: "class:lc-select--list", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-select-group", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "slot:select-group", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
@@ -26,3 +25,72 @@ cases:
   content: Sample
   props:
     size: lg
+- name: a-block-renders-the-options
+  helper: lc_select
+  props:
+    name: plan
+  content: <optgroup label="Paid"><option>Pro</option></optgroup>
+- name: prompt-and-include-blank-render-options-never-attributes-1
+  helper: lc_select
+  args:
+  - - Basic
+    - Pro
+  props:
+    name: plan
+    prompt: Choose a plan
+    include_blank: None
+- name: prompt-and-include-blank-render-options-never-attributes-2
+  helper: lc_select
+  args:
+  - - Basic
+  props:
+    name: plan
+    include_blank: true
+- name: a-multiple-or-sized-select-is-a-list-hidden-goes-to-the-1
+  helper: lc_select
+  args:
+  - - a
+    - b
+    - c
+  props:
+    name: tags[]
+    multiple: true
+- name: a-multiple-or-sized-select-is-a-list-hidden-goes-to-the-2
+  helper: lc_select
+  args:
+  - - a
+    - b
+    - c
+  props:
+    name: tag
+    input_attributes:
+      size: 3
+- name: a-multiple-or-sized-select-is-a-list-hidden-goes-to-the-5
+  helper: lc_select
+  args:
+  - - a
+  props:
+    name: tag
+    hidden: true
+- name: a-select-sits-in-the-span-that-draws-its-chevron-which-c-1
+  helper: lc_select
+  args:
+  - - - Euro
+      - EUR
+    - - Yen
+      - JPY
+  props:
+    name: currency
+    value: JPY
+    size: sm
+    class: w-40
+    id: currency
+    required: true
+    aria:
+      describedby: currency-hint
+    data:
+      role: box
+    input_attributes:
+      class: tabular-nums
+      data:
+        role: field

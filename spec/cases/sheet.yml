@@ -38,3 +38,26 @@ cases:
 - name: open
   props: { aria: { label: Panel }, open: true }
   content: Content of the sheet
+- name: size-draws-the-dialog-s-frame-at-that-width-1
+  helper: lc_sheet
+  props:
+    size: lg
+    class: "[--lc-dialog-width:42rem]"
+    aria:
+      label: New expense
+  content: Body
+- name: detents-given-as-strings-as-a-case-or-a-json-body-gives
+  helper: lc_sheet
+  props:
+    detents:
+    - medium
+    - large
+    aria:
+      label: Filters
+  content: Body
+- name: edge-makes-a-sheet-a-drawer-against-that-edge-sm-wide-un-1
+  helper: lc_sheet
+  props:
+    edge: end
+    aria:
+      label: Filters

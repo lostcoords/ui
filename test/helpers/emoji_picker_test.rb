@@ -79,12 +79,6 @@ module Lostcoords::Ui
       blank = render("<%= lc_form_with url: '/' do |form| %><%= form.emoji_picker :icon, label: 'Icon' %><% end %>")
       assert_equal "", blank.at_css("input[type=radio][name=icon][checked]")["value"]
     end
-
-    test "the 0.17 arguments say what replaced them, and unknown sizes raise" do
-      assert_raises(ArgumentError) { view.lc_emoji_picker(label: "Icon") }
-      assert_raises(ArgumentError) { picker(size: :xl) }
-      assert_raises(ArgumentError) { picker(trigger_attributes: nil, panel_attributes: { surface: :glass }) }
-    end
   end
 
   class EmojiCatalogTest < ActiveSupport::TestCase

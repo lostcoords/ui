@@ -11,3 +11,23 @@ cases:
     value: 2
     max: 4
     clearable: true
+- name: clearable-starts-with-a-choice-of-no-stars
+  helper: lc_rating
+  props:
+    name: stars
+    label: Rating
+    clearable: true
+    max: 3
+- name: an-input-is-a-fieldset-of-native-radios-one-per-star
+  helper: lc_rating
+  props:
+    name: review[stars]
+    label: Your rating
+    value: 4
+- name: an-input-takes-the-fieldset-s-hint-and-error
+  helper: lc_rating
+  props:
+    name: stars
+    label: Rating
+    id: stars
+    error: Choose a rating

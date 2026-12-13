@@ -30,3 +30,125 @@ cases:
   props: { value: abc, keep_label: true, size: md }
 - name: button-attributes
   props: { value: abc, button_attributes: { disabled: true, form: other } }
+- name: class-and-the-other-attributes-land-on-the-root-and-butt-1
+  helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    id: copy
+    class: ms-auto
+    lang: ja
+    button_attributes:
+      class: w-full
+      form: f
+- name: icon-picks-the-resting-icon-and-icon-only-until-keeps-th-1
+  helper: lc_copy_button
+  args:
+  - Invite
+  props:
+    share:
+      url: https://example.com/join
+    icon: user-plus
+    icon_only_until: sm
+- name: share-carries-what-the-share-sheet-takes-copies-its-url-1
+  helper: lc_copy_button
+  props:
+    share:
+      title: Fieldwork
+      text: ''
+      url: https://example.com/p/1
+- name: share-carries-what-the-share-sheet-takes-copies-its-url-2
+  helper: lc_copy_button
+  props:
+    share:
+      url: https://example.com/b
+    value: https://example.com/a
+- name: share-carries-what-the-share-sheet-takes-copies-its-url-3
+  helper: lc_copy_button
+  props:
+    share:
+      text: Hello
+- name: block-fills-the-row-with-the-button-itself-1
+  helper: lc_copy_button
+  args:
+  - Share
+  props:
+    share:
+      url: https://example.com
+    block: true
+    variant: primary
+- name: icon-only-is-an-icon-button-ghost-by-default-that-keeps-1
+  helper: lc_copy_button
+  args:
+  - Copy snippet
+  props:
+    source: snippet
+    icon_only: true
+    size: sm
+    button_attributes:
+      disabled: true
+- name: icon-only-is-an-icon-button-ghost-by-default-that-keeps-2
+  helper: lc_copy_button
+  props:
+    value: x
+    icon_only: true
+    variant: secondary
+- name: a-copy-button-carries-its-value-one-content-and-a-status
+  helper: lc_copy_button
+  args:
+  - Copy link
+  props:
+    value: https://example.com/a?b=<c>
+    copied_label: Copied
+    error_label: Try again
+    reset_after: 1500
+- name: icon-only-until-names-the-breakpoint-1
+  helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon_only_until: sm
+- name: icon-only-until-names-the-breakpoint-2
+  helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon_only_until: md
+- name: icon-only-until-names-the-breakpoint-3
+  helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon_only_until: lg
+- name: copied-status-is-what-the-status-reads-and-the-visible-l-1
+  helper: lc_copy_button
+  args:
+  - Share
+  props:
+    share:
+      url: https://example.com
+    copied_status: Link copied
+- name: copied-status-is-what-the-status-reads-and-the-visible-l-2
+  helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    copied_label: Done
+- name: a-value-has-a-hidden-read-only-field-for-the-text-the-cl-1
+  helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    size: sm
+- name: a-value-has-a-hidden-read-only-field-for-the-text-the-cl-2
+  helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    source: link

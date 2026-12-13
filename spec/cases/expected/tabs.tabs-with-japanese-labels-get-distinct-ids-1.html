@@ -1,0 +1,22 @@
+<div class="lc-tabs" data-controller="lc-tabs" data-slot="tabs" id="t">
+  <div aria-label="期間" class="lc-toggle-group lc-toggle-group--segmented" data-lc-selected="" data-slot="tabs-list" role="tablist">
+    <button aria-controls="t-0-panel" aria-selected="true" data-slot="tabs-trigger" data-value="今月" id="t-0-tab" role="tab" tabindex="0" type="button">
+      今月
+    </button>
+    <button aria-controls="t-1-panel" aria-selected="false" data-slot="tabs-trigger" data-value="先月" id="t-1-tab" role="tab" tabindex="-1" type="button">
+      先月
+    </button>
+    <button aria-controls="t-2-panel" aria-selected="false" data-slot="tabs-trigger" data-value="team members!" id="t-2-tab" role="tab" tabindex="-1" type="button">
+      Team members
+    </button>
+  </div>
+  <div aria-labelledby="t-0-tab" data-slot="tabs-panel" id="t-0-panel" role="tabpanel" tabindex="0">
+    A
+  </div>
+  <div aria-labelledby="t-1-tab" data-slot="tabs-panel" hidden="hidden" id="t-1-panel" role="tabpanel" tabindex="0">
+    B
+  </div>
+  <div aria-labelledby="t-2-tab" data-slot="tabs-panel" hidden="hidden" id="t-2-panel" role="tabpanel" tabindex="0">
+    C
+  </div>
+</div>

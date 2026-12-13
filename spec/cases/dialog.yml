@@ -23,6 +23,111 @@ cases:
 - name: open-no-trigger
   props: { id: now, title: Now, trigger: false, open: true }
   content: Body
+- name: page-url-and-keep-in-frame-ride-on-a-dialog-that-arrives-1
+  helper: lc_dialog
+  props:
+    id: edit
+    title: Edit
+    trigger: false
+    open: true
+    page_url: "/groups/1"
+    keep_in_frame: true
+  content: Form
+- name: title-align-center-marks-the-header-and-an-unknown-align-1
+  helper: lc_dialog
+  props:
+    id: d
+    title: Welcome
+    label: Open
+    title_align: center
+  content: ''
+- name: title-align-center-marks-the-header-and-an-unknown-align-2
+  helper: lc_dialog
+  props:
+    id: e
+    title: Welcome
+    label: Open
+  content: ''
+- name: a-context-dialog-is-compact-and-opens-beside-its-trigger-1
+  helper: lc_dialog
+  props:
+    id: c
+    title: Quick
+    label: Open
+    variant: context
+  content: ''
+- name: a-context-dialog-is-compact-and-opens-beside-its-trigger-2
+  helper: lc_dialog
+  props:
+    id: c
+    title: Quick
+    label: Open
+    variant: context
+    size: md
+  content: ''
+- name: a-context-dialog-is-compact-and-opens-beside-its-trigger-3
+  helper: lc_dialog
+  props:
+    id: m
+    title: Modal
+    label: Open
+  content: ''
+- name: edge-makes-a-dialog-a-drawer-sm-wide-unless-size-says-wi-1
+  helper: lc_dialog
+  props:
+    id: nav
+    title: Menu
+    label: Menu
+    edge: start
+  content: Links
+- name: edge-makes-a-dialog-a-drawer-sm-wide-unless-size-says-wi-2
+  helper: lc_dialog
+  props:
+    id: f
+    title: Filters
+    label: Filters
+    edge: end
+    size: lg
+- name: side-and-align-place-a-context-or-anchored-dialog-and-a-1
+  helper: lc_dialog
+  props:
+    id: share
+    title: Share
+    label: Share
+    variant: context
+    side: bottom
+    align: end
+  content: ''
+- name: side-and-align-place-a-context-or-anchored-dialog-and-a-2
+  helper: lc_dialog
+  props:
+    id: a
+    title: Share
+    label: Share
+    anchored: true
+    side: top
+  content: ''
+- name: an-anchored-dialog-keeps-its-size-and-opens-beside-the-c-1
+  helper: lc_dialog
+  props:
+    id: a
+    title: Feedback
+    label: Open
+    anchored: true
+    size: sm
+  content: ''
+- name: a-dialog-s-custom-trigger-carries-the-wiring-and-replace-1
+  helper: lc_dialog
+  props:
+    id: ledger
+    title: Ledger
+  content:
+  - part: trigger
+    props:
+      class: p-0
+    content: <button type="button" class="p-0" aria-haspopup="dialog" aria-controls="ledger"
+      data-lc-dialog-open="ledger">€12</button>
+  - Body
 # The dialog a layout renders once for the host's confirm (Turbo's, or htmx's hx-confirm).
 - name: confirm
   helper: lc_confirm_dialog

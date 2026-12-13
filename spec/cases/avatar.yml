@@ -43,3 +43,49 @@ cases:
   args: [Ada Lovelace]
   props:
     as: button
+- name: an-avatar-button-needs-a-name-1
+  helper: lc_avatar
+  args:
+  - Alex Lee
+  props:
+    as: button
+    aria:
+      haspopup: menu
+- name: an-avatar-button-needs-a-name-2
+  helper: lc_avatar
+  props:
+    initials: AL
+    as: button
+    aria:
+      label: Account
+- name: color-fills-the-avatar-and-ring-rings-it
+  helper: lc_avatar
+  args:
+  - Alex Lee
+  props:
+    color: "#0a7"
+    ring: true
+- name: a-photo-lies-over-the-initials-which-stay-for-a-photo-th-1
+  helper: lc_avatar
+  args:
+  - Alex Lee
+  props:
+    src: "/alex.jpg"
+- name: a-photo-lies-over-the-initials-which-stay-for-a-photo-th-2
+  helper: lc_avatar
+  props:
+    src: "/alex.jpg"
+- name: image-attributes-reach-the-photo
+  helper: lc_avatar
+  args:
+  - Ada
+  props:
+    src: "/ada.png"
+    image_attributes:
+      loading: lazy
+      referrerpolicy: no-referrer
+      src: "/other.png"
+- name: an-avatar-without-a-name-is-just-its-initials-with-no-ro-1
+  helper: lc_avatar
+  props:
+    initials: AL

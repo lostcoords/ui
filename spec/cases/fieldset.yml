@@ -19,3 +19,12 @@ cases:
   props:
     legend: Sample
     size: sm
+- name: a-fieldset-names-a-group-describes-itself-and-is-styled-1
+  helper: lc_fieldset
+  props:
+    legend: Split
+    id: split
+    hint: Pick one
+    error: Choose how to split
+    size: sm
+  content: <input name="split">

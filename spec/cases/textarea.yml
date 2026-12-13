@@ -21,3 +21,55 @@ cases:
   props: { name: note, id: note, char_count: true, maxlength: 140, value: "a\r\nb", class: counted, aria: { label: Note } }
 - name: char-count-no-max
   props: { name: note, id: note, char_count: true, autogrow: true }
+- name: autogrow-lets-the-field-grow-with-its-text
+  helper: lc_textarea
+  props:
+    name: notes
+    autogrow: true
+- name: char-count-wraps-the-textarea-in-a-counter-span-that-des-1
+  helper: lc_textarea
+  args:
+  - Hi
+  props:
+    name: bio
+    id: bio
+    maxlength: 200
+    rows: 3
+    class: mt-2
+    char_count: true
+- name: char-count-wraps-the-textarea-in-a-counter-span-that-des-2
+  helper: lc_textarea
+  props:
+    name: bio
+- name: char-count-wraps-the-textarea-in-a-counter-span-that-des-3
+  helper: lc_textarea
+  props:
+    name: bio
+    char_count: true
+- name: focus-on-load-marks-the-textarea-for-helpers-autofocus-1
+  helper: lc_textarea
+  props:
+    name: bio
+    focus_on_load: true
+- name: focus-on-load-marks-the-textarea-for-helpers-autofocus-2
+  helper: lc_textarea
+  props:
+    name: bio
+    focus_on_load: initial
+- name: the-text-is-content-value-or-a-block-and-is-escaped-1
+  helper: lc_textarea
+  args:
+  - "<b>Notes</b>"
+  props:
+    name: notes
+    rows: 4
+- name: the-text-is-content-value-or-a-block-and-is-escaped-2
+  helper: lc_textarea
+  props:
+    name: notes
+    value: Hello
+- name: the-text-is-content-value-or-a-block-and-is-escaped-4
+  helper: lc_textarea
+  props:
+    name: notes
+  content: Block

@@ -13,3 +13,15 @@ cases:
     url: /posts?page={page}
     slots: 9
     label: Posts
+- name: url-fills-in-page-also-as-a-route-helper-escapes-it
+  helper: lc_pagination
+  props:
+    page: 2
+    pages: 3
+    url: "/projects?page=%7Bpage%7D&sort=name"
+- name: at-either-end-the-step-stays-as-a-link-with-nowhere-to-g
+  helper: lc_pagination
+  props:
+    page: 1
+    pages: 4
+    url: "/p/{page}"

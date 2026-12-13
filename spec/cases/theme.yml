@@ -50,3 +50,76 @@ cases:
 - name: color-meta-tag-content
   helper: lc_theme_color_meta_tag
   props: { content: "#101010", id: bar }
+- name: a-saved-choice-wins-over-the-browser-s-and-the-key-and-n
+  helper: lc_theme_script
+  props:
+    storage_key: app.theme
+    choice: dark
+    nonce: abc
+- name: the-theme-color-meta-the-kit-keeps-on-the-page-s-backgro-2
+  helper: lc_theme_color_meta_tag
+  props:
+    content: "#f2f2f7"
+- name: dark-reader-lets-dark-reader-s-dark-mode-turn-the-dark-t
+  helper: lc_theme_script
+  props:
+    dark_reader: true
+- name: a-switcher-checks-the-server-s-value-and-two-on-a-page-a-1
+  helper: lc_theme_switcher
+  props:
+    value: dark
+    icon_only: true
+- name: a-switcher-checks-the-server-s-value-and-two-on-a-page-a-2
+  helper: lc_theme_switcher
+  props:
+    label: Appearance
+- name: a-switcher-checks-the-server-s-value-and-two-on-a-page-a-3
+  helper: lc_theme_switcher
+  props:
+    name: theme
+- name: default-light-keeps-a-reader-who-never-chose-off-the-dev-1
+  helper: lc_theme_script
+  props:
+    default: light
+- name: persist-url-sits-on-the-element-of-each-variant-that-a-p-1
+  helper: lc_theme_switcher
+  props:
+    persist_url: "/preferences/theme"
+- name: persist-url-sits-on-the-element-of-each-variant-that-a-p-2
+  helper: lc_theme_switcher
+  props:
+    variant: menu
+    persist_url: "/preferences/theme"
+- name: persist-url-sits-on-the-element-of-each-variant-that-a-p-3
+  helper: lc_theme_switcher
+  props:
+    variant: toggle
+    persist_url: "/preferences/theme"
+- name: a-menu-switcher-is-an-icon-button-holding-each-choice-s-1
+  helper: lc_theme_switcher
+  props:
+    variant: menu
+    value: light
+- name: a-menu-switcher-is-an-icon-button-holding-each-choice-s-2
+  helper: lc_theme_switcher
+  props:
+    variant: menu
+    name: theme
+- name: force-puts-the-page-s-own-theme-in-a-meta-before-the-scr-1
+  helper: lc_theme_script
+  props:
+    force: light
+- name: a-toggle-is-one-icon-button-named-dark-theme-pressed-whi-1
+  helper: lc_theme_switcher
+  props:
+    variant: toggle
+- name: a-toggle-is-one-icon-button-named-dark-theme-pressed-whi-2
+  helper: lc_theme_switcher
+  props:
+    variant: toggle
+    value: dark
+- name: a-toggle-is-one-icon-button-named-dark-theme-pressed-whi-3
+  helper: lc_theme_switcher
+  props:
+    variant: toggle
+    label: Night

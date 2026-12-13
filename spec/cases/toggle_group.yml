@@ -78,3 +78,57 @@ cases:
   props: { label: Range, as: div }
   content:
   - { helper: lc_toggle_group_item, args: [Day] }
+- name: a-button-group-with-no-value-selects-nothing
+  helper: lc_toggle_group
+  props:
+    label: View
+  content: <button data-slot="toggle-group-item" data-value="List" aria-checked="false"
+    type="button" role="radio">List</button><button data-slot="toggle-group-item"
+    data-value="Board" aria-checked="false" type="button" role="radio">Board</button>
+- name: an-icon-only-segmented-item-keeps-its-label-as-the-name
+  helper: lc_toggle_group
+  props:
+    label: Align
+  content: <button data-slot="toggle-group-item" data-icon-only="true" data-value="Left"
+    aria-checked="false" type="button" role="radio"><svg fill="none" viewBox="0 0
+    24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg"
+    class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round"
+    stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"/></svg><span
+    class="lc-sr-only">Left</span></button>
+- name: pills-are-toggle-chips-sized-by-the-group
+  helper: lc_toggle_group
+  props:
+    label: Tags
+    variant: pills
+    size: sm
+    name: tag
+    value: ''
+  content:
+  - helper: lc_toggle_group_item
+    args:
+    - All
+    props:
+      value: ''
+  - helper: lc_toggle_group_item
+    args:
+    - Food
+    props:
+      value: food
+      icon: cake
+- name: a-nav-group-renders-links-and-marks-the-current-one-1
+  helper: lc_toggle_group
+  props:
+    label: Period
+    as: nav
+  content:
+  - helper: lc_toggle_group_item
+    args:
+    - Week
+    props:
+      href: "/week"
+      current: page
+  - helper: lc_toggle_group_item
+    args:
+    - Month
+    props:
+      href: "/month"

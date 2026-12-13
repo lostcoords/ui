@@ -42,3 +42,15 @@ cases:
   content: Sample
   props:
     level: 6
+- name: a-list-section-holds-a-heading-the-group-and-a-footnote-1
+  helper: lc_list_section
+  args:
+  - Security
+  props:
+    id: security
+    footnote: Sign-in methods
+    level: 3
+    class: scroll-mt-22
+  content: |2
+
+      <ul class="lc-list-group" role="list" data-slot="list-group"><li><div class="lc-list-item lc-list-row" data-slot="list-row"><span data-slot="list-item-text"><span data-slot="list-item-title">Passkey</span></span></div></li></ul>

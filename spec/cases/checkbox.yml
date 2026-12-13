@@ -44,3 +44,38 @@ cases:
     name: genre
     value: ramen
     variant: chip
+- name: an-id-names-the-parts-and-unchecked-value-nil-drops-the
+  helper: lc_checkbox
+  args:
+  - Remember me
+  props:
+    name: remember
+    id: remember
+    unchecked_value:
+    hint: On this device
+- name: a-round-checkbox-a-radio-and-a-switch-are-native-inputs-1
+  helper: lc_checkbox
+  args:
+  - Alex
+  props:
+    name: members[]
+    value: alex
+    shape: round
+- name: a-checkbox-is-named-by-its-label-s-text-and-described-by
+  helper: lc_checkbox
+  args:
+  - Email me
+  props:
+    name: notify
+    hint: At most once a week
+    error: Pick one
+    checked: true
+- name: a-checkbox-with-no-label-is-a-hit-area-around-the-box-an-1
+  helper: lc_checkbox
+  args: [~]
+  props:
+    name: ids[]
+    value: '7'
+    unchecked_value:
+    aria:
+      label: Select Ada

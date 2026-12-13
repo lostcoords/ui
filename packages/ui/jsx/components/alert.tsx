@@ -57,7 +57,7 @@ function Alert({ children, ...props }: LcAlertProps): Html {
   const [{ title, tone }, rest] = parse("alert", "LcAlert", props)
   const { all } = collect(children, "LcAlert", alertParts)
   const content = inOrder(all)
-  if (!present(title) && !present(content))
+  if (!present(title) && !render(content).trim())
     throw new TypeError("LcAlert needs a message, a title or children")
   const body = [
     present(title) ? <p data-slot="alert-title">{title}</p> : null,

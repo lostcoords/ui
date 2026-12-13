@@ -54,16 +54,6 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_toast("Saved", timeout: 0, dismissible: false) }
     end
 
-    test "a block is the message, and toast.action puts a control after it" do
-      toast = render('<%= lc_toast("Expense deleted.") do |toast| %><% toast.action do %><button>Undo</button><% end %><% end %>').at_css("[data-slot=toast]")
-      assert_equal "Expense deleted.", toast.at_css("[data-slot=toast-message]").text
-      assert_equal "Undo", toast.at_css("[data-slot=toast-message] + [data-slot=toast-action] button").text
-
-      rich = render("<%= lc_toast do %>Saved <b>twice</b><% end %>").at_css("[data-slot=toast-message]")
-      assert_equal "Saved twice", rich.text
-      assert_raises(ArgumentError) { view.lc_toast }
-    end
-
     test "undo: puts an Undo button after the message that posts to the path through Turbo" do
       toast = fragment(view.lc_toast("Expense deleted.", undo: "/expenses/42/restoration")).at_css("[data-slot=toast]")
       form = toast.at_css("[data-slot=toast-message] + [data-slot=toast-action] > form[data-slot=toast-undo]")
@@ -81,15 +71,6 @@ module Lostcoords::Ui
       assert_equal "Se puede deshacer.", I18n.with_locale(:es) { fragment(view.lc_toast("Eliminado", undo: "/x")).at_css("[data-slot=toast]")["data-lc-toast-hint"] }
       assert_nil fragment(view.lc_toast("Saved")).at_css("[data-slot=toast]")["data-lc-toast-hint"]
       assert_raises(ArgumentError) { view.lc_toast("Deleted", undo: "/x", undo_method: :get) }
-    end
-
-    test "undo_params: sends parameters with the undo, a list as name[] fields" do
-      form = fragment(view.lc_toast("3 cards archived.", undo: "/cards/bulk", undo_method: :patch, undo_params: { ids: [ 3, 4, 5 ], lifecycle: "active" })).at_css("form[data-slot=toast-undo]")
-
-      assert_equal %w[3 4 5], form.css("input[type=hidden][name='ids[]']").map { it["value"] }
-      assert_equal "active", form.at_css("input[type=hidden][name=lifecycle]")["value"]
-      assert_equal "patch", form.at_css("input[name=_method]")["value"]
-      assert_raises(ArgumentError) { view.lc_toast("Archived", undo_params: { ids: [ 3 ] }) }
     end
 
     test "an undo toast stays 10 seconds and closes by its buttons, not a stray press" do
@@ -114,17 +95,6 @@ module Lostcoords::Ui
       assert_equal "assertive", fragment(view.turbo_stream.lc_announce("Failed", politeness: :assertive)).at_css("turbo-stream")["politeness"]
       assert_raises(ArgumentError) { view.turbo_stream.lc_announce("Failed", politeness: :off) }
       assert_raises(ArgumentError) { view.turbo_stream.lc_announce(" ") }
-    end
-
-    test "toasts reject a negative timeout and an unknown tone" do
-      assert_raises(ArgumentError) { view.lc_toast("Saved", timeout: -1) }
-      assert_raises(ArgumentError) { view.lc_toast("Saved", tone: :missing) }
-    end
-
-    test "toasts take every feedback tone" do
-      Alert.values(:tone).each do |tone|
-        assert view.lc_toast("Feedback", tone: tone).present?
-      end
     end
 
     test "every region holds a base toast for each tone, which the lc:toast event copies" do
@@ -160,18 +130,6 @@ module Lostcoords::Ui
       assert_equal [ "Retry", "Retry" ], toasts.map { it.at_css("[data-slot=toast-action] [data-lc-request-retry]").text.strip }
       assert_equal %w[network timeout session unavailable throttled_wait server], kinds.select { it.has_attribute?("data-lc-request-retriable") }.map { it["data-lc-request-toast"] }
       assert_equal 2, toasts.sum { it.css("[data-slot=alert-icon]").size }, "the icons aren't repeated for each kind"
-    end
-
-    test "after_refresh holds the toast in a template, permanent under an id, for the page refresh it waits for" do
-      html = render('<%= lc_toast "Saved", after_refresh: true %>')
-      template = html.at_css("template[data-lc-toast-hold]")
-      toast = Nokogiri::HTML.fragment(template.inner_html).at_css("[data-slot=toast]")
-      assert_match(/\Alc-toast-\w{8}\z/, toast["id"])
-      assert_equal "true", toast["data-turbo-permanent"]
-      assert_equal "true", toast["hx-preserve"]
-
-      assert_equal "mine", Nokogiri::HTML.fragment(Nokogiri::HTML.fragment(view.lc_toast("Saved", after_refresh: true, id: "mine")).at_css("template").inner_html).at_css("[data-slot=toast]")["id"]
-      assert_nil fragment(view.lc_toast("Saved")).at_css("template, [data-turbo-permanent]")
     end
   end
 end

@@ -20,3 +20,35 @@ cases:
 - name: variant-filled-size-md
   content: Sample
   props: { popup: menu, label: Sample, variant: filled, size: md, selected: true }
+- name: a-dialog-trigger-has-no-expanded-state-and-a-block-rende
+  helper: lc_select_trigger
+  props:
+    label: Country
+    popup: dialog
+    variant: ghost
+    size: sm
+    block: true
+  content: "<b>JP</b> Japan"
+- name: selected-marks-a-chosen-filter-1
+  helper: lc_select_trigger
+  args:
+  - Food
+  props:
+    label: Category
+    popup: menu
+    selected: true
+- name: selected-marks-a-chosen-filter-2
+  helper: lc_select_trigger
+  args:
+  - All
+  props:
+    label: Category
+    popup: menu
+- name: it-shows-a-value-names-what-it-is-and-declares-what-it-o
+  helper: lc_select_trigger
+  args:
+  - EUR
+  props:
+    label: Currency
+    popup: menu
+    icon: banknotes

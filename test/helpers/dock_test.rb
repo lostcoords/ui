@@ -32,25 +32,5 @@ module Lostcoords::Ui
       assert_equal [ "a", "/projects/new", nil, "--_lc-dock-action-index: 2" ], [ project.name, project["href"], project["data-primary"], project["style"] ]
       assert_nil html.at_css("[data-slot=dock-space]"), "the page's end keeps the dock's room, not a spacer"
     end
-
-    test "any one part is a dock, and until: says from where it hides" do
-      alone = render('<%= lc_dock(until: :md) do |dock| %><%= dock.action "New group", icon: "plus", href: "/groups/new" %><% end %>').at_css("[data-slot=dock]")
-      button = alone.at_css("> a[data-slot=dock-button]")
-
-      assert_equal %w[lc-dock lc-dock--until-md], alone["class"].split
-      assert_equal [ "/groups/new", "New group", "lc-glass lc-glass--disc" ], [ button["href"], button["aria-label"], button["class"] ]
-      assert_equal "button", render('<%= lc_dock do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock-button]").name
-      assert_equal "lc-dock", render('<%= lc_dock(until: false) do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock]")["class"]
-      assert_raises(ArgumentError) { view.lc_dock(until: :xl) { "" } }
-      assert_raises(ArgumentError) { view.lc_dock }
-    end
-
-    test "transition_name: names the dock only while a view transition runs" do
-      dock = render('<%= lc_dock(transition_name: "mobile-dock") do |dock| %><%= dock.action "Add", icon: "plus" %><% end %>').at_css("[data-slot=dock]")
-
-      assert_equal "--_lc-transition-name: mobile-dock", dock["style"]
-      assert_raises(ArgumentError) { view.lc_dock(transition_name: "two words") { "" } }
-      assert_raises(ArgumentError) { view.lc_dock(transition_name: "none") { "" } }
-    end
   end
 end

@@ -46,3 +46,20 @@ cases:
   props:
     name: sample
     bare: true
+- name: a-bare-switch-is-the-input-alone-with-its-attributes-and-1
+  helper: lc_switch
+  args: [~]
+  props:
+    bare: true
+    name: alerts
+    checked: true
+    class: ms-auto
+    data:
+      role: row
+- name: a-round-checkbox-a-radio-and-a-switch-are-native-inputs-3
+  helper: lc_switch
+  args:
+  - Public
+  props:
+    name: public
+    disabled: true

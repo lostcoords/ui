@@ -51,110 +51,11 @@ module Lostcoords::Ui
 
     # history: false is the default, and a false in the panel's parts rendered the word "false"
     # above the results (0.22.0, seen in sagyocafe's map search).
-    test "without history: the panel holds no stray text" do
-      html = view.lc_search(label: "Search", id: "plain", shortcut: nil)
-
-      assert_not_includes Nokogiri::HTML5.fragment(html).at_css("dialog").text, "false"
-    end
-
-    test "src makes the field a GET form that names the query parameter" do
-      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", src: "/search", param: "query", id: "site-search", shortcut: nil))
-      form = fragment.at_css("form[role=search]")
-
-      assert_equal "/search", form["action"]
-      assert_equal "get", form["method"]
-      assert_equal "query", form.at_css("input")["name"]
-      assert_equal "/search", fragment.at_css("[data-slot=search]")["data-lc-search-src"]
-      assert_equal "site-search", fragment.at_css("dialog")["id"]
-      assert_nil fragment.at_css("[data-slot=search]")["data-lc-search-shortcut"]
-      assert_nil fragment.at_css("kbd")
-      [ "k", "shift+k", "mod+enter", "hyper+k" ].each { |keys| assert_raises(ArgumentError) { view.lc_search(label: "Search", shortcut: keys) } }
-    end
-
-    test "groups and results render labelled sections of links" do
-      html = view.lc_search_group("People", id: "people") do
-        view.lc_search_result("Alex <Lee>", "/people/1", detail: "Designer", icon: "user", keywords: "alex@example.com")
-      end
-      group = fragment(html).at_css("[role=group]")
-      result = group.at_css("a")
-
-      assert_equal "People", group["aria-label"]
-      assert_nil fragment(html).at_css("h1, h2, h3, h4, h5, h6, [role=heading]")
-      assert_equal "people", group["id"]
-      assert_equal "People", group.at_css("[data-slot=search-group-title]").text
-      assert_equal "/people/1", result["href"]
-            assert_equal "alex@example.com", result["data-lc-search-keywords"]
-      assert_equal "Alex <Lee>", result.at_css("[data-slot=search-result-title]").text
-      assert_equal "Designer", result.at_css("[data-slot=search-result-detail]").text
-      assert result.at_css("[data-slot=icon-badge]")
-    end
-
     test "a result block replaces the title and detail" do
       result = fragment(view.lc_search_result(nil, "/x") { view.tag.strong("Custom") }).at_css("a")
 
       assert_equal "Custom", result.at_css("strong").text
       assert_nil result.at_css("[data-slot=search-result-title], [data-lc-search-keywords], [data-slot=icon-badge]")
-    end
-
-    test "labels are required" do
-      assert_raises(ArgumentError) { view.lc_search(label: "") }
-      assert_raises(ArgumentError) { view.lc_search_group("") }
-      assert_raises(ArgumentError) { view.lc_search_result("", "/x") }
-      assert_raises(ArgumentError) { view.lc_search_result("Title", "") }
-    end
-
-    test "search carries its empty note, and the 0.17 options say what replaced them" do
-      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", src: "/search", empty: "No results for %{query}", trigger_label: "Find"))
-      assert_equal "No results for %{query}", fragment.at_css("[data-slot=search]")["data-lc-search-empty"]
-      assert_equal "Find", fragment.at_css("[data-slot=search-trigger] span").text
-      assert fragment.at_css("[data-slot=search-empty]").key?("hidden")
-      assert_raises(ArgumentError) { view.lc_search(label: "Search", empty: "") }
-      assert_match(/trigger_label:/, assert_raises(ArgumentError) { view.lc_search(label: "Search", trigger: "Find") }.message)
-      assert_match(/lc_search has no prompt: option/, assert_raises(ArgumentError) { view.lc_search(label: "Search", prompt: "Type") }.message)
-    end
-
-    test "history: renders a hidden recent group ahead of the results, with its key and limit" do
-      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", id: "people", history: true))
-      root = fragment.at_css("[data-slot=search]")
-      history = fragment.at_css("[data-slot=search-panel] > [data-slot=search-history]")
-
-      assert_equal "lc-search:people", root["data-lc-search-history"]
-      assert_equal "5", root["data-lc-search-history-limit"]
-      assert history.key?("hidden")
-      assert_equal "search-results", history.next_element["data-slot"]
-      assert_equal "Recent searches", fragment.at_css("##{history['aria-labelledby']}").text
-      assert_equal "group", history["role"]
-      assert_nil fragment.at_css("h1, h2, h3, h4, h5, h6, [role=heading]")
-            row = Nokogiri::HTML.fragment(history.at_css("template[data-slot=search-history-row]").inner_html).at_css("button")
-      assert_equal "search-recent", row["data-slot"]
-      assert_nil row["data-action"]
-
-      custom = Nokogiri::HTML.fragment(view.lc_search(label: "Search", history: "app:recent", history_limit: 8)).at_css("[data-slot=search]")
-      assert_equal [ "app:recent", "8" ], [ custom["data-lc-search-history"], custom["data-lc-search-history-limit"] ]
-    end
-
-    test "history_items: :results keeps the results opened, each row a link" do
-      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", id: "places", history: true, history_items: :results))
-      root = fragment.at_css("[data-slot=search]")
-      assert_equal "results", root["data-lc-search-history-items"]
-      history = fragment.at_css("[data-slot=search-history]")
-      assert_equal "Recently opened", fragment.at_css("##{history['aria-labelledby']}").text
-      row = Nokogiri::HTML.fragment(history.at_css("template[data-slot=search-history-row]").inner_html).at_css("a")
-      assert_equal %w[search-recent lc-search-result], [ row["data-slot"], row["class"] ]
-      assert_nil row["data-action"]
-      assert row.at_css("[data-slot=search-result-title]") && row.at_css("[data-slot=search-result-detail]")
-      assert_nil Nokogiri::HTML.fragment(view.lc_search(label: "Search", history: true)).at_css("[data-slot=search]")["data-lc-search-history-items"]
-      assert_raises(ArgumentError) { view.lc_search(label: "Search", history_items: :results) }
-      assert_raises(ArgumentError) { view.lc_search(label: "Search", history: true, history_items: :pages) }
-    end
-
-    test "anchored: is a dropdown from its box" do
-      fragment = Nokogiri::HTML.fragment(view.lc_search(label: "Search", anchored: true))
-      assert_equal "true", fragment.at_css("[data-slot=search]")["data-lc-search-anchored"]
-      assert_equal "lc-search lc-search--anchored", fragment.at_css("dialog")["class"]
-      plain = Nokogiri::HTML.fragment(view.lc_search(label: "Search"))
-      assert_equal "lc-search", plain.at_css("dialog")["class"]
-      assert_nil plain.at_css("[data-slot=search]")["data-lc-search-anchored"]
     end
 
     test "without history: there is no recent group, and the limit must be positive" do

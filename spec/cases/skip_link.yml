@@ -5,3 +5,10 @@ cases:
 - name: label-sample
   props:
     label: Sample
+- name: the-skip-link-points-at-the-main-content-2
+  helper: lc_skip_link
+  args:
+  - "#content"
+  props:
+    label: Skip navigation
+    class: print:hidden

@@ -1,5 +1,6 @@
 require "yaml"
 require "nokogiri"
+require "active_support/testing/time_helpers"
 
 module Lostcoords::Ui
   # spec/cases/<component>.yml: the inputs every markup implementation is held to, and
@@ -14,6 +15,11 @@ module Lostcoords::Ui
   #       args: ["New"]                # positional arguments, before the options
   #       props: { tone: primary }     # the options and attributes, as the helper's keywords
   #       content: "Text or <b>HTML</b>"   # the block, or a list of nodes: strings and parts
+  #       locale: ja                   # the locale it renders in (en when omitted)
+  #       now: "2026-12-10T12:00:00Z"  # the moment "now" is, for a case that reads the clock
+  #
+  # A prop or argument that is markup the caller vouches for (a helper's HTML in another's option) is { html: "<b>x</b>" },
+  # and a moment is { time: "2026-12-10T12:00:30Z" }.
   #
   # untested:                      # what no case can give yet, each with the reason (Cases.untested checks it):
   #   - { name: available_at, why: "takes a Time" }          # an option
@@ -35,6 +41,7 @@ module Lostcoords::Ui
   # masked by Cases.normalize; give id: where a case should show it.
   module Cases
     extend self
+    extend ActiveSupport::Testing::TimeHelpers
 
     DIRECTORY = File.expand_path("../../../spec/cases", __dir__)
     # spec/cases/normalize.yml: the void elements, the random ids and the pairs normalize.test.ts also runs.
@@ -61,7 +68,7 @@ module Lostcoords::Ui
     def unrendered(component, name)
       html = Dir[File.join(DIRECTORY, "expected", "#{name}.*.html")].sort.map { File.read(it) }.join("\n")
       surface = Component.named(name).surface
-      used = html.scan(/ class="([^"]*)"/).flatten.flat_map(&:split).to_set
+      used = html.scan(/ class=["']([^"']*)["']/).flatten.flat_map(&:split).to_set
       slots = html.scan(/ data-slot="([^"]*)"/).flatten.to_set
       controllers = html.scan(/ data-controller="([^"]*)"/).flatten.flat_map(&:split).to_set
       asserted = browser_specs
@@ -115,15 +122,19 @@ module Lostcoords::Ui
     # The HTML a case writes through view's helper, normalized.
     def render(view, kase, component)
       helper = (kase["helper"] || Component.named(component).helpers.first).to_sym
-      args = Array(kase["args"])
+      args = revive(Array(kase["args"]))
       props = symbolize(kase["props"] || {})
       content = kase["content"]
-      html = I18n.with_locale(:en) do
-        if content.nil?
-          view.public_send(helper, *args, **props)
-        else
-          view.public_send(helper, *args, **props) { |*builder| nodes(view, content, builder.first) }
+      at = kase["now"] ? Time.iso8601(kase["now"]) : nil
+      html = I18n.with_locale((kase["locale"] || "en").to_sym) do
+        run = lambda do
+          if content.nil?
+            view.public_send(helper, *args, **props)
+          else
+            view.public_send(helper, *args, **props) { |*builder| nodes(view, content, builder.first) }
+          end
         end
+        at ? travel_to(at, &run) : run.call
       end
       normalize(html.to_s)
     end
@@ -252,9 +263,24 @@ module Lostcoords::Ui
         end
       end
 
+      # { html: "…" } is markup the caller vouches for, { time: "…" } a moment.
+      def revive(value)
+        case value
+        when Hash
+          if value.keys == [ "html" ] then ActiveSupport::SafeBuffer.new(value["html"])
+          elsif value.keys == [ "time" ] then Time.iso8601(value["time"])
+          else value.transform_values { revive(it) }
+          end
+        when Array then value.map { revive(it) }
+        else value
+        end
+      end
+
+      def marker?(value) = value.keys == [ "html" ] || value.keys == [ "time" ]
+
       def symbolize(value)
         case value
-        when Hash then value.to_h { |key, inner| [ key.to_sym, symbolize(inner) ] }
+        when Hash then marker?(value) ? revive(value) : value.to_h { |key, inner| [ key.to_sym, symbolize(inner) ] }
         when Array then value.map { symbolize(it) }
         else value
         end

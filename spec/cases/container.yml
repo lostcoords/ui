@@ -16,3 +16,18 @@ cases:
   content: Sample
   props:
     size: form
+- name: a-container-is-the-page-s-measure-or-a-narrower-one-on-a-1
+  helper: lc_container
+  content: ''
+- name: a-container-is-the-page-s-measure-or-a-narrower-one-on-a-2
+  helper: lc_container
+  props:
+    size: reading
+    as: main
+    id: main
+  content: ''
+- name: a-container-is-the-page-s-measure-or-a-narrower-one-on-a-3
+  helper: lc_container
+  props:
+    size: form
+  content: ''

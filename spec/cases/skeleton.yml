@@ -17,3 +17,7 @@ cases:
 - name: height-lg
   props:
     height: lg
+- name: a-skeleton-is-a-hidden-placeholder-the-caller-sizes
+  helper: lc_skeleton
+  props:
+    class: h-5 w-48

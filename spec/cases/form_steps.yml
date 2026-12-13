@@ -27,3 +27,31 @@ cases:
     content:
     - { part: echo, args: ["signup[email]"] }
     - { part: echo, args: ["signup[name]"], props: { blank: Not given, filled: Given, class: shown } }
+- name: step-marks-the-step-the-form-opens-on-current
+  helper: lc_form_steps
+  props:
+    id: signup
+    label: Sign-up progress
+    step: 1
+  content:
+  - part: step
+    args:
+    - Account
+    props:
+      hint: Your login
+    content:
+    - helper: lc_input
+      props:
+        name: email
+        required: true
+  - part: step
+    args:
+    - Profile
+    content:
+    - helper: lc_input
+      props:
+        name: name
+  - part: step
+    args:
+    - Confirm
+    content: Check it

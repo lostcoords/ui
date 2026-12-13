@@ -25,3 +25,26 @@ cases:
   content: Sample
   props:
     padding: none
+- name: glass-a-card-and-the-layout-containers-with-no-block-are-2
+  helper: lc_card
+  props:
+    id: empty
+- name: a-card-is-a-surface-around-its-block
+  helper: lc_card
+  props:
+    id: notes
+    class: w-full
+    aria:
+      labelledby: notes-title
+  content: <h3 id="notes-title">Notes</h3>
+- name: a-card-that-is-one-link-holds-a-stretched-link-and-href-1
+  helper: lc_card
+  content: <h3 class="lc-heading"><a class="lc-link lc-link--stretch" data-slot="link"
+    href="/projects/1">Design system</a></h3><p>Open the project.</p>
+- name: an-interactive-card-is-a-variant-and-its-radius-and-end
+  helper: lc_card
+  props:
+    variant: interactive
+    data:
+      hovered: ''
+  content: Body

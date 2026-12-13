@@ -62,6 +62,11 @@ arguments:
   only:
   - lc_button_link_to
   - lc_button_to
+- name: block
+  doc: Its content, instead of content
+  only:
+  - lc_button_link_to
+  replaces: content
 options:
 - name: variant
   doc: How much it stands out

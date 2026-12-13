@@ -32,19 +32,5 @@ module Lostcoords::Ui
 
       assert_equal "Continue", fragment(html).at_css(".lc-prose .not-prose button").text
     end
-
-    test "reading size measure and leading allow ordinary utility overrides" do
-      prose = fragment(view.lc_prose(class: "max-w-none text-lg leading-relaxed") { "Text" }).at_css("div")
-
-      assert_equal %w[lc-prose max-w-none text-lg leading-relaxed], prose["class"].split
-      assert_not_includes prose["class"], "--lc-reading-size"
-      assert_not_includes prose["class"], "--lc-reading-leading"
-    end
-
-    test "size and tone are options" do
-      assert_equal %w[lc-prose lc-prose--large lc-prose--default], fragment(view.lc_prose(size: :large, tone: :default) { "x" }).at_css("div")["class"].split
-      assert_equal "lc-prose", fragment(view.lc_prose(size: :body, tone: :muted) { "x" }).at_css("div")["class"]
-      assert_raises(ArgumentError) { view.lc_prose(size: :huge) { "x" } }
-    end
   end
 end

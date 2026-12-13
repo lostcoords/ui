@@ -1,7 +1,5 @@
 # separator: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: separator
-untested:
-- { name: "slot:separator-label", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
 - name: orientation-horizontal-tone-default-decorative-t
@@ -21,4 +19,29 @@ cases:
     tone: warning
 - name: tone-destructive
   props:
+    tone: destructive
+- name: a-decorative-separator-is-hidden-and-its-label-stays-tex-2
+  helper: lc_separator
+  args:
+  - or
+  props:
+    decorative: true
+- name: a-vertical-separator-says-its-orientation
+  helper: lc_separator
+  props:
+    orientation: vertical
+- name: a-labelled-separator-is-named-by-its-label
+  helper: lc_separator
+  args:
+  - or
+- name: a-tone-tints-the-line-and-its-label-and-the-default-adds-1
+  helper: lc_separator
+  args:
+  - New
+  props:
+    tone: primary
+- name: a-tone-tints-the-line-and-its-label-and-the-default-adds-2
+  helper: lc_separator
+  props:
+    orientation: vertical
     tone: destructive

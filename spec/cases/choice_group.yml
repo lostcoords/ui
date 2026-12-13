@@ -20,3 +20,17 @@ cases:
   props:
     legend: Sample
     columns: 4
+- name: a-choice-group-is-a-fieldset-that-stacks-its-choices-and
+  helper: lc_choice_group
+  props:
+    legend: Notify me
+    id: notify
+    hint: Pick any
+  content: <label class="lc-choice" data-slot="checkbox"><span data-slot="choice-control"><input
+    type="hidden" name="email" value="0" /><input type="checkbox" name="email" value="1"
+    class="lc-checkbox" data-slot="checkbox-input" aria-labelledby="email_1-label"></span><span
+    data-slot="choice-body"><span id="email_1-label" data-slot="choice-label">Email</span></span></label><label
+    class="lc-choice" data-slot="checkbox"><span data-slot="choice-control"><input
+    type="hidden" name="push" value="0" /><input type="checkbox" name="push" value="1"
+    class="lc-checkbox" data-slot="checkbox-input" aria-labelledby="push_1-label"></span><span
+    data-slot="choice-body"><span id="push_1-label" data-slot="choice-label">Push</span></span></label>

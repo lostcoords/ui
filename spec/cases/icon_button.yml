@@ -1,7 +1,6 @@
 # icon_button: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: icon_button
 untested:
-- { name: "class:lc-icon-button--icon-lg", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-icon-button--icon-md", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-icon-button--icon-sm", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-icon-button--quiet", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
@@ -211,3 +210,93 @@ cases:
   content: Sample
   props:
     variant: inset
+- name: links-and-button-forms-take-the-same-look-1
+  helper: lc_icon_button_link_to
+  args:
+  - Settings
+  - "/settings"
+  props:
+    icon: cog-6-tooth
+- name: links-and-button-forms-take-the-same-look-3
+  helper: lc_icon_button_to
+  args:
+  - Remove
+  - "/items/1"
+  props:
+    icon: trash
+    method: delete
+    form_attributes:
+      data:
+        turbo_frame: _top
+- name: tooltip-true-echoes-the-label-without-describing-the-but
+  helper: lc_icon_button
+  args:
+  - Copy link
+  props:
+    icon: link
+    tooltip: true
+- name: an-icon-button-is-named-by-its-label-and-is-a-ghost-circ
+  helper: lc_icon_button
+  args:
+  - Close
+  props:
+    icon: x-mark
+- name: it-needs-a-name-and-an-icon-or-a-block-4
+  helper: lc_icon_button
+  args:
+  - Account
+  content: <span class="initials">AL</span>
+- name: tooltip-text-describes-the-button-through-a-random-id-so-1
+  helper: lc_icon_button
+  args:
+  - Copy link
+  props:
+    icon: link
+    tooltip: Anyone with the link can view
+- name: tooltip-text-describes-the-button-through-a-random-id-so-3
+  helper: lc_icon_button
+  args:
+  - Copy link
+  props:
+    icon: link
+    tooltip: false
+- name: size-icon-size-shape-variant-and-tone-are-classes-1
+  helper: lc_icon_button
+  args:
+  - Delete
+  props:
+    icon: trash
+    size: sm
+    icon_size: lg
+    shape: square
+    variant: outline
+    tone: destructive
+- name: size-icon-size-shape-variant-and-tone-are-classes-2
+  helper: lc_icon_button
+  args:
+  - Add
+  props:
+    icon: plus
+    variant: glass
+- name: size-icon-size-shape-variant-and-tone-are-classes-4
+  helper: lc_icon_button
+  args:
+  - Add
+  props:
+    icon: plus
+    shape: round
+- name: elevated-is-a-class-and-not-for-a-glass-one-that-already-1
+  helper: lc_icon_button
+  args:
+  - Back
+  props:
+    icon: arrow-left
+    elevated: true
+- name: elevated-is-a-class-and-not-for-a-glass-one-that-already-2
+  helper: lc_icon_button_link_to
+  args:
+  - Back
+  - "/"
+  props:
+    icon: arrow-left
+    elevated: true

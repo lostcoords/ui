@@ -16,3 +16,25 @@ cases:
     previous: [Older, /posts?page=1]
     next: [Newer, /posts?page=3]
     variant: icons
+- name: a-pager-links-the-previous-and-next-pages
+  helper: lc_pager
+  props:
+    previous:
+    - Button
+    - "/button"
+    next:
+    - Card
+    - "/card"
+- name: a-pager-with-one-page-keeps-the-next-one-at-the-end
+  helper: lc_pager
+  props:
+    next:
+    - Card
+    - "/card"
+- name: an-icons-pager-is-a-pair-of-arrow-buttons-named-by-the-p
+  helper: lc_pager
+  props:
+    next:
+    - Card
+    - "/card"
+    variant: icons

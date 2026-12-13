@@ -30,3 +30,42 @@ cases:
   - rubyonrails
   props:
     label: Rails
+- name: an-icon-is-decoration-unless-it-has-a-label-2
+  helper: lc_icon
+  args:
+  - plus
+  props:
+    label: Add
+- name: every-variant-renders-and-attributes-go-straight-on-the-1
+  helper: lc_icon
+  args:
+  - check
+  props:
+    variant: outline
+- name: every-variant-renders-and-attributes-go-straight-on-the-2
+  helper: lc_icon
+  args:
+  - check
+  props:
+    variant: solid
+- name: every-variant-renders-and-attributes-go-straight-on-the-3
+  helper: lc_icon
+  args:
+  - check
+  props:
+    variant: mini
+- name: every-variant-renders-and-attributes-go-straight-on-the-4
+  helper: lc_icon
+  args:
+  - check
+  props:
+    variant: micro
+- name: every-variant-renders-and-attributes-go-straight-on-the-5
+  helper: lc_icon
+  args:
+  - check
+  props:
+    class: size-4
+    data:
+      icon: inline-start
+    stroke-width: 2

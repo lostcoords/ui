@@ -43,3 +43,23 @@ cases:
   args: [/path]
   content: Sample
   props: { as: a }
+- name: a-row-link-is-a-link-with-href-and-a-button-without-1
+  helper: lc_row_link
+  args:
+  - "/people/1"
+  props:
+    class: gap-3
+  content: Alex
+- name: a-row-link-is-a-link-with-href-and-a-button-without-2
+  helper: lc_row_link
+  props:
+    data:
+      action: sheet#open
+  content: Alex
+- name: bleed-true-pulls-a-row-link-out-by-its-own-padding-1
+  helper: lc_row_link
+  args:
+  - "/people/1"
+  props:
+    bleed: true
+  content: Alex

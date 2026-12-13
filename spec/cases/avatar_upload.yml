@@ -44,3 +44,53 @@ cases:
   props: { name: "user[avatar]", person: Ada Lovelace, size: xl }
 - name: size-2xl
   props: { name: "user[avatar]", person: Ada Lovelace, size: 2xl }
+- name: rotate-adds-the-turns-and-the-straighten-slider-and-ever-1
+  helper: lc_avatar_upload
+  props:
+    name: photo
+- name: rotate-adds-the-turns-and-the-straighten-slider-and-ever-2
+  helper: lc_avatar_upload
+  props:
+    name: photo
+    rotate: true
+- name: trigger-icon-puts-a-label-badge-for-the-input-on-the-ava
+  helper: lc_avatar_upload
+  props:
+    name: user[avatar]
+    person: Mia
+    src: "/mia.webp"
+    trigger: icon
+    remove: user[remove_avatar]
+    remove_confirm: Remove it?
+- name: without-remove-the-badge-only-picks-and-trigger-false-le-1
+  helper: lc_avatar_upload
+  props:
+    name: photo
+    trigger: icon
+- name: without-remove-the-badge-only-picks-and-trigger-false-le-2
+  helper: lc_avatar_upload
+  props:
+    name: photo
+    label: New photo
+    trigger: false
+- name: the-crop-stage-is-keyboard-operable-described-by-its-hin
+  helper: lc_avatar_upload
+  props:
+    name: user[avatar]
+- name: without-a-photo-the-avatar-takes-initials-and-color-a-bl-1
+  helper: lc_avatar_upload
+  props:
+    name: photo
+    person: Ana Ruiz
+    initials: AN
+    color: "#1f3a5f"
+    initials_from: user_name
+    avatar_attributes:
+      style: "--lc-avatar-color: black"
+- name: without-a-photo-the-avatar-takes-initials-and-color-a-bl-2
+  helper: lc_avatar_upload
+  props:
+    name: photo
+    person: Ana
+  content: <button class="lc-avatar" data-slot="avatar" type="button" aria-label="Pick
+    a colour"><span aria-hidden="true" data-slot="avatar-initials">PI</span></button>

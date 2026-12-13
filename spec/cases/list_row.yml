@@ -54,3 +54,57 @@ cases:
   props:
     collapsible: true
     open: true
+- name: link-attributes-reach-a-titled-row-s-link-1
+  helper: lc_list_row
+  args:
+  - Lists
+  props:
+    href: "/lists"
+    link_attributes:
+      data:
+        turbo_frame: _top
+      class: font-bold
+- name: a-row-outside-a-group-is-not-a-list-item-and-neither-is-1
+  helper: lc_list_row
+  args:
+  - Passkey
+- name: tone-destructive-marks-the-row-or-item-that-deletes-or-l-2
+  helper: lc_list_row
+  args:
+  - Leave group
+  props:
+    tone: destructive
+    href: "/leave"
+- name: tone-destructive-marks-the-row-or-item-that-deletes-or-l-3
+  helper: lc_list_row
+  props:
+    tone: destructive
+  content: Leave
+- name: a-titled-row-with-href-links-its-title-over-the-row-and-1
+  helper: lc_list_row
+  args:
+  - Laptop
+  props:
+    subtitle: Signed in today
+    href: "/devices/1"
+  content: "<button>Sign out</button>"
+- name: padding-none-drops-the-row-s-padding-and-the-removed-opt-1
+  helper: lc_list_row
+  props:
+    padding: none
+  content: ''
+- name: padding-none-drops-the-row-s-padding-and-the-removed-opt-2
+  helper: lc_list_row
+  props:
+    padding: sm
+  content: ''
+- name: padding-none-drops-the-row-s-padding-and-the-removed-opt-3
+  helper: lc_list_row
+  props:
+    padding: lg
+  content: ''
+- name: padding-none-drops-the-row-s-padding-and-the-removed-opt-4
+  helper: lc_list_row
+  props:
+    padding: md
+  content: ''

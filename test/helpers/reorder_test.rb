@@ -34,18 +34,6 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { reorder(drag: :anywhere) }
     end
 
-    test "each handle is named by its row and described by the instructions, one Tab stop for all" do
-      root = reorder
-      handles = root.css("button[data-slot=reorder-handle]")
-
-      assert_equal [ "Move Aiko", "Move Ben", "Move Chiara" ], handles.map { |handle| handle["aria-label"] }
-      assert_equal %w[0 -1 -1], handles.map { |handle| handle["tabindex"] }
-      assert handles.all? { |handle| handle["aria-describedby"] == "members-instructions" && handle["type"] == "button" }
-      instructions = root.at_css("p#members-instructions[hidden]")
-      assert_match(/Space/, instructions.text)
-      assert_equal "status", root.at_css("[data-slot=reorder-status]")["role"]
-    end
-
     test "the announcements translate, keep their placeholders for the controller, and submit: is a value" do
       root = I18n.with_locale(:es) { reorder(submit: true) }.at_css(".lc-reorder")
 
@@ -53,35 +41,6 @@ module Lostcoords::Ui
       assert_equal "true", root["data-lc-reorder-submit"]
       assert_nil reorder.at_css(".lc-reorder")["data-lc-reorder-submit"]
       assert_equal "Mover Aiko", I18n.with_locale(:es) { reorder }.at_css("[data-slot=reorder-handle]")["aria-label"]
-    end
-
-    test "url: sends the order from the list's own form, which every hidden field names, so the list needs no form around it" do
-      root = reorder(url: "/groups/7/member_order").at_css(".lc-reorder")
-      form = root.at_css("> form#members-form[data-slot=reorder-form]")
-
-      assert_equal [ "/groups/7/member_order", "post", "patch", "hidden" ], [ form["action"], form["method"], form.at_css("input[name=_method]")["value"], form["hidden"] ]
-      assert_equal %w[members-form] * 3, root.css("input[data-slot=reorder-value]").map { |input| input["form"] }
-      assert_equal "true", root["data-lc-reorder-submit"]
-      assert_equal "put", reorder(url: "/x", method: :put).at_css("form input[name=_method]")["value"]
-      assert_nil reorder.at_css("form"), "without url: the form around the list sends the order"
-      assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X", url: "/x") { |list| list.item("A", value: 1) } }
-    end
-
-    test "form_attributes: land on the url: form" do
-      form = reorder(url: "/x", form_attributes: { data: { turbo_frame: "_top" }, class: "mine" }).at_css("form#members-form")
-
-      assert_equal [ "_top", "hidden", "mine" ], [ form["data-turbo-frame"], form["hidden"], form["class"] ]
-      assert_equal "reorder-form", form["data-slot"]
-    end
-
-    test "variant: :plain has no list group and no list row around the rows" do
-      root = reorder(variant: :plain).at_css(".lc-reorder")
-
-      assert_includes root["class"], "lc-reorder--plain"
-      assert_nil root.at_css("ul.lc-list-group")
-      assert_nil root.at_css("[data-slot=list-row]")
-      assert_equal 3, root.css("li[data-slot=reorder-item] > [data-slot=list-item]").size
-      assert_equal 3, root.css("[data-slot=reorder-handle]").size
     end
 
     test "draggable: false is an item marked data-fixed, its handle hidden by the kit's CSS, and the first handle is the Tab stop" do
@@ -113,18 +72,6 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X") { |list| list.handle } }
     end
 
-    test "orientation: :horizontal lays chips along a line, each its handle and title" do
-      root = reorder(orientation: :horizontal).at_css(".lc-reorder")
-      chips = root.css("li > [data-slot=reorder-chip]")
-
-      assert_equal %w[lc-reorder lc-reorder--horizontal], root["class"].split
-      assert_equal "horizontal", root["data-lc-reorder-orientation"]
-      assert_nil root.at_css("ul")["class"], "a line of chips, not a list group"
-      assert_equal %w[Aiko Ben Chiara], chips.map { |chip| chip.at_css("[data-slot=list-item-title]").text }
-      assert chips.all? { |chip| chip.element_children.first["data-slot"] == "reorder-handle" }
-      assert_nil reorder.at_css(".lc-reorder")["data-lc-reorder-orientation"]
-    end
-
     test "a list inside another's row keeps its own handles, fields and Tab stop" do
       html = fragment(view.lc_reorder(id: "dictionaries", label: "Dictionaries", name: "sources[]") do |list|
         list.item("Jitendex", value: "jitendex") do
@@ -141,14 +88,6 @@ module Lostcoords::Ui
       own = outer.css("[data-slot=reorder-handle]") - inner.css("[data-slot=reorder-handle]")
       assert_equal [ "Move Jitendex" ], own.map { |handle| handle["aria-label"] }
       assert_equal %w[en fr], inner.css("input[name='languages[]']").map { |input| input["value"] }
-    end
-
-    test "without name: the rows carry no field, and every item needs a value" do
-      html = fragment(view.lc_reorder(id: "x", label: "X") { |list| list.item("A", value: 1) })
-
-      assert_nil html.at_css("input")
-      assert_raises(ArgumentError) { view.lc_reorder(id: "x", label: "X") { |list| list.item("A") } }
-      assert_raises(ArgumentError) { view.lc_reorder(label: "X") }
     end
   end
 end

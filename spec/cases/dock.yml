@@ -39,3 +39,42 @@ cases:
     props: { label: Add something }
     content:
     - { part: action, args: [New note], props: { icon: pencil-square } }
+- name: any-one-part-is-a-dock-and-until-says-from-where-it-hide-1
+  helper: lc_dock
+  props:
+    until: md
+  content:
+  - part: action
+    args:
+    - New group
+    props:
+      icon: plus
+      href: "/groups/new"
+- name: any-one-part-is-a-dock-and-until-says-from-where-it-hide-2
+  helper: lc_dock
+  content:
+  - part: action
+    args:
+    - Add
+    props:
+      icon: plus
+- name: any-one-part-is-a-dock-and-until-says-from-where-it-hide-3
+  helper: lc_dock
+  props:
+    until: false
+  content:
+  - part: action
+    args:
+    - Add
+    props:
+      icon: plus
+- name: transition-name-names-the-dock-only-while-a-view-transit-1
+  helper: lc_dock
+  props:
+    transition_name: mobile-dock
+  content:
+  - part: action
+    args:
+    - Add
+    props:
+      icon: plus

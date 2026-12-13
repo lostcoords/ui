@@ -4,3 +4,11 @@ cases:
 - name: default
   args:
   - Sample
+- name: a-combination-is-one-kbd-with-a-keycap-per-key
+  helper: lc_kbd
+  args:
+  - shift+k
+- name: a-modifier-carries-its-name-elsewhere-and-its-symbol-on
+  helper: lc_kbd
+  args:
+  - mod+k

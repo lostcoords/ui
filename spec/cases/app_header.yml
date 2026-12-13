@@ -18,3 +18,16 @@ cases:
   content: Sample
   props:
     variant: bar
+- name: variant-picks-the-scrolled-bar-s-glass-1
+  helper: lc_app_header
+  content: x
+- name: variant-picks-the-scrolled-bar-s-glass-2
+  helper: lc_app_header
+  props:
+    variant: bar
+  content: x
+- name: transition-name-names-the-header-only-while-a-view-trans-1
+  helper: lc_app_header
+  props:
+    transition_name: site-nav
+  content: x

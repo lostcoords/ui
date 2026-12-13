@@ -66,3 +66,196 @@ cases:
 - name: padding-lg
   props: { label: Members, padding: lg }
   content: '<tbody><tr><td>Ada</td></tr></tbody>'
+- name: a-table-sits-in-a-focusable-named-region-that-scrolls-wh
+  helper: lc_table
+  props:
+    label: Recent activity
+    id: activity
+    class: mt-4
+    table_attributes:
+      class: min-w-80
+  content: "<tbody><tr><td>One</td></tr></tbody>"
+- name: scroll-false-is-the-bare-table
+  helper: lc_table
+  props:
+    scroll: false
+    label: Totals
+  content: ''
+- name: variant-framed-frames-the-region-that-scrolls-and-paddin-1
+  helper: lc_table
+  props:
+    label: History
+    variant: framed
+    padding: none
+  content: ''
+- name: variant-framed-frames-the-region-that-scrolls-and-paddin-2
+  helper: lc_table
+  props:
+    label: History
+    padding: sm
+  content: ''
+- name: variant-framed-frames-the-region-that-scrolls-and-paddin-3
+  helper: lc_table
+  props:
+    label: History
+    padding: lg
+  content: ''
+- name: variant-framed-frames-the-region-that-scrolls-and-paddin-4
+  helper: lc_table
+  props:
+    label: History
+  content: ''
+- name: a-heading-on-the-page-can-name-the-region-and-a-scrollin-1
+  helper: lc_table
+  props:
+    aria:
+      labelledby: members-title
+  content: ''
+- name: the-header-checkbox-selects-all-and-the-bar-opens-with-t-1
+  helper: lc_table
+  props:
+    label: Expenses
+  content:
+  - part: actions
+    args:
+    - "/expenses/bulk"
+    props:
+      method: patch
+    content:
+    - helper: lc_button
+      args:
+      - Mark paid
+      props:
+        type: submit
+  - "\n  \n  <thead><tr>"
+  - part: select_all
+  - |-
+    <th scope="col">Title</th></tr></thead>
+      <tbody>
+        <tr>
+  - part: select
+    args:
+    - 7
+    props:
+      label: Lunch
+  - |-
+    <td>Lunch</td></tr>
+        <tr>
+  - part: select
+    args:
+    - 8
+    props:
+      label: Train
+      checked: true
+  - |
+    <td>Train</td></tr>
+      </tbody>
+- name: the-header-checkbox-selects-all-and-the-bar-opens-with-t-2
+  helper: lc_table
+  props:
+    label: Expenses
+  content:
+  - part: actions
+    args:
+    - "/expenses/bulk"
+    props:
+      method: patch
+    content:
+    - helper: lc_button
+      args:
+      - Mark paid
+      props:
+        type: submit
+  - "\n  \n  <thead><tr>"
+  - part: select_all
+  - |-
+    <th scope="col">Title</th></tr></thead>
+      <tbody>
+        <tr>
+  - part: select
+    args:
+    - 7
+    props:
+      label: Lunch
+  - |-
+    <td>Lunch</td></tr>
+        <tr>
+  - part: select
+    args:
+    - 8
+    props:
+      label: Train
+  - |
+    <td>Train</td></tr>
+      </tbody>
+- name: without-actions-the-checkboxes-belong-to-the-form-around
+  helper: lc_table
+  props:
+    label: Cards
+    select_name: card_ids[]
+  content:
+  - "<tr>"
+  - part: select
+    args:
+    - 3
+    props:
+      label: 犬
+  - "</tr>"
+- name: select-all-matching-offers-every-matching-row-in-the-bar-1
+  helper: lc_table
+  props:
+    label: Expenses
+  content:
+  - part: actions
+    args:
+    - "/expenses/bulk"
+    props:
+      method: patch
+    content:
+    - helper: lc_button
+      args:
+      - Mark paid
+      props:
+        type: submit
+  - "\n  \n  <thead><tr>"
+  - part: select_all
+    props:
+      matching: 1234
+  - |-
+    <th scope="col">Title</th></tr></thead>
+      <tbody>
+        <tr>
+  - part: select
+    args:
+    - 7
+    props:
+      label: Lunch
+  - |-
+    <td>Lunch</td></tr>
+        <tr>
+  - part: select
+    args:
+    - 8
+    props:
+      label: Train
+      checked: true
+  - |
+    <td>Train</td></tr>
+      </tbody>
+- name: select-all-matching-offers-every-matching-row-in-the-bar-3
+  helper: lc_table
+  props:
+    label: Cards
+  content:
+  - "<tr>"
+  - part: select_all
+    props:
+      matching: 40
+      matching_name: every
+  - "</tr><tr>"
+  - part: select
+    args:
+    - 1
+    props:
+      label: One
+  - "</tr>"

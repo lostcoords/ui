@@ -53,3 +53,195 @@ cases:
       name: city
       label: Ignored
       choices: [[Madrid, madrid], [Osaka, osaka]]
+- name: the-text-field-takes-the-field-s-wiring-and-submits-noth
+  helper: lc_field
+  props:
+    label: Tags
+    id: tags
+  content:
+  - helper: lc_tag_input
+    props:
+      id: tags
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:
+      name: tags
+      placeholder: Add a tag
+- name: class-places-the-box-and-input-attributes-reach-the-text-1
+  helper: lc_field
+  props:
+    label: Tags
+    id: tags
+  content:
+  - helper: lc_tag_input
+    props:
+      id: tags
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:
+      name: tags
+      class: w-64
+      data:
+        role: box
+      input_attributes:
+        data:
+          role: field
+- name: without-javascript-one-comma-field-submits-the-tags
+  helper: lc_field
+  props:
+    label: Tags
+    id: tags
+  content:
+  - helper: lc_tag_input
+    props:
+      id: tags
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:
+      name: tags[]
+      value:
+      - wifi
+      - quiet
+- name: each-tag-is-a-chip-that-submits-name-once-the-page-takes
+  helper: lc_field
+  props:
+    label: Tags
+    id: tags
+  content:
+  - helper: lc_tag_input
+    props:
+      id: tags
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:
+      name: place[tags]
+      value:
+      - wifi
+      - quiet
+      - wifi
+- name: the-root-lists-the-tags-it-rendered-which-unsaved-change-2
+  helper: lc_field
+  props:
+    label: Tags
+    id: tags
+  content:
+  - helper: lc_tag_input
+    props:
+      id: tags
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:
+      name: tags
+- name: suggestions-are-a-datalist-and-max-is-the-root-s
+  helper: lc_field
+  props:
+    label: Tags
+    id: tags
+  content:
+  - helper: lc_tag_input
+    props:
+      id: tags
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:
+      name: tags
+      suggestions:
+      - terrace
+      - outlets
+      max: 3
+- name: inside-lc-field-the-field-s-label-names-the-field-the-se
+  helper: lc_field
+  props:
+    label: Paid by
+    id: payer
+    hint: Who paid the bill
+  content:
+  - helper: lc_combobox
+    props:
+      name: payer_id
+      choices:
+      - Alex
+      id: payer
+      required:
+      aria:
+        describedby: payer-hint
+        invalid:
+        required:
+- name: required-marks-the-control-and-optional-says-so-after-th-1
+  helper: lc_field
+  props:
+    label: Name
+    id: name
+    required: true
+  content:
+  - helper: lc_input
+    props:
+      id: name
+      required: true
+      aria:
+        describedby:
+        invalid:
+        required: true
+- name: required-marks-the-control-and-optional-says-so-after-th-2
+  helper: lc_field
+  props:
+    label: Company
+    id: company
+    optional: true
+    size: sm
+  content:
+  - helper: lc_input
+    props:
+      id: company
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:
+- name: a-field-labels-its-control-and-connects-the-hint-and-the
+  helper: lc_field
+  props:
+    label: Name
+    id: name
+    hint: Shown to members
+    error:
+    - is too short
+    - ''
+    - is taken
+    class: max-w-sm
+  content:
+  - helper: lc_input
+    props:
+      name: name
+      id: name
+      required:
+      aria:
+        describedby: name-hint name-error
+        invalid: true
+        required:
+- name: a-valid-field-marks-nothing
+  helper: lc_field
+  props:
+    label: Name
+    id: name
+  content:
+  - helper: lc_input
+    props:
+      id: name
+      required:
+      aria:
+        describedby:
+        invalid:
+        required:

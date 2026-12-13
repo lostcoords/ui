@@ -29,3 +29,83 @@ cases:
 - name: panel-alone
   props: { id: actions, label: Actions, trigger: false, class: alone }
   content: Items
+- name: persist-url-sits-on-the-element-of-each-variant-that-a-p-4
+  helper: lc_menu
+  props:
+    id: settings
+    label: Settings
+  content: <button type="button" class="lc-menu-item lc-menu-item--switch" role="menuitemcheckbox"
+    tabindex="-1" aria-checked="false" data-slot="menu-item" data-lc-theme-switcher="switch"
+    data-lc-theme-persist-url="/preferences/theme"><span aria-hidden="true" data-slot="menu-item-leading"><svg
+    fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg"
+    class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round"
+    stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75
+    0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753
+    9.753 0 0 0 9.002-5.998Z"/></svg></span><span data-slot="menu-item-label"><span>Dark
+    theme</span></span><svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg"
+    class="lc-icon" data-slot="menu-item-check" aria-hidden="true"><path fill-rule="evenodd"
+    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75
+    0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg></button>
+- name: a-switch-is-a-menu-checkbox-drawn-as-a-switch-row-checke
+  helper: lc_menu
+  props:
+    id: settings
+    label: Settings
+  content: <button type="button" class="lc-menu-item lc-menu-item--switch" role="menuitemcheckbox"
+    tabindex="-1" aria-checked="true" data-slot="menu-item" data-lc-theme-switcher="switch"><span
+    aria-hidden="true" data-slot="menu-item-leading"><svg fill="none" viewBox="0 0
+    24 24" stroke-width="1.5" stroke="currentColor" xmlns="http://www.w3.org/2000/svg"
+    class="lc-icon" data-slot="icon" aria-hidden="true"><path stroke-linecap="round"
+    stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75
+    0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753
+    9.753 0 0 0 9.002-5.998Z"/></svg></span><span data-slot="menu-item-label"><span>Dark
+    theme</span></span><svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg"
+    class="lc-icon" data-slot="menu-item-check" aria-hidden="true"><path fill-rule="evenodd"
+    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75
+    0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg></button>
+- name: trigger-attributes-reach-the-trigger-without-overriding
+  helper: lc_menu
+  props:
+    id: acct
+    label: Account
+    trigger: icon
+    trigger_attributes:
+      title: ada@example.com
+      data:
+        action: other#thing
+  content: Body
+- name: an-icon-trigger-is-a-quiet-icon-button-named-by-the-labe
+  helper: lc_menu
+  props:
+    id: row
+    label: Actions for Alex
+    trigger: icon
+    icon: ellipsis-horizontal
+    trigger_attributes:
+      class: ms-auto
+  content: <button type="button" class="lc-menu-item" role="menuitem" tabindex="-1"
+    data-slot="menu-item"><span data-slot="menu-item-label"><span>Edit</span></span></button>
+- name: menus-wire-their-trigger-panel-and-options
+  helper: lc_menu
+  props:
+    id: actions
+    label: Project actions
+    panel_attributes:
+      data:
+        slot: wrong
+  content: <button type="button" class="lc-menu-item lc-menu-item--destructive" role="menuitem"
+    tabindex="-1" data-slot="menu-item" data-action="project#delete"><span data-slot="menu-item-label"><span>Delete</span></span></button>
+- name: menu-groups-label-their-options-and-keep-them-on-the-men-1
+  helper: lc_menu
+  props:
+    id: currency
+    label: Currency
+  content: <div data-slot="menu-group" data-kind="geo" class="pt-1" id="suggested"
+    role="group" aria-labelledby="suggested-label"><div id="suggested-label" role="presentation"
+    data-slot="menu-group-label">Suggested</div><button type="button" class="lc-menu-item"
+    role="menuitemradio" tabindex="-1" aria-checked="true" data-slot="menu-item"><span
+    data-slot="menu-item-label"><span>Euro</span></span><svg viewBox="0 0 20 20" fill="currentColor"
+    xmlns="http://www.w3.org/2000/svg" class="lc-icon" data-slot="menu-item-check"
+    aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143
+    1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893
+    7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg></button></div>

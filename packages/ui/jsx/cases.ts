@@ -1,11 +1,13 @@
 // The TypeScript renderer's reading of a case (spec/cases): the runners of the conformance test and the fuzzer render
 // through it. A case spells its props as Ruby does, snake_case: `camel` below is where they become the components'
 // camelCase, the only place.
+import { setSystemTime } from "bun:test"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { specs } from "./generated/specs.ts"
 import { type Html, raw } from "./jsx.ts"
 import { normalize } from "./normalize.ts"
+import { connectLocale } from "./translate.ts"
 
 const components = (await import("./index.ts")) as unknown as Record<
   string,
@@ -43,6 +45,22 @@ export type Case = {
   args?: unknown[]
   props?: Record<string, unknown>
   content?: Content
+  /** The locale it renders in (en when omitted). */
+  locale?: string
+  /** The moment "now" is, as an ISO 8601 string. */
+  now?: string
+}
+
+/** A prop or argument as the case file spells it: { html } is markup the caller vouches for, { time } a moment. */
+const revive = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(revive)
+  if (value && typeof value === "object") {
+    const keys = Object.keys(value)
+    if (keys.length === 1 && keys[0] === "html") return raw((value as { html: string }).html)
+    if (keys.length === 1 && keys[0] === "time") return new Date((value as { time: string }).time)
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, revive(inner)]))
+  }
+  return value
 }
 export const camel = (name: string) =>
   name.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase())
@@ -68,10 +86,10 @@ export function call(
   const block = node.content !== undefined
   const names = (block && taker?.withBlock) || taker?.arguments || []
   const props = Object.fromEntries(
-    Object.entries(node.props ?? {}).map(([key, value]) => [camel(key), value]),
+    Object.entries(node.props ?? {}).map(([key, value]) => [camel(key), revive(value)]),
   )
   const children: unknown[] = []
-  node.args?.forEach((value, index) => {
+  node.args?.map(revive).forEach((value, index) => {
     if (names[index] === "children") children.push(value)
     else if (value !== null) props[names[index] as string] = value
   })
@@ -121,7 +139,14 @@ export const renders = (component: string, kase: Pick<Case, "helper">) => {
 export function renderCase(component: string, kase: Omit<Case, "name">): string {
   const name = helperOf(component, kase) as string
   const render = components[name] as (props: unknown) => Html
-  return normalize(render(call(component, name, kase, name)).toString())
+  connectLocale(() => kase.locale ?? "en")
+  if (kase.now) setSystemTime(new Date(kase.now))
+  try {
+    return normalize(render(call(component, name, kase, name)).toString())
+  } finally {
+    connectLocale(() => "en")
+    setSystemTime()
+  }
 }
 
 /** Every component's case file. */

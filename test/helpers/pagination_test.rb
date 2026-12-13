@@ -36,20 +36,6 @@ module Lostcoords::Ui
       assert_equal "Page 3 of 12", nav.at_css("[data-slot=pagination-status]").text
     end
 
-    test "at either end the step stays as a link with nowhere to go" do
-      nav = fragment(view.lc_pagination(page: 1, pages: 4, url: "/p/{page}")).at_css("nav")
-      previous = nav.at_css("[data-slot=pagination-previous] a")
-
-      assert_nil previous["href"]
-      assert_equal [ "link", "true" ], [ previous["role"], previous["aria-disabled"] ]
-      assert_equal "/p/2", nav.at_css("[data-slot=pagination-next] a")["href"]
-    end
-
-    test "url: fills in {page}, also as a route helper escapes it" do
-      nav = fragment(view.lc_pagination(page: 2, pages: 3, url: "/projects?page=%7Bpage%7D&sort=name")).at_css("nav")
-      assert_equal "/projects?page=3&sort=name", nav.at_css("[rel=next]")["href"]
-    end
-
     test "a Pagy object gives the page, the count, the slots and the URLs" do
       nav = fragment(view.lc_pagination(PagyLike.new(9, 36, { slots: 5 }))).at_css("nav")
 

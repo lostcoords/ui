@@ -46,3 +46,69 @@ cases:
   content:
   - Saved.
   - { part: action, content: "<a href=\"/notes\">View</a>" }
+- name: toasts-take-every-feedback-tone-1
+  helper: lc_toast
+  args:
+  - Feedback
+  props:
+    tone: default
+- name: toasts-take-every-feedback-tone-2
+  helper: lc_toast
+  args:
+  - Feedback
+  props:
+    tone: primary
+- name: toasts-take-every-feedback-tone-3
+  helper: lc_toast
+  args:
+  - Feedback
+  props:
+    tone: success
+- name: toasts-take-every-feedback-tone-4
+  helper: lc_toast
+  args:
+  - Feedback
+  props:
+    tone: warning
+- name: toasts-take-every-feedback-tone-5
+  helper: lc_toast
+  args:
+  - Feedback
+  props:
+    tone: destructive
+- name: undo-params-sends-parameters-with-the-undo-a-list-as-nam-1
+  helper: lc_toast
+  args:
+  - 3 cards archived.
+  props:
+    undo: "/cards/bulk"
+    undo_method: patch
+    undo_params:
+      ids:
+      - 3
+      - 4
+      - 5
+      lifecycle: active
+- name: after-refresh-holds-the-toast-in-a-template-permanent-un-1
+  helper: lc_toast
+  args:
+  - Saved
+  props:
+    after_refresh: true
+- name: after-refresh-holds-the-toast-in-a-template-permanent-un-2
+  helper: lc_toast
+  args:
+  - Saved
+  props:
+    after_refresh: true
+    id: mine
+- name: a-block-is-the-message-and-toast-action-puts-a-control-a-1
+  helper: lc_toast
+  args:
+  - Expense deleted.
+  content:
+  - part: action
+    content: "<button>Undo</button>"
+- name: a-block-is-the-message-and-toast-action-puts-a-control-a-2
+  helper: lc_toast
+  content: Saved <b>twice</b>

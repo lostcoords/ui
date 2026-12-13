@@ -34,3 +34,6 @@ cases:
   props: { snap: half }
   content:
   - { part: body, content: The list }
+- name: the-default-rests-write-no-attribute
+  helper: lc_snap_sheet
+  content: ''

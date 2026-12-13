@@ -7,3 +7,13 @@ cases:
   content: Sample
   props:
     as: Sample
+- name: section-headers-hold-a-heading-row-1
+  helper: lc_section_header
+  props:
+    id: head
+  content: <h2 class="lc-heading">Groups</h2>
+- name: section-headers-hold-a-heading-row-2
+  helper: lc_section_header
+  props:
+    as: div
+  content: ''

@@ -33,3 +33,48 @@ cases:
   props:
     label: Sample
     tone: destructive
+- name: without-a-value-it-is-indeterminate-and-value-text-is-wh-1
+  helper: lc_progress
+  props:
+    label: Preparing
+- name: without-a-value-it-is-indeterminate-and-value-text-is-wh-2
+  helper: lc_progress
+  props:
+    label: Done
+    value: 1
+- name: without-a-value-it-is-indeterminate-and-value-text-is-wh-3
+  helper: lc_progress
+  props:
+    label: Course
+    value: 3
+    max: 10
+    value_text: 3 of 10 lessons
+    tone: success
+    size: lg
+- name: without-a-value-it-is-indeterminate-and-value-text-is-wh-4
+  helper: lc_progress
+  props:
+    label: Quiet
+    value: 1
+    value_text: false
+- name: a-progress-bar-is-a-native-progress-named-by-its-label-w
+  helper: lc_progress
+  props:
+    label: Uploading
+    value: 40
+    id: upload
+- name: hide-label-leaves-the-label-off-the-line-and-the-bar-kee-1
+  helper: lc_progress
+  props:
+    label: Uploading kyoto.jpg
+    value: 64
+    hide_label: true
+- name: the-label-can-be-hidden-and-its-parts-take-attributes-1
+  helper: lc_progress
+  props:
+    label: Sync
+    value: 2
+    label_attributes:
+      class: lc-sr-only
+    bar_attributes:
+      title: Sync

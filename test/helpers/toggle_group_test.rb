@@ -19,12 +19,6 @@ module Lostcoords::Ui
       assert_equal "toggle-group-item", list["data-slot"]
     end
 
-    test "a button group with no value selects nothing" do
-      html = render('<%= lc_toggle_group(label: "View") do %><%= lc_toggle_group_item "List" %><%= lc_toggle_group_item "Board" %><% end %>')
-      assert_equal %w[false false], html.css("button").map { |button| button["aria-checked"] }
-      assert_equal %w[List Board], html.css("button").map { |button| button["data-value"] }
-    end
-
     test "a named group wraps native radios and checks the group's value" do
       html = render('<%= lc_toggle_group(label: "Split", name: "split", value: "equal") do %><%= lc_toggle_group_item "Equal", value: "equal" %><%= lc_toggle_group_item "Exact", value: "exact", disabled: true, input_attributes: { data: { action: "form#refresh" } } %><% end %>')
       group = html.at_css("[data-slot=toggle-group]")
@@ -42,17 +36,6 @@ module Lostcoords::Ui
       assert_match(/lc_toggle_group_item has no input: option; did you mean input_attributes:\?/, error.message)
     end
 
-    test "a nav group renders links and marks the current one" do
-      html = render('<%= lc_toggle_group(label: "Period", as: :nav) do %><%= lc_toggle_group_item "Week", href: "/week", current: :page %><%= lc_toggle_group_item "Month", href: "/month" %><% end %>')
-      nav = html.at_css("nav[data-slot=toggle-group]")
-
-      assert_equal "Period", nav["aria-label"]
-      assert_nil nav["role"]
-      assert_equal "page", nav.at_css("a[href='/week']")["aria-current"]
-      assert_nil nav.at_css("a[href='/month']")["aria-current"]
-      assert_raises(ArgumentError) { view.lc_toggle_group(label: "Period", as: :nav, name: "period") }
-    end
-
     test "items take only the arguments of their kind of group" do
       [ '<%= lc_toggle_group_item "Week", href: "/week" %>', '<%= lc_toggle_group_item "Week", checked: true %>' ].each do |item|
         assert_raises(ActionView::Template::Error, ArgumentError) { view.render(inline: "<%= lc_toggle_group(label: \"Period\") do %>#{item}<% end %>") }
@@ -61,16 +44,6 @@ module Lostcoords::Ui
       assert_raises(ActionView::Template::Error, ArgumentError) { view.render(inline: '<%= lc_toggle_group(label: "Period", name: "p") do %><%= lc_toggle_group_item "Week", selected: true %><% end %>') }
       assert_match(/lc_toggle_group_item has no active: option; did you mean/, assert_raises(ArgumentError) { view.lc_toggle_group_item("Week", active: true) }.message)
       assert_raises(ArgumentError) { view.lc_toggle_group_item("Week", selected: "yes") }
-    end
-
-    test "pills are toggle chips, sized by the group" do
-      html = render('<%= lc_toggle_group(label: "Tags", variant: :pills, size: :sm, name: "tag", value: "") do %><%= lc_toggle_group_item "All", value: "" %><%= lc_toggle_group_item "Food", value: "food", icon: "cake" %><% end %>')
-      group = html.at_css("[data-slot=toggle-group]")
-
-      assert_equal %w[lc-toggle-group lc-toggle-group--pills], group["class"].split
-      assert_equal [ %w[lc-toggle lc-toggle--filled lc-toggle--sm] ] * 2, group.css("label").map { |label| label["class"].split }
-      assert group.at_css("input[value='']").key?("checked")
-      assert_equal "inline-start", group.at_css("svg")["data-icon"]
     end
 
     test "layout and scroll shape the group, each for the variant it belongs to" do
@@ -92,15 +65,6 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { classes.(variant: :pills, layout: :stacked) }
       assert_raises(ArgumentError) { classes.(label: "") }
     end
-
-    test "an icon-only segmented item keeps its label as the name" do
-      html = render('<%= lc_toggle_group(label: "Align") do %><%= lc_toggle_group_item "Left", icon: "bars-3-bottom-left", icon_only: true %><% end %>')
-      item = html.at_css("button")
-
-      assert_equal "true", item["data-icon-only"]
-      assert_equal "Left", item.at_css(".lc-sr-only").text
-    end
-
 
     test "selection: :app leaves the choice to the app's controller" do
       group = fragment(view.lc_toggle_group(label: "Side", selection: :app, value: "front") do

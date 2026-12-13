@@ -27,3 +27,75 @@ cases:
   content:
   - { part: source, args: ["<%= lc_button 'Save' %>", Rails], props: { language: erb, icon: document-duplicate } }
   - { part: source, args: ["<LcButton>Save</LcButton>", TypeScript], props: { language: tsx, value: ts, class: extra } }
+- name: a-title-is-escaped-and-shown-beside-the-language
+  helper: lc_code_block
+  args:
+  - puts 'hello'
+  props:
+    id: file
+    language: ruby
+    title: "<draft>.rb"
+- name: long-snippets-expose-a-button-for-the-rest-and-can-opt-o-1
+  helper: lc_code_block
+  args:
+  - |
+    line 1
+    line 2
+    line 3
+    line 4
+    line 5
+    line 6
+    line 7
+    line 8
+    line 9
+    line 10
+    line 11
+    line 12
+  props:
+    id: long
+    max_lines: 5
+- name: long-snippets-expose-a-button-for-the-rest-and-can-opt-o-2
+  helper: lc_code_block
+  args:
+  - |
+    line 1
+    line 2
+    line 3
+    line 4
+    line 5
+    line 6
+    line 7
+    line 8
+    line 9
+    line 10
+    line 11
+    line 12
+  props:
+    id: full
+    max_lines:
+- name: copy-hover-and-attached-are-classes-and-data-the-stylesh
+  helper: lc_code_block
+  args:
+  - code
+  props:
+    id: joined
+    copy: hover
+    attached: true
+- name: an-icon-of-the-app-s-own-can-be-a-source-s-icon
+  helper: lc_code_block
+  props:
+    id: own
+    label: Host
+  content:
+  - part: source
+    args:
+    - a
+    - Rails
+    props:
+      icon: rubyonrails
+  - part: source
+    args:
+    - b
+    - TypeScript
+    props:
+      icon: typescript

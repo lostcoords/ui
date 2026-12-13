@@ -41,3 +41,19 @@ cases:
   content: Sample
   props:
     icon: plus
+- name: list-fields-label-one-control-or-name-a-group-of-control-2
+  helper: lc_list_field
+  args:
+  - Paid by
+  props:
+    icon: user
+    as: fieldset
+  content: "<div>chips</div>"
+- name: list-fields-label-one-control-or-name-a-group-of-control-3
+  helper: lc_list_field
+  args:
+  - Split
+  props:
+    as: span
+    variant: plain
+  content: x

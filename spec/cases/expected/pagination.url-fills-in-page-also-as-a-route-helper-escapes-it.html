@@ -1,0 +1,44 @@
+<nav aria-label="Pagination" class="lc-pagination" data-slot="pagination">
+  <ul data-slot="pagination-list">
+    <li data-slot="pagination-previous">
+      <a data-slot="pagination-link" href="/projects?page=1&amp;sort=name" rel="prev">
+        <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z" fill-rule="evenodd">
+          </path>
+        </svg>
+        <span data-slot="pagination-word">
+          Previous
+        </span>
+      </a>
+    </li>
+    <li data-slot="pagination-page">
+      <a aria-label="Page 1" data-slot="pagination-link" href="/projects?page=1&amp;sort=name">
+        1
+      </a>
+    </li>
+    <li data-slot="pagination-page">
+      <a aria-current="page" aria-label="Page 2" data-slot="pagination-link" href="/projects?page=2&amp;sort=name">
+        2
+      </a>
+    </li>
+    <li data-slot="pagination-page">
+      <a aria-label="Page 3" data-slot="pagination-link" href="/projects?page=3&amp;sort=name">
+        3
+      </a>
+    </li>
+    <li data-slot="pagination-status">
+      Page 2 of 3
+    </li>
+    <li data-slot="pagination-next">
+      <a data-slot="pagination-link" href="/projects?page=3&amp;sort=name" rel="next">
+        <span data-slot="pagination-word">
+          Next
+        </span>
+        <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" fill-rule="evenodd">
+          </path>
+        </svg>
+      </a>
+    </li>
+  </ul>
+</nav>

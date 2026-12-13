@@ -23,3 +23,22 @@ cases:
   props:
     headings: <h2 id="a">Alpha</h2><h3 id="b">Beta</h3><h4 id="c">Gamma</h4>
     levels: [3, 4]
+- name: a-link-takes-a-block-for-its-content-and-the-attributes-1
+  helper: lc_toc
+  content:
+  - part: link
+    args:
+    - "#word"
+    props:
+      class: card
+      data:
+        word: '1'
+      aria:
+        describedby: x
+    content: "<strong>Word</strong>"
+  - part: link
+    args:
+    - Plain
+    - "#plain"
+    props:
+      id: plain-link

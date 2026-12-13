@@ -9,7 +9,6 @@ untested:
 - { name: "class:lc-heading--md-title", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-heading--md-subheading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-heading--lg-heading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "class:lc-heading--lg-display", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-heading--lg-title", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 - { name: "class:lc-heading--lg-subheading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
@@ -73,3 +72,78 @@ cases:
   props:
     id: sample
     anchor: true
+- name: anchored-headings-link-to-their-target-1
+  helper: lc_heading
+  args:
+  - Usage <b>
+  props:
+    id: usage
+    anchor: true
+- name: anchored-headings-link-to-their-target-2
+  helper: lc_heading
+  args:
+  - Sizes
+  props:
+    level: 3
+    anchor: example-1
+- name: headings-take-a-tone-and-a-size-from-a-breakpoint-up-1
+  helper: lc_heading
+  args:
+  - "+¥1,200"
+  props:
+    as: span
+    tone: success
+    size_from:
+      sm: title
+      lg: display
+- name: headings-take-a-tone-and-a-size-from-a-breakpoint-up-2
+  helper: lc_heading
+  args:
+  - x
+  props:
+    tone: default
+- name: a-heading-can-render-as-another-element-1
+  helper: lc_heading
+  args:
+  - "¥1,200"
+  props:
+    as: span
+    size: title
+- name: a-heading-can-render-as-another-element-2
+  helper: lc_heading
+  args:
+  - Total
+  props:
+    as: dt
+- name: heading-level-controls-semantics-independently-of-visual-1
+  helper: lc_heading
+  args:
+  - Balances
+  props:
+    level: 1
+    size: subheading
+- name: heading-level-controls-semantics-independently-of-visual-2
+  helper: lc_heading
+  args:
+  - Balances
+- name: heading-level-controls-semantics-independently-of-visual-3
+  helper: lc_heading
+  args:
+  - Balances
+  props:
+    size: display
+    level: 3
+- name: heading-content-is-escaped-blocks-are-captured-and-attri-1
+  helper: lc_heading
+  args:
+  - "<Projects>"
+  props:
+    id: projects
+    class: truncate
+    data:
+      test: heading
+- name: heading-content-is-escaped-blocks-are-captured-and-attri-2
+  helper: lc_heading
+  props:
+    level: 3
+  content: "<span>Team</span>"

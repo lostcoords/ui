@@ -51,3 +51,29 @@ cases:
     title: Sample
     id: sample
     anchor: true
+- name: a-section-can-keep-its-heading-row-for-screen-readers-on-1
+  helper: lc_section
+  props:
+    title: Balances
+    header_from: sm
+    actions: Edit
+  content: ''
+- name: anchored-sections-link-to-their-target-1
+  helper: lc_section
+  props:
+    title: API
+    id: api
+    anchor: true
+  content: Body
+- name: anchored-sections-link-to-their-target-2
+  helper: lc_section
+  props:
+    title: Plain
+    id: plain
+  content: ''
+- name: section-action-strings-are-escaped
+  helper: lc_section
+  props:
+    title: Expenses
+    actions: "<script>bad()</script>"
+  content: Body

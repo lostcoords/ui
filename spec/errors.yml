@@ -96,3 +96,1931 @@
     available_at: x
   error: 'available_at: must be a Time'
   tsx: 'LcButton: availableAt must be a Date'
+- helper: lc_list_group
+  props:
+    as: ul
+  error: 'lc_list_group has no as: option, and as is no attribute of <ul>; pass it
+    as data: or aria:'
+  tsx: LcListGroup has no as prop, and as is no attribute of <ul>; pass it as data-*
+    or aria-*
+- helper: lc_list_group
+  props:
+    role: radiogroup
+  error: 'a list group is a list; put role: on an element around it, such as a radiogroup'
+  tsx: LcListGroup is a list; put role on an element around it, such as a radiogroup
+- helper: lc_list_row
+  args:
+  - Lists
+  props:
+    link_attributes:
+      data:
+        turbo_frame: _top
+  error: 'link_attributes: are for a titled row''s link; a row with no title is the
+    link, so pass them on the row'
+  tsx: 'LcListRow: linkAttributes are for a titled row''s link; a row with no title
+    is the link, so pass them on the row'
+- helper: lc_list_item
+  args:
+  - Lists
+  props:
+    link_attributes:
+      rel: nofollow
+  error: 'link_attributes: are for the title''s link; give the item a link:'
+  tsx: 'LcListItem: linkAttributes are for the title''s link; give the item a link'
+- helper: lc_row_link
+  args:
+  - "/x"
+  props:
+    as: button
+  error: 'href needs as: :a'
+  tsx: 'LcRowLink: href needs as="a"'
+- helper: lc_row_link
+  props:
+    as: a
+  error: 'as: :a needs an href'
+  tsx: 'LcRowLink: as="a" needs an href'
+- helper: lc_row_link
+  props:
+    as: div
+  error: 'Invalid as: "div" for lc_row_link. Expected one of: :a, :button, :label'
+  tsx: 'Invalid as: "div" for LcRowLink. Expected one of: "a", "button", "label"'
+- helper: lc_row_link
+  args:
+  - "/x"
+  props: {}
+  error: a row link needs a block
+  tsx: LcRowLink needs children
+- helper: lc_list_item
+  args:
+  - ''
+  props: {}
+  error: title must not be blank
+  tsx: title must not be blank
+- helper: lc_list_item
+  args:
+  - x
+  props:
+    tone: warning
+  error: 'Invalid tone: "warning" for lc_list_item. Expected one of: :default, :destructive'
+  tsx: 'Invalid tone: "warning" for LcListItem. Expected one of: "default", "destructive"'
+- helper: lc_list_row
+  props:
+    href: "/x"
+    as: label
+  error: 'a row with no title is the link itself; drop as:'
+  tsx: 'LcListRow: a row with no title is the link itself; drop as'
+- helper: lc_row_link
+  args:
+  - "/x"
+  props:
+    bleed: 'yes'
+  error: 'Invalid bleed: "yes" for lc_row_link. Expected one of: false, true'
+  tsx: 'Invalid bleed: "yes" for LcRowLink. Expected one of: '
+- helper: lc_list_row
+  props:
+    padded: false
+  error: 'lc_list_row has no padded: option; did you mean padding:?'
+  tsx: LcListRow has no padded prop; did you mean padding?
+- helper: lc_list_row
+  args:
+  - A
+  props:
+    choice: radio
+  error: 'lc_list_row has no choice: option, and choice is no attribute of <div> or
+    <details>; pass it as data: or aria:, or in link_attributes:'
+  tsx: LcListRow has no choice prop, and choice is no attribute of <div> or <details>;
+    pass it as data-* or aria-*, or in linkAttributes
+- helper: lc_list_field
+  args:
+  - A
+  props:
+    surface: false
+  error: 'lc_list_field has no surface: option, and surface is no attribute of <div>;
+    pass it as data: or aria:'
+  tsx: LcListField has no surface prop, and surface is no attribute of <div>; pass it
+    as data-* or aria-*
+- helper: lc_list_section
+  args:
+  - ''
+  props: {}
+  error: heading must not be blank
+  tsx: heading must not be blank
+- helper: lc_list_section
+  args:
+  - Security
+  props:
+    level: 7
+  error: 'Invalid level: 7 for lc_list_section. Expected one of: 2, 1, 3, 4, 5, 6'
+  tsx: 'Invalid level: 7 for LcListSection. Expected one of: 2, 1, 3, 4, 5, 6'
+- helper: lc_list_field
+  args:
+  - Paid by
+  props:
+    id: x
+    as: fieldset
+  error: 'id: labels one control; a fieldset is named by its legend'
+  tsx: 'LcListField: id labels one control; a fieldset is named by its legend'
+- helper: lc_list_field
+  args:
+  - Paid by
+  props:
+    as: label
+  error: 'Invalid as: "label" for lc_list_field. Expected one of: :div, :fieldset,
+    :span'
+  tsx: 'Invalid as: "label" for LcListField. Expected one of: "div", "fieldset", "span"'
+- helper: lc_dialog
+  props:
+    id: d
+    title: Dialog
+    label: Open
+    variant: nope
+  error: 'Invalid variant: "nope" for lc_dialog. Expected one of: :modal, :context'
+  tsx: 'Invalid variant: "nope" for LcDialog. Expected one of: "modal", "context"'
+- helper: lc_dialog
+  props:
+    id: d
+    title: Dialog
+    label: Open
+    size: huge
+  error: 'Invalid size: "huge" for lc_dialog. Expected one of: :sm, :md, :lg, :xl'
+  tsx: 'Invalid size: "huge" for LcDialog. Expected one of: "sm", "md", "lg", "xl"'
+- helper: lc_dialog
+  props:
+    id: ''
+    title: Dialog
+    label: Open
+  error: id must not be blank
+  tsx: id must not be blank
+- helper: lc_dialog
+  props:
+    id: d
+    title: Sheet
+    label: Open
+    detents: short
+  error: 'Invalid detents: "short" for lc_dialog. Expected one of: :fit, :large, [:medium,
+    :large]'
+  tsx: 'Invalid detents: "short" for LcDialog. Expected one of: "fit", "large", ["medium","large"]'
+- helper: lc_dialog
+  props:
+    id: d
+    title: D
+    label: Open
+    title_attributes:
+      id: x
+  error: 'lc_dialog has no title_attributes: option; did you mean title_align:?'
+  tsx: LcDialog has no titleAttributes prop, and titleAttributes is no attribute of
+    <dialog>; pass it as data-* or aria-*, or in triggerAttributes
+- helper: lc_dialog
+  props:
+    id: x
+    title: X
+    label: X
+    page_url: "/"
+  error: 'page_url: and keep_in_frame: are for a sheet that arrives open:'
+  tsx: pageUrl and keepInFrame are for a sheet that arrives open
+- helper: lc_dialog
+  props:
+    id: f
+    title: Welcome
+    label: Open
+    title_align: end
+  error: 'Invalid title_align: "end" for lc_dialog. Expected one of: :start, :center'
+  tsx: 'Invalid titleAlign: "end" for LcDialog. Expected one of: "start", "center"'
+- helper: lc_dialog
+  props:
+    id: c
+    title: Quick
+    label: Open
+    kind: context
+  error: 'kind: was removed in 0.24.0; use variant:'
+  tsx: 'LcDialog: kind was removed in 0.24.0; use variant'
+- helper: lc_dialog
+  props:
+    id: x
+    title: X
+    label: X
+    edge: top
+  error: 'Invalid edge: "top" for lc_dialog. Expected one of: :start, :end'
+  tsx: 'Invalid edge: "top" for LcDialog. Expected one of: "start", "end"'
+- helper: lc_dialog
+  props:
+    id: x
+    title: X
+    label: X
+    edge: start
+    variant: context
+  error: 'a drawer is a modal dialog; drop variant: :context and anchored:'
+  tsx: a drawer is a modal dialog; drop variant="context" and anchored
+- helper: lc_dialog
+  props:
+    id: x
+    title: X
+    label: X
+    edge: start
+    detents: large
+  error: 'a drawer has no detents; drop detents:'
+  tsx: a drawer has no detents; drop detents
+- helper: lc_dialog
+  props:
+    id: x
+    title: X
+    label: X
+    variant: context
+    side: start
+  error: 'Invalid side: "start" for lc_dialog. Expected one of: :bottom, :top'
+  tsx: 'Invalid side: "start" for LcDialog. Expected one of: "bottom", "top"'
+- helper: lc_dialog
+  props:
+    id: m
+    title: x
+    label: x
+    side: bottom
+  error: 'side: and align: place a context or anchored dialog'
+  tsx: side and align place a context or anchored dialog
+- helper: lc_dialog
+  props:
+    id: "n"
+    title: x
+    label: x
+    variant: context
+    side: left
+  error: 'Invalid side: "left" for lc_dialog. Expected one of: :bottom, :top'
+  tsx: 'Invalid side: "left" for LcDialog. Expected one of: "bottom", "top"'
+- helper: lc_dialog
+  props:
+    id: a
+    title: x
+    label: x
+    anchored: true
+    variant: context
+  error: 'a context dialog is anchored already; drop anchored:'
+  tsx: a context dialog is anchored already; drop anchored
+- helper: lc_dialog
+  props:
+    id: a
+    title: x
+    label: x
+    anchored: 'yes'
+  error: 'Invalid anchored: "yes" for lc_dialog. Expected one of: false, true'
+  tsx: 'Invalid anchored: "yes" for LcDialog. Expected one of: '
+- helper: lc_rating
+  props:
+    name: stars
+    label: Rating
+    value: 4.5
+  error: 'Invalid value: 4.5. An input''s rating is a whole number from 1 to 5'
+  tsx: 'LcRating: invalid value 4.5. An input''s rating is a whole number from 1 to
+    5'
+- helper: lc_rating
+  props:
+    name: stars
+    label: Rating
+    value: 6
+  error: 'Invalid value: 6. An input''s rating is a whole number from 1 to 5'
+  tsx: 'LcRating: invalid value 6. An input''s rating is a whole number from 1 to 5'
+- helper: lc_rating
+  props:
+    value: 7
+  error: 'Invalid value: 7. A shown rating is a number from 0 to 5'
+  tsx: 'LcRating: invalid value 7. A shown rating is a number from 0 to 5'
+- helper: lc_rating
+  props:
+    value: 3
+    max: 0
+  error: 'Invalid max: 0. A rating has at least one star'
+  tsx: 'LcRating: invalid max 0. A rating has at least one star'
+- helper: lc_theme_script
+  props:
+    choice: sepia
+  error: 'Invalid choice: "sepia" for lc_theme_script. Expected one of: :system, :light,
+    :dark'
+  tsx: 'Invalid choice: "sepia" for LcThemeScript. Expected one of: "system", "light",
+    "dark"'
+- helper: lc_theme_script
+  props:
+    storage_key: ''
+  error: 'storage_key: must not be blank'
+  tsx: 'LcThemeScript: storageKey must not be blank'
+- helper: lc_theme_script
+  props:
+    default: sepia
+  error: 'Invalid default: "sepia" for lc_theme_script. Expected one of: :system,
+    :light, :dark'
+  tsx: 'Invalid default: "sepia" for LcThemeScript. Expected one of: "system", "light",
+    "dark"'
+- helper: lc_theme_script
+  props:
+    force: system
+  error: 'Invalid force: "system" for lc_theme_script. Expected one of: :light, :dark'
+  tsx: 'Invalid force: "system" for LcThemeScript. Expected one of: "light", "dark"'
+- helper: lc_badge
+  args:
+  - x
+  props:
+    tone: neutral
+  error: 'Invalid tone: "neutral" for lc_badge. Expected one of: :default, :primary,
+    :success, :warning, :destructive'
+  tsx: 'Invalid tone: "neutral" for LcBadge. Expected one of: "default", "primary",
+    "success", "warning", "destructive"'
+- helper: lc_badge
+  args:
+  - x
+  props:
+    shape: circle
+  error: 'Invalid shape: "circle" for lc_badge. Expected one of: :square, :round'
+  tsx: 'Invalid shape: "circle" for LcBadge. Expected one of: "square", "round"'
+- helper: lc_badge
+  args:
+  - x
+  props:
+    shape: pill
+  error: 'shape: :pill was removed in 0.24.0; use shape: :round'
+  tsx: 'LcBadge: shape="pill" was removed in 0.24.0; use shape="round"'
+- helper: lc_badge
+  args:
+  - x
+  props:
+    shape: rounded
+  error: 'shape: :rounded was removed in 0.24.0; use shape: :square'
+  tsx: 'LcBadge: shape="rounded" was removed in 0.24.0; use shape="square"'
+- helper: lc_glass
+  props:
+    variant: blob
+  error: 'Invalid variant: "blob" for lc_glass. Expected one of: :bar, :panel, :disc,
+    :menu, :picker'
+  tsx: 'Invalid variant: "blob" for LcGlass. Expected one of: "bar", "panel", "disc",
+    "menu", "picker"'
+- helper: lc_glass
+  props:
+    shape: panel
+  error: 'shape: was removed in 0.24.0; use variant:'
+  tsx: 'LcGlass: shape was removed in 0.24.0; use variant'
+- helper: lc_glass
+  props:
+    variant: thick
+  error: 'variant: :thick was removed in 0.24.0; set --lc-glass-fill for a denser
+    fill, such as max-sm:[--lc-glass-fill:…]'
+  tsx: 'LcGlass: variant="thick" was removed in 0.24.0; set --lc-glass-fill for a denser
+    fill, such as max-sm:[--lc-glass-fill:…]'
+- helper: lc_glass
+  props:
+    thick: true
+  error: 'lc_glass has no thick: option, and thick is no attribute of <div>; pass
+    it as data: or aria:'
+  tsx: LcGlass has no thick prop, and thick is no attribute of <div>; pass it as data-*
+    or aria-*
+- helper: lc_glass
+  props:
+    variant: regular
+  error: 'variant: :regular was removed in 0.24.0; drop it'
+  tsx: 'LcGlass: variant="regular" was removed in 0.24.0; drop it'
+- helper: lc_separator
+  props:
+    orientation: diagonal
+  error: 'Invalid orientation: "diagonal" for lc_separator. Expected one of: :horizontal,
+    :vertical'
+  tsx: 'Invalid orientation: "diagonal" for LcSeparator. Expected one of: "horizontal",
+    "vertical"'
+- helper: lc_separator
+  props:
+    tone: loud
+  error: 'Invalid tone: "loud" for lc_separator. Expected one of: :default, :primary,
+    :success, :warning, :destructive'
+  tsx: 'Invalid tone: "loud" for LcSeparator. Expected one of: "default", "primary",
+    "success", "warning", "destructive"'
+- helper: lc_prose
+  props:
+    size: huge
+  error: 'Invalid size: "huge" for lc_prose. Expected one of: :body, :large'
+  tsx: 'Invalid size: "huge" for LcProse. Expected one of: "body", "large"'
+- helper: lc_tooltip
+  args:
+  - ''
+  props: {}
+  error: text must not be blank
+  tsx: text must not be blank
+- helper: lc_tooltip
+  args:
+  - Hint
+  props:
+    side: left
+  error: 'Invalid side: "left" for lc_tooltip. Expected one of: :top, :bottom'
+  tsx: 'Invalid side: "left" for LcTooltip. Expected one of: "top", "bottom"'
+- helper: lc_card
+  props:
+    href: "/x"
+  error: 'lc_card has no href: option, and href is no attribute of <div>; pass it
+    as data: or aria:'
+  tsx: LcCard has no href prop, and href is no attribute of <div>; pass it as data-*
+    or aria-*
+- helper: lc_card
+  props:
+    interactive: true
+  error: 'lc_card has no interactive: option, and interactive is no attribute of <div>;
+    pass it as data: or aria:'
+  tsx: LcCard has no interactive prop, and interactive is no attribute of <div>; pass
+    it as data-* or aria-*
+- helper: lc_switch
+  args:
+  - Alerts
+  props:
+    bare: true
+    name: alerts
+  error: 'bare: renders the input alone, which the row around it labels; pass nil
+    as the label, and no hint: or error:'
+  tsx: bare renders the input alone, which the row around it labels; pass a null label,
+    and no hint or error
+- helper: lc_checkbox
+  args:
+  - Alex
+  props:
+    shape: star
+  error: 'Invalid shape: "star" for lc_checkbox. Expected one of: :square, :round'
+  tsx: 'Invalid shape: "star" for LcCheckbox. Expected one of: "square", "round"'
+- helper: lc_tag_input
+  props:
+    aria:
+      label: Tags
+  error: 'missing keyword: :name'
+  tsx: LcTagInput needs the name prop
+- helper: lc_tag_input
+  props:
+    name: tags
+    aria:
+      label: Tags
+    max: 0
+  error: 'Invalid max: 0. It takes at least one tag'
+  tsx: 'Invalid max: 0. It takes at least one tag'
+- helper: lc_button
+  args:
+  - Save
+  props:
+    variant: loud
+  error: 'Invalid variant: "loud" for lc_button. Expected one of: :primary, :secondary,
+    :outline, :ghost, :glass, :inset'
+  tsx: 'Invalid variant: "loud" for LcButton. Expected one of: "primary", "secondary",
+    "outline", "ghost", "glass", "inset"'
+- helper: lc_button
+  args:
+  - Save
+  props:
+    tone: warning
+  error: 'Invalid tone: "warning" for lc_button. Expected one of: :default, :destructive'
+  tsx: 'Invalid tone: "warning" for LcButton. Expected one of: "default", "destructive"'
+- helper: lc_button
+  args:
+  - Save
+  props:
+    size: xl
+  error: 'Invalid size: "xl" for lc_button. Expected one of: :sm, :md, :lg'
+  tsx: 'Invalid size: "xl" for LcButton. Expected one of: "sm", "md", "lg"'
+- helper: lc_button
+  args:
+  - Save
+  props:
+    icon: plus
+    icon_position: top
+  error: 'Invalid icon_position: "top" for lc_button. Expected one of: :start, :end'
+  tsx: 'Invalid iconPosition: "top" for LcButton. Expected one of: "start", "end"'
+- helper: lc_button
+  args:
+  - Delete
+  props:
+    variant: destructive
+  error: 'Invalid variant: "destructive" for lc_button. Expected one of: :primary,
+    :secondary, :outline, :ghost, :glass, :inset'
+  tsx: 'Invalid variant: "destructive" for LcButton. Expected one of: "primary", "secondary",
+    "outline", "ghost", "glass", "inset"'
+- helper: lc_button_to
+  args:
+  - Archive
+  - "/projects/1"
+  props:
+    form:
+      class: inline
+  error: 'form: takes no hash; a part''s attributes are form_attributes:'
+  tsx: 'form: takes no hash; a part''s attributes are form_attributes:'
+- helper: lc_button_link_to
+  args:
+  - Docs
+  - "/docs"
+  props:
+    disabled: true
+  error: 'lc_button_link_to has no disabled: option; did you mean aria: { disabled:
+    true }?'
+  tsx: LcButtonLinkTo has no disabled prop; did you mean aria-disabled={true}?
+- helper: lc_menu_option
+  args:
+  - Groups
+  props:
+    current: true
+  error: 'current: marks a link; give the option an href:'
+  tsx: current marks a link; give the option an href
+- helper: lc_menu_option
+  args:
+  - Groups
+  props:
+    href: "/groups"
+    current: 'yes'
+  error: 'Invalid current: "yes" for lc_menu_option. Expected one of: false, true'
+  tsx: 'Invalid current: "yes" for LcMenuOption. Expected one of: '
+- helper: lc_menu_option
+  args:
+  - Rename
+  props:
+    shortcut: hyper+r
+  error: 'shortcut: "hyper+r" has no key, or a modifier the kit doesn''t know (hyper)'
+  tsx: shortcut "hyper+r" has no key, or a modifier the kit doesn't know (hyper)
+- helper: lc_menu
+  props:
+    id: m
+    trigger: link
+  error: 'Invalid trigger: "link" for lc_menu. Expected one of: :button, :icon, false,
+    ActiveSupport::SafeBuffer'
+  tsx: 'Invalid trigger: "link" for LcMenu. Expected one of: "button", "icon", false,
+    html'
+- helper: lc_menu
+  props:
+    id: m
+    trigger: select
+  error: 'Invalid trigger: "select" for lc_menu. Expected one of: :button, :icon,
+    false, ActiveSupport::SafeBuffer'
+  tsx: 'Invalid trigger: "select" for LcMenu. Expected one of: "button", "icon", false,
+    html'
+- helper: lc_menu
+  props:
+    id: m
+    trigger: "<b>raw</b>"
+  error: 'Invalid trigger: "<b>raw</b>" for lc_menu. Expected one of: :button, :icon,
+    false, ActiveSupport::SafeBuffer'
+  tsx: 'Invalid trigger: "<b>raw</b>" for LcMenu. Expected one of: "button", "icon",
+    false, html'
+- helper: lc_menu_checkbox
+  args:
+  - Dark
+  props:
+    checked: false
+    look: switch
+  error: 'look: was removed in 0.24.0; use variant:'
+  tsx: 'LcMenuCheckbox: look was removed in 0.24.0; use variant'
+- helper: lc_menu_option
+  args:
+  - Pinned
+  props:
+    checkbox: true
+  error: 'lc_menu_option has no checkbox: option, and checkbox is no attribute of
+    <button> or <a>; pass it as data: or aria:, or in form_attributes:'
+  tsx: LcMenuOption has no checkbox prop, and checkbox is no attribute of <button> or
+    <a>; pass it as data-* or aria-*, or in formAttributes
+- helper: lc_menu_radio
+  args:
+  - Bad
+  props:
+    checked: 'yes'
+  error: 'Invalid checked: "yes" for lc_menu_radio. Expected one of: true, false'
+  tsx: 'Invalid checked: "yes" for LcMenuRadio. Expected one of: true, false'
+- helper: lc_menu_radio
+  args:
+  - Bad
+  props: {}
+  error: 'missing keyword: :checked'
+  tsx: LcMenuRadio needs the checked prop
+- helper: lc_menu_option
+  args:
+  - Euro
+  props:
+    checked: true
+  error: 'lc_menu_option has no checked: option; lc_menu_radio and lc_menu_checkbox
+    take it'
+  tsx: LcMenuOption has no checked prop; LcMenuRadio and LcMenuCheckbox take it
+- helper: lc_menu_option
+  args:
+  - Loud
+  props:
+    tone: loud
+  error: 'Invalid tone: "loud" for lc_menu_option. Expected one of: :default, :destructive'
+  tsx: 'Invalid tone: "loud" for LcMenuOption. Expected one of: "default", "destructive"'
+- helper: lc_menu
+  props:
+    id: menu
+    align: middle
+  error: 'Invalid align: "middle" for lc_menu. Expected one of: :end, :start, :center'
+  tsx: 'Invalid align: "middle" for LcMenu. Expected one of: "end", "start", "center"'
+- helper: lc_menu_option
+  args:
+  - Disabled link
+  props:
+    href: "/"
+    disabled: true
+  error: Links cannot be disabled; use a menu button instead
+  tsx: Links cannot be disabled; use a menu button instead
+- helper: lc_menu_option
+  args:
+  - Leave
+  props:
+    method: delete
+  error: 'method: needs an href:'
+  tsx: method needs an href
+- helper: lc_combobox
+  props:
+    id: x
+    label: X
+  error: 'lc_combobox needs choices: or src:'
+  tsx: LcCombobox needs choices or src
+- helper: lc_combobox
+  props:
+    id: x
+    label: X
+    choices:
+    - A
+    src: "/x"
+  error: 'lc_combobox takes choices: or src:, not both'
+  tsx: LcCombobox takes choices or src, not both
+- helper: lc_combobox
+  props:
+    id: x
+    label: X
+    choices:
+    - A
+    size: xl
+  error: 'Invalid size: "xl" for lc_combobox. Expected one of: :sm, :md, :lg'
+  tsx: 'Invalid size: "xl" for LcCombobox. Expected one of: "sm", "md", "lg"'
+- helper: lc_combobox
+  props:
+    id: cafe
+    label: Cafe
+    src: "/cafes"
+    value: '7'
+  error: 'with src: value: is [label, value]'
+  tsx: with src, value is [label, value]
+- helper: lc_heading
+  args:
+  - Usage
+  props:
+    anchor: true
+  error: 'anchor: true needs an id'
+  tsx: 'LcHeading: anchor needs an id'
+- helper: lc_heading
+  args:
+  - x
+  props:
+    size: body
+  error: 'Invalid size: "body" for lc_heading. Expected one of: :heading, :display,
+    :title, :subheading'
+  tsx: 'Invalid size: "body" for LcHeading. Expected one of: "heading", "display", "title",
+    "subheading"'
+- helper: lc_heading
+  args:
+  - x
+  props:
+    level: 0
+  error: 'Invalid level: 0 for lc_heading. Expected one of: 2, 1, 3, 4, 5, 6'
+  tsx: 'Invalid level: 0 for LcHeading. Expected one of: 2, 1, 3, 4, 5, 6'
+- helper: lc_heading
+  args:
+  - x
+  props:
+    level: '2'
+  error: 'Invalid level: "2" for lc_heading. Expected one of: 2, 1, 3, 4, 5, 6'
+  tsx: 'Invalid level: "2" for LcHeading. Expected one of: 2, 1, 3, 4, 5, 6'
+- helper: lc_text
+  args:
+  - x
+  props:
+    size: heading
+  error: 'Invalid size: "heading" for lc_text. Expected one of: :body, :small, :label,
+    :caption, :eyebrow'
+  tsx: 'Invalid size: "heading" for LcText. Expected one of: "body", "small", "label",
+    "caption", "eyebrow"'
+- helper: lc_text
+  args:
+  - x
+  props:
+    tone: neutral
+  error: 'Invalid tone: "neutral" for lc_text. Expected one of: :default, :muted,
+    :primary, :success, :warning, :destructive, :on_primary'
+  tsx: 'Invalid tone: "neutral" for LcText. Expected one of: "default", "muted", "primary",
+    "success", "warning", "destructive", "on_primary"'
+- helper: lc_text
+  args:
+  - x
+  props:
+    trim: true
+  error: 'lc_text has no trim: option, and trim is no attribute of <p>; pass it as
+    data: or aria:'
+  tsx: LcText has no trim prop, and trim is no attribute of <p>; pass it as data-* or
+    aria-*
+- helper: lc_heading
+  args:
+  - x
+  props:
+    tone: neutral
+  error: 'Invalid tone: "neutral" for lc_heading. Expected one of: :default, :muted,
+    :primary, :success, :warning, :destructive, :on_primary'
+  tsx: 'Invalid tone: "neutral" for LcHeading. Expected one of: "default", "muted",
+    "primary", "success", "warning", "destructive", "on_primary"'
+- helper: lc_heading
+  args:
+  - x
+  props:
+    size_from:
+      xl: title
+  error: 'Invalid size_from: key :xl. Expected one of: :sm, :md, :lg'
+  tsx: 'LcHeading: invalid sizeFrom key "xl". Expected one of: "sm", "md", "lg"'
+- helper: lc_heading
+  args:
+  - x
+  props:
+    size_from:
+      sm: body
+  error: 'Invalid size_from: "body". Expected one of: :heading, :display, :title,
+    :subheading'
+  tsx: 'LcHeading: invalid sizeFrom value "body". Expected one of: "heading", "display",
+    "title", "subheading"'
+- helper: lc_heading
+  args:
+  - x
+  props:
+    size_from: title
+  error: 'Invalid size_from: "title" for lc_heading. Expected one of: Hash'
+  tsx: 'Invalid sizeFrom: "title" for LcHeading. Expected one of: hash'
+- helper: lc_carousel
+  props: {}
+  error: 'missing keyword: :label'
+  tsx: LcCarousel needs the label prop
+- helper: lc_carousel
+  props:
+    label: Photos
+  error: lc_carousel needs at least one slide
+  tsx: LcCarousel needs at least one Slide
+- helper: lc_icon_badge
+  args:
+  - "\U0001F35C"
+  props:
+    icon: folder
+  error: Pass icon:, content or a block, not more than one
+  tsx: LcIconBadge takes an icon or children, not both
+- helper: lc_icon_button_link_to
+  args:
+  - Settings
+  - "/settings"
+  props:
+    icon: cog-6-tooth
+    disabled: true
+  error: 'lc_icon_button_link_to has no disabled: option; did you mean aria: { disabled:
+    true }?'
+  tsx: LcIconButtonLinkTo has no disabled prop; did you mean aria-disabled={true}?
+- helper: lc_icon_button
+  args:
+  - ''
+  props:
+    icon: plus
+  error: lc_icon_button requires a nonblank accessible label
+  tsx: LcIconButton requires a nonblank accessible label
+- helper: lc_icon_button
+  args:
+  - Add
+  props: {}
+  error: 'Pass icon: or a block'
+  tsx: LcIconButton needs an icon or children
+- helper: lc_icon_button
+  args:
+  - Add
+  props:
+    icon: plus
+    shape: star
+  error: 'Invalid shape: "star" for lc_icon_button. Expected one of: :round, :square'
+  tsx: 'Invalid shape: "star" for LcIconButton. Expected one of: "round", "square"'
+- helper: lc_icon_button
+  args:
+  - Add
+  props:
+    icon: plus
+    icon_size: xl
+  error: 'Invalid icon_size: "xl" for lc_icon_button. Expected one of: :sm, :md, :lg'
+  tsx: 'Invalid iconSize: "xl" for LcIconButton. Expected one of: "sm", "md", "lg"'
+- helper: lc_link
+  args: ["Guide",~]
+  props: {}
+  error: lc_link needs a URL
+  tsx: LcLink needs a url
+- helper: lc_link
+  args:
+  - Guide
+  - "/"
+  props:
+    tone: loud
+  error: 'Invalid tone: "loud" for lc_link. Expected one of: :default, :muted, :primary'
+  tsx: 'Invalid tone: "loud" for LcLink. Expected one of: "default", "muted", "primary"'
+- helper: lc_link
+  args:
+  - Guide
+  - "/"
+  props:
+    tone: inherit
+  error: 'tone: :inherit was removed in 0.24.0; use tone: :default'
+  tsx: 'LcLink: tone="inherit" was removed in 0.24.0; use tone="default"'
+- helper: lc_link
+  args:
+  - Terms
+  - "/terms"
+  props:
+    size: large
+  error: 'Invalid size: "large" for lc_link. Expected one of: :default, :small'
+  tsx: 'Invalid size: "large" for LcLink. Expected one of: "default", "small"'
+- helper: lc_app_header
+  props:
+    variant: frosted
+  error: 'Invalid variant: "frosted" for lc_app_header. Expected one of: :thick, :bar'
+  tsx: 'Invalid variant: "frosted" for LcAppHeader. Expected one of: "thick", "bar"'
+- helper: lc_app_header
+  props:
+    glass: bar
+  error: 'glass: was removed in 0.24.0; use variant:'
+  tsx: 'LcAppHeader: glass was removed in 0.24.0; use variant'
+- helper: lc_collapsible
+  props:
+    title: Invite
+    card: false
+  error: 'card: was removed in 0.24.0; use variant: :plain for card: false; variant:
+    :card is the default'
+  tsx: 'LcCollapsible: card was removed in 0.24.0; use variant="plain" for card={false};
+    variant="card" is the default'
+- helper: lc_collapsible
+  props:
+    title: Invite
+    variant: ghost
+  error: 'Invalid variant: "ghost" for lc_collapsible. Expected one of: :card, :plain'
+  tsx: 'Invalid variant: "ghost" for LcCollapsible. Expected one of: "card", "plain"'
+- helper: lc_collapsible
+  props:
+    title: Invite
+    summary_class: w-fit
+  error: 'lc_collapsible has no summary_class: option; did you mean summary_attributes:?'
+  tsx: LcCollapsible has no summaryClass prop, and summaryClass is no attribute of <details>;
+    pass it as data-* or aria-*, or in summaryAttributes
+- helper: lc_collapsible
+  props:
+    title: Invite
+    button:
+      variant: secondary
+  error: 'lc_collapsible has no button: option, and button is no attribute of <details>;
+    pass it as data: or aria:, or in summary_attributes:'
+  tsx: LcCollapsible has no button prop, and button is no attribute of <details>; pass
+    it as data-* or aria-*, or in summaryAttributes
+- helper: lc_collapsible
+  props:
+    title: A
+    indicator_position: start
+  error: 'indicator_position: places the chevron; pass indicator: :chevron'
+  tsx: 'LcCollapsible: indicatorPosition places the chevron; pass indicator="chevron"'
+- helper: lc_collapsible
+  props:
+    title: A
+    indicator: chevron
+    indicator_position: top
+  error: 'Invalid indicator_position: "top" for lc_collapsible. Expected one of: :end,
+    :start'
+  tsx: 'Invalid indicatorPosition: "top" for LcCollapsible. Expected one of: "end",
+    "start"'
+- helper: lc_collapsible
+  props: {}
+  error: 'lc_collapsible needs a title: or a summary part'
+  tsx: LcCollapsible needs a title or a Summary
+- helper: lc_collapsible
+  props:
+    title: Details
+    indicator: arrow
+  error: 'Invalid indicator: "arrow" for lc_collapsible. Expected one of: :marker,
+    :chevron, :none'
+  tsx: 'Invalid indicator: "arrow" for LcCollapsible. Expected one of: "marker", "chevron",
+    "none"'
+- helper: lc_avatar_upload
+  props:
+    name: photo
+    trigger: badge
+  error: 'trigger: :badge was removed in 0.24.0; use trigger: :icon'
+  tsx: 'LcAvatarUpload: trigger="badge" was removed in 0.24.0; use trigger="icon"'
+- helper: lc_emoji_picker
+  props:
+    name: project[emoji]
+    label: Icon
+    size: xl
+  error: 'Invalid size: "xl" for lc_emoji_picker. Expected one of: :md, :lg'
+  tsx: 'Invalid size: "xl" for LcEmojiPicker. Expected one of: "md", "lg"'
+- helper: lc_emoji_picker
+  props:
+    name: project[emoji]
+    label: Icon
+    trigger_attributes:
+    panel_attributes:
+      surface: glass
+  error: 'lc_picker_panel has no surface: option, and surface is no attribute of <dialog>;
+    pass it as data: or aria:'
+  tsx: LcEmojiPicker needs catalogUrl or the host's catalogPath
+- helper: lc_tabs
+  props:
+    id: t
+    label: P
+    selected: A
+  error: 'selected: was removed in 0.24.0; use value:'
+  tsx: 'LcTabs: selected was removed in 0.24.0; use value'
+- helper: lc_search
+  props:
+    label: Search
+    empty: ''
+  error: empty must not be blank
+  tsx: empty must not be blank
+- helper: lc_search
+  props:
+    label: Search
+    trigger: Find
+  error: 'lc_search has no trigger: option; did you mean trigger_label:?'
+  tsx: LcSearch has no trigger prop, and trigger is no attribute of <div>; pass it as
+    data-* or aria-*
+- helper: lc_search
+  props:
+    label: Search
+    prompt: Type
+  error: 'lc_search has no prompt: option, and prompt is no attribute of <div>; pass
+    it as data: or aria:'
+  tsx: LcSearch has no prompt prop, and prompt is no attribute of <div>; pass it as
+    data-* or aria-*
+- helper: lc_search_result
+  args:
+  - Title
+  - ''
+  props: {}
+  error: url must not be blank
+  tsx: url must not be blank
+- helper: lc_search
+  props:
+    label: Search
+    shortcut: k
+  error: 'Invalid shortcut: "k". Expected a letter or digit with a modifier, such
+    as "mod+k"'
+  tsx: 'Invalid shortcut: "k". Expected a letter or digit with a modifier, such as "mod+k"'
+- helper: lc_search
+  props:
+    label: Search
+    shortcut: shift+k
+  error: 'Invalid shortcut: "shift+k". Expected a letter or digit with a modifier,
+    such as "mod+k"'
+  tsx: 'Invalid shortcut: "shift+k". Expected a letter or digit with a modifier, such
+    as "mod+k"'
+- helper: lc_search
+  props:
+    label: Search
+    shortcut: mod+enter
+  error: 'Invalid shortcut: "mod+enter". Expected a letter or digit with a modifier,
+    such as "mod+k"'
+  tsx: 'Invalid shortcut: "mod+enter". Expected a letter or digit with a modifier, such
+    as "mod+k"'
+- helper: lc_search
+  props:
+    label: Search
+    shortcut: hyper+k
+  error: 'Invalid shortcut: "hyper+k". Expected a letter or digit with a modifier,
+    such as "mod+k"'
+  tsx: 'Invalid shortcut: "hyper+k". Expected a letter or digit with a modifier, such
+    as "mod+k"'
+- helper: lc_search
+  props:
+    label: Search
+    history_items: results
+  error: 'history_items: needs history:'
+  tsx: 'LcSearch: historyItems needs history'
+- helper: lc_search
+  props:
+    label: Search
+    history: true
+    history_items: pages
+  error: 'Invalid history_items: "pages" for lc_search. Expected one of: :queries,
+    :results'
+  tsx: 'Invalid historyItems: "pages" for LcSearch. Expected one of: "queries", "results"'
+- helper: lc_textarea
+  args:
+  - a
+  props:
+    value: b
+  error: pass the text as content or value:, not both
+  tsx: 'LcTextarea: pass the text as children or value, not both'
+- helper: lc_avatar_stack
+  props:
+    size: xl
+  error: 'Invalid size: "xl" for lc_avatar_stack. Expected one of: :xs, :sm, :md,
+    :lg, Numeric'
+  tsx: 'Invalid size: "xl" for LcAvatarStack. Expected one of: "xs", "sm", "md", "lg",
+    number'
+- helper: lc_avatar_stack
+  props:
+    overlap: lg
+  error: 'Invalid overlap: "lg" for lc_avatar_stack. Expected one of: :md, :sm'
+  tsx: 'Invalid overlap: "lg" for LcAvatarStack. Expected one of: "md", "sm"'
+- helper: lc_avatar
+  args:
+  - AL
+  props:
+    alt: Alex Lee
+  error: 'lc_avatar has no alt: option, and alt is no attribute of <span>; pass it
+    as data: or aria:, or in image_attributes:'
+  tsx: LcAvatar has no alt prop, and alt is no attribute of <span>; pass it as data-*
+    or aria-*, or in imageAttributes
+- helper: lc_avatar
+  args:
+  - AL
+  props:
+    ink: true
+  error: 'lc_avatar has no ink: option, and ink is no attribute of <span>; pass it
+    as data: or aria:, or in image_attributes:'
+  tsx: LcAvatar has no ink prop, and ink is no attribute of <span>; pass it as data-*
+    or aria-*, or in imageAttributes
+- helper: lc_avatar
+  args:
+  - AL
+  props:
+    linked: true
+  error: 'lc_avatar has no linked: option, and linked is no attribute of <span>; pass
+    it as data: or aria:, or in image_attributes:'
+  tsx: LcAvatar has no linked prop, and linked is no attribute of <span>; pass it as
+    data-* or aria-*, or in imageAttributes
+- helper: lc_avatar_stack
+  props:
+    compact: true
+  error: 'lc_avatar_stack has no compact: option, and compact is no attribute of <span>;
+    pass it as data: or aria:, or in row_attributes:'
+  tsx: LcAvatarStack has no compact prop, and compact is no attribute of <span>; pass
+    it as data-* or aria-*, or in rowAttributes
+- helper: lc_avatar_stack
+  props:
+    row:
+      id: x
+  error: 'lc_avatar_stack has no row: option; did you mean row_attributes:?'
+  tsx: LcAvatarStack has no row prop; did you mean rowAttributes?
+- helper: lc_avatar
+  props:
+    initials: AL
+    as: button
+  error: an avatar button needs a name
+  tsx: LcAvatar as="button" needs a name
+- helper: lc_avatar
+  args:
+  - Alex Lee
+  props:
+    as: a
+  error: 'Invalid as: "a" for lc_avatar. Expected one of: :span, :button'
+  tsx: 'Invalid as: "a" for LcAvatar. Expected one of: "span", "button"'
+- helper: lc_avatar_badge
+  args:
+  - camera
+  props:
+    label: Change photo
+    as: label
+  error: 'as: :label needs for:'
+  tsx: LcAvatarBadge as="label" needs for
+- helper: lc_avatar_badge
+  args:
+  - camera
+  props:
+    label: Change photo
+    as: button
+    size: sm
+  error: 'a button badge is a 44px control; use size: :md'
+  tsx: 'LcAvatarBadge: a button badge is a 44px control; use size="md"'
+- helper: lc_toggle
+  args:
+  - Bold
+  props:
+    tooltip: true
+    type: submit
+  error: 'lc_toggle with tooltip: puts type: on the span around the button; pass it
+    in button_attributes:'
+  tsx: LcToggle with tooltip puts type on the span around the button; pass it in buttonAttributes
+- helper: lc_toggle
+  args:
+  - More
+  props:
+    aria:
+      haspopup: dialog
+  error: a toggle never opens anything; use lc_select_trigger for a value or lc_button
+    for an action
+  tsx: LcToggle never opens anything; use LcSelectTrigger for a value or LcButton for
+    an action
+- helper: lc_toggle
+  args:
+  - More
+  props:
+    active: true
+  error: 'lc_toggle has no active: option; did you mean pressed: or current:?'
+  tsx: LcToggle has no active prop; did you mean pressed or current?
+- helper: lc_toggle
+  args:
+  - More
+  props:
+    variant: ghost
+  error: 'Invalid variant: "ghost" for lc_toggle. Expected one of: :filled, :dashed'
+  tsx: 'Invalid variant: "ghost" for LcToggle. Expected one of: "filled", "dashed"'
+- helper: lc_sheet
+  props:
+    size: huge
+    aria:
+      label: x
+  error: 'Invalid size: "huge" for lc_sheet. Expected one of: :sm, :md, :lg, :xl'
+  tsx: 'Invalid size: "huge" for LcSheet. Expected one of: "sm", "md", "lg", "xl"'
+- helper: lc_sheet
+  props: {}
+  error: 'a sheet needs a name: aria: { label: } or aria: { labelledby: }'
+  tsx: 'a sheet needs a name: aria-label or aria-labelledby'
+- helper: lc_sheet
+  props:
+    detents: huge
+    aria:
+      label: x
+  error: 'Invalid detents: "huge" for lc_sheet. Expected one of: :fit, :large, [:medium,
+    :large]'
+  tsx: 'Invalid detents: "huge" for LcSheet. Expected one of: "fit", "large", ["medium","large"]'
+- helper: lc_sheet
+  props:
+    detents:
+    - large
+    - medium
+    aria:
+      label: x
+  error: 'Invalid detents: ["large", "medium"] for lc_sheet. Expected one of: :fit,
+    :large, [:medium, :large]'
+  tsx: 'Invalid detents: ["large","medium"] for LcSheet. Expected one of: "fit", "large",
+    ["medium","large"]'
+- helper: lc_sheet
+  props:
+    anchored: true
+    aria:
+      label: x
+  error: 'lc_sheet has no anchored: option, and anchored is no attribute of <dialog>;
+    pass it as data: or aria:'
+  tsx: LcSheet has no anchored prop, and anchored is no attribute of <dialog>; pass
+    it as data-* or aria-*
+- helper: lc_sheet
+  props:
+    side: start
+    aria:
+      label: x
+  error: 'side: was removed in 0.24.0; use edge: :start or edge: :end'
+  tsx: 'LcSheet: side was removed in 0.24.0; use edge="start" or edge="end"'
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    disabled: true
+  error: 'lc_copy_button has no disabled: option; did you mean aria: { disabled: true
+    }?'
+  tsx: LcCopyButton has no disabled prop; did you mean aria-disabled={true}?
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon: not-an-icon
+  error: 'Unknown icon "not-an-icon" with variant :outline: not a Heroicon, and /Users/davafons/workspace/lostcoords-ui-b34b-tests/test/dummy/app/assets/icons/not-an-icon.svg
+    does not exist'
+  tsx: 'Unknown icon "not-an-icon" with variant "outline": not a Heroicon, and not registered
+    with registerIcons'
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon_only: wide
+  error: 'Invalid icon_only: "wide" for lc_copy_button. Expected one of: false, true'
+  tsx: 'Invalid iconOnly: "wide" for LcCopyButton. Expected one of: '
+- helper: lc_copy_button
+  props:
+    share: https://example.com
+  error: 'share: must be a Hash of title:, text: and url:'
+  tsx: 'LcCopyButton: share must be an object of title, text and url'
+- helper: lc_copy_button
+  props:
+    share:
+      title: Only a title
+  error: 'share: needs a nonblank url: or text:'
+  tsx: 'LcCopyButton: share needs a nonblank url or text'
+- helper: lc_copy_button
+  props:
+    share:
+      url: https://example.com
+      files: []
+  error: 'Unknown share: keys :files; share: takes title:, text: and url:'
+  tsx: 'LcCopyButton: unknown share keys files; share takes title, text and url'
+- helper: lc_copy_button
+  props:
+    share:
+      url: https://example.com
+    source: a
+    value: b
+  error: 'Provide either value: or source:'
+  tsx: LcCopyButton needs either value or source
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    block: true
+    icon_only: true
+  error: 'block: fills the row with a labelled button; an icon_only: button keeps
+    its size'
+  tsx: 'LcCopyButton: block fills the row with a labelled button; an iconOnly button
+    keeps its size'
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon_only: true
+    icon_only_until: sm
+  error: 'icon_only_until: shows an icon below a breakpoint; icon_only: true is an
+    icon at every width'
+  tsx: 'LcCopyButton: iconOnlyUntil shows an icon below a breakpoint; iconOnly is an
+    icon at every width'
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon_only: narrow
+  error: 'icon_only: :narrow was removed in 0.25.0; use icon_only_until: :sm'
+  tsx: 'LcCopyButton: iconOnly="narrow" was removed in 0.25.0; use iconOnlyUntil="sm"'
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    source: ''
+  error: 'source: must be a nonblank element ID'
+  tsx: 'LcCopyButton: source must be a nonblank element ID'
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    reset_after: 0
+  error: 'reset_after: must be a positive number of milliseconds'
+  tsx: 'LcCopyButton: resetAfter must be a positive number of milliseconds'
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    button_attributes:
+      aria:
+        label: ''
+  error: A copy button requires a nonblank accessible label
+  tsx: LcCopyButton requires a nonblank accessible label
+- helper: lc_copy_button
+  args:
+  - Copy
+  props:
+    value: a
+    icon_only_until: xl
+  error: 'Invalid icon_only_until: "xl" for lc_copy_button. Expected one of: :sm,
+    :md, :lg'
+  tsx: 'Invalid iconOnlyUntil: "xl" for LcCopyButton. Expected one of: "sm", "md", "lg"'
+- helper: lc_meter
+  props:
+    label: Disk
+    value: 1
+    min: 2
+    max: 2
+  error: 'max: must be above min:'
+  tsx: 'LcMeter: max must be above min'
+- helper: lc_progress
+  props:
+    label: x
+    tone: primary
+  error: 'Invalid tone: "primary" for lc_progress. Expected one of: :default, :success,
+    :warning, :destructive'
+  tsx: 'Invalid tone: "primary" for LcProgress. Expected one of: "default", "success",
+    "warning", "destructive"'
+- helper: lc_section
+  props:
+    title: Balances
+    header_from: xl
+  error: 'Invalid header_from: "xl" for lc_section. Expected one of: :sm'
+  tsx: 'Invalid headerFrom: "xl" for LcSection. Expected one of: "sm"'
+- helper: lc_section
+  props:
+    title: Balances
+    header: from_sm
+  error: 'header: was removed in 0.24.0; use header_from: :sm for header: :from_sm,
+    or leave it out for :visible'
+  tsx: 'LcSection: header was removed in 0.24.0; use headerFrom="sm" for header="fromSm",
+    or leave it out for :visible'
+- helper: lc_stack
+  props:
+    gap: huge
+  error: 'Invalid gap: "huge" for lc_stack. Expected one of: :tight, :related, :heading,
+    :content, :group, :inset, :section, :region'
+  tsx: 'Invalid gap: "huge" for LcStack. Expected one of: "tight", "related", "heading",
+    "content", "group", "inset", "section", "region"'
+- helper: lc_section
+  props:
+    title: Usage
+    level: 7
+  error: 'Invalid level: 7 for lc_section. Expected one of: 2, 1, 3, 4, 5, 6'
+  tsx: 'Invalid level: 7 for LcSection. Expected one of: 2, 1, 3, 4, 5, 6'
+- helper: lc_container
+  props:
+    size: wide
+  error: 'Invalid size: "wide" for lc_container. Expected one of: :page, :reading,
+    :form'
+  tsx: 'Invalid size: "wide" for LcContainer. Expected one of: "page", "reading", "form"'
+- helper: lc_split
+  props:
+    aside: xl
+  error: 'Invalid aside: "xl" for lc_split. Expected one of: :sm, :md, :lg'
+  tsx: 'Invalid aside: "xl" for LcSplit. Expected one of: "sm", "md", "lg"'
+- helper: lc_columns
+  props:
+    count: 4
+  error: 'Invalid count: 4 for lc_columns. Expected one of: 2, 3'
+  tsx: 'Invalid count: 4 for LcColumns. Expected one of: 2, 3'
+- helper: lc_input
+  props:
+    numeric: float
+  error: 'Invalid numeric: "float" for lc_input. Expected one of: :integer, :decimal'
+  tsx: 'Invalid numeric: "float" for LcInput. Expected one of: "integer", "decimal"'
+- helper: lc_input
+  props:
+    type: number
+    numeric: integer
+  error: 'numeric: types a number as text; drop type:'
+  tsx: numeric types a number as text; drop type
+- helper: lc_input
+  props:
+    size: xl
+  error: 'Invalid size: "xl" for lc_input. Expected one of: :sm, :md, :lg'
+  tsx: 'Invalid size: "xl" for LcInput. Expected one of: "sm", "md", "lg"'
+- helper: lc_input
+  props:
+    type: checkbox
+  error: 'Invalid type: "checkbox" for lc_input. Expected one of: :text, :search,
+    :email, :password, :tel, :url, :number, :date, :time, :"datetime-local", :month,
+    :week, :otp'
+  tsx: 'Invalid type: "checkbox" for LcInput. Expected one of: "text", "search", "email",
+    "password", "tel", "url", "number", "date", "time", "datetime-local", "month", "week",
+    "otp"'
+- helper: lc_input
+  props:
+    variant: ghost
+  error: 'Invalid variant: "ghost" for lc_input. Expected one of: :outline, :filled,
+    :plain'
+  tsx: 'Invalid variant: "ghost" for LcInput. Expected one of: "outline", "filled",
+    "plain"'
+- helper: lc_input
+  props:
+    wrapper_attributes: {}
+  error: 'wrapper_attributes: was removed in 0.24.0; class: and the span''s other
+    attributes go on lc_input itself; input_attributes: always reaches the <input>'
+  tsx: 'LcInput: wrapperAttributes was removed in 0.24.0; class and the span''s other
+    attributes go on LcInput itself; inputAttributes always reaches the <input>'
+- helper: lc_input
+  props:
+    name: q
+    focus_on_load: 'yes'
+  error: 'Invalid focus_on_load: "yes" for lc_input. Expected one of: true, :initial'
+  tsx: 'Invalid focusOnLoad: "yes" for LcInput. Expected one of: true, "initial"'
+- helper: lc_input
+  props:
+    variant: plain
+    icon: magnifying-glass
+  error: 'a :plain input has no field to hold an icon, leading: or trailing:'
+  tsx: a plain input has no field to hold an icon, leading or trailing
+- helper: lc_input
+  props:
+    icon: magnifying-glass
+    leading: "¥"
+  error: 'pass icon: or leading:, not both'
+  tsx: pass icon or leading, not both
+- helper: lc_pager
+  props: {}
+  error: lc_pager needs a previous or next page
+  tsx: LcPager needs a previous or next page
+- helper: lc_pager
+  props:
+    next:
+    - Card
+    - "/card"
+    compact: true
+  error: 'lc_pager has no compact: option, and compact is no attribute of <nav>; pass
+    it as data: or aria:'
+  tsx: LcPager has no compact prop, and compact is no attribute of <nav>; pass it as
+    data-* or aria-*
+- helper: lc_select_trigger
+  args:
+  - Food
+  props:
+    label: Category
+    popup: menu
+    variant: field
+    selected: true
+  error: 'selected: marks a chosen filter; a :field trigger holds a form value'
+  tsx: selected marks a chosen filter; a "field" trigger holds a form value
+- helper: lc_select_trigger
+  args:
+  - Food
+  props:
+    label: Category
+    popup: menu
+    active: true
+  error: 'active: was removed in 0.24.0; use selected:'
+  tsx: 'LcSelectTrigger: active was removed in 0.24.0; use selected'
+- helper: lc_select
+  args:
+  - - a
+  props:
+    size: 3
+  error: 'lc_select size: is its height, :sm, :md or :lg; the rows of a list are input_attributes:
+    { size: 3 }'
+  tsx: 'LcSelect: size is its height, "sm", "md" or "lg"; the rows of a list are inputAttributes={{
+    size: 3 }}'
+- helper: lc_select
+  args:
+  - - a
+  props:
+    wrapper_attributes: {}
+  error: 'wrapper_attributes: was removed in 0.24.0; class: and the span''s other
+    attributes go on lc_select itself; input_attributes: takes the <select>''s'
+  tsx: 'LcSelect: wrapperAttributes was removed in 0.24.0; class and the span''s other
+    attributes go on LcSelect itself; inputAttributes takes the <select>''s'
+- helper: lc_select
+  args:
+  - []
+  props:
+    size: xl
+  error: 'Invalid size: "xl" for lc_select. Expected one of: :sm, :md, :lg'
+  tsx: 'Invalid size: "xl" for LcSelect. Expected one of: "sm", "md", "lg"'
+- helper: lc_field
+  props:
+    label: Name
+    id: name
+    size: lg
+  error: 'Invalid size: "lg" for lc_field. Expected one of: :md, :sm'
+  tsx: 'Invalid size: "lg" for LcField. Expected one of: "md", "sm"'
+- helper: lc_fieldset
+  props:
+    legend: " "
+  error: legend must not be blank
+  tsx: legend must not be blank
+- helper: lc_alert
+  args:
+  - Saved
+  props:
+    tone: neutral
+  error: 'Invalid tone: "neutral" for lc_alert. Expected one of: :default, :primary,
+    :success, :warning, :destructive'
+  tsx: 'Invalid tone: "neutral" for LcAlert. Expected one of: "default", "primary",
+    "success", "warning", "destructive"'
+- helper: lc_alert
+  props: {}
+  error: lc_alert needs a message, a title or a block
+  tsx: LcAlert needs a message, a title or children
+- helper: lc_table
+  props:
+    scroll: false
+    variant: framed
+  error: 'variant: :framed frames the scrolling region; scroll: false has none'
+  tsx: 'LcTable: variant "framed" frames the scrolling region; scroll false has none'
+- helper: lc_table
+  props: {}
+  error: 'a scrolling table needs label: or aria: { labelledby: }'
+  tsx: 'LcTable: a scrolling table needs label or aria-labelledby'
+- helper: lc_toast
+  args:
+  - Archived
+  props:
+    undo_params:
+      ids:
+      - 3
+  error: 'undo_params: needs undo:'
+  tsx: 'LcToast: undoParams needs undo'
+- helper: lc_toast
+  args:
+  - Saved
+  props:
+    timeout: -1
+  error: timeout must be a nonnegative integer
+  tsx: 'LcToast: timeout must be a nonnegative integer'
+- helper: lc_toast
+  args:
+  - Saved
+  props:
+    tone: missing
+  error: 'Invalid tone: "missing" for lc_toast. Expected one of: :default, :primary,
+    :success, :warning, :destructive'
+  tsx: 'Invalid tone: "missing" for LcToast. Expected one of: "default", "primary",
+    "success", "warning", "destructive"'
+- helper: lc_popover
+  props:
+    id: panel
+    label: Open
+    align: left
+  error: 'Invalid align: "left" for lc_popover. Expected one of: :end, :start, :center'
+  tsx: 'Invalid align: "left" for LcPopover. Expected one of: "end", "start", "center"'
+- helper: lc_kbd
+  args:
+  - ''
+  props: {}
+  error: keys must not be blank
+  tsx: LcKbd keys must not be blank
+- helper: lc_icon
+  args:
+  - plus
+  props:
+    variant: duotone
+  error: 'Invalid variant: "duotone" for lc_icon. Expected one of: :outline, :solid,
+    :mini, :micro'
+  tsx: 'Invalid variant: "duotone" for LcIcon. Expected one of: "outline", "solid",
+    "mini", "micro"'
+- helper: lc_icon
+  args:
+  - plus
+  props:
+    options:
+      class: size-4
+  error: 'lc_icon has no options: option, and options is no attribute of <svg>; pass
+    it as data: or aria:'
+  tsx: LcIcon has no options prop, and options is no attribute of <svg>; pass it as
+    data-* or aria-*
+- helper: lc_dock
+  props:
+    until: xl
+  error: 'Invalid until: "xl" for lc_dock. Expected one of: :sm, :md, :lg, false'
+  tsx: 'Invalid until: "xl" for LcDock. Expected one of: "sm", "md", "lg", false'
+- helper: lc_dock
+  props: {}
+  error: lc_dock needs a block
+  tsx: LcDock needs content
+- helper: lc_carousel
+  props:
+    label: Photos
+    position_label: Photo
+  error: 'position_label: needs %{index} and %{count}, as in "%{index} of %{count}"'
+  tsx: 'LcCarousel: positionLabel needs %{index} and %{count}, as in "%{index} of %{count}"'
+- helper: lc_carousel
+  props:
+    label: Photos
+    next_label: ''
+  error: next_label must not be blank
+  tsx: nextLabel must not be blank
+- helper: lc_tag_input
+  props:
+    name: tags
+    wrapper_attributes: {}
+  error: 'wrapper_attributes: was removed in 0.24.0; class: and the box''s other attributes
+    go on lc_tag_input itself; input_attributes: takes the text field''s'
+  tsx: 'LcTagInput: wrapperAttributes was removed in 0.24.0; class and the box''s other
+    attributes go on LcTagInput itself; inputAttributes takes the text field''s'
+- helper: lc_toggle_group
+  props:
+    label: Period
+    as: nav
+    name: period
+  error: 'a nav toggle group marks its current link; it takes no name: or value:'
+  tsx: 'LcToggleGroup: a nav group marks its current link; it takes no name or value'
+- helper: lc_field
+  props:
+    label: Name
+    id: name
+    required: true
+    optional: true
+  error: a field is required or optional, not both
+  tsx: LcField is required or optional, not both
+- helper: lc_list_group
+  props:
+    variant: inset
+  error: 'Invalid variant: "inset" for lc_list_group. Expected one of: :grouped, :plain'
+  tsx: 'Invalid variant: "inset" for LcListGroup. Expected one of: "grouped", "plain"'
+- helper: lc_toast
+  props: {}
+  error: message must not be blank
+  tsx: message must not be blank
+- helper: lc_reorder
+  props:
+    id: x
+    label: X
+    url: "/x"
+  error: 'url: sends the rows'' hidden fields; give name:'
+  tsx: 'LcReorder: url sends the rows'' hidden fields; give name'
+- helper: lc_reorder
+  props:
+    id: x
+    label: X
+  content:
+  - part: item
+    args:
+    - A
+  error: 'missing keyword: :value'
+  tsx: LcReorder's Item needs the value prop
+- helper: lc_dock
+  props:
+    transition_name: two words
+  content: ''
+  error: 'Invalid transition_name: "two words". Expected a CSS identifier, such as
+    "site-nav"'
+  tsx: 'Invalid transitionName: "two words". Expected a CSS identifier, such as "site-nav"'
+- helper: lc_dock
+  props:
+    transition_name: none
+  content: ''
+  error: 'Invalid transition_name: "none". Expected a CSS identifier, such as "site-nav"'
+  tsx: 'Invalid transitionName: "none". Expected a CSS identifier, such as "site-nav"'
+- helper: lc_stepper
+  props:
+    label: Progress
+    value: Review
+  content:
+  - part: step
+    args:
+    - Cart
+    props:
+      href: "/cart"
+  - part: step
+    args:
+    - Shipping
+    props:
+      value: ship
+  - part: step
+    args:
+    - Payment
+  error: 'value: "Review" is not a step'
+  tsx: 'LcStepper: value "Review" is not a Step'
+- helper: lc_stepper
+  props:
+    label: Progress
+    step: 3
+  content:
+  - part: step
+    args:
+    - Cart
+    props:
+      href: "/cart"
+  - part: step
+    args:
+    - Shipping
+    props:
+      value: ship
+  - part: step
+    args:
+    - Payment
+  error: 'step: 3 is not a step'
+  tsx: 'LcStepper: step 3 is not a Step'
+- helper: lc_stepper
+  props:
+    label: Progress
+    step: ship
+  content: ''
+  error: 'Invalid step: "ship" for lc_stepper. Expected one of: Integer'
+  tsx: 'Invalid step: "ship" for LcStepper. Expected one of: integer'
+- helper: lc_stepper
+  props:
+    label: Progress
+    step: 0
+    value: ship
+  content: ''
+  error: 'lc_stepper needs step: (an index) or value:, not both'
+  tsx: LcStepper needs step (an index) or value, not both
+- helper: lc_stepper
+  props:
+    label: Progress
+    step: 0
+  error: lc_stepper needs at least one step
+  tsx: LcStepper needs at least one Step
+- helper: lc_stepper
+  props:
+    label: Progress
+    current: 1
+  content: ''
+  error: 'current: was removed in 0.24.0; use step: for its index, or value: for its
+    value or title'
+  tsx: 'LcStepper: current was removed in 0.24.0; use step for its index, or value for
+    its value or title'
+- helper: lc_tabs
+  props:
+    id: t
+    label: P
+  content:
+  - part: panel
+    args:
+    - 今月
+    content: '1'
+  - part: panel
+    args:
+    - 今月
+  error: 'duplicate tab value: 今月'
+  tsx: 'LcTabs: duplicate tab value 今月'
+- helper: lc_table
+  props:
+    label: X
+  content:
+  - part: select_all
+    props:
+      matching: -1
+  error: 'matching: is a count of rows, 0 or more'
+  tsx: 'LcTable: matching is a count of rows, 0 or more'
+- helper: lc_code_block
+  args:
+  - code
+  props:
+    id: example
+    max_lines: 0
+  error: max_lines must be a positive integer or nil
+  tsx: 'LcCodeBlock: maxLines must be a positive integer or null'
+- helper: lc_code_block
+  props:
+    id: none
+  content: ''
+  error: lc_code_block needs at least one source
+  tsx: LcCodeBlock needs a source or Source parts that add them
+- helper: lc_code_block
+  props:
+    id: no-label
+  content:
+  - part: source
+    args:
+    - a
+    - A
+  - part: source
+    args:
+    - b
+    - B
+  error: 'a block with several sources needs label: to name its tab list'
+  tsx: 'LcCodeBlock: a block with several sources needs a label to name its tab list'
+- helper: lc_code_block
+  props:
+    id: twice
+    label: X
+  content:
+  - part: source
+    args:
+    - a
+    - A
+  - part: source
+    args:
+    - b
+    - A
+  error: 'duplicate source value: A'
+  tsx: 'LcCodeBlock: duplicate source value A'
+- helper: lc_code_block
+  args:
+  - code
+  props:
+    copy: never
+  error: 'Invalid copy: "never" for lc_code_block. Expected one of: true, :hover'
+  tsx: 'Invalid copy: "never" for LcCodeBlock. Expected one of: true, "hover"'
+- helper: lc_app_header
+  props:
+    transition_name: ''
+  content: x
+  error: 'Invalid transition_name: "". Expected a CSS identifier, such as "site-nav"'
+  tsx: 'Invalid transitionName: "". Expected a CSS identifier, such as "site-nav"'
+- helper: lc_file_drop
+  props:
+    title: Add files
+  error: 'lc_file_drop needs name: or a block that renders the file input'
+  tsx: LcFileDrop needs name or children that render the file input
+- helper: lc_file_drop
+  props:
+    name: files
+    title: Add files
+  content: <input type="file" name="x">
+  error: 'Pass name: or a block that renders the file input, not both'
+  tsx: 'LcFileDrop: pass name or children that render the file input, not both'
+- helper: lc_file_drop
+  props:
+    name: files
+    title: Add files
+    input:
+      id: x
+  error: 'lc_file_drop has no input: option; did you mean input_attributes:?'
+  tsx: LcFileDrop has no input prop; did you mean inputAttributes?
+- helper: lc_toc
+  props: {}
+  content:
+  - part: link
+    args:
+    - "/word"
+  error: toc link needs an anchor URL, such as "#usage"
+  tsx: 'LcToc: a Link needs an anchor url, such as "#usage"'
+- helper: lc_list_choice
+  args:
+  - A
+  props:
+    name: x
+    value:
+  error: 'a list choice needs value:'
+  tsx: LcListChoice needs the value prop
+- helper: lc_list_choice
+  props:
+    name: x
+    value: a
+  error: a list choice needs a title or a block
+  tsx: LcListChoice needs a title or children
+- helper: lc_list_choice
+  args:
+  - A
+  props:
+    name: x
+    value: a
+  content: ''
+  error: a list choice takes a title or a block, not both
+  tsx: LcListChoice takes a title or children, not both
+- helper: lc_list_choice
+  args:
+  - A
+  props:
+    name: x
+    value: a
+    type: switch
+  error: 'Invalid type: "switch" for lc_list_choice. Expected one of: :radio, :checkbox'
+  tsx: 'Invalid type: "switch" for LcListChoice. Expected one of: "radio", "checkbox"'
+- helper: lc_select_trigger
+  props:
+    label: Currency
+    popup: menu
+  error: lc_select_trigger needs a value or a block
+  tsx: LcSelectTrigger needs a value or children
+- helper: lc_select_trigger
+  args:
+  - EUR
+  props:
+    label: Currency
+    popup: menu
+  content: ''
+  error: lc_select_trigger takes a value or a block, not both
+  tsx: LcSelectTrigger takes a value or children, not both
+- helper: lc_select_trigger
+  args:
+  - EUR
+  props:
+    label: Currency
+    popup: listbox
+  error: 'Invalid popup: "listbox" for lc_select_trigger. Expected one of: :menu,
+    :dialog'
+  tsx: 'Invalid popup: "listbox" for LcSelectTrigger. Expected one of: "menu", "dialog"'
+- helper: lc_select_trigger
+  args:
+  - EUR
+  props:
+    label: Currency
+    popup: menu
+    aria:
+      pressed: true
+  error: a select trigger opens something; it never takes aria-pressed
+  tsx: a select trigger opens something; it never takes aria-pressed
+- helper: lc_select_trigger
+  args:
+  - EUR
+  props:
+    label: Currency
+    popup: menu
+    aria:
+      label: Currency
+  error: 'a select trigger is named by label: and its value; drop aria-label'
+  tsx: a select trigger is named by label and its value; drop aria-label
+- helper: lc_select_trigger
+  args:
+  - EUR
+  props:
+    label: Currency
+    popup: menu
+    aria:
+      haspopup: dialog
+  error: 'aria-haspopup "dialog" disagrees with popup: :menu'
+  tsx: aria-haspopup "dialog" disagrees with popup "menu"
+- helper: lc_carousel
+  props:
+    label: Photos
+    start: 3
+  content:
+  - part: slide
+    props:
+      class: photo
+    content: Photo 1
+  - part: slide
+    props:
+      class: photo
+    content: Photo 2
+  - part: slide
+    props:
+      class: photo
+    content: Photo 3
+  error: 'start: must be a slide, from 0 to 2'
+  tsx: 'LcCarousel: start must be a slide, from 0 to 2'
+- helper: lc_dialog
+  props:
+    id: x
+    title: X
+    trigger: false
+  content:
+  - part: trigger
+    content: <button aria-haspopup="dialog" aria-controls="x" data-lc-dialog-open="x">X</button>
+  error: 'dialog.trigger can''t be used with trigger: false'
+  tsx: a Trigger can't be used with trigger={false}

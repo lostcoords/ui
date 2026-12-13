@@ -1,9 +1,21 @@
 # description_list: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: description_list
-untested:
-- { name: "slot:description-list-detail", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:description-list-item", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
-- { name: "slot:description-list-term", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   content: Sample
+- name: description-lists-pair-terms-and-details
+  helper: lc_description_list
+  props:
+    id: meta
+    class: max-w-md
+  content:
+  - part: item
+    args:
+    - Owner
+    - "<Ada>"
+  - part: item
+    args:
+    - Plan
+    props:
+      class: items-center
+    content: "<b>Team</b>"

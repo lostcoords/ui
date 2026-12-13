@@ -28,3 +28,37 @@ cases:
   content:
   - { part: summary, props: { class: own }, content: '<b>Own summary</b>' }
   - Hidden until opened
+- name: collapsibles-in-a-group-share-a-details-name-1
+  helper: lc_collapsible
+  props:
+    title: Wi-Fi
+    group: faq
+  content: 'Yes'
+- name: collapsibles-in-a-group-share-a-details-name-2
+  helper: lc_collapsible
+  props:
+    title: Wi-Fi
+  content: 'Yes'
+- name: indicator-position-start-puts-the-chevron-before-the-sum-1
+  helper: lc_collapsible
+  props:
+    title: Meanings
+    indicator: chevron
+    indicator_position: start
+  content: Body
+- name: indicator-position-start-puts-the-chevron-before-the-sum-2
+  helper: lc_collapsible
+  props:
+    title: A
+    indicator: chevron
+  content: B
+- name: collapsibles-keep-the-titled-card-by-default
+  helper: lc_collapsible
+  props:
+    title: Details
+  content: Body
+- name: collapsibles-need-a-title-or-a-summary-and-a-known-indic-3
+  helper: lc_collapsible
+  props:
+    title: Invite
+    indicator: none

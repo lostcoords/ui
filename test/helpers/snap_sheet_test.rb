@@ -14,12 +14,6 @@ module Lostcoords
         assert_nil handle["data-action"]
         assert_empty sheet.css("[data-lc-snap-sheet-target]")
       end
-
-      test "the default rests write no attribute" do
-        sheet = fragment(view.lc_snap_sheet { "" }).at_css("[data-slot=snap-sheet]")
-
-        assert_not sheet.key?("data-lc-snap-sheet-rests")
-      end
     end
   end
 end

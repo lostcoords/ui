@@ -29,3 +29,21 @@ cases:
   content: Sample
   props:
     size: 2
+- name: a-stack-pins-its-avatars-to-one-size-tightens-its-overla-1
+  helper: lc_avatar_stack
+  props:
+    label: Alex and Sam
+    size: sm
+    overlap: sm
+    row_attributes:
+      data:
+        stack_target: row
+  content: <span class="lc-avatar" data-slot="avatar" role="img" aria-label="Alex
+    Lee"><span aria-hidden="true" data-slot="avatar-initials">AL</span></span><span
+    class="lc-avatar lc-avatar--lg" data-slot="avatar" role="img" aria-label="Sam
+    Kim"><span aria-hidden="true" data-slot="avatar-initials">SA</span></span>
+- name: a-stack-pins-its-avatars-to-one-size-tightens-its-overla-2
+  helper: lc_avatar_stack
+  props:
+    size: 5.5
+  content: ''

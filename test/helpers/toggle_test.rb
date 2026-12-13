@@ -82,28 +82,5 @@ module Lostcoords::Ui
       assert_equal "🌏", emoji.at_css("> span[data-icon][aria-hidden=true]").text
       assert_equal "Asia", emoji.at_css("> .lc-sr-only").text
     end
-
-    test "with tooltip:, class: places the tooltip around the toggle, and button_attributes: reach the toggle" do
-      tooltip = fragment(view.lc_toggle("Bold", icon: "bold", icon_only: true, tooltip: true, class: "ms-2", button_attributes: { data: { lc_hotkey: "b" } })).at_css("[data-slot=tooltip]")
-      button = tooltip.at_css("button[data-slot=toggle]")
-
-      assert_equal %w[lc-tooltip ms-2], tooltip["class"].split
-      assert_equal [ "b", "false", false ], [ button["data-lc-hotkey"], button["aria-pressed"], button["class"].split.include?("ms-2") ]
-      assert_match(/lc_toggle with tooltip: puts type: on the span/, assert_raises(ArgumentError) { view.lc_toggle("Bold", tooltip: true, type: "submit") }.message)
-    end
-
-    test "a toggle never opens anything, and an option it lacks names the one meant" do
-      error = assert_raises(ArgumentError) { view.lc_toggle("More", aria: { haspopup: "dialog" }) }
-      assert_equal "a toggle never opens anything; use lc_select_trigger for a value or lc_button for an action", error.message
-      assert_raises(ArgumentError) { view.lc_toggle("More", aria: { expanded: false }) }
-      assert_match(/lc_toggle has no active: option; did you mean pressed: or current:\?/, assert_raises(ArgumentError) { view.lc_toggle("More", active: true) }.message)
-      assert_raises(ArgumentError) { view.lc_toggle("More", variant: :ghost) }
-    end
-
-    test "a tooltip wraps the toggle" do
-      html = fragment(view.lc_toggle("Bold", icon: "bold", icon_only: true, tooltip: true))
-      assert_equal "Bold", html.at_css("[data-slot=tooltip] > [data-slot=tooltip-content]").text
-      assert html.at_css("[data-slot=tooltip] > button[data-slot=toggle]")
-    end
   end
 end

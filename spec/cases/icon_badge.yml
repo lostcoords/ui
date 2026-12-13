@@ -44,3 +44,17 @@ cases:
 - name: icon
   props:
     icon: plus
+- name: an-icon-badge-holds-a-hidden-library-icon
+  helper: lc_icon_badge
+  props:
+    icon: folder
+- name: it-holds-an-emoji-or-a-custom-glyph-instead-1
+  helper: lc_icon_badge
+  args:
+  - "\U0001F35C"
+  props:
+    aria:
+      hidden: true
+- name: it-holds-an-emoji-or-a-custom-glyph-instead-2
+  helper: lc_icon_badge
+  content: "<b>A</b>"

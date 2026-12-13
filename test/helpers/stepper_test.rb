@@ -8,34 +8,6 @@ module Lostcoords::Ui
       end)
     end
 
-    test "a stepper is an ordered list: the steps before step: are done, step: is aria-current=step" do
-      list = stepper(step: 1).at_css("ol.lc-stepper[data-slot=stepper]")
-      steps = list.css("> li[data-slot=stepper-step]")
-
-      assert_equal "Progress", list["aria-label"]
-      assert_equal %w[done current upcoming], steps.map { |step| step["data-state"] }
-      assert_equal [ nil, "step", nil ], steps.map { |step| step.at_css("[data-slot=stepper-link]")["aria-current"] }
-      assert_equal "/cart", steps[0].at_css("a[data-slot=stepper-link]")["href"]
-      assert_equal "span", steps[1].at_css("[data-slot=stepper-link]").name
-      assert_equal %w[1 2 3], list.css("[data-slot=stepper-number]").map(&:text)
-      assert_equal "true", steps[0].at_css("[data-slot=stepper-marker]")["aria-hidden"]
-      assert_equal "Cart (completed)", steps[0].at_css("a").text.delete_prefix("1").strip
-    end
-
-    test "step: is an index, value: a step's value or its title" do
-      assert_equal "current", stepper(value: "ship").css("li")[1]["data-state"]
-      assert_equal "current", stepper(value: "Payment").css("li")[2]["data-state"]
-      assert_equal "current", stepper(step: 0).css("li")[0]["data-state"]
-      assert_equal "value: \"Review\" is not a step", assert_raises(ArgumentError) { stepper(value: "Review") }.message
-      assert_equal "step: 3 is not a step", assert_raises(ArgumentError) { stepper(step: 3) }.message
-      assert_raises(ArgumentError) { stepper(step: "ship") }
-      assert_raises(ArgumentError) { stepper(step: 0, value: "ship") }
-      assert_raises(ArgumentError) { stepper }
-      assert_raises(ArgumentError) { view.lc_stepper(label: "Progress", step: 0) }
-      assert_raises(ArgumentError) { view.lc_stepper(step: 0) { |s| s.step("A") } }
-      assert_match(/current: was removed in 0\.24\.0; use step: for its index, or value:/, assert_raises(ArgumentError) { stepper(current: 1) }.message)
-    end
-
     def form_steps(**options)
       fragment(view.lc_form_steps(id: "signup", label: "Sign-up progress", **options) do |steps|
         view.safe_join([
@@ -60,12 +32,6 @@ module Lostcoords::Ui
       assert_equal "Sign-up progress", root.at_css("ol.lc-stepper")["aria-label"]
       assert_equal %w[current upcoming upcoming], root.css("ol.lc-stepper > li").map { |step| step["data-state"] }
       assert_nil root["data-lc-form-steps-current"]
-    end
-
-    test "step: marks the step the form opens on current" do
-      fieldsets = form_steps(step: 1).css("fieldset")
-
-      assert_equal [ nil, "true", nil ], fieldsets.map { |fieldset| fieldset["data-current"] }
     end
 
     test "label: names a step in the stepper while the title stays its legend; ready_if: and a fieldset's skip_if: are marked" do

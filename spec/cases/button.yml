@@ -286,6 +286,102 @@ cases:
   args: [Sample, /path]
   props:
     icon: plus
+- name: a-button-is-a-typed-button-with-the-default-look
+  helper: lc_button
+  args:
+  - Save
+- name: an-icon-sits-before-or-after-the-content-and-says-which-1
+  helper: lc_button
+  args:
+  - Add
+  props:
+    icon: plus
+- name: an-icon-sits-before-or-after-the-content-and-says-which-2
+  helper: lc_button
+  args:
+  - Next
+  props:
+    icon: arrow-right
+    icon_position: end
+- name: an-icon-sits-before-or-after-the-content-and-says-which-3
+  helper: lc_button
+  props:
+    icon: plus
+  content: "<strong>Add</strong>"
+- name: a-busy-button-is-disabled-and-busy-and-keeps-its-content-1
+  helper: lc_button
+  args:
+  - Saving
+  props:
+    busy: true
+    icon: check
+- name: button-to-keeps-rails-form-method-and-csrf-behaviour-and-1
+  helper: lc_button_to
+  args:
+  - Archive
+  - "/projects/1"
+  props:
+    method: delete
+    tone: destructive
+    params:
+      soft: true
+    form_attributes:
+      class: inline
+      data:
+        turbo_confirm: Archive?
+- name: elevated-and-layout-are-classes-on-every-button-helper-1
+  helper: lc_button
+  args:
+  - Go
+  props:
+    layout: stacked
+    elevated: true
+- name: elevated-and-layout-are-classes-on-every-button-helper-2
+  helper: lc_button_link_to
+  args:
+  - Go
+  - "/"
+  props:
+    layout: adaptive
+    elevated: true
+- name: elevated-and-layout-are-classes-on-every-button-helper-3
+  helper: lc_button_to
+  args:
+  - Go
+  - "/"
+  props:
+    elevated: true
+- name: a-button-link-is-a-link-that-can-t-be-disabled-1
+  helper: lc_button_link_to
+  args:
+  - Docs
+  - "/docs"
+  props:
+    variant: outline
+    target: _blank
+- name: a-button-link-is-a-link-that-can-t-be-disabled-2
+  helper: lc_button_link_to
+  args:
+  - "/docs"
+  props:
+    icon: book-open
+  content: Docs
+- name: variant-tone-size-and-block-are-classes-and-the-caller-s-1
+  helper: lc_button
+  args:
+  - Delete
+  props:
+    variant: secondary
+    tone: destructive
+    size: sm
+    block: true
+    class: w-40
+- name: variant-tone-size-and-block-are-classes-and-the-caller-s-2
+  helper: lc_button
+  args:
+  - Menu
+  props:
+    variant: glass
 untested:
 - { name: available_at, why: "takes a Time, whose countdown is written from the moment it renders" }
 - { name: "slot:button-ready", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }

@@ -46,3 +46,20 @@ cases:
     name: genre
     value: ramen
     variant: chip
+- name: a-card-choice-is-a-tile-whose-block-sits-under-the-label-1
+  helper: lc_radio
+  args:
+  - Dark
+  props:
+    name: theme
+    value: dark
+    variant: card
+  content: <img alt="" src="/dark.png">
+- name: a-round-checkbox-a-radio-and-a-switch-are-native-inputs-2
+  helper: lc_radio
+  args:
+  - Monthly
+  props:
+    name: billing
+    value: monthly
+    checked: true

@@ -54,3 +54,20 @@ cases:
   content: Sample
   props:
     icon: plus
+- name: an-empty-state-lays-out-an-icon-a-title-and-text-before
+  helper: lc_empty_state
+  props:
+    title: No drafts
+    text: Drafts appear here.
+    icon: pencil-square
+    level: 3
+    id: empty
+  content: <button class="lc-button lc-button--primary lc-button--md" data-slot="button"
+    type="button">New draft</button>
+- name: an-empty-state-without-a-title-is-its-block-and-variant-1
+  helper: lc_empty_state
+  props:
+    variant: card
+    id: none
+    class: w-full
+  content: "<p>Nothing here</p>"

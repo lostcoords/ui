@@ -25,3 +25,10 @@ cases:
     name: Sample
     value: Sample
     type: checkbox
+- name: a-list-choice-is-a-label-around-a-hidden-radio-with-a-tr-2
+  helper: lc_list_choice
+  props:
+    name: tags[]
+    value: a
+    type: checkbox
+  content: "<b>Alpha</b>"

@@ -48,3 +48,28 @@ cases:
     link_attributes:
       data:
         probe: "1"
+- name: link-attributes-reach-a-titled-row-s-link-2
+  helper: lc_list_item
+  args:
+  - Lists
+  props:
+    link: "/lists"
+    link_attributes:
+      data:
+        turbo_frame: _top
+- name: list-items-lay-out-a-row-inside-your-own-element-1
+  helper: lc_list_item
+  args:
+  - Delete account
+  props:
+    icon: trash
+    as: button
+    type: button
+    class: w-full
+- name: tone-destructive-marks-the-row-or-item-that-deletes-or-l-1
+  helper: lc_list_item
+  args:
+  - Delete account
+  props:
+    tone: destructive
+    as: button

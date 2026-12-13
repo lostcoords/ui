@@ -1,0 +1,32 @@
+<fieldset aria-describedby="notify-hint" class="lc-fieldset" data-slot="choice-group" id="notify">
+  <legend class="lc-label" data-slot="choice-group-legend">
+    Notify me
+  </legend>
+  <div data-slot="choice-group-items">
+    <label class="lc-choice" data-slot="checkbox">
+      <span data-slot="choice-control">
+        <input name="email" type="hidden" value="0">
+        <input aria-labelledby="email_1-label" class="lc-checkbox" data-slot="checkbox-input" name="email" type="checkbox" value="1">
+      </span>
+      <span data-slot="choice-body">
+        <span data-slot="choice-label" id="email_1-label">
+          Email
+        </span>
+      </span>
+    </label>
+    <label class="lc-choice" data-slot="checkbox">
+      <span data-slot="choice-control">
+        <input name="push" type="hidden" value="0">
+        <input aria-labelledby="push_1-label" class="lc-checkbox" data-slot="checkbox-input" name="push" type="checkbox" value="1">
+      </span>
+      <span data-slot="choice-body">
+        <span data-slot="choice-label" id="push_1-label">
+          Push
+        </span>
+      </span>
+    </label>
+  </div>
+  <p data-slot="field-description" id="notify-hint">
+    Pick any
+  </p>
+</fieldset>

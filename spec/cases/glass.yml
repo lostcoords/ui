@@ -24,3 +24,26 @@ cases:
   content: Sample
   props:
     variant: picker
+- name: glass-a-card-and-the-layout-containers-with-no-block-are-1
+  helper: lc_glass
+  props:
+    as: span
+    aria:
+      hidden: true
+- name: glass-is-a-bar-by-default-and-takes-a-variant-and-any-el-1
+  helper: lc_glass
+  content: Nav
+- name: glass-is-a-bar-by-default-and-takes-a-variant-and-any-el-2
+  helper: lc_glass
+  props:
+    variant: panel
+    as: nav
+    class: p-2
+    aria:
+      label: Main
+  content: Nav
+- name: glass-is-a-bar-by-default-and-takes-a-variant-and-any-el-3
+  helper: lc_glass
+  props:
+    as: output
+  content: '42'

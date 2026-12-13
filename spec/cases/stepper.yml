@@ -18,3 +18,60 @@ cases:
   content:
   - { part: step, args: [Cart], props: { value: cart, href: /cart } }
   - { part: step, args: [Payment], props: { value: paid, class: marked } }
+- name: step-is-an-index-value-a-step-s-value-or-its-title-1
+  helper: lc_stepper
+  props:
+    label: Progress
+    value: ship
+  content:
+  - part: step
+    args:
+    - Cart
+    props:
+      href: "/cart"
+  - part: step
+    args:
+    - Shipping
+    props:
+      value: ship
+  - part: step
+    args:
+    - Payment
+- name: step-is-an-index-value-a-step-s-value-or-its-title-2
+  helper: lc_stepper
+  props:
+    label: Progress
+    value: Payment
+  content:
+  - part: step
+    args:
+    - Cart
+    props:
+      href: "/cart"
+  - part: step
+    args:
+    - Shipping
+    props:
+      value: ship
+  - part: step
+    args:
+    - Payment
+- name: step-is-an-index-value-a-step-s-value-or-its-title-3
+  helper: lc_stepper
+  props:
+    label: Progress
+    step: 0
+  content:
+  - part: step
+    args:
+    - Cart
+    props:
+      href: "/cart"
+  - part: step
+    args:
+    - Shipping
+    props:
+      value: ship
+  - part: step
+    args:
+    - Payment

@@ -14,3 +14,20 @@ cases:
   props:
     size: large
     tone: default
+- name: size-and-tone-are-options-1
+  helper: lc_prose
+  props:
+    size: large
+    tone: default
+  content: x
+- name: size-and-tone-are-options-2
+  helper: lc_prose
+  props:
+    size: body
+    tone: muted
+  content: x
+- name: reading-size-measure-and-leading-allow-ordinary-utility
+  helper: lc_prose
+  props:
+    class: max-w-none text-lg leading-relaxed
+  content: Text

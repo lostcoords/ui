@@ -57,3 +57,120 @@ cases:
   helper: lc_menu_checkbox
   args: [Notifications]
   props: { checked: false, variant: check, leading: '<span>N</span>' }
+- name: current-marks-the-option-that-links-to-the-page-the-read-1
+  helper: lc_menu_option
+  args:
+  - Groups
+  props:
+    href: "/groups"
+    current: true
+- name: current-marks-the-option-that-links-to-the-page-the-read-2
+  helper: lc_menu_option
+  args:
+  - Groups
+  props:
+    href: "/groups"
+- name: form-names-a-form-elsewhere-on-the-page-for-the-option-t
+  helper: lc_menu_option
+  args:
+  - Delete
+  props:
+    tone: destructive
+    type: submit
+    form: delete-entry
+    data:
+      turbo_confirm: Sure?
+- name: a-hint-adds-a-secondary-line-inside-the-accessible-name
+  helper: lc_menu_option
+  args:
+  - Euro
+  props:
+    hint: EUR
+- name: shortcut-shows-the-key-at-the-item-s-end-and-says-it-thr-1
+  helper: lc_menu_option
+  args:
+  - Suspend
+  props:
+    icon: pause
+    shortcut: s
+- name: shortcut-shows-the-key-at-the-item-s-end-and-says-it-thr-2
+  helper: lc_menu_option
+  args:
+  - Duplicate
+  props:
+    shortcut: mod+shift+d
+- name: shortcut-shows-the-key-at-the-item-s-end-and-says-it-thr-3
+  helper: lc_menu_option
+  args:
+  - Move up
+  props:
+    shortcut: alt+up
+- name: shortcut-shows-the-key-at-the-item-s-end-and-says-it-thr-4
+  helper: lc_menu_option
+  args:
+  - Trash
+  props:
+    href: "/t"
+    method: delete
+    shortcut: delete
+- name: shortcut-shows-the-key-at-the-item-s-end-and-says-it-thr-5
+  helper: lc_menu_option
+  args:
+  - Rename
+- name: checkboxes-are-menu-checkbox-items-that-flip-without-clo-1
+  helper: lc_menu_checkbox
+  args:
+  - Pinned
+  props:
+    checked: false
+    icon: star
+- name: checkboxes-are-menu-checkbox-items-that-flip-without-clo-2
+  helper: lc_menu_checkbox
+  args:
+  - Pinned
+  props:
+    checked: true
+- name: checkboxes-are-menu-checkbox-items-that-flip-without-clo-3
+  helper: lc_menu_checkbox
+  args:
+  - Dark
+  props:
+    checked: false
+    variant: switch
+- name: checkboxes-are-menu-checkbox-items-that-flip-without-clo-4
+  helper: lc_menu_checkbox
+  args:
+  - Dark
+  props:
+    checked: false
+- name: radios-are-menu-radio-items-with-a-check-mark-a-button-r-1
+  helper: lc_menu_radio
+  args:
+  - Euro
+  props:
+    checked: true
+    value: EUR
+- name: radios-are-menu-radio-items-with-a-check-mark-a-button-r-2
+  helper: lc_menu_radio
+  args:
+  - Yen
+  props:
+    checked: false
+    href: "/currency/jpy"
+- name: radios-are-menu-radio-items-with-a-check-mark-a-button-r-3
+  helper: lc_menu_option
+  args:
+  - Plain
+- name: a-method-renders-a-form-so-non-get-actions-work-from-a-m-1
+  helper: lc_menu_option
+  args:
+  - Leave
+  props:
+    href: "/memberships/1"
+    method: delete
+    params:
+      reason: moved
+    form_attributes:
+      data:
+        turbo_confirm: Sure?
+    tone: destructive

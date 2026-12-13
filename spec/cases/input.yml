@@ -75,3 +75,56 @@ cases:
   props: { name: bio, id: bio, char_count: true }
 - name: char-count-name
   props: { name: "user[bio]", char_count: true, trailing: "!" }
+- name: numeric-types-a-number-as-text-with-the-digit-keyboard-1
+  helper: lc_input
+  props:
+    name: people
+    numeric: integer
+- name: numeric-types-a-number-as-text-with-the-digit-keyboard-2
+  helper: lc_input
+  props:
+    name: amount
+    numeric: decimal
+- name: sizes-types-and-variants-are-strict-and-wrapper-attribut-5
+  helper: lc_input
+  props:
+    variant: plain
+- name: hidden-moves-to-the-span-and-a-plain-input-can-t-hold-an-1
+  helper: lc_input
+  props:
+    name: q
+    icon: magnifying-glass
+    hidden: true
+- name: each-type-brings-what-the-keyboard-and-autofill-need-and-1
+  helper: lc_input
+  props:
+    type: email
+- name: each-type-brings-what-the-keyboard-and-autofill-need-and-2
+  helper: lc_input
+  props:
+    type: tel
+- name: each-type-brings-what-the-keyboard-and-autofill-need-and-3
+  helper: lc_input
+  props:
+    type: url
+- name: each-type-brings-what-the-keyboard-and-autofill-need-and-4
+  helper: lc_input
+  props:
+    type: email
+    autocomplete: work email
+- name: each-type-brings-what-the-keyboard-and-autofill-need-and-5
+  helper: lc_input
+  props:
+    type: otp
+    name: code
+- name: an-input-keeps-its-type-name-value-and-attributes
+  helper: lc_input
+  props:
+    name: q
+    value: a<b
+    type: search
+    size: lg
+    placeholder: Search
+    class: max-w-xs
+    aria:
+      label: Search

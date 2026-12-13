@@ -12,3 +12,41 @@ cases:
   content:
   - { part: panel, args: [Monthly], props: { value: monthly }, content: Pay every month }
   - { part: panel, args: [Yearly], props: { value: yearly, class: extra }, content: Pay once a year }
+- name: tabs-pass-list-attributes-to-the-tab-list-and-the-rest-t-1
+  helper: lc_tabs
+  props:
+    id: t
+    label: Graph
+    class: w-full
+    list_attributes:
+      class: justify-self-start
+      role: list
+      data:
+        turbo_permanent: true
+  content:
+  - part: panel
+    args:
+    - A
+    props:
+      class: p-4
+    content: '1'
+- name: tabs-with-japanese-labels-get-distinct-ids-1
+  helper: lc_tabs
+  props:
+    id: t
+    label: 期間
+  content:
+  - part: panel
+    args:
+    - 今月
+    content: A
+  - part: panel
+    args:
+    - 先月
+    content: B
+  - part: panel
+    args:
+    - Team members
+    props:
+      value: team members!
+    content: C

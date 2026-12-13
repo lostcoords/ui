@@ -12,3 +12,12 @@ cases:
   content: Sample
   props:
     count: 3
+- name: a-split-takes-an-aside-width-and-columns-a-count-3
+  helper: lc_columns
+  content: ''
+- name: a-split-takes-an-aside-width-and-columns-a-count-4
+  helper: lc_columns
+  props:
+    count: 3
+    as: section
+  content: ''

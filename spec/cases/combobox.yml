@@ -74,3 +74,103 @@ cases:
     label: Tagged
     choices: [a]
     input_attributes: { data: { probe: "1" } }
+- name: the-listbox-holds-an-option-per-choice-the-chosen-one-se
+  helper: lc_combobox
+  props:
+    id: payer
+    name: payer_id
+    label: Paid by
+    choices:
+    - - Alex
+      - 1
+    - - Sam
+      - 2
+      - detail: sam@example.com
+        keywords: samuel
+    - Yuki
+    value: '2'
+- name: a-named-combobox-lists-the-values-it-rendered-and-each-h-1
+  helper: lc_combobox
+  props:
+    id: payer
+    name: expense[payer_id]
+    label: Paid by
+    choices:
+    - - Alex
+      - 1
+    - - Sam
+      - 2
+      - detail: sam@example.com
+        keywords: samuel
+    - Yuki
+    value: 2
+- name: a-named-combobox-lists-the-values-it-rendered-and-each-h-2
+  helper: lc_combobox
+  props:
+    id: payer
+    name: expense[payer_id]
+    label: Paid by
+    choices:
+    - - Alex
+      - 1
+    - - Sam
+      - 2
+      - detail: sam@example.com
+        keywords: samuel
+    - Yuki
+- name: a-named-combobox-lists-the-values-it-rendered-and-each-h-3
+  helper: lc_combobox
+  props:
+    id: split
+    name: members
+    label: Split
+    src: "/people"
+    value:
+    - - Alex
+      - 1
+    - - Sam
+      - 2
+    multiple: true
+- name: a-named-combobox-lists-the-values-it-rendered-and-each-h-4
+  helper: lc_combobox
+  props:
+    id: filter
+    label: Filter
+    choices:
+    - - Alex
+      - 1
+    - - Sam
+      - 2
+      - detail: sam@example.com
+        keywords: samuel
+    - Yuki
+- name: src-is-a-text-field-that-sends-its-text-without-javascri-1
+  helper: lc_combobox
+  props:
+    id: cafe
+    name: visit[cafe_id]
+    label: Cafe
+    src: "/cafes"
+    param: name
+    value:
+    - Kohi Kobo
+    - '7'
+    icon: magnifying-glass
+- name: multiple-renders-chips-with-a-remove-button-and-an-input
+  helper: lc_combobox
+  props:
+    id: split
+    name: expense[member_ids]
+    label: Split between
+    choices:
+    - - Alex
+      - 1
+    - - Sam
+      - 2
+      - detail: sam@example.com
+        keywords: samuel
+    - Yuki
+    value:
+    - 1
+    - Yuki
+    multiple: true

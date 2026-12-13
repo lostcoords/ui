@@ -1,0 +1,45 @@
+<section aria-label="Photos" aria-roledescription="carousel" class="lc-carousel" data-controller="lc-carousel" data-lc-carousel-counter="%{index} / 4" data-slot="carousel">
+  <div data-slot="carousel-viewport" tabindex="0">
+    <div aria-label="1 of 4" aria-roledescription="slide" class="photo" data-slot="carousel-slide" role="group">
+      Photo 1
+    </div>
+    <div aria-label="2 of 4" aria-roledescription="slide" class="photo" data-slot="carousel-slide" role="group">
+      Photo 2
+    </div>
+    <div aria-label="3 of 4" aria-roledescription="slide" class="photo" data-slot="carousel-slide" role="group">
+      Photo 3
+    </div>
+    <div aria-label="4 of 4" aria-roledescription="slide" class="photo" data-slot="carousel-slide" role="group">
+      Photo 4
+    </div>
+  </div>
+  <div data-slot="carousel-controls">
+    <button aria-disabled="true" aria-label="Previous slide" class="lc-icon-button lc-icon-button--secondary lc-icon-button--md" data-slot="carousel-previous" type="button">
+      <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15.75 19.5 8.25 12l7.5-7.5" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+    </button>
+    <div data-slot="carousel-dots">
+      <button aria-current="true" aria-label="Slide 1" data-slot="carousel-dot" type="button">
+      </button>
+      <button aria-label="Slide 2" data-slot="carousel-dot" type="button">
+      </button>
+      <button aria-label="Slide 3" data-slot="carousel-dot" type="button">
+      </button>
+      <button aria-label="Slide 4" data-slot="carousel-dot" type="button">
+      </button>
+    </div>
+    <span aria-hidden="true" data-slot="carousel-counter">
+      1 / 4
+    </span>
+    <button aria-label="Next slide" class="lc-icon-button lc-icon-button--secondary lc-icon-button--md" data-slot="carousel-next" type="button">
+      <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="m8.25 4.5 7.5 7.5-7.5 7.5" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+    </button>
+    <p class="lc-sr-only" data-slot="carousel-status" role="status">
+    </p>
+  </div>
+</section>

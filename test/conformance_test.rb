@@ -113,7 +113,7 @@ module Lostcoords::Ui
 
     ERRORS.each do |row|
       test "#{row['helper']} #{row['props'].inspect} says #{row['error']}" do
-        error = assert_raises(ArgumentError) { I18n.with_locale(:en) { view.public_send(row["helper"], *row["args"], **row["props"].symbolize_keys) } }
+        error = assert_raises(ArgumentError) { Cases.render(view, row, nil) }
 
         assert_equal row["error"], error.message
       end

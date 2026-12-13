@@ -37,3 +37,70 @@ cases:
   content: Sample
   props:
     tone: on_primary
+- name: text-is-a-paragraph-with-a-size-and-a-tone-1
+  helper: lc_text
+  args:
+  - Saved <b>
+- name: text-is-a-paragraph-with-a-size-and-a-tone-2
+  helper: lc_text
+  args:
+  - Overdue
+  props:
+    size: small
+    tone: destructive
+    class: text-pretty
+- name: text-is-a-paragraph-with-a-size-and-a-tone-3
+  helper: lc_text
+  args:
+  - x
+  props:
+    tone: default
+- name: text-is-a-paragraph-with-a-size-and-a-tone-4
+  helper: lc_text
+  args:
+  - x
+  props:
+    tone: muted
+- name: text-is-a-paragraph-with-a-size-and-a-tone-5
+  helper: lc_text
+  args:
+  - x
+  props:
+    tone: primary
+- name: text-is-a-paragraph-with-a-size-and-a-tone-6
+  helper: lc_text
+  args:
+  - x
+  props:
+    tone: success
+- name: text-is-a-paragraph-with-a-size-and-a-tone-7
+  helper: lc_text
+  args:
+  - x
+  props:
+    tone: warning
+- name: text-is-a-paragraph-with-a-size-and-a-tone-8
+  helper: lc_text
+  args:
+  - x
+  props:
+    tone: destructive
+- name: text-is-a-paragraph-with-a-size-and-a-tone-9
+  helper: lc_text
+  args:
+  - x
+  props:
+    tone: on_primary
+- name: text-is-a-paragraph-with-a-size-and-a-tone-10
+  helper: lc_text
+  args:
+  - New
+  props:
+    size: eyebrow
+    tone: muted
+- name: text-on-the-primary-fill-has-a-tone
+  helper: lc_text
+  args:
+  - Hi
+  props:
+    tone: on_primary

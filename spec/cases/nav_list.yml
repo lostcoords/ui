@@ -69,3 +69,42 @@ cases:
   props: { label: Sections, orientation: horizontal, size_until: lg }
   content:
   - { part: link, args: [Overview, /overview] }
+- name: a-docked-nav-list-brings-the-dock-s-glass-and-transition-1
+  helper: lc_nav_list
+  props:
+    label: Group
+    orientation: horizontal
+    dock_until: sm
+    transition_name: group-tabs
+  content:
+  - part: link
+    args:
+    - All
+    - "/all"
+- name: a-docked-nav-list-brings-the-dock-s-glass-and-transition-2
+  helper: lc_nav_list
+  props:
+    label: Group
+    orientation: horizontal
+  content:
+  - part: link
+    args:
+    - All
+    - "/all"
+- name: groups-title-a-list-of-links-in-a-column
+  helper: lc_nav_list
+  props:
+    label: Docs
+  content:
+  - part: group
+    args:
+    - Account
+    props:
+      class: mt-2
+    content:
+    - part: link
+      args:
+      - Profile
+      - "/profile"
+      props:
+        current: false

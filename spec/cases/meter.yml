@@ -69,3 +69,27 @@ cases:
     label: Sample
     value: 2
     size: lg
+- name: a-meter-carries-the-browser-s-thresholds-and-is-graded-w-1
+  helper: lc_meter
+  props:
+    label: Budget
+    value: 82000
+    max: 100000
+    high: 90000
+    low: 70000
+    optimum: 0
+    value_text: "¥82,000 of ¥100,000"
+- name: a-meter-carries-the-browser-s-thresholds-and-is-graded-w-2
+  helper: lc_meter
+  props:
+    label: Disk
+    value: 0.5
+    max: 1
+- name: hide-label-leaves-the-label-off-the-line-and-the-bar-kee-2
+  helper: lc_meter
+  props:
+    label: Disk
+    value: 3
+    max: 4
+    value_text: false
+    hide_label: true

@@ -31,3 +31,28 @@ cases:
     as: label
     size: md
     for: photo
+- name: an-avatar-badge-is-a-mark-a-named-button-or-a-label-for-1
+  helper: lc_avatar_badge
+  args:
+  - lock-closed
+- name: an-avatar-badge-is-a-mark-a-named-button-or-a-label-for-2
+  helper: lc_avatar_badge
+  args:
+  - lock-closed
+  props:
+    label: Private
+- name: an-avatar-badge-is-a-mark-a-named-button-or-a-label-for-3
+  helper: lc_avatar_badge
+  args:
+  - camera
+  props:
+    label: Change photo
+    as: button
+- name: an-avatar-badge-is-a-mark-a-named-button-or-a-label-for-4
+  helper: lc_avatar_badge
+  args:
+  - camera
+  props:
+    label: Change photo
+    as: label
+    for: photo
