@@ -16,7 +16,7 @@ module Lostcoords::Ui
 
       content = capture(Parts::AppHeader.new(self), &block)
       data = { slot: "app-header" }
-      defaults = lc_attributes({ class: "lc-app-header", data: data }, lc_transition_name(transition_name) || {})
+      defaults = lc_attributes({ class: lc_class("lc-app-header", (:bar if variant == :bar)), data: data }, lc_transition_name(transition_name) || {})
       tag.header(**lc_attributes(defaults, attributes)) do
         tag.div(**lc_attributes({ data: { slot: "app-header-bar" } }, bar_attributes)) do
           safe_join([ tag.span(class: lc_class("lc-glass", (:bar if variant == :bar)), aria: { hidden: true }, data: { slot: "app-header-glass" }), content ])

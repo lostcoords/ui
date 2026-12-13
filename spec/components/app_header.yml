@@ -3,6 +3,7 @@ component: app_header
 needs: markup
 classes:
 - lc-app-header
+- lc-app-header--bar
 slots:
 - app-header
 - app-header-actions

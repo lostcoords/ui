@@ -10,6 +10,7 @@ export const kit = {
       "lc-anchor",
       "lc-anchor-target",
       "lc-app-header",
+      "lc-app-header--bar",
       "lc-avatar",
       "lc-avatar--2xl",
       "lc-avatar--color",
@@ -1310,6 +1311,7 @@ export const kit = {
     "lc-anchor",
     "lc-anchor-target",
     "lc-app-header",
+    "lc-app-header--bar",
     "lc-avatar",
     "lc-avatar--2xl",
     "lc-avatar--color",
@@ -1712,7 +1714,8 @@ export const kit = {
         "lc_app_header"
       ],
       "classes": [
-        "lc-app-header"
+        "lc-app-header",
+        "lc-app-header--bar"
       ],
       "slots": [
         "app-header",

@@ -44,7 +44,10 @@ function AppHeader({ children, ...props }: LcAppHeaderProps): Html {
   )
   if (children === undefined) throw new TypeError("LcAppHeader needs content")
   const defaults = merge(
-    { class: "lc-app-header", data: { slot: "app-header" } },
+    {
+      class: lcClass("lc-app-header", variant === "bar" ? "bar" : null),
+      data: { slot: "app-header" },
+    },
     lcTransitionName(transitionName) ?? {},
   )
   return (

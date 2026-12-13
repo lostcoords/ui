@@ -30,9 +30,9 @@
   /* The header keeps clear of the notch and of the screen's rounded corners in landscape, and its
      sides are the page's gutter, as lc_container's are, so the bar lines up with the content.
      A host may set --lc-app-header-padding-block-start and -end (the room above and below the bar),
-     --lc-app-header-bar-width (the bar's widest, the page's by default) and, for a bar narrower than
-     the page's columns (variant: :bar), --lc-app-header-bar-inset-start and -end: how far its content
-     steps in from its edge as the page scrolls and the glass fades in (none by default). */
+     --lc-app-header-bar-width (the bar's widest, the page's by default) and
+     --lc-app-header-bar-inset-start and -end: how much further its content steps in from its edge as
+     the page scrolls and the glass fades in (none by default). */
   .lc-app-header {
     @supports not (animation-timeline: scroll()) {
       --lc-app-header-scrolled: 1;
@@ -65,8 +65,8 @@
         calc(var(--_lc-bar-padding, --spacing(3)) + var(--lc-app-header-bar-inset-start, 0 * var(--spacing)) * var(--lc-app-header-scrolled))
         calc(var(--_lc-bar-padding, --spacing(3)) + var(--lc-app-header-bar-inset-end, 0 * var(--spacing)) * var(--lc-app-header-scrolled));
 
-      /* exception: the content steps in as the glass fades in, once, on the page's first scroll; the
-         inset is 0 unless a host sets it, and then nothing changes to transition. */
+      /* exception: the content steps in as the glass fades in, once, on the page's first scroll (a
+         :bar header's always, another's by the inset a host sets). */
       @variant motion-safe { transition: padding-inline var(--lc-duration-row) var(--lc-ease-standard); }
 
       @variant sm {
@@ -113,6 +113,17 @@
       align-items: center;
       gap: --theme(--spacing-related inline);
       margin-inline-start: auto;
+    }
+  }
+
+  /* A floating bar (variant: :bar) starts with its content on the page's line, its edges
+     unpadded while the glass is clear, and steps the content in as the glass fades in, so the bar
+     reads as drawing in to a pill. On a phone it keeps its padding: the pill is the screen's width. */
+  .lc-app-header--bar > [data-slot="app-header-bar"] {
+    @variant sm {
+      padding-inline:
+        calc((var(--_lc-bar-padding) + var(--lc-app-header-bar-inset-start, 0 * var(--spacing))) * var(--lc-app-header-scrolled))
+        calc((var(--_lc-bar-padding) + var(--lc-app-header-bar-inset-end, 0 * var(--spacing))) * var(--lc-app-header-scrolled));
     }
   }
 
