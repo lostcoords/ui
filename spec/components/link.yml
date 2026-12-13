@@ -36,8 +36,8 @@ options:
   - default
   - small
 - name: stretch
-  doc: Covers the card or list row it sits in, which shows its focus ring; its text
-    stays the name, and other controls stay above it
+  doc: Covers the card (variant interactive) or list row it sits in, which shows its
+    focus ring; its text stays the name, and other controls stay above it
   flag: true
 removed:
 - name: tone

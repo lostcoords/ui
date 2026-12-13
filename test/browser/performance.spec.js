@@ -93,7 +93,9 @@ const PAGE_BUDGETS = {
   // a reorder list, an avatar upload, with the rest.
   "": { htmlBytes: 129_000, elements: 1_050, controllers: 20 },
   "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
-  "components/menu": { htmlBytes: 199_000, elements: 2_400, controllers: 22 },
+  // Each example carries its source for both hosts (B35b): a code block and its tabs, a Stimulus
+  // controller each, on the menu page's twelve examples.
+  "components/menu": { htmlBytes: 315_000, elements: 3_300, controllers: 33 },
   // One controller per carousel, as above. Each copy is the docs example, whose "Show the last
   // photo" button (data-lc-carousel-show, 0.25) is 60 buttons of the page.
   "stress/carousel": { htmlBytes: 265_000, elements: 2_400, controllers: 60 },
@@ -173,19 +175,27 @@ const INTERACTIONS = [
   {
     name: "A tab is chosen",
     path: "components/tabs",
-    target: (page) => page.locator("#example-0 [role=tab]").nth(1),
+    target: (page) => page.locator("#example-0 [data-example-preview] [role=tab]").nth(1),
     act: "click",
     shown: (page) =>
-      page.locator("#example-0 [role=tab]").nth(1).and(page.locator("[aria-selected=true]")),
+      page
+        .locator("#example-0 [data-example-preview] [role=tab]")
+        .nth(1)
+        .and(page.locator("[aria-selected=true]")),
     layouts: 0,
     restyled: 50,
   },
   {
     name: "Arrow keys move between tabs",
     path: "components/tabs",
-    target: (page) => page.locator("#example-0 [role=tab][aria-selected=true]"),
+    target: (page) =>
+      page.locator("#example-0 [data-example-preview] [role=tab][aria-selected=true]"),
     act: "ArrowRight",
-    shown: (page) => page.locator("#example-0 [role=tab]").nth(1).and(page.locator(":focus")),
+    shown: (page) =>
+      page
+        .locator("#example-0 [data-example-preview] [role=tab]")
+        .nth(1)
+        .and(page.locator(":focus")),
     layouts: 0,
     restyled: 50,
   },

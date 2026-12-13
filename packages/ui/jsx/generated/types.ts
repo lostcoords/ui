@@ -1109,7 +1109,7 @@ export type LcLinkProps = ElementAttributes<"a"> & {
   tone?: "default" | "muted" | "primary"
   /** Its type size: the text's own by default, or small for a citation or a secondary link under body text */
   size?: "default" | "small"
-  /** Covers the card or list row it sits in, which shows its focus ring; its text stays the name, and other controls stay above it */
+  /** Covers the card (variant interactive) or list row it sits in, which shows its focus ring; its text stays the name, and other controls stay above it */
   stretch?: boolean
 }
 

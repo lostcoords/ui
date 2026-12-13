@@ -558,6 +558,16 @@ findings:
       rails: { bad: ".g:is(:where(.group):has(:checked) *){display:block}", good: ".g:is(:where(.group)[data-open] *){display:block}" }
       typescript: { bad: ".g:is(:where(.group):has(:checked) *){display:block}", good: ".g:is(:where(.group)[data-open] *){display:block}" }
 
+  - id: has_target
+    rule: keep_pages_fast
+    check: stylesheet
+    message: "A bare element or attribute after a :has() on another element"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails: { bad: ".card:has(.link) a{position:relative}", good: ".card--link a{position:relative}" }
+      typescript: { bad: ".card:has(.link) a{position:relative}", good: ".card--link a{position:relative}" }
+
   - id: busy_ancestor
     rule: keep_pages_fast
     check: stylesheet

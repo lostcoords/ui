@@ -48,12 +48,17 @@
     }
 
     &[data-state="empty"] [data-slot="avatar-upload-remove"] { display: none; }
-    &:has([data-slot="avatar-upload-remove"] > :checked) [data-slot="avatar-image"] { display: none; }
 
-    /* With the photo hidden the avatar is its initials and colour again. */
-    &:has([data-slot="avatar-upload-remove"] > :checked) [data-slot="avatar"][data-lc-avatar-loaded] {
-      background: var(--lc-avatar-bg, color-mix(in oklab, var(--primary) 12%, var(--background)));
+    /* A checked Remove hides the photo, and the avatar is its initials and colour again. The upload
+       says so in two variables its avatar reads: a :has() ahead of the avatar would have Chromium
+       restyle everything under the upload's ancestors whenever anything in them changed. */
+    &:has([data-slot="avatar-upload-remove"] > :checked) {
+      --_lc-avatar-image-display: none;
+      --_lc-avatar-loaded-bg: var(--lc-avatar-bg, color-mix(in oklab, var(--primary) 12%, var(--background)));
     }
+
+    & [data-slot="avatar-image"] { display: var(--_lc-avatar-image-display, block); }
+    & [data-slot="avatar"][data-lc-avatar-loaded] { background: var(--_lc-avatar-loaded-bg, var(--background)); }
 
     & [data-slot="avatar-upload-choose"], & [data-slot="avatar-upload-remove"] { cursor: pointer; }
 

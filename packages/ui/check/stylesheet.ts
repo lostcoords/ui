@@ -208,7 +208,13 @@ export const isVariable = (name: string) =>
 
 // The rules that make Chromium restyle far more than they style, in a built stylesheet (Lostcoords::Ui::StylesheetCheck).
 
-export type BuiltKind = "unkeyed" | "root_has" | "universal_has" | "busy_ancestor" | "stale_allow"
+export type BuiltKind =
+  | "unkeyed"
+  | "root_has"
+  | "universal_has"
+  | "has_target"
+  | "busy_ancestor"
+  | "stale_allow"
 
 const COSTS: Record<BuiltKind, string> = {
   unkeyed:
@@ -217,6 +223,8 @@ const COSTS: Record<BuiltKind, string> = {
     "is a :has() on the root, checked again across the page whenever what it names changes anywhere",
   universal_has:
     "styles every element under or beside a :has() (Tailwind's group-has-* or peer-has-*), so Chromium restyles the whole page after any change to the DOM",
+  has_target:
+    "styles a bare element or attribute after a :has() on another element, so Chromium restyles everything under that element's ancestors whenever anything in them changes",
   busy_ancestor:
     "styles every element inside an element with aria-busy (Tailwind's group-aria-busy-*), and the host marks <html> busy on a visit, so every visit restyles the whole page",
   stale_allow: "is allowed, but no rule in the stylesheet needs it any more",
@@ -236,6 +244,8 @@ function fixFor(kind: BuiltKind, selector: string): string {
     return "set an attribute on <html> from the script that changes the state, or keep the argument to a fixed depth (> body > …)"
   if (kind === "universal_has")
     return "name the state as a variant of the element it styles: @custom-variant name (.ancestor:has(state) &)"
+  if (kind === "has_target")
+    return "set the :has() element's own variables and read them where the element is styled, or key the target by a class a helper renders"
   if (kind === "busy_ancestor") return "use in-aria-busy:, which styles the element itself"
   if (kind === "stale_allow") return "delete it from the allowlist"
   if (selector.includes(">:not(:last-child)"))
@@ -342,7 +352,7 @@ function compounds(text: string): [string | undefined, string][] {
   return parts
 }
 
-/** universal_has for `:has(…) *` or `:has(…) ~ *`, busy_ancestor for `[aria-busy] *`, in the selector or in an :is() or :where() inside it. */
+/** universal_has for `:has(…) *` or `:has(…) ~ *`, has_target for `:has(…) a` or `:has(…) > [data-slot]`, busy_ancestor for `[aria-busy] *`, in the selector or in an :is() or :where() inside it. */
 function universalAncestor(selector: string): BuiltKind | undefined {
   const texts = [
     selector,
@@ -353,9 +363,16 @@ function universalAncestor(selector: string): BuiltKind | undefined {
     for (let index = 1; index < parts.length; index++) {
       const [, ancestor] = parts[index - 1] as [string | undefined, string]
       const [combinator, compound] = parts[index] as [string | undefined, string]
-      if (compound !== "*") continue
-      if (ancestor.includes(":has(") && combinator !== ">") return "universal_has"
-      if (ancestor.includes("[aria-busy") && combinator === " ") return "busy_ancestor"
+      if (compound === "*") {
+        if (ancestor.includes(":has(") && combinator !== ">") return "universal_has"
+        if (ancestor.includes("[aria-busy") && combinator === " ") return "busy_ancestor"
+      }
+      if (
+        ancestor.includes(":has(") &&
+        (combinator === " " || combinator === ">") &&
+        !/\.[\w-]/.test(compound)
+      )
+        return "has_target"
     }
   }
   return undefined

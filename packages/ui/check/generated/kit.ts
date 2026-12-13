@@ -210,6 +210,7 @@ export const kit = {
       "lc-list-group--plain",
       "lc-list-item",
       "lc-list-item--destructive",
+      "lc-list-item--link",
       "lc-list-row",
       "lc-list-row--destructive",
       "lc-list-row--padding-lg",
@@ -1509,6 +1510,7 @@ export const kit = {
     "lc-list-group--plain",
     "lc-list-item",
     "lc-list-item--destructive",
+    "lc-list-item--link",
     "lc-list-row",
     "lc-list-row--destructive",
     "lc-list-row--padding-lg",
@@ -2909,7 +2911,8 @@ export const kit = {
       ],
       "classes": [
         "lc-list-item",
-        "lc-list-item--destructive"
+        "lc-list-item--destructive",
+        "lc-list-item--link"
       ],
       "slots": [
         "list-item",

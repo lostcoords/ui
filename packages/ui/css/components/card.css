@@ -94,8 +94,11 @@
      A closed menu or popover inside the card is not the card's own content. */
   .lc-card--destructive,
   .lc-card:has(:is([aria-invalid="true"], .lc-alert--destructive):not([data-slot="menu"] *, [data-slot="popover"] *)) {
-    --lc-card-edge: color-mix(in oklab, var(--destructive) 30%, var(--border));
-    --lc-card-edge-width: max(var(--lc-hairline), calc(var(--spacing) * 0.25));
+    /* The shadow itself, not the two variables it reads: a variable inherits, so the edge turning
+       destructive on a form with an invalid field restyled every element in the form. */
+    box-shadow:
+      0 0 0 max(var(--lc-hairline), calc(var(--spacing) * 0.25)) color-mix(in oklab, var(--destructive) 30%, var(--border)),
+      var(--lc-card-shadow, 0 0 transparent);
   }
 
 }

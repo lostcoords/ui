@@ -105,7 +105,7 @@
         "title": "Fast pages",
         "href": "fast-pages"
       },
-      "findings": ["unkeyed", "root_has", "universal_has", "busy_ancestor"],
+      "findings": ["unkeyed", "root_has", "universal_has", "has_target", "busy_ancestor"],
       "checks": {
         "rails": ["assert_lc_page"],
         "typescript": ["assertPage"]

@@ -23,7 +23,7 @@ TypeScript:
 ```
 
 - `size:` (:default, :small) Its type size: the text's own by default, or small for a citation or a secondary link under body text
-- `stretch:` Covers the card or list row it sits in, which shows its focus ring; its text stays the name, and other controls stay above it
+- `stretch:` Covers the card (variant interactive) or list row it sits in, which shows its focus ring; its text stays the name, and other controls stay above it
 - `tone:` (:default, :muted, :primary) Its colour: default is the text's own, or muted or primary
 
 ## Examples

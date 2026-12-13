@@ -32,17 +32,22 @@
 
   .lc-combobox[data-busy] [data-slot="combobox-spinner"] { display: inline-block; }
 
-  /* Chips wrap above the text, so the field grows to hold them. */
+  /* Chips wrap above the text, so the field grows to hold them. The text input takes its size from
+     two variables the field sets: a :has() ahead of the input would have Chromium restyle everything
+     under the field's ancestors whenever anything in them changed. */
   .lc-combobox-field:has([data-slot="combobox-chip"]) {
+    --_lc-combobox-input-basis: --spacing(24);
+    --_lc-combobox-input-min: --spacing(8);
+
     flex-wrap: wrap;
     block-size: auto;
     min-block-size: var(--spacing-control-md);
     padding-block: --spacing(1);
+  }
 
-    & > [data-slot="input"] {
-      flex-basis: --spacing(24);
-      min-block-size: --spacing(8);
-    }
+  .lc-combobox-field > [data-slot="input"] {
+    flex-basis: var(--_lc-combobox-input-basis, 0%);
+    min-block-size: var(--_lc-combobox-input-min, 0);
   }
 
   .lc-combobox-field--sm { block-size: var(--spacing-control-sm); }

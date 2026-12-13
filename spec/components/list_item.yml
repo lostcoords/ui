@@ -4,6 +4,7 @@ needs: markup
 classes:
 - lc-list-item
 - lc-list-item--destructive
+- lc-list-item--link
 slots:
 - list-item
 - list-item-icon

@@ -32,6 +32,13 @@ module Lostcoords::Ui
       assert_match(/use in-aria-busy:/, check(css)[2].message)
     end
 
+    test "a bare element or attribute after a :has() restyles the subtree under the ancestors of every change" do
+      bad = %(.card:has(.link) a{position:relative}.field:has(.chip)>[data-slot=input]{flex-basis:0}.card:has(.link):hover{color:red}.field:has([aria-invalid=true])>.label{color:red}.row:has(>th)+tr>td{color:red})
+
+      assert_equal %i[has_target has_target], kinds(bad)
+      assert_match(/set the :has\(\) element's own variables/, check(bad).first.message)
+    end
+
     test "an allowed selector passes, written with spaces or without, and needs a reason" do
       assert_equal [], kinds(%(::selection{color:red}.list>*{margin:0}), allow: { "::selection" => "highlights inherit only in Chromium", ".list > *" => "the host's own children" })
 

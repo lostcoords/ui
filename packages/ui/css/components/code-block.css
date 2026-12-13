@@ -89,8 +89,10 @@
     font-size: 0.875rem;
   }
 
-  /* In the header's row, the chip is as tall as the header, and ends at the inset the code does. */
-  .lc-code-block:has(> [data-slot="code-block-header"]) [data-slot="code-block-actions"] {
+  /* In the header's row, the chip is as tall as the header, and ends at the inset the code does. The
+     header comes first, so a sibling combinator finds it where a :has() on the block would have
+     Chromium restyle the block's whole subtree whenever anything in it changed. */
+  .lc-code-block > [data-slot="code-block-header"] ~ [data-slot="code-block-source"] [data-slot="code-block-actions"] {
     inset-block-start: calc(var(--_lc-code-header) * -1);
     inset-inline-end: var(--spacing-inset);
     block-size: var(--_lc-code-header);
@@ -111,12 +113,14 @@
   }
 
   /* A header-less block keeps the chip's width clear on the first line: a float as tall as the line. */
-  .lc-code-block:not(:has(> [data-slot="code-block-header"])) pre::before {
+  .lc-code-block pre::before {
     content: "";
     float: inline-end;
     inline-size: var(--_lc-chip, var(--_lc-code-chip));
     block-size: 1lh;
   }
+
+  .lc-code-block > [data-slot="code-block-header"] ~ [data-slot="code-block-source"] pre::before { content: none; }
 
   /* A long source shows its first lines, then fades; the button (or a failed copy) shows the rest. */
   .lc-code-block[data-lc-max-lines]:not([data-expanded]) [data-truncated] pre {

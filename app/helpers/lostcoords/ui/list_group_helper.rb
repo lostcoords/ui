@@ -117,7 +117,7 @@ module Lostcoords::Ui
       lc_label!(title, :title)
       raise ArgumentError, "link_attributes: are for the title's link; give the item a link:" if link_attributes.present? && !link
       title = link_to(title, link, lc_attributes({ class: "lc-link lc-link--stretch", data: { slot: "list-item-link" } }, link_attributes)) if link
-      defaults = { class: lc_class("lc-list-item", (tone unless tone == :default)), type: ("button" if as.to_s == "button"), data: { slot: "list-item" } }
+      defaults = { class: lc_class("lc-list-item", (tone unless tone == :default), (:link if link)), type: ("button" if as.to_s == "button"), data: { slot: "list-item" } }
       content_tag(as, **lc_attributes(defaults, attributes)) do
         safe_join([ lc_list_item_content(title, subtitle, icon), (lc_list_within(false) { capture(&block) } if block) ].compact)
       end

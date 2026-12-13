@@ -67,6 +67,10 @@ module Lostcoords::Ui
       assert_equal [], kit_findings(:root_has)
     end
 
+    test "no kit rule styles a bare element or attribute after a :has() on another element" do
+      assert_equal [], kit_findings(:has_target)
+    end
+
     test "no kit rule styles every element under a :has() or an [aria-busy]" do
       assert_equal [], kit_findings(:universal_has, :busy_ancestor)
     end

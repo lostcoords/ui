@@ -91,16 +91,17 @@
       position: fixed;
       inset: 0;
       background: color-mix(in oklab, var(--foreground) 18%, transparent);
-      opacity: 0;
-      pointer-events: none;
+      opacity: var(--_lc-dock-scrim-opacity, 0);
+      pointer-events: var(--_lc-dock-scrim-events, none);
       -webkit-backdrop-filter: blur(calc(var(--spacing) * 2));
       backdrop-filter: blur(calc(var(--spacing) * 2));
       transition: opacity var(--lc-duration-modal-in) var(--lc-ease-standard);
     }
 
-    & [data-slot="dock-menu"]:has(:popover-open:not([data-closing])) > [data-slot="dock-scrim"] {
-      opacity: 1;
-      pointer-events: auto;
+    /* An open menu shows its scrim through two variables the scrim reads, not a :has() ahead of it. */
+    & [data-slot="dock-menu"]:has(:popover-open:not([data-closing])) {
+      --_lc-dock-scrim-opacity: 1;
+      --_lc-dock-scrim-events: auto;
     }
   }
 

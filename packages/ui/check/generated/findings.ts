@@ -290,6 +290,14 @@ export const FINDINGS = [
     "severity": "error"
   },
   {
+    "id": "has_target",
+    "rule": "keep_pages_fast",
+    "number": 7,
+    "check": "stylesheet",
+    "message": "A bare element or attribute after a :has() on another element",
+    "severity": "error"
+  },
+  {
     "id": "busy_ancestor",
     "rule": "keep_pages_fast",
     "number": 7,

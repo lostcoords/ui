@@ -69,32 +69,6 @@ TypeScript:
 </LcCard>
 ```
 
-Linked card:
-
-Rails:
-
-```erb
-<%= lc_card class: "w-full" do %>
-  <%= lc_stack gap: :tight do %>
-    <%= lc_heading level: 3, size: :subheading do %><%= lc_link "Design system", "/components/card.html", stretch: true %><% end %>
-    <%= lc_text "Open the project.", size: :small, tone: :muted %>
-  <% end %>
-<% end %>
-```
-
-TypeScript:
-
-```tsx
-<LcCard class="w-full">
-  <LcStack gap="tight">
-    <LcHeading level={3} size="subheading">
-      <LcLink url="/components/card.html" stretch>Design system</LcLink>
-    </LcHeading>
-    <LcText size="small" tone="muted">Open the project.</LcText>
-  </LcStack>
-</LcCard>
-```
-
 Compact:
 
 Rails:
@@ -118,5 +92,31 @@ TypeScript:
     <LcText size="small" tone="muted">Padding and gaps tighten together.</LcText>
   </LcStack>
   <LcText size="small">A compact summary.</LcText>
+</LcCard>
+```
+
+Linked card:
+
+Rails:
+
+```erb
+<%= lc_card variant: :interactive, class: "w-full" do %>
+  <%= lc_stack gap: :tight do %>
+    <%= lc_heading level: 3, size: :subheading do %><%= lc_link "Design system", "/components/card.html", stretch: true %><% end %>
+    <%= lc_text "Open the project.", size: :small, tone: :muted %>
+  <% end %>
+<% end %>
+```
+
+TypeScript:
+
+```tsx
+<LcCard variant="interactive" class="w-full">
+  <LcStack gap="tight">
+    <LcHeading level={3} size="subheading">
+      <LcLink url="/components/card.html" stretch>Design system</LcLink>
+    </LcHeading>
+    <LcText size="small" tone="muted">Open the project.</LcText>
+  </LcStack>
 </LcCard>
 ```

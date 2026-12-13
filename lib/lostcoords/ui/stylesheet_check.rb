@@ -16,6 +16,10 @@ module Lostcoords::Ui
   #   to a fixed depth (> body > …).
   # - universal_has: every element under or beside a :has(), as Tailwind's group-has-* and
   #   peer-has-* write it (:is(:where(.group):has(…) *)), is restyled after any change to the DOM.
+  # - has_target: a bare element or attribute after a :has() that is not on the element it styles
+  #   (`.card:has(.link) a`, `.field:has(.chip) > [data-slot=input]`). Chromium has to find every such
+  #   element under the :has() subject's ancestors whenever anything in them changes, so a table in
+  #   a card restyled all its rows for each one selected.
   # - busy_ancestor: every element inside an [aria-busy], as group-aria-busy-* writes it, is
   #   restyled whenever Turbo marks <html> busy, twice a visit.
   #
@@ -37,6 +41,7 @@ module Lostcoords::Ui
       unkeyed: "names no class, id, attribute or element in the part it styles, so Chromium tries it on every element in every restyle",
       root_has: "is a :has() on the root, checked again across the page whenever what it names changes anywhere",
       universal_has: "styles every element under or beside a :has() (Tailwind's group-has-* or peer-has-*), so Chromium restyles the whole page after any change to the DOM",
+      has_target: "styles a bare element or attribute after a :has() on another element, so Chromium restyles everything under that element's ancestors whenever anything in them changes",
       busy_ancestor: "styles every element inside an element with aria-busy (Tailwind's group-aria-busy-*), and Turbo marks <html> busy twice a visit, so every visit restyles the whole page",
       stale_allow: "is allowed, but no rule in the stylesheet needs it any more"
     }.freeze
@@ -56,6 +61,7 @@ module Lostcoords::Ui
         case kind
         when :root_has then "set an attribute on <html> from the script that changes the state, or keep the argument to a fixed depth (> body > …)"
         when :universal_has then "name the state as a variant of the element it styles: @custom-variant name (.ancestor:has(state) &)"
+        when :has_target then "set the :has() element's own variables and read them where the element is styled, or key the target by a class a helper renders"
         when :busy_ancestor then "use in-aria-busy:, which styles the element itself"
         when :stale_allow then "delete it from the allowlist"
         else
@@ -178,15 +184,18 @@ module Lostcoords::Ui
         root_has_arguments(selector).any? { |argument| !argument.start_with?(">") || argument.match?(/[^>+~(,]\s[^>+~)]/) }
       end
 
-      # :universal_has for `:has(…) *` or `:has(…) ~ *`, :busy_ancestor for `[aria-busy] *`, in the
+      # :universal_has for `:has(…) *` or `:has(…) ~ *`, :has_target for `:has(…) a` or `:has(…) > [data-slot]`,
+      # :busy_ancestor for `[aria-busy] *`, in the
       # selector or in an :is() or :where() inside it.
       def universal_ancestor(selector)
         texts = [ selector ] + arguments(selector, /:(?:is|where)/).flat_map { |argument| split(argument) }
         texts.each do |text|
           compounds(text).each_cons(2) do |(_, ancestor), (combinator, compound)|
-            next unless compound == "*"
-            return :universal_has if ancestor.include?(":has(") && combinator != ">"
-            return :busy_ancestor if ancestor.include?("[aria-busy") && combinator == " "
+            if compound == "*"
+              return :universal_has if ancestor.include?(":has(") && combinator != ">"
+              return :busy_ancestor if ancestor.include?("[aria-busy") && combinator == " "
+            end
+            return :has_target if ancestor.include?(":has(") && " >".include?(combinator) && !compound.match?(/\.[\w-]/)
           end
         end
         nil

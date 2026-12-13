@@ -53,7 +53,7 @@ export function LcListItem({ children, title: given, ...props }: LcListItemProps
       )
     : given
   const defaults = {
-    class: lcClass("lc-list-item", tone === "default" ? null : tone),
+    class: lcClass("lc-list-item", tone === "default" ? null : tone, link ? "link" : null),
     type: as === "button" ? "button" : null,
     data: { slot: "list-item" },
   }
