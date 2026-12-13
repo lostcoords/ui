@@ -1,0 +1,42 @@
+# emoji_picker: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The catalog's URL is given in each case: it names a version of the gem's data, which a server in another language serves itself.
+component: emoji_picker
+cases:
+- name: default
+  props:
+    name: icon
+    label: Icon
+    catalog_url: /emoji/catalog.json
+- name: quick-and-value
+  props:
+    name: icon
+    label: Icon
+    catalog_url: /emoji/catalog.json
+    quick: ["😀", "🐱", "🎉"]
+    value: "🐱"
+    size: md
+- name: custom-value
+  props:
+    name: icon
+    label: Icon
+    catalog_url: /emoji/catalog.json
+    quick: ["😀", "🐱"]
+    value: "🎉"
+- name: recent
+  props:
+    name: reaction
+    label: Reaction
+    catalog_url: /emoji/catalog.json
+    recent: ["😀", "🎉"]
+    recent_scope: reactions
+    auto_submit: true
+    size: lg
+- name: attributes
+  props:
+    name: icon
+    label: Icon
+    catalog_url: /emoji/catalog.json
+    id: my-icon
+    class: extra
+    trigger_attributes: { class: opener, data: { probe: "1" } }
+    panel_attributes: { class: roomy }

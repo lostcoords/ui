@@ -1,5 +1,6 @@
 # emoji_picker: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: emoji_picker
+cases: required
 classes:
 - lc-emoji-picker
 - lc-emoji-picker-choice
