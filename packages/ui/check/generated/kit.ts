@@ -880,9 +880,11 @@ export const kit = {
       "--lc-field-fill",
       "--lc-field-font-size",
       "--lc-glass-bar-edge",
+      "--lc-glass-bar-fill",
       "--lc-glass-blur",
       "--lc-glass-edge",
       "--lc-glass-fill",
+      "--lc-glass-float-fill",
       "--lc-glass-menu-edge",
       "--lc-glass-menu-rim",
       "--lc-glass-rim",
@@ -4233,23 +4235,33 @@ export const kit = {
     "--lc-glass-bar-edge": [
       "var(--lc-glass-edge)"
     ],
+    "--lc-glass-bar-fill": [
+      "color-mix(in oklab, var(--background) 78%, transparent)",
+      "color-mix(in oklab, var(--background) 80%, transparent)"
+    ],
     "--lc-glass-edge": [
-      "rgb(255 255 255 / 0.12)",
+      "rgb(255 255 255 / 0.1)",
       "rgb(255 255 255 / 0.4)"
     ],
     "--lc-glass-fill": [
-      "color-mix(in oklab, var(--background) 80%, transparent)",
-      "color-mix(in oklab, var(--background) 84%, transparent)"
+      "var(--lc-glass-float-fill)"
+    ],
+    "--lc-glass-float-fill": [
+      "color-mix(in oklab, var(--accent) 84%, transparent)",
+      "var(--lc-glass-bar-fill)"
     ],
     "--lc-glass-menu-edge": [
-      "rgb(255 255 255 / 0.07)"
+      "var(--lc-glass-edge)"
     ],
     "--lc-glass-menu-rim": [
-      "inset 0 1px 0 rgb(255 255 255 / 0.05)"
+      "var(--lc-glass-rim)"
     ],
     "--lc-glass-rim": [
-      "inset 0 1px 0 rgb(255 255 255 / 0.08)",
-      "inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.22)"
+      "inset 0 1px 0 rgb(255 255 255 / 0.03)",
+      "inset 0 1px 0 rgb(255 255 255 / 0.3)"
+    ],
+    "--lc-glass-saturate": [
+      "140%"
     ],
     "--lc-glass-shadow": [
       "var(--lc-glass-rim), var(--lc-shadow)"

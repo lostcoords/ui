@@ -207,9 +207,9 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-card-hover-surface` | `var(--accent)` | Fill of an interactive card under the pointer or with data-hovered |
 | Glass |  |  |
 | `--lc-glass-blur` | `12px on phones, 24px from sm` | Blur radius of the backdrop behind a glass surface |
-| `--lc-glass-menu-edge` | `rgb(255 255 255 / 0.07)` | Edge of a menu or picker in dark, fainter than the other glass |
-| `--lc-glass-menu-rim` | `inset 0 1px 0 rgb(255 255 255 / 0.05)` | Rim of a menu or picker in dark |
-| `--lc-glass-saturate` | `180% on phones, 160% from sm, 120% in a dark menu or picker` | Saturation of the backdrop behind a glass surface; less keeps a coloured control behind it from smudging |
+| `--lc-glass-menu-edge` | `var(--lc-glass-edge)` | Edge of a menu or picker, the shared edge unless set |
+| `--lc-glass-menu-rim` | `var(--lc-glass-rim)` | Rim of a menu or picker, the shared rim unless set |
+| `--lc-glass-saturate` | `180% on phones and 160% from sm in light, 140% in dark` | Saturation of the backdrop behind a glass surface; less keeps a coloured control behind it from smudging |
 | Spacing |  |  |
 | `--lc-section-spacing` | `clamp(2rem, 1.2rem + 2vw, 3rem)` | The step of gap-section, p-section and the section layouts, which a region sets to keep its own, such as 2rem in a narrow column |
 | `--lc-region-spacing` | `clamp(4rem, 2.9rem + 4vw, 6rem)` | The same for gap-region |

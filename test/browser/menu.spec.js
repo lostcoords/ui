@@ -590,12 +590,19 @@ test.describe("the menu's glass", () => {
         probe.style.backgroundColor = value
         return getComputedStyle(probe).backgroundColor
       }
+      // The fill is the page's --accent, resolved on the root like every floating glass; a popover's
+      // own --accent is a step lighter, so the probe sits on the root.
+      const rootProbe = document.createElement("span")
+      document.documentElement.append(rootProbe)
+      rootProbe.style.backgroundColor = "color-mix(in oklab, var(--accent) 84%, transparent)"
+      const accent84 = getComputedStyle(rootProbe).backgroundColor
+      rootProbe.remove()
       const result = {
         fill: style.backgroundColor,
         edge: style.borderTopColor,
         backdrop: style.backdropFilter,
         accent: colour("var(--accent)"),
-        accent94: colour("color-mix(in oklab, var(--accent) 94%, transparent)"),
+        accent84,
         hoverColour: colour("var(--lc-row-hover-bg)"),
         hoverDark: colour("color-mix(in oklab, var(--accent), var(--foreground) 8%)"),
         hoverLight: colour("color-mix(in oklab, var(--background), var(--foreground) 6%)"),
@@ -608,13 +615,13 @@ test.describe("the menu's glass", () => {
     await visit(page, "components/menu")
   })
 
-  test("dark: an accent fill 94% opaque, a faint edge, 120% saturation and an opaque hover", async ({
+  test("dark: the floating glass step (accent 84%), a 10% edge, 140% saturation and an opaque hover", async ({
     page,
   }) => {
     const result = await look(page, "dark")
-    expect(result.fill, JSON.stringify(result)).toBe(result.accent94)
-    expect(result.edge, JSON.stringify(result)).toBe("rgba(255, 255, 255, 0.07)")
-    expect(result.backdrop, JSON.stringify(result)).toContain("saturate(1.2)")
+    expect(result.fill, JSON.stringify(result)).toBe(result.accent84)
+    expect(result.edge, JSON.stringify(result)).toBe("rgba(255, 255, 255, 0.1)")
+    expect(result.backdrop, JSON.stringify(result)).toContain("saturate(1.4)")
     expect(result.hoverColour, JSON.stringify(result)).toBe(result.hoverDark)
     expect(result.hoverColour, JSON.stringify(result)).not.toContain("/")
   })

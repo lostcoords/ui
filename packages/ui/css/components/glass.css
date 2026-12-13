@@ -46,6 +46,10 @@
     }
   }
 
+  /* A bar, a disc and the dock's panel sit in the page's plane: the bar step of the fill. Menus,
+     pickers and toasts keep the floating step (theme.css). */
+  .lc-glass--bar, .lc-glass--disc, .lc-glass--panel { --lc-glass-fill: var(--lc-glass-bar-fill); }
+
   .lc-glass--bar {
     border-color: var(--lc-glass-bar-edge);
     border-radius: --theme(--radius-pill inline);
@@ -54,47 +58,38 @@
   .lc-glass--disc { border-radius: --theme(--radius-pill inline); }
   .lc-glass--panel, .lc-glass--menu { border-radius: var(--radius-3xl); }
 
-  /* Menus lift further, and on phones go solid: they cover rows that look like their own options,
-     and some open where nothing blurs (the dock). Dark lifts to --accent to clear cards. A picker
-     is a menu from sm up and a sheet on phones, so the sheet owns its corners. */
+  /* Menus and pickers are the same glass lifted, with two reasons to differ. A hover in the panel's
+     own colour, opaque so --lc-surface (an avatar's cutout) still matches the row. And on phones the
+     fill is solid (the page's --background, the lifted --accent in dark): a menu covers rows that look
+     like their own options, and some open where nothing blurs (the dock). From sm up they take the
+     shared fill, edge, rim and saturation from theme.css, like every other glass. A picker is a menu
+     from sm up and a sheet on phones, so the sheet owns its corners. The edge and rim read
+     --lc-glass-menu-edge and --lc-glass-menu-rim, which are the shared ones unless a host sets them.
+     Written once per class: nested under the list, the dark variant would make the selector an
+     :is() list, which Chromium tries on every element. */
   .lc-glass--menu, .lc-glass--picker {
+    --lc-glass-edge: var(--lc-glass-menu-edge);
+    --lc-glass-rim: var(--lc-glass-menu-rim);
     --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow-lg);
+    --lc-row-hover-bg: color-mix(in oklab, var(--background), var(--foreground) 6%);
 
     /* exception: only phones set the fill; from sm up a host's --lc-glass-fill shows through. */
     @variant max-sm { --lc-glass-fill: var(--background); }
   }
 
-  /* Menus and pickers are the same glass lifted: a hover in the panel's own colour, opaque so --lc-surface
-     (an avatar's cutout) still matches the row. In dark the fill is --accent (solid on phones, 94% from
-     sm up, over cards it would otherwise melt into), with a fainter edge and rim, and a backdrop that
-     keeps less of a coloured control behind it (--lc-glass-saturate). Written once per class: nested
-     under the list, the dark variant would make the selector an :is() list, which Chromium tries on
-     every element. */
   .lc-glass--menu {
-    --lc-row-hover-bg: color-mix(in oklab, var(--background), var(--foreground) 6%);
-
     @variant dark {
       --lc-row-hover-bg: color-mix(in oklab, var(--accent), var(--foreground) 8%);
-      --lc-glass-fill: var(--accent);
-      --lc-glass-edge: var(--lc-glass-menu-edge);
-      --lc-glass-rim: var(--lc-glass-menu-rim);
-      --lc-glass-saturate: 120%;
 
-      @variant sm { --lc-glass-fill: color-mix(in oklab, var(--accent) 94%, transparent); } /* exception: as above */
+      @variant max-sm { --lc-glass-fill: var(--accent); } /* exception: as above */
     }
   }
 
   .lc-glass--picker {
-    --lc-row-hover-bg: color-mix(in oklab, var(--background), var(--foreground) 6%);
-
     @variant dark {
       --lc-row-hover-bg: color-mix(in oklab, var(--accent), var(--foreground) 8%);
-      --lc-glass-fill: var(--accent);
-      --lc-glass-edge: var(--lc-glass-menu-edge);
-      --lc-glass-rim: var(--lc-glass-menu-rim);
-      --lc-glass-saturate: 120%;
 
-      @variant sm { --lc-glass-fill: color-mix(in oklab, var(--accent) 94%, transparent); } /* exception: as above */
+      @variant max-sm { --lc-glass-fill: var(--accent); } /* exception: as above */
     }
   }
 }

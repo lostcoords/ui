@@ -313,13 +313,19 @@
       0 1px 3px rgb(0 0 0 / 0.06),
       0 24px 48px -12px rgb(0 0 0 / 0.18);
 
-    --lc-glass-fill: color-mix(in oklab, var(--background) 80%, transparent);
+    /* Two steps of one material: a bar sits in the page's plane (the page, frosted), a floating
+       surface (menu, popover, picker, toast) is a step above it. Light has one fill for both. */
+    --lc-glass-bar-fill: color-mix(in oklab, var(--background) 80%, transparent);
+    --lc-glass-float-fill: var(--lc-glass-bar-fill);
+    --lc-glass-fill: var(--lc-glass-float-fill);
     --lc-glass-edge: rgb(255 255 255 / 0.4);
     --lc-glass-bar-edge: var(--lc-glass-edge);
-    --lc-glass-rim:
-      inset 0 1px 0 rgb(255 255 255 / 0.6),
-      inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    --lc-glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.3);
     --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
+
+    /* A menu or picker's edge and rim are the shared ones unless a host sets them (glass.css). */
+    --lc-glass-menu-edge: var(--lc-glass-edge);
+    --lc-glass-menu-rim: var(--lc-glass-rim);
   }
 
   /* An inverted toast region (lc_toast_region variant: :inverted): smoked glass in the polarity of
@@ -438,18 +444,19 @@
         0 1px 3px rgb(0 0 0 / 0.2),
         0 24px 48px -12px rgb(0 0 0 / 0.55);
 
-      --lc-glass-fill: color-mix(in oklab, var(--background) 84%, transparent);
-
-      /* A hairline edge, a faint top highlight and a shadow that reads on a dark page, so glass over
-         dark cards has an outline and doesn't smear into them. */
-      --lc-glass-edge: rgb(255 255 255 / 0.12);
-      --lc-glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.08);
+      /* One frosted material for every glass surface, in two steps. A bar is the page frosted, barely
+         different from it at rest; a floating surface is lifted to --accent, as Apple's dark popovers are.
+         The edge is 1px all round and the rim too faint to read as a line (no reference puts a bright
+         line on the top edge of a dark panel); the backdrop keeps less of a coloured control behind it. */
+      --lc-glass-bar-fill: color-mix(in oklab, var(--background) 78%, transparent);
+      --lc-glass-float-fill: color-mix(in oklab, var(--accent) 84%, transparent);
+      --lc-glass-edge: rgb(255 255 255 / 0.1);
+      --lc-glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.03);
+      --lc-glass-saturate: 140%;
       --lc-glass-bar-edge: var(--lc-glass-edge);
       --lc-glass-shadow: var(--lc-glass-rim), var(--lc-shadow);
-
-      /* A menu or picker's fainter edge and rim over the accent fill (glass.css). */
-      --lc-glass-menu-edge: rgb(255 255 255 / 0.07);
-      --lc-glass-menu-rim: inset 0 1px 0 rgb(255 255 255 / 0.05);
+      --lc-glass-menu-edge: var(--lc-glass-edge);
+      --lc-glass-menu-rim: var(--lc-glass-rim);
 
       .lc-toast-region[data-variant="inverted"] {
         --lc-toast-fill: color-mix(in oklab, var(--foreground) 92%, transparent);
