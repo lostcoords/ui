@@ -61,11 +61,14 @@ if (!process.env.SKIP_BUILD && !process.env.BASE_URL) {
   if (built !== 0) process.exit(built)
 }
 // The htmx project's site is built from the cases and the kit's sources, and is quick to build.
-if (!process.env.SKIP_BUILD && (only || named.includes("htmx") || !named.length)) {
+const withHtmx = only || named.includes("htmx") || !named.length
+if (!process.env.SKIP_BUILD && withHtmx) {
   const built = buildHtmxSite()
   if (built !== 0) process.exit(built)
 }
 if (only) process.env.HTMX_ONLY = "1"
+// A run without the htmx project starts no htmx server: its site was not built.
+if (!withHtmx) process.env.HTMX_NONE = "1"
 const playwright = (more = [], env = {}) =>
   run("npx", ["--no-install", "playwright", "test", ...projects, ...args, ...more], env)
 

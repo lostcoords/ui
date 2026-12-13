@@ -11,7 +11,8 @@ const port = process.env.PORT || "4318"
 const baseURL = process.env.BASE_URL || `http://127.0.0.1:${port}`
 // The htmx project has its own site and server (test/browser/htmx): the cases' static pages, the htmx
 // entry bundled with splitting, and a fixture server for the swaps. HTMX_ONLY (bin/browser-test sets it
-// for --project=htmx) leaves out the docs server, and puts the site on PORT itself.
+// for --project=htmx) leaves out the docs server, and puts the site on PORT itself; HTMX_NONE (set for a
+// run without the htmx project) leaves out the htmx server.
 const htmxOnly = Boolean(process.env.HTMX_ONLY)
 const htmxPort = process.env.HTMX_PORT || (htmxOnly ? port : String(Number(port) + 1))
 const htmxURL = `http://127.0.0.1:${htmxPort}`
@@ -63,7 +64,9 @@ export default defineConfig({
           reuseExistingServer: false,
           timeout: 120_000,
         },
-    {
+    process.env.HTMX_NONE
+      ? undefined
+      : {
       command: `node test/browser/htmx/server.mjs test/dummy/tmp/htmx-site ${htmxPort}`,
       url: `${htmxURL}/ready`,
       reuseExistingServer: false,

@@ -68,7 +68,10 @@ test.describe("the TSX tab", () => {
     await expect(page.locator("html")).toHaveAttribute("data-renderer", "tsx")
     await expect(code(page, "tsx")).toBeVisible()
     await expect(code(page, "erb")).toBeHidden()
-    await page.waitForTimeout(300)
+    // Two frames: any shift from applying the stored choice has been recorded by then.
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
     expect(await page.evaluate(() => window.__shifts)).toBe(0)
 
     await page
