@@ -115,7 +115,7 @@
 
   dialog:focus-visible, [data-lc-focus-quiet]:focus-visible { outline: none; }
 
-  :where(code):not(:where(pre code)) {
+  code:not(:where(pre code)) {
     @apply lc-inline-code;
   }
 

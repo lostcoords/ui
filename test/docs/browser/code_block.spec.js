@@ -68,3 +68,34 @@ test.describe("code block copying", () => {
     await expect(docs).toHaveAttribute("data-expanded")
   })
 })
+
+test.describe("a one-source block on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  // The language tag and copy chip float over the block's first line: no text of the block may sit under them.
+  test("the chip covers none of the code", async ({ page }) => {
+    for (const path of ["installation", "installation?host=typescript"]) {
+      await visit(page, path)
+      const covered = await page.evaluate(() => {
+        const found = []
+        for (const block of document.querySelectorAll("[data-slot=code-block]")) {
+          const actions = block.querySelector("[data-slot=code-block-actions]")
+          const code = block.querySelector("[data-slot=code-block-code]")
+          if (block.querySelector("[role=tab]") || !actions || !code) continue
+          const chip = actions.getBoundingClientRect()
+          if (!chip.width) continue
+          const words = document.createTreeWalker(code, NodeFilter.SHOW_TEXT)
+          while (words.nextNode()) {
+            const range = document.createRange()
+            range.selectNodeContents(words.currentNode)
+            for (const box of range.getClientRects())
+              if (box.width && box.bottom > chip.top && box.top < chip.bottom && box.right > chip.left && box.left < chip.right)
+                found.push(block.id || words.currentNode.textContent.slice(0, 30))
+          }
+        }
+        return found
+      })
+      expect(covered, path).toEqual([])
+    }
+  })
+})

@@ -215,8 +215,8 @@ shirabe. The npm package for this version isn't published yet.
   `lcAlert({ message: "…" }, (a) => a.actions(…))` → `<LcAlert>…<LcAlert.Actions>…</LcAlert.Actions></LcAlert>`
   (a part is its name in PascalCase, its positional arguments props, and a part outside its component fails when rendered).
   `uiMessages` and `tsfKey` are gone: the kit keeps its own text, and `import { ja } from "@lostcoords/ui/locales"` is a pack an
-  override spreads: `connectLocale(getLocale, { ja: { ...ja, dialog: { ...ja.dialog, cancel: "やめる" } } })`. The `lcButton(props, content)`
-  functions, `locale()`, `translator()`, `respell` and `KitError` are gone (use the components and `connectLocale`); the errors speak
+  override spreads: `connectLocale(getLocale, { ja: { ...ja, dialog: { ...ja.dialog, cancel: "やめる" } } })`. Find `lcButton(props, content)` and the other builder functions and replace them with the components;
+  find `locale()` and `translator()` and replace them with `connectLocale`; `respell` and `KitError` have no replacement, as the errors speak
   TSX only. `@lostcoords/ui/html` is `@lostcoords/ui/jsx`, and `jsxImportSource: "@lostcoords/ui"` works through
   `@lostcoords/ui/jsx-runtime`. `packages/ui-tsf/types.fixture.tsx` is `packages/ui/jsx/types.fixture.tsx`.
 
@@ -296,7 +296,8 @@ shirabe. The npm package for this version isn't published yet.
 - Docs (B35): one host choice (`<html data-host="rails|typescript">`, kept in localStorage, `?host=typescript` deep-links, the old `tsx` value carries over) is set by each example's Rails and TypeScript tabs and by a host picker on Installation. `showcase/_source_code` takes `rails:` and `typescript:` sources, `showcase/_host_section` marks a host-only section, and the navigation is in groups (Start, Foundations, Components, Patterns, Hosts, Checks and testing, Reference), with stub pages for Agents, Accessibility, Strings and languages, JavaScript and Rules. `doc/*.md` labels each host's code ("Rails:", "TypeScript:"), and `llms-full.txt` (now a redirect) is replaced by `llms-rails.txt` and `llms-typescript.txt`. Search indexes both hosts' code. `lc_choice_group` takes `columns:` (2 to 4), the choices side by side from sm up. The docs app runs the contract, views, stylesheet, components and motion checks on itself (`test/docs/kit_checks_test.rb`).
 - `lc_code_block` is a kit helper again (B35b), with `LcCodeBlock` and `<LcCodeBlock.Source>` in TypeScript: source code that scrolls on its own, with a copy button and a button that shows the lines past `max_lines:`. One source has no header, only its language and the copy button as a chip over the first line (it floats, so a one-line block is its line and the inset on every side). Several sources, each `code.source "…", "Label", language:, icon:`, have a header of tabs that start at the code's inset, with the shown source's language and copy button at the end. `attached: true` joins a block to a preview inside a card with no padding, and `copy: :hover` shows the copy button while a pointer is over the block or focus is in it. Its strings (`lostcoords.ui.code_block.*`) are the kit's, in English, Spanish and Japanese, and its controller is `lc-code-block` (tabs reuse `lc-tabs`).
 - An icon of an app's own is an SVG file in `app/assets/icons`, and any helper that takes an icon name takes its name (`lc_icon "rubyonrails"`, `lc_icon_badge icon: "rubyonrails"`, `lc_code_block`'s `icon:`): drawn in the text colour, with its title, role and size dropped, and winning over a Heroicon of the same name. In TypeScript, `registerIcons({ rubyonrails })` takes the files' text once. The docs' host marks are two such files (Simple Icons, CC0), the same tile for both.
-- `lc_section_header` keeps a control's height only when something else sits beside the heading, so a heading alone is `--spacing-heading` from what it titles (it was about 20px more). Inline `<code>` is an inline-block at most a line wide: a short token such as `@lostcoords/ui-tsf` stays whole instead of breaking at its hyphen, and one longer than the line wraps inside its box.
+- Inline `<code>` is 0.875em of its line again: Tailwind's preflight `code` rule (specificity 0,0,1) beat the kit's `:where(code)` one (0,0,0), so it was 1em, in a mono face, and looked oversized beside the text. The kit's rule is `code:not(:where(pre code))`.
+- `lc_section_header` keeps a control's height only when something else sits beside the heading, so a heading alone is `--spacing-heading` from what it titles (it was about 20px more). Inline `<code>` is an inline-block at most a line wide: a short token such as `app-header` stays whole instead of breaking at its hyphen, and one longer than the line wraps inside its box.
 - `lc_radio` and `lc_checkbox` take `variant: :tile` and `icon:` (B35b): a card with no drawn control, its choice shown by the border and fill, led by an icon tile (`LcRadio`'s `icon` in TypeScript). A code block's source `icon:` draws the same tile, with the icon's own colours: an app icon file keeps the `fill` it carries.
 - Docs (B35b): an example is one card, the preview on top and its code attached below. Spacing in the docs' views is the kit's semantic steps (`gap-content`, `p-group`, `py-section`), though no check flags a raw number yet. Code blocks that have a Rails and a TypeScript source are one block with a tab for each, and a press on a tab is a press on the host choice.
 - JSX is the only TypeScript API (B27): `@lostcoords/ui/jsx` (was `@lostcoords/ui/html`, with `./jsx-runtime` for `jsxImportSource`) exports the
@@ -314,7 +315,7 @@ shirabe. The npm package for this version isn't published yet.
   TypeScript modules.
 
 - Docs (B19, LCUI-73): the site says what the kit is, one component kit for Rails with Turbo and for TypeScript with htmx. The home page, README, installation guide (a path per host), page titles and descriptions, `llms.txt`, the gemspec and both package descriptions are rewritten for it.
-- Docs: each component page shows its examples in an ERB tab and a TSX tab, read from the ERB example (`DocsTsx`), with the props table and signature spelled for the tab (`iconPosition` and `"end"`, or `icon_position:` and `:end`). The reader's pick is kept in `localStorage`, set before the first paint, and every code block on every page follows it. An example TSX can't spell yet says why (`DocsTsx::DIVERGENT`). `packages/ui-tsf/docs_examples.test.tsx` renders every TSX through `@lostcoords/ui-tsf` and holds it to the HTML the ERB writes.
+- Docs: each component page shows its examples in an ERB tab and a TSX tab, read from the ERB example (`DocsTsx`), with the props table and signature spelled for the tab (`iconPosition` and `"end"`, or `icon_position:` and `:end`). The reader's pick is kept in `localStorage`, set before the first paint, and every code block on every page follows it. An example TSX can't spell yet says why (`DocsTsx::DIVERGENT`). `packages/ui/jsx/docs_examples.test.tsx` renders every TSX and holds it to the HTML the ERB writes.
 - Docs: `api.json` gains `adapters`, `hosts` and `features` (each feature's module, selector and the hosts that load it), and each component's `renderers` is an object: `rails` and `tsx` each with the name, signature and examples, and `tsx` with its import and its props spelled camelCase. `llms.txt` and `doc/` carry the TSX name, signature and examples.
 - Docs: a TypeScript and htmx guide (`/htmx`): the install, the four ways to toast, `lc:announce`, pending, the failure toast, `hx-confirm`, upload progress, `hx-preserve`, what `every`, `revealed` and `delay` replace from `poll.js` and `lazy_frame` and what they lack, and `bunx lc-check`. The Events guide gains the htmx example in TSX.
 - Menus, popovers and the panel behaviour on the convention (B31, LCUI-65): no `data-*-target` or
@@ -325,7 +326,7 @@ shirabe. The npm package for this version isn't published yet.
   menu item and trigger.
 - The kit's own commands, one per job (B28; apps are unaffected, these are for working on the kit):
   `bin/test` runs the Ruby, bun and node tests by path (CI never ran `bun test`; it does now, and the
-  ui-tsf tests are skipped without a tsf checkout beside the kit), `bin/lint` also runs tsc
+  interop test also runs against tsf's own `Html` when a tsf checkout is beside the kit), `bin/lint` also runs tsc
   (`bin/lint types`, was `bin/typecheck`) and the house rules (`test/house_rules.rb`, was
   `bin/house-rules`), `bin/build gem|npm` replaces `bin/build-gem` and `bin/build-npm`,
   `bin/browser-test` builds the htmx site itself (was `bin/htmx-site`) and `bin/ci` checks the
@@ -351,7 +352,7 @@ shirabe. The npm package for this version isn't published yet.
   of yours that does → `import { host } from "lostcoords/ui/helpers/host"` and `host.keep(element, names)`.
 - The TypeScript-native API (B21): the documented way to write a component is the JSX one, `<LcButton
   variant="secondary" icon="map-pin" hx-post="/x">Use my location</LcButton>`, with camelCase props and
-  `children`; the `lcButton(props, content)` functions this first kept were removed with the rest of the builder API by B27. `bin/spec --generate` writes
+  `children`; there are no builder functions. `bin/spec --generate` writes
   props types that hold the compiler to the element: each is the root element's own attributes
   (`generated/attributes.ts`, the tables `Html` checks at run time) plus `data-*`, `aria-*` and `hx-*`
   keys, in place of `Record<string, unknown>`; `icon` is an `IconName` (`generated/icons.ts`, from
@@ -361,7 +362,7 @@ shirabe. The npm package for this version isn't published yet.
   0.24.0; use busy`; the core's keep Ruby's wording, and a `KitError` carries both). A component that reads
   the page (`LcTable`, `LcEmojiPicker`) takes it as a `host` prop, or from `connectHost`. The generator tells a
   component from a function that returns attributes by the declared return type. `bin/typecheck` (in
-  `bin/lint`) runs `tsc` over the core, tsf and `packages/ui-tsf/types.fixture.tsx`, whose bad usages are
+  `bin/lint`) runs `tsc` over the core and `packages/ui/jsx/types.fixture.tsx`, whose bad usages are
   `@ts-expect-error` lines. TypeScript 7 is a dev dependency.
 - Typed builder parts (B21): every part of every component has a props type from its spec, as `DialogClosePartProps`
   or `TableSortPartProps`: the part's element's attributes, its own options, its positional arguments as names
@@ -369,7 +370,7 @@ shirabe. The npm package for this version isn't published yet.
   of the kit helper it renders (a dialog's close takes `lc_button`'s). The builder a block gets in tsf takes them as
   camelCase, so a typo in a part fails `tsc` with "did you mean". The spec names the parts that had no element
   (`alert.actions`, `dialog.footer`, the sheet's and picker panel's); `types.fixture.tsx` holds good and bad parts.
-- `config.lostcoords_ui.allow` and `assert_lc_checks` (LCUI-85): one allowlist, one key form and a reason for every check, `stale_allow` in each, warnings acknowledgeable; `assert_lc_*(allow:)`, `motion_allow` and `stylesheet_allow` are deprecated until 0.27.0, and the docs' testing guide and the README say so. `lc-check` and `checkViews({ allow })` take the same `views:` keys. `bin/rails lostcoords_ui:check_stylesheet` and `check_motion` read it too.
+- `config.lostcoords_ui.allow` and `assert_lc_checks` (LCUI-85): one allowlist, one key form and a reason for every check, `stale_allow` in each, warnings acknowledgeable; `assert_lc_*(allow:)`, `motion_allow` and `stylesheet_allow` raise and say where their entries go. `lc-check` and `checkViews({ allow })` take the same `views:` keys. `bin/rails lostcoords_ui:check_stylesheet` and `check_motion` read it too.
 - `lostcoords/ui/helpers/viewport` exports `atLeast(name)` (`"(width >= 80rem)"`) and `isAtLeast(name)` for sm, md, lg, xl and 2xl (LCUI-53), read from the page's `--breakpoint-*` tokens, which `theme.css` now writes out for xl and 2xl too. The `own_viewport` rule refuses a hand-written width query at any breakpoint and names them.
 - Tab and sidebar switches (LCUI-86): `lc_nav_list`'s indicator switches at once, for tabs, the dock and the sidebar, instead of sliding over `inset` while the main thread renders the page that replaces the list. `slide: true` slides it for a list its links do not replace, over a `transform` (`--lc-duration-enter-sm`, decelerate, none under reduced motion, one forced layout per tap). The `id:` carry, with its layout reads in `turbo:before-render` and `turbo:before-frame-render`, is gone (`work_budget` is back to one forced layout per tap for a slide, none otherwise).
 - `lc_nav_list scroll:` (LCUI-86): a link that swaps a frame sets the page's scroll in the render's own task, before the new content paints, and turns scroll anchoring off for the frame meanwhile. `:keep` (default) moves the page only when the frame's top (the row, when it is inside the frame) is above the sticky offset; `:top` always puts it there; `false` leaves it. The Turbo host sends a frame's `lc:arrive` from `turbo:before-frame-render`'s wrapped render, not from `turbo:frame-render` (two repaints later); htmx sends it from `htmx:after:swap`, so a tab swap behaves the same on both.
@@ -399,13 +400,6 @@ shirabe. The npm package for this version isn't published yet.
   names are `packages/ui/check/generated/kit.ts`, written by `bin/spec --generate`. It is Bun's, and needs `oxc-parser`
   (an optional peer of `@lostcoords/ui`). Left to Rails' `assert_lc_views`: the ERB-only checks (`form_with` builders,
   `tag.input`, `f.select`); the Chromium stylesheet check (`assert_lc_stylesheet`) stays Ruby.
-- `@lostcoords/ui-tsf` (LCUI-68, `packages/ui-tsf`): a tsf component for each helper the TypeScript
-  core exports (`LcButton`, `LcButtonLinkTo`, ...), generated by `bun packages/ui-tsf/generate.ts`
-  with camelCase options, tsf's Html moved to and from the core's and a compound component's
-  children a function of its builder; `connectFrameworkText` and `uiMessages` for tsf's i18n;
-  `toastEvent` (`lc:toast`, `message`, no `target`), `opensDialog` (`data-lc-dialog-open`),
-  `closesDialog` (`data-lc-dialog-close`) and `toastOob`. `bin/build-npm` builds it beside
-  `@lostcoords/ui` (`--tsf-output`), and `bun test packages/ui-tsf` renders every case through it.
 - `spec/cases/<component>.yml` and `spec/cases/expected/*.html` (LCUI-57): the inputs every markup
   implementation is held to and the normalized HTML Ruby writes for them, for the 55 markup-only
   components (each option and value at least once) and for dialog, tabs and combobox with their
@@ -413,49 +407,11 @@ shirabe. The npm package for this version isn't published yet.
   component with no case; `bin/spec --cases <component>` writes a starting file, and
   `UPDATE_CASES=1 bin/test test/conformance_test.rb` rewrites the expected HTML after a change that
   is meant. The 55 markup-only components' options and names moved to `spec/components`.
-- `@lostcoords/ui/html`, the TypeScript markup core (LCUI-66; it is `@lostcoords/ui/jsx` now, and its functions are the `Lc*` components of B27): one function per component, named for its Ruby helper in camelCase
-  (`lcButton(props, content)` for `lc_button`), that writes the HTML the Ruby helper writes, for the 55 markup-only components and for dialog,
-  tabs and combobox with their parts. `bun test packages/ui` renders every case of `spec/cases` through
-  it and compares the result with `spec/cases/expected`. It is a 60-line string-rendering JSX runtime (each
-  file carries its own `@jsx h` pragma, so a renderer's tsconfig cannot change it), `lc_attributes` and
-  Rails' `tag` in TypeScript, `t(key, values)` over the kit's locales (`translator(fn)` swaps in a
-  renderer's own), and a validator with `Component#parse`'s errors, "did you mean" included. The package
-  ships the sources (`html/`, exported as `./html` and `./html/*`).
-- The TypeScript core for the toasts and the simple controllers (LCUI-69): `lcToast` (with its `action` part),
-  `lcToastRegion`, `lcToggle`, `lcToggleTo`, `lcToggleGroup` with `lcToggleGroupItem`, `lcDock` (`nav`, `menu`
-  and `action`), `lcNavList` (`link` and `group`), `lcToc`, `lcCarousel`, `lcInput` and `lcTextarea`, each held to
-  its `spec/cases` (a component with a controller says `cases: required`, and `test/conformance_test.rb` requires
-  its cases and each option and value as it does a markup-only component's). `lc_nav_list` takes `current_path:`,
-  the path a link with `current: :auto` compares its URL with (the request's path by default), which is how
-  `lcNavList` and `lcDock`'s `nav` know the page; nothing else the family renders needs Rails. The toggle, dock, nav list, toc, carousel, input and
-  textarea declarations moved to `spec/components` (the contract is unchanged), `nav.group` yields its builder.
+- `@lostcoords/ui/jsx`, the TypeScript markup core (LCUI-66, 68, 69, 71, 72): an `Lc*` component for each Ruby helper (`<LcButton>` for `lc_button`), written as JSX, that writes the HTML the Ruby helper writes. It covers the markup-only components, dialog, tabs and combobox with their parts, the toasts and simple controllers (`LcToast`, `LcToggle`, `LcToggleGroup`, `LcDock`, `LcNavList`, `LcToc`, `LcCarousel`, `LcInput`), the pickers and search (`LcSearch`, `LcPickerPanel`, `LcCombobox` inside `LcField`, `LcEmojiPicker`), and the forms and files (`LcFormSteps`, `LcStepper`, `LcReorder`, `LcFileDrop`, `LcAvatarUpload`, `LcTable`, `LcFormWith`, `LcTagInput`). What Rails keeps in a request, a form builder or a token is a prop or comes from `connectHost` (`host.path`, `host.query`, `host.emojiName`, `host.catalogPath`). `toastEvent` (`lc:toast`, `message`, no `target`), `opensDialog` (`data-lc-dialog-open`), `closesDialog` (`data-lc-dialog-close`) and `toastOob` write the htmx side. `bun test packages/ui` renders every case of `spec/cases` through it and compares the result with `spec/cases/expected`; it is a 60-line string-rendering JSX runtime (each file carries its own `@jsx h` pragma, so a renderer's tsconfig cannot change it), with `lc_attributes` and Rails' `tag` in TypeScript, `t(key, values)` over the kit's locales, and a validator with `Component#parse`'s errors, "did you mean" included. The package ships the sources (`jsx/`).
+- A component with a controller says `cases: required` in its `spec/components` file, and `test/conformance_test.rb` requires its cases and each option and value, as it does a markup-only component's. A case's `content` can call another helper (`- { helper: lc_combobox, props: {...} }`), so a control's context in its field is held in both languages. `lc_nav_list` takes `current_path:`, the path a link with `current: :auto` compares its URL with (the request's path by default), which is how `LcNavList` and `LcDock`'s `nav` know the page. The htmx project's `pickers.spec.js` holds search, the emoji picker and a combobox in a field.
+- `bin/spec --generate` writes `packages/ui/jsx/generated` (the props types, the options each helper takes with their values and defaults, the removed options, each helper's positional arguments, `Html`'s attribute tables and the locales) from `spec/components` and `config/locales`; `test/typescript_test.rb` fails when it is stale. api.json lists `typescript` under a helper's `renderers` once its component's module exists in `packages/ui/jsx/components`, which is when its cases pass.
 - The htmx work budget runs `stress/tabs` again: sixty tabs were never slower, the probe counted a hidden node's
   `::before` and `::after` boxes as nothing and a segmented track's thumb is one.
-- `bin/spec --generate` writes `packages/ui/html/generated` (the props types, the options each helper takes
-  with their values and defaults, the removed options, each helper's positional arguments, `Html`'s
-  attribute tables and the locales) from `spec/components` and `config/locales`;
-  `test/typescript_test.rb` fails when it is stale. api.json lists `typescript` under a helper's
-  `renderers` once its component's module exists in `packages/ui/html/components`, which is when its
-  cases pass.
-- The pickers and search in TypeScript (LCUI-72): `lcSearch` with `lcSearchGroup` and `lcSearchResult`, `lcPickerPanel` with its
-  `search`, `tabs`, `body` and `footer` parts, and `lcCombobox` inside `lcField` (named by the field's label, as in Rails) with
-  `lcComboboxResults`, which takes the request's `Turbo-Frame` as a plain argument (`{ turboFrame }`). Their declarations moved to
-  `spec/components`, and a spec that says `cases: required` holds a component with a controller to its cases and their option
-  coverage, as a markup-only one is. A case's `content` can call another helper (`- { helper: lc_combobox, props: {...} }`), so a
-  control's context in its field is held in both languages.
-- `lcEmojiPicker(props, null, { emojiName, catalogPath })`, which takes what Rails reads from the engine's catalog (an emoji's name
-  in the reader's language, where the catalog is served) as a plain argument, or once for a server with `emojiCatalog(host)`; and
-  `lcAvatarUpload`'s icon trigger with `remove:` now renders its menu (`lcMenu`), so no case of the core throws any more. The
-  htmx project's `pickers.spec.js` holds search, the emoji picker and a combobox in a field.
-- The forms and files in TypeScript (LCUI-71): `lcFormSteps` and `lcStepper` (steps and `echo` as parts), `lcReorder` (`item` and
-  `handle`), `lcFileDrop`, `lcAvatarUpload`, `lcTable` (`sort`, `select_all`, `select` and `actions`), `lcFormWith` and `lcTagInput`.
-  What Rails keeps in a request, a form builder or a token is a plain argument: `lcTable`'s third argument is the request's
-  `{ path, query }` for its sort links, `lcFormWith` takes `url`, `method`, `multipart`, `authenticity_token` and `model_errors`
-  (a model with errors starts a tracked form dirty), `lcTable`'s `actions` and `lcReorder`'s `form_attributes` take an
-  `authenticity_token`, and a field's file input is `<input type="file">` as the content of `lcFileDrop`. Their declarations moved to
-  `spec/components` (`lc_stepper`, `lc_form_with` and `lc_tag_input` as markup-only), and the builders' `step`, `item` and
-  `echo` blocks now yield their builder, so a case nests parts. `lcAvatarUpload` with `trigger: :icon` and `remove:` waits
-  for `lcMenu`.
 - The host interface in the modules (LCUI-60, LCUI-80): `dismiss_stack`, `dialog`, `copy`, `theme`, `focus`,
   `avatar_photo`, `list_motion`, `toast_hold`, `features`, `autosubmit`, `dialog_openers`, `modal_frame`,
   `unsaved`, `optimistic`, `upload_progress` and `requests` no longer name Turbo: they listen for `lc:leave`

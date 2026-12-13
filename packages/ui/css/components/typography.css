@@ -121,7 +121,7 @@
 
 /* Inline code inside running text. base.css applies it to every <code>; prose.css
    applies it inside .lc-prose. It is an inline-block that is at most the line wide: a token that
-   fits stays whole (a hyphen is no place to break @lostcoords/ui-tsf) and moves to the next line
+   fits stays whole (a hyphen is no place to break app-header) and moves to the next line
    instead; one longer than the line, such as a URL on a phone, wraps inside the box. */
 @utility lc-inline-code {
   display: inline-block;
