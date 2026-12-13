@@ -83,6 +83,13 @@ events:
     timeout: Milliseconds it stays; by default 5 to 10 seconds by its length, and
       0 (until closed) when destructive
   bubbles: false
+- name: lc:announce
+  doc: Reads a message out to screen readers, on the document, from a script or a
+    server's HX-Trigger header, with nothing shown. Text only
+  detail:
+    message: What is read out (value when HX-Trigger gives a bare string)
+    politeness: polite or assertive; polite when absent
+  bubbles: false
 - name: lc-toast-region:toggle
   doc: A toast region opened or emptied
   detail:

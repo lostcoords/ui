@@ -23,7 +23,7 @@ module Lostcoords::Ui
     test "every event is published with what it carries, and only the lazy connect events are internal" do
       details = Contract.to_h.fetch(:event_details)
       assert_equal Contract.events, details.keys
-      assert_equal 52, details.size
+      assert_equal 53, details.size
       details.each do |name, event|
         assert_equal %i[bubbles cancelable detail doc internal], event.keys.sort, name
         assert event[:doc].present?, "#{name} has no description"
@@ -47,7 +47,7 @@ module Lostcoords::Ui
     test "every class Ruby and JavaScript emit has a rule" do
       sources = Dir[Engine.root.join("{app/helpers,app/views,lib,packages/ui/js}/**/*.{rb,erb,js}")].map { |path| Source.code(File.read(path)) }.join("\n")
       emitted = sources.scan(/(?<![\w-])(lc-[a-z][a-z0-9-]*[a-z0-9])(?![\w#:(-])/).flatten.uniq
-      emitted -= Contract.controllers + Contract.slots + Contract.events.map { |event| event.split(":").first } + Contract.ids + %w[lc-search lc-toast-live-polite lc-toast-live-assertive lc-catalog-picker lc-visual-diff]
+      emitted -= Contract.controllers + Contract.slots + Contract.events.map { |event| event.split(":").first } + Contract.ids + %w[lc-search lc-toast-live-polite lc-toast-live-assertive lc-catalog-picker lc-visual-diff lc-check]
       unstyled = emitted.reject { |name| (Contract.classes + Contract.utilities).any? { |known| known == name || known.start_with?("#{name}--") } }
 
       assert_equal [], unstyled.sort

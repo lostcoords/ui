@@ -1241,6 +1241,7 @@ export const kit = {
       "lc-unsaved:change",
       "lc-validate:end",
       "lc-validate:start",
+      "lc:announce",
       "lc:arrive",
       "lc:before-open",
       "lc:leave",

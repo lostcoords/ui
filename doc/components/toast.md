@@ -18,7 +18,7 @@ lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: ni
 - `undo_method:` (:post, :patch, :put, :delete) The HTTP method of the undo request
 - `undo_params:` Parameters the undo request sends, as button_to's params: (a list becomes name[] fields, such as ids: [3, 4])
 
-Events: `lc-request:failed`, `lc-toast-region:toggle`, `lc:toast`
+Events: `lc-request:failed`, `lc-toast-region:toggle`, `lc:announce`, `lc:toast`
 
 ## lc_toast_region
 

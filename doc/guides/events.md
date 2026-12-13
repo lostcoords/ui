@@ -278,6 +278,7 @@ Documented on the [Toast](https://ui.lostcoords.com/components/toast#lc_toast) p
 | --- | --- | --- | --- | --- |
 | `lc-request:failed` | A request failed; cancel it to show no toast | `kind`: server, network, timeout, session, too_large, throttled, unavailable or page; `status`: The HTTP status, or null; `url`: The request's address; `retry`: A function that sends it again, or null; `retryAfter`: Seconds to wait, or null; `attempts`: How many were sent, or null; `form`: The form that sent it, or null | yes | yes |
 | `lc-toast-region:toggle` | A toast region opened or emptied | `open`: Whether a toast is showing or held | no | no |
+| `lc:announce` | Reads a message out to screen readers, on the document, from a script or a server's HX-Trigger header, with nothing shown. Text only | `message`: What is read out (value when HX-Trigger gives a bare string); `politeness`: polite or assertive; polite when absent | no | no |
 | `lc:toast` | Shows a toast in the page's region, on the document, from a script or a server's HX-Trigger header; with no region it does nothing. Text only: the message is never HTML, and the detail has no target key | `message`: What it says; `tone`: default, primary, success, warning or destructive; default when absent; `timeout`: Milliseconds it stays; by default 5 to 10 seconds by its length, and 0 (until closed) when destructive | no | no |
 
 ### Toggle

@@ -7,9 +7,10 @@ Online: https://ui.lostcoords.com/components/nav_list
 ## lc_nav_list
 
 ```ruby
-lc_nav_list(label:, orientation: :vertical, indicator: :fill, size: :md, equal: false, dock_until: nil, transition_name: nil, **attributes, &block)
+lc_nav_list(label:, orientation: :vertical, indicator: :fill, size: :md, equal: false, dock_until: nil, transition_name: nil, current_path: nil, **attributes, &block)
 ```
 
+- `current_path:` (only `lc_nav_list`) The path of the page the reader is on, which a link with current: auto compares its URL with; the request's path by default
 - `dock_until:` (:sm, :md, :lg, false) Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false
 - `equal:` Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal
 - `indicator:` (:fill, :underline) How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs

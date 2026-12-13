@@ -161,7 +161,7 @@ function sitesOf(name) {
 }
 
 // Events an app or a server sends and the kit only hears: no source dispatches them, one listens.
-const HEARD = ["lc:toast"]
+const HEARD = ["lc:toast", "lc:announce"]
 
 for (const [name, event] of Object.entries(declared)) {
   if (HEARD.includes(name)) {
