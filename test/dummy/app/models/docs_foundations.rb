@@ -89,7 +89,7 @@ module DocsFoundations
     Token.new("Fonts", "--font-sans", "Tailwind's sans stack", "Body font family"),
     Token.new("Fonts", "--font-mono", "Tailwind's mono stack", "Code font family"),
     Token.new("Fonts", "--font-eyebrow", "var(--font-mono)", "Eyebrow font family; Japanese text uses --font-sans"),
-    Token.new("Fonts", "--font-japanese", '"Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", ui-sans-serif, system-ui, sans-serif', "Font family for Japanese text"),
+    Token.new("Fonts", "--font-japanese", 'ui-sans-serif, system-ui, "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", sans-serif', "Font family for Japanese text"),
     Token.new("Type roles", "--text-display", "2.25rem to 3rem / 2.5rem to 3.25rem", "Hero text, fluid from a phone to a desktop (text-display)"),
     Token.new("Type roles", "--text-title", "1.875rem / 2.25rem", "Page title (text-title)"),
     Token.new("Type roles", "--text-heading", "1.375rem / 1.75rem", "Section title (text-heading)"),

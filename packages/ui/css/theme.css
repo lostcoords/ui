@@ -117,7 +117,11 @@
 
   --font-display: var(--font-sans);
   --font-eyebrow: var(--font-mono);
-  --font-japanese: "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", ui-sans-serif, system-ui, sans-serif;
+
+  /* The system's UI font first, for the digits, yen signs and Latin a Japanese line carries (a price, a
+     time, a count): Hiragino Sans' own Latin is about 12% wider, so "¥501〜¥1,000" took 13px more and a
+     phone row that fit in one line wrapped. Kana and kanji fall through to the Japanese faces named after it. */
+  --font-japanese: ui-sans-serif, system-ui, "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
 
   /* Type roles. Each sets size, line height, tracking and weight together. */
   --text-display: clamp(2.25rem, 1.92rem + 1.35vw, 3rem);

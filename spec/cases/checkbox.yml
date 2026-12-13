@@ -37,3 +37,10 @@ cases:
     hint: ERB helpers
     variant: tile
     icon: check
+- name: variant-chip
+  args:
+  - Ramen
+  props:
+    name: genre
+    value: ramen
+    variant: chip

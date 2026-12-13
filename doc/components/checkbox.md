@@ -44,7 +44,7 @@ TypeScript:
 - `shape:` (:square, :round) round is a 22px circle, for rows you include or select
 - `unchecked_value:` Submitted while unchecked, as Rails' check_box does; nil omits it
 - `value:` The input's value
-- `variant:` (:default, :card, :tile) card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill
+- `variant:` (:default, :card, :tile, :chip) card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill; chip draws it as a pill with only the label, filled when chosen, for a filter or a set of tags
 
 ## Examples
 

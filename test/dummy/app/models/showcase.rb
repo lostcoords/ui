@@ -174,7 +174,8 @@ module Showcase
         Example.new(:form_auto_submit_change, "Saved when a field is done", :panel)
       ], %i[lc_field lc_fieldset lc_error_summary lc_form_with lc_file_drop]),
       Section.new(:checkbox, "Checkbox", "Native checkboxes with labels and hints.", [
-        Example.new(:checkbox, "Checkboxes", :panel)
+        Example.new(:checkbox, "Checkboxes", :panel),
+        Example.new(:checkbox_chips, "Chips", :panel)
       ]),
       Section.new(:code_block, "Code block", "Source code with a copy button; several sources get a tab each.", [
         Example.new(:code_block, "One source", :bare),
@@ -331,7 +332,8 @@ module Showcase
         Example.new(:confirm_dialog, "Turbo confirm", :panel),
         Example.new(:dialog_frame, "Loaded into a Turbo frame", :panel),
         Example.new(:dialog_modal_frame, "Over any page, from the layout's modal frame", :panel),
-        Example.new(:dialog_side, "Side drawer", :panel)
+        Example.new(:dialog_side, "Side drawer", :panel),
+        Example.new(:dialog_long, "A long body", :panel)
       ], %i[lc_dialog lc_confirm_dialog lc_sheet lc_modal_frame]),
       Section.new(:toast, "Toast", "Brief feedback after an action.", [
         Example.new(:toast, "Brief feedback", :panel),

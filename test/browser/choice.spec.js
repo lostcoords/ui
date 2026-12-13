@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { example, expect, resolveColor, tab, test, visit } from "./support.js"
 
 test.describe("the switch track on surfaces", () => {
   // The track is a tint, so it shows on every surface of both stackings.
@@ -46,5 +46,44 @@ test.describe("the switch track on surfaces", () => {
         return failures
       })
     expect(failures).toEqual([])
+  })
+})
+
+test.describe("choice chips", () => {
+  test("Chips wrap in a row, Space chooses one, and a chosen chip is filled", async ({ page }) => {
+    await visit(page, "components/checkbox")
+    const group = example(page, "Chips").locator("[data-slot=choice-group-items]")
+    const chips = group.locator("label.lc-choice--chip")
+    await expect(chips).toHaveCount(5)
+
+    // Side by side, not stacked: every chip starts on the first one's row until the row is full.
+    const boxes = await chips.evaluateAll((labels) =>
+      labels.map((label) => label.getBoundingClientRect().top),
+    )
+    expect(boxes[1]).toBe(boxes[0])
+
+    const fill = (label) => label.evaluate((node) => getComputedStyle(node).backgroundColor)
+    const primary = await resolveColor(page, "var(--primary)")
+    expect(await fill(chips.nth(0))).toBe(primary)
+    expect(await fill(chips.nth(1))).not.toBe(primary)
+
+    // The input is not drawn but stays in the Tab order: Tab reaches the chosen chip's, Tab again the next.
+    await chips.nth(0).locator("input").focus()
+    await tab(page)
+    await expect(chips.nth(1).locator("input")).toBeFocused()
+    await expect(chips.nth(1)).toHaveCSS("outline-style", /solid|auto/)
+    await page.keyboard.press("Space")
+    await expect(chips.nth(1).locator("input")).toBeChecked()
+    expect(await fill(chips.nth(1))).toBe(primary)
+
+    // Space again unchooses it, and the chip rests again.
+    await page.keyboard.press("Space")
+    await expect(chips.nth(1).locator("input")).not.toBeChecked()
+    expect(await fill(chips.nth(1))).not.toBe(primary)
+
+    // A click on the label chooses it too, and the input keeps its name for the form.
+    await chips.nth(2).click()
+    await expect(chips.nth(2).locator("input")).toBeChecked()
+    await expect(chips.nth(2).locator("input")).toHaveAttribute("name", /genre\[\]$/)
   })
 })

@@ -37,6 +37,47 @@ test.describe("a dialog on a phone", () => {
     await expect(dialog).toBeHidden()
     expect(await dialog.evaluate((dialog) => dialog.open)).toBe(false)
   })
+
+  test("The footer stays at the sheet's bottom edge while a long body scrolls", async ({
+    page,
+  }) => {
+    const long = page
+      .locator("section[id^='example-']")
+      .filter({ has: page.getByRole("heading", { name: "A long body", exact: true }) })
+    await long.locator("button[data-lc-dialog-open]").click()
+    const dialog = long.locator("dialog")
+    await expect(dialog).toBeVisible()
+    await settled(page)
+    const footer = dialog.locator("[data-slot=dialog-footer]")
+    const inView = () =>
+      dialog.evaluate((dialog) => {
+        const box = dialog.querySelector("[data-slot=dialog-footer]").getBoundingClientRect()
+        const sheet = dialog.getBoundingClientRect()
+        return {
+          overflows: dialog.scrollHeight > dialog.clientHeight,
+          bottom: Math.round(sheet.bottom - box.bottom),
+          top: box.top >= sheet.top,
+        }
+      })
+    // The body is longer than the sheet, and the footer is in view before any scrolling.
+    let state = await inView()
+    expect(state.overflows).toBe(true)
+    expect(state.bottom).toBeLessThanOrEqual(1)
+    await expect(footer).toBeInViewport({ ratio: 1 })
+
+    await dialog.evaluate((dialog) => dialog.scrollTo(0, dialog.scrollHeight))
+    // At the end it rests above the sheet's own bottom padding.
+    state = await inView()
+    expect(state.bottom).toBeGreaterThanOrEqual(0)
+    await expect(footer.getByRole("button", { name: "Agree" })).toBeInViewport({ ratio: 1 })
+    // It paints the sheet's fill, so the text it floats over doesn't show through.
+    expect(await footer.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(
+      "rgba(0, 0, 0, 0)",
+    )
+
+    await dialog.evaluate((dialog) => dialog.scrollTo(0, 0))
+    await expect(footer).toBeInViewport({ ratio: 1 })
+  })
 })
 
 test.describe("a dialog with a form", () => {

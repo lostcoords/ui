@@ -197,6 +197,29 @@ class BuildNpmTest < ActiveSupport::TestCase
     end
   end
 
+  test "every module under js/ ships its declaration, and an app's tsc imports the helpers typed" do
+    missing = Dir[dist / "js/**/*.js"].reject { File.file?(it.sub(/\.js\z/, ".d.ts")) }
+    assert_empty missing
+    refute_empty Dir[dist / "js/helpers/*.d.ts"]
+    bare = Dir[dist / "js/**/*.d.ts"].select { File.read(it).match?(%r{["']lostcoords/ui}) }
+    assert_empty bare
+
+    Dir.mktmpdir do |app|
+      FileUtils.mkdir_p("#{app}/node_modules/@lostcoords")
+      FileUtils.ln_s(dist.to_s, "#{app}/node_modules/@lostcoords/ui")
+      File.write("#{app}/use.ts", <<~TS)
+        import { openDialog, closeDialog } from "@lostcoords/ui/helpers/dialog"
+        import { prefersReducedMotion } from "@lostcoords/ui/helpers/viewport"
+        export const close: Promise<void> = closeDialog(document.querySelector("dialog")!)
+        export const open: () => void = openDialog(document.querySelector("dialog")!, { anchor: null })
+        export const reduced: boolean = prefersReducedMotion()
+      TS
+      File.write("#{app}/tsconfig.json", JSON.generate(compilerOptions: { module: "ESNext", moduleResolution: "bundler", strict: true, noEmit: true, skipLibCheck: false, types: [], lib: [ "ESNext", "DOM" ] }, include: [ "use.ts" ]))
+      out, status = Open3.capture2e(ROOT.join("node_modules/.bin/tsc").to_s, "-p", app)
+      assert status.success?, out
+    end
+  end
+
   test "the gem ships neither the built package nor its package.json" do
     spec = Gem::Specification.load(ROOT.join("lostcoords-ui.gemspec").to_s)
     shipped = spec.files

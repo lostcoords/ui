@@ -40,7 +40,7 @@ TypeScript:
 - `input_attributes:` Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label
 - `name:` The input's name
 - `value:` The input's value
-- `variant:` (:default, :card, :tile) As on lc_checkbox; tile draws it as a card with no drawn control, its selection shown by the border and fill
+- `variant:` (:default, :card, :tile, :chip) As on lc_checkbox; tile draws it as a card with no drawn control, its selection shown by the border and fill
 
 ## lc_choice_group
 

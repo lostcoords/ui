@@ -1,0 +1,5 @@
+<%= lc_choice_group legend: "Cuisine", class: "w-full max-w-lg" do %>
+  <% %w[Ramen Izakaya Sushi Curry Cafe].each_with_index do |genre, index| %>
+    <%= lc_checkbox genre, name: "EXAMPLE_ID-genre[]", value: genre.downcase, variant: :chip, unchecked_value: nil, checked: index == 0 %>
+  <% end %>
+<% end %>

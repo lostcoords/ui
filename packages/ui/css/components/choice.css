@@ -239,6 +239,56 @@
     &:has(:focus-visible) { @apply lc-focus-ring; }
   }
 
+  /* chip: the label alone as a pill, the look of an lc_toggle (toggle.css): it rests on --lc-pill-bg,
+     and chosen it is a solid primary fill with a semibold label. No box is drawn; the input stays
+     in the page and the Tab order, and the pill shows the focus ring. */
+  .lc-choice--chip {
+    --lc-button-bg: var(--lc-pill-bg, var(--accent));
+    --lc-button-ink: var(--muted-foreground);
+    --lc-button-hover-bg: color-mix(in oklab, var(--lc-button-bg) 94%, var(--foreground));
+    --lc-button-hover-ink: var(--foreground);
+
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--spacing-control-md);
+    padding-block: 0;
+    padding-inline: --spacing(4);
+    border: thin solid transparent;
+    border-radius: --theme(--radius-pill inline);
+    color: var(--_lc-press-ink, var(--lc-button-ink));
+    white-space: nowrap;
+
+    /* A chip switches at once, so a row of them never shows two lit; only the press moves. */
+    transition-property: transform;
+    transition-duration: var(--lc-duration-hover-out);
+    transition-timing-function: var(--lc-ease-standard);
+
+    @apply text-label lc-press lc-press-fill lc-target;
+
+    & > [data-slot="choice-control"] {
+      position: absolute;
+      inline-size: calc(var(--spacing) * 0.25);
+      block-size: calc(var(--spacing) * 0.25);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @variant lc-selected {
+      --lc-button-bg: var(--primary);
+      --lc-button-ink: var(--primary-foreground);
+      --lc-button-hover-bg: initial;
+      --lc-button-hover-ink: initial;
+
+      font-weight: 600;
+
+      @apply lc-selected-fill;
+    }
+
+    &:has(:focus-visible) { @apply lc-focus-ring; }
+  }
+
   [data-slot="choice-group-items"] {
     display: flex;
     flex-direction: column;
@@ -246,6 +296,12 @@
   }
 
   /* columns: the choices side by side from sm up (--_lc-choice-columns, set by the helper). */
+
+  /* Chips wrap in a row, with the gap of related things. */
+  [data-slot="choice-group-items"]:has(> .lc-choice--chip) {
+    flex-flow: row wrap;
+  }
+
   [data-slot="choice-group-items"][style*="--_lc-choice-columns"] {
     @variant sm {
       display: grid;

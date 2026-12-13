@@ -47,6 +47,7 @@ options:
   - default
   - card
   - tile
+  - chip
 - name: icon
   doc: 'The icon of the tile that leads a variant: :tile choice, in the kit or the
     app (see lc_icon)'

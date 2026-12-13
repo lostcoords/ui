@@ -22,6 +22,11 @@ document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
 // The way to open a dialog: it notes what opened it, shows it and joins it to the dismiss stack.
 // anchor: opens a context dialog beside that element from the sm breakpoint up (on phones it is a
 // sheet). close and restoreFocus are registerDialog's. Returns the function that unregisters it.
+/**
+ * @param {HTMLDialogElement} dialog
+ * @param {{ anchor?: Element | { top: number, right: number } | null, close?: () => void, restoreFocus?: ((opener: Element | null) => void) | boolean | null, opener?: Element | null }} [options]
+ * @returns {() => void}
+ */
 export function openDialog(dialog, { anchor = null, ...options } = {}) {
   const opener = currentOpener(dialog)
   anchorDialog(dialog, null)
@@ -39,6 +44,7 @@ export const isDialogOpen = (dialog) => dialog.open && !dialog.hasAttribute("dat
 // button would draw the focus ring after a tap that focused nothing, and a first field would raise
 // a phone's keyboard. A control marked autofocus still takes focus, and Tab reaches every control.
 // A dialog playing its exit calls it off and comes back from where it was.
+/** @param {HTMLDialogElement} dialog */
 export function showDialog(dialog) {
   if (isDialogOpen(dialog)) return
   dialog.removeAttribute("data-closing")
@@ -51,6 +57,11 @@ export function showDialog(dialog) {
 // Closes a dialog and settles once it has left: closed, with its exit transition over. Where the
 // browser can't transition a closing dialog (Safari), lc-sheet holds it open for its exit and closes
 // it when that ends, so code that clears up after a dialog waits for this, not for close().
+/**
+ * @param {HTMLDialogElement} dialog
+ * @param {string} [returnValue]
+ * @returns {Promise<void>}
+ */
 export function closeDialog(dialog, returnValue) {
   if (!dialog.open) return Promise.resolve()
   const closed = new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }))
@@ -133,6 +144,11 @@ export function anchorDialog(dialog, anchor) {
 // returns its registration, and a close or restoreFocus given then replaces the one it had: a
 // form's own close, registered as it connects, wins over the kit's for a dialog that opened as it
 // arrived. The registration ends when the dialog closes or leaves the page.
+/**
+ * @param {HTMLDialogElement} dialog
+ * @param {{ close?: () => void, restoreFocus?: ((opener: Element | null) => void) | boolean | null, opener?: Element | null }} [options]
+ * @returns {() => void}
+ */
 export function registerDialog(
   dialog,
   { close, restoreFocus, opener = currentOpener(dialog) } = {},

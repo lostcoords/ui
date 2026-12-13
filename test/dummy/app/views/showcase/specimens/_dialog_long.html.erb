@@ -1,0 +1,9 @@
+<%= lc_dialog id: "EXAMPLE_ID-long", title: "Terms", label: "Read the terms" do |dialog| %>
+  <% 12.times do |index| %>
+    <%= lc_text "Clause #{index + 1}. Projects, pages and members stay yours; we only keep what the service needs to run it, and we say so before we change it.", tone: :muted %>
+  <% end %>
+  <%= dialog.footer do %>
+    <%= dialog.close %>
+    <%= lc_button "Agree", type: :submit %>
+  <% end %>
+<% end %>

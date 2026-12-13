@@ -156,6 +156,7 @@ module BuildNpm
 
     copy_css(output)
     copy_js(output)
+    copy_js_types(output)
     copy_jsx(output)
     FileUtils.cp_r(File.join(PACKAGE, "icons"), output)
     FileUtils.cp_r(File.join(ROOT, "doc"), output)
@@ -194,6 +195,21 @@ module BuildNpm
         FileUtils.mkdir_p(File.dirname(target))
         File.write(target, relative_specifiers(source, from: relative))
       end
+    end
+
+    # A declaration for every module under js/, made by tsc from the sources (JSDoc where it has it, `any`
+    # where not), so an app's tsc resolves "@lostcoords/ui/helpers/x" and "@lostcoords/ui/controllers/x".
+    def copy_js_types(output)
+      built = Dir.mktmpdir("lc-js-types")
+      ok = system(File.join(ROOT, "node_modules/.bin/tsc"), "-p", File.join(PACKAGE, "tsconfig.js-types.json"), "--outDir", built)
+      abort "tsc failed to declare @lostcoords/ui/js" unless ok
+      Dir[File.join(built, "js/**/*.d.ts")].each do |path|
+        relative = path.delete_prefix("#{built}/js/")
+        target = File.join(output, "js", relative)
+        File.write(target, relative_specifiers(File.read(path), from: relative))
+      end
+    ensure
+      FileUtils.rm_rf(built) if built
     end
 
     def copy_jsx(output)

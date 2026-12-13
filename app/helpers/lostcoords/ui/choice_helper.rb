@@ -82,6 +82,7 @@ module Lostcoords::Ui
       # the label; attributes are the label's.
       def lc_choice_label(slot, label, input, base, hint: nil, errors: [], variant: :default, icon: nil, content: nil, **attributes)
         raise ArgumentError, "icon: leads a tile; variant: :tile draws it" if icon && variant != :tile
+        raise ArgumentError, "variant: :chip is the label alone; it takes no hint:, error: or block" if variant == :chip && (hint.present? || errors.any? || content.present?)
         described = [ ("#{base}-hint" if base && hint.present?), ("#{base}-error" if base && errors.any?) ].compact
         wiring = { aria: { labelledby: ("#{base}-label" if base && label), describedby: described.join(" ").presence, invalid: (true if errors.any?) }.compact }
         control = tag.span(yield(lc_attributes(input, wiring)), data: { slot: "choice-control" })

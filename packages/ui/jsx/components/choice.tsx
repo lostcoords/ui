@@ -104,6 +104,9 @@ export function choiceLabel(
 ): Html {
   if (icon && variant !== "tile") throw new TypeError("icon leads a tile; variant tile draws it")
   const hasHint = hint != null && hint !== false && String(hint).trim() !== ""
+  if (variant === "chip" && (hasHint || errors.length || content)) {
+    throw new TypeError("variant chip is the label alone; it takes no hint, error or children")
+  }
   const described = [
     base && hasHint ? `${base}-hint` : null,
     base && errors.length ? `${base}-error` : null,

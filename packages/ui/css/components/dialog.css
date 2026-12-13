@@ -231,6 +231,20 @@
     align-items: center;
     justify-content: flex-end;
     gap: --theme(--spacing-related inline);
+
+    /* On a phone the whole sheet scrolls, so the actions stay at its bottom edge as sheet-footer's do
+       (sheet.css): across the body's width, on the sheet's fill, clear of the home indicator. From sm up
+       the body scrolls inside the dialog and the footer simply ends it.
+       exception: five declarations that only a phone's sheet needs; from sm up each would need its
+       reset, which a host's footer styles would fight. */
+    @variant max-sm {
+      position: sticky;
+      inset-block-end: 0;
+      z-index: var(--z-index-sticky);
+      margin-inline: calc(var(--lc-dialog-body-padding, var(--spacing-inset)) * -1);
+      padding: --spacing(3) var(--lc-dialog-body-padding, var(--spacing-inset)) max(env(safe-area-inset-bottom), --spacing(3));
+      background: var(--_lc-modal-bg);
+    }
   }
 
   /* lc_confirm_dialog: the question, then Cancel and the answer side by side. */

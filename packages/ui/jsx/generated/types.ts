@@ -301,8 +301,8 @@ export type LcCheckboxProps = ElementAttributes<"label" | "input"> & {
   error?: Child
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   inputAttributes?: Attributes
-  /** card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill */
-  variant?: "default" | "card" | "tile"
+  /** card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill; chip draws it as a pill with only the label, filled when chosen, for a filter or a set of tags */
+  variant?: "default" | "card" | "tile" | "chip"
   /** The icon of the tile that leads a variant: :tile choice, in the kit or the app (see lc_icon) */
   icon?: string
   /** round is a 22px circle, for rows you include or select */
@@ -1604,7 +1604,7 @@ export type LcRadioProps = ElementAttributes<"label" | "input"> & {
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   inputAttributes?: Attributes
   /** As on lc_checkbox; tile draws it as a card with no drawn control, its selection shown by the border and fill */
-  variant?: "default" | "card" | "tile"
+  variant?: "default" | "card" | "tile" | "chip"
   /** The icon of the tile that leads a variant: :tile choice, in the kit or the app (see lc_icon) */
   icon?: string
 }

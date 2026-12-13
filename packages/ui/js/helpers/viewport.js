@@ -42,6 +42,11 @@ export function prefersReducedMotion() {
 // A motion token's value as an animate() option: a duration token (--lc-duration-sheet) in
 // milliseconds, so an app's retuned token and html[data-motion="none"] reach a script's animation,
 // and an easing token (--lc-ease-out-expo) as its curve.
+/**
+ * @param {string} name
+ * @param {HTMLElement} [element]
+ * @returns {string | number}
+ */
 export function motionToken(name, element = document.documentElement) {
   const value = getComputedStyle(element).getPropertyValue(name).trim()
   if (!name.includes("-duration-")) return value

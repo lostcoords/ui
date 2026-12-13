@@ -64,6 +64,7 @@ export const kit = {
       "lc-choice",
       "lc-choice--bare",
       "lc-choice--card",
+      "lc-choice--chip",
       "lc-choice--tile",
       "lc-code-block",
       "lc-code-block--attached",
@@ -1360,6 +1361,7 @@ export const kit = {
     "lc-choice",
     "lc-choice--bare",
     "lc-choice--card",
+    "lc-choice--chip",
     "lc-choice--tile",
     "lc-code-block",
     "lc-code-block--attached",
@@ -1993,6 +1995,7 @@ export const kit = {
         "lc-choice",
         "lc-choice--bare",
         "lc-choice--card",
+        "lc-choice--chip",
         "lc-choice--tile"
       ],
       "slots": [
@@ -4226,7 +4229,7 @@ export const kit = {
       "var(--font-mono)"
     ],
     "--font-japanese": [
-      "\"Hiragino Sans\", \"Yu Gothic\", \"YuGothic\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif"
+      "ui-sans-serif, system-ui, \"Hiragino Sans\", \"Yu Gothic\", \"YuGothic\", \"Meiryo\", sans-serif"
     ],
     "--font-sans": [
       "var(--font-japanese)"
