@@ -64,7 +64,8 @@ options:
 - name: detents
   doc: 'Where a phone sheet rests: fit is its content''s height, large fills the screen,
     %i[medium large] rests at half and drags, or steps with its grabber, to all of
-    it'
+    it. Over the on-screen keyboard a sheet stands on the keyboard, no taller than
+    what it leaves, and one with a large detent takes all of that'
   values:
   - fit
   - large

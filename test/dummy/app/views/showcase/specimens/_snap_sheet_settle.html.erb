@@ -1,0 +1,19 @@
+<%# The sheet moves when your page asks it to. The lc-snap-sheet#settle action goes on any element in the sheet, or on the sheet itself for an event from elsewhere (data-action="map:moved@window->lc-snap-sheet#settle"), with the rest in data-lc-snap-sheet-snap-param. data-lc-snap-sheet-from-param moves it only from the rests it lists: here "Back to the map" lowers an open sheet and leaves a peeking one alone. From a script, settleSheet(element, "half", { from: "peek" }) does the same. The sheet says where it came to rest: data-snap on the element for your styles, and an lc-snap-sheet:snap event with { snap } for your code. %>
+<div class="relative h-96 w-full max-w-sm overflow-hidden rounded-3xl bg-muted transform-gpu">
+  <%= lc_snap_sheet id: "EXAMPLE_ID-sheet", until: false, snap: :half, style: "--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem" do |sheet| %>
+    <div class="flex shrink-0 flex-col gap-related px-inset pb-related">
+      <%= lc_heading "Komorebi Coffee", size: :title, level: 3 %>
+      <div class="flex gap-related">
+        <%= lc_button "Read more", variant: :secondary, size: :sm, data: { action: "lc-snap-sheet#settle", lc_snap_sheet_snap_param: "full" } %>
+        <%= lc_button "Back to the map", variant: :ghost, size: :sm, data: { action: "lc-snap-sheet#settle", lc_snap_sheet_snap_param: "peek", lc_snap_sheet_from_param: "half full" } %>
+      </div>
+    </div>
+    <%= sheet.body class: "px-inset pb-inset" do %>
+      <%= lc_stack gap: :content do %>
+        <% 6.times do %>
+          <%= lc_text "Power outlets at every seat, Wi-Fi that holds a call, and a long table by the window that is quiet until noon.", size: :small, tone: :muted %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

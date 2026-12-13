@@ -51,7 +51,7 @@ js:
   # -close run from helpers/dialog_openers (3347 B), which the feature list loads where a dialog is.
   # 0.24 B12: menus and popovers run only from the document, so the lc-menu and lc-popover
   # controllers and helpers/panel_behaviours went (492475 B, 174822 B gzip with B1): lowered by what
-  # went, about 4.5 KB and 1.9 KB gzip.
+  # went, about 4.5 KB and 1.8 KB gzip.
   # 0.25 B13: helpers/list_motion (list motion through morphs) and helpers/toast_hold, and the
   # lc-nav controller carries an indicator across a render: about 13 KB and 4.5 KB gzip together.
   # 0.25 B15: the failure kinds, the timeout, the key helper, the stream sync and the lazy retries.
@@ -93,8 +93,10 @@ js:
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
     lc-search: { bytes: 94000, gzip: 34800 }
-    lc-sheet: { bytes: 47000, gzip: 17100 }
-    lc-snap-sheet: { bytes: 38900, gzip: 14900 }
+    # 0.26 S2: helpers/keyboard (the on-screen keyboard read from visualViewport, about 4.5 KB and 1.8 KB gzip) in
+    # both, and what each does with it: the lift, the room and the focused field kept clear.
+    lc-sheet: { bytes: 52300, gzip: 19100 }
+    lc-snap-sheet: { bytes: 45600, gzip: 17400 }
     lc-nav: { bytes: 35500, gzip: 14500 }
     lc-dock: { bytes: 26400, gzip: 10800 }
     lc-selection: { bytes: 24100, gzip: 9800 }

@@ -127,7 +127,7 @@ TypeScript:
 </LcSheet>
 ```
 
-- `detents:` (:fit, :large, %i[medium large]) Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it
+- `detents:` (:fit, :large, %i[medium large]) Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it. Over the on-screen keyboard a sheet stands on the keyboard, no taller than what it leaves, and one with a large detent takes all of that
 - `edge:` (:start, :end) A drawer at every width: full height against the screen's start or end edge, sliding in from it, at lc_dialog's width (sm by default). It has no detents
 - `keep_in_frame:` With open:, closing leaves it where it arrived, frame and all, for its trigger to open again
 - `open:` Opens it as it arrives: a sheet in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of

@@ -242,7 +242,7 @@
       inset-block-end: 0;
       z-index: var(--z-index-sticky);
       margin-inline: calc(var(--lc-dialog-body-padding, var(--spacing-inset)) * -1);
-      padding: --spacing(3) var(--lc-dialog-body-padding, var(--spacing-inset)) max(env(safe-area-inset-bottom), --spacing(3));
+      padding: --spacing(3) var(--lc-dialog-body-padding, var(--spacing-inset)) max(var(--_lc-sheet-safe-bottom, env(safe-area-inset-bottom)), --spacing(3));
       background: var(--_lc-modal-bg);
     }
   }

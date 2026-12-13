@@ -35,24 +35,48 @@
     @variant lc-as-sheet {
       --_lc-snap-sheet-peek: var(--lc-snap-sheet-peek, --spacing(24));
       --_lc-snap-sheet-half: var(--lc-snap-sheet-half, 50dvh);
-      --_lc-snap-sheet-full: var(--lc-snap-sheet-full, calc(100dvh - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5)));
+
+      /* The highest rest is no taller than what the on-screen keyboard leaves while a field in the
+         sheet has it (--_lc-snap-sheet-viewport, lc-snap-sheet); with no keyboard it is the caller's. */
+      --_lc-snap-sheet-full: min(
+        var(--lc-snap-sheet-full, calc(100dvh - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5))),
+        calc(var(--_lc-snap-sheet-viewport, 1000lvh) - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5))
+      );
       --_lc-snap-sheet-rest: var(--_lc-snap-sheet-peek);
       --lc-surface: var(--lc-sheet-bg, var(--background));
 
       position: fixed;
       inset: auto 0 0;
+
+      /* It stands on the keyboard while a field in it has it. */
+      translate: 0 calc(var(--_lc-snap-sheet-keyboard, --spacing(0)) * -1);
       z-index: var(--z-index-sticky);
       display: flex;
       flex-direction: column;
       block-size: var(--_lc-snap-sheet-full);
       padding-block-end: env(safe-area-inset-bottom);
-      border: thin solid var(--lc-glass-edge);
-      border-block-end: 0;
+
+      /* Its edge is its top's alone, drawn inside it: a line down each side of a sheet as wide as
+         the screen reads as a panel short of the edges. */
+      border: 0;
       border-radius: var(--lc-sheet-radius, --spacing(9)) var(--lc-sheet-radius, --spacing(9)) 0 0;
       background: var(--lc-sheet-bg, var(--background));
-      box-shadow: var(--lc-glass-rim), var(--lc-shadow-sheet);
+      box-shadow: inset 0 --spacing(0.25) 0 var(--lc-glass-edge), var(--lc-shadow-sheet);
+
+      /* The surface goes on for a screen's height under the sheet's bottom edge, as lc_sheet's does
+         (sheet.css): a drag that stretches it past its highest rest, the keyboard under it and a
+         browser's toolbar folding away show more sheet, never the page. */
+      border-image: linear-gradient(var(--lc-sheet-bg, var(--background)), var(--lc-sheet-bg, var(--background))) 0 0 100% 0 / 0 0 100lvh 0 / 0 0 100lvh 0;
       transform: translateY(calc(100% - var(--_lc-snap-sheet-rest)));
-      transition: transform var(--lc-duration-sheet) var(--lc-ease-sheet);
+      transition:
+        transform var(--lc-duration-sheet) var(--lc-ease-sheet),
+        translate var(--lc-duration-sheet-exit) var(--lc-ease-sheet);
+
+      /* Forced colours repaint the surface and not an image: the edge returns as a border. */
+      @media (forced-colors: active) {
+        border-block-start: thin solid;
+        border-image: none;
+      }
 
       /* The sheet follows a drag itself (lc-snap-sheet), so the browser leaves the touch alone
          except in a body that scrolls, at the top rest. */

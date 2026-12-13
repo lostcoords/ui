@@ -146,7 +146,7 @@
   /* exception: the panel is a sheet below sm, as sheet.css makes it. */
   @variant max-sm {
     .lc-picker-panel.lc-sheet {
-      block-size: min(calc(var(--_lc-sheet-floor, 100svh) * 0.72), 34rem);
+      block-size: min(72svh, 34rem);
       overflow: hidden;
     }
   }

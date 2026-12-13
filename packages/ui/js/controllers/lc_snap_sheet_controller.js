@@ -1,15 +1,20 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { landing, pace, rubberBand, trackDrag } from "lostcoords/ui/helpers/drag"
+import { keyboardInset, scrollClear, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { isDrawnAsSheet } from "lostcoords/ui/helpers/snap_sheet"
 
-const RUBBER_ROOM = 120
+// How far a drag can stretch the sheet past its highest rest or press it under its lowest, however
+// far the finger goes. The surface goes on under its bottom edge (snap-sheet.css), so the stretch
+// shows more sheet and never the page.
+const STRETCH = 56
 
 // lc_snap_sheet: a sheet that stays on a phone's screen and rests at named heights, such as a list
 // over a map. The stylesheet owns every rest and the motion between them: the element shows its
 // rest in data-snap, and each rest's visible height is a custom property, --lc-snap-sheet-<rest>.
 // This follows the finger and picks where to land, with lc_sheet's gesture: the first move decides
 // whether a drag belongs to the sheet or to its scrolling body, and a release carries the finger's
-// speed into the nearest rest. It dispatches lc-snap-sheet:snap with { snap }.
+// speed into the nearest rest. It dispatches lc-snap-sheet:snap with { snap }. While a field in it
+// has the on-screen keyboard, it stands on the keyboard, no taller than what that leaves (lift).
 export default class extends LcController {
   // The rests, lowest first.
   static attrs = { rests: { type: String, default: "peek half full" } }
@@ -17,6 +22,7 @@ export default class extends LcController {
     click: { "snap-sheet-handle": "cycle" },
     keydown: { "snap-sheet-handle": "key" },
     focusin: { "": "reveal" },
+    focusout: { "": "left" },
     transitionrun: { "": "onSlide" },
     transitionend: { "": "onSlide" },
     transitioncancel: { "": "onSlide" },
@@ -39,10 +45,12 @@ export default class extends LcController {
       move: (dy) => this.follow(dy),
       end: (velocity) => this.release(velocity),
     })
+    this.stopKeyboard = watchKeyboard((inset) => this.lift(inset))
   }
 
   teardown() {
     this.stopDrag()
+    this.stopKeyboard()
     this.drag = null
   }
 
@@ -93,10 +101,37 @@ export default class extends LcController {
   // screen. A Tab lands only where tabindex is 0 or more: focus anywhere else is a script's, such
   // as a new page's heading, which browsers mark :focus-visible even after a tap.
   reveal({ target }) {
-    if (!isDrawnAsSheet(this.element) || !this.#inBody(target)) return
+    if (!isDrawnAsSheet(this.element)) return
+    this.lift()
+    if (!this.#inBody(target)) return
     const highest = this.names.at(-1)
     if (this.snap !== highest && target.tabIndex >= 0 && target.matches(":focus-visible"))
       this.settle(highest)
+  }
+
+  // Focus has left for somewhere else on the page: the keyboard, if it stays, is no longer the sheet's.
+  left({ relatedTarget }) {
+    if (!this.element.contains(relatedTarget)) this.lift({ keyboard: 0 })
+  }
+
+  // iOS and Android lay the on-screen keyboard over the page, so a sheet on the bottom edge would
+  // sit under it, or with its top out of sight once the browser has panned the screen to show the
+  // field. While the keyboard is up for a field in the sheet, the stylesheet stands the sheet on it
+  // (--_lc-snap-sheet-keyboard, what the keyboard covers of it) and holds its highest rest to the
+  // height left to see (--_lc-snap-sheet-viewport), and the field scrolls clear in the body. A keyboard for a field
+  // elsewhere on the page leaves the sheet where it is.
+  lift({ keyboard, covered, height } = keyboardInset()) {
+    const style = this.element.style
+    const field = this.element.querySelector(":focus")
+    if (keyboard && field && isDrawnAsSheet(this.element)) {
+      style.setProperty("--_lc-snap-sheet-keyboard", `${covered}px`)
+      style.setProperty("--_lc-snap-sheet-viewport", `${height}px`)
+      const body = this.part("snap-sheet-body")
+      if (body?.contains(field)) scrollClear(body, field)
+    } else {
+      style.removeProperty("--_lc-snap-sheet-keyboard")
+      style.removeProperty("--_lc-snap-sheet-viewport")
+    }
   }
 
   asked({ detail }) {
@@ -205,7 +240,7 @@ export default class extends LcController {
     const shown = rubberBand(visible - dy, {
       min: rests[0].height,
       max: rests.at(-1).height,
-      room: RUBBER_ROOM,
+      room: STRETCH,
     })
     this.drag.shown = shown
     this.element.style.transform = `translateY(${height - shown}px)`

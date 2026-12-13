@@ -72,6 +72,12 @@ Chrome 126, Firefox 149; Safari 27.3, in beta in December 2026
 
 Android's Back button or gesture leaves the page rather than closing an open menu or popover. Escape and a press outside still close it, and a dialog closes on Back in every browser.
 
+### The scrollend event
+
+Chrome 114, Firefox 109, Safari 26.2
+
+A carousel learns that a scroll has stopped from a pause in its scroll events instead, so its counter and dots settle a moment later.
+
 ### Web Share
 
 Safari 12.1, Chrome 128 (on Android, 61); not Firefox

@@ -1,0 +1,79 @@
+<%# A phone's sheets as an app has them, for the browser specs and for a hand on a real phone: the
+    modal sheets with a form in each (the on-screen keyboard), and the tri-state snap sheet over a
+    full-screen view, as a map's results are. %>
+<div class="fixed inset-0 overflow-hidden bg-muted" data-fixture="map">
+  <div class="flex flex-wrap gap-related p-gutter pt-[max(env(safe-area-inset-top),--spacing(4))]">
+    <%= lc_dialog id: "short-form", title: "Create project", label: "Short form", description: "Projects group pages and members." do |dialog| %>
+      <form method="dialog" class="flex flex-col gap-inset">
+        <%= lc_field label: "Project name", id: "short-form-name" do |field| %>
+          <%= lc_input name: "project[name]", **field %>
+        <% end %>
+        <%= dialog.footer do %>
+          <%= dialog.close %>
+          <%= lc_button "Create project", type: :submit %>
+        <% end %>
+      </form>
+    <% end %>
+
+    <%= lc_dialog id: "notes", title: "Notes", label: "Half and full", detents: %i[medium large] do |dialog| %>
+      <form method="dialog" class="flex flex-col gap-inset">
+        <%= lc_field label: "Title", id: "notes-title" do |field| %>
+          <%= lc_input name: "note[title]", **field %>
+        <% end %>
+        <%= lc_field label: "Note", id: "notes-body" do |field| %>
+          <%= lc_textarea name: "note[body]", rows: 14, placeholder: "メモを書く…", **field %>
+        <% end %>
+        <%= dialog.footer do %>
+          <%= dialog.close %>
+          <%= lc_button "Save", type: :submit %>
+        <% end %>
+      </form>
+    <% end %>
+
+    <%= lc_dialog id: "long-form", title: "New member", label: "Long form", description: "Every field scrolls clear of the keyboard." do |dialog| %>
+      <form method="dialog" class="flex flex-col gap-inset">
+        <% [ "Name", "Reading", "Email", "Team", "Role", "Phone", "City", "Notes" ].each do |label| %>
+          <%= lc_field label:, id: "long-form-#{label.downcase}" do |field| %>
+            <%= lc_input name: "member[#{label.downcase}]", **field %>
+          <% end %>
+        <% end %>
+        <%= dialog.footer do %>
+          <%= dialog.close %>
+          <%= lc_button "Add member", type: :submit %>
+        <% end %>
+      </form>
+    <% end %>
+
+    <%= lc_button "Plain sheet", variant: :secondary, data: { lc_dialog_open: "plain" } %>
+    <%= lc_sheet id: "plain", aria: { labelledby: "plain-title" } do |sheet| %>
+      <%= sheet.header do %>
+        <%= lc_heading "Filters", id: "plain-title", size: :title %>
+        <%= sheet.close "Close filters" %>
+      <% end %>
+      <%# The footer is laid out for a padded parent: it runs to that parent's edges. %>
+      <%= lc_stack gap: :content, class: "px-inset" do %>
+        <%= lc_text "A short sheet with nothing to type in.", size: :small, tone: :muted %>
+        <%= sheet.footer do %>
+          <%= lc_button "Done", data: { lc_dialog_close: true } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= lc_snap_sheet id: "results", until: :lg, snap: :half, class: "lg:absolute lg:inset-y-0 lg:start-0 lg:w-96 lg:bg-background" do |sheet| %>
+    <div class="flex shrink-0 flex-col gap-related px-inset pb-related">
+      <%= lc_heading "12 cafés nearby", size: :title, level: 1 %>
+      <%= lc_input type: :search, name: "q", placeholder: "Search cafés", aria: { label: "Search cafés" } %>
+    </div>
+    <%= sheet.body class: "px-inset pb-inset" do %>
+      <%= lc_list_group do %>
+        <% 14.times do |index| %>
+          <%= lc_list_row "Café #{index + 1}", subtitle: "Power outlets, Wi-Fi", icon: "map-pin", href: "#results" %>
+        <% end %>
+      <% end %>
+      <%= lc_field label: "Suggest a café", id: "results-suggest", class: "pt-inset" do |field| %>
+        <%= lc_input name: "suggest", placeholder: "喫茶店の名前", **field %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

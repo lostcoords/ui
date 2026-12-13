@@ -37,25 +37,12 @@
     justify-content: flex-end;
     gap: --theme(--spacing-related inline);
     margin-inline: calc(var(--spacing-inset) * -1);
-    padding: --spacing(3) var(--spacing-inset) max(env(safe-area-inset-bottom), --spacing(3));
+    padding: --spacing(3) var(--spacing-inset) max(var(--_lc-sheet-safe-bottom, env(safe-area-inset-bottom)), --spacing(3));
     background: var(--_lc-modal-bg);
   }
 
   /* The grabber is a phone sheet's. */
   [data-slot="sheet-grabber"] { display: none; }
-}
-
-/* The screen's height when the sheet opened (lc-sheet sets it on the sheet, which alone uses it).
-   Not inherited, so setting it restyles the sheet and not every element in it. */
-@property --_lc-sheet-floor {
-  syntax: "*";
-  inherits: false;
-}
-
-@property --_lc-sheet-pull {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
 }
 
 /* In the context layer, so the sheet out-ranks a dialog's own frame. */
@@ -66,30 +53,51 @@
       --lc-sheet-radius: 2.25rem;
       --lc-sheet-bg: var(--background);
 
+      /* The bottom inset its own padding and its footer keep clear: the home indicator's, and
+         nothing over the keyboard, which covers it. */
+      --_lc-sheet-safe-bottom: env(safe-area-inset-bottom);
+
       position: fixed;
 
-      /* Placed from the top edge, at the height the screen had when it opened: the keyboard
-         covers it and nothing moves. It spans the window, over the gutter the page keeps for its
-         scrollbar (base.css), which Chromium keeps at the right in either direction. */
-      inset: var(--_lc-sheet-floor, 100dvh) calc(100% - 100vw) auto 0;
-      translate: 0 -100%;
+      /* On the bottom edge, across the window: over the gutter the page keeps for its scrollbar
+         (base.css), which Chromium keeps at the right in either direction. The on-screen keyboard
+         lies over the page on iOS and Android, so lc-sheet lifts the sheet by what the keyboard
+         covers (--_lc-sheet-keyboard) and holds it to the height left to see
+         (--_lc-sheet-viewport); without a keyboard that is the screen's. */
+      inset: auto calc(100% - 100vw) 0 0;
+      translate: 0 calc(var(--_lc-sheet-keyboard, --spacing(0)) * -1);
       inline-size: auto;
       max-inline-size: none;
       block-size: auto;
-      max-block-size: calc(var(--_lc-sheet-floor, 100dvh) - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5));
+      max-block-size: calc(var(--_lc-sheet-viewport, 100dvh) - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5));
       margin: 0;
-      padding: 0 0 var(--lc-sheet-padding-block-end, env(safe-area-inset-bottom));
+      padding: 0 0 var(--lc-sheet-padding-block-end, var(--_lc-sheet-safe-bottom));
       overflow: hidden auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
-      border: thin solid var(--lc-glass-edge);
-      border-block-end: 0;
+
+      /* Its edge is its top's alone, drawn inside it: a line down each side of a sheet as wide as
+         the screen reads as a panel short of the edges. */
+      border: 0;
       border-radius: var(--lc-sheet-radius) var(--lc-sheet-radius) 0 0;
       background: var(--lc-sheet-bg);
+      box-shadow: inset 0 --spacing(0.25) 0 var(--lc-glass-edge), var(--lc-shadow-sheet);
 
-      /* The last shadow is the sheet's own colour, offset by how far a drag has stretched it past its
-         top (lc-sheet): the gap that opens under it is filled, and nothing is laid out. */
-      box-shadow: var(--lc-glass-rim), var(--lc-shadow-sheet), 0 var(--_lc-sheet-pull) 0 var(--lc-sheet-bg);
+      /* The surface goes on for a screen's height under the sheet's bottom edge, off the screen at
+         rest. A drag that stretches the sheet past its top, the keyboard rising or leaving under
+         it, and a browser's own toolbar folding away then show more sheet, never the page. It is
+         a border image and not a pseudo-element because the sheet scrolls, which would clip one;
+         it is painted only, so nothing is laid out. */
+      border-image: linear-gradient(var(--lc-sheet-bg), var(--lc-sheet-bg)) 0 0 100% 0 / 0 0 100lvh 0 / 0 0 100lvh 0;
+
+      /* Forced colours repaint the surface and not an image: the edge returns as a border. */
+      @media (forced-colors: active) {
+        border-block-start: thin solid;
+        border-image: none;
+      }
+
+      &[data-keyboard] { --_lc-sheet-safe-bottom: --spacing(0); }
+
       opacity: 1;
       transform: translateY(var(--_lc-sheet-offscreen));
       transform-origin: bottom center;
@@ -98,6 +106,7 @@
          modal for its exit, the page ignores taps until the exit ends. */
       transition:
         transform var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
+        translate var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
         display var(--lc-duration-sheet-exit) allow-discrete,
         overlay var(--lc-duration-sheet-exit) allow-discrete;
 

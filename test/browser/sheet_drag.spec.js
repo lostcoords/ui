@@ -73,7 +73,11 @@ test.describe("a sheet by touch", () => {
   }
 
   // One finger: down at (x, y), a move a frame to y + by in `steps`, still for `hold` ms.
-  const swipe = async (page, { x = 195, y, by, steps = 20, hold = 0, wait = 2, paced = true }) => {
+  // `held` runs with the finger still down, after the hold.
+  const swipe = async (
+    page,
+    { x = 195, y, by, steps = 20, hold = 0, wait = 2, paced = true, held },
+  ) => {
     const client = await page.context().newCDPSession(page)
     const touch = (type, at) =>
       client.send("Input.dispatchTouchEvent", {
@@ -87,7 +91,55 @@ test.describe("a sheet by touch", () => {
       if (paced) await frames(page)
     }
     await still(page, hold)
+    await held?.()
     await touch("touchEnd")
+  }
+
+  // The colours the screen shows down a column of pixels, from y to the bottom edge: what is
+  // painted, whatever element paints it.
+  const column = async (page, x, y) => {
+    const { height } = page.viewportSize()
+    const shot = await page.screenshot({ clip: { x, y, width: 1, height: height - y } })
+    return page.evaluate(
+      async (data) => {
+        const bitmap = await createImageBitmap(await (await fetch(data)).blob())
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+        const context = canvas.getContext("2d")
+        context.drawImage(bitmap, 0, 0)
+        const { data: pixels } = context.getImageData(0, 0, 1, bitmap.height)
+        const colours = new Set()
+        for (let at = 0; at < pixels.length; at += 4)
+          colours.add(pixels.slice(at, at + 3).join(","))
+        return [...colours]
+      },
+      `data:image/png;base64,${shot.toString("base64")}`,
+    )
+  }
+
+  // A sheet's surface is one colour down both of its sides, from under its round corners to the
+  // bottom of the screen: no line down an edge, and no page under it.
+  const expectOneSurface = async (page, locator) => {
+    const { edge, width } = await locator.evaluate((element) => ({
+      edge:
+        element.getBoundingClientRect().top +
+        Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
+      width: innerWidth,
+    }))
+    const from = Math.ceil(edge) + 2
+    const columns = [
+      await column(page, 6, from),
+      await column(page, 0, from),
+      await column(page, width - 1, from),
+    ]
+    // Within a step of one colour: Chromium dithers a gradient's first column by 1 in 255.
+    const [surface] = columns[0].map((colour) => colour.split(",").map(Number))
+    for (const colours of columns)
+      for (const colour of colours)
+        for (const [channel, value] of colour.split(",").entries())
+          expect(
+            Math.abs(value - surface[channel]),
+            `${colour} in a surface of ${surface}`,
+          ).toBeLessThanOrEqual(1)
   }
 
   // The frames after the finger has travelled further than the slop: the sheet has begun.
@@ -138,6 +190,32 @@ test.describe("a sheet by touch", () => {
       // Nothing between frames moves the layout or eases: only the transform changes.
       expect(new Set(afterSlop(frames).map((frame) => frame.size)).size).toBe(1)
       expect(new Set(afterSlop(frames).map((frame) => frame.transition))).toEqual(new Set(["none"]))
+    })
+
+    test("pulled up from full it stretches 56px at most and shows only sheet under it", async ({
+      page,
+    }) => {
+      // A full rest with room over it to pull into.
+      await sheet(page).evaluate((element) => {
+        element.style.setProperty("--lc-snap-sheet-full", "400px")
+        element.dataset.snap = "full"
+      })
+      await settled(page)
+      const rest = await top(sheet(page))
+      await expectOneSurface(page, sheet(page))
+      await watch(page, "#drag-sheet")
+      // By the handle, which is the sheet's at every rest.
+      await swipe(page, {
+        y: rest + 12,
+        by: -300,
+        steps: 40,
+        hold: 200,
+        held: () => expectOneSurface(page, sheet(page)),
+      })
+      const edges = (await trace(page)).frames.map((frame) => frame.edge)
+      expect(Math.min(...edges)).toBeLessThan(-30)
+      expect(Math.min(...edges)).toBeGreaterThanOrEqual(-56)
+      await expect(sheet(page)).toHaveAttribute("data-snap", "full")
     })
 
     test("a slow lift in place lands on the nearest rest, and a fling on the projected one", async ({
@@ -216,25 +294,38 @@ test.describe("a sheet by touch", () => {
       return dialog
     }
 
-    test("a fit sheet follows the finger up past its top, never steps back, and returns to its rest", async ({
+    // What David's iPhone showed: a short sheet pulled up left the page showing under it, and a
+    // second shape where it had been.
+    test("a short sheet pulled up stretches 56px at most, never steps back, shows only sheet under it, and returns", async ({
       page,
     }) => {
-      const dialog = await open(page, "#example-0-dialog")
+      await visit(page, "fixtures/sheets")
+      const dialog = page.locator("#plain")
+      await dialog.evaluate((element) => element.showModal())
+      await settled(page)
+      await still(page, 100)
       const rest = await top(dialog)
-      await watch(page, "#example-0-dialog")
-      await swipe(page, { y: rest + 40, by: -150, steps: 40, hold: 200 })
+      const height = await dialog.evaluate((element) => element.offsetHeight)
+      await expectOneSurface(page, dialog)
+      await watch(page, "#plain")
+      // A pull twice the sheet's own height.
+      await swipe(page, {
+        y: rest + 40,
+        by: -2 * height,
+        steps: 40,
+        hold: 200,
+        held: () => expectOneSurface(page, dialog),
+      })
       const { frames, cancelled } = await trace(page)
       expect(cancelled).toBeUndefined()
-      // Nothing moves down on the way up, and the edge is on the finger while the band's
-      // resistance is small: the first 20px of pull.
       const edges = frames.map((frame) => frame.edge)
       for (const [index, edge] of edges.entries())
         if (index > 0) expect(edge).toBeLessThanOrEqual(edges[index - 1] + 0.5)
-      for (const frame of afterSlop(frames).filter((frame) => frame.finger > -20))
-        expect(Math.abs(frame.edge - frame.finger)).toBeLessThanOrEqual(2)
+      expect(Math.min(...edges)).toBeLessThan(-30)
+      expect(Math.min(...edges)).toBeGreaterThanOrEqual(-56)
       await expect.poll(() => top(dialog)).toBeCloseTo(rest, 0)
       // A second drag starts where the sheet is, with no step.
-      await watch(page, "#example-0-dialog")
+      await watch(page, "#plain")
       await swipe(page, { y: rest + 40, by: -150, steps: 40, hold: 200 })
       const again = (await trace(page)).frames.map((frame) => frame.edge)
       for (const [index, edge] of again.entries())
@@ -280,7 +371,8 @@ test.describe("a sheet by touch", () => {
     test("a short flick up from medium goes to large", async ({ page }) => {
       const dialog = await open(page, '[data-lc-sheet-detents="medium large"]')
       const medium = await top(dialog)
-      await swipe(page, { y: medium + 40, by: -30, steps: 3, wait: 0, paced: false })
+      // In one move: three took over 75ms between them on a busy machine, which is no flick.
+      await swipe(page, { y: medium + 40, by: -30, steps: 1, wait: 0, paced: false })
       await expect.poll(() => top(dialog)).toBeLessThan(medium - 100)
     })
 

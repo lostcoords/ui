@@ -34,6 +34,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/focus" => %w[currentOpener returnFocus settleFocus],
       "lostcoords/ui/helpers/host" => %w[host],
       "lostcoords/ui/helpers/in_view" => %w[delegateInView],
+      "lostcoords/ui/helpers/keyboard" => %w[keyboardInset watchKeyboard],
       "lostcoords/ui/helpers/modal_frame" => %w[showAddress],
       "lostcoords/ui/helpers/panels" => %w[delegatePanels panelFor],
       "lostcoords/ui/helpers/place" => %w[place],

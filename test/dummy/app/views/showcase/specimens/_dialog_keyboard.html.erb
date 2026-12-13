@@ -1,0 +1,14 @@
+<%# On a phone the sheet stands on the on-screen keyboard, with nothing to set up: its footer rides on top of the keyboard, the sheet is no taller than what the keyboard leaves, and the field with focus scrolls clear of the header and the footer. A sheet with a large detent takes all of that room while the keyboard is up and returns to the height it had. Put the actions in dialog.footer, so Save is in reach while typing. %>
+<%= lc_dialog id: "EXAMPLE_ID-member", title: "New member", description: "Each field stays in view as you type.", label: "Add a member" do |dialog| %>
+  <form method="dialog" class="flex flex-col gap-inset">
+    <% [ "Name", "Reading", "Email", "Team", "Role", "City" ].each do |label| %>
+      <%= lc_field label: label, id: "EXAMPLE_ID-member-#{label.downcase}" do |field| %>
+        <%= lc_input name: "member[#{label.downcase}]", **field %>
+      <% end %>
+    <% end %>
+    <%= dialog.footer do %>
+      <%= dialog.close %>
+      <%= lc_button "Add member", type: :submit %>
+    <% end %>
+  </form>
+<% end %>

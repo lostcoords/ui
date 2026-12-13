@@ -44,7 +44,8 @@ options:
   - false
 - name: rests
   doc: 'The heights it rests at, lowest first: the handle steps through them and a
-    drag lands on the nearest'
+    drag lands on the nearest. While a field in the sheet has the on-screen keyboard,
+    the sheet stands on the keyboard, no taller than what it leaves'
   values:
   - - peek
     - half

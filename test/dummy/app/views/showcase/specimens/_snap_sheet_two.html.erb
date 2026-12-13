@@ -1,0 +1,15 @@
+<%# Two rests in place of three: rests: lists them, lowest first, and snap: is the one the page loads at. A sheet that is either out of the way or open takes %i[peek full]; one that never leaves less than half the screen takes %i[half full]. %>
+<div class="relative h-96 w-full max-w-sm overflow-hidden rounded-3xl bg-muted transform-gpu">
+  <%= lc_snap_sheet id: "EXAMPLE_ID-sheet", until: false, rests: %i[peek full], snap: :full, style: "--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-full: 20rem" do |sheet| %>
+    <div class="flex shrink-0 items-center px-inset pb-related">
+      <%= lc_heading "Saved cafés", size: :title, level: 3 %>
+    </div>
+    <%= sheet.body class: "px-inset pb-inset" do %>
+      <%= lc_list_group do %>
+        <% [ [ "Komorebi Coffee", "Open until 22:00" ], [ "Kissa Yoru", "Open until 23:00" ], [ "Hinata Stand", "Closed today" ], [ "Mado Books & Coffee", "Open until 20:00" ] ].each do |name, hours| %>
+          <%= lc_list_row name, subtitle: hours, icon: "bookmark", href: "##{name.parameterize}" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

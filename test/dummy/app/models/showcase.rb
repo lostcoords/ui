@@ -335,6 +335,7 @@ module Showcase
         Example.new(:modal_dialog, "Modal", :panel),
         Example.new(:dialog_fit, "Mobile dialog", :panel),
         Example.new(:dialog_heights, "Mobile height options", :panel),
+        Example.new(:dialog_keyboard, "A form over the phone's keyboard", :panel),
         Example.new(:dialog_context, "Compact dialog", :panel),
         Example.new(:dialog_centred, "Centred title, full-width body", :panel),
         Example.new(:dialog_below, "Below its trigger", :panel),
@@ -457,8 +458,10 @@ module Showcase
         Example.new(:carousel_peek, "Cards with the next one showing", :panel),
         Example.new(:carousel_viewer, "A photo viewer opened at a photo", :panel)
       ]),
-      Section.new(:snap_sheet, "Snap sheet", "A sheet that stays on a phone's screen over a full-screen view, such as a map's results, and rests at peek, half or full.", [
-        Example.new(:snap_sheet, "Results over a map", :panel)
+      Section.new(:snap_sheet, "Snap sheet", "A sheet that stays on a phone's screen over a full-screen view, such as a map's results, and rests at three heights: peek, half and full.", [
+        Example.new(:snap_sheet, "Three rests: peek, half and full", :panel),
+        Example.new(:snap_sheet_settle, "Moved by your own controls and events", :panel),
+        Example.new(:snap_sheet_two, "Two rests", :panel)
       ])
     ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
   end

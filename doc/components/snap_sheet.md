@@ -1,6 +1,6 @@
 # Snap sheet
 
-A sheet that stays on a phone's screen over a full-screen view, such as a map's results, and rests at peek, half or full.
+A sheet that stays on a phone's screen over a full-screen view, such as a map's results, and rests at three heights: peek, half and full.
 
 Online: https://ui.lostcoords.com/components/snap_sheet
 
@@ -29,7 +29,7 @@ TypeScript:
 ```
 
 - `handle_attributes:` Attributes for the handle; aria: { label: } names it
-- `rests:` (%i[peek half full], %i[peek full], %i[half full]) The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest
+- `rests:` (%i[peek half full], %i[peek full], %i[half full]) The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. While a field in the sheet has the on-screen keyboard, the sheet stands on the keyboard, no taller than what it leaves
 - `snap:` (:peek, :half, :full) The rest it shows as the page loads; the lowest by default
 - `until:` (:sm, :md, :lg, false) The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width
 
@@ -45,12 +45,12 @@ Events: `lc-snap-sheet:settle`, `lc-snap-sheet:snap`
 
 ## Examples
 
-Results over a map:
+Three rests: peek, half and full:
 
 Rails:
 
 ```erb
-<%# The transformed frame holds the sheet's fixed position for this preview, and until: false makes it a sheet at every width; in an app it sits on the screen's bottom edge below until: (sm by default) and is your own panel from there up. Drag it, or press its handle. %>
+<%# The three rests, a maps app's sheet: peek shows a line or two over the view behind it, half shares the screen with it, and full is the sheet's own, where its body scrolls. A drag follows the finger and lands on the rest its speed carries it to, a flick moves one rest, and the handle steps through them for a keyboard or a screen reader. Each rest's height is yours: --lc-snap-sheet-peek, -half and -full, in any length. The transformed frame holds the sheet's fixed position for this preview, and until: false makes it a sheet at every width; in an app it sits on the screen's bottom edge below until: (sm by default) and is your own panel from there up. %>
 <div class="relative h-96 w-full max-w-sm overflow-hidden rounded-3xl bg-muted transform-gpu">
   <%= lc_snap_sheet id: "my-snap_sheet-sheet", until: false, style: "--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem" do |sheet| %>
     <div class="flex shrink-0 items-center justify-between gap-related px-inset pb-related">
