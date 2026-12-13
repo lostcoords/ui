@@ -7,15 +7,6 @@ module Lostcoords::Ui
 
   module ComboboxOption
     extend Component
-    component classes: %w[lc-combobox-option], slots: %w[combobox-option combobox-option-check combobox-option-detail combobox-option-label combobox-option-leading combobox-option-text],
-      attributes: %w[data-lc-combobox-keywords]
-    element :div
-    argument :label, "Its text, which the field shows once it is chosen"
-    argument :value, "What the form sends; the label by default"
-    option :detail, "A line under the label"
-    option :keywords, "Words the browser filter matches without showing them"
-    option :leading, "Content before the label, such as an avatar, hidden from assistive technology so the label stays the name"
-    flag :selected, "Marks it chosen (aria-selected); lc_combobox marks the options its value names itself"
   end
 
   module ComboboxResults

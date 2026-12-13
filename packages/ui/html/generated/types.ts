@@ -283,6 +283,22 @@ export type ComboboxProps = Attributes & {
   input_attributes?: Attributes
 }
 
+/** The options and attributes of lc_combobox_option. */
+export type ComboboxOptionProps = Attributes & {
+  /** Its text, which the field shows once it is chosen */
+  label: Child
+  /** What the form sends; the label by default */
+  value?: Child
+  /** A line under the label */
+  detail?: unknown
+  /** Words the browser filter matches without showing them */
+  keywords?: unknown
+  /** Content before the label, such as an avatar, hidden from assistive technology so the label stays the name */
+  leading?: unknown
+  /** Marks it chosen (aria-selected); lc_combobox marks the options its value names itself */
+  selected?: boolean
+}
+
 /** The options and attributes of lc_container. */
 export type ContainerProps = Attributes & {
   /** page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures */

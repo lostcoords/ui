@@ -1,0 +1,33 @@
+# combobox_option: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: combobox_option
+classes:
+- lc-combobox-option
+slots:
+- combobox-option
+- combobox-option-check
+- combobox-option-detail
+- combobox-option-label
+- combobox-option-leading
+- combobox-option-text
+attributes:
+- data-lc-combobox-keywords
+elements:
+- tags:
+  - div
+arguments:
+- name: label
+  doc: Its text, which the field shows once it is chosen
+- name: value
+  doc: What the form sends; the label by default
+options:
+- name: detail
+  doc: A line under the label
+- name: keywords
+  doc: Words the browser filter matches without showing them
+- name: leading
+  doc: Content before the label, such as an avatar, hidden from assistive technology
+    so the label stays the name
+- name: selected
+  doc: Marks it chosen (aria-selected); lc_combobox marks the options its value names
+    itself
+  flag: true

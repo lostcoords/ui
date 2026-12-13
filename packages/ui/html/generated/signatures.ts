@@ -17,6 +17,7 @@ export const signatures: Record<string, readonly string[]> = {
   "lc_choice_group": [],
   "lc_columns": [],
   "lc_combobox": [],
+  "lc_combobox_option": ["label","value"],
   "lc_container": [],
   "lc_description_list": [],
   "lc_dialog": [],
