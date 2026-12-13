@@ -266,3 +266,69 @@ test.describe("a carousel's arrow keys in right-to-left text", () => {
     await expect.poll(() => shown(page)).toBe(1)
   })
 })
+
+// Presses while the scroll runs count from the slide it heads to. The press is made inside the
+// page so no frame passes between them: the row is still near slide 1 when the last one lands.
+const pressNext = (page, times) =>
+  carousel(page).evaluate((root, n) => {
+    const next = root.querySelector("[data-slot=carousel-next]")
+    for (let i = 0; i < n; i++) next.click()
+  }, times)
+
+for (const dir of ["ltr", "rtl"]) {
+  test.describe(`a carousel's quick presses (${dir})`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript((value) => {
+        document.addEventListener("DOMContentLoaded", () => {
+          document.documentElement.dir = value
+        })
+      }, dir)
+      await visit(page, "components/carousel")
+    })
+
+    test("each press counts, and the dots follow the target at once", async ({ page }) => {
+      await pressNext(page, 3)
+      await expect(current(page)).toHaveAccessibleName("Slide 4")
+      expect(await shown(page)).not.toBe(3)
+      await expect.poll(() => shown(page)).toBe(3)
+      await expect(current(page)).toHaveAccessibleName("Slide 4")
+      await expect(carousel(page).locator("[data-slot=carousel-status]")).toHaveText("4 of 5")
+    })
+
+    test("presses stop at the last slide, and previous goes back from the target", async ({
+      page,
+    }) => {
+      await pressNext(page, 9)
+      await expect(current(page)).toHaveAccessibleName("Slide 5")
+      await carousel(page).getByRole("button", { name: "Previous slide" }).click()
+      await carousel(page).getByRole("button", { name: "Previous slide" }).click()
+      await expect(current(page)).toHaveAccessibleName("Slide 3")
+      await expect.poll(() => shown(page)).toBe(2)
+    })
+
+    test("a reader's swipe mid-scroll wins: the slide in view is current", async ({ page }) => {
+      await pressNext(page, 4)
+      await expect(current(page)).toHaveAccessibleName("Slide 5")
+      await viewport(page).dispatchEvent("pointerdown")
+      await viewport(page).evaluate((row) => {
+        const slides = row.querySelectorAll("[data-slot=carousel-slide]")
+        row.scrollTo({ left: slides[1].offsetLeft - slides[0].offsetLeft, behavior: "instant" })
+      })
+      await expect(current(page)).toHaveAccessibleName("Slide 2")
+      // The scroll has no target left to chase: the slide in view stays current.
+      await page.waitForTimeout(1000)
+      await expect(current(page)).toHaveAccessibleName("Slide 2")
+    })
+  })
+}
+
+test.describe("a carousel's quick presses with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" })
+
+  test("land at once on the slide counted", async ({ page }) => {
+    await visit(page, "components/carousel")
+    await pressNext(page, 3)
+    await expect(current(page)).toHaveAccessibleName("Slide 4")
+    await expect.poll(() => shown(page)).toBe(3)
+  })
+})

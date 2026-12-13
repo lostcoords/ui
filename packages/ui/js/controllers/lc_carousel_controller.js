@@ -24,7 +24,12 @@ const typing = (element) =>
 // runs while it scrolls between them. The current dot is aria-current, previous and next are
 // aria-disabled at the ends, the counter follows, a slide wholly out of view is inert, and each
 // change dispatches lc-carousel:change with { index }. A change the reader asked for with a button
-// or a key is read out ("2 of 5"); a swipe isn't.
+// or a key is read out ("2 of 5"), once the presses have stopped; a swipe isn't.
+//
+// While a scroll the carousel started runs, it is heading for a target: the dots, the counter and
+// the next press count from the target, so quick presses each move a slide and the scroll
+// retargets. The reader's own swipe, wheel or touch drops the target, as does the scroll coming to
+// rest (scrollend, or a pause in scroll events where scrollend isn't); what is in view wins again.
 //
 // It opens at start, and jump() goes to a slide at once: in a dialog the same press opens, the row
 // isn't laid out yet, so the slide waits for the observer's first answer once it is.
@@ -52,6 +57,16 @@ export default class extends LcController {
     // A refresh's morph writes the server's counter back, and the reader's slide goes in again.
     this.listen(document, "lc:arrive", ({ detail }) => detail.kind === "morph" && this.count())
     this.ratios = new Map()
+    this.target = null
+    const cancel = () => (this.target = null)
+    for (const type of ["pointerdown", "touchstart", "wheel"])
+      this.listen(this.viewport, type, cancel, { passive: true })
+    this.listen(this.viewport, "scrollend", () => this.rest())
+    this.listen(this.viewport, "scroll", () => {
+      if ("onscrollend" in window) return
+      clearTimeout(this.resting)
+      this.resting = setTimeout(() => this.rest(), 150)
+    })
     // The server renders the start slide as current; a refresh's morph keeps where the reader is.
     this.keepAttributes([...this.dots, ...this.steps], ["aria-current", "aria-disabled"])
     this.keepAttributes(this.slides, ["inert"])
@@ -70,6 +85,8 @@ export default class extends LcController {
     carousels.delete(this)
     if (!carousels.size) document.removeEventListener("click", showFromElsewhere)
     cancelAnimationFrame(this.announcing)
+    clearTimeout(this.announcingSoon)
+    clearTimeout(this.resting)
     this.observer.disconnect()
   }
 
@@ -89,12 +106,17 @@ export default class extends LcController {
     return [this.part("carousel-previous"), this.part("carousel-next")].filter(Boolean)
   }
 
+  // The slide the carousel shows, or is scrolling to.
+  get at() {
+    return this.target ?? this.index
+  }
+
   previous() {
-    this.show(this.index - 1)
+    this.show(this.at - 1)
   }
 
   next() {
-    this.show(this.index + 1)
+    this.show(this.at + 1)
   }
 
   go(_event, dot) {
@@ -109,7 +131,7 @@ export default class extends LcController {
     if ((event.key !== "ArrowLeft" && event.key !== "ArrowRight") || typing(event.target)) return
     event.preventDefault()
     const forward = (event.key === "ArrowRight") !== this.element.matches(":dir(rtl)")
-    const target = this.show(this.index + (forward ? 1 : -1))
+    const target = this.show(this.at + (forward ? 1 : -1))
     const dots = this.dots
     if (dots.includes(event.target)) dots[target]?.focus()
   }
@@ -143,11 +165,21 @@ export default class extends LcController {
   show(index) {
     const slides = this.slides
     const target = this.clamp(index)
-    if (target === this.index) return target
+    if (target === this.at) return target
     const left = slides[target].offsetLeft - slides[0].offsetLeft
-    this.asked = target
+    this.target = target
+    this.mark(target)
     this.viewport.scrollTo({ left, behavior: prefersReducedMotion() ? "instant" : "smooth" })
+    // Quick presses read out the slide they end on, not each one passed.
+    clearTimeout(this.announcingSoon)
+    this.announcingSoon = setTimeout(() => this.announce(), 250)
     return target
+  }
+
+  // The scroll came to rest, or the reader took it over: the slide most in view is the current one.
+  rest() {
+    this.target = null
+    this.reconcile()
   }
 
   // Goes to a slide at once and reads it out, as it would for a button: a thumbnail pressed on the
@@ -191,7 +223,27 @@ export default class extends LcController {
     })
     // Focus in a slide that left the view stays in the carousel, on the row.
     if (lost) this.viewport.focus({ preventScroll: true })
+    // Heading for a target, the slides passed on the way don't count; arriving ends it.
+    if (this.target != null) {
+      if ((this.ratios.get(this.slides[this.target]) ?? 0) > 0.99) this.target = null
+      else return
+    }
     if (most > 0) this.mark(best)
+  }
+
+  // The slide whose start is nearest the row's scroll position, read from the layout so it is
+  // right as the scroll stops, before the observer has answered.
+  reconcile() {
+    if (this.pending != null || !this.viewport.clientWidth) return
+    const slides = this.slides
+    const first = slides[0].offsetLeft
+    const at = this.viewport.scrollLeft
+    let best = 0
+    slides.forEach((slide, index) => {
+      if (Math.abs(slide.offsetLeft - first - at) < Math.abs(slides[best].offsetLeft - first - at))
+        best = index
+    })
+    this.mark(best)
   }
 
   mark(index) {
@@ -204,12 +256,6 @@ export default class extends LcController {
     this.toggleDisabled(this.part("carousel-previous"), index === 0)
     this.toggleDisabled(this.part("carousel-next"), index === this.slides.length - 1)
     this.count()
-    // A smooth scroll passes the slides between: only the one asked for is read out.
-    const status = this.part("carousel-status")
-    if (index === this.asked && status) {
-      status.textContent = this.slides[index].getAttribute("aria-label")
-      this.asked = null
-    }
     this.dispatch("change", { cancelable: false, detail: { index } })
   }
 
