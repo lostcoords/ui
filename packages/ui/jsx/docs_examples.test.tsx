@@ -15,7 +15,7 @@ const run = Bun.which("bundle")
   ? Bun.spawnSync([join(root, "bin/docs-examples")], { cwd: root, stderr: "inherit" })
   : undefined
 
-describe.skipIf(!run || run.exitCode !== 0)("the docs' TSX examples", () => {
+describe.skipIf(run?.exitCode !== 0)("the docs' TSX examples", () => {
   // What the docs app supplies to its renders: where the engine serves the emoji catalog.
   const emojiNames = Bun.YAML.parse(
     readFileSync(join(root, "config/emoji_search_names.yml"), "utf8"),
