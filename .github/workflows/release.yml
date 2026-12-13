@@ -57,7 +57,17 @@ jobs:
             if (!key) throw new Error("RubyGems did not return a publishing key");
             core.setSecret(key);
             core.exportVariable("GEM_HOST_API_KEY", key);
-      - run: gem push lostcoords-ui.gem --host https://rubygems.org
+      # A version RubyGems already has is skipped, so the workflow can run again for the same tag
+      # (`gh workflow run release.yml --ref vX.Y.Z`) to publish what was left: the npm package once
+      # NPM_TOKEN is set.
+      - name: Push the gem
+        run: |
+          version=$(ruby -r ./lib/lostcoords/ui/version -e 'print Lostcoords::Ui::VERSION')
+          if curl -fsS https://rubygems.org/api/v1/versions/lostcoords-ui.json | ruby -rjson -e 'exit(JSON.parse(STDIN.read).any? { it["number"] == ARGV[0] } ? 0 : 1)' "$version"; then
+            echo "lostcoords-ui $version is on RubyGems already"
+          else
+            gem push lostcoords-ui.gem --host https://rubygems.org
+          fi
       # Publishing uses an automation token, with provenance (`id-token: write` above), not npm
       # trusted publishing: a trusted publisher can only be configured on a package that already
       # exists, and @lostcoords/ui's first publish has no package yet. Once it exists, configure
@@ -75,5 +85,9 @@ jobs:
         # the last release.
         run: |
           version=$(node -p 'require("./packages/ui/dist/package.json").version')
+          if [ "$(npm view "@lostcoords/ui@$version" version 2>/dev/null)" = "$version" ]; then
+            echo "@lostcoords/ui $version is on npm already"
+            exit 0
+          fi
           case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
           npm publish packages/ui/dist --access public --provenance --tag "$tag"

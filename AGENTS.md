@@ -123,6 +123,8 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 3. `bin/host-check` runs sagyocafe, wariwari and shirabe's lint and tests against this checkout
    (`--browser` adds their system tests).
 4. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
-5. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`.
+5. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The tag's Release workflow
+   pushes the gem, and the npm package when the `NPM_TOKEN` secret is set. It skips a version already
+   published, so a release whose npm half waited runs again with `gh workflow run release.yml --ref vX.Y.Z`.
 
 Use jj, not Git. Commit descriptions say what changed and why, in one paragraph.
