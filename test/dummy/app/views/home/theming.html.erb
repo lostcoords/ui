@@ -40,6 +40,13 @@
       Use <code>--background</code> for the page, <code>--card</code> for cards (it follows <code>--muted</code> unless you set it), <code>--foreground</code> for text and <code>--muted-foreground</code> for hints. Matching utilities include <code>bg-muted</code>, <code>text-muted-foreground</code> and <code>border-border</code>.
     <% end %>
   <% end %>
+  <%= lc_section title: "Palettes", id: "palettes", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The palette button in the header tries five palettes on this site. They are a demo and not part of the kit. To use one, copy its CSS into your stylesheet and set <code>data-palette</code> on <code>&lt;html&gt;</code>. Every palette needs the shared rules first: they turn its colors into the theme.
+    <% end %>
+    <% palettes = [ { source: DocsPalette.shared_css, language: :css, label: "Shared by every palette" }, *DocsPalette::ALL.reject { it.colors.empty? }.map { { source: DocsPalette.css(it), language: :css, label: it.name } } ] %>
+    <%= render "showcase/source_code", rails: palettes, typescript: palettes, id: "theme-palettes", label: "Palettes" %>
+  <% end %>
   <%= lc_section title: "Choose colors by purpose", id: "color-roles", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       You only need to override the roles you want to change. Status colors control both text and soft feedback backgrounds.

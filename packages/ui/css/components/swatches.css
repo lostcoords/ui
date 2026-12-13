@@ -1,0 +1,23 @@
+/* lc_swatches: round colour choices that are native radios. The chosen one is ringed in the
+   foreground and the focused one in the primary, both off the swatch by a gap of the page's colour. */
+@layer components.lc {
+  .lc-swatches {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    gap: --theme(--spacing-related inline);
+  }
+
+  .lc-swatch {
+    position: relative;
+    inline-size: --spacing(11);
+    block-size: --spacing(11);
+    border-radius: --theme(--radius-pill inline);
+    background: var(--_lc-swatch-color, var(--muted));
+    cursor: pointer;
+    outline: calc(var(--spacing) * 0.5) solid transparent;
+    outline-offset: calc(var(--spacing) * 0.5);
+
+    &:has(:checked) { outline-color: var(--foreground); }
+    &:has(:focus-visible) { outline-color: var(--primary); }
+  }
+}

@@ -1,0 +1,28 @@
+# swatches: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: swatches
+cases:
+- name: default
+  props:
+    label: Avatar colour
+    name: user[avatar_color]
+    colors:
+      Navy: "#1f3a5f"
+      Sand: "#d4a574"
+- name: value-and-inks
+  props:
+    label: Avatar colour
+    name: user[avatar_color]
+    colors:
+      Navy: "#1f3a5f"
+      Sand: "#d4a574"
+    value: "#1f3a5f"
+    inks:
+      Sand: "#3b2a1a"
+- name: avatar-upload-true
+  props:
+    label: Avatar colour
+    name: user[avatar_color]
+    colors:
+      Navy: "#1f3a5f"
+      Sand: "#d4a574"
+    avatar_upload: true

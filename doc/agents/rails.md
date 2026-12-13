@@ -114,6 +114,7 @@ Kit errors and failures name their fix: do it. An `allow:` entry needs a reason.
 |snap_sheet
 |spinner
 |stepper:lc_stepper,lc_form_steps
+|swatches
 |switch
 |table
 |tabs

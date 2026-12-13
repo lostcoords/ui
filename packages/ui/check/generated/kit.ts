@@ -324,6 +324,8 @@ export const kit = {
       "lc-stack--section",
       "lc-stack--tight",
       "lc-stepper",
+      "lc-swatch",
+      "lc-swatches",
       "lc-switch",
       "lc-table",
       "lc-table--padding-lg",
@@ -768,6 +770,8 @@ export const kit = {
       "stepper-status",
       "stepper-step",
       "stepper-title",
+      "swatch",
+      "swatches",
       "switch-input",
       "table",
       "table-actions",
@@ -1599,6 +1603,8 @@ export const kit = {
     "lc-stack--section",
     "lc-stack--tight",
     "lc-stepper",
+    "lc-swatch",
+    "lc-swatches",
     "lc-switch",
     "lc-table",
     "lc-table--padding-lg",
@@ -3666,6 +3672,27 @@ export const kit = {
       "looks": [
         "display",
         "padding"
+      ]
+    },
+    "swatches": {
+      "helpers": [
+        "lc_swatches"
+      ],
+      "classes": [
+        "lc-swatch",
+        "lc-swatches"
+      ],
+      "slots": [
+        "swatch",
+        "swatches"
+      ],
+      "controllers": [],
+      "looks": [
+        "border",
+        "colour",
+        "display",
+        "radius",
+        "size"
       ]
     },
     "switch": {

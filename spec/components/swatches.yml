@@ -1,0 +1,51 @@
+# swatches: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: swatches
+needs: markup
+classes:
+- lc-swatch
+- lc-swatches
+slots:
+- swatch
+- swatches
+elements:
+- tags:
+  - div
+  - label
+  - input
+options:
+- name: label
+  doc: Names the group, "Avatar colour"
+  type: Child
+  required: true
+- name: name
+  doc: The radios' name
+  type: string
+  required: true
+- name: colors
+  doc: The choices, each a name and its CSS colour; the name is its radio's accessible
+    name
+  type: Record<string, string>
+  required: true
+- name: value
+  doc: The colour that starts chosen
+  type: string
+- name: inks
+  doc: For a colour that needs one, the ink its avatar's initials take, by name
+  type: Record<string, string>
+  default: {}
+- name: avatar_upload
+  doc: Inside an lc_avatar_upload, the chosen colour fills its avatar (lc-avatar-upload#color)
+  flag: true
+keyboard:
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  - ArrowUp
+  - ArrowDown
+  action: Moves to the previous or next colour and chooses it; native radios
+- keys:
+  - Tab
+  action: Enters and leaves the group at the chosen colour
+aria:
+- name: role=radiogroup
+  doc: 'The group, named by label:'

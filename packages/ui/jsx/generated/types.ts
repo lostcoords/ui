@@ -1941,6 +1941,22 @@ export type LcStepperStepProps = ElementAttributes<"li"> & {
   href?: string
 }
 
+/** The props of LcSwatches. */
+export type LcSwatchesProps = ElementAttributes<"div" | "label" | "input"> & {
+  /** Names the group, "Avatar colour" */
+  label: Child
+  /** The radios' name */
+  name: string
+  /** The choices, each a name and its CSS colour; the name is its radio's accessible name */
+  colors: Record<string, string>
+  /** The colour that starts chosen */
+  value?: string
+  /** For a colour that needs one, the ink its avatar's initials take, by name */
+  inks?: Record<string, string>
+  /** Inside an lc_avatar_upload, the chosen colour fills its avatar (lc-avatar-upload#color) */
+  avatarUpload?: boolean
+}
+
 /** The props of LcSwitch. */
 export type LcSwitchProps = ElementAttributes<"label" | "input"> & {
   /** The label's text; nil renders the control in a label that is only its hit area, as on lc_checkbox, or with bare: only the input */

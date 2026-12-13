@@ -6,6 +6,6 @@
     <div class="<%= example.stage == :panel ? 'flex min-h-48 flex-wrap items-center justify-center gap-4 rounded-2xl bg-muted p-6 sm:p-10 [--lc-tile-bg:var(--background)] [--lc-surface:var(--muted)]' : 'min-w-0' %>" data-example-preview data-stage="<%= example.stage %>">
       <%= render inline: showcase_source(example, id:) %>
     </div>
-    <%= render "showcase/source_code", rails: showcase_source(example, id:), id: "#{id}-code", label: "#{title} code", typescript: showcase_tsx(example, id:) %>
+    <%= render "showcase/source_code", rails: [ showcase_source(example, id:), *example.scripts ], id: "#{id}-code", label: "#{title} code", typescript: [ showcase_tsx(example, id:), *example.scripts ] %>
   <% end %>
 <% end %>

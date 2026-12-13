@@ -43,6 +43,212 @@ html[data-theme="dark"] {
 
 Use `--background` for the page, `--card` for cards (it follows `--muted` unless you set it), `--foreground` for text and `--muted-foreground` for hints. Matching utilities include `bg-muted`, `text-muted-foreground` and `border-border`.
 
+## Palettes
+
+The palette button in the header tries five palettes on this site. They are a demo and not part of the kit. To use one, copy its CSS into your stylesheet and set `data-palette` on `<html>`. Every palette needs the shared rules first: they turn its colors into the theme.
+
+Rails:
+
+Shared by every palette
+
+```css
+:root[data-palette] {
+  --background: color-mix(in oklab, var(--palette-paper) 24%, white);
+  --muted: color-mix(in oklab, var(--palette-paper) 45%, white);
+  --accent: color-mix(in oklab, var(--palette-paper) 64%, white);
+  --foreground: color-mix(in oklab, var(--palette-ink) 78%, black);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 78%, var(--background));
+  --primary-foreground: white;
+  --primary: color-mix(in oklab, var(--palette-primary) 85%, black);
+  --border: color-mix(in oklab, var(--foreground) 12%, var(--background));
+  --lc-glass-fill: color-mix(in oklab, var(--background) 88%, transparent);
+}
+
+:root[data-palette][data-theme="dark"] {
+  --background: color-mix(in oklab, var(--palette-ink) 25%, oklch(19% 0.004 90deg));
+  --muted: color-mix(in oklab, var(--palette-ink) 35%, oklch(24% 0.006 90deg));
+  --accent: color-mix(in oklab, var(--palette-ink) 45%, oklch(29% 0.008 90deg));
+  --foreground: color-mix(in oklab, var(--palette-paper) 85%, white);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 78%, var(--background));
+  --primary: var(--palette-primary-dark);
+  --primary-foreground: var(--background);
+}
+```
+
+Ivory & blue
+
+```css
+:root[data-palette="ivory-blue"] {
+  --palette-ivory-blue-1: #ebd3a2;
+  --palette-ivory-blue-2: #e2b540;
+  --palette-ivory-blue-3: #1c4286;
+  --palette-paper: var(--palette-ivory-blue-1);
+  --palette-ink: var(--palette-ivory-blue-3);
+  --palette-primary: var(--palette-ivory-blue-3);
+  --palette-primary-dark: var(--palette-ivory-blue-1);
+}
+```
+
+Coral & green
+
+```css
+:root[data-palette="coral-green"] {
+  --palette-coral-green-1: #f48067;
+  --palette-coral-green-2: #fbe6a0;
+  --palette-coral-green-3: #112f2c;
+  --palette-paper: var(--palette-coral-green-2);
+  --palette-ink: var(--palette-coral-green-3);
+  --palette-primary: var(--palette-coral-green-3);
+  --palette-primary-dark: var(--palette-coral-green-1);
+}
+```
+
+Rose & garnet
+
+```css
+:root[data-palette="rose"] {
+  --palette-rose-1: #f9c1ce;
+  --palette-rose-2: #7d133a;
+  --palette-rose-3: #a36752;
+  --palette-rose-4: #b6bfc1;
+  --palette-paper: var(--palette-rose-1);
+  --palette-ink: var(--palette-rose-2);
+  --palette-primary: var(--palette-rose-2);
+  --palette-primary-dark: var(--palette-rose-1);
+}
+```
+
+Earth & ink
+
+```css
+:root[data-palette="earth"] {
+  --palette-earth-1: #ae5224;
+  --palette-earth-2: #ebd3a2;
+  --palette-earth-3: #635a3a;
+  --palette-earth-4: #064f6e;
+  --palette-paper: var(--palette-earth-2);
+  --palette-ink: var(--palette-earth-3);
+  --palette-primary: var(--palette-earth-4);
+  --palette-primary-dark: var(--palette-earth-2);
+}
+```
+
+Olive & violet
+
+```css
+:root[data-palette="olive"] {
+  --palette-olive-1: #c1c494;
+  --palette-olive-2: #437742;
+  --palette-olive-3: #253122;
+  --palette-olive-4: #501345;
+  --palette-paper: var(--palette-olive-1);
+  --palette-ink: var(--palette-olive-3);
+  --palette-primary: var(--palette-olive-4);
+  --palette-primary-dark: var(--palette-olive-1);
+}
+```
+
+TypeScript:
+
+Shared by every palette
+
+```css
+:root[data-palette] {
+  --background: color-mix(in oklab, var(--palette-paper) 24%, white);
+  --muted: color-mix(in oklab, var(--palette-paper) 45%, white);
+  --accent: color-mix(in oklab, var(--palette-paper) 64%, white);
+  --foreground: color-mix(in oklab, var(--palette-ink) 78%, black);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 78%, var(--background));
+  --primary-foreground: white;
+  --primary: color-mix(in oklab, var(--palette-primary) 85%, black);
+  --border: color-mix(in oklab, var(--foreground) 12%, var(--background));
+  --lc-glass-fill: color-mix(in oklab, var(--background) 88%, transparent);
+}
+
+:root[data-palette][data-theme="dark"] {
+  --background: color-mix(in oklab, var(--palette-ink) 25%, oklch(19% 0.004 90deg));
+  --muted: color-mix(in oklab, var(--palette-ink) 35%, oklch(24% 0.006 90deg));
+  --accent: color-mix(in oklab, var(--palette-ink) 45%, oklch(29% 0.008 90deg));
+  --foreground: color-mix(in oklab, var(--palette-paper) 85%, white);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 78%, var(--background));
+  --primary: var(--palette-primary-dark);
+  --primary-foreground: var(--background);
+}
+```
+
+Ivory & blue
+
+```css
+:root[data-palette="ivory-blue"] {
+  --palette-ivory-blue-1: #ebd3a2;
+  --palette-ivory-blue-2: #e2b540;
+  --palette-ivory-blue-3: #1c4286;
+  --palette-paper: var(--palette-ivory-blue-1);
+  --palette-ink: var(--palette-ivory-blue-3);
+  --palette-primary: var(--palette-ivory-blue-3);
+  --palette-primary-dark: var(--palette-ivory-blue-1);
+}
+```
+
+Coral & green
+
+```css
+:root[data-palette="coral-green"] {
+  --palette-coral-green-1: #f48067;
+  --palette-coral-green-2: #fbe6a0;
+  --palette-coral-green-3: #112f2c;
+  --palette-paper: var(--palette-coral-green-2);
+  --palette-ink: var(--palette-coral-green-3);
+  --palette-primary: var(--palette-coral-green-3);
+  --palette-primary-dark: var(--palette-coral-green-1);
+}
+```
+
+Rose & garnet
+
+```css
+:root[data-palette="rose"] {
+  --palette-rose-1: #f9c1ce;
+  --palette-rose-2: #7d133a;
+  --palette-rose-3: #a36752;
+  --palette-rose-4: #b6bfc1;
+  --palette-paper: var(--palette-rose-1);
+  --palette-ink: var(--palette-rose-2);
+  --palette-primary: var(--palette-rose-2);
+  --palette-primary-dark: var(--palette-rose-1);
+}
+```
+
+Earth & ink
+
+```css
+:root[data-palette="earth"] {
+  --palette-earth-1: #ae5224;
+  --palette-earth-2: #ebd3a2;
+  --palette-earth-3: #635a3a;
+  --palette-earth-4: #064f6e;
+  --palette-paper: var(--palette-earth-2);
+  --palette-ink: var(--palette-earth-3);
+  --palette-primary: var(--palette-earth-4);
+  --palette-primary-dark: var(--palette-earth-2);
+}
+```
+
+Olive & violet
+
+```css
+:root[data-palette="olive"] {
+  --palette-olive-1: #c1c494;
+  --palette-olive-2: #437742;
+  --palette-olive-3: #253122;
+  --palette-olive-4: #501345;
+  --palette-paper: var(--palette-olive-1);
+  --palette-ink: var(--palette-olive-3);
+  --palette-primary: var(--palette-olive-4);
+  --palette-primary-dark: var(--palette-olive-1);
+}
+```
+
 ## Choose colors by purpose
 
 You only need to override the roles you want to change. Status colors control both text and soft feedback backgrounds.

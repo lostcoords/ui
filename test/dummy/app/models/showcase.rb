@@ -4,13 +4,22 @@ module Showcase
   # :bare shows it on the page at full width, for surfaces (cards, code blocks, tables) and page layouts.
   STAGES = %i[panel bare].freeze
 
-  Example = Data.define(:specimen, :title, :stage) do
-    def initialize(specimen:, title:, stage:)
+  # controllers: the app's own Stimulus controllers the example relies on (app/javascript/controllers),
+  # shown after its markup so a reader can reproduce it.
+  Example = Data.define(:specimen, :title, :stage, :controllers) do
+    def initialize(specimen:, title:, stage:, controllers: [])
       raise ArgumentError, "unknown stage #{stage.inspect}" unless STAGES.include?(stage)
 
       super
     end
 
+    # The controllers' source as code blocks for either host, the app's JavaScript being the same in both.
+    def scripts
+      controllers.map do |name|
+        file = "#{name.to_s.underscore}_controller.js"
+        { source: File.read(File.expand_path("../javascript/controllers/#{file}", __dir__)).strip, language: :javascript, label: file }
+      end
+    end
 
     def source = File.read(File.expand_path("../views/showcase/specimens/_#{specimen}.html.erb", __dir__)).strip
 
@@ -90,8 +99,8 @@ module Showcase
         Example.new(:copy_button_localized, "Translated labels", :panel),
         Example.new(:copy_button_share, "Share, or copy where the browser has no share sheet", :panel),
         Example.new(:copy_button_layout, "A full-width button, another icon, and only the icon on a phone", :panel),
-        Example.new(:copy_button_files, "Share a picture made on the page", :panel),
-        Example.new(:copy_button_download, "Download it where it can't be shared", :panel)
+        Example.new(:copy_button_files, "Share a picture made on the page", :panel, %w[share_picture]),
+        Example.new(:copy_button_download, "Download it where it can't be shared", :panel, %w[share_picture])
       ]),
       Section.new(:badge, "Badge", "Labels, counts and status.", [
         Example.new(:badge, "Tones", :panel),
@@ -293,7 +302,7 @@ module Showcase
         Example.new(:hint_popover, "Hint on hover and tap", :panel),
         Example.new(:row_popover, "Opened from a row", :panel),
         Example.new(:popover_triggers, "Several triggers in a row of yours", :panel),
-        Example.new(:popover_shared, "One panel for a list of cards", :panel)
+        Example.new(:popover_shared, "One panel for a list of cards", :panel, %w[photo_credit])
       ], %i[lc_popover lc_popover_trigger_attributes]),
       Section.new(:tooltip, "Tooltip", "A short hint on hover and keyboard focus.", [
         Example.new(:tooltip, "Tooltips", :panel)
@@ -398,6 +407,9 @@ module Showcase
         Example.new(:avatar_upload_badge, "A camera badge and a menu", :panel),
         Example.new(:avatar_upload_color, "Colour and initials until there is a photo", :panel),
         Example.new(:avatar_upload_rotate, "Rotate and straighten, with your own trigger", :panel)
+      ]),
+      Section.new(:swatches, "Swatches", "Round colour choices, native radios named by their colours.", [
+        Example.new(:swatches, "Choose a colour", :panel)
       ]),
       Section.new(:rating, "Rating", "Stars to choose a rating with, or to show one.", [
         Example.new(:rating, "Choose a rating", :panel),

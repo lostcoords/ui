@@ -130,7 +130,8 @@ module DocsMarkdown
       tsx = example.tsx(id: "my-#{section.id}")
       [ "#{example.title}:", "",
         *labelled(host, :rails, [ "```erb", example.source.gsub("EXAMPLE_ID", "my-#{section.id}"), "```", "" ]),
-        *(tsx.available? ? labelled(host, :typescript, [ "```tsx", tsx.source, "```", "" ]) : []) ]
+        *(tsx.available? ? labelled(host, :typescript, [ "```tsx", tsx.source, "```", "" ]) : []),
+        *example.scripts.flat_map { [ "#{it[:label]}:", "", "```js", it[:source], "```", "" ] } ]
     end ]
   end
 

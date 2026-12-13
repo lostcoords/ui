@@ -315,6 +315,27 @@ test.describe("avatar upload", () => {
     await expect(badge).toBeFocused()
   })
 
+  test("the swatches are a radio group the arrow keys walk, and the chosen colour fills the avatar", async ({
+    page,
+  }) => {
+    const avatar = upload(page, 3).locator("[data-slot=avatar]")
+    await avatar.click()
+    const group = page.getByRole("radiogroup", { name: "Avatar colour" })
+    await expect(group.getByRole("radio")).toHaveCount(6)
+    await expect(group.getByRole("radio", { name: "Navy" })).toBeChecked()
+
+    await group.getByRole("radio", { name: "Navy" }).focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(group.getByRole("radio", { name: "Olive" })).toBeChecked()
+    await expect(group.getByRole("radio", { name: "Olive" })).toBeFocused()
+    await expect(avatar).toHaveCSS("background-color", "rgb(110, 122, 79)")
+    // The chosen swatch is ringed; the focused one by the keyboard shows the primary ring.
+    await expect(group.locator(".lc-swatch:has(:checked)")).toHaveCSS("outline-style", "solid")
+    await page.keyboard.press("ArrowLeft")
+    await expect(group.getByRole("radio", { name: "Navy" })).toBeChecked()
+    await expect(avatar).toHaveCSS("background-color", "rgb(31, 58, 95)")
+  })
+
   test("without a photo the swatches colour the avatar and the initials follow the name", async ({
     page,
   }) => {
