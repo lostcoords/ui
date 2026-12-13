@@ -105,11 +105,14 @@
        and the panel anchored to it would move with it each time the pointer crossed the gap. */
     @variant motion-safe {
       @variant lc-enabled {
-        &:hover { translate: 0 calc(var(--spacing) * -0.25); }
-        &:hover::after { translate: 0 calc(var(--spacing) * 0.25); }
+        @media (hover: hover) {
+          &:hover { translate: 0 calc(var(--spacing) * -0.25); }
+          &:hover::after { translate: 0 calc(var(--spacing) * 0.25); }
+          &:hover, &:hover::after { transition-duration: 0s; }
+        }
         &:active { translate: 0 calc(var(--spacing) * 0.25); }
         &:active::after { translate: 0 calc(var(--spacing) * -0.25); }
-        &:is(:hover, :active), &:is(:hover, :active)::after { transition-duration: 0s; }
+        &:active, &:active::after { transition-duration: 0s; }
         &[aria-expanded="true"], &[aria-expanded="true"]::after { translate: none; }
       }
     }

@@ -92,7 +92,7 @@
       transition-timing-function: var(--lc-ease-standard);
     }
 
-    &:hover::after { background: var(--muted-foreground); }
+    @media (hover: hover) { &:hover::after { background: var(--muted-foreground); } }
 
     &[aria-current="true"]::after {
       background: var(--foreground);

@@ -21,7 +21,7 @@
     transition-timing-function: var(--lc-ease-standard);
 
     &:has(.lc-tag-input-field:focus-visible) { @apply lc-focus-ring; }
-    &:has([data-slot="tag-input-field"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: var(--input); }
+    @media (hover: hover) { &:has([data-slot="tag-input-field"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: var(--input); } }
 
     &:has([data-slot="tag-input-field"][aria-invalid="true"]) {
       border-color: var(--destructive);
@@ -108,7 +108,7 @@
 
     @apply lc-target;
 
-    &:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+    @media (hover: hover) { &:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 8%, transparent); } }
     &:focus-visible { @apply lc-focus-ring; }
 
     & > svg {

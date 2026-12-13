@@ -79,11 +79,20 @@
 
     & [data-slot="file-drop-remove"] { flex-shrink: 0; }
 
-    &:is(:hover, [data-dragging]):not(:has(:disabled)) {
+    &[data-dragging]:not(:has(:disabled)) {
       border-color: var(--primary);
       background: var(--accent);
       box-shadow: var(--lc-shadow-sm);
       transition-duration: 0s;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:has(:disabled)) {
+        border-color: var(--primary);
+        background: var(--accent);
+        box-shadow: var(--lc-shadow-sm);
+        transition-duration: 0s;
+      }
     }
 
     &:has(:focus-visible) { @apply lc-focus-ring; }

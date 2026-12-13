@@ -100,7 +100,7 @@
 
       @apply lc-target;
 
-      &:hover { background: var(--accent); color: var(--foreground); }
+      @media (hover: hover) { &:hover { background: var(--accent); color: var(--foreground); } }
       &:focus-visible { @apply lc-focus-ring; }
 
       & > svg { inline-size: --spacing(4); block-size: --spacing(4); }
@@ -155,7 +155,8 @@
 
     &[hidden] { display: none; }
 
-    &:hover, &[data-highlighted] { background: var(--lc-row-hover-bg, var(--accent)); }
+    &[data-highlighted] { background: var(--lc-row-hover-bg, var(--accent)); }
+    @media (hover: hover) { &:hover { background: var(--lc-row-hover-bg, var(--accent)); } }
 
     &[aria-disabled="true"] {
       color: var(--muted-foreground);

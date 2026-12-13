@@ -62,7 +62,7 @@
       }
 
       @variant lc-enabled {
-        &:hover { color: var(--foreground); }
+        @media (hover: hover) { &:hover { color: var(--foreground); } }
       }
 
       @variant lc-selected {

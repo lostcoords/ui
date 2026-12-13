@@ -26,7 +26,7 @@
       @apply text-small;
 
       &[data-indent] { padding-inline-start: calc(--theme(--spacing-content inline) * 2); }
-      &:hover { color: var(--foreground); }
+      @media (hover: hover) { &:hover { color: var(--foreground); } }
 
       &[aria-current="location"] {
         color: var(--foreground);

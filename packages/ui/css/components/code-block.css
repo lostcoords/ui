@@ -55,7 +55,7 @@
     cursor: pointer;
 
     &:focus-visible { @apply lc-focus-ring-inset; }
-    &:hover { color: var(--foreground); }
+    @media (hover: hover) { &:hover { color: var(--foreground); } }
     &[aria-selected="true"] {
       color: var(--foreground);
       box-shadow: inset 0 calc(var(--spacing) * -0.5) 0 var(--foreground);
@@ -70,7 +70,8 @@
     transition: opacity var(--lc-duration-feedback) var(--lc-ease-standard);
   }
 
-  .lc-code-block [data-slot="tabs-trigger"][aria-selected="false"]:not(:hover) .lc-icon-badge { opacity: 0.6; }
+  .lc-code-block [data-slot="tabs-trigger"][aria-selected="false"] .lc-icon-badge { opacity: 0.6; }
+  @media (hover: hover) { .lc-code-block [data-slot="tabs-trigger"][aria-selected="false"]:hover .lc-icon-badge { opacity: 1; } }
 
   /* A source: its chip floats over it. */
   .lc-code-block [data-slot="code-block-source"] { position: relative; min-inline-size: 0; }

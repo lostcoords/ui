@@ -31,7 +31,8 @@
 
     transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard), color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-    &:is(:hover, :active) { color: var(--foreground); transition-duration: 0s; }
+    &:active { color: var(--foreground); transition-duration: 0s; }
+    @media (hover: hover) { &:hover { color: var(--foreground); transition-duration: 0s; } }
 
     & > svg {
       flex-shrink: 0;
@@ -382,8 +383,10 @@
       opacity: 0;
     }
 
-    &:is(:hover, :focus-visible) > [data-slot="search-result-enter"] { opacity: 1; }
+    &:focus-visible > [data-slot="search-result-enter"] { opacity: 1; }
+    @media (hover: hover) { &:hover > [data-slot="search-result-enter"] { opacity: 1; } }
 
-    &:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+    &:focus-visible { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+    @media (hover: hover) { &:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); } }
   }
 }

@@ -96,7 +96,7 @@
     & tbody tr:has(a[href], button) {
       transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-      &:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); transition-duration: 0s; }
+      @media (hover: hover) { &:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); transition-duration: 0s; } }
     }
 
     & caption {
@@ -122,7 +122,7 @@
 
       @apply lc-target;
 
-      &:hover { color: var(--foreground); transition-duration: 0s; }
+      @media (hover: hover) { &:hover { color: var(--foreground); transition-duration: 0s; } }
       &:focus-visible { @apply lc-focus-ring-inset; }
 
       & > .lc-icon {

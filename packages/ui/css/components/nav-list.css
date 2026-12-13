@@ -75,7 +75,7 @@
     font-weight: 600;
 
     &:lang(ja) { word-break: keep-all; }
-    &:hover { background: transparent; }
+    @media (hover: hover) { &:hover { background: transparent; } }
     &:focus-visible { @apply lc-focus-ring; }
     & > span { max-inline-size: 100%; }
 
@@ -175,9 +175,11 @@
         block-size: var(--spacing-icon-lg);
       }
 
-      &:hover {
-        background: var(--accent);
-        color: var(--foreground);
+      @media (hover: hover) {
+        &:hover {
+          background: var(--accent);
+          color: var(--foreground);
+        }
       }
 
       &[aria-current="page"] {

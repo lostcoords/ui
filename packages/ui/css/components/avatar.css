@@ -162,7 +162,7 @@
     cursor: pointer;
     transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-    &:hover { background: var(--muted); transition-duration: 0s; }
+    @media (hover: hover) { &:hover { background: var(--muted); transition-duration: 0s; } }
   }
 
   @media (forced-colors: active) {

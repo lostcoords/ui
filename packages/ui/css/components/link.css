@@ -10,13 +10,13 @@
     transition-property: color, text-decoration-color;
     transition-duration: var(--lc-duration-hover-out);
 
-    &:hover { text-decoration-color: currentcolor; transition-duration: 0s; }
+    @media (hover: hover) { &:hover { text-decoration-color: currentcolor; transition-duration: 0s; } }
   }
 
   .lc-link--muted {
     color: var(--muted-foreground);
 
-    &:hover { color: var(--foreground); transition-duration: 0s; }
+    @media (hover: hover) { &:hover { color: var(--foreground); transition-duration: 0s; } }
   }
 
   .lc-link--primary { color: var(--primary); }

@@ -94,7 +94,7 @@ js:
     # move, which brings helpers/focus and roving_focus into its imports; the page loads both
     # for its dialogs and menus anyway (28210 B, 10008 B gzip).
     lc-toc: { bytes: 39900, gzip: 14800 }
-    lc-toast: { bytes: 14500, gzip: 5900 }
+    lc-toast: { bytes: 15100, gzip: 5900 }
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.

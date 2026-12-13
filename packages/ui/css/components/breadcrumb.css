@@ -27,9 +27,11 @@
       text-decoration: none;
       text-underline-offset: var(--spacing);
 
-      &:hover {
-        color: var(--foreground);
-        text-decoration: underline;
+      @media (hover: hover) {
+        &:hover {
+          color: var(--foreground);
+          text-decoration: underline;
+        }
       }
 
       /* A full target on a touch screen, whichever line of a wrapped trail the link is on. */

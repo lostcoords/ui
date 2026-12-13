@@ -10,8 +10,8 @@ export default class extends LcController {
   static on = {
     click: { "": "press", "toast-close": "dismiss" },
     submit: { "toast-undo": "dismiss" },
-    mouseenter: { "": "stop" },
-    mouseleave: { "": "start" },
+    pointerenter: { "": "pointerEnters" },
+    pointerleave: { "": "pointerLeaves" },
     focusin: { "": "stop" },
     focusout: { "": "start" },
   }
@@ -49,10 +49,20 @@ export default class extends LcController {
 
   start() {
     if (this.timer || this.timeout === 0 || this.element.hasAttribute("data-leaving")) return
-    if (this.element.matches(":hover, :focus-within, [data-lc-toast-open] > *")) return
+    // A tap leaves :hover on the toast until another is tapped, so only a pointer that hovers counts.
+    if (this.element.matches(":focus-within, [data-lc-toast-open] > *")) return
+    if (matchMedia("(hover: hover)").matches && this.element.matches(":hover")) return
 
     this.startedAt = performance.now()
     this.timer = setTimeout(() => this.dismiss(), this.remaining)
+  }
+
+  pointerEnters(event) {
+    if (event.pointerType === "mouse") this.stop()
+  }
+
+  pointerLeaves(event) {
+    if (event.pointerType === "mouse") this.start()
   }
 
   stop() {

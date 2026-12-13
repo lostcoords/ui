@@ -398,6 +398,44 @@ def animated_layout_violations(files)
   end
 end
 
+# A phone keeps :hover on the element a tap lands on until another one is tapped, so a hover-only
+# look (a lift, a fill, a colour, a shadow) would stay on after the tap. Every :hover in the kit's CSS
+# sits inside Tailwind's `@variant hover` or an `@media (hover: hover)`, so only a pointer that
+# hovers sees it; press feedback is :active. A :hover that must apply everywhere says why in an
+# `exception:` comment on its line or just above.
+HOVER_GUARD = /@variant\s+hover\b|@media[^{]*\(\s*hover\s*:\s*hover\s*\)/
+def hover_violations_in(path, source)
+  lines = source.lines(chomp: true)
+  css = css_without_comments(source).gsub(/"[^"\n]*"/, %q(""))
+  headers = []
+  start = 0
+  found = []
+  css.each_char.with_index do |char, offset|
+    next unless "{};".include?(char)
+
+    if char == "{"
+      header = css[start...offset]
+      headers << header
+      unless headers.any? { |outer| outer.match?(HOVER_GUARD) }
+        header.to_enum(:scan, /:hover\b/).each do
+          number = css_line(css, start + Regexp.last_match.begin(0))
+          next if exception_noted?(lines, number - 1)
+
+          found << Violation.new(path, number, "`:hover` outside `@variant hover` or `@media (hover: hover)` stays on after a tap on a phone; wrap it, or say why in an `exception:` comment")
+        end
+      end
+    elsif char == "}"
+      headers.pop
+    end
+    start = offset + 1
+  end
+  found.uniq
+end
+
+def hover_violations(files)
+  files.grep(%r{\Apackages/ui/css/.*\.css\z}).flat_map { |path| hover_violations_in(path, File.read(path)) }
+end
+
 # A scroll listener runs on every frame of a scroll, and one that reads the layout forces it each time
 # (lc_toc measured every section per scroll frame until 0.21, the app header followed the scroll until
 # 0.18.6). Follow the scroll with an IntersectionObserver or a scroll-driven animation in CSS; a
@@ -435,16 +473,18 @@ def turbo_reference_violations(files)
   end
 end
 
-files = tracked_files
-violations = turbo_reference_violations(files) + breakpoint_violations(files) + animated_layout_violations(files) + scroll_listener_violations(files) +
-  stylesheet_import_violations(files) + authored_state_class_violations(files) +
-  js_state_class_violations(files) + css_literal_violations(files) +
-  showcase_coverage_violations + theming_table_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +
-  unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
+if $PROGRAM_NAME == __FILE__
+  files = tracked_files
+  violations = turbo_reference_violations(files) + breakpoint_violations(files) + hover_violations(files) + animated_layout_violations(files) + scroll_listener_violations(files) +
+    stylesheet_import_violations(files) + authored_state_class_violations(files) +
+    js_state_class_violations(files) + css_literal_violations(files) +
+    showcase_coverage_violations + theming_table_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +
+    unlayered_rule_violations(files) + browser_wait_violations(files) + browser_floor_violations(files)
 
-if violations.any?
-  violations.each { |violation| warn "#{violation.path}:#{violation.line}: #{violation.message}" }
-  exit 1
+  if violations.any?
+    violations.each { |violation| warn "#{violation.path}:#{violation.line}: #{violation.message}" }
+    exit 1
+  end
+
+  puts "House rules passed"
 end
-
-puts "House rules passed"

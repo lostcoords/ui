@@ -122,7 +122,8 @@
     --lc-button-hover-bg: var(--lc-button-bg);
 
     &:not([aria-invalid="true"]) {
-      &[aria-expanded="true"], &:enabled:hover { border-color: var(--input); }
+      &[aria-expanded="true"] { border-color: var(--input); }
+      @media (hover: hover) { &:enabled:hover { border-color: var(--input); } }
     }
 
     &[aria-invalid="true"] {

@@ -88,7 +88,7 @@
       &:is(:focus-visible, [aria-expanded="true"]) svg { scale: 1.25; }
 
       @variant lc-enabled {
-        &:hover svg { scale: 1.25; }
+        @media (hover: hover) { &:hover svg { scale: 1.25; } }
       }
     }
   }

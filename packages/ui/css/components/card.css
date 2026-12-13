@@ -59,20 +59,32 @@
   .lc-card--interactive {
     cursor: pointer;
 
-    &:is([data-hovered], :hover) {
+    &[data-hovered] {
       --lc-surface: var(--lc-card-hover-surface, var(--accent));
       --lc-card-shadow: var(--lc-shadow);
       transition-duration: 0s;
     }
 
-    @variant motion-safe {
-      &:is([data-hovered], :hover) { translate: 0 calc(var(--spacing) * -0.5); }
+    @media (hover: hover) {
+      &:hover {
+        --lc-surface: var(--lc-card-hover-surface, var(--accent));
+        --lc-card-shadow: var(--lc-shadow);
+        transition-duration: 0s;
+      }
+    }
 
-      &:hover::before {
-        content: "";
-        position: absolute;
-        inset: 100% 0 auto;
-        block-size: calc(var(--spacing) * 1);
+    @variant motion-safe {
+      &[data-hovered] { translate: 0 calc(var(--spacing) * -0.5); }
+
+      @media (hover: hover) {
+        &:hover { translate: 0 calc(var(--spacing) * -0.5); }
+
+        &:hover::before {
+          content: "";
+          position: absolute;
+          inset: 100% 0 auto;
+          block-size: calc(var(--spacing) * 1);
+        }
       }
     }
   }

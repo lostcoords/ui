@@ -240,6 +240,11 @@ shirabe. The npm package for this version isn't published yet.
 
 ### Changes
 
+- Hover looks show only on a device that hovers (D2). A phone keeps :hover on the element a tap lands on until another is
+  tapped, so a tapped button stayed lifted and filled darker. Every :hover in the kit's CSS is now inside
+  `@media (hover: hover)` or `@variant hover` (buttons, cards, rows, links, fields, tables, file drop and the rest), and
+  press feedback (:active) still shows on a tap and then releases. A toast pauses for a mouse pointer only, no longer for
+  a tap. The house rules fail a bare `:hover` in `packages/ui/css`; in your own stylesheets, wrap one the same way.
 - Each fact is tested once (B34): the helpers' tests are cases and `spec/errors.yml` rows both renderers run, the
   behaviour of the widgets is `interactions:` in the case files, run under Turbo and htmx, and `COVERAGE=1 bin/test`
   and `bin/mutation` measure what the tests hold. App-facing: `LcAlert` with no message, title or children throws, as

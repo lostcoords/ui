@@ -350,7 +350,8 @@
     field-sizing: content; /* browser-compat: enhancement */
     transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
 
-    &:is(:hover, :focus-visible, :active) { background: var(--lc-tile-bg, var(--muted)); transition-duration: 0s; }
+    &:is(:focus-visible, :active) { background: var(--lc-tile-bg, var(--muted)); transition-duration: 0s; }
+    @media (hover: hover) { &:hover { background: var(--lc-tile-bg, var(--muted)); transition-duration: 0s; } }
 
     &::-webkit-calendar-picker-indicator {
       position: absolute;

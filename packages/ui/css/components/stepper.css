@@ -49,9 +49,11 @@
       &:focus-visible { @apply lc-focus-ring; }
     }
 
-    & a[data-slot="stepper-link"]:hover > [data-slot="stepper-title"] {
-      text-decoration: underline;
-      text-underline-offset: var(--spacing);
+    @media (hover: hover) {
+      & a[data-slot="stepper-link"]:hover > [data-slot="stepper-title"] {
+        text-decoration: underline;
+        text-underline-offset: var(--spacing);
+      }
     }
 
     & [data-slot="stepper-marker"] {

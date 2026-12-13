@@ -130,7 +130,8 @@
     /* An option left goes dark as the next one lights. */
     transition: none;
 
-    &:is(:hover, :active, :focus-visible) { color: var(--foreground); }
+    &:is(:active, :focus-visible) { color: var(--foreground); }
+    @media (hover: hover) { &:hover { color: var(--foreground); } }
     &:focus-visible { background: var(--accent); @apply lc-focus-ring-inset; }
 
     &[aria-selected="true"] {

@@ -45,7 +45,7 @@
      and an element, as the list did, so the filled variants below still lose to them. */
   input.lc-input:where(:not(.lc-input--plain)) {
     /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+    @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
 
     @variant lc-disabled {
       background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
@@ -63,7 +63,7 @@
 
   textarea.lc-textarea {
     /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+    @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
 
     @variant lc-disabled {
       background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
@@ -81,7 +81,7 @@
 
   :is(.lc-select, .lc-select-group) select {
     /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-    &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); }
+    @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
 
     @variant lc-disabled {
       background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
@@ -133,7 +133,7 @@
     }
 
     &:has([data-slot="input"]:focus-visible) { @apply lc-focus-ring; }
-    &:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"], [readonly])) { border-color: var(--input); }
+    @media (hover: hover) { &:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"], [readonly])) { border-color: var(--input); } }
 
     &:has([aria-invalid="true"]) {
       border-color: var(--destructive);
@@ -163,9 +163,12 @@
 
   .lc-input--filled {
     @variant lc-enabled {
-      &:hover:not([aria-invalid="true"]) {
-        border-color: transparent;
-        background: var(--accent);
+      @media (hover: hover) {
+        &:hover:not([aria-invalid="true"]) {
+          border-color: transparent;
+
+          background: var(--accent);
+        }
       }
     }
   }
@@ -174,15 +177,18 @@
     padding-inline-end: --spacing(4);
 
     @variant lc-enabled {
-      &:hover:not([aria-invalid="true"]) {
-        border-color: transparent;
-        background: var(--accent);
+      @media (hover: hover) {
+        &:hover:not([aria-invalid="true"]) {
+          border-color: transparent;
+
+          background: var(--accent);
+        }
       }
     }
   }
 
   .lc-input-group:has([data-slot="input-leading"]) { padding-inline-start: --spacing(3.5); }
-  .lc-input-group--filled:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: transparent; background: var(--accent); }
+  @media (hover: hover) { .lc-input-group--filled:has([data-slot="input"]:enabled):hover:not(:has([aria-invalid="true"])) { border-color: transparent; background: var(--accent); } }
 
   /* Text and nothing else, for a control in a row that draws the focus ring itself. */
   .lc-input--plain {
@@ -244,7 +250,7 @@
       transition: opacity var(--lc-duration-hover-out) var(--lc-ease-standard);
     }
 
-    &::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+    @media (hover: hover) { &::-webkit-calendar-picker-indicator:hover { opacity: 1; } }
 
     /* WebKit focuses a part of the field (the month, the day) and never matches :focus-visible on
        the field itself; a text field shows its ring on any focus, so this one does too. */
