@@ -42,3 +42,14 @@ cases:
     label: Sample
     id: Sample
     size: sm
+- name: with-combobox
+  props:
+    label: City
+    id: city
+  content:
+  - helper: lc_combobox
+    props:
+      id: city
+      name: city
+      label: Ignored
+      choices: [[Madrid, madrid], [Osaka, osaka]]

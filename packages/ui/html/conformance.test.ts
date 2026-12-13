@@ -8,9 +8,12 @@ import { specs } from "./generated/specs.ts"
 import { type Html, raw } from "./jsx.ts"
 import { normalize } from "./normalize.ts"
 
+const helpers = (await import("./index.ts")) as unknown as Builder
+
 const cases = join(import.meta.dir, "../../../spec/cases")
 type Node =
   | string
+  | { helper: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content }
   | { part: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content }
 type Content = string | Node[]
 type Case = {
@@ -45,15 +48,16 @@ function given(
   return { props: out, content }
 }
 
-/** A node of the content: HTML as it is, or a part called on the builder the helper yields. */
+/** A node of the content: HTML as it is, another helper, or a part called on the builder the helper yields. */
 function nodes(content: Content, builder: Builder | undefined): unknown {
   if (typeof content === "string") return raw(content)
   return content.map((node) => {
     if (typeof node === "string") return raw(node)
-    const part = builder?.[node.part]
-    if (!part) throw new Error(`The builder has no ${node.part}`)
+    const part = "helper" in node ? helpers[camel(node.helper)] : builder?.[node.part]
+    const name = "helper" in node ? node.helper : node.part
+    if (!part) throw new Error(`There is no ${name}`)
     const call = given(
-      builder.signatures?.[node.part] ?? [],
+      ("helper" in node ? signatures[node.helper] : builder?.signatures?.[node.part]) ?? [],
       node.args,
       node.props,
       node.content !== undefined,

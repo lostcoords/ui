@@ -22,6 +22,12 @@ module Lostcoords::Ui
   #   content:
   #     - { part: actions, props: { class: x }, content: "Undo" }
   #
+  # A node may also call another helper, as a block does: a combobox inside a field is what the field's
+  # content does, so the helper sees the field.
+  #
+  #   content:
+  #     - { helper: lc_combobox, props: { id: x, choices: [a] } }
+  #
   # Strings in props are strings, except where an option's values name them (Component checks and
   # turns those into symbols), so a renderer in another language needs no symbol. Random ids are
   # masked by Cases.normalize; give id: where a case should show it.
@@ -182,8 +188,8 @@ module Lostcoords::Ui
 
           args = Array(node["args"])
           props = symbolize(node["props"] || {})
-          part = node.fetch("part").to_sym
-          node["content"] ? builder.public_send(part, *args, **props) { |*inner| nodes(view, node["content"], inner.first) } : builder.public_send(part, *args, **props)
+          receiver, part = node.key?("helper") ? [ view, node["helper"].to_sym ] : [ builder, node.fetch("part").to_sym ]
+          node["content"] ? receiver.public_send(part, *args, **props) { |*inner| nodes(view, node["content"], inner.first) } : receiver.public_send(part, *args, **props)
         end)
       end
 

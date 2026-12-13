@@ -45,3 +45,32 @@ cases:
 - name: option
   helper: lc_combobox_option
   args: [Spain, es]
+- name: results
+  helper: lc_combobox_results
+  props:
+    id: person
+  content: <div class="lc-combobox-option" role="option" data-slot="combobox-option" data-value="ada">Ada</div>
+- name: results-empty
+  helper: lc_combobox_results
+  props:
+    id: person
+    class: extra
+    data: { probe: "1" }
+- name: size-lg
+  props:
+    id: tall
+    label: Tall
+    choices: [a]
+    size: lg
+- name: size-md
+  props:
+    id: mid
+    label: Mid
+    choices: [a]
+    size: md
+- name: input-attributes
+  props:
+    id: tagged
+    label: Tagged
+    choices: [a]
+    input_attributes: { data: { probe: "1" } }

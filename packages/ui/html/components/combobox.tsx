@@ -3,11 +3,12 @@
 /** @jsxRuntime classic */
 import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
 import { elementAttributes } from "../generated/html.ts"
-import type { ComboboxOptionProps, ComboboxProps } from "../generated/types.ts"
+import type { ComboboxOptionProps, ComboboxProps, ComboboxResultsProps } from "../generated/types.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
+import { currentField } from "./field.tsx"
 import { glassClasses } from "./glass.tsx"
 import { lcIcon } from "./icon.tsx"
 import { lcSpinner } from "./spinner.tsx"
@@ -287,13 +288,15 @@ export function lcCombobox(props: ComboboxProps): Html {
   let { name } = options
   lcLabel(id, "id")
   const [box, attrs] = controlAttributes(given, "input", inputAttributes ?? {})
+  const inField = currentField()
+  const withField = inField && String(id) === inField.id ? inField : null
   if (choices && src) throw new TypeError("lc_combobox takes choices: or src:, not both")
   if (choices == null && !present(src)) throw new TypeError("lc_combobox needs choices: or src:")
-  lcLabel(label, "label")
+  if (!withField) lcLabel(label, "label")
   if (multiple && name && !String(name).endsWith("[]")) name = `${name}[]`
   const list = choices ? choicesOf(choices) : null
   const chosen = chosenOf(value, list, multiple)
-  const named = { label }
+  const named = withField ? { labelledby: withField.label_id } : { label }
   const root = {
     slot: "combobox",
     controller: "lc-combobox",
@@ -310,7 +313,19 @@ export function lcCombobox(props: ComboboxProps): Html {
   return (
     <div {...attributes({ class: "lc-combobox" }, box, { data: root })}>
       {list ? fallback(id, name, list, chosen, multiple, named, attrs) : null}
-      {field(id, name, src, chosen, placeholder, multiple, icon, size, attrs, label, list != null)}
+      {field(
+          id,
+          name,
+          src,
+          chosen,
+          placeholder,
+          multiple,
+          icon,
+          size,
+          attrs,
+          withField ? null : label,
+          list != null,
+        )}
       {multiple ? null : (
         <input
           {...flat({
@@ -332,4 +347,20 @@ export function lcCombobox(props: ComboboxProps): Html {
       <p class="lc-sr-only" role="status" aria-atomic="true" data-slot="combobox-status" />
     </div>
   )
+}
+
+/**
+ * The answer to a combobox's request: its options in an element with the id of the results the field loads.
+ * It is id:'s, or the frame the request names in Turbo-Frame, which a server passes as `turboFrame` (the
+ * Rails helper reads the header).
+ */
+export function lcComboboxResults(
+  props: ComboboxResultsProps,
+  content?: Child,
+  request: { turboFrame?: string | null } = {},
+): Html {
+  const [{ id }, attrs] = parse("combobox_results", "lc_combobox_results", props)
+  const frame = id ? `${id}-results` : request.turboFrame
+  if (!frame) throw new TypeError("lc_combobox_results needs id: outside a combobox request")
+  return h("turbo-frame", attributes({ data: { slot: "combobox-results" } }, attrs, { id: frame }), content)
 }

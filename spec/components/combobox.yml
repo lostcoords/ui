@@ -1,5 +1,6 @@
 # combobox: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: combobox
+cases: required
 classes:
 - lc-combobox
 - lc-combobox-chip
