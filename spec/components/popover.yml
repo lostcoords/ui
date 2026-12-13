@@ -6,8 +6,9 @@ slots:
 - popover
 attributes:
 - data-lc-popover
+- data-lc-popover-close
 - data-lc-popover-hover
-- data-lc-popover-target
+- data-lc-popover-row
 elements:
 - tags:
   - div

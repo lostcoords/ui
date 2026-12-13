@@ -16,7 +16,7 @@ module Lostcoords::Ui
       assert_equal %w[lc-panel-host lc-split-button lc-split-button--block lc-split-button--outline mt-2], root["class"].split
       assert_equal %w[a /expenses/new split-button-action modal], [ action.name, action["href"], action["data-slot"], action["data-turbo-frame"] ]
       assert_equal %w[lc-button lc-button--outline lc-button--sm px-1], toggle["class"].split
-      assert_equal [ "More ways to add", "menu", "false", "add", "lc-menu#toggle" ], [ toggle["aria-label"], toggle["aria-haspopup"], toggle["aria-expanded"], toggle["aria-controls"], toggle["data-action"] ]
+      assert_equal [ "More ways to add", "menu", "false", "add" ], [ toggle["aria-label"], toggle["aria-haspopup"], toggle["aria-expanded"], toggle["aria-controls"] ]
       assert_includes menu["class"].split, "w-64"
       assert_equal "Import a CSV", menu.at_css("[role=menuitem]").text
       assert_equal "button", fragment(view.lc_split_button("Save", id: "save") { "" }).at_css("[data-slot=split-button-action]").name

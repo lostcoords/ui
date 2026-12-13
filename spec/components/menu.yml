@@ -6,8 +6,8 @@ slots:
 - menu
 attributes:
 - data-lc-menu
+- data-lc-menu-close
 - data-lc-menu-ignore
-- data-lc-menu-target
 elements:
 - tags:
   - div

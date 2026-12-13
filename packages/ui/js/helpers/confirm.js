@@ -5,7 +5,7 @@ const SHEET = "lc-sheet"
 const SHORT_LABEL = 24
 const DESTRUCTIVE =
   "[data-turbo-confirm-tone=destructive], .lc-button--destructive, .lc-icon-button--destructive, .lc-menu-item--destructive"
-const MENU = "[data-lc-menu-target~=popover]"
+const MENU = '[role="menu"][popover]'
 
 // Turbo.config.forms.confirm = confirm. The submitter, then the form, can set
 // data-turbo-confirm-description, data-turbo-confirm-accept, data-turbo-confirm-tone and

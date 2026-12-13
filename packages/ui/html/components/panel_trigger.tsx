@@ -17,7 +17,6 @@ function wired(id: string, kind: PanelKind, attributes: Attrs): Record<string, s
   return flat(
     merge({}, attributes, {
       aria: { haspopup: wiring.role, expanded: false, controls: id },
-      data: wiring.trigger,
     }),
   )
 }

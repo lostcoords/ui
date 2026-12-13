@@ -93,7 +93,7 @@ const PAGE_BUDGETS = {
   // a reorder list, an avatar upload, with the rest.
   "": { htmlBytes: 129_000, elements: 1_050, controllers: 20 },
   "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
-  "components/menu": { htmlBytes: 220_000, elements: 2_400, controllers: 22 },
+  "components/menu": { htmlBytes: 199_000, elements: 2_400, controllers: 22 },
   // One controller per carousel, as above. Each copy is the docs example, whose "Show the last
   // photo" button (data-lc-carousel-show, 0.25) is 60 buttons of the page.
   "stress/carousel": { htmlBytes: 265_000, elements: 2_400, controllers: 60 },

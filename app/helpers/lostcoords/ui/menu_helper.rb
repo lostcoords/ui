@@ -42,7 +42,7 @@ module Lostcoords::Ui
       MenuItem.parse(options, :lc_menu_option) => [ { href:, tone:, current:, icon:, leading:, hint:, shortcut:, method:, params:, form_attributes: }, attributes ]
       raise ArgumentError, "current: marks a link; give the option an href:" if current && (href.blank? || method)
 
-      state = { aria: { current: ("page" if current), keyshortcuts: (lc_menu_keyshortcuts(shortcut) if shortcut.present?) }, data: { action: "click->lc-menu#close" } }
+      state = { aria: { current: ("page" if current), keyshortcuts: (lc_menu_keyshortcuts(shortcut) if shortcut.present?) } }
       trailing = lc_kbd(shortcut, aria: { hidden: true }, data: { slot: "menu-item-shortcut" }) if shortcut.present?
       lc_menu_item("menuitem", label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, trailing: trailing, &block)
     end
@@ -52,8 +52,7 @@ module Lostcoords::Ui
     # menu), dispatches lc-menu:choose with { value } and closes the menu.
     def lc_menu_radio(label = nil, **options, &block)
       MenuItem.parse(options, :lc_menu_radio) => [ { checked:, value:, href:, tone:, icon:, leading:, hint:, method:, params:, form_attributes: }, attributes ]
-      action = href || method ? "click->lc-menu#close" : "click->lc-menu#choose"
-      state = { value: (value unless href), aria: { checked: checked }, data: { action: action } }
+      state = { value: (value unless href), aria: { checked: checked } }
       lc_menu_item("menuitemradio", label, href, tone, icon, leading, hint, method, params, form_attributes, state, attributes, &block)
     end
 
@@ -61,7 +60,7 @@ module Lostcoords::Ui
     # { checked }. variant: :switch draws it as a settings row, a switch in place of the check.
     def lc_menu_checkbox(label = nil, **options, &block)
       MenuItem.parse(options, :lc_menu_checkbox) => [ { checked:, tone:, icon:, leading:, hint:, variant: }, attributes ]
-      state = { class: ("lc-menu-item--switch" if variant == :switch), aria: { checked: checked }, data: { action: "click->lc-menu#check" } }
+      state = { class: ("lc-menu-item--switch" if variant == :switch), aria: { checked: checked } }
       lc_menu_item("menuitemcheckbox", label, nil, tone, icon, leading, hint, nil, {}, {}, state, attributes, &block)
     end
 

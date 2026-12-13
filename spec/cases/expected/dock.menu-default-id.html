@@ -1,15 +1,15 @@
 <div class="lc-dock lc-dock--until-sm" data-controller="lc-dock" data-lc-top-layer-floor="" data-slot="dock">
   <div class="lc-panel-host" data-lc-menu="" data-slot="dock-menu">
-    <div aria-hidden="true" data-action="click->lc-menu#close" data-slot="dock-scrim">
+    <div aria-hidden="true" data-lc-menu-close="" data-slot="dock-scrim">
     </div>
-    <button aria-controls="add-something-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Add something" class="lc-glass lc-glass--disc" data-action="lc-menu#toggle" data-lc-menu-target="trigger" data-slot="dock-button" type="button">
+    <button aria-controls="add-something-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Add something" class="lc-glass lc-glass--disc" data-slot="dock-button" type="button">
       <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round">
         </path>
       </svg>
     </button>
-    <div aria-label="Add something" data-align="end" data-lc-menu-target="popover" data-side="top" data-slot="dock-actions" id="add-something-menu" popover="manual" role="menu">
-      <button data-action="click->lc-menu#close" data-slot="dock-action" role="menuitem" style="--_lc-dock-action-index: 1" tabindex="-1" type="button">
+    <div aria-label="Add something" data-align="end" data-side="top" data-slot="dock-actions" id="add-something-menu" popover="manual" role="menu">
+      <button data-slot="dock-action" role="menuitem" style="--_lc-dock-action-index: 1" tabindex="-1" type="button">
         <span data-slot="dock-action-label">
           New note
         </span>

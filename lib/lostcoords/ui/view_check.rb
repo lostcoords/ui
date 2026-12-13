@@ -168,13 +168,16 @@ module Lostcoords::Ui
       # may still wire them, so they stay the kit's to flag.
       REMOVED_CONTROLLERS = {
         "lc-dialog" => "render lc_dialog, lc_sheet or lc_picker_panel, which data-lc-dialog-open=\"<id>\" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)",
-        "lc-menu" => "mark the element data-lc-menu, which the kit runs from the document with the same targets, data-action methods and events, and reach the menu with panelFor(element) from lostcoords/ui/helpers/panels (the lc-menu controller was removed in 0.24.0)",
-        "lc-popover" => "mark the element data-lc-popover, which the kit runs from the document with the same targets, data-action methods and events, and reach the popover with panelFor(element) from lostcoords/ui/helpers/panels (the lc-popover controller was removed in 0.24.0)"
+        "lc-menu" => "mark the element data-lc-menu, which the kit runs from the document, and reach the menu with panelFor(element) from lostcoords/ui/helpers/panels (the lc-menu controller was removed in 0.24.0)",
+        "lc-popover" => "mark the element data-lc-popover, which the kit runs from the document, and reach the popover with panelFor(element) from lostcoords/ui/helpers/panels (the lc-popover controller was removed in 0.24.0)"
       }.freeze
 
-      # Menus and popovers run from the document: data-action="click->lc-menu#close" on an element
-      # of yours inside one is their published markup, not a controller called by hand.
-      PANEL_ACTIONS = %w[lc-menu lc-popover].freeze
+      # What stands where a menu or popover action was, which an app's markup may still write.
+      PANEL_ACTIONS = {
+        "close" => ->(identifier) { "close it with data-#{identifier}-close on the element" },
+        "toggleFromRow" => ->(_) { "mark the row data-lc-popover-row" },
+        "toggle" => ->(_) { "give the button aria-controls naming the panel, or the attributes lc_menu_trigger_attributes and lc_popover_trigger_attributes write" }
+      }.freeze
 
       def controller?(identifier) = Contract.controllers.include?(identifier) || REMOVED_CONTROLLERS.key?(identifier)
 
@@ -436,10 +439,11 @@ module Lostcoords::Ui
 
       def check_action(value, line)
         value.to_s.scan(/(?:->|\A|\s)(lc-[\w-]+)#(\w+)/).filter_map do |identifier, action|
-          next unless Kit.controller?(identifier) && !Kit::PANEL_ACTIONS.include?(identifier)
+          next unless Kit.controller?(identifier)
           next if Contract.actions.include?("#{identifier}##{action}")
 
-          fix = case action
+          fix = Kit::PANEL_ACTIONS[action]&.call(identifier) if %w[lc-menu lc-popover].include?(identifier)
+          fix ||= case action
           when /\Aopen|\Ashow/ then "open a dialog with data-lc-dialog-open=\"<id>\" on the button, or openDialog"
           when /\Aclose|\Ahide|\Adismiss/ then "close it with data-lc-dialog-close on the button (on a form, once it saved), the component's own close part, or closeDialog"
           else "let the component's own trigger run it (a menu or popover through its host and panelFor)"

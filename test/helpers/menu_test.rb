@@ -41,8 +41,8 @@ module Lostcoords::Ui
     test "radios are menu radio items with a check mark; a button radio is chosen in place" do
       html = fragment(view.lc_menu_radio("Euro", checked: true, value: "EUR") + view.lc_menu_radio("Yen", checked: false, href: "/currency/jpy"))
       checked, unchecked = html.css("[role=menuitemradio]")
-      assert_equal %w[button true EUR click->lc-menu#choose -1], [ checked.name, checked["aria-checked"], checked["value"], checked["data-action"], checked["tabindex"] ]
-      assert_equal %w[a false /currency/jpy click->lc-menu#close], [ unchecked.name, unchecked["aria-checked"], unchecked["href"], unchecked["data-action"] ]
+      assert_equal %w[button true EUR -1], [ checked.name, checked["aria-checked"], checked["value"], checked["tabindex"] ]
+      assert_equal %w[a false /currency/jpy], [ unchecked.name, unchecked["aria-checked"], unchecked["href"] ]
       assert checked.at_css("svg[data-slot=menu-item-check][aria-hidden=true]")
       assert_nil fragment(view.lc_menu_option("Plain")).at_css("[aria-checked], [data-slot=menu-item-check]")
       assert_raises(ArgumentError) { view.lc_menu_radio("Bad", checked: "yes") }
@@ -52,7 +52,8 @@ module Lostcoords::Ui
 
     test "checkboxes are menu checkbox items that flip without closing the menu" do
       option = fragment(view.lc_menu_checkbox("Pinned", checked: false, icon: "star")).at_css("button[role=menuitemcheckbox]")
-      assert_equal %w[false click->lc-menu#check], [ option["aria-checked"], option["data-action"] ]
+      assert_equal "false", option["aria-checked"]
+      assert_nil option["data-action"]
       assert option.at_css("svg[data-slot=menu-item-check]")
       assert_equal "true", fragment(view.lc_menu_checkbox("Pinned", checked: true)).at_css("[role=menuitemcheckbox]")["aria-checked"]
       assert_equal %w[lc-menu-item lc-menu-item--switch], fragment(view.lc_menu_checkbox("Dark", checked: false, variant: :switch)).at_css("[role=menuitemcheckbox]")["class"].split
@@ -83,13 +84,11 @@ module Lostcoords::Ui
       assert_equal "row", panel["id"]
       assert_equal "Row actions", panel["aria-label"]
       assert_nil panel["aria-labelledby"]
-      assert_equal "popover", panel["data-lc-menu-target"]
       assert_nil menu.at_css("[data-controller], button[aria-haspopup]")
 
       popover = fragment(view.lc_popover(id: "pay", label: "How to pay", title: "Pay Alex", trigger: false) { "Bank" }).at_css("[data-slot=popover]")
       assert_equal "dialog", popover["role"]
       assert_equal "pay-title", popover["aria-labelledby"]
-      assert_equal "popover", popover["data-lc-popover-target"]
       assert_raises(ArgumentError) { view.lc_menu(id: "row", trigger: false, trigger_attributes: { class: "flex" }) { "" } }
       # Alone, the panel is the outer element: class: lands on it, with panel_attributes:.
       alone = fragment(view.lc_menu(id: "row", trigger: false, class: "w-48", panel_attributes: { data: { kind: "row" } }) { "" }).at_css("#row")
@@ -106,7 +105,7 @@ module Lostcoords::Ui
       assert_equal "moved", form.at_css("input[name=reason]")["value"]
       button = form.at_css("button[role=menuitem]")
       assert_equal %w[lc-menu-item lc-menu-item--destructive], button["class"].split
-      assert_equal "click->lc-menu#close", button["data-action"]
+      assert_nil button["data-action"]
       assert_raises(ArgumentError) { view.lc_menu_option("Leave", method: :delete) }
     end
 
@@ -115,7 +114,7 @@ module Lostcoords::Ui
       assert_equal "delete-entry", button["form"]
       assert_equal "submit", button["type"]
       assert_equal "Sure?", button["data-turbo-confirm"]
-      assert_equal "click->lc-menu#close", button["data-action"]
+      assert_nil button["data-action"]
     end
 
     test "the panel is a manual popover that says where it opens" do
@@ -143,7 +142,7 @@ module Lostcoords::Ui
       assert_equal "Actions for Alex", trigger["aria-label"]
       assert_equal "menu", trigger["aria-haspopup"]
       assert_equal "row", trigger["aria-controls"]
-      assert_equal "lc-menu#toggle", trigger["data-action"]
+      assert_nil trigger["data-action"]
       assert_includes trigger["class"].split, "ms-auto"
       assert_includes trigger["class"].split, "lc-icon-button--quiet"
       assert trigger.at_css("svg[aria-hidden=true]")
@@ -162,7 +161,7 @@ module Lostcoords::Ui
       trigger = fragment(view.lc_menu(id: "acct", label: "Account", trigger: :icon, trigger_attributes: { title: "ada@example.com", data: { action: "other#thing" } }) { "Body" }).at_css("#acct-trigger")
       assert_equal "ada@example.com", trigger["title"]
       assert_equal "acct", trigger["aria-controls"]
-      assert_includes trigger["data-action"], "lc-menu#toggle"
+      assert_equal "other#thing", trigger["data-action"]
     end
 
     test "menu groups label their options and keep them on the menu's columns" do
@@ -178,13 +177,12 @@ module Lostcoords::Ui
     end
 
     test "menus wire their trigger, panel and options" do
-      menu = view.lc_menu(id: "actions", label: "Project actions", panel_attributes: { data: { lc_menu_target: "wrong" } }) { view.lc_menu_option("Delete", tone: "destructive", data: { action: "project#delete" }) }
+      menu = view.lc_menu(id: "actions", label: "Project actions", panel_attributes: { data: { slot: "wrong" } }) { view.lc_menu_option("Delete", tone: "destructive", data: { action: "project#delete" }) }
       html = fragment(menu)
       assert_equal "menu", html.at_css("#actions")["role"]
-      assert_equal "popover", html.at_css("#actions")["data-lc-menu-target"]
       assert_equal "actions-trigger", html.at_css("#actions")["aria-labelledby"]
-      assert_equal "lc-menu#toggle", html.at_css("#actions-trigger")["data-action"]
-      assert_equal "click->lc-menu#close project#delete", html.at_css("[role=menuitem]")["data-action"]
+      assert_nil html.at_css("#actions-trigger")["data-action"]
+      assert_equal "project#delete", html.at_css("[role=menuitem]")["data-action"]
     end
 
     test "menus reject unknown tones and alignments and disabled links" do
@@ -215,8 +213,7 @@ module Lostcoords::Ui
       assert_equal "menu", trigger["aria-haspopup"]
       assert_equal "false", trigger["aria-expanded"]
       assert_equal "members", trigger["aria-controls"]
-      assert_equal "trigger", trigger["data-lc-menu-target"]
-      assert_equal "click->stats#track lc-menu#toggle", trigger["data-action"]
+      assert_equal "click->stats#track", trigger["data-action"]
       assert_includes trigger["class"].split, "w-48"
       assert_includes trigger["class"].split, "lc-select-trigger--sm"
       assert_equal 1, html.css("button[aria-haspopup]").size

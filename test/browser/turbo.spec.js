@@ -33,7 +33,7 @@ test.describe("Turbo morphs", () => {
       await visit(page, "components/menu")
       await page.evaluate(() => {
         const sample = document.querySelector("[data-lc-menu]")
-        const id = sample.querySelector('[data-lc-menu-target~="popover"]').id
+        const id = sample.querySelector("[popover]").id
         const row = (name) =>
           `<li><span>${name}</span>${sample.outerHTML.replaceAll(id, `row-${name}-menu`)}</li>`
         const list = document.createElement("ul")
@@ -130,7 +130,7 @@ test.describe("Turbo morphs", () => {
 
   // A panel hears the page leave only while it is open, and closes before Turbo caches the page.
   test.describe("an open menu and a visit", () => {
-    const trigger = (page) => page.locator('main [data-lc-menu-target~="trigger"]').first()
+    const trigger = (page) => page.locator('main [data-lc-menu] > [aria-haspopup="menu"]').first()
     const openThenVisitAndReturn = async (page) => {
       const errors = watchErrors(page)
       await visit(page, "components/menu")
@@ -144,7 +144,7 @@ test.describe("Turbo morphs", () => {
       await page.waitForFunction(
         () =>
           document.title.startsWith("Menu") &&
-          Boolean(document.querySelector('main [data-lc-menu-target~="trigger"]')),
+          Boolean(document.querySelector('main [data-lc-menu] > [aria-haspopup="menu"]')),
       )
       return errors
     }
@@ -160,7 +160,7 @@ test.describe("Turbo morphs", () => {
       const open = await page.evaluate(() => ({
         panels: document.querySelectorAll("main [data-open], main :popover-open").length,
         triggers: document.querySelectorAll(
-          'main [data-lc-menu-target~="trigger"][aria-expanded="true"]',
+          'main [data-lc-menu] > [aria-haspopup="menu"][aria-expanded="true"]',
         ).length,
       }))
       expect(open).toEqual({ panels: 0, triggers: 0 })

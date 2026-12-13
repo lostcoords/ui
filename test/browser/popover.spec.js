@@ -177,14 +177,14 @@ test.describe("one popover a list of cards shares", () => {
   })
 })
 
-// The kit runs its popovers from the document; data-action names the methods a press runs, and
+// The kit runs its popovers from the document; attributes say what a press does, and
 // panelFor reaches one from an app's code.
 test.describe("a popover's actions without a controller", () => {
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/popover")
   })
 
-  test("A label of yours with click->lc-popover#close closes the popover around it", async ({
+  test("A label of yours with data-lc-popover-close closes the popover around it", async ({
     page,
   }) => {
     const trigger = page.getByRole("button", { name: "Project details", exact: true })
@@ -193,7 +193,7 @@ test.describe("a popover's actions without a controller", () => {
       const panel = document.querySelector("[role=dialog][id$='-popover']")
       panel.insertAdjacentHTML(
         "beforeend",
-        '<label data-action="click->lc-popover#close"><input type="radio" name="reveal"> Hide</label>',
+        '<label data-lc-popover-close><input type="radio" name="reveal"> Hide</label>',
       )
     })
     await trigger.click()
@@ -219,9 +219,10 @@ test.describe("a popover's actions without a controller", () => {
       panelFor(document.querySelector("[id$='-row-popover']")).close()
     })
     await expect(panel).toBeHidden()
-    await expect(
-      page.locator("[data-action~='click->lc-popover#toggleFromRow'] [aria-haspopup=dialog]"),
-    ).toHaveAttribute("aria-expanded", "false")
+    await expect(page.locator("[data-lc-popover-row] [aria-haspopup=dialog]")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    )
   })
 })
 

@@ -140,7 +140,6 @@ export function lcMenuOption(props: MenuOptionProps, content?: Content): Html {
       current: current ? "page" : null,
       keyshortcuts: shortcutKeys ? keyshortcuts(shortcutKeys) : null,
     },
-    data: { action: "click->lc-menu#close" },
   }
   const trailing = shortcutKeys
     ? lcKbd({ keys: shortcutKeys, aria: { hidden: true }, data: { slot: "menu-item-shortcut" } })
@@ -169,11 +168,9 @@ export function lcMenuRadio(props: MenuRadioProps, content?: Content): Html {
   const [options, attributes] = parse("menu_item", "lc_menu_radio", given)
   const { checked, value, href, tone, icon, leading, hint, method, params, form_attributes } =
     options
-  const action = href || method ? "click->lc-menu#close" : "click->lc-menu#choose"
   const state = {
     value: href ? null : value,
     aria: { checked },
-    data: { action },
   }
   return item({
     role: "menuitemradio",
@@ -200,7 +197,6 @@ export function lcMenuCheckbox(props: MenuCheckboxProps, content?: Content): Htm
   const state = {
     class: variant === "switch" ? "lc-menu-item--switch" : null,
     aria: { checked },
-    data: { action: "click->lc-menu#check" },
   }
   return item({
     role: "menuitemcheckbox",

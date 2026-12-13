@@ -154,7 +154,8 @@ describe("the kit's rules", () => {
 )
 `,
       "app/assets/sheet.js": `element.setAttribute("data-controller", "lc-menu")\n`,
-      "app/views/member.tsx": `export const a = <div data-lc-popover data-action="click->lc-popover#toggleFromRow"></div>\n`,
+      "app/views/member.tsx": `export const a = <div data-lc-popover data-lc-popover-row></div>\n`,
+      "app/views/old_member.tsx": `export const a = <div data-lc-popover data-action="click->lc-popover#toggleFromRow"></div>\n`,
       "app/views/rest.tsx": `export const a = <button type="button" data-action="lc-snap-sheet#settle" data-lc-snap-sheet-snap-param="full">Full</button>\n`,
     })
 
@@ -164,6 +165,7 @@ describe("the kit's rules", () => {
       ["app/views/feedback.tsx", 4],
       ["app/views/feedback.tsx", 5],
       ["app/views/feedback.tsx", 7],
+      ["app/views/old_member.tsx", 1],
     ])
     const messages = found.filter((each) => each.rule === "hand_wired").map((each) => each.message)
     expect(messages[0]).toMatch(

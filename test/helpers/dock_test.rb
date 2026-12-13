@@ -23,11 +23,11 @@ module Lostcoords::Ui
       nav = dock.at_css("> nav[aria-label=Sections]")
       assert_equal %w[lc-nav-list lc-nav-list--horizontal lc-nav-list--fill lc-nav-list--dock], nav["class"].split
       assert_equal "lc-glass lc-glass--panel", nav.at_css("> span[data-slot=nav-list-glass][aria-hidden=true]")["class"]
-      assert_equal %w[Create menu false create-menu lc-menu#toggle], [ trigger["aria-label"], trigger["aria-haspopup"], trigger["aria-expanded"], trigger["aria-controls"], trigger["data-action"] ]
-      assert_equal %w[manual Create top end popover], [ panel["popover"], panel["aria-label"], panel["data-side"], panel["data-align"], panel["data-lc-menu-target"] ]
-      assert_equal %w[true click->lc-menu#close], menu.at_css("> div[data-slot=dock-scrim]").then { |scrim| [ scrim["aria-hidden"], scrim["data-action"] ] }
+      assert_equal %w[Create menu false create-menu], [ trigger["aria-label"], trigger["aria-haspopup"], trigger["aria-expanded"], trigger["aria-controls"] ]
+      assert_equal %w[manual Create top end], [ panel["popover"], panel["aria-label"], panel["data-side"], panel["data-align"] ]
+      assert_equal [ "true", "" ], menu.at_css("> div[data-slot=dock-scrim]").then { |scrim| [ scrim["aria-hidden"], scrim["data-lc-menu-close"] ] }
       assert_nil panel.at_css("[data-slot=dock-scrim]"), "a menu owns only its items"
-      assert_equal [ "button", "New note", "-1", "true", "click->lc-menu#close notes#add", "--_lc-dock-action-index: 1" ],
+      assert_equal [ "button", "New note", "-1", "true", "notes#add", "--_lc-dock-action-index: 1" ],
         [ note.name, note.at_css("[data-slot=dock-action-label]").text, note["tabindex"], note["data-primary"], note["data-action"], note["style"] ]
       assert_equal [ "a", "/projects/new", nil, "--_lc-dock-action-index: 2" ], [ project.name, project["href"], project["data-primary"], project["style"] ]
       assert_nil html.at_css("[data-slot=dock-space]"), "the page's end keeps the dock's room, not a spacer"

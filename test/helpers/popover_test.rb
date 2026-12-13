@@ -26,7 +26,6 @@ module Lostcoords::Ui
       assert_equal "dialog", html.at_css("#settings")["role"]
       assert_equal "-1", html.at_css("#settings")["tabindex"]
       assert_equal "settings-title", html.at_css("#settings")["aria-labelledby"]
-      assert_equal "lc-popover#toggle", html.at_css("#settings-trigger")["data-action"]
       assert_includes html.at_css("#settings-trigger")["class"].split, "lc-button--ghost"
       assert_nil html.at_css("#settings")["trigger_variant"]
     end
@@ -63,7 +62,6 @@ module Lostcoords::Ui
       trigger = popover.at_css("button#total-trigger")
       assert_equal "Paid so far", trigger["title"]
       assert_equal "dialog", trigger["aria-haspopup"]
-      assert_equal "lc-popover#toggle", trigger["data-action"]
     end
 
     test "a popover's root is one the kit runs from the document, with no controller" do
@@ -77,7 +75,6 @@ module Lostcoords::Ui
       assert_equal "AL", trigger.text
       assert_equal "Alex's profile", trigger["aria-label"]
       assert_equal "dialog", trigger["aria-haspopup"]
-      assert_equal "lc-popover#toggle", trigger["data-action"]
     end
 
     test "lc_popover_trigger_attributes wires an element of yours to a panel-only popover" do
@@ -87,8 +84,7 @@ module Lostcoords::Ui
       assert_equal "false", button["aria-expanded"]
       assert_equal "credit", button["aria-controls"]
       assert_equal "hint", button["aria-describedby"]
-      assert_equal "trigger", button["data-lc-popover-target"]
-      assert_equal "click->card#track lc-popover#toggle", button["data-action"]
+      assert_equal "click->card#track", button["data-action"]
       assert_equal "Aiko", button["data-credit"]
       assert_equal "card-button", button["class"]
       assert_nil button["id"], "many triggers can share one panel"
@@ -99,7 +95,7 @@ module Lostcoords::Ui
       attributes = view.lc_menu_trigger_attributes("row-menu", aria: { controls: "other" })
 
       assert_equal({ haspopup: "menu", expanded: false, controls: "row-menu" }, attributes[:aria])
-      assert_equal({ lc_menu_target: "trigger", action: "lc-menu#toggle" }, attributes[:data])
+      assert_nil attributes[:data]
     end
   end
 end

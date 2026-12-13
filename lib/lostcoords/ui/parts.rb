@@ -269,13 +269,13 @@ module Lostcoords::Ui
         actions = view.capture(DockMenu.new(view), &block)
         wiring = Lostcoords::Ui::Panel::WIRING[:menu]
         trigger = { type: "button", class: view.send(:lc_glass_classes, :disc), aria: { label: label, haspopup: "menu", expanded: false, controls: id },
-          data: { slot: "dock-button", **wiring[:trigger] } }
+          data: { slot: "dock-button" } }
         view.tag.div(**attrs({ class: "lc-panel-host", data: { slot: "dock-menu", **wiring[:host] } }, attributes)) do
           view.safe_join([
             # A press on the scrim closes the menu. It is no part of the menu: Escape and the button close it too.
-            view.tag.div(aria: { hidden: true }, data: { slot: "dock-scrim", action: "click->lc-menu#close" }),
+            view.tag.div(aria: { hidden: true }, data: { slot: "dock-scrim", lc_menu_close: "" }),
             view.tag.button(view.lc_icon(icon), **trigger),
-            view.tag.div(actions, id: id, popover: "manual", role: "menu", aria: { label: label }, data: { slot: "dock-actions", side: "top", align: "end", **wiring[:panel] })
+            view.tag.div(actions, id: id, popover: "manual", role: "menu", aria: { label: label }, data: { slot: "dock-actions", side: "top", align: "end" })
           ])
         end
       end
@@ -297,12 +297,12 @@ module Lostcoords::Ui
       end
 
       # An action that fans out above the dock's button; pass data: { action: "…" } for your
-      # controller. The menu closes after it runs.
+      # controller. The menu closes when it is chosen.
       def action(label, **options)
         Lostcoords::Ui::Dock.parse(options, :menu_action) => [ { icon:, href:, primary: }, attributes ]
         view.send(:lc_label!, label, :label)
         @count += 1
-        defaults = { role: "menuitem", tabindex: -1, style: "--_lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary), action: "click->lc-menu#close" } }
+        defaults = { role: "menuitem", tabindex: -1, style: "--_lc-dock-action-index: #{@count}", data: { slot: "dock-action", primary: (true if primary) } }
         content = view.safe_join([
           view.tag.span(label, data: { slot: "dock-action-label" }),
           view.tag.span(view.lc_icon(icon), class: view.send(:lc_glass_classes, :disc), data: { slot: "dock-action-icon" })

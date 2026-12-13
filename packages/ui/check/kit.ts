@@ -38,12 +38,17 @@ export const REMOVED_CONTROLLERS: Record<string, string> = {
   "lc-dialog":
     'render <LcDialog>, <LcSheet> or <LcPickerPanel>, which data-lc-dialog-open="<id>" on any element opens and data-lc-dialog-close in it closes (the lc-dialog controller was removed in 0.24.0)',
   "lc-menu":
-    "mark the element data-lc-menu, which the kit runs from the document with the same targets, data-action methods and events, and reach the menu with panelFor(element) from @lostcoords/ui/hosts/htmx's helpers (the lc-menu controller was removed in 0.24.0)",
+    "mark the element data-lc-menu, which the kit runs from the document, and reach the menu with panelFor(element) from @lostcoords/ui/hosts/htmx's helpers (the lc-menu controller was removed in 0.24.0)",
   "lc-popover":
-    "mark the element data-lc-popover, which the kit runs from the document with the same targets, data-action methods and events, and reach the popover with panelFor(element) (the lc-popover controller was removed in 0.24.0)",
+    "mark the element data-lc-popover, which the kit runs from the document, and reach the popover with panelFor(element) (the lc-popover controller was removed in 0.24.0)",
 }
-/** Menus and popovers run from the document: data-action="click->lc-menu#close" in one is their published markup. */
-export const PANEL_ACTIONS = ["lc-menu", "lc-popover"]
+/** What stands where a menu or popover action was, which an app's markup may still write. */
+export const PANEL_ACTIONS: Record<string, (identifier: string) => string> = {
+  close: (identifier) => `close it with data-${identifier}-close on the element`,
+  toggleFromRow: () => "mark the row data-lc-popover-row",
+  toggle: () =>
+    "give the button aria-controls naming the panel, or the attributes lcMenuTriggerAttributes and lcPopoverTriggerAttributes write",
+}
 
 export const DISPLAY =
   /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|contents|table|flow-root|list-item)$/

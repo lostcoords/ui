@@ -1057,7 +1057,6 @@
     "data-lc-list-motion",
     "data-lc-menu",
     "data-lc-menu-ignore",
-    "data-lc-menu-target",
     "data-lc-modal-frame",
     "data-lc-motion",
     "data-lc-nav-initial",
@@ -1069,7 +1068,6 @@
     "data-lc-poll-visit",
     "data-lc-popover",
     "data-lc-popover-hover",
-    "data-lc-popover-target",
     "data-lc-preload-after",
     "data-lc-preload-controller",
     "data-lc-preload-modules",
@@ -1314,9 +1312,6 @@
     ],
     "lostcoords/ui/helpers/modal_frame": [
       "showAddress"
-    ],
-    "lostcoords/ui/helpers/morph": [
-      "keepThroughMorph"
     ],
     "lostcoords/ui/helpers/panels": [
       "delegatePanels",

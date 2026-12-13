@@ -107,6 +107,26 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `matchMedia(atLeast("xl"))`, then delete the `--map-wide` property and its media rule.
 
 - Tab and sidebar switches (LCUI-86, LCUI-88): `lc_nav_list`'s indicator is at the pressed link in the same frame, with no slide, and a list that a render replaced no longer starts its indicator where the old list had it. Find an `lc_nav_list id:` that was there only to carry the indicator (the carry is gone; the list needs no `id:`) → delete the `id:`. wariwari's `transition_name: "group-tabs"` can go too if its view transition was there for the slide (`groups/_tabs.html.erb:10`). Find a `turbo:frame-render` listener that scrolls to the top after a tab swap → delete it and take the kit's `scroll:` (`:keep` by default, which brings the frame's top to the sticky offset only when it has gone above it; `scroll: :top` always does; `scroll: false` leaves the scroll to the app): wariwari `app/javascript/helpers/group_tabs.js:126-131` (`scrollTo({ top: 0, behavior: "instant" })`, one frame after the new content paints, which is the twitch), and its `turbo-frame[data-arriving]` fade (`page-transitions.css:60-62`, `arrive()` at `group_tabs.js:133-136`), which the swap no longer needs. Find `max-sm:[&_a]:px-tight` on an `lc_nav_list` → `size_until: :sm`: sagyocafe `app/views/accounts/_navigation.html.erb:1` (a row compact only below `sm`; the class also shrank the underline to a dot). A list whose links replace nothing (tabs that show or hide panels) can ask for the old slide with `slide: true`. wariwari, shirabe: no `lc_nav_list id:` found; sagyocafe: none.
+- Menus and popovers have no targets and no actions in their markup (B31). Find `data-lc-menu-target` or
+  `data-lc-popover-target` in a selector or a test → the trigger is `[aria-haspopup="menu"]` (or
+  `"dialog"`) inside the `[data-lc-menu]` host, and the panel is its `[popover]`. wariwari
+  `test/system/work_budget_test.rb:28`, `test/system/groups_index_test.rb:66`,
+  `bin/landing-recordings:168,294`; shirabe `test/integration/study_session_chrome_test.rb:122`,
+  `test/system/mobile_navigation_test.rb:52,59`; sagyocafe: none. Find `data-action="click->lc-popover#close"`
+  (or `lc-menu#close`) on an element of yours → `data-lc-popover-close` (`data-lc-menu-close`): shirabe
+  `app/views/settings/_dictionary_reveal.html.erb:46`. Find `click->lc-popover#toggleFromRow` on a row →
+  `data-lc-popover-row` on the host: wariwari `app/views/shared/_member_row.html.erb:72`. A menu item's
+  role says what a press does now (`menuitem` closes, `menuitemcheckbox` flips, a `menuitemradio` button
+  chooses), so an item of yours needs no action; `ViewCheck` names the replacement for each old action.
+- `FloatingPanel` (`lostcoords/ui/helpers/floating_panel`) is an `LcController`: its parts are the slots
+  `panel-trigger` and `panel`, and it publishes `panel`, `trigger` and `triggers` as getters, with
+  `isOpen`, `open`, `close`, `toggle` and `focusOnClose` as before. Find a subclass's
+  `data-<identifier>-target="popover"` → `data-slot="panel"`, and `data-<identifier>-target="trigger"` →
+  `data-slot="panel-trigger"` (a click on it toggles, so drop the `click->…#toggle` from its `data-action`).
+  wariwari `app/views/shared/_amount_calculator_keys.html.erb:4`, `app/views/rent_calculators/_tool.html.erb:62`,
+  `app/views/home/_split_demo.html.erb:75` (`amount_calculator_controller.js` keeps its own targets, `toggle`,
+  `close` and `focusOnClose`). `lostcoords/ui/helpers/morph` and its `keepThroughMorph` are gone, with no
+  app hits.
 
 #### TypeScript
 
@@ -137,6 +157,12 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `--accent-foreground`), not the lines 0.25.0's entry names.
 
 ### Changes
+- Menus, popovers and the panel behaviour on the convention (B31, LCUI-65): no `data-*-target` or
+  `data-action` in what `lc_menu`, `lc_popover`, `lc_split_button`, `lc_dock`, `lc_menu_trigger_attributes`
+  and `lc_popover_trigger_attributes` write, in Ruby or TypeScript. A button whose `aria-controls` names the
+  panel opens it, a menu item's role says what a press does, and `data-lc-menu-close`,
+  `data-lc-popover-close` and `data-lc-popover-row` are the three attributes an app writes. Less markup per
+  menu item and trigger.
 - YAML is the only declaration (B29), the kit's own tooling: the last seven components that declared
   themselves in Ruby (docs shell, in view, infinite scroll, lazy frame, module preload, split button and
   Foundations) are in `spec/components/*.yml`, and `Component`'s fallback for a helper declaring itself

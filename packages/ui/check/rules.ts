@@ -226,17 +226,19 @@ export function checkAction(report: Report, value: string | undefined, line: num
   for (const [, identifier, action] of (value ?? "").matchAll(
     /(?:->|^|\s)(lc-[\w-]+)#(\w+)/g,
   ) as Iterable<[string, string, string]>) {
-    if (
-      !isController(identifier) ||
-      PANEL_ACTIONS.includes(identifier) ||
-      contract.actions.has(`${identifier}#${action}`)
-    )
-      continue
-    const fix = /^(?:open|show)/.test(action)
-      ? 'open a dialog with data-lc-dialog-open="<id>" on the button, or openDialog'
-      : /^(?:close|hide|dismiss)/.test(action)
-        ? "close it with data-lc-dialog-close on the button (on a form, once it saved), the component's own close part, or closeDialog"
-        : "let the component's own trigger run it (a menu or popover through its host and panelFor)"
+    if (!isController(identifier) || contract.actions.has(`${identifier}#${action}`)) continue
+    const panel =
+      (identifier === "lc-menu" || identifier === "lc-popover") &&
+      Object.hasOwn(PANEL_ACTIONS, action)
+        ? PANEL_ACTIONS[action]?.(identifier)
+        : undefined
+    const fix =
+      panel ??
+      (/^(?:open|show)/.test(action)
+        ? 'open a dialog with data-lc-dialog-open="<id>" on the button, or openDialog'
+        : /^(?:close|hide|dismiss)/.test(action)
+          ? "close it with data-lc-dialog-close on the button (on a form, once it saved), the component's own close part, or closeDialog"
+          : "let the component's own trigger run it (a menu or popover through its host and panelFor)")
     report(
       line,
       "hand_wired",

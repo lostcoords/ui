@@ -7,12 +7,12 @@ module Lostcoords::Ui
     TRIGGER_VARIANT_DOC = "The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger " \
       "is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill"
 
-    # How each kind of panel is wired. The host carries the mark (data-lc-menu or data-lc-popover)
-    # that helpers/panels runs from the document; the trigger and the panel are its targets, and the
-    # trigger's action toggles it, in the shape of a Stimulus controller's markup.
+    # How each kind of panel is marked. The host carries the mark (data-lc-menu or data-lc-popover)
+    # that helpers/panels runs from the document. A press on a button whose aria-controls names the
+    # panel opens it, so the trigger carries nothing else.
     WIRING = {
-      menu: { role: "menu", class: "lc-menu", host: { lc_menu: "" }, trigger: { lc_menu_target: "trigger", action: "lc-menu#toggle" }, panel: { lc_menu_target: "popover" } },
-      popover: { role: "dialog", class: "lc-popover", host: { lc_popover: "" }, trigger: { lc_popover_target: "trigger", action: "lc-popover#toggle" }, panel: { lc_popover_target: "popover" } }
+      menu: { role: "menu", class: "lc-menu", host: { lc_menu: "" } },
+      popover: { role: "dialog", class: "lc-popover", host: { lc_popover: "" } }
     }.freeze
 
     # The trigger and placement options lc_menu (kind: :menu), lc_popover (kind: :popover) and
@@ -66,7 +66,7 @@ module Lostcoords::Ui
       def lc_panel_trigger_wiring(id, kind, attributes)
         lc_label!(id, :id)
         wiring = Panel::WIRING.fetch(kind)
-        lc_attributes({}, attributes, { aria: { haspopup: wiring[:role], expanded: false, controls: id }, data: wiring[:trigger] })
+        lc_attributes({}, attributes, { aria: { haspopup: wiring[:role], expanded: false, controls: id } })
       end
 
       # The default trigger as a callable that takes the panel's wiring, or nil for trigger: false.
@@ -97,12 +97,12 @@ module Lostcoords::Ui
 
         marks = Panel::WIRING.fetch(kind)
         role = marks[:role]
-        wiring = { id: "#{id}-trigger", aria: { haspopup: role, expanded: false, controls: id }, data: marks[:trigger] }
+        wiring = { id: "#{id}-trigger", aria: { haspopup: role, expanded: false, controls: id } }
         parts = Parts::Panel.new(self, wiring)
         content = capture(parts, &block) if block
         trigger = parts.rendered_trigger || default_trigger.call(lc_attributes(trigger_attributes, {}, wiring)) unless standalone
         name = if title then { labelledby: "#{id}-title" } elsif standalone then { label: label } else { labelledby: "#{id}-trigger" } end
-        required = { id: id, role: role, popover: "manual", tabindex: (-1 if role == "dialog"), aria: name, data: marks[:panel] }
+        required = { id: id, role: role, popover: "manual", tabindex: (-1 if role == "dialog"), aria: name }
         defaults = { class: "lc-panel #{marks[:class]} #{lc_glass_classes(:menu)}", data: { side: side, align: align } }
         heading = tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading") if title
         own = standalone ? lc_attributes(panel_attributes, attributes) : panel_attributes

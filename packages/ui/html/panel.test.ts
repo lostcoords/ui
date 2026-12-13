@@ -9,8 +9,6 @@ describe("trigger attributes", () => {
       "aria-haspopup": "menu",
       "aria-expanded": "false",
       "aria-controls": "card-actions",
-      "data-lc-menu-target": "trigger",
-      "data-action": "lc-menu#toggle",
     })
   })
 
@@ -26,8 +24,7 @@ describe("trigger attributes", () => {
       "aria-haspopup": "dialog",
       "aria-expanded": "false",
       "aria-controls": "row-panel",
-      "data-action": "click->x#y lc-popover#toggle",
-      "data-lc-popover-target": "trigger",
+      "data-action": "click->x#y",
     })
   })
 

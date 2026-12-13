@@ -9,18 +9,16 @@ import { menuItems, navigateMenu } from "lostcoords/ui/helpers/roving_focus"
 // been used. A host of yours carries the attribute too, around a panel rendered with
 // trigger: false.
 //
-// The markup reads as Stimulus's: trigger and popover targets (data-lc-menu-target), and
-// data-action names the method a press runs (lc-menu#toggle, #close, #check, #choose,
-// #toggleFromRow; lc-popover's the same), so an item or a label of yours with
-// data-action="click->lc-popover#close" closes the popover around it. No Stimulus controller runs
-// them: panelFor(element) is the way to reach one from your code.
+// The markup has no targets and no actions. A button whose aria-controls names the panel opens it,
+// a menu item's role says what a press does (menuitem and a radio link close the menu, a checkbox
+// flips, a radio button chooses), data-lc-menu-close and data-lc-popover-close close the one around
+// them, and data-lc-popover-row on a host opens it from a click anywhere on the row. No Stimulus
+// controller runs them: panelFor(element) is the way to reach one from your code.
 // `import "lostcoords/ui"` loads this once their markup is on the page (helpers/features) and
 // calls delegatePanels; calling it again does nothing.
 
 const IDENTIFIERS = ["lc-menu", "lc-popover"]
-const ACTIONS = ["toggle", "open", "close", "check", "choose", "toggleFromRow"]
-// lc-menu#close, click->lc-popover#toggle:prevent: an action of the kit's panels, as Stimulus reads it.
-const ACTION = /^(?:(\w[\w.:-]*)->)?(lc-menu|lc-popover)#(\w+)/
+const HOSTS = "[data-lc-menu], [data-lc-popover]"
 const FOCUSABLE =
   'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]'
 const HOVER_DELAY = 150
@@ -29,7 +27,7 @@ const MENU_ITEM = '[role^="menuitem"]'
 const hostAround = (element, identifier) => element?.closest?.(`[data-${identifier}]`) ?? null
 
 // A host run from the document, with what a floating panel needs: its element, a dispatch and its
-// trigger and popover targets.
+// panel.
 class Host {
   constructor(element, identifier) {
     this.element = element
@@ -52,32 +50,13 @@ class Host {
     return event
   }
 
-  // In the host, not in a host of the same kind inside it.
-  targets(name) {
-    const selector = `[data-${this.identifier}-target~="${name}"]`
-    return [...this.element.querySelectorAll(selector)].filter(
-      (element) => hostAround(element.parentElement, this.identifier) === this.element,
+  // The popover element of this host, not of a menu or popover inside it.
+  get panel() {
+    return (
+      [...this.element.querySelectorAll("[popover]")].find(
+        (element) => element.parentElement?.closest(HOSTS) === this.element,
+      ) ?? null
     )
-  }
-
-  get triggerTargets() {
-    return this.targets("trigger")
-  }
-
-  get triggerTarget() {
-    return this.triggerTargets[0]
-  }
-
-  get hasTriggerTarget() {
-    return Boolean(this.triggerTarget)
-  }
-
-  get popoverTarget() {
-    return this.targets("popover")[0]
-  }
-
-  get hasPopoverTarget() {
-    return Boolean(this.popoverTarget)
   }
 }
 
@@ -86,14 +65,15 @@ class Host {
 // morph replaces needs no listener of its own.
 class Menu extends panelBehaviour(Host) {
   handleKeydown(event) {
-    if (!this.hasPopoverTarget) return
-    if (this.popoverTarget.contains(event.target)) {
+    const panel = this.panel
+    if (!panel) return
+    if (panel.contains(event.target)) {
       if (!this.isOpen) return
       // Closing hands focus back to the trigger, and the browser's Tab goes on from there.
       if (event.key === "Tab") this.close()
-      else navigateMenu(event, this.popoverTarget)
+      else navigateMenu(event, panel)
     } else {
-      const trigger = this.triggerTargets.find((trigger) => trigger.contains(event.target))
+      const trigger = this.triggers.find((trigger) => trigger.contains(event.target))
       if (trigger) this.openFromTrigger(event, trigger)
     }
   }
@@ -117,8 +97,8 @@ class Menu extends panelBehaviour(Host) {
     if (this.isOpen) this.focusItem(event.key === "ArrowDown" ? 0 : -1)
   }
 
-  toggle(event) {
-    super.toggle(event)
+  toggle(event, trigger) {
+    super.toggle(event, trigger)
     // Opened by keyboard, the menu takes focus on its first item.
     if (this.isOpen && event.detail === 0) this.focusItem(0)
   }
@@ -128,7 +108,7 @@ class Menu extends panelBehaviour(Host) {
   // the trigger or in the panel: the reader hasn't moved on.
   focusItem(index) {
     this.stopAwaiting?.()
-    const panel = this.panel
+    const panel = this.shown
     const item = menuItems(panel).at(index)
     if (item) return item.focus()
 
@@ -167,7 +147,7 @@ class Menu extends panelBehaviour(Host) {
   // A radio item that is a button takes the check from the others of its group, or of the menu.
   choose(event) {
     const item = event.currentTarget
-    const set = item.closest('[role="group"]') ?? this.popoverTarget
+    const set = item.closest('[role="group"]') ?? this.panel
     for (const radio of set.querySelectorAll('[role="menuitemradio"]'))
       radio.setAttribute("aria-checked", String(radio === item))
     this.dispatch("choose", {
@@ -204,15 +184,15 @@ class Popover extends panelBehaviour(Host) {
   }
 
   // Opened by keyboard, the popover takes focus: on its chosen radio, its first control, or itself.
-  toggle(event) {
+  toggle(event, trigger) {
     if (this.byHover && this.isOpen && event.detail > 0) {
       this.byHover = false
       return
     }
-    super.toggle(event)
+    super.toggle(event, trigger)
     if (!this.isOpen || event.detail !== 0) return
 
-    const panel = this.popoverTarget
+    const panel = this.panel
     const target =
       panel.querySelector('input[type="radio"]:checked:not(:disabled)') ||
       panel.querySelector(FOCUSABLE) ||
@@ -259,7 +239,7 @@ function hover(event, direction) {
   if (!host?.hasAttribute("data-lc-popover-hover")) return
 
   const popover = panelOn(host, "lc-popover")
-  const inPanel = (node) => popover.hasPopoverTarget && popover.popoverTarget.contains(node)
+  const inPanel = (node) => popover.panel?.contains(node)
   const trigger = (node) => node?.closest?.("[aria-controls]")
   const hint = (node) => inPanel(node) || popover.isTrigger(trigger(node))
   if (direction === "in") {
@@ -286,13 +266,11 @@ function keyPressed(event) {
 
 // --- A press, where an element's listener would have run it --------------------------------------
 
-// A press runs each element's methods as it bubbles through that element, in its data-action's
-// order: an item's lc-menu#close before the click->app#rename after it, and none once a listener
-// below has stopped the press. A host opens its panel from a button of yours that names it before
-// its own data-action runs. Seen from the document's capture, each element's methods are put just
-// before its own listeners: on the element below it in the press's path, last, or for the element
-// pressed, in its capture; methods after another click action of the element's, after its
-// listeners.
+// The kit's step for a press runs as it bubbles through the element it belongs to, before that
+// element's own listeners, and not at all once a listener below has stopped the press: an item's
+// close before the app's click handler on it. Seen from the document's capture, each element's steps
+// are put on the element below it in the press's path, last, or for the element pressed, in its
+// capture.
 let placed = []
 
 function clicked(event) {
@@ -302,12 +280,10 @@ function clicked(event) {
 
   const path = event.composedPath().filter((node) => node instanceof Element)
   path.forEach((element, index) => {
-    const { before, after } = stepsOn(element)
-    if (before.length) {
-      if (index === 0) place(element, true, event, before)
-      else place(path[index - 1], false, event, before)
-    }
-    if (after.length) place(element, false, event, after)
+    const steps = stepsOn(element)
+    if (!steps.length) return
+    if (index === 0) place(element, true, event, steps)
+    else place(path[index - 1], false, event, steps)
   })
 }
 
@@ -321,28 +297,11 @@ function place(node, capture, event, steps) {
   placed.push([node, listener, capture])
 }
 
-// The methods a press on element runs, split where another click action of its comes first.
+// What a press on element does, in order.
 function stepsOn(element) {
-  const before = []
-  const after = []
-  for (const identifier of IDENTIFIERS) {
-    if (element.hasAttribute(`data-${identifier}`))
-      before.push((event) => panelOn(element, identifier).openFromControl(event))
-  }
-  const actions = element.getAttribute("data-action")
-  if (!actions?.includes("lc-")) return { before, after }
-
-  let steps = before
-  for (const token of actions.trim().split(/\s+/)) {
-    const [, type = defaultEvent(element), identifier, method] = token.match(ACTION) ?? []
-    if (!identifier) {
-      if ((token.includes("->") ? token.split("->")[0] : defaultEvent(element)) === "click")
-        steps = after
-      continue
-    }
-    if (type !== "click" || !ACTIONS.includes(method)) continue
+  const steps = []
+  const run = (identifier, method, host = hostAround(element, identifier)) =>
     steps.push((event) => {
-      const host = hostAround(element, identifier)
       if (!host) return
       panelOn(host, identifier)[method]({
         type: event.type,
@@ -352,15 +311,19 @@ function stepsOn(element) {
         preventDefault: () => event.preventDefault(),
       })
     })
-  }
-  return { before, after }
-}
 
-// The event an action with none named listens for, as Stimulus has it: a press, except on a field.
-function defaultEvent(element) {
-  if (element instanceof HTMLInputElement) return element.type === "submit" ? "click" : "input"
-  if (element instanceof HTMLTextAreaElement) return "input"
-  if (element instanceof HTMLSelectElement) return "change"
-  if (element instanceof HTMLFormElement) return "submit"
-  return element instanceof HTMLDetailsElement ? "toggle" : "click"
+  for (const identifier of IDENTIFIERS)
+    if (element.hasAttribute(`data-${identifier}`)) run(identifier, "openFromControl", element)
+  if (element.hasAttribute("data-lc-popover-row")) run("lc-popover", "toggleFromRow", element)
+  const role = element.getAttribute("role")
+  if (role?.startsWith("menuitem")) {
+    // A radio button chooses; a link or a form's button leaves, as an option does.
+    if (role === "menuitemcheckbox") run("lc-menu", "check")
+    else if (role === "menuitemradio" && element.matches('button[type="button"]'))
+      run("lc-menu", "choose")
+    else run("lc-menu", "close")
+  }
+  for (const identifier of IDENTIFIERS)
+    if (element.hasAttribute(`data-${identifier}-close`)) run(identifier, "close")
+  return steps
 }

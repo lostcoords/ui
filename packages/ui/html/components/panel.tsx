@@ -11,21 +11,17 @@ import { glassClasses } from "./glass.tsx"
 import { lcIcon } from "./icon.tsx"
 import { iconButtonClasses } from "./icon_button.tsx"
 
-/** How each kind of panel is wired: the host carries the mark, the trigger and the panel are its targets, and the trigger's action toggles it. */
+/** How each kind of panel is marked: the host carries the mark. A button whose aria-controls names the panel opens it, so the trigger carries nothing else. */
 export const WIRING = {
   menu: {
     role: "menu",
     class: "lc-menu",
     host: { lc_menu: "" },
-    trigger: { lc_menu_target: "trigger", action: "lc-menu#toggle" },
-    panel: { lc_menu_target: "popover" },
   },
   popover: {
     role: "dialog",
     class: "lc-popover",
     host: { lc_popover: "" },
-    trigger: { lc_popover_target: "trigger", action: "lc-popover#toggle" },
-    panel: { lc_popover_target: "popover" },
   },
 } as const
 
@@ -113,7 +109,6 @@ export function panel(options: PanelOptions): Html {
   const wiring = {
     id: `${id}-trigger`,
     aria: { haspopup: role, expanded: false, controls: id },
-    data: marks.trigger,
   }
   const parts = new PanelBuilder(wiring)
   const body = typeof content === "function" ? content(parts) : content
@@ -131,7 +126,6 @@ export function panel(options: PanelOptions): Html {
     popover: "manual",
     tabindex: role === "dialog" ? -1 : null,
     aria: name,
-    data: marks.panel,
   }
   const defaults = {
     class: `lc-panel ${marks.class} ${glassClasses("menu")}`,

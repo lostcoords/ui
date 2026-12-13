@@ -37,7 +37,6 @@ export class DockMenuBuilder {
       data: {
         slot: "dock-action",
         primary: primary ? true : null,
-        action: "click->lc-menu#close",
       },
     }
     const content = [
@@ -73,7 +72,7 @@ export class DockBuilder {
       type: "button",
       class: glassClasses("disc"),
       aria: { label, haspopup: "menu", expanded: false, controls: id },
-      data: { slot: "dock-button", ...WIRING.menu.trigger },
+      data: { slot: "dock-button" },
     }
     return (
       <div
@@ -82,7 +81,7 @@ export class DockBuilder {
           rest,
         )}
       >
-        <div aria-hidden="true" data-slot="dock-scrim" data-action="click->lc-menu#close" />
+        <div aria-hidden="true" data-slot="dock-scrim" data-lc-menu-close="" />
         <button {...attributes(trigger)}>{lcIcon({ name: icon as string })}</button>
         <div
           {...attributes({
@@ -90,7 +89,7 @@ export class DockBuilder {
             popover: "manual",
             role: "menu",
             aria: { label },
-            data: { slot: "dock-actions", side: "top", align: "end", ...WIRING.menu.panel },
+            data: { slot: "dock-actions", side: "top", align: "end" },
           })}
         >
           {actions}

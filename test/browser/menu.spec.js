@@ -310,9 +310,7 @@ test.describe("a site menu", () => {
     page,
   }) => {
     await visit(page, "components/menu")
-    await page
-      .locator("[data-lc-menu]:has([id$='-site-menu']) [data-lc-menu-target=trigger]")
-      .click()
+    await page.locator("[data-lc-menu]:has([id$='-site-menu']) [aria-haspopup=menu]").click()
     const current = page.getByRole("menuitem", { name: "Components" })
     await expect(current).toHaveAttribute("aria-current", "page")
     const [colour, primary] = await current.evaluate((element) => {
@@ -332,9 +330,7 @@ test.describe("a site menu", () => {
         once: true,
       }),
     )
-    const trigger = page.locator(
-      "[data-lc-menu]:has([id$='-site-menu']) [data-lc-menu-target=trigger]",
-    )
+    const trigger = page.locator("[data-lc-menu]:has([id$='-site-menu']) [aria-haspopup=menu]")
     await trigger.click()
     await expect(page.getByRole("menuitem", { name: "Components" })).toBeHidden()
     await trigger.click()

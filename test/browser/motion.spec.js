@@ -129,7 +129,7 @@ test.describe("reduced motion", () => {
   test("The menu still opens", async ({ page }) => {
     await reduce(page)
     await visit(page, "components/menu")
-    await page.locator('main [data-lc-menu-target~="trigger"]').first().click()
+    await page.locator('main [data-lc-menu] > [aria-haspopup="menu"]').first().click()
     await expect(page.locator("main [data-slot=menu]:popover-open")).toBeVisible()
     await expect(page.locator("main [data-slot=menu]:popover-open")).toHaveCSS("opacity", "1")
   })

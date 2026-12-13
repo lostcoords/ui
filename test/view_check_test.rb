@@ -102,17 +102,19 @@ module Lostcoords::Ui
           <div data-controller="lc-code-block"></div>
         ERB
         "app/javascript/sheet.js" => %(element.setAttribute("data-controller", "lc-menu")\n),
-        # A row of yours that a popover runs from: its markup, not a controller called by hand.
-        "app/views/shared/_member_row.html.erb" => %(<div data-lc-popover data-action="click->lc-popover#toggleFromRow"></div>\n),
+        # A row of yours that a popover runs from, and the 0.25 action it replaces.
+        "app/views/shared/_member_row.html.erb" => %(<div data-lc-popover data-lc-popover-row></div>\n),
+        "app/views/shared/_old_row.html.erb" => %(<div data-lc-popover data-action="click->lc-popover#toggleFromRow"></div>\n),
         # An action the snap sheet publishes for a button of yours (Contract.actions).
         "app/views/shared/_sheet_rest.html.erb" => %(<button data-action="lc-snap-sheet#settle" data-lc-snap-sheet-snap-param="full">Full</button>\n)
       )
 
-      assert_equal [ [ "app/javascript/sheet.js", 1 ], [ "app/views/shared/_feedback_button.html.erb", 1 ], [ "app/views/shared/_feedback_button.html.erb", 2 ], [ "app/views/shared/_feedback_button.html.erb", 3 ], [ "app/views/shared/_feedback_button.html.erb", 5 ] ], where(found, :hand_wired)
+      assert_equal [ [ "app/javascript/sheet.js", 1 ], [ "app/views/shared/_feedback_button.html.erb", 1 ], [ "app/views/shared/_feedback_button.html.erb", 2 ], [ "app/views/shared/_feedback_button.html.erb", 3 ], [ "app/views/shared/_feedback_button.html.erb", 5 ], [ "app/views/shared/_old_row.html.erb", 1 ] ], where(found, :hand_wired)
       messages = found.select { |finding| finding.rule == :hand_wired }.map(&:message)
       assert_match(/data-controller="lc-menu" wires the kit's controller by hand; mark the element data-lc-menu.*panelFor/, messages[0])
       assert_match(/data-controller="lc-dialog" wires the kit's controller by hand; render lc_dialog.*data-lc-dialog-open/, messages[1])
       assert_match(/`lc-dialog#open`.*data-lc-dialog-open="<id>"/, messages[2])
+      assert_match(/`lc-popover#toggleFromRow`.*mark the row data-lc-popover-row/, messages.last)
     end
 
     test "hide with the hidden attribute, except at a breakpoint" do
