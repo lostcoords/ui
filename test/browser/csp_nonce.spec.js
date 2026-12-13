@@ -1,3 +1,4 @@
+// engines: chromium: a response header and the script tags it nonces (ENGINES=differing leaves it out of WebKit and Firefox)
 // An app with a Content Security Policy gives each response a fresh script nonce, as all three
 // host apps do (->(request) { SecureRandom.base64(16) }). Turbo runs a new page's <body> scripts
 // again on every visit, Back and refresh, with the new response's nonce, while the document keeps

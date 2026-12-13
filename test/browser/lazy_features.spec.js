@@ -1,3 +1,4 @@
+// engines: chromium: which modules a page imports and when: no layout (ENGINES=differing leaves it out of WebKit and Firefox)
 // `import "lostcoords/ui"` is a small core: a feature's helper loads only once its markup is on the
 // page (helpers/features), on the first load, after a Turbo visit, from a stream or a frame, or from
 // a script. While a helper is on its way, the first press or keystroke on its markup waits for it

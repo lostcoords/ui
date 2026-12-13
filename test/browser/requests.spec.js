@@ -1,3 +1,4 @@
+// engines: chromium: the request layer (fetch, Turbo and toast events): the same JavaScript in each engine (ENGINES=differing leaves it out of WebKit and Firefox)
 import { expect, ready, settled, test, visit } from "./support.js"
 
 // The request layer `import "lostcoords/ui"` starts: data-lc-pending, the request toasts of

@@ -4,6 +4,8 @@ require "test_helper"
 # the code, so a new @supports guard, enhancement or script check fails here until the guide says
 # what a person sees without it.
 class BrowserSupportTest < ActionDispatch::IntegrationTest
+  include DocsPages
+
   ROOT = Lostcoords::Ui::Engine.root
   STYLESHEETS = ROOT.glob("{app/assets/tailwind,packages/ui/css}/**/*.css")
   SCRIPTS = ROOT.glob("packages/ui/js/**/*.js")
@@ -32,9 +34,7 @@ class BrowserSupportTest < ActionDispatch::IntegrationTest
   test "every place that states the floor states Lostcoords::Ui::BROWSERS" do
     texts = FLOOR_SOURCES.to_h { |path| [ path, ROOT.join(path).read ] }
     [ installation_path, browser_support_path, "/llms.txt", "/api.json", "/contract.json" ].each do |path|
-      get path
-      assert_response :success
-      texts[path] = response.media_type == "text/html" ? Nokogiri::HTML(response.body).text : response.body
+      texts[path] = path.match?(/\.(json|txt)\z/) ? Kiln.render(path) : docs_page(path).text
     end
 
     stated = texts.flat_map { |path, text| floor_statements(text.squish).map { [ path, *it ] } }

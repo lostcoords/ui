@@ -8,6 +8,8 @@
 //   bin/browser-test --project=docs  the docs site's own specs (test/docs/browser)
 //   bin/browser-test --project=htmx  the htmx host's specs (test/browser/htmx), on pages it builds first
 //   RERUN_FAILED=1 bin/browser-test  bin/ci's mode: a test that fails runs once more, alone
+//   bin/browser-test --quick         the pre-integration pass: Chromium, the docs project and htmx, no WebKit or Firefox
+//   bin/browser-test --engines=differing  WebKit and Firefox run only the specs that can differ by engine (ENGINES=differing)
 //
 // With RERUN_FAILED, when at most RERUN_LIMIT tests fail, they run again once (playwright test
 // --last-failed) on the same export, and the run passes only if they all pass then. The first run
@@ -67,11 +69,15 @@ const inputsHash = () => {
   return hash.digest("hex")
 }
 
-const args = process.argv.slice(2)
+const flags = process.argv.slice(2)
+const quick = flags.includes("--quick")
+const engines = flags.find((flag) => flag.startsWith("--engines="))?.slice("--engines=".length)
+if (engines) process.env.ENGINES = engines
+const args = flags.filter((flag) => flag !== "--quick" && !flag.startsWith("--engines="))
 const named = args.flatMap((argument, at) =>
   argument.startsWith("--project=") ? [argument.slice("--project=".length)] : argument === "--project" ? [args[at + 1]] : [],
 )
-const projects = named.length ? [] : ["--project=chromium", "--project=webkit", "--project=firefox", "--project=htmx"]
+const projects = named.length ? [] : quick ? ["--project=chromium", "--project=docs", "--project=htmx"] : ["--project=chromium", "--project=webkit", "--project=firefox", "--project=htmx"]
 const only = named.length > 0 && named.every((name) => name === "htmx")
 
 // The ports the docs, htmx and Turbo sites take (playwright.config.js: PORT and the two after it). A server an

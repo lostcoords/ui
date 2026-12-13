@@ -3,6 +3,8 @@ require "test_helper"
 # The Markdown the gem ships in doc/, llms.txt, llms-rails.txt and llms-typescript.txt: written from the docs' own
 # sources, kept up to date, and in the gem.
 class MarkdownTest < ActionDispatch::IntegrationTest
+  include DocsPages
+
   test "the gem ships doc/" do
     spec = Gem::Specification.load(Lostcoords::Ui::Engine.root.join("lostcoords-ui.gemspec").to_s)
     assert_equal (DocsMarkdown.files.keys + %w[agents/rails.md agents/typescript.md]).sort, spec.files.grep(%r{\Adoc/}).map { it.delete_prefix("doc/") }.sort

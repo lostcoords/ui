@@ -1,4 +1,5 @@
 require "test_helper"
+require "dummy_lock"
 require "open3"
 require "rails/generators"
 require "rails/generators/test_case"
@@ -76,6 +77,7 @@ class EjectTest < Rails::Generators::TestCase
     File.write(copy, File.read(copy).sub('data: { slot: "badge-label" }', 'data: { slot: "own-badge" }'))
     spec = File.join(destination_root, "lib/lostcoords_ui/ejected/spec/badge.yml")
     File.write(spec, File.read(spec).sub("  - default\n", "  - default\n  - own\n"))
+    lock = DummyLock.exclusive
     host = Rails.root.join("lib/lostcoords_ui/ejected")
     FileUtils.mkdir_p(host.join("spec"))
     FileUtils.cp(copy, host.join("badge_helper.rb"))
@@ -92,11 +94,13 @@ class EjectTest < Rails::Generators::TestCase
     assert_equal "[true, true, true]", out.lines.last.strip
   ensure
     FileUtils.rm_rf(host) if host
+    lock&.close
   end
 
   test "an edited copy loads again without a restart, and Component.for answers with the copy's options" do
     run_generator %w[lc_badge]
     copy = File.join(destination_root, "lib/lostcoords_ui/ejected/badge_helper.rb")
+    lock = DummyLock.exclusive
     host = Rails.root.join("lib/lostcoords_ui/ejected")
     FileUtils.mkdir_p(host)
     FileUtils.cp(copy, host.join("badge_helper.rb"))
@@ -117,5 +121,6 @@ class EjectTest < Rails::Generators::TestCase
     assert_equal '[[false, "Lostcoords::Ui::Ejected::Badge"], true, 2]', out.lines.last.strip
   ensure
     FileUtils.rm_rf(host) if host
+    lock&.close
   end
 end

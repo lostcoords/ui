@@ -1,3 +1,4 @@
+// engines: chromium: which modules a page imports and when: no layout (ENGINES=differing leaves it out of WebKit and Firefox)
 // A search and an emoji picker start closed. An emoji picker, and a search with lazy: true, render
 // data-lc-lazy-controller and a page fetches their controllers only once someone reaches for one
 // (helpers/lazy_controllers): a press, a focus, a change or search's shortcut. The press or key that

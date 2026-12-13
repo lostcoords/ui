@@ -3,6 +3,8 @@ require "test_helper"
 # The TSX tab: DocsTsx reads each ERB example as TSX for @lostcoords/ui/jsx. packages/ui/jsx/docs_examples.test.tsx
 # renders every TSX through the components and holds it to the HTML the ERB writes.
 class TsxTest < ActionDispatch::IntegrationTest
+  include DocsPages
+
   def tsx(erb) = DocsTsx.from(erb)
 
   test "a helper is its component, an option a camelCase prop, a symbol a string and the content the children" do
@@ -64,16 +66,16 @@ class TsxTest < ActionDispatch::IntegrationTest
   end
 
   test "a component page shows both spellings, and the props table for each" do
-    get component_path(component: :button, format: :html)
+    page = docs_page(component_path(component: :button, format: :html))
 
-    assert_select "[data-host-source=rails] [data-language=erb]", minimum: 1
-    assert_select "[data-host-source=typescript] [data-language=tsx]", minimum: 1
-    assert_select "#example-0-code-1-code", text: /<LcButton>Create project<\/LcButton>/
-    assert_select "#usage-code-1-code", text: /import \{ LcButton \} from "@lostcoords\/ui\/jsx"/
-    assert_select "[data-host-panel=typescript] td", text: "iconPosition"
-    assert_select "[data-host-panel=rails] td", text: "icon_position"
-    assert_select "script", text: /lostcoords-ui:host/
-    assert_select "html[data-host=rails]"
-    assert_select "header [data-host-switch=picker]", count: 0
+    assert_select page, "[data-host-source=rails] [data-language=erb]", minimum: 1
+    assert_select page, "[data-host-source=typescript] [data-language=tsx]", minimum: 1
+    assert_select page, "#example-0-code-1-code", text: /<LcButton>Create project<\/LcButton>/
+    assert_select page, "#usage-code-1-code", text: /import \{ LcButton \} from "@lostcoords\/ui\/jsx"/
+    assert_select page, "[data-host-panel=typescript] td", text: "iconPosition"
+    assert_select page, "[data-host-panel=rails] td", text: "icon_position"
+    assert_select page, "script", text: /lostcoords-ui:host/
+    assert_select page, "html[data-host=rails]"
+    assert_select page, "header [data-host-switch=picker]", count: 0
   end
 end

@@ -1,3 +1,4 @@
+// engines: chromium: the platform string a page reads (ENGINES=differing leaves it out of WebKit and Firefox)
 import { expect, test, visit } from "./support.js"
 
 // The platform a page reads, set before the kit's script runs.

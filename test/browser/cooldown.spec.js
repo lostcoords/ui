@@ -1,3 +1,4 @@
+// engines: chromium: a clock and button state: no layout or input (ENGINES=differing leaves it out of WebKit and Firefox)
 import { expect, tab, test, visit } from "./support.js"
 
 // lc_button with available_at: ("Resend in 30 s"). The docs render a moment long past, and their

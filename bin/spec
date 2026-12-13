@@ -15,7 +15,8 @@ require "bundler/setup"
 system("bin/rails", "tailwindcss:build", exception: true, out: File::NULL, err: File::NULL) if ARGV.empty?
 require "rails"
 ENV["RAILS_ENV"] ||= "test"
-require_relative "../test/dummy/config/environment"
+require_relative "../test/dummy_lock"
+DummyLock.shared { require_relative "../test/dummy/config/environment" }
 
 Dir.chdir(File.expand_path("..", __dir__))
 Ui = Lostcoords::Ui

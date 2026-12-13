@@ -5,6 +5,8 @@ require "rake"
 # The Fast pages, Motion, Forms, Requests, Turbo and Testing guides: each page renders in the docs, and the code on it
 # runs against the kit. A view sample renders with stand-ins for the app's models and routes.
 class GuidesTest < ActionDispatch::IntegrationTest
+  include DocsPages
+
   GUIDES = { "/fast-pages" => "Fast pages", "/motion" => "Motion", "/errors" => "Errors", "/events" => "Events", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo", "/htmx" => "TypeScript and htmx", "/testing" => "Checks and testing" }.freeze
 
   # The app's models, as each sample uses them.
@@ -39,16 +41,15 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
   test "each guide renders, linked from the sidebar, with a section for each entry in its contents" do
     GUIDES.each do |path, title|
-      get path
+      page = docs_page(path)
 
-      assert_response :success
-      assert_select "h1", title
-      assert_select %(nav[aria-label="Documentation"] a[href="#{path}"][aria-current="page"])
-      anchors = css_select(%(nav[aria-label="On this page"] a)).map { |link| link["href"].delete_prefix("#") }
+      assert_select page, "h1", title
+      assert_select page, %(nav[aria-label="Documentation"] a[href="#{path}"][aria-current="page"])
+      anchors = css_select(page, %(nav[aria-label="On this page"] a)).map { |link| link["href"].delete_prefix("#") }
       assert_operator anchors.size, :>=, 4, "#{path} has a contents list"
-      anchors.each { |anchor| assert_select "section[id='#{anchor}'] h2", { count: 1 }, "#{path} has no section ##{anchor}" }
+      anchors.each { |anchor| assert_select page, "section[id='#{anchor}'] h2", { count: 1 }, "#{path} has no section ##{anchor}" }
       # Each code block is a region, which axe tells apart by its label.
-      labels = css_select("pre[role=region]").map { |region| region["aria-label"] }
+      labels = css_select(page, "pre[role=region]").map { |region| region["aria-label"] }
       assert_equal labels.uniq, labels, "#{path} labels two code blocks alike"
     end
   end

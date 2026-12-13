@@ -1,6 +1,8 @@
 require "test_helper"
 
 class HomeTest < ActionDispatch::IntegrationTest
+  include DocsPages
+
   test "the home renders components through the host's helpers" do
     get root_path
 
@@ -23,16 +25,15 @@ class HomeTest < ActionDispatch::IntegrationTest
 
   test "each component page documents only its own helpers and links the rest" do
     Showcase.sections.each do |section|
-      get component_path(component: section.id, format: :html)
+      page = docs_page(component_path(component: section.id, format: :html))
 
-      assert_response :success
-      assert_includes response.body, "API reference"
+      assert_includes page.text, "API reference"
       section.components.each do |name|
-        assert_select "##{name}", { count: 1 }, "#{name} is missing from #{section.id}"
+        assert_select page, "##{name}", { count: 1 }, "#{name} is missing from #{section.id}"
       end
       section.related.each do |name|
-        assert_select "##{name}", { count: 0 }, "#{section.id} documents #{name}, which another page owns"
-        assert_select %(#api a[href="/components/#{Showcase.owner(name).id}##{name}"]), { count: 1 }, "#{section.id} does not link #{name}"
+        assert_select page, "##{name}", { count: 0 }, "#{section.id} documents #{name}, which another page owns"
+        assert_select page, %(#api a[href="/components/#{Showcase.owner(name).id}##{name}"]), { count: 1 }, "#{section.id} does not link #{name}"
       end
     end
   end
@@ -41,17 +42,17 @@ class HomeTest < ActionDispatch::IntegrationTest
     reference = JSON.parse(DocsReference.json).fetch("components").index_by { it["name"] }
     Showcase.sections.each do |section|
       declared = section.components.filter_map { Lostcoords::Ui::Component.for(it) }.uniq.select(&:accessibility)
-      get component_path(component: section.id, format: :html)
+      page = docs_page(component_path(component: section.id, format: :html))
 
       if declared.empty?
-        assert_select "#accessibility", { count: 0 }, "#{section.id} has a Keyboard and ARIA section but declares nothing"
+        assert_select page, "#accessibility", { count: 0 }, "#{section.id} has a Keyboard and ARIA section but declares nothing"
         next
       end
-      assert_select %(a[href="#accessibility"]), { minimum: 1 }, "#{section.id}'s contents don't link its Keyboard and ARIA tables"
-      assert_select "#accessibility [data-docs-accessibility]", declared.size
-      assert_select "#accessibility tr[data-docs-key]", declared.sum { it.keyboard.size }
-      assert_select "#accessibility tr[data-docs-aria]", declared.sum { it.aria.size }
-      declared.select(&:pattern).each { |component| assert_select %(#accessibility a[href="#{component.pattern.url}"]) }
+      assert_select page, %(a[href="#accessibility"]), { minimum: 1 }, "#{section.id}'s contents don't link its Keyboard and ARIA tables"
+      assert_select page, "#accessibility [data-docs-accessibility]", declared.size
+      assert_select page, "#accessibility tr[data-docs-key]", declared.sum { it.keyboard.size }
+      assert_select page, "#accessibility tr[data-docs-aria]", declared.sum { it.aria.size }
+      declared.select(&:pattern).each { |component| assert_select page, %(#accessibility a[href="#{component.pattern.url}"]) }
       declared.each do |component|
         component.helpers.each { |name| assert_equal component.accessibility.as_json, reference.dig(name.to_s, "accessibility"), "api.json's #{name}" }
       end

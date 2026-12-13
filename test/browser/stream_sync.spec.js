@@ -1,3 +1,4 @@
+// engines: chromium: a stream source's connection state and its message (ENGINES=differing leaves it out of WebKit and Firefox)
 import { expect, ready, test, visit } from "./support.js"
 
 // helpers/stream_sync: a page whose Turbo Stream source lost its connection says so after 3 s, and

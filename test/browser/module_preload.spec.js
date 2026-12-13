@@ -1,3 +1,4 @@
+// engines: chromium: the head's modulepreload tags (ENGINES=differing leaves it out of WebKit and Firefox)
 // A page asks for every module it loads at once (lc_module_preload_tags in <head>,
 // lc_controller_preload_tags last in <body>), so no import waits on the module that names it. The
 // browser learns of an import only once the module that names it has arrived, so a page asked for

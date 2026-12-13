@@ -1,3 +1,4 @@
+// engines: chromium: form submission and the request lifecycle: fetch and DOM events, the same code in each engine (ENGINES=differing leaves it out of WebKit and Firefox)
 import { expect, ready, test, visit } from "./support.js"
 
 // lc_form_with(auto_submit: :change) and auto_submit: :connect (data-lc-autosubmit="change" and

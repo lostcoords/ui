@@ -16,8 +16,16 @@ section, from which the CHANGELOG's Upgrade checklist is built.
 One command per job. Run the narrowest check that proves a change:
 
 - `bin/test [paths]` runs the Ruby, bun and node tests by path (`test/foo_test.rb`, `packages/ui/jsx`,
-  `test/unit`), and with no path all of them. The interop test also runs against tsf's own
+  `test/unit`), and with no path all of them, side by side: four Ruby parts, bun and node, each in its own process,
+  and with `COVERAGE=1` the Ruby parts' results merged (`SimpleCov.collate`) and held to the floor. A test that writes
+  into the dummy app takes `DummyLock.exclusive` (`test/dummy_lock.rb`), because whatever boots the app meanwhile would
+  load the file. A docs test that reads site pages includes `DocsPages` (`docs_page(path)`), so each page renders once
+  per process, not once per test. The interop test also runs against tsf's own
   `Html` when a tsf checkout is beside this one (`../tsf`), and without it still holds the marker.
+- `bin/check-quick` is the pre-integration pass for a workstream (about five minutes): `bin/lint`, the test files the
+  change touched, `bin/size-budget`, `bin/contract-check`, then `bin/browser-test --quick` (Chromium, the docs project
+  and htmx; no WebKit or Firefox). Run it before landing, so integration is not the first time the docs specs run.
+  `--no-browser` leaves the browser out.
 - `bin/lint [step]` runs RuboCop, Biome, Stylelint, the house rules (`test/house_rules.rb`) and tsc
   (`bin/lint types`). A house rule that allows a reason takes an `exception:` comment on the line or
   just above it, such as a `max-*` viewport query or a transition of a layout property. Write why,
@@ -36,7 +44,11 @@ One command per job. Run the narrowest check that proves a change:
 - `bin/browser-test` builds the docs export and runs `test/browser` in Chromium, WebKit and
   Firefox. `RERUN_FAILED=1` runs a failed test once more. A test that passes only on the rerun is
   flaky: `test/dummy/tmp/flaky/tests.tsv` keeps it with its traces, to fix. In parallel
-  workspaces, give each run its own `PORT` (4318 by default) and a lower `WORKERS` (default: the cores less two).
+  workspaces, give each run its own `PORT` (4318 by default) and a lower `WORKERS` (default: the cores less two, and no
+  more than a Mac's performance cores: more makes the engines time each other out). `--engines=differing` (or
+  `ENGINES=differing`) runs a spec in WebKit and Firefox only when it can differ by engine: a spec whose first lines say
+  `// engines: chromium: <why>` (pure DOM and request logic) stays in Chromium. The default is every engine, and `bin/ci`
+  keeps it.
 - `bin/contract-check` fails when a name the last release published is gone without a breaking
   version. In a breaking release it prints each removal, and the CHANGELOG entry names each one
   (`test/changelog_test.rb` checks).

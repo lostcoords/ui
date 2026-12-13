@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# The pre-integration pass for a workstream, in a few minutes where bin/ci takes half an hour: everything bin/ci
+# checks except the full test run and WebKit and Firefox. It stops at the first failure.
+#
+#   bin/check-quick             lint, the tests this change touched, size budget, contract, then the browser specs
+#                               (bin/browser-test --quick: Chromium, the docs project and htmx)
+#   bin/check-quick --no-browser  without the browser specs
+#
+# The tests it touched are the *_test.rb, bun and node test files the working copy changed (jj diff against its parent);
+# PORT and WORKERS go on to the browser run, so parallel workspaces give each their own. It never pushes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { echo; echo "== $1 =="; shift; "$@"; }
+
+step "Lint" bin/lint
+
+changed=$(jj diff -r @ --name-only 2>/dev/null || true)
+tests=()
+while IFS= read -r file; do
+  case "$file" in
+    test/*_test.rb | test/*/*_test.rb) [[ -f "$file" ]] && tests+=("$file") ;;
+    packages/ui/*.test.ts | packages/ui/*/*.test.ts | packages/ui/*/*/*.test.ts) [[ -f "$file" ]] && tests+=("$file") ;;
+    test/unit/*.test.js) [[ -f "$file" ]] && tests+=("$file") ;;
+  esac
+done <<< "$changed"
+if (( ${#tests[@]} )); then
+  step "Tests this change touched" bin/test "${tests[@]}"
+else
+  echo; echo "== No test file changed: running no tests (bin/test runs them all) =="
+fi
+
+step "Size budget" bin/size-budget
+step "Contract" bin/contract-check
+
+if [[ "${1:-}" != "--no-browser" ]]; then
+  step "Browser: Chromium, docs, htmx" bin/browser-test --quick
+fi
+echo; echo "Quick checks passed. bin/ci still runs everything, with WebKit and Firefox, on main."
