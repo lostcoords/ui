@@ -13,14 +13,14 @@ module Lostcoords::Ui
     #
     # It builds app/assets/tailwind/application.css as bin/rails tailwindcss:build does, or reads the
     # stylesheet at path:, and fails with one line per rule that names its fix. The kit's own layers
-    # and Tailwind's preflight are left out. allow: maps a selector, as it reads in the built
-    # stylesheet, to the reason it may stay; it defaults to config.lostcoords_ui.stylesheet_allow,
+    # and Tailwind's preflight are left out. config.lostcoords_ui.allow takes "stylesheet:" and a selector,
+    # as it reads in the built stylesheet, with the reason it may stay; allow: is the older way, deprecated,
     # which bin/rails lostcoords_ui:check_stylesheet reads too. It needs no Rails app: in a plain
     # Ruby test, allow: defaults to none and the build writes nothing into the app.
     module StylesheetAssertions
-      def assert_lc_stylesheet(root:, path: nil, allow: Engine.config.lostcoords_ui.stylesheet_allow)
-        findings = StylesheetCheck.for_app(root:, path:, allow:).findings
-        assert findings.empty?, "Rules that make Chromium restyle the page (allow: takes a selector with the reason it may stay):\n#{findings.join("\n")}"
+      def assert_lc_stylesheet(root:, path: nil, allow: nil)
+        findings = StylesheetCheck.for_app(root:, path:, allow: Allow.for(:stylesheet, legacy: allow)).findings
+        assert findings.empty?, "Rules that make Chromium restyle the page (config.lostcoords_ui.allow takes each key, with the reason it may stay):\n#{findings.map { |finding| "#{finding}#{%( (allow: #{finding.key.inspect})) unless finding.kind == :stale_allow}" }.join("\n")}"
       end
 
       # For an app that imports only its components' stylesheets: every stylesheet its source asks

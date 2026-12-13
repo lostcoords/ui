@@ -14,24 +14,28 @@ const CLASS_LIST = /classList\.(?:add|remove|toggle)\(\s*((?:["'][^"']*["']\s*,?
 const MEDIA_QUERY = /matchMedia\(\s*(["'`])[^"'`]*?(width|prefers-reduced-motion)[^"'`]*\1\s*\)/
 const WIDTH_TEST = /\b(?:innerWidth|clientWidth|viewport|width)\s*[<>]=?\s*(\d+)\b/
 
-const REBUILT: [RegExp, string][] = [
+const REBUILT: [RegExp, string, string][] = [
   [
     /navigator\.share\b/,
+    "navigator.share",
     "navigator.share: <LcShareButton> (or the kit's copy) shares with a fallback",
   ],
   [
     /navigator\.clipboard\.write/,
+    "navigator.clipboard.write",
     "a clipboard write: <LcCopyButton> and delegateCopy copy with feedback",
   ],
   [
     /new IntersectionObserver\b/,
+    "IntersectionObserver",
     "an IntersectionObserver: mark the element data-lc-in-view-watch (it gets data-lc-in-view and lc-in-view:enter / :leave events, from one shared observer), or render <LcReveal>, <LcLazyFrame> or <LcInfiniteScroll>, which use it",
   ],
   [
     /localStorage.*theme|theme.*localStorage/i,
+    "localStorage",
     "a theme kept in localStorage: <LcThemeSwitcher> and setTheme keep it",
   ],
-  [/createElement\(\s*["']progress["']/, "a hand-made <progress>: use <LcProgress>"],
+  [/createElement\(\s*["']progress["']/, "progress", "a hand-made <progress>: use <LcProgress>"],
 ]
 
 /** A script (.ts, .js), line by line with its comments blanked. */
@@ -93,13 +97,14 @@ export function checkScript(path: string, source: string): Finding[] {
           "transition_all",
           "transition: all animates every property, layout ones too; name the properties",
         )
-      for (const [pattern, message] of REBUILT)
-        if (pattern.test(text)) report(line, "rebuilt", message)
+      for (const [pattern, token, message] of REBUILT)
+        if (pattern.test(text)) report(line, "rebuilt", message, token)
       if (!registers && /\.showModal\(\)/.test(text))
         report(
           line,
           "rebuilt",
           "showModal() without registerDialog: the dialog never joins the kit's dismiss stack; open it with openDialog, or registerDialog it",
+          "showModal",
         )
       viewport(report, text, line)
       for (const [, identifier] of text.matchAll(
@@ -127,7 +132,7 @@ function viewport(report: Report, text: string, line: number) {
     report(
       line,
       "own_viewport",
-      `\`${match}\` reads the ${kind === "prefers-reduced-motion" ? "reduced-motion preference" : "phone breakpoint"} in the script; import { isSheetViewport, PHONE_QUERY, prefersReducedMotion } from "@lostcoords/ui/helpers/viewport", so JS and CSS agree on them`,
+      `\`${match}\` reads the ${kind === "prefers-reduced-motion" ? "reduced-motion preference" : "viewport breakpoint"} in the script; import { atLeast, isAtLeast, isSheetViewport, PHONE_QUERY, prefersReducedMotion } from "@lostcoords/ui/helpers/viewport", so JS and CSS agree on them`,
       kind,
     )
 }

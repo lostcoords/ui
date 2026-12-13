@@ -1,9 +1,29 @@
-// The phone layout: below the sm breakpoint, where a dialog is a sheet. The width is the
-// --breakpoint-sm token the CSS's sm: and max-sm: variants use (theme.css), so the two agree.
-const sm =
-  globalThis.document &&
-  getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-sm").trim()
-export const PHONE_QUERY = `(width < ${sm || "40rem"})`
+// A breakpoint's width is the --breakpoint-* token the CSS's sm:, md:, lg:, xl: and 2xl: variants use
+// (theme.css), read when asked, so the two agree and a host's own breakpoint reaches a script. Tailwind's
+// own values stand in before the stylesheet is there.
+const BREAKPOINTS = { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem", "2xl": "96rem" }
+
+function breakpointWidth(name) {
+  const fallback = BREAKPOINTS[name]
+  if (!fallback) throw new Error(`Unknown breakpoint "${name}"; use ${Object.keys(BREAKPOINTS)}`)
+  const token =
+    globalThis.document &&
+    getComputedStyle(document.documentElement).getPropertyValue(`--breakpoint-${name}`)
+  return token?.trim() || fallback
+}
+
+// The query for the viewport from a breakpoint up, as the CSS's `md:` reads: atLeast("xl") is
+// "(width >= 80rem)". For a script that has to agree with a variant, in place of a width of its own.
+export function atLeast(name) {
+  return `(width >= ${breakpointWidth(name)})`
+}
+
+export function isAtLeast(name) {
+  return window.matchMedia(atLeast(name)).matches
+}
+
+// The phone layout: below the sm breakpoint, where a dialog is a sheet.
+export const PHONE_QUERY = `(width < ${breakpointWidth("sm")})`
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
 
 export function isSheetViewport() {

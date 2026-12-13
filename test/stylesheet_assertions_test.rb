@@ -40,10 +40,12 @@ module Lostcoords::Ui
         lines = failure.message.lines.drop(1).map(&:chomp)
 
         assert_equal 2, lines.size, failure.message
-        assert_match(/\A`\.host-list>\*` names no class.*; put a class or attribute on the element it styles\z/, lines[0])
+        assert_match(/\A`\.host-list>\*` names no class.*; put a class or attribute on the element it styles(?: \(allow: "stylesheet:\.host-list>\*"\))?\z/, lines[0])
         assert_match(/\A`\.group-has-.*` styles every element under or beside a :has\(\).*@custom-variant/, lines[1])
 
-        assert_lc_stylesheet(root: Rails.root, path:, allow: { ".host-list > *" => "the list's children are the host's own", ".group-has-\\[\\:checked\\]\\:block:is(:where(.group):has(:checked) *)" => "a test" })
+        with_allow("stylesheet:.host-list > *" => "the list's children are the host's own", "stylesheet:.group-has-\\[\\:checked\\]\\:block:is(:where(.group):has(:checked) *)" => "a test") do
+          assert_lc_stylesheet(root: Rails.root, path:)
+        end
       end
     end
 

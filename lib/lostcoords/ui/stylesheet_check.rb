@@ -47,6 +47,9 @@ module Lostcoords::Ui
         "`#{selector}`#{" in #{where}" unless where.empty?} #{COSTS.fetch(kind)}; #{fix}"
       end
 
+      # The key that accepts it in config.lostcoords_ui.allow.
+      def key = "stylesheet:#{selector}"
+
       alias_method :to_s, :message
 
       def fix
@@ -93,7 +96,7 @@ module Lostcoords::Ui
       # with its relative paths made absolute and its imports of those files naming the kit's.
       # A path names a stylesheet that build wrote, minified or not. allow: and components: default
       # to config.lostcoords_ui's, which are the kit's defaults where no app is booted.
-      def for_app(root:, path: nil, allow: Engine.config.lostcoords_ui.stylesheet_allow, components: Engine.config.lostcoords_ui.components)
+      def for_app(root:, path: nil, allow: Allow.for(:stylesheet), components: Engine.config.lostcoords_ui.components)
         new(css_for(root:, path:, components:), allow:, skip_kit: true, baseline: preflight)
       end
 

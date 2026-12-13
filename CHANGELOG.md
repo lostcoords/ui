@@ -72,6 +72,39 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 - Sheets (LCUI-63) on `LcController`: `data-lc-sheet-open-value` → `data-lc-sheet-open`, `data-lc-sheet-page-url-value` → `data-lc-sheet-page-url`, `data-lc-sheet-detents-value` → `data-lc-sheet-detents`, `data-lc-sheet-keep-in-frame-value` → `data-lc-sheet-keep-in-frame` and `data-lc-snap-sheet-rests-value` → `data-lc-snap-sheet-rests`, in a test or a hand-written `<dialog>` that names them. The helpers' `data-lc-sheet-target="grabber"` and `data-lc-snap-sheet-target="handle"` and `"body"` are gone: the parts are heard by their slots `sheet-grabber`, `snap-sheet-handle` and `snap-sheet-body`, which a hand-written sheet gives them in place of the target and of `data-action="lc-sheet#toggleDetent"`, `lc-snap-sheet#cycle`, `keydown->lc-snap-sheet#key` and `focusin->lc-snap-sheet#reveal`. `lc-snap-sheet#settle` with its params stays an action. App hits: wariwari `test/integration/remembered_groups_test.rb:70,73,81`, `test/controllers/groups/scans_controller_test.rb:20,34` and `test/controllers/participant_merges_controller_test.rb:65` (`-page-url-value`); shirabe `test/integration/mined_sentences_test.rb:88` and `test/integration/card_browser_test.rb:271`. sagyocafe calls `lc-snap-sheet#settle` only (`places/_sections.html.erb:10`, `layouts/map.html.erb:87`, `place_submissions/_form.html.erb:31`).
 - Toasts (LCUI-61) on `LcController`: a toast's timeout is `data-lc-toast-timeout`, with no `-value`, and the helper writes no `data-action`. Find `data-lc-toast-timeout-value` in a test or a view → `data-lc-toast-timeout` (no app hit). Optional, not a break: a toast an app's controller clones from a template → `document.dispatchEvent(new CustomEvent("lc:toast", { detail: { message, tone } }))`, which shows a text-only toast in the layout's region (wariwari `app/javascript/controllers/held_toast_controller.js` keeps its after-refresh toast as a template; shirabe `app/javascript/controllers/review_controller.js:394` clones `grade_failed_toast`).
 
+- One allowlist for every check (LCUI-85). `config.lostcoords_ui.allow` maps a key to the reason it
+  may stay, read by every `assert_lc_*` and its rake task: the check, a colon and the key the
+  finding prints in its `(allow: "…")` hint (`"views:app/views/x.html.erb:kit_class"`,
+  `"views:app/js/receipt.js:rebuilt:navigator.share"`, `"contract:--lc-own"`,
+  `"stylesheet:::selection"`, `"motion:linear:.toast-bar"`). Each needs a reason, and an entry no
+  finding needs any more fails in every check. The old ways still work in 0.26, with a deprecation
+  that names the key to move each to, and go in 0.27.0, so an app moves in its own time: find
+  `assert_lc_views(root:, allow: {…})`, `assert_lc_contract(root:, allow: […])`,
+  `assert_lc_stylesheet(…, allow:)` and `assert_lc_motion(…, allow:)` → delete `allow:` and put each
+  entry in `config.lostcoords_ui.allow` with its check's prefix (`"app/…:look_class"` →
+  `"views:app/…:look_class"`; a Regexp key stays a Regexp; a contract name `"lc-own"` →
+  `"contract:lc-own"` with a reason); find `config.lostcoords_ui.motion_allow` and
+  `config.lostcoords_ui.stylesheet_allow` → the same hash, `"motion:"` and `"stylesheet:"` before
+  each key. App hits: sagyocafe `test/lib/lostcoords_ui_test.rb:21` (`ALLOWED`, six `views:`
+  entries, one of them the `rebuilt` warning for `section_tabs_controller.js`); wariwari
+  `test/lib/ui_views_test.rb:14` (the `assert_lc_views` hash, 18 Regexp entries and two `no_store`
+  paths), `test/lib/ui_contract_test.rb:10` (`allow: []`, delete it) and `config/application.rb:36`
+  (`stylesheet_allow`, one `"stylesheet:::selection"`); shirabe
+  `test/lostcoords_ui_contract_test.rb:17` (`VIEW_ALLOW`, the `allow:` of the `assert_lc_stylesheet` call at `:24`).
+  An app can then replace its tests with one line, `assert_lc_checks(root: Rails.root)`
+  (`lostcoords/ui/test/checks_assertions`: contract, views, stylesheet, components, motion and
+  agents), so a check the kit adds reaches the app on upgrade.
+- A warning is acknowledged like a finding. A `rebuilt` warning (wariwari `receipt_printer.js` calls
+  `navigator.share` with a PNG the kit's copy button can't share) takes
+  `"views:app/javascript/helpers/receipt_printer.js:rebuilt:navigator.share" => "why"` and stops
+  printing; the entry fails once the call is gone. Every `rebuilt` finding now has a token for the key
+  (`navigator.share`, `navigator.clipboard.write`, `IntersectionObserver`, `localStorage`, `progress`,
+  `showModal`), where the `navigator.share` key before matched nothing and failed as stale.
+- Find a hand-written `matchMedia("(width >= 80rem)")` (sagyocafe `app/javascript/controllers/map_list.js:8` reads `--map-wide`, a custom property that
+  `app/assets/tailwind/app/map.css:81` sets under an `xl` query, for `map_transition.js`'s xl) →
+  `import { atLeast, isAtLeast } from "lostcoords/ui/helpers/viewport"` and `isAtLeast("xl")` or
+  `matchMedia(atLeast("xl"))`, then delete the `--map-wide` property and its media rule.
+
 #### TypeScript
 
 - tsf (T3): `import { Button, ... } from "tsf/ui"` → `import { LcButton, ... } from "@lostcoords/ui-tsf"`.
@@ -121,14 +154,17 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   of the kit helper it renders (a dialog's close takes `lc_button`'s). The builder a block gets in tsf takes them as
   camelCase, so a typo in a part fails `tsc` with "did you mean". The spec names the parts that had no element
   (`alert.actions`, `dialog.footer`, the sheet's and picker panel's); `types.fixture.tsx` holds good and bad parts.
+- `config.lostcoords_ui.allow` and `assert_lc_checks` (LCUI-85): one allowlist, one key form and a reason for every check, `stale_allow` in each, warnings acknowledgeable; `assert_lc_*(allow:)`, `motion_allow` and `stylesheet_allow` are deprecated until 0.27.0, and the docs' testing guide and the README say so. `lc-check` and `checkViews({ allow })` take the same `views:` keys. `bin/rails lostcoords_ui:check_stylesheet` and `check_motion` read it too.
+- `lostcoords/ui/helpers/viewport` exports `atLeast(name)` (`"(width >= 80rem)"`) and `isAtLeast(name)` for sm, md, lg, xl and 2xl (LCUI-53), read from the page's `--breakpoint-*` tokens, which `theme.css` now writes out for xl and 2xl too. The `own_viewport` rule refuses a hand-written width query at any breakpoint and names them.
 - The dialogs and the document-level components in TypeScript (LCUI-70): `lcSheet` (with its `header`, `close` and `footer` parts) and `lcSnapSheet` (`body`), `lcMenu` and `lcPopover` (with the `trigger` part) over one `panel`, `lcMenuOption`, `lcMenuRadio`, `lcMenuCheckbox`, `lcMenuGroup`, `lcMenuTriggerAttributes` and `lcPopoverTriggerAttributes` (which return attributes to spread, held by core tests), `lcTooltip`, `lcCollapsible` (`summary`), `lcCopyButton`, `lcThemeScript`, `lcThemeSwitcher`, `lcThemeColorMetaTag` and `lcHotkeysDialog`, each held to its cases. `lcDialog` builds on `sheetDialog` and the sheet's `close` instead of repeating them. They write what the Ruby helpers write, `data-lc-menu-target` and `data-action` included, until the menu's own conversion. Left to the host: `lcThemeScript`'s `nonce: true` is the request's nonce, so here `nonce:` is a string or none, and `lcThemeSwitcher` needs a `name:` (menu and segmented), since Rails numbers the radios within a render. `lc_modal_frame` and `lc_confirm_dialog` are Turbo's (a frame, and the dialog Turbo's confirm opens) and have no TypeScript renderer: on htmx a dialog with `open:` arrives in whatever element `hx-target` names and opens itself, and the host's confirm opens `lc_confirm_dialog`.
 - `Component#check` reads a list of strings as the list of symbols a value may be, so `detents: %w[medium large]` works as a case or a JSON body gives it. `formButton` in the TypeScript core writes Rails' order for `button_to` (`_method` before the button, params and the token after it) and `autocomplete="off"` on the token alone.
 - htmx: `lc_confirm_dialog`, a held toast (`after_refresh:`) and the announcer's live nodes carry `hx-preserve` beside `data-turbo-permanent`, so they survive a body swap as the same elements (the htmx project checks the dialog across a boosted visit).
 
 - ViewCheck for TSX (B22, `packages/ui/check`): `checkViews({ root, allow, own, exclude, rules, include })` and `bunx lc-check [root]`
   (exit 1 on a finding; `lc-check.config.ts` holds `allow`, `own`, `exclude` and `rules`) hold an app's `.tsx`, scripts
-  and stylesheets to the rules `ViewCheck` holds its ERB to, with the same rule keys, messages and `allow` format
-  (`path:rule`, `path:rule:token`, `path:line:rule`, a RegExp; a stale entry is a finding). A JSX element is read as the
+  and stylesheets to the rules `ViewCheck` holds its ERB to, with the same rule keys, messages and `allow` keys as
+  the Rails check's `config.lostcoords_ui.allow` (`views:path:rule`, `views:path:rule:token`, `views:path:line:rule`, a RegExp, each
+  printed in the finding's `(allow: "…")` hint, with a reason; a stale entry is a finding). A JSX element is read as the
   helper call it is (`<LcButton>` is `lc_button`, its options, element and classes from the core's generated specs, so an
   intrinsic `<div class="lc-card">` is a hand-written kit class); intrinsic elements get the web rules (alt and size,
   labels, placeholder-only labels, input type, autocomplete, tabindex, paste, viewport, icon-only names). The kit's

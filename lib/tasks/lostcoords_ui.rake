@@ -17,7 +17,7 @@ namespace :lostcoords_ui do
   task check_stylesheet: :environment do
     require "lostcoords/ui/stylesheet_check"
 
-    findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Rails.root, path: ENV["STYLESHEET"].presence, allow: Rails.application.config.lostcoords_ui.stylesheet_allow).findings
+    findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Rails.root, path: ENV["STYLESHEET"].presence).findings
     abort findings.join("\n") if findings.any?
 
     puts "Every rule gives Chromium a key, and none restyles the whole page."
@@ -29,7 +29,7 @@ namespace :lostcoords_ui do
   task check_motion: :environment do
     require "lostcoords/ui/motion_check"
 
-    findings = Lostcoords::Ui::MotionCheck.for_app(root: Rails.root, path: ENV["STYLESHEET"].presence, allow: Rails.application.config.lostcoords_ui.motion_allow).findings
+    findings = Lostcoords::Ui::MotionCheck.for_app(root: Rails.root, path: ENV["STYLESHEET"].presence).findings
     abort findings.join("\n") if findings.any?
 
     puts "No motion breaks the Motion guide."

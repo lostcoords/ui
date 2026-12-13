@@ -77,8 +77,8 @@ module DocsMotion
     end
 
     # config/application.rb, for a finding that has a reason to stay:
-    config.lostcoords_ui.motion_allow = {
-      "linear:.progress-bar" => "it fills at a constant rate"
+    config.lostcoords_ui.allow = {
+      "motion:linear:.progress-bar" => "it fills at a constant rate"
     }
   RUBY
 

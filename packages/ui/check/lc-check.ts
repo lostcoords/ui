@@ -5,9 +5,10 @@
 // line per finding (path:line: rule: message), and exits 1 when any fails. root defaults to the working directory. The
 // app's allow, own, exclude and rules come from lc-check.config.ts (or .json) in root, which default-exports them:
 //
-//   export default { allow: { "app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [] }
+//   export default { allow: { "views:app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [] }
 import { existsSync } from "node:fs"
 import { resolve } from "node:path"
+import { allowKey } from "./finding.ts"
 import { type CheckOptions, checkViews, failures, format, SOURCES, warnings } from "./view_check.ts"
 
 const args = process.argv.slice(2)
@@ -41,7 +42,10 @@ const found = checkViews({
   include: include.length ? include : (config.include ?? SOURCES),
 })
 const shown = args.includes("--warnings=false") ? failures(found) : found
-for (const each of shown) console.log(`${each.warning ? "warning: " : ""}${format(each)}`)
+for (const each of shown)
+  console.log(
+    `${each.warning ? "warning: " : ""}${format(each)}${each.rule === "stale_allow" ? "" : ` (allow: ${JSON.stringify(allowKey(each))})`}`,
+  )
 const failed = failures(found)
 console.log(
   `lc-check: ${failed.length} ${failed.length === 1 ? "finding" : "findings"}${warnings(found).length ? `, ${warnings(found).length} warnings` : ""}`,

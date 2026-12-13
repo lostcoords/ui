@@ -42,6 +42,8 @@ js:
   # combobox, avatar-upload).
   # 0.26 B9: lc-sheet 36800 to 45500 bytes and 13300 to 16600 gzip, lc-snap-sheet 29400 to 36800 and 11200 to 14000: each carries
   # controller.js and host.js (about 7 KB) now that it is an LcController.
+  # 0.26 B25: helpers/viewport has a query per breakpoint (atLeast, isAtLeast and the five widths), about 0.3 KB gzip in each module that
+  # imports the dialog (lc-avatar-upload 31800 to 32700 gzip).
   # 0.26 B11: lc-search, lc-emoji-picker and catalog_picker carry their slot lookups and static on maps (597249 B).
   # 0.26 B2: host grew by watch, keepIf, adapters and address (about 1.4 KB), which helpers/focus now
   # imports for host.keep, so every controller that imports focus carries it; the Turbo half of each split
@@ -90,4 +92,4 @@ js:
     lc-scroll-keeper: { bytes: 12900, gzip: 5300 }
     lc-toggle: { bytes: 12200, gzip: 5100 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 89000, gzip: 31800 }
+    lc-avatar-upload: { bytes: 89000, gzip: 32700 }

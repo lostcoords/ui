@@ -21,13 +21,21 @@
     <% end %>
   <% end %>
 
+  <%= lc_section title: "One test, one allowlist", id: "checks", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      <code>assert_lc_checks(root: Rails.root)</code> runs the contract, views, stylesheet, components, motion and agents checks, so a check the kit adds reaches your app on upgrade. What your app accepts lives in one place, <code>config.lostcoords_ui.allow</code>, which every check and its rake task reads. A key is the check, a colon and the key the finding prints in its <code>(allow: "…")</code> hint, and each takes a reason. A warning is acknowledged the same way, and stops printing. An entry no finding needs any more fails, in every check, so the list can only shrink. <code>allow:</code> on an <code>assert_lc_*</code> call, <code>motion_allow</code> and <code>stylesheet_allow</code> still work, with a deprecation that names the key to move each to.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::CHECKS, language: :ruby, id: "testing-checks", label: "All the checks" %>
+    <%= render "showcase/source_code", source: DocsTesting::ALLOW, language: :ruby, id: "testing-allow", label: "The allowlist" %>
+  <% end %>
+
   <%= lc_section title: "Check what you use from the kit", id: "contract", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       The kit's contract lists every name an app may hook into: classes, variants, part slots, <code>--lc-*</code> variables, <code>data-lc-*</code> attributes, controllers and events, the fixed ids of the dialogs it renders once (<code>lc-hotkeys</code>), and the JavaScript modules an app may import with the names each exports. It is published at <%= lc_link "/contract.json", contract_path(format: :json) %>. <code>assert_lc_contract</code> reads your <code>app/</code> folder and fails on each <code>lc-*</code> class, variable, attribute or event that the installed version doesn't list, with the file and line.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::CONTRACT, language: :ruby, id: "testing-contract", label: "Contract test" %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>allow:</code> names your app's own names that start with <code>lc-</code>. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as <code>~&gt; <%= DocsTesting::MINOR %></code> reads it, and the next major from 1.0. Each release keeps its contract in <code>test/contracts/&lt;version&gt;.json</code>, and the kit's <code>bin/contract-check</code> fails when a name one of them published is gone without that bump. <code>CHANGELOG.md</code>'s Upgrade checklist says what replaced each removed name.
+      <code>"contract:name"</code> in the allowlist names your app's own names that start with <code>lc-</code>. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as <code>~&gt; <%= DocsTesting::MINOR %></code> reads it, and the next major from 1.0. Each release keeps its contract in <code>test/contracts/&lt;version&gt;.json</code>, and the kit's <code>bin/contract-check</code> fails when a name one of them published is gone without that bump. <code>CHANGELOG.md</code>'s Upgrade checklist says what replaced each removed name.
     <% end %>
   <% end %>
 
@@ -45,7 +53,7 @@
       </tbody>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>allow:</code> maps <code>"path:rule"</code>, <code>"path:rule:token"</code> (the class, attribute or name the finding quotes in backticks, such as <code>"app/views/a.html.erb:wrapped_data:unit_target"</code>, which an edit above it doesn't move), <code>"path:line:rule"</code> (the path may be a glob) or a Regexp to the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. <code>own:</code> names your app's own classes that start with <code>lc-</code>, as <code>assert_lc_contract</code>'s <code>allow:</code> does, <code>rules:</code> picks the rules to check, and <code>exclude:</code> takes globs of files to leave out. A rebuilt behaviour (<code>rebuilt</code>: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; <code>warnings: false</code> hides them. A plain Ruby script reads the same findings from <code>Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings</code>.
+      The allowlist's <code>"views:"</code> keys are <code>"views:path:rule"</code>, <code>"views:path:rule:token"</code> (the class, attribute or name the finding quotes in backticks, such as <code>"views:app/views/a.html.erb:wrapped_data:unit_target"</code>, which an edit above it doesn't move), <code>"views:path:line:rule"</code> (the path may be a glob) or a Regexp, each with the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. <code>own:</code> names your app's own classes that start with <code>lc-</code>, with the <code>"contract:"</code> entries, <code>rules:</code> picks the rules to check, and <code>exclude:</code> takes globs of files to leave out. A rebuilt behaviour (<code>rebuilt</code>: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; put its key in the allowlist to acknowledge it and it stops printing, or <code>warnings: false</code> hides them all. A plain Ruby script reads the same findings from <code>Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings</code>.
     <% end %>
   <% end %>
 
@@ -55,15 +63,15 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::CHECK_TEST, language: :ruby, id: "testing-stylesheet", label: "Stylesheet test" %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>bin/rails lostcoords_ui:check_stylesheet</code> prints the same findings and exits with an error when there are any, for a script or a CI step. Set <code>STYLESHEET=app/assets/builds/tailwind.css</code> to read a built stylesheet. A rule that has to stay goes in the allowlist with its reason; the test and the task both read it.
+      <code>bin/rails lostcoords_ui:check_stylesheet</code> prints the same findings and exits with an error when there are any, for a script or a CI step. Set <code>STYLESHEET=app/assets/builds/tailwind.css</code> to read a built stylesheet. A rule that has to stay goes in the allowlist (<code>"stylesheet:"</code> and the selector) with its reason; the test and the task both read it.
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::CHECK_ALLOW, language: :ruby, id: "testing-stylesheet-allow", label: "Allowed rules" %>
     <%= lc_text size: :small, tone: :muted do %>
-      A script in plain Ruby, such as a <code>bin/house-rules</code> that boots no Rails app, runs the same check with <code>StylesheetCheck.for_app</code>. With no app booted, it builds a copy of <code>application.css</code> whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. <code>allow:</code> then defaults to none.
+      A script in plain Ruby, such as a <code>bin/house-rules</code> that boots no Rails app, runs the same check with <code>StylesheetCheck.for_app</code>. With no app booted, it builds a copy of <code>application.css</code> whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. the allowlist is the <code>allow:</code> you pass.
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::CHECK_PLAIN_RUBY, language: :ruby, id: "testing-stylesheet-plain-ruby", label: "Without Rails" %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>assert_lc_motion</code> reads the same stylesheet for motion that breaks the <%= lc_link "Motion guide", motion_path %>: a duration over 400 ms, a hover fill that fades in, <code>linear</code> or <code>ease-in</code> on the wrong motion, a keyframe that moves outside <code>no-preference</code>, a forced 1 ms reset and a guessed <code>max-height</code>. Each finding names its fix and its <code>allow:</code> key.
+      <code>assert_lc_motion</code> reads the same stylesheet for motion that breaks the <%= lc_link "Motion guide", motion_path %>: a duration over 400 ms, a hover fill that fades in, <code>linear</code> or <code>ease-in</code> on the wrong motion, a keyframe that moves outside <code>no-preference</code>, a forced 1 ms reset and a guessed <code>max-height</code>. Each finding names its fix and its <code>"motion:"</code> allowlist key.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       The <%= lc_link "Performance guide", performance_path(anchor: "check-your-app") %> explains each finding and its fix.

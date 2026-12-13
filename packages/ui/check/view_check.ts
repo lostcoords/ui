@@ -4,10 +4,11 @@
 // call it is: <LcButton> is lc_button, whose options, element and classes the core's generated specs name, and an
 // intrinsic element is a hand-written one.
 //
-//   const findings = checkViews({ root: ".", allow: { "app/views/x.tsx:kit_class": "why it may stay" } })
+//   const findings = checkViews({ root: ".", allow: { "views:app/views/x.tsx:kit_class": "why it may stay" } })
 //   expect(failures(findings)).toEqual([])
 //
-// allow maps "path:rule", "path:rule:token" (the class, attribute or name that triggered the finding, which an
+// allow is the key form of the Rails checks' config.lostcoords_ui.allow, each key printed by the finding it accepts (lc-check
+// prints it): "views:" and "path:rule", "path:rule:token" (the class, attribute or name that triggered the finding, which an
 // edit above it doesn't move) or "path:line:rule" (path may be a glob) to the reason it may stay, or is a RegExp
 // matched against the finding's text. An entry no finding needs any more is a finding itself (stale_allow), so an
 // allowlist can only shrink. A warning (rule 7) is reported, never failed.
@@ -31,7 +32,7 @@ export { type Finding, format, KIT_RULES, RULES, type Rule, WEB_RULES } from "./
 export interface CheckOptions {
   /** The app's directory. */
   root: string
-  /** "path:rule", "path:rule:token" or "path:line:rule" (path may be a glob), or a RegExp, mapped to why it may stay. */
+  /** "views:path:rule", "views:path:rule:token" or "views:path:line:rule" (path may be a glob), or a RegExp, mapped to why it may stay (a warning too). */
   allow?: Record<string, string> | Map<string | RegExp, string>
   /** The rules to check, all by default. */
   rules?: readonly Rule[]
@@ -51,12 +52,11 @@ const ENTRY = /^(?<path>[^:]+):(?:(?<line>\d+):)?(?<rule>[a-z_]+)(?::(?<token>.+
 
 function entry(key: string | RegExp) {
   if (key instanceof RegExp) return undefined
-  const match = ENTRY.exec(key)?.groups as
-    | { path: string; line?: string; rule: string; token?: string }
-    | undefined
+  const match = (key.startsWith("views:") ? ENTRY.exec(key.slice("views:".length)) : null)
+    ?.groups as { path: string; line?: string; rule: string; token?: string } | undefined
   if (!match || !(match.rule in RULES) || (match.line && match.token))
     throw new Error(
-      `allow: ${JSON.stringify(key)} is not "path:rule", "path:rule:token" (the class or name in the finding, as \`quoted\` in its message), "path:line:rule" or a RegExp; the rules are ${RULE_NAMES.join(", ")}`,
+      `allow: ${JSON.stringify(key)} is not "views:path:rule", "views:path:rule:token" (the class or name in the finding, as \`quoted\` in its message), "views:path:line:rule" or a RegExp; the rules are ${RULE_NAMES.join(", ")}`,
     )
   return match
 }
@@ -143,7 +143,7 @@ export function checkViews({
         "allow",
         null,
         "stale_allow",
-        `${JSON.stringify(String(key))} is allowed, but no finding needs it any more; delete it from the allowlist`,
+        `${key instanceof RegExp ? String(key) : JSON.stringify(key)} is allowed, but no finding needs it any more; delete it from the allowlist`,
       ),
     )
   return [...kept, ...stale]

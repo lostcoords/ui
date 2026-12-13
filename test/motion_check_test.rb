@@ -69,7 +69,7 @@ module Lostcoords::Ui
     test "each finding names its fix and its allow key, and an allowed one needs its reason" do
       message = MotionCheck.new(".a { transition: width var(--lc-duration-row) linear }").findings.first.to_s
       assert_includes message, "var(--lc-ease-standard)"
-      assert_includes message, %(allow key "linear:.a")
+      assert_includes message, %(allow: "motion:linear:.a")
 
       assert_raises(ArgumentError) { MotionCheck.new("", allow: { "linear:.a" => "" }) }
       assert_empty MotionCheck.new(".a { transition: width var(--lc-duration-row) linear }", allow: { "linear:.a" => "a progress bar" }).findings
@@ -79,11 +79,11 @@ module Lostcoords::Ui
     test "assert_lc_motion builds the stylesheet at path: and fails with the fix" do
       Dir.mktmpdir do |dir|
         File.write("#{dir}/app.css", ".bar { transition: width var(--lc-duration-row) linear; }")
-        failure = assert_raises(Minitest::Assertion) { assert_lc_motion(root: dir, path: "#{dir}/app.css", allow: {}) }
+        failure = assert_raises(Minitest::Assertion) { assert_lc_motion(root: dir, path: "#{dir}/app.css") }
 
         assert_includes failure.message, "`.bar` uses linear"
         assert_includes failure.message, "var(--lc-ease-standard)"
-        assert_lc_motion(root: dir, path: "#{dir}/app.css", allow: { "linear:.bar" => "a progress bar fills at a constant rate" })
+        with_allow("motion:linear:.bar" => "a progress bar fills at a constant rate") { assert_lc_motion(root: dir, path: "#{dir}/app.css") }
       end
     end
 

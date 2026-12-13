@@ -76,11 +76,13 @@
 }
 
 /* Tailwind's own breakpoints, written out so the page carries them: helpers/viewport.js reads
-   --breakpoint-sm, so JS and CSS agree on where the phone layout ends. */
+   --breakpoint-*, so JS and CSS agree on where each layout starts. */
 @theme static {
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
 }
 
 @theme {

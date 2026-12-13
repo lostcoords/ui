@@ -73,5 +73,9 @@ export function finding(
 export const format = (found: Finding) =>
   `${found.path}${found.line === null ? "" : `:${found.line}`}: ${found.rule}: ${found.message}`
 
+/** The key that accepts a finding in `allow`: `views:path:rule`, with `:token` when it has one. */
+export const allowKey = (found: Finding) =>
+  `views:${found.path}:${found.rule}${found.token ? `:${found.token}` : ""}`
+
 /** A finding made where a source knows its path: report(line, rule, message, token). */
 export type Report = (line: number, rule: Rule, message: string, token?: string) => void

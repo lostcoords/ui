@@ -224,11 +224,11 @@ module Lostcoords::Ui
 
       assert_equal [ 1, 2, 3, 4 ], lines(found, :own_viewport)
       assert_equal %w[width width width prefers-reduced-motion], found.select { it.rule == :own_viewport }.map(&:token)
-      assert_match(/`matchMedia\("\(width < 40rem\)"\)` reads the phone breakpoint in the script; import \{ isSheetViewport, PHONE_QUERY, prefersReducedMotion \} from "lostcoords\/ui\/helpers\/viewport"/, found.first.message)
+      assert_match(/`matchMedia\("\(width < 40rem\)"\)` reads the viewport breakpoint in the script; import \{ atLeast, isAtLeast, isSheetViewport, PHONE_QUERY, prefersReducedMotion \} from "lostcoords\/ui\/helpers\/viewport"/, found.first.message)
       assert_equal [ [ "app/javascript/controllers/panel_controller.js", 1 ] ], where(found, :hand_wired)
       assert_equal %w[lc-menu], found.select { it.rule == :hand_wired }.map(&:token)
       assert_match(/panelFor/, found.find { it.rule == :hand_wired }.message)
-      %w[isSheetViewport PHONE_QUERY prefersReducedMotion].each { |name| assert_includes Engine.root.join("packages/ui/js/helpers/viewport.js").read, "export #{name == "PHONE_QUERY" ? "const" : "function"} #{name}" }
+      %w[atLeast isAtLeast isSheetViewport PHONE_QUERY prefersReducedMotion].each { |name| assert_includes Engine.root.join("packages/ui/js/helpers/viewport.js").read, "export #{name == "PHONE_QUERY" ? "const" : "function"} #{name}" }
     end
 
     test "a variable on :root set to the value the kit sets it to once is restated" do
@@ -375,7 +375,7 @@ module Lostcoords::Ui
       assert_empty run_check(files, allow: { "app/views/*.html.erb:tabindex" => "a roving tab stop", /fetchpriority/ => "a test" })
       stale = run_check(files, allow: { "app/views/a.html.erb:1:tabindex" => "kept", "app/views/a.html.erb:2:tabindex" => "gone", "app/views/a.html.erb:lazy_priority" => "a test" })
       assert_equal [ :stale_allow ], stale.map(&:rule)
-      assert_match(/"app\/views\/a.html.erb:2:tabindex" is allowed, but no finding needs it any more/, stale.first.message)
+      assert_match(/"views:app\/views\/a.html.erb:2:tabindex" is allowed, but no finding needs it any more/, stale.first.message)
 
       in_app(files) do |root|
         failure = assert_raises(Minitest::Assertion) { assert_lc_views(root:, rules: ViewCheck::WEB_RULES.keys) }

@@ -361,6 +361,7 @@ export function checkJsx(report: Report, program: Node, source: string) {
         line,
         "rebuilt",
         "a hand-made <progress>; use <LcProgress>, or <LcMeter> for a measure",
+        "progress",
       )
     if (tag === "meta" && value(element, "name") === "viewport")
       checkViewport(report, value(element, "content"), line)

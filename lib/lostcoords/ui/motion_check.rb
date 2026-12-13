@@ -66,7 +66,7 @@ module Lostcoords::Ui
         about = "`#{selector}`#{" in #{where}" unless where.empty?}"
         return "`#{selector}` #{COSTS.fetch(kind)}; #{FIXES.fetch(kind)}" if kind == :stale_allow
 
-        "#{about} #{format(COSTS.fetch(kind), detail)}; #{FIXES.fetch(kind)} (allow key #{key.inspect})"
+        "#{about} #{format(COSTS.fetch(kind), detail)}; #{FIXES.fetch(kind)} (allow: #{"motion:#{key}".inspect})"
       end
 
       alias_method :to_s, :message
@@ -78,8 +78,8 @@ module Lostcoords::Ui
 
     class << self
       # The findings in an app's stylesheet, less the kit's layers. Built as StylesheetCheck.for_app
-      # builds it; allow: defaults to config.lostcoords_ui.motion_allow.
-      def for_app(root:, path: nil, allow: Engine.config.lostcoords_ui.motion_allow, components: Engine.config.lostcoords_ui.components)
+      # builds it; allow: defaults to the "motion:" entries of config.lostcoords_ui.allow.
+      def for_app(root:, path: nil, allow: Allow.for(:motion), components: Engine.config.lostcoords_ui.components)
         new(StylesheetCheck.css_for(root:, path:, components:), allow:, skip_kit: true)
       end
 

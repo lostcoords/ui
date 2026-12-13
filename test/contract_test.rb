@@ -80,7 +80,7 @@ module Lostcoords::Ui
     end
 
     test "the docs app uses only what the kit publishes" do
-      assert_lc_contract(root: Rails.root, allow: DOCS_OWN)
+      with_allow(DOCS_OWN.to_h { |name| [ "contract:#{name}", "the docs' own name" ] }) { assert_lc_contract(root: Rails.root) }
     end
 
     # The public names the kit's source uses, read from the stylesheets, scripts and Ruby.

@@ -199,7 +199,7 @@ end
   `config.lostcoords_ui.components` includes every stylesheet the app renders.
 - `assert_lc_views` reads the app's views, helpers, scripts and stylesheets for the kit's rules
   (rules 1 to 7) and the general web rules (rule 9). Each finding gives `path:line`, the rule and
-  the fix. `allow:` keeps a finding with its reason, and an entry that no finding needs fails.
+  the fix. `config.lostcoords_ui.allow` keeps a finding by the key it prints, with a reason, for every check (a warning too), and an entry that no finding needs fails. `assert_lc_checks(root: Rails.root)` runs them all in one test.
 - `assert_lc_page` (`lostcoords/ui/test/page_assertions`) and `assertPage` (`page_budget.mjs`)
   hold a page to its budgets: HTML bytes, elements, Stimulus controllers, layout shift and long
   tasks while loading, a Back from the cache and the largest image's priority.

@@ -2,6 +2,34 @@
 
 The gem ships checks for your app's own test suite, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, when your stylesheet makes Chromium restyle the whole page, when a page grows past its budget, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead. This guide also shows how a system test waits for the kit.
 
+## One test, one allowlist
+
+`assert_lc_checks(root: Rails.root)` runs the contract, views, stylesheet, components, motion and agents checks, so a check the kit adds reaches your app on upgrade. What your app accepts lives in one place, `config.lostcoords_ui.allow`, which every check and its rake task reads. A key is the check, a colon and the key the finding prints in its `(allow: "…")` hint, and each takes a reason. A warning is acknowledged the same way, and stops printing. An entry no finding needs any more fails, in every check, so the list can only shrink. `allow:` on an `assert_lc_*` call, `motion_allow` and `stylesheet_allow` still work, with a deprecation that names the key to move each to.
+
+```ruby
+# test/lib/ui_checks_test.rb: contract, views, stylesheet, components, motion and agents
+require "test_helper"
+require "lostcoords/ui/test/checks_assertions"
+
+class UiChecksTest < ActiveSupport::TestCase
+  include Lostcoords::Ui::Test::ChecksAssertions
+
+  test("the app keeps to the kit") { assert_lc_checks(root: Rails.root) }
+end
+```
+
+```ruby
+# config/application.rb: what the checks accept, each key as the finding prints it
+# (its "allow:" hint), with the reason it stays.
+config.lostcoords_ui.allow = {
+  "contract:lc-own-thing" => "a class of the app's own that shares the prefix",
+  "views:app/views/x.html.erb:kit_class" => "why it may stay",
+  "views:app/javascript/share.js:rebuilt:navigator.share" => "shares a PNG it draws after the press",
+  "stylesheet:::selection" => "the selection colour has to name every element",
+  "motion:linear:.progress-bar" => "it fills at a constant rate"
+}
+```
+
 ## Check what you use from the kit
 
 The kit's contract lists every name an app may hook into: classes, variants, part slots, `--lc-*` variables, `data-lc-*` attributes, controllers and events, the fixed ids of the dialogs it renders once (`lc-hotkeys`), and the JavaScript modules an app may import with the names each exports. It is published at [/contract.json](https://ui.lostcoords.com/contract.json). `assert_lc_contract` reads your `app/` folder and fails on each `lc-*` class, variable, attribute or event that the installed version doesn't list, with the file and line.
@@ -15,12 +43,12 @@ class UiContractTest < ActiveSupport::TestCase
   include Lostcoords::Ui::Test::ContractAssertions
 
   test "the app uses only what lostcoords-ui publishes" do
-    assert_lc_contract(root: Rails.root, allow: %w[lc-own-thing])
+    assert_lc_contract(root: Rails.root)
   end
 end
 ```
 
-`allow:` names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.26.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
+`"contract:name"` in the allowlist names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.26.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
 
 ## Check your views
 
@@ -53,7 +81,7 @@ end
 | `restated_token` | 5. A variable the kit already sets to that value is not restated |
 | `wrapped_data` | 2. data: places the outer element; input_attributes: reaches the control |
 | `hidden_class` | 6. Hide with the hidden attribute |
-| `own_viewport` | 7. Read the phone breakpoint and reduced motion from the kit's viewport helper |
+| `own_viewport` | 7. Read a breakpoint (atLeast, isAtLeast, isSheetViewport) and reduced motion from the kit's viewport helper |
 | `rebuilt` | 7. Use the kit's behaviour (a warning) |
 | `morph_without_id` | 11. A row that animates through a morph has an id, so the morph can tell which row was added or removed |
 | `img_alt` | An image without alt |
@@ -71,7 +99,7 @@ end
 | `unload` | An unload listener |
 | `no_store` | Cache-Control: no-store on a page |
 
-`allow:` maps `"path:rule"`, `"path:rule:token"` (the class, attribute or name the finding quotes in backticks, such as `"app/views/a.html.erb:wrapped_data:unit_target"`, which an edit above it doesn't move), `"path:line:rule"` (the path may be a glob) or a Regexp to the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, as `assert_lc_contract`'s `allow:` does, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; `warnings: false` hides them. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
+The allowlist's `"views:"` keys are `"views:path:rule"`, `"views:path:rule:token"` (the class, attribute or name the finding quotes in backticks, such as `"views:app/views/a.html.erb:wrapped_data:unit_target"`, which an edit above it doesn't move), `"views:path:line:rule"` (the path may be a glob) or a Regexp, each with the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, with the `"contract:"` entries, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; put its key in the allowlist to acknowledge it and it stops printing, or `warnings: false` hides them all. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
 
 ## Check your stylesheet
 
@@ -91,16 +119,17 @@ class UiStylesheetTest < ActiveSupport::TestCase
 end
 ```
 
-`bin/rails lostcoords_ui:check_stylesheet` prints the same findings and exits with an error when there are any, for a script or a CI step. Set `STYLESHEET=app/assets/builds/tailwind.css` to read a built stylesheet. A rule that has to stay goes in the allowlist with its reason; the test and the task both read it.
+`bin/rails lostcoords_ui:check_stylesheet` prints the same findings and exits with an error when there are any, for a script or a CI step. Set `STYLESHEET=app/assets/builds/tailwind.css` to read a built stylesheet. A rule that has to stay goes in the allowlist (`"stylesheet:"` and the selector) with its reason; the test and the task both read it.
 
 ```ruby
-# config/application.rb: each selector, as it reads in the built stylesheet, with why it stays.
-config.lostcoords_ui.stylesheet_allow = {
-  "::selection" => "the selection colour has to name every element"
+# config/application.rb: stylesheet: and each selector, as it reads in the built stylesheet,
+# with why it stays.
+config.lostcoords_ui.allow = {
+  "stylesheet:::selection" => "the selection colour has to name every element"
 }
 ```
 
-A script in plain Ruby, such as a `bin/house-rules` that boots no Rails app, runs the same check with `StylesheetCheck.for_app`. With no app booted, it builds a copy of `application.css` whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. `allow:` then defaults to none.
+A script in plain Ruby, such as a `bin/house-rules` that boots no Rails app, runs the same check with `StylesheetCheck.for_app`. With no app booted, it builds a copy of `application.css` whose paths are absolute and whose import of the kit's generated file names the kit's stylesheet, so it writes nothing into the app. the allowlist is the `allow:` you pass.
 
 ```ruby
 # bin/house-rules: plain Ruby, no Rails app booted. It builds a copy of the entry and writes
@@ -113,7 +142,7 @@ findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Dir.pwd, allow:).findin
 abort findings.join("\n") if findings.any?
 ```
 
-`assert_lc_motion` reads the same stylesheet for motion that breaks the [Motion guide](https://ui.lostcoords.com/motion): a duration over 400 ms, a hover fill that fades in, `linear` or `ease-in` on the wrong motion, a keyframe that moves outside `no-preference`, a forced 1 ms reset and a guessed `max-height`. Each finding names its fix and its `allow:` key.
+`assert_lc_motion` reads the same stylesheet for motion that breaks the [Motion guide](https://ui.lostcoords.com/motion): a duration over 400 ms, a hover fill that fades in, `linear` or `ease-in` on the wrong motion, a keyframe that moves outside `no-preference`, a forced 1 ms reset and a guessed `max-height`. Each finding names its fix and its `"motion:"` allowlist key.
 
 The [Performance guide](https://ui.lostcoords.com/performance#check-your-app) explains each finding and its fix.
 

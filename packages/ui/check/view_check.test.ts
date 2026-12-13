@@ -4,6 +4,7 @@ import { afterAll, describe, expect, test } from "bun:test"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
+import { allowKey } from "./finding.ts"
 import { contract, phoneWidth, themeTokens } from "./kit.ts"
 import {
   type CheckOptions,
@@ -274,7 +275,7 @@ export const a = (
     expect(found.map((each) => each.token)).toEqual(["nick", "city", "3", "/a.png", "/a.png"])
     expect(
       run(files, {
-        allow: { "app/views/a.tsx:unlabelled:nick": "a, b, c" },
+        allow: { "views:app/views/a.tsx:unlabelled:nick": "a, b, c" },
         rules: ["unlabelled"],
       }).map((each) => each.token),
     ).toEqual(["city"])
@@ -304,7 +305,7 @@ this.application.getControllerForElementAndIdentifier(this.element, "own-thing")
       "prefers-reduced-motion",
     ])
     expect(found[0]?.message).toMatch(
-      /`matchMedia\("\(width < 40rem\)"\)` reads the phone breakpoint in the script; import \{ isSheetViewport, PHONE_QUERY, prefersReducedMotion \}/,
+      /`matchMedia\("\(width < 40rem\)"\)` reads the viewport breakpoint in the script; import \{ atLeast, isAtLeast, isSheetViewport, PHONE_QUERY, prefersReducedMotion \}/,
     )
     expect(where(found, "hand_wired")).toEqual([["app/assets/panel.js", 1]])
     expect(found.find((each) => each.rule === "hand_wired")?.message).toMatch(/panelFor/)
@@ -487,12 +488,12 @@ describe("allow, rules, exclude", () => {
   }
 
   test("allow needs a reason, keeps what it names, and fails once nothing needs it", () => {
-    expect(() => run(files, { allow: { "app/views/a.tsx:tabindex": " " } })).toThrow(/reason/)
+    expect(() => run(files, { allow: { "views:app/views/a.tsx:tabindex": " " } })).toThrow(/reason/)
     expect(
       run(files, {
         allow: {
-          "app/views/*.tsx:tabindex": "a roving tab stop",
-          "app/views/a.tsx:lazy_priority": "a test",
+          "views:app/views/*.tsx:tabindex": "a roving tab stop",
+          "views:app/views/a.tsx:lazy_priority": "a test",
         },
       }),
     ).toEqual([])
@@ -500,25 +501,35 @@ describe("allow, rules, exclude", () => {
       run(files, {
         allow: new Map<string | RegExp, string>([
           [/fetchpriority/, "a test"],
-          ["app/views/a.tsx:3:tabindex", "kept"],
+          ["views:app/views/a.tsx:3:tabindex", "kept"],
         ]),
       }),
     ).toEqual([])
     const stale = run(files, {
       allow: {
-        "app/views/a.tsx:3:tabindex": "kept",
-        "app/views/a.tsx:4:tabindex": "gone",
-        "app/views/a.tsx:lazy_priority": "a test",
+        "views:app/views/a.tsx:3:tabindex": "kept",
+        "views:app/views/a.tsx:4:tabindex": "gone",
+        "views:app/views/a.tsx:lazy_priority": "a test",
       },
     })
     expect(stale.map((each) => each.rule)).toEqual(["stale_allow"])
     expect(stale[0]?.message).toMatch(
-      /"app\/views\/a.tsx:4:tabindex" is allowed, but no finding needs it any more/,
+      /"views:app\/views\/a.tsx:4:tabindex" is allowed, but no finding needs it any more/,
     )
-    expect(() => run(files, { allow: { "app/views/a.tsx:hand_wired_thing": "x" } })).toThrow(
+    expect(() => run(files, { allow: { "views:app/views/a.tsx:hand_wired_thing": "x" } })).toThrow(
       `the rules are ${Object.keys(RULES).join(", ")}`,
     )
-    expect(() => run(files, { allow: { "app/views/a.tsx:3:tabindex:2": "x" } })).toThrow()
+    expect(() => run(files, { allow: { "views:app/views/a.tsx:3:tabindex:2": "x" } })).toThrow()
+  })
+
+  test("a key names its check, and a warning is acknowledged the same way", () => {
+    expect(() => run(files, { allow: { "app/views/a.tsx:tabindex": "why" } })).toThrow(
+      /"views:path:rule"/,
+    )
+    const share = { "app/js/a.js": "await navigator.share({ files })\n" }
+    const [warning] = run(share)
+    expect(allowKey(warning as Finding)).toBe("views:app/js/a.js:rebuilt:navigator.share")
+    expect(run(share, { allow: { [allowKey(warning as Finding)]: "shares a PNG" } })).toEqual([])
   })
 
   test("a finding reads as Ruby's: path:line: rule: message", () => {

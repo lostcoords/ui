@@ -31,7 +31,7 @@ module Lostcoords::Ui
       restated_token: "5. A variable the kit already sets to that value is not restated",
       wrapped_data: "2. data: places the outer element; input_attributes: reaches the control",
       hidden_class: "6. Hide with the hidden attribute",
-      own_viewport: "7. Read the phone breakpoint and reduced motion from the kit's viewport helper",
+      own_viewport: "7. Read a breakpoint (atLeast, isAtLeast, isSheetViewport) and reduced motion from the kit's viewport helper",
       rebuilt: "7. Use the kit's behaviour (a warning)",
       morph_without_id: "11. A row that animates through a morph has an id, so the morph can tell which row was added or removed"
     }.freeze
@@ -65,6 +65,9 @@ module Lostcoords::Ui
       def initialize(path:, line:, rule:, message:, token: nil) = super(path:, line:, rule:, message:, token: token || message[/`([^`]+)`/, 1])
 
       def warning? = WARNINGS.include?(rule)
+
+      # The config.lostcoords_ui.allow key that accepts it, apart from its neighbours.
+      def key = "views:#{path}:#{rule}#{":#{token}" if token}"
       def to_s = "#{path}#{":#{line}" if line}: #{rule}: #{message}"
     end
 
@@ -99,10 +102,13 @@ module Lostcoords::Ui
           entry
         end
         kept + (@allow.keys - used.to_a).map do |key|
-          Finding.new(path: "allow", line: nil, rule: :stale_allow, message: "#{key.inspect} is allowed, but no finding needs it any more; delete it from the allowlist")
+          Finding.new(path: "allow", line: nil, rule: :stale_allow, message: "#{key.is_a?(Regexp) ? key.inspect : "views:#{key}".inspect} is allowed, but no finding needs it any more; delete it from the allowlist")
         end
       end
     end
+
+    # The line's tail that names the key to accept a finding, which a stale entry has none of.
+    def self.allow_hint(finding) = finding.rule == :stale_allow ? "" : %( (allow: #{finding.key.inspect}))
 
     def failures = findings.reject(&:warning?)
     def warnings = findings.select(&:warning?)
@@ -1002,7 +1008,7 @@ module Lostcoords::Ui
           found << finding(element.line, :unload, "an unload listener keeps the page out of the back-forward cache; listen for pagehide") if element.attributes["onunload"]
           found << finding(attribute_line(element, "style"), :transition_all, "transition: all animates every property, layout ones too; name the properties") if value(element, "style").to_s.match?(/transition(?:-property)?\s*:\s*all\b/)
           found << lazy_priority(element.line) if value(element, "loading") == "lazy" && value(element, "fetchpriority") == "high"
-          found << finding(element.line, :rebuilt, "a hand-made <progress>; use lc_progress, or lc_meter for a measure") if element.name == "progress"
+          found << finding(element.line, :rebuilt, "a hand-made <progress>; use lc_progress, or lc_meter for a measure", token: "progress") if element.name == "progress"
           found.concat(check_viewport(value(element, "content"), element.line)) if element.name == "meta" && value(element, "name") == "viewport"
           return found if element.dynamic
 
@@ -1113,7 +1119,7 @@ module Lostcoords::Ui
           found = text.to_enum(:scan, MEDIA_QUERY).map { [ Regexp.last_match(0), Regexp.last_match(2) ] }
           found << [ text[WIDTH_TEST], "width" ] if (width = text[WIDTH_TEST, 1]) && (width.to_i - Kit.phone_width).abs <= 1
           found.map do |match, kind|
-            finding(line, :own_viewport, "`#{match}` reads the #{kind == "prefers-reduced-motion" ? "reduced-motion preference" : "phone breakpoint"} in the script; import { isSheetViewport, PHONE_QUERY, prefersReducedMotion } from \"lostcoords/ui/helpers/viewport\", so JS and CSS agree on them", token: kind)
+            finding(line, :own_viewport, "`#{match}` reads the #{kind == "prefers-reduced-motion" ? "reduced-motion preference" : "viewport breakpoint"} in the script; import { atLeast, isAtLeast, isSheetViewport, PHONE_QUERY, prefersReducedMotion } from \"lostcoords/ui/helpers/viewport\", so JS and CSS agree on them", token: kind)
           end
         end
 
@@ -1128,13 +1134,13 @@ module Lostcoords::Ui
 
         def rebuilt(text, line, registers)
           {
-            /navigator\.share\b/ => "navigator.share: lc_share_button (or the kit's copy) shares with a fallback",
-            /navigator\.clipboard\.write/ => "a clipboard write: lc_copy_button and delegateCopy copy with feedback",
-            /new IntersectionObserver\b/ => "an IntersectionObserver: mark the element data-lc-in-view-watch (it gets data-lc-in-view and lc-in-view:enter / :leave events, from one shared observer), or render lc_reveal, lc_lazy_frame or lc_infinite_scroll, which use it",
-            /localStorage.*theme|theme.*localStorage/i => "a theme kept in localStorage: lc_theme_switcher and setTheme keep it",
-            /createElement\(\s*["']progress["']/ => "a hand-made <progress>: use lc_progress",
-            /\.showModal\(\)/ => (registers ? nil : "showModal() without registerDialog: the dialog never joins the kit's dismiss stack; open it with openDialog, or registerDialog it")
-          }.filter_map { |pattern, message| finding(line, :rebuilt, message) if message && text.match?(pattern) }
+            /navigator\.share\b/ => [ "navigator.share", "navigator.share: lc_share_button (or the kit's copy) shares with a fallback" ],
+            /navigator\.clipboard\.write/ => [ "navigator.clipboard.write", "a clipboard write: lc_copy_button and delegateCopy copy with feedback" ],
+            /new IntersectionObserver\b/ => [ "IntersectionObserver", "an IntersectionObserver: mark the element data-lc-in-view-watch (it gets data-lc-in-view and lc-in-view:enter / :leave events, from one shared observer), or render lc_reveal, lc_lazy_frame or lc_infinite_scroll, which use it" ],
+            /localStorage.*theme|theme.*localStorage/i => [ "localStorage", "a theme kept in localStorage: lc_theme_switcher and setTheme keep it" ],
+            /createElement\(\s*["']progress["']/ => [ "progress", "a hand-made <progress>: use lc_progress" ],
+            /\.showModal\(\)/ => (registers ? nil : [ "showModal", "showModal() without registerDialog: the dialog never joins the kit's dismiss stack; open it with openDialog, or registerDialog it" ])
+          }.filter_map { |pattern, (token, message)| finding(line, :rebuilt, message, token:) if message && text.match?(pattern) }
         end
     end
 

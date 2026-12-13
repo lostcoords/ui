@@ -155,9 +155,10 @@ module DocsPerformance
   TEXT
 
   CHECK_ALLOW = <<~RUBY.strip.freeze
-    # config/application.rb: each selector, as it reads in the built stylesheet, with why it stays.
-    config.lostcoords_ui.stylesheet_allow = {
-      "::selection" => "the selection colour has to name every element"
+    # config/application.rb: stylesheet: and each selector, as it reads in the built stylesheet,
+    # with why it stays.
+    config.lostcoords_ui.allow = {
+      "stylesheet:::selection" => "the selection colour has to name every element"
     }
   RUBY
 

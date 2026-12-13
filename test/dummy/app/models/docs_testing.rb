@@ -34,6 +34,30 @@ module DocsTesting
     Invalid size: :xl for lc_button. Expected one of: :sm, :md, :lg
   TEXT
 
+  CHECKS = <<~RUBY.strip.freeze
+    # test/lib/ui_checks_test.rb: contract, views, stylesheet, components, motion and agents
+    require "test_helper"
+    require "lostcoords/ui/test/checks_assertions"
+
+    class UiChecksTest < ActiveSupport::TestCase
+      include Lostcoords::Ui::Test::ChecksAssertions
+
+      test("the app keeps to the kit") { assert_lc_checks(root: Rails.root) }
+    end
+  RUBY
+
+  ALLOW = <<~RUBY.strip.freeze
+    # config/application.rb: what the checks accept, each key as the finding prints it
+    # (its "allow:" hint), with the reason it stays.
+    config.lostcoords_ui.allow = {
+      "contract:lc-own-thing" => "a class of the app's own that shares the prefix",
+      "views:app/views/x.html.erb:kit_class" => "why it may stay",
+      "views:app/javascript/share.js:rebuilt:navigator.share" => "shares a PNG it draws after the press",
+      "stylesheet:::selection" => "the selection colour has to name every element",
+      "motion:linear:.progress-bar" => "it fills at a constant rate"
+    }
+  RUBY
+
   CONTRACT = <<~RUBY.strip.freeze
     # test/lib/ui_contract_test.rb
     require "test_helper"
@@ -43,7 +67,7 @@ module DocsTesting
       include Lostcoords::Ui::Test::ContractAssertions
 
       test "the app uses only what lostcoords-ui publishes" do
-        assert_lc_contract(root: Rails.root, allow: %w[lc-own-thing])
+        assert_lc_contract(root: Rails.root)
       end
     end
   RUBY

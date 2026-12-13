@@ -2,13 +2,12 @@ module Lostcoords::Ui
   class Engine < ::Rails::Engine
     isolate_namespace Lostcoords::Ui
 
-    # The selectors an app's stylesheet may keep, each with the reason, for assert_lc_stylesheet and
-    # bin/rails lostcoords_ui:check_stylesheet: { "::selection" => "why it names every element" }.
+    # What the app's checks accept, each with the reason (Lostcoords::Ui::Allow): the check, a colon and
+    # the key the check prints, read by every assert_lc_* and its rake task. stylesheet_allow and
+    # motion_allow still work in 0.26, with a deprecation.
+    #   config.lostcoords_ui.allow = { "views:app/views/x.html.erb:kit_class" => "why", "motion:linear:.bar" => "a progress bar" }
     config.lostcoords_ui = ActiveSupport::OrderedOptions.new
-    config.lostcoords_ui.stylesheet_allow = {}
-    # The motion findings an app's stylesheet may keep, each with the reason, for assert_lc_motion and
-    # bin/rails lostcoords_ui:check_motion: { "linear:.toast-bar" => "a progress bar" }.
-    config.lostcoords_ui.motion_allow = {}
+    config.lostcoords_ui.allow = {}
     # The components an app renders, by helper (%i[lc_button lc_dialog]), for a stylesheet with only
     # theirs: bin/rails tailwindcss:build writes app/assets/builds/tailwind/lostcoords_ui_components.css
     # from it (Lostcoords::Ui::Stylesheets). :all writes every component's.
@@ -16,6 +15,9 @@ module Lostcoords::Ui
 
     # Menus and popovers always run from the document (helpers/panels) since 0.24.0, which removed
     # the setting that chose: an app that still sets it fails to boot, saying what to do.
+    # An allow entry no check reads, or without a reason, fails the boot rather than silently doing nothing.
+    config.after_initialize { |app| Allow.validate!(app.config.lostcoords_ui.allow) }
+
     config.after_initialize do |app|
       next unless app.config.lostcoords_ui.key?(:delegated_panels)
 
