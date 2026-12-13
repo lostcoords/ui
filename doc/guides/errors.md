@@ -196,7 +196,7 @@ Rails:
 
 TypeScript:
 
-htmx's SSE extension reconnects by itself, but nothing replays what was sent while it was down. Fetch the list again on each connection to catch up. The kit sets no `data-lc-stream-disconnected` flag here: it reads Action Cable's stream source, which htmx doesn't have.
+htmx's SSE extension reconnects by itself, but nothing replays what was sent while it was down. Fetch the list again on each connection to catch up. The kit reads the extension's events as it reads Action Cable's source: once a stream has been down for 3 s, `html` carries `data-lc-stream-disconnected` until it connects again. The answer to the fetch is the list as the page renders it, with its `hx-get` and `hx-trigger`.
 
 ```tsx
 // hx-sse reconnects by itself. Each connection fetches the list again, which catches up on what was missed.

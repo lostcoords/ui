@@ -11,13 +11,16 @@ class StaticExportTest < ActiveSupport::TestCase
   UNPRELOADED_MODULES = {
     "lostcoords/ui/helpers/autofocus" => "focus_on_load: would take focus from the docs page that showed it",
     "lostcoords/ui/helpers/stream_sync" => "the docs have no Action Cable server, so no page renders a stream source",
+    "lostcoords/ui/helpers/hosts/turbo/stream_sync" => "the docs have no Action Cable server, so no page renders a stream source",
     "lostcoords/ui/helpers/hosts/htmx/autosubmit" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/dialog_openers" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/lazy_frame" => "the htmx host's, which a Turbo page never loads",
+    "lostcoords/ui/helpers/hosts/htmx/modal_frame" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/optimistic" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/poll" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/requests" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/submissions" => "the htmx host's, which a Turbo page never loads",
+    "lostcoords/ui/helpers/hosts/htmx/stream_sync" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/unsaved" => "the htmx host's, which a Turbo page never loads"
   }.freeze
 

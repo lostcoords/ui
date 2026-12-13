@@ -116,7 +116,7 @@
     <% end %>
     <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
       <%= lc_text size: :small, tone: :muted do %>
-        htmx's SSE extension reconnects by itself, but nothing replays what was sent while it was down. Fetch the list again on each connection to catch up. The kit sets no <code>data-lc-stream-disconnected</code> flag here: it reads Action Cable's stream source, which htmx doesn't have.
+        htmx's SSE extension reconnects by itself, but nothing replays what was sent while it was down. Fetch the list again on each connection to catch up. The kit reads the extension's events as it reads Action Cable's source: once a stream has been down for 3 s, <code>html</code> carries <code>data-lc-stream-disconnected</code> until it connects again. The answer to the fetch is the list as the page renders it, with its <code>hx-get</code> and <code>hx-trigger</code>.
       <% end %>
       <%= render "showcase/source_code", source: DocsErrors::TS_STREAM_REFRESH, language: :tsx, id: "errors-ts-stream", label: "Catching up on each connection" %>
     <% end %>

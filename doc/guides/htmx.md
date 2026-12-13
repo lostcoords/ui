@@ -187,7 +187,7 @@ htmx has no frames, so the kit's are elements with htmx's own attributes: `hx-ge
 
 ### Polling
 
-`poll` reloads the frame, and the kit's poller does the waiting: not while the tab is hidden, the browser is offline, a modal dialog is open or someone is typing in the frame. A failure backs off up to 16 times the interval and honours `Retry-After`. Turbo's redirect to a page without the frame has no htmx twin: htmx swaps the answer in.
+`poll` reloads the frame, and the kit's poller does the waiting: not while the tab is hidden, the browser is offline, a modal dialog is open or someone is typing in the frame. A failure backs off up to 16 times the interval and honours `Retry-After`. An answer the server redirected (the record is done, a sign-in) isn't swapped in: the page goes to where it redirected, as Turbo's frame-missing does. `data-lc-poll-visit` is Turbo's, since an htmx frame's answer is only its content, and a header such as `HX-Redirect` is htmx's own.
 
 ```tsx
 <LcLazyFrame id="build" src="/build" poll="15s" />
@@ -208,7 +208,7 @@ const Places = ({ page }: { page: number }) => (
 
 ### Modal frame
 
-A link with `hx-target="#modal"` swaps a dialog into `LcModalFrame`, and the dialog opens as it arrives. When it closes it plays its exit and the frame empties, so the same link loads it again. The Turbo host also starts the request on press, which htmx has no counterpart for.
+A link with `hx-target="#modal"` swaps a dialog into `LcModalFrame`, and the dialog opens as it arrives. When it closes it plays its exit and the frame empties, so the same link loads it again. Load htmx's `hx-preload` extension and add `hx-preload` to the link to start its request on press, which the Turbo host does itself. A swap that empties the frame closes an open dialog through its exit first.
 
 ```tsx
 // In the layout, once

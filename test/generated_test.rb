@@ -13,6 +13,6 @@ class GeneratedTest < ActionDispatch::IntegrationTest
 
     Lostcoords::Ui::HostLoaders.controllers.each { assert_includes source, "controllers/#{it}\")" }
     Lostcoords::Ui::HostLoaders.modules.each { assert_includes source, "\"#{it}\": " }
-    assert_not_includes Lostcoords::Ui::HostLoaders.modules, "lostcoords/ui/helpers/stream_sync"
+    assert_includes Lostcoords::Ui::HostLoaders.modules, "lostcoords/ui/helpers/stream_sync"
   end
 end

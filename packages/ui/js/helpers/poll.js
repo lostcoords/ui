@@ -183,18 +183,17 @@ function settle(frame, succeeded) {
 // A redirect to a page without the frame is where the server sends the reader now; the frame
 // can't show it, so the page goes there, as does any answer without the frame from a marker with
 // data-lc-poll-visit. Any other answer without the frame is a failure, and the frame keeps what it
-// showed.
-export function missing(event) {
-  const frame = event.target
+// showed. The host's half calls this with the answer it can't show in the frame (visit(response)
+// takes the page there) and holds the answer back when it returns true.
+export function missing(frame, response, visit) {
   const poll = polls.get(frame)
-  if (!poll) return
-  event.preventDefault()
-  const { response, visit } = event.detail
+  if (!poll) return false
   if (poll.visits || (response.redirected && response.ok)) {
     polls.delete(frame)
     polled.delete(frame)
     visit(response)
   } else settle(frame, false)
+  return true
 }
 
 function paused(frame, modal) {

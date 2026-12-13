@@ -91,7 +91,8 @@ test.describe("a page of 60 copies", () => {
 const PAGE_BUDGETS = {
   // The landing page's bentos show about twenty components, composed: form steps, search, a carousel,
   // a reorder list, an avatar upload, with the rest.
-  "": { htmlBytes: 129_000, elements: 1_050, controllers: 20 },
+  // 130 KB: the importmap names the new host halves (stream_sync for both hosts), about 400 bytes.
+  "": { htmlBytes: 130_000, elements: 1_050, controllers: 20 },
   "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
   // Each example carries its source for both hosts (B35b): a code block and its tabs, a Stimulus
   // controller each, on the menu page's twelve examples.

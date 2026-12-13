@@ -25,7 +25,10 @@ on("turbo:before-fetch-response", ({ target, detail }) => {
 })
 on("turbo:fetch-request-error", ({ target }) => failedAnswer(target))
 on("turbo:frame-load", ({ target }) => reloaded(target))
-on("turbo:frame-missing", missing)
+on("turbo:frame-missing", (event) => {
+  const { response, visit } = event.detail
+  if (missing(event.target, response, visit)) event.preventDefault()
+})
 
 // Lets the reload be aborted from here as well as by whoever started it; returns the abort.
 function abortable(fetchOptions) {

@@ -139,7 +139,6 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_includes button.dig("renderers", "tsx", "examples").map { it["source"] }.join, "<LcButton"
     tooltip = reference.fetch("features").find { it["module"] == "lostcoords/ui/helpers/tooltip" }
     assert_equal %w[turbo htmx], tooltip["hosts"], "a feature lists the hosts that load it"
-    assert_equal %w[turbo], reference.fetch("features").find { it["module"] == "lostcoords/ui/helpers/stream_sync" }&.fetch("hosts"), "a Turbo-only feature says so"
     assert_equal({ "tags" => %w[button], "option" => nil, "via" => %w[button_to] }, button["element"])
     size = button["options"].find { it["name"] == "size" }
     assert_equal({ "name" => "size", "doc" => "Height and padding", "flag" => false, "required" => false, "default" => "md", "values" => %w[sm md lg], "only" => [] }, size)

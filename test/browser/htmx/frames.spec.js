@@ -62,6 +62,18 @@ test.describe("a lazy frame", () => {
   })
 })
 
+test.describe("a polled frame whose answer redirects", () => {
+  test("is left for the page it redirects to, as Turbo's frame-missing does", async ({
+    page,
+    request,
+  }) => {
+    await expect(page.locator("#done")).toContainText("Working")
+    await request.get("/fx/frame/finish")
+    await expect(page.locator("#arrived")).toHaveText("Next page", { timeout: 8000 })
+    await expect(page).toHaveURL(/\/next\.html$/)
+  })
+})
+
 test.describe("an infinite list", () => {
   const items = (page, id) => page.locator(`#${id} > [data-slot=infinite-scroll-items] > li`)
 
@@ -102,7 +114,9 @@ test.describe("an infinite list", () => {
     await page.locator("#manual-next").getByRole("link", { name: "Load More" }).click()
     await expect(items(page, "manual").first()).toHaveText("Manual 1")
     await expect(page.locator("#manual-2")).toBeFocused()
-    // Every page after the first loads by itself.
+    // Every page after the first loads by itself, once its link is revealed: the new one can sit just
+    // below the fold, so the reader scrolls to it.
+    await reveal(page, "#manual-next")
     await expect(page.locator("#manual-4")).toBeAttached()
     await expect(page.locator("#manual-next")).toHaveCount(0)
   })
@@ -149,5 +163,38 @@ test.describe("a modal frame", () => {
     await page.locator("#open-dialog").click()
     await expect(page.locator("#modal dialog#settings")).toBeVisible()
     expect((await seen(request))["/fx/frame/dialog"]).toBe(2)
+  })
+
+  test("hx-preload starts the link's request as it is pressed, and the press takes that answer", async ({
+    page,
+    request,
+  }) => {
+    const link = page.locator("#open-dialog")
+    await link.scrollIntoViewIfNeeded()
+    const box = await link.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await expect.poll(async () => (await seen(request))["/fx/frame/dialog"]).toBe(1)
+    await expect(page.locator("#modal dialog#settings")).toHaveCount(0)
+    await page.mouse.up()
+    await expect(page.locator("#modal dialog#settings")).toBeVisible()
+    expect((await seen(request))["/fx/frame/dialog"]).toBe(1)
+  })
+
+  test("a swap that empties the frame closes the open dialog through its exit first", async ({
+    page,
+  }) => {
+    await page.locator("#open-dialog").click()
+    const dialog = page.locator("#modal dialog#settings")
+    await expect(dialog).toBeVisible()
+    await page.evaluate(() => {
+      window.order = []
+      const dialog = document.querySelector("#settings")
+      dialog.addEventListener("close", () => window.order.push(["close", dialog.isConnected]))
+    })
+    // The dialog is open and holds focus, so a press reaches the button by script.
+    await page.locator("#empty-modal").dispatchEvent("click")
+    await expect(page.locator("#modal")).toBeEmpty()
+    expect(await page.evaluate(() => window.order)).toEqual([["close", true]])
   })
 })

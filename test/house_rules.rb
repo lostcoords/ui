@@ -422,7 +422,7 @@ end
 # helpers/hosts/ (Turbo's adapter and the Turbo half of each module that has one) and in the modules
 # that are Turbo's own: a feature with no counterpart elsewhere. Controllers still listening to Turbo
 # are listed until their conversion (B9) moves them to lc:leave and lc:arrive.
-TURBO_OWN = %r{\Apackages/ui/js/helpers/(?:hosts/.*|poll|lazy_frame|stream_sync|validate|modal_prefetch|module_preload)\.js\z}
+TURBO_OWN = %r{\Apackages/ui/js/helpers/(?:hosts/.*|poll|lazy_frame|validate|modal_prefetch|module_preload)\.js\z}
 TURBO_PENDING = %r{\Apackages/ui/js/controllers/lc_snap_sheet_controller\.js\z}
 TURBO_REFERENCE = /\bturbo:|\bTurbo\./
 def turbo_reference_violations(files)

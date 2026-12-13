@@ -36,6 +36,7 @@ export const MODULES = {
   "lostcoords/ui/helpers/unsaved": () => import("lostcoords/ui/helpers/unsaved"),
   "lostcoords/ui/helpers/autofocus": () => import("lostcoords/ui/helpers/autofocus"),
   "lostcoords/ui/helpers/poll": () => import("lostcoords/ui/helpers/poll"),
+  "lostcoords/ui/helpers/stream_sync": () => import("lostcoords/ui/helpers/stream_sync"),
   "lostcoords/ui/helpers/theme": () => import("lostcoords/ui/helpers/theme"),
   "lostcoords/ui/helpers/view_transition": () => import("lostcoords/ui/helpers/view_transition"),
   "lostcoords/ui/helpers/autosubmit": () => import("lostcoords/ui/helpers/autosubmit"),

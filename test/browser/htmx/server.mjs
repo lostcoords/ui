@@ -46,6 +46,14 @@ const ask = (request) => {
   return (asked[pathname] ??= []).push(true)
 }
 
+let finished = false
+
+// The stream: each open connection, and whether the server is down (a 503 to a new one, which hx-sse
+// treats as a failed reconnect). /fx/stream/down also ends the open ones; /fx/stream/up lets them back.
+const streams = new Set()
+let down = false
+let feeds = 0
+
 const answers = {
   "/fx/reset": (_, response) => {
     for (const path of Object.keys(seen)) delete seen[path]
@@ -91,6 +99,7 @@ const answers = {
   // requests are counted apart from the forms', which another file resets while these run.
   "/fx/frame/reset": (_, response) => {
     for (const path of Object.keys(asked)) delete asked[path]
+    finished = false
     html(response, 200, "reset")
   },
   "/fx/frame/seen": (_, response) => {
@@ -107,6 +116,32 @@ const answers = {
   "/fx/frame/manual": (request, response) => (ask(request), frame(response, `manual-${page(request)}`)),
   "/fx/frame/down-list": (request, response) => (ask(request), html(response, 500, "<p>Broke</p>")),
   "/fx/frame/short": (request, response) => (ask(request), html(response, 204, "")),
+  // A polled record, and its answer once it is done (armed by the spec): the server sends the reader on.
+  "/fx/frame/finish": (_, response) => ((finished = true), html(response, 200, "armed")),
+  "/fx/frame/moved": (request, response) => {
+    ask(request)
+    if (!finished) return html(response, 200, `<p id="moved">Working</p>`)
+    response.writeHead(302, { Location: "/next.html" })
+    response.end()
+  },
+  "/fx/stream/down": (_, response) => {
+    down = true
+    for (const stream of streams) stream.end()
+    streams.clear()
+    html(response, 200, "down")
+  },
+  "/fx/stream/up": (_, response) => ((down = false), html(response, 200, "up")),
+  "/fx/stream/reset": (_, response) => ((down = false), (feeds = 0), html(response, 200, "reset")),
+  "/feed/stream": (request, response) => {
+    if (down) return html(response, 503, "down")
+    response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" })
+    response.write(": open\n\n")
+    streams.add(response)
+    request.on("close", () => streams.delete(response))
+  },
+  // The list as the page renders it, with the attributes that fetch it again.
+  "/feed": (_, response) => html(response, 200, `<ul id="feed" hx-get="/feed" hx-trigger="htmx:sse:after:connection from:#stream" hx-swap="outerMorph"><li>Feed ${++feeds}</li></ul>`),
+  "/fx/frame/empty": (request, response) => (ask(request), html(response, 200, "")),
   "/fx/frame/dialog": (request, response) => (ask(request), frame(response, "dialog")),
   "/fx/session": (_, response) => html(response, 401, "", {}),
   "/fx/too-large": (_, response) => html(response, 413, ""),

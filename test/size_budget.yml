@@ -61,7 +61,9 @@ js:
   # 216600 to 224500.
   # 0.26 B46: the htmx halves of requests, submissions, optimistic, autosubmit, dialog_openers and unsaved
   # (about 17 KB with their comments) and view_transition's host signals: bytes to 650000, gzip to 233000.
-  modules: { bytes: 650000, gzip: 233000 }
+  # 0.26 B48: the htmx halves of modal_frame and stream_sync, the Turbo half of stream_sync and poll's host-free
+  # redirect (about 14 KB with their comments): bytes to 680000, gzip to 245000.
+  modules: { bytes: 680000, gzip: 245000 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 34500 }
   # The htmx host's entry (js/htmx.js), as a bundler ships it before any controller: what it imports

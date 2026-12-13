@@ -1,22 +1,24 @@
-import { Turbo } from "@hotwired/turbo-rails"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 
-// What a page does when its Turbo Streams over Action Cable fall silent. Action Cable reconnects by
-// itself, but nothing replays what was broadcast while it was down, so the page would stay stale
-// without saying so.
+// What a page does when its streams fall silent: Turbo Streams over Action Cable, or htmx's SSE
+// extension (hx-sse). The connection reconnects by itself, but nothing replays what was sent while
+// it was down, so the page would stay stale without saying so.
 //
-// - Once a <turbo-cable-stream-source> that was connected has lost its `connected` attribute for
-//   more than 3 s, <html> carries data-lc-stream-disconnected, for an app that wants to show it.
-//   The kit shows nothing itself: the offline toast covers the common case.
-// - When every source is connected again after that, the kit calls Turbo.session.refresh() once. A
-//   page with `turbo_refreshes_with method: :morph` keeps its scroll and focus; any other is
-//   replaced as a visit to the page. A refresh that would get in the way (a modal dialog or an open
-//   dialog or popover, or the focused field) waits for it to end, as helpers/poll does.
+// - Once a stream source that was connected has been down for more than 3 s, <html> carries
+//   data-lc-stream-disconnected, for an app that wants to show it. The kit shows nothing itself: the
+//   offline toast covers the common case.
+// - When every source is connected again after that, the kit refreshes the page once: Turbo's
+//   Turbo.session.refresh() keeps scroll and focus on a page with `turbo_refreshes_with method:
+//   :morph` and replaces any other as a visit to the page. A host with no refresh of its own
+//   (htmx) leaves it to the page, whose hx-trigger on htmx:sse:after:connection fetches again at
+//   each connection. A refresh that would get in the way (a modal dialog or an open dialog or
+//   popover, or the focused field) waits for it to end, as helpers/poll does.
 //
-// `import "lostcoords/ui"` loads this once the page has a stream source and calls watchStreams;
-// calling it again does nothing.
+// The host's half (helpers/hosts/<host>/stream_sync) says what a source is and how it connects:
+// watch() starts it hearing the sources, and it reports connected(source) and lost(source), and
+// forgotten(source) once one has left for good. `import "lostcoords/ui"` loads this once the page
+// has a stream source and calls watchStreams; calling it again does nothing.
 
-const SOURCE = "turbo-cable-stream-source"
 const FLAG = "data-lc-stream-disconnected"
 const GRACE = 3000
 const WAIT = 1000
@@ -29,26 +31,38 @@ let started = false
 let flagTimer = null
 let refreshTimer = null
 let flagged = false
+const driver = { watch() {}, refresh: null }
+
+// What the host does: watch() begins hearing its sources, refresh() brings the page up to date, if
+// the host has a way to.
+export function useHost({ watch, refresh }) {
+  driver.watch = watch
+  driver.refresh = refresh ?? null
+}
+
+export function connected(source) {
+  seen.add(source)
+  lost.delete(source)
+  look()
+}
+
+export function disconnected(source) {
+  if (seen.has(source)) lost.add(source)
+  look()
+}
+
+export function forgotten(source) {
+  lost.delete(source)
+  look()
+}
 
 export function watchStreams() {
   if (started) return
   started = true
-  new MutationObserver(look).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["connected"],
-    subtree: true,
-  })
-  document.addEventListener("turbo:load", look)
-  look()
+  driver.watch()
 }
 
 function look() {
-  for (const source of document.querySelectorAll(SOURCE)) {
-    if (source.hasAttribute("connected")) {
-      seen.add(source)
-      lost.delete(source)
-    } else if (seen.has(source)) lost.add(source)
-  }
   for (const source of lost) if (!source.isConnected) lost.delete(source)
 
   if (lost.size) {
@@ -77,7 +91,7 @@ function refresh() {
     refreshTimer = setTimeout(refresh, WAIT)
     return
   }
-  Turbo.session.refresh(document.baseURI)
+  driver.refresh?.()
 }
 
 function busy() {

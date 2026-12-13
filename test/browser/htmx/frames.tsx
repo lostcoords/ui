@@ -28,6 +28,7 @@ write(
     <LcLazyFrame id="heals" src="/fx/frame/heals" />,
     <LcLazyFrame id="missing" src="/fx/frame/missing" />,
     <LcLazyFrame id="status" src="/fx/frame/count" poll={1} />,
+    <LcLazyFrame id="done" src="/fx/frame/moved" poll={1} />,
     <section id="list-section">
       <div style="block-size: 100vh">Scroll down</div>
       <LcInfiniteScroll id="places" next="/fx/frame/places?page=2">
@@ -44,9 +45,12 @@ write(
     <LcInfiniteScroll id="short" next="/fx/frame/short" start="manual">
       <li>Short 1</li>
     </LcInfiniteScroll>,
-    <a id="open-dialog" href="/fx/frame/dialog" hx-get="/fx/frame/dialog" hx-target="#modal" hx-swap="innerHTML">
+    <a id="open-dialog" href="/fx/frame/dialog" hx-get="/fx/frame/dialog" hx-target="#modal" hx-swap="innerHTML" hx-preload>
       Open
     </a>,
+    <button id="empty-modal" type="button" hx-get="/fx/frame/empty" hx-target="#modal" hx-swap="innerHTML">
+      Empty
+    </button>,
     <LcModalFrame />,
   ]
     .map((part) => part.toString())

@@ -190,6 +190,17 @@ write("forms.html", page({ title: "forms", body: readFileSync(join(root, "test/b
 const framed = spawnSync("bun", [join(root, "test/browser/htmx/frames.tsx"), output], { cwd: root, stdio: "inherit" })
 if (framed.status !== 0) throw new Error("frames.tsx failed")
 write("frames.html", page({ title: "frames", body: readFileSync(join(output, "frames-body.html"), "utf8") }))
+// The Errors guide's stream example as it is written there (docs_errors.rb TS_STREAM_REFRESH): a source that
+// fetches the list at each connection.
+write(
+  "stream.html",
+  page({
+    title: "stream",
+    body: `<h1>Stream</h1>
+<div id="stream" hx-sse:connect="/feed/stream"></div>
+<ul id="feed" hx-get="/feed" hx-trigger="htmx:sse:after:connection from:#stream" hx-swap="outerMorph"></ul>`,
+  }),
+)
 // A page that asks for view transitions, with a named element a boosted visit moves to the next
 // page's, and a link whose swap is what the spec watches.
 const named = (name) => `<div id="card" data-lc-transition-name="${name}" data-lc-transition-pressed-only="" style="inline-size: 8rem; block-size: 4rem">Card</div>`
