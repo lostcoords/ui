@@ -1,6 +1,13 @@
 # What the kit may cost a host page; bin/size-budget measures it. Bytes and gzip bytes, gzip at
-# zlib's default level. A measure fails past its budget plus the tolerance, which absorbs a
-# Tailwind or zlib upgrade (zlib on macOS and on Linux differ by a few bytes).
+# zlib's default level. A measure fails past its budget plus the tolerance, which absorbs only the
+# few bytes zlib on macOS and on Linux differ by.
+#
+# The rule for a limit (0.26 W9): it is today's size plus 3%, rounded up to 100 (rules and selectors
+# to 10), and no more. A change that makes a measure heavier first tries to make it lighter; one that
+# is the feature raises that line to its new size plus 3%, with the reason in a comment and in the
+# commit. A line is never set to a round number "with room". `bin/size-budget --headroom` lists every
+# line with its headroom, the tightest first: headroom is the limit over the size, so a line under 0% is overdrawn and one over 10% is too loose
+# (lower it). The tolerance is not headroom: a measure past its line fails to the next line.
 #
 # Set at 0.21.1 with room for 0.22's planned components (about fifteen new stylesheets and a
 # dozen new behaviours): +40% on the stylesheet, +45% on the modules and on lostcoords/ui (W1, W3,
@@ -8,7 +15,7 @@
 # existing controller, which 0.22 changes in places (W1 dialogs in frames, W4 search history). A new
 # controller fits under js.controller, the size of the heaviest that pull in the floating panel.
 # Raise a line on purpose, in a commit that says why.
-tolerance: 0.02
+tolerance: 0.005
 
 # 0.25 B3 raised bytes to 288500: the file list, thumbnails and upload bar (about 1.2 KB); B1 to 290500:
 # the dialog, sheet and toast placement rules (about 1.5 KB); B14 from 298000 and 37800 to 306500 bytes and 38200 gzip, with B13's: every
@@ -23,11 +30,15 @@ tolerance: 0.02
 # the rest of the step is the landed workstreams.
 # B43 adds the chip choice and the phone dialog footer (about 1.5 KB, 60 selectors). The card and tile
 # rules split into one per class (rules 1910 to 1960), so none compiles to :is().
+# 0.26 W9: every line under 3% headroom (most were past it, living on the 2% tolerance) is reset to
+# today's size plus 3%. The growth is 0.26's: the host split (controller.js and host.js in each
+# controller), the htmx halves, the LcController migrations, and the CSS of the chip choice, the nav
+# compact row and the glass, card and tile rules.
 css:
-  bytes: 324100
-  gzip: 40450
-  rules: 1960
-  selectors: 2340
+  bytes: 338800
+  gzip: 42500
+  rules: 2040
+  selectors: 2460
 
 # The modules as importmap serves them, one file each, unminified.
 js:
@@ -63,46 +74,45 @@ js:
   # (about 17 KB with their comments) and view_transition's host signals: bytes to 650000, gzip to 233000.
   # 0.26 B48: the htmx halves of modal_frame and stream_sync, the Turbo half of stream_sync and poll's host-free
   # redirect (about 14 KB with their comments): bytes to 680000, gzip to 245000.
-  modules: { bytes: 680000, gzip: 245000 }
+  modules: { bytes: 686500, gzip: 247800 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
-  index: { bytes: 89000, gzip: 34500 }
+  index: { bytes: 89000, gzip: 30800 }
   # The htmx host's entry (js/htmx.js), as a bundler ships it before any controller: what it imports
   # statically and the Stimulus it starts (11 KB gzip of it). Each controller and helper is a chunk of
   # its own, counted in its entry. The line a tsf page's build is held to (0.26 B12: 154644 B, 39898 B gzip).
   hosts:
     # 0.26 B46: requests' retry, keys and limits and the signals of submissions are static (166206 B, 44206 B gzip).
-    htmx: { bytes: 167000, gzip: 44500 }
+    htmx: { bytes: 173000, gzip: 46100 }
   # Any controller without a line below, with what it imports.
   controller: { bytes: 52000, gzip: 20000 }
   # Each controller with what it imports (0.21.1 plus 15%).
   controllers:
     # 0.26 B11: lc-emoji-picker and lc-search on LcController carry controller.js and host.js
     # (about 8 KB, 3 KB gzip) and the slot lookups that replace their targets.
-    lc-emoji-picker: { bytes: 91800, gzip: 33700 }
+    lc-emoji-picker: { bytes: 95200, gzip: 34900 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 90600, gzip: 33600 }
-    lc-sheet: { bytes: 45500, gzip: 16600 }
-    lc-snap-sheet: { bytes: 37600, gzip: 14400 }
-    lc-nav: { bytes: 34300, gzip: 14000 }
-    lc-dock: { bytes: 25500, gzip: 10500 }
-    lc-selection: { bytes: 23300, gzip: 9500 }
-    lc-tabs: { bytes: 22200, gzip: 9000 }
+    lc-search: { bytes: 94000, gzip: 34800 }
+    lc-sheet: { bytes: 47000, gzip: 17100 }
+    lc-snap-sheet: { bytes: 38900, gzip: 14900 }
+    lc-nav: { bytes: 35500, gzip: 14500 }
+    lc-dock: { bytes: 26400, gzip: 10800 }
+    lc-selection: { bytes: 24100, gzip: 9800 }
+    lc-tabs: { bytes: 23000, gzip: 9300 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
     # added later and focus on a link's section (15576 B, 5257 B gzip). 0.25 B6: a horizontal row
     # (the underline, the row scrolling to the current link) and settleFocus after a link's focus
     # move, which brings helpers/focus and roving_focus into its imports; the page loads both
     # for its dialogs and menus anyway (28210 B, 10008 B gzip).
-    lc-toc: { bytes: 39900, gzip: 14800 }
-    lc-toast: { bytes: 15100, gzip: 5900 }
+    lc-toc: { bytes: 41300, gzip: 15300 }
+    lc-toast: { bytes: 15500, gzip: 6200 }
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
-    lc-combobox: { bytes: 79200, gzip: 28800 }
-    lc-file-drop: { bytes: 22500, gzip: 8900 }
-    lc-file-drop: { bytes: 22500, gzip: 8900 }
-    lc-reorder: { bytes: 58800, gzip: 20700 }
-    lc-scroll-keeper: { bytes: 13600, gzip: 5600 }
-    lc-toggle: { bytes: 13000, gzip: 5400 }
+    lc-combobox: { bytes: 82200, gzip: 30300 }
+    lc-file-drop: { bytes: 23300, gzip: 9200 }
+    lc-reorder: { bytes: 60800, gzip: 21400 }
+    lc-scroll-keeper: { bytes: 14200, gzip: 5800 }
+    lc-toggle: { bytes: 13500, gzip: 5700 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 92000, gzip: 33500 }
+    lc-avatar-upload: { bytes: 95400, gzip: 34700 }

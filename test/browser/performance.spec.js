@@ -86,21 +86,25 @@ test.describe("a page of 60 copies", () => {
 })
 
 // Page budgets (assertPage, which an app runs on its own pages): what a page sends, holds and does
-// as it loads, with its work budgets. Each budget is the page's size today, rounded up: a change
-// that makes a docs page heavier says so in its commit, as it raises the number here.
+// as it loads, with its work budgets. Each budget is the page's size today plus 3%, rounded up
+// (test/size_budget.yml's rule): a change that makes a docs page heavier first tries to make it
+// lighter, and when it is the feature raises the number here to its new size plus 3%, with the reason
+// in its commit. Measured at 0.26 W9: home 129,104 B / 1,006 elements / 19 controllers; fast-pages
+// 111,072 / 1,185 / 15; components/menu 311,781 / 3,249 / 32; stress/carousel 262,823 / 2,384 / 60.
 const PAGE_BUDGETS = {
   // The landing page's bentos show about twenty components, composed: form steps, search, a carousel,
   // a reorder list, an avatar upload, with the rest.
-  // 130 KB: the importmap names the new host halves (stream_sync for both hosts), about 400 bytes.
-  "": { htmlBytes: 130_000, elements: 1_050, controllers: 20 },
-  "fast-pages": { htmlBytes: 140_000, elements: 1_350, controllers: 20 },
+  // 133 KB: the importmap names the new host halves (stream_sync for both hosts).
+  "": { htmlBytes: 133_000, elements: 1_050, controllers: 20 },
+  "fast-pages": { htmlBytes: 114_500, elements: 1_220, controllers: 16 },
   // Each example carries its source for both hosts (B35b): a code block and its tabs, a Stimulus
-  // controller each, on the menu page's twelve examples. 335 KB and 3,550 elements: each source is
-  // written for both renderers (F2), the TypeScript one no longer a "No TSX spelling yet" line.
-  "components/menu": { htmlBytes: 335_000, elements: 3_550, controllers: 33 },
+  // controller each, on the menu page's twelve examples. Each source is written for both renderers (F2),
+  // the TypeScript one no longer a "No TSX spelling yet" line; a highlighted string is one span, not
+  // three (W9: 13 KB and 200 elements of this page).
+  "components/menu": { htmlBytes: 321_200, elements: 3_350, controllers: 33 },
   // One controller per carousel, as above. Each copy is the docs example, whose "Show the last
   // photo" button (data-lc-carousel-show, 0.25) is 60 buttons of the page.
-  "stress/carousel": { htmlBytes: 265_000, elements: 2_400, controllers: 60 },
+  "stress/carousel": { htmlBytes: 270_700, elements: 2_460, controllers: 60 },
 }
 
 test.describe("a docs page's budgets", () => {

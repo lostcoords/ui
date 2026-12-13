@@ -30,9 +30,10 @@ class PageAssertionsTest < Minitest::Test
 
   def teardown = @context.close
 
+  # Loose on purpose: a page under its budgets passes; the docs pages' own budgets are in performance.spec.js.
   def test_a_docs_page_within_its_budgets_passes_and_gives_its_measures
     visit "components/menu"
-    measures = assert_lc_page(html_bytes: 335_000, elements: 3_550, controllers: 33, playwright: @page)
+    measures = assert_lc_page(html_bytes: 400_000, elements: 4_000, controllers: 40, playwright: @page)
     assert_equal [ 0, 0, nil ], measures.values_at("cls", "longTasks", "largestImage")
   end
 

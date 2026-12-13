@@ -8,6 +8,7 @@
 #
 #   bin/size-budget             # bin/ci and CI: fails past a budget plus the tolerance
 #   bin/size-budget --verbose   # also every module's own size
+#   bin/size-budget --headroom  # each budget with its headroom, the tightest first
 #
 # Sizes don't drift, so a failure is a change that made the kit heavier. Make it lighter, or raise
 # the budget on purpose: edit the line the failure names and say why in the commit.
@@ -32,10 +33,12 @@ module SizeBudget
     def +(other) = Size.new(bytes + other.bytes, gzip + other.gzip)
   end
 
-  def run(verbose: false)
+  def run(verbose: false, headroom: false)
     budget = YAML.load_file(FILE)
     tolerance = budget.fetch("tolerance")
     measured = measure
+    return table(budget, measured) if headroom
+
     report(measured, verbose)
 
     over = limits(budget, measured).filter_map do |path, limit, line|
@@ -150,6 +153,19 @@ module SizeBudget
       limits
     end
 
+    # Every budget with what it measures today and the room left under the line (negative: the
+    # tolerance is paying for it), the tightest first.
+    def table(budget, measured)
+      rows = limits(budget, measured).filter_map do |path, limit, _|
+        value = measured.dig(*path[0..-2])
+        next unless value
+
+        value = value.is_a?(Size) ? value.public_send(path.last) : value[path.last]
+        [ path.join("."), limit, value, (limit - value) * 100.0 / value ]
+      end
+      rows.sort_by(&:last).each { |name, limit, value, room| puts format("%-48s %9d %9d %6.1f%%", name, limit, value, room) }
+    end
+
     def report(measured, verbose)
       css = measured["css"]
       puts "CSS, kit-only build: #{css["bytes"]} B, #{css["gzip"]} B gzip, #{css["rules"]} rules, #{css["selectors"]} selectors"
@@ -164,5 +180,5 @@ module SizeBudget
     def line(size) = "#{size.bytes} B, #{size.gzip} B gzip"
 end
 
-abort("Usage: bin/size-budget [--verbose]") unless ARGV.empty? || ARGV == [ "--verbose" ]
-SizeBudget.run(verbose: ARGV.include?("--verbose"))
+abort("Usage: bin/size-budget [--verbose | --headroom]") unless ARGV.empty? || ARGV.one? && %w[--verbose --headroom].include?(ARGV.first)
+SizeBudget.run(verbose: ARGV.include?("--verbose"), headroom: ARGV.include?("--headroom"))

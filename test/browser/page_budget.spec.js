@@ -32,9 +32,11 @@ const only = (budget) => ({
   ...budget,
 })
 
+// Loose on purpose: this tests that a page under its budgets passes, not what the docs pages weigh
+// (that is PAGE_BUDGETS in performance.spec.js).
 test("a docs page within its budgets passes, and gives its measures", async ({ page }) => {
   await visit(page, "components/menu")
-  const measures = await assertPage(page, { htmlBytes: 335_000, elements: 3_550, controllers: 33 })
+  const measures = await assertPage(page, { htmlBytes: 400_000, elements: 4_000, controllers: 40 })
   expect(measures).toMatchObject({ cls: 0, longTasks: 0, largestImage: null })
   expect(measures.elements).toBeGreaterThan(1_000)
 })

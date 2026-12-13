@@ -16,7 +16,14 @@ class SourceCode
     css: %r{(?<comment>/\*.*?\*/)|(?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?<keyword>@[\w-]+)|(?<symbol>--[\w-]+|\#[\da-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|%|ch|vh|vw)?\b)|(?<call>[a-zA-Z-]+(?=\s*:))}m
   }.freeze
 
+  # [type, text] pairs, an untyped text between them. Neighbours of one type are one token, so a string
+  # is one span and not its quotes and body in three (the docs pages' size budgets).
   def self.tokens(source, language: :erb)
+    lex(source, language).reject { |_, text| text.empty? }.chunk_while { |(a, _), (b, _)| a && a == b }
+      .map { |run| [ run.first.first, run.sum("", &:last) ] }
+  end
+
+  def self.lex(source, language)
     return ruby_tokens(source) if language == :ruby
     return scanned_tokens(source, LEXERS.fetch(language)) if LEXERS.key?(language)
     return [ [ nil, source ] ] unless language == :erb
@@ -37,6 +44,8 @@ class SourceCode
       end
     end
   end
+
+  private_class_method :lex
 
   def self.scanned_tokens(source, lexer)
     position = 0
