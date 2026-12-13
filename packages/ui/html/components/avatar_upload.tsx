@@ -14,6 +14,9 @@ import { lcDialog } from "./dialog.tsx"
 import { fieldMessages, messages } from "./field.tsx"
 import { lcIcon } from "./icon.tsx"
 import { lcIconButton } from "./icon_button.tsx"
+import { lcMenu } from "./menu.tsx"
+import { lcMenuOption } from "./menu_item.tsx"
+import type { PanelBuilder } from "./panel.tsx"
 
 const text = (key: string) => t(`lostcoords.ui.avatar_upload.${key}`)
 
@@ -46,12 +49,42 @@ function badge(
   label: Child,
   disabled: unknown,
 ): Html {
-  if (removal)
-    throw new TypeError("trigger: icon with remove: needs lcMenu, which the TypeScript core lacks")
-  void disabled
+  const menu = removal
+    ? lcMenu(
+        {
+          id: `${base}-menu`,
+          label: text("menu"),
+          align: "start",
+          data: { slot: "avatar-upload-menu" },
+        } as never,
+        (parts: PanelBuilder) => [
+          parts.trigger({}, (wiring) =>
+            lcAvatarBadge({
+              icon: "camera",
+              label: text("menu"),
+              as: "button",
+              disabled,
+              ...wiring,
+            } as never),
+          ),
+          lcMenuOption({
+            label: text("change"),
+            icon: "camera",
+            data: { slot: "avatar-upload-menu-change" },
+          } as never),
+          lcMenuOption({
+            label: text("remove"),
+            icon: "trash",
+            tone: "destructive",
+            data: { slot: "avatar-upload-menu-remove" },
+          } as never),
+        ],
+      )
+    : null
   return (
     <div data-slot="avatar-upload-avatar">
       {avatar}
+      {menu}
       {lcAvatarBadge({
         icon: "camera",
         label: label as string,
@@ -60,6 +93,11 @@ function badge(
         data: { slot: "avatar-upload-icon" },
       })}
       {input}
+      {removal ? (
+        <span hidden="hidden" data-slot="avatar-upload-remove">
+          {removal}
+        </span>
+      ) : null}
     </div>
   )
 }

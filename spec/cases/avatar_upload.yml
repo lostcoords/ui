@@ -10,6 +10,10 @@ cases:
   props: { name: "user[avatar]", person: Ada Lovelace, trigger: button, label: Change photo, remove: "user[remove_avatar]", src: /ada.jpg }
 - name: icon
   props: { name: "user[avatar]", person: Ada Lovelace, trigger: icon, label: Change photo }
+- name: icon-remove
+  props: { name: "user[avatar]", person: Ada Lovelace, trigger: icon, label: Change photo, remove: "user[remove_avatar]", src: /ada.jpg }
+- name: icon-remove-disabled
+  props: { name: "user[avatar]", person: Ada Lovelace, trigger: icon, disabled: true, remove: "user[remove_avatar]" }
 - name: no-trigger-remove
   props: { name: "user[avatar]", person: Ada Lovelace, trigger: false, remove: "user[remove_avatar]", remove_confirm: Remove your photo? }
 - name: avatar-options
