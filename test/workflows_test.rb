@@ -24,9 +24,10 @@ class WorkflowsTest < ActiveSupport::TestCase
     assert_equal "${{ secrets.NPM_TOKEN }}", job.dig("env", "NPM_TOKEN")
     steps = job.fetch("steps")
     assert_empty steps.select { it["if"].to_s.include?("secrets.") }
-    publish = steps.select { it["run"].to_s.include?("npm publish") || it["uses"].to_s.start_with?("actions/setup-node") }
-    assert_equal 2, publish.size
-    assert_equal [ "env.NPM_TOKEN != ''" ], publish.map { it["if"] }.uniq
+    publish = steps.select { it["run"].to_s.include?("npm publish") }
+    assert_equal 1, publish.size
+    assert_equal "env.NPM_TOKEN != ''", publish.first["if"]
+    assert_operator steps.index { it["run"] == "npm ci" }, :<, steps.index { it["run"].to_s.include?("bin/build npm") }
     assert_operator steps.index { it["run"].to_s.include?("bin/build npm") }, :<, steps.index { it["run"].to_s.include?("gem push") }
   end
 end

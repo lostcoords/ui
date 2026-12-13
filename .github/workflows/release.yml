@@ -31,11 +31,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
-      # The npm build declares the JavaScript's types with the repository's own tsc.
+      # The npm build declares the JavaScript's types with the repository's own tsc, and the
+      # registry is set here for the publish step at the end.
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
+          registry-url: https://registry.npmjs.org
       - run: npm ci
       - name: Check release version
         env:
@@ -78,11 +80,6 @@ jobs:
       # trusted publishing: a trusted publisher can only be configured on a package that already
       # exists, and @lostcoords/ui's first publish has no package yet. Once it exists, configure
       # the trusted publisher on npmjs.com and delete NPM_TOKEN and this step's env.
-      - uses: actions/setup-node@v7
-        if: env.NPM_TOKEN != ''
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
       - name: Publish @lostcoords/ui to npm
         if: env.NPM_TOKEN != ''
         env:
