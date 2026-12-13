@@ -25,9 +25,7 @@ test.describe("a component page", () => {
 // A page of 60 copies of one case: a repeated component is a delegated listener, or one controller
 // for each copy that holds state of its own (tabs' list and a combobox's listbox).
 test.describe("a page of 60 copies", () => {
-  // Tabs are not here: 60 of them restyle 60 more elements than the page has below a hidden node (a
-  // style rule the stress page of tabs finds, which the docs site has no page to find).
-  const STRESS = { combobox: 60, dialog: 60 }
+  const STRESS = { tabs: 60, combobox: 60, dialog: 60 }
   for (const [unit, controllers] of Object.entries(STRESS)) {
     test(`${unit}: ${controllers} controllers, a node added restyles only itself, and the page at rest restyles nothing`, async ({
       page,

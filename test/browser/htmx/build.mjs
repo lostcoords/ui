@@ -95,7 +95,7 @@ function copies(html, count) {
     return `<div class="stress-copy">${copy}</div>`
   }).join("\n")
 }
-for (const [component, name] of [["dialog", "default"], ["combobox", "choices"]]) {
+for (const [component, name] of [["tabs", "default"], ["dialog", "default"], ["combobox", "choices"]]) {
   const html = cases[component][`${component}.${name}`]
   write(
     `stress/${component}.html`,
