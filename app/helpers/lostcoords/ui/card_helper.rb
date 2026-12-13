@@ -11,9 +11,7 @@ module Lostcoords::Ui
     # ring and answers the pointer, and other controls stay above it (without the variant they do
     # not). Set data-hovered on it from your own control, such as a map pin, to show the same.
     def lc_card(**options, &block)
-      Card.parse(options) => [ { padding:, tone:, variant:, as: }, attributes ]
-      classes = lc_class("lc-card", (:"padding-#{padding}" unless padding == :md), (tone unless tone == :default), (variant unless variant == :default))
-      content_tag(as, (capture(&block) if block), **lc_attributes({ class: classes, data: { slot: "card" } }, attributes))
+      lc_wrapper(Card, options, &block)
     end
   end
 end

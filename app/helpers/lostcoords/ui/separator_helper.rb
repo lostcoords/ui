@@ -8,14 +8,13 @@ module Lostcoords::Ui
     # aria-orientation for a vertical one, and with a label the label names it. decorative: true
     # draws the same line for the eye only, and its label stays text that is read in place.
     def lc_separator(label = nil, **options)
-      Separator.parse(options) => [ { orientation:, tone:, decorative: }, attributes ]
+      Separator.parse(options) => [ { orientation:, decorative: } => look, attributes ]
       vertical = orientation == :vertical
-      defaults = { class: lc_class("lc-separator", (:vertical if vertical), (tone unless tone == :default)), data: { slot: "separator" } }
       text = tag.span(label, data: { slot: "separator-label" }) if label.present?
-      return tag.hr(**lc_attributes(defaults, attributes)) if !decorative && !vertical && !text
+      return tag.hr(**lc_root(Separator, look, attributes)) if !decorative && !vertical && !text
 
       role = decorative ? { aria: { hidden: (true unless text) } } : { role: "separator", aria: { orientation: (orientation if vertical), label: (label.to_s if text) } }
-      tag.div(text, **lc_attributes(defaults, attributes, role))
+      tag.div(text, **lc_root(Separator, look, attributes, {}, role))
     end
   end
 end

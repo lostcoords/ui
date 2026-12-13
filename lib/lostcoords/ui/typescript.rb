@@ -100,7 +100,8 @@ module Lostcoords::Ui
             [ taker_name(taker, helpers), { element:, options:, arguments: argument_names(data, taker, helpers), yields:, partsOf: parts, withBlock: replaced.any? ? argument_names(data, taker, helpers) - replaced : nil }.reject { |key, value| (key == :yields && !value) || (key == :withBlock && value.nil?) || (key == :partsOf && value.nil?) } ]
           end
           retired = ->(key) { Array(data[key]).map { { name: prop_name(it["name"]), value: it["value"], instead: tsx_text(it["instead"]), version: it["version"] }.compact } }
-          [ name, { helpers: helpers.map { component_name(it) }, takers:, removed: retired.("removed") } ]
+          rows = Array(data["modifiers"]).map { it.merge("option" => prop_name(it["option"])).transform_keys(&:to_sym) }
+          [ name, { helpers: helpers.map { component_name(it) }, root: data["root"]&.transform_keys(&:to_sym), modifiers: rows.presence, takers:, removed: retired.("removed") }.compact ]
         end.to_h
         "#{HEADER}import type { ComponentSpec } from \"../spec.ts\"\n\nexport const specs: Record<string, ComponentSpec> = #{lines(body)}\n"
       end

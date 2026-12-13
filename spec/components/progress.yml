@@ -22,6 +22,14 @@ variables:
 elements:
 - tags:
   - div
+root:
+  class: lc-progress
+  slot: progress
+modifiers:
+- option: tone
+  omit: default
+- option: size
+  omit: md
 options:
 - name: label
   doc: Names the bar, above it, and to a screen reader

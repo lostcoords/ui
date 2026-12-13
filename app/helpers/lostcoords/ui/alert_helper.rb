@@ -11,7 +11,7 @@ module Lostcoords::Ui
     # A message in place. A block adds content below the message and yields a builder with an
     # actions part.
     def lc_alert(message = nil, **options, &block)
-      Alert.parse(options) => [ { title:, tone: }, attributes ]
+      Alert.parse(options) => [ { title:, tone: } => look, attributes ]
       raise ArgumentError, "lc_alert needs a message, a title or a block" if message.blank? && title.blank? && block.nil?
 
       extra = capture(Parts::Alert.new(self), &block) if block
@@ -20,8 +20,7 @@ module Lostcoords::Ui
         (tag.p(message, data: { slot: "alert-description" }) if message.present?),
         extra.presence
       ].compact
-      defaults = { class: lc_class("lc-alert", tone), role: (tone == :destructive ? "alert" : "status"), data: { slot: "alert" } }
-      tag.div(safe_join([ lc_alert_icon(tone), tag.div(safe_join(body), data: { slot: "alert-body" }) ]), **lc_attributes(defaults, attributes))
+      lc_element(Alert, look, attributes, safe_join([ lc_alert_icon(tone), tag.div(safe_join(body), data: { slot: "alert-body" }) ]), { role: (tone == :destructive ? "alert" : "status") })
     end
 
     private

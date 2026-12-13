@@ -272,7 +272,7 @@ module Lostcoords::Ui
     private
       def button_options(options)
         look, = Button.parse(options.slice(*BUTTON_OPTIONS))
-        @template.send(:lc_attributes, @template.send(:lc_button_root, **look), options.except(*BUTTON_OPTIONS))
+        @template.send(:lc_attributes, @template.send(:lc_button_root, look), options.except(*BUTTON_OPTIONS))
       end
 
       # size: is the control's height; the HTML attribute, a number, goes in input_attributes:.

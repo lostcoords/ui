@@ -5,6 +5,7 @@ import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
 import { elementAttributes } from "../generated/html.ts"
 import type { LcFieldProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -79,11 +80,8 @@ export function fieldMessages(id: unknown, hint: Child, errors: Child[], as = "p
 
 /** A label, a control, a hint and the control's errors. The children may be a function of the control's attributes: spread them into the control. */
 export function LcField({ children, ...props }: LcFieldProps): Html {
-  const [{ label, id, hint, error, required, optional, size }, rest] = parse(
-    "field",
-    "LcField",
-    props,
-  )
+  const [options, rest] = parse("field", "LcField", props)
+  const { label, id, hint, error, required, optional, size } = options
   lcLabel(label, "label")
   lcLabel(id, "id")
   if (required && optional) throw new TypeError("LcField is required or optional, not both")
@@ -111,15 +109,7 @@ export function LcField({ children, ...props }: LcFieldProps): Html {
           typeof children === "function" ? children({ ...flat(control), id }) : children,
         )
   return (
-    <div
-      {...attributes(
-        {
-          class: lcClass("lc-field", modifier),
-          data: { slot: "field", invalid: errors.length ? true : null },
-        },
-        rest,
-      )}
-    >
+    <div {...rootAttrs("field", options, rest, { data: { invalid: errors.length ? true : null } })}>
       <label
         id={`${id}-label`}
         for={id}

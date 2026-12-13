@@ -24,6 +24,17 @@ elements:
 - tags:
   - div
   option: as
+root:
+  class: lc-card
+  slot: card
+modifiers:
+- option: padding
+  prefix: padding
+  omit: md
+- option: tone
+  omit: default
+- option: variant
+  omit: default
 arguments:
 - name: block
   doc: Its content, which it stacks

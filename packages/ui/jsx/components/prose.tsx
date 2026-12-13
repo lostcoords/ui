@@ -2,9 +2,9 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
-import { attributes, lcClass } from "../attributes.ts"
 import type { LcProseProps } from "../generated/types.ts"
 import { type Child, type Html, h, raw, render } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 
 /** Gives each h2, h3 and h4 with an id its own anchor link, as the anchors option does. */
@@ -23,19 +23,8 @@ function anchorHeadings(html: string): string {
 
 /** Long-form text: paragraphs, headings, lists and the rest as rendered Markdown produces them. */
 export function LcProse({ children, ...props }: LcProseProps): Html {
-  const [{ size, tone, anchors }, rest] = parse("prose", "LcProse", props)
+  const [options, rest] = parse("prose", "LcProse", props)
+  const { anchors } = options
   const body = anchors && children != null ? raw(anchorHeadings(render(children))) : children
-  return (
-    <div
-      {...attributes(
-        {
-          class: lcClass("lc-prose", size === "body" ? null : size, tone === "muted" ? null : tone),
-          data: { slot: "prose" },
-        },
-        rest,
-      )}
-    >
-      {body}
-    </div>
-  )
+  return <div {...rootAttrs("prose", options, rest)}>{body}</div>
 }

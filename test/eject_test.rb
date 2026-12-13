@@ -73,7 +73,7 @@ class EjectTest < Rails::Generators::TestCase
   test "the kit includes the app's helper after its own, so the copy's lc_sheet and its options win" do
     run_generator %w[lc_badge]
     copy = File.join(destination_root, "lib/lostcoords_ui/ejected/badge_helper.rb")
-    File.write(copy, File.read(copy).sub('data: { slot: "badge" }', 'data: { slot: "own-badge" }'))
+    File.write(copy, File.read(copy).sub('data: { slot: "badge-label" }', 'data: { slot: "own-badge" }'))
     spec = File.join(destination_root, "lib/lostcoords_ui/ejected/spec/badge.yml")
     File.write(spec, File.read(spec).sub("  - default\n", "  - default\n  - own\n"))
     host = Rails.root.join("lib/lostcoords_ui/ejected")
@@ -106,7 +106,7 @@ class EjectTest < Rails::Generators::TestCase
       path = #{host.join("badge_helper.rb").to_s.inspect}
       render = -> { ApplicationController.render(inline: '<%= lc_badge "New" %>').include?('data-slot="own-badge"') }
       before = [ render.call, Lostcoords::Ui::Component.for(:lc_badge).name ]
-      File.write(path, File.read(path).sub('data: { slot: "badge" }', 'data: { slot: "own-badge" }'))
+      File.write(path, File.read(path).sub('data: { slot: "badge-label" }', 'data: { slot: "own-badge" }'))
       Lostcoords::Ui::Ejected.reload(ActionView::Base, Rails.root)
       count = Lostcoords::Ui::Component.all.count { it.helpers.include?(:lc_badge) }
       puts [ before, render.call, count ].inspect

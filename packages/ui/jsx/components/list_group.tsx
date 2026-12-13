@@ -1,9 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
+import { type Attrs, merge } from "../attributes.ts"
 import type { LcListGroupProps } from "../generated/types.ts"
 import { type Child, Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 
 /** A row's HTML as the <li> a group makes of it (the row's own HTML is the key's). */
@@ -28,15 +29,10 @@ const inList = (child: Child): Child =>
 
 /** Rows as in iOS settings: each row is its own card-coloured panel, a hairline apart. */
 export function LcListGroup({ children, ...props }: LcListGroupProps): Html {
-  const [{ variant }, rest] = parse("list_group", "LcListGroup", props)
+  const [options, rest] = parse("list_group", "LcListGroup", props)
   if ("role" in rest)
     throw new TypeError(
       "LcListGroup is a list; put role on an element around it, such as a radiogroup",
     )
-  const defaults = {
-    class: lcClass("lc-list-group", variant === "grouped" ? null : variant),
-    role: "list",
-    data: { slot: "list-group" },
-  }
-  return <ul {...attributes(defaults, rest)}>{inList(children)}</ul>
+  return <ul {...rootAttrs("list_group", options, rest, { role: "list" })}>{inList(children)}</ul>
 }

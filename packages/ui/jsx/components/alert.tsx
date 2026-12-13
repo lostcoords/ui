@@ -1,9 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { attributes, lcClass } from "../attributes.ts"
+import { attributes } from "../attributes.ts"
 import type { LcAlertActionsProps, LcAlertProps } from "../generated/types.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { collect, part, present, scoped } from "../support.tsx"
 import { LcIcon } from "./icon.tsx"
@@ -54,7 +55,8 @@ const inOrder = (children: Child[]): Child[] => {
  * written, so text after an element is a message paragraph of its own and nothing is moved.
  */
 function Alert({ children, ...props }: LcAlertProps): Html {
-  const [{ title, tone }, rest] = parse("alert", "LcAlert", props)
+  const [options, rest] = parse("alert", "LcAlert", props)
+  const { title, tone } = options
   const { all } = collect(children, "LcAlert", alertParts)
   const content = inOrder(all)
   if (!present(title) && !render(content).trim())
@@ -63,13 +65,9 @@ function Alert({ children, ...props }: LcAlertProps): Html {
     present(title) ? <p data-slot="alert-title">{title}</p> : null,
     render(content) ? content : null,
   ]
-  const defaults = {
-    class: lcClass("lc-alert", tone),
-    role: tone === "destructive" ? "alert" : "status",
-    data: { slot: "alert" },
-  }
+  const role = tone === "destructive" ? "alert" : "status"
   return (
-    <div {...attributes(defaults, rest)}>
+    <div {...rootAttrs("alert", options, rest, { role })}>
       {alertIcon(tone)}
       <div data-slot="alert-body">{body}</div>
     </div>

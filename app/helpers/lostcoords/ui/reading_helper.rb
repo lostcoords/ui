@@ -9,10 +9,10 @@ module Lostcoords::Ui
     # inside opts out, for an app control embedded in an article. Pass the same HTML to
     # lc_toc(headings:) for an "On this page" list.
     def lc_prose(**options, &block)
-      Prose.parse(options) => [ { size:, tone:, anchors: }, attributes ]
+      Prose.parse(options) => [ { anchors: } => look, attributes ]
       content = capture(&block) if block
       content = lc_anchor_headings(content) if anchors && content
-      tag.div(content, **lc_attributes({ class: lc_class("lc-prose", (size unless size == :body), (tone unless tone == :muted)), data: { slot: "prose" } }, attributes))
+      lc_element(Prose, look, attributes, content)
     end
 
     private

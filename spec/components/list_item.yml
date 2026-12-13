@@ -16,6 +16,14 @@ elements:
 - tags:
   - div
   option: as
+root:
+  class: lc-list-item
+  slot: list-item
+modifiers:
+- option: tone
+  omit: default
+- option: link
+  name: link
 arguments:
 - name: title
   doc: Its main line

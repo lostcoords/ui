@@ -6,7 +6,7 @@ module Lostcoords::Ui
   module ButtonHelper
     def lc_button(content = nil, **options, &content_block)
       Button.parse(options) => [ { icon:, icon_position:, busy:, available_at:, waiting_label: } => look, attributes ]
-      root = lc_button_root(**look).merge(type: "button", disabled: (true if busy), aria: { busy: (true if busy) })
+      root = lc_button_root(look).merge(type: "button", disabled: (true if busy), aria: { busy: (true if busy) })
       content = lc_button_content(content, icon, icon_position, &content_block)
       root, content = lc_button_wait(root, content, available_at, waiting_label) if available_at
       tag.button(content, **lc_attributes(root, attributes))
@@ -15,7 +15,7 @@ module Lostcoords::Ui
     def lc_button_link_to(content = nil, url = nil, **options, &content_block)
       Button.parse(options, :lc_button_link_to) => [ { icon:, icon_position: } => look, attributes ]
       url ||= content if content_block
-      attributes = lc_attributes(lc_button_root(**look), attributes)
+      attributes = lc_attributes(lc_button_root(look), attributes)
       raise ArgumentError, "Links cannot be disabled; use lc_button for a disabled control" if attributes[:disabled]
 
       link_to(lc_button_content((content unless content_block), icon, icon_position, &content_block), url, attributes)
@@ -24,18 +24,18 @@ module Lostcoords::Ui
     def lc_button_to(content = nil, url = nil, **options, &content_block)
       Button.parse(options, :lc_button_to) => [ { icon:, icon_position:, form_attributes:, available_at:, waiting_label: } => look, attributes ]
       url ||= content if content_block
-      root = lc_button_root(**look)
+      root = lc_button_root(look)
       content = lc_button_content((content unless content_block), icon, icon_position, &content_block)
       root, content = lc_button_wait(root, content, available_at, waiting_label) if available_at
       button_to(content, url, lc_attributes(root, attributes).merge(form: lc_button_form(form_attributes)))
     end
 
     private
-      def lc_button_root(variant:, tone:, size:, block:, layout: :inline, elevated: false, **)
-        raise ArgumentError, "elevated: lifts a button off what is behind it; a glass one already floats" if elevated && variant == :glass
+      def lc_button_root(look)
+        glass = look[:variant] == :glass
+        raise ArgumentError, "elevated: lifts a button off what is behind it; a glass one already floats" if look[:elevated] && glass
 
-        classes = lc_class("lc-button", variant, (tone unless tone == :default), size, (:block if block), (layout unless layout == :inline), (:elevated if elevated))
-        { class: [ classes, (lc_glass_classes(:bar) if variant == :glass) ].compact.join(" "), data: { slot: "button" } }
+        lc_root(Button, look, {}, { class: (lc_glass_classes(:bar) if glass) })
       end
 
       def lc_button_content(content, icon, icon_position, &content_block)

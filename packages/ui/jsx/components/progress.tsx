@@ -2,9 +2,10 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
-import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
+import { type Attrs, attributes, merge } from "../attributes.ts"
 import type { LcProgressProps } from "../generated/types.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
+import { rootDefaults } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 
@@ -49,10 +50,8 @@ export function gauge(
 
 /** A native <progress> under its label; without a value it is indeterminate. */
 export function LcProgress(props: LcProgressProps): Html {
-  const [
-    { label, value, max, valueText, tone, size, hideLabel, labelAttributes, barAttributes },
-    rest,
-  ] = parse("progress", "LcProgress", props)
+  const [options, rest] = parse("progress", "LcProgress", props)
+  const { label, value, max, valueText, hideLabel, labelAttributes, barAttributes } = options
   lcLabel(label, "LcProgress label")
   if (!(max > 0)) throw new TypeError("LcProgress: max must be positive")
   const text = gaugeText(valueText, value == null ? null : (clamp(value, 0, max) * 100) / max)
@@ -62,13 +61,7 @@ export function LcProgress(props: LcProgressProps): Html {
     aria: { valuetext: blank(valueText) ? null : text },
     data: { slot: "progress-bar" },
   }
-  const root = merge(
-    {
-      class: lcClass("lc-progress", tone === "default" ? null : tone, size === "md" ? null : size),
-      data: { slot: "progress" },
-    },
-    rest,
-  )
+  const root = merge(rootDefaults("progress", options), rest)
   const parts = { header: "progress-header", label: "progress-label", value: "progress-value" }
   const sweep = value == null ? <span aria-hidden="true" data-slot="progress-sweep" /> : null
   return gauge(

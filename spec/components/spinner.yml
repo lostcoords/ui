@@ -13,6 +13,12 @@ variables:
 elements:
 - tags:
   - span
+root:
+  class: lc-spinner
+  slot: spinner
+modifiers:
+- option: size
+  omit: md
 options:
 - name: size
   doc: Its size

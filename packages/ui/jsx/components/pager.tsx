@@ -2,9 +2,9 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
-import { attributes, lcClass } from "../attributes.ts"
 import type { LcPagerProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -44,7 +44,8 @@ function link(direction: "previous" | "next", [title, url]: Page, variant: strin
 
 /** Links to the previous and next pages of a sequence. The links carry rel="prev" and rel="next". */
 export function LcPager(props: LcPagerProps): Html {
-  const [{ previous, next, label, variant }, rest] = parse("pager", "LcPager", props)
+  const [options, rest] = parse("pager", "LcPager", props)
+  const { previous, next, label, variant } = options
   lcLabel(label, "label")
   if (previous == null && next == null) throw new TypeError("LcPager needs a previous or next page")
   const links = (["previous", "next"] as const).map((direction) => {
@@ -52,18 +53,5 @@ export function LcPager(props: LcPagerProps): Html {
     if (page == null) return variant === "cards" ? <span aria-hidden="true" /> : null
     return link(direction, page, variant)
   })
-  return (
-    <nav
-      {...attributes(
-        {
-          class: lcClass("lc-pager", variant === "cards" ? null : variant),
-          aria: { label },
-          data: { slot: "pager" },
-        },
-        rest,
-      )}
-    >
-      {links}
-    </nav>
-  )
+  return <nav {...rootAttrs("pager", options, rest, { aria: { label } })}>{links}</nav>
 }

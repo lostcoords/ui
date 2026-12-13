@@ -61,8 +61,19 @@ interface Retired {
   instead: string
   version: string
 }
+/** One row of a component's modifiers: the class an option adds to its root's (Component#modifier_names). */
+export interface Modifier {
+  option: string
+  omit?: Scalar
+  when?: Scalar
+  prefix?: string
+  name?: string
+}
 export interface ComponentSpec {
   helpers: string[]
+  /** The root element's class and data-slot, when the table writes them. */
+  root?: { class: string; slot?: string }
+  modifiers?: Modifier[]
   takers: Record<
     string,
     {

@@ -9,6 +9,12 @@ elements:
 - tags:
   - div
   option: as
+root:
+  class: lc-split
+modifiers:
+- option: aside
+  prefix: aside
+  omit: md
 arguments:
 - name: block
   doc: The main column, then the aside

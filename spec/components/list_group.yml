@@ -9,6 +9,12 @@ slots:
 elements:
 - tags:
   - ul
+root:
+  class: lc-list-group
+  slot: list-group
+modifiers:
+- option: variant
+  omit: grouped
 arguments:
 - name: block
   doc: Its rows

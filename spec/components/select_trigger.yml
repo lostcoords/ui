@@ -17,6 +17,15 @@ slots:
 elements:
 - tags:
   - button
+root:
+  class: lc-select-trigger
+  slot: select-trigger
+modifiers:
+- option: variant
+- option: size
+- option: text
+  omit: label
+- option: block
 arguments:
 - name: value
   doc: The value it shows, which truncates

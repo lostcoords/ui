@@ -12,6 +12,15 @@ slots:
 elements:
 - tags:
   - a
+root:
+  class: lc-link
+  slot: link
+modifiers:
+- option: tone
+  omit: default
+- option: size
+  omit: default
+- option: stretch
 arguments:
 - name: content
   doc: Its text; or pass a block

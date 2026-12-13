@@ -1,9 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { attributes, lcClass, merge } from "../attributes.ts"
+import { merge } from "../attributes.ts"
 import type { LcListItemProps } from "../generated/types.ts"
 import { type Child, Fragment, Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo, present } from "../support.tsx"
 import { LcIcon } from "./icon.tsx"
@@ -34,11 +35,8 @@ export function listItemContent(title: Child, subtitle: Child, icon: unknown): H
 
 /** The row layout without the row's surface, for an element inside a free-form row. */
 export function LcListItem({ children, title: given, ...props }: LcListItemProps): Html {
-  const [{ subtitle, icon, link, linkAttributes, tone, as }, rest] = parse(
-    "list_item",
-    "LcListItem",
-    props,
-  )
+  const [options, rest] = parse("list_item", "LcListItem", props)
+  const { subtitle, icon, link, linkAttributes, as } = options
   lcLabel(given, "title")
   if (present(linkAttributes) && Object.keys(linkAttributes).length && !link)
     throw new TypeError("LcListItem: linkAttributes are for the title's link; give the item a link")
@@ -52,10 +50,11 @@ export function LcListItem({ children, title: given, ...props }: LcListItemProps
         ),
       )
     : given
-  const defaults = {
-    class: lcClass("lc-list-item", tone === "default" ? null : tone, link ? "link" : null),
-    type: as === "button" ? "button" : null,
-    data: { slot: "list-item" },
-  }
-  return h(as, attributes(defaults, rest), listItemContent(title, subtitle, icon), children)
+  const defaults = { type: as === "button" ? "button" : null }
+  return h(
+    as,
+    rootAttrs("list_item", options, rest, defaults),
+    listItemContent(title, subtitle, icon),
+    children,
+  )
 }

@@ -1,9 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { attributes, lcClass, merge } from "../attributes.ts"
+import { merge } from "../attributes.ts"
 import type { LcSelectTriggerProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -13,7 +14,7 @@ import { LcIcon } from "./icon.tsx"
 /** A button that shows the current value and opens something to change it. value is the visible content; children render their own. */
 export function LcSelectTrigger({ children, value, ...props }: LcSelectTriggerProps): Html {
   const [o, rest] = parse("select_trigger", "LcSelectTrigger", props)
-  const { label, popup, variant, size, text, block, icon: glyphName, selected } = o
+  const { label, popup, variant, icon: glyphName, selected } = o
   if (present(value as Child) && children != null)
     throw new TypeError("LcSelectTrigger takes a value or children, not both")
   if (!present(value as Child) && !present(children))
@@ -56,19 +57,16 @@ export function LcSelectTrigger({ children, value, ...props }: LcSelectTriggerPr
   const chevron = <LcIcon name="chevron-down" variant="mini" data-icon="inline-end" />
   const defaults = {
     type: "button",
-    class: lcClass(
-      "lc-select-trigger",
-      variant,
-      size,
-      text === "label" ? null : text,
-      block ? "block" : null,
-    ),
     aria: {
       haspopup: popup,
       expanded: popup === "menu" ? false : null,
       labelledby: field ? `${field.label_id} ${valueId}` : null,
     },
-    data: { slot: "select-trigger", selected: selected ? true : null },
+    data: { selected: selected ? true : null },
   }
-  return <button {...attributes(defaults, rest)}>{[name, glyph, body, chevron]}</button>
+  return (
+    <button {...rootAttrs("select_trigger", o, rest, defaults)}>
+      {[name, glyph, body, chevron]}
+    </button>
+  )
 }

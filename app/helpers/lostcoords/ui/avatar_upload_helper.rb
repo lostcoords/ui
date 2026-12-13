@@ -66,11 +66,11 @@ module Lostcoords::Ui
     private
       # Choose Photo, with the input inside it, and Remove Photo, a pressed toggle.
       def lc_avatar_upload_buttons(input, removal, label)
-        choose = tag.label(**lc_attributes(lc_button_root(variant: :secondary, tone: :default, size: :sm, block: false), { data: { slot: "avatar-upload-choose" } })) do
+        choose = tag.label(**lc_attributes(lc_button_root({ variant: :secondary, tone: :default, size: :sm, block: false }), { data: { slot: "avatar-upload-choose" } })) do
           safe_join([ lc_icon("camera", data: { icon: "inline-start" }), label, input ])
         end
         remove = if removal
-          tag.label(**lc_attributes(lc_button_root(variant: :ghost, tone: :default, size: :sm, block: false), { data: { slot: "avatar-upload-remove" } })) do
+          tag.label(**lc_attributes(lc_button_root({ variant: :ghost, tone: :default, size: :sm, block: false }), { data: { slot: "avatar-upload-remove" } })) do
             safe_join([ removal, lc_icon("trash", data: { icon: "inline-start" }), lc_t("lostcoords.ui.avatar_upload.remove") ])
           end
         end

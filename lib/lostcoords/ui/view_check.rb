@@ -208,6 +208,7 @@ module Lostcoords::Ui
           source = Dir[Engine.root.join("{app/helpers,app/views,lib/lostcoords/ui}/**/*.{rb,erb}")].map { |path| File.read(path) }.join("\n")
           source = source.gsub(/%w\[[^\]]*\]/m, "").gsub(/<%#.*?%>/m, "").gsub(/^\s*#.*$/, "")
           emitted = source.scan(/(?<![\w-])lc-[a-z][a-z0-9-]*[a-z0-9]/).to_set
+          emitted.merge(Component.all.filter_map { it.root&.fetch("class") })
           Contract.classes.select { |name| emitted.include?(name) || emitted.include?(name.split("--").first) }.to_set
         end
       end

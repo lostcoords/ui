@@ -15,6 +15,12 @@ slots:
 elements:
 - tags:
   - div
+root:
+  class: lc-field
+  slot: field
+modifiers:
+- option: size
+  omit: md
 options:
 - name: label
   doc: The label

@@ -13,6 +13,9 @@ attributes:
 elements:
 - tags:
   - kbd
+root:
+  class: lc-kbd
+  slot: kbd
 arguments:
 - name: keys
   doc: A key or a combination joined by +, such as "mod+k", "shift+enter" or "esc";

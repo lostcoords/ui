@@ -27,7 +27,7 @@ module Lostcoords::Ui
     # A label, a control, a hint and the control's errors. It yields the control's attributes; splat
     # them into the control with `**field`.
     def lc_field(**options, &block)
-      Field.parse(options) => [ { label:, id:, hint:, error:, required:, optional:, size: }, attributes ]
+      Field.parse(options) => [ { label:, id:, hint:, error:, required:, optional:, size: } => look, attributes ]
       lc_label!(label, :label)
       lc_label!(id, :id)
       raise ArgumentError, "a field is required or optional, not both" if required && optional
@@ -36,7 +36,7 @@ module Lostcoords::Ui
       descriptions = [ ("#{id}-hint" if hint.present?), ("#{id}-error" if errors.any?) ].compact
       control = { id: id, required: (true if required), aria: { describedby: descriptions.presence&.join(" "), invalid: (true if errors.any?), required: (true if required) } }
       note = tag.span(lc_t("lostcoords.ui.field.optional"), data: { slot: "field-optional" }) if optional
-      tag.div(**lc_attributes({ class: lc_class("lc-field", (size unless size == :md)), data: { slot: "field", invalid: (true if errors.any?) } }, attributes)) do
+      tag.div(**lc_root(Field, look, attributes, { data: { invalid: (true if errors.any?) } })) do
         safe_join([
           tag.label(safe_join([ label, note ].compact, " "), id: "#{id}-label", for: id, class: lc_class("lc-label", (size unless size == :md)), data: { slot: "field-label" }),
           (lc_within_field(id: id.to_s, label_id: "#{id}-label") { capture(Parts::Field.new(self, id, control), &block) } if block),

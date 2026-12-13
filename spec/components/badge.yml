@@ -17,6 +17,13 @@ variables:
 elements:
 - tags:
   - span
+root:
+  class: lc-badge
+  slot: badge
+modifiers:
+- option: tone
+- option: shape
+  omit: square
 arguments:
 - name: content
   doc: Its text, which truncates; or pass a block

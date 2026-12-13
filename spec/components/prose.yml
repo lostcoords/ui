@@ -20,6 +20,14 @@ variables:
 elements:
 - tags:
   - div
+root:
+  class: lc-prose
+  slot: prose
+modifiers:
+- option: size
+  omit: body
+- option: tone
+  omit: muted
 arguments:
 - name: block
   doc: Its content, as rendered Markdown writes it

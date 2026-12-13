@@ -5,6 +5,7 @@
 import { attributes, lcClass } from "../attributes.ts"
 import type { LcEmptyStateProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
 import { LcCard } from "./card.tsx"
@@ -14,11 +15,8 @@ import { LcText } from "./text.tsx"
 
 /** The usual empty state: a round icon badge (or media), a heading and a line of muted text, then the content. */
 export function LcEmptyState({ children, ...props }: LcEmptyStateProps): Html {
-  const [{ title, text, icon, media, level, padding, variant }, rest] = parse(
-    "empty_state",
-    "LcEmptyState",
-    props,
-  )
+  const [options, rest] = parse("empty_state", "LcEmptyState", props)
+  const { title, text, icon, media, level, variant } = options
   if (icon && media) throw new TypeError("LcEmptyState takes an icon or media, not both")
   const lines = [
     present(title) ? (
@@ -40,14 +38,10 @@ export function LcEmptyState({ children, ...props }: LcEmptyStateProps): Html {
     lines.length ? <div data-slot="empty-state-heading">{lines}</div> : null,
     children,
   ]
-  const state = {
-    class: lcClass("lc-empty-state", padding === "lg" ? null : `padding-${padding}`),
-    data: { slot: "empty-state" },
-  }
-  if (variant !== "card") return <div {...attributes(state, rest)}>{content}</div>
+  if (variant !== "card") return <div {...rootAttrs("empty_state", options, rest)}>{content}</div>
   return (
     <LcCard {...rest}>
-      <div {...attributes(state)}>{content}</div>
+      <div {...rootAttrs("empty_state", options, {})}>{content}</div>
     </LcCard>
   )
 }

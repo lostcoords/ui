@@ -220,6 +220,8 @@ module Lostcoords::Ui
 
           component = Component.for(method.name) if method.name.start_with?("lc_")
           names.concat(surface(component)) if component
+          # A root written from a component's table (lc_root, lc_element) names its class in the table, not in a string.
+          method.constants.each { |constant| names.concat(surface(tabled[constant])) if tabled.key?(constant) }
           method.strings.each do |string|
             names.concat(string.scan(NAME))
             names << "slot:#{string}" if slots.include?(string)
@@ -228,6 +230,8 @@ module Lostcoords::Ui
         end
         names
       end
+
+      def tabled = @tabled ||= Component.all.select(&:root).to_h { [ it.name.demodulize, it ] }
 
       def slots = @slots ||= Component.all.flat_map { it.surface.fetch(:slots) }.to_set
 

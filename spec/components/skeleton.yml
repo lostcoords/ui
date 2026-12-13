@@ -13,6 +13,12 @@ variables:
 elements:
 - tags:
   - span
+root:
+  class: lc-skeleton
+  slot: skeleton
+modifiers:
+- option: shape
+  omit: line
 options:
 - name: shape
   doc: 'line is a rounded bar, round a pill, circle a pill as wide as it is tall (an

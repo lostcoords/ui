@@ -49,11 +49,11 @@ module Lostcoords::Ui
     # Stream that appends a row from outside the group appends the <li> too. A set of lc_list_choice
     # rows that needs a name sits in an element with role="radiogroup" around the group.
     def lc_list_group(**options, &block)
-      ListGroup.parse(options) => [ { variant: }, attributes ]
+      ListGroup.parse(options) => [ look, attributes ]
       raise ArgumentError, "a list group is a list; put role: on an element around it, such as a radiogroup" if attributes.key?(:role)
 
       rows = lc_list_within(true) { capture(&block) if block }
-      tag.ul(rows, **lc_attributes({ class: lc_class("lc-list-group", (variant unless variant == :grouped)), role: "list", data: { slot: "list-group" } }, attributes))
+      tag.ul(rows, **lc_root(ListGroup, look, attributes, { role: "list" }))
     end
 
     # With a title, the row lays out icon:, the title and subtitle, then the block as its trailing
@@ -113,12 +113,11 @@ module Lostcoords::Ui
     # The row layout without the row's surface, for an element inside a free-form row: a summary, a
     # button that opens an editor.
     def lc_list_item(title, **options, &block)
-      ListItem.parse(options) => [ { subtitle:, icon:, link:, link_attributes:, tone:, as: }, attributes ]
+      ListItem.parse(options) => [ { subtitle:, icon:, link:, link_attributes:, as: } => look, attributes ]
       lc_label!(title, :title)
       raise ArgumentError, "link_attributes: are for the title's link; give the item a link:" if link_attributes.present? && !link
       title = link_to(title, link, lc_attributes({ class: "lc-link lc-link--stretch", data: { slot: "list-item-link" } }, link_attributes)) if link
-      defaults = { class: lc_class("lc-list-item", (tone unless tone == :default), (:link if link)), type: ("button" if as.to_s == "button"), data: { slot: "list-item" } }
-      content_tag(as, **lc_attributes(defaults, attributes)) do
+      content_tag(as, **lc_root(ListItem, look, attributes, { type: ("button" if as.to_s == "button") })) do
         safe_join([ lc_list_item_content(title, subtitle, icon), (lc_list_within(false) { capture(&block) } if block) ].compact)
       end
     end

@@ -13,7 +13,7 @@ module Lostcoords::Ui
     # Links to the previous and next pages of a sequence, such as a guide's chapters. The links
     # carry rel="prev" and rel="next".
     def lc_pager(**options)
-      Pager.parse(options) => [ { previous:, next: following, label:, variant: }, attributes ]
+      Pager.parse(options) => [ { previous:, next: following, label:, variant: } => look, attributes ]
       lc_label!(label, :label)
       raise ArgumentError, "lc_pager needs a previous or next page" if previous.nil? && following.nil?
 
@@ -23,7 +23,7 @@ module Lostcoords::Ui
 
         lc_pager_link(direction, *page, variant)
       end
-      tag.nav(safe_join(links.compact), **lc_attributes({ class: lc_class("lc-pager", (variant unless variant == :cards)), aria: { label: label }, data: { slot: "pager" } }, attributes))
+      tag.nav(safe_join(links.compact), **lc_root(Pager, look, attributes, { aria: { label: label } }))
     end
 
     private

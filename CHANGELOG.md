@@ -240,6 +240,17 @@ shirabe. The npm package for this version isn't published yet.
 
 ### Changes
 
+- Renderer drift, first slice (W1): the class each option adds to a component's root, and the root's slot, are now data in
+  `spec/components/*.yml` (`root:` and `modifiers:` rows: option, then `omit:`, `when:`, `prefix:`, `name:`), read by one
+  Ruby reader (`lc_root`, `lc_element`, `lc_wrapper`) and one TypeScript reader (`rootAttrs`, `wrapper` in
+  `packages/ui/jsx/root.ts`), so the two renderers can no longer disagree about a modifier. 27 components moved (stack,
+  inline, split, columns, container, section header, card and glass are now only their table; badge, alert, pager,
+  spinner, separator, prose, progress, empty state, link, text, heading, skeleton, row link, field, list group, list item,
+  kbd, button and select trigger keep their own content and read the class from the table). The HTML is unchanged
+  (`expected/` has no diff). Hand-written lines in `app/helpers/lostcoords/ui` went from 4,507 to 4,497 and in
+  `packages/ui/jsx/components` from 8,746 to 8,564 (plus 77 in `root.ts`); default-omitting branches (`unless size == :md`,
+  `size === "md" ? null : size`) fell from 95 to 73 in Ruby and from 56 to 32 in TSX. `lc_button_root` (private) takes the
+  look as a hash. An ejected copy of one of these components keeps its root class and modifiers in its copy of the spec.
 - Hover looks show only on a device that hovers (D2). A phone keeps :hover on the element a tap lands on until another is
   tapped, so a tapped button stayed lifted and filled darker. Every :hover in the kit's CSS is now inside
   `@media (hover: hover)` or `@variant hover` (buttons, cards, rows, links, fields, tables, file drop and the rest), and

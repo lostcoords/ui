@@ -11,6 +11,11 @@ elements:
   - a
   - button
   option: as
+root:
+  class: lc-row-link
+  slot: row-link
+modifiers:
+- option: bleed
 arguments:
 - name: href
   doc: Where it goes; without one it is a button

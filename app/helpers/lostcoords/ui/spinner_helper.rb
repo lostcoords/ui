@@ -5,11 +5,9 @@ module Lostcoords::Ui
 
   module SpinnerHelper
     def lc_spinner(**options)
-      Spinner.parse(options) => [ { size:, label: }, attributes ]
-      defaults = { class: lc_class("lc-spinner", (size unless size == :md)), role: ("status" if label.present?), aria: { hidden: (true if label.blank?) }, data: { slot: "spinner" } }
-      tag.span(**lc_attributes(defaults, attributes)) do
-        tag.span(label, class: "lc-sr-only") if label.present?
-      end
+      Spinner.parse(options) => [ { label: } => look, attributes ]
+      defaults = { role: ("status" if label.present?), aria: { hidden: (true if label.blank?) } }
+      lc_element(Spinner, look, attributes, (tag.span(label, class: "lc-sr-only") if label.present?), defaults)
     end
   end
 end

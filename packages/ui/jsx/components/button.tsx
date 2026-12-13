@@ -1,9 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, flat, lcClass, merge } from "../attributes.ts"
+import { type Attrs, flat, merge } from "../attributes.ts"
 import type { LcButtonLinkToProps, LcButtonProps, LcButtonToProps } from "../generated/types.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
+import { rootDefaults } from "../root.ts"
 import { parse } from "../spec.ts"
 import { formButton, linkTo } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -11,29 +12,11 @@ import { glassClasses } from "./glass.tsx"
 import { LcIcon } from "./icon.tsx"
 
 /** Fixes the look of a button: the root's attributes (lc_button_root). */
-export function buttonRoot({
-  variant,
-  tone,
-  size,
-  block,
-  layout = "inline",
-  elevated = false,
-}: Record<string, any>): Attrs {
-  if (elevated && variant === "glass")
+export function buttonRoot(look: Record<string, any>): Attrs {
+  const glass = look.variant === "glass"
+  if (look.elevated && glass)
     throw new TypeError("elevated lifts a button off what is behind it; a glass one already floats")
-  const classes = lcClass(
-    "lc-button",
-    variant,
-    tone === "default" ? null : tone,
-    size,
-    block ? "block" : null,
-    layout === "inline" ? null : layout,
-    elevated ? "elevated" : null,
-  )
-  return {
-    class: [classes, variant === "glass" ? glassClasses("bar") : null].filter(Boolean).join(" "),
-    data: { slot: "button" },
-  }
+  return rootDefaults("button", look, { class: glass ? glassClasses("bar") : null })
 }
 
 /** The icon and the content, in the order icon_position says. */

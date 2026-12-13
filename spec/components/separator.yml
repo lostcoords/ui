@@ -15,6 +15,14 @@ elements:
 - tags:
   - div
   - hr
+root:
+  class: lc-separator
+  slot: separator
+modifiers:
+- option: orientation
+  when: vertical
+- option: tone
+  omit: default
 arguments:
 - name: label
   doc: Text centred on the line, such as "or"; nil draws only the line

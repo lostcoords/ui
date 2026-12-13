@@ -12,13 +12,13 @@ module Lostcoords::Ui
     # Without value: it is indeterminate: a stretch of fill sweeps across it (a sibling the
     # compositor moves, since a <progress> draws no child), or holds still under reduced motion.
     def lc_progress(**options)
-      Progress.parse(options) => [ { label:, value:, max:, value_text:, tone:, size:, hide_label:, label_attributes:, bar_attributes: }, attributes ]
+      Progress.parse(options) => [ { label:, value:, max:, value_text:, hide_label:, label_attributes:, bar_attributes: } => look, attributes ]
       lc_label!(label, :label)
       raise ArgumentError, "max: must be positive" unless max.positive?
 
       text = lc_gauge_text(value_text, value && (value.clamp(0, max) * 100.0 / max))
       bar = { value: value&.clamp(0, max), max: max, aria: { valuetext: (text if value_text.present?) }, data: { slot: "progress-bar" } }
-      root = lc_attributes({ class: lc_class("lc-progress", (tone unless tone == :default), (size unless size == :md)), data: { slot: "progress" } }, attributes)
+      root = lc_root(Progress, look, attributes)
       parts = { header: { slot: "progress-header" }, label: { slot: "progress-label" }, value: { slot: "progress-value" } }
       sweep = tag.span(aria: { hidden: true }, data: { slot: "progress-sweep" }) if value.nil?
       lc_gauge(:progress, label, text, root, parts, lc_attributes(bar, bar_attributes), (label_attributes unless hide_label)) { |control| tag.span(control + sweep, data: { slot: "progress-track" }) }

@@ -11,20 +11,19 @@ module Lostcoords::Ui
 
   module TypographyHelper
     def lc_heading(content = nil, **options, &block)
-      Heading.parse(options) => [ { level:, size:, size_from:, tone:, anchor:, as: }, attributes ]
+      Heading.parse(options) => [ { level:, size_from:, anchor:, as: } => look, attributes ]
       target = anchor == true ? attributes[:id].to_s : anchor.presence&.to_s
       raise ArgumentError, "anchor: true needs an id" if anchor == true && target.blank?
 
       content = capture(&block) if block
       content = tag.a(content, href: "##{target}", class: "lc-anchor", data: { slot: "heading-anchor" }) if target
-      classes = [ lc_class("lc-heading", (size unless size == :heading), (tone unless tone == :default)), *lc_heading_sizes(size_from), ("lc-anchor-target" if anchor == true) ]
-      content_tag(as || "h#{level}", content, **lc_attributes({ class: classes }, attributes))
+      classes = [ *lc_heading_sizes(size_from), ("lc-anchor-target" if anchor == true) ]
+      content_tag(as || "h#{level}", content, **lc_root(Heading, look, attributes, { class: classes }))
     end
 
     def lc_text(content = nil, **options, &block)
-      Text.parse(options) => [ { size:, tone:, as: }, attributes ]
-      classes = lc_class("lc-text", (size unless size == :body), (tone unless tone == :default))
-      content_tag(as, content, **lc_attributes({ class: classes }, attributes), &block)
+      Text.parse(options) => [ look, attributes ]
+      content_tag(look[:as], content, **lc_root(Text, look, attributes), &block)
     end
 
     private

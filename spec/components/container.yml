@@ -9,6 +9,11 @@ elements:
 - tags:
   - div
   option: as
+root:
+  class: lc-container
+modifiers:
+- option: size
+  omit: page
 arguments:
 - name: block
   doc: Its content

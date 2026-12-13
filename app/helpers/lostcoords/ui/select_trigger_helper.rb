@@ -10,7 +10,7 @@ module Lostcoords::Ui
     # content, a string that truncates; a block renders its own, such as a flag and a code. Inside
     # lc_field, with the field's id, aria-labelledby reads the field's label, then the value.
     def lc_select_trigger(value = nil, **options, &content)
-      SelectTrigger.parse(options) => [ { label:, popup:, variant:, size:, text:, block:, icon:, selected: }, attributes ]
+      SelectTrigger.parse(options) => [ { label:, popup:, variant:, icon:, selected: } => look, attributes ]
       raise ArgumentError, "lc_select_trigger takes a value or a block, not both" if value.present? && content
       raise ArgumentError, "lc_select_trigger needs a value or a block" if value.blank? && !content
       raise ArgumentError, "selected: marks a chosen filter; a :field trigger holds a form value" if selected && variant == :field
@@ -35,10 +35,8 @@ module Lostcoords::Ui
       name = tag.span(lc_t("lostcoords.ui.select_trigger.name", label: label), class: "lc-sr-only", data: { slot: "select-trigger-label" }) unless field
       glyph = lc_icon(icon, data: { icon: "inline-start" }) if icon
       chevron = lc_icon("chevron-down", variant: :mini, data: { icon: "inline-end" })
-      defaults = { type: "button", class: lc_class("lc-select-trigger", variant, size, (text unless text == :label), (:block if block)),
-        aria: { haspopup: popup, expanded: (false if popup == :menu), labelledby: ("#{field[:label_id]} #{value_id}" if field) },
-        data: { slot: "select-trigger", selected: (true if selected) } }
-      tag.button(safe_join([ name, glyph, body, chevron ].compact), **lc_attributes(defaults, attributes))
+      defaults = { type: "button", aria: { haspopup: popup, expanded: (false if popup == :menu), labelledby: ("#{field[:label_id]} #{value_id}" if field) }, data: { selected: (true if selected) } }
+      lc_element(SelectTrigger, look, attributes, safe_join([ name, glyph, body, chevron ].compact), defaults)
     end
   end
 end

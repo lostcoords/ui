@@ -62,6 +62,29 @@ module Lostcoords::Ui
         [ root, *modifiers.flatten.compact.map { |modifier| "#{root}--#{modifier.to_s.dasherize}" } ].join(" ")
       end
 
+      # The root's attributes from the component's table (its root: and modifiers: in spec/components):
+      # the class, the root class and what its options add, then the data-slot, with extra defaults
+      # (a class: of the helper's own goes after the modifiers) and the caller's attributes merged as in lc_attributes.
+      def lc_root(component, options, attributes, defaults = {}, required = nil)
+        root = component.root
+        classes = [ lc_class(root.fetch("class"), *component.modifier_names(options)), *Array(defaults[:class]).flatten.compact_blank ].join(" ")
+        slot = root["slot"] && { slot: root["slot"] }
+        base = { class: classes }.merge(defaults.except(:class)).merge(slot ? { data: slot.merge(defaults[:data] || {}) } : {})
+        lc_attributes(base, attributes, required)
+      end
+
+      # The component's root element, written from its table: its tag (the as: option, or the element
+      # it declares), lc_root's attributes and the content.
+      def lc_element(component, options, attributes, content = nil, defaults = {}, required = nil)
+        content_tag(component.root_tag(options), content, **lc_root(component, options, attributes, defaults, required))
+      end
+
+      # A component that is only its root element around the block: the whole helper, from the table.
+      def lc_wrapper(component, options, &block)
+        component.parse(options) => [ parsed, attributes ]
+        lc_element(component, parsed, attributes, (capture(&block) if block))
+      end
+
       # A component's attributes with the caller's. The caller's win, except: classes add up (the
       # component's first), token lists such as data-controller and aria-describedby join, and styles
       # join. required: is what the component needs to work, merged last so a caller can't undo it:

@@ -52,6 +52,18 @@ elements:
   - button_to
   only:
   - lc_button_to
+root:
+  class: lc-button
+  slot: button
+modifiers:
+- option: variant
+- option: tone
+  omit: default
+- option: size
+- option: block
+- option: layout
+  omit: inline
+- option: elevated
 arguments:
 - name: content
   doc: Its text; or pass a block

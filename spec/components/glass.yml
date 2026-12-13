@@ -27,6 +27,11 @@ elements:
 - tags:
   - div
   option: as
+root:
+  class: lc-glass
+  slot: glass
+modifiers:
+- option: variant
 arguments:
 - name: block
   doc: Its content

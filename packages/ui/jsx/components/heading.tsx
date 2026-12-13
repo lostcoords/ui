@@ -2,9 +2,10 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
-import { attributes, classNames, lcClass } from "../attributes.ts"
+import { classNames } from "../attributes.ts"
 import type { LcHeadingProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 
 const BREAKPOINTS = ["sm", "md", "lg"]
@@ -27,7 +28,8 @@ function headingSizes(sizeFrom: Record<string, unknown> | null | undefined): str
 
 /** A heading. */
 export function LcHeading({ children, ...props }: LcHeadingProps): Html {
-  const [{ level, size, sizeFrom, tone, anchor, as }, rest] = parse("heading", "LcHeading", props)
+  const [options, rest] = parse("heading", "LcHeading", props)
+  const { level, sizeFrom, anchor, as } = options
   const id = rest.id == null ? "" : String(rest.id)
   const target = anchor === true ? id : anchor ? String(anchor) : null
   if (anchor === true && !target) throw new TypeError("LcHeading: anchor needs an id")
@@ -38,10 +40,6 @@ export function LcHeading({ children, ...props }: LcHeadingProps): Html {
   ) : (
     children
   )
-  const classes = classNames(
-    lcClass("lc-heading", size === "heading" ? null : size, tone === "default" ? null : tone),
-    ...headingSizes(sizeFrom),
-    anchor === true ? "lc-anchor-target" : null,
-  )
-  return h(as || `h${level}`, attributes({ class: classes }, rest), content)
+  const classes = classNames(...headingSizes(sizeFrom), anchor === true ? "lc-anchor-target" : null)
+  return h(as || `h${level}`, rootAttrs("heading", options, rest, { class: classes }), content)
 }

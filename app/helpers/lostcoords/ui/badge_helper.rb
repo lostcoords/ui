@@ -8,9 +8,9 @@ module Lostcoords::Ui
     # so a long one never pushes its row wider; a block renders its own content, such as an icon and
     # a label.
     def lc_badge(content = nil, **options, &block)
-      Badge.parse(options) => [ { tone:, shape: }, attributes ]
+      Badge.parse(options) => [ look, attributes ]
       body = block ? capture(&block) : tag.span(content, data: { slot: "badge-label" })
-      tag.span(body, **lc_attributes({ class: lc_class("lc-badge", tone, (shape unless shape == :square)), data: { slot: "badge" } }, attributes))
+      lc_element(Badge, look, attributes, body)
     end
   end
 end

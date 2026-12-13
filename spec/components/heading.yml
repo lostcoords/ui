@@ -41,6 +41,13 @@ elements:
   - h5
   - h6
   option: as
+root:
+  class: lc-heading
+modifiers:
+- option: size
+  omit: heading
+- option: tone
+  omit: default
 arguments:
 - name: content
   doc: Its text; or pass a block

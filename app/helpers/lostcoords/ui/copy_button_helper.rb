@@ -27,7 +27,7 @@ module Lostcoords::Ui
       label ||= lc_t(share ? "lostcoords.ui.copy_button.share" : "lostcoords.ui.copy_button.label")
       only_icon = icon_only == true
       variant ||= only_icon ? :ghost : :secondary
-      look = only_icon ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root(variant: variant, tone: :default, size: size, block: block)
+      look = only_icon ? { class: lc_icon_button_classes(size: size, variant: variant), data: { slot: "icon-button" } } : lc_button_root({ variant: variant, tone: :default, size: size, block: block })
       button = lc_attributes(lc_attributes(look, { type: "button", aria: { label: label } }), button_attributes, { type: "button" })
       raise ArgumentError, "A copy button requires a nonblank accessible label" if button.dig(:aria, :label).blank?
 

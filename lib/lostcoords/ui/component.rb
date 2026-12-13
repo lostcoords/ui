@@ -105,13 +105,18 @@ module Lostcoords::Ui
     def cases_required? = needs == "markup" || cases == "required"
     attr_reader :helpers, :options, :arguments, :removals, :keyboard, :elements, :events
 
+    # The root element's class and data-slot, and the modifier classes its options add (spec/components'
+    # root: and modifiers:, read by lc_root; TypeScript reads the same rows).
+    attr_accessor :root, :modifiers
+
     # Every name the component publishes, by kind; its events are the ones it declares with event.
     def surface = @surface.merge(events: @events.map(&:name).sort)
 
     # Starts the declarations over, as extend does before it reads the component's file.
     def reset
       @options, @arguments, @removals, @keyboard, @aria, @elements, @events = Array.new(7) { [] }
-      @pattern = @options_for = @element_for = @needs = @cases = @renderers = nil
+      @pattern = @options_for = @element_for = @needs = @cases = @renderers = @root = nil
+      @modifiers = []
       component
     end
 
@@ -158,6 +163,27 @@ module Lostcoords::Ui
         found = @elements.select { |element| takes?(element, key) }
         @element_for[key] = (Element.new(found.flat_map(&:tags).uniq, found.filter_map(&:option).first, found.flat_map(&:via).uniq, []) if found.any?)
       end
+    end
+
+    # The modifiers the options add to the root's class, in the order the rows are written. A row names
+    # an option and, as it needs, omit: (the value that adds nothing), when: (the only value that adds
+    # one), prefix: and name: (what the class is called instead of the value). A flag adds its option's name.
+    def modifier_names(options)
+      modifiers.filter_map do |row|
+        value = options[row.fetch("option").to_sym]
+        next if value.nil? || value == false || value.to_s.empty?
+        next if row.key?("omit") && value.to_s == row["omit"].to_s
+        next if row.key?("when") && value.to_s != row["when"].to_s
+
+        name = row["name"] || (value == true ? row["option"] : value)
+        row["prefix"] ? "#{row['prefix']}-#{name}" : name
+      end
+    end
+
+    # The tag the root is written as: the one the as: option names, else the element's first.
+    def root_tag(options)
+      element = elements.find { it.only.empty? } or raise ArgumentError, "#{name} declares no element"
+      (element.option && options[element.option]) || element.tags.first
     end
 
     # The WAI-ARIA Authoring Practices pattern the component follows, by the slug of its page.

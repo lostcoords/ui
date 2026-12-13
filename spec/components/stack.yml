@@ -17,6 +17,11 @@ elements:
 - tags:
   - div
   option: as
+root:
+  class: lc-stack
+modifiers:
+- option: gap
+  omit: content
 arguments:
 - name: block
   doc: Its content

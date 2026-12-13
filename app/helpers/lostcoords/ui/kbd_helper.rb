@@ -27,7 +27,7 @@ module Lostcoords::Ui
       Kbd.parse(options) => [ _, attributes ]
       lc_label!(keys, :keys)
       caps = keys.to_s.split(/\+(?!\z)/).map { |key| lc_kbd_key(key.strip) }
-      tag.kbd(safe_join(caps), **lc_attributes({ class: "lc-kbd", data: { slot: "kbd" } }, attributes))
+      lc_element(Kbd, {}, attributes, safe_join(caps))
     end
 
     private

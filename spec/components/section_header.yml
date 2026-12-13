@@ -7,6 +7,8 @@ elements:
 - tags:
   - header
   option: as
+root:
+  class: lc-section-header
 arguments:
 - name: block
   doc: Its content, at either end

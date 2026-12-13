@@ -6,8 +6,7 @@ module Lostcoords::Ui
   module GlassHelper
     # The floating control layer: chrome that sits over content, never a card or a section.
     def lc_glass(**options, &block)
-      Glass.parse(options) => [ { variant:, as: }, attributes ]
-      content_tag(as, (capture(&block) if block), **lc_attributes({ class: lc_glass_classes(variant), data: { slot: "glass" } }, attributes))
+      lc_wrapper(Glass, options, &block)
     end
 
     private

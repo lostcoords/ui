@@ -12,6 +12,9 @@ module Lostcoords::Ui
   #   helpers: [lc_badge]              # omitted: lc_<component>
   #   classes: [lc-badge]              # each surface kind (Component::KINDS) is a list of names
   #   elements: [{ tags: [span], only: lc_badge }]   # Component#element: tags, option, via, only
+  #   root: { class: lc-badge, slot: badge }   # the root element's class and data-slot (lc_root, lc_element)
+  #   modifiers:                       # the classes its options add, in order: option, then as needed omit: (the value that adds
+  #     - { option: shape, omit: square }   # nothing), when: (the only value that does), prefix:, name: (called that, not the value)
   #   arguments:                       # the helper's positional arguments in Ruby's order (test/spec_test.rb holds them to
   #                                    # its signature), then its block; type: is TypeScript's, required: true where Ruby's is
   #     - { name: url, doc: "…", type: string, required: true, only: lc_button_link_to }
@@ -63,6 +66,8 @@ module Lostcoords::Ui
       Array(data["elements"]).each do |element|
         component.element(*element.fetch("tags"), option: element["option"]&.to_sym, via: element["via"], only: symbols(element["only"]))
       end
+      component.root = data["root"]
+      component.modifiers = Array(data["modifiers"])
       Array(data["arguments"]).each { component.argument(it.fetch("name").to_sym, it.fetch("doc"), only: symbols(it["only"])) }
       Array(data["options"]).each { declare(component, it) }
       Array(data["removed"]).each { component.removed(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: removed_value(it["value"])) }

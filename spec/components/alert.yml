@@ -21,6 +21,11 @@ elements:
   - div
   only:
   - actions
+root:
+  class: lc-alert
+  slot: alert
+modifiers:
+- option: tone
 arguments:
 - name: message
   doc: 'What it says: its text; elements and parts follow it'

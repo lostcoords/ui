@@ -2,9 +2,9 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
-import { attributes } from "../attributes.ts"
 import type { LcKbdProps } from "../generated/types.ts"
 import { type Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -71,5 +71,5 @@ export function LcKbd(props: LcKbdProps): Html {
   const caps = String(keys)
     .split(/\+(?!$)/)
     .map((cap) => key(cap.trim()))
-  return <kbd {...attributes({ class: "lc-kbd", data: { slot: "kbd" } }, rest)}>{caps}</kbd>
+  return <kbd {...rootAttrs("kbd", {}, rest)}>{caps}</kbd>
 }

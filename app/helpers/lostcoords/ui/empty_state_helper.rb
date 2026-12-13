@@ -10,7 +10,7 @@ module Lostcoords::Ui
     # heading and a line of muted text, then the block, such as an action. Without them the block is
     # the whole content.
     def lc_empty_state(**options, &block)
-      EmptyState.parse(options) => [ { title:, text:, icon:, media:, level:, padding:, variant: }, attributes ]
+      EmptyState.parse(options) => [ { title:, text:, icon:, media:, level:, variant: } => look, attributes ]
       raise ArgumentError, "Pass icon: or media:, not both" if icon && media
       extra = capture(&block) if block
       heading = [
@@ -23,10 +23,9 @@ module Lostcoords::Ui
         (tag.div(safe_join(heading), data: { slot: "empty-state-heading" }) if heading.any?),
         extra
       ].compact)
-      state = { class: lc_class("lc-empty-state", (:"padding-#{padding}" unless padding == :lg)), data: { slot: "empty-state" } }
-      return tag.div(content, **lc_attributes(state, attributes)) unless variant == :card
+      return lc_element(EmptyState, look, attributes, content) unless variant == :card
 
-      lc_card(**attributes) { tag.div(content, **state) }
+      lc_card(**attributes) { lc_element(EmptyState, look, {}, content) }
     end
   end
 end

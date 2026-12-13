@@ -19,6 +19,13 @@ elements:
 - tags:
   - p
   option: as
+root:
+  class: lc-text
+modifiers:
+- option: size
+  omit: body
+- option: tone
+  omit: default
 arguments:
 - name: content
   doc: Its text; or pass a block

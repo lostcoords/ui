@@ -8,6 +8,11 @@ elements:
 - tags:
   - div
   option: as
+root:
+  class: lc-columns
+modifiers:
+- option: count
+  omit: 2
 arguments:
 - name: block
   doc: The groups that flow into columns

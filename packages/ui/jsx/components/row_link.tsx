@@ -2,15 +2,16 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
-import { attributes, lcClass } from "../attributes.ts"
 import type { LcRowLinkProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 
 /** A row or tile that opens something: a link with an href, else a button. */
 export function LcRowLink({ children, ...props }: LcRowLinkProps): Html {
   const { href, ...given } = props
-  const [{ current, pressed, bleed, as: tag }, rest] = parse("row_link", "LcRowLink", given)
+  const [options, rest] = parse("row_link", "LcRowLink", given)
+  const { current, pressed, as: tag } = options
   const as = tag ?? (href ? "a" : "button")
   if (href && as !== "a") throw new TypeError('LcRowLink: href needs as="a"')
   if (as === "a" && !href) throw new TypeError('LcRowLink: as="a" needs an href')
@@ -25,9 +26,7 @@ export function LcRowLink({ children, ...props }: LcRowLinkProps): Html {
   const defaults = {
     href,
     type: as === "button" ? "button" : null,
-    class: lcClass("lc-row-link", bleed ? "bleed" : null),
     aria: state,
-    data: { slot: "row-link" },
   }
-  return h(as, attributes(defaults, rest), children)
+  return h(as, rootAttrs("row_link", options, rest, defaults), children)
 }
