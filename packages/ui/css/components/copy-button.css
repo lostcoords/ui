@@ -85,8 +85,10 @@
 }
 
 @utility lc-copy-icon {
-  /* Above an icon's trimmed padding, which has the weight of two classes. */
-  & > .lc-button {
+  /* Above a leading icon's trimmed padding (button.css, .lc-button:has(> [data-icon]), the weight of
+     two classes): the button's slot makes it three, so the square has no padding on either side and
+     its icon sits in the middle. */
+  & > .lc-button[data-slot="button"] {
     aspect-ratio: 1;
     padding-inline: 0;
   }

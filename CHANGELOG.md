@@ -357,6 +357,8 @@ shirabe. The npm package for this version isn't published yet.
 - `lc_nav_list size_until:` (LCUI-88): `size_until: :sm` (`:md`, `:lg`) is the compact row below that breakpoint and the ordinary one from it up, as `dock_until:` and `icon_only_until:` are for theirs. `size: :sm` with it raises.
 - `lc_search`'s trigger label (the plain variant, and the default variant's pill from sm up) keeps to one line with an ellipsis: `not-sr-only` came after the truncation and reset it (LCUI-42). `lc_file_drop`: a long file name truncates inside the zone, its ✕ inside the dashed edge, at any width: the zone's and the list's grid columns are `minmax(0, 1fr)` (LCUI-91).
 - Menu and picker glass in dark (LCUI-37): a denser `--accent` fill (94% from sm up), a fainter edge and rim (`--lc-glass-menu-edge`, `--lc-glass-menu-rim`), a hover in the panel's own colour (`--lc-row-hover-bg`, opaque so `--lc-surface` matches the row) and 120% backdrop saturation. The backdrop's values are variables now, `--lc-glass-blur` and `--lc-glass-saturate`, which any glass takes.
+- `lc_copy_button icon_only_until:` centres its icon below the breakpoint: the button kept the 14px start padding a
+  button gives a leading icon, so the icon sat 7px right of the middle on a phone.
 - `lc_app_header variant: :bar` draws in as the page scrolls, as wariwari's header does: at the top its content
   sits on the page's line, and as the glass fades in the content steps in by the bar's padding (`lc-app-header--bar`).
   A phone keeps its padding. wariwari's `nav_bar_class` can drop its `md:ps-*` and `md:pe-*` steps, which do the

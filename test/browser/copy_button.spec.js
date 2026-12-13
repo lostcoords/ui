@@ -116,6 +116,26 @@ test.describe("copy button feedback", () => {
     await expect(button).toBeFocused()
   })
 
+  test("Below its breakpoint an icon-only copy button is a square with its icon in the middle", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await visit(page, "components/copy_button")
+    const button = page.locator(".lc-copy--icon-until-sm > button").first()
+    const offset = await button.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const icon = node.querySelector("svg").getBoundingClientRect()
+      return {
+        width: box.width - box.height,
+        inline: icon.left + icon.width / 2 - (box.left + box.width / 2),
+        block: icon.top + icon.height / 2 - (box.top + box.height / 2),
+      }
+    })
+    expect(Math.abs(offset.width)).toBeLessThan(0.5)
+    expect(Math.abs(offset.inline)).toBeLessThan(0.5)
+    expect(Math.abs(offset.block)).toBeLessThan(0.5)
+  })
+
   test("Copy confirmation keeps the button width stable", async ({ page }) => {
     const { root, button } = await open(page)
     const before = await button.boundingBox()
