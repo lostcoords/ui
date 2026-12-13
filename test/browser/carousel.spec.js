@@ -315,8 +315,22 @@ for (const dir of ["ltr", "rtl"]) {
         row.scrollTo({ left: slides[1].offsetLeft - slides[0].offsetLeft, behavior: "instant" })
       })
       await expect(current(page)).toHaveAccessibleName("Slide 2")
-      // The scroll has no target left to chase: the slide in view stays current.
-      await page.waitForTimeout(1000)
+      // The scroll has no target left to chase: once the row has held still for twenty frames, the
+      // slide in view is still current.
+      await viewport(page).evaluate(
+        (row) =>
+          new Promise((resolve) => {
+            let last = row.scrollLeft
+            let still = 0
+            const tick = () => {
+              still = row.scrollLeft === last ? still + 1 : 0
+              last = row.scrollLeft
+              if (still >= 20) resolve()
+              else requestAnimationFrame(tick)
+            }
+            requestAnimationFrame(tick)
+          }),
+      )
       await expect(current(page)).toHaveAccessibleName("Slide 2")
     })
   })
