@@ -17,7 +17,7 @@ ruby=() bun=() node=()
 for argument in "$@"; do
   case "$argument" in
     test/unit | test/unit/*) node+=("$argument") ;;
-    packages | packages/*) bun+=("${argument%/}/") ;;
+    packages | packages/*) bun+=("./${argument%/}/") ;;
     *) ruby+=("$argument") ;;
   esac
 done
@@ -25,7 +25,7 @@ done
 everything=false
 (( $# )) || everything=true
 if [[ "$everything" == true ]]; then
-  bun=(packages/ui/)
+  bun=(./packages/ui/)
   node=(test/unit)
 fi
 
