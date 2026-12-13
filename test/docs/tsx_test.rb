@@ -28,13 +28,14 @@ class TsxTest < ActionDispatch::IntegrationTest
     assert_match(/no_such_path/, tsx(%(<%= lc_button_link_to "Go", no_such_path %>)).blocked)
     assert_match(/Turbo only/, DocsTsx.turbo_only(%(<%= turbo_frame_tag "x" %>)))
     assert_includes tsx(%(<%= lc_lazy_frame "x", src: "/x", poll: "15s" %>)).source, '<LcLazyFrame id="x" src="/x" poll="15s" />'
-    assert_match(/Ruby that is not a helper call/, tsx(%(<% count = 1 %>)).blocked)
+    assert_match(/Ruby that is not a helper call/, tsx(%(<% count += 1 %>)).blocked)
+    assert_match(/Rails only/, DocsTsx.rails_only(%(<%= lc_split_button "Add" %>)))
   end
 
-  test "most examples have a TSX spelling, and the rest say why" do
+  test "every example has a TSX spelling unless only Rails or Turbo can run it, and says so" do
     results = Showcase.sections.flat_map { |section| section.examples.map { it.tsx(id: "x") } }
-    assert_operator results.count(&:available?), :>, results.size * 0.5
-    results.reject(&:available?).each { assert_not_empty it.blocked }
+    results.reject(&:available?).each { assert_match(/\A(Turbo|Rails) only: /, it.blocked) }
+    assert_operator results.count(&:available?), :>, results.size - 8
   end
 
   test "an option's description is spelled for the tab" do

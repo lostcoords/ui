@@ -1,7 +1,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, lcClass, merge } from "../attributes.ts"
+import { type Attrs, lcClass, merge, normalizeAttributes } from "../attributes.ts"
 import type { LcFormWithProps } from "../generated/types.ts"
 import type { Html } from "../jsx.ts"
 import { parse } from "../spec.ts"
@@ -76,7 +76,9 @@ export function LcFormWith({ children, ...props }: LcFormWithProps): Html {
     ...behaviour(validate, warnUnsaved, draft, Boolean(dirty)),
   }
   const own = Object.fromEntries(
-    Object.entries(options).filter(([key]) => FORM_ATTRIBUTES.includes(key)),
+    Object.entries(normalizeAttributes(options as Attrs)).filter(([key]) =>
+      FORM_ATTRIBUTES.includes(key),
+    ),
   )
   const attributes = merge(merge({ class: classes.filter(Boolean).join(" "), data }, html), own)
   return formWith(

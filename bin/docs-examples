@@ -14,8 +14,11 @@ view = Lostcoords::Ui::Cases.view
 examples = Showcase.sections.flat_map do |section|
   section.examples.filter_map do |example|
     erb = example.source.gsub("EXAMPLE_ID", "my-component")
-    tsx = DocsTsx.from(erb)
+    tsx = example.tsx_source
     next unless tsx.available?
+
+    writes = DocsTsx::WRITES[example.specimen.to_s]
+    next { id: example.specimen.to_s, tsx: tsx.source, writes: } if writes
 
     html = I18n.with_locale(:en) { view.render(inline: erb) }
     { id: example.specimen.to_s, tsx: tsx.source, html: Lostcoords::Ui::Cases.normalize(html.to_s), divergent: DocsTsx::DIVERGENT[example.specimen.to_s] }.compact

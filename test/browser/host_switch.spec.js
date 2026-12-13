@@ -138,11 +138,11 @@ test.describe("the host switch", () => {
     )
   })
 
-  test("says why an example has no TSX", async ({ page }) => {
+  test("says why a Turbo-only example has no TSX", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("lostcoords-ui:host", "typescript"))
-    await visit(page, "components/code_block")
-    await expect(page.locator("#example-2 [data-host-source=typescript] pre")).toContainText(
-      "No TSX spelling yet",
+    await visit(page, "components/lazy_frame")
+    await expect(page.locator("#example-3 [data-host-source=typescript] pre")).toContainText(
+      "Turbo only",
     )
   })
 

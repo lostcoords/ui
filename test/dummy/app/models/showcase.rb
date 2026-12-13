@@ -25,13 +25,22 @@ module Showcase
 
     # The same example as TSX for @lostcoords/ui/jsx (DocsTsx::Result), or why it has none.
     def tsx(id: "my-component")
-      result = DocsTsx.from(source.gsub("EXAMPLE_ID", id))
+      result = tsx_source(id)
       gap = DocsTsx::DIVERGENT[specimen.to_s]
       return DocsTsx::Result.new(nil, gap) if gap && result.available?
 
-      turbo = DocsTsx.turbo_only(source) unless result.available?
-      turbo ? DocsTsx::Result.new(nil, turbo) : result
+      only = DocsTsx.turbo_only(source) || DocsTsx.rails_only(source) unless result.available?
+      only ? DocsTsx::Result.new(nil, only) : result
     end
+
+    # The TSX read from the ERB, or the specimen's own _<name>.tsx beside it when the ERB is too dynamic to read.
+    def tsx_source(id = "my-component")
+      own = File.expand_path("../views/showcase/specimens/_#{specimen}.tsx", __dir__)
+      return DocsTsx.from(source.gsub("EXAMPLE_ID", id)) unless File.exist?(own)
+
+      DocsTsx::Result.new(File.read(own).strip.gsub("EXAMPLE_ID", id), nil)
+    end
+
     def note
       case specimen
       when :button_custom_icon

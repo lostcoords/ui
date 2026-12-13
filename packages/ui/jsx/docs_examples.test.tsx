@@ -36,11 +36,27 @@ describe.skipIf(run?.exitCode !== 0)("the docs' TSX examples", () => {
 
   for (const [index, example] of examples.entries()) {
     test(example.id, async () => {
-      const names = [...new Set(example.tsx.match(/<Lc\w+/g)?.map((tag) => tag.slice(1)))].sort()
+      const names = [
+        ...new Set(
+          example.tsx
+            .match(/<Lc\w+|\b(?:lc[A-Z]\w*|raw)(?=\()/g)
+            ?.map((tag) => tag.replace("<", "")),
+        ),
+      ].sort()
       const file = join(scratch, `${index}.tsx`)
+      // The declarations an example opens with (const photos = [...]) come before its markup, which starts at a
+      // line that begins with an element or an expression.
+      const lines = example.tsx.split("\n")
+      const start = lines.findIndex((line) => /^[<{]/.test(line))
+      const prelude = lines.slice(0, start).join("\n")
+      // {/* locale: ja */} marks where a block takes the ja locale, which a host sets with connectLocale.
+      const markup = lines
+        .slice(start)
+        .join("\n")
+        .replace(/\{\/\* locale: (\w+) \*\/\}/g, '{setLocale("$1")}')
       writeFileSync(
         file,
-        `/** @jsx h */\n/** @jsxFrag Fragment */\n/** @jsxRuntime classic */\nimport { Fragment, h, ${names.join(", ")} } from "../index.ts"\nexport default () => (\n<>\n${example.tsx}\n</>\n)\n`,
+        `/** @jsx h */\n/** @jsxFrag Fragment */\n/** @jsxRuntime classic */\nimport { Fragment, h, ${names.join(", ")} } from "../index.ts"\nimport { connectLocale } from "../translate.ts"\nlet locale = "en"\nconnectLocale(() => locale)\nconst setLocale = (name: string) => { locale = name; return "" }\nexport default () => {\n${prelude}\nreturn (\n<>\n${markup}\n</>\n)\n}\n`,
       )
       const render = async () =>
         normalize(((await import(file)).default() as { value: string }).value)
