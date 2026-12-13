@@ -36,6 +36,12 @@ elements:
   only:
   - action
   - menu_action
+- tags:
+  - nav
+  via:
+  - lc_nav_list
+  only:
+  - nav
 arguments:
 - name: attributes
   doc: 'lc_nav_list''s options; label: names the navigation'

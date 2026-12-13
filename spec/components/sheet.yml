@@ -28,6 +28,25 @@ controllers:
 elements:
 - tags:
   - dialog
+- tags:
+  - header
+  only:
+  - header
+- tags:
+  - button
+  via:
+  - lc_icon_button
+  only:
+  - close
+- tags:
+  - footer
+  only:
+  - footer
+arguments:
+- name: label
+  doc: Names the button, which closes the sheet
+  only:
+  - close
 options:
 - name: detents
   doc: 'Where a phone sheet rests: fit is its content''s height, large fills the screen,

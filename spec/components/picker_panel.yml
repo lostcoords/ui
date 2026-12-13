@@ -22,6 +22,16 @@ variables:
 elements:
 - tags:
   - dialog
+- tags:
+  - div
+  only:
+  - search
+  - tabs
+  - body
+- tags:
+  - footer
+  only:
+  - footer
 options:
 - name: id
   doc: The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by

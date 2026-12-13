@@ -2,7 +2,13 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass } from "../attributes.ts"
-import type { DockProps } from "../generated/types.ts"
+import type {
+  DockActionPartProps,
+  DockMenuActionPartProps,
+  DockMenuPartProps,
+  DockNavPartProps,
+  DockProps,
+} from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, lcTransitionName, linkTo, parameterize } from "../support.tsx"
@@ -19,7 +25,7 @@ export class DockMenuBuilder {
   readonly signatures = { action: ["label"] }
 
   /** An action that fans out above the dock's button; the menu closes after it runs. */
-  action = (props: Attrs & { label?: string }): Html => {
+  action = (props: DockMenuActionPartProps): Html => {
     const { label, ...options } = props
     const [{ icon, href, primary }, rest] = parse("dock", "menu_action", options)
     lcLabel(label, "label")
@@ -53,11 +59,11 @@ export class DockBuilder {
   readonly signatures = { nav: [], menu: [], action: ["label"] }
 
   /** The primary destinations, each icon above its label; yields the lc_nav_list builder. */
-  nav = (props: Attrs, block?: Lazy<NavListBuilder>): Html =>
+  nav = (props: DockNavPartProps = {}, block?: Lazy<NavListBuilder>): Html =>
     lcNavList({ orientation: "horizontal", dock_until: false, ...props } as never, block)
 
   /** A round button at the end of the dock whose actions fan out above it. */
-  menu = (props: Attrs, block?: Lazy<DockMenuBuilder>): Html => {
+  menu = (props: DockMenuPartProps, block?: Lazy<DockMenuBuilder>): Html => {
     const [{ label, icon, id: given }, rest] = parse("dock", "menu", props)
     lcLabel(label, "label")
     if (block === undefined) throw new TypeError("dock menu needs a block")
@@ -94,7 +100,7 @@ export class DockBuilder {
   }
 
   /** A round button at the end of the dock that does one thing: a link with href:, or a button. */
-  action = (props: Attrs & { label?: string }): Html => {
+  action = (props: DockActionPartProps): Html => {
     const { label, ...options } = props
     const [{ icon, href }, rest] = parse("dock", "action", options)
     lcLabel(label, "label")

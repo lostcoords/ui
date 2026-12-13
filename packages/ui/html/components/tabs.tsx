@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes } from "../attributes.ts"
-import type { TabsProps } from "../generated/types.ts"
+import type { TabsPanelPartProps, TabsProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
@@ -15,10 +15,7 @@ export class TabsBuilder {
   readonly signatures = { panel: ["label"] }
 
   /** Records a panel; lcTabs() renders the tab list and panels after the content ran. */
-  panel = (
-    props: Attrs & { label?: Child },
-    content?: Child | ((builder?: never) => Child),
-  ): null => {
+  panel = (props: TabsPanelPartProps, content?: Child | ((builder?: never) => Child)): null => {
     const { label, ...given } = props
     const [{ value }, rest] = parse("tabs", "panel", given)
     const name = String(value ?? label)

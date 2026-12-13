@@ -27,6 +27,10 @@ controllers:
 elements:
 - tags:
   - section
+- tags:
+  - div
+  only:
+  - slide
 options:
 - name: label
   doc: Names the carousel, such as "Photos of Sagyo Cafe"

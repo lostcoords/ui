@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
-import type { CollapsibleProps } from "../generated/types.ts"
+import type { CollapsibleProps, CollapsibleSummaryPartProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, present } from "../support.tsx"
@@ -16,7 +16,7 @@ export class CollapsibleBuilder {
   summaryAttributes: Attrs = {}
 
   /** Records the summary; lcCollapsible renders it before the content. */
-  summary = (props: Attrs = {}, content?: Lazy): null => {
+  summary = (props: CollapsibleSummaryPartProps = {}, content?: Lazy): null => {
     this.summaryContent = typeof content === "function" ? content() : content
     this.summaryAttributes = props
     return null

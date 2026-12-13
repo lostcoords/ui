@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { attributes, lcClass } from "../attributes.ts"
-import type { ToastProps } from "../generated/types.ts"
+import type { ToastActionPartProps, ToastProps } from "../generated/types.ts"
 import { type Child, Fragment, type Html, h, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
@@ -26,7 +26,7 @@ export class ToastBuilder {
   readonly signatures = {}
 
   /** A button or link after the message, such as Undo. Renders nothing where it is called. */
-  action = (_props?: Record<string, unknown>, content?: Child | (() => Child)): null => {
+  action = (_props?: ToastActionPartProps, content?: Child | (() => Child)): null => {
     const inner = typeof content === "function" ? content() : content
     this.renderedAction = (<span data-slot="toast-action">{inner}</span>) as Html
     return null

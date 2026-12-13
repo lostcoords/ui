@@ -2,7 +2,11 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass } from "../attributes.ts"
-import type { NavListProps } from "../generated/types.ts"
+import type {
+  NavListGroupPartProps,
+  NavListLinkPartProps,
+  NavListProps,
+} from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, lcTransitionName, linkTo } from "../support.tsx"
@@ -28,7 +32,7 @@ export class NavListBuilder {
   isCurrent = (): boolean => this.currentLink != null && this.currentLink !== false
 
   /** A current link's icon turns solid. A block replaces the icon, label and count, as in `nav.link(url) { … }`. */
-  link = (props: Attrs & { label?: Child; url?: string }, block?: Lazy): Html => {
+  link = (props: NavListLinkPartProps = {}, block?: Lazy): Html => {
     const { label, url: given, ...options } = props
     const [{ icon, current: asked, count }, rest] = parse("nav_list", "link", options)
     const url = (block !== undefined ? label : given) as string
@@ -54,7 +58,7 @@ export class NavListBuilder {
 
   /** A titled group of links in a column; it yields the builder too, so a group can be written alone. */
   group = (
-    props: Attrs & { title?: string },
+    props: NavListGroupPartProps,
     block?: Child | ((builder: NavListBuilder) => Child),
   ): Html => {
     const { title, ...rest } = props

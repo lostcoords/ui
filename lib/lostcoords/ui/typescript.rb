@@ -116,7 +116,7 @@ module Lostcoords::Ui
         "as" => "string", "color" => "string", "waiting_label" => "string", "placeholder" => "string",
         "transition_name" => "string", "storage_key" => "string", "initials" => "string",
         "label" => "Child", "hint" => "Child", "error" => "Child", "title" => "Child", "subtitle" => "Child",
-        "tooltip" => "Child", "leading" => "Child", "trailing" => "Child", "detail" => "Child",
+        "key" => "string", "value" => "unknown", "tooltip" => "Child", "leading" => "Child", "trailing" => "Child", "detail" => "Child",
         "legend" => "Child", "empty" => "Child", "text" => "Child", "message" => "Child"
       }.freeze
 
@@ -134,7 +134,7 @@ module Lostcoords::Ui
           helpers = Array(data["helpers"] || "lc_#{name}")
           takers(data).each do |taker|
             fields = Array(data["options"]).select { takes?(it, taker, helpers) }.map { field(it) }
-            fields.unshift(*positional_fields(view, taker, data)) if helpers.include?(taker)
+            fields.unshift(*(helpers.include?(taker) ? positional_fields(view, taker, data) : part_fields(data, taker)))
             element = Array(data["elements"]).select { takes?(it, taker, helpers) }
             out << "\n/** The options and attributes of #{taker}. */\nexport type #{type_name(taker, helpers)} = #{attributes_type(element, specs, Array(data["options"]))} & {\n#{fields.join}}\n"
           end
@@ -143,14 +143,16 @@ module Lostcoords::Ui
       end
 
       # The attributes a taker's element takes beside its options, as ElementAttributes<tags, Rails via: helpers,
-      # options of the kit helpers it passes through>: any attribute of the element, and data-, aria- and hx- ones.
+      # names of the kit helpers' options> and those options typed (Partial of the kit helper's props): any attribute
+      # of the element, and data-, aria- and hx- ones.
       def attributes_type(elements, specs, options)
         return "Attributes" if elements.empty?
 
         tags, via, extra = attribute_sources(elements, specs, options)
         arguments = [ tags, via, extra ].map { |names| names.empty? ? "never" : names.map { it == :any ? "string" : JSON.generate(it) }.join(" | ") }
         arguments.pop while arguments.last == "never"
-        "ElementAttributes<#{arguments.join(', ')}>"
+        kit = elements.flat_map { Array(it["via"]) }.uniq.grep(/\Alc_/).map { " & Partial<#{type_name(it, [ it ])}>" }.join
+        "ElementAttributes<#{arguments.join(', ')}>#{kit}"
       end
 
       # [tags, via, extra]: what Html.attribute? and Component#attribute? let through, as names. A kit helper in
@@ -193,6 +195,26 @@ module Lostcoords::Ui
           type = NAMED_TYPES.fetch(name.to_s, "Child")
           "  /** #{doc.presence || name} */\n  #{name}#{'?' if optional}: #{type}\n"
         end
+      end
+
+      # The positional arguments of a part, named as props: tabs.panel("One") is panel({ label: "One" }). The spec
+      # names them (arguments with only:), the Ruby builder says which are optional: the part's method, or for a
+      # menu's, the DockMenu's.
+      def part_fields(data, part)
+        method = builder_method(data["component"], part)
+        parameters = method ? method.parameters.to_h { |kind, name| [ name.to_s, kind ] } : {}
+        Array(data["arguments"]).select { Array(it["only"]).include?(part) && %w[attributes block].exclude?(it["name"]) }.map do |argument|
+          name = argument["name"]
+          doc = argument["doc"].to_s.gsub("*/", "* /").gsub(/\s+/, " ")
+          "  /** #{doc} */\n  #{name}#{'?' if parameters[name] == :opt}: #{NAMED_TYPES.fetch(name, 'Child')}\n"
+        end
+      end
+
+      # The Ruby builder method of a part, in lib/lostcoords/ui/parts.rb; a menu_action is DockMenu's action.
+      def builder_method(component, part)
+        klass = Parts.const_get(component.camelize, false) if Parts.const_defined?(component.camelize, false)
+        klass, part = Parts::DockMenu, "action" if part == "menu_action"
+        klass.instance_method(part) if klass && klass.method_defined?(part)
       end
 
       def field(option)

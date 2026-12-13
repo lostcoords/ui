@@ -14,12 +14,31 @@ type CamelKey<S extends string> = S extends `${infer Head}_${infer Tail}`
 /** A core props type with the kit's snake_case options as camelCase. */
 export type Camel<T> = { [K in keyof T as K extends string ? CamelKey<K> : K]: T[K] }
 
-/** A builder as a tsf template sees it: the parts take camelCase props and return tsf's Html. */
+/** A builder as a tsf template sees it: the parts take camelCase props, required where the part's type has a required one, and return tsf's Html. */
 export type Builder<B> = {
-  [K in keyof B]: B[K] extends (props: infer P, ...rest: any[]) => infer O
-    ? (props?: Camel<P>, ...rest: any[]) => O extends core.Html ? Html : O
+  [K in keyof B]: B[K] extends (...args: infer A) => infer O
+    ? (...args: PartArguments<A>) => O extends core.Html ? Html : O
     : B[K]
 }
+
+/** A part's arguments: its props as camelCase, then its content. */
+type PartArguments<A extends unknown[]> = A extends [props: infer P, ...rest: infer R]
+  ? [props: Camel<P>, ...rest: PartRest<R>]
+  : A extends [props?: infer P, ...rest: infer R]
+    ? [props?: Camel<NonNullable<P>>, ...rest: PartRest<R>]
+    : A
+
+/** A part's content: what a tsf template holds, or a block that gets the part's own builder (a nav list's group yields the list's). */
+type PartContent<T> =
+  Extract<T, (builder: any) => any> extends (builder: infer B) => any
+    ? unknown extends B
+      ? Child | (() => Child)
+      : string extends keyof B
+        ? Child | ((attributes: B) => Child)
+        : Child | ((builder: Builder<B>) => Child)
+    : Child
+
+type PartRest<R extends unknown[]> = R extends [] ? [] : [content?: PartContent<R[0]>, ...rest: any[]]
 
 type Content<T> =
   Extract<T, (builder: any) => any> extends (builder: infer B) => any

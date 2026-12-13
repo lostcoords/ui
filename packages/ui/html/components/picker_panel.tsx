@@ -2,23 +2,33 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass } from "../attributes.ts"
-import type { PickerPanelProps } from "../generated/types.ts"
+import type {
+  PickerPanelBodyPartProps,
+  PickerPanelFooterPartProps,
+  PickerPanelProps,
+  PickerPanelSearchPartProps,
+  PickerPanelTabsPartProps,
+} from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel } from "../support.tsx"
 import { glassClasses } from "./glass.tsx"
 import { sheetDialog } from "./sheet.tsx"
 
-type Part = (props?: Attrs, content?: Child | (() => Child)) => Html
+type Part<P> = (props?: P, content?: Child | (() => Child)) => Html
 
 /** The builder lc_picker_panel yields: a search field, tabs, the scrolling body and a footer, in the order they are called. */
 export class PickerPanelBuilder {
   readonly signatures = {}
 
-  search: Part = (props = {}, content) => this.part("div", "search", props, content)
-  tabs: Part = (props = {}, content) => this.part("div", "tabs", props, content)
-  body: Part = (props = {}, content) => this.part("div", "body", props, content)
-  footer: Part = (props = {}, content) => this.part("footer", "footer", props, content)
+  search: Part<PickerPanelSearchPartProps> = (props = {}, content) =>
+    this.part("div", "search", props, content)
+  tabs: Part<PickerPanelTabsPartProps> = (props = {}, content) =>
+    this.part("div", "tabs", props, content)
+  body: Part<PickerPanelBodyPartProps> = (props = {}, content) =>
+    this.part("div", "body", props, content)
+  footer: Part<PickerPanelFooterPartProps> = (props = {}, content) =>
+    this.part("footer", "footer", props, content)
 
   private part(tag: string, name: string, props: Attrs, content?: Child | (() => Child)): Html {
     return h(

@@ -2,7 +2,13 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
-import type { TableProps } from "../generated/types.ts"
+import type {
+  TableActionsPartProps,
+  TableProps,
+  TableSelectAllPartProps,
+  TableSelectPartProps,
+  TableSortPartProps,
+} from "../generated/types.ts"
 import { type Host, hostOf } from "../host.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
@@ -51,7 +57,7 @@ export class TableBuilder {
   }
 
   /** A column header that links to the page sorted by key. */
-  sort = (props: Attrs & { label?: Child; key?: string }): Html => {
+  sort = (props: TableSortPartProps): Html => {
     const { label, key, ...given } = props
     const [{ default: initial, first, direction: only }, rest] = parse("table", "sort", given)
     lcLabel(label, "label")
@@ -86,7 +92,7 @@ export class TableBuilder {
   }
 
   /** The header cell whose checkbox selects every row that shows. */
-  select_all = (props: Attrs = {}): Html => {
+  select_all = (props: TableSelectAllPartProps = {}): Html => {
     const [{ matching, matching_name: matchingName }, rest] = parse("table", "select_all", props)
     if (matching != null && matching < 0)
       throw new TypeError("matching: is a count of rows, 0 or more")
@@ -101,7 +107,7 @@ export class TableBuilder {
   }
 
   /** The cell with a row's checkbox. */
-  select = (props: Attrs & { value?: unknown }): Html => {
+  select = (props: TableSelectPartProps): Html => {
     const { value, ...given } = props
     const [{ label, checked }, rest] = parse("table", "select", given)
     lcLabel(label, "label")
@@ -123,10 +129,7 @@ export class TableBuilder {
   }
 
   /** The bar's form, which every row's checkbox belongs to. Call it before the rows; it renders nothing where it is called. */
-  actions = (
-    props: Attrs & { url?: string; authenticity_token?: string },
-    content?: Child | (() => Child),
-  ): null => {
+  actions = (props: TableActionsPartProps, content?: Child | (() => Child)): null => {
     const { url, authenticity_token: token, ...given } = props
     if (content === undefined)
       throw new TypeError("table actions need a block with the submit buttons")
@@ -137,7 +140,7 @@ export class TableBuilder {
     this.renderedActions = formWith(
       {
         url: String(url),
-        authenticity_token: token,
+        authenticity_token: token as string | undefined,
         ...merge({ id: `${this.id}-actions`, data: { slot: "table-actions" } }, given),
       },
       captureContent(content as Child, undefined as never),

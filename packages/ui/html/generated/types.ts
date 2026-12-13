@@ -12,6 +12,10 @@ export type AlertProps = ElementAttributes<"div"> & {
   tone?: "default" | "primary" | "success" | "warning" | "destructive"
 }
 
+/** The options and attributes of actions. */
+export type AlertActionsPartProps = ElementAttributes<"div"> & {
+}
+
 /** The options and attributes of lc_app_header. */
 export type AppHeaderProps = ElementAttributes<"header"> & {
   /** The scrolled bar's look: glass for a bar as wide as the page, bar for one narrower, which reads as a floating pill */
@@ -23,7 +27,15 @@ export type AppHeaderProps = ElementAttributes<"header"> & {
 }
 
 /** The options and attributes of nav. */
-export type AppHeaderNavPartProps = Attributes & {
+export type AppHeaderNavPartProps = ElementAttributes<"nav", never, "current_path" | "dock_until" | "equal" | "indicator" | "label" | "orientation" | "size" | "transition_name"> & Partial<NavListProps> & {
+}
+
+/** The options and attributes of start. */
+export type AppHeaderStartPartProps = ElementAttributes<"div"> & {
+}
+
+/** The options and attributes of actions. */
+export type AppHeaderActionsPartProps = ElementAttributes<"div"> & {
 }
 
 /** The options and attributes of lc_avatar. */
@@ -234,6 +246,10 @@ export type CarouselProps = ElementAttributes<"section"> & {
   viewport_attributes?: Attributes
 }
 
+/** The options and attributes of slide. */
+export type CarouselSlidePartProps = ElementAttributes<"div"> & {
+}
+
 /** The options and attributes of lc_checkbox. */
 export type CheckboxProps = ElementAttributes<"label" | "input"> & {
   /** The label's text; nil renders the control in a label that is only its hit area, which then needs aria: { label: } */
@@ -259,7 +275,7 @@ export type CheckboxProps = ElementAttributes<"label" | "input"> & {
 }
 
 /** The options and attributes of lc_choice_group. */
-export type ChoiceGroupProps = ElementAttributes<"fieldset", never, "error" | "hint" | "id" | "legend" | "size" | "skip_if"> & {
+export type ChoiceGroupProps = ElementAttributes<"fieldset", never, "error" | "hint" | "id" | "legend" | "size" | "skip_if"> & Partial<FieldsetProps> & {
   /** Names the group; the rest is lc_fieldset's */
   legend: Child
 }
@@ -280,6 +296,10 @@ export type CollapsibleProps = ElementAttributes<"details"> & {
   summary_attributes?: Attributes
   /** Names an accordion: of the collapsibles that share a group, one is open at a time (the <details name>) */
   group?: unknown
+}
+
+/** The options and attributes of summary. */
+export type CollapsibleSummaryPartProps = ElementAttributes<"summary"> & {
 }
 
 /** The options and attributes of lc_columns. */
@@ -327,7 +347,7 @@ export type ComboboxOptionProps = ElementAttributes<"div"> & {
   /** Its text, which the field shows once it is chosen */
   label: Child
   /** What the form sends; the label by default */
-  value?: Child
+  value?: unknown
   /** A line under the label */
   detail?: Child
   /** Words the browser filter matches without showing them */
@@ -398,6 +418,10 @@ export type DescriptionListProps = ElementAttributes<"dl"> & {
 
 /** The options and attributes of item. */
 export type DescriptionListItemPartProps = Attributes & {
+  /** The term */
+  term: Child
+  /** Its detail; or pass a block */
+  detail?: Child
 }
 
 /** The options and attributes of lc_dialog. */
@@ -447,7 +471,13 @@ export type DialogProps = ElementAttributes<"dialog"> & {
 }
 
 /** The options and attributes of close. */
-export type DialogClosePartProps = Attributes & {
+export type DialogClosePartProps = ElementAttributes<"button", never, "available_at" | "block" | "busy" | "elevated" | "icon" | "icon_position" | "layout" | "size" | "tone" | "variant" | "waiting_label"> & Partial<ButtonProps> & {
+  /** The button's text; "Cancel" by default */
+  label?: Child
+}
+
+/** The options and attributes of footer. */
+export type DialogFooterPartProps = ElementAttributes<"div"> & {
 }
 
 /** The options and attributes of lc_dock. */
@@ -470,6 +500,8 @@ export type DockMenuPartProps = ElementAttributes<"div"> & {
 
 /** The options and attributes of action. */
 export type DockActionPartProps = ElementAttributes<"button" | "a"> & {
+  /** Names the button, or the action */
+  label: Child
   /** Its Heroicon */
   icon: IconName
   /** Makes it a link */
@@ -478,6 +510,8 @@ export type DockActionPartProps = ElementAttributes<"button" | "a"> & {
 
 /** The options and attributes of menu_action. */
 export type DockMenuActionPartProps = ElementAttributes<"button" | "a"> & {
+  /** Names the button, or the action */
+  label: Child
   /** Its Heroicon */
   icon: IconName
   /** Makes it a link */
@@ -487,7 +521,7 @@ export type DockMenuActionPartProps = ElementAttributes<"button" | "a"> & {
 }
 
 /** The options and attributes of nav. */
-export type DockNavPartProps = Attributes & {
+export type DockNavPartProps = ElementAttributes<"nav", never, "current_path" | "dock_until" | "equal" | "indicator" | "label" | "orientation" | "size" | "transition_name"> & Partial<NavListProps> & {
 }
 
 /** The options and attributes of lc_emoji_picker. */
@@ -648,6 +682,8 @@ export type FormStepsProps = ElementAttributes<"div"> & {
 
 /** The options and attributes of step. */
 export type FormStepsStepPartProps = ElementAttributes<"fieldset"> & {
+  /** The step's name: its fieldset's legend and its entry in the stepper */
+  title: Child
   /** The step's name in the stepper, when the title is too long for it; the title stays the legend */
   label?: Child
   /** As on lc_fieldset, but before the fields */
@@ -660,6 +696,8 @@ export type FormStepsStepPartProps = ElementAttributes<"fieldset"> & {
 
 /** The options and attributes of echo. */
 export type FormStepsEchoPartProps = ElementAttributes<"span"> & {
+  /** The name of the field whose answer it shows, such as "signup[email]" */
+  name: string
   /** What it shows while the field has no answer */
   blank?: unknown
   /** What it shows in place of the answer once there is one, such as "Yes" */
@@ -1126,6 +1164,10 @@ export type NavListProps = ElementAttributes<"nav"> & {
 
 /** The options and attributes of link. */
 export type NavListLinkPartProps = ElementAttributes<"a"> & {
+  /** The link's text; or pass the URL alone and a block */
+  label?: Child
+  /** Where it goes */
+  url?: string
   /** A Heroicon before the label */
   icon?: IconName
   /** aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never */
@@ -1135,7 +1177,9 @@ export type NavListLinkPartProps = ElementAttributes<"a"> & {
 }
 
 /** The options and attributes of group. */
-export type NavListGroupPartProps = Attributes & {
+export type NavListGroupPartProps = ElementAttributes<"li"> & {
+  /** Names the group, above its links */
+  title: Child
 }
 
 /** The options and attributes of lc_pager. */
@@ -1186,6 +1230,22 @@ export type PickerPanelProps = ElementAttributes<"dialog"> & {
   label: Child
   /** Its width from sm up */
   size?: "md" | "lg"
+}
+
+/** The options and attributes of search. */
+export type PickerPanelSearchPartProps = ElementAttributes<"div"> & {
+}
+
+/** The options and attributes of tabs. */
+export type PickerPanelTabsPartProps = ElementAttributes<"div"> & {
+}
+
+/** The options and attributes of body. */
+export type PickerPanelBodyPartProps = ElementAttributes<"div"> & {
+}
+
+/** The options and attributes of footer. */
+export type PickerPanelFooterPartProps = ElementAttributes<"footer"> & {
 }
 
 /** The options and attributes of lc_popover. */
@@ -1273,7 +1333,7 @@ export type RadioProps = ElementAttributes<"label" | "input"> & {
 }
 
 /** The options and attributes of lc_rating. */
-export type RatingProps = ElementAttributes<"span" | "fieldset", never, "error" | "hint" | "id" | "legend" | "size" | "skip_if"> & {
+export type RatingProps = ElementAttributes<"span" | "fieldset", never, "error" | "hint" | "id" | "legend" | "size" | "skip_if"> & Partial<FieldsetProps> & {
   /** With name:, the whole number of stars checked to start with; without it, the rating shown, such as 4.5 */
   value?: unknown
   /** The radios' name, which makes it an input; without one it only shows value: */
@@ -1312,6 +1372,8 @@ export type ReorderProps = ElementAttributes<"div"> & {
 
 /** The options and attributes of item. */
 export type ReorderItemPartProps = ElementAttributes<"li"> & {
+  /** The item's main line, which names its handle and the announcements */
+  title: Child
   /** The item's hidden field's value, such as its record's id */
   value: unknown
   /** false makes an item that can't be dragged or picked up for now: it stays in the list and its field is sent, and the others can move past it. It renders data-fixed and its handle hidden; your script removes data-fixed to let it move (a language switched on) and sets it to stop it again */
@@ -1320,6 +1382,10 @@ export type ReorderItemPartProps = ElementAttributes<"li"> & {
   subtitle?: Child
   /** As on lc_list_row */
   icon?: IconName
+}
+
+/** The options and attributes of handle. */
+export type ReorderHandlePartProps = ElementAttributes<"button", never, "button_attributes" | "count" | "count_label" | "elevated" | "icon" | "icon_size" | "shape" | "size" | "tone" | "tooltip" | "variant"> & Partial<IconButtonProps> & {
 }
 
 /** The options and attributes of lc_row_link. */
@@ -1427,7 +1493,7 @@ export type SelectProps = ElementAttributes<"span" | "select"> & {
 /** The options and attributes of lc_select_trigger. */
 export type SelectTriggerProps = ElementAttributes<"button"> & {
   /** The value it shows, which truncates */
-  value?: Child
+  value?: unknown
   /** What the value is ("Currency"), so the name reads "Currency: EUR"; inside lc_field the field's label names it instead */
   label?: Child
   /** What opens: menu for a short list that applies at once (aria-expanded), dialog for a long or searchable one */
@@ -1474,6 +1540,20 @@ export type SheetProps = ElementAttributes<"dialog"> & {
   page_url?: unknown
   /** With open:, closing leaves it where it arrived, frame and all, for its trigger to open again */
   keep_in_frame?: boolean
+}
+
+/** The options and attributes of close. */
+export type SheetClosePartProps = ElementAttributes<"button", never, "button_attributes" | "count" | "count_label" | "elevated" | "icon" | "icon_size" | "shape" | "size" | "tone" | "tooltip" | "variant"> & Partial<IconButtonProps> & {
+  /** Names the button, which closes the sheet */
+  label: Child
+}
+
+/** The options and attributes of header. */
+export type SheetHeaderPartProps = ElementAttributes<"header"> & {
+}
+
+/** The options and attributes of footer. */
+export type SheetFooterPartProps = ElementAttributes<"footer"> & {
 }
 
 /** The options and attributes of lc_skeleton. */
@@ -1544,6 +1624,8 @@ export type StepperProps = ElementAttributes<"ol"> & {
 
 /** The options and attributes of step. */
 export type StepperStepPartProps = ElementAttributes<"li"> & {
+  /** The step's name */
+  title: Child
   /** What lc_stepper's value: calls it; its title by default */
   value?: unknown
   /** Links the step, such as a done step back to its page */
@@ -1596,6 +1678,10 @@ export type TableProps = ElementAttributes<"div" | "table"> & {
 
 /** The options and attributes of sort. */
 export type TableSortPartProps = ElementAttributes<"th"> & {
+  /** The column's heading */
+  label: Child
+  /** What the sort parameter says for this column */
+  key: string
   /** Marks the column the page is sorted by when the request names no sort, in this direction */
   default?: "asc" | "desc" | null
   /** The order a press on the column asks for while it isn't the sort: desc for dates and amounts, newest or largest first */
@@ -1614,6 +1700,8 @@ export type TableSelectAllPartProps = ElementAttributes<"th"> & {
 
 /** The options and attributes of select. */
 export type TableSelectPartProps = ElementAttributes<"td"> & {
+  /** What the row's checkbox submits, such as the record's id */
+  value: unknown
   /** Names the row's checkbox: "Select <label>" */
   label: Child
   /** Starts selected */
@@ -1621,7 +1709,9 @@ export type TableSelectPartProps = ElementAttributes<"td"> & {
 }
 
 /** The options and attributes of actions. */
-export type TableActionsPartProps = Attributes & {
+export type TableActionsPartProps = ElementAttributes<"form", "form_with"> & {
+  /** Where the actions bar's form submits; a button's formaction: sends one elsewhere */
+  url: string
 }
 
 /** The options and attributes of lc_tabs. */
@@ -1640,6 +1730,8 @@ export type TabsProps = ElementAttributes<"div"> & {
 
 /** The options and attributes of panel. */
 export type TabsPanelPartProps = ElementAttributes<"div"> & {
+  /** The tab's text */
+  label: Child
   /** What lc_tabs' value: and lc-tabs:change call it; its label by default */
   value?: unknown
 }
@@ -1699,7 +1791,7 @@ export type ThemeScriptProps = ElementAttributes<"script"> & {
 }
 
 /** The options and attributes of lc_theme_switcher. */
-export type ThemeSwitcherProps = ElementAttributes<"div" | "button" | "nav", never, "align" | "as" | "button_attributes" | "checked" | "columns" | "count" | "count_label" | "elevated" | "hint" | "icon" | "icon_size" | "id" | "label" | "layout" | "leading" | "name" | "panel_attributes" | "scroll" | "selection" | "shape" | "side" | "size" | "tone" | "tooltip" | "trigger" | "trigger_attributes" | "trigger_size" | "trigger_variant" | "value" | "variant"> & {
+export type ThemeSwitcherProps = ElementAttributes<"div" | "button" | "nav", never, "align" | "as" | "button_attributes" | "checked" | "columns" | "count" | "count_label" | "elevated" | "hint" | "icon" | "icon_size" | "id" | "label" | "layout" | "leading" | "name" | "panel_attributes" | "scroll" | "selection" | "shape" | "side" | "size" | "tone" | "tooltip" | "trigger" | "trigger_attributes" | "trigger_size" | "trigger_variant" | "value" | "variant"> & Partial<ToggleGroupProps> & Partial<MenuProps> & Partial<MenuCheckboxProps> & Partial<IconButtonProps> & {
   /** Names the group; toggle and switch are named Dark theme by default */
   label?: Child
   /** The choice your server knows; without one the browser checks the stored choice */
@@ -1740,6 +1832,10 @@ export type ToastProps = ElementAttributes<"div"> & {
   undo_params?: unknown
 }
 
+/** The options and attributes of action. */
+export type ToastActionPartProps = ElementAttributes<"span"> & {
+}
+
 /** The options and attributes of lc_toast_region. */
 export type ToastRegionProps = ElementAttributes<"div"> & {
   /** The edge toasts stack at */
@@ -1772,6 +1868,10 @@ export type TocProps = ElementAttributes<"nav"> & {
 
 /** The options and attributes of link. */
 export type TocLinkPartProps = ElementAttributes<"a"> & {
+  /** The entry's text; or pass the anchor alone and a block, for content of your own */
+  label: Child
+  /** An in-page anchor, such as "#usage" */
+  url?: string
   /** Nests the entry under the one above it */
   indent?: boolean
 }

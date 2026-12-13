@@ -4,7 +4,7 @@
 
 import { type Attrs, attributes } from "../attributes.ts"
 import type { IconName } from "../generated/icons.ts"
-import type { CarouselProps } from "../generated/types.ts"
+import type { CarouselProps, CarouselSlidePartProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
@@ -19,7 +19,7 @@ export class CarouselBuilder {
   readonly signatures = { slide: [] }
 
   /** Records a slide; lc_carousel renders the row of slides after the block. */
-  slide = (props: Attrs, block?: Child | (() => Child)): null => {
+  slide = (props: CarouselSlidePartProps = {}, block?: Child | (() => Child)): null => {
     this.slides.push([typeof block === "function" ? block() : block, props])
     return null
   }

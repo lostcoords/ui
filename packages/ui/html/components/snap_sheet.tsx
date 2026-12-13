@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass } from "../attributes.ts"
-import type { SnapSheetProps } from "../generated/types.ts"
+import type { SnapSheetBodyPartProps, SnapSheetProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent } from "../support.tsx"
@@ -12,7 +12,7 @@ const DEFAULT_RESTS = ["peek", "half", "full"]
 
 /** The builder lc_snap_sheet yields: the body is the part that scrolls once the sheet is open fully. */
 export class SnapSheetBuilder {
-  body = (props: Attrs = {}, content?: Child | (() => Child)): Html => (
+  body = (props: SnapSheetBodyPartProps = {}, content?: Child | (() => Child)): Html => (
     <div {...attributes({ class: "lc-snap-sheet-body", data: { slot: "snap-sheet-body" } }, props)}>
       {typeof content === "function" ? content() : content}
     </div>

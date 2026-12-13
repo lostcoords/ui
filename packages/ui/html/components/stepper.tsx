@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, merge } from "../attributes.ts"
-import type { StepperProps } from "../generated/types.ts"
+import type { StepperProps, StepperStepPartProps } from "../generated/types.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel, linkTo } from "../support.tsx"
@@ -17,7 +17,7 @@ export class StepperBuilder {
   readonly steps: Step[] = []
   readonly signatures = { step: ["title"] }
 
-  step = (props: Attrs & { title?: Child }): null => {
+  step = (props: StepperStepPartProps): null => {
     const { title, ...given } = props
     const [{ value, href }, rest] = parse("stepper", "step", given)
     lcLabel(title, "title")

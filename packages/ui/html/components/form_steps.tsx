@@ -2,7 +2,11 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, merge } from "../attributes.ts"
-import type { FormStepsProps } from "../generated/types.ts"
+import type {
+  FormStepsEchoPartProps,
+  FormStepsProps,
+  FormStepsStepPartProps,
+} from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcLabel } from "../support.tsx"
@@ -27,7 +31,7 @@ export class FormStepsBuilder {
   readonly signatures = { step: ["title"], echo: ["name"] }
 
   step = (
-    props: Attrs & { title?: Child },
+    props: FormStepsStepPartProps,
     content?: Child | ((builder: FormStepsBuilder) => Child),
   ): null => {
     const { title, ...given } = props
@@ -50,7 +54,7 @@ export class FormStepsBuilder {
   }
 
   /** What the field named name holds, filled in as each step shows. */
-  echo = (props: Attrs & { name?: string }): Html => {
+  echo = (props: FormStepsEchoPartProps): Html => {
     const { name, ...given } = props
     const [{ blank, filled }, rest] = parse("form_steps", "echo", given)
     lcLabel(name, "name")

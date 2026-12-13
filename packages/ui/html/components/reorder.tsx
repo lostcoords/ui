@@ -2,7 +2,11 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
-import type { ReorderProps } from "../generated/types.ts"
+import type {
+  ReorderHandlePartProps,
+  ReorderItemPartProps,
+  ReorderProps,
+} from "../generated/types.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, formWith, hiddenFieldTag, lcLabel } from "../support.tsx"
@@ -32,7 +36,7 @@ export class ReorderBuilder {
   constructor(private readonly instructions: string) {}
 
   item = (
-    props: Attrs & { title?: Child },
+    props: ReorderItemPartProps,
     content?: Child | ((builder: ReorderBuilder) => Child),
   ): null => {
     const { title, ...given } = props
@@ -59,7 +63,7 @@ export class ReorderBuilder {
   }
 
   /** The item's handle, where a row of the caller's own puts it: call it inside an item's block. */
-  handle = (attributes: Attrs = {}): Html => {
+  handle = (attributes: ReorderHandlePartProps = {}): Html => {
     if (this.title === null || this.placed)
       throw new TypeError("list.handle goes inside a list.item block, once")
     this.placed = true

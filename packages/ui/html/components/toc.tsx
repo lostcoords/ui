@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass } from "../attributes.ts"
-import type { TocProps } from "../generated/types.ts"
+import type { TocLinkPartProps, TocProps } from "../generated/types.ts"
 import { type Child, type Html, h, raw, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, linkTo } from "../support.tsx"
@@ -14,7 +14,7 @@ export class TocBuilder {
   readonly signatures = { link: ["label", "url"] }
 
   /** An entry; a block replaces the text, as in `toc.link("#usage") { … }`. */
-  link = (props: Attrs & { label?: Child; url?: string }, block?: Lazy): Html => {
+  link = (props: TocLinkPartProps, block?: Lazy): Html => {
     const { label, url: given, ...options } = props
     const [{ indent }, rest] = parse("toc", "link", options)
     const url = (block !== undefined ? label : given) as string

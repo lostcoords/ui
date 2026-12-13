@@ -2,7 +2,11 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
-import type { DialogProps } from "../generated/types.ts"
+import type {
+  DialogClosePartProps,
+  DialogFooterPartProps,
+  DialogProps,
+} from "../generated/types.ts"
 import { type Child, Fragment, Html, h, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
@@ -26,12 +30,12 @@ class DialogBuilder {
   }
 
   /** The row of actions at the end of the dialog. */
-  footer = (props: Attrs = {}, content?: Lazy): Html => (
+  footer = (props: DialogFooterPartProps = {}, content?: Lazy): Html => (
     <div {...attributes({ data: { slot: "dialog-footer" } }, props)}>{resolve(content)}</div>
   )
 
   /** A button that closes the dialog: "Cancel" unless given a label. */
-  close = (props: Attrs = {}, content?: Lazy): Html => {
+  close = (props: DialogClosePartProps = {}, content?: Lazy): Html => {
     const { label, ...options } = props
     return lcButton(
       merge(

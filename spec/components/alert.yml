@@ -17,6 +17,10 @@ slots:
 elements:
 - tags:
   - div
+- tags:
+  - div
+  only:
+  - actions
 arguments:
 - name: message
   doc: What it says; a block adds content below it

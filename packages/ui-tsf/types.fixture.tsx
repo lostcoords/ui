@@ -5,9 +5,16 @@ import {
   LcBadge,
   LcButton,
   LcButtonLinkTo,
+  LcCombobox,
+  LcComboboxOption,
   LcDialog,
   LcIconButton,
   LcIconButtonLinkTo,
+  LcListRow,
+  LcMenu,
+  LcMenuOption,
+  LcNavList,
+  LcReorder,
   LcTable,
   LcTabs,
   lcMenuTriggerAttributes,
@@ -83,3 +90,93 @@ export const noHost = <LcButton host={{ path: "/" }} />
 
 // Functions that return attributes to spread.
 export const triggerAttributes: Record<string, string> = lcMenuTriggerAttributes({ id: "menu" })
+
+// Parts: each one takes the props of its element, its positional arguments as names, and the kit helper's
+// options where it renders one (a dialog's close is an lc_button).
+export const parts = (
+  <>
+    <LcDialog id="confirm" title="Delete?">
+      {(d) => [
+        d.close({ variant: "ghost", "data-test": "cancel" }),
+        d.close({ label: "Keep it", size: "lg" }),
+        d.footer({ class: "gap-2", "data-test": "footer" }, [d.close({}), "Delete"]),
+      ]}
+    </LcDialog>
+    <LcTabs id="t" label="Sections">
+      {(tabs) => [tabs.panel({ label: "One", "data-test": "one" }, "first"), tabs.panel({ label: "Two", value: "two" }, "second")]}
+    </LcTabs>
+    <LcNavList label="Main">
+      {(nav) => [
+        nav.link({ label: "Home", url: "/", icon: "home" }),
+        nav.group({ title: "Account" }, (group) => group.link({ label: "Profile", url: "/profile" })),
+      ]}
+    </LcNavList>
+    <LcReorder id="cards" label="Cards" url="/cards/order">
+      {(list) => list.item({ title: "First", value: "1" }, list.handle())}
+    </LcReorder>
+    <LcTable host={{ path: "/cards", query: {} }} id="cards" label="Cards">
+      {(table) => [
+        table.sort({ label: "Name", key: "name", first: "desc" }),
+        table.select_all({ matching: 40 }),
+        table.select({ value: 1, label: "Alex" }),
+        table.actions({ url: "/cards/archive", method: "post" }, "Archive"),
+      ]}
+    </LcTable>
+    <LcMenu id="menu" label="Actions">
+      <LcMenuOption label="Rename" value="rename" />
+    </LcMenu>
+    <LcCombobox id="city" name="city" label="City">
+      <LcComboboxOption label="Osaka" value="osaka" detail="Japan" keywords="kansai" />
+    </LcCombobox>
+    <LcListRow title="Alex" />
+  </>
+)
+
+export const partsTypos = (
+  <>
+    <LcDialog id="confirm" title="Delete?">
+      {/* @ts-expect-error variant is not one of lc_button's (did you mean primary?) */}
+      {(d) => d.close({ variant: "primry" })}
+    </LcDialog>
+    <LcDialog id="confirm" title="Delete?">
+      {/* @ts-expect-error a prop the close button has no use for (did you mean label?) */}
+      {(d) => d.close({ lable: "Cancel" })}
+    </LcDialog>
+    <LcDialog id="confirm" title="Delete?">
+      {/* @ts-expect-error snake_case is the core's spelling */}
+      {(d) => d.footer({ some_option: 1 })}
+    </LcDialog>
+    <LcTabs id="t" label="Sections">
+      {/* @ts-expect-error a panel needs its label */}
+      {(tabs) => tabs.panel({}, "first")}
+    </LcTabs>
+    <LcTabs id="t" label="Sections">
+      {/* @ts-expect-error a panel's attributes are a div's: href belongs to <a> */}
+      {(tabs) => tabs.panel({ label: "One", href: "/x" }, "first")}
+    </LcTabs>
+    <LcNavList label="Main">
+      {/* @ts-expect-error a link needs its label (a group its title) */}
+      {(nav) => nav.group({ label: "Account" })}
+    </LcNavList>
+    <LcNavList label="Main">
+      {/* @ts-expect-error an icon is an IconName */}
+      {(nav) => nav.link({ label: "Home", url: "/", icon: "hom" })}
+    </LcNavList>
+    <LcTable host={{ path: "/cards", query: {} }}>
+      {/* @ts-expect-error a sort column needs its key */}
+      {(table) => table.sort({ label: "Name" })}
+    </LcTable>
+    <LcTable host={{ path: "/cards", query: {} }}>
+      {/* @ts-expect-error first is asc or desc */}
+      {(table) => table.sort({ label: "Name", key: "name", first: "up" })}
+    </LcTable>
+    <LcTable host={{ path: "/cards", query: {} }}>
+      {/* @ts-expect-error the actions bar needs its url */}
+      {(table) => table.actions({}, "Archive")}
+    </LcTable>
+    {/* @ts-expect-error valeu is no prop of a combobox option (did you mean value?) */}
+    <LcComboboxOption label="Osaka" valeu="osaka" />
+    {/* @ts-expect-error a menu option's tone is default or destructive */}
+    <LcMenuOption label="Rename" tone="huge" />
+  </>
+)

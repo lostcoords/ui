@@ -40,6 +40,10 @@ elements:
   - a
   only:
   - link
+- tags:
+  - li
+  only:
+  - group
 arguments:
 - name: label
   doc: The link's text; or pass the URL alone and a block

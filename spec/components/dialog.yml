@@ -34,6 +34,16 @@ attributes:
 elements:
 - tags:
   - dialog
+- tags:
+  - div
+  only:
+  - footer
+- tags:
+  - button
+  via:
+  - lc_button
+  only:
+  - close
 arguments:
 - name: label
   doc: The button's text; "Cancel" by default

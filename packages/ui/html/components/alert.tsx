@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { attributes, lcClass } from "../attributes.ts"
-import type { AlertProps } from "../generated/types.ts"
+import type { AlertActionsPartProps, AlertProps } from "../generated/types.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { present } from "../support.tsx"
@@ -22,7 +22,7 @@ export const alertIcon = (tone: string): Html =>
 
 /** What an alert's content function gets: its actions part. */
 export type AlertBuilder = {
-  actions: (props?: Record<string, unknown>, content?: Child) => Html
+  actions: (props?: AlertActionsPartProps, content?: Child) => Html
   signatures: Record<string, string[]>
 }
 

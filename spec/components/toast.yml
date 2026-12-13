@@ -24,6 +24,10 @@ controllers:
 elements:
 - tags:
   - div
+- tags:
+  - span
+  only:
+  - action
 arguments:
 - name: message
   doc: What it says; or pass a block

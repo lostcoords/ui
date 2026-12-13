@@ -2,7 +2,12 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
-import type { SheetProps } from "../generated/types.ts"
+import type {
+  SheetClosePartProps,
+  SheetFooterPartProps,
+  SheetHeaderPartProps,
+  SheetProps,
+} from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent } from "../support.tsx"
@@ -17,14 +22,14 @@ export class SheetBuilder {
   readonly signatures = { close: ["label"] }
   private resolve = (content?: Lazy): Child => (typeof content === "function" ? content() : content)
 
-  header = (props: Attrs = {}, content?: Lazy): Html => (
+  header = (props: SheetHeaderPartProps = {}, content?: Lazy): Html => (
     <header {...attributes({ data: { slot: "sheet-header" } }, props)}>
       {this.resolve(content)}
     </header>
   )
 
   /** Goes in the header: the x every sheet closes from, an icon button that closes it as data-lc-dialog-close does. */
-  close = (props: Attrs = {}): Html => {
+  close = (props: SheetClosePartProps): Html => {
     const { label, ...given } = props
     return lcIconButton({
       label: label as string,
@@ -36,7 +41,7 @@ export class SheetBuilder {
     })
   }
 
-  footer = (props: Attrs = {}, content?: Lazy): Html => (
+  footer = (props: SheetFooterPartProps = {}, content?: Lazy): Html => (
     <footer {...attributes({ data: { slot: "sheet-footer" } }, props)}>
       {this.resolve(content)}
     </footer>

@@ -3,16 +3,21 @@
 /** @jsxRuntime classic */
 
 import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
-import type { AppHeaderProps } from "../generated/types.ts"
+import type {
+  AppHeaderActionsPartProps,
+  AppHeaderNavPartProps,
+  AppHeaderProps,
+  AppHeaderStartPartProps,
+} from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, lcTransitionName } from "../support.tsx"
 
 /** What the block of lc_app_header yields: the start of the bar, its links and its actions. */
 export interface AppHeaderBuilder {
-  start(props?: Attrs, content?: Child): Html
-  nav(props?: Attrs, content?: unknown): Html
-  actions(props?: Attrs, content?: Child): Html
+  start(props?: AppHeaderStartPartProps, content?: Child): Html
+  nav(props?: AppHeaderNavPartProps, content?: unknown): Html
+  actions(props?: AppHeaderActionsPartProps, content?: Child): Html
 }
 
 const builder: AppHeaderBuilder = {

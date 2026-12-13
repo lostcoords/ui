@@ -20,6 +20,20 @@ variables:
 elements:
 - tags:
   - header
+- tags:
+  - div
+  only:
+  - start
+- tags:
+  - div
+  only:
+  - actions
+- tags:
+  - nav
+  via:
+  - lc_nav_list
+  only:
+  - nav
 arguments:
 - name: attributes
   doc: lc_nav_list's options; the label is "Main" unless given

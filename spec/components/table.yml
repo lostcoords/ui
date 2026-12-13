@@ -48,6 +48,12 @@ elements:
   - td
   only:
   - select
+- tags:
+  - form
+  via:
+  - form_with
+  only:
+  - actions
 arguments:
 - name: block
   doc: The table's rows; it yields a builder for sort links, row selection and the

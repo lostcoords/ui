@@ -3,14 +3,14 @@
 /** @jsxRuntime classic */
 
 import { type Attrs, attributes } from "../attributes.ts"
-import type { DescriptionListProps } from "../generated/types.ts"
+import type { DescriptionListItemPartProps, DescriptionListProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent } from "../support.tsx"
 
 /** What the block of lc_description_list yields: `item({ term, detail }, content)` adds a row. */
 export interface DescriptionListBuilder {
-  item(props: Attrs & { term: Child; detail?: Child }, content?: Child): Html
+  item(props: DescriptionListItemPartProps, content?: Child): Html
   signatures: Record<string, string[]>
 }
 
