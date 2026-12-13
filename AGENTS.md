@@ -3,6 +3,14 @@
 The kit's own rules for agents and people who change it. The README has the rules an app follows.
 They apply to the kit's examples too.
 
+## Breaking changes
+
+LOST COORDS' own apps are the kit's only users, so break freely: rename, reshape and remove without a
+deprecation period, aliases or shims, on the Rails and the TypeScript side alike. The apps migrate
+afterwards. What a break still owes them: a `removed` line naming the replacement (its error tells
+whoever upgrades what to write instead), and its "find X, replace with Y" lines in the plan's upgrade
+section, from which the CHANGELOG's Upgrade checklist is built.
+
 ## Checks
 
 One command per job. Run the narrowest check that proves a change:
