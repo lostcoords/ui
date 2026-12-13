@@ -11,6 +11,8 @@ class BuildNpmTest < ActiveSupport::TestCase
 
   DIST = Pathname(Dir.mktmpdir("build-npm")).tap { |dir| BuildNpm.run([ "--output", dir.to_s ]) }
   Minitest.after_run { FileUtils.rm_rf(DIST) }
+  TSF_DIST = Pathname(Dir.mktmpdir("build-npm-tsf")).tap { |dir| BuildNpm.run_tsf([ "--tsf-output", dir.to_s ]) }
+  Minitest.after_run { FileUtils.rm_rf(TSF_DIST) }
 
   def dist = DIST
 
@@ -138,10 +140,37 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_empty specifiers(dist / "js/index.js").grep(/htmx/)
   end
 
+  test "@lostcoords/ui-tsf ships its sources, peers on this version of the kit, and each import resolves" do
+    package = JSON.parse((TSF_DIST / "package.json").read)
+    assert_equal "@lostcoords/ui-tsf", package["name"]
+    refute package.key?("private")
+    assert_equal "./index.ts", package.dig("exports", ".")
+    assert_equal BuildNpm.npm_version(Lostcoords::Ui::VERSION), package.dig("peerDependencies", "@lostcoords/ui")
+    assert package.dig("peerDependencies", "tsf")
+    assert_empty package.fetch("files").reject { (TSF_DIST / it).exist? }
+    assert_empty Dir[TSF_DIST / "**/*.test.*"]
+    assert_empty Dir[TSF_DIST / "{tsconfig.json,generate.ts}"]
+
+    components = (TSF_DIST / "generated/components.ts").read
+    assert_includes components, "export const LcButton = wrap(core."
+    assert_includes components, "export const LcButtonLinkTo = "
+
+    others = Dir[TSF_DIST / "**/*.{ts,tsx}"].flat_map do |path|
+      specifiers(path).filter_map do |specifier|
+        next specifier unless specifier.start_with?(".")
+        "#{path}: #{specifier}" unless File.file?(File.expand_path(specifier, File.dirname(path)))
+      end
+    end
+    assert_empty others.uniq - %w[@lostcoords/ui/html @lostcoords/ui/html/generated/locales.ts tsf/jsx-runtime]
+    _, error, status = Open3.capture3("npm", "pack", "--dry-run", "--json", chdir: TSF_DIST.to_s)
+    assert status.success?, error
+  end
+
   test "the gem ships neither the built package nor its package.json" do
     spec = Gem::Specification.load(ROOT.join("lostcoords-ui.gemspec").to_s)
     shipped = spec.files
     assert_empty shipped.grep(%r{\Apackages/ui/(dist|package\.json|README)})
+    assert_empty shipped.grep(%r{\Apackages/ui-tsf/})
     refute_empty shipped.grep(%r{\Apackages/ui/js/})
   end
 end

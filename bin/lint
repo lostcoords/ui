@@ -38,9 +38,9 @@ run_ruby() {
 run_javascript() {
   echo "== Linting JavaScript =="
   if [[ "$fix" == true ]]; then
-    npx --no-install biome check --write packages/ui/js packages/ui/html test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
+    npx --no-install biome check --write packages/ui/js packages/ui/html packages/ui-tsf test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
   else
-    npx --no-install biome check packages/ui/js packages/ui/html test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
+    npx --no-install biome check packages/ui/js packages/ui/html packages/ui-tsf test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
   fi
 }
 

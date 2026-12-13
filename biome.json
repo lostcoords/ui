@@ -10,6 +10,7 @@
       "packages/ui/js/**/*.js",
       "packages/ui/html/**/*.{ts,tsx}",
       "!packages/ui/html/generated",
+      "!packages/ui-tsf/generated",
       "test/dummy/app/javascript/**/*.js",
       "test/browser/**/*.js",
       "lib/**/*.mjs",

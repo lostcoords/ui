@@ -11,12 +11,16 @@
 #   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets
 #   dist/package.json  packages/ui/package.json with the version of lib/lostcoords/ui/version.rb
 #
+# bin/build-npm also builds @lostcoords/ui-tsf (packages/ui-tsf: the tsf components, their sources
+# without tests, with its peer dependency on @lostcoords/ui at this version), into
+# packages/ui-tsf/dist, or the --tsf-output directory.
+#
 # Publish the dist directory, not packages/ui. The hosts are exports of package.json: ./hosts/turbo
 # (js/index.js) and ./hosts/htmx (js/htmx.js). helpers/hosts/controllers.js (bin/host-loaders) names
 # the controllers and helpers the htmx host loads, by relative path, for a bundler to split.
 #
 #   bin/build-npm                      # packages/ui/dist
-#   bin/build-npm --output tmp/npm
+#   bin/build-npm --output tmp/npm --tsf-output tmp/npm-tsf
 require "fileutils"
 require "json"
 require_relative "../lib/lostcoords/ui/version"
@@ -25,6 +29,7 @@ load File.expand_path("build-gem", __dir__)
 module BuildNpm
   ROOT = File.expand_path("..", __dir__)
   PACKAGE = File.join(ROOT, "packages/ui")
+  TSF_PACKAGE = File.join(ROOT, "packages/ui-tsf")
   ENGINE_CSS = File.join(ROOT, "app/assets/tailwind/lostcoords_ui/engine.css")
 
   extend self
@@ -52,6 +57,27 @@ module BuildNpm
     copy_check(output)
     FileUtils.cp([ File.join(ROOT, "LICENSE"), File.join(PACKAGE, "README.md") ], output)
     write_package(output)
+    output
+  end
+
+  # @lostcoords/ui-tsf: its TypeScript sources, which import @lostcoords/ui/html and tsf by their package names.
+  def run_tsf(arguments)
+    output = File.expand_path(arguments.fetch(arguments.index("--tsf-output") + 1), ROOT) if arguments.include?("--tsf-output")
+    output ||= File.join(TSF_PACKAGE, "dist")
+    FileUtils.rm_rf(output)
+    FileUtils.mkdir_p(output)
+
+    Dir[File.join(TSF_PACKAGE, "**/*.{ts,tsx}")].reject { it.include?("/dist/") || it.match?(/\.test\.tsx?\z/) || it.end_with?("generate.ts") }.each do |path|
+      target = File.join(output, path.delete_prefix("#{TSF_PACKAGE}/"))
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(path, target)
+    end
+    FileUtils.cp([ File.join(ROOT, "LICENSE"), File.join(TSF_PACKAGE, "README.md") ], output)
+    package = JSON.parse(File.read(File.join(TSF_PACKAGE, "package.json")))
+    package["version"] = npm_version(Lostcoords::Ui::VERSION)
+    package["peerDependencies"]["@lostcoords/ui"] = package["version"]
+    package.delete("private")
+    File.write(File.join(output, "package.json"), JSON.pretty_generate(package) + "\n")
     output
   end
 
@@ -108,4 +134,7 @@ module BuildNpm
     end
 end
 
-puts BuildNpm.run(ARGV) if $PROGRAM_NAME == __FILE__
+if $PROGRAM_NAME == __FILE__
+  puts BuildNpm.run(ARGV)
+  puts BuildNpm.run_tsf(ARGV)
+end
