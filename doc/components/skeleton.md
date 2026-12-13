@@ -17,7 +17,7 @@ TypeScript:
 `LcSkeleton`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSkeleton({ shape = "line", height = undefined, ...attributes })
+<LcSkeleton shape="line" height? {...attributes} />
 ```
 
 - `height:` (HTML, :sm, :md, :lg) How tall it is: a line of text by default; a number of --spacing steps (14 is 3.5rem), or sm, md or lg for the height of a control of that size, to stand where one will be

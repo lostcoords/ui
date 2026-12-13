@@ -17,16 +17,9 @@ TypeScript:
 `LcPagination`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcPagination({
-  pagy,
-  page = undefined,
-  pages = undefined,
-  url = undefined,
-  slots = undefined,
-  label = "Pagination",
-  ...attributes,
-  children,
-})
+<LcPagination pagy page? pages? url? slots? label="Pagination" {...attributes}>
+  {children}
+</LcPagination>
 ```
 
 - `label:` Names the navigation

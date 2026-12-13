@@ -17,15 +17,16 @@ TypeScript:
 `LcIconBadge`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcIconBadge({
-  children,
-  icon = undefined,
-  size = "md",
-  shape = "square",
-  variant = "default",
-  tone = "default",
-  ...attributes,
-})
+<LcIconBadge
+  icon?
+  size="md"
+  shape="square"
+  variant="default"
+  tone="default"
+  {...attributes}
+>
+  {children}
+</LcIconBadge>
 ```
 
 - `icon:` A Heroicon name; content or a block takes an emoji or a glyph of your own

@@ -25,9 +25,11 @@ const toQuery = (pairs: Query): string =>
   Object.entries(pairs)
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .flatMap(([key, value]) =>
-      [value].flat().map((one) =>
-        `${encodeURIComponent(key)}=${encodeURIComponent(one)}`.replaceAll("%20", "+"),
-      ),
+      [value]
+        .flat()
+        .map((one) =>
+          `${encodeURIComponent(key)}=${encodeURIComponent(one)}`.replaceAll("%20", "+"),
+        ),
     )
     .join("&")
 

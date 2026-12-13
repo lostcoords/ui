@@ -17,7 +17,7 @@ TypeScript:
 `LcGlass`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcGlass({ variant = "bar", as = "div", ...attributes, children })
+<LcGlass variant="bar" as="div" {...attributes}>{children}</LcGlass>
 ```
 
 - `as:` The element

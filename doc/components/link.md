@@ -17,14 +17,9 @@ TypeScript:
 `LcLink`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcLink({
-  children,
-  url,
-  tone = "default",
-  size = "default",
-  stretch = false,
-  ...attributes,
-})
+<LcLink url tone="default" size="default" stretch={false} {...attributes}>
+  {children}
+</LcLink>
 ```
 
 - `size:` (:default, :small) Its type size: the text's own by default, or small for a citation or a secondary link under body text

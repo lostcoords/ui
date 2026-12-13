@@ -41,6 +41,7 @@
     "locales",
     "icons",
     "check",
+    "doc",
     "rules.json",
     "README.md",
     "LICENSE"

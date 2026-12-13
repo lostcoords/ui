@@ -17,14 +17,7 @@ TypeScript:
 `LcRating`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcRating({
-  value = undefined,
-  name = undefined,
-  label = undefined,
-  max = 5,
-  clearable = false,
-  ...attributes,
-})
+<LcRating value? name? label? max={5} clearable={false} {...attributes} />
 ```
 
 - `clearable:` An input starts with a choice of no stars, which submits "", so a rating can be taken back

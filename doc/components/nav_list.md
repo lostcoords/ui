@@ -17,21 +17,25 @@ TypeScript:
 `LcNavList`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcNavList({
-  label,
-  orientation = "vertical",
-  indicator = "fill",
-  size = "md",
-  sizeUntil = undefined,
-  slide = false,
-  scroll = "keep",
-  equal = false,
-  dockUntil = undefined,
-  transitionName = undefined,
-  currentPath = undefined,
-  ...attributes,
-  children,
-})
+<LcNavList
+  label
+  orientation="vertical"
+  indicator="fill"
+  size="md"
+  sizeUntil?
+  slide={false}
+  scroll="keep"
+  equal={false}
+  dockUntil?
+  transitionName?
+  currentPath?
+  {...attributes}
+>
+  {children}
+  <LcNavList.Current? />
+  <LcNavList.Link />
+  <LcNavList.Group />
+</LcNavList>
 ```
 
 - `current_path:` (only `lc_nav_list`) The path of the page the reader is on, which a link with current: auto compares its URL with; the request's path by default
@@ -46,11 +50,26 @@ LcNavList({
 - `slide:` Slides the mark to the link pressed, over a transform, for a list that its links do not replace (tabs that show or hide panels, anchors); a list a frame or a visit replaces has no mark to slide, so its mark is simply at the new link, as it is by default
 - `transition_name:` Names it for a view transition while one runs (see lc_app_header)
 
+Rails:
+
 Parts:
 
 - `nav.current?`
 - `nav.link(content = nil, url = nil, icon: nil, current: :auto, count: nil, **attributes, &block)`: `count:` (only `link`) A muted number after the label; `current:` (:auto, :page, false; only `link`) aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never; `icon:` (only `link`) A Heroicon before the label
 - `nav.group(title, **attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcNavList.Current? />`
+- 
+  ```tsx
+  <LcNavList.Link url icon? current="auto" count? {...attributes}>
+    {children}
+  </LcNavList.Link>
+  ```: `count:` (only `link`) A muted number after the label; `current:` (:auto, :page, false; only `link`) aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never; `icon:` (only `link`) A Heroicon before the label
+- `<LcNavList.Group title {...attributes}>{children}</LcNavList.Group>`
 
 ## Keyboard and ARIA
 

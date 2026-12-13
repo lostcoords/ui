@@ -17,18 +17,19 @@ TypeScript:
 `LcCarousel`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcCarousel({
-  label,
-  start = 0,
-  dots = true,
-  previousLabel = "Previous slide",
-  nextLabel = "Next slide",
-  positionLabel = "%{index} of %{count}",
-  counter = false,
-  viewportAttributes = {},
-  ...attributes,
-  children,
-})
+<LcCarousel
+  label
+  start={0}
+  dots
+  previousLabel="Previous slide"
+  nextLabel="Next slide"
+  positionLabel={"%{index} of %{count}"}
+  counter={false}
+  viewportAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcCarousel>
 ```
 
 - `counter:` Shows where the reader is, such as 2 / 5, between previous and next

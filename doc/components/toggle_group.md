@@ -17,20 +17,21 @@ TypeScript:
 `LcToggleGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcToggleGroup({
-  label,
-  name = undefined,
-  selection = "kit",
-  value = undefined,
-  as = "div",
-  variant = "segmented",
-  size = "md",
-  layout = "inline",
-  columns = undefined,
-  scroll = false,
-  ...attributes,
-  children,
-})
+<LcToggleGroup
+  label
+  name?
+  selection="kit"
+  value?
+  as="div"
+  variant="segmented"
+  size="md"
+  layout="inline"
+  columns?
+  scroll={false}
+  {...attributes}
+>
+  {children}
+</LcToggleGroup>
 ```
 
 - `as:` (:div, :nav) :nav makes its items links, the current one marked with aria-current
@@ -57,19 +58,20 @@ TypeScript:
 `LcToggleGroupItem`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcToggleGroupItem({
-  label,
-  value = undefined,
-  selected = undefined,
-  checked = undefined,
-  href = undefined,
-  current = undefined,
-  icon = undefined,
-  iconOnly = false,
-  inputAttributes = {},
-  ...attributes,
-  children,
-})
+<LcToggleGroupItem
+  label
+  value?
+  selected?
+  checked?
+  href?
+  current?
+  icon?
+  iconOnly={false}
+  inputAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcToggleGroupItem>
 ```
 
 - `checked:` (true, false) In a named group: starts checked; by default it is checked when its value is the group's

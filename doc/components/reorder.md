@@ -17,20 +17,21 @@ TypeScript:
 `LcReorder`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcReorder({
-  id,
-  label,
-  name = undefined,
-  submit = false,
-  url = undefined,
-  method = "patch",
-  formAttributes = {},
-  variant = "grouped",
-  drag = "handle",
-  orientation = "vertical",
-  ...attributes,
-  children,
-})
+<LcReorder
+  id
+  label
+  name?
+  submit={false}
+  url?
+  method="patch"
+  formAttributes={{}}
+  variant="grouped"
+  drag="handle"
+  orientation="vertical"
+  {...attributes}
+>
+  {children}
+</LcReorder>
 ```
 
 - `drag:` (:handle, :row) handle: only a row's handle drags it. row: the whole row drags, the handle staying for the keyboard and screen readers: a mouse or pen drags after moving a few pixels, a finger after a long press (the page still scrolls under it), and a link, button or field in the row works as itself

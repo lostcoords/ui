@@ -17,13 +17,7 @@ TypeScript:
 `LcPager`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcPager({
-  previous = undefined,
-  next = undefined,
-  label = "Pages",
-  variant = "cards",
-  ...attributes,
-})
+<LcPager previous? next? label="Pages" variant="cards" {...attributes} />
 ```
 
 - `label:` Names the navigation

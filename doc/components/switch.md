@@ -17,18 +17,7 @@ TypeScript:
 `LcSwitch`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSwitch({
-  label,
-  name = undefined,
-  value = "1",
-  checked = false,
-  uncheckedValue = "0",
-  hint = undefined,
-  error = undefined,
-  inputAttributes = {},
-  bare = false,
-  ...attributes,
-})
+<LcSwitch label name? value="1" checked={false} uncheckedValue="0" hint? error? inputAttributes={{}} bare={false} {...attributes} />
 ```
 
 - `bare:` Renders only the <input role="switch">, for a row that is already the label, such as lc_list_row as: :label; label is nil, and class: and the rest land on the input, which the row's text names. No hint: or error:

@@ -17,20 +17,21 @@ TypeScript:
 `LcToggle`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcToggle({
-  label,
-  pressed = false,
-  variant = "filled",
-  size = "md",
-  href = undefined,
-  current = undefined,
-  icon = undefined,
-  iconOnly = false,
-  tooltip = undefined,
-  buttonAttributes = {},
-  ...attributes,
-  children,
-})
+<LcToggle
+  label
+  pressed={false}
+  variant="filled"
+  size="md"
+  href?
+  current?
+  icon?
+  iconOnly={false}
+  tooltip?
+  buttonAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcToggle>
 ```
 
 - `button_attributes:` Attributes for the toggle's own button (or link), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:
@@ -58,20 +59,21 @@ TypeScript:
 `LcToggleTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcToggleTo({
-  label,
-  url,
-  pressed = false,
-  variant = "filled",
-  size = "md",
-  formAttributes = {},
-  icon = undefined,
-  iconOnly = false,
-  tooltip = undefined,
-  buttonAttributes = {},
-  ...attributes,
-  children,
-})
+<LcToggleTo
+  label
+  url
+  pressed={false}
+  variant="filled"
+  size="md"
+  formAttributes={{}}
+  icon?
+  iconOnly={false}
+  tooltip?
+  buttonAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcToggleTo>
 ```
 
 - `form_attributes:` (only `lc_toggle_to`) Attributes for button_to's form

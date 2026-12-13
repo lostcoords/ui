@@ -91,7 +91,8 @@ const loaders = new Map()
 const idOf = (name) => name.slice(name.lastIndexOf("/") + 1).replace(/\.js$/, "")
 export function bundled(modules, more = []) {
   for (const [name, load] of Object.entries(modules)) loaders.set(idOf(name), load)
-  for (const feature of [...pending]) if (!loaders.has(idOf(feature.module))) pending.delete(feature)
+  for (const feature of [...pending])
+    if (!loaders.has(idOf(feature.module))) pending.delete(feature)
   for (const feature of more) pending.add(feature)
   pendingSelector = selectorOf(pending)
   if (!observer) return
@@ -182,7 +183,11 @@ function load(feature) {
   for (const type of feature.hold ?? []) hold(type, 1)
   if (!loading.size) addEventListener("beforeunload", leave)
   // The host's half of the module, if it has one, is in place before the module starts.
-  const imported = (feature.load ?? loaders.get(idOf(feature.module)) ?? (() => import(feature.module)))()
+  const imported = (
+    feature.load ??
+    loaders.get(idOf(feature.module)) ??
+    (() => import(feature.module))
+  )()
   const loaded = Promise.all([imported, host.adapter(feature.module)])
     .then(([module]) => module?.[feature.start]?.())
     .catch((error) => {

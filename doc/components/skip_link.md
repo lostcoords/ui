@@ -17,7 +17,7 @@ TypeScript:
 `LcSkipLink`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSkipLink({ target, label = "Skip to main content", ...attributes })
+<LcSkipLink target label="Skip to main content" {...attributes} />
 ```
 
 - `label:` Its text

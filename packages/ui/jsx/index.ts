@@ -132,7 +132,18 @@ export {
   toastEvent,
   toastOob,
 } from "./htmx.ts"
-export { type Child, escapeHtml, Fragment, Html, h, isSafeHtml, nothing, raw, SAFE, type SafeHtml } from "./jsx.ts"
+export {
+  type Child,
+  escapeHtml,
+  Fragment,
+  Html,
+  h,
+  isSafeHtml,
+  nothing,
+  raw,
+  SAFE,
+  type SafeHtml,
+} from "./jsx.ts"
 export { normalize } from "./normalize.ts"
 export { type Attributes, type ElementAttributes, parse, state } from "./spec.ts"
 export { linkTo } from "./support.tsx"

@@ -59,7 +59,10 @@ function Alert({ children, ...props }: LcAlertProps): Html {
   const content = inOrder(all)
   if (!present(title) && !present(content))
     throw new TypeError("LcAlert needs a message, a title or children")
-  const body = [present(title) ? <p data-slot="alert-title">{title}</p> : null, render(content) ? content : null]
+  const body = [
+    present(title) ? <p data-slot="alert-title">{title}</p> : null,
+    render(content) ? content : null,
+  ]
   const defaults = {
     class: lcClass("lc-alert", tone),
     role: tone === "destructive" ? "alert" : "status",

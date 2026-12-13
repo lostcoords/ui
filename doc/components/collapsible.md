@@ -17,17 +17,18 @@ TypeScript:
 `LcCollapsible`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcCollapsible({
-  title = undefined,
-  open = false,
-  variant = "card",
-  indicator = "marker",
-  indicatorPosition = "end",
-  summaryAttributes = {},
-  group = undefined,
-  ...attributes,
-  children,
-})
+<LcCollapsible
+  title?
+  open={false}
+  variant="card"
+  indicator="marker"
+  indicatorPosition="end"
+  summaryAttributes={{}}
+  group?
+  {...attributes}
+>
+  {children}
+</LcCollapsible>
 ```
 
 - `group:` Names an accordion: of the collapsibles that share a group, one is open at a time (the <details name>)

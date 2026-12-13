@@ -17,13 +17,7 @@ TypeScript:
 `LcSeparator`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSeparator({
-  label,
-  orientation = "horizontal",
-  tone = "default",
-  decorative = false,
-  ...attributes,
-})
+<LcSeparator label orientation="horizontal" tone="default" decorative={false} {...attributes} />
 ```
 
 - `decorative:` Only draws the line, which assistive technology skips; by default it is a separator a screen reader announces

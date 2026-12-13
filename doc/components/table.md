@@ -17,19 +17,25 @@ TypeScript:
 `LcTable`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcTable({
-  label = undefined,
-  scroll = true,
-  variant = "default",
-  padding = "md",
-  tableAttributes = {},
-  sortParam = "sort",
-  directionParam = "direction",
-  pageParam = "page",
-  selectName = "ids[]",
-  ...attributes,
-  children,
-})
+<LcTable
+  label?
+  scroll
+  variant="default"
+  padding="md"
+  tableAttributes={{}}
+  sortParam="sort"
+  directionParam="direction"
+  pageParam="page"
+  selectName="ids[]"
+  {...attributes}
+>
+  {children}
+  <LcTable.Sort />
+  <LcTable.SelectAll />
+  <LcTable.Select />
+  <LcTable.Actions />
+  <LcTable.ActionsForm />
+</LcTable>
 ```
 
 - `direction_param:` The query parameter a sort link sets to asc or desc
@@ -42,6 +48,8 @@ LcTable({
 - `table_attributes:` Attributes for the <table>; class: and the rest land on the outer element: the selection's wrapper, else the region that scrolls, else the table
 - `variant:` (:default, :framed) framed rounds the region that scrolls and draws a hairline around it, for a table on its own on the page
 
+Rails:
+
 Parts:
 
 - `table.sort(label, key, default: nil, first: :asc, direction: nil, **attributes)`: `default:` (:asc, :desc; only `sort`) Marks the column the page is sorted by when the request names no sort, in this direction; `direction:` (:asc, :desc; only `sort`) Sorts the column one way only: every press asks for this order, never the reverse; `first:` (:asc, :desc; only `sort`) The order a press on the column asks for while it isn't the sort: desc for dates and amounts, newest or largest first
@@ -49,6 +57,16 @@ Parts:
 - `table.select(value, label:, checked: false, **attributes)`: `checked:` (only `select`) Starts selected; `label:` (only `select`) Names the row's checkbox: "Select <label>"
 - `table.actions(url, **attributes, &block)`
 - `table.actions_form`
+
+TypeScript:
+
+Parts:
+
+- `<LcTable.Sort label key default? first="asc" direction? {...attributes} />`: `default:` (:asc, :desc; only `sort`) Marks the column the page is sorted by when the request names no sort, in this direction; `direction:` (:asc, :desc; only `sort`) Sorts the column one way only: every press asks for this order, never the reverse; `first:` (:asc, :desc; only `sort`) The order a press on the column asks for while it isn't the sort: desc for dates and amounts, newest or largest first
+- `<LcTable.SelectAll matching? matchingName="all_matching" {...attributes} />`: `matching:` (HTML; only `select_all`) How many rows match across every page: once every row shown is selected, the bar offers to select them all; `matching_name:` (only `select_all`) The hidden field the actions form sends, with the value true, while every matching row is selected
+- `<LcTable.Select value label checked={false} {...attributes} />`: `checked:` (only `select`) Starts selected; `label:` (only `select`) Names the row's checkbox: "Select <label>"
+- `<LcTable.Actions url {...attributes}>{children}</LcTable.Actions>`
+- `<LcTable.ActionsForm />`
 
 Events: `lc-table:change`
 

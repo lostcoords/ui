@@ -17,31 +17,34 @@ TypeScript:
 `LcDialog`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcDialog({
-  id,
-  title,
-  description = undefined,
-  label = undefined,
-  trigger = "button",
-  triggerVariant = undefined,
-  triggerSize = "md",
-  icon = undefined,
-  variant = "modal",
-  anchored = false,
-  size = undefined,
-  detents = "fit",
-  open = false,
-  edge = undefined,
-  pageUrl = undefined,
-  keepInFrame = false,
-  closeLabel = undefined,
-  side = undefined,
-  align = undefined,
-  titleAlign = "start",
-  triggerAttributes = {},
-  ...attributes,
-  children,
-})
+<LcDialog
+  id
+  title
+  description?
+  label?
+  trigger="button"
+  triggerVariant?
+  triggerSize="md"
+  icon?
+  variant="modal"
+  anchored={false}
+  size?
+  detents="fit"
+  open={false}
+  edge?
+  pageUrl?
+  keepInFrame={false}
+  closeLabel?
+  side?
+  align?
+  titleAlign="start"
+  triggerAttributes={{}}
+  {...attributes}
+>
+  {children}
+  <LcDialog.Footer />
+  <LcDialog.Close />
+</LcDialog>
 ```
 
 - `align:` (:end, :start, :center) How a context or anchored dialog lines up along that edge, as on lc_popover; start and end follow the writing direction
@@ -66,10 +69,19 @@ LcDialog({
 - `trigger_variant:` (:primary, :secondary, :outline, :ghost, :glass, :inset) The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill
 - `variant:` (:modal, :context) context is compact, over a light scrim, and opens beside the control that opened it, as a menu's follow-up does
 
+Rails:
+
 Parts:
 
 - `dialog.footer(**attributes, &block)`
 - `dialog.close(label = nil, **attributes)`
+
+TypeScript:
+
+Parts:
+
+- `<LcDialog.Footer {...attributes}>{children}</LcDialog.Footer>`
+- `<LcDialog.Close label {...attributes} />`
 
 Events: `lc-dialog:close`, `lc-dialog:open`
 
@@ -86,7 +98,7 @@ TypeScript:
 `LcConfirmDialog`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcConfirmDialog({ ...attributes })
+<LcConfirmDialog {...attributes} />
 ```
 
 ## lc_sheet
@@ -102,16 +114,17 @@ TypeScript:
 `LcSheet`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSheet({
-  detents = "fit",
-  size = undefined,
-  open = false,
-  edge = undefined,
-  pageUrl = undefined,
-  keepInFrame = false,
-  ...attributes,
-  children,
-})
+<LcSheet
+  detents="fit"
+  size?
+  open={false}
+  edge?
+  pageUrl?
+  keepInFrame={false}
+  {...attributes}
+>
+  {children}
+</LcSheet>
 ```
 
 - `detents:` (:fit, :large, %i[medium large]) Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it

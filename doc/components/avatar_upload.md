@@ -17,28 +17,29 @@ TypeScript:
 `LcAvatarUpload`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcAvatarUpload({
-  name,
-  person = undefined,
-  src = undefined,
-  initials = undefined,
-  color = undefined,
-  avatarAttributes = {},
-  trigger = "button",
-  label = "Choose Photo",
-  remove = undefined,
-  removeConfirm = undefined,
-  initialsFrom = undefined,
-  accept = "image/*",
-  cropSize = 512,
-  rotate = false,
-  size = "xl",
-  error = undefined,
-  disabled = false,
-  inputAttributes = {},
-  ...attributes,
-  children,
-})
+<LcAvatarUpload
+  name
+  person?
+  src?
+  initials?
+  color?
+  avatarAttributes={{}}
+  trigger="button"
+  label="Choose Photo"
+  remove?
+  removeConfirm?
+  initialsFrom?
+  accept="image/*"
+  cropSize={512}
+  rotate={false}
+  size="xl"
+  error?
+  disabled={false}
+  inputAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcAvatarUpload>
 ```
 
 - `accept:` The file types it takes

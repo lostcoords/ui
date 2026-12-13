@@ -17,21 +17,22 @@ TypeScript:
 `LcButton`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcButton({
-  children,
-  variant = "primary",
-  tone = "default",
-  size = "md",
-  layout = "inline",
-  elevated = false,
-  block = false,
-  icon = undefined,
-  iconPosition = "start",
-  busy = false,
-  availableAt = undefined,
-  waitingLabel = undefined,
-  ...attributes,
-})
+<LcButton
+  variant="primary"
+  tone="default"
+  size="md"
+  layout="inline"
+  elevated={false}
+  block={false}
+  icon?
+  iconPosition="start"
+  busy={false}
+  availableAt?
+  waitingLabel?
+  {...attributes}
+>
+  {children}
+</LcButton>
 ```
 
 - `available_at:` (only `lc_button`, `lc_button_to`) The moment it can be pressed, a Time from your server, so a reload keeps the wait: until then it is aria-disabled and counts down, and once it can be pressed a screen reader hears so
@@ -59,19 +60,20 @@ TypeScript:
 `LcButtonLinkTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcButtonLinkTo({
-  children,
-  url,
-  variant = "primary",
-  tone = "default",
-  size = "md",
-  layout = "inline",
-  elevated = false,
-  block = false,
-  icon = undefined,
-  iconPosition = "start",
-  ...attributes,
-})
+<LcButtonLinkTo
+  url
+  variant="primary"
+  tone="default"
+  size="md"
+  layout="inline"
+  elevated={false}
+  block={false}
+  icon?
+  iconPosition="start"
+  {...attributes}
+>
+  {children}
+</LcButtonLinkTo>
 ```
 
 - As above: `block:`, `elevated:`, `icon:`, `icon_position:`, `layout:`, `size:`, `tone:`, `variant:`
@@ -89,22 +91,23 @@ TypeScript:
 `LcButtonTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcButtonTo({
-  children,
-  url,
-  variant = "primary",
-  tone = "default",
-  size = "md",
-  layout = "inline",
-  elevated = false,
-  block = false,
-  icon = undefined,
-  iconPosition = "start",
-  formAttributes = {},
-  availableAt = undefined,
-  waitingLabel = undefined,
-  ...attributes,
-})
+<LcButtonTo
+  url
+  variant="primary"
+  tone="default"
+  size="md"
+  layout="inline"
+  elevated={false}
+  block={false}
+  icon?
+  iconPosition="start"
+  formAttributes={{}}
+  availableAt?
+  waitingLabel?
+  {...attributes}
+>
+  {children}
+</LcButtonTo>
 ```
 
 - `form_attributes:` (only `lc_button_to`) Attributes for button_to's form, which the kit gives display: contents
@@ -123,22 +126,23 @@ TypeScript:
 `LcIconButton`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcIconButton({
-  label,
-  icon = undefined,
-  size = "md",
-  iconSize = undefined,
-  shape = "round",
-  variant = "ghost",
-  tone = "default",
-  elevated = false,
-  tooltip = undefined,
-  buttonAttributes = {},
-  count = undefined,
-  countLabel = undefined,
-  ...attributes,
-  children,
-})
+<LcIconButton
+  label
+  icon?
+  size="md"
+  iconSize?
+  shape="round"
+  variant="ghost"
+  tone="default"
+  elevated={false}
+  tooltip?
+  buttonAttributes={{}}
+  count?
+  countLabel?
+  {...attributes}
+>
+  {children}
+</LcIconButton>
 ```
 
 - `button_attributes:` Attributes for the button itself (the link of lc_icon_button_link_to), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when the button is the outer element
@@ -166,23 +170,24 @@ TypeScript:
 `LcIconButtonLinkTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcIconButtonLinkTo({
-  label,
-  url,
-  icon = undefined,
-  size = "md",
-  iconSize = undefined,
-  shape = "round",
-  variant = "ghost",
-  tone = "default",
-  elevated = false,
-  tooltip = undefined,
-  buttonAttributes = {},
-  count = undefined,
-  countLabel = undefined,
-  ...attributes,
-  children,
-})
+<LcIconButtonLinkTo
+  label
+  url
+  icon?
+  size="md"
+  iconSize?
+  shape="round"
+  variant="ghost"
+  tone="default"
+  elevated={false}
+  tooltip?
+  buttonAttributes={{}}
+  count?
+  countLabel?
+  {...attributes}
+>
+  {children}
+</LcIconButtonLinkTo>
 ```
 
 - As above: `button_attributes:`, `count:`, `count_label:`, `elevated:`, `icon:`, `icon_size:`, `shape:`, `size:`, `tone:`, `tooltip:`, `variant:`
@@ -200,24 +205,25 @@ TypeScript:
 `LcIconButtonTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcIconButtonTo({
-  label,
-  url,
-  icon = undefined,
-  size = "md",
-  iconSize = undefined,
-  shape = "round",
-  variant = "ghost",
-  tone = "default",
-  elevated = false,
-  tooltip = undefined,
-  buttonAttributes = {},
-  formAttributes = {},
-  count = undefined,
-  countLabel = undefined,
-  ...attributes,
-  children,
-})
+<LcIconButtonTo
+  label
+  url
+  icon?
+  size="md"
+  iconSize?
+  shape="round"
+  variant="ghost"
+  tone="default"
+  elevated={false}
+  tooltip?
+  buttonAttributes={{}}
+  formAttributes={{}}
+  count?
+  countLabel?
+  {...attributes}
+>
+  {children}
+</LcIconButtonTo>
 ```
 
 - `form_attributes:` (only `lc_icon_button_to`) Attributes for button_to's form
@@ -236,7 +242,7 @@ TypeScript:
 `LcIcon`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcIcon({ name, variant = "outline", label = undefined, ...attributes })
+<LcIcon name variant="outline" label? {...attributes} />
 ```
 
 - `label:` Names it, so it is an image a screen reader announces; without one it is decoration
@@ -255,20 +261,21 @@ TypeScript:
 `LcSelectTrigger`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSelectTrigger({
-  value,
-  label = undefined,
-  popup,
-  variant = "filled",
-  size = "md",
-  text = "label",
-  block = false,
-  icon = undefined,
-  required = false,
-  selected = false,
-  ...attributes,
-  children,
-})
+<LcSelectTrigger
+  value
+  label?
+  popup
+  variant="filled"
+  size="md"
+  text="label"
+  block={false}
+  icon?
+  required={false}
+  selected={false}
+  {...attributes}
+>
+  {children}
+</LcSelectTrigger>
 ```
 
 - `icon:` A leading Heroicon

@@ -17,7 +17,7 @@ TypeScript:
 `LcStack`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcStack({ gap = "content", as = "div", ...attributes, children })
+<LcStack gap="content" as="div" {...attributes}>{children}</LcStack>
 ```
 
 - `as:` The element, such as :section, :ul or :form, for layout that carries meaning
@@ -36,7 +36,7 @@ TypeScript:
 `LcInline`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcInline({ gap = "related", as = "div", ...attributes, children })
+<LcInline gap="related" as="div" {...attributes}>{children}</LcInline>
 ```
 
 - `as:` The element
@@ -55,7 +55,7 @@ TypeScript:
 `LcContainer`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcContainer({ size = "page", as = "div", ...attributes, children })
+<LcContainer size="page" as="div" {...attributes}>{children}</LcContainer>
 ```
 
 - `size:` (:page, :reading, :form) page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures
@@ -74,7 +74,7 @@ TypeScript:
 `LcSplit`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSplit({ aside = "md", as = "div", ...attributes, children })
+<LcSplit aside="md" as="div" {...attributes}>{children}</LcSplit>
 ```
 
 - `aside:` (:sm, :md, :lg) The aside's width from lg: 16rem, 20rem or 24rem
@@ -93,7 +93,7 @@ TypeScript:
 `LcColumns`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcColumns({ count = 2, as = "div", ...attributes, children })
+<LcColumns count={2} as="div" {...attributes}>{children}</LcColumns>
 ```
 
 - `count:` (2, 3) 2 from lg, or 3 from xl (2 from md)
@@ -112,15 +112,9 @@ TypeScript:
 `LcSection`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSection({
-  title,
-  level = 2,
-  actions = undefined,
-  anchor = false,
-  headerFrom = undefined,
-  ...attributes,
-  children,
-})
+<LcSection title level={2} actions? anchor={false} headerFrom? {...attributes}>
+  {children}
+</LcSection>
 ```
 
 - `actions:` Content, or a callable, for the end of the heading row
@@ -142,7 +136,7 @@ TypeScript:
 `LcSectionHeader`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSectionHeader({ as = "header", ...attributes, children })
+<LcSectionHeader as="header" {...attributes}>{children}</LcSectionHeader>
 ```
 
 - As above: `as:`
@@ -160,16 +154,17 @@ TypeScript:
 `LcHeading`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcHeading({
-  children,
-  level = 2,
-  size = "heading",
-  sizeFrom = undefined,
-  tone = "default",
-  anchor = false,
-  as = undefined,
-  ...attributes,
-})
+<LcHeading
+  level={2}
+  size="heading"
+  sizeFrom?
+  tone="default"
+  anchor={false}
+  as?
+  {...attributes}
+>
+  {children}
+</LcHeading>
 ```
 
 - `anchor:` true links it to itself (it needs id:); an id links it to an element around it, such as its <section>, which a plain element takes as data-lc-anchor-target to keep sticky chrome off its top edge when the link scrolls to it
@@ -192,7 +187,7 @@ TypeScript:
 `LcText`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcText({ children, size = "body", tone = "default", as = "p", ...attributes })
+<LcText size="body" tone="default" as="p" {...attributes}>{children}</LcText>
 ```
 
 - `as:` The element, such as :span inside a row
@@ -212,7 +207,7 @@ TypeScript:
 `LcProse`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcProse({ size = "body", tone = "muted", anchors = false, ...attributes, children })
+<LcProse size="body" tone="muted" anchors={false} {...attributes}>{children}</LcProse>
 ```
 
 - `anchors:` Links every h2, h3 and h4 with an id to itself, as rendered Markdown's headings do

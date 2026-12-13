@@ -9,7 +9,7 @@ Online: https://ui.lostcoords.com/components/radio
 Rails:
 
 ```ruby
-lc_radio(label, name:, value:, checked: false, hint: nil, error: nil, input_attributes: {}, variant: :default, **attributes, &block)
+lc_radio(label, name:, value:, checked: false, hint: nil, error: nil, input_attributes: {}, variant: :default, icon: nil, **attributes, &block)
 ```
 
 TypeScript:
@@ -17,27 +17,30 @@ TypeScript:
 `LcRadio`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcRadio({
-  label,
-  name,
-  value,
-  checked = false,
-  hint = undefined,
-  error = undefined,
-  inputAttributes = {},
-  variant = "default",
-  ...attributes,
-  children,
-})
+<LcRadio
+  label
+  name
+  value
+  checked={false}
+  hint?
+  error?
+  inputAttributes={{}}
+  variant="default"
+  icon?
+  {...attributes}
+>
+  {children}
+</LcRadio>
 ```
 
 - `checked:` Starts checked
 - `error:` As hint:, and marks the control invalid
 - `hint:` A line under the label that describes the control
+- `icon:` The icon of the tile that leads a variant: :tile choice, in the kit or the app (see lc_icon)
 - `input_attributes:` Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label
 - `name:` The input's name
 - `value:` The input's value
-- `variant:` (:default, :card) As on lc_checkbox
+- `variant:` (:default, :card, :tile) As on lc_checkbox; tile draws it as a card with no drawn control, its selection shown by the border and fill
 
 ## lc_choice_group
 
@@ -52,7 +55,7 @@ TypeScript:
 `LcChoiceGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcChoiceGroup({ legend, columns = undefined, ...attributes, children })
+<LcChoiceGroup legend columns? {...attributes}>{children}</LcChoiceGroup>
 ```
 
 - `columns:` (2, 3, 4) The choices side by side, 2 to 4 to a row from the sm breakpoint; stacked by default
@@ -79,38 +82,5 @@ TypeScript:
   <LcRadio label="Free" name="plan" value="free" checked />
   <LcRadio label="Team" name="plan" value="team" hint="Shared projects and roles." />
   <LcRadio label="Enterprise" name="plan" value="enterprise" />
-</LcChoiceGroup>
-```
-
-Cards in columns:
-
-Rails:
-
-```erb
-<%= lc_choice_group legend: "Plan", columns: 2, class: "w-full max-w-xl" do %>
-  <%= lc_radio "Free", name: "my-radio-plan", value: "free", hint: "Up to 3 projects.", variant: :card, checked: true %>
-  <%= lc_radio "Team", name: "my-radio-plan", value: "team", hint: "Shared projects and roles.", variant: :card %>
-<% end %>
-```
-
-TypeScript:
-
-```tsx
-<LcChoiceGroup legend="Plan" columns={2} class="w-full max-w-xl">
-  <LcRadio
-  label="Free"
-  name="my-radio-plan"
-  value="free"
-  hint="Up to 3 projects."
-  variant="card"
-  checked
-/>
-  <LcRadio
-  label="Team"
-  name="my-radio-plan"
-  value="team"
-  hint="Shared projects and roles."
-  variant="card"
-/>
 </LcChoiceGroup>
 ```

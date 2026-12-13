@@ -17,25 +17,7 @@ TypeScript:
 `LcCopyButton`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcCopyButton({
-  label,
-  value = undefined,
-  source = undefined,
-  share = undefined,
-  copiedLabel = "Copied",
-  copiedStatus = undefined,
-  errorLabel = "Retry",
-  resetAfter = 2000,
-  iconOnly = false,
-  iconOnlyUntil = undefined,
-  icon = undefined,
-  block = false,
-  keepLabel = false,
-  variant = undefined,
-  size = "md",
-  buttonAttributes = {},
-  ...attributes,
-})
+<LcCopyButton label value? source? share? copiedLabel="Copied" copiedStatus? errorLabel="Retry" resetAfter={2000} iconOnly={false} iconOnlyUntil? icon? block={false} keepLabel={false} variant? size="md" buttonAttributes={{}} {...attributes} />
 ```
 
 - `block:` Fills the width of its row

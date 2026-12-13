@@ -17,7 +17,7 @@ TypeScript:
 `LcListSection`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcListSection({ heading, footnote = undefined, level = 2, ...attributes, children })
+<LcListSection heading footnote? level={2} {...attributes}>{children}</LcListSection>
 ```
 
 - `footnote:` A note under the group
@@ -36,7 +36,7 @@ TypeScript:
 `LcListGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcListGroup({ variant = "grouped", ...attributes, children })
+<LcListGroup variant="grouped" {...attributes}>{children}</LcListGroup>
 ```
 
 - `variant:` (:grouped, :plain) plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card
@@ -54,20 +54,21 @@ TypeScript:
 `LcListRow`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcListRow({
-  title,
-  subtitle = undefined,
-  icon = undefined,
-  href = undefined,
-  linkAttributes = {},
-  padding = "md",
-  tone = "default",
-  collapsible = false,
-  open = false,
-  as = "div",
-  ...attributes,
-  children,
-})
+<LcListRow
+  title
+  subtitle?
+  icon?
+  href?
+  linkAttributes={{}}
+  padding="md"
+  tone="default"
+  collapsible={false}
+  open={false}
+  as="div"
+  {...attributes}
+>
+  {children}
+</LcListRow>
 ```
 
 - `as:` The row's element otherwise, such as :label around a switch or :button for a row that is one action
@@ -93,19 +94,20 @@ TypeScript:
 `LcListChoice`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcListChoice({
-  title,
-  name,
-  value,
-  checked = false,
-  type = "radio",
-  subtitle = undefined,
-  icon = undefined,
-  disabled = false,
-  inputAttributes = {},
-  ...attributes,
-  children,
-})
+<LcListChoice
+  title
+  name
+  value
+  checked={false}
+  type="radio"
+  subtitle?
+  icon?
+  disabled={false}
+  inputAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcListChoice>
 ```
 
 - `checked:` Starts chosen
@@ -130,17 +132,18 @@ TypeScript:
 `LcListItem`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcListItem({
-  title,
-  subtitle = undefined,
-  icon = undefined,
-  link = undefined,
-  linkAttributes = {},
-  tone = "default",
-  as = "div",
-  ...attributes,
-  children,
-})
+<LcListItem
+  title
+  subtitle?
+  icon?
+  link?
+  linkAttributes={{}}
+  tone="default"
+  as="div"
+  {...attributes}
+>
+  {children}
+</LcListItem>
 ```
 
 - `as:` The element; :button makes it one action filling its row
@@ -162,15 +165,9 @@ TypeScript:
 `LcListField`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcListField({
-  label,
-  icon = undefined,
-  id = undefined,
-  variant = "surface",
-  as = "div",
-  ...attributes,
-  children,
-})
+<LcListField label icon? id? variant="surface" as="div" {...attributes}>
+  {children}
+</LcListField>
 ```
 
 - `as:` (:div, :fieldset, :span) fieldset names a group of controls with a legend; span sits inside phrasing content
@@ -191,15 +188,9 @@ TypeScript:
 `LcRowLink`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcRowLink({
-  href,
-  current = false,
-  pressed = undefined,
-  bleed = false,
-  as = undefined,
-  ...attributes,
-  children,
-})
+<LcRowLink href current={false} pressed? bleed={false} as? {...attributes}>
+  {children}
+</LcRowLink>
 ```
 
 - `as:` (:a, :button, :label) label wraps a control, such as a radio, that the row picks; a link with href, a button without by default

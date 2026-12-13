@@ -3,7 +3,16 @@
 /** @jsxRuntime classic */
 // What the forms and files family takes as plain props in place of Rails' request, form builder and token.
 import { describe, expect, test } from "bun:test"
-import { h, LcAlert, LcField, LcFormWith, LcReorder, LcTable, LcTagInput, queryOf } from "./index.ts"
+import {
+  h,
+  LcAlert,
+  LcField,
+  LcFormWith,
+  LcReorder,
+  LcTable,
+  LcTagInput,
+  queryOf,
+} from "./index.ts"
 
 describe("LcTable", () => {
   test("a sort link reads the request's path and query, and drops the page", () => {
@@ -43,7 +52,7 @@ describe("LcAlert", () => {
     const html = (
       <LcAlert>
         First
-        <a href="/x">link</a>
+        <a href="/x">Docs</a>
         Last
         <LcAlert.Actions>Undo</LcAlert.Actions>
       </LcAlert>

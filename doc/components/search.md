@@ -17,23 +17,24 @@ TypeScript:
 `LcSearch`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSearch({
-  label,
-  src = undefined,
-  param = "q",
-  placeholder = undefined,
-  triggerLabel = "Search…",
-  variant = "default",
-  empty = "No results",
-  shortcut = "mod+k",
-  id = "lc-search",
-  history = false,
-  historyLimit = 5,
-  historyItems = "queries",
-  anchored = false,
-  ...attributes,
-  children,
-})
+<LcSearch
+  label
+  src?
+  param="q"
+  placeholder?
+  triggerLabel="Search…"
+  variant="default"
+  empty="No results"
+  shortcut="mod+k"
+  id="lc-search"
+  history={false}
+  historyLimit={5}
+  historyItems="queries"
+  anchored={false}
+  {...attributes}
+>
+  {children}
+</LcSearch>
 ```
 
 - `anchored:` Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top
@@ -65,7 +66,7 @@ TypeScript:
 `LcSearchGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSearchGroup({ title, ...attributes, children })
+<LcSearchGroup title {...attributes}>{children}</LcSearchGroup>
 ```
 
 ## lc_search_result
@@ -81,15 +82,9 @@ TypeScript:
 `LcSearchResult`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSearchResult({
-  title,
-  url,
-  detail = undefined,
-  icon = undefined,
-  keywords = undefined,
-  ...attributes,
-  children,
-})
+<LcSearchResult title url detail? icon? keywords? {...attributes}>
+  {children}
+</LcSearchResult>
 ```
 
 - `detail:` A line of detail under the title

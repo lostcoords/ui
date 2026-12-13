@@ -17,7 +17,7 @@ TypeScript:
 `LcHotkeysDialog`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcHotkeysDialog({ title = "Keyboard shortcuts", ...attributes })
+<LcHotkeysDialog title="Keyboard shortcuts" {...attributes} />
 ```
 
 - `title:` Its heading

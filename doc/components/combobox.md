@@ -17,23 +17,7 @@ TypeScript:
 `LcCombobox`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcCombobox({
-  id,
-  name = undefined,
-  label = undefined,
-  choices = undefined,
-  src = undefined,
-  param = "q",
-  value = undefined,
-  placeholder = undefined,
-  freeText = false,
-  multiple = false,
-  empty = "No matches",
-  icon = undefined,
-  size = "md",
-  inputAttributes = {},
-  ...attributes,
-})
+<LcCombobox id name? label? choices? src? param="q" value? placeholder? freeText={false} multiple={false} empty="No matches" icon? size="md" inputAttributes={{}} {...attributes} />
 ```
 
 - `choices:` Options filtered in the browser: strings, [label, value], or [label, value, { detail:, keywords:, leading:, data: }], where data: and other attributes reach the option. Without JavaScript they are a native select
@@ -66,15 +50,7 @@ TypeScript:
 `LcComboboxOption`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcComboboxOption({
-  label,
-  value,
-  detail = undefined,
-  keywords = undefined,
-  leading = undefined,
-  selected = false,
-  ...attributes,
-})
+<LcComboboxOption label value detail? keywords? leading? selected={false} {...attributes} />
 ```
 
 - `detail:` A line under the label
@@ -95,7 +71,7 @@ TypeScript:
 `LcComboboxResults`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcComboboxResults({ id = undefined, ...attributes, children })
+<LcComboboxResults id? {...attributes}>{children}</LcComboboxResults>
 ```
 
 - `id:` The combobox's id; by default the frame the request names in its Turbo-Frame header

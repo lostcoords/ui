@@ -17,11 +17,19 @@ TypeScript:
 `LcDock`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcDock({ until = "sm", transitionName = undefined, ...attributes, children })
+<LcDock until="sm" transitionName? {...attributes}>
+  {children}
+  <LcDock.Nav />
+  <LcDock.Menu />
+  <LcDock.Action />
+  <LcDock.Action />
+</LcDock>
 ```
 
 - `transition_name:` Names it for a view transition while one runs (see lc_app_header)
 - `until:` (:sm, :md, :lg, false) The breakpoint from which it hides, or false for a dock at every width
+
+Rails:
 
 Parts:
 
@@ -29,6 +37,15 @@ Parts:
 - `dock.menu(label:, icon: "plus", id: nil, **attributes, &block)`: `icon:` (only `menu`) The button's Heroicon; `id:` (only `menu`) The menu's id; made from the label by default; `label:` (only `menu`) Names the button and its menu
 - `dock.action(label, icon:, href: nil, **attributes)`: `href:` (only `action`, `menu_action`) Makes it a link; `icon:` (only `action`, `menu_action`) Its Heroicon
 - `menu.action(label, icon:, href: nil, primary: false, **attributes)`: `href:` (only `action`, `menu_action`) Makes it a link; `icon:` (only `action`, `menu_action`) Its Heroicon; `primary:` (only `menu_action`) Fills the main action
+
+TypeScript:
+
+Parts:
+
+- `<LcDock.Nav {...attributes}>{children}</LcDock.Nav>`
+- `<LcDock.Menu label icon="plus" id? {...attributes}>{children}</LcDock.Menu>`: `icon:` (only `menu`) The button's Heroicon; `id:` (only `menu`) The menu's id; made from the label by default; `label:` (only `menu`) Names the button and its menu
+- `<LcDock.Action label icon href? {...attributes} />`: `href:` (only `action`, `menu_action`) Makes it a link; `icon:` (only `action`, `menu_action`) Its Heroicon
+- `<LcDock.Action label icon href? primary={false} {...attributes} />`: `href:` (only `action`, `menu_action`) Makes it a link; `icon:` (only `action`, `menu_action`) Its Heroicon; `primary:` (only `menu_action`) Fills the main action
 
 ## Keyboard and ARIA
 

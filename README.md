@@ -317,6 +317,22 @@ bin/lint             # RuboCop, Biome, Stylelint, the house rules and tsc
 bin/browser-test --project=chromium test/browser/dialog.spec.js
 ```
 
+### Trying a local build in a TypeScript app
+
+Build the package a release publishes, then link it (not `file:`: bun copies a `file:` dependency into
+`node_modules/.bun` once, and a rebuild never refreshes it):
+
+```sh
+cd lostcoords-ui && bin/build npm --output tmp/npm-ui    # again after each change; the link follows
+cd tmp/npm-ui && bun link                                 # once, registers @lostcoords/ui
+cd ../../../my-app && bun link @lostcoords/ui             # once per app: node_modules/@lostcoords/ui is a symlink
+```
+
+The app's own `package.json` keeps its published range, and `bun install` in the app drops the link
+(run `bun link @lostcoords/ui` again). A bundler follows the symlink to the build, which finds
+`@hotwired/stimulus` in a `node_modules` above it, as the checkout has one. If an app already installed a `file:` copy,
+`rm -rf node_modules/.bun/@lostcoords* node_modules/@lostcoords` and install again.
+
 `AGENTS.md` describes how to work on the kit: `bin/ci`, the release steps, the house rules, the
 size budget and the browser tests. The icon catalog and its MIT license live in
 `packages/ui/icons`. To regenerate them from the pinned upstream archive, run

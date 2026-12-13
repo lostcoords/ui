@@ -17,20 +17,21 @@ TypeScript:
 `LcMenu`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcMenu({
-  label = "Actions",
-  id,
-  align = "end",
-  panelAttributes = {},
-  side = "bottom",
-  trigger = "button",
-  triggerVariant = undefined,
-  triggerSize = "md",
-  icon = "ellipsis-vertical",
-  triggerAttributes = {},
-  ...attributes,
-  children,
-})
+<LcMenu
+  label="Actions"
+  id
+  align="end"
+  panelAttributes={{}}
+  side="bottom"
+  trigger="button"
+  triggerVariant?
+  triggerSize="md"
+  icon="ellipsis-vertical"
+  triggerAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcMenu>
 ```
 
 - `align:` (:end, :start, :center) How the panel lines up along its trigger's edge; start and end follow the writing direction
@@ -59,21 +60,22 @@ TypeScript:
 `LcMenuOption`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcMenuOption({
-  label,
-  href = undefined,
-  tone = "default",
-  current = false,
-  icon = undefined,
-  leading = undefined,
-  hint = undefined,
-  shortcut = undefined,
-  method = undefined,
-  params = {},
-  formAttributes = {},
-  ...attributes,
-  children,
-})
+<LcMenuOption
+  label
+  href?
+  tone="default"
+  current={false}
+  icon?
+  leading?
+  hint?
+  shortcut?
+  method?
+  params={{}}
+  formAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcMenuOption>
 ```
 
 - `current:` (only `lc_menu_option`) Marks a link to the page the reader is on (aria-current="page"), in the primary colour
@@ -100,21 +102,22 @@ TypeScript:
 `LcMenuRadio`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcMenuRadio({
-  label,
-  checked,
-  value = undefined,
-  href = undefined,
-  tone = "default",
-  icon = undefined,
-  leading = undefined,
-  hint = undefined,
-  method = undefined,
-  params = {},
-  formAttributes = {},
-  ...attributes,
-  children,
-})
+<LcMenuRadio
+  label
+  checked
+  value?
+  href?
+  tone="default"
+  icon?
+  leading?
+  hint?
+  method?
+  params={{}}
+  formAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcMenuRadio>
 ```
 
 - `checked:` (true, false; only `lc_menu_checkbox`, `lc_menu_radio`) Whether it is chosen
@@ -134,17 +137,18 @@ TypeScript:
 `LcMenuCheckbox`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcMenuCheckbox({
-  label,
-  checked,
-  tone = "default",
-  variant = "check",
-  icon = undefined,
-  leading = undefined,
-  hint = undefined,
-  ...attributes,
-  children,
-})
+<LcMenuCheckbox
+  label
+  checked
+  tone="default"
+  variant="check"
+  icon?
+  leading?
+  hint?
+  {...attributes}
+>
+  {children}
+</LcMenuCheckbox>
 ```
 
 - `variant:` (:check, :switch; only `lc_menu_checkbox`) switch draws a switch where the check would be, for a setting that turns on and off
@@ -163,7 +167,7 @@ TypeScript:
 `LcMenuGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcMenuGroup({ label, id, ...attributes, children })
+<LcMenuGroup label id {...attributes}>{children}</LcMenuGroup>
 ```
 
 - `id:` The group's id, which its label's id starts from
@@ -181,7 +185,7 @@ TypeScript:
 `LcMenuTriggerAttributes`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcMenuTriggerAttributes({ id, ...attributes })
+<LcMenuTriggerAttributes id {...attributes} />
 ```
 
 ## Keyboard and ARIA

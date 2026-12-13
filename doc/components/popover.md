@@ -17,22 +17,24 @@ TypeScript:
 `LcPopover`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcPopover({
-  label,
-  title = undefined,
-  id,
-  align = "end",
-  panelAttributes = {},
-  side = "bottom",
-  trigger = "button",
-  triggerVariant = undefined,
-  triggerSize = "md",
-  icon = "ellipsis-vertical",
-  triggerAttributes = {},
-  hover = false,
-  ...attributes,
-  children,
-})
+<LcPopover
+  label
+  title?
+  id
+  align="end"
+  panelAttributes={{}}
+  side="bottom"
+  trigger="button"
+  triggerVariant?
+  triggerSize="md"
+  icon="ellipsis-vertical"
+  triggerAttributes={{}}
+  hover={false}
+  {...attributes}
+>
+  {children}
+  <LcPopover.Trigger />
+</LcPopover>
 ```
 
 - `align:` (:end, :start, :center) How the panel lines up along its trigger's edge; start and end follow the writing direction
@@ -48,9 +50,17 @@ LcPopover({
 - `trigger_size:` (:sm, :md, :lg) The trigger's size
 - `trigger_variant:` (:primary, :secondary, :outline, :ghost, :glass, :inset) The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill
 
+Rails:
+
 Parts:
 
 - `popover.trigger(**attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcPopover.Trigger {...attributes}>{children}</LcPopover.Trigger>`
 
 Events: `lc-popover:before-open`, `lc-popover:close`, `lc-popover:open`
 
@@ -67,7 +77,7 @@ TypeScript:
 `LcPopoverTriggerAttributes`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcPopoverTriggerAttributes({ id, ...attributes })
+<LcPopoverTriggerAttributes id {...attributes} />
 ```
 
 ## Keyboard and ARIA

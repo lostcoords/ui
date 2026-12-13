@@ -17,17 +17,18 @@ TypeScript:
 `LcEmptyState`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcEmptyState({
-  title = undefined,
-  text = undefined,
-  icon = undefined,
-  media = undefined,
-  level = 2,
-  padding = "lg",
-  variant = "plain",
-  ...attributes,
-  children,
-})
+<LcEmptyState
+  title?
+  text?
+  icon?
+  media?
+  level={2}
+  padding="lg"
+  variant="plain"
+  {...attributes}
+>
+  {children}
+</LcEmptyState>
 ```
 
 - `icon:` A Heroicon in a round badge above

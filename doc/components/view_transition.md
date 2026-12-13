@@ -17,7 +17,7 @@ TypeScript:
 `LcViewTransitionMetaTag`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcViewTransitionMetaTag({ crossfade = false, ...attributes })
+<LcViewTransitionMetaTag crossfade={false} {...attributes} />
 ```
 
 - `crossfade:` Runs a transition on every visit, a crossfade of the whole page where nothing is named; by default a visit from a page with nothing named on screen swaps it plainly

@@ -17,17 +17,9 @@ TypeScript:
 `LcField`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcField({
-  label,
-  id,
-  hint = undefined,
-  error = undefined,
-  required = false,
-  optional = false,
-  size = "md",
-  ...attributes,
-  children,
-})
+<LcField label id hint? error? required={false} optional={false} size="md" {...attributes}>
+  {children}
+</LcField>
 ```
 
 - `error:` A message or a list of them, such as record.errors.full_messages_for(:name); marks the control invalid
@@ -51,16 +43,9 @@ TypeScript:
 `LcFieldset`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcFieldset({
-  legend,
-  id = undefined,
-  hint = undefined,
-  error = undefined,
-  size = "md",
-  skipIf = undefined,
-  ...attributes,
-  children,
-})
+<LcFieldset legend id? hint? error? size="md" skipIf? {...attributes}>
+  {children}
+</LcFieldset>
 ```
 
 - `error:` As on lc_field; marks the fieldset data-invalid
@@ -83,7 +68,7 @@ TypeScript:
 `LcErrorSummary`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcErrorSummary({ errors, title = "There is a problem", ...attributes })
+<LcErrorSummary errors title="There is a problem" {...attributes} />
 ```
 
 - `title:` The alert's title
@@ -101,19 +86,20 @@ TypeScript:
 `LcFormWith`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcFormWith({
-  variant = "default",
-  padding = "md",
-  gap = undefined,
-  html = {},
-  validate = false,
-  warnUnsaved = false,
-  draft = false,
-  autoSubmit = false,
-  optimistic = undefined,
-  ...attributes,
-  children,
-})
+<LcFormWith
+  variant="default"
+  padding="md"
+  gap?
+  html={{}}
+  validate={false}
+  warnUnsaved={false}
+  draft={false}
+  autoSubmit={false}
+  optimistic?
+  {...attributes}
+>
+  {children}
+</LcFormWith>
 ```
 
 - `auto_submit:` (false, true, HTML, :change, :connect) Submits it through Turbo as a field changes: true, or the milliseconds to wait after the last key (300 by default). A change waits for the request in flight. :change sends a text field only once it has changed (it lost focus, or Enter), never while typing; :connect sends the form once as it arrives, not when Back brings it back
@@ -141,24 +127,25 @@ TypeScript:
 `LcFileDrop`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcFileDrop({
-  name = undefined,
-  title,
-  hint = undefined,
-  button = undefined,
-  icon = "arrow-up-tray",
-  accept = undefined,
-  multiple = false,
-  maxBytes = undefined,
-  maxTotal = undefined,
-  maxEdge = undefined,
-  preview = false,
-  error = undefined,
-  disabled = false,
-  inputAttributes = {},
-  ...attributes,
-  children,
-})
+<LcFileDrop
+  name?
+  title
+  hint?
+  button?
+  icon="arrow-up-tray"
+  accept?
+  multiple={false}
+  maxBytes?
+  maxTotal?
+  maxEdge?
+  preview={false}
+  error?
+  disabled={false}
+  inputAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcFileDrop>
 ```
 
 - `accept:` The file types it takes

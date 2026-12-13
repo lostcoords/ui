@@ -135,7 +135,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_equal "LcButtonTo", button.dig("renderers", "tsx", "name")
     assert_equal %(import { LcButtonTo } from "@lostcoords/ui/jsx"), button.dig("renderers", "tsx", "import")
     assert_includes button.dig("renderers", "tsx", "props").map { it["name"] }, "iconPosition"
-    assert_includes button.dig("renderers", "tsx", "signature"), "iconPosition = \"start\""
+    assert_includes button.dig("renderers", "tsx", "signature"), "iconPosition=\"start\""
     assert_includes button.dig("renderers", "tsx", "examples").map { it["source"] }.join, "<LcButton"
     tooltip = reference.fetch("features").find { it["module"] == "lostcoords/ui/helpers/tooltip" }
     assert_equal %w[turbo htmx], tooltip["hosts"], "a feature lists the hosts that load it"

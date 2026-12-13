@@ -17,7 +17,7 @@ TypeScript:
 `LcStepper`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcStepper({ label, step = undefined, value = undefined, ...attributes, children })
+<LcStepper label step? value? {...attributes}>{children}</LcStepper>
 ```
 
 - `label:` Names the list, such as "Sign-up progress"
@@ -39,16 +39,9 @@ TypeScript:
 `LcFormSteps`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcFormSteps({
-  id,
-  label,
-  step = undefined,
-  submit = undefined,
-  backLabel = "Back",
-  nextLabel = "Next",
-  ...attributes,
-  children,
-})
+<LcFormSteps id label step? submit? backLabel="Back" nextLabel="Next" {...attributes}>
+  {children}
+</LcFormSteps>
 ```
 
 - `back_label:` The Back button's text

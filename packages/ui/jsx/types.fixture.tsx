@@ -66,7 +66,11 @@ export const time = <LcButton availableAt="2026-12-13T10:00:00Z" />
 export const href = <LcButton href="/search">Use</LcButton>
 // @ts-expect-error hx- attributes are written as in HTML: hx-post, not hxPost
 export const hx = <LcButton hxPost="/x">Use</LcButton>
-export const hxValues = <LcButton hx-post="/x" hx-vals={{ id: 3, tags: ["a"] }} hx-disable hx-push-url={true}>Use</LcButton>
+export const hxValues = (
+  <LcButton hx-post="/x" hx-vals={{ id: 3, tags: ["a"] }} hx-disable hx-push-url={true}>
+    Use
+  </LcButton>
+)
 // An app types its htmx attributes by merging into HtmxAttributes (from "@lostcoords/ui/jsx" in an app).
 declare module "./index.ts" {
   interface HtmxAttributes {

@@ -17,7 +17,7 @@ TypeScript:
 `LcSpinner`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSpinner({ size = "md", label = "Loading…", ...attributes })
+<LcSpinner size="md" label="Loading…" {...attributes} />
 ```
 
 - `label:` Announced with role="status"; nil hides the spinner, for one beside text that says what is loading

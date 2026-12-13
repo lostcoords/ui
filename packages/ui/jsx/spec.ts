@@ -1,7 +1,7 @@
 // The validator: what Component#parse does in Ruby, over the data bin/spec writes from
 // spec/components. A helper parses its props into its options (checked, defaulted) and the rest,
 // which are HTML attributes of the element they land on; anything else raises, naming what was likely meant.
-import type { HtmxAttributes } from "./index.ts"
+
 import type { Attrs } from "./attributes.ts"
 import {
   ariaNames,
@@ -14,6 +14,7 @@ import {
   vocabulary,
 } from "./generated/html.ts"
 import { specs } from "./generated/specs.ts"
+import type { HtmxAttributes } from "./index.ts"
 import { Html } from "./jsx.ts"
 import { t } from "./translate.ts"
 

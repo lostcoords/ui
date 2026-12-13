@@ -17,20 +17,7 @@ TypeScript:
 `LcEmojiPicker`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcEmojiPicker({
-  name,
-  label,
-  value = undefined,
-  quick = [],
-  recent = [],
-  recentScope = undefined,
-  autoSubmit = false,
-  size = "md",
-  catalogUrl = undefined,
-  triggerAttributes = {},
-  panelAttributes = {},
-  ...attributes,
-})
+<LcEmojiPicker name label value? quick={[]} recent={[]} recentScope? autoSubmit={false} size="md" catalogUrl? triggerAttributes={{}} panelAttributes={{}} {...attributes} />
 ```
 
 - `auto_submit:` Submits the form on a choice
@@ -60,7 +47,7 @@ TypeScript:
 `LcPickerPanel`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcPickerPanel({ id, label, size = "md", ...attributes, children })
+<LcPickerPanel id label size="md" {...attributes}>{children}</LcPickerPanel>
 ```
 
 - `id:` The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by

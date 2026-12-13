@@ -17,7 +17,7 @@ TypeScript:
 `LcBreadcrumb`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcBreadcrumb({ items, label = "Breadcrumb", ...attributes })
+<LcBreadcrumb items label="Breadcrumb" {...attributes} />
 ```
 
 - `label:` Names the navigation

@@ -17,15 +17,9 @@ TypeScript:
 `LcTextarea`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcTextarea({
-  children,
-  name = undefined,
-  value = undefined,
-  autogrow = false,
-  focusOnLoad = undefined,
-  charCount = false,
-  ...attributes,
-})
+<LcTextarea name? value? autogrow={false} focusOnLoad? charCount={false} {...attributes}>
+  {children}
+</LcTextarea>
 ```
 
 - `autogrow:` Grows with its text

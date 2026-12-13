@@ -17,15 +17,7 @@ TypeScript:
 `LcThemeSwitcher`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcThemeSwitcher({
-  label = undefined,
-  value = undefined,
-  name = undefined,
-  persistUrl = undefined,
-  variant = "segmented",
-  iconOnly = false,
-  ...attributes,
-})
+<LcThemeSwitcher label? value? name? persistUrl? variant="segmented" iconOnly={false} {...attributes} />
 ```
 
 - `icon_only:` (only `lc_theme_switcher`) Shows each choice as its icon, its label kept for assistive technology
@@ -48,15 +40,7 @@ TypeScript:
 `LcThemeScript`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcThemeScript({
-  storageKey = "lostcoords_ui:theme",
-  choice = undefined,
-  default = "system",
-  force = undefined,
-  darkReader = false,
-  nonce = true,
-  ...attributes,
-})
+<LcThemeScript storageKey="lostcoords_ui:theme" choice? default="system" force? darkReader={false} nonce {...attributes} />
 ```
 
 - `choice:` (:system, :light, :dark; only `lc_theme_script`) The choice your server saved, which wins over the browser's: system, light or dark
@@ -81,7 +65,7 @@ TypeScript:
 `LcThemeColorMetaTag`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcThemeColorMetaTag({ content = "#ffffff", ...attributes })
+<LcThemeColorMetaTag content="#ffffff" {...attributes} />
 ```
 
 - `content:` (only `lc_theme_color_meta_tag`) The colour the browser's bars take before the script reads the page's background

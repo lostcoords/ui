@@ -17,6 +17,8 @@
 #   dist/jsx/      packages/ui/jsx, the TypeScript markup core, as the sources (.ts and .tsx, each file
 #                  carrying its own JSX pragma) without its tests: Bun, Vite and Astro compile them
 #   dist/icons/    packages/ui/icons
+#   dist/doc/      doc/, the Markdown of each guide and component with its TypeScript signature and examples, which
+#                  an agent reads in node_modules/@lostcoords/ui/doc
 #   dist/rules.json    packages/ui/rules.json, the kit's rules, which lc-check --agents renders
 #   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets, and packages/ui/check, the TSX ViewCheck
 #                  (checkViews, and the lc-check bin) as sources without tests
@@ -156,6 +158,7 @@ module BuildNpm
     copy_js(output)
     copy_jsx(output)
     FileUtils.cp_r(File.join(PACKAGE, "icons"), output)
+    FileUtils.cp_r(File.join(ROOT, "doc"), output)
     FileUtils.mkdir_p(File.join(output, "check"))
     copy_check(output)
     copy_view_check(output)

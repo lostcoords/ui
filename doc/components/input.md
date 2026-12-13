@@ -17,22 +17,7 @@ TypeScript:
 `LcInput`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcInput({
-  name = undefined,
-  value = undefined,
-  type = "text",
-  size = "md",
-  variant = "outline",
-  numeric = undefined,
-  icon = undefined,
-  leading = undefined,
-  trailing = undefined,
-  format = undefined,
-  charCount = false,
-  focusOnLoad = undefined,
-  inputAttributes = {},
-  ...attributes,
-})
+<LcInput name? value? type="text" size="md" variant="outline" numeric? icon? leading? trailing? format? charCount={false} focusOnLoad? inputAttributes={{}} {...attributes} />
 ```
 
 - `char_count:` Shows how many characters it holds under the field, out of its maxlength: when it has one, and describes the field to a screen reader as it takes focus. The counter's span takes class: and the rest in place of the input

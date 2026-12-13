@@ -17,12 +17,23 @@ TypeScript:
 `LcDescriptionList`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcDescriptionList({ ...attributes, children })
+<LcDescriptionList {...attributes}>
+  {children}
+  <LcDescriptionList.Item />
+</LcDescriptionList>
 ```
+
+Rails:
 
 Parts:
 
 - `list.item(term, content = nil, **attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcDescriptionList.Item term {...attributes}>{children}</LcDescriptionList.Item>`
 
 ## Examples
 

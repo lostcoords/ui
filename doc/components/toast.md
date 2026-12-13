@@ -17,17 +17,18 @@ TypeScript:
 `LcToast`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcToast({
-  children,
-  tone = "default",
-  timeout = undefined,
-  dismissible = undefined,
-  undo = undefined,
-  afterRefresh = false,
-  undoMethod = "post",
-  undoParams = undefined,
-  ...attributes,
-})
+<LcToast
+  tone="default"
+  timeout?
+  dismissible?
+  undo?
+  afterRefresh={false}
+  undoMethod="post"
+  undoParams?
+  {...attributes}
+>
+  {children}
+</LcToast>
 ```
 
 - `after_refresh:` Holds the toast in a template until the page refresh the same response asks for renders (or 2 seconds, if none comes), so it lands with the change it names; it keeps its place through that refresh's morph. Give it an id: to choose the one it is kept by
@@ -53,15 +54,16 @@ TypeScript:
 `LcToastRegion`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcToastRegion({
-  placement = "bottom_end",
-  mobilePlacement = undefined,
-  variant = "glass",
-  stack = false,
-  requests = false,
-  ...attributes,
-  children,
-})
+<LcToastRegion
+  placement="bottom_end"
+  mobilePlacement?
+  variant="glass"
+  stack={false}
+  requests={false}
+  {...attributes}
+>
+  {children}
+</LcToastRegion>
 ```
 
 - `mobile_placement:` (:bottom_end, :bottom_center, :top_end, :top_center) The edge below the sm breakpoint; placement: by default

@@ -17,15 +17,26 @@ TypeScript:
 `LcAlert`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcAlert({ children, title = undefined, tone = "default", ...attributes })
+<LcAlert title? tone="default" {...attributes}>
+  {children}
+  <LcAlert.Actions />
+</LcAlert>
 ```
 
 - `title:` A bold first line above the message
 - `tone:` (:default, :primary, :success, :warning, :destructive) Its colour role and icon: default is a note in the text's own colour; destructive, for an error, is role="alert", announced at once, the others role="status"
 
+Rails:
+
 Parts:
 
 - `alert.actions(**attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcAlert.Actions {...attributes}>{children}</LcAlert.Actions>`
 
 ## Examples
 

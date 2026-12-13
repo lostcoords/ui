@@ -17,18 +17,19 @@ TypeScript:
 `LcAvatar`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcAvatar({
-  name,
-  initials = undefined,
-  src = undefined,
-  color = undefined,
-  size = "md",
-  ring = false,
-  as = "span",
-  imageAttributes = {},
-  ...attributes,
-  children,
-})
+<LcAvatar
+  name
+  initials?
+  src?
+  color?
+  size="md"
+  ring={false}
+  as="span"
+  imageAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcAvatar>
 ```
 
 - `as:` (:span, :button) button makes the avatar the control, such as a picker's trigger; it needs a name
@@ -52,14 +53,9 @@ TypeScript:
 `LcAvatarStack`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcAvatarStack({
-  size = "md",
-  overlap = "md",
-  label = undefined,
-  rowAttributes = {},
-  ...attributes,
-  children,
-})
+<LcAvatarStack size="md" overlap="md" label? rowAttributes={{}} {...attributes}>
+  {children}
+</LcAvatarStack>
 ```
 
 - `label:` Names the group ("Alex, Sam and Jamie")
@@ -80,7 +76,7 @@ TypeScript:
 `LcAvatarBadge`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcAvatarBadge({ icon, label = undefined, as = "span", size = undefined, ...attributes })
+<LcAvatarBadge icon label? as="span" size? {...attributes} />
 ```
 
 - `as:` (:span, :button, :label) span is a mark; button and label are 44px controls, and a label needs for: and shows the ring while the hidden input after it has focus

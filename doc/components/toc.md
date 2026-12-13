@@ -17,16 +17,18 @@ TypeScript:
 `LcToc`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcToc({
-  label = "On this page",
-  orientation = "vertical",
-  headings = undefined,
-  levels = 2..3,
-  scroller = undefined,
-  listAttributes = {},
-  ...attributes,
-  children,
-})
+<LcToc
+  label="On this page"
+  orientation="vertical"
+  headings?
+  levels={}
+  scroller?
+  listAttributes={{}}
+  {...attributes}
+>
+  {children}
+  <LcToc.Link />
+</LcToc>
 ```
 
 - `headings:` Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block
@@ -36,9 +38,17 @@ LcToc({
 - `orientation:` (:vertical, :horizontal) vertical is a column of links along a rule, with a bar that slides up and down; horizontal is one row of links, as section tabs, with an underline that slides sideways and a row that scrolls to keep the current link in view
 - `scroller:` A CSS selector for the element that scrolls the sections, when the page doesn't: the nearest element around them that matches it and scrolls, so "#sheet-body, #panel" follows whichever scrolls at the reader's width
 
+Rails:
+
 Parts:
 
 - `toc.link(content, url = nil, indent: false, **attributes, &block)`: `indent:` (only `link`) Nests the entry under the one above it
+
+TypeScript:
+
+Parts:
+
+- `<LcToc.Link url indent={false} {...attributes}>{children}</LcToc.Link>`: `indent:` (only `link`) Nests the entry under the one above it
 
 ## Keyboard and ARIA
 

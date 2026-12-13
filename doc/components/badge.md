@@ -17,7 +17,7 @@ TypeScript:
 `LcBadge`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcBadge({ children, tone = "default", shape = "square", ...attributes })
+<LcBadge tone="default" shape="square" {...attributes}>{children}</LcBadge>
 ```
 
 - `shape:` (:square, :round) Its corners: square keeps the kit's small radius, round is a pill

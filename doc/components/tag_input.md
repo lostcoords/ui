@@ -17,14 +17,7 @@ TypeScript:
 `LcTagInput`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcTagInput({
-  name,
-  value = [],
-  suggestions = undefined,
-  max = undefined,
-  inputAttributes = {},
-  ...attributes,
-})
+<LcTagInput name value={[]} suggestions? max? inputAttributes={{}} {...attributes} />
 ```
 
 - `input_attributes:` Attributes for the text field beyond its id, aria: and its own (placeholder:, disabled:), which reach it as keywords, such as its data:; class: and the rest place the box that holds the tags and the field

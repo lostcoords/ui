@@ -9,7 +9,7 @@ Online: https://ui.lostcoords.com/components/checkbox
 Rails:
 
 ```ruby
-lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, input_attributes: {}, variant: :default, shape: :square, **attributes, &block)
+lc_checkbox(label, name: nil, value: "1", checked: false, unchecked_value: "0", hint: nil, error: nil, input_attributes: {}, variant: :default, icon: nil, shape: :square, **attributes, &block)
 ```
 
 TypeScript:
@@ -17,31 +17,34 @@ TypeScript:
 `LcCheckbox`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcCheckbox({
-  label,
-  name = undefined,
-  value = "1",
-  checked = false,
-  uncheckedValue = "0",
-  hint = undefined,
-  error = undefined,
-  inputAttributes = {},
-  variant = "default",
-  shape = "square",
-  ...attributes,
-  children,
-})
+<LcCheckbox
+  label
+  name?
+  value="1"
+  checked={false}
+  uncheckedValue="0"
+  hint?
+  error?
+  inputAttributes={{}}
+  variant="default"
+  icon?
+  shape="square"
+  {...attributes}
+>
+  {children}
+</LcCheckbox>
 ```
 
 - `checked:` Starts checked
 - `error:` As hint:, and marks the control invalid
 - `hint:` A line under the label that describes the control
+- `icon:` The icon of the tile that leads a variant: :tile choice, in the kit or the app (see lc_icon)
 - `input_attributes:` Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label
 - `name:` The input's name
 - `shape:` (:square, :round) round is a 22px circle, for rows you include or select
 - `unchecked_value:` Submitted while unchecked, as Rails' check_box does; nil omits it
 - `value:` The input's value
-- `variant:` (:default, :card) card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label
+- `variant:` (:default, :card, :tile) card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill
 
 ## Examples
 

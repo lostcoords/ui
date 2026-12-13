@@ -17,7 +17,7 @@ TypeScript:
 `LcListMotion`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcListMotion({ as = "ul", item = undefined, ...attributes, children })
+<LcListMotion as="ul" item? {...attributes}>{children}</LcListMotion>
 ```
 
 - `as:` The element

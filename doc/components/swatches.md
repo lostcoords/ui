@@ -17,15 +17,7 @@ TypeScript:
 `LcSwatches`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSwatches({
-  label,
-  name,
-  colors,
-  value = undefined,
-  inks = {},
-  avatarUpload = false,
-  ...attributes,
-})
+<LcSwatches label name colors value? inks={{}} avatarUpload={false} {...attributes} />
 ```
 
 - `avatar_upload:` Inside an lc_avatar_upload, the chosen colour fills its avatar (lc-avatar-upload#color)

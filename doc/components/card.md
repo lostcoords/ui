@@ -17,14 +17,9 @@ TypeScript:
 `LcCard`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcCard({
-  padding = "md",
-  tone = "default",
-  variant = "default",
-  as = "div",
-  ...attributes,
-  children,
-})
+<LcCard padding="md" tone="default" variant="default" as="div" {...attributes}>
+  {children}
+</LcCard>
 ```
 
 - `as:` The element

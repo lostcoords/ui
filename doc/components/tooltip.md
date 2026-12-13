@@ -17,14 +17,7 @@ TypeScript:
 `LcTooltip`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcTooltip({
-  text,
-  describes = false,
-  id = undefined,
-  side = "top",
-  ...attributes,
-  children,
-})
+<LcTooltip text describes={false} id? side="top" {...attributes}>{children}</LcTooltip>
 ```
 
 - `describes:` Points the trigger's aria-describedby at the tooltip, for text that adds to the trigger's name; leave it out when it repeats the name

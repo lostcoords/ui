@@ -17,17 +17,18 @@ TypeScript:
 `LcSelect`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSelect({
-  choices,
-  name = undefined,
-  value = undefined,
-  prompt = undefined,
-  includeBlank = false,
-  size = "md",
-  inputAttributes = {},
-  ...attributes,
-  children,
-})
+<LcSelect
+  choices
+  name?
+  value?
+  prompt?
+  includeBlank={false}
+  size="md"
+  inputAttributes={{}}
+  {...attributes}
+>
+  {children}
+</LcSelect>
 ```
 
 - `include_blank:` true adds an empty first option; a string names it

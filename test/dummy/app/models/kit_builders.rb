@@ -12,7 +12,7 @@ module KitBuilders
     def inputs = KitBuilders.inputs(Lostcoords::Ui::Helpers.instance_method(name), component, name)
     def tsx_name = DocsTsx.pascal(name)
     def tsx? = DocsTsx.helpers.include?(name.to_s)
-    def tsx_signature = KitBuilders.tsx_signature(tsx_name, Lostcoords::Ui::Helpers.instance_method(name), component, name)
+    def tsx_signature = KitBuilders.tsx_signature(tsx_name, Lostcoords::Ui::Helpers.instance_method(name), component, name, DocsParts.for(name).map { "#{tsx_name}.#{DocsTsx.pascal(it.name)}" })
     def tsx_inputs = KitBuilders.tsx_inputs(inputs, component, name)
     def component = Lostcoords::Ui::Component.for(name)
 
@@ -53,22 +53,43 @@ module KitBuilders
     end
   end
 
-  # The same as the TSX component takes it: the options as camelCase props with their defaults, the
-  # content as children, and what no option takes as the element's own attributes.
+  # The same as the TSX component is written: its opening tag with the options as camelCase props at their defaults
+  # (a required one bare, one with no default as `name?`), then the content as children and the parts it takes, each a
+  # static member of the component.
   #
-  #   LcButton({ variant = "primary", ..., children, ...attributes })
-  def self.tsx_signature(name, method, component, taker)
+  #   <LcDialog id title description? open={false} {...attributes}>
+  #     {children}
+  #     <LcDialog.Close />
+  #   </LcDialog>
+  def self.tsx_signature(name, method, component, taker, parts = [])
+    content = false
     props = method.parameters.flat_map do |kind, parameter|
       case kind
-      when :req, :opt then [ children?(component, taker, parameter) ? "children" : DocsTsx.camel(parameter) ]
-      when :block then [ "children" ]
+      when :req, :opt then children?(component, taker, parameter) ? (content = true; []) : [ DocsTsx.camel(parameter) ]
+      when :block then (content = true; [])
       when :keyrest
-        component.options_for(taker).map { |option| option.required ? DocsTsx.camel(option.name) : "#{DocsTsx.camel(option.name)} = #{DocsTsx.literal(default_of(option))}" } + [ "...attributes" ]
+        component.options_for(taker).map { |option| tsx_prop(option) } + [ "{...attributes}" ]
       else []
       end
     end.uniq
-    one = "#{name}({ #{props.join(", ")} })"
-    one.size <= 90 ? one : "#{name}({\n#{props.map { "  #{it}," }.join("\n")}\n})"
+    open = props.empty? ? "<#{name}" : "<#{name} #{props.join(" ")}"
+    body = [ *("{children}" if content), *parts.map { "<#{it} />" } ]
+    return "#{open} />" if body.empty?
+
+    one = "#{open}>#{body.join}</#{name}>"
+    return one if one.size <= 90 && parts.empty?
+
+    opening = open.size <= 90 ? "#{open}>" : "<#{name}\n#{props.map { "  #{it}" }.join("\n")}\n>"
+    "#{opening}\n#{body.map { "  #{it}" }.join("\n")}\n</#{name}>"
+  end
+
+  # One option as a prop of the opening tag.
+  def self.tsx_prop(option)
+    return DocsTsx.camel(option.name) if option.required
+
+    default = default_of(option)
+    default = default.to_s if default.is_a?(Symbol)
+    default.nil? ? "#{DocsTsx.camel(option.name)}?" : DocsTsx.attribute(DocsTsx.camel(option.name), default)
   end
 
   # Whether an argument is the content, which the TSX takes as children.

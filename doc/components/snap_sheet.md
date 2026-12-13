@@ -17,14 +17,9 @@ TypeScript:
 `LcSnapSheet`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcSnapSheet({
-  until = "sm",
-  rests = ["peek", "half", "full"],
-  snap = undefined,
-  handleAttributes = {},
-  ...attributes,
-  children,
-})
+<LcSnapSheet until="sm" rests={[, , ]} snap? handleAttributes={{}} {...attributes}>
+  {children}
+</LcSnapSheet>
 ```
 
 - `handle_attributes:` Attributes for the handle; aria: { label: } names it

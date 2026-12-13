@@ -17,18 +17,7 @@ TypeScript:
 `LcProgress`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcProgress({
-  label,
-  value = undefined,
-  max = 100,
-  valueText = undefined,
-  tone = "default",
-  size = "md",
-  hideLabel = false,
-  labelAttributes = {},
-  barAttributes = {},
-  ...attributes,
-})
+<LcProgress label value? max={100} valueText? tone="default" size="md" hideLabel={false} labelAttributes={{}} barAttributes={{}} {...attributes} />
 ```
 
 - `bar_attributes:` Attributes of the <progress>
@@ -54,21 +43,7 @@ TypeScript:
 `LcMeter`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcMeter({
-  label,
-  value,
-  min = 0,
-  max = 100,
-  low = undefined,
-  high = undefined,
-  optimum = undefined,
-  valueText = undefined,
-  size = "md",
-  hideLabel = false,
-  labelAttributes = {},
-  barAttributes = {},
-  ...attributes,
-})
+<LcMeter label value min={0} max={100} low? high? optimum? valueText? size="md" hideLabel={false} labelAttributes={{}} barAttributes={{}} {...attributes} />
 ```
 
 - `bar_attributes:` Attributes of the <meter>
