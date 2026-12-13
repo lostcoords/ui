@@ -4,6 +4,9 @@
 //
 //   node test/browser/htmx/build.mjs <directory> <stylesheet>
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { mkdtempSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { build } from "esbuild"
@@ -40,13 +43,38 @@ for (const file of readdirSync(expected).sort()) {
   ;(cases[component] ??= {})[name] = readFileSync(join(expected, file), "utf8")
 }
 
+// The same entry from the package a release publishes (bin/build npm), bundled with no alias: its
+// files import each other by relative path, as an app's bundler finds them in node_modules. The esbuild
+// alias above is how the source resolves, and so cannot tell a path the build wrote wrongly.
+const dist = mkdtempSync(join(tmpdir(), "lc-npm-"))
+const built = spawnSync("bin/build", ["npm", "--output", dist], { cwd: root, stdio: "inherit" })
+if (built.status !== 0) throw new Error("bin/build npm failed")
+writeFileSync(
+  join(dist, "js/entry.js"),
+  `import "htmx.org"
+export { host } from "./helpers/host.js"
+export { started } from "./htmx.js"`,
+)
+await build({
+  entryPoints: { entry: join(dist, "js/entry.js") },
+  nodePaths: [join(root, "node_modules")],
+  outdir: join(output, "npm/assets/lostcoords/ui"),
+  chunkNames: "chunks/[name]-[hash]",
+  bundle: true,
+  splitting: true,
+  format: "esm",
+  target: "es2022",
+  logLevel: "warning",
+})
+rmSync(dist, { recursive: true, force: true })
+
 const importmap = { imports: { "lostcoords/ui": "/assets/lostcoords/ui/entry.js" } }
 
 // What a layout renders on every page: the toast region (with the failure toasts) and the dialog
 // the host's confirm opens.
 const chrome = `${cases.toast_region["toast_region.requests"]}\n${cases.dialog["dialog.confirm"]}`
 
-function page({ title, body }) {
+function page({ title, body, base = "" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -54,8 +82,8 @@ function page({ title, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="/kit.css">
-<script type="importmap">${JSON.stringify(importmap)}</script>
-<script type="module" src="/assets/lostcoords/ui/entry.js"></script>
+<script type="importmap">${JSON.stringify({ imports: { "lostcoords/ui": `${base}${importmap.imports["lostcoords/ui"]}` } })}</script>
+<script type="module" src="${base}/assets/lostcoords/ui/entry.js"></script>
 </head>
 <body>
 <main id="main">
@@ -136,3 +164,14 @@ write(
   }),
 )
 for (const [id] of TABS) write(`fx/tab-${id}.html`, tabArea(id))
+
+// The built package's page (built_package.spec.js): a dialog and its opener, a menu, and a button
+// whose answer brings a toast, which the bundle from the published files has to make work.
+write(
+  "npm/index.html",
+  page({
+    base: "/npm",
+    title: "built package",
+    body: `${cases.dialog["dialog.default"]}\n${cases.menu["menu.default"]}\n<button type="button" id="header-toast" hx-get="/fx/header-toast" hx-swap="none">Toast</button>`,
+  }),
+)

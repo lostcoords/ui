@@ -83,10 +83,15 @@ const arrival = performance.getEntriesByType?.("navigation")[0]?.type ?? "naviga
 // features the module loaders its build wrote (helpers/hosts/controllers: a function per module, with
 // the path spelled in it) and the features that load a controller of their own. A feature with no
 // loader is left out: it is a Turbo module, which the bundler host doesn't carry.
+//
+// A module is known by its id, its file's name: `bin/build npm` rewrites "lostcoords/ui/helpers/tooltip"
+// to the path from the file it is written in, which differs between this list and the loaders'
+// ("./tooltip.js", "../tooltip.js"), so no name is compared as spelled.
 const loaders = new Map()
+const idOf = (name) => name.slice(name.lastIndexOf("/") + 1).replace(/\.js$/, "")
 export function bundled(modules, more = []) {
-  for (const [name, load] of Object.entries(modules)) loaders.set(name, load)
-  for (const feature of [...pending]) if (!loaders.has(feature.module)) pending.delete(feature)
+  for (const [name, load] of Object.entries(modules)) loaders.set(idOf(name), load)
+  for (const feature of [...pending]) if (!loaders.has(idOf(feature.module))) pending.delete(feature)
   for (const feature of more) pending.add(feature)
   pendingSelector = selectorOf(pending)
   if (!observer) return
@@ -177,7 +182,7 @@ function load(feature) {
   for (const type of feature.hold ?? []) hold(type, 1)
   if (!loading.size) addEventListener("beforeunload", leave)
   // The host's half of the module, if it has one, is in place before the module starts.
-  const imported = (feature.load ?? loaders.get(feature.module) ?? (() => import(feature.module)))()
+  const imported = (feature.load ?? loaders.get(idOf(feature.module)) ?? (() => import(feature.module)))()
   const loaded = Promise.all([imported, host.adapter(feature.module)])
     .then(([module]) => module?.[feature.start]?.())
     .catch((error) => {
