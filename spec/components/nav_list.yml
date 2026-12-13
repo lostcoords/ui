@@ -10,8 +10,13 @@ classes:
 - lc-nav-list--equal
 - lc-nav-list--horizontal
 - lc-nav-list--sm
+- lc-nav-list--sm-until-lg
+- lc-nav-list--sm-until-md
+- lc-nav-list--sm-until-sm
+- lc-nav-list--slide
 - lc-nav-list--underline
 utilities:
+- lc-nav-compact
 - lc-nav-dock
 slots:
 - nav-list
@@ -29,6 +34,7 @@ variables:
 attributes:
 - data-lc-current
 - data-lc-nav-initial
+- data-lc-nav-scroll
 controllers:
 - lc-nav
 elements:
@@ -79,6 +85,29 @@ options:
   values:
   - md
   - sm
+- name: size_until
+  doc: 'Makes the row compact (size: :sm) below this breakpoint and ordinary from
+    it up, where size: :sm is compact at every width'
+  values:
+  - sm
+  - md
+  - lg
+  default:
+- name: slide
+  doc: Slides the mark to the link pressed, over a transform, for a list that its
+    links do not replace (tabs that show or hide panels, anchors); a list a frame
+    or a visit replaces has no mark to slide, so its mark is simply at the new link,
+    as it is by default
+  flag: true
+- name: scroll
+  doc: 'Where the page is after a link swaps a frame, set before the new content paints:
+    keep leaves it unless the frame''s top (the row, when it is inside the frame)
+    has gone above the sticky offset, and then brings it to that line; top always
+    puts the frame''s top at that line; false leaves the scroll to the app'
+  values:
+  - keep
+  - top
+  - false
 - name: equal
   doc: 'Gives each link an equal share of the row''s width, as tabs, instead of the
     width of its text; a row too narrow for them still scrolls. Needs orientation:

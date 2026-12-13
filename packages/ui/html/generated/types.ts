@@ -27,7 +27,7 @@ export type AppHeaderProps = ElementAttributes<"header"> & {
 }
 
 /** The options and attributes of nav. */
-export type AppHeaderNavPartProps = ElementAttributes<"nav", never, "current_path" | "dock_until" | "equal" | "indicator" | "label" | "orientation" | "size" | "transition_name"> & Partial<NavListProps> & {
+export type AppHeaderNavPartProps = ElementAttributes<"nav", never, "current_path" | "dock_until" | "equal" | "indicator" | "label" | "orientation" | "scroll" | "size" | "size_until" | "slide" | "transition_name"> & Partial<NavListProps> & {
 }
 
 /** The options and attributes of start. */
@@ -521,7 +521,7 @@ export type DockMenuActionPartProps = ElementAttributes<"button" | "a"> & {
 }
 
 /** The options and attributes of nav. */
-export type DockNavPartProps = ElementAttributes<"nav", never, "current_path" | "dock_until" | "equal" | "indicator" | "label" | "orientation" | "size" | "transition_name"> & Partial<NavListProps> & {
+export type DockNavPartProps = ElementAttributes<"nav", never, "current_path" | "dock_until" | "equal" | "indicator" | "label" | "orientation" | "scroll" | "size" | "size_until" | "slide" | "transition_name"> & Partial<NavListProps> & {
 }
 
 /** The options and attributes of lc_emoji_picker. */
@@ -1152,6 +1152,12 @@ export type NavListProps = ElementAttributes<"nav"> & {
   indicator?: "fill" | "underline"
   /** sm is the compact row, for links that must fit a phone: less space either side of each link's text */
   size?: "md" | "sm"
+  /** Makes the row compact (size: :sm) below this breakpoint and ordinary from it up, where size: :sm is compact at every width */
+  size_until?: "sm" | "md" | "lg" | null
+  /** Slides the mark to the link pressed, over a transform, for a list that its links do not replace (tabs that show or hide panels, anchors); a list a frame or a visit replaces has no mark to slide, so its mark is simply at the new link, as it is by default */
+  slide?: boolean
+  /** Where the page is after a link swaps a frame, set before the new content paints: keep leaves it unless the frame's top (the row, when it is inside the frame) has gone above the sticky offset, and then brings it to that line; top always puts the frame's top at that line; false leaves the scroll to the app */
+  scroll?: "keep" | "top" | false
   /** Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal */
   equal?: boolean
   /** Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false */

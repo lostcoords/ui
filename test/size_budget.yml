@@ -13,13 +13,16 @@ tolerance: 0.02
 # 0.25 B3 raised bytes to 288500: the file list, thumbnails and upload bar (about 1.2 KB); B1 to 290500:
 # the dialog, sheet and toast placement rules (about 1.5 KB); B14 from 298000 and 37800 to 306500 bytes and 38200 gzip, with B13's: every
 # transition spells its token, and each hover rule says transition-duration: 0s (about 6.5 KB, 0.3 KB gzip).
+# 0.26 B23 raised rules to 1900 and selectors to 2280: size_until: is the compact row under three breakpoints (lc-nav-compact
+# applied below sm, md and lg), and lc-nav to 33000 and 13300 gzip: slide:'s transform, the tab swap's scroll and the current tab's scroll to top replace
+# the carry, and the module counts the viewport helper it reads the motion tokens through.
 # The kit-only build: theme variables and the kit's layer, minified (0.21.1: 199166 B, 26057 B
 # gzip, 1249 rules, 1508 selectors).
 css:
   bytes: 306500
   gzip: 38200
-  rules: 1840
-  selectors: 2210
+  rules: 1900
+  selectors: 2280
 
 # The modules as importmap serves them, one file each, unminified.
 js:
@@ -71,7 +74,7 @@ js:
     lc-search: { bytes: 88300, gzip: 32700 }
     lc-sheet: { bytes: 45500, gzip: 16600 }
     lc-snap-sheet: { bytes: 36800, gzip: 14000 }
-    lc-nav: { bytes: 30500, gzip: 12100 }
+    lc-nav: { bytes: 33000, gzip: 13300 }
     lc-dock: { bytes: 23900, gzip: 9600 }
     lc-selection: { bytes: 21800, gzip: 8600 }
     lc-tabs: { bytes: 20700, gzip: 8200 }

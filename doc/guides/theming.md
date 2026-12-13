@@ -235,7 +235,7 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-icon-badge-size` | `2.5rem` | Size of an icon badge; size: sets it |
 | `--lc-icon-badge-font-size` | `half the size` | Size of the icon or emoji inside |
 | Navigation |  |  |
-| `--lc-nav-indicator` | `var(--accent)` | Fill that marks the current link and slides between links |
+| `--lc-nav-indicator` | `var(--accent)` | Fill that marks the current link |
 | `--lc-nav-dock-indicator` | `var(--lc-nav-indicator)` | The same mark in the dock |
 | Menu and popover |  |  |
 | `--lc-panel-distance` | `0.25rem` | How far a menu or popover travels toward its trigger as it opens; it comes from the side it opens on |

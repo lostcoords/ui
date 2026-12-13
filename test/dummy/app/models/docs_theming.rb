@@ -139,7 +139,7 @@ module DocsTheming
     Setting.new("Input", "--lc-field-font-size", "1rem", "The text size of a text field, textarea and select, apart from the control's height (size:). Under 1rem, iOS zooms in as the field takes focus"),
     Setting.new("Icon badge", "--lc-icon-badge-size", "2.5rem", "Size of an icon badge; size: sets it"),
     Setting.new("Icon badge", "--lc-icon-badge-font-size", "half the size", "Size of the icon or emoji inside"),
-    Setting.new("Navigation", "--lc-nav-indicator", "var(--accent)", "Fill that marks the current link and slides between links"),
+    Setting.new("Navigation", "--lc-nav-indicator", "var(--accent)", "Fill that marks the current link"),
     Setting.new("Navigation", "--lc-nav-dock-indicator", "var(--lc-nav-indicator)", "The same mark in the dock"),
     Setting.new("Menu and popover", "--lc-panel-distance", "0.25rem", "How far a menu or popover travels toward its trigger as it opens; it comes from the side it opens on"),
     Setting.new("Menu and popover", "--lc-panel-scale", "0.98", "The size a menu or popover grows from as it opens"),

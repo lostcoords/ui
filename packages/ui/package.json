@@ -13,7 +13,9 @@
     "access": "public",
     "provenance": true
   },
-  "bin": { "lc-check": "./check/lc-check.ts" },
+  "bin": {
+    "lc-check": "./check/lc-check.ts"
+  },
   "exports": {
     ".": "./js/index.js",
     "./hosts/turbo": "./js/index.js",
@@ -29,7 +31,15 @@
     "./check/*": "./check/*",
     "./package.json": "./package.json"
   },
-  "files": ["css", "js", "html", "icons", "check", "README.md", "LICENSE"],
+  "files": [
+    "css",
+    "js",
+    "html",
+    "icons",
+    "check",
+    "README.md",
+    "LICENSE"
+  ],
   "dependencies": {
     "@hotwired/stimulus": "3.2.2"
   },
@@ -39,8 +49,14 @@
     "oxc-parser": ">=0.162"
   },
   "peerDependenciesMeta": {
-    "@hotwired/turbo-rails": { "optional": true },
-    "htmx.org": { "optional": true },
-    "oxc-parser": { "optional": true }
+    "@hotwired/turbo-rails": {
+      "optional": true
+    },
+    "htmx.org": {
+      "optional": true
+    },
+    "oxc-parser": {
+      "optional": true
+    }
   }
 }

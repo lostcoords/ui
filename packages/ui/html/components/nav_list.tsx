@@ -75,7 +75,7 @@ export class NavListBuilder {
   }
 }
 
-/** Links to the pages of a section; a link to the page the reader is on is marked aria-current="page", and one mark slides to it from where it was. */
+/** Links to the pages of a section; a link to the page the reader is on is marked aria-current="page", and one mark is at it at once (slide: moves it there). */
 export function lcNavList(
   props: NavListProps,
   content?: Child | ((builder: NavListBuilder) => Child),
@@ -86,6 +86,9 @@ export function lcNavList(
       orientation,
       indicator,
       size,
+      size_until: sizeUntil,
+      slide,
+      scroll,
       equal,
       dock_until: dockUntil,
       transition_name: transitionName,
@@ -97,6 +100,10 @@ export function lcNavList(
   const dock = dockUntil != null
   if (dock && orientation !== "horizontal")
     throw new TypeError("dock_until: needs orientation: :horizontal")
+  if (sizeUntil && size === "sm")
+    throw new TypeError(
+      "size_until: makes the row compact below a breakpoint; size: :sm is compact at every width",
+    )
   if (equal && orientation !== "horizontal")
     throw new TypeError("equal: needs orientation: :horizontal")
   if (content === undefined) throw new TypeError("lc_nav_list needs a block")
@@ -106,6 +113,8 @@ export function lcNavList(
     orientation === "horizontal" ? "horizontal" : null,
     indicator,
     size === "sm" ? "sm" : null,
+    sizeUntil ? `sm-until-${sizeUntil}` : null,
+    slide ? "slide" : null,
     equal ? "equal" : null,
     dockUntil ? `dock-until-${dockUntil}` : dock ? "dock" : null,
   )
@@ -120,7 +129,12 @@ export function lcNavList(
     {
       class: classes,
       aria: { label },
-      data: { slot: "nav-list", controller: "lc-nav", lc_current: links.isCurrent() ? "" : null },
+      data: {
+        slot: "nav-list",
+        controller: "lc-nav",
+        lc_current: links.isCurrent() ? "" : null,
+        lc_nav_scroll: scroll === "keep" ? null : String(scroll),
+      },
     },
     style,
   )

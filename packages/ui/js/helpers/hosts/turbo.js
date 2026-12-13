@@ -17,7 +17,18 @@ on("turbo:before-cache", () => host.leave({ kind: "cache" }))
 on("turbo:before-render", ({ detail: { newBody, renderMethod } }) =>
   host.leave({ kind: "render", incoming: newBody, renderMethod }),
 )
-on("turbo:before-frame-render", ({ target }) => host.leave({ target, kind: "frame" }))
+// The frame arrives in the task that renders it, before the paint: Turbo's own turbo:frame-render
+// comes after two repaints, a frame too late for what must be set with the new content.
+on("turbo:before-frame-render", (event) => {
+  const { target, detail } = event
+  host.leave({ target, kind: "frame" })
+  const render = detail.render
+  detail.render = function (...args) {
+    const result = render.apply(this, args)
+    host.arrive({ target, kind: "frame" })
+    return result
+  }
+})
 // Turbo fires this for every element of a page morph: only an element a module watches
 // (host.watch) leaves, and a listener that cancels its leave holds the element (list motion's rows).
 on("turbo:before-morph-element", (event) => {
@@ -32,7 +43,6 @@ on("turbo:visit", ({ detail }) => (host.action = detail.action))
 on("turbo:load", () => host.arrive({ kind: "load" }))
 on("turbo:render", () => host.arrive({ kind: "render" }))
 on("turbo:morph", () => host.arrive({ kind: "morph" }))
-on("turbo:frame-render", ({ target }) => host.arrive({ target, kind: "frame" }))
 
 // A stream action rendered: wrapped so the arrival follows its render, as each module that waited
 // for it did before.

@@ -1,7 +1,14 @@
-<%# size: :sm is the compact row, for links that must fit a phone: each link gives up its side padding, here with equal: so the row fills its width. %>
+<%# size: :sm is the compact row, for links that must fit a phone: each link gives up its side padding, here with equal: so the row fills its width. size_until: :md is the same row only below md, ordinary from it up. %>
 <%= lc_nav_list label: "Place sections", orientation: :horizontal, indicator: :underline, size: :sm, equal: true, class: "w-full max-w-xs" do |nav| %>
   <%= nav.link "Overview", "#overview", current: :page %>
   <%= nav.link "Info", "#info" %>
   <%= nav.link "Photos", "#photos" %>
   <%= nav.link "Reviews", "#reviews" %>
+<% end %>
+<%= lc_nav_list label: "Account sections", orientation: :horizontal, indicator: :underline, size_until: :md, equal: true, class: "mt-4 w-full max-w-xl" do |nav| %>
+  <%= nav.link "Profile", "#profile", current: :page %>
+  <%= nav.link "Security", "#security" %>
+  <%= nav.link "Billing", "#billing" %>
+  <%= nav.link "Notifications", "#notifications" %>
+  <%= nav.link "Devices", "#devices" %>
 <% end %>

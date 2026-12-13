@@ -227,7 +227,11 @@ export const kit = {
       "lc-nav-list--dock-until-sm",
       "lc-nav-list--equal",
       "lc-nav-list--horizontal",
+      "lc-nav-list--slide",
       "lc-nav-list--sm",
+      "lc-nav-list--sm-until-lg",
+      "lc-nav-list--sm-until-md",
+      "lc-nav-list--sm-until-sm",
       "lc-nav-list--underline",
       "lc-pager",
       "lc-pager--icons",
@@ -378,6 +382,7 @@ export const kit = {
       "lc-hairline-sides",
       "lc-hairline-t",
       "lc-inline-code",
+      "lc-nav-compact",
       "lc-nav-dock",
       "lc-press",
       "lc-press-fill",
@@ -1063,6 +1068,7 @@ export const kit = {
       "data-lc-modal-frame",
       "data-lc-motion",
       "data-lc-nav-initial",
+      "data-lc-nav-scroll",
       "data-lc-optimistic",
       "data-lc-page-scrolls",
       "data-lc-pending",
@@ -1484,7 +1490,11 @@ export const kit = {
     "lc-nav-list--dock-until-sm",
     "lc-nav-list--equal",
     "lc-nav-list--horizontal",
+    "lc-nav-list--slide",
     "lc-nav-list--sm",
+    "lc-nav-list--sm-until-lg",
+    "lc-nav-list--sm-until-md",
+    "lc-nav-list--sm-until-sm",
     "lc-nav-list--underline",
     "lc-pager",
     "lc-pager--icons",
@@ -2905,6 +2915,10 @@ export const kit = {
         "lc-nav-list--equal",
         "lc-nav-list--horizontal",
         "lc-nav-list--sm",
+        "lc-nav-list--sm-until-lg",
+        "lc-nav-list--sm-until-md",
+        "lc-nav-list--sm-until-sm",
+        "lc-nav-list--slide",
         "lc-nav-list--underline"
       ],
       "slots": [
@@ -3874,6 +3888,9 @@ export const kit = {
       "color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7))",
       "var(--lc-gray-6)"
     ],
+    "--breakpoint-2xl": [
+      "96rem"
+    ],
     "--breakpoint-lg": [
       "64rem"
     ],
@@ -3882,6 +3899,9 @@ export const kit = {
     ],
     "--breakpoint-sm": [
       "40rem"
+    ],
+    "--breakpoint-xl": [
+      "80rem"
     ],
     "--card": [
       "color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4))",

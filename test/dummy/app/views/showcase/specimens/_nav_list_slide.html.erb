@@ -1,0 +1,7 @@
+<%# slide: moves the indicator to the pressed link over a transform. Only for a list its links don't replace: here the links show or hide panels on the page. A list a frame or a visit replaces has no indicator left to slide, so it switches at once, as every list does by default. %>
+<%= lc_nav_list label: "Project panels", orientation: :horizontal, indicator: :underline, slide: true, equal: true, class: "w-full" do |nav| %>
+  <%= nav.link "Overview", "#overview", current: :page %>
+  <%= nav.link "Activity", "#activity" %>
+  <%= nav.link "Files", "#files" %>
+  <%= nav.link "Settings", "#settings" %>
+<% end %>

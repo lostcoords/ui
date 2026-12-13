@@ -7,9 +7,9 @@ module Lostcoords::Ui
     # Links to the pages of a section. It yields a builder: `nav.link "Billing", billing_path`, and
     # `nav.group "Account" do … end` for a titled group in a column. A link to the page the reader is
     # on is marked with aria-current="page", and one mark slides to it from where it was on the page
-    # before. A list with an id: that a Turbo render replaces (tabs inside the frame they swap, a
-    # layout's nav on a visit) starts its mark where the last list had it and slides it to the new
-    # link, while the content swaps at once; without an id the mark is simply there.
+    # is at the pressed link at once, in the same frame (slide: true moves it there over a
+    # transform, for a list its links don't replace). A link that swaps a frame sets the page's
+    # scroll with the new content, before it paints (scroll:).
     #
     # A docked row is equal cells in a glass pill fixed at the bottom of the screen, each icon above
     # its label (up to five links). It keeps clear of the home indicator and the screen's corners,
@@ -18,14 +18,15 @@ module Lostcoords::Ui
     # (--lc-dock-room) and hides while the on-screen keyboard is open. From the breakpoint up it is
     # an ordinary row.
     def lc_nav_list(**options, &block)
-      NavList.parse(options) => [ { label:, orientation:, indicator:, size:, equal:, dock_until:, transition_name:, current_path: }, attributes ]
+      NavList.parse(options) => [ { label:, orientation:, indicator:, size:, size_until:, slide:, scroll:, equal:, dock_until:, transition_name:, current_path: }, attributes ]
       lc_label!(label, :label)
       dock = !dock_until.nil?
       raise ArgumentError, "dock_until: needs orientation: :horizontal" if dock && orientation != :horizontal
+      raise ArgumentError, "size_until: makes the row compact below a breakpoint; size: :sm is compact at every width" if size_until && size == :sm
       raise ArgumentError, "equal: needs orientation: :horizontal" if equal && orientation != :horizontal
       raise ArgumentError, "lc_nav_list needs a block" unless block
 
-      classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (:sm if size == :sm), (:equal if equal), (dock_until ? :"dock-until-#{dock_until}" : :dock if dock))
+      classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (:sm if size == :sm), (:"sm-until-#{size_until}" if size_until), (:slide if slide), (:equal if equal), (dock_until ? :"dock-until-#{dock_until}" : :dock if dock))
       # Named, its indicator is named too, so a view transition slides it from the last page's link.
       named = lc_transition_name(transition_name)&.then { |style| { style: "#{style[:style]}; --_lc-nav-indicator-transition-name: #{transition_name}-indicator" } }
       links = Parts::NavList.new(self, current_path)
@@ -33,7 +34,7 @@ module Lostcoords::Ui
       # data-lc-current: a link is the current page, so the indicator shows. lc-nav keeps it as the
       # current link changes; a stylesheet rule that looked inside the list for it was tried on every
       # list in every restyle.
-      defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav", lc_current: ("" if links.current?) } }, named || {})
+      defaults = lc_attributes({ class: classes, aria: { label: label }, data: { slot: "nav-list", controller: "lc-nav", lc_current: ("" if links.current?), lc_nav_scroll: (scroll.to_s unless scroll == :keep) } }, named || {})
       tag.nav(**lc_attributes(defaults, attributes)) do
         safe_join([
           (tag.span(class: lc_glass_classes(:panel), aria: { hidden: true }, data: { slot: "nav-list-glass" }) if dock),

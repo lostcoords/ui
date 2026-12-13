@@ -157,3 +157,57 @@ test.describe("theme", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", choice)
   })
 })
+
+// LCUI-86: a link of a nav list that swaps a region sets the page's scroll with the new content,
+// as the Turbo host does (htmx:after:swap is before the paint, as lc:arrive of a frame is there).
+test.describe("a tab swap", () => {
+  const area = "#tab-area"
+
+  // Samples every frame until the swap is in and a few frames more.
+  async function tapStats(page) {
+    await page.evaluate(() => {
+      const samples = (window.samples = [])
+      const step = () => {
+        const area = document.querySelector("#tab-area")
+        samples.push({
+          y: scrollY,
+          stats: area.textContent.includes("The stats."),
+          top: area.getBoundingClientRect().top,
+        })
+        if (samples.length < 90) requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    })
+    await page.locator(`${area} a`, { hasText: "Stats" }).evaluate((link) => link.click())
+    await expect(page.locator(area)).toContainText("The stats.")
+    await page.waitForFunction(() => window.samples.length >= 90)
+    return page.evaluate(() => window.samples)
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, "tabswap")
+  })
+
+  test("a page scrolled below the area's top has it at the top as the new content paints", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      scrollTo({ top: document.querySelector("#tab-area").offsetTop + 300, behavior: "instant" })
+    })
+    const samples = await tapStats(page)
+    const first = samples.findIndex((sample) => sample.stats)
+    expect(first).toBeGreaterThan(-1)
+    for (const sample of samples.slice(first))
+      expect(Math.abs(sample.top), JSON.stringify(samples[first])).toBeLessThan(2)
+  })
+
+  test("a tab bar in view stays where it is", async ({ page }) => {
+    await page.evaluate(() => {
+      scrollTo({ top: document.querySelector("#tab-area").offsetTop - 200, behavior: "instant" })
+    })
+    const y = await page.evaluate(() => scrollY)
+    const samples = await tapStats(page)
+    expect(samples.some((sample) => sample.stats)).toBe(true)
+    for (const sample of samples) expect(sample.y).toBe(y)
+  })
+})

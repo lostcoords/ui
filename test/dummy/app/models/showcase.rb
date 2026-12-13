@@ -199,6 +199,7 @@ module Showcase
         Example.new(:nav_list_row, "Row", :bare),
         Example.new(:nav_list_tabs, "Underlined tabs that share the row", :bare),
         Example.new(:nav_list_compact, "A compact row that fits a phone", :bare),
+        Example.new(:nav_list_slide, "A mark that slides between panels", :bare),
         Example.new(:nav_list_frame, "Tabs inside the frame they swap", :panel),
         Example.new(:nav_list_tabs_scroll, "A row that scrolls when it overflows", :bare),
         Example.new(:nav_list_dock, "Tabs that become the phone's dock", :panel)

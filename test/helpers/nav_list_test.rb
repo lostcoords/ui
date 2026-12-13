@@ -32,6 +32,20 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { view.lc_nav_list(label: "Tabs", size: :lg) { "" } }
     end
 
+    test "size_until: is compact below a breakpoint, slide: and scroll: are marks the controller reads" do
+      row = ->(**options) { fragment(view.lc_nav_list(label: "Tabs", orientation: :horizontal, **options) { "" }).at_css("nav") }
+
+      assert_includes row.(size_until: :md)["class"].split, "lc-nav-list--sm-until-md"
+      assert_not_includes row.(size_until: :md)["class"].split, "lc-nav-list--sm"
+      assert_match(/size_until: makes the row compact below a breakpoint/, assert_raises(ArgumentError) { row.(size: :sm, size_until: :md) }.message)
+      assert_raises(ArgumentError) { row.(size_until: :xl) }
+      assert_includes row.(slide: true)["class"].split, "lc-nav-list--slide"
+      assert_nil row.()["data-lc-nav-scroll"], "keep is the default"
+      assert_equal "top", row.(scroll: :top)["data-lc-nav-scroll"]
+      assert_equal "false", row.(scroll: false)["data-lc-nav-scroll"]
+      assert_raises(ArgumentError) { row.(scroll: :bottom) }
+    end
+
     test "a link is current when its URL is the page's, unless current: says otherwise" do
       controller = ApplicationController.new
       controller.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/members")

@@ -1,7 +1,7 @@
 /* lc_nav_list: links to the pages of a section. The current link is marked by a fill (or, with
    --underline, a bar under it) and its text in the primary colour, never an edge. Where anchor
    positioning works, one indicator tied to the current link carries that mark and slides to
-   whichever link becomes current; elsewhere the current link paints its own. --lc-nav-indicator
+   whichever link becomes current, at once; elsewhere the current link paints its own. --lc-nav-indicator
    colours the mark. */
 
 /* A phone's dock: fixed at the bottom, equal cells in a glass pill, each icon over its label. Cells share the
@@ -90,6 +90,19 @@
     border-radius: --theme(--radius-pill inline);
     corner-shape: round;
     background: var(--lc-nav-dock-indicator, var(--lc-nav-indicator, var(--accent)));
+  }
+  /* stylelint-enable no-invalid-position-declaration */
+}
+
+/* size: :sm, for a row that must fit a phone: the links give up their inline padding, and the
+   underline its inset, to the tight gap. Applied at every width, or below a breakpoint
+   (size_until:). */
+@utility lc-nav-compact {
+  /* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
+  & [data-slot="nav-list-link"] { padding-inline: --theme(--spacing-tight inline); }
+
+  &.lc-nav-list--underline {
+    & [data-slot="nav-list-link"][aria-current="page"]::after, & > [data-slot="nav-list-indicator"]::after { inset-inline: --theme(--spacing-tight inline); }
   }
   /* stylelint-enable no-invalid-position-declaration */
 }
@@ -190,10 +203,6 @@
       border-radius: --theme(--radius-xl inline);
       background: var(--lc-nav-indicator, var(--accent));
       pointer-events: none;
-
-      /* exception: inset follows the current link through anchor positioning; the indicator is an
-         absolute box with no children, so a frame lays out little beyond it. */
-      @variant motion-safe { transition: inset var(--lc-duration-row) var(--lc-ease-standard); }
     }
 
     /* Squircles, except in a dock, whose links are pills. */
@@ -310,15 +319,15 @@
     }
   }
 
-  /* size: :sm, for a row that must fit a phone: the links give up their inline padding, and the
-     underline its inset, to the tight gap. */
-  .lc-nav-list--sm {
-    & [data-slot="nav-list-link"] { padding-inline: --theme(--spacing-tight inline); }
+  /* slide: the lc-nav controller moves the indicator from the box it had, over a transform. */
+  .lc-nav-list--slide > [data-slot="nav-list-indicator"] { transform-origin: 0 0; }
 
-    &.lc-nav-list--underline {
-      & [data-slot="nav-list-link"][aria-current="page"]::after, & > [data-slot="nav-list-indicator"]::after { inset-inline: --theme(--spacing-tight inline); }
-    }
-  }
+  .lc-nav-list--sm { @apply lc-nav-compact; }
+
+  /* exception: size_until: names the breakpoint the row is compact below. */
+  .lc-nav-list--sm-until-sm { @apply max-sm:lc-nav-compact; }
+  .lc-nav-list--sm-until-md { @apply max-md:lc-nav-compact; }
+  .lc-nav-list--sm-until-lg { @apply max-lg:lc-nav-compact; }
 
   /* equal: each link takes an equal share of the row, and a row too narrow for its links still
      scrolls, as each share keeps its link's width. */

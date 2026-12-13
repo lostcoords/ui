@@ -114,3 +114,25 @@ write(
 // What a morph brings: the same tabs with the first tab chosen, as the server renders them, and a
 // changed panel text, so a spec can tell the morph ran.
 write("fx/morph.html", tabs.replace("Pay every month", "Pay every month, updated"))
+
+// Tabs inside the region they swap, as htmx apps write them: each link asks the server for its tab
+// (hx-get, into #tab-area), which answers the tab row and the tab's content, the Stats one taller.
+// The page has room above and below the area, so a spec can scroll it.
+const TABS = [["overview", "Overview"], ["stats", "Stats"]]
+const tabArea = (current) => {
+  const links = TABS.map(
+    ([id, label]) =>
+      `<li data-slot="nav-list-item"><a data-slot="nav-list-link" href="/fx/tab-${id}.html" hx-get="/fx/tab-${id}.html" hx-target="#tab-area" ${id === current ? 'aria-current="page"' : ""}><span data-slot="nav-list-label">${label}</span></a></li>`,
+  ).join("")
+  const body = current === "stats" ? `<p>The stats.</p>${"<p>More stats.</p>".repeat(60)}` : "<p>The overview.</p>"
+  return `<nav aria-label="Tabs" class="lc-nav-list lc-nav-list--horizontal lc-nav-list--underline" data-controller="lc-nav" data-lc-current="" data-slot="nav-list"><span aria-hidden="true" data-slot="nav-list-indicator"></span><ul role="list">${links}</ul></nav>\n${body}`
+}
+const filler = (label) => `<div style="block-size: 120vh">${label}</div>`
+write(
+  "tabswap.html",
+  page({
+    title: "tab swap",
+    body: `${filler("Above")}<div id="tab-area">${tabArea("overview")}</div>${filler("Below")}`,
+  }),
+)
+for (const [id] of TABS) write(`fx/tab-${id}.html`, tabArea(id))

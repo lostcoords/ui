@@ -49,3 +49,23 @@ cases:
   props: { label: Sections, orientation: horizontal, dock_until: false }
   content:
   - { part: link, args: [Home, /overview] }
+- name: compact-until-md
+  props: { label: Sections, orientation: horizontal, indicator: underline, size_until: md, equal: true }
+  content:
+  - { part: link, args: [Overview, /overview] }
+- name: slide-and-scroll
+  props: { label: Sections, orientation: horizontal, slide: true, scroll: top }
+  content:
+  - { part: link, args: [Overview, /overview] }
+- name: scroll-off
+  props: { label: Sections, orientation: horizontal, scroll: false }
+  content:
+  - { part: link, args: [Overview, /overview] }
+- name: compact-until-sm
+  props: { label: Sections, orientation: horizontal, size_until: sm, scroll: keep }
+  content:
+  - { part: link, args: [Overview, /overview] }
+- name: compact-until-lg
+  props: { label: Sections, orientation: horizontal, size_until: lg }
+  content:
+  - { part: link, args: [Overview, /overview] }

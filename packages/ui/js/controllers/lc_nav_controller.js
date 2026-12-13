@@ -1,54 +1,53 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { dockWidth, holdDockRoom } from "lostcoords/ui/helpers/dock_room"
 import { watchKeyboard } from "lostcoords/ui/helpers/keyboard"
+import { motionToken, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // Marks the link pressed current at once, before its page arrives, and keeps a row's current link
-// in view. The indicator is tied to the current link in CSS (anchor positioning), so it slides to
-// whichever link is marked, and a row's edges fade by its own scroll (nav-list.css): nothing here
-// measures the links or follows a scroll. The list has data-lc-current while a link is current,
-// which the indicator shows by.
+// in view. The indicator is tied to the current link in CSS (anchor positioning), so it is at
+// whichever link is marked in the same frame, and a row's edges fade by its own scroll
+// (nav-list.css): nothing here measures the links or follows a scroll. The list has
+// data-lc-current while a link is current, which the indicator shows by.
 //
-// A list with an id that a render replaces (a frame promoted to a visit swaps its tabs along with
-// its content, a page visit its layout's nav) is a new element, so its indicator would simply be
-// there. The render's start notes where each list's indicator stood, and the new list's indicator
-// starts there and slides to its link by the same transition. Content swaps at once either way.
-const CARRY_FOR = 1000
-// Firefox moves an anchor() inset at once, without its transition, so a click there slides the
-// indicator by hand. Elsewhere the transition is the slide, and a click reads no layout to know it.
-const MOVES_AT_ONCE = CSS.supports("-moz-appearance", "none")
-let carried = { at: 0, boxes: new Map() }
+// A tab bar is usually replaced by the navigation it starts (a frame swaps its tabs along with its
+// content, a visit its layout's nav), so a slide would be cut off by the render; the indicator
+// switches at once. slide: moves it over a transform instead, for a list nothing replaces.
+//
+// A link that swaps a frame also sets the page's scroll, in the arrival of the frame's render,
+// which the host sends before the paint: the first frame painted is the new content at its final
+// position (scroll: keep or top, in data-lc-nav-scroll).
+const TAPPED_FOR = 5000
+let tapped = null
 
-// The indicator's box in its list, as insets from the list's padding box.
-function insetsOf(list, indicator) {
-  const [box, frame] = [indicator.getBoundingClientRect(), list.getBoundingClientRect()]
-  const [left, top] = [
-    frame.left + list.clientLeft - list.scrollLeft,
-    frame.top + list.clientTop - list.scrollTop,
-  ]
-  return {
-    insetBlockStart: `${box.top - top}px`,
-    insetInlineStart: `${box.left - left}px`,
-    insetBlockEnd: `${list.clientHeight - (box.bottom - top)}px`,
-    insetInlineEnd: `${list.clientWidth - (box.right - left)}px`,
-  }
+function stickyOffset() {
+  return Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
 }
 
-function noteIndicators() {
-  const boxes = new Map()
-  for (const list of document.querySelectorAll(".lc-nav-list[id][data-lc-current]")) {
-    const indicator = list.querySelector(':scope > [data-slot="nav-list-indicator"]')
-    if (indicator?.offsetParent) boxes.set(list.id, insetsOf(list, indicator))
-  }
-  carried = { at: performance.now(), boxes }
+// Puts the page where the tab swap wants it. Scroll anchoring is off for the frame meanwhile, so a
+// page that is scrolled doesn't move as the frame's height changes.
+function scrollForSwap(list, frame) {
+  const mode = list.dataset.lcNavScroll ?? "keep"
+  if (mode === "false") return
+  frame.style.overflowAnchor = "none"
+  const release = () => requestAnimationFrame(() => frame.style.removeProperty("overflow-anchor"))
+  requestAnimationFrame(release)
+
+  // A bar outside the frame (a dock) isn't in the scrolled area: the new section starts at the top.
+  const inside = frame.contains(list)
+  const edge = (inside ? list : frame).getBoundingClientRect().top - stickyOffset()
+  if (mode === "top" || !inside || edge < 0) scrollBy({ top: edge, behavior: "instant" })
 }
-// A page or a frame replaced (kind render or frame), not a morphed element, nor the page
-// leaving for another visit that may yet stop. A morph keeps its lists, so the arrival drops the
-// notes, which every render's arrival does: a list that connected in the render has used them.
+
 document.addEventListener("lc:leave", ({ detail }) => {
-  if (detail.kind === "render" || detail.kind === "frame") noteIndicators()
+  if (detail.kind === "render") tapped = null
 })
-document.addEventListener("lc:arrive", () => {
-  carried = { at: 0, boxes: new Map() }
+document.addEventListener("lc:arrive", ({ detail: { kind, target } }) => {
+  if (kind !== "frame" || !tapped) return
+  const { list, at } = tapped
+  tapped = null
+  if (performance.now() - at > TAPPED_FOR) return
+  const arrived = list.isConnected ? list : target.querySelector("[data-controller~='lc-nav']")
+  if (arrived) scrollForSwap(arrived, target)
 })
 
 export default class extends LcController {
@@ -74,7 +73,6 @@ export default class extends LcController {
       this.markList(Boolean(this.currentLink))
     }
     this.reveal()
-    this.carryIndicator()
   }
 
   teardown() {
@@ -87,20 +85,18 @@ export default class extends LcController {
     if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return
     if (link.origin !== location.origin) return
 
-    this.mark(link, { slide: true })
+    if (link.getAttribute("aria-current") === "page") this.scrollToSection(link)
+    tapped = { list: this.element, at: performance.now() }
+    this.mark(link, this.slides && this.boxesFor(link))
   }
 
-  mark(current, { slide = false } = {}) {
-    const indicator = slide && MOVES_AT_ONCE && this.indicator
-    const from = indicator?.offsetParent && insetsOf(this.element, indicator)
+  mark(current, boxes) {
     for (const link of this.links) {
       if (link === current) link.setAttribute("aria-current", "page")
       else link.removeAttribute("aria-current")
     }
     this.markList(true)
-    // The indicator's own transition didn't start: slide it here instead.
-    if (from && !indicator.getAnimations().some((animation) => animation instanceof CSSTransition))
-      this.slideIndicator(indicator, from)
+    if (boxes) this.slideIndicator(boxes)
   }
 
   markList(current) {
@@ -120,28 +116,41 @@ export default class extends LcController {
     return this.part("nav-list-indicator")
   }
 
-  // Starts the indicator where the list it replaces had it, and moves it to its link.
-  carryIndicator() {
-    const from = carried.boxes.get(this.element.id)
-    carried.boxes.delete(this.element.id)
-    const indicator = this.indicator
-    if (!from || !indicator?.offsetParent || performance.now() - carried.at > CARRY_FOR) return
-    this.slideIndicator(indicator, from)
+  // Pressing the current tab again goes to the top of its section, as on iOS.
+  scrollToSection(link) {
+    if ((this.element.dataset.lcNavScroll ?? "keep") === "false") return
+    const section =
+      link.closest("turbo-frame") ??
+      document.getElementById(link.dataset.turboFrame) ??
+      this.element
+    scrollBy({ top: section.getBoundingClientRect().top - stickyOffset(), behavior: "instant" })
   }
 
-  // Moves the indicator from a measured box to the one it has now, over its own inset transition
-  // (its motion tokens, and none under reduced motion). Both ends are lengths: Firefox doesn't
-  // interpolate to an anchor() inset.
-  slideIndicator(indicator, from) {
-    const style = getComputedStyle(indicator)
-    const list = (value) => value.split(/,(?![^(]*\))/).map((part) => part.trim())
-    const index = list(style.transitionProperty).findIndex((name) => /^(all|inset)/.test(name))
-    if (index < 0) return
-    const durations = list(style.transitionDuration)
-    const easings = list(style.transitionTimingFunction)
-    const duration = Number.parseFloat(durations[index % durations.length]) * 1000
-    const easing = easings[index % easings.length]
-    if (duration) indicator.animate([from, insetsOf(this.element, indicator)], { duration, easing })
+  get slides() {
+    return this.element.classList.contains("lc-nav-list--slide") && !prefersReducedMotion()
+  }
+
+  // Where the indicator is and where the link is, read before anything is written so a tap
+  // costs one layout.
+  boxesFor(link) {
+    const indicator = this.indicator
+    if (!indicator?.offsetParent) return null
+    return { from: indicator.getBoundingClientRect(), to: link.getBoundingClientRect() }
+  }
+
+  // Moves the indicator from the box it had to the one it has now (the link's), as a transform on
+  // the compositor: a busy main thread doesn't freeze it.
+  slideIndicator({ from, to }) {
+    const indicator = this.indicator
+    const duration = motionToken("--lc-duration-enter-sm")
+    if (!duration || !to.width || !to.height) return
+    const easing = motionToken("--lc-ease-decelerate")
+    const [dx, dy] = [from.left - to.left, from.top - to.top]
+    const scale = `scale(${from.width / to.width}, ${from.height / to.height})`
+    indicator.animate(
+      [{ transform: `translate(${dx}px, ${dy}px) ${scale}` }, { transform: "none" }],
+      { duration, easing },
+    )
   }
 
   // Scrolls a row so its current link is in view, without scrolling the page.

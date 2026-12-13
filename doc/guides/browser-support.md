@@ -38,7 +38,7 @@ Nothing you can see: a collapsible eases to its content's height in CSS where it
 
 Chrome 125 (anchor-scope 131), Safari 26, Firefox 147
 
-A menu, popover, tooltip, combobox list or emoji picker is placed beside its trigger by a script as it opens, and the page holds still while it is open. The indicator of a nav list's current link, of a segmented toggle group's choice and of the selected tab doesn't slide: the item draws its own mark. Firefox places by anchor but moves an anchored inset at once rather than through its transition, so there (-moz-appearance tells it apart) a nav list slides its indicator by script.
+A menu, popover, tooltip, combobox list or emoji picker is placed beside its trigger by a script as it opens, and the page holds still while it is open. The indicator of a nav list's current link, of a segmented toggle group's choice and of the selected tab isn't a separate mark: the item draws its own.
 
 ### Scroll-driven animations
 

@@ -6,7 +6,7 @@
 //
 // leave's detail.kind: "unload", "cache", "render" (detail.incoming is the new body, detail.renderMethod "replace" or "morph"), "frame" or
 // "morph" (an element a module watches; cancelling the event holds it, and leave returns false).
-// arrive's: "restore", "load", "render" (before the paint), "morph", "frame" or "stream".
+// arrive's: "restore", "load", "render" (before the paint), "morph", "frame" (before the paint, as the new content is in) or "stream".
 const kept = new WeakMap()
 const halves = {}
 const keepers = new Set()
