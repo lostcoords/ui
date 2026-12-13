@@ -25,8 +25,9 @@
         }
         localStorage.removeItem("lostcoords-ui:renderer")
       } catch {}
-      // A code block with a tab for each host shows the reader's as the parser adds it, before the first paint, so
-      // nothing moves as the controllers load. The showcase controller calls it when the host changes.
+      // A code block with a tab for each host shows the reader's source from the first paint (host-panel.css hides the
+      // other's), and this marks its tabs and panels once the page is parsed. Nothing observes the document while it
+      // parses. The showcase controller calls it when the host changes.
       window.selectHostSources = (host) => {
         for (const tab of document.querySelectorAll('[data-slot="code-block"] [data-slot="tabs-trigger"]')) {
           if (tab.dataset.value !== "rails" && tab.dataset.value !== "typescript") continue
@@ -36,9 +37,7 @@
           document.getElementById(tab.getAttribute("aria-controls")).hidden = !on
         }
       }
-      const parsing = new MutationObserver(() => selectHostSources(document.documentElement.dataset.host))
-      parsing.observe(document, { childList: true, subtree: true })
-      document.addEventListener("DOMContentLoaded", () => { parsing.disconnect(); selectHostSources(document.documentElement.dataset.host) }, { once: true })
+      document.addEventListener("DOMContentLoaded", () => selectHostSources(document.documentElement.dataset.host), { once: true })
       const palette = localStorage.getItem("lostcoords-ui:palette")
       if (<%= raw DocsPalette::ALL.reject { |palette| palette.id == "original" }.map(&:id).to_json %>.includes(palette)) document.documentElement.dataset.palette = palette
     </script>

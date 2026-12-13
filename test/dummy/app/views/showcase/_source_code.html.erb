@@ -13,7 +13,9 @@
               Give one host only, and the other sees a one-line note that it has no example yet.
 
   With one block for each host, the two are one lc_code_block with a Rails and a TypeScript source, and a press on
-  a tab is a press on the header's switch (showcase#chooseHost). With more, a host's blocks sit in one
+  a tab is a press on the header's switch (showcase#chooseHost). The stylesheet hides the other host's source from
+  the first paint (host-panel.css), so none carries [hidden] as it arrives; the layout's script sets it at
+  DOMContentLoaded, where the tabs follow too. With more, a host's blocks sit in one
   div[data-host-panel], which the stylesheet hides for the other host. The Markdown export keeps both and
   labels them "Rails:" and "TypeScript:".
 %>
@@ -24,7 +26,7 @@
   <% if snippets.values.all? { it&.one? } %>
     <%= lc_code_block(id: id, label: label, attached: attached) do |code| %>
       <% snippets.each do |host, (snippet)| %>
-        <% code.source(snippet.source, ShowcaseHelper::HOST_NAMES.fetch(host), value: host, icon: ShowcaseHelper::HOST_ICONS.fetch(host), language: snippet.language, data: { host_source: host }) { |text| highlight_source(text, language: snippet.language) } %>
+        <% code.source(snippet.source, ShowcaseHelper::HOST_NAMES.fetch(host), value: host, icon: ShowcaseHelper::HOST_ICONS.fetch(host), language: snippet.language, hidden: false, data: { host_source: host }) { |text| highlight_source(text, language: snippet.language) } %>
       <% end %>
     <% end %>
   <% else %>

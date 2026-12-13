@@ -1,8 +1,10 @@
 /* Code and prose for one host show only when it is the reader's: <html data-host="rails|typescript"> (the layout
-   sets it before the first paint from the reader's last choice, so nothing moves after load). Hidden by CSS and
-   never with [hidden], because the Markdown export keeps both hosts' panels and skips what is [hidden].
+   sets it before the first paint from the reader's last choice, so nothing moves after load). So do a code block's per-host sources (data-host-source). Hidden by CSS
+   and never with [hidden], because the Markdown export keeps both hosts' panels and skips what is [hidden].
    Unlayered, so no component's display wins over it. */
 html:not([data-host="typescript"]) [data-host-panel="typescript"],
-html[data-host="typescript"] [data-host-panel="rails"] {
+html[data-host="typescript"] [data-host-panel="rails"],
+html:not([data-host="typescript"]) [data-host-source="typescript"],
+html[data-host="typescript"] [data-host-source="rails"] {
   display: none;
 }

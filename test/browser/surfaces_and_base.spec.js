@@ -123,7 +123,7 @@ test.describe("base and small parts", () => {
 })
 
 test.describe("picker options", () => {
-  test("An option hovers in the accent, is filled while selected, and an emoji tab is square", async ({
+  test("An option hovers in its panel's own colour, is filled while selected, and an emoji tab is square", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
@@ -132,19 +132,20 @@ test.describe("picker options", () => {
     const euro = page.getByRole("option", { name: /Euro/ })
     const yen = page.getByRole("option", { name: /Japanese yen/ })
     await yen.hover()
-    const [hover, selected, accent] = await Promise.all([
+    const [hover, selected, panel] = await Promise.all([
       yen.evaluate((element) => getComputedStyle(element).backgroundColor),
       euro.evaluate((element) => getComputedStyle(element).backgroundColor),
       yen.evaluate((element) => {
         const probe = document.createElement("span")
-        probe.style.backgroundColor = "var(--accent)"
+        // The picker is glass, whose rows hover in a tint of the panel (glass.css), not the accent.
+        probe.style.backgroundColor = "var(--lc-row-hover-bg)"
         element.parentElement.append(probe)
         return getComputedStyle(probe).backgroundColor
       }),
     ])
-    expect(hover).toBe(accent)
+    expect(hover).toBe(panel)
     expect(selected).not.toBe("rgba(0, 0, 0, 0)")
-    expect(selected).not.toBe(accent)
+    expect(selected).not.toBe(panel)
     const tab = page.getByRole("link", { name: "Asia" })
     const box = await tab.boundingBox()
     expect(Math.abs(box.width - box.height)).toBeLessThan(1)

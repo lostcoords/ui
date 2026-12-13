@@ -429,7 +429,7 @@ test.describe("The root's lang and dir across Turbo visits", () => {
   }) => {
     await page.route("**/components/button.html", async (route) => {
       const response = await route.fetch()
-      const body = (await response.text()).replace('<html lang="en">', '<html lang="ar" dir="rtl">')
+      const body = (await response.text()).replace('<html lang="en"', '<html lang="ar" dir="rtl"')
       await route.fulfill({ response, body })
     })
     await visit(page, "components/tooltip")

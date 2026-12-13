@@ -4,12 +4,15 @@
 // Where the dragged item lands: the furthest item whose centre the dragged item's centre has
 // reached, or where it started. centres are every item's centre at rest, the dragged one's included.
 // Reached, not passed: held against the list's end, the dragged item's centre is only as far as the
-// end item's, never past it.
+// end item's, never past it. A box's edge is a fraction of a pixel in some engines, so a centre
+// within half a pixel of another's has reached it.
+const REACH = 0.5
+
 export function slotIndex(centres, from, centre) {
   let to = from
   for (let index = from + 1; index < centres.length; index++)
-    if (centre >= centres[index]) to = index
-  for (let index = from - 1; index >= 0; index--) if (centre <= centres[index]) to = index
+    if (centre >= centres[index] - REACH) to = index
+  for (let index = from - 1; index >= 0; index--) if (centre <= centres[index] + REACH) to = index
   return to
 }
 

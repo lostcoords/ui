@@ -105,7 +105,8 @@
   .lc-picker-panel--lg { --lc-picker-panel-width: 28rem; }
 
   /* An option in a picker's list (role="option"): your layout inside, the kit's states around it.
-     It hovers and takes focus in --accent and is filled while aria-selected. */
+     It hovers in its panel's own tint (--lc-row-hover-bg, glass.css), takes focus in --accent and is filled
+     while aria-selected. */
   .lc-picker-option {
     display: flex;
     align-items: center;

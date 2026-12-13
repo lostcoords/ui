@@ -29,6 +29,12 @@ describe("slotIndex", () => {
     assert.equal(slotIndex(centres, 1, 92), 1)
   })
 
+  test("a centre a fraction of a pixel short of the end item's has reached it", () => {
+    assert.equal(slotIndex(centres, 2, 215.7), 3)
+    assert.equal(slotIndex(centres, 1, 30.3), 0)
+    assert.equal(slotIndex(centres, 1, 153), 1)
+  })
+
   test("past the last centre it lands at the end, before the first at the start", () => {
     assert.equal(slotIndex(centres, 0, 400), 3)
     assert.equal(slotIndex(centres, 3, -50), 0)

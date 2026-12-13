@@ -13,6 +13,7 @@ test.describe("swatches", () => {
 
   test("the arrow keys walk the colours in both directions, choose each and wrap at the ends", async ({
     page,
+    browserName,
   }) => {
     await expect(group(page).getByRole("radio")).toHaveCount(NAMES.length)
     await expect(radio(page, "Olive")).toBeChecked()
@@ -30,22 +31,30 @@ test.describe("swatches", () => {
       await expect(radio(page, name)).toBeFocused()
     }
 
-    // Past either end it wraps round.
+    // Past either end it wraps round, as Chromium and Firefox's native radios do. WebKit's stop at the
+    // ends, and the kit does not change that.
+    if (browserName === "webkit") return
     await page.keyboard.press("ArrowLeft")
     await expect(radio(page, "Sand")).toBeChecked()
     await page.keyboard.press("ArrowRight")
     await expect(radio(page, "Navy")).toBeChecked()
   })
 
-  test("Tab enters the group at the chosen colour and leaves it in one press", async ({ page }) => {
+  test("Tab enters the group at the chosen colour and leaves it in one press", async ({
+    page,
+    browserName,
+  }) => {
+    // Safari moves focus to controls other than fields only with Option+Tab.
+    const webkit = browserName === "webkit"
+    const [forward, back] = webkit ? ["Alt+Tab", "Alt+Shift+Tab"] : ["Tab", "Shift+Tab"]
     await radio(page, "Olive").focus()
     await page.keyboard.press("ArrowRight")
     await expect(radio(page, "Brick")).toBeChecked()
 
     // Away from the group and back: focus lands on the chosen colour, not the first.
-    await page.keyboard.press("Tab")
+    await page.keyboard.press(forward)
     expect(await group(page).evaluate((node) => node.contains(document.activeElement))).toBe(false)
-    await page.keyboard.press("Shift+Tab")
+    await page.keyboard.press(back)
     await expect(radio(page, "Brick")).toBeFocused()
   })
 })

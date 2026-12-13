@@ -2,7 +2,7 @@ import { expect, test, visit } from "./support.js"
 
 // Arrow keys move along the list and select as they go.
 test.describe("tabs keyboard", () => {
-  const horizontal = (page) => page.locator("#example-0 [role=tab]")
+  const horizontal = (page) => page.locator("#example-0 [data-example-preview] [role=tab]")
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/tabs")

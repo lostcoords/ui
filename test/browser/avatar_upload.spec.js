@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, settled, test, visit } from "./support.js"
 
 // The examples: "Pick, crop and preview" (#example-0, no photo yet), "A photo to change or remove"
 // (#example-1, a photo and a remove checkbox), "A camera badge and a menu" (#example-2, a photo),
@@ -350,6 +350,10 @@ test.describe("avatar upload", () => {
   }) => {
     const avatar = upload(page, 3).locator("[data-slot=avatar]")
     await avatar.click()
+    // The colours open under the avatar, which finishes placing them as they appear: a press before
+    // that lands where they were.
+    await expect(page.getByRole("radiogroup", { name: "Avatar colour" })).toBeVisible()
+    await settled(page)
     await page.getByTitle("Teal").click()
     await expect(page.getByRole("radio", { name: "Teal" })).toBeChecked()
     await expect(avatar).toHaveCSS("background-color", "rgb(79, 127, 120)")

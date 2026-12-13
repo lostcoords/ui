@@ -7,7 +7,7 @@ test.describe("an interactive card", () => {
   test("fills, shadows and lifts under the pointer and while data-hovered", async ({ page }) => {
     await visit(page, "components/card")
     const cards = page.locator('[data-slot="card"].lc-card--interactive')
-    const [plain, hovered] = [cards.nth(0), cards.nth(1)]
+    const [plain, hovered] = [cards.first(), cards.and(page.locator("[data-hovered]"))]
     const [rest, flat] = [await css(plain, "backgroundColor"), await css(plain, "boxShadow")]
 
     await plain.scrollIntoViewIfNeeded()

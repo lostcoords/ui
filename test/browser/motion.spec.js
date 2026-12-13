@@ -112,7 +112,7 @@ test.describe("reduced motion", () => {
         return value
       }, property)
   const reduce = (page) => page.emulateMedia({ reducedMotion: "reduce" })
-  const card = (page) => page.locator("main [data-slot=card]:has(.lc-link--stretch)").first()
+  const card = (page) => page.locator("main [data-example-preview] .lc-card--interactive").first()
   const translate = (locator) => locator.evaluate((node) => getComputedStyle(node).translate)
 
   test("A closed menu waits in its exit pose", async ({ page }) => {
@@ -167,7 +167,7 @@ test.describe("an app's motion setting", () => {
     page.evaluate((value) => {
       document.documentElement.dataset.motion = value
     }, value)
-  const card = (page) => page.locator("main [data-slot=card]:has(.lc-link--stretch)").first()
+  const card = (page) => page.locator("main [data-example-preview] .lc-card--interactive").first()
   const spin = (page) =>
     page
       .locator("main .lc-spinner")

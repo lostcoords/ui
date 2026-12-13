@@ -322,7 +322,7 @@ test.describe("reorder by the whole row", () => {
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/reorder")
-    await bookmarks(page).scrollIntoViewIfNeeded()
+    await inView(bookmarks(page))
   })
 
   test("a mouse drags a row by its title, and a press on its link is still a click", async ({

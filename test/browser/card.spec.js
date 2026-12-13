@@ -6,8 +6,8 @@ test.describe("cards holding forms", () => {
   const card = (page, theme) =>
     page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme
-      const formCard = document.querySelector("#example-5 .lc-card")
-      const invalidCard = document.querySelector("#example-6 .lc-card")
+      const formCard = document.querySelector("#example-5 [data-example-preview] .lc-card")
+      const invalidCard = document.querySelector("#example-6 [data-example-preview] .lc-card")
       const input = formCard.querySelector("input")
       const probe = document.createElement("span")
       probe.style.backgroundColor = "var(--background)"
@@ -150,7 +150,9 @@ test.describe("fills that follow the surface", () => {
         document.body.append(span)
         return getComputedStyle(span).backgroundColor
       }
-      const [card, pageCard] = document.querySelectorAll("#example-7 .lc-card")
+      const [card, pageCard] = document.querySelectorAll(
+        "#example-7 [data-example-preview] .lc-card",
+      )
       const read = (element) => ({
         fill: getComputedStyle(element).backgroundColor,
         input: getComputedStyle(element.querySelector("input")).backgroundColor,
