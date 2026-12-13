@@ -21,11 +21,12 @@ tolerance: 0.02
 # B24: the menu and picker glass in dark (fill, edge, rim, hover, saturation) and the blur and saturate
 # variables, the card's two fill variables and the section spacing's runtime variable (about 1 KB);
 # the rest of the step is the landed workstreams.
-# B43 adds the chip choice and the phone dialog footer (about 1.5 KB, 60 selectors).
+# B43 adds the chip choice and the phone dialog footer (about 1.5 KB, 60 selectors). The card and tile
+# rules split into one per class (rules 1910 to 1960), so none compiles to :is().
 css:
   bytes: 324100
   gzip: 40450
-  rules: 1910
+  rules: 1960
   selectors: 2340
 
 # The modules as importmap serves them, one file each, unminified.

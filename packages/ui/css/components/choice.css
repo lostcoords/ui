@@ -194,32 +194,34 @@
     border: thin solid transparent;
     border-radius: --theme(--radius-2xl inline);
     background: var(--lc-tile-bg, var(--muted));
-
-    @apply lc-row-press;
-
     transition-property: background-color, border-color;
     transition-duration: var(--lc-duration-hover-out);
     transition-timing-function: var(--lc-ease-standard);
 
     & [data-slot="choice-label"] { @apply text-label; }
 
-    &:has(:checked) {
-      border-color: var(--primary);
+    @media (forced-colors: active) { border-color: CanvasText; }
+  }
 
-      @apply bg-primary-soft;
-    }
+  /* One rule per class from here: nested under the two, `&` would compile to :is(), which Chromium
+     tries on every element (test/stylesheet_test.rb). */
+  .lc-choice--card { @apply lc-row-press; }
 
-    @media (forced-colors: active) {
-      border-color: CanvasText;
+  .lc-choice--card:has(:checked),
+  .lc-choice--tile:has(:checked) {
+    border-color: var(--primary);
 
-      &:has(:checked) { border-color: Highlight; }
-    }
+    @apply bg-primary-soft;
+
+    @media (forced-colors: active) { border-color: Highlight; }
   }
 
   .lc-choice--tile {
     position: relative;
     align-items: center;
     gap: --theme(--spacing-heading inline);
+
+    @apply lc-row-press;
 
     & > [data-slot="choice-control"] {
       position: absolute;
