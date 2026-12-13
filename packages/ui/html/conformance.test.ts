@@ -5,11 +5,16 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { signatures } from "./generated/signatures.ts"
 import { specs } from "./generated/specs.ts"
-import * as components from "./index.ts"
 import { type Html, raw } from "./jsx.ts"
 import { normalize } from "./normalize.ts"
 
 const helpers = (await import("./index.ts")) as unknown as Builder
+
+// What a Rails helper reads from the engine and a server supplies: the emoji catalog's names (English).
+const emojiNames = Bun.YAML.parse(
+  readFileSync(join(import.meta.dir, "../../../config/emoji_search_names.yml"), "utf8"),
+) as Record<string, string>
+const host = { emojiName: (emoji: string) => emojiNames[emoji] ?? emoji }
 
 const cases = join(import.meta.dir, "../../../spec/cases")
 type Node =
@@ -107,7 +112,11 @@ for (const file of readdirSync(cases)
             ? raw(kase.content)
             : (builder: Builder) => nodes(kase.content as Content, builder)
           : call.content
-        const output = (render as (props: unknown, content?: unknown) => Html)(call.props, content)
+        const output = (render as (props: unknown, content?: unknown, host?: unknown) => Html)(
+          call.props,
+          content,
+          host,
+        )
         const expected = readFileSync(
           join(cases, "expected", `${component}.${kase.name}.html`),
           "utf8",

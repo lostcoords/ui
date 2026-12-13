@@ -27,6 +27,7 @@ export const LcCopyButton = wrap(core.lcCopyButton, ["button_attributes","copied
 export const LcDescriptionList = wrap(core.lcDescriptionList)
 export const LcDialog = wrap(core.lcDialog, ["close_label","keep_in_frame","page_url","title_align","trigger_attributes","trigger_size","trigger_variant"])
 export const LcDock = wrap(core.lcDock, ["current_path","dock_until","transition_name"])
+export const LcEmojiPicker = wrap(core.lcEmojiPicker, ["auto_submit","catalog_url","panel_attributes","recent_scope","trigger_attributes"])
 export const LcEmptyState = wrap(core.lcEmptyState)
 export const LcErrorSummary = wrap(core.lcErrorSummary)
 export const LcField = wrap(core.lcField)
