@@ -118,4 +118,16 @@ module DocsFastPages
     - layout shifts while loading scored 0.084, over the budget of 0: <img class='place-photo'> moved at 412 ms (0.081)
     - Back can't use the bfcache: an unload listener, flush (controllers/analytics_controller.js:14)
   TEXT
+
+  PAGE_TS = <<~TS.strip.freeze
+    // e2e/pages.spec.ts, for Playwright Test in Chromium
+    import { test } from "@playwright/test"
+    import { assertPage, started } from "@lostcoords/ui/testing"
+
+    test("the places page stays light", async ({ page }) => {
+      await page.goto("/places")
+      await started(page)
+      await assertPage(page, { htmlBytes: 60_000, elements: 1_200, controllers: 10 })
+    })
+  TS
 end

@@ -3,10 +3,10 @@
   <%= toc.link "Animate without layout", "#animation" %>
   <%= toc.link "Read, then write", "#scripts" %>
   <%= toc.link "One listener for many components", "#wiring" %>
-  <%= toc.link "Load modules at once", "#modules", data: { host_panel: :rails } %>
+  <%= toc.link "Load modules at once", "#modules" %>
   <%= toc.link "How the kit checks itself", "#checks" %>
-  <%= toc.link "What the stylesheet check finds", "#check-your-app", data: { host_panel: :rails } %>
-  <%= toc.link "Measure your own pages", "#measure", data: { host_panel: :rails } %>
+  <%= toc.link "What the stylesheet check finds", "#check-your-app" %>
+  <%= toc.link "Measure your own pages", "#measure" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -74,7 +74,8 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Load modules at once", id: "modules" } do %>
+  <%= lc_section title: "Load modules at once", id: "modules", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       A browser learns of a module's imports only once the module has arrived, so a page whose modules import others fetches them one round trip after another: a phone waited about three extra round trips before a tap worked. <code>lc_module_preload_tags</code> asks for everything <code>application.js</code> imports, however deep, and <code>lc_controller_preload_tags</code>, last in <code>&lt;body&gt;</code>, for the controllers the page names, which the lazy loader imports by a name it builds at runtime. Both read the sources, so the list can't drift.
     <% end %>
@@ -84,6 +85,14 @@
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       A search and an emoji picker start closed, so they start their controllers on first use: <code>import "lostcoords/ui"</code> adds the controller at the first press, focus or change inside one, or at search's shortcut, which works from the first load, and the press then does what it was meant to. <code>lc_controller_preload_tags</code> leaves them out of the page's list, so the emoji page of these docs fetches about 14 KB less gzipped script at load, and asks for each one's modules together as it starts. Code that needs the controller waits for <code>lc-search:connect</code> or <code>lc-emoji-picker:connect</code>.
+    <% end %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        A browser learns of a chunk's imports only once the chunk has arrived, so the entry's chunks load one round trip after another. Build with <code>--metafile</code> and list every chunk the entry imports as a <code>modulepreload</code> link, after the stylesheet. A dynamic <code>import()</code>, which loads a controller on first use, stays lazy.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsPerformance::TS_MODULES, language: :shell, id: "performance-ts-modules", label: "Build with a metafile" %>
+      <%= render "showcase/source_code", source: DocsPerformance::TS_PRELOAD, language: :tsx, id: "performance-ts-preload", label: "Preloads in the layout" %>
     <% end %>
   <% end %>
 
@@ -99,15 +108,18 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "What the stylesheet check finds", id: "check-your-app" } do %>
-    <%= lc_text size: :small, tone: :muted do %>
+  <%= lc_section title: "What the stylesheet check finds", id: "check-your-app", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :typescript } do %>
+      <code>bunx lc-check</code> holds the stylesheet you name in <code>lc-check.config.ts</code> to the same rules as the kit's (see the <%= lc_link "Checks and testing guide", testing_path(anchor: "stylesheet") %>). Each finding, and its fix:
+    <% end %>
+    <%= lc_text size: :small, tone: :muted, data: { host_panel: :rails } do %>
       <code>assert_lc_stylesheet</code> holds your app's stylesheet to the same rules as the kit's (see the <%= lc_link "Checks and testing guide", testing_path(anchor: "stylesheet") %>). Each finding, and its fix:
     <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "No key" do %>The last part of the rule names no class, id, attribute or element, so Chromium tries it on every element in every restyle. Write a plain selector list, put a class on the element, or use <code>gap</code> instead of <code>space-*</code> and <code>divide-*</code>.<% end %>
       <%= list.item "A :has() on the root" do %>Chromium checks it again across the page whenever an element it names changes anywhere. Set an attribute on <code>&lt;html&gt;</code> from the script, or keep the argument to a fixed depth, such as <code>html:has(&gt; body &gt; dialog[open])</code>.<% end %>
       <%= list.item "Everything under a :has()" do %>Tailwind's <code>group-has-*</code> and <code>peer-has-*</code> style every element inside or after the group, and Chromium restyles the whole page after any change to the DOM. Name the state as a variant of the element you style: <code>@custom-variant checked-row (.row:has(:checked) &amp;);</code>.<% end %>
-      <%= list.item "Everything inside aria-busy" do %>Tailwind's <code>group-aria-busy-*</code> styles every element inside a busy element. Turbo marks <code>&lt;html&gt;</code> busy twice a visit, so each visit restyles the whole page. Use the <code>in-aria-busy</code> variant on the element itself.<% end %>
+      <%= list.item "Everything inside aria-busy" do %>Tailwind's <code>group-aria-busy-*</code> styles every element inside a busy element. Turbo and the htmx host mark <code>&lt;html&gt;</code> busy during a visit, so each visit restyles the whole page. Use the <code>in-aria-busy</code> variant on the element itself.<% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       Chromium's own notes explain how it <%= lc_link "matches rules to elements", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-calculation.md" %> and <%= lc_link "decides what a change restyles", "https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/css/style-invalidation.md" %>.
@@ -116,7 +128,7 @@
       The work budgets (<%= lc_link "Checks and testing guide", testing_path(anchor: "work") %>) hold your pages to the kit's own: an added element restyles at most 10 elements, a page at rest restyles only what it animates, and an interaction forces no layout.
     <% end %>
   <% end %>
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Measure your own pages", id: "measure" } do %>
+  <%= lc_section title: "Measure your own pages", id: "measure", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
       Measure a production build, on a phone or with the CPU slowed four times in Chrome's DevTools. In the Performance panel, a Recalculate Style event lists the elements it affected, and a layout a script forced is marked as a forced reflow with the line that caused it. Time the interactions people use, such as opening a menu, going Back or filtering a list, as well as the first load. To count controllers, run <code>document.querySelectorAll("[data-controller]").length</code> on a long page.
     <% end %>
@@ -124,7 +136,7 @@
       To compare two versions of a page with a script, measure so the difference is real:
     <% end %>
     <%= lc_description_list do |list| %>
-      <%= list.item "Production mode" do %>Precompiled assets and eager loading. A development server measures unbundled modules.<% end %>
+      <%= list.item "Production mode" do %>A production build: precompiled and minified assets. A development server measures unbundled modules.<% end %>
       <%= list.item "A real GPU" do %>Headless Chromium draws WebGL in software unless it starts with <code>--use-angle=metal --enable-gpu --ignore-gpu-blocklist</code>, which can double the blocking time of a page with a map.<% end %>
       <%= list.item "Both widths" do %>A phone (four times slower CPU, 10 Mbit/s, 40 ms) and a desktop. Fix the cause at every width.<% end %>
       <%= list.item "Interleaved runs" do %>Alternate the two versions in fresh browser contexts, at least five pairs, and report the median, the range and the errors. Start both servers fresh and send each page 15 requests before measuring, since a server that has run longer answers faster.<% end %>

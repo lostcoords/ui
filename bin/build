@@ -20,7 +20,8 @@
 #   dist/doc/      doc/, the Markdown of each guide and component with its TypeScript signature and examples, which
 #                  an agent reads in node_modules/@lostcoords/ui/doc
 #   dist/rules.json    packages/ui/rules.json, the kit's rules, which lc-check --agents renders
-#   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets, and packages/ui/check, the TSX ViewCheck
+#   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets and the waits (the ./testing export, with
+#                  its types), and packages/ui/check, the TSX ViewCheck
 #                  (checkViews, and the lc-check bin) as sources without tests
 #   dist/package.json  packages/ui/package.json with the version of lib/lostcoords/ui/version.rb
 #
@@ -250,7 +251,7 @@ module BuildNpm
     # The budgets read the kit's module names from its sources: in the package that is js/.
     # Their `import("lostcoords/ui")` runs in the page under test, where an importmap names it.
     def copy_check(output)
-      Dir[File.join(ROOT, "lib/lostcoords/ui/test/*.mjs")].each do |path|
+      Dir[File.join(ROOT, "lib/lostcoords/ui/test/*.{mjs,d.mts}")].each do |path|
         source = File.read(path).gsub("../../../../packages/ui/js/", "../js/")
         File.write(File.join(output, "check", File.basename(path)), source)
       end
@@ -266,6 +267,7 @@ module BuildNpm
       end
       package["exports"]["./jsx-runtime"] = { "types" => "./jsx/jsx-runtime.d.ts", "default" => "./jsx/jsx-runtime.js" }
       package["exports"]["./jsx-dev-runtime"] = package["exports"]["./jsx-runtime"]
+      package["exports"]["./testing"] = { "types" => "./check/testing.d.mts", "default" => "./check/testing.mjs" }
       File.write(File.join(output, "package.json"), JSON.pretty_generate(package) + "\n")
     end
 end

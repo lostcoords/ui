@@ -6,7 +6,7 @@
   <%= toc.link "Keep it smooth", "#smooth" %>
   <%= toc.link "Reduced motion", "#reduced" %>
   <%= toc.link "The tokens", "#tokens" %>
-  <%= toc.link "Check it", "#checks", data: { host_panel: :rails } %>
+  <%= toc.link "Check it", "#checks" %>
   <%= toc.link "Sources", "#sources" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -97,11 +97,19 @@
     <%= render "showcase/token_table", tokens: DocsFoundations::TOKENS.select { it.group == "Motion" && !it.controls.start_with?("Retired") }, id: "motion-token-table" %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Check it", id: "checks" } do %>
+  <%= lc_section title: "Check it", id: "checks", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>assert_lc_motion</code> builds your stylesheet as <code>assert_lc_stylesheet</code> does and fails with one line per finding: the rule, what it costs and the fix, and the key to allow it. An allowed entry needs its reason, and an entry that no finding needs any more is a finding itself. The kit's own layers are left out. <code>bin/rails lostcoords_ui:check_motion</code> runs the same check. A finding's kind is one of <code>long_duration</code>, <code>literal_duration</code>, <code>hover_fade_in</code>, <code>linear</code>, <code>ease_in</code>, <code>reduced_motion</code>, <code>forced_duration</code> and <code>guessed_cap</code>; the key is the kind, a colon and the selector as the built stylesheet writes it (<code>"linear:.progress-bar"</code>), as <code>assert_lc_views</code> keys a finding by its rule. <code>assert_lc_views</code> adds <code>morph_without_id</code>: a row marked <code>data-motion</code> with no <code>id</code>, which a morph can't tell from the next row.
     <% end %>
     <%= render "showcase/source_code", source: DocsMotion::CHECK, language: :ruby, id: "motion-check", label: "Check the motion" %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        <code>bunx lc-check</code> runs the same check on the stylesheet you name in <code>lc-check.config.ts</code>. A finding has the same kind and the same <code>allow</code> key, <code>motion:kind:selector</code>, and an allowed entry needs its reason.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsMotion::TS_CHECK, language: :tsx, id: "motion-ts-check", label: "Check the motion" %>
+    <% end %>
   <% end %>
 
   <%= lc_section title: "Sources", id: "sources", anchor: true do %>

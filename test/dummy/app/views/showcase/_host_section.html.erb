@@ -1,4 +1,4 @@
-<%# locals: (host:, title:, id:, instead: nil) %>
+<%# locals: (host:, title:, id:, instead: nil, reason: nil) %>
 <%#
   A section for one host only. Render it as a layout, with the section's content as the block:
 
@@ -8,6 +8,7 @@
   host:     :rails or :typescript, the host that has the section.
   title:    the section's heading, and the name in the other host's note.
   id:       the section's anchor. The other host's note has none, so the anchor resolves in the DOM for both.
+  reason:   one line for why only this host has it, said after "only:" in the other host's note.
   instead:  what the other host reads in place of it: { label:, href: } for the page that covers the same job
             there, or nil when it has none ("has no TypeScript spelling" with no link).
 
@@ -23,5 +24,5 @@
   <% end %>
 <% end %>
 <%= tag.p data: { host_panel: other }, class: "text-pretty text-sm text-muted-foreground" do %>
-  <%= title %> is <%= ShowcaseHelper::HOST_NAMES.fetch(host) %> only.<% if instead %> <%= lc_link instead.fetch(:label), instead.fetch(:href) %>.<% end %>
+  <%= title %> is <%= ShowcaseHelper::HOST_NAMES.fetch(host) %> only<%= ": #{reason}" if reason %>.<% if instead %> <%= lc_link instead.fetch(:label), instead.fetch(:href) %>.<% end %>
 <% end %>

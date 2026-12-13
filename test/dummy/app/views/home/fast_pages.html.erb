@@ -3,7 +3,7 @@
   <%= toc.link "The next page is on its way", "#next-page" %>
   <%= toc.link "The first load is light", "#first-load" %>
   <%= toc.link "It stays still and smooth", "#smooth" %>
-  <%= toc.link "Check each page", "#page-budgets", data: { host_panel: :rails } %>
+  <%= toc.link "Check each page", "#page-budgets" %>
   <%= toc.link "Measure in production", "#field-data" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -91,9 +91,9 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Check each page", id: "page-budgets" } do %>
+  <%= lc_section title: "Check each page", id: "page-budgets", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and long tasks as it loads, what keeps Back from a cache, and the priority of its largest image. Each "Check:" above names the measure. The <%= lc_link "Checks and testing guide", testing_path(anchor: "budgets") %> sets them up.
+      <code>assertPage</code> in Playwright Test (from <code>@lostcoords/ui/testing</code>) and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and long tasks as it loads, what keeps Back from a cache, and the priority of its largest image. Each "Check:" above names the measure. The <%= lc_link "Checks and testing guide", testing_path(anchor: "budgets") %> sets them up.
     <% end %>
   <% end %>
   <%= lc_section title: "Measure in production", id: "field-data", anchor: true do %>

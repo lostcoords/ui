@@ -171,4 +171,18 @@ module DocsErrors
       return response
     }
   JS
+
+  TS_ERROR_PAGE = <<~TSX.strip.freeze
+    // app/errors.tsx: the page is rendered in the layout, which holds <LcToastRegion requests />
+    export function notFound() {
+      const page = <Layout><ErrorPage status={404} /></Layout>
+      return new Response(String(page), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } })
+    }
+  TSX
+
+  TS_STREAM_REFRESH = <<~TSX.strip.freeze
+    // hx-sse reconnects by itself. Each connection fetches the list again, which catches up on what was missed.
+    <div id="stream" hx-sse:connect="/feed/stream"></div>
+    <ul id="feed" hx-get="/feed" hx-trigger="htmx:sse:after:connection from:#stream" hx-swap="outerMorph"></ul>
+  TSX
 end

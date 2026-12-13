@@ -7,8 +7,8 @@
   <%= toc.link "Too many requests", "#rate-limits" %>
   <%= toc.link "Offline and Retry", "#retry" %>
   <%= toc.link "Save once", "#idempotency" %>
-  <%= toc.link "Streams", "#streams", data: { host_panel: :rails } %>
-  <%= toc.link "Error pages", "#pages", data: { host_panel: :rails } %>
+  <%= toc.link "Streams", "#streams" %>
+  <%= toc.link "Error pages", "#pages" %>
   <%= toc.link "Telemetry", "#telemetry" %>
   <%= toc.link "What the kit doesn't do", "#limits" %>
   <%= toc.link "Compared with other libraries", "#compared" %>
@@ -106,21 +106,40 @@
     <%= render "showcase/source_code", rails: { source: DocsErrors::IDEMPOTENT, language: :ruby }, id: "errors-idempotent", label: "A create that runs once, without the concern" %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Streams", id: "streams" } do %>
+  <%= lc_section title: "Streams", id: "streams", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_description_list do |list| %>
       <%= list.item "A disconnect is flagged after 3 s" do %>Action Cable reconnects by itself (<%= src.(:cable_monitor, "ConnectionMonitor") %>), but nothing replays what was broadcast while it was down. While a stream source that was connected has been down for 3 s, <code>&lt;html&gt;</code> carries <code>data-lc-stream-disconnected</code>. The kit shows nothing by default: the offline toast covers the common case.<% end %>
       <%= list.item "One refresh when every source is back" do %>The kit calls <code>Turbo.session.refresh()</code> once. A page with <code>turbo_refreshes_with method: :morph</code> keeps its scroll and focus (<%= src.(:turbo_refreshes, "Turbo") %>). A page with an open dialog or a focused field waits for it to end.<% end %>
     <% end %>
     <%= render "showcase/source_code", source: DocsErrors::STREAM_STATE, id: "errors-stream-state", label: "Showing it" %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        htmx's SSE extension reconnects by itself, but nothing replays what was sent while it was down. Fetch the list again on each connection to catch up. The kit sets no <code>data-lc-stream-disconnected</code> flag here: it reads Action Cable's stream source, which htmx doesn't have.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsErrors::TS_STREAM_REFRESH, language: :tsx, id: "errors-ts-stream", label: "Catching up on each connection" %>
+    <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Error pages", id: "pages" } do %>
+  <%= lc_section title: "Error pages", id: "pages", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_description_list do |list| %>
       <%= list.item "public/*.html, in the app's look, when the page is static" do %>Copy the stylesheet and the brand into <code>public/404.html</code>, <code>422.html</code> and <code>500.html</code>. They load with no database and no session, which is what a 500 needs. They hold no toast region, so the kit treats an answer that is one of them as not the app's and keeps the form.<% end %>
       <%= list.item "exceptions_app with a controller, to use the layout" do %>Route the exceptions to a controller that renders in the layout (<%= src.(:exceptions_app, "Rails guides") %>). The page then holds the toast region, so a form that gets it is answered by the app and Turbo shows it. Right for a 404 that links around the app; keep the 500 static.<% end %>
       <%= list.item "RFC 9457 for an API, not for a page" do %>An endpoint that answers JSON takes problem details (<%= src.(:problem, "RFC 9457") %>). The kit's requests are HTML.<% end %>
     <% end %>
     <%= render "showcase/source_code", source: DocsErrors::ERROR_PAGES, language: :ruby, id: "errors-pages", label: "Error pages in the layout" %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_description_list do |list| %>
+        <%= list.item "public/*.html, in the app's look, when the page is static" do %>Copy the stylesheet and the brand into <code>404.html</code> and <code>500.html</code>. They load with no database and no session, which is what a 500 needs. They hold no toast region, so the kit treats an answer that is one of them as not the app's and keeps the form.<% end %>
+        <%= list.item "An error page in the layout" do %>Render it in the layout, with <code>&lt;LcToastRegion requests /&gt;</code>. Right for a 404 that links around the app; keep the 500 static.<% end %>
+        <%= list.item "A 5xx to a request" do %>When the layout holds the toast region, htmx doesn't swap a 5xx answer. The person sees the failure toast with Retry, and the form keeps its values, with no <code>hx-status:5xx</code> on it. A 4xx is swapped, so a 422 shows its errors.<% end %>
+        <%= list.item "RFC 9457 for an API, not for a page" do %>An endpoint that answers JSON takes problem details. The kit's requests are HTML.<% end %>
+      <% end %>
+      <%= render "showcase/source_code", source: DocsErrors::TS_ERROR_PAGE, language: :tsx, id: "errors-ts-pages", label: "An error page in the layout" %>
+    <% end %>
   <% end %>
 
   <%= lc_section title: "Telemetry", id: "telemetry", anchor: true do %>

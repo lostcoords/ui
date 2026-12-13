@@ -1,0 +1,69 @@
+// The types of testing.mjs (@lostcoords/ui/testing). A page is Playwright's Page.
+import type { Page } from "playwright-core"
+
+export type PageBudget = {
+  /** The page's HTML as the server sent it, uncompressed (100,000). */
+  htmlBytes?: number | null | false
+  /** Elements in the loaded document (1,400). */
+  elements?: number | null | false
+  /** Stimulus controllers the page names in data-controller (50). */
+  controllers?: number | null | false
+  /** The layout shift score while the page loaded, to three decimals (0). */
+  cls?: number | null | false
+  /** Tasks of 50 ms or more while the page loaded (0): the one measure that depends on the machine. */
+  longTasks?: number | null | false
+  /** Nothing keeps Back from a cache (true). */
+  back?: boolean | null
+  /** The largest image in the first screen has fetchpriority="high" and no loading="lazy" (true). */
+  largestImage?: boolean | null
+  /** The page work budget: true, false, or its options. */
+  work?: boolean | null | WorkBudget
+  /** Which scripts are the app's, for the work budget's blame. */
+  app?: RegExp | ((url: string) => boolean)
+}
+
+export type WorkBudget = {
+  /** The most elements a node added to the page may restyle (10). */
+  newNode?: number
+  /** Frames of `frames` that may restyle anything when nothing animates (5). */
+  atRest?: number
+  frames?: number
+  app?: RegExp | ((url: string) => boolean)
+  /** A selector for what a script of the page animates itself. */
+  animating?: string
+}
+
+export type Work = {
+  elements: number
+  forced: boolean
+  kit: boolean
+  app: boolean
+  where: string
+  by: string
+  causes: string[]
+}
+
+export const PAGE_BUDGET: Required<Pick<PageBudget, "htmlBytes" | "elements" | "controllers" | "cls" | "longTasks" | "back" | "largestImage" | "work">>
+
+/** Holds the loaded page to its budgets in Chromium; throws one line per measure over. */
+export function assertPage(page: Page, budget?: PageBudget): Promise<void>
+/** Adds a node to the page in five ways and watches it at rest; throws when it restyles more than the budget. */
+export function assertPageWork(page: Page, budget?: WorkBudget): Promise<void>
+/** Runs action and throws when scripts force more layouts than `layouts` (0), or a restyle reaches more than `restyled` elements. */
+export function assertWork(
+  page: Page,
+  action: () => Promise<unknown>,
+  budget?: { layouts?: number; restyled?: number; app?: RegExp | ((url: string) => boolean); animating?: string },
+): Promise<void>
+/** The restyles and layouts on the main thread while action runs. */
+export function traceWork(
+  page: Page,
+  action: () => Promise<unknown>,
+  options?: { app?: RegExp | ((url: string) => boolean) },
+): Promise<{ restyles: Work[]; layouts: Work[] }>
+/** Waits until the page has drawn `count` frames. */
+export function waitForFrames(page: Page, count: number): Promise<void>
+/** Waits until every behaviour the page's markup has asked for so far has started. `entry` is the module that exports `started`, for a bundled page. */
+export function started(page: Page, options?: { entry?: string }): Promise<void>
+/** Waits until every animation and transition inside `selector` (the page) has finished. */
+export function settled(page: Page, selector?: string): Promise<void>

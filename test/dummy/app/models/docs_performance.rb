@@ -183,4 +183,23 @@ module DocsPerformance
       if (button) toggleFavorite(button)
     })
   JS
+
+  TS_MODULES = <<~SH.strip.freeze
+    bun build app/client.ts --splitting --outdir public/assets --metafile public/assets/meta.json
+  SH
+
+  TS_PRELOAD = <<~TSX.strip.freeze
+    // app/preload.ts: the chunks the entry imports, however deep. A dynamic import() stays lazy.
+    const { outputs } = await Bun.file("public/assets/meta.json").json()
+
+    export function preloads(file = "./client.js", seen = new Set<string>()) {
+      for (const { path, kind } of outputs[file]?.imports ?? [])
+        if (kind === "import-statement" && !seen.has(path)) preloads(path, seen.add(path))
+      return [...seen]
+    }
+
+    // app/layout.tsx, after the stylesheet link
+    {preloads().map((file) => <link rel="modulepreload" href={`/assets/${file.slice(2)}`} />)}
+    <script type="module" src="/assets/client.js"></script>
+  TSX
 end

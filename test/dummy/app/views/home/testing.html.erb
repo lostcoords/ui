@@ -3,12 +3,12 @@
   <%= toc.link "Check your views", "#views" %>
   <%= toc.link "Check your stylesheet", "#stylesheet" %>
   <%= toc.link "Only the components you render", "#components", data: { host_panel: :rails } %>
-  <%= toc.link "Page budgets", "#budgets", data: { host_panel: :rails } %>
-  <%= toc.link "Work budgets", "#work", data: { host_panel: :rails } %>
+  <%= toc.link "Page budgets", "#budgets" %>
+  <%= toc.link "Work budgets", "#work" %>
   <%= toc.link "Strict options", "#options" %>
   <%= toc.link "Keep AGENTS.md current", "#agents" %>
-  <%= toc.link "System tests", "#system-tests", data: { host_panel: :rails } %>
-  <%= toc.link "Wait for state, not time", "#waits", data: { host_panel: :rails } %>
+  <%= toc.link "System tests", "#system-tests" %>
+  <%= toc.link "Wait for state, not time", "#waits" %>
   <%= toc.link "Before a kit release", "#host-check", data: { host_panel: :rails } %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -20,7 +20,7 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "One test, one allowlist", id: "checks", instead: { label: "Check your views", href: "#views" } } do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "One test, one allowlist", id: "checks", reason: "lc-check runs every check and reads its allowlist from lc-check.config.ts", instead: { label: "Check your views", href: "#views" } } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>assert_lc_checks(root: Rails.root)</code> runs the contract, views, stylesheet, components, motion and agents checks, so a check the kit adds reaches your app on upgrade. What your app accepts lives in one place, <code>config.lostcoords_ui.allow</code>, which every check and its rake task reads. A key is the check, a colon and the key the finding prints in its <code>(allow: "…")</code> hint, and each takes a reason. A warning is acknowledged the same way, and stops printing. An entry no finding needs any more fails, in every check, so the list can only shrink. <code>allow:</code> on an <code>assert_lc_*</code> call, <code>motion_allow</code> and <code>stylesheet_allow</code> still work, with a deprecation that names the key to move each to.
     <% end %>
@@ -103,19 +103,27 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Only the components you render", id: "components" } do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Only the components you render", id: "components", reason: "a TypeScript app imports the whole stylesheet, so no list can fall behind" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       An app that imports only the stylesheets of the components it renders (<code>config.lostcoords_ui.components</code>, see <%= lc_link "Installation", installation_path(anchor: "styles") %>) keeps the list whole with <code>assert_lc_components</code>. It fails with each stylesheet your source asks for that the list leaves out, and the helper that brings it in.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::COMPONENTS, language: :ruby, id: "testing-components", label: "Components test" %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Page budgets", id: "budgets" } do %>
-    <%= lc_text size: :small, tone: :muted do %>
-      <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
+  <%= lc_section title: "Page budgets", id: "budgets", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsFastPages::PAGE_PLAYWRIGHT, language: :javascript, id: "testing-page-playwright", label: "Page budgets in Playwright" %>
+      <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "testing-page-capybara", label: "Page budgets in a system test" %>
     <% end %>
-    <%= render "showcase/source_code", source: DocsFastPages::PAGE_PLAYWRIGHT, language: :javascript, id: "testing-page-playwright", label: "Page budgets in Playwright" %>
-    <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "testing-page-capybara", label: "Page budgets in a system test" %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        <code>assertPage</code> from <code>@lostcoords/ui/testing</code> holds a page to budgets you set for it. Call it right after a full load of the page, in Chromium: a boosted visit keeps the first page's timings.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsFastPages::PAGE_TS, language: :tsx, id: "testing-page-ts", label: "Page budgets in Playwright" %>
+    <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "htmlBytes, html_bytes" do %>The HTML as the server sent it, before compression. 100,000 by default.<% end %>
       <%= list.item "elements" do %>Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.<% end %>
@@ -135,9 +143,9 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Work budgets", id: "work" } do %>
+  <%= lc_section title: "Work budgets", id: "work", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      The kit's work budgets ship with the gem too, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. <code>assertPage</code> runs them as part of a page's budgets (<%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %>).
+      The kit's work budgets ship with the gem and the package, for your own pages. <code>assertPageWork</code> adds a node to the page in five ways and fails when one restyles more than 10 elements (the probe that hides and shows an element counts only what it restyles past that element and its contents: a failure reads "restyled N elements past its own M"), then watches 30 frames and fails when the page restyles while nothing animates. <code>assertWork</code> runs what you pass it and fails when scripts force more layouts than <code>layouts:</code> (0 by default), or when a restyle reaches more elements than <code>restyled:</code>. Both read Chromium's trace, so they count work, not time, and give the same answer on any machine. <code>assertPage</code> runs them as part of a page's budgets (<%= lc_link "Fast pages guide", fast_pages_path(anchor: "page-budgets") %>).
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       A page whose script animates it itself, such as a Lottie, a canvas or a <code>requestAnimationFrame</code> loop that writes styles, restyles in every frame, which no CSS animation accounts for. Pass <code>animating:</code> a selector for it (<code>assertPageWork(page, { animating: "#hero-lottie" })</code>, <code>assert_lc_page_work(animating: "#hero-lottie")</code>, or inside <code>work:</code> of a page budget): its visible elements and everything inside them count as animating, as the page's CSS animations do. <code>assertWork</code> and <code>assert_lc_work</code> take it too, and allow a restyle that many elements past <code>restyled:</code>. A selector that names nothing on screen counts nothing, so the budget fails as before.
@@ -147,15 +155,17 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::WORK_FAILURE, language: :text, id: "testing-work-failure", label: "Over the work budget" %>
     <%= lc_text size: :small, tone: :muted do %>
-      With Playwright Test, import the module from the installed gem. It imports nothing itself and uses only the page you give it.
+      With Playwright Test, import them from <code>@lostcoords/ui/testing</code>, or in a Rails app from the installed gem. They use only the page you give them.
     <% end %>
-    <%= render "showcase/source_code", source: DocsPerformance::WORK_PLAYWRIGHT, language: :javascript, id: "testing-work-playwright", label: "Work budgets in Playwright" %>
+    <%= render "showcase/source_code", rails: { source: DocsPerformance::WORK_PLAYWRIGHT, language: :javascript }, typescript: { source: DocsTesting::TS_WORK, language: :tsx }, id: "testing-work-playwright", label: "Work budgets in Playwright" %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       With Capybara and <code>capybara-playwright-driver</code>, include the Ruby assertions, which run the same checks. In WebKit or Firefox they skip the test, so keep budgets in tests of their own. Selenium can't read Chromium's trace. If your system tests use Selenium, put the budgets in a Playwright suite.
     <% end %>
     <%= render "showcase/source_code", source: DocsPerformance::WORK_CAPYBARA, language: :ruby, id: "testing-work-capybara", label: "Work budgets in a system test" %>
+    <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>traceWork(page, action)</code> (<code>lc_trace_work { … }</code>) returns the restyles and layouts an action caused, for checks of your own.
+      <code>traceWork(page, action)</code> (<code>lc_trace_work { … }</code> in Rails) returns the restyles and layouts an action caused, for checks of your own.
     <% end %>
   <% end %>
 
@@ -184,7 +194,8 @@
     <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "System tests", id: "system-tests" } do %>
+  <%= lc_section title: "System tests", id: "system-tests", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>import "lostcoords/ui"</code> loads most behaviours the first time their markup is on the page: tooltips, live validation, unsaved changes, autosubmit, tag inputs and more. A test can act before a behaviour has started. The kit holds that first press or keystroke and sends it once the behaviour starts, but the test may check the page before then. <code>started()</code> resolves once every behaviour the page has asked for so far has started.
     <% end %>
@@ -196,9 +207,21 @@
     <%= lc_text size: :small, tone: :muted do %>
       In Playwright, the same wait is <code>await page.evaluate(() =&gt; import("lostcoords/ui").then((ui) =&gt; ui.started()))</code>.
     <% end %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        The kit loads most behaviours when their markup first arrives, so a test can check the page before they have started. <code>started(page)</code> from <code>@lostcoords/ui/testing</code> resolves once every behaviour the page has asked for so far has started. Call it after <code>goto</code>, and after an action that brings in new markup.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsTesting::TS_STARTED, language: :tsx, id: "testing-ts-started", label: "Waiting for the kit" %>
+      <%= lc_text size: :small, tone: :muted do %>
+        A bundled page has no <code>lostcoords/ui</code> import to name, so <code>started</code> takes the URL of your entry, which exports it:
+      <% end %>
+      <%= render "showcase/source_code", source: DocsTesting::TS_ENTRY_STARTED, language: :tsx, id: "testing-ts-entry-started", label: "An entry that exports started" %>
+    <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Wait for state, not time", id: "waits" } do %>
+  <%= lc_section title: "Wait for state, not time", id: "waits", anchor: true do %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
       A <code>sleep</code> is too short on a busy machine and too long on a fast one. Wait for the state instead: Capybara's <code>assert_selector</code> and <code>assert_no_selector</code> retry until the page matches, up to <code>Capybara.default_max_wait_time</code>. The kit puts its states in attributes, so each one has a selector.
     <% end %>
@@ -208,9 +231,19 @@
       <%= list.item "Delays" do %>Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer, not for the delay.<% end %>
       <%= list.item "Motion" do %>Under reduced motion the kit's transitions finish at once. With Playwright, <code>emulate_media(reducedMotion: "reduce")</code> keeps elements from moving while the test clicks them.<% end %>
     <% end %>
+    <% end %>
+    <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
+      <%= lc_text size: :small, tone: :muted do %>
+        A fixed wait is too short on a busy machine and too long on a fast one. Playwright's <code>expect</code> retries until the page matches, and the kit puts its states in attributes, so each one has a selector. <code>settled(page)</code> waits until every animation and transition has ended.
+      <% end %>
+      <%= render "showcase/source_code", source: DocsTesting::TS_WAITS, language: :tsx, id: "testing-ts-waits", label: "States to wait for" %>
+      <%= lc_text size: :small, tone: :muted do %>
+        Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer. <code>page.emulateMedia({ reducedMotion: "reduce" })</code> keeps elements from moving while the test clicks them.
+      <% end %>
+    <% end %>
   <% end %>
 
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Before a kit release", id: "host-check" } do %>
+  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Before a kit release", id: "host-check", reason: "it runs the kit's Rails apps against a checkout of the kit" } do %>
     <%= lc_text size: :small, tone: :muted do %>
       This section is for the kit's maintainers. <code>bin/host-check</code> runs the apps that use the kit against a kit checkout. For each app it runs <code>bundle install</code>, <code>bin/lint</code>, and the unit and integration tests (<code>bin/test unit</code> and <code>bin/test integration</code>, or <code>bin/rails test</code>). With <code>--browser</code> it runs the system tests too.
     <% end %>

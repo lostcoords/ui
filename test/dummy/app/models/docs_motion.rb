@@ -83,4 +83,12 @@ module DocsMotion
   RUBY
 
   def self.css = [ HOVER, ENTER, HEIGHT ]
+
+  TS_CHECK = <<~TS.strip.freeze
+    // lc-check.config.ts
+    export default {
+      stylesheet: "public/assets/app.css",
+      allow: { "motion:linear:.progress-bar": "it fills at a constant rate" },
+    }
+  TS
 end

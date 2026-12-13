@@ -145,4 +145,43 @@ module DocsTesting
     bin/host-check --browser shirabe    # with the app's system tests
     bin/host-check ~/apps/other         # a path is an app anywhere
   SH
+
+  TS_WORK = <<~TS.strip.freeze
+    // e2e/work.spec.ts, for Playwright Test in Chromium
+    import { test } from "@playwright/test"
+    import { assertPageWork, assertWork } from "@lostcoords/ui/testing"
+
+    test("the group page stays at rest, and filtering forces no layout", async ({ page }) => {
+      await page.goto("/groups/1")
+      await assertPageWork(page)
+      await assertWork(page, async () => {
+        await page.getByRole("button", { name: "Filter" }).click()
+        await page.getByText("3 expenses").waitFor()
+      }, { layouts: 0, restyled: 50 })
+    })
+  TS
+
+  TS_STARTED = <<~TS.strip.freeze
+    import { started } from "@lostcoords/ui/testing"
+
+    await page.goto("/posts/1/edit")
+    await started(page)                                    // an importmap names lostcoords/ui
+    await started(page, { entry: "/assets/client.js" })    // a bundled page: the entry exports started
+  TS
+
+  TS_ENTRY_STARTED = <<~TS.strip.freeze
+    // app/client.ts
+    import "htmx.org"
+    import "@lostcoords/ui/hosts/htmx"
+
+    export { started } from "@lostcoords/ui/hosts/htmx"
+  TS
+
+  TS_WAITS = <<~TS.strip.freeze
+    await expect(page.locator("form[data-lc-pending]")).toHaveCount(0)   // the form's request has answered
+    await expect(page.locator("form[data-lc-validating]")).toHaveCount(0) // live validation has answered
+    await expect(page.locator("#activity[complete]")).toBeVisible()      // a lazy frame has loaded
+    await expect(page.locator("[data-slot=toast]", { hasText: "Saved" })).toBeVisible()
+    await settled(page)                                                  // every animation has ended
+  TS
 end
