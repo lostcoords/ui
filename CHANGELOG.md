@@ -147,7 +147,9 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `popover` → the helper), `page_event` (`turbo:load` → `lc:arrive`, `turbo:before-visit` → `lc:leave`; an error under
   TypeScript) and `hidden_class` for an inline `display: none`. A script that selects a class no markup renders is
   `stale_selector`, and `.open`, `.active` and `.is-*` as state are `state_class`. A focus outline an app restates is
-  `focus_restated`.
+  `focus_restated`. wariwari: `bin/house-rules:214-217` (`FOCUS_RING_OWNERS`) and its check at `:224` → delete them,
+  and add `"views:app/views/groups/_walica_import_prompt.html.erb:focus_restated:focus-visible:outline-none"` with its
+  reason to `config.lostcoords_ui.allow` (the one restated outline the kit's check finds there).
 - `lc-check` prints nothing on success, and `oxc-parser` is a dependency of `@lostcoords/ui` (a peer before), so
   nothing else is installed for it.
 
