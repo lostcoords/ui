@@ -188,11 +188,12 @@ parts, such as `dialog.footer` or `table.sort`.
 | Forms and validation: `lc_form_with`, `form.field`, the error summary, live validation on the server, unsaved changes and drafts, forms in steps | [Forms](https://ui.lostcoords.com/forms) |
 | Requests and failures: the pending state, a failure toast with Retry, saving once with an `Idempotency-Key`, `reportRequestFailure` | [Requests](https://ui.lostcoords.com/requests) |
 | Optimistic updates or waiting: `lc_form_with optimistic:`, `lc_button busy:`, `lc-pending:` | [Requests](https://ui.lostcoords.com/requests), [Fast pages](https://ui.lostcoords.com/fast-pages) |
-| Turbo and Stimulus: refreshes that morph, `lc_modal_frame`, lazy frames, polling, the cache; state in attributes and cleanup in `disconnect` | [Turbo](https://ui.lostcoords.com/turbo) |
+| Turbo: refreshes that morph, `lc_modal_frame`, lazy frames, polling, the cache | [Turbo](https://ui.lostcoords.com/turbo) |
+| JavaScript: your own controllers, overlays, hotkeys; state in attributes and cleanup in `disconnect` | [JavaScript](https://ui.lostcoords.com/javascript) |
 | Fast pages: what makes your own pages feel fast, each item with its tool and its check | [Fast pages](https://ui.lostcoords.com/fast-pages) |
 | Motion: how long, which curve, answering at once, reduced motion, the duration and easing tokens, each rule with its source | [Motion](https://ui.lostcoords.com/motion) |
 | Performance budgets: what the kit costs a page in bytes, restyles and layouts | [Performance](https://ui.lostcoords.com/performance) |
-| Accessibility: each interactive component's keyboard and ARIA table, and the web rules `assert_lc_views` checks | [Components](https://ui.lostcoords.com/components), [Testing](https://ui.lostcoords.com/testing) |
+| Accessibility: each interactive component's keyboard and ARIA table, and the web rules `assert_lc_checks` holds | [Components](https://ui.lostcoords.com/components), [Checks and testing](https://ui.lostcoords.com/testing) |
 | Theming: shadcn colour names, dark mode, the tokens and every `--lc-*` variable | [Theming](https://ui.lostcoords.com/theming) |
 | Browser support: the browsers the kit supports and what a person sees without a newer feature | [Browser support](https://ui.lostcoords.com/browser-support) |
 

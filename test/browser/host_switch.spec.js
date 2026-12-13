@@ -134,7 +134,7 @@ test.describe("the host switch", () => {
     await expect(camel.first()).toBeVisible()
     await expect(names.first()).toBeHidden()
     await expect(page.locator("#api [data-host-source=typescript] pre").first()).toContainText(
-      'iconPosition = "start"',
+      'iconPosition="start"',
     )
   })
 

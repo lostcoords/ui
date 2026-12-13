@@ -1,20 +1,10 @@
 <%# locals: (id:, title:, signature:, inputs:, level: 3, tsx_title: nil, tsx_signature: nil, tsx_inputs: nil) %>
 <%# The Rails spelling, and with tsx_*: the TSX one, which the reader's chosen tab shows. %>
-<% table = lambda do |rows, label, host| %>
-  <%= lc_table label: "#{label} inputs", table_attributes: { class: "min-w-80" }, data: { host_panel: host }.compact do %>
-      <thead><tr><th scope="col"><%= host == :typescript ? "Prop" : "Input" %></th><th scope="col">Default</th><th scope="col">Values</th><th scope="col">Description</th></tr></thead>
-      <tbody>
-        <% rows.each do |input| %>
-          <tr><td class="align-top font-mono text-xs"><%= input.name %></td><td class="align-top font-mono text-xs"><%= input.default %></td><td class="align-top text-xs text-muted-foreground"><%= input.values || "—" %></td><td class="align-top text-xs text-muted-foreground"><%= input.doc %></td></tr>
-        <% end %>
-      </tbody>
-  <% end %>
-<% end %>
 <%= lc_stack do %>
   <%= lc_heading level:, size: :subheading, id:, anchor: true do %><%= tag.code(title, data: { host_panel: (:rails if tsx_title) }.compact) %><%= tag.code(tsx_title, data: { host_panel: :typescript }) if tsx_title %><% end %>
   <%= render "showcase/source_code", rails: signature, language: :ruby, id: "#{id}-signature", label: "#{title} signature", typescript: tsx_signature %>
   <% if inputs.any? %>
-    <%= table.call(inputs, title, (:rails if tsx_title)) %>
-    <%= table.call(tsx_inputs, tsx_title, :typescript) if tsx_title %>
+    <%= render "showcase/signature_table", rows: inputs, label: title, host: (:rails if tsx_title) %>
+    <%= render "showcase/signature_table", rows: tsx_inputs, label: tsx_title, host: :typescript if tsx_title %>
   <% end %>
 <% end %>

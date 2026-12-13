@@ -1,4 +1,4 @@
 <%= lc_card padding: :none, class: "[--lc-card-edge-width:var(--lc-hairline)]" do %>
   <div class="flex justify-center p-group"><%= lc_badge "Ready", tone: :success %></div>
-  <%= lc_code_block "bin/rails server", id: "EXAMPLE_ID-joined", language: :shell, label: "Start the server", attached: true %>
+  <%= lc_code_block %(lc_badge "Ready", tone: :success), id: "EXAMPLE_ID-joined", language: :ruby, label: "The badge above", attached: true %>
 <% end %>

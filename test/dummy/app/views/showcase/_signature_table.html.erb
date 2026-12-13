@@ -1,0 +1,9 @@
+<%# locals: (rows:, label:, host:) %>
+<%= lc_table label: "#{label} inputs", table_attributes: { class: "min-w-80" }, data: { host_panel: host }.compact do %>
+  <thead><tr><th scope="col"><%= host == :typescript ? "Prop" : "Input" %></th><th scope="col">Default</th><th scope="col">Values</th><th scope="col">Description</th></tr></thead>
+  <tbody>
+    <% rows.each do |input| %>
+      <tr><td class="align-top font-mono text-xs"><%= input.name %></td><td class="align-top font-mono text-xs"><%= input.default %></td><td class="align-top text-xs text-muted-foreground"><%= input.values || "—" %></td><td class="align-top text-xs text-muted-foreground"><%= input.doc %></td></tr>
+    <% end %>
+  </tbody>
+<% end %>
