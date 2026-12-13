@@ -85,7 +85,9 @@ export function current() {
 export const showAddress = (url) => host.address(url)
 
 // An app's controller may import this without the feature list's help: the host's half comes with it.
-host.adapter("lostcoords/ui/helpers/modal_frame")
+// A dialog opens only once `ready` has resolved: a stream that emptied one opened before the half
+// loaded would be rendered at once, instead of held back until the dialog's exit had played.
+export const ready = host.adapter("lostcoords/ui/helpers/modal_frame")
 
 // A refresh morphs against the server's page, which has the frame empty: the frame that delivered
 // an open or leaving dialog stays as it is, and so does a dialog that arrived elsewhere, until it

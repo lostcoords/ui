@@ -69,9 +69,10 @@ export default class extends LcController {
     dialog.removeAttribute("data-lc-sheet-open")
     this.keepAttributes(dialog, "data-lc-sheet-open")
     const options = { pageUrl: this.pageUrl, keep: this.keepInFrame }
-    import("lostcoords/ui/helpers/modal_frame").then(({ arriveDialog }) =>
-      arriveDialog(dialog, options),
-    )
+    import("lostcoords/ui/helpers/modal_frame").then(async ({ arriveDialog, ready }) => {
+      await ready
+      arriveDialog(dialog, options)
+    })
   }
 
   teardown() {

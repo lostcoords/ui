@@ -115,7 +115,8 @@ test.describe("lazy frame", () => {
     await visit(page, "components/lazy_frame")
     await frame(page).scrollIntoViewIfNeeded()
 
-    await expect(frame(page)).not.toHaveAttribute("data-state", "error")
+    // No check that it is not yet in error: the tries and their backoff can all pass before a loaded
+    // runner makes that check. Three requests by the time it shows the error is the same fact.
     await expect(frame(page)).toHaveAttribute("data-state", "error", { timeout: 10_000 })
     expect(requests.count).toBe(3)
   })
@@ -400,7 +401,9 @@ test.describe("infinite scroll", () => {
     await expect(items(page)).toHaveCount(16)
     await expect(more(page)).toBeFocused()
     await expect(more(page)).toHaveAttribute("href", "/examples/changelog/3")
-    expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
+    // Within a pixel: Firefox keeps a fractional scroll position and rounds it differently once the
+    // page has grown (848 before, 847 after, with the link still in place).
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - scroll)).toBeLessThanOrEqual(1)
     expect(await page.evaluate(() => window.focusLost)).toBe(0)
     // The link stays below the screen, so the page after waits for the reader.
     await frames(page, 3)

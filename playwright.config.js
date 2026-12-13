@@ -37,8 +37,10 @@ export default defineConfig({
   // WORKERS sets the count. Locally it is the cores less two, so a run leaves a shared machine room
   // to work; CI keeps Playwright's own default.
   workers: process.env.WORKERS ? Number(process.env.WORKERS) : process.env.CI ? undefined : Math.max(2, availableParallelism() - 2),
-  timeout: 30_000,
-  expect: { timeout: 5_000 },
+  // Waits are on state, so a long limit costs nothing when the state comes and only slows a real failure. A
+  // loaded machine (load 50, a dozen WebKit tests timing out in one burst) is why they are not tighter.
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
   use: {
     baseURL,

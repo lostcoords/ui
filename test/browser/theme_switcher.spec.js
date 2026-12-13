@@ -806,7 +806,7 @@ test.describe("theme assets", () => {
     await prepare(page)
     const started = Date.now()
     await press(page)
-    await expect(html(page)).toHaveAttribute("data-theme", "dark", { timeout: 3000 })
+    await expect(html(page)).toHaveAttribute("data-theme", "dark", { timeout: 8000 })
     expect(Date.now() - started).toBeGreaterThanOrEqual(900)
     expect(await page.evaluate(() => window.assetAtSwitch.complete)).toBe(false)
   })

@@ -642,7 +642,7 @@ test.describe("a toast held for its refresh", () => {
     await visit(page, "components/toast")
     await page.getByRole("button", { name: "Save expense" }).click()
     await expect(toasts(page)).toHaveCount(0)
-    await expect(toasts(page)).toHaveCount(1, { timeout: 4000 })
+    await expect(toasts(page)).toHaveCount(1, { timeout: 8000 })
   })
 })
 
@@ -668,11 +668,13 @@ test.describe("the lc:toast event", () => {
     await expect(toast.locator("[data-slot=toast-close]")).toHaveCount(1)
     await expect(toast.locator("[data-slot=toast-action]")).toHaveCount(0)
 
-    await fire(page, { message: "Gone soon", timeout: 300 })
+    // Long enough that a loaded runner still sees it before it goes: a 300ms toast could be gone before
+    // the count below could run.
+    await fire(page, { message: "Gone soon", timeout: 1500 })
     const brief = shown(page).filter({ hasText: "Gone soon" })
     await expect(brief).toHaveCount(1)
     await expect(brief.locator("[data-slot=toast-close]")).toHaveCount(0)
-    await expect(brief).toHaveCount(0, { timeout: 3000 })
+    await expect(brief).toHaveCount(0)
   })
 
   test("a destructive toast stays until closed, and a message with markup shows as text", async ({
