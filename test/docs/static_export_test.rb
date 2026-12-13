@@ -10,9 +10,6 @@ class StaticExportTest < ActiveSupport::TestCase
   # Modules no docs page loads, with why.
   UNPRELOADED_MODULES = {
     "lostcoords/ui/helpers/autofocus" => "focus_on_load: would take focus from the docs page that showed it",
-    "lostcoords/ui/helpers/hosts/controllers" => "the htmx host's loaders: a bundler's, which the docs' importmap doesn't run",
-    "lostcoords/ui/helpers/hosts/htmx" => "the htmx host: the docs run the Turbo host",
-    "lostcoords/ui/helpers/hosts/loaders" => "the htmx host's loaders: a bundler's, which the docs' importmap doesn't run",
     "lostcoords/ui/helpers/stream_sync" => "the docs have no Action Cable server, so no page renders a stream source"
   }.freeze
 
