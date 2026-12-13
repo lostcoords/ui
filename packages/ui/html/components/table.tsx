@@ -3,6 +3,7 @@
 /** @jsxRuntime classic */
 import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
 import type { TableProps } from "../generated/types.ts"
+import { type Host, hostOf } from "../host.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { captureContent, formWith, hiddenFieldTag, lcLabel, parameterize } from "../support.tsx"
@@ -12,9 +13,6 @@ import { lcCheckbox } from "./checkbox.tsx"
 import { glassClasses } from "./glass.tsx"
 import { lcIcon } from "./icon.tsx"
 import { lcIconButton } from "./icon_button.tsx"
-
-/** What a sort link needs of the request, which the host's own holds: the page's path and its query. */
-export type TableRequest = { path: string; query?: Record<string, string> }
 
 /** Rails' to_query: the pairs sorted by key, escaped. */
 const toQuery = (pairs: Record<string, string>): string =>
@@ -44,7 +42,7 @@ export class TableBuilder {
     private readonly directionParam: string,
     private readonly pageParam: string | null,
     private readonly selectName: string,
-    private readonly request: TableRequest,
+    private readonly host: Host,
   ) {}
 
   /** The id of the bar's form, which the rows' checkboxes name; null without actions. */
@@ -57,7 +55,7 @@ export class TableBuilder {
     const { label, key, ...given } = props
     const [{ default: initial, first, direction: only }, rest] = parse("table", "sort", given)
     lcLabel(label, "label")
-    const query = this.request.query ?? {}
+    const query = this.host.query ?? {}
     const sorted = query[this.sortParam]
     const current =
       sorted && sorted === String(key)
@@ -70,7 +68,7 @@ export class TableBuilder {
     const params = Object.fromEntries(
       Object.entries(query).filter(([name]) => name !== this.pageParam),
     )
-    const href = `${this.request.path}?${toQuery({ ...params, [this.sortParam]: String(key), [this.directionParam]: String(following) })}`
+    const href = `${this.host.path ?? "/"}?${toQuery({ ...params, [this.sortParam]: String(key), [this.directionParam]: String(following) })}`
     const arrow =
       ({ asc: "arrow-up", desc: "arrow-down" } as Record<string, string>)[String(current)] ??
       "chevron-up-down"
@@ -150,12 +148,12 @@ export class TableBuilder {
 
 /**
  * A table in a region that scrolls sideways when the table is wider than its container. The sort
- * links read the page's path and query from request, which the host's own request holds.
+ * links read the page's path and query from the host (its third argument, see host.ts).
  */
 export function lcTable(
   props: TableProps,
   content?: Child | ((builder: TableBuilder) => Child),
-  request: TableRequest = { path: "/" },
+  host: Host = {},
 ): Html {
   const [
     {
@@ -200,7 +198,7 @@ export function lcTable(
     directionParam,
     pageParam ?? null,
     selectName,
-    request,
+    hostOf(host),
   )
   const body = captureContent(content as Child, builder)
   if (builder.selectable && !id)

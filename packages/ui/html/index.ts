@@ -1,5 +1,6 @@
 // @lostcoords/ui/html: the kit's markup in TypeScript. One function per component, named for its Ruby helper in camelCase
 // (`lc_button` is `lcButton(props, content)`),
+
 export { type Attrs, attributes, classNames, flat, lcClass, merge } from "./attributes.ts"
 export * from "./components/alert.tsx"
 export * from "./components/app_header.tsx"
@@ -97,6 +98,7 @@ export * from "./components/tooltip.tsx"
 export * from "./components/view_transition.tsx"
 // writes the same HTML the Ruby helper does (spec/cases holds both to it).
 export type * from "./generated/types.ts"
+export { connectHost, type Host, hostOf } from "./host.ts"
 export { type Child, escapeHtml, Fragment, Html, h, raw } from "./jsx.ts"
 export { normalize } from "./normalize.ts"
 export { type Attributes, parse, state } from "./spec.ts"

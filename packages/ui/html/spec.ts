@@ -34,7 +34,7 @@ export interface OptionSpec {
 }
 interface Retired {
   name: string
-  value?: string
+  value?: string | boolean
   instead: string
   version: string
 }

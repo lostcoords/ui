@@ -3,6 +3,7 @@
 /** @jsxRuntime classic */
 import { type Attrs, attributes, flat, merge } from "../attributes.ts"
 import type { EmojiPickerProps } from "../generated/types.ts"
+import { type Host, hostOf } from "../host.ts"
 import { type Child, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
@@ -14,21 +15,6 @@ import { lcMenuRadio } from "./menu_item.tsx"
 import { lcPickerPanel, type PickerPanelBuilder } from "./picker_panel.tsx"
 import { lcSpinner } from "./spinner.tsx"
 import { lcToggleGroup, lcToggleGroupItem } from "./toggle_group.tsx"
-
-/** What a server supplies that the Rails helper reads from the engine's catalog. */
-export type EmojiCatalogHost = {
-  /** An emoji's name in the reader's language (the preview and each option are named by it); the emoji itself without one. */
-  emojiName?: (emoji: string) => string
-  /** Where the catalog is served, for a picker given no catalog_url:. */
-  catalogPath?: string
-}
-
-let connected: EmojiCatalogHost = {}
-
-/** The catalog a server connects once, for every picker it renders; a picker's own third argument wins. */
-export function emojiCatalog(host: EmojiCatalogHost): void {
-  connected = host
-}
 
 const TONE_MODIFIERS = ["", "🏻", "🏼", "🏽", "🏾", "🏿"]
 const TONE_NAMES = ["default", "light", "medium_light", "medium", "medium_dark", "dark"]
@@ -200,9 +186,9 @@ function panel(
 export function lcEmojiPicker(
   props: EmojiPickerProps,
   _content: null | undefined = null,
-  passed: EmojiCatalogHost = {},
+  passed: Host = {},
 ): Html {
-  const host = { ...connected, ...passed }
+  const host = hostOf(passed)
   const [options, given] = parse("emoji_picker", "lc_emoji_picker", props)
   const { name, label, value, recent_scope: recentScope, auto_submit: autoSubmit, size } = options
   lcLabel(name, "name")

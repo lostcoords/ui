@@ -23,10 +23,10 @@ describe.skipIf(!hasTsf)("the wrappers", async () => {
   const components = (await import("./generated/components.ts")) as Record<string, (props: any) => { value: string }>
   const { toastEvent, opensDialog, closesDialog, toastOob } = await import("./htmx.ts")
   const { connectFrameworkText, tsfKey, uiMessages } = await import("./text.ts")
-  const { translator, t, emojiCatalog } = await import("@lostcoords/ui/html")
+  const { translator, t, connectHost } = await import("@lostcoords/ui/html")
   // What the Rails helper reads from the engine's catalog, which a tsf app connects once.
   const emojiNames = Bun.YAML.parse(readFileSync(join(import.meta.dir, "../../config/emoji_search_names.yml"), "utf8")) as Record<string, string>
-  emojiCatalog({ emojiName: (emoji) => emojiNames[emoji] ?? emoji })
+  connectHost({ emojiName: (emoji) => emojiNames[emoji] ?? emoji })
 
   type Content = string | (string | { helper: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content } | { part: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content })[]
   type Case = { name: string; helper?: string; args?: unknown[]; props?: Record<string, unknown>; content?: Content }
