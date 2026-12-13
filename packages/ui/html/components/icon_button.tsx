@@ -94,7 +94,8 @@ function controlAttributes(label: unknown, look: Attrs, defaults: Attrs, attribu
 }
 
 /** [outer, control]: the attributes of the outer element and of the button. With a tooltip the span around takes the attributes, so a keyword only a button takes raises, naming button_attributes:. */
-function outerAndControl(
+export function outerAndControl(
+  component: string,
   taker: string,
   tooltip: unknown,
   attributes: Attrs,
@@ -102,7 +103,7 @@ function outerAndControl(
 ): [Attrs, Attrs] {
   if (tooltip == null || tooltip === false) return [{}, merge(attributes, buttonAttributes)]
   const via = new Set(
-    (specs.icon_button?.takers[taker]?.element?.via ?? []).flatMap((name) => [
+    (specs[component]?.takers[taker]?.element?.via ?? []).flatMap((name) => [
       ...(viaOptions[name] ?? []),
     ]),
   )
@@ -140,7 +141,7 @@ function withCount(attributes: Attrs, count: unknown, countLabel: unknown): [Att
   return [merge(attributes, { aria: { describedby: id } }), [badge, description]]
 }
 
-function wrapped(
+export function wrapped(
   label: unknown,
   tooltip: unknown,
   outer: Attrs,
@@ -162,6 +163,7 @@ export function lcIconButton(props: IconButtonProps & { label: string }, content
   const { label, ...given } = props
   const [look, attributes] = parse("icon_button", "lc_icon_button", given)
   const [outer, base] = outerAndControl(
+    "icon_button",
     "lc_icon_button",
     look.tooltip,
     attributes,
@@ -184,6 +186,7 @@ export function lcIconButtonLinkTo(
   const { label, url, ...given } = props
   const [look, attributes] = parse("icon_button", "lc_icon_button_link_to", given)
   const [outer, base] = outerAndControl(
+    "icon_button",
     "lc_icon_button_link_to",
     look.tooltip,
     attributes,
@@ -208,6 +211,7 @@ export function lcIconButtonTo(
   const { label, url, ...given } = props
   const [look, attributes] = parse("icon_button", "lc_icon_button_to", given)
   const [outer, base] = outerAndControl(
+    "icon_button",
     "lc_icon_button_to",
     look.tooltip,
     attributes,

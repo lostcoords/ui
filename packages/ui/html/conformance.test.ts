@@ -106,7 +106,12 @@ for (const file of readdirSync(cases)
             ? raw(kase.content)
             : (builder: Builder) => nodes(kase.content as Content, builder)
           : call.content
-        const output = (render as (props: unknown, content?: unknown) => Html)(call.props, content)
+        // A component that reads the request (nav_list's current link) gets the test view's: the page at /.
+        const output = (render as (props: unknown, content?: unknown, request?: unknown) => Html)(
+          call.props,
+          content,
+          { path: "/" },
+        )
         const expected = readFileSync(
           join(cases, "expected", `${component}.${kase.name}.html`),
           "utf8",
