@@ -947,6 +947,8 @@ export type NavListProps = Attributes & {
   dock_until?: "sm" | "md" | "lg" | false | null
   /** Names it for a view transition while one runs (see lc_app_header) */
   transition_name?: unknown
+  /** The path of the page the reader is on, which a link with current: auto compares its URL with; the request's path by default */
+  current_path?: unknown
 }
 
 /** The options and attributes of link. */

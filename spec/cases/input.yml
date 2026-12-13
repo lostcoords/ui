@@ -23,7 +23,7 @@ cases:
 - name: type-number
   props: { type: number, name: age }
 - name: type-date
-  props: { type: date, name: on }
+  props: { type: date, name: day }
 - name: type-time
   props: { type: time, name: at }
 - name: type-datetime-local
@@ -59,7 +59,7 @@ cases:
 - name: focus-on-load-initial
   props: { name: q, focus_on_load: initial }
 - name: format-short
-  props: { type: date, name: on, id: on, format: short, class: extra, value: "2026-12-10" }
+  props: { type: date, name: day, id: day, format: short, class: extra, value: "2026-12-10" }
 - name: format-medium
   props: { type: month, name: month, id: month, format: medium }
 - name: format-long

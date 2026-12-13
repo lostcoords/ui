@@ -92,6 +92,11 @@ options:
   default:
 - name: transition_name
   doc: Names it for a view transition while one runs (see lc_app_header)
+- name: current_path
+  doc: 'The path of the page the reader is on, which a link with current: auto compares
+    its URL with; the request''s path by default'
+  only:
+  - lc_nav_list
 - name: icon
   doc: A Heroicon before the label
   only:
@@ -114,7 +119,7 @@ removed:
   instead: 'use orientation: :horizontal for layout: :row, or leave it out for :column'
   version: 0.24.0
 - name: current
-  value: 'true'
+  value: true
   instead: 'use current: :page'
   version: 0.24.0
 - name: dock

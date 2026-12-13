@@ -47,6 +47,9 @@ module Lostcoords::Ui
 
     def read(name) = YAML.safe_load_file(path(name), aliases: false)
 
+    # A removed option's value: a name is a symbol, and true and false stay themselves.
+    def removed_value(value) = value.is_a?(String) ? value.to_sym : value
+
     # Declares what the file holds on component, which has none yet.
     def apply(component, data)
       surface = (Component::KINDS - %i[events]).to_h { |kind| [ kind, data[kind.to_s] ] }.compact
@@ -59,8 +62,8 @@ module Lostcoords::Ui
       end
       Array(data["arguments"]).each { component.argument(it.fetch("name").to_sym, it.fetch("doc"), only: symbols(it["only"])) }
       Array(data["options"]).each { declare(component, it) }
-      Array(data["removed"]).each { component.removed(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: it["value"]&.to_sym) }
-      Array(data["deprecated"]).each { component.deprecated(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: it["value"]&.to_sym) }
+      Array(data["removed"]).each { component.removed(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: removed_value(it["value"])) }
+      Array(data["deprecated"]).each { component.deprecated(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: removed_value(it["value"])) }
       Array(data["events"]).each do |event|
         component.event(event.fetch("name"), event.fetch("doc"), detail: event.fetch("detail", {}).to_h { |key, doc| [ key.to_sym, doc ] },
           bubbles: event.fetch("bubbles", true), cancelable: event.fetch("cancelable", false), internal: event.fetch("internal", false))
@@ -83,8 +86,8 @@ module Lostcoords::Ui
         "arguments" => component.arguments.map { { "name" => it.name.to_s, "doc" => it.doc, "only" => listed(it.only) }.compact },
         "options" => component.options.map { dump_option(it) },
         "events" => component.events.map { dump_event(it) },
-        "removed" => component.removals.map { { "name" => it.name.to_s, "value" => it.value&.to_s, "instead" => it.instead, "version" => it.version }.compact },
-        "deprecated" => component.deprecations.map { { "name" => it.name.to_s, "value" => it.value&.to_s, "instead" => it.instead, "version" => it.version }.compact },
+        "removed" => component.removals.map { { "name" => it.name.to_s, "value" => (it.value.is_a?(Symbol) ? it.value.to_s : it.value), "instead" => it.instead, "version" => it.version }.compact },
+        "deprecated" => component.deprecations.map { { "name" => it.name.to_s, "value" => (it.value.is_a?(Symbol) ? it.value.to_s : it.value), "instead" => it.instead, "version" => it.version }.compact },
         "pattern" => (component.pattern && { "slug" => component.pattern.slug, "title" => component.pattern.title }),
         "keyboard" => component.keyboard.map { { "keys" => it.keys.map(&:to_s), "action" => it.action } },
         "aria" => component.aria.map { { "name" => it.name, "doc" => it.doc } }

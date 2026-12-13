@@ -40,7 +40,15 @@ export function lcToast(
 ): Html {
   const { message: given, ...options } = props
   const [
-    { tone, timeout: wanted, dismissible: closable, undo, undo_method: undoMethod, undo_params: undoParams, after_refresh: afterRefresh },
+    {
+      tone,
+      timeout: wanted,
+      dismissible: closable,
+      undo,
+      undo_method: undoMethod,
+      undo_params: undoParams,
+      after_refresh: afterRefresh,
+    },
     rest,
   ] = parse("toast", "lc_toast", options)
   if (wanted != null && !(Number.isInteger(wanted) && (wanted as number) >= 0))
@@ -49,7 +57,10 @@ export function lcToast(
   const builder = new ToastBuilder()
   const block = typeof content === "function" ? content(builder) : content
   const message = block != null && render(block).trim() !== "" ? block : given
-  lcLabel(message === null ? null : message instanceof Object ? render(message as Child) : message, "message")
+  lcLabel(
+    message === null ? null : message instanceof Object ? render(message as Child) : message,
+    "message",
+  )
   if (undo && builder.renderedAction)
     throw new TypeError("a toast has one action; drop undo: or toast.action")
   if (undoParams && !undo) throw new TypeError("undo_params: needs undo:")
@@ -89,7 +100,11 @@ export function lcToast(
         t("lostcoords.ui.toast.undo"),
       )
     : null
-  const action = undoButton ? <span data-slot="toast-action">{undoButton}</span> : builder.renderedAction
+  const action = undoButton ? (
+    <span data-slot="toast-action">{undoButton}</span>
+  ) : (
+    builder.renderedAction
+  )
   // A held toast is permanent under an id, which is how a morph that does not render it leaves it showing.
   const defaults = {
     class: [lcClass("lc-toast", tone), "lc-glass"],

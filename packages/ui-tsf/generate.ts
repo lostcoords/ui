@@ -14,12 +14,16 @@ const exports = core as Record<string, unknown>
 /** The core's function for a helper: lc_button is lcButton. */
 const functionOf = (helper: string) => (typeof exports[camel(helper)] === "function" ? camel(helper) : undefined)
 
+/** A part that is another helper: dock.nav takes lc_nav_list's options. */
+const PART_HELPERS: Record<string, string[]> = { lc_dock: ["lc_nav_list"] }
+
 /** The snake_case option names, with an underscore, of a helper's component and its parts. */
 function optionNames(helper: string): string[] {
   const spec = Object.values(specs).find((candidate) => candidate.helpers.includes(helper))
   const names = new Set<string>(signatures[helper] ?? [])
   for (const taker of Object.values(spec?.takers ?? {}))
     for (const option of taker.options) names.add(option.name)
+  for (const part of PART_HELPERS[helper] ?? []) for (const name of optionNames(part)) names.add(name)
   return [...names].filter((name) => name.includes("_")).sort()
 }
 

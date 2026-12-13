@@ -169,6 +169,11 @@ module Lostcoords::Ui
     end
 
     class NavList < Base
+      def initialize(view, current_path = nil)
+        super(view)
+        @current_path = current_path
+      end
+
       # Whether a link it has rendered is the current page.
       def current? = @current.present?
 
@@ -179,7 +184,7 @@ module Lostcoords::Ui
         url = label if block
         raise ArgumentError, "nav link needs a URL" if url.blank?
 
-        current = (:page if view.request.present? && view.current_page?(url)) if current == :auto
+        current = (:page if on_page?(url)) if current == :auto
         @current ||= current
         content = if block
           view.capture(&block)
@@ -205,6 +210,14 @@ module Lostcoords::Ui
           ])
         end
       end
+
+      private
+        # current_path: when the list was given one, else the request's.
+        def on_page?(url)
+          return view.request.present? && view.current_page?(url) unless @current_path
+
+          url.to_s.sub(/[?#].*/, "") == @current_path.to_s.sub(/[?#].*/, "")
+        end
     end
 
     class Toc < Base

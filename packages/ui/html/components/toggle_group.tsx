@@ -30,14 +30,15 @@ const ITEM_ARGUMENTS = {
 let enclosing: Group | null = null
 
 /** Rails' sanitize_to_id: a name or value as the part of an id. */
-const toId = (value: unknown) => String(value).replaceAll("]", "").replace(/[^-a-zA-Z0-9:.]/g, "_")
+const toId = (value: unknown) =>
+  String(value)
+    .replaceAll("]", "")
+    .replace(/[^-a-zA-Z0-9:.]/g, "_")
 
 /** One choice from a few options. The group decides what its items render: native radios with name:, links with as: nav, otherwise radio buttons whose selection lives in the lc-selection controller. */
 export function lcToggleGroup(props: ToggleGroupProps, content?: Lazy): Html {
-  const [
-    { label, name, value, selection, as, variant, size, layout, columns, scroll },
-    rest,
-  ] = parse("toggle_group", "lc_toggle_group", props)
+  const [{ label, name, value, selection, as, variant, size, layout, columns, scroll }, rest] =
+    parse("toggle_group", "lc_toggle_group", props)
   lcLabel(label, "label")
   if (variant === "segmented" && size !== "md")
     throw new TypeError("size: sizes pills; a segmented toggle group has one size")
@@ -49,7 +50,8 @@ export function lcToggleGroup(props: ToggleGroupProps, content?: Lazy): Html {
     throw new TypeError("a nav toggle group marks its current link; it takes no name: or value:")
   if ((layout === "grid") !== (columns != null))
     throw new TypeError("layout: :grid needs columns:, and only a grid takes them")
-  if (layout === "grid" && scroll) throw new TypeError("a grid wraps its items into rows; it doesn't scroll")
+  if (layout === "grid" && scroll)
+    throw new TypeError("a grid wraps its items into rows; it doesn't scroll")
   if (selection === "app" && (as === "nav" || name))
     throw new TypeError(
       "selection: :app leaves the choice to your controller; a nav or named group has its own (links, native radios)",
@@ -91,10 +93,12 @@ export function lcToggleGroup(props: ToggleGroupProps, content?: Lazy): Html {
   if (mode === "links")
     return <nav {...attributes(defaults, rest, { aria: { label } })}>{items}</nav>
   if (mode === "buttons" && selection === "kit")
-    defaults.data = { ...(defaults.data as Attrs), controller: "lc-selection", lc_selection_value_value: value }
-  return (
-    <div {...attributes(defaults, rest, { role: "radiogroup", aria: { label } })}>{items}</div>
-  )
+    defaults.data = {
+      ...(defaults.data as Attrs),
+      controller: "lc-selection",
+      lc_selection_value_value: value,
+    }
+  return <div {...attributes(defaults, rest, { role: "radiogroup", aria: { label } })}>{items}</div>
 }
 
 /** An item's arguments follow its group's kind; one from another kind of group raises. */
@@ -104,7 +108,16 @@ export function lcToggleGroupItem(
 ): Html {
   const { label, ...given } = props
   const [
-    { value, selected, checked, href, current, icon, icon_only: iconOnly, input_attributes: inputAttributes },
+    {
+      value,
+      selected,
+      checked,
+      href,
+      current,
+      icon,
+      icon_only: iconOnly,
+      input_attributes: inputAttributes,
+    },
     rest,
   ] = parse("toggle_group_item", "lc_toggle_group_item", given)
   const group: Group = enclosing ?? { mode: "buttons", variant: "segmented", selected: false }
@@ -113,7 +126,9 @@ export function lcToggleGroupItem(
     .map(([key]) => key)
     .filter((key) => !ITEM_ARGUMENTS[group.mode].includes(key))
   if (stray.length)
-    throw new TypeError(`${stray.join(", ")} can't be used on an item of a ${group.mode} toggle group`)
+    throw new TypeError(
+      `${stray.join(", ")} can't be used on an item of a ${group.mode} toggle group`,
+    )
   if (group.mode === "links" && !href)
     throw new TypeError("an item of a nav toggle group needs href:")
 
@@ -172,11 +187,11 @@ export function lcToggleGroupItem(
   group.selected ||= Boolean(isSelected)
   return (
     <button
-      {...attributes(
-        { ...defaults, aria: { checked: isSelected || false } },
-        rest,
-        { type: "button", role: "radio", data: { value: itemValue } },
-      )}
+      {...attributes({ ...defaults, aria: { checked: isSelected || false } }, rest, {
+        type: "button",
+        role: "radio",
+        data: { value: itemValue },
+      })}
     >
       {content}
     </button>

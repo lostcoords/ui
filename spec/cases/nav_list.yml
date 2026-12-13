@@ -1,5 +1,5 @@
 # nav_list: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
-# The test view's request is for "/", so a link to "/" is the current page.
+# current_path: stands for the request's path, which the test view has as "/" (Rails reads it from the request, a renderer is told).
 component: nav_list
 cases:
 - name: default
@@ -8,7 +8,7 @@ cases:
   - { part: link, args: [Overview, /overview] }
   - { part: link, args: [Billing, /billing], props: { icon: credit-card, count: 2 } }
 - name: current-page
-  props: { label: Sections }
+  props: { label: Sections, current_path: / }
   content:
   - { part: link, args: [Home, /], props: { icon: home, current: auto } }
   - { part: link, args: [Billing, /billing], props: { current: page } }
@@ -34,7 +34,7 @@ cases:
   content:
   - { part: link, args: [Overview, /overview] }
 - name: dock-sm
-  props: { label: Sections, orientation: horizontal, dock_until: sm, transition_name: nav }
+  props: { label: Sections, orientation: horizontal, dock_until: sm, transition_name: nav, current_path: / }
   content:
   - { part: link, args: [Home, /], props: { icon: home } }
 - name: dock-md

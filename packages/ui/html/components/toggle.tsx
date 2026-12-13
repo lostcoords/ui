@@ -14,7 +14,7 @@ const resolve = (content?: Lazy): Child => (typeof content === "function" ? cont
 const blank = (value: unknown) => value == null || value === false || value === ""
 
 /** Rails' to_json: the characters HTML reads are escaped, so the JSON is safe in an attribute and a script. */
-const HTML_UNSAFE = new RegExp("[<>&\\u2028\\u2029]", "g")
+const HTML_UNSAFE = /[<>&\u2028\u2029]/g
 const railsJson = (value: unknown): string =>
   JSON.stringify(value).replace(
     HTML_UNSAFE,
@@ -56,7 +56,9 @@ export function toggleLink(
   if (Object.hasOwn(given, "disabled"))
     throw new TypeError("a link can't be disabled; render it as a button instead")
   if (![true, false, null, undefined, "page"].includes(current as never))
-    throw new TypeError(`Invalid current: ${JSON.stringify(current)}. Expected true, false, nil or :page`)
+    throw new TypeError(
+      `Invalid current: ${JSON.stringify(current)}. Expected true, false, nil or :page`,
+    )
   const aria = current === true ? "true" : current ? String(current) : null
   return linkTo(content, href, attributes(merge(defaults, { aria: { current: aria } }), given))
 }
@@ -65,14 +67,23 @@ export function toggleLink(
 export function lcToggle(props: ToggleProps & { label?: Child } = {}, block?: Lazy): Html {
   const { label, ...given } = props
   const [
-    { pressed, variant, size, href, current, icon, icon_only: iconOnly, tooltip, button_attributes: buttonAttributes },
+    {
+      pressed,
+      variant,
+      size,
+      href,
+      current,
+      icon,
+      icon_only: iconOnly,
+      tooltip,
+      button_attributes: buttonAttributes,
+    },
     rest,
   ] = parse("toggle", "lc_toggle", given)
   const [outer, own] = outerAndControl("toggle", "lc_toggle", tooltip, rest, buttonAttributes)
   if (current != null && !href)
     throw new TypeError("current: marks a link; a button toggle takes pressed:")
-  if (pressed && href)
-    throw new TypeError("pressed: marks a button; a link toggle takes current:")
+  if (pressed && href) throw new TypeError("pressed: marks a button; a link toggle takes current:")
 
   const content = toggleContent(label as Child, icon, iconOnly, resolve(block), block !== undefined)
   const defaults: Attrs = {
@@ -104,7 +115,16 @@ export function lcToggleTo(
 ): Html {
   let { label, url, ...given } = props
   const [
-    { pressed, variant, size, icon, icon_only: iconOnly, tooltip, form_attributes: formAttributes, button_attributes: buttonAttributes },
+    {
+      pressed,
+      variant,
+      size,
+      icon,
+      icon_only: iconOnly,
+      tooltip,
+      form_attributes: formAttributes,
+      button_attributes: buttonAttributes,
+    },
     rest,
   ] = parse("toggle", "lc_toggle_to", given)
   const [outer, own] = outerAndControl("toggle", "lc_toggle_to", tooltip, rest, buttonAttributes)

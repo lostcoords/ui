@@ -18,7 +18,7 @@ module Lostcoords::Ui
     # (--lc-dock-room) and hides while the on-screen keyboard is open. From the breakpoint up it is
     # an ordinary row.
     def lc_nav_list(**options, &block)
-      NavList.parse(options) => [ { label:, orientation:, indicator:, size:, equal:, dock_until:, transition_name: }, attributes ]
+      NavList.parse(options) => [ { label:, orientation:, indicator:, size:, equal:, dock_until:, transition_name:, current_path: }, attributes ]
       lc_label!(label, :label)
       dock = !dock_until.nil?
       raise ArgumentError, "dock_until: needs orientation: :horizontal" if dock && orientation != :horizontal
@@ -28,7 +28,7 @@ module Lostcoords::Ui
       classes = lc_class("lc-nav-list", (:horizontal if orientation == :horizontal), indicator, (:sm if size == :sm), (:equal if equal), (dock_until ? :"dock-until-#{dock_until}" : :dock if dock))
       # Named, its indicator is named too, so a view transition slides it from the last page's link.
       named = lc_transition_name(transition_name)&.then { |style| { style: "#{style[:style]}; --_lc-nav-indicator-transition-name: #{transition_name}-indicator" } }
-      links = Parts::NavList.new(self)
+      links = Parts::NavList.new(self, current_path)
       list = tag.ul(capture(links, &block), role: "list")
       # data-lc-current: a link is the current page, so the indicator shows. lc-nav keeps it as the
       # current link changes; a stylesheet rule that looked inside the list for it was tried on every

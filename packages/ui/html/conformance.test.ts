@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { signatures } from "./generated/signatures.ts"
 import { specs } from "./generated/specs.ts"
+import * as components from "./index.ts"
 import { type Html, raw } from "./jsx.ts"
 import { normalize } from "./normalize.ts"
 
@@ -106,12 +107,7 @@ for (const file of readdirSync(cases)
             ? raw(kase.content)
             : (builder: Builder) => nodes(kase.content as Content, builder)
           : call.content
-        // A component that reads the request (nav_list's current link) gets the test view's: the page at /.
-        const output = (render as (props: unknown, content?: unknown, request?: unknown) => Html)(
-          call.props,
-          content,
-          { path: "/" },
-        )
+        const output = (render as (props: unknown, content?: unknown) => Html)(call.props, content)
         const expected = readFileSync(
           join(cases, "expected", `${component}.${kase.name}.html`),
           "utf8",

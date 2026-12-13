@@ -115,6 +115,16 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   Rails' `tag` in TypeScript, `t(key, values)` over the kit's locales (`translator(fn)` swaps in a
   renderer's own), and a validator with `Component#parse`'s errors, "did you mean" included. The package
   ships the sources (`html/`, exported as `./html` and `./html/*`).
+- The TypeScript core for the toasts and the simple controllers (LCUI-69): `lcToast` (with its `action` part),
+  `lcToastRegion`, `lcToggle`, `lcToggleTo`, `lcToggleGroup` with `lcToggleGroupItem`, `lcDock` (`nav`, `menu`
+  and `action`), `lcNavList` (`link` and `group`), `lcToc`, `lcCarousel`, `lcInput` and `lcTextarea`, each held to
+  its `spec/cases` (a component with a controller says `cases: required`, and `test/conformance_test.rb` requires
+  its cases and each option and value as it does a markup-only component's). `lc_nav_list` takes `current_path:`,
+  the path a link with `current: :auto` compares its URL with (the request's path by default), which is how
+  `lcNavList` and `lcDock`'s `nav` know the page; nothing else the family renders needs Rails. The toggle, dock, nav list, toc, carousel, input and
+  textarea declarations moved to `spec/components` (the contract is unchanged), `nav.group` yields its builder.
+- The htmx work budget runs `stress/tabs` again: sixty tabs were never slower, the probe counted a hidden node's
+  `::before` and `::after` boxes as nothing and a segmented track's thumb is one.
 - `bin/spec --generate` writes `packages/ui/html/generated` (the props types, the options each helper takes
   with their values and defaults, the removed options, each helper's positional arguments, `Html`'s
   attribute tables and the locales) from `spec/components` and `config/locales`;

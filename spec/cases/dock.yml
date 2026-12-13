@@ -5,7 +5,7 @@ cases:
 - name: default
   content:
   - part: nav
-    props: { label: Main }
+    props: { label: Main, current_path: / }
     content:
     - { part: link, args: [Home, /], props: { icon: home } }
     - { part: link, args: [Notes, /notes], props: { icon: pencil, count: 3 } }
