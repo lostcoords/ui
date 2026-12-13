@@ -1,0 +1,36 @@
+# snap_sheet: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The body is a part of the builder lc_snap_sheet yields.
+component: snap_sheet
+cases:
+- name: default
+  content:
+  - Above the list
+  - { part: body, content: The list }
+- name: until-md
+  props: { until: md }
+  content:
+  - { part: body, content: The list }
+- name: until-sm
+  props: { until: sm }
+  content:
+  - { part: body, content: The list }
+- name: until-lg
+  props: { until: lg }
+  content:
+  - { part: body, content: The list }
+- name: until-false
+  props: { until: false }
+  content:
+  - { part: body, content: The list }
+- name: rests-and-snap
+  props: { rests: [half, full], snap: full, handle_attributes: { aria: { label: Resize } } }
+  content:
+  - { part: body, props: { class: scroll }, content: The list }
+- name: rests-peek-full
+  props: { rests: [peek, full], snap: peek, class: map }
+  content:
+  - { part: body, content: The list }
+- name: snap-half
+  props: { snap: half }
+  content:
+  - { part: body, content: The list }

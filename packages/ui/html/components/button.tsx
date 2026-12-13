@@ -10,8 +10,8 @@ import { t } from "../translate.ts"
 import { glassClasses } from "./glass.tsx"
 import { lcIcon } from "./icon.tsx"
 
-/** Fixes the look of a button: the root's attributes. */
-function root({
+/** Fixes the look of a button: the root's attributes (lc_button_root). */
+export function buttonRoot({
   variant,
   tone,
   size,
@@ -120,7 +120,7 @@ export function lcButton(props: ButtonProps = {}, body?: Child): Html {
     waiting_label: waitingLabel,
   } = options
   let attributes: Attrs = merge(
-    { ...root(options), type: "button", disabled: busy ? true : null },
+    { ...buttonRoot(options), type: "button", disabled: busy ? true : null },
     { aria: { busy: busy ? true : null } },
   )
   let inner = content(body, name, position)
@@ -132,7 +132,7 @@ export function lcButton(props: ButtonProps = {}, body?: Child): Html {
 export function lcButtonLinkTo(props: ButtonLinkToProps, body?: Child): Html {
   const { url, ...given } = props
   const [options, rest] = parse("button", "lc_button_link_to", given)
-  const attributes = merge(root(options), rest)
+  const attributes = merge(buttonRoot(options), rest)
   if (attributes.disabled)
     throw new TypeError("Links cannot be disabled; use lc_button for a disabled control")
   return linkTo(content(body, options.icon, options.icon_position), url as string, attributes)
@@ -142,7 +142,7 @@ export function lcButtonLinkTo(props: ButtonLinkToProps, body?: Child): Html {
 export function lcButtonTo(props: ButtonToProps, body?: Child): Html {
   const { url, ...given } = props
   const [options, rest] = parse("button", "lc_button_to", given)
-  let attributes = root(options)
+  let attributes = buttonRoot(options)
   let inner = content(body, options.icon, options.icon_position)
   if (options.available_at)
     [attributes, inner] = wait(attributes, inner, options.available_at, options.waiting_label)

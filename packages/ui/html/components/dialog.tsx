@@ -10,57 +10,11 @@ import { t } from "../translate.ts"
 import { lcButton } from "./button.tsx"
 import { glassClasses } from "./glass.tsx"
 import { lcIcon } from "./icon.tsx"
+import { iconButtonClasses } from "./icon_button.tsx"
+import { SheetBuilder, sheetDialog } from "./sheet.tsx"
 
 type Lazy = Child | ((builder?: never) => Child)
 const resolve = (content?: Lazy): Child => (typeof content === "function" ? content() : content)
-const blank = (value: unknown) => value == null || value === false || value === ""
-
-/** The classes of an icon button alone, as lc_icon_button_classes writes them. */
-function iconButtonClasses(look: Record<string, unknown>, quiet: boolean): string {
-  const [{ size, icon_size: iconSize, shape, variant, tone, elevated }] = parse(
-    "icon_button",
-    "lc_icon_button",
-    look,
-  )
-  if (elevated && variant === "glass")
-    throw new TypeError(
-      "elevated: lifts a button off what is behind it; a glass one already floats",
-    )
-  const iconStep = iconSize ?? size
-  const classes = lcClass(
-    "lc-icon-button",
-    variant,
-    tone === "default" ? null : tone,
-    size,
-    iconStep === size ? null : `icon-${iconStep}`,
-    shape === "round" ? null : shape,
-    elevated ? "elevated" : null,
-    quiet ? "quiet" : null,
-  )
-  return [classes, variant === "glass" ? glassClasses("bar") : null].filter(Boolean).join(" ")
-}
-
-/** Parts::Sheet#close: the sheet's close button, an icon button with an x-mark. */
-function sheetClose(label: string, given: Attrs): Html {
-  const { size, ...rest } = merge(
-    { size: "sm", class: "lc-sheet-close", data: { slot: "sheet-close", lc_dialog_close: "" } },
-    given,
-  ) as Attrs
-  const classes = iconButtonClasses({ size }, false)
-  if (blank(label)) throw new TypeError("lc_icon_button requires a nonblank accessible label")
-  return (
-    <button
-      {...flat(
-        merge(
-          { type: "button", class: classes, aria: { label }, data: { slot: "icon-button" } },
-          rest,
-        ),
-      )}
-    >
-      {lcIcon({ name: "x-mark" })}
-    </button>
-  )
-}
 
 /** The builder lc_dialog yields: footer, close, and trigger for your own opener. */
 class DialogBuilder {
@@ -100,50 +54,6 @@ class DialogBuilder {
 }
 
 export type { DialogBuilder }
-
-/** The dialog's own element, a sheet; the sheet's checks (lc_sheet_dialog). */
-export function sheetDialog(sheet: Record<string, any>, attrs: Attrs, content: Child): Html {
-  const { size: given, open, edge, page_url: pageUrl, keep_in_frame: keepInFrame } = sheet
-  const detents = ([] as string[]).concat(sheet.detents).join(" ")
-  const normalized = merge({}, attrs)
-  const aria = normalized.aria as Attrs | undefined
-  if (blank(aria?.label) && blank(aria?.labelledby))
-    throw new TypeError("a sheet needs a name: aria: { label: } or aria: { labelledby: }")
-  if (edge && detents !== "fit") throw new TypeError("a drawer has no detents; drop detents:")
-  if (!open && (pageUrl || keepInFrame))
-    throw new TypeError("page_url: and keep_in_frame: are for a sheet that arrives open:")
-  const size = given ?? (edge ? "sm" : null)
-  const classes = [
-    "lc-sheet",
-    edge ? `lc-sheet--${edge}` : null,
-    size ? lcClass("lc-dialog", size) : null,
-  ]
-  const data = {
-    slot: "sheet",
-    controller: "lc-sheet",
-    lc_sheet_detents: detents,
-    lc_sheet_open: open ? true : null,
-    lc_sheet_page_url: pageUrl,
-    lc_sheet_keep_in_frame: keepInFrame ? true : null,
-  }
-  const grabber =
-    detents === "medium large" ? (
-      <button
-        type="button"
-        aria-label={t("lostcoords.ui.sheet.expand")}
-        aria-expanded="false"
-        data-slot="sheet-grabber"
-        data-expand-label={t("lostcoords.ui.sheet.expand")}
-        data-collapse-label={t("lostcoords.ui.sheet.collapse")}
-      />
-    ) : null
-  return (
-    <dialog {...attributes({ class: classes, data }, attrs)}>
-      {grabber}
-      {content}
-    </dialog>
-  )
-}
 
 /** A modal dialog with a title, a close button and the button that opens it. On phones it is a sheet. */
 export function lcDialog(
@@ -212,7 +122,8 @@ export function lcDialog(
           </p>
         ) : null}
       </div>
-      {sheetClose(closeLabel || t("lostcoords.ui.dialog.close", { title }), {
+      {new SheetBuilder().close({
+        label: closeLabel || t("lostcoords.ui.dialog.close", { title }),
         size: "sm",
         data: { slot: "dialog-dismiss" },
       })}

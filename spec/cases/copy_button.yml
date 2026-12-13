@@ -1,0 +1,32 @@
+# copy_button: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: copy_button
+cases:
+- name: value
+  props: { value: https://example.com }
+- name: label
+  args: [Copy link]
+  props: { value: https://example.com, copied_label: Done, error_label: Failed, copied_status: Link copied }
+- name: source
+  props: { source: snippet }
+- name: share
+  props: { share: { title: Project, url: "https://example.com/p/1" } }
+- name: share-text
+  props: { share: { text: Look at this }, icon: link }
+- name: reset-after
+  props: { value: abc, reset_after: 5000, size: lg }
+- name: icon-only
+  props: { value: abc, icon_only: true }
+- name: icon-only-variant
+  props: { value: abc, icon_only: true, variant: outline, size: sm }
+- name: icon-only-until
+  props: { value: abc, icon_only_until: md }
+- name: icon-only-until-sm
+  props: { value: abc, icon_only_until: sm }
+- name: icon-only-until-lg
+  props: { value: abc, icon_only_until: lg }
+- name: block
+  props: { value: abc, block: true, variant: primary, class: row }
+- name: keep-label
+  props: { value: abc, keep_label: true, size: md }
+- name: button-attributes
+  props: { value: abc, button_attributes: { disabled: true, form: other } }

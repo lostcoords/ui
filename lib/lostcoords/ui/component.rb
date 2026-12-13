@@ -344,7 +344,7 @@ module Lostcoords::Ui
         return value if option.values.nil? || (value.nil? && (option.default.nil? || option.allow_nil))
         return value == true if option.flag? && [ true, false, nil ].include?(value)
 
-        [ value, (value.to_sym if value.is_a?(String)) ].compact.each do |candidate|
+        [ value, (value.to_sym if value.is_a?(String)), (value.map(&:to_sym) if value.is_a?(Array) && value.all?(String)) ].compact.each do |candidate|
           return candidate if option.values.any? { |allowed| allowed === candidate }
         end
         raise ArgumentError, "Invalid #{option.name}: #{value.inspect} for #{called(taker)}. Expected one of: #{option.values.map(&:inspect).join(', ')}"

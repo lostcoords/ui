@@ -1,0 +1,30 @@
+# collapsible: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# A summary part renders your own summary instead of title:.
+component: collapsible
+cases:
+- name: default
+  props: { title: Details }
+  content: Hidden until opened
+- name: open
+  props: { title: Details, open: true }
+  content: Hidden until opened
+- name: variant-plain
+  props: { title: Details, variant: plain, class: extra }
+  content: Hidden until opened
+- name: indicator-chevron
+  props: { title: Details, indicator: chevron }
+  content: Hidden until opened
+- name: indicator-none
+  props: { title: Details, indicator: none }
+  content: Hidden until opened
+- name: indicator-start
+  props: { title: Details, indicator: chevron, indicator_position: start }
+  content: Hidden until opened
+- name: group-and-summary-attributes
+  props: { title: Details, group: faq, summary_attributes: { class: row } }
+  content: Hidden until opened
+- name: summary-part
+  props: { indicator: chevron }
+  content:
+  - { part: summary, props: { class: own }, content: '<b>Own summary</b>' }
+  - Hidden until opened

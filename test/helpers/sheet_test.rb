@@ -2,6 +2,12 @@ require "test_helper"
 
 module Lostcoords::Ui
   class SheetTest < HelperTest
+    test "detents given as strings, as a case or a JSON body gives them, are the symbols" do
+      sheet = fragment(view.lc_sheet(detents: %w[medium large], aria: { label: "Filters" }) { "Body" }).at_css("dialog")
+
+      assert_equal "medium large", sheet["data-lc-sheet-detents"]
+    end
+
     test "a sheet is a named modal dialog with the sheet controller and its detents" do
       sheet = fragment(view.lc_sheet(id: "filters", detents: :large, class: "sm:w-80", aria: { label: "Filters" }, data: { controller: "picker", action: "close->filters#reset" }) { "Body" }).at_css("dialog#filters")
 

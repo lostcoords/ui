@@ -11,6 +11,16 @@ import { parse } from "../spec.ts"
 type Glyph = { attributes: Record<string, string>; body: string }
 const catalog = icons.icons as unknown as Record<string, Record<string, Glyph>>
 
+/** A Heroicon's svg attributes and body, or nothing for a name the catalog lacks (Icons.fetch). */
+export function glyphOf(name: string, variant = "outline"): Glyph {
+  const glyph = catalog[variant]?.[name]
+  if (!glyph)
+    throw new TypeError(
+      `Unknown Heroicon ${JSON.stringify(name)} with variant ${JSON.stringify(variant)}`,
+    )
+  return glyph
+}
+
 /** A Heroicon. */
 export function lcIcon(props: IconProps & { name: string }): Html {
   const { name, ...given } = props

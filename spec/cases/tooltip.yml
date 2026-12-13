@@ -1,0 +1,19 @@
+# tooltip: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# The block renders the trigger, and gets the attributes that wire it to the tip.
+component: tooltip
+cases:
+- name: default
+  args: [Copy the link]
+  content: '<button type="button" class="lc-button">Copy</button>'
+- name: side-bottom
+  args: [Copy the link]
+  props: { side: bottom, class: inline }
+  content: '<button type="button" class="lc-button">Copy</button>'
+- name: id
+  args: [Copy the link]
+  props: { id: tip-copy }
+  content: '<button type="button" class="lc-button">Copy</button>'
+- name: describes
+  args: [Copy the link]
+  props: { describes: true, id: tip-copy }
+  content: '<button type="button" class="lc-button" aria-describedby="tip-copy">Copy</button>'

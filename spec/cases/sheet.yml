@@ -1,0 +1,40 @@
+# sheet: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# A compound component: the block's content holds parts, each called on the builder lc_sheet yields.
+component: sheet
+cases:
+- name: default
+  props: { id: panel, aria: { label: Panel } }
+  content: Content of the sheet
+- name: parts
+  props: { id: panel, aria: { labelledby: panel-title }, detents: large }
+  content:
+  - part: header
+    content: '<h2 id="panel-title">Panel</h2>'
+  - Content of the sheet
+  - part: footer
+    props: { class: actions }
+    content: Done
+- name: close
+  props: { id: panel, aria: { label: Panel } }
+  content:
+  - { part: header, content: Title }
+  - { part: close, args: [Close], props: { size: md } }
+  - Content of the sheet
+- name: detents-medium-large
+  props: { aria: { label: Panel }, detents: [medium, large] }
+  content: Content of the sheet
+- name: size
+  props: { aria: { label: Panel }, size: lg }
+  content: Content of the sheet
+- name: drawer
+  props: { aria: { label: Filters }, edge: start }
+  content: Content of the sheet
+- name: drawer-size
+  props: { aria: { label: Filters }, edge: end, size: xl }
+  content: Content of the sheet
+- name: open-in-frame
+  props: { aria: { label: Panel }, open: true, page_url: /projects/1, keep_in_frame: true }
+  content: Content of the sheet
+- name: open
+  props: { aria: { label: Panel }, open: true }
+  content: Content of the sheet
