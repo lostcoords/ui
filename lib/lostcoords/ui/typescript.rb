@@ -280,7 +280,7 @@ module Lostcoords::Ui
         <<~TS
           #{HEADER}export const voidElements: ReadonlySet<string> = new Set(#{JSON.generate(Cases::NORMALIZE.fetch("void"))})
           /** The prefixes of the ids Rails draws at random, and how many letters or digits follow. */
-          export const randomIds = { prefixes: #{JSON.generate(random.fetch("prefixes"))}, length: #{random.fetch("length")} }
+          export const randomIds = { prefixes: #{JSON.generate(random.fetch("prefixes"))}, length: #{random.fetch("length")}, counters: #{JSON.generate(random.fetch("counters"))} }
           export const tokenLists: readonly (readonly [string, string])[] = #{JSON.generate(attributes.fetch("token_lists"))}
           export const additiveAttributes: ReadonlySet<string> = new Set(#{JSON.generate(attributes.fetch("additive"))})
           /** Rails' boolean attributes: true writes name="name", false writes nothing. */

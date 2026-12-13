@@ -2,7 +2,10 @@
 # value: and min: and max: also take a Date or Time, which YAML cannot give: no case does.
 # A field without an id: gets a random one for its counter or output; give id: where it shows.
 component: input
-untested: [value]
+untested:
+- { name: value, why: "also takes a Date or Time, which YAML cannot give" }
+- { name: "class:lc-input--filled", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-input-group--otp", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   props: { name: email, size: md, variant: outline, input_attributes: { data: { probe: "1" } } }

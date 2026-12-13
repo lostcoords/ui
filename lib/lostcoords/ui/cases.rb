@@ -15,7 +15,9 @@ module Lostcoords::Ui
   #       props: { tone: primary }     # the options and attributes, as the helper's keywords
   #       content: "Text or <b>HTML</b>"   # the block, or a list of nodes: strings and parts
   #
-  # untested: [available_at]       # options no case can give (a Time), each worth a comment saying why
+  # untested:                      # what no case can give yet, each with the reason (Cases.untested checks it):
+  #   - { name: available_at, why: "takes a Time" }          # an option
+  #   - { name: "slot:badge-label", why: "…" }               # a slot, "class:lc-x", "attribute:data-lc-x" or "controller:lc-x"
   #
   # A part of a compound component is a node of the block's content, called on its builder:
   #
@@ -38,12 +40,40 @@ module Lostcoords::Ui
     # spec/cases/normalize.yml: the void elements, the random ids and the pairs normalize.test.ts also runs.
     NORMALIZE = YAML.safe_load_file(File.join(DIRECTORY, "normalize.yml"), aliases: false).freeze
     VOID = NORMALIZE.fetch("void").freeze
-    RANDOM = /\b(#{Regexp.union(NORMALIZE.dig("random", "prefixes")).source})-[A-Za-z0-9]{#{NORMALIZE.dig("random", "length")}}\b/
+    RANDOM = /\b(#{Regexp.union(NORMALIZE.dig("random", "prefixes")).source})-[A-Za-z0-9]{#{NORMALIZE.dig("random", "length")}}\b|\b(#{Regexp.union(NORMALIZE.dig("random", "counters")).source})-\d+(?!\d)/
 
     def path(component) = File.join(DIRECTORY, "#{component}.yml")
     def expected_path(component, name) = File.join(DIRECTORY, "expected", "#{component}.#{name}.html")
     def names = (Dir[File.join(DIRECTORY, "*.yml")].map { File.basename(it, ".yml") } - %w[normalize]).sort
     def read(component) = YAML.safe_load_file(path(component), aliases: false)
+
+    # The names a component's cases leave out on purpose, each with the reason it has to give.
+    def untested(file)
+      Array(file["untested"]).map do |entry|
+        raise ArgumentError, "untested: of #{file['component']} takes { name:, why: }, not #{entry.inspect}" unless entry.is_a?(Hash) && entry["name"].present? && entry["why"].to_s.strip.length > 10
+
+        entry["name"].to_s
+      end
+    end
+
+    # What the component declares (its classes, slots, data-lc-* attributes and controllers) that no case's expected HTML
+    # holds, as "class:lc-x" and so on. A name that a browser spec asserts counts: a controller writes it at runtime.
+    def unrendered(component, name)
+      html = Dir[File.join(DIRECTORY, "expected", "#{name}.*.html")].sort.map { File.read(it) }.join("\n")
+      surface = Component.named(name).surface
+      used = html.scan(/ class="([^"]*)"/).flatten.flat_map(&:split).to_set
+      slots = html.scan(/ data-slot="([^"]*)"/).flatten.to_set
+      controllers = html.scan(/ data-controller="([^"]*)"/).flatten.flat_map(&:split).to_set
+      asserted = browser_specs
+      [
+        *surface[:classes].reject { used.include?(it) || asserted.include?(it) }.map { "class:#{it}" },
+        *surface[:slots].reject { slots.include?(it) || asserted.include?(it) }.map { "slot:#{it}" },
+        *surface[:attributes].reject { html.include?("#{it}=") || asserted.include?(it) }.map { "attribute:#{it}" },
+        *surface[:controllers].reject { controllers.include?(it) || asserted.include?(it) }.map { "controller:#{it}" }
+      ]
+    end
+
+    def browser_specs = @browser_specs ||= Dir[File.join(DIRECTORY, "../../test/browser/**/*.js")].map { File.read(it) }.join("\n")
 
     # The expected files no case writes.
     def orphans
@@ -103,13 +133,13 @@ module Lostcoords::Ui
     def normalize(html)
       lines = []
       Nokogiri::HTML.fragment(html).children.each { walk(it, 0, lines) }
-      lines.join("\n").gsub(RANDOM, '\1-RANDOM') + "\n"
+      lines.join("\n").gsub(RANDOM) { "#{$1 || $2}-RANDOM" } + "\n"
     end
 
     # What the cases of a component don't give: each option of each helper, and each value of it, as
     # "lc_badge tone: warning". An option an implementation takes must be in some case.
     def uncovered(owner, cases, untested = [])
-      owner.helpers.flat_map do |helper|
+      parts_uncovered(owner, cases, untested) + owner.helpers.flat_map do |helper|
         given = cases.select { (it["helper"] || owner.helpers.first.to_s) == helper.to_s }.map { it["props"] || {} }
         owner.options_for(helper).reject { it.required || untested.include?(it.name.to_s) }.flat_map do |option|
           seen = given.select { it.key?(option.name.to_s) }.map { it[option.name.to_s] }
@@ -117,6 +147,24 @@ module Lostcoords::Ui
           wanted = [ true ] if option.flag?
           wanted.reject { |value| seen.any? { |got| value.nil? ? true : (value.is_a?(Class) ? got.is_a?(value) : got == (value.is_a?(Symbol) ? value.to_s : value.is_a?(Array) ? value.map(&:to_s) : value)) } }
             .map { |value| "#{helper} #{option.name}#{": #{value.inspect}" unless value.nil?}" }
+        end
+      end
+    end
+
+    # The options of the component's parts (a tab's panel, an item of a menu) no case gives to a part: a part is a node
+    # { part: panel, props: … } anywhere in a case's content, and an option whose only: names it belongs to it.
+    def parts_uncovered(owner, cases, untested)
+      nodes = ->(content) { Array(content).grep(Hash).flat_map { |node| [ node, *nodes.(node["content"]) ] } }
+      given = cases.flat_map { nodes.(it["content"]) }.select { it.key?("part") }.group_by { it["part"] }
+      owner.options.flat_map do |option|
+        option.only.map(&:to_s).reject { |only| owner.helpers.map(&:to_s).include?(only) }.filter_map do |part|
+          next if option.required || untested.include?(option.name.to_s) || untested.include?("#{part}.#{option.name}")
+          next unless given.key?(part)
+
+          wanted = option.flag? ? [ true ] : (option.values || [ nil ]).reject { it == ActiveSupport::SafeBuffer }
+          seen = given[part].map { it.fetch("props", {})[option.name.to_s] }
+          missing = wanted.reject { |value| value.nil? ? seen.any? { !it.nil? } : seen.any? { |got| value.is_a?(Class) ? got.is_a?(value) : got == (value.is_a?(Symbol) ? value.to_s : value) } }
+          "#{part} #{option.name}#{": #{missing.map(&:inspect).join(', ')}" if missing.any? && !missing.include?(nil)}" if missing.any?
         end
       end
     end

@@ -25,7 +25,15 @@
         "title": "Theming",
         "href": "theming"
       },
-      "findings": ["look_class", "spacing_step", "state_class", "focus_restated", "restyle", "restated_token", "wrapped_data"]
+      "findings": [
+        "look_class",
+        "spacing_step",
+        "state_class",
+        "focus_restated",
+        "restyle",
+        "restated_token",
+        "wrapped_data"
+      ]
     },
     {
       "id": "published_names",
@@ -71,7 +79,22 @@
         "title": "Checks and testing",
         "href": "testing"
       },
-      "findings": ["img_alt", "img_size", "lazy_priority", "unlabelled", "placeholder_label", "input_type", "autocomplete", "unnamed_icon", "viewport_zoom", "paste_blocked", "tabindex", "transition_all", "unload", "no_store"]
+      "findings": [
+        "img_alt",
+        "img_size",
+        "lazy_priority",
+        "unlabelled",
+        "placeholder_label",
+        "input_type",
+        "autocomplete",
+        "unnamed_icon",
+        "viewport_zoom",
+        "paste_blocked",
+        "tabindex",
+        "transition_all",
+        "unload",
+        "no_store"
+      ]
     },
     {
       "id": "keep_pages_fast",
@@ -95,7 +118,17 @@
         "title": "Motion",
         "href": "motion"
       },
-      "findings": ["long_duration", "literal_duration", "hover_fade_in", "linear", "ease_in", "reduced_motion", "forced_duration", "guessed_cap", "morph_without_id"]
+      "findings": [
+        "long_duration",
+        "literal_duration",
+        "hover_fade_in",
+        "linear",
+        "ease_in",
+        "reduced_motion",
+        "forced_duration",
+        "guessed_cap",
+        "morph_without_id"
+      ]
     }
   ],
   "hosts": {

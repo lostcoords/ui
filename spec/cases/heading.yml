@@ -1,5 +1,17 @@
 # heading: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: heading
+untested:
+- { name: "class:lc-heading--sm-heading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--sm-display", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--sm-subheading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--md-heading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--md-display", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--md-title", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--md-subheading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--lg-heading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--lg-display", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--lg-title", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-heading--lg-subheading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   content: Sample

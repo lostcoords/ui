@@ -57,10 +57,56 @@ module Lostcoords::Ui
 
     test "the cases of a component that needs them give each of its options and values" do
       left = Spec.names.select { Component.named(it).cases_required? && Cases.names.include?(it) }.flat_map do |name|
-        Cases.uncovered(Component.named(name), Cases.read(name).fetch("cases"), Cases.read(name)["untested"] || []).map { "#{name}: #{it}" }
+        Cases.uncovered(Component.named(name), Cases.read(name).fetch("cases"), Cases.untested(Cases.read(name))).map { "#{name}: #{it}" }
       end
 
       assert_empty left, "add a case to spec/cases/<component>.yml that gives each"
+    end
+
+    test "every class, slot, attribute and controller a component declares is in some case's HTML, or untested: gives the reason" do
+      left = Spec.names.select { Component.named(it).cases_required? && Cases.names.include?(it) }.flat_map do |name|
+        Cases.unrendered(name, name).reject { Cases.untested(Cases.read(name)).include?(it) }.map { "#{name}: #{it}" }
+      end
+
+      assert_empty left, "add a case to spec/cases/<component>.yml that renders each, or list it under untested: with why"
+    end
+
+    test "untested: names an option the component takes or a surface name no case renders" do
+      stale = Cases.names.flat_map do |name|
+        file = Cases.read(name)
+        names = Cases.untested(file)
+        next [] if names.empty?
+
+        owner = Component.named(name)
+        surface = Cases.unrendered(name, name).to_set
+        names.reject { |entry| entry.include?(":") ? surface.include?(entry) : owner.options.any? { it.name.to_s == entry } }.map { "#{name}: #{it}" }
+      end
+
+      assert_empty stale, "remove these from untested: (a case renders them now, or nothing declares them)"
+    end
+
+    test "every role and ARIA state a component documents is in some case's HTML or a browser spec" do
+      left = Spec.names.select { Component.named(it).cases_required? && Cases.names.include?(it) }.flat_map do |name|
+        html = Dir[File.join(Cases::DIRECTORY, "expected", "#{name}.*.html")].sort.map { File.read(it) }.join("\n")
+        Spec.read(name).fetch("aria", []).map { it.fetch("name") }.reject { it.start_with?("<") }.reject do |aria|
+          key, value = aria.split("=", 2)
+          html.include?(value ? %(#{key}="#{value}") : "#{key}=") || Cases.browser_specs.include?(aria)
+        end.map { "#{name}: #{it}" }
+      end
+
+      assert_empty left, "add a case or an interaction that shows each"
+    end
+
+    UNTESTED = YAML.safe_load_file(File.expand_path("../spec/untested.yml", __dir__), aliases: false)
+
+    test "every event a component declares is asserted by a browser spec, or spec/untested.yml says why not" do
+      declared = Spec.names.flat_map { |name| Spec.read(name).fetch("events", []).map { it.fetch("name") } }
+      listed = UNTESTED.fetch("events")
+      assert listed.all? { it["why"].to_s.strip.length > 10 }, "give each untested event its reason"
+
+      unasserted = declared.reject { Cases.browser_specs.include?(it) }
+      assert_empty unasserted - listed.map { it["name"] }, "assert each in a browser spec, or add it to spec/untested.yml with why"
+      assert_empty listed.map { it["name"] } - unasserted, "a spec asserts these now: remove them from spec/untested.yml"
     end
 
     ERRORS = YAML.safe_load_file(File.expand_path("../spec/errors.yml", __dir__), aliases: false)

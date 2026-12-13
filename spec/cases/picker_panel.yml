@@ -1,5 +1,9 @@
 # picker_panel: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: picker_panel
+untested:
+- { name: "class:lc-picker-option", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:picker-panel-loading", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:picker-panel-search-input", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   props:

@@ -23,6 +23,12 @@ cases:
   - { part: sort, args: [Joined, joined], props: { first: desc, class: wide } }
   - { part: sort, args: [Role, role], props: { direction: asc } }
   - '</tr></thead>'
+- name: sort-first-ascending
+  props: { label: Members }
+  content:
+  - '<thead><tr>'
+  - { part: sort, args: [Joined, joined], props: { first: asc, direction: desc } }
+  - '</tr></thead>'
 - name: sort-descending
   props: { label: Members, sort_param: order, direction_param: dir, page_param: ~ }
   content:

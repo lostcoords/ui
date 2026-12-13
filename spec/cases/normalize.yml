@@ -5,6 +5,8 @@ void: [area, base, br, col, embed, hr, img, input, link, meta, source, track, wb
 random:
   prefixes: [lc-field, lc-input, lc-count, lc-toast, lc-tooltip, lc-code-block]
   length: 8
+  # An id that counts the page's helpers (Rails numbers the page's theme switchers; a renderer starts its own count) is masked as <prefix>-RANDOM too.
+  counters: [lc-theme]
 pairs:
   - name: sorts attributes, collapses whitespace and masks random ids
     input: "<div  id=\"lc-field-AbCd1234\" class=\"a\" ><p>One\n   two &amp; <b>three</b></p><input type=\"text\" name=\"q\"></div>"

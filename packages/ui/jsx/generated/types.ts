@@ -393,8 +393,6 @@ export type LcColumnsProps = ElementAttributes<string> & {
 
 /** The props of LcCombobox. */
 export type LcComboboxProps = ElementAttributes<"div" | "input"> & {
-  /** The lc_combobox_option rows, or none when choices: are given */
-  children?: Child
   /** The text field's id; its listbox, panel and results take it as their prefix */
   id: string
   /** The form field's name, which the chosen option's value is sent under; multiple: adds [] */
@@ -1262,7 +1260,7 @@ export type LcMenuGroupProps = ElementAttributes<"div"> & {
   /** The heading over its options */
   label: Child
   /** Its options */
-  children?: Child
+  children: Child
   /** The group's id, which its label's id starts from */
   id: string
 }

@@ -14,6 +14,7 @@ arguments:
 - name: block
   doc: Its options
   type: Child
+  required: true
 options:
 - name: id
   doc: The group's id, which its label's id starts from

@@ -1,6 +1,9 @@
 # avatar_upload: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 # person: is a name here; Rails passes a record the avatar reads its name from.
 component: avatar_upload
+untested:
+- { name: "attribute:data-lc-avatar-color", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "attribute:data-lc-avatar-ink", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   props: { name: "user[avatar]", person: Ada Lovelace }

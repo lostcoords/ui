@@ -1,6 +1,9 @@
 # toast: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 # The Undo button is a button_to form; a renderer without Rails' CSRF token leaves it out, as the test view does.
 component: toast
+untested:
+- { name: "attribute:data-lc-toast-announced", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "attribute:data-lc-toast-remaining", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: success
   args: [Saved]

@@ -1,6 +1,8 @@
 # form: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 # form_with's own options (url:, method:) are plain arguments. The form builder is Rails' alone: fields are plain HTML here.
 component: form
+untested:
+- { name: "attribute:data-lc-validate-delay", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 helpers: [lc_form_with]
 cases:
 - name: default

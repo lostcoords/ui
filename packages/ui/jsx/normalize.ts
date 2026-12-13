@@ -5,7 +5,7 @@
 import { randomIds, voidElements } from "./generated/tables.ts"
 
 const RANDOM = new RegExp(
-  `\\b(${randomIds.prefixes.join("|")})-[A-Za-z0-9]{${randomIds.length}}\\b`,
+  `\\b(${randomIds.prefixes.join("|")})-[A-Za-z0-9]{${randomIds.length}}\\b|\\b(${randomIds.counters.join("|")})-\\d+(?!\\d)`,
   "g",
 )
 const NAMED: Record<string, string> = {
@@ -89,5 +89,5 @@ function walk(node: Element | string, depth: number, lines: string[]) {
 export function normalize(html: string): string {
   const lines: string[] = []
   for (const node of parse(html)) walk(node, 0, lines)
-  return `${lines.join("\n").replace(RANDOM, "$1-RANDOM")}\n`
+  return `${lines.join("\n").replace(RANDOM, (_, prefix, counter) => `${prefix ?? counter}-RANDOM`)}\n`
 }

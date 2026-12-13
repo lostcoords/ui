@@ -161,7 +161,8 @@ function menu(
  */
 export function LcThemeSwitcher(props: LcThemeSwitcherProps): Html {
   const [options, given] = parse("theme", "LcThemeSwitcher", props)
-  const { label, value, name = "lc-theme-1", persistUrl, variant, iconOnly } = options
+  const { label, value, persistUrl, variant, iconOnly } = options
+  const name = options.name ?? "lc-theme-1"
   const choice = value == null ? null : String(value)
   if (variant === "toggle" || variant === "switch")
     return toggle(label ?? null, choice, variant, persistUrl ?? null, given)

@@ -3,6 +3,7 @@
 /** @jsxRuntime classic */
 import { attributes, lcClass } from "../attributes.ts"
 import type { LcNavListGroupProps, LcNavListLinkProps, LcNavListProps } from "../generated/types.ts"
+import { hostOf } from "../host.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { collect, lcLabel, lcTransitionName, linkTo, part, scoped } from "../support.tsx"
@@ -111,7 +112,7 @@ function NavList({ children, ...props }: LcNavListProps): Html {
     equal ? "equal" : null,
     dockUntil ? `dock-until-${dockUntil}` : dock ? "dock" : null,
   )
-  const links = new NavListBuilder(currentPath as string | null)
+  const links = new NavListBuilder((currentPath as string | null) ?? hostOf().path ?? "/")
   const { all: items } = collect(
     children,
     "LcNavList",

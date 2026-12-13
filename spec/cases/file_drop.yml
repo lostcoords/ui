@@ -1,5 +1,7 @@
 # file_drop: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: file_drop
+untested:
+- { name: "slot:file-drop-field", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   props: { name: "upload[file]", title: Drop a file }

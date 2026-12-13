@@ -1,0 +1,26 @@
+# Names a component declares that no browser spec or case asserts yet, each with why. test/conformance_test.rb holds the list to what is still
+# unasserted: an entry goes when an interaction (B34 W2) or a spec asserts it.
+events:
+- { name: lc-avatar-upload:change, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-dialog:close, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-dialog:open, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-emoji-picker:connect, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-validate:start, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc:modal-change, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-menu:check, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-menu:choose, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-menu:close, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-menu:open, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc:before-open, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-popover:close, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-popover:open, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-search:connect, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-sheet:before-close, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-sheet:exit, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-snap-sheet:settle, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-form-steps:change, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-form-steps:shown, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-form-steps:left, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-tabs:change, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-toast-region:toggle, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }
+- { name: lc-toggle:change, why: "no spec listens for it; an interaction of the case file should (B34 W2)" }

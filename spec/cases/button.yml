@@ -286,5 +286,8 @@ cases:
   args: [Sample, /path]
   props:
     icon: plus
-# available_at takes a Time, whose countdown is written from the moment it renders
-untested: [available_at]
+untested:
+- { name: available_at, why: "takes a Time, whose countdown is written from the moment it renders" }
+- { name: "slot:button-ready", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "attribute:data-lc-available-label", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "attribute:data-lc-waiting-label", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }

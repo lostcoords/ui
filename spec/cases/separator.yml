@@ -1,5 +1,7 @@
 # separator: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: separator
+untested:
+- { name: "slot:separator-label", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
 - name: orientation-horizontal-tone-default-decorative-t

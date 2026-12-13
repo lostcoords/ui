@@ -7,7 +7,7 @@ module Lostcoords::Ui
     # The text is content, value: or a block.
     def lc_textarea(content = nil, **options, &block)
       Textarea.parse(options) => [ { name:, value:, autogrow:, char_count:, focus_on_load: }, attributes ]
-      raise ArgumentError, "pass the text as content or value:, not both" if content && value
+      raise ArgumentError, "pass the text as content or value:, not both" if (content || block) && value
 
       text = block ? capture(&block) : (content || value)
       control = { name: name, class: lc_class("lc-textarea", (:autogrow if autogrow)), data: { slot: "textarea", lc_autofocus: lc_autofocus_mark(focus_on_load) } }

@@ -94,3 +94,13 @@ Rails:
   <%= lc_theme_switcher icon_only: true %>
 <% end %>
 ```
+
+TypeScript:
+
+```tsx
+<LcThemeScript storageKey="lostcoords-ui:theme" />
+<LcStack gap="inset" class="items-center">
+  <LcThemeSwitcher data-lc-transition-name="theme-switcher" />
+  <LcThemeSwitcher iconOnly />
+</LcStack>
+```

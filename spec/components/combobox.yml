@@ -154,8 +154,3 @@ aria:
   doc: Each option, aria-selected while it is chosen
 - name: role=status
   doc: Reads out how many options match
-arguments:
-- name: block
-  doc: 'The lc_combobox_option rows, or none when choices: are given'
-  only:
-  - lc_combobox

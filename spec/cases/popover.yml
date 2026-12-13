@@ -2,7 +2,8 @@
 # The trigger is a part of the builder lc_popover yields, for your own element in place of the default one.
 # trigger: with rendered HTML for an icon trigger's content takes HTML a case can't give; it is not here.
 component: popover
-untested: [trigger]
+untested:
+- { name: trigger, why: "with rendered HTML for an icon trigger's content takes HTML a case can't give" }
 cases:
 - name: default
   props: { id: filters, label: Filters }

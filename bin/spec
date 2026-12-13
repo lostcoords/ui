@@ -5,6 +5,7 @@
 #                                       #   packages/ui/check/generated), the host
 #                                       #   loaders (packages/ui/js/helpers/hosts/controllers.js) and doc/
 #   bin/spec --cases badge [alert ...]  # a starting spec/cases/badge.yml, once; edit it
+#   bin/spec --serve                    # renders {"component","case"} lines from stdin as JSON lines, for the fuzzer (packages/ui/jsx/fuzz.test.ts)
 #   bin/spec --expected [badge ...]     # rewrites the expected HTML of those cases (all when none is named), after a change that is meant
 #
 # Run bin/spec after a spec, a locale, a controller, a feature or a docs page changes;
@@ -28,5 +29,8 @@ when "--cases"
   names.each { puts Ui::Cases.write_skeleton(it) }
 when "--expected"
   puts Ui::Cases.write_expected(names.presence || Ui::Cases.names)
-else abort("Usage: bin/spec [--cases <component>... | --expected [<component>...]]")
+when "--serve"
+  require "lostcoords/ui/render_server"
+  Ui::RenderServer.run
+else abort("Usage: bin/spec [--cases <component>... | --expected [<component>...] | --serve]")
 end

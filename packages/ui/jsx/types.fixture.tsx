@@ -166,9 +166,8 @@ export const parts = (
     <LcMenu id="menu" label="Actions">
       <LcMenuOption label="Rename" value="rename" />
     </LcMenu>
-    <LcCombobox id="city" name="city" label="City">
-      <LcComboboxOption label="Osaka" value="osaka" detail="Japan" keywords="kansai" />
-    </LcCombobox>
+    <LcCombobox id="city" name="city" label="City" src="/cities" />
+    <LcComboboxOption label="Osaka" value="osaka" detail="Japan" keywords="kansai" />
     <LcListRow title="Alex" />
   </>
 )

@@ -1,3 +1,11 @@
 # choice: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: choice
+untested:
+- { name: "class:lc-choice--bare", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-choice--card", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-choice--tile", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:choice-body", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:choice-content", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:choice-control", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:choice-label", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases: []

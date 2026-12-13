@@ -11,14 +11,19 @@ import { fieldMessages, messages } from "./field.tsx"
 import { LcIconBadge } from "./icon_badge.tsx"
 import { LcIconButton } from "./icon_button.tsx"
 
+/** Ruby's truthiness, where 0 is a limit: anything but nil and false. */
+const given = (value: unknown) => value != null && value !== false
+
 /** The options lc-file-drop reads from its element: the limits, and the sentences that name a refusal, which hold {name} and {max} for the script to fill in. */
 export function fileDropOptions(maxBytes: unknown, maxTotal: unknown, maxEdge: unknown) {
   return {
     lc_file_drop_max_bytes: maxBytes,
     lc_file_drop_max_total: maxTotal,
     lc_file_drop_max_edge: maxEdge,
-    lc_file_drop_too_large: maxBytes ? t("lostcoords.ui.file_drop.too_large") : null,
-    lc_file_drop_total_too_large: maxTotal ? t("lostcoords.ui.file_drop.total_too_large") : null,
+    lc_file_drop_too_large: given(maxBytes) ? t("lostcoords.ui.file_drop.too_large") : null,
+    lc_file_drop_total_too_large: given(maxTotal)
+      ? t("lostcoords.ui.file_drop.total_too_large")
+      : null,
     lc_file_drop_wrong_type: t("lostcoords.ui.file_drop.wrong_type"),
     lc_file_drop_remove_label: t("lostcoords.ui.file_drop.remove"),
   }

@@ -12,6 +12,7 @@ cases:
   content:
   - { part: item, args: [Ada], props: { value: 1, subtitle: ada@example.com, icon: user, class: first, data: { probe: "1" } } }
   - { part: item, args: [Grace], props: { value: 2, draggable: false }, content: Pinned }
+  - { part: item, args: [Lin], props: { value: 3, draggable: true } }
 - name: no-name
   props: { id: steps, label: Steps }
   content:

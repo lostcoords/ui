@@ -1,7 +1,7 @@
 // Written by bin/spec from spec/ and config/locales: do not edit.
 export const voidElements: ReadonlySet<string> = new Set(["area","base","br","col","embed","hr","img","input","link","meta","source","track","wbr"])
 /** The prefixes of the ids Rails draws at random, and how many letters or digits follow. */
-export const randomIds = { prefixes: ["lc-field","lc-input","lc-count","lc-toast","lc-tooltip","lc-code-block"], length: 8 }
+export const randomIds = { prefixes: ["lc-field","lc-input","lc-count","lc-toast","lc-tooltip","lc-code-block"], length: 8, counters: ["lc-theme"] }
 export const tokenLists: readonly (readonly [string, string])[] = [["data","controller"],["data","action"],["aria","describedby"],["aria","labelledby"],["aria","controls"]]
 export const additiveAttributes: ReadonlySet<string> = new Set(["class","data","aria","style","rel"])
 /** Rails' boolean attributes: true writes name="name", false writes nothing. */

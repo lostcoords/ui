@@ -28,11 +28,7 @@ module DocsTsx
 
   # Examples whose TSX the TypeScript core doesn't render as Rails renders the ERB yet (docs_examples.test.tsx
   # holds each to it: it fails when one starts to match, so the entry goes). The tab says why instead.
-  DIVERGENT = {
-    "theme_switcher" => "a switcher needs name: in TypeScript, which has no request to number the radios in",
-    "theme_switcher_menu" => "a switcher needs name: in TypeScript, which has no request to number the radios in",
-    "theme_switcher_persist" => "a switcher needs name: in TypeScript, which has no request to number the radios in"
-  }.freeze
+  DIVERGENT = {}.freeze
   # Examples that only Turbo can run say so, with the reason, in the TSX tab: the first pattern that matches the ERB.
   TURBO_ONLY = {
     /lc_lazy_frame|turbo_frame_tag|lc_modal_frame|lc_infinite_scroll/ => "it loads a Turbo frame, and htmx has no frames",

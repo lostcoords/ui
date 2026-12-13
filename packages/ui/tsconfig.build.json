@@ -14,5 +14,5 @@
     "types": []
   },
   "include": ["jsx", "locales", "icons/icons.json"],
-  "exclude": ["jsx/**/*.test.ts", "jsx/**/*.test.tsx", "jsx/**/*.fixture.tsx"]
+  "exclude": ["jsx/**/*.test.ts", "jsx/**/*.test.tsx", "jsx/**/*.fixture.tsx", "jsx/cases.ts"]
 }

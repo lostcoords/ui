@@ -1,5 +1,10 @@
 # icon_button: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: icon_button
+untested:
+- { name: "class:lc-icon-button--icon-lg", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-icon-button--icon-md", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-icon-button--icon-sm", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-icon-button--quiet", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   args:

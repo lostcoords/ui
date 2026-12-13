@@ -60,12 +60,12 @@ module Lostcoords::Ui
     # content. Without one, the block is the whole row.
     def lc_list_row(title = nil, **options, &block)
       ListRow.parse(options) => [ { subtitle:, icon:, href:, link_attributes:, padding:, tone:, collapsible:, open:, as: }, attributes ]
-      raise ArgumentError, "collapsible: is a titled row's disclosure; give it a title, and no href: or as:" if collapsible && (title.blank? || href || as != :div)
+      raise ArgumentError, "collapsible: is a titled row's disclosure; give it a title, and no href: or as:" if collapsible && (title.blank? || href || as.to_s != "div")
       raise ArgumentError, "open: is for a collapsible row" if open && !collapsible
       raise ArgumentError, "link_attributes: are for a titled row's link; a row with no title is the link, so pass them on the row" if link_attributes.present? && (title.blank? || !href)
       return lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block) if collapsible
       return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, link_attributes: link_attributes, tone: tone, as: as, **lc_attributes({ class: "lc-list-row", data: { slot: "list-row" } }, row), &block) } if title.present?
-      raise ArgumentError, "a row with no title is the link itself; drop as:" if href && as != :div
+      raise ArgumentError, "a row with no title is the link itself; drop as:" if href && as.to_s != "div"
 
       classes = lc_class("lc-list-row", (:"padding-#{padding}" unless padding == :md), (tone unless tone == :default))
       lc_list_li(attributes) do |row|

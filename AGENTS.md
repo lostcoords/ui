@@ -39,6 +39,23 @@ One command per job. Run the narrowest check that proves a change:
   version. In a breaking release it prints each removal, and the CHANGELOG entry names each one
   (`test/changelog_test.rb` checks).
 
+## Test map
+
+Each fact is tested once, in the layer that owns it; shared data plus one thin runner per runtime.
+
+- `spec/components/*.yml` declare names, options, events, keys and ARIA (`spec_test.rb`, `generated_test.rb`).
+- `spec/cases/*.yml` hold the markup: Ruby writes `expected/` (`bin/spec --expected`), bun holds the TSX renderer to
+  it (`packages/ui/jsx/conformance.test.ts`, which fails on a case it can't render). `untested:` in a case file lists
+  what no case gives yet, each with a reason.
+- `spec/errors.yml` holds each refusal, in Ruby's words and TSX's.
+- `packages/ui/jsx/fuzz.test.ts` fuzzes both renderers against each other through `bin/spec --serve`: fixed seed in
+  `bin/test`, random in `bin/ci`, `FUZZ_SEED=n FUZZ_RUNS=n` by hand. A failure prints a case to paste.
+- The gates are in `test/conformance_test.rb`: every option and value (parts' too), class, slot, attribute, controller,
+  role and ARIA state is in some case or a browser spec, or `untested:` says why; every declared event is asserted by a
+  browser spec or listed in `spec/untested.yml`.
+- Only what needs Rails stays in Ruby tests (the form builder, request, importmap, docs); browser specs hold what needs
+  a browser; `test/unit` holds the plain JavaScript.
+
 ## The kit's examples
 
 - Every helper has a showcase example: `Showcase.sections` in `test/dummy/app/models/showcase.rb`,

@@ -50,7 +50,10 @@ function Toast({ children, ...options }: LcToastProps): Html {
   if (undo && builder.renderedAction)
     throw new TypeError("LcToast has one action: drop undo or <LcToast.Action>")
   if (undoParams && !undo) throw new TypeError("LcToast: undoParams needs undo")
-  const text = render(message).replace(/<[^>]*>/g, "")
+  // As Rails' strip_tags reads it: the tags gone, & < > still escaped, quotes as themselves.
+  const text = render(message)
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(quot|#39);/g, "'")
   const timeout =
     wanted ?? (tone === "destructive" ? 0 : undo ? READING_TIME.max : readingTime(text))
   const dismissible = closable ?? (timeout === 0 || Boolean(undo))

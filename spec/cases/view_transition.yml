@@ -1,5 +1,7 @@
 # view_transition: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: view_transition
+untested:
+- { name: "attribute:data-lc-transition-pressed-only", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
 - name: crossfade-true

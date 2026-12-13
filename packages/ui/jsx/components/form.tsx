@@ -62,9 +62,15 @@ export function LcFormWith({ children, ...props }: LcFormWithProps): Html {
     gap ? lcClass("lc-stack", gap === "content" ? null : gap) : null,
   ]
   const { url, method, multipart, authenticityToken: token, modelErrors: dirty } = options
+  if (url == null) throw new TypeError("LcFormWith needs a url")
   const data = {
     slot: card ? "card" : null,
-    lc_autosubmit: autoSubmit ? (typeof autoSubmit === "string" ? autoSubmit : "") : null,
+    lc_autosubmit:
+      autoSubmit != null && autoSubmit !== false
+        ? typeof autoSubmit === "string"
+          ? autoSubmit
+          : ""
+        : null,
     lc_autosubmit_delay: typeof autoSubmit === "number" ? autoSubmit : null,
     lc_optimistic: optimistic == null ? null : toJson(optimistic),
     ...behaviour(validate, warnUnsaved, draft, Boolean(dirty)),

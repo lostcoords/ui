@@ -1,5 +1,9 @@
 # select: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
 component: select
+untested:
+- { name: "class:lc-select--list", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "class:lc-select-group", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
+- { name: "slot:select-group", why: "no case renders it yet; the browser specs don't assert it either (B34 backlog)" }
 cases:
 - name: default
   content: Sample
