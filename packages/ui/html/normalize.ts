@@ -69,7 +69,8 @@ function parse(html: string): (Element | string)[] {
           decode(quoted ?? single ?? bare ?? ""),
         ])
       top().children.push(element)
-      if (!VOID.has(element.tag)) stack.push(element)
+      // libxml2 reads <path ... /> as closed, whatever the element
+      if (!VOID.has(element.tag) && !whole?.endsWith("/>")) stack.push(element)
     }
   }
   return root.children

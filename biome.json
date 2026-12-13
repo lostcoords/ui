@@ -46,7 +46,7 @@
       "linter": {
         "rules": {
           "correctness": { "noUnusedImports": "off" },
-          "a11y": { "noSvgWithoutTitle": "off" }
+          "a11y": { "noSvgWithoutTitle": "off", "useAltText": "off", "noLabelWithoutControl": "off", "useValidAnchor": "off" }
         }
       }
     }

@@ -58,7 +58,7 @@ export function lcClass(root: string, ...modifiers: unknown[]): string {
 }
 
 /** data-foo and aria-foo written out move into the data: and aria: hashes, as Ruby's lc_normalize_attributes does. */
-function normalize(attributes: Attrs): Attrs {
+export function normalizeAttributes(attributes: Attrs): Attrs {
   const out: Attrs = { ...attributes }
   for (const prefix of ["data", "aria"]) {
     const given = out[prefix]
@@ -99,9 +99,9 @@ export function merge(
       undefined,
       lists.filter(([group]) => group === "data"),
     )
-  const base = normalize(defaults)
+  const base = normalizeAttributes(defaults)
   const given = Object.fromEntries(
-    Object.entries(normalize(attributes)).filter(
+    Object.entries(normalizeAttributes(attributes)).filter(
       ([key, value]) => !(value == null && ADDITIVE.has(key)),
     ),
   )
@@ -132,7 +132,11 @@ export function merge(
 }
 
 const text = (value: unknown): string =>
-  Array.isArray(value) ? value.join(" ") : isHash(value) ? JSON.stringify(value) : String(value)
+  Array.isArray(value)
+    ? value.filter((item) => item != null && item !== false && item !== "").join(" ")
+    : isHash(value)
+      ? JSON.stringify(value)
+      : String(value)
 
 /** Attributes as Rails' tag writes them: data and aria hashes as data-* and aria-*, a nil skipped, a boolean attribute its own name. */
 export function flat(attributes: Attrs): Record<string, string> {

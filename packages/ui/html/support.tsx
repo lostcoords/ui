@@ -74,3 +74,11 @@ export const present = (child: Child): boolean =>
   (child instanceof Html
     ? child.value.trim() !== ""
     : !(typeof child === "string" && child.trim() === ""))
+
+/** What a helper's block gives: content as it is, or a block called with the builder the helper yields. */
+export function captureContent<Builder>(
+  content: Child | ((builder: Builder) => Child),
+  builder: Builder,
+): Child {
+  return typeof content === "function" ? content(builder) : content
+}

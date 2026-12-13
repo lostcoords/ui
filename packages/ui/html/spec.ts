@@ -117,7 +117,7 @@ const given = (retired: Retired, props: Attrs) =>
   (retired.value === undefined || String(props[retired.name]) === retired.value)
 
 /** Whether key is an attribute of one of tags: global, the element's own, data and aria, a hyphenated name, or an option of a helper they pass through. */
-function isAttribute(key: string, tags: readonly string[], via: readonly string[]): boolean {
+export function isAttribute(key: string, tags: readonly string[], via: readonly string[]): boolean {
   const name = key.toLowerCase()
   if (
     name.includes("-") ||
