@@ -5,6 +5,12 @@ cases:
 - name: default
   props: { title: Details }
   content: Hidden until opened
+  interactions:
+  - name: a click on the summary opens it
+    steps:
+    - click: { text: Details }
+    - expect: { on: { selector: details }, open: true }
+    - expect: { on: { text: Hidden until opened }, visible: true }
 - name: open
   props: { title: Details, open: true }
   content: Hidden until opened

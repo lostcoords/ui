@@ -9,6 +9,13 @@ cases:
     label: Country
     choices: [[Spain, es], [Japan, jp], [Peru, pe]]
     placeholder: Pick one
+  interactions:
+  - name: a click shows the options, and choosing one fills the field
+    steps:
+    - click: { role: combobox, name: Country, selector: input }
+    - expect: { on: { role: listbox, name: Country }, visible: true }
+    - click: { role: option, name: Japan, selector: "[data-slot=combobox-option]" }
+    - expect: { on: { role: combobox, name: Country, selector: input }, value: Japan }
 - name: value-and-size
   props:
     id: country

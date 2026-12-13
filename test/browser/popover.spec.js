@@ -1,31 +1,5 @@
 import { expect, settled, test, visit } from "./support.js"
 
-test.describe("a text popover opened with Enter", () => {
-  const trigger = (page) => page.getByRole("button", { name: "Project details", exact: true })
-  const openWithEnter = async (page) => {
-    await trigger(page).focus()
-    await page.keyboard.press("Enter")
-    await expect(page.getByRole("dialog", { name: "Design system" })).toBeVisible()
-  }
-
-  test.beforeEach(async ({ page }) => {
-    await visit(page, "components/popover")
-  })
-
-  test("A text popover receives keyboard focus", async ({ page }) => {
-    await openWithEnter(page)
-    await expect
-      .poll(() => page.evaluate(() => document.activeElement?.getAttribute("role")))
-      .toBe("dialog")
-  })
-
-  test("Escape closes the popover", async ({ page }) => {
-    await openWithEnter(page)
-    await page.keyboard.press("Escape")
-    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false")
-  })
-})
-
 test.describe("a panel-only popover", () => {
   const row = (page) => page.getByText("Tap anywhere on the row").first()
   const panel = (page) => page.locator('[data-slot=popover][aria-label="How to pay Alex"]').first()

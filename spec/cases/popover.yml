@@ -8,6 +8,22 @@ cases:
 - name: default
   props: { id: filters, label: Filters }
   content: A short form
+  interactions:
+  - name: a popover opens from its trigger and Escape closes it
+    steps:
+    - click: { role: button, name: Filters }
+    - expect: { on: { role: dialog, name: Filters }, visible: true }
+    - event: { name: lc-popover:open }
+    - press: Escape
+    - event: { name: lc-popover:close }
+    - absent: { role: dialog, name: Filters }
+  - name: Enter on the focused trigger opens it, focus lands on the panel, and Escape closes it
+    steps:
+    - focus: { role: button, name: Filters }
+    - press: Enter
+    - expect: { on: { role: dialog, name: Filters }, visible: true, focused: true }
+    - press: Escape
+    - expect: { on: { role: button, name: Filters }, attribute: { aria-expanded: "false" } }
 - name: title
   props: { id: filters, label: Filters, title: Filter the list, trigger_variant: ghost, trigger_size: lg }
   content: A short form

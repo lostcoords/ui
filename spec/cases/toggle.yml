@@ -6,6 +6,14 @@ cases:
 - name: default
   args: [Starred]
   props: { variant: filled, size: md }
+  interactions:
+  - name: a press toggles it and says so
+    steps:
+    - click: { role: button, name: Starred }
+    - expect: { on: { role: button, name: Starred }, attribute: { aria-pressed: "true" } }
+    - event: { name: lc-toggle:change }
+    - click: { role: button, name: Starred }
+    - expect: { on: { role: button, name: Starred }, attribute: { aria-pressed: "false" } }
 - name: pressed
   args: [Starred]
   props: { pressed: true }

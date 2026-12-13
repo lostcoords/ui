@@ -7,6 +7,19 @@ cases:
   - { part: slide, content: One }
   - { part: slide, content: Two }
   - { part: slide, content: Three }
+  interactions:
+  - name: the next button and the dots change the slide, and the arrow keys do too
+    steps:
+    - click: { role: button, name: Next slide }
+    - event: { name: lc-carousel:change, detail: { index: 1 } }
+    - expect: { on: { role: button, name: Slide 2 }, attribute: { aria-current: "true" } }
+    - click: { role: button, name: Slide 1 }
+    - expect: { on: { role: button, name: Slide 1 }, attribute: { aria-current: "true" } }
+    - focus: { selector: "[data-slot=carousel-viewport]" }
+    - press: ArrowRight
+    - expect: { on: { role: button, name: Slide 2 }, attribute: { aria-current: "true" } }
+    - press: ArrowLeft
+    - expect: { on: { role: button, name: Slide 1 }, attribute: { aria-current: "true" } }
 - name: start-dots-counter
   props: { label: Photos, start: 1, dots: true, counter: true }
   content:

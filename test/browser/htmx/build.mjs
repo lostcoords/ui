@@ -2,7 +2,11 @@
 // the HTML every renderer writes), the htmx entry bundled with code splitting, as a tsf page is, and
 // the kit's stylesheet. bin/browser-test runs it with the stylesheet it builds.
 //
-//   node test/browser/htmx/build.mjs <directory> <stylesheet>
+//   bun test/browser/htmx/build.mjs <htmx directory> <stylesheet> [<turbo directory>]
+//
+// With a Turbo directory it also builds the Turbo site: the same pages under Turbo and the kit's Turbo host. Both hold a
+// page for each case that has interactions (cases/<component>/<case>.html) and cases/interactions.json, which
+// test/browser/cases.spec.js runs on them.
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync } from "node:fs"
@@ -12,8 +16,8 @@ import { fileURLToPath } from "node:url"
 import { build } from "esbuild"
 
 const root = fileURLToPath(new URL("../../..", import.meta.url))
-const [output, stylesheet] = process.argv.slice(2)
-if (!output || !stylesheet) throw new Error("usage: build.mjs <directory> <stylesheet>")
+const [output, stylesheet, turbo] = process.argv.slice(2)
+if (!output || !stylesheet) throw new Error("usage: build.mjs <htmx directory> <stylesheet> [<turbo directory>]")
 
 rmSync(output, { recursive: true, force: true })
 mkdirSync(output, { recursive: true })
@@ -33,6 +37,38 @@ await build({
   target: "es2022",
   logLevel: "warning",
 })
+
+const turboHalves = {}
+
+// The Turbo site: Turbo from the turbo-rails gem (what an importmap pins), the kit's Turbo host, the same loaders.
+if (turbo) {
+  rmSync(turbo, { recursive: true, force: true })
+  mkdirSync(turbo, { recursive: true })
+  copyFileSync(stylesheet, join(turbo, "kit.css"))
+  const gem = spawnSync("bundle", ["exec", "ruby", "-e", 'print Gem::Specification.find_by_name("turbo-rails").full_gem_path'], { cwd: root, encoding: "utf8" })
+  if (gem.status !== 0) throw new Error("bundle exec ruby failed to find turbo-rails")
+  // Turbo's half of a module is imported by name (helpers/hosts/turbo.js), as an importmap resolves it: each is an entry
+  // of its own, which the pages' importmap names.
+  const halves = JSON.parse(readFileSync(join(root, "packages/ui/js/helpers/hosts/turbo.js"), "utf8").match(/HALVES = (\[.*\])/)[1])
+  for (const name of halves) turboHalves[`lostcoords/ui/helpers/hosts/turbo/${name}`] = `/assets/lostcoords/ui/helpers/hosts/turbo/${name}.js`
+  await build({
+    entryPoints: {
+      entry: join(root, "test/browser/htmx/entry_turbo.js"),
+      ...Object.fromEntries(halves.map((name) => [`helpers/hosts/turbo/${name}`, join(root, `packages/ui/js/helpers/hosts/turbo/${name}.js`)])),
+    },
+    outdir: join(turbo, "assets/lostcoords/ui"),
+    chunkNames: "chunks/[name]-[hash]",
+    alias: {
+      "lostcoords/ui": join(root, "packages/ui/js"),
+      "@hotwired/turbo-rails": join(gem.stdout, "app/assets/javascripts/turbo.min.js"),
+    },
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    target: "es2022",
+    logLevel: "warning",
+  })
+}
 
 // The cases' expected HTML by component: { dialog: { "dialog.default": "<…>" } }.
 const expected = join(root, "spec/cases/expected")
@@ -74,7 +110,7 @@ const importmap = { imports: { "lostcoords/ui": "/assets/lostcoords/ui/entry.js"
 // the host's confirm opens.
 const chrome = `${cases.toast_region["toast_region.requests"]}\n${cases.dialog["dialog.confirm"]}`
 
-function page({ title, body, base = "", head = "" }) {
+function page({ title, body, base = "", head = "", imports = {} }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -83,7 +119,7 @@ function page({ title, body, base = "", head = "" }) {
 <title>${title}</title>
 ${head}
 <link rel="stylesheet" href="/kit.css">
-<script type="importmap">${JSON.stringify({ imports: { "lostcoords/ui": `${base}${importmap.imports["lostcoords/ui"]}` } })}</script>
+<script type="importmap">${JSON.stringify({ imports: { "lostcoords/ui": `${base}${importmap.imports["lostcoords/ui"]}`, ...imports } })}</script>
 <script type="module" src="${base}/assets/lostcoords/ui/entry.js"></script>
 </head>
 <body>
@@ -100,6 +136,13 @@ const write = (path, html) => {
   mkdirSync(dirname(join(output, path)), { recursive: true })
   writeFileSync(join(output, path), html)
 }
+// A page both sites have: the Turbo site's names Turbo's halves in its importmap.
+const writeBoth = (path, options) => {
+  write(path, page(options))
+  if (!turbo) return
+  mkdirSync(dirname(join(turbo, path)), { recursive: true })
+  writeFileSync(join(turbo, path), page({ ...options, imports: turboHalves }))
+}
 
 // A dialog that arrives open is modal, and Escape closes one at a time: the dialog page keeps the
 // one case the specs open on load (open-no-trigger) open, and the other cases' dialogs closed.
@@ -112,7 +155,7 @@ for (const [component, byName] of Object.entries(cases)) {
     ([name, html]) =>
       `<section id="case-${name.slice(component.length + 1)}">\n${component === "dialog" && !arrivesOpen(name) ? closed(html) : html}</section>`,
   )
-  write(`${component}.html`, page({ title: component, body: sections.join("\n") }))
+  writeBoth(`${component}.html`, { title: component, body: sections.join("\n") })
 }
 
 // Sixty copies of one case of a component, with each copy's ids made its own.
@@ -132,10 +175,10 @@ function copies(html, count) {
 }
 for (const [component, name] of [["tabs", "default"], ["dialog", "default"], ["combobox", "choices"]]) {
   const html = cases[component][`${component}.${name}`]
-  write(
-    `stress/${component}.html`,
-    page({ title: `${component} x ${COPIES}`, body: `<div id="stress">\n${copies(html, COPIES)}\n</div>` }),
-  )
+  writeBoth(`stress/${component}.html`, {
+    title: `${component} x ${COPIES}`,
+    body: `<div id="stress">\n${copies(html, COPIES)}\n</div>`,
+  })
 }
 
 // The pages the specs swap: each button asks the fixture server (server.mjs) for one answer.
@@ -166,6 +209,24 @@ write(
 // What a morph brings: the same tabs with the first tab chosen, as the server renders them, and a
 // changed panel text, so a spec can tell the morph ran.
 write("fx/morph.html", tabs.replace("Pay every month", "Pay every month, updated"))
+// The swap under Turbo, for the budget both hosts hold (test/browser/budgets.spec.js): a link that loads the same
+// answer into a frame, which Turbo swaps in as htmx's morph does.
+if (turbo) {
+  const frame = (content) => `<turbo-frame id="morph-area">\n${content}\n</turbo-frame>`
+  mkdirSync(join(turbo, "fx"), { recursive: true })
+  writeFileSync(
+    join(turbo, "swaps-frame.html"),
+    page({
+      title: "swaps",
+      imports: turboHalves,
+      body: `<h1>Swaps</h1>\n${frame(tabs)}\n<a id="morph" href="/fx/morph.html" data-turbo-frame="morph-area">Morph</a>`,
+    }),
+  )
+  writeFileSync(
+    join(turbo, "fx/morph.html"),
+    page({ title: "morph", imports: turboHalves, body: frame(tabs.replace("Pay every month", "Pay every month, updated")) }),
+  )
+}
 
 // Tabs inside the region they swap, as htmx apps write them: each link asks the server for its tab
 // (hx-get, into #tab-area), which answers the tab row and the tab's content, the Stats one taller.
@@ -199,3 +260,27 @@ write(
     body: `${cases.dialog["dialog.default"]}\n${cases.menu["menu.default"]}\n<button type="button" id="header-toast" hx-get="/fx/header-toast" hx-swap="none">Toast</button>`,
   }),
 )
+
+// A page for each case that has interactions, on each site, and the list test/browser/cases.spec.js runs.
+const listing = []
+for (const file of readdirSync(join(root, "spec/cases")).sort()) {
+  if (!file.endsWith(".yml") || file === "normalize.yml") continue
+  const { component, cases: list } = Bun.YAML.parse(readFileSync(join(root, "spec/cases", file), "utf8"))
+  for (const kase of list) {
+    if (!kase.interactions?.length) continue
+    const html = cases[component]?.[`${component}.${kase.name}`]
+    if (!html) throw new Error(`${component} ${kase.name} has interactions and no expected HTML`)
+    const path = `cases/${component}/${kase.name}.html`
+    for (const directory of [output, turbo].filter(Boolean)) {
+      mkdirSync(dirname(join(directory, path)), { recursive: true })
+      const imports = directory === turbo ? turboHalves : {}
+      writeFileSync(join(directory, path), page({ title: `${component} ${kase.name}`, body: html, imports }))
+    }
+    for (const interaction of kase.interactions)
+      listing.push({ component, case: kase.name, name: interaction.name, steps: interaction.steps, page: `/${path}` })
+  }
+}
+for (const directory of [output, turbo].filter(Boolean)) {
+  mkdirSync(join(directory, "cases"), { recursive: true })
+  writeFileSync(join(directory, "cases/interactions.json"), JSON.stringify(listing, null, 2))
+}

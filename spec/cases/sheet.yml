@@ -38,6 +38,12 @@ cases:
 - name: open
   props: { aria: { label: Panel }, open: true }
   content: Content of the sheet
+  interactions:
+  - name: one that arrives open shows, and Escape closes it
+    steps:
+    - expect: { on: { role: dialog, name: Panel }, visible: true }
+    - press: Escape
+    - absent: { role: dialog, name: Panel }
 - name: size-draws-the-dialog-s-frame-at-that-width-1
   helper: lc_sheet
   props:

@@ -80,7 +80,14 @@ module Lostcoords::Ui
       ]
     end
 
-    def browser_specs = @browser_specs ||= Dir[File.join(DIRECTORY, "../../test/browser/**/*.js")].map { File.read(it) }.join("\n")
+    # What the browser asserts: the specs, and the interactions of the case files (test/browser/cases.spec.js runs those).
+    def browser_specs = @browser_specs ||= [ *Dir[File.join(DIRECTORY, "../../test/browser/**/*.js")].map { File.read(it) }, *names.map { interactions(it).to_yaml } ].join("\n")
+
+    # The interactions of a component's cases: [{ "name", "steps" }], as the case files write them.
+    def interactions(component) = read(component).fetch("cases").flat_map { Array(it["interactions"]) }
+
+    # The keys a component's interactions press.
+    def keys_pressed(component) = interactions(component).flat_map { it.fetch("steps") }.filter_map { |step| step["press"].then { |press| press.is_a?(Hash) ? press["key"] : press } }
 
     # The expected files no case writes.
     def orphans

@@ -3,7 +3,7 @@ require "test_helper"
 # Each interactive component declares how a keyboard works it and what it tells a screen reader
 # (key, aria and pattern on its module), which its docs page prints as tables and api.json
 # publishes. These keep the declarations honest: every interactive component has them, and every
-# key in them is one its browser spec presses.
+# key in them is one its browser spec or an interaction of its cases presses.
 module Lostcoords::Ui
   class AccessibilityTest < ActiveSupport::TestCase
     # Interactive components with no table, each with the reason.
@@ -44,11 +44,12 @@ module Lostcoords::Ui
       unpressed = Component.all.select { it.keyboard.any? }.flat_map do |component|
         name = component.name.demodulize
         pressed = specs(component).flat_map { |path| path.read.then { it.scan(PRESS) + it.scan(KEY_NAME) }.map(&:last) }.map { normalize(it) }.to_set
+        pressed.merge(Cases.names.include?(name.underscore) ? Cases.keys_pressed(name.underscore).map { normalize(it) } : [])
         component.keyboard.flat_map(&:keys).filter_map do |key|
           next if UNPRESSED.dig(name, key.to_s)
 
           found = key.to_s == "letter" ? pressed.any? { it.match?(/\A[a-z]\z/i) } : pressed.include?(normalize(key))
-          "#{name}: #{key} (#{specs(component).map { it.basename.to_s }.join(' or ').presence || 'no spec'})" unless found
+          "#{name}: #{key} (#{specs(component).map { it.basename.to_s }.join(' or ').presence || 'no spec'}, or an interaction of spec/cases/#{name.underscore}.yml)" unless found
         end
       end
       assert_empty unpressed, "Keys a table documents that the component's browser spec never presses; press each there, or list it in UNPRESSED with where it is tested"

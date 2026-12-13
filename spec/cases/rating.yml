@@ -24,6 +24,18 @@ cases:
     name: review[stars]
     label: Your rating
     value: 4
+  interactions:
+  - name: arrow keys choose a star, and a press on one chooses it
+    steps:
+    - expect: { on: { role: radio, name: 4 stars }, checked: true }
+    - focus: { role: radio, name: 4 stars }
+    - press: ArrowRight
+    - expect: { on: { role: radio, name: 5 stars }, checked: true }
+    - press: ArrowLeft
+    - press: ArrowLeft
+    - expect: { on: { role: radio, name: 3 stars }, checked: true }
+    - click: { selector: "[data-slot=rating-star]", nth: 1 }
+    - expect: { on: { role: radio, name: 2 stars }, checked: true }
 - name: an-input-takes-the-fieldset-s-hint-and-error
   helper: lc_rating
   props:

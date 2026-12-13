@@ -5,6 +5,18 @@ cases:
 - name: default
   props: { id: edit, title: Edit profile, label: Edit }
   content: Change what others see.
+  interactions:
+  - name: its trigger opens it, Escape and the close button close it
+    steps:
+    - click: { role: button, name: Edit }
+    - expect: { on: { role: dialog, name: Edit profile }, visible: true }
+    - event: { name: lc-dialog:open }
+    - press: Escape
+    - event: { name: lc-dialog:close }
+    - absent: { role: dialog, name: Edit profile }
+    - click: { role: button, name: Edit }
+    - click: { role: button, name: Close Edit profile }
+    - absent: { role: dialog, name: Edit profile }
 - name: footer
   props: { id: edit, title: Edit profile, label: Edit, description: Visible to your team }
   content:
@@ -23,6 +35,12 @@ cases:
 - name: open-no-trigger
   props: { id: now, title: Now, trigger: false, open: true }
   content: Body
+  interactions:
+  - name: one that is open on load shows, and Escape closes it
+    steps:
+    - expect: { on: { role: dialog, name: Now }, visible: true }
+    - press: Escape
+    - absent: { role: dialog, name: Now }
 - name: page-url-and-keep-in-frame-ride-on-a-dialog-that-arrives-1
   helper: lc_dialog
   props:

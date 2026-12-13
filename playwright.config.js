@@ -16,7 +16,12 @@ const baseURL = process.env.BASE_URL || `http://127.0.0.1:${port}`
 const htmxOnly = Boolean(process.env.HTMX_ONLY)
 const htmxPort = process.env.HTMX_PORT || (htmxOnly ? port : String(Number(port) + 1))
 const htmxURL = `http://127.0.0.1:${htmxPort}`
-const htmx = /test\/browser\/htmx\/[^/]+\.spec\.js$/
+// The Turbo site (the same pages under Turbo) is served on the port after the htmx one. The interactions of the case
+// files (test/browser/cases.spec.js) run on it in the three engines, and on the htmx site in the htmx project: each
+// project says its `host` and the `site` it runs on. HTMX_ONLY and HTMX_NONE leave it out, as they leave out the docs.
+const turboPort = process.env.TURBO_PORT || String(Number(htmxPort) + 1)
+const turboURL = `http://127.0.0.1:${turboPort}`
+const htmx = /test\/browser\/(htmx\/[^/]+|cases|budgets)\.spec\.js$/
 const kit = /test\/browser\/[^/]+\.spec\.js$/
 const docs = /test\/docs\/browser\/[^/]+\.spec\.js$/
 
@@ -42,16 +47,16 @@ export default defineConfig({
     actionTimeout: 10_000,
   },
   projects: [
-    { name: "chromium", testMatch: kit, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "webkit", testMatch: kit, use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
-    { name: "firefox", testMatch: kit, use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
+    { name: "chromium", testMatch: kit, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, host: "turbo", site: turboURL } },
+    { name: "webkit", testMatch: kit, use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 }, host: "turbo", site: turboURL } },
+    { name: "firefox", testMatch: kit, use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 }, host: "turbo", site: turboURL } },
     // The docs site's own features: its picker, palette and search.
     { name: "docs", testMatch: docs, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     // The htmx host, in Chromium: the widget specs on the cases' pages, the work budgets, the swaps.
     {
       name: "htmx",
       testMatch: htmx,
-      use: { ...devices["Desktop Chrome"], baseURL: htmxURL, viewport: { width: 1440, height: 900 } },
+      use: { ...devices["Desktop Chrome"], baseURL: htmxURL, viewport: { width: 1440, height: 900 }, host: "htmx", site: htmxURL },
     },
   ],
   webServer: [
@@ -72,5 +77,13 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 30_000,
     },
+    process.env.HTMX_NONE || htmxOnly
+      ? undefined
+      : {
+          command: `node test/browser/htmx/server.mjs test/dummy/tmp/turbo-site ${turboPort}`,
+          url: `${turboURL}/ready`,
+          reuseExistingServer: false,
+          timeout: 30_000,
+        },
   ].filter(Boolean),
 })

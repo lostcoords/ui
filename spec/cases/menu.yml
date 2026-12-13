@@ -8,6 +8,54 @@ cases:
 - name: default
   props: { id: actions }
   content: '<button type="button" role="menuitem" tabindex="-1" class="lc-menu-item" data-slot="menu-item">Edit</button>'
+  interactions:
+  - name: a menu opens from its trigger and Escape closes it
+    steps:
+    - click: { role: button, name: Actions }
+    - expect: { on: { role: menuitem, name: Edit }, visible: true }
+    - event: { name: lc-menu:open }
+    - press: Escape
+    - event: { name: lc-menu:close }
+    - absent: { role: menuitem, name: Edit }
+- name: keyboard
+  props: { id: actions, label: Project actions }
+  content: '<button type="button" role="menuitem" tabindex="-1" class="lc-menu-item" data-slot="menu-item">Edit project</button><button type="button" role="menuitem" tabindex="-1" class="lc-menu-item" data-slot="menu-item">Duplicate project</button><button type="button" role="menuitem" tabindex="-1" class="lc-menu-item" data-slot="menu-item">Archive project</button>'
+  interactions:
+  - name: Enter opens it on the first item, and Escape closes it and gives the focus back to its button
+    steps:
+    - focus: { role: button, name: Project actions }
+    - press: Enter
+    - expect: { on: { role: menu }, visible: true }
+    - expect: { on: { role: menuitem, name: Edit project }, focused: true }
+    - press: Escape
+    - expect: { on: { role: button, name: Project actions }, attribute: { aria-expanded: "false" }, focused: true }
+  - name: Arrow Down opens it on the first item, the arrows wrap, End and Home go to the last and the first, a letter jumps
+    steps:
+    - focus: { role: button, name: Project actions }
+    - press: ArrowDown
+    - expect: { on: { role: button, name: Project actions }, attribute: { aria-expanded: "true" } }
+    - expect: { on: { role: menuitem, name: Edit project }, focused: true }
+    - press: ArrowUp
+    - expect: { on: { role: menuitem, name: Archive project }, focused: true }
+    - press: Home
+    - expect: { on: { role: menuitem, name: Edit project }, focused: true }
+    - press: End
+    - expect: { on: { role: menuitem, name: Archive project }, focused: true }
+    - press: d
+    - expect: { on: { role: menuitem, name: Duplicate project }, focused: true }
+  - name: Arrow Up on the button opens it on the last item
+    steps:
+    - focus: { role: button, name: Project actions }
+    - press: ArrowUp
+    - expect: { on: { role: button, name: Project actions }, attribute: { aria-expanded: "true" } }
+    - expect: { on: { role: menuitem, name: Archive project }, focused: true }
+  - name: Tab closes it and moves on from its button
+    steps:
+    - focus: { role: button, name: Project actions }
+    - press: ArrowDown
+    - press: Tab
+    - expect: { on: { role: button, name: Project actions }, attribute: { aria-expanded: "false" } }
+    - absent: { role: menuitem, name: Edit project }
 - name: label
   props: { id: actions, label: Project actions, trigger_variant: primary, trigger_size: sm }
   content: Items

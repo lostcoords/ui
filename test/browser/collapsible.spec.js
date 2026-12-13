@@ -1,16 +1,5 @@
 import { expect, test, visit } from "./support.js"
 
-test.describe("a disclosure on a phone", () => {
-  test.use({ viewport: { width: 390, height: 900 } })
-
-  test("Disclosure expands through its native summary", async ({ page }) => {
-    await visit(page, "components/collapsible")
-    const details = page.locator("main details").first()
-    await details.locator("summary").click()
-    await expect(details).toHaveAttribute("open")
-  })
-})
-
 test.describe("collapsible summaries", () => {
   const chevron = (page) =>
     page.locator(

@@ -12,19 +12,6 @@ test.describe("a menu opened with Enter", () => {
     await visit(page, "components/menu")
   })
 
-  test("Keyboard opening focuses the first menu item", async ({ page }) => {
-    await openWithEnter(page)
-    await expect
-      .poll(() => page.evaluate(() => document.activeElement?.getAttribute("role")))
-      .toBe("menuitem")
-  })
-
-  test("Escape closes the menu", async ({ page }) => {
-    await openWithEnter(page)
-    await page.keyboard.press("Escape")
-    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false")
-  })
-
   // Safari and Firefox hold a closing panel open in its closed pose, marked data-closing. A refresh
   // that morphed the mark away mid-exit would leave the panel open for good.
   test("a morph during the exit keeps the closing mark, and the menu still leaves", async ({
@@ -61,13 +48,6 @@ test.describe("a menu opened with Enter", () => {
     })
     expect(widths[0]).toBe(widths[1])
   })
-
-  test("Escape restores menu trigger focus", async ({ page }) => {
-    await openWithEnter(page)
-    await page.keyboard.press("Escape")
-    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false")
-    await expect(trigger(page)).toBeFocused()
-  })
 })
 
 // The ARIA menu button pattern.
@@ -87,59 +67,6 @@ test.describe("menu keyboard", () => {
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/menu")
-  })
-
-  test("Arrow Down on a menu button opens it on the first item", async ({ page }) => {
-    await openWithArrowDown(page)
-  })
-
-  test("Menu arrows wrap from the first item to the last", async ({ page }) => {
-    await openWithArrowDown(page)
-    await page.keyboard.press("ArrowUp")
-    await expect.poll(() => focused(page)).toBe("Archive project")
-  })
-
-  test("End and Home jump to the last and the first item", async ({ page }) => {
-    await openWithArrowDown(page)
-    await page.keyboard.press("End")
-    await expect.poll(() => focused(page)).toBe("Archive project")
-    await page.keyboard.press("Home")
-    await expect.poll(() => focused(page)).toBe("Edit project")
-  })
-
-  test("Tab closes the menu and moves on from its button", async ({ page }) => {
-    await openWithArrowDown(page)
-    await page.keyboard.press("Tab")
-    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false")
-    await expect(trigger(page)).not.toBeFocused()
-    // Focus went on from the trigger: not back to the page, and not into the closed menu.
-    expect(
-      await page.evaluate(
-        () =>
-          document.activeElement !== document.body &&
-          !document.activeElement.closest("[role=menu]"),
-      ),
-    ).toBe(true)
-  })
-
-  test("Typing a letter jumps to the matching menu item", async ({ page }) => {
-    await openWithArrowDown(page)
-    await page.keyboard.press("d")
-    await expect.poll(() => focused(page)).toBe("Duplicate project")
-  })
-
-  test("Escape closes the menu and returns focus to its button", async ({ page }) => {
-    await openWithArrowDown(page)
-    await page.keyboard.press("Escape")
-    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false")
-    await expect(trigger(page)).toBeFocused()
-  })
-
-  test("Arrow Up on a menu button opens it on the last item", async ({ page }) => {
-    await trigger(page).focus()
-    await page.keyboard.press("ArrowUp")
-    await expect(trigger(page)).toHaveAttribute("aria-expanded", "true")
-    await expect.poll(() => focused(page)).toBe("Archive project")
   })
 
   test("Space activates a link menu item", async ({ page }) => {

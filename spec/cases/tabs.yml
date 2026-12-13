@@ -7,6 +7,25 @@ cases:
   content:
   - { part: panel, args: [Monthly], content: Pay every month }
   - { part: panel, args: [Yearly], content: Pay once a year }
+  interactions:
+  - name: a click chooses a tab and shows its panel
+    steps:
+    - click: { role: tab, name: Yearly }
+    - event: { name: lc-tabs:change, detail: { value: Yearly } }
+    - expect: { on: { role: tab, name: Yearly }, attribute: { aria-selected: "true" } }
+    - expect: { on: { role: tabpanel, name: Yearly }, visible: true, text: Pay once a year }
+    - absent: { role: tabpanel, name: Monthly }
+  - name: arrow keys move between the tabs, wrapping at the ends, and End and Home go to the last and the first
+    steps:
+    - focus: { role: tab, name: Monthly }
+    - press: ArrowRight
+    - expect: { on: { role: tab, name: Yearly }, attribute: { aria-selected: "true" } }
+    - press: ArrowRight
+    - expect: { on: { role: tab, name: Monthly }, attribute: { aria-selected: "true" } }
+    - press: End
+    - expect: { on: { role: tab, name: Yearly }, focused: true }
+    - press: Home
+    - expect: { on: { role: tab, name: Monthly }, focused: true }
 - name: value-and-attributes
   props: { id: plan, label: Plan, value: yearly, tab_param: tab, list_attributes: { data: { probe: "1" } } }
   content:

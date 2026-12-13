@@ -36,6 +36,11 @@ cases:
 - name: switcher-toggle
   helper: lc_theme_switcher
   props: { variant: toggle, value: dark, persist_url: /theme }
+  interactions:
+  - name: a switcher applies its choice to the page
+    steps:
+    - click: { role: button, name: Dark theme }
+    - expect: { on: { selector: html }, attribute: { data-lc-theme-choice: dark } }
 - name: switcher-toggle-label
   helper: lc_theme_switcher
   props: { variant: toggle, label: Night mode, size: lg, class: header }

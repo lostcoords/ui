@@ -32,7 +32,7 @@ process.chdir(root)
 const run = (command, args, env = {}) =>
   spawnSync(command, args, { stdio: "inherit", env: { ...process.env, ...env } }).status ?? 1
 
-// The htmx project's site (test/dummy/tmp/htmx-site): the kit's stylesheet, built by Tailwind, and
+// The htmx project's site (test/dummy/tmp/htmx-site) and the Turbo site beside it (turbo-site): the kit's stylesheet, built by Tailwind, and
 // test/browser/htmx/build.mjs, which makes the pages from spec/cases/expected and bundles the htmx entry.
 const buildHtmxSite = () => {
   const dir = mkdtempSync(join(tmpdir(), "htmx-site-"))
@@ -42,7 +42,7 @@ const buildHtmxSite = () => {
     writeFileSync(join(dir, "in.css"), `@import "tailwindcss/theme.css" layer(theme);\n@import "${entry}";`)
     return (
       run(tailwind, ["-i", join(dir, "in.css"), "-o", join(dir, "kit.css")]) ||
-      run("node", ["test/browser/htmx/build.mjs", join(root, "test/dummy/tmp/htmx-site"), join(dir, "kit.css")])
+      run("bun", ["test/browser/htmx/build.mjs", join(root, "test/dummy/tmp/htmx-site"), join(dir, "kit.css"), join(root, "test/dummy/tmp/turbo-site")])
     )
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -60,8 +60,9 @@ if (!process.env.SKIP_BUILD && !process.env.BASE_URL) {
   const built = only ? 0 : run("bin/rails", ["kiln:build"])
   if (built !== 0) process.exit(built)
 }
-// The htmx project's site is built from the cases and the kit's sources, and is quick to build.
-const withHtmx = only || named.includes("htmx") || !named.length
+// The case sites are built from the cases and the kit's sources, and are quick to build.
+// The engines run the interactions of the cases on the Turbo site, built with it, so only a docs-only run skips it.
+const withHtmx = !named.length || named.some((name) => name !== "docs")
 if (!process.env.SKIP_BUILD && withHtmx) {
   const built = buildHtmxSite()
   if (built !== 0) process.exit(built)
