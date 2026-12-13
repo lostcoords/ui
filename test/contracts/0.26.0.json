@@ -1364,6 +1364,10 @@
     "lostcoords/ui/helpers/in_view": [
       "delegateInView"
     ],
+    "lostcoords/ui/helpers/keyboard": [
+      "keyboardInset",
+      "watchKeyboard"
+    ],
     "lostcoords/ui/helpers/modal_frame": [
       "showAddress"
     ],
