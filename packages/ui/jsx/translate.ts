@@ -28,15 +28,22 @@ function lookup(messages: Messages | undefined, path: string[]): string | Messag
   return node
 }
 
+/** BCP 47 fallback: "ja-JP" is looked up as "ja-JP", then "ja", then English. */
+function fallbacks(name: string): string[] {
+  const chain: string[] = []
+  const parts = name.replaceAll("_", "-").split("-")
+  for (let length = parts.length; length > 0; length--) chain.push(parts.slice(0, length).join("-"))
+  return [...new Set([name, ...chain, "en"])]
+}
+
 /** The kit's text for key ("lostcoords.ui.dialog.cancel" or "dialog.cancel"), %{name} filled from values; a count picks one or other. */
 export const t: Translate = (key, values = {}) => {
   const path = key.replace(/^lostcoords\.ui\./, "").split(".")
-  const name = current()
-  let message =
-    lookup(overrides[name], path) ??
-    lookup(locales[name], path) ??
-    lookup(overrides.en, path) ??
-    lookup(locales.en, path)
+  let message: string | Messages | undefined
+  for (const name of fallbacks(current())) {
+    message = lookup(overrides[name], path) ?? lookup(locales[name], path)
+    if (message !== undefined) break
+  }
   if (typeof message === "object" && message !== null) {
     const count = Number(values.count)
     message = message[count === 1 && "one" in message ? "one" : "other"] ?? message.other

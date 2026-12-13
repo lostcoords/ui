@@ -24,3 +24,11 @@ cases:
   content: Sample
   props:
     tone: destructive
+- name: message-element-actions
+  args:
+  - Saved
+  content:
+  - helper: lc_badge
+    content: New
+  - part: actions
+    content: Undo

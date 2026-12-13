@@ -3,7 +3,7 @@
 /** @jsxRuntime classic */
 // What the forms and files family takes as plain props in place of Rails' request, form builder and token.
 import { describe, expect, test } from "bun:test"
-import { h, LcField, LcFormWith, LcReorder, LcTable, LcTagInput } from "./index.ts"
+import { h, LcAlert, LcField, LcFormWith, LcReorder, LcTable, LcTagInput, queryOf } from "./index.ts"
 
 describe("LcTable", () => {
   test("a sort link reads the request's path and query, and drops the page", () => {
@@ -22,6 +22,35 @@ describe("LcTable", () => {
     expect(html).toContain('href="/members?direction=desc&amp;q=ada&amp;sort=name"')
     expect(html).toContain('aria-sort="ascending"')
     expect(html).toContain('href="/members?direction=desc&amp;q=ada&amp;sort=joined"')
+  })
+})
+
+describe("a query with a repeated name", () => {
+  test("queryOf keeps every value, in order, and a sort link writes each back", () => {
+    const query = queryOf(new URLSearchParams("tag=a&tag=b&q=ada&sort=name"))
+    expect(query).toEqual({ tag: ["a", "b"], q: "ada", sort: "name" })
+    const html = (
+      <LcTable label="Members" host={{ path: "/m", query }}>
+        <LcTable.Sort label="Name" key="name" />
+      </LcTable>
+    ).toString()
+    expect(html).toContain('href="/m?direction=desc&amp;q=ada&amp;sort=name&amp;tag=a&amp;tag=b"')
+  })
+})
+
+describe("LcAlert", () => {
+  test("text, an element and text again stay in the order they are written, with parts where they stand", () => {
+    const html = (
+      <LcAlert>
+        First
+        <a href="/x">link</a>
+        Last
+        <LcAlert.Actions>Undo</LcAlert.Actions>
+      </LcAlert>
+    ).toString()
+    const at = ["First", "<a href", "Last", "Undo"].map((part) => html.indexOf(part))
+    expect(at.every((index) => index >= 0)).toBe(true)
+    expect(at).toEqual([...at].sort((a, b) => a - b))
   })
 })
 

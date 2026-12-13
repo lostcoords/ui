@@ -72,7 +72,7 @@ export const present = (child: Child): boolean =>
   child != null &&
   child !== false &&
   (child instanceof Html
-    ? (child as unknown as { [SAFE]: string })[SAFE].trim() !== ""
+    ? (Reflect.get(child, SAFE) as string).trim() !== ""
     : !(typeof child === "string" && child.trim() === ""))
 
 type Tagged = { owner: string; name: string; props: Record<string, unknown> }

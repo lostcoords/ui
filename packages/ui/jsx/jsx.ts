@@ -11,32 +11,47 @@ export const pending = new Map<string, Html>()
 const TOKEN = /<!--lc-part:\d+-->/g
 
 /**
- * The marker every Html of every JSX runtime that works with this kit carries: a property keyed by the registered
- * symbol `Symbol.for("lostcoords.html")` whose value is the HTML text, to be written as it is. A runtime that
- * honours it (tsf's does) inserts such a child unescaped, and this one does the same for a child of another
- * runtime's, so a component of either is a child of the other. It is the one place the contract is written.
+ * The marker every Html of every JSX runtime that works with this kit carries: a property keyed by the
+ * registered symbol `Symbol.for("lostcoords.html")`, whose value is the HTML text, to be written as it is.
+ * A runtime that honours it (tsf's does) inserts such a child unescaped, and this one does the same for
+ * a child of another runtime's, so a component of either is a child of the other.
+ *
+ * What another runtime implements, and nothing else, with no import from the kit:
+ *
+ * - at run time, `Symbol.for("lostcoords.html")` as a property of its Html (its prototype's getter is
+ *   enough) that answers the HTML text, and its own `instanceof Html` recognising the same marker;
+ * - at compile time, `readonly value: string` and `toString(): string` on its Html, which is
+ *   {@link SafeHtml}. The marker is deliberately left out of the types: two `unique symbol`s of one
+ *   name are two types, so a symbol-keyed member would make each runtime's Html a type error in the
+ *   other's. The prototype property below is set by `Object.defineProperty` for the same reason.
  */
-export const SAFE: unique symbol = Symbol.for("lostcoords.html") as never
+export const SAFE: symbol = Symbol.for("lostcoords.html")
+
+/** The compile-time shape of an Html of any runtime: see SAFE for what carries it at run time. */
+export interface SafeHtml {
+  readonly value: string
+  toString(): string
+}
+
+/** Whether a value carries the marker: an Html of this runtime or of another that honours it. */
+export function isSafeHtml(candidate: unknown): candidate is SafeHtml {
+  return (
+    typeof candidate === "object" &&
+    candidate !== null &&
+    typeof (candidate as Record<symbol, unknown>)[SAFE] === "string"
+  )
+}
 
 const checked = (html: Html): string =>
-  orphans.get(html)?.token ?? (html as { [SAFE]: string })[SAFE]
+  orphans.get(html)?.token ?? (Reflect.get(html, SAFE) as string)
 
 /** HTML that is safe to put in a page as it is. Text is escaped; an Html is not. */
-export class Html {
+export class Html implements SafeHtml {
   constructor(readonly value: string) {}
-
-  /** The marker (see SAFE): the text to write as it is. */
-  get [SAFE](): string {
-    return this.value
-  }
 
   /** Any Html that carries the marker, of this runtime or another's. */
   static [Symbol.hasInstance](candidate: unknown): boolean {
-    return (
-      typeof candidate === "object" &&
-      candidate !== null &&
-      typeof (candidate as { [SAFE]?: unknown })[SAFE] === "string"
-    )
+    return isSafeHtml(candidate)
   }
 
   toString(): string {
@@ -48,6 +63,13 @@ export class Html {
     return value
   }
 }
+
+// The marker, on the prototype so that it is not a member of the type (see SAFE).
+Object.defineProperty(Html.prototype, SAFE, {
+  get(this: Html) {
+    return this.value
+  },
+})
 
 /** No markup: what a part that only records itself returns. */
 export const nothing = new Html("")

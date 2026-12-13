@@ -1,6 +1,7 @@
 // The validator: what Component#parse does in Ruby, over the data bin/spec writes from
 // spec/components. A helper parses its props into its options (checked, defaulted) and the rest,
 // which are HTML attributes of the element they land on; anything else raises, naming what was likely meant.
+import type { HtmxAttributes } from "./index.ts"
 import type { Attrs } from "./attributes.ts"
 import {
   ariaNames,
@@ -35,8 +36,9 @@ export type ElementAttributes<
     | ElementAttribute[Tag & keyof ElementAttribute]
     | ViaOption[Via & keyof ViaOption]
     | Extra]?: unknown
-} & { [K in `data-${string}` | `aria-${string}` | `hx-${string}`]?: unknown }
+} & { [K in `data-${string}` | `aria-${string}`]?: unknown } & HtmxAttributes
 
+export type JsonValue = Scalar | JsonValue[] | { [key: string]: JsonValue }
 type Scalar = string | number | boolean | null
 export type Allowed =
   | Scalar
@@ -240,7 +242,8 @@ function unknownMessage(
  * [options, attributes]: every option the helper takes, checked or defaulted, and what is left,
  * which goes on the element it declares. A leftover that is no attribute of that element raises.
  */
-export function parse(component: string, taker: string, props: Attrs): [Options, Attrs] {
+export function parse(component: string, taker: string, passed: object): [Options, Attrs] {
+  const props = passed as Attrs
   const spec =
     specs[component] ??
     ((): never => {

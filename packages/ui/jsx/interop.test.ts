@@ -11,6 +11,7 @@ import {
   connectLocale,
   Html,
   h,
+  isSafeHtml,
   hostOf,
   LcBadge,
   opensDialog,
@@ -22,25 +23,40 @@ import {
   toastOob,
 } from "./index.ts"
 
-/** Another runtime's Html: its own class, carrying only the marker. */
+/**
+ * Another runtime's Html, written as its author does with the kit unseen: no import from it. The registered
+ * symbol on the prototype and `value` are all it implements.
+ */
 class OtherHtml {
-  constructor(private readonly text: string) {}
-  get [SAFE]() {
-    return this.text
+  constructor(readonly value: string) {}
+  toString() {
+    return this.value
   }
 }
+Object.defineProperty(OtherHtml.prototype, Symbol.for("lostcoords.html"), {
+  get(this: OtherHtml) {
+    return this.value
+  },
+})
 
 describe("the Html marker", () => {
   test("is the registered symbol lostcoords.html, holding the text", () => {
     expect(SAFE).toBe(Symbol.for("lostcoords.html"))
-    expect((raw("<b>x</b>") as unknown as { [SAFE]: string })[SAFE]).toBe("<b>x</b>")
+    expect((raw("<b>x</b>") as unknown as Record<symbol, string>)[SAFE]).toBe("<b>x</b>")
   })
 
   test("a child of another runtime that carries it is written unescaped, and is an Html", () => {
     const other = new OtherHtml("<i>y</i>")
     expect(other instanceof Html).toBe(true)
-    expect(h("p", null, other as never, "<").toString()).toBe("<p><i>y</i>&lt;</p>")
-    expect(LcBadge({ children: other as never }).toString()).toContain("<i>y</i>")
+    expect(isSafeHtml(other)).toBe(true)
+    expect(h("p", null, other, "<").toString()).toBe("<p><i>y</i>&lt;</p>")
+    expect(LcBadge({ children: other }).toString()).toContain("<i>y</i>")
+  })
+
+  test("the two Html types are assignable to each other at compile time, with no cast", () => {
+    const toKit: Html = new OtherHtml("<i>y</i>")
+    const toOther: OtherHtml = raw("<i>y</i>")
+    expect(toKit.toString()).toBe(toOther.toString())
   })
 
   test("what came from JSON, or is a plain object without the symbol, is never safe", () => {

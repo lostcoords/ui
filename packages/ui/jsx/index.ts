@@ -1,6 +1,25 @@
 // @lostcoords/ui/jsx: the kit's markup in TypeScript, as JSX components named for their Ruby helpers
 // (`lc_button` is `<LcButton>`) that write the same HTML the Ruby helper does (spec/cases holds both to it).
 
+import type { JsonValue } from "./spec.ts"
+
+/**
+ * The hx-* attributes of the kit's components. Any `hx-` name takes a string, a number, a boolean or a JSON value
+ * (`hx-vals`, `hx-headers`) until an app says more: its htmx types are merged in, and a component then checks them.
+ *
+ *     declare module "@lostcoords/ui/jsx" {
+ *       interface HtmxAttributes {
+ *         "hx-get"?: Path
+ *         "hx-swap"?: "innerHTML" | "outerHTML"
+ *       }
+ *     }
+ *
+ * It is declared here, not re-exported, because TypeScript merges only into the module that declares an interface.
+ */
+export interface HtmxAttributes {
+  [name: `hx-${string}`]: string | number | boolean | JsonValue | undefined
+}
+
 export { type Attrs, attributes, classNames, flat, lcClass, merge } from "./attributes.ts"
 export * from "./components/alert.tsx"
 export * from "./components/app_header.tsx"
@@ -102,7 +121,7 @@ export * from "./components/toggle_group_item.tsx"
 export * from "./components/tooltip.tsx"
 export * from "./components/view_transition.tsx"
 export type * from "./generated/types.ts"
-export { connectHost, type Host, hostOf, resetHost } from "./host.ts"
+export { connectHost, type Host, hostOf, type Query, queryOf, resetHost } from "./host.ts"
 export {
   closesDialog,
   opensDialog,
@@ -113,7 +132,7 @@ export {
   toastEvent,
   toastOob,
 } from "./htmx.ts"
-export { type Child, escapeHtml, Fragment, Html, h, nothing, raw, SAFE } from "./jsx.ts"
+export { type Child, escapeHtml, Fragment, Html, h, isSafeHtml, nothing, raw, SAFE, type SafeHtml } from "./jsx.ts"
 export { normalize } from "./normalize.ts"
 export { type Attributes, type ElementAttributes, parse, state } from "./spec.ts"
 export { linkTo } from "./support.tsx"

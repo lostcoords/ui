@@ -73,6 +73,22 @@ describe("t", () => {
     expect(t("lostcoords.ui.dialog.cancel")).toBe("Cancel")
     connectLocale(() => "en")
   })
+
+  test("a regional locale falls back to its language, then to English", () => {
+    connectLocale(() => "ja-JP")
+    expect(t("lostcoords.ui.dialog.cancel")).toBe(
+      (ja.dialog as Record<string, string>).cancel as string,
+    )
+    connectLocale(() => "ja_JP")
+    expect(t("lostcoords.ui.dialog.cancel")).toBe(
+      (ja.dialog as Record<string, string>).cancel as string,
+    )
+    connectLocale(() => "xx-YY")
+    expect(t("lostcoords.ui.dialog.cancel")).toBe("Cancel")
+    connectLocale(() => "ja-JP", { ja: { dialog: { cancel: "やめる" } } })
+    expect(t("lostcoords.ui.dialog.cancel")).toBe("やめる")
+    connectLocale(() => "en")
+  })
 })
 
 test("every component that has cases has its module", () => {

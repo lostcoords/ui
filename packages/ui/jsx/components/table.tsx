@@ -9,7 +9,7 @@ import type {
   LcTableSelectProps,
   LcTableSortProps,
 } from "../generated/types.ts"
-import { type Host, hostOf } from "../host.ts"
+import { type Host, hostOf, type Query } from "../host.ts"
 import { type Child, Fragment, type Html, h, nothing, raw, render } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { formWith, hiddenFieldTag, lcLabel, parameterize, scoped } from "../support.tsx"
@@ -21,13 +21,19 @@ import { type IconName, LcIcon } from "./icon.tsx"
 import { LcIconButton } from "./icon_button.tsx"
 
 /** Rails' to_query: the pairs sorted by key, escaped. */
-const toQuery = (pairs: Record<string, string>): string =>
+const toQuery = (pairs: Query): string =>
   Object.entries(pairs)
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([key, value]) =>
-      `${encodeURIComponent(key)}=${encodeURIComponent(value)}`.replaceAll("%20", "+"),
+    .flatMap(([key, value]) =>
+      [value].flat().map((one) =>
+        `${encodeURIComponent(key)}=${encodeURIComponent(one)}`.replaceAll("%20", "+"),
+      ),
     )
     .join("&")
+
+/** One value of a name that may repeat: the last, as a server reading a single value does. */
+const lastOf = (value: string | string[] | undefined): string | undefined =>
+  Array.isArray(value) ? value.at(-1) : value
 
 const delimited = (count: number): string => new Intl.NumberFormat(locale()).format(count)
 
@@ -79,10 +85,10 @@ class TableBuilder {
     const [{ default: initial, first, direction: only }, rest] = parse("table", "Sort", props)
     lcLabel(label, "label")
     const query = this.host.query ?? {}
-    const sorted = query[this.sortParam]
+    const sorted = lastOf(query[this.sortParam])
     const current =
       sorted && sorted === String(key)
-        ? (only ?? (query[this.directionParam] === "desc" ? "desc" : "asc"))
+        ? (only ?? (lastOf(query[this.directionParam]) === "desc" ? "desc" : "asc"))
         : sorted
           ? null
           : (initial ?? null)

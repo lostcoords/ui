@@ -15,8 +15,8 @@ import { collect, lcLabel, part as partOf, scoped } from "../support.tsx"
 import { glassClasses } from "./glass.tsx"
 import { sheetDialog } from "./sheet.tsx"
 
-const element = (tag: string, name: string, { children, ...props }: Attrs): Html =>
-  h(tag, attributes({ data: { slot: `picker-panel-${name}` } }, props), children as Child)
+const element = (tag: string, name: string, { children, ...props }: object & { children?: Child }): Html =>
+  h(tag, attributes({ data: { slot: `picker-panel-${name}` } }, props as Attrs), children as Child)
 
 /** What LcPickerPanel collects: a Search field, Tabs, the scrolling Body and a Footer, in the order they are placed. */
 const pickerPanelParts = {
