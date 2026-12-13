@@ -9,6 +9,7 @@ import { lcLabel, lcTransitionName, linkTo, parameterize } from "../support.tsx"
 import { glassClasses } from "./glass.tsx"
 import { lcIcon } from "./icon.tsx"
 import { lcNavList, type NavListBuilder } from "./nav_list.tsx"
+import { WIRING } from "./panel.tsx"
 
 type Lazy<Builder> = Child | ((builder: Builder) => Child)
 
@@ -66,11 +67,14 @@ export class DockBuilder {
       type: "button",
       class: glassClasses("disc"),
       aria: { label, haspopup: "menu", expanded: false, controls: id },
-      data: { slot: "dock-button", lc_menu_target: "trigger", action: "lc-menu#toggle" },
+      data: { slot: "dock-button", ...WIRING.menu.trigger },
     }
     return (
       <div
-        {...attributes({ class: "lc-panel-host", data: { slot: "dock-menu", lc_menu: "" } }, rest)}
+        {...attributes(
+          { class: "lc-panel-host", data: { slot: "dock-menu", ...WIRING.menu.host } },
+          rest,
+        )}
       >
         <div aria-hidden="true" data-slot="dock-scrim" data-action="click->lc-menu#close" />
         <button {...attributes(trigger)}>{lcIcon({ name: icon as string })}</button>
@@ -80,7 +84,7 @@ export class DockBuilder {
             popover: "manual",
             role: "menu",
             aria: { label },
-            data: { slot: "dock-actions", side: "top", align: "end", lc_menu_target: "popover" },
+            data: { slot: "dock-actions", side: "top", align: "end", ...WIRING.menu.panel },
           })}
         >
           {actions}
