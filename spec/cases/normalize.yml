@@ -1,0 +1,75 @@
+# The form every implementation's HTML is compared in (Cases.normalize, normalize.ts): both read
+# these lists and both run every pair. Not a component: Cases.names leaves it out.
+void: [area, base, br, col, embed, hr, img, input, link, meta, source, track, wbr]
+# A random id is a prefix and this many letters or digits; it is masked as <prefix>-RANDOM.
+random:
+  prefixes: [lc-field, lc-input, lc-count, lc-toast, lc-tooltip]
+  length: 8
+pairs:
+  - name: sorts attributes, collapses whitespace and masks random ids
+    input: "<div  id=\"lc-field-AbCd1234\" class=\"a\" ><p>One\n   two &amp; <b>three</b></p><input type=\"text\" name=\"q\"></div>"
+    output: |
+      <div class="a" id="lc-field-RANDOM">
+        <p>
+          One two &amp;
+          <b>
+            three
+          </b>
+        </p>
+        <input name="q" type="text">
+      </div>
+  - name: decodes entities and writes them again
+    input: "<p title='a &quot;b&quot; &lt;c&gt;'>x &lt; y &gt; z &#38; &#x41;</p>"
+    output: |
+      <p title="a &quot;b&quot; &lt;c>">
+        x &lt; y &gt; z &amp; A
+      </p>
+  - name: drops comments
+    input: "<div><!-- gone --><span>a</span><!-- also --></div>"
+    output: |
+      <div>
+        <span>
+          a
+        </span>
+      </div>
+  - name: reads a self-closed element as closed, whatever it is
+    input: "<svg><path d=\"M0 0\"/><path d=\"M1 1\"/></svg>"
+    output: |
+      <svg>
+        <path d="M0 0">
+        </path>
+        <path d="M1 1">
+        </path>
+      </svg>
+  - name: leaves a void element unclosed
+    input: "<p>a<br>b<img src=\"x.png\" alt=\"\"></p>"
+    output: |
+      <p>
+        a
+        <br>
+        b
+        <img alt="" src="x.png">
+      </p>
+  - name: writes attributes sorted, quoted twice or bare as double quotes
+    input: "<a href=x  data-b='2' data-a=\"1\" hidden>go</a>"
+    output: |
+      <a data-a="1" data-b="2" hidden="" href="x">
+        go
+      </a>
+  - name: lowercases an attribute name such as viewBox
+    input: "<svg viewBox=\"0 0 24 24\"><g/></svg>"
+    output: |
+      <svg viewbox="0 0 24 24">
+        <g>
+        </g>
+      </svg>
+  - name: collapses whitespace in text and drops blank text
+    input: "<ul>\n  <li>  one \n two  </li>\n  <li> </li>\n</ul>"
+    output: |
+      <ul>
+        <li>
+          one two
+        </li>
+        <li>
+        </li>
+      </ul>

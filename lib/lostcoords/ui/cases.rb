@@ -35,12 +35,14 @@ module Lostcoords::Ui
     extend self
 
     DIRECTORY = File.expand_path("../../../spec/cases", __dir__)
-    VOID = %w[area base br col embed hr img input link meta source track wbr].freeze
-    RANDOM = /\b(lc-(?:field|input|count|toast|tooltip))-[A-Za-z0-9]{8}\b/
+    # spec/cases/normalize.yml: the void elements, the random ids and the pairs normalize.test.ts also runs.
+    NORMALIZE = YAML.safe_load_file(File.join(DIRECTORY, "normalize.yml"), aliases: false).freeze
+    VOID = NORMALIZE.fetch("void").freeze
+    RANDOM = /\b(#{Regexp.union(NORMALIZE.dig("random", "prefixes")).source})-[A-Za-z0-9]{#{NORMALIZE.dig("random", "length")}}\b/
 
     def path(component) = File.join(DIRECTORY, "#{component}.yml")
     def expected_path(component, name) = File.join(DIRECTORY, "expected", "#{component}.#{name}.html")
-    def names = Dir[File.join(DIRECTORY, "*.yml")].map { File.basename(it, ".yml") }.sort
+    def names = (Dir[File.join(DIRECTORY, "*.yml")].map { File.basename(it, ".yml") } - %w[normalize]).sort
     def read(component) = YAML.safe_load_file(path(component), aliases: false)
 
     # The expected files no case writes.

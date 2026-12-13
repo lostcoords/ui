@@ -1,4 +1,4 @@
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // Every lc_collapsible on the page, now and later, through one click listener on the document: a
@@ -38,7 +38,7 @@ function stateOf(details) {
   if (!state) {
     // The server renders the state it knows. Once the reader has chosen, a refresh's morph leaves
     // their choice alone.
-    keepThroughMorph(details, ["open", "data-closing"])
+    host.keep(details, ["open", "data-closing"])
     state = {
       closing: null,
       height: null,
@@ -126,7 +126,7 @@ function closeGroup(details) {
     if (other === details) continue
     const state = stateOf(other)
     state.group = name
-    state.releaseGroup = keepThroughMorph(other, ["name"])
+    state.releaseGroup = host.keep(other, ["name"])
     other.removeAttribute("name")
     close(other, state)
   }

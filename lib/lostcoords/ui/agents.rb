@@ -61,7 +61,7 @@ module Lostcoords::Ui
 
         ### Turbo and Stimulus
 
-        - Refreshes morph (`turbo_refresh_method_tag :morph`): redirect back to the page and the kit keeps open dialogs, menus, tabs and unsaved forms. Keep your own attribute with `keepThroughMorph`.
+        - Refreshes morph (`turbo_refresh_method_tag :morph`): redirect back to the page and the kit keeps open dialogs, menus, tabs and unsaved forms. Keep your own attribute with `host.keep`.
         - A dialog a link opens: `lc_modal_frame` once in the layout, a link with `data: { turbo_frame: "modal" }`, and an answer whose frame holds `lc_dialog` or `lc_sheet` with `open: true`.
         - A slow part is `lc_lazy_frame`; a long list `lc_infinite_scroll`.
         - A write never retries by itself. Answer failures by status, per `doc/guides/errors.md`.

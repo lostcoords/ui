@@ -1,8 +1,8 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
+import { host } from "lostcoords/ui/helpers/host"
 import { matches, showMatches } from "lostcoords/ui/helpers/listbox"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { anchorsWork, place } from "lostcoords/ui/helpers/place"
 import { announceRequestFailure, fetchHtml } from "lostcoords/ui/helpers/request_failure"
 import { afterExit, hidePopover, isPopoverOpen, showPopover } from "lostcoords/ui/helpers/top_layer"
@@ -520,7 +520,7 @@ export default class extends LcController {
       },
       place(panel, this.fieldBox),
       anchorsWork() ? () => {} : holdScroll(),
-      keepThroughMorph(panel, ["style", "data-placed", "data-closing"]),
+      host.keep(panel, ["style", "data-placed", "data-closing"]),
       registerDismissable({
         element: this.element,
         close: () => this.close(),

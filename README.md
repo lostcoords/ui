@@ -252,7 +252,6 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/host` | `host.keep(element, attributeNames)`, `host.visit(url)`, and the `lc:leave` and `lc:arrive` events on the document, each with `detail.target` |
 | `lostcoords/ui/helpers/in_view` | `delegateInView()` |
 | `lostcoords/ui/helpers/modal_frame` | `showAddress(url)` |
-| `lostcoords/ui/helpers/morph` | `keepThroughMorph(element, attributeNames)` |
 | `lostcoords/ui/helpers/panels` | `panelFor(element)`, `delegatePanels()` |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)` |
 | `lostcoords/ui/helpers/requests` | `delegateRequests()`, `reportRequestFailure(element, { kind, status, url, retry })`, `showRevertedToast()` |

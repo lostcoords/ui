@@ -8,6 +8,15 @@ module Lostcoords::Ui
       assert_equal "lc-nav-list lc-nav-list--bottom-end", view.send(:lc_class, "lc-nav-list", :bottom_end)
     end
 
+    Support::ATTRIBUTES.fetch("merges").each do |fixture|
+      test "attributes merge: #{fixture['name']}" do
+        given = fixture.slice("defaults", "attributes", "required").transform_values { it.deep_symbolize_keys }
+        merged = view.send(:lc_attributes, given["defaults"], given["attributes"], given["required"])
+
+        assert_equal fixture["result"].deep_symbolize_keys, merged
+      end
+    end
+
     test "the caller's attributes win, and classes, token lists and styles add up" do
       defaults = { class: "lc-sheet", style: "--lc-sheet-width: 20rem", rel: "noopener", data: { controller: "lc-sheet", action: "click->lc-sheet#open", lc_sheet_detents: "fit" }, aria: { expanded: false, describedby: "hint" } }
       custom = { "class" => [ "p-4", { "font-bold" => true, "hidden" => false } ], "style" => "color: red;", "rel" => "nofollow",

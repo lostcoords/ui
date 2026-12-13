@@ -1,0 +1,48 @@
+# How lc_attributes (Ruby) and merge (attributes.ts) join a component's attributes with the caller's.
+# Both read these lists, and both run every merge below: given defaults and attributes, the result.
+# `required` is merged last. nil is null.
+#
+# Attributes whose values are lists of tokens: a caller's tokens join the component's own.
+token_lists:
+  - [data, controller]
+  - [data, action]
+  - [aria, describedby]
+  - [aria, labelledby]
+  - [aria, controls]
+# Attributes a caller adds to and never replaces, so nil for one of them means nothing to add.
+additive: [class, data, aria, style, rel]
+merges:
+  - name: the caller wins, classes and styles add up
+    defaults: { type: button, class: lc-a, style: "color: red;" }
+    attributes: { type: submit, class: b, style: "gap: 1px" }
+    result: { type: submit, class: lc-a b, style: "color: red; gap: 1px" }
+  - name: a class listed twice is written once
+    defaults: { class: "a b" }
+    attributes: { class: "b c" }
+    result: { class: a b c }
+  - name: nil for an additive attribute adds nothing
+    defaults: { class: lc-a, rel: noopener, data: { x: "1" } }
+    attributes: { class: ~, rel: ~, data: ~ }
+    result: { class: lc-a, rel: noopener, data: { x: "1" } }
+  - name: nil for another attribute takes it away
+    defaults: { href: "/a" }
+    attributes: { href: ~ }
+    result: { href: ~ }
+  - name: token lists join, once each
+    defaults: { data: { controller: lc-a, action: "click->lc-a#x" }, aria: { describedby: one } }
+    attributes: { data: { controller: "lc-a lc-b", action: "keydown->lc-a#y" }, aria: { describedby: two } }
+    result: { data: { controller: lc-a lc-b, action: "click->lc-a#x keydown->lc-a#y" }, aria: { describedby: one two } }
+  - name: data and aria merge by key, and written out as data-* they move into the hash
+    defaults: { data: { a: "1", b: "2" }, aria: { label: x } }
+    attributes: { data-b: "3", data-c-d: "4", aria-label: y }
+    result: { data: { a: "1", b: "3", c_d: "4" }, aria: { label: y } }
+  - name: required joins the controllers and replaces the ARIA relations
+    defaults: { type: button }
+    attributes: { type: submit, data: { controller: ~ } }
+    required: { data: { controller: lc-menu }, aria: { haspopup: menu } }
+    result: { type: submit, data: { controller: lc-menu }, aria: { haspopup: menu } }
+  - name: required controllers join the caller's
+    defaults: {}
+    attributes: { data: { controller: mine }, aria: { controls: a } }
+    required: { data: { controller: lc-menu }, aria: { controls: b } }
+    result: { data: { controller: mine lc-menu }, aria: { controls: b } }

@@ -29,15 +29,15 @@ module DocsTurbo
   KEEP = <<~JS.strip.freeze
     // app/javascript/controllers/disclosure_controller.js
     import { Controller } from "@hotwired/stimulus"
-    import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+    import { host } from "lostcoords/ui/helpers/host"
 
     export default class extends Controller {
       static targets = ["button", "panel"]
 
       connect() {
         this.releases = [
-          keepThroughMorph(this.buttonTarget, ["aria-expanded"]),
-          keepThroughMorph(this.panelTarget, ["hidden"]),
+          host.keep(this.buttonTarget, ["aria-expanded"]),
+          host.keep(this.panelTarget, ["hidden"]),
         ]
       }
 
@@ -202,7 +202,6 @@ module DocsTurbo
     "lostcoords/ui/helpers/host" => "host: keep(element, names) keeps attributes through a render and returns the release; visit(url) goes through the page's host; lc:leave and lc:arrive on document carry detail.target",
     "lostcoords/ui/helpers/in_view" => "delegateInView()",
     "lostcoords/ui/helpers/modal_frame" => "showAddress(url): the address bar and Turbo take url as the page shown",
-    "lostcoords/ui/helpers/morph" => "keepThroughMorph(element, names): keeps attributes through a morph; returns the release",
     "lostcoords/ui/helpers/panels" => "panelFor(element): the menu or popover around element (open, close, toggle, isOpen); delegatePanels()",
     "lostcoords/ui/helpers/place" => "place(panel, anchor, options): places a panel beside its anchor; returns the release",
     "lostcoords/ui/helpers/requests" => "reportRequestFailure(element, { kind, status, url, retry }); showRevertedToast(); delegateRequests()",

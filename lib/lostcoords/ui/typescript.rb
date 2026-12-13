@@ -32,6 +32,7 @@ module Lostcoords::Ui
         "types.ts" => types_module(specs),
         "signatures.ts" => signatures_module(specs),
         "html.ts" => html_module,
+        "tables.ts" => tables_module,
         "attributes.ts" => attributes_module,
         "icons.ts" => icons_module,
         "locales.ts" => locales_module
@@ -283,6 +284,22 @@ module Lostcoords::Ui
           export type ViaOption = {
           #{Component::Html::VIA.sort.map { |name, names| "  #{JSON.generate(name)}: #{union.(names.to_a.sort)}" }.join("\n")}
           }
+        TS
+      end
+
+      # The lists Ruby and TypeScript share, from spec/cases/normalize.yml and spec/attributes.yml,
+      # and Rails' boolean attributes, read from ActionView.
+      def tables_module
+        attributes = YAML.safe_load_file(File.expand_path("../../../spec/attributes.yml", __dir__), aliases: false)
+        random = Cases::NORMALIZE.fetch("random")
+        <<~TS
+          #{HEADER}export const voidElements: ReadonlySet<string> = new Set(#{JSON.generate(Cases::NORMALIZE.fetch("void"))})
+          /** The prefixes of the ids Rails draws at random, and how many letters or digits follow. */
+          export const randomIds = { prefixes: #{JSON.generate(random.fetch("prefixes"))}, length: #{random.fetch("length")} }
+          export const tokenLists: readonly (readonly [string, string])[] = #{JSON.generate(attributes.fetch("token_lists"))}
+          export const additiveAttributes: ReadonlySet<string> = new Set(#{JSON.generate(attributes.fetch("additive"))})
+          /** Rails' boolean attributes: true writes name="name", false writes nothing. */
+          export const booleanAttributes: ReadonlySet<string> = new Set(#{JSON.generate(ActionView::Helpers::TagHelper::BOOLEAN_ATTRIBUTES.map(&:to_s).sort)})
         TS
       end
 

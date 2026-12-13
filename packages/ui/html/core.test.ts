@@ -84,7 +84,7 @@ describe("t", () => {
 
 test("every component that has cases has its module", () => {
   const cases = readdirSync(join(import.meta.dir, "../../../spec/cases"))
-    .filter((name) => name.endsWith(".yml"))
+    .filter((name) => name.endsWith(".yml") && name !== "normalize.yml")
     .map((name) => name.replace(".yml", ""))
   expect(
     cases.filter((name) => !existsSync(join(import.meta.dir, "components", `${name}.tsx`))),

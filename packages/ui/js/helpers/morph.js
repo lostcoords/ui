@@ -1,7 +1,5 @@
-// A Turbo refresh morphs the page against the server's HTML, which carries none of the state a
-// controller set on its elements: an open panel, the selected tab, a placed indicator. An element
-// keeps the attributes named here through a morph. host.keep is the neutral name; this stays for
-// the apps and modules that import it. Returns a function that releases the attributes.
+// Kept only for floating_panel.js, which imports it until B31 moves the menu and popover onto
+// host.keep; delete this file with that import. An app imports `host` from helpers/host.
 import { host } from "lostcoords/ui/helpers/host"
 
 export const keepThroughMorph = (element, attributeNames) => host.keep(element, attributeNames)

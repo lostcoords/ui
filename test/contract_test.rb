@@ -63,7 +63,7 @@ module Lostcoords::Ui
     end
 
     test "a module's exports are names bin/contract-check holds to, and an older contract has none" do
-      assert_includes Contract.names["javascript"], "keepThroughMorph from lostcoords/ui/helpers/morph"
+      assert_includes Contract.names["javascript"], "host from lostcoords/ui/helpers/host"
       assert_includes Contract.names(JSON.parse(Contract.to_json))["javascript"], "started from lostcoords/ui"
       assert_equal [], Contract.names("classes" => %w[lc-button])["javascript"]
     end

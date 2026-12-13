@@ -1,4 +1,4 @@
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 import { restoreOnRetry, showRevertedToast } from "lostcoords/ui/helpers/requests"
 
 // Every form marked data-lc-optimistic, through listeners on the document: the page shows the
@@ -52,7 +52,7 @@ export function started(form) {
         if (value === null) element.removeAttribute(name)
         else element.setAttribute(name, value)
       }
-      releases.push(keepThroughMorph(element, names))
+      releases.push(host.keep(element, names))
     }
   }
   const fields = [...form.querySelectorAll(FIELDS)].map((field) => [field, state(field)])

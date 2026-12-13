@@ -1,6 +1,6 @@
 import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, returnFocus, settleFocus } from "lostcoords/ui/helpers/focus"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 import { position } from "lostcoords/ui/helpers/place"
 import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
 
@@ -179,7 +179,7 @@ export function registerDialog(
     removed: () => unregister(),
   })
   // A refresh morphs against server HTML, which renders the dialog closed and unmarked.
-  const releaseMorph = keepThroughMorph(dialog, [
+  const releaseMorph = host.keep(dialog, [
     "open",
     "data-lc-dialog",
     "data-closing",

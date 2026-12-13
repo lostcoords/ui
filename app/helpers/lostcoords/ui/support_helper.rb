@@ -2,11 +2,12 @@ module Lostcoords::Ui
   # What every component helper is built from: class names, attribute merging, option checks and
   # translations. lc_tw is the one public method, for a host's own class lists.
   module Support
-    # Attributes whose values are lists of tokens: a caller's tokens join the component's own.
-    TOKEN_LISTS = [ %i[data controller], %i[data action], %i[aria describedby], %i[aria labelledby], %i[aria controls] ].freeze
-
-    # Attributes a caller adds to and never replaces, so nil for one of them means nothing to add.
-    ADDITIVE = %i[class data aria style rel].freeze
+    # spec/attributes.yml, which attributes.ts reads too. TOKEN_LISTS: attributes whose values are lists
+    # of tokens, where a caller's join the component's own. ADDITIVE: attributes a caller adds to and
+    # never replaces, so nil for one of them means nothing to add.
+    ATTRIBUTES = YAML.safe_load_file(File.expand_path("../../../../spec/attributes.yml", __dir__), aliases: false).freeze
+    TOKEN_LISTS = ATTRIBUTES.fetch("token_lists").map { |pair| pair.map(&:to_sym) }.freeze
+    ADDITIVE = ATTRIBUTES.fetch("additive").map(&:to_sym).freeze
 
     # The theme's own scales, so class merging knows text-label is a size and gap-related a gap.
     MERGE_THEME = {

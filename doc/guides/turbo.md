@@ -34,20 +34,20 @@ A layout that uses every part of this guide. Each line is explained below.
 
 With `turbo_refresh_method_tag :morph`, a redirect back to the same page, or a broadcast refresh, morphs the page against the server's HTML. The server's HTML has none of the state a script set: an open menu, the selected tab, the step of a form. The kit's components keep theirs. Open dialogs, menus and popovers stay open, tabs, form steps and collapsibles stay where they were, and a form keeps its unsaved state.
 
-A controller of yours keeps an attribute through a morph with `keepThroughMorph(element, names)`. It returns the function that lets the attribute go, for `disconnect()`. One listener serves every caller. It works on an element the morph keeps, so give the element an id when the list around it can change.
+A controller of yours keeps an attribute through a morph with `host.keep(element, names)` (from `lostcoords/ui/helpers/host`). It returns the function that lets the attribute go, for `disconnect()`. One listener serves every caller. It works on an element the morph keeps, so give the element an id when the list around it can change.
 
 ```javascript
 // app/javascript/controllers/disclosure_controller.js
 import { Controller } from "@hotwired/stimulus"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 
 export default class extends Controller {
   static targets = ["button", "panel"]
 
   connect() {
     this.releases = [
-      keepThroughMorph(this.buttonTarget, ["aria-expanded"]),
-      keepThroughMorph(this.panelTarget, ["hidden"]),
+      host.keep(this.buttonTarget, ["aria-expanded"]),
+      host.keep(this.panelTarget, ["hidden"]),
     ]
   }
 
@@ -217,8 +217,8 @@ end
 
 The kit attaches its own controllers: a helper renders the markup that starts its behaviour, and the behaviour loads the first time that markup is on the page. Don't write `data-controller="lc-…"` by hand or call a kit controller's methods. Open a dialog with `data-lc-dialog-open="<id>"` on any element, close it with `data-lc-dialog-close`, and reach a menu or popover through `panelFor(element)`. `assert_lc_views` flags hand wiring (see the [Testing guide](https://ui.lostcoords.com/testing#views)). For your own controllers:
 
-- **State in attributes**: Keep a controller's state in an attribute (`data-picked`, `aria-expanded`, `hidden`), not in a class or a variable: the stylesheet reads it with a variant, the server can render it, and `keepThroughMorph` keeps it through a refresh.
-- **Clean up in disconnect**: Whatever `connect()` adds (a listener on the document or window, an observer, a timer, a `keepThroughMorph` or `registerDismissable` release) `disconnect()` removes. A morph, a frame and a visit connect and disconnect controllers many times.
+- **State in attributes**: Keep a controller's state in an attribute (`data-picked`, `aria-expanded`, `hidden`), not in a class or a variable: the stylesheet reads it with a variant, the server can render it, and `host.keep` keeps it through a refresh.
+- **Clean up in disconnect**: Whatever `connect()` adds (a listener on the document or window, an observer, a timer, a `host.keep` or `registerDismissable` release) `disconnect()` removes. A morph, a frame and a visit connect and disconnect controllers many times.
 - **One listener for many rows**: Put one controller on the list and read the row from `event.target.closest(…)`, rather than a controller on every row: rows a stream adds work at once, and the [Performance guide](https://ui.lostcoords.com/performance#wiring) shows what it saves.
 - **A late controller in a dialog**: Controllers load lazily, so one inside a dialog the kit opened (a frame's answer with `open: true`, `data-lc-dialog-open`) can connect after the dialog opened. Call `registerDialog` in `connect()` when `dialog.open`, and otherwise on `lc-dialog:open`.
 
@@ -316,7 +316,6 @@ It skips an element that is hidden, disabled, inert or behind a modal dialog, an
 | `lostcoords/ui/helpers/host` | host: keep(element, names) keeps attributes through a render and returns the release; visit(url) goes through the page's host; lc:leave and lc:arrive on document carry detail.target |
 | `lostcoords/ui/helpers/in_view` | delegateInView() |
 | `lostcoords/ui/helpers/modal_frame` | showAddress(url): the address bar and Turbo take url as the page shown |
-| `lostcoords/ui/helpers/morph` | keepThroughMorph(element, names): keeps attributes through a morph; returns the release |
 | `lostcoords/ui/helpers/panels` | panelFor(element): the menu or popover around element (open, close, toggle, isOpen); delegatePanels() |
 | `lostcoords/ui/helpers/place` | place(panel, anchor, options): places a panel beside its anchor; returns the release |
 | `lostcoords/ui/helpers/requests` | reportRequestFailure(element, { kind, status, url, retry }); showRevertedToast(); delegateRequests() |

@@ -1,5 +1,6 @@
 // Attributes as the Ruby helpers merge them (lc_attributes) and Rails writes them (tag): the caller's
 // win, classes and token lists add up, `required` is merged last, data: and aria: are hashes.
+import { additiveAttributes, booleanAttributes, tokenLists } from "./generated/tables.ts"
 import { Html } from "./jsx.ts"
 
 /** An attribute's value; null and undefined mean none. */
@@ -9,21 +10,10 @@ export interface Attrs {
   [name: string]: Value
 }
 
-const TOKEN_LISTS = [
-  ["data", "controller"],
-  ["data", "action"],
-  ["aria", "describedby"],
-  ["aria", "labelledby"],
-  ["aria", "controls"],
-] as const
-const ADDITIVE = new Set(["class", "data", "aria", "style", "rel"])
+const TOKEN_LISTS = tokenLists
+const ADDITIVE = additiveAttributes
 const PLAIN_HASHES = new Set(["data", "aria", "class", "params"])
-// Rails' boolean attributes: true writes name="name", false writes nothing.
-const BOOLEAN = new Set(
-  "allowfullscreen allowpaymentrequest async autofocus autoplay checked compact controls declare default defaultchecked defaultmuted defaultselected defer disabled enabled formnovalidate hidden indeterminate inert ismap itemscope loop multiple muted nohref nomodule noresize noshade novalidate nowrap open pauseonexit playsinline readonly required reversed scoped seamless selected sortable truespeed typemustmatch visible".split(
-    " ",
-  ),
-)
+const BOOLEAN = booleanAttributes
 
 const isHash = (value: unknown): value is Attrs =>
   typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Html)

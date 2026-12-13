@@ -146,6 +146,15 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   docs:markdown`, `bin/spec --generate` and `UPDATE_CASES=1`, and `test/generated_test.rb` holds every
   generated file current. Apps are unaffected: no helper, option or published name changed. The
   TypeScript core now also has the specs and types of those seven components.
+- Shared fixtures (B30): the lists Ruby and TypeScript both need are data, and both suites run the same
+  cases. `spec/cases/normalize.yml` holds the void elements, the random-id prefixes and the input/output
+  pairs of the HTML normalizer (`Cases.normalize`, `normalize.ts`); `spec/attributes.yml` holds the token
+  lists, the additive attributes and the merge fixtures of `lc_attributes` and `merge`.
+  `bin/spec` writes `generated/tables.ts` from them, with Rails' boolean attributes read from
+  ActionView. The gem ships `spec/attributes.yml`.
+- `keepThroughMorph` (`lostcoords/ui/helpers/morph`) is gone from the documented modules: the kit's
+  modules call `host.keep` (`lostcoords/ui/helpers/host`) themselves. No app imports it; a controller
+  of yours that does → `import { host } from "lostcoords/ui/helpers/host"` and `host.keep(element, names)`.
 - The TypeScript-native API (B21): the documented way to write a component is the JSX one, `<LcButton
   variant="secondary" icon="map-pin" hx-post="/x">Use my location</LcButton>`, with camelCase props and
   `children`; the `lcButton(props, content)` functions stay exported, undocumented. `bin/spec --generate` writes

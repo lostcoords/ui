@@ -1,5 +1,5 @@
 import { Turbo } from "@hotwired/turbo-rails"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 
 // Live validation for every form with data-lc-validate (lc_form_with validate: true), through
 // listeners on the document. As a person leaves a field they changed (or pauses typing, with
@@ -218,8 +218,8 @@ function morph(group, counterpart) {
     ? [group]
     : [...group.querySelectorAll("input, select, textarea")]
   const releases = controls.flatMap((control) => [
-    keepThroughMorph(control, ["value", "checked"]),
-    ...[...(control.options ?? [])].map((option) => keepThroughMorph(option, ["selected"])),
+    host.keep(control, ["value", "checked"]),
+    ...[...(control.options ?? [])].map((option) => host.keep(option, ["selected"])),
   ])
   // A textarea's initial value is its text.
   for (const textarea of counterpart.querySelectorAll("textarea")) {

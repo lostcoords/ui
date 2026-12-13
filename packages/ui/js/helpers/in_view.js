@@ -1,5 +1,5 @@
 import { whenPresent } from "lostcoords/ui/helpers/arrival"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // The in-view marker: every element with data-lc-in-view-watch, now and later, carries
@@ -51,7 +51,7 @@ function watch(element) {
   // A page Turbo restored from its cache keeps what it had already shown.
   if (once && element.hasAttribute("data-lc-in-view")) return
   watching.set(element, key)
-  keepThroughMorph(element, ["data-lc-in-view"])
+  host.keep(element, ["data-lc-in-view"])
   observer(threshold, margin).observe(element)
 }
 

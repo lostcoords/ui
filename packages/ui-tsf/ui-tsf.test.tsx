@@ -64,7 +64,7 @@ describe.skipIf(!hasTsf)("the wrappers", async () => {
     })
   }
 
-  for (const file of readdirSync(cases).filter((name) => name.endsWith(".yml")).sort()) {
+  for (const file of readdirSync(cases).filter((name) => name.endsWith(".yml") && name !== "normalize.yml").sort()) {
     const { component, cases: list } = Bun.YAML.parse(readFileSync(join(cases, file), "utf8")) as {
       component: string
       cases: Case[]

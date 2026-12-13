@@ -63,20 +63,10 @@ module Lostcoords::Ui
       assert_empty left, "add a case to spec/cases/<component>.yml that gives each"
     end
 
-    test "the normalizer sorts attributes, collapses whitespace and masks random ids" do
-      html = Cases.normalize(%(<div  id="lc-field-AbCd1234" class="a" ><p>One\n   two &amp; <b>three</b></p><input type="text" name="q"></div>))
-
-      assert_equal <<~HTML, html
-        <div class="a" id="lc-field-RANDOM">
-          <p>
-            One two &amp;
-            <b>
-              three
-            </b>
-          </p>
-          <input name="q" type="text">
-        </div>
-      HTML
+    Cases::NORMALIZE.fetch("pairs").each do |pair|
+      test "the normalizer #{pair['name']}" do
+        assert_equal pair.fetch("output"), Cases.normalize(pair.fetch("input"))
+      end
     end
   end
 end

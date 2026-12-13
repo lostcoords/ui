@@ -1,7 +1,7 @@
 import { ask } from "lostcoords/ui/helpers/confirm"
 import { arrivedBy } from "lostcoords/ui/helpers/features"
 import { entriesOf, initialOf, OWNED, restoreDraft } from "lostcoords/ui/helpers/hidden_value"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
+import { host } from "lostcoords/ui/helpers/host"
 
 // Unsaved changes, for every form with data-lc-warn-unsaved or data-lc-draft (lc_form_with
 // warn_unsaved: and draft:), through listeners on the document.
@@ -133,7 +133,7 @@ function track(form) {
 // A refresh morphs the form against the server's, which doesn't know it is dirty.
 const holds = new WeakMap()
 function holdDirty(form, dirty) {
-  if (dirty && !holds.has(form)) holds.set(form, keepThroughMorph(form, ["data-lc-dirty"]))
+  if (dirty && !holds.has(form)) holds.set(form, host.keep(form, ["data-lc-dirty"]))
   if (!dirty && holds.has(form)) {
     holds.get(form)()
     holds.delete(form)

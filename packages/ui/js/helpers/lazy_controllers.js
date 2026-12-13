@@ -1,7 +1,7 @@
 import { whenPresent } from "lostcoords/ui/helpers/arrival"
 import { holdUntil } from "lostcoords/ui/helpers/features"
+import { host } from "lostcoords/ui/helpers/host"
 import { preloadOnUse } from "lostcoords/ui/helpers/module_preload"
-import { keepThroughMorph } from "lostcoords/ui/helpers/morph"
 import { isShortcut, parseShortcut } from "lostcoords/ui/helpers/shortcut"
 
 // A component that starts closed (lc_emoji_picker, and lc_search with lazy: true) renders
@@ -102,7 +102,7 @@ function start(elements, event) {
     )
     for (const identifier of identifiers) preloadOnUse(identifier)
     // A morph to the server's HTML, which has no data-controller here, keeps it started.
-    keepThroughMorph(element, ["data-controller"])
+    host.keep(element, ["data-controller"])
     element.setAttribute("data-controller", [...attached(element), ...identifiers].join(" "))
     return done
   })

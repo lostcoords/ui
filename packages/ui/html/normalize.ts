@@ -1,22 +1,13 @@
 // Cases.normalize (lib/lostcoords/ui/cases.rb) in TypeScript: the form every implementation's HTML is
 // compared in. Elements one per line, indented by depth, attributes sorted and double-quoted, text with
-// its whitespace collapsed, no comments, void elements unclosed, random ids masked.
-const VOID = new Set([
-  "area",
-  "base",
-  "br",
-  "col",
-  "embed",
-  "hr",
-  "img",
-  "input",
-  "link",
-  "meta",
-  "source",
-  "track",
-  "wbr",
-])
-const RANDOM = /\b(lc-(?:field|input|count|toast|tooltip))-[A-Za-z0-9]{8}\b/g
+// its whitespace collapsed, no comments, void elements unclosed, random ids masked. The lists are
+// spec/cases/normalize.yml's, as generated/tables.ts.
+import { randomIds, voidElements } from "./generated/tables.ts"
+
+const RANDOM = new RegExp(
+  `\\b(${randomIds.prefixes.join("|")})-[A-Za-z0-9]{${randomIds.length}}\\b`,
+  "g",
+)
 const NAMED: Record<string, string> = {
   amp: "&",
   lt: "<",
@@ -70,7 +61,7 @@ function parse(html: string): (Element | string)[] {
         ])
       top().children.push(element)
       // libxml2 reads <path ... /> as closed, whatever the element
-      if (!VOID.has(element.tag) && !whole?.endsWith("/>")) stack.push(element)
+      if (!voidElements.has(element.tag) && !whole?.endsWith("/>")) stack.push(element)
     }
   }
   return root.children
@@ -89,7 +80,7 @@ function walk(node: Element | string, depth: number, lines: string[]) {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([name, value]) => ` ${name}="${escapeHtml(value, true)}"`)
   lines.push(`${pad}<${node.tag}${attributes.join("")}>`)
-  if (VOID.has(node.tag)) return
+  if (voidElements.has(node.tag)) return
   for (const child of node.children) walk(child, depth + 1, lines)
   lines.push(`${pad}</${node.tag}>`)
 }
