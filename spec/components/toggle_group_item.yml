@@ -1,0 +1,46 @@
+# toggle_group_item: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: toggle_group_item
+slots:
+- toggle-group-item
+elements:
+- tags:
+  - a
+  - label
+  - button
+arguments:
+- name: label
+  doc: Its text; or pass a block
+options:
+- name: value
+  doc: 'In a named or button group: its value; the label by default'
+- name: selected
+  doc: 'In a button group: starts selected; by default it is selected when its value
+    is the group''s'
+  values:
+  - true
+  - false
+  default:
+- name: checked
+  doc: 'In a named group: starts checked; by default it is checked when its value
+    is the group''s'
+  values:
+  - true
+  - false
+  default:
+- name: href
+  doc: 'In a nav group: where it links'
+- name: current
+  doc: 'In a nav group: as on lc_toggle'
+  values:
+  - true
+  - false
+  - page
+  default:
+- name: icon
+  doc: As on lc_toggle
+- name: icon_only
+  doc: As on lc_toggle
+  flag: true
+- name: input_attributes
+  doc: 'In a named group: attributes for the radio'
+  default: {}

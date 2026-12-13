@@ -1,27 +1,6 @@
 module Lostcoords::Ui
   module Toggle
     extend Component
-    component helpers: %i[lc_toggle lc_toggle_to], classes: %w[lc-toggle lc-toggle--dashed lc-toggle--icon-only lc-toggle--lg lc-toggle--sm], slots: %w[toggle],
-      controllers: %w[lc-toggle],
-      variables: %w[--lc-pill-bg --lc-toggle-selected-bg --lc-toggle-selected-shadow --lc-toggle-track]
-    event "lc-toggle:change", "The toggle was pressed or released", detail: { pressed: "Whether it is pressed now" }
-    element :button, :a, only: :lc_toggle
-    element :button, via: :button_to, only: :lc_toggle_to
-    argument :label, "Its text; or pass a block"
-    argument :url, "Where its form submits, as for button_to; with a block it is the first argument", only: :lc_toggle_to
-    flag :pressed, "Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on"
-    option :variant, "filled, or dashed with no fill, for an optional choice among chips", %i[filled dashed]
-    option :size, "Height and padding", %i[md sm lg]
-    option :href, "Makes it a link", only: :lc_toggle
-    option :current, "On a link: true for aria-current=\"true\", :page for the page the reader is on", [ true, false, :page ], default: nil, only: :lc_toggle
-    option :form_attributes, "Attributes for button_to's form", default: {}, only: :lc_toggle_to
-    option :icon, "A leading icon: a Heroicon name, or your own markup such as an emoji"
-    flag :icon_only, "A square of just the icon; the label stays its accessible name"
-    option :tooltip, "Text that describes it, or true to echo the label, as on lc_icon_button; the lc-tooltip span around it is then its outer element, which class: and the other attributes land on"
-    option :button_attributes, "Attributes for the toggle's own button (or link), such as its id:, aria:, data: or disabled:; they join the rest without tooltip:", default: {}
-    pattern "button"
-    aria "aria-pressed", "true while it is on; a press flips it. lc_toggle_to flips it as its form submits, and back if the request fails"
-    aria "aria-current", "On a link chip (href:) to the page the reader is on"
   end
 
   module ToggleHelper

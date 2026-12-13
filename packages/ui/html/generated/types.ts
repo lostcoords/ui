@@ -213,6 +213,26 @@ export type CardProps = Attributes & {
   as?: unknown
 }
 
+/** The options and attributes of lc_carousel. */
+export type CarouselProps = Attributes & {
+  /** Names the carousel, such as "Photos of Sagyo Cafe" */
+  label: unknown
+  /** The slide it opens at, counting from 0 */
+  start?: number
+  /** A dot per slide between previous and next */
+  dots?: true | false
+  /** Names the previous button */
+  previous_label?: unknown
+  /** Names the next button */
+  next_label?: unknown
+  /** Names each slide by its place, and is what the status reads out; %{index} and %{count} stand for the slide and the number of slides */
+  position_label?: unknown
+  /** Shows where the reader is, such as 2 / 5, between previous and next */
+  counter?: boolean
+  /** Attributes for the row that scrolls */
+  viewport_attributes?: Attributes
+}
+
 /** The options and attributes of lc_checkbox. */
 export type CheckboxProps = Attributes & {
   /** The label's text; nil renders the control in a label that is only its hit area, which then needs aria: { label: } */
@@ -369,6 +389,46 @@ export type DialogProps = Attributes & {
 
 /** The options and attributes of close. */
 export type DialogClosePartProps = Attributes & {
+}
+
+/** The options and attributes of lc_dock. */
+export type DockProps = Attributes & {
+  /** The breakpoint from which it hides, or false for a dock at every width */
+  until?: "sm" | "md" | "lg" | false
+  /** Names it for a view transition while one runs (see lc_app_header) */
+  transition_name?: unknown
+}
+
+/** The options and attributes of menu. */
+export type DockMenuPartProps = Attributes & {
+  /** Names the button and its menu */
+  label: unknown
+  /** The button's Heroicon */
+  icon?: unknown
+  /** The menu's id; made from the label by default */
+  id?: unknown
+}
+
+/** The options and attributes of action. */
+export type DockActionPartProps = Attributes & {
+  /** Its Heroicon */
+  icon: unknown
+  /** Makes it a link */
+  href?: unknown
+}
+
+/** The options and attributes of menu_action. */
+export type DockMenuActionPartProps = Attributes & {
+  /** Its Heroicon */
+  icon: unknown
+  /** Makes it a link */
+  href?: unknown
+  /** Fills the main action */
+  primary?: boolean
+}
+
+/** The options and attributes of nav. */
+export type DockNavPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_emoji_picker. */
@@ -693,6 +753,36 @@ export type InlineProps = Attributes & {
   as?: unknown
 }
 
+/** The options and attributes of lc_input. */
+export type InputProps = Attributes & {
+  /** The form field's name */
+  name?: unknown
+  /** Its value; a Date or Time is written the way type: :date, :time, :datetime-local, :month or :week reads it, and so are min: and max: */
+  value?: unknown
+  /** The input type, with its keyboard and autofill defaults; otp is a one-time code in even, spaced digits */
+  type?: "text" | "search" | "email" | "password" | "tel" | "url" | "number" | "date" | "time" | "datetime-local" | "month" | "week" | "otp"
+  /** Height and padding */
+  size?: "sm" | "md" | "lg"
+  /** outline; filled is a pill with no edge, for search in a picker or sheet; plain is text alone, for a row that draws the focus ring */
+  variant?: "outline" | "filled" | "plain"
+  /** A number typed as text with the digit keyboard, so nothing spins, scrolls or rounds it */
+  numeric?: "integer" | "decimal" | null
+  /** A leading Heroicon */
+  icon?: unknown
+  /** Text or markup inside the field's start, such as a currency symbol */
+  leading?: unknown
+  /** Text or markup inside the field's end, such as a unit or a clear button */
+  trailing?: unknown
+  /** Writes a date or time field's value out under it in the page's locale (I18n.locale) as it changes, as Intl.DateTimeFormat's dateStyle: long is 2026年12月10日 in Japanese */
+  format?: "short" | "medium" | "long" | "full" | null
+  /** Shows how many characters it holds under the field, out of its maxlength: when it has one, and describes the field to a screen reader as it takes focus. The counter's span takes class: and the rest in place of the input */
+  char_count?: boolean
+  /** Focuses it as the page arrives, but not on a phone or tablet, where the keyboard would open on every page, which the autofocus attribute does; :initial only when the browser loaded the page, not for a Turbo visit */
+  focus_on_load?: true | "initial" | null
+  /** Attributes for the <input> beyond its id, aria: and its own (placeholder:, autocomplete:, required:), which reach it as keywords, such as its data:. class: and the rest land on the outer element: the input, or the span around it with icon:, leading:, trailing: or format: */
+  input_attributes?: Attributes
+}
+
 /** The options and attributes of lc_kbd. */
 export type KbdProps = Attributes & {
   /** A key or a combination joined by +, such as "mod+k", "shift+enter" or "esc"; mod is ⌘ on Apple platforms and Ctrl elsewhere */
@@ -839,6 +929,38 @@ export type MeterProps = Attributes & {
   label_attributes?: Attributes
   /** Attributes of the <meter> */
   bar_attributes?: Attributes
+}
+
+/** The options and attributes of lc_nav_list. */
+export type NavListProps = Attributes & {
+  /** Names the navigation */
+  label: unknown
+  /** vertical is a column of links; horizontal lays them in one row that scrolls sideways and keeps the current link in view */
+  orientation?: "vertical" | "horizontal"
+  /** How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs */
+  indicator?: "fill" | "underline"
+  /** sm is the compact row, for links that must fit a phone: less space either side of each link's text */
+  size?: "md" | "sm"
+  /** Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal */
+  equal?: boolean
+  /** Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false */
+  dock_until?: "sm" | "md" | "lg" | false | null
+  /** Names it for a view transition while one runs (see lc_app_header) */
+  transition_name?: unknown
+}
+
+/** The options and attributes of link. */
+export type NavListLinkPartProps = Attributes & {
+  /** A Heroicon before the label */
+  icon?: unknown
+  /** aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never */
+  current?: "auto" | "page" | false
+  /** A muted number after the label */
+  count?: unknown
+}
+
+/** The options and attributes of group. */
+export type NavListGroupPartProps = Attributes & {
 }
 
 /** The options and attributes of lc_pager. */
@@ -1327,6 +1449,20 @@ export type TextProps = Attributes & {
   as?: unknown
 }
 
+/** The options and attributes of lc_textarea. */
+export type TextareaProps = Attributes & {
+  /** The form field's name */
+  name?: unknown
+  /** The text, instead of content or a block */
+  value?: unknown
+  /** Grows with its text */
+  autogrow?: boolean
+  /** As on lc_input */
+  focus_on_load?: true | "initial" | null
+  /** Shows how many characters it holds under the field, out of its maxlength: when it has one, and describes the field to a screen reader as it takes focus. The counter's span takes class: and the rest in place of the textarea */
+  char_count?: boolean
+}
+
 /** The options and attributes of lc_toast. */
 export type ToastProps = Attributes & {
   /** What it says; or pass a block */
@@ -1359,6 +1495,122 @@ export type ToastRegionProps = Attributes & {
   stack?: boolean
   /** Reports a Turbo request that fails (a toast with Retry, the screen kept as it was), one that outlasts its timeout, an expired session, an answer too large to send, a 429 or a 503 with Retry-After (the toast says how long to wait), an error page that isn't the app's own, and the browser going offline; a frame answered without the frame visits the page it got */
   requests?: boolean
+}
+
+/** The options and attributes of lc_toc. */
+export type TocProps = Attributes & {
+  /** Names the navigation */
+  label?: unknown
+  /** vertical is a column of links along a rule, with a bar that slides up and down; horizontal is one row of links, as section tabs, with an underline that slides sideways and a row that scrolls to keep the current link in view */
+  orientation?: "vertical" | "horizontal"
+  /** Rendered HTML, such as Markdown output, whose headings with an id it lists; or a block */
+  headings?: unknown
+  /** The heading levels headings: lists, the deeper ones nested */
+  levels?: unknown
+  /** A CSS selector for the element that scrolls the sections, when the page doesn't: the nearest element around them that matches it and scrolls, so "#sheet-body, #panel" follows whichever scrolls at the reader's width */
+  scroller?: unknown
+  /** Attributes for the list, such as an id a Turbo stream appends links to */
+  list_attributes?: Attributes
+}
+
+/** The options and attributes of link. */
+export type TocLinkPartProps = Attributes & {
+  /** Nests the entry under the one above it */
+  indent?: boolean
+}
+
+/** The options and attributes of lc_toggle. */
+export type ToggleProps = Attributes & {
+  /** Its text; or pass a block */
+  label?: Child
+  /** Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on */
+  pressed?: boolean
+  /** filled, or dashed with no fill, for an optional choice among chips */
+  variant?: "filled" | "dashed"
+  /** Height and padding */
+  size?: "md" | "sm" | "lg"
+  /** Makes it a link */
+  href?: unknown
+  /** On a link: true for aria-current="true", :page for the page the reader is on */
+  current?: true | false | "page" | null
+  /** A leading icon: a Heroicon name, or your own markup such as an emoji */
+  icon?: unknown
+  /** A square of just the icon; the label stays its accessible name */
+  icon_only?: boolean
+  /** Text that describes it, or true to echo the label, as on lc_icon_button; the lc-tooltip span around it is then its outer element, which class: and the other attributes land on */
+  tooltip?: unknown
+  /** Attributes for the toggle's own button (or link), such as its id:, aria:, data: or disabled:; they join the rest without tooltip: */
+  button_attributes?: Attributes
+}
+
+/** The options and attributes of lc_toggle_to. */
+export type ToggleToProps = Attributes & {
+  /** Its text; or pass a block */
+  label?: Child
+  /** Where its form submits, as for button_to; with a block it is the first argument */
+  url?: string
+  /** Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on */
+  pressed?: boolean
+  /** filled, or dashed with no fill, for an optional choice among chips */
+  variant?: "filled" | "dashed"
+  /** Height and padding */
+  size?: "md" | "sm" | "lg"
+  /** Attributes for button_to's form */
+  form_attributes?: Attributes
+  /** A leading icon: a Heroicon name, or your own markup such as an emoji */
+  icon?: unknown
+  /** A square of just the icon; the label stays its accessible name */
+  icon_only?: boolean
+  /** Text that describes it, or true to echo the label, as on lc_icon_button; the lc-tooltip span around it is then its outer element, which class: and the other attributes land on */
+  tooltip?: unknown
+  /** Attributes for the toggle's own button (or link), such as its id:, aria:, data: or disabled:; they join the rest without tooltip: */
+  button_attributes?: Attributes
+}
+
+/** The options and attributes of lc_toggle_group. */
+export type ToggleGroupProps = Attributes & {
+  /** Names the group */
+  label: unknown
+  /** Makes its items native radios inside labels, which bring their own arrows, form value and reset */
+  name?: unknown
+  /** kit has the group keep its own choice (arrows, a click, Space on the checked one); app leaves it to your controller: the items are buttons carrying aria-checked as rendered, which your controller moves, with no lc-selection on the group */
+  selection?: "kit" | "app"
+  /** The selected item's value; a button group without one starts with nothing selected */
+  value?: unknown
+  /** :nav makes its items links, the current one marked with aria-current */
+  as?: "div" | "nav"
+  /** segmented is one track with a sliding selection; pills lays the items out as chips */
+  variant?: "segmented" | "pills"
+  /** Sizes pills */
+  size?: "md" | "sm" | "lg"
+  /** Shapes a segmented track: stacked puts each icon over its label, adaptive fills the width and stacks only while the group is narrow, grid fills the width in rows of columns: items whose labels may wrap */
+  layout?: "inline" | "stacked" | "adaptive" | "grid"
+  /** With layout: :grid, the items in a row, 2 to 6 */
+  columns?: 2 | 3 | 4 | 5 | 6 | null
+  /** true keeps one row that scrolls sideways, its edges fading; pills also take :narrow, which scrolls only while the nearest container is narrow (a container query, so an ancestor must be a container, such as @container) */
+  scroll?: false | true | "narrow"
+}
+
+/** The options and attributes of lc_toggle_group_item. */
+export type ToggleGroupItemProps = Attributes & {
+  /** Its text; or pass a block */
+  label?: Child
+  /** In a named or button group: its value; the label by default */
+  value?: unknown
+  /** In a button group: starts selected; by default it is selected when its value is the group's */
+  selected?: true | false | null
+  /** In a named group: starts checked; by default it is checked when its value is the group's */
+  checked?: true | false | null
+  /** In a nav group: where it links */
+  href?: unknown
+  /** In a nav group: as on lc_toggle */
+  current?: true | false | "page" | null
+  /** As on lc_toggle */
+  icon?: unknown
+  /** As on lc_toggle */
+  icon_only?: boolean
+  /** In a named group: attributes for the radio */
+  input_attributes?: Attributes
 }
 
 /** The options and attributes of lc_view_transition_meta_tag. */

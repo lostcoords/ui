@@ -1,0 +1,102 @@
+# toggle: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: toggle
+helpers:
+- lc_toggle
+- lc_toggle_to
+classes:
+- lc-toggle
+- lc-toggle--dashed
+- lc-toggle--icon-only
+- lc-toggle--lg
+- lc-toggle--sm
+slots:
+- toggle
+variables:
+- "--lc-pill-bg"
+- "--lc-toggle-selected-bg"
+- "--lc-toggle-selected-shadow"
+- "--lc-toggle-track"
+controllers:
+- lc-toggle
+elements:
+- tags:
+  - button
+  - a
+  only:
+  - lc_toggle
+- tags:
+  - button
+  via:
+  - button_to
+  only:
+  - lc_toggle_to
+arguments:
+- name: label
+  doc: Its text; or pass a block
+- name: url
+  doc: Where its form submits, as for button_to; with a block it is the first argument
+  only:
+  - lc_toggle_to
+options:
+- name: pressed
+  doc: 'Starts on; aria: { pressed: } instead means the caller owns the state and
+    the toggle drops its controller. On lc_toggle_to, whether the server''s state
+    is on'
+  flag: true
+- name: variant
+  doc: filled, or dashed with no fill, for an optional choice among chips
+  values:
+  - filled
+  - dashed
+- name: size
+  doc: Height and padding
+  values:
+  - md
+  - sm
+  - lg
+- name: href
+  doc: Makes it a link
+  only:
+  - lc_toggle
+- name: current
+  doc: 'On a link: true for aria-current="true", :page for the page the reader is
+    on'
+  values:
+  - true
+  - false
+  - page
+  default:
+  only:
+  - lc_toggle
+- name: form_attributes
+  doc: Attributes for button_to's form
+  default: {}
+  only:
+  - lc_toggle_to
+- name: icon
+  doc: 'A leading icon: a Heroicon name, or your own markup such as an emoji'
+- name: icon_only
+  doc: A square of just the icon; the label stays its accessible name
+  flag: true
+- name: tooltip
+  doc: 'Text that describes it, or true to echo the label, as on lc_icon_button; the
+    lc-tooltip span around it is then its outer element, which class: and the other
+    attributes land on'
+- name: button_attributes
+  doc: 'Attributes for the toggle''s own button (or link), such as its id:, aria:,
+    data: or disabled:; they join the rest without tooltip:'
+  default: {}
+events:
+- name: lc-toggle:change
+  doc: The toggle was pressed or released
+  detail:
+    pressed: Whether it is pressed now
+pattern:
+  slug: button
+  title: Button
+aria:
+- name: aria-pressed
+  doc: true while it is on; a press flips it. lc_toggle_to flips it as its form submits,
+    and back if the request fails
+- name: aria-current
+  doc: On a link chip (href:) to the page the reader is on

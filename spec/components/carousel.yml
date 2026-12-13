@@ -1,0 +1,93 @@
+# carousel: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: carousel
+classes:
+- lc-carousel
+slots:
+- carousel
+- carousel-controls
+- carousel-counter
+- carousel-dot
+- carousel-dots
+- carousel-next
+- carousel-previous
+- carousel-slide
+- carousel-status
+- carousel-viewport
+variables:
+- "--lc-carousel-gap"
+- "--lc-carousel-slide-size"
+attributes:
+- data-lc-carousel-counter
+- data-lc-carousel-index
+- data-lc-carousel-show
+- data-lc-carousel-start
+controllers:
+- lc-carousel
+elements:
+- tags:
+  - section
+options:
+- name: label
+  doc: Names the carousel, such as "Photos of Sagyo Cafe"
+  required: true
+- name: start
+  doc: The slide it opens at, counting from 0
+  values:
+  - type: integer
+  default: 0
+- name: dots
+  doc: A dot per slide between previous and next
+  values:
+  - true
+  - false
+- name: previous_label
+  doc: Names the previous button
+  default:
+    t: lostcoords.ui.carousel.previous
+- name: next_label
+  doc: Names the next button
+  default:
+    t: lostcoords.ui.carousel.next
+- name: position_label
+  doc: Names each slide by its place, and is what the status reads out; %{index} and
+    %{count} stand for the slide and the number of slides
+  default:
+    t: lostcoords.ui.carousel.position
+    with:
+      index: "%{index}"
+      count: "%{count}"
+- name: counter
+  doc: Shows where the reader is, such as 2 / 5, between previous and next
+  flag: true
+- name: viewport_attributes
+  doc: Attributes for the row that scrolls
+  default: {}
+events:
+- name: lc-carousel:change
+  doc: Another slide is shown
+  detail:
+    index: The slide's position, from 0
+pattern:
+  slug: carousel
+  title: Carousel
+keyboard:
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  action: Anywhere in the carousel but a field, moves to the previous or next slide
+    in the reading direction; in a dialog, anywhere in the dialog but a field
+aria:
+- name: aria-roledescription
+  doc: carousel on the carousel, named by label:, and slide on each slide
+- name: role=group
+  doc: Each slide, named by its place, such as 2 of 5
+- name: aria-current
+  doc: true on the dot of the slide shown
+- name: aria-disabled
+  doc: On Previous at the first slide and Next at the last
+- name: inert
+  doc: On each slide wholly out of view, so Tab and a screen reader reach only the
+    slides a reader sees
+- name: role=status
+  doc: Reads out the slide a button or an arrow key moved to, and the slide shown
+    as the dialog around the carousel opens; a swipe isn't read out

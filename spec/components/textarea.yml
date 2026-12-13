@@ -1,0 +1,40 @@
+# textarea: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: textarea
+classes:
+- lc-textarea
+- lc-textarea--autogrow
+slots:
+- textarea
+attributes:
+- data-lc-autofocus
+controllers:
+- lc-char-count
+elements:
+- tags:
+  - textarea
+arguments:
+- name: content
+  doc: 'Its text; or pass value: or a block'
+options:
+- name: name
+  doc: The form field's name
+- name: value
+  doc: The text, instead of content or a block
+- name: autogrow
+  doc: Grows with its text
+  flag: true
+- name: focus_on_load
+  doc: As on lc_input
+  values:
+  - true
+  - initial
+  default:
+- name: char_count
+  doc: 'Shows how many characters it holds under the field, out of its maxlength:
+    when it has one, and describes the field to a screen reader as it takes focus.
+    The counter''s span takes class: and the rest in place of the textarea'
+  flag: true
+aria:
+- name: aria-describedby
+  doc: With char_count:, names the counter under the field, read as the field takes
+    focus

@@ -1,26 +1,6 @@
 module Lostcoords::Ui
   module Carousel
     extend Component
-    component classes: %w[lc-carousel], slots: %w[carousel carousel-controls carousel-counter carousel-dot carousel-dots carousel-next carousel-previous carousel-slide carousel-status carousel-viewport],
-      variables: %w[--lc-carousel-gap --lc-carousel-slide-size], attributes: %w[data-lc-carousel-counter data-lc-carousel-index data-lc-carousel-show data-lc-carousel-start], controllers: %w[lc-carousel]
-    event "lc-carousel:change", "Another slide is shown", detail: { index: "The slide's position, from 0" }
-    element :section
-    option :label, "Names the carousel, such as \"Photos of Sagyo Cafe\"", required: true
-    option :start, "The slide it opens at, counting from 0", [ Integer ], default: 0
-    option :dots, "A dot per slide between previous and next", [ true, false ]
-    option :previous_label, "Names the previous button", default: -> { Support.t("lostcoords.ui.carousel.previous") }
-    option :next_label, "Names the next button", default: -> { Support.t("lostcoords.ui.carousel.next") }
-    option :position_label, "Names each slide by its place, and is what the status reads out; %{index} and %{count} stand for the slide and the number of slides", default: -> { Support.t("lostcoords.ui.carousel.position", index: "%{index}", count: "%{count}") }
-    flag :counter, "Shows where the reader is, such as 2 / 5, between previous and next"
-    option :viewport_attributes, "Attributes for the row that scrolls", default: {}
-    pattern "carousel"
-    key %w[ArrowLeft ArrowRight], "Anywhere in the carousel but a field, moves to the previous or next slide in the reading direction; in a dialog, anywhere in the dialog but a field"
-    aria "aria-roledescription", "carousel on the carousel, named by label:, and slide on each slide"
-    aria "role=group", "Each slide, named by its place, such as 2 of 5"
-    aria "aria-current", "true on the dot of the slide shown"
-    aria "aria-disabled", "On Previous at the first slide and Next at the last"
-    aria "inert", "On each slide wholly out of view, so Tab and a screen reader reach only the slides a reader sees"
-    aria "role=status", "Reads out the slide a button or an arrow key moved to, and the slide shown as the dialog around the carousel opens; a swipe isn't read out"
   end
 
   module CarouselHelper

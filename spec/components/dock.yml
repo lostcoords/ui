@@ -1,0 +1,93 @@
+# dock: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: dock
+classes:
+- lc-dock
+- lc-dock--until-lg
+- lc-dock--until-md
+- lc-dock--until-sm
+slots:
+- dock
+- dock-action
+- dock-action-icon
+- dock-action-label
+- dock-actions
+- dock-button
+- dock-menu
+- dock-scrim
+variables:
+- "--lc-dock-bottom"
+- "--lc-dock-edge"
+- "--lc-dock-room"
+- "--lc-dock-size"
+attributes:
+- data-lc-dock
+controllers:
+- lc-dock
+elements:
+- tags:
+  - div
+  only:
+  - lc_dock
+  - menu
+- tags:
+  - button
+  - a
+  only:
+  - action
+  - menu_action
+arguments:
+- name: attributes
+  doc: 'lc_nav_list''s options; label: names the navigation'
+  only:
+  - nav
+- name: label
+  doc: Names the button, or the action
+  only:
+  - action
+  - menu_action
+options:
+- name: until
+  doc: The breakpoint from which it hides, or false for a dock at every width
+  values:
+  - sm
+  - md
+  - lg
+  - false
+- name: transition_name
+  doc: Names it for a view transition while one runs (see lc_app_header)
+- name: label
+  doc: Names the button and its menu
+  required: true
+  only:
+  - menu
+- name: icon
+  doc: The button's Heroicon
+  default:
+    string: plus
+  only:
+  - menu
+- name: id
+  doc: The menu's id; made from the label by default
+  only:
+  - menu
+- name: icon
+  doc: Its Heroicon
+  required: true
+  only:
+  - action
+  - menu_action
+- name: href
+  doc: Makes it a link
+  only:
+  - action
+  - menu_action
+- name: primary
+  doc: Fills the main action
+  flag: true
+  only:
+  - menu_action
+aria:
+- name: aria-current
+  doc: page, on the link to the page shown in dock.nav
+- name: aria-haspopup
+  doc: menu, on dock.menu's button, which opens an lc_menu

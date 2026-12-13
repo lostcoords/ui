@@ -1,29 +1,6 @@
 module Lostcoords::Ui
   module NavList
     extend Component
-    component classes: %w[lc-nav-list lc-nav-list--dock lc-nav-list--dock-until-lg lc-nav-list--dock-until-md lc-nav-list--dock-until-sm lc-nav-list--equal lc-nav-list--horizontal lc-nav-list--sm lc-nav-list--underline],
-      slots: %w[nav-list nav-list-count nav-list-glass nav-list-group nav-list-group-title nav-list-indicator nav-list-item nav-list-label nav-list-link],
-      utilities: %w[lc-nav-dock], variables: %w[--lc-nav-dock-indicator --lc-nav-indicator], attributes: %w[data-lc-current data-lc-nav-initial], controllers: %w[lc-nav]
-    element :nav, only: :lc_nav_list
-    element :a, only: :link
-    option :label, "Names the navigation", required: true
-    option :orientation, "vertical is a column of links; horizontal lays them in one row that scrolls sideways and keeps the current link in view", %i[vertical horizontal]
-    option :indicator, "How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs", %i[fill underline]
-    option :size, "sm is the compact row, for links that must fit a phone: less space either side of each link's text", %i[md sm]
-    flag :equal, "Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal"
-    option :dock_until, "Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false", [ :sm, :md, :lg, false ], default: nil
-    option :transition_name, "Names it for a view transition while one runs (see lc_app_header)"
-    argument :label, "The link's text; or pass the URL alone and a block", only: :link
-    argument :url, "Where it goes", only: :link
-    option :icon, "A Heroicon before the label", only: :link
-    option :current, "aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never", [ :auto, :page, false ], only: :link
-    option :count, "A muted number after the label", only: :link
-    argument :title, "Names the group, above its links", only: :group
-    removed :layout, "use orientation: :horizontal for layout: :row, or leave it out for :column", "0.24.0"
-    removed :current, "use current: :page", "0.24.0", value: true
-    removed :dock, "use dock_until: with the same breakpoint, or dock_until: false for dock: true, a dock at every width", "0.24.0"
-    aria "<nav>", "Named by label:"
-    aria "aria-current", "page, on the link to the page shown, and on a link as soon as it is pressed"
   end
 
   module NavListHelper

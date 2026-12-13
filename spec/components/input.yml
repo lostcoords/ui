@@ -1,0 +1,126 @@
+# input: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: input
+classes:
+- lc-input
+- lc-input--filled
+- lc-input--lg
+- lc-input--otp
+- lc-input--plain
+- lc-input--sm
+- lc-char-count
+- lc-input-format
+- lc-input-group
+- lc-input-group--filled
+- lc-input-group--lg
+- lc-input-group--otp
+- lc-input-group--sm
+slots:
+- char-count
+- char-count-output
+- input
+- input-format
+- input-format-output
+- input-group
+- input-leading
+- input-trailing
+variables:
+- "--lc-field-edge"
+- "--lc-field-font-size"
+attributes:
+- data-lc-autofocus
+- data-lc-date-format-locale
+- data-lc-date-format-style
+- data-lc-date-format-type
+controllers:
+- lc-char-count
+- lc-date-format
+elements:
+- tags:
+  - input
+options:
+- name: name
+  doc: The form field's name
+- name: value
+  doc: 'Its value; a Date or Time is written the way type: :date, :time, :datetime-local,
+    :month or :week reads it, and so are min: and max:'
+- name: type
+  doc: The input type, with its keyboard and autofill defaults; otp is a one-time
+    code in even, spaced digits
+  values:
+  - text
+  - search
+  - email
+  - password
+  - tel
+  - url
+  - number
+  - date
+  - time
+  - datetime-local
+  - month
+  - week
+  - otp
+- name: size
+  doc: Height and padding
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: variant
+  doc: outline; filled is a pill with no edge, for search in a picker or sheet; plain
+    is text alone, for a row that draws the focus ring
+  values:
+  - outline
+  - filled
+  - plain
+- name: numeric
+  doc: A number typed as text with the digit keyboard, so nothing spins, scrolls or
+    rounds it
+  values:
+  - integer
+  - decimal
+  default:
+- name: icon
+  doc: A leading Heroicon
+- name: leading
+  doc: Text or markup inside the field's start, such as a currency symbol
+- name: trailing
+  doc: Text or markup inside the field's end, such as a unit or a clear button
+- name: format
+  doc: 'Writes a date or time field''s value out under it in the page''s locale (I18n.locale)
+    as it changes, as Intl.DateTimeFormat''s dateStyle: long is 2026年12月10日 in Japanese'
+  values:
+  - short
+  - medium
+  - long
+  - full
+  default:
+- name: char_count
+  doc: 'Shows how many characters it holds under the field, out of its maxlength:
+    when it has one, and describes the field to a screen reader as it takes focus.
+    The counter''s span takes class: and the rest in place of the input'
+  flag: true
+- name: focus_on_load
+  doc: Focuses it as the page arrives, but not on a phone or tablet, where the keyboard
+    would open on every page, which the autofocus attribute does; :initial only when
+    the browser loaded the page, not for a Turbo visit
+  values:
+  - true
+  - initial
+  default:
+- name: input_attributes
+  doc: 'Attributes for the <input> beyond its id, aria: and its own (placeholder:,
+    autocomplete:, required:), which reach it as keywords, such as its data:. class:
+    and the rest land on the outer element: the input, or the span around it with
+    icon:, leading:, trailing: or format:'
+  default: {}
+removed:
+- name: wrapper_attributes
+  instead: 'class: and the span''s other attributes go on lc_input itself; input_attributes:
+    always reaches the <input>'
+  version: 0.24.0
+aria:
+- name: aria-describedby
+  doc: With format:, names the <output> under the field that writes the date out in
+    the page's language

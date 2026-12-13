@@ -1,0 +1,95 @@
+# toggle_group: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: toggle_group
+classes:
+- lc-toggle-group--adaptive
+- lc-toggle-group--grid
+- lc-toggle-group--pills
+- lc-toggle-group--scroll
+- lc-toggle-group--scroll-narrow
+- lc-toggle-group--segmented
+- lc-toggle-group--stacked
+slots:
+- toggle-group
+variables:
+- "--lc-toggle-group-inset"
+attributes:
+- data-lc-selected
+elements:
+- tags:
+  - div
+  option: as
+options:
+- name: label
+  doc: Names the group
+  required: true
+- name: name
+  doc: Makes its items native radios inside labels, which bring their own arrows,
+    form value and reset
+- name: selection
+  doc: 'kit has the group keep its own choice (arrows, a click, Space on the checked
+    one); app leaves it to your controller: the items are buttons carrying aria-checked
+    as rendered, which your controller moves, with no lc-selection on the group'
+  values:
+  - kit
+  - app
+- name: value
+  doc: The selected item's value; a button group without one starts with nothing selected
+- name: as
+  doc: ":nav makes its items links, the current one marked with aria-current"
+  values:
+  - div
+  - nav
+- name: variant
+  doc: segmented is one track with a sliding selection; pills lays the items out as
+    chips
+  values:
+  - segmented
+  - pills
+- name: size
+  doc: Sizes pills
+  values:
+  - md
+  - sm
+  - lg
+- name: layout
+  doc: 'Shapes a segmented track: stacked puts each icon over its label, adaptive
+    fills the width and stacks only while the group is narrow, grid fills the width
+    in rows of columns: items whose labels may wrap'
+  values:
+  - inline
+  - stacked
+  - adaptive
+  - grid
+- name: columns
+  doc: 'With layout: :grid, the items in a row, 2 to 6'
+  values:
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  default:
+- name: scroll
+  doc: true keeps one row that scrolls sideways, its edges fading; pills also take
+    :narrow, which scrolls only while the nearest container is narrow (a container
+    query, so an ancestor must be a container, such as @container)
+  values:
+  - false
+  - true
+  - narrow
+pattern:
+  slug: radio
+  title: Radio group
+keyboard:
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  - ArrowUp
+  - ArrowDown
+  action: Chooses the previous or next item; past either end it wraps round
+aria:
+- name: role=radiogroup
+  doc: 'The group, named by label:; with as: :nav, a <nav> of links instead'
+- name: role=radio
+  doc: Each item, aria-checked on the one chosen, which alone is in the Tab order;
+    with name:, native radios

@@ -1,23 +1,6 @@
 module Lostcoords::Ui
   module Dock
     extend Component
-    component classes: %w[lc-dock lc-dock--until-lg lc-dock--until-md lc-dock--until-sm], controllers: %w[lc-dock],
-      slots: %w[dock dock-action dock-action-icon dock-action-label dock-actions dock-button dock-menu dock-scrim],
-      variables: %w[--lc-dock-bottom --lc-dock-edge --lc-dock-room --lc-dock-size], attributes: %w[data-lc-dock]
-    element :div, only: %i[lc_dock menu]
-    element :button, :a, only: %i[action menu_action]
-    option :until, "The breakpoint from which it hides, or false for a dock at every width", [ :sm, :md, :lg, false ]
-    option :transition_name, "Names it for a view transition while one runs (see lc_app_header)"
-    argument :attributes, "lc_nav_list's options; label: names the navigation", only: :nav
-    option :label, "Names the button and its menu", required: true, only: :menu
-    option :icon, "The button's Heroicon", default: "plus", only: :menu
-    option :id, "The menu's id; made from the label by default", only: :menu
-    argument :label, "Names the button, or the action", only: %i[action menu_action]
-    option :icon, "Its Heroicon", required: true, only: %i[action menu_action]
-    option :href, "Makes it a link", only: %i[action menu_action]
-    flag :primary, "Fills the main action", only: :menu_action
-    aria "aria-current", "page, on the link to the page shown in dock.nav"
-    aria "aria-haspopup", "menu, on dock.menu's button, which opens an lc_menu"
   end
 
   module DockHelper

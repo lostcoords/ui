@@ -1,0 +1,82 @@
+# toc: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: toc
+classes:
+- lc-toc
+- lc-toc--horizontal
+slots:
+- toc
+- toc-indicator
+- toc-item
+- toc-link
+attributes:
+- data-lc-stuck
+- data-lc-toc-orientation
+- data-lc-toc-scroller
+controllers:
+- lc-toc
+elements:
+- tags:
+  - nav
+  only:
+  - lc_toc
+- tags:
+  - a
+  only:
+  - link
+arguments:
+- name: label
+  doc: The entry's text; or pass the anchor alone and a block, for content of your
+    own
+  only:
+  - link
+- name: url
+  doc: An in-page anchor, such as "#usage"
+  only:
+  - link
+options:
+- name: label
+  doc: Names the navigation
+  default:
+    t: lostcoords.ui.toc.label
+- name: orientation
+  doc: vertical is a column of links along a rule, with a bar that slides up and down;
+    horizontal is one row of links, as section tabs, with an underline that slides
+    sideways and a row that scrolls to keep the current link in view
+  values:
+  - vertical
+  - horizontal
+- name: headings
+  doc: Rendered HTML, such as Markdown output, whose headings with an id it lists;
+    or a block
+- name: levels
+  doc: 'The heading levels headings: lists, the deeper ones nested'
+  default:
+    range:
+    - 2
+    - 3
+- name: scroller
+  doc: 'A CSS selector for the element that scrolls the sections, when the page doesn''t:
+    the nearest element around them that matches it and scrolls, so "#sheet-body,
+    #panel" follows whichever scrolls at the reader''s width'
+- name: list_attributes
+  doc: Attributes for the list, such as an id a Turbo stream appends links to
+  default: {}
+- name: indent
+  doc: Nests the entry under the one above it
+  flag: true
+  only:
+  - link
+removed:
+- name: root
+  instead: 'use scroller:'
+  version: 0.26.0
+keyboard:
+- keys:
+  - Enter
+  action: On a link, goes to its section and moves focus there, as a skip link does,
+    so reading and Tab go on from there
+aria:
+- name: "<nav>"
+  doc: 'Named by label:'
+- name: aria-current
+  doc: location, on the link to the section the reader has scrolled to
