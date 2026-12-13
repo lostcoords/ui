@@ -11,10 +11,15 @@ module Lostcoords::Ui
   #   signatures.ts  each helper's positional arguments, from its Ruby signature
   #   html.ts        the attribute tables of Html and the vocabulary "did you mean" reads
   #   locales.ts     the kit's translations under lostcoords.ui, per locale
+  #
+  # packages/ui/check/generated/kit.ts is the data lc-check (the TSX ViewCheck) judges by: the contract's
+  # names, the classes the helpers render, each component's classes, slots and look families, the theme's
+  # tokens and the bare form controls.
   module Typescript
     extend self
 
     DIRECTORY = File.expand_path("../../../packages/ui/html/generated", __dir__)
+    CHECK_DIRECTORY = File.expand_path("../../../packages/ui/check/generated", __dir__)
     HEADER = "// Written by bin/spec --generate from spec/ and config/locales: do not edit.\n"
 
     def files
@@ -25,7 +30,7 @@ module Lostcoords::Ui
         "signatures.ts" => signatures_module(specs),
         "html.ts" => html_module,
         "locales.ts" => locales_module
-      }.transform_keys { File.join(DIRECTORY, it) }
+      }.transform_keys { File.join(DIRECTORY, it) }.merge(File.join(CHECK_DIRECTORY, "kit.ts") => kit_module)
     end
 
     COMPONENTS = File.expand_path("../../../packages/ui/html/components", __dir__)
@@ -184,6 +189,27 @@ module Lostcoords::Ui
           export const ariaNames = new Set(#{JSON.generate(Component::Html::ARIA.to_a.sort)})
           export const vocabulary: readonly (readonly string[])[] = #{JSON.generate(Component::Html::VOCABULARY.map { |group| group.map(&:to_s) })}
         TS
+      end
+
+      # What ViewCheck reads from the installed kit, as the TSX check needs it (see ViewCheck::Kit).
+      def kit_module
+        require "lostcoords/ui/view_check"
+        kit = ViewCheck::Kit
+        components = Spec.names.sort.to_h do |name|
+          component = Component.named(name)
+          [ name, { helpers: component.helpers.map(&:to_s), classes: component.surface[:classes], slots: component.surface[:slots],
+                    controllers: component.surface[:controllers], looks: (kit.looks[component] || []).map(&:to_s).sort } ]
+        end
+        data = {
+          contract: Contract.to_h.slice(*Component::KINDS).transform_values(&:sort),
+          rendered: kit.rendered_classes.to_a.sort,
+          components:,
+          theme: kit.theme_tokens.sort.to_h { |name, values| [ name, values.to_a.sort ] },
+          phoneWidth: kit.phone_width,
+          bareControls: kit.bare_controls.map(&:to_s).sort,
+          autocompleteDefaults: kit.autocomplete_defaults.to_a.sort
+        }
+        "#{HEADER}export const kit = #{JSON.pretty_generate(data)} as const\n"
       end
 
       def locales_module

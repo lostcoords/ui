@@ -1,0 +1,154 @@
+// ViewCheck for TSX: an app's views, scripts and stylesheets held to the kit's rules (the README's "The rules")
+// and the general web rules, as Lostcoords::Ui::ViewCheck holds an app's ERB. The same rules, keys, messages and
+// allow: format. A `.tsx` file is parsed (oxc, an ESTree with JSX), and each JSX element is read as the ERB helper
+// call it is: <LcButton> is lc_button, whose options, element and classes the core's generated specs name, and an
+// intrinsic element is a hand-written one.
+//
+//   const findings = checkViews({ root: ".", allow: { "app/views/x.tsx:kit_class": "why it may stay" } })
+//   expect(failures(findings)).toEqual([])
+//
+// allow maps "path:rule", "path:rule:token" (the class, attribute or name that triggered the finding, which an
+// edit above it doesn't move) or "path:line:rule" (path may be a glob) to the reason it may stay, or is a RegExp
+// matched against the finding's text. An entry no finding needs any more is a finding itself (stale_allow), so an
+// allowlist can only shrink. A warning (rule 7) is reported, never failed.
+import { readFileSync } from "node:fs"
+import { parseSync } from "oxc-parser"
+import {
+  type Finding,
+  format,
+  finding as make,
+  type Report,
+  RULE_NAMES,
+  RULES,
+  type Rule,
+} from "./finding.ts"
+import { checkJsx } from "./jsx.ts"
+import { checkStylesheet } from "./stylesheet.ts"
+import { checkNames, checkNoStore, checkScript } from "./text.ts"
+
+export { type Finding, format, KIT_RULES, RULES, type Rule, WEB_RULES } from "./finding.ts"
+
+export interface CheckOptions {
+  /** The app's directory. */
+  root: string
+  /** "path:rule", "path:rule:token" or "path:line:rule" (path may be a glob), or a RegExp, mapped to why it may stay. */
+  allow?: Record<string, string> | Map<string | RegExp, string>
+  /** The rules to check, all by default. */
+  rules?: readonly Rule[]
+  /** The app's own names that start lc-. */
+  own?: readonly string[]
+  /** Globs of paths under root to leave unread. */
+  exclude?: readonly string[]
+  /** Globs under root to read: views and scripts (.tsx, .ts, .js) and stylesheets (.css). */
+  include?: readonly string[]
+}
+
+export const SOURCES = ["app/**/*.{tsx,ts,js,mjs,css}"]
+const SKIPPED = /\/(?:assets\/builds|node_modules|generated)\/|\.test\.[tj]sx?$|\.d\.ts$/
+
+const fnmatch = (glob: string, path: string) => new Bun.Glob(glob).match(path)
+const ENTRY = /^(?<path>[^:]+):(?:(?<line>\d+):)?(?<rule>[a-z_]+)(?::(?<token>.+))?$/s
+
+function entry(key: string | RegExp) {
+  if (key instanceof RegExp) return undefined
+  const match = ENTRY.exec(key)?.groups as
+    | { path: string; line?: string; rule: string; token?: string }
+    | undefined
+  if (!match || !(match.rule in RULES) || (match.line && match.token))
+    throw new Error(
+      `allow: ${JSON.stringify(key)} is not "path:rule", "path:rule:token" (the class or name in the finding, as \`quoted\` in its message), "path:line:rule" or a RegExp; the rules are ${RULE_NAMES.join(", ")}`,
+    )
+  return match
+}
+
+const allows = (key: string | RegExp, found: Finding) => {
+  if (key instanceof RegExp) return key.test(format(found))
+  const match = entry(key) as NonNullable<ReturnType<typeof entry>>
+  return (
+    match.rule === found.rule &&
+    fnmatch(match.path, found.path) &&
+    (!match.line || Number(match.line) === found.line) &&
+    (!match.token || match.token === found.token)
+  )
+}
+
+function readViews(path: string, source: string, own: readonly string[]): Finding[] {
+  const found: Finding[] = []
+  const report: Report = (line, rule, message, token) =>
+    found.push(make(path, line, rule, message, token))
+  if (path.endsWith(".css"))
+    return [...checkStylesheet(path, source, own), ...checkNames(path, source, own)]
+  if (path.endsWith(".tsx")) {
+    const parsed = parseSync(path, source, { lang: "tsx" })
+    if (parsed.errors.length) throw new Error(`${path}: ${parsed.errors[0]?.message}`)
+    checkJsx(report, parsed.program, source)
+  } else found.push(...checkScript(path, source))
+  return [...found, ...checkNames(path, source, own), ...checkNoStore(path, source)]
+}
+
+/** Every finding, warnings included, in file order, then each stale allowlist entry. */
+export function checkViews({
+  root,
+  allow = {},
+  rules = RULE_NAMES,
+  own = [],
+  exclude = [],
+  include = SOURCES,
+}: CheckOptions): Finding[] {
+  const allowed = allow instanceof Map ? [...allow] : Object.entries(allow)
+  const unexplained = allowed
+    .filter(([, reason]) => typeof reason !== "string" || !reason.trim())
+    .map(([key]) => String(key))
+  if (unexplained.length)
+    throw new Error(`Give each allowed finding the reason it may stay: ${unexplained.join(", ")}`)
+  for (const [key] of allowed) entry(key)
+  const unknown = rules.filter((rule) => !(rule in RULES))
+  if (unknown.length)
+    throw new Error(`Unknown rules: ${unknown.join(", ")}; the rules are ${RULE_NAMES.join(", ")}`)
+
+  const paths = [
+    ...new Set(include.flatMap((glob) => [...new Bun.Glob(glob).scanSync({ cwd: root })])),
+  ]
+    .filter((path) => !SKIPPED.test(`/${path}`))
+    .sort()
+  const seen = new Set<string>()
+  const found = paths
+    .flatMap((path) => {
+      const source = readFileSync(`${root}/${path}`, "utf8")
+      return /do not edit/i.test(source.slice(0, 300)) ? [] : readViews(path, source, own)
+    })
+    .filter(
+      (each) =>
+        (rules as readonly string[]).includes(each.rule) &&
+        !exclude.some((glob) => fnmatch(glob, each.path)),
+    )
+    .filter((each) => !seen.has(format(each)) && seen.add(format(each)))
+    .sort(
+      (a, b) =>
+        a.path.localeCompare(b.path) ||
+        (a.line ?? 0) - (b.line ?? 0) ||
+        a.rule.localeCompare(b.rule),
+    )
+
+  const used = new Set<string | RegExp>()
+  const kept = found.filter((each) => {
+    const key = allowed.find(([candidate]) => allows(candidate, each))?.[0]
+    if (key !== undefined) used.add(key)
+    return key === undefined
+  })
+  const stale = allowed
+    .filter(([key]) => !used.has(key))
+    .map(([key]) =>
+      make(
+        "allow",
+        null,
+        "stale_allow",
+        `${JSON.stringify(String(key))} is allowed, but no finding needs it any more; delete it from the allowlist`,
+      ),
+    )
+  return [...kept, ...stale]
+}
+
+/** The findings that fail a check: all but a warning. */
+export const failures = (findings: readonly Finding[]) => findings.filter((each) => !each.warning)
+export const warnings = (findings: readonly Finding[]) => findings.filter((each) => each.warning)

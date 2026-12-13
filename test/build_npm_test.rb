@@ -122,6 +122,27 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_empty Dir[dist / "html/**/*.tsx"].reject { File.read(it).start_with?("/** @jsx h */") }
   end
 
+  test "the TSX ViewCheck ships its sources and the lc-check bin, each import resolving, with oxc-parser a peer" do
+    package = JSON.parse((dist / "package.json").read)
+    assert_equal "./check/lc-check.ts", package.dig("bin", "lc-check")
+    assert_equal "./check/view_check.ts", package.dig("exports", "./check")
+    assert package.dig("peerDependencies", "oxc-parser")
+    assert package.dig("peerDependenciesMeta", "oxc-parser", "optional")
+    %w[view_check.ts lc-check.ts jsx.ts kit.ts generated/kit.ts].each { assert (dist / "check" / it).file?, it }
+    assert_empty Dir[dist / "check/**/*.test.ts"]
+    assert (dist / "check/lc-check.ts").executable?
+    assert_equal "#!/usr/bin/env bun", (dist / "check/lc-check.ts").readlines.first.chomp
+
+    sources = Dir[dist / "check/**/*.ts"]
+    others = sources.flat_map do |path|
+      specifiers(path).filter_map do |specifier|
+        next specifier unless specifier.start_with?(".")
+        "#{path}: #{specifier}" unless File.file?(File.expand_path(specifier, File.dirname(path)))
+      end
+    end
+    assert_equal %w[node:fs node:path oxc-parser], others.uniq.sort
+  end
+
   test "the hosts are exports, and the htmx host's loaders name chunks the package holds" do
     exports = JSON.parse((dist / "package.json").read).fetch("exports")
     assert_equal "./js/index.js", exports.fetch("./hosts/turbo")

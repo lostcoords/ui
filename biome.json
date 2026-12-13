@@ -10,6 +10,8 @@
       "packages/ui/js/**/*.js",
       "packages/ui/html/**/*.{ts,tsx}",
       "!packages/ui/html/generated",
+      "packages/ui/check/**/*.ts",
+      "!packages/ui/check/generated",
       "!packages/ui-tsf/generated",
       "test/dummy/app/javascript/**/*.js",
       "test/browser/**/*.js",
@@ -39,7 +41,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/ui/html/**/*.{ts,tsx}"],
+      "includes": ["packages/ui/html/**/*.{ts,tsx}", "packages/ui/check/**/*.ts"],
       "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
     },
     {
@@ -47,7 +49,14 @@
       "linter": {
         "rules": {
           "correctness": { "noUnusedImports": "off" },
-          "a11y": { "noSvgWithoutTitle": "off", "useAltText": "off", "noLabelWithoutControl": "off", "useValidAnchor": "off", "useSemanticElements": "off", "noAriaHiddenOnFocusable": "off" }
+          "a11y": {
+            "noSvgWithoutTitle": "off",
+            "useAltText": "off",
+            "noLabelWithoutControl": "off",
+            "useValidAnchor": "off",
+            "useSemanticElements": "off",
+            "noAriaHiddenOnFocusable": "off"
+          }
         }
       }
     }
