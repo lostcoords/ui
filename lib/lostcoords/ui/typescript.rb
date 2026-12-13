@@ -28,6 +28,17 @@ module Lostcoords::Ui
       }.transform_keys { File.join(DIRECTORY, it) }
     end
 
+    COMPONENTS = File.expand_path("../../../packages/ui/html/components", __dir__)
+
+    # Whether the core has the component: its module lands only when its cases pass in `bun test packages/ui`.
+    def ported?(component) = File.file?(File.join(COMPONENTS, "#{component.to_s.demodulize.underscore}.tsx"))
+
+    # The renderers that write a helper's markup, as api.json lists them.
+    def renderers(helper)
+      owner = Component.for(helper)
+      [ "rails", *("typescript" if owner && ported?(owner.name)) ]
+    end
+
     def write = files.each { |path, content| FileUtils.mkdir_p(File.dirname(path)); File.write(path, content) }
     def current? = files.all? { |path, content| File.file?(path) && File.read(path) == content }
 

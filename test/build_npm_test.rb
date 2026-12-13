@@ -101,6 +101,25 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_includes (dist / "check/work_budget.mjs").read, '"../js/"'
   end
 
+  test "the TypeScript core ships its sources, with each import resolving and no test" do
+    package = JSON.parse((dist / "package.json").read)
+    assert_equal "./html/index.ts", package.dig("exports", "./html")
+    assert_equal "./html/*", package.dig("exports", "./html/*")
+    assert_includes package.fetch("files"), "html"
+    assert_empty Dir[dist / "html/**/*.test.ts"]
+    %w[index.ts jsx.ts spec.ts generated/specs.ts generated/locales.ts components/button.tsx].each { assert (dist / "html" / it).file?, it }
+
+    missing = Dir[dist / "html/**/*.{ts,tsx}"].flat_map do |path|
+      specifiers(path).filter_map do |specifier|
+        target = File.expand_path(specifier, File.dirname(path))
+        "#{path}: #{specifier}" if specifier.start_with?(".") && !File.file?(target)
+      end
+    end
+    assert_empty missing
+    # Each component file carries the classic JSX pragma, so the importer's tsconfig does not change the transform.
+    assert_empty Dir[dist / "html/**/*.tsx"].reject { File.read(it).start_with?("/** @jsx h */") }
+  end
+
   test "the hosts are not exported until they exist" do
     exports = JSON.parse((dist / "package.json").read).fetch("exports").keys
     assert_empty exports.grep(%r{hosts})

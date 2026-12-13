@@ -122,6 +122,8 @@ class HomeTest < ActionDispatch::IntegrationTest
     refute_match(/#<|:\w+=>|=> |\A:\w/, structured, "no Ruby inspect strings")
 
     button = components.fetch("lc_button_to")
+    assert_equal %w[rails typescript], button["renderers"], "a component the TypeScript core renders says so"
+    assert_equal %w[rails], components.dig("lc_menu", "renderers")
     assert_equal({ "tags" => %w[button], "option" => nil, "via" => %w[button_to] }, button["element"])
     size = button["options"].find { it["name"] == "size" }
     assert_equal({ "name" => "size", "doc" => "Height and padding", "flag" => false, "required" => false, "default" => "md", "values" => %w[sm md lg], "only" => [] }, size)

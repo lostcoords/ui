@@ -23,6 +23,12 @@ module Lostcoords::Ui
       end
     end
 
+    test "a component is listed for the TypeScript renderer once its module exists" do
+      assert_equal %w[rails typescript], Typescript.renderers(:lc_button)
+      assert_equal %w[rails], Typescript.renderers(:lc_menu)
+      assert_equal %w[rails], Typescript.renderers(:lc_tw)
+    end
+
     test "every locale key of English is in the generated locales" do
       locales = File.read(File.join(Typescript::DIRECTORY, "locales.ts"))
 

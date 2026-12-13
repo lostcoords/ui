@@ -20,7 +20,7 @@ module DocsReference
         { name: "#{part.receiver}.#{part.name}", signature: part.signature, **part.component.reference(part.taker).slice(:element, :options) }
       end
       { name: component.name, signature: component.signature, url: ("#{Kiln.config.url}#{component_path(owner.id, anchor: component.name)}" if owner),
-        **declared.reference(component.name), parts: parts.presence, accessibility: declared.accessibility, examples: examples }.compact
+        **declared.reference(component.name), renderers: Lostcoords::Ui::Typescript.renderers(component.name), parts: parts.presence, accessibility: declared.accessibility, examples: examples }.compact
     end
   end
 

@@ -90,6 +90,20 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   component with no case; `bin/spec --cases <component>` writes a starting file, and
   `UPDATE_CASES=1 bin/test test/conformance_test.rb` rewrites the expected HTML after a change that
   is meant. The 55 markup-only components' options and names moved to `spec/components`.
+- `@lostcoords/ui/html`, the TypeScript markup core (LCUI-66): one function per component, `button(props,
+  content)`, that writes the HTML the Ruby helper writes, for the 55 markup-only components and for dialog,
+  tabs and combobox with their parts. `bun test packages/ui` renders every case of `spec/cases` through
+  it and compares the result with `spec/cases/expected`. It is a 60-line string-rendering JSX runtime (each
+  file carries its own `@jsx h` pragma, so a renderer's tsconfig cannot change it), `lc_attributes` and
+  Rails' `tag` in TypeScript, `t(key, values)` over the kit's locales (`translator(fn)` swaps in a
+  renderer's own), and a validator with `Component#parse`'s errors, "did you mean" included. The package
+  ships the sources (`html/`, exported as `./html` and `./html/*`).
+- `bin/spec --generate` writes `packages/ui/html/generated` (the props types, the options each helper takes
+  with their values and defaults, the removed options, each helper's positional arguments, `Html`'s
+  attribute tables and the locales) from `spec/components` and `config/locales`;
+  `test/typescript_test.rb` fails when it is stale. api.json lists `typescript` under a helper's
+  `renderers` once its component's module exists in `packages/ui/html/components`, which is when its
+  cases pass.
 - The host interface in the modules (LCUI-60, LCUI-80): `dismiss_stack`, `dialog`, `copy`, `theme`, `focus`,
   `avatar_photo`, `list_motion`, `toast_hold`, `features`, `autosubmit`, `dialog_openers`, `modal_frame`,
   `unsaved`, `optimistic`, `upload_progress` and `requests` no longer name Turbo: they listen for `lc:leave`

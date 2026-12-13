@@ -5,6 +5,8 @@
 #   dist/js/       packages/ui/js with its comments taken out (as bin/build-gem does) and each
 #                  `lostcoords/ui/...` specifier rewritten to a relative path, which every bundler
 #                  and every browser resolves with no configuration
+#   dist/html/     packages/ui/html, the TypeScript markup core, as the sources (.ts and .tsx, each file
+#                  carrying its own JSX pragma) without its tests: Bun, Vite and Astro compile them
 #   dist/icons/    packages/ui/icons
 #   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets
 #   dist/package.json  packages/ui/package.json with the version of lib/lostcoords/ui/version.rb
@@ -43,6 +45,7 @@ module BuildNpm
 
     copy_css(output)
     copy_js(output)
+    copy_html(output)
     FileUtils.cp_r(File.join(PACKAGE, "icons"), output)
     FileUtils.mkdir_p(File.join(output, "check"))
     copy_check(output)
@@ -76,6 +79,14 @@ module BuildNpm
         target = File.join(output, "js", relative)
         FileUtils.mkdir_p(File.dirname(target))
         File.write(target, relative_specifiers(source, from: relative))
+      end
+    end
+
+    def copy_html(output)
+      Dir[File.join(PACKAGE, "html/**/*.{ts,tsx}")].reject { it.end_with?(".test.ts") }.each do |path|
+        target = File.join(output, "html", path.delete_prefix("#{PACKAGE}/html/"))
+        FileUtils.mkdir_p(File.dirname(target))
+        FileUtils.cp(path, target)
       end
     end
 

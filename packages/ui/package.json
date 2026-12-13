@@ -19,11 +19,13 @@
     "./css/*": "./css/*",
     "./helpers/*": "./js/helpers/*.js",
     "./controllers/*": "./js/controllers/*.js",
+    "./html": "./html/index.ts",
+    "./html/*": "./html/*",
     "./icons": "./icons/icons.json",
     "./check/*": "./check/*",
     "./package.json": "./package.json"
   },
-  "files": ["css", "js", "icons", "check", "README.md", "LICENSE"],
+  "files": ["css", "js", "html", "icons", "check", "README.md", "LICENSE"],
   "dependencies": {
     "@hotwired/stimulus": "3.2.2"
   },
