@@ -1,0 +1,52 @@
+# theme: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# lc_theme_script, lc_theme_switcher and lc_theme_color_meta_tag; the first is the default.
+# A case gives nonce: false or a string: the request's own nonce is the host's.
+component: theme
+cases:
+- name: script
+  props: { nonce: false }
+- name: script-choice
+  props: { nonce: false, storage_key: my_app:theme, choice: dark, default: light }
+- name: script-default-dark
+  props: { nonce: false, default: dark }
+- name: script-default-system
+  props: { nonce: false, default: system, choice: system }
+- name: script-force
+  props: { nonce: abc123, force: light, dark_reader: true, id: theme }
+- name: script-force-dark
+  props: { nonce: false, force: dark, choice: light }
+- name: switcher
+  helper: lc_theme_switcher
+  props: { name: theme-a }
+- name: switcher-value
+  helper: lc_theme_switcher
+  props: { name: theme-a, value: dark, label: Appearance, persist_url: /theme, icon_only: true, class: header }
+- name: switcher-value-light
+  helper: lc_theme_switcher
+  props: { name: theme-a, value: light, variant: segmented }
+- name: switcher-value-system
+  helper: lc_theme_switcher
+  props: { name: theme-a, value: system }
+- name: switcher-menu
+  helper: lc_theme_switcher
+  props: { name: theme-a, variant: menu, value: light }
+- name: switcher-menu-options
+  helper: lc_theme_switcher
+  props: { name: theme-a, variant: menu, label: Appearance, persist_url: /theme, class: header }
+- name: switcher-toggle
+  helper: lc_theme_switcher
+  props: { variant: toggle, value: dark, persist_url: /theme }
+- name: switcher-toggle-label
+  helper: lc_theme_switcher
+  props: { variant: toggle, label: Night mode, size: lg, class: header }
+- name: switcher-switch
+  helper: lc_theme_switcher
+  props: { variant: switch, value: dark }
+- name: switcher-switch-label
+  helper: lc_theme_switcher
+  props: { variant: switch, value: light, label: Night mode, persist_url: /theme, class: row }
+- name: color-meta-tag
+  helper: lc_theme_color_meta_tag
+- name: color-meta-tag-content
+  helper: lc_theme_color_meta_tag
+  props: { content: "#101010", id: bar }
