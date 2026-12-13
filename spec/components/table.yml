@@ -1,5 +1,6 @@
 # table: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: table
+cases: required
 classes:
 - lc-table
 - lc-table--padding-lg

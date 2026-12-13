@@ -1,0 +1,39 @@
+# avatar_upload: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+# person: is a name here; Rails passes a record the avatar reads its name from.
+component: avatar_upload
+cases:
+- name: default
+  props: { name: "user[avatar]", person: Ada Lovelace }
+- name: button
+  props: { name: "user[avatar]", person: Ada Lovelace, trigger: button, label: Change photo }
+- name: button-remove
+  props: { name: "user[avatar]", person: Ada Lovelace, trigger: button, label: Change photo, remove: "user[remove_avatar]", src: /ada.jpg }
+- name: icon
+  props: { name: "user[avatar]", person: Ada Lovelace, trigger: icon, label: Change photo }
+- name: no-trigger-remove
+  props: { name: "user[avatar]", person: Ada Lovelace, trigger: false, remove: "user[remove_avatar]", remove_confirm: Remove your photo? }
+- name: avatar-options
+  props: { name: "user[avatar]", initials: AL, color: 3, size: lg, avatar_attributes: { class: ring } }
+- name: size-number
+  props: { name: "user[avatar]", person: Ada Lovelace, size: 20 }
+- name: crop
+  props: { name: "user[avatar]", person: Ada Lovelace, accept: "image/*", crop_size: 256, rotate: true, initials_from: "#user_name" }
+- name: error
+  props: { name: "user[avatar]", person: Ada Lovelace, error: Too large }
+- name: disabled
+  props: { name: "user[avatar]", person: Ada Lovelace, disabled: true, trigger: button, label: Change, remove: "user[remove_avatar]" }
+- name: input-attributes
+  props: { name: "user[avatar]", person: Ada Lovelace, input_attributes: { id: avatar, data: { probe: "1" } }, class: wide }
+- name: block
+  props: { name: "user[avatar]" }
+  content: '<img src="/own.jpg" alt="">'
+- name: size-xs
+  props: { name: "user[avatar]", person: Ada Lovelace, size: xs }
+- name: size-sm
+  props: { name: "user[avatar]", person: Ada Lovelace, size: sm }
+- name: size-md
+  props: { name: "user[avatar]", person: Ada Lovelace, size: md }
+- name: size-xl
+  props: { name: "user[avatar]", person: Ada Lovelace, size: xl }
+- name: size-2xl
+  props: { name: "user[avatar]", person: Ada Lovelace, size: 2xl }

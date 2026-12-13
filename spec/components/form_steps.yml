@@ -1,5 +1,6 @@
 # form_steps: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: form_steps
+cases: required
 classes:
 - lc-form-steps
 slots:

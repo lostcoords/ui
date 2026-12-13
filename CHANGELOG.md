@@ -127,6 +127,15 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `spec/components`, and a spec that says `cases: required` holds a component with a controller to its cases and their option
   coverage, as a markup-only one is. A case's `content` can call another helper (`- { helper: lc_combobox, props: {...} }`), so a
   control's context in its field is held in both languages.
+- The forms and files in TypeScript (LCUI-71): `lcFormSteps` and `lcStepper` (steps and `echo` as parts), `lcReorder` (`item` and
+  `handle`), `lcFileDrop`, `lcAvatarUpload`, `lcTable` (`sort`, `select_all`, `select` and `actions`), `lcFormWith` and `lcTagInput`.
+  What Rails keeps in a request, a form builder or a token is a plain argument: `lcTable`'s third argument is the request's
+  `{ path, query }` for its sort links, `lcFormWith` takes `url`, `method`, `multipart`, `authenticity_token` and `model_errors`
+  (a model with errors starts a tracked form dirty), `lcTable`'s `actions` and `lcReorder`'s `form_attributes` take an
+  `authenticity_token`, and a field's file input is `<input type="file">` as the content of `lcFileDrop`. Their declarations moved to
+  `spec/components` (`lc_stepper`, `lc_form_with` and `lc_tag_input` as markup-only), and the builders' `step`, `item` and
+  `echo` blocks now yield their builder, so a case nests parts. `lcAvatarUpload` with `trigger: :icon` and `remove:` waits
+  for `lcMenu`.
 - The host interface in the modules (LCUI-60, LCUI-80): `dismiss_stack`, `dialog`, `copy`, `theme`, `focus`,
   `avatar_photo`, `list_motion`, `toast_hold`, `features`, `autosubmit`, `dialog_openers`, `modal_frame`,
   `unsaved`, `optimistic`, `upload_progress` and `requests` no longer name Turbo: they listen for `lc:leave`

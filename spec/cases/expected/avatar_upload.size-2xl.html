@@ -1,0 +1,71 @@
+<div class="lc-avatar-upload" data-controller="lc-avatar-upload" data-lc-avatar-upload-crop-size="512" data-slot="avatar-upload" data-state="empty">
+  <div data-slot="avatar-upload-avatar">
+    <span aria-label="Ada Lovelace" class="lc-avatar lc-avatar--2xl" data-slot="avatar" role="img">
+      <span aria-hidden="true" data-slot="avatar-initials">
+        AD
+      </span>
+    </span>
+  </div>
+  <div data-slot="avatar-upload-actions">
+    <label class="lc-button lc-button--secondary lc-button--sm" data-slot="avatar-upload-choose">
+      <svg aria-hidden="true" class="lc-icon" data-icon="inline-start" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+        <path d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+      Choose a photo
+      <input accept="image/*" class="lc-sr-only" data-lc-upload-label="Uploading" data-slot="avatar-upload-input" id="user_avatar" name="user[avatar]" type="file">
+    </label>
+  </div>
+  <p class="lc-text lc-text--small lc-text--muted" data-slot="avatar-upload-message" data-unreadable="This photo can't be previewed here. It will upload as it is." role="status">
+  </p>
+  <dialog aria-labelledby="user_avatar-crop-title" class="lc-sheet lc-dialog lc-dialog--sm" data-controller="lc-sheet" data-lc-sheet-detents="fit" data-slot="dialog" id="user_avatar-crop">
+    <div data-slot="dialog-content">
+      <header data-slot="dialog-header">
+        <div>
+          <h2 class="lc-heading lc-heading--subheading" data-slot="dialog-title" id="user_avatar-crop-title">
+            Crop photo
+          </h2>
+        </div>
+        <button aria-label="Close Crop photo" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm lc-sheet-close" data-lc-dialog-close="" data-slot="dialog-dismiss" type="button">
+          <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+            </path>
+          </svg>
+        </button>
+      </header>
+      <div data-slot="dialog-body">
+        <div aria-describedby="user_avatar-crop-hint" aria-label="Photo position" data-lc-sheet-no-drag="" data-slot="avatar-upload-stage" role="application" tabindex="0">
+          <img alt="" data-slot="avatar-upload-image" draggable="false">
+        </div>
+        <p class="lc-text lc-text--small lc-text--muted" data-slot="avatar-upload-hint" id="user_avatar-crop-hint">
+          Drag to move the photo, and pinch or scroll to zoom. With the keyboard, the arrow keys move it and + and − zoom.
+        </p>
+        <div data-slot="avatar-upload-zoom">
+          <button aria-label="Zoom out" class="lc-icon-button lc-icon-button--ghost lc-icon-button--md" data-slot="avatar-upload-zoom-out" type="button">
+            <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" stroke-linecap="round" stroke-linejoin="round">
+              </path>
+            </svg>
+          </button>
+          <input aria-label="Zoom" autocomplete="off" data-slot="avatar-upload-zoom-slider" max="4" min="1" step="0.01" type="range" value="1">
+          <button aria-label="Zoom in" class="lc-icon-button lc-icon-button--ghost lc-icon-button--md" data-slot="avatar-upload-zoom-in" type="button">
+            <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" stroke-linecap="round" stroke-linejoin="round">
+              </path>
+            </svg>
+          </button>
+        </div>
+        <div data-slot="dialog-footer">
+          <button class="lc-button lc-button--secondary lc-button--md" data-lc-dialog-close="" data-slot="dialog-close" type="button">
+            Cancel
+          </button>
+          <button class="lc-button lc-button--primary lc-button--md" data-slot="avatar-upload-apply" type="button">
+            Use photo
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</div>

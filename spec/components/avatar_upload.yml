@@ -1,5 +1,6 @@
 # avatar_upload: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: avatar_upload
+cases: required
 classes:
 - lc-avatar-upload
 slots:

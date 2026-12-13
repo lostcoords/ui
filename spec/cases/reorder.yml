@@ -45,3 +45,15 @@ cases:
     content:
     - '<span>Own row</span>'
     - { part: handle }
+- name: method-post
+  props: { id: members, label: Members, name: "member_ids[]", url: /members/order, method: post }
+  content:
+  - { part: item, args: [Ada], props: { value: 1 } }
+- name: method-put
+  props: { id: members, label: Members, name: "member_ids[]", url: /members/order, method: put }
+  content:
+  - { part: item, args: [Ada], props: { value: 1 } }
+- name: defaults-given
+  props: { id: members, label: Members, name: "member_ids[]", variant: grouped, drag: handle, orientation: vertical }
+  content:
+  - { part: item, args: [Ada], props: { value: 1 } }

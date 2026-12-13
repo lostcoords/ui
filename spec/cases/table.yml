@@ -54,3 +54,9 @@ cases:
   - '<thead><tr>'
   - { part: select_all, props: { matching: 0 } }
   - '</tr></thead>'
+- name: defaults-given
+  props: { label: Members, scroll: true, variant: default, padding: md }
+  content: '<tbody><tr><td>Ada</td></tr></tbody>'
+- name: padding-lg
+  props: { label: Members, padding: lg }
+  content: '<tbody><tr><td>Ada</td></tr></tbody>'

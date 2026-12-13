@@ -1,5 +1,6 @@
 # file_drop: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: file_drop
+cases: required
 classes:
 - lc-file-drop
 slots:

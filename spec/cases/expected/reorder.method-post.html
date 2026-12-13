@@ -1,0 +1,29 @@
+<div class="lc-reorder" data-controller="lc-reorder" data-lc-reorder-cancelled="Move cancelled. %{item} is back at position %{position} of %{count}." data-lc-reorder-dropped="%{item} dropped at position %{position} of %{count}." data-lc-reorder-moved="%{item} moved to position %{position} of %{count}." data-lc-reorder-picked="%{item} picked up. Position %{position} of %{count}." data-lc-reorder-submit="true" data-slot="reorder" id="members">
+  <ul aria-label="Members" class="lc-list-group" data-slot="reorder-list" role="list">
+    <li data-lc-reorder-title="Ada" data-slot="reorder-item">
+      <div class="lc-list-row lc-list-row--padding-none" data-slot="list-row">
+        <div class="lc-list-item" data-slot="list-item">
+          <span data-slot="list-item-text">
+            <span data-slot="list-item-title">
+              Ada
+            </span>
+          </span>
+          <button aria-describedby="members-instructions" aria-label="Move Ada" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="reorder-handle" tabindex="0" type="button">
+            <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3.75 9h16.5m-16.5 6.75h16.5" stroke-linecap="round" stroke-linejoin="round">
+              </path>
+            </svg>
+          </button>
+        </div>
+        <input data-slot="reorder-value" form="members-form" name="member_ids[]" type="hidden" value="1">
+      </div>
+    </li>
+  </ul>
+  <p data-slot="reorder-instructions" hidden="hidden" id="members-instructions">
+    Press Space to pick an item up. Use the arrow keys to move it, Space to drop it and Escape to cancel.
+  </p>
+  <span aria-atomic="true" class="lc-sr-only" data-slot="reorder-status" role="status">
+  </span>
+  <form accept-charset="UTF-8" action="/members/order" data-slot="reorder-form" hidden="hidden" id="members-form" method="post">
+  </form>
+</div>
