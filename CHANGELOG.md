@@ -3,12 +3,13 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
-## 0.26.0.rc1
+## 0.26.0
 
-The Rails side of 0.26 (LCUI-54), as a release candidate: the kit's controllers stop needing
-wiring in the markup, and the Turbo coupling moves behind a host interface. The htmx host, the
-npm packages and the TypeScript renderers come before 0.26.0. An app installs it only by asking
-for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
+0.26 makes TypeScript a host beside Rails. The same components render from ERB helpers or from JSX
+(`@lostcoords/ui/jsx`), and every behaviour runs under Turbo or htmx through one host layer.
+Japanese gets its own fonts, typography and input handling. Nothing has a deprecation period: the
+Upgrade checklist names each change an app makes, with what it finds in sagyocafe, wariwari and
+shirabe. The npm package for this version isn't published yet.
 
 ### Upgrade
 
@@ -34,7 +35,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `packages/ui/icons`. An app script that reads the gem's files (`bundle info --path
   lostcoords-ui`) by those paths → the new ones, or it finds nothing and passes in silence
   (wariwari `bin/house-rules:566,621,640`, sagyocafe `bin/house-rules:539,633,722,741`).
-- Run `bin/rails g lostcoords_ui:agents` again: the block names 0.26.0.rc1, and it now has a blank
+- Run `bin/rails g lostcoords_ui:agents` again: the block names 0.26.0, and it now has a blank
   line after its opening comment, which Prettier wants (an app that ran Prettier over the 0.25
   block keeps no diff).
   The block also gains Calling components, JavaScript and Lifecycle sections, and its docs index

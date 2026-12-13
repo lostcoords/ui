@@ -17,7 +17,13 @@ TypeScript:
 `LcSnapSheet`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-<LcSnapSheet until="sm" rests={[, , ]} snap? handleAttributes={{}} {...attributes}>
+<LcSnapSheet
+  until="sm"
+  rests={["peek", "half", "full"]}
+  snap?
+  handleAttributes={{}}
+  {...attributes}
+>
   {children}
 </LcSnapSheet>
 ```
@@ -59,5 +65,48 @@ Rails:
       <% end %>
     <% end %>
   <% end %>
+</div>
+```
+
+TypeScript:
+
+```tsx
+<div class="relative h-96 w-full max-w-sm overflow-hidden rounded-3xl bg-muted transform-gpu">
+  <LcSnapSheet
+    id="my-snap_sheet-sheet"
+    until={false}
+    style="--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem"
+  >
+    <div class="flex shrink-0 items-center justify-between gap-related px-inset pb-related">
+      <LcHeading size="title" level={3}>12 cafés nearby</LcHeading>
+      <LcButton
+        variant="secondary"
+        size="sm"
+        data-action="lc-snap-sheet#settle"
+        data-lc-snap-sheet-snap-param="full"
+      >
+        Show all
+      </LcButton>
+    </div>
+    <LcSnapSheet.Body class="px-inset pb-inset">
+      <LcListGroup>
+        {[
+          "Sagyo Cafe Shibuya",
+          "Komorebi Coffee",
+          "Late Desk Ebisu",
+          "Paper Moon Roasters",
+          "Quiet Corner Daikanyama",
+          "Window Seat Harajuku"
+        ].map((name) => (
+          <LcListRow
+  title={name}
+  subtitle="Power outlets, Wi-Fi"
+  icon="map-pin"
+  href={`#${name.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`}
+/>
+        ))}
+      </LcListGroup>
+    </LcSnapSheet.Body>
+  </LcSnapSheet>
 </div>
 ```

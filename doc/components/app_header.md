@@ -70,3 +70,23 @@ Rails:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
+
+```tsx
+<LcAppHeader class="static w-full">
+  <LcAppHeader.Start>
+    <a href="#" aria-label="Studio home">
+      <span class="grid size-8 place-items-center rounded-xl bg-foreground text-background"> <LcIcon name="square-3-stack-3d" class="size-4.5" aria-hidden /> </span> Studio 
+    </a>
+  </LcAppHeader.Start>
+  <LcAppHeader.Nav label="Workspace" class="max-sm:hidden">
+    <LcNavList.Link url="#" current="page">Overview</LcNavList.Link>
+    <LcNavList.Link url="#">Projects</LcNavList.Link>
+  </LcAppHeader.Nav>
+  <LcAppHeader.Actions>
+    <LcIconButton label="Search" icon="magnifying-glass" size="sm" />
+    <LcAvatar initials="AL" size="sm" />
+  </LcAppHeader.Actions>
+</LcAppHeader>
+```

@@ -110,3 +110,19 @@ Rails:
         ] %>
 <% end %>
 ```
+
+TypeScript:
+
+```tsx
+<LcField label="Paid by" id="my-combobox-payer" class="w-72">
+  {(field) => (
+    <LcCombobox
+  name="expense[payer_id]"
+  value={2}
+  placeholder="Who paid?"
+  {...field}
+  choices={[["Alex Lee", 1, { detail: "alex@example.com", data: { email: "alex@example.com" }, leading: <LcAvatar name="Alex Lee" size="xs" /> }], ["Sam Kim", 2, { detail: "sam@example.com", data: { email: "sam@example.com" }, leading: <LcAvatar name="Sam Kim" size="xs" /> }], ["Yuki Tanaka", 3, { detail: "yuki@example.com", data: { email: "yuki@example.com" }, keywords: "田中 ゆき", leading: <LcAvatar name="Yuki Tanaka" size="xs" /> }], ["María García", 4, { detail: "maria@example.com", data: { email: "maria@example.com" }, keywords: "maria", leading: <LcAvatar name="María García" size="xs" /> }]]}
+/>
+  )}
+</LcField>
+```

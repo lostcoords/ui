@@ -45,3 +45,23 @@ Rails:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
+
+```tsx
+<LcListMotion id="my-list_motion-list" class="w-full">
+  {[
+    ["coffee", "Coffee", 480],
+    ["train", "Train to Kyoto", 2640],
+    ["lunch", "Lunch", 1180]
+  ].map(([slug, name, price]) => (
+    <li
+      id={`my-list_motion-${slug}`}
+      class="flex items-center justify-between gap-related border-b border-border py-related"
+    >
+      <LcText>{name}</LcText>
+      <LcText data-lc-roll="">{`¥${price}`}</LcText>
+    </li>
+  ))}
+</LcListMotion>
+```

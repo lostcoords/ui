@@ -70,6 +70,22 @@ Rails:
 <% end %>
 ```
 
+TypeScript:
+
+```tsx
+<LcStack gap="related" class="max-w-xs">
+  {["Light", "Dark", "System"].map((choice) => (
+    <LcLink
+      url="/components/theme"
+      data-lc-transition-name="theme-switcher"
+      data-lc-transition-pressed-only=""
+    >
+      {`Choose ${choice.toLowerCase()} on the theme page`}
+    </LcLink>
+  ))}
+</LcStack>
+```
+
 A permanent element kept live:
 
 Rails:

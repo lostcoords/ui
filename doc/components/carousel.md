@@ -77,3 +77,41 @@ Rails:
   <%= lc_button "Show the last photo", variant: :secondary, size: :sm, class: "self-start", data: { lc_carousel_show: "my-carousel-photos", lc_carousel_index: 4 } %>
 <% end %>
 ```
+
+TypeScript:
+
+```tsx
+<LcStack gap="related" class="w-full max-w-md">
+  <LcCarousel label="Photos of Sagyo Cafe" id="my-carousel-photos" class="w-full max-w-md">
+    {[
+      ["Counter seats by the window", "bg-warning-soft"],
+      ["Long table with power outlets", "bg-primary-soft"],
+      ["Pour-over at the bar", "bg-success-soft"],
+      ["The quiet room upstairs", "bg-accent"],
+      ["Terrace in the afternoon", "bg-destructive-soft"]
+    ].map(([caption, fill]) => (
+      <LcCarousel.Slide>
+        <figure class="flex flex-col gap-tight">
+          <div
+            class={`grid aspect-4/3 place-items-center rounded-2xl text-display ${fill}`}
+            role="img"
+            aria-label={`${caption}`}
+          >
+            ☕
+          </div>
+          <figcaption class="text-caption text-muted-foreground">{caption}</figcaption>
+        </figure>
+      </LcCarousel.Slide>
+    ))}
+  </LcCarousel>
+  <LcButton
+    variant="secondary"
+    size="sm"
+    class="self-start"
+    data-lc-carousel-show="my-carousel-photos"
+    data-lc-carousel-index={4}
+  >
+    Show the last photo
+  </LcButton>
+</LcStack>
+```

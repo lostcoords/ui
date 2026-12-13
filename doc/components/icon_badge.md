@@ -87,3 +87,14 @@ Rails:
   <%= lc_icon_badge icon: "typescript", size: size, aria: { hidden: true } %>
 <% end %>
 ```
+
+TypeScript:
+
+```tsx
+{[4, 5, 8, 12].map((size) => (
+  <>
+    <LcIconBadge icon="rubyonrails" size={size} aria-hidden />
+    <LcIconBadge icon="typescript" size={size} aria-hidden />
+  </>
+))}
+```

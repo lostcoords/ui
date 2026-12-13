@@ -71,3 +71,18 @@ Rails:
   <% end %>
 <% end %>
 ```
+
+TypeScript:
+
+```tsx
+<LcReorder id="my-reorder-members" label="Members" name="member_ids[]" class="w-full max-w-md">
+  {[
+    [1, "Aiko Tanaka", "Owner"],
+    [2, "Ben Ortiz", "Editor"],
+    [3, "Chiara Rossi", "Editor"],
+    [4, "Dmitri Volkov", "Viewer"]
+  ].map(([id, name, role]) => (
+    <LcReorder.Item title={name} value={id} subtitle={role} icon={<LcAvatar name={name} size="sm" />} />
+  ))}
+</LcReorder>
+```

@@ -53,12 +53,31 @@ Rails:
 <%= lc_lazy_frame "project-activity", src: example_lazy_frame_path, class: "w-full max-w-sm" %>
 ```
 
+TypeScript:
+
+```tsx
+<LcLazyFrame id="project-activity" src="/examples/lazy-frame" class="w-full max-w-sm" />
+```
+
 Reloaded every 15 seconds:
 
 Rails:
 
 ```erb
 <%= lc_lazy_frame "build-status", src: example_build_status_path, poll: "15s", refresh: "morph", skeleton: 1, class: "w-full max-w-sm" %>
+```
+
+TypeScript:
+
+```tsx
+<LcLazyFrame
+  id="build-status"
+  src="/examples/build-status"
+  poll="15s"
+  refresh="morph"
+  skeleton={1}
+  class="w-full max-w-sm"
+/>
 ```
 
 When it can't load:
